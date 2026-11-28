@@ -303,3 +303,7 @@ against a number from an older commit.
   off arm. One ZZH line a run: alive, deaths by cause, told, run down ever and at the end, illnesses, who took to bed, bed-days,
   the two notices. `ZzHealthWhy.cs` (`ZZ_WHY=1`) reads each starvation: the state, illness, plain seasons and food at the death.
   Copy in, `-c Release --filter ZzHealth`, delete.
+- `ZzFever.cs` — D952's measurement for `specs/health.md §6` (W6 piece 2): a fever laid over the village as `main` plays it (a side
+  model, its own seeded generator, never fed back), five shapes at once; a herbalist on visits or vigils, walking the sim's routes from
+  the founding site or the best home. `ZZ_SAVES` (copies), `ZZ_PLAYED=1` (forage-only), `ZZ_EVERY=1` (varied); ZZW / ZZH / ZZF lines.
+  Copy in, `-c Release --filter ZzFever`, delete.

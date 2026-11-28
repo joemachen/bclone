@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ Piece 2 next, its own slice. Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ⏸️ twelve calls Joe's (§6.9); nothing of it built.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -215,38 +215,205 @@ wheat). *"Ate fish — she had had none this season."* ⛔ Never a hidden score 
 fetch together (D523). **Built at the latest with the first food whose nutrition differs from its group's** (Phase 7's variety,
 or the cook's hot meal, whichever comes first); today it would change almost nothing (§4.2) and move every golden.
 
-## 6. Piece 2 — fever, herbs and the herbalist (direction now, numbers measured in the piece)
+## 6. Piece 2 — fever, herbs and the herbalist — 📏 MEASURED (D952), ⏸️ TWELVE CALLS JOE'S (§6.9), NOTHING BUILT
 
-**Shipped together, because the fever may kill and §0.1 admits a pressure only with its answer.** The numbers below are
-starting points, measured before they are typed, as piece 1's are.
+**Shipped together, because the fever may kill and §0.1 admits a pressure only with its answer.** Every number below was
+measured before it was typed (§6.0); the calls in §6.9 are his before any code.
+
+### 6.0 Measured — `tools/harness/ZzFever.cs` (D952)
+
+Nothing of fever exists, so the harness **lays it over** a village as `main` plays it: each winter day a side model, with its own
+seeded generator, gives fevers to the people the village really has that day, under the roofs they really share, and walks a
+herbalist from a hut to them on the sim's own routes (a tile a tick, four ticks a day). ⚠️ It does not feed back: someone the
+overlay kills lives on in the sim, so its deaths are a rate, not a history. The real code is measured again once built (§6.8).
+**Weak** = run down, old (frail — `LifeStage.Elder`) or under five. Three sets: **his 37 lived-in saves** (the newest of each,
+five winters on: 185 winters), **24 forage-only played valleys** (everyone run down by Year 3, 30 winters each: the worst case)
+and **24 varied valleys** (a lodge, a fishery and a farm raised free: nobody run down).
+
+**Who a winter finds** (at its first day, per village):
+
+| | people | run down | old | under five | homes with a weak person / with two |
+|---|---|---|---|---|---|
+| His saves | 26 | 0.9 | 3.6 | 3.2 | 5.4 / 1.8 of 7.8 |
+| Forage-only valleys | 9 | 7.3 | 0 | 0.4 | 2.7 / 2.6 of 3.0 |
+| Varied valleys | 9 | 0 | 0.4 | 1.3 | 1.6 / 0.1 of 2.6 |
+
+**Five shapes of fever tried** — a day's chance to *start* one (run down / old or under five / anyone else); a fevered
+housemate's chance a day to *pass* it (to the weak / to the well); how long; who may die and when. The last three columns are
+*winters with any fever · cases a winter · deaths a winter untended*:
+
+| Shape | start | pass | days | death, untended | his saves | forage-only | varied |
+|---|---|---|---|---|---|---|---|
+| the diet's — only the run down start it | 1 in 90 / – / – | 1 in 12 / 60 | 10 | 1 in 30 a day from day 5 | 28 % · 0.4 · 0.04 | 86 % · 1.8 · 0.26 | never |
+| anyone's, mild | 1 in 90 / 480 / 2,400 | 1 in 12 / 60 | 8 | 1 in 40 a day | 64 % · 1.5 · 0.13 | 86 % · 1.6 · 0.27 | 82 % · 0.3 · 0.02 |
+| ⭐ **anyone's, mild, with a crisis** | **1 in 90 / 480 / 2,400** | **1 in 12 / 60** | **10** | **1 in 30 a day from day 5** | **77 % · 1.4 · 0.16** | **85 % · 1.7 · 0.26** | **83 % · 0.3 · 0.02** |
+| anyone's, as first drafted | 1 in 60 / 240 / 1,200 | 1 in 8 / 40 | 8 | 1 in 30 a day | 82 % · 2.5 · 0.31 | 92 % · 1.6 · 0.34 | 93 % · 0.6 · 0.05 |
+| anyone's, harsh, with a crisis | 1 in 40 / 120 / 600 | 1 in 6 / 30 | 10 | 1 in 20 a day from day 5 | 92 % · 5.2 · 0.54 | 94 % · 1.7 · 0.36 | 95 % · 1.1 · 0.12 |
+
+In plain words, at ⭐: **one of his lived-in villages, untended, loses someone to fever about one winter in six** — the run down
+first (about half of them catch it in a winter), then the old and the small children (about one in twelve of each); **a young
+village on forage alone loses someone about one winter in four**, out of nine people; **a well-fed village about one winter in
+fifty.** A well adult catches it about one winter in fifty and always gets up.
+
+**Whether one herbalist keeps up** — deaths over all the winters, untended against one herbalist:
+
+| | his saves (185 winters) | forage-only (720) | varied (720) |
+|---|---|---|---|
+| untended, ⭐ | 30 | 189 | 11 |
+| one herbalist, the hut at the founding site, an 8-day fever that can kill from day 1 | 12 of 26 | 50 of 195 | 3 of 16 |
+| ⭐ one herbalist, **the hut among the homes, a 10-day fever, the crisis from day 5** | **8** | **4** | **0** |
+| one herbalist who sits with each patient until they get up (⭐'s fever) | 17 | 26 | 0 |
+
+- ⭐ **The walk is the whole question.** A herbalist walks a tile a tick; from the founding site 36 % of his homes are more than
+  12 tiles (three days) away, and from the best home to put a hut beside, 22 %. A fever that can kill from its first day kills
+  people the herbalist is still walking to — so **the danger waits for the fever's crisis, on its fifth day**, and a herbalist who
+  is there within four days saves everyone.
+- **Visits, not vigils.** A herbalist who sits with one patient until they get up leaves the next one waiting; one who leaves a
+  remedy and goes on keeps up.
+- **Where one is not enough: his ~80-person Hollowmeres** (honey-harrow, the two great-library copies, Orwin's) — 13–18 cases in
+  their worst winter, the last patient waiting up to 15 days; five of the eight deaths with a herbalist were there. In every
+  village under about 50, one herbalist lost one person in 185 winters, or none. **A big village builds a second hut.**
+- **Remedies a winter:** 1.4 a village on average; **at most 7 in a village under 50; 13–18 in the Hollowmeres.**
+- **Autumn's foretelling would speak** in about four winters in five in his villages, since nearly every village has someone
+  old or small in it (§6.1b).
 
 ### 6.1 Fever
 
-- **Its season is winter.** A sick person in a house can pass it to the people under that roof (a seeded chance a day). A
-  run-down person, an elder or a child under five catches it more readily; a well adult rarely.
-- **It kills only the run-down, the old and the very young, and only untended** — a chance a day while they lie sick and
-  nobody has tended them. A well adult always gets up. `CauseOfDeath.Fever`, its epitaph naming the diet and whether anyone
-  tended them.
-- **Foretold**: at autumn's turn, a village with run-down people and no herbalist is told — *"Fever comes with the winter, and
-  seven people here are run down. A herbalist could see them through it."*
+- **Winter only.** On each winter day a **run-down** person starts a fever with a chance of **1 in 90**, an **old** person or a
+  **child under five** **1 in 480**, anyone else **1 in 2,400** — in id order, on the world's seeded generator, at health's place
+  in the tick (step 6d). **Each fevered person under the roof passes it** with **1 in 12** a day to the weak and **1 in 60** to
+  the well. **One fever a person a winter.** *(Calls 1–2.)*
+- **In bed for ten days** — `SickInBed`, as piece 1's illness, with the fever named (`Villager.Fever`): home, no work, the job
+  held, eating as anyone does. Piece 1's illness stays as it is beside it (any season, five days, never fatal).
+- ⭐ **The crisis comes on its fifth day.** From then, a **weak** patient **nobody has tended** dies with a chance of **1 in 30 a
+  day**. A well adult always gets up. A **tended** patient (§6.3) gets up in half the time left and **never dies of it**.
+- ⛔ **No death before the answer:** fever kills nobody in a village that has not known herbalism for a full year (§6.3's
+  learning; call 3). The first fever is a warning, said as one.
+- `CauseOfDeath.Fever` (appended). Its epitaph names who they were and whether anyone came: *"Mabel Fern died of fever at 68, in
+  her bed. She had eaten nothing but forage for six years, and nobody tended her."* — *"…at three. Nobody tended him."* —
+  *"…old and frail, and the herbalist was still on the road."* The last villager's line gains its case.
+
+#### 6.1a The log and the card
+
+- *"Ada Fern has a fever."* · *"Mabel is tending Ada."* · *"Ada's fever has broken."* And once a winter, on its first case:
+  *"Fever has come to Fernhollow with the winter."*
+- The card's health pill says **Fever** (the art lane's fevered face is already *Sick*'s), its sentence *"Ada has a fever, four
+  days in. Nobody has tended her yet."* / *"…Mabel came yesterday; she'll be up in three days."*
+
+#### 6.1b ⭐ Foretold at autumn's turn (gate item 6)
+
+Said once each autumn, **only when the village has weak people and a herbalist could not see them all through**:
+
+- no herbalist: *"Fever comes with the winter. Here seven are run down, three are old and two are small; a herbalist could see
+  them through it."* (herbalism not yet known: *"…and nobody here knows the herbs."*)
+- a herbalist short of remedies: *"Fever comes with the winter. The herbalist has two remedies for the twelve here who could die
+  of it."*
+- Never when there is a herbalist with remedies enough. A notice in the log's Warning colour, with the fevered face (call 4).
 
 ### 6.2 Herbs and the remedy
 
-- **Herbs** — a good, not food, gathered by the herbalist at the **gatherer's sites** (`mutable-terrain.md`: *berries,
-  mushrooms, herbs*), spring to autumn as the forager does.
-- **Remedy** — made at the herbalist's hut from herbs, on W1's batch row (`batch-trade.md`: the herbalist was named there as
-  its next user). Kept at the hut.
-- So the year has a shape: **autumn's stock of remedies is the winter's answer**, the way the granary is.
+- **Herbs** (`herbs`, a good, not food) — **gathered by the herbalist, spring to autumn, at a wooded tile in the hut's ring**,
+  as the forager does (`AGatheringTileFor`; `gatherer_hut_ring_tiles` 8), **4 a gather** at full woods, fewer as the woods thin
+  (the forager's *wooded share*). A hut with no woods in its ring gathers nothing, and its card says so (call 7).
+- **Remedy** (`remedy`) — **2 herbs a remedy**, made at the hut on **W1's batch row** (the herbalist's row: herbs in, remedy out,
+  no firing). **Both goods are kept at the hut**, never carried to a store.
+- **The hut keeps up to 10 remedies and 20 herbs** (stock-limit rows the player may raise or lower, D62): the measured worst
+  winter of a village under 50 is 7. So **autumn's shelf of remedies is the winter's answer**, the way the granary is — about
+  five gathering trips and ten makings a year.
 
 ### 6.3 The herbalist and the hut
 
-- **The herbalist's hut** — placed like a building, one herbalist (a keeper's shape, `tavern.md §5.4a`). **Learned at the
-  village's first illness** (piece 1's, which is never fatal), as the cemetery is at the first death — so the answer is in the
-  bar before fever can kill anyone.
-- **Tending** — the herbalist walks to a sick person's home with a remedy and sits with them: a tended person gets up in half
-  the time and **never dies of it**. Several sick: nearest first, the run-down and the old before the well.
-- **A skill** (`skills-catalog.md` row): a master herbalist tends in half the time. **Herbalism is unwritable** (§9.7): it lives
-  in herbalists and their apprentices, and the library cannot keep it.
+- **The herbalist's hut** — **2×2** (the art lane's recommendation, so its herb garden reads; call 5), **20 logs and 5 stone**,
+  placed like a building. **One herbalist** (the tavern keeper's shape, `tavern.md §5.4a`: a want of one per standing hut).
+  **Learned at the village's first illness** — piece 1's, or a first fever — as the cemetery is at the first death, with its
+  moment: *"Ada Fern is the first to fall ill here. Someone who knows the herbs could see the village through its fevers."*
+- **Their year, in order:** in winter, **tend** (below); otherwise **make a remedy** while there are herbs and the shelf is under
+  its limit; otherwise **gather herbs** (spring to autumn) while under theirs; otherwise **a laborer between** (the
+  groundskeeper's shape, D915). **Does not stand down in a famine** — fever is a need, not a comfort (call 8).
+- **Tending is a visit** (call 6): the herbalist takes one remedy from the shelf, walks to the sick person's home, sits with them
+  **a day**, and goes on to the next or home. The patient is tended from the herbalist's arrival. **Who first:** the weak before
+  the well, then the soonest to their crisis, then the nearest. With no remedy on the shelf there is no tending.
+- **More than one hut**: each its own herbalist and shelf; a patient goes to the nearest herbalist free. The card says how far
+  the homes are: *"Four homes are more than three days' walk from here; fever turns dangerous on its fifth day."* (D843's trap: a
+  reach wants its count on the card.)
+
+### 6.4 The skill, and the knowledge that cannot be written
+
+- **Herbalism**, a skill row grown by the herbalist: like every trade's, a master works twice as fast (`WorkTicksFor`) — the
+  gathering, the making and the day at the bedside.
+- **A technique of the herbalist's, unwritable** (`Recordable = false`, as *reading the water*): ⭐ ***the old remedies*** —
+  worked out by a master, carried in those who have tended five years beside one: **a tended patient gets up in a quarter of the
+  time left instead of half.** Lost with the last who knew it: *"Nobody knows the old remedies now. Mabel was the last."* The
+  library cannot keep it (call 9).
+
+### 6.5 Determinism, the hash, saves
+
+- **Hashed and saved** (sparse; an old save reads 0 — nobody fevered, herbalism learned only if anyone has ever been ill):
+  `Villager.Fever` (days left), the fever's day, *had one this winter*, who tended them; the hut's two goods; the tick herbalism
+  was learned.
+- **Derived, never hashed** (D335): who is weak, the herbalist's queue, the autumn count.
+- **The draws** in id order at step 6d, after piece 1's.
+- **Goldens will move** — every golden with a winter in it, since the well's 1 in 2,400 draws are new. Each move proven by
+  ablation (fever off: its start chances 0).
+
+### 6.6 What it must not do
+
+- ⛔ Never slows work (D207): the fevered are *in bed*, an absence on the map.
+- ⛔ No death spiral: a fever never makes anyone run down; the weak are weak by diet or age, never by a fever behind them.
+- ⛔ Never a hidden number: the card names the fever's day, who tended them, and the crisis.
+- ⛔ Never punishes what it could not show: the year's grace, the autumn warning, the card's far homes.
+
+### 6.7 Build order — one step a commit, TDD, red-checked
+
+1. Fever: the draw, passing under a roof, ten days in bed, the crisis, `CauseOfDeath.Fever` and its epitaph; the year's grace;
+   saved and hashed. *(goldens move)*
+2. Herbs and remedy: the two goods, the batch row, the hut's shelf and limits.
+3. The hut and the herbalist: the row, learned at the first illness, the want of one, the year's order, a laborer between.
+4. Tending: the visit, who first, the halving, never dying; more than one hut.
+5. The skill row and *the old remedies*, unwritable.
+6. The foretelling and the log lines; the card's sentence.
+7. The view: the hut's row in `VillageMap.Roofs.cs` (thatch, a chimney, `YardKind.Herbalist`), its colour, the stock read, the
+   bar, the card; the pictures found by name (`herbalist-art.md §3` on `art`), stand-ins until they merge.
+8. Measured with the real code on his saves and the harness (§6.0 again); the goldens, each move proven by ablation; a golden
+   that reaches a fever and a tending.
+
+### 6.8 Acceptance (piece 2's Definition of Done)
+
+- Spec current; every step's tests written first and red-checked.
+- Measured with the real code: untended deaths near §6.0's; with one herbalist, nearly nobody dies in a village under 50.
+- The four checks; the goldens moved only as §6.5 says, each proven.
+- **Played by Joe**: a forage-only opening, the first illness and the hut in the bar, a herbalist gathering through a summer, the
+  autumn warning in a village without one, a fever passing round a home, the herbalist on the road, someone up again — and, once,
+  someone untended dying with an epitaph that says why.
+- DESIGN §6 and §7, HANDOFF, the art lane's list.
+
+### 6.9 ⏸️ Joe's calls — each with a recommendation
+
+1. **Who fever comes to.** (a) **Anyone, the weak far more** — every village meets it, and a plain diet makes it much worse; or
+   (b) only the run down start it, so a well-fed village never sees one and the herbalist is a young village's building.
+   **Recommended: (a)** — a herbalist has a reason in every village, and "old Mabel" can die of it in a village that eats well.
+2. **How hard.** A run-down person 1 in 90 a winter day, the old and the under-fives 1 in 480, anyone else 1 in 2,400; passing
+   under a roof 1 in 12 a day to the weak, 1 in 60 to the well; ten days in bed; from the fifth day an untended weak patient dies
+   1 in 30 a day. **Untended, his villages lose someone about one winter in six; a forage-only village one in four; a well-fed
+   one one in fifty. With a herbalist, nearly nobody.** **Recommended: these.**
+3. **No death before the answer:** fever kills nobody until the village has known herbalism a full year. **Recommended: yes.**
+4. **The autumn warning** (§6.1b): said each autumn only while a herbalist could not see the weak through it. **Recommended: yes,
+   as worded.**
+5. **The hut:** 2×2 (the art lane's), 20 logs and 5 stone, one herbalist, learned at the first illness (as you said at D935).
+   **Recommended: yes.**
+6. **Tending is a visit:** one remedy, a day at the bedside, then the next — the weak first. (Sitting with each until they got
+   up left three times as many dead.) **Recommended: yes.**
+7. **Herbs from the woods near the hut**, spring to autumn, 4 a gather; a hut with no woods near says so. The other way: grown in
+   the hut's own garden, anywhere. **Recommended: the woods** (your D935 direction — the gatherer's sites).
+8. **The herbalist's year:** tend, then make remedies, then gather, then a laborer between; no standing down in a famine.
+   **Recommended: yes.**
+9. **The knowledge that cannot be written:** *the old remedies* — a master's patients get up twice as fast again; carried by five
+   years beside a master; lost with the last who knows it. **Recommended: yes.**
+10. **Remedies:** 2 herbs each, one a tending, the hut keeping up to 10 (and 20 herbs), the player's limit to change.
+    **Recommended: yes.**
+11. **A big village:** a second hut, its own herbalist, the card saying which homes are more than three days' walk. Nothing else
+    tells the player to build one. **Recommended: yes.**
+12. **Fever on the card:** the pill says *Fever*, with the fevered face the art lane made for *Sick*. **Recommended: yes.**
 
 ## 7. Piece 3 — the infirmary (later; its own spec section when piece 2 is played)
 
@@ -312,7 +479,7 @@ stays, with §5.7 kept for later.
 
 Piece 1: **a person in bed** (sick in bed — at home, seen through the roof the way *indoors* is drawn, or a figure lying by the
 door), the card's health pill's four words. Piece 2: **the herbalist's hut** (its icon and building), **herbs** and **remedy**
-(goods icons), the herbalist *gathering herbs* and *tending* (kneeling at a bedside). Piece 3: **the infirmary**. Stand-ins
+(goods icons — ✍️ mocked ahead by the art lane, A324–A325, `herbalist-art.md` on `art`, found by the names *herbalist's hut*, *herbs*, *remedy*, *herbalist*), the herbalist *gathering herbs* and *tending* (kneeling at a bedside). Piece 3: **the infirmary**. Stand-ins
 until then: the existing house roof, a lying figure from the dead-under-a-cloth pose without the cloth, the gatherer's motion.
 
 ## 12. Acceptance (piece 1's Definition of Done)
