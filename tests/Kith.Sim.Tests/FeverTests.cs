@@ -445,6 +445,7 @@ public sealed class FeverTests
         SimConfig c = ShippedConfig.Load();
         Assert.Equal((90, 480, 2400, 12, 60), (c.FeverStartRunDownOneIn, c.FeverStartWeakOneIn, c.FeverStartWellOneIn, c.FeverPassWeakOneIn, c.FeverPassWellOneIn));
         Assert.Equal((10, 5, 30, 5, 1), (c.FeverDays, c.FeverCrisisDay, c.FeverKillOneIn, c.FeverYoungAge, c.FeverGraceYears));
+        Assert.Equal(50, c.FeverWarningVillageSize); // Joe's call 17(a), D962
     }
 
     /// <summary>A crisis after the fever has ended, or a kill chance of nought, is refused at load.</summary>
@@ -454,6 +455,11 @@ public sealed class FeverTests
     [InlineData(10, 5, 0)]
     public void ABadFeverIsRefused(int days, int crisis, int kill) =>
         Assert.Throws<SimConfigException>(() => (Config with { FeverDays = days, FeverCrisisDay = crisis, FeverKillOneIn = kill }).Validate());
+
+    /// <summary>A warning village size below nought is refused at load (D962).</summary>
+    [Fact]
+    public void ANegativeWarningSizeIsRefused() =>
+        Assert.Throws<SimConfigException>(() => (Config with { FeverWarningVillageSize = -1 }).Validate());
 
     [Theory]
     [InlineData("day")]

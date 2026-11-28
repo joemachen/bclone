@@ -715,7 +715,28 @@ public sealed class HerbalistTests
         v[1].PlainSeasons = 12;
         v[2].LifeStage = LifeStage.Elder;
         string said = Assert.Single(Foretold(world));
-        Assert.Equal("Fever comes with the winter. Here two are run down and one is old; a herbalist could see them through it.", said);
+        Assert.Equal("Fever comes with the winter. Here two are run down and one is old; a herbalist could save some of them.", said);
+    }
+
+    /// <summary>
+    /// ⭐ A small, well-fed village with only an old one is not told (Joe's call 17(a), D962) — a big one is; and 0 tells every
+    /// village with weak people, as D954 did.
+    /// </summary>
+    [Theory]
+    [InlineData(50, false)]
+    [InlineData(3, true)]
+    [InlineData(0, true)]
+    public void OnlyARunDownOrABigVillageIsForetold(int villageSize, bool told)
+    {
+        SimWorld world = Founded(Config with { FeverWarningVillageSize = villageSize }).World;
+        world.FirstIllnessTick = 0;
+        world.Villagers.First(x => x.Alive).LifeStage = LifeStage.Elder;
+        IReadOnlyList<string> said = Foretold(world);
+        Assert.Equal(told, said.Count == 1);
+        if (told)
+        {
+            Assert.Equal("Fever comes with the winter. Here one is old; a herbalist could save some of them.", said[0]);
+        }
     }
 
     /// <summary>A herbalist with too few remedies for the weak is foretold too; one with enough, or a village with nobody weak, is not.</summary>

@@ -3518,6 +3518,14 @@ public sealed record SimConfig
     [JsonPropertyName("fever_grace_years")]
     public int FeverGraceYears { get; init; } = 1;
 
+    /// <summary>
+    /// ⭐ The autumn warning goes to a village run down, or of at least this many people (Joe's call 17(a), D962) — <b>50</b>, the
+    /// size every measurement split at (`health.md §6.7c`): below it a well-fed village's few fever deaths are not changed by a
+    /// herbalist. 0 warns every village with weak people (D954's rule).
+    /// </summary>
+    [JsonPropertyName("fever_warning_village_size")]
+    public int FeverWarningVillageSize { get; init; } = 50;
+
     /// <summary>Logs a herbalist's hut takes (W6 piece 2, Joe's call 5).</summary>
     [JsonPropertyName("herbalists_hut_logs")]
     public int HerbalistsHutLogs { get; init; } = 20;
@@ -7055,7 +7063,8 @@ public sealed record SimConfig
         // W6 piece 2 (`health.md §6.1`): the crisis falls inside the fever, and once it comes a death is possible.
         if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
             || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
-            || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0)
+            || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0
+            || FeverWarningVillageSize < 0)
         {
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "

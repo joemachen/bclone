@@ -168,8 +168,8 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// ⭐ FORETOLD AT AUTUMN'S TURN (§6.1b; Joe's call 4): said once, only when the village has weak people and a herbalist could not
-    /// see them all through — none standing and kept, or not remedies enough on the shelves for the weak. Derived each autumn,
-    /// latched nowhere.
+    /// see them all through — none standing and kept, or not remedies enough on the shelves for the weak — and only to a village
+    /// run down or big (call 17(a), D962). Derived each autumn, latched nowhere.
     /// </summary>
     internal void ForetellTheFever()
     {
@@ -202,6 +202,13 @@ public sealed partial class SimWorld
             return;
         }
 
+        // ⭐ Only to a village run down, or big (Joe's call 17(a), D962): a small, well-fed village's few fever deaths are not
+        // changed by a herbalist (measured, `health.md §6.7c`), so it is not told to build one.
+        if (runDown == 0 && Population < Config.FeverWarningVillageSize)
+        {
+            return;
+        }
+
         int herbalists = 0, remedies = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
@@ -222,7 +229,7 @@ public sealed partial class SimWorld
             string who = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
             body = FirstIllnessTick is null
                 ? $"Fever comes with the winter. Here {who}, and nobody here knows the herbs."
-                : $"Fever comes with the winter. Here {who}; a herbalist could see them through it.";
+                : $"Fever comes with the winter. Here {who}; a herbalist could save some of them.";
         }
         else if (remedies < weak)
         {

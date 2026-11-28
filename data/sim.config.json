@@ -1767,9 +1767,12 @@
   // one in fever_pass_well_one_in to the well; one a person a winter. Ten days
   // in bed. From the fever's crisis day an untended weak patient dies one in
   // fever_kill_one_in a day; a well adult always gets up. Nobody dies of it
-  // until fever_grace_years after the village's first illness. Measured on
-  // Joe's saves: untended, his villages lose someone about one winter in six.
-  // fever_days 0 turns it off.
+  // until fever_grace_years after the village's first illness. Measured with
+  // the real code (D959-D961): untended, his villages under 50 lose about one
+  // person a village every twelve winters; a forage village far more. The
+  // autumn warning goes only to a village with somebody run down, or of
+  // fever_warning_village_size people or more (Joe's call 17, D962; 0 warns
+  // every village with old or small people). fever_days 0 turns it off.
   "fever_start_run_down_one_in": 90,
   "fever_start_weak_one_in": 480,
   "fever_start_well_one_in": 2400,
@@ -1780,6 +1783,7 @@
   "fever_kill_one_in": 30,
   "fever_young_age": 5,
   "fever_grace_years": 1,
+  "fever_warning_village_size": 50,
   // THE HERBALIST (W6 piece 2, specs/health.md 6.2-6.3; Joe's calls, D954). A
   // 2x2 hut, one herbalist, learned at the village's first illness. Herbs are
   // gathered spring to autumn in the woods of the hut's ring (the forager's),
