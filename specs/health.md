@@ -394,7 +394,7 @@ Said once each autumn, **only when the village has weak people and a herbalist c
    `.uid` / `.import` churn tidied (HANDOFF's art trap 56). `herbalist-art.md §3, §5`. The herbalist's two poses (gathering,
    tending) are mocked (A330, `herbalist-art.md §6.4` on `art`, his pick pending); the sim gives them these seams, taken as the art
    lane asked (D953): **gathering** is the forager's `VillagerState.Gathering` with `JobKind.Herbalist`; **the walk to the sick**
-   carries `Goods.Remedy` in `Villager.Carried`; **tending** is a new `VillagerState.Tending` that `DescribeState` and
+   carries `Goods.Remedy` in `Villager.Carried`; **tending** is a new `VillagerState.TendingTheSick` (*`Tending` is the farmhand's, a sown field in summer — read "`VillagerState.Tending`" until D956*) that `DescribeState` and
    `ShownOnTheMap` treat as **indoors at the patient's home** (A320's trap: an unknown state is drawn at a door); and
    **`SimWorld.IsTended(Villager)`**, a read off the saved `TendedBy`, cheap each frame. The view's pictures stay the art lane's.
 8. Measured with the real code on his saves and the harness (§6.0 again); the goldens, each move proven by ablation; a golden
