@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ⏸️ twelve calls Joe's (§6.9); nothing of it built.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -215,7 +215,7 @@ wheat). *"Ate fish — she had had none this season."* ⛔ Never a hidden score 
 fetch together (D523). **Built at the latest with the first food whose nutrition differs from its group's** (Phase 7's variety,
 or the cook's hot meal, whichever comes first); today it would change almost nothing (§4.2) and move every golden.
 
-## 6. Piece 2 — fever, herbs and the herbalist — 📏 MEASURED (D952), ⏸️ TWELVE CALLS JOE'S (§6.9), NOTHING BUILT
+## 6. Piece 2 — fever, herbs and the herbalist — 📏 MEASURED (D952), ✅ EVERY CALL JOE'S ANSWERED (D954), NOTHING BUILT YET
 
 **Shipped together, because the fever may kill and §0.1 admits a pressure only with its answer.** Every number below was
 measured before it was typed (§6.0); the calls in §6.9 are his before any code.
@@ -337,14 +337,17 @@ Said once each autumn, **only when the village has weak people and a herbalist c
   the homes are: *"Four homes are more than three days' walk from here; fever turns dangerous on its fifth day."* (D843's trap: a
   reach wants its count on the card.)
 
-### 6.4 The skill, and the knowledge that cannot be written
+### 6.4 The skill, and the old remedies — written down (Joe's call 9, D954)
 
 - **Herbalism**, a skill row grown by the herbalist: like every trade's, a master works twice as fast (`WorkTicksFor`) — the
   gathering, the making and the day at the bedside.
-- **A technique of the herbalist's, unwritable** (`Recordable = false`, as *reading the water*): ⭐ ***the old remedies*** —
-  worked out by a master, carried in those who have tended five years beside one: **a tended patient gets up in a quarter of the
-  time left instead of half.** Lost with the last who knew it: *"Nobody knows the old remedies now. Mabel was the last."* The
-  library cannot keep it (call 9).
+- **A technique of the herbalist's, written down like tempering or tracking** (Joe, D954: *"this should be written down in the
+  library"*): ***the old remedies*** — worked out by a master herbalist: **a tended patient gets up in a quarter of the time left
+  instead of half.** A library keeps it as it keeps every recordable technique (`Recordable` true, the default); with no library
+  it is lost with the last who knew it: *"Nobody knows the old remedies now. Mabel was the last."* No *five years beside a
+  master* rule — that is the unwritable technique's (D925). ⚠️ *Read "unwritable (`Recordable = false`, as reading the water) …
+  the library cannot keep it" until D954.* `tech-tree.md §9.7`'s *Herbalism — tacit, unwritable* is overruled for this technique;
+  the skill itself, as every skill, dies with the person.
 
 ### 6.5 Determinism, the hash, saves
 
@@ -370,7 +373,7 @@ Said once each autumn, **only when the village has weak people and a herbalist c
 2. Herbs and remedy: the two goods, the batch row, the hut's shelf and limits.
 3. The hut and the herbalist: the row, learned at the first illness, the want of one, the year's order, a laborer between.
 4. Tending: the visit, who first, the halving, never dying; more than one hut.
-5. The skill row and *the old remedies*, unwritable.
+5. The skill row and *the old remedies*, written down (D954).
 6. The foretelling and the log lines; the card's sentence.
 7. The view: the hut's row in `VillageMap.Roofs.cs` (thatch, a chimney, `YardKind.Herbalist`), its colour, the stock read, the
    bar, the card. ✅ **The pictures are in `main`** (A324–A327, `c66b9c3`, not pushed): found by the row names *herbalist's
@@ -397,7 +400,11 @@ Said once each autumn, **only when the village has weak people and a herbalist c
   someone untended dying with an epitaph that says why.
 - DESIGN §6 and §7, HANDOFF, the art lane's list.
 
-### 6.9 ⏸️ Joe's calls — each with a recommendation
+### 6.9 Joe's calls — each with a recommendation — ✅ ANSWERED (D954, 2026-11-27)
+
+**Joe:** *"a master can work out "the old remedies" <-- this should be written down in the library. The rest as recommended"* —
+eleven as recommended; **call 9 his: the old remedies is written down** (§6.4).
+
 
 1. **Who fever comes to.** (a) **Anyone, the weak far more** — every village meets it, and a plain diet makes it much worse; or
    (b) only the run down start it, so a well-fed village never sees one and the herbalist is a young village's building.
