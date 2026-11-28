@@ -233,6 +233,12 @@ public enum JobKind
     /// <b>Appended at 20.</b>
     /// </summary>
     Groundskeeper = 20,
+
+    /// <summary>
+    /// ⭐ The herbalist (W6 piece 2, `health.md §6.3`) — tends the fevered in winter, makes remedies, gathers herbs, and is a
+    /// laborer between. <b>Appended at 21.</b>
+    /// </summary>
+    Herbalist = 21,
 }
 
 /// <summary>

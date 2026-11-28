@@ -438,6 +438,27 @@ public enum VillagerState
     /// slower pace (D207): they eat as anyone does, keep their job and do none of it.
     /// </summary>
     SickInBed,
+
+    /// <summary>The herbalist walking to a wooded tile in the hut's ring to gather herbs (W6 piece 2, `health.md §6.2`).</summary>
+    WalkingToTheHerbs,
+
+    /// <summary>The herbalist gathering herbs, stooped, with a sickle and a trug (A331).</summary>
+    GatheringHerbs,
+
+    /// <summary>The herbalist carrying the herbs back to the hut's shelf.</summary>
+    CarryingHerbs,
+
+    /// <summary>The herbalist to the hut for a remedy, someone fevered waiting (W6 piece 2, `health.md §6.3`).</summary>
+    FetchingARemedy,
+
+    /// <summary>The herbalist walking to a fevered patient's home with a remedy.</summary>
+    WalkingToTheSick,
+
+    /// <summary>
+    /// ⭐ The herbalist at a fevered patient's bedside, a day — indoors at the patient's home (A331). Not <see cref="Tending"/>,
+    /// which is the farmhand's in a sown field (D956).
+    /// </summary>
+    TendingTheSick,
 }
 
 /// <summary>

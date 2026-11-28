@@ -1195,7 +1195,8 @@ internal static class LabourAllocator
         JobKind.Hunter, JobKind.Fisher, JobKind.Forager, JobKind.Farmer, JobKind.Forester,
         // The carpenter after the tailor and before the quarrier (Joe, D675 call 4): a convenience of the coat's kind,
         // wanted in a burst when a workshop first stands and rarely after (`workshop-and-the-carpenter.md §4.4`).
-        JobKind.Woodcutter, JobKind.Smith, JobKind.Tailor, JobKind.Carpenter, JobKind.Quarrier, JobKind.Miner, JobKind.Miller, JobKind.Baker,
+        // The herbalist after the carpenter (W6 piece 2): the tools band of batch trades, in its rows' order.
+        JobKind.Woodcutter, JobKind.Smith, JobKind.Tailor, JobKind.Carpenter, JobKind.Herbalist, JobKind.Quarrier, JobKind.Miner, JobKind.Miller, JobKind.Baker,
 
         // The brewer after the baker (W3, D834): the stone band of batch trades, in its rows' order, as the quota takes them.
         JobKind.Brewer,

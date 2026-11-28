@@ -405,6 +405,14 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.FeedingTheHerd => true,
         VillagerState.Culling => true,
 
+        // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
+        VillagerState.WalkingToTheHerbs => true,
+        VillagerState.GatheringHerbs => true,
+        VillagerState.CarryingHerbs => true,
+        VillagerState.FetchingARemedy => true,
+        VillagerState.WalkingToTheSick => true,
+        VillagerState.TendingTheSick => true,
+
         // The merchant's errands are his work (D594).
         VillagerState.CollectingForThePost => true,
         VillagerState.StockingThePost => true,

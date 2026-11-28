@@ -134,10 +134,7 @@ public sealed partial class SimWorld
     {
         // Herbalism is learned at the first illness (W6 piece 2) — kept only while there is fever for it to answer, so a village
         // with fever off hashes as it did before piece 2 (D955's ablation).
-        if (Config.FeverOn)
-        {
-            FirstIllnessTick ??= Tick;
-        }
+        LearnHerbalism(villager);
 
         Narrate($"{villager.FullName} has taken to bed — run down after {YearsWord(villager.PlainSeasons)} of nothing but "
             + $"{FoodGroups.Word(villager.PlainOn)}. {Clock.SeasonAndYear()}.");

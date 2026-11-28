@@ -164,6 +164,12 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.WalkingToTheGrave => "walking to a grave",
         VillagerState.AtTheGrave => "at a grave",
         VillagerState.SickInBed => "ill in bed",
+        VillagerState.WalkingToTheHerbs => "walking out to gather herbs",
+        VillagerState.GatheringHerbs => "gathering herbs",
+        VillagerState.CarryingHerbs => "carrying herbs to the hut",
+        VillagerState.FetchingARemedy => "fetching a remedy",
+        VillagerState.WalkingToTheSick => "on the way to someone fevered",
+        VillagerState.TendingTheSick => "tending the sick",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -309,7 +315,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // patch never returns there, so without this they forage straight through
         // winter — and the life log reports "Foraging stops" and then a gather on
         // the very next line. A log that contradicts itself is worse than no log.
-        if (!SeasonRules.IsGatherable(world.Clock.Season) && IsForaging(villager.State))
+        if (!SeasonRules.IsGatherable(world.Clock.Season)
+            && (IsForaging(villager.State) || villager.State is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs))
         {
             GoHome(world, villager);
             return;
@@ -364,6 +371,13 @@ public sealed partial class BehaviorSystem : ISimSystem
                 // forester's is — this leg is entered only from the forager's branch of `Decide`,
                 // which set it.
                 TravelToThePatch(world, villager, WorkplaceOf(world, villager)!, new GridPos(villager.ErrandX, villager.ErrandY));
+                return;
+
+            case VillagerState.WalkingToTheHerbs:
+            case VillagerState.CarryingHerbs:
+            case VillagerState.FetchingARemedy:
+            case VillagerState.WalkingToTheSick:
+                WalkOnTheHerbalistsErrand(world, villager);
                 return;
 
             case VillagerState.TravelingToGame:
@@ -816,6 +830,13 @@ public sealed partial class BehaviorSystem : ISimSystem
     /// </remarks>
     private static JobKind? ErrandKind(VillagerState state)
     {
+        // The herbalist's own legs (W6 piece 2) — never the forager's, whose gathering states these are not.
+        if (state is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs or VillagerState.CarryingHerbs
+            or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick)
+        {
+            return JobKind.Herbalist;
+        }
+
         if (IsForaging(state))
         {
             return JobKind.Forager;
@@ -3348,6 +3369,18 @@ public sealed partial class BehaviorSystem : ISimSystem
             villager.WorkNote = NothingToKeep;
         }
 
+        // ⭐ THE HERBALIST (W6 piece 2, `health.md §6.3`) — herbs home, then a remedy, then herbs to gather; ⭐ otherwise a laborer
+        // between, the groundskeeper's shape: the seat stays theirs and they fall through to what any spare hand does.
+        if (villager.CanWork && job is { Kind: JobKind.Herbalist, IsSite: false })
+        {
+            if (KeepTheHerbs(world, villager, job))
+            {
+                return;
+            }
+
+            villager.WorkNote = NothingForTheHerbalist;
+        }
+
         // ⭐ THE SMITH (D391) — the woodcutter's shape, one good over: a stint at the forge while
         // a store within reach holds a forge's iron and firewood, the tools limit is not met, and
         // ⛔ the sheds hold what the homes want, because a forge that burns the winter's firewood
@@ -3382,7 +3415,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // ⭐ THE MILLER AND THE BAKER (D522, `food-chain.md §4`) — the smith's stint, one recipe over: to
         // the hut while it has work, a batch at a time up to a day's stint. `WhyTheBatchWaits` is the one
         // place the reasons not to live, read here, after every batch, and by the card.
-        if (villager.CanWork && job is not null && world.BatchFor(job.Kind) is Batch)
+        // (The herbalist's batch is theirs to choose, above: never this branch's.)
+        if (villager.CanWork && job is not null && job.Kind != JobKind.Herbalist && world.BatchFor(job.Kind) is Batch)
         {
             if (world.WhyTheBatchWaits(job) is string waits)
             {
@@ -5603,6 +5637,11 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
+        if (ArriveOnTheHerbalistsErrand(world, villager, onArrival))
+        {
+            return;
+        }
+
         if (ArriveToKeepTheHerd(world, villager, onArrival))
         {
             return;
@@ -7695,6 +7734,15 @@ public sealed partial class BehaviorSystem : ISimSystem
                     $" — {world.Clock}.");
                 return;
 
+            case VillagerState.GatheringHerbs:
+                FinishGatheringHerbs(world, villager);
+                return;
+
+            case VillagerState.TendingTheSick:
+                villager.TendingWhom = 0;
+                Decide(world, villager);
+                return;
+
             case VillagerState.Cutting:
                 // ⭐ A FORESTER'S HUT WORKS A TILE; A TREE STAND IS A SPOT YOU STAND ON.
                 // (`forests-and-gathering.md`, D86.) The stand yields forever, which is the
@@ -8209,6 +8257,7 @@ public sealed partial class BehaviorSystem : ISimSystem
                 {
                     // W6 piece 2: the fever ends when they get up (§6.1a).
                     villager.FeverDay = 0;
+                    villager.TendedBy = 0;
                     world.SayTheFeverHasBroken(villager);
                 }
 
@@ -8272,6 +8321,30 @@ public sealed partial class BehaviorSystem : ISimSystem
             || world.BatchFor(hut.Kind) is not Batch batch
             || world.WhyTheBatchWaits(hut) is not null)
         {
+            villager.BatchesThisStint = 0;
+            villager.State = VillagerState.TravelingHome;
+            return;
+        }
+
+        // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs off the hut's own shelf and the remedy back onto it — no store, no walk.
+        if (world.Batches.For(hut.Kind) is { KeptAtTheHut: true })
+        {
+            if (!hut.Store.TryTake(batch.Input, batch.InputPerBatch))
+            {
+                villager.BatchesThisStint = 0;
+                villager.State = VillagerState.TravelingHome;
+                return;
+            }
+
+            hut.Store.Receive(batch.Output, batch.OutputPerBatch);
+            world.Batched(batch.Output, batch.OutputPerBatch);
+            villager.BatchesThisStint++;
+            if (villager.BatchesThisStint < batch.PerStint && world.WhyTheBatchWaits(hut) is null)
+            {
+                villager.ActionTicksRemaining = world.BeginWork(villager, batch.Trade, batch.Ticks);
+                return;
+            }
+
             villager.BatchesThisStint = 0;
             villager.State = VillagerState.TravelingHome;
             return;

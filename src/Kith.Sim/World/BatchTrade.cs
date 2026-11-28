@@ -106,6 +106,14 @@ public sealed record BatchRow
     /// <summary>Whether its hands are asked for at all while food comes first (the tailor's are not; the carpenter's are).</summary>
     [JsonPropertyName("stands_down_in_famine")]
     public bool StandsDownInFamine { get; init; }
+
+    /// <summary>
+    /// ⭐ True when the input and the output are kept at the hut itself, in the workplace's own store, never a store building's
+    /// (W6 piece 2: the herbalist's herbs and remedies, <see cref="StoreKind.Hut"/>). The batch waits on the hut's own herbs and
+    /// puts what it makes on the hut's own shelf.
+    /// </summary>
+    [JsonPropertyName("kept_at_the_hut")]
+    public bool KeptAtTheHut { get; init; }
 }
 
 /// <summary>
@@ -150,6 +158,12 @@ public enum BatchHands
     /// with work (the tailor and the carpenter, D659, D678 — the smith's shape).
     /// </summary>
     ShortfallOverAYear = 1,
+
+    /// <summary>
+    /// Every seat of every standing hut, all year, work or none (W6 piece 2): the herbalist, whose making is the least of their
+    /// year — the tending and the gathering are not batches, and a fever does not wait for a shelf to empty.
+    /// </summary>
+    EverySeatAllYear = 2,
 }
 
 /// <summary>Where in the quota's order a batch trade's hands are taken (`batch-trade.md §4`).</summary>

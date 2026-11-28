@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955).** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ▶️ step 7, the view.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -380,11 +380,32 @@ Said once each autumn, **only when the village has weak people and a herbalist c
    a village to live long (`KnowledgeAtRiskTests`, two of `SkillTests`', `MarketShopTests`' kept market) take
    `ShippedConfig.EstablishedWithNoFever()`, and the band's save pose its fixture with fever off. Fever's own guards
    (`FeverTests`, 18 tests, 30 cases) pose it on.
-2. Herbs and remedy: the two goods, the batch row, the hut's shelf and limits.
-3. The hut and the herbalist: the row, learned at the first illness, the want of one, the year's order, a laborer between.
-4. Tending: the visit, who first, the halving, never dying; more than one hut.
-5. The skill row and *the old remedies*, written down (D954).
-6. The foretelling and the log lines; the card's sentence.
+2. ✅ **Built (D957).** Herbs and remedy: `Goods.Herbs` (18) and `Goods.Remedy` (19), not food, stored by a new
+   `StoreKind.Hut` — kept only in the workplace's own store, so nothing carries them off; known with the hut. The remedy on
+   W1's row with one new column, **`kept_at_the_hut`** (the input off the hut's own shelf, the output back onto it) and one new
+   hands rule, **`EverySeatAllYear`**. The shelf is the player's stock limits, which already count a workplace's store
+   (`herbs` 20, `remedy` 10 at the start).
+3. ✅ **Built (D957).** `BuildingKind.HerbalistsHut` (38), *herbalist's hut*, 2×2, one seat, the forager's ring;
+   `JobKind.Herbalist` (21), *herbalist*, hired in the tools band after the carpenter, never stood down. Learned at the first
+   illness (`WhyNotYet`, *"Nobody here has fallen ill yet — the herbs are learned at the first illness."*) with its moment,
+   *"The first illness"*. The herbalist's day (`BehaviorSystem.Herbalist.cs`): herbs (or a spare remedy) home to the shelf, a
+   remedy while there are herbs and room, herbs gathered spring to autumn in the ring, a laborer between. ⚠️ **Its own states,
+   not the forager's** — `WalkingToTheHerbs`, `GatheringHerbs`, `CarryingHerbs` — because `ErrandKind` reads a gathering state
+   as the forager's errand and would recall the herbalist home (the art lane's *"or a new state"*, A330). Measured in a test
+   village: an ill-placed hut's ring gives 1 herb a gather; ten herbs make five remedies in a stint and a half.
+4. ✅ **Built (D957).** Tending: `FetchingARemedy` → `WalkingToTheSick` → **`TendingTheSick`** (D956), a day at the bedside
+   through `BeginWork`; the patient's `TendedBy` set on arrival (never dies of it, the days left halved, the bed with them),
+   cleared when the fever breaks; the herbalist's `TendingWhom` fixed at departure, so two never go to one. Who first: the weak,
+   then the longest fevered, then the nearest, then by id. No remedy, no tending. The card: *"…Mabel is on the way."* /
+   *"Ada has a fever; Mabel has tended them, and they'll be up in four days."*; the log, *"Mabel Fern is tending Ada Fern."*;
+   the epitaph *"The herbalist was still on the road."* when one was. `SimWorld.IsTended(villager)` for the art lane's jar.
+5. ✅ **Built (D957).** Skill 21, *herbalism*; technique 11, ***the old remedies***, recordable (Joe, D954), worked out at
+   mastery, a new column `tended_days_left_percent` (25: a tended patient keeps a quarter of the days left, untaught half); the
+   great library's shelves 11 → 12. ⏸️ **The reading of call 9 put to Joe** (written like tempering; no five-years carrying).
+6. ✅ **Built (D957).** At autumn's turn (`SimWorld.ForetellTheFever`, derived, latched nowhere): *"Fever comes with the
+   winter. Here two are run down and one is old; a herbalist could see them through it."* (no herbalism yet: *"…and nobody
+   here knows the herbs."*), or *"The herbalist has no remedies for the two here who could die of it."*; nothing with remedies
+   enough or nobody weak. A notice in the Warning colour. The log's lines and the card's were built with steps 1 and 4.
 7. The view: the hut's row in `VillageMap.Roofs.cs` (thatch, a chimney, `YardKind.Herbalist`), its colour, the stock read, the
    bar, the card. ✅ **The pictures are in `main`** (A324–A327, `c66b9c3`, not pushed): found by the row names *herbalist's
    hut*, *herbs*, *remedy*, *herbalist*; `YardKind.Herbalist` and its garden already built (`VillageMap.Herbalist.cs`, probe

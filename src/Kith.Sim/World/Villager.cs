@@ -685,6 +685,15 @@ public sealed class Villager
     /// <summary>The year of the winter of their last fever (0, never) — one a person a winter. Saved when set; hashed sparsely.</summary>
     public int FeverYear { get; set; }
 
+    /// <summary>
+    /// ⭐ The herbalist who has tended this fever (their id; 0, nobody) — set when the herbalist reaches the bedside, cleared when
+    /// the fever breaks. A tended patient gets up in half the time left and never dies of it (§6.3). Saved when set; hashed.
+    /// </summary>
+    public int TendedBy { get; set; }
+
+    /// <summary>A herbalist's patient (their id; 0, nobody) — fixed when the herbalist sets off, so two never go to one. Saved; hashed.</summary>
+    public int TendingWhom { get; set; }
+
     /// <summary>Winters survived — the unit a hard life is measured in.</summary>
     public int WintersSurvived { get; set; }
 
@@ -1092,6 +1101,12 @@ public sealed class Villager
             VillagerState.WalkingToTheGrave => "walking to the grave of one of their own",
             VillagerState.AtTheGrave => "standing at the grave of one of their own",
             VillagerState.SickInBed => "ill in bed",
+            VillagerState.WalkingToTheHerbs => "walking out to gather herbs",
+            VillagerState.GatheringHerbs => "gathering herbs",
+            VillagerState.CarryingHerbs => "carrying herbs to the hut",
+            VillagerState.FetchingARemedy => "fetching a remedy",
+            VillagerState.WalkingToTheSick => "on the way to someone fevered",
+            VillagerState.TendingTheSick => "tending the sick",
             VillagerState.WalkingToTheRiver => "walking to the river for water",
             VillagerState.DrawingAtTheRiver => "drawing water at the river",
             VillagerState.WalkingOutToTend => $"walking out to tend the wheat at {where}",
@@ -1192,6 +1207,8 @@ public sealed class Villager
             ["sick_days"] = SickDays != 0 ? SickDays : null,
             ["fever_day"] = FeverDay != 0 ? FeverDay : null,
             ["fever_year"] = FeverYear != 0 ? FeverYear : null,
+            ["tended_by"] = TendedBy != 0 ? TendedBy : null,
+            ["tending_whom"] = TendingWhom != 0 ? TendingWhom : null,
             ["winters_survived"] = WintersSurvived,
             ["total_gathers"] = TotalGathers,
             ["gathers_this_season"] = GathersThisSeason,
@@ -1279,6 +1296,8 @@ public sealed class Villager
             SickDays = save.HasValue("sick_days") ? save.Int("sick_days") : 0,
             FeverDay = save.HasValue("fever_day") ? save.Int("fever_day") : 0,
             FeverYear = save.HasValue("fever_year") ? save.Int("fever_year") : 0,
+            TendedBy = save.HasValue("tended_by") ? save.Int("tended_by") : 0,
+            TendingWhom = save.HasValue("tending_whom") ? save.Int("tending_whom") : 0,
             WintersSurvived = save.Int("winters_survived"),
             TotalGathers = save.Int("total_gathers"),
             GathersThisSeason = save.Int("gathers_this_season"),

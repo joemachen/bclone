@@ -32,8 +32,46 @@ public sealed partial class SimWorld
         villager.FeverDay = 1;
         villager.FeverYear = Clock.Year;
         villager.SickDays = Config.FeverDays;
-        FirstIllnessTick ??= Tick;
+        LearnHerbalism(villager);
         Narrate($"{villager.FullName} has a fever. {Clock.SeasonAndYear()}.");
+    }
+
+    /// <summary>The herbalist's hut's refusal until the village's first illness (§6.3).</summary>
+    internal const string NobodyHasBeenIllYet = "Nobody here has fallen ill yet — the herbs are learned at the first illness.";
+
+    /// <summary>
+    /// ⭐ The first illness — piece 1's or a fever — teaches the herbalist's hut (Joe's call 5), as the first death teaches the
+    /// cemetery: remembered once, with its moment. Only while there is fever for it to answer (D955's ablation).
+    /// </summary>
+    internal void LearnHerbalism(Villager villager)
+    {
+        if (!Config.FeverOn || FirstIllnessTick is not null)
+        {
+            return;
+        }
+
+        FirstIllnessTick = Tick;
+        RaiseMoment(
+            "The first illness",
+            $"{villager.FullName} is the first to fall ill here. Someone who knows the herbs could see the village through its "
+                + "fevers — a herbalist's hut can be built now.");
+    }
+
+    /// <summary>
+    /// Herbs a gather brings in at <paramref name="hut"/> — <c>herbs_per_gather</c> at a ring of full woods, the forager's wooded
+    /// share of it, and never none while any wood stands in the ring (call 7: a hut with no woods near gathers nothing).
+    /// </summary>
+    public int HerbsAGatherAt(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        int ring = VillageEconomy.TilesInRing(hut.GatheringRadius);
+        if (ring <= 0)
+        {
+            return 0;
+        }
+
+        int share = WoodedShareAround(hut);
+        return share <= 0 ? 0 : Math.Max(1, Config.HerbsPerGather * share / (ring * ShareScale));
     }
 
     /// <summary>⛔ Whether fever may kill here yet (Joe's call 3): a full <c>fever_grace_years</c> since the village's first illness.</summary>
@@ -48,12 +86,142 @@ public sealed partial class SimWorld
     internal void SayTheFeverHasBroken(Villager villager) =>
         Narrate($"{villager.FullName}'s fever has broken. {Clock.SeasonAndYear()}.");
 
-    /// <summary>The card's sentence for a fever: <i>"Ada has a fever, four days in. Nobody has tended them yet."</i></summary>
+    /// <summary>
+    /// The card's sentence for a fever: <i>"Ada has a fever, four days in. Nobody has tended them yet."</i>; on the way, <i>"…
+    /// Mabel is on the way."</i>; tended, <i>"Ada has a fever; Mabel has tended them, and they'll be up in three days."</i>
+    /// </summary>
     private string FeverNoteFor(Villager villager)
     {
         string days = villager.FeverDay == 1 ? "a day" : $"{CountWord(villager.FeverDay)} days";
-        return $"{villager.Name} has a fever, {days} in. Nobody has tended them yet.";
+        string fever = $"{villager.Name} has a fever, {days} in.";
+        if (villager.TendedBy != 0)
+        {
+            int left = Math.Max(1, Config.FeverDays - villager.FeverDay + 1);
+            string who = FindVillager(villager.TendedBy)?.Name ?? "The herbalist";
+            return $"{villager.Name} has a fever; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
+        }
+
+        return HerbalistOnTheWayTo(villager) is Villager coming
+            ? $"{fever} {coming.Name} is on the way."
+            : $"{fever} Nobody has tended them yet.";
     }
+
+    /// <summary>The herbalist on the way to <paramref name="patient"/>, if one is.</summary>
+    private Villager? HerbalistOnTheWayTo(Villager patient)
+    {
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            if (Villagers[i] is { Alive: true } v && v.TendingWhom == patient.Id)
+            {
+                return v;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The share of a fever's days left a tended patient keeps — half, or what a known technique says (<i>the old remedies</i>,
+    /// 25, W6 piece 2 step 5).
+    /// </summary>
+    public int TendedDaysLeftPercent()
+    {
+        int percent = 50;
+        for (int id = 0; id < TechniquesCatalog.Count; id++)
+        {
+            if (TechniquesCatalog[id] is { TendedDaysLeftPercent: > 0 } row && KnowledgeStates[id] != KnowledgeState.Unknown)
+            {
+                percent = Math.Min(percent, row.TendedDaysLeftPercent);
+            }
+        }
+
+        return percent;
+    }
+
+    /// <summary>⭐ Whether someone fevered has been tended — the art lane's read for the remedy jar beside the face (A331).</summary>
+    public bool IsTended(Villager villager)
+    {
+        ArgumentNullException.ThrowIfNull(villager);
+        return villager.Alive && villager.FeverDay > 0 && villager.TendedBy != 0;
+    }
+
+    /// <summary>
+    /// ⭐ FORETOLD AT AUTUMN'S TURN (§6.1b; Joe's call 4): said once, only when the village has weak people and a herbalist could not
+    /// see them all through — none standing and kept, or not remedies enough on the shelves for the weak. Derived each autumn,
+    /// latched nowhere.
+    /// </summary>
+    internal void ForetellTheFever()
+    {
+        int runDown = 0, old = 0, small = 0;
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (!v.Alive)
+            {
+                continue;
+            }
+
+            if (IsRunDown(v))
+            {
+                runDown++;
+            }
+            else if (v.LifeStage == LifeStage.Elder)
+            {
+                old++;
+            }
+            else if (v.AgeYears < Config.FeverYoungAge)
+            {
+                small++;
+            }
+        }
+
+        int weak = runDown + old + small;
+        if (weak == 0)
+        {
+            return;
+        }
+
+        int herbalists = 0, remedies = 0;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Herbalist, IsSite: false, Closed: false } hut)
+            {
+                herbalists += hut.WorkerIds.Count;
+                remedies += hut.Store[Goods.Remedy];
+            }
+        }
+
+        string body;
+        if (herbalists == 0)
+        {
+            var parts = new List<string>();
+            if (runDown > 0) { parts.Add($"{Spelled(runDown)} {(runDown == 1 ? "is" : "are")} run down"); }
+            if (old > 0) { parts.Add($"{Spelled(old)} {(old == 1 ? "is" : "are")} old"); }
+            if (small > 0) { parts.Add($"{Spelled(small)} {(small == 1 ? "is" : "are")} small"); }
+            string who = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
+            body = FirstIllnessTick is null
+                ? $"Fever comes with the winter. Here {who}, and nobody here knows the herbs."
+                : $"Fever comes with the winter. Here {who}; a herbalist could see them through it.";
+        }
+        else if (remedies < weak)
+        {
+            string r = remedies == 0 ? "no remedies" : remedies == 1 ? "one remedy" : $"{CountWord(remedies)} remedies";
+            body = $"Fever comes with the winter. The {(herbalists == 1 ? "herbalist has" : "herbalists have")} {r} for the "
+                + $"{Spelled(weak)} here who could die of it.";
+        }
+        else
+        {
+            return;
+        }
+
+        RaiseMoment("Fever comes with the winter", body, stops: false, LogCategory.Warning);
+    }
+
+    private static string Spelled(int n) => n == 1 ? "one" : CountWord(n);
+
+    /// <summary><i>"Mabel Fern is tending Ada Fern."</i></summary>
+    internal void SayTheyAreTended(Villager herbalist, Villager patient) =>
+        Narrate($"{herbalist.FullName} is tending {patient.FullName}. {Clock.SeasonAndYear()}.");
 
     /// <summary>
     /// ⭐ The epitaph (§6.1): who they were and that nobody came — <i>"Mabel Fern died of fever at 68, Winter, Year 12, in bed.
@@ -66,6 +234,7 @@ public sealed partial class SimWorld
         string why = IsRunDown(villager)
             ? $" They had eaten nothing but {FoodGroups.Word(villager.PlainOn)} for {YearsWord(villager.PlainSeasons)}."
             : villager.LifeStage == LifeStage.Elder ? " They were old and frail." : string.Empty;
-        return $"{villager.FullName} died of fever at {villager.AgeYears}, {Clock}, {where}.{why} Nobody tended them.";
+        string nobody = HerbalistOnTheWayTo(villager) is not null ? " The herbalist was still on the road." : " Nobody tended them.";
+        return $"{villager.FullName} died of fever at {villager.AgeYears}, {Clock}, {where}.{why}{nobody}";
     }
 }

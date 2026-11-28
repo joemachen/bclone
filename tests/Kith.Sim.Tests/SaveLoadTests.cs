@@ -401,7 +401,7 @@ public sealed class SaveLoadTests : IDisposable
             "AteThisSeason", "MealsThisSeason", "PlainSeasons", "PlainOn", "SickDays",
 
             // Fever (W6 piece 2) — saved only when set (`FeverTests.TheFeverFieldsAreSaved`).
-            "FeverDay", "FeverYear",
+            "FeverDay", "FeverYear", "TendedBy", "TendingWhom",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
 

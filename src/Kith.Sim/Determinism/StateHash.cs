@@ -1585,6 +1585,8 @@ public static class StateHash
         hash = MixSparse(hash, 38u, villager.SickDays);
         hash = MixSparse(hash, 39u, villager.FeverDay);
         hash = MixSparse(hash, 40u, villager.FeverYear);
+        hash = MixSparse(hash, 41u, villager.TendedBy);
+        hash = MixSparse(hash, 42u, villager.TendingWhom);
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

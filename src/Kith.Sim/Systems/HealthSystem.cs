@@ -36,6 +36,12 @@ public sealed class HealthSystem : ISimSystem
         if (world.Tick % ((ulong)config.TicksPerDay * (ulong)config.DaysPerSeason) == 0UL)
         {
             ReadTheSeason(world, config);
+
+            // ⭐ W6 piece 2 (`health.md §6.1b`, gate item 6): fever foretold at autumn's turn, a season ahead of it.
+            if (config.FeverOn && world.Clock.Season == Season.Fall)
+            {
+                world.ForetellTheFever();
+            }
         }
 
         FallIll(world, config);
@@ -77,6 +83,7 @@ public sealed class HealthSystem : ISimSystem
                 // ⭐ The fever runs its days and breaks, in bed or not (D955): a child, or anyone who never reached their bed,
                 // is not left fevered — and drawing at the crisis — for ever. A bed still running ends within the day.
                 villager.FeverDay = 0;
+                villager.TendedBy = 0;
                 if (villager.State != VillagerState.SickInBed)
                 {
                     villager.SickDays = 0;
@@ -86,7 +93,8 @@ public sealed class HealthSystem : ISimSystem
                 continue;
             }
 
-            if (villager.FeverDay >= config.FeverCrisisDay && world.IsWeakAgainstFever(villager) && world.FeverCanKill
+            // ⭐ A tended patient never dies of it (§6.3).
+            if (villager.FeverDay >= config.FeverCrisisDay && villager.TendedBy == 0 && world.IsWeakAgainstFever(villager) && world.FeverCanKill
                 && world.Rng.NextInt(0, config.FeverKillOneIn) == 0)
             {
                 MortalitySystem.Kill(world, villager, CauseOfDeath.Fever, world.FeverEpitaph(villager));

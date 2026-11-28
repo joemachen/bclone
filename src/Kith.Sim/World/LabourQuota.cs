@@ -1853,6 +1853,12 @@ public readonly record struct LabourQuota
 
         // No hut, or a hut with nothing to do, is no seats — and so nobody (one branch, not two: D661's red-check found an
         // early return the cap below already did the work of).
+        // ⭐ The herbalist (W6 piece 2): every seat of every standing hut, all year.
+        if (row.Hands == BatchHands.EverySeatAllYear)
+        {
+            return StandingSeats(world, row.Trade);
+        }
+
         int seats = BatchSeatsWanted(world, row.Trade);
         if (row.Hands == BatchHands.EverySeatWithWork)
         {
@@ -1984,6 +1990,22 @@ public readonly record struct LabourQuota
         }
 
         return wanted;
+    }
+
+    /// <summary>Every seat of every standing, open workplace of <paramref name="trade"/>, work or none.</summary>
+    private static int StandingSeats(SimWorld world, JobKind trade)
+    {
+        int seats = 0;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace workplace = world.Workplaces[i];
+            if (workplace.Kind == trade && !workplace.IsSite && !workplace.Closed)
+            {
+                seats += workplace.Places;
+            }
+        }
+
+        return seats;
     }
 
     private static int BatchSeatsWanted(SimWorld world, JobKind trade)

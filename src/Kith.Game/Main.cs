@@ -1610,9 +1610,11 @@ public partial class Main : Control
         (bool quarry, bool mine, bool smithy, bool mill, bool bakery, bool trade, bool tailor, bool workshop) =
             (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown);
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
+        bool herbalist = _herbalistsHutKnown;
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
+        _herbalistsHutKnown = true;
         RefreshTheStrip();
 
         float table = _professionsTable.GetCombinedMinimumSize().Y;
@@ -1622,6 +1624,7 @@ public partial class Main : Control
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
+        _herbalistsHutKnown = herbalist;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
         float foundingRows = _professionsTable.GetCombinedMinimumSize().Y;
@@ -2255,6 +2258,7 @@ public partial class Main : Control
     private Button? _schoolButton;
     private Button? _breweryButton;
     private Button? _tavernButton;
+    private Button? _herbalistsHutButton;
     private Button? _marketStallButton;
 
     // ⭐ The cemeteries (W4, `cemetery.md §5`): three buttons, learned together at the first death; the small one is the gift.
@@ -2433,6 +2437,10 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Brewery, JobKind.Brewer, _breweryButton, ref _breweryKnown, ref _breweryTried);
         RefreshALearnedButton(world, BuildingKind.Tavern, JobKind.TavernKeeper, _tavernButton, ref _tavernKnown, ref _tavernTried);
 
+        // ⭐ The herbalist's hut, learned at the village's first illness (W6 piece 2, `health.md §6.3`) — lit until marked.
+        RefreshALearnedButton(world, BuildingKind.HerbalistsHut, JobKind.Herbalist, _herbalistsHutButton, ref _herbalistsHutKnown,
+            ref _herbalistsHutTried);
+
         // ⭐ The market stall, learned by the long walk (W14, `market-stand.md §5.4`) — lit until the first is marked. No trade:
         // the marketer already works at the market, so only a stall's own site marks it tried.
         RefreshALearnedButton(world, BuildingKind.MarketStall, null, _marketStallButton, ref _marketStallKnown, ref _marketStallTried);
@@ -2503,6 +2511,8 @@ public partial class Main : Control
     private bool _breweryTried;
     private bool _tavernKnown;
     private bool _tavernTried;
+    private bool _herbalistsHutKnown;
+    private bool _herbalistsHutTried;
     private bool _marketStallKnown;
     private bool _marketStallTried;
     private bool _bridgeKnown;
@@ -8095,6 +8105,10 @@ public partial class Main : Control
             {
                 _tavernButton = button;
             }
+            else if (kind == BuildingKind.HerbalistsHut)
+            {
+                _herbalistsHutButton = button;
+            }
             else if (kind == BuildingKind.MarketStall)
             {
                 _marketStallButton = button;
@@ -8346,6 +8360,9 @@ public partial class Main : Control
             // ⭐ The tavern with the hall (W3): where the village spends an evening — a civic building, not a trade's.
             BuildingKind.Tavern => BuildCategory.Civic,
 
+            // ⭐ The herbalist's hut with the hall (W6 piece 2): the village's care for its sick, as the cemetery is its memory.
+            BuildingKind.HerbalistsHut => BuildCategory.Civic,
+
             // ⭐ The cemeteries with the hall (W4, `cemetery.md §5.2`): the village's memory, not a trade's building.
             BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge => BuildCategory.Civic,
 
@@ -8458,6 +8475,9 @@ public partial class Main : Control
         // ⛔ The brewery's and the tavern's arms (W3) — without them `_ => true` offers both at the founding.
         BuildingKind.Brewery => _breweryKnown,
         BuildingKind.Tavern => _tavernKnown,
+
+        // ⛔ The herbalist's hut's arm (W6 piece 2) — without it `_ => true` offers it at the founding.
+        BuildingKind.HerbalistsHut => _herbalistsHutKnown,
 
         // ⛔ The market stall's arm (W14) — without it `_ => true` offers a stall at the founding.
         BuildingKind.MarketStall => _marketStallKnown,

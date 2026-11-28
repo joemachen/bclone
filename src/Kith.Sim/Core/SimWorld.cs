@@ -2164,7 +2164,7 @@ public sealed partial class SimWorld : IObstacles
         {
             Villager villager = Villagers[i];
             if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm
-                or VillagerState.CarryingAle)
+                or VillagerState.CarryingAle or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick)
             {
                 held += villager.Carried[goods];
             }
@@ -4214,6 +4214,9 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE CEMETERIES (W4, `cemetery.md §5.1`; D395, Joe's): learned at the village's first death — a leaver is not one.
         _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,
 
+        // ⭐ THE HERBALIST'S HUT IS LEARNED AT THE FIRST ILLNESS (W6 piece 2, `health.md §6.3`; Joe's call 5).
+        BuildingKind.HerbalistsHut when FirstIllnessTick is null => NobodyHasBeenIllYet,
+
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
     };
@@ -4280,9 +4283,15 @@ public sealed partial class SimWorld : IObstacles
         }
 
         // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
-        // tailor's, the carpenter's and a modder's.
+        // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
+        // the herbalist's herbs as well as the remedy.
         foreach (BatchRow row in Batches.Rows)
         {
+            if (row.KeptAtTheHut && row.Input == goods && JobsCatalog.WorksAt(row.Trade) is BuildingKind gatheredAt)
+            {
+                return known(gatheredAt);
+            }
+
             if (BatchFor(row.Trade) is Batch batch && batch.Output == goods
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
@@ -4594,6 +4603,15 @@ public sealed partial class SimWorld : IObstacles
         {
             return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)} "
                 + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output)} stored.";
+        }
+
+        // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs on the hut's own shelf, never a store's.
+        if (Batches.For(at.Kind) is { KeptAtTheHut: true })
+        {
+            return at.Store[batch.Input] >= batch.InputPerBatch
+                ? null
+                : $"{nothing} — {at.Name} holds {at.Store[batch.Input]} {GoodsCatalog.NameOf(batch.Input)}, and {batch.OneOf} takes "
+                    + $"{batch.InputPerBatch}.";
         }
 
         // ⭐ THE ROW'S OWN STOP (`batch-trade.md §3`, W1) — each a named demand rule, read in the order they always were.
