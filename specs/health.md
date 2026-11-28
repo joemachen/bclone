@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ⏸️ call 16 Joe's (who carries the remedy), and 14–15, before his play.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ⏸️ call 17 Joe's (what piece 2 promises), and 14–15, before his play.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -215,7 +215,7 @@ wheat). *"Ate fish — she had had none this season."* ⛔ Never a hidden score 
 fetch together (D523). **Built at the latest with the first food whose nutrition differs from its group's** (Phase 7's variety,
 or the cook's hot meal, whichever comes first); today it would change almost nothing (§4.2) and move every golden.
 
-## 6. Piece 2 — fever, herbs and the herbalist — 📏 MEASURED (D952), ✅ CALLS 1–12 ANSWERED (D954) AND 13 (D960), 🔨 BUILT TO STEP 8 (D955–D960), ⏸️ CALLS 14–16 JOE'S
+## 6. Piece 2 — fever, herbs and the herbalist — 📏 MEASURED (D952), ✅ CALLS 1–12 ANSWERED (D954), 13 (D960) AND 16 (D961), 🔨 BUILT TO STEP 8 (D955–D961), ⏸️ CALLS 14, 15 AND 17 JOE'S
 
 **Shipped together, because the fever may kill and §0.1 admits a pressure only with its answer.** Every number below was
 measured before it was typed (§6.0); the calls in §6.9 are his before any code.
@@ -341,6 +341,26 @@ Said once each autumn, **only when the village has weak people and a herbalist c
 - **Tending is a visit** (call 6): the herbalist takes one remedy from the shelf, walks to the sick person's home, sits with them
   **a day**, and goes on to the next or home. The patient is tended from the herbalist's arrival. **Who first:** the weak before
   the well, then the soonest to their crisis, then the nearest. With no remedy on the shelf there is no tending.
+- ⭐ **A remedy fetched from home (Joe's call 16(a), D961 — *"Yes, (a)"*).** When someone lies fevered and untended, **a well grown-up
+  of their household** — adult or elder, not fevered or ill, not the herbalist — **walks to the nearest herbalist's hut with a
+  remedy on its shelf, takes one, and brings it home**: the patient is tended from the moment it is given, exactly as a
+  herbalist's visit tends (up in what `TendedDaysLeftPercent` leaves, never dying of it). It is the household's errand, the
+  emergency restock's shape and place (above work, below eating and warmth), and it wakes a sleeper and breaks off a job: a fever
+  is the most urgent thing in a house. **One on the way a patient, whoever claims them first** — the herbalist or a housemate
+  (`TendingWhom` is the claim; a fetch broken off by the cold gives it up at once). (Tried and taken out, §6.7c: *whoever is
+  nearer goes* — a free herbalist overtaking a housemate still on the way to the hut. It compared one patient's walk and not the
+  herbalist's queue, and measured no better anywhere — a big village's dead 4 → 11.) **The household's emergency restock leaves a fetcher be** — the remedy first, the larder asked again at home; their own warmth still comes before both (a restock that took the fetcher half-way dropped the claim, and the herbalist went instead). **The herbalist's own round is
+  unchanged** — whoever nobody has gone for, the weak first — so a household with nobody to send is still visited, and the
+  fetch only adds legs: it can never leave a patient worse off than D960. (Built first as *"the herbalist leaves a household with
+  someone to send"*; its golden village, homes five days from the hut, then tended nobody — a ten-day round trip outlasts a
+  ten-day fever — so it went.)
+  - Its words: *walking to the herbalist's for a remedy* / *bringing a remedy home*; the log, *"Tom Fern walked to the herbalist's
+    for a remedy for Ada Fern."* and *"Tom Fern brought Ada Fern a remedy from the herbalist's."*; the patient's card, *"Tom has
+    gone to the herbalist's for a remedy."*; an epitaph, *"Tom was still on the road with a remedy."*
+  - ⛔ **A remedy is never stranded.** One in hand reaches the patient; one nobody needs by the time it is home (the fever broken,
+    the patient dead, or tended meanwhile) is carried back to the hut's shelf. **A remedy in arms at a door is never put in a
+    larder** (D959's trap): `UnloadAtHome` leaves it in hand, and the errand takes it on — home to a patient, or back to a shelf.
+  - No fetch with nothing on any shelf (the autumn warning's case), and none with fever off.
 - **More than one hut**: each its own herbalist and shelf; a patient goes to the nearest herbalist free. The card says how far
   the homes are: *"Four homes are more than three days' walk from here; fever turns dangerous on its fifth day."* (D843's trap: a
   reach wants its count on the card.)
@@ -490,6 +510,31 @@ Arms marked *scratch* were prototypes in a copy of the code outside the repo, me
 
 **⏸️ Joe's call 16 (§6.9).**
 
+### 6.7c 📏 Measured after call 16(a) (D961) — the fetch built: it helps a big village and a forage valley, not a small one
+
+The same saves, valleys and split as §6.7b; the herbalist hired by the village; the fetch as §6.3 builds it.
+
+| | under 50 — dead / cases / tended · alive (434) · starved | 50 or more — dead | valleys — dead · alive (96) |
+|---|---|---|---|
+| no herbalist | 12 / 147 / 0 · 538 · 5 | 9 | 206 · 115 |
+| the herbalist and the winter wait (D960) | 14 / 122 / 39 · 508 · 10 | 5 | 156 · 133 |
+| ⭐ **+ a remedy fetched from home (built)** | **13** / 121 / **50** · 515 · 11 | **4** | **131** · **151** |
+| + *tried and taken out:* whoever is nearer goes | 14 / 119 / 52 · 517 · 11 | 11 | 132 · 137 |
+| *(§6.7b's ceiling of the fetch, for scale)* | 6 / 127 / 87 · 511 · 13 | 2 | 93 · 167 |
+
+- ⭐ **It answers a forage valley** (206 → 131 dead over thirty years, 115 → 151 alive) **and a big village** (9 → 4), and it
+  tends more everywhere (39 → 50 of about 120 in the small villages).
+- ⛔ **A small village is unchanged** — 12, 14, 13 are noise — and still ends with fewer alive than with no herbalist (515
+  against 538): fever there kills about one person a village every twelve winters, and the herbalist's seat costs more through food.
+- **Short of its ceiling** because the real fetch walks: a round trip of 5–10 days against a danger from day 5, a fetcher's
+  own rest and warmth first, the shelf sometimes empty when they get there; and in 14% of the untended time the village had not
+  hired a herbalist at all (call 15's food-first hiring).
+- **Found and fixed on the way:** a remedy in arms at a door went into the larder — the herbalist's too, since D957 (D959's trap,
+  now closed: the fever golden's move at D961 is that alone, by ablation); a fetch broken off by the household's emergency restock
+  left its claim behind and blocked the patient for everyone.
+
+**⏸️ Joe's call 17 (§6.9).**
+
 ### 6.8 Acceptance (piece 2's Definition of Done)
 
 - Spec current; every step's tests written first and red-checked.
@@ -556,7 +601,17 @@ eleven as recommended; **call 9 his: the old remedies is written down** (§6.4).
     over-promises to a small village and wants rewording. (c) **The gentler fever** (13(b)) with either: half the deaths
     everywhere, no build. **Recommended: (a)** — the only one where the building visibly answers what it is built for, and it
     reads: *"Tom Fern walked to the herbalist's for a remedy for Ada."* Call 15 stands either way: in a village of ten the
-    herbalist costs more, through food, than fever takes.
+    herbalist costs more, through food, than fever takes. ✅ **Joe: *"Yes, (a)"* (D961, 2026-11-28) — built, §6.3; measured, §6.7c.**
+
+**⏸️ One more, from measuring 16(a) (D961, §6.7c):**
+
+17. **What piece 2 promises.** §6.8 asks that *"with one herbalist, nearly nobody dies in a village under 50"*. No version measured
+    meets it — fever is already rare there, and the herbalist's hand costs more than it saves. What holds: **a forage village
+    loses a third fewer to fever, a big village about half, and every village tends more.** (a) **Reword §6.8 to what holds, and
+    the autumn warning to match** — said to a village that is run down or big, not to every village with a weak elder — then your
+    play. (b) Keep the promise and keep tuning (a gentler fever, call 13(b), is the one lever left that moves a small village:
+    12 → 6). **Recommended: (a).** The herbalist becomes the building a growing or a hungry village wants, which is the planning
+    choice call 15 already accepts.
 
 ## 7. Piece 3 — the infirmary (later; its own spec section when piece 2 is played)
 

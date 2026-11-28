@@ -375,12 +375,15 @@ public sealed class HerbalistTests
     {
         (SimLoop loop, Workplace hut, Villager herbalist) = Kept(1, Config with { FeverStartRunDownOneIn = 0, FeverStartWeakOneIn = 0, FeverStartWellOneIn = 0, FeverPassWeakOneIn = 0, FeverPassWellOneIn = 0 });
         SimWorld world = loop.World;
-        Villager[] others = world.Villagers.Where(x => x.Alive && x.Id != herbalist.Id).ToArray();
-        Villager well = others[0], weak = others[1];
+        // Nobody to send for any of them (call 16(a), D961): the herbalist's own housemate, and a household fevered through.
+        Villager well = world.Villagers.First(x => x.Alive && x.Id != herbalist.Id && x.HouseholdId == herbalist.HouseholdId);
+        Villager weak = world.Villagers.First(x => x.Alive && x.HouseholdId != herbalist.HouseholdId);
+        Villager mate = world.Villagers.First(x => x.Alive && x.HouseholdId == weak.HouseholdId && x.Id != weak.Id);
         weak.PlainSeasons = 12;
         weak.PlainOn = FoodGroup.Forage;
         world.GiveAFever(well);
         world.GiveAFever(weak);
+        world.GiveAFever(mate);
 
         // Up to nine days: their home is twenty ticks' walk from the hut, by the road round the woods.
         for (int d = 0; d < 9 && weak.TendedBy == 0; d++)
@@ -390,8 +393,210 @@ public sealed class HerbalistTests
 
         Assert.Equal(herbalist.Id, weak.TendedBy);
         Assert.Equal(0, well.TendedBy);
+        Assert.Equal(0, mate.TendedBy);
         Assert.Equal(0, hut.Store[Goods.Remedy]);
         Assert.EndsWith("Nobody has tended them yet.", world.HealthNoteFor(well), StringComparison.Ordinal);
+    }
+
+    // ---------------------------------------------------------------
+    //  Call 16(a) — a remedy fetched from home (D961)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// The fetch's village: no fever starts on its own, and a long one — the fixture's homes are twenty ticks from its hut, five
+    /// days each way, so a ten-day fever breaks before a remedy is home.
+    /// </summary>
+    private static SimConfig LongFever => NoFeverStarts(Config) with { FeverDays = 40 };
+
+    /// <summary>
+    /// The herbalist out of it — fevered themselves, on the way to bed — so the one who goes is a housemate (in this fixture a free
+    /// herbalist is always nearer, and overtakes: whoever is nearer goes).
+    /// </summary>
+    private static void BusyTheHerbalist(SimWorld world, Villager herbalist) => world.GiveAFever(herbalist);
+
+    /// <summary>A household other than the herbalist's with two living grown-ups: one to fall ill, one to fetch.</summary>
+    private static (Villager Patient, Villager Housemate) APair(SimWorld world, Villager herbalist)
+    {
+        Household home = world.Households.First(h => h.Id != herbalist.HouseholdId
+            && h.MemberIds.Count(id => world.FindVillager(id) is { Alive: true, CanWork: true }) >= 2);
+        Villager[] grown = home.MemberIds.Select(id => world.FindVillager(id)!).Where(v => v.Alive && v.CanWork).ToArray();
+        return (grown[0], grown[1]);
+    }
+
+    /// <summary>Steps until <paramref name="done"/> or <paramref name="days"/> run out; the states <paramref name="watched"/> passed through.</summary>
+    private static HashSet<VillagerState> StepUntil(SimLoop loop, Func<bool> done, int days, Villager watched)
+    {
+        var seen = new HashSet<VillagerState>();
+        for (int t = 0; t < loop.World.Config.TicksPerDay * days && !done(); t++)
+        {
+            loop.StepOnce();
+            seen.Add(watched.State);
+        }
+
+        return seen;
+    }
+
+    /// <summary>
+    /// ⭐ A well housemate walks to the hut for a remedy and brings it home: the patient is tended by them, nothing left in a hand
+    /// or a larder (Joe's call 16(a), D961: <i>"Yes, (a)"</i>) — the herbalist meanwhile
+    /// fevered themselves.
+    /// </summary>
+    [Fact]
+    public void AWellHousemateFetchesARemedyFromTheHut()
+    {
+        (SimLoop loop, Workplace hut, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        BusyTheHerbalist(world, herbalist);
+        world.GiveAFever(ada);
+        HashSet<VillagerState> walked = StepUntil(loop, () => ada.TendedBy != 0, 16, tom);
+        Assert.Equal(tom.Id, ada.TendedBy);
+        Assert.Contains(VillagerState.FetchingARemedyForHome, walked);
+        Assert.Contains(VillagerState.BringingARemedyHome, walked);
+        Assert.True(hut.Store[Goods.Remedy] <= 2, $"{hut.Store[Goods.Remedy]} on the shelf: no remedy taken");
+        Assert.Equal(0, tom.Carried[Goods.Remedy]);
+        Assert.Equal(0, world.HouseholdOf(tom).Stockpile[Goods.Remedy]);
+    }
+
+    /// <summary>With nothing on any shelf nobody sets out — the errand waits for a remedy to fetch.</summary>
+    [Fact]
+    public void NobodyFetchesFromAnEmptyShelf()
+    {
+        (SimLoop loop, _, Villager herbalist) = Kept(0, LongFever);
+        SimWorld world = loop.World;
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        world.GiveAFever(ada);
+        HashSet<VillagerState> walked = StepUntil(loop, () => false, 2, tom);
+        Assert.DoesNotContain(VillagerState.FetchingARemedyForHome, walked);
+        Assert.Equal(0, ada.TendedBy);
+    }
+
+    /// <summary>
+    /// ⭐ The herbalist still visits a household with nobody to send — its grown-ups all fevered — one, then the next (call 16(a)).
+    /// </summary>
+    [Fact]
+    public void TheHerbalistVisitsThoseWithNobodyToSend()
+    {
+        (SimLoop loop, _, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        world.GiveAFever(ada);
+        world.GiveAFever(tom);
+        // The first, then on to the second (the fixture's winter is cold enough that a long walk can kill the herbalist after).
+        StepUntil(loop, () => ada.TendedBy != 0 || tom.TendedBy != 0, 16, herbalist);
+        Villager first = ada.TendedBy != 0 ? ada : tom, second = first == ada ? tom : ada;
+        Assert.Equal(herbalist.Id, first.TendedBy);
+        StepUntil(loop, () => herbalist.TendingWhom == second.Id, 12, herbalist);
+        Assert.Equal(second.Id, herbalist.TendingWhom);
+    }
+
+    /// <summary>
+    /// ⛔ A remedy nobody needs by the time it is home goes back on the hut's shelf — never into a larder (D959's trap).
+    /// </summary>
+    [Fact]
+    public void ARemedyNobodyNeedsGoesBackToTheShelf()
+    {
+        (SimLoop loop, Workplace hut, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        (_, Villager tom) = APair(world, herbalist);
+        Assert.True(hut.Store.TryTake(Goods.Remedy, 1));
+        tom.Carried.Receive(Goods.Remedy, 1);
+        StepUntil(loop, () => hut.Store[Goods.Remedy] == 3, 10, tom);
+        Assert.Equal(3, hut.Store[Goods.Remedy]);
+        Assert.Equal(0, tom.Carried[Goods.Remedy]);
+        Assert.Equal(0, world.HouseholdOf(tom).Stockpile[Goods.Remedy]);
+    }
+
+    /// <summary>The log and the card say who went: <i>"Tom Fern walked to the herbalist's for a remedy for Ada Fern."</i></summary>
+    [Fact]
+    public void TheFetchIsSaid()
+    {
+        var log = new InMemoryLogSink();
+        SimLoop loop = SimFactory.CreatePhase0(LongFever, log);
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        hut.Store.Receive(Goods.Remedy, 3);
+        At(world, 7);
+        world.FirstIllnessTick = world.Tick - (ulong)world.Config.TicksPerYear;
+        Villager herbalist = world.Villagers.Single(x => x.WorkplaceId == hut.Id);
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        BusyTheHerbalist(world, herbalist);
+        world.GiveAFever(ada);
+        StepUntil(loop, () => tom.State == VillagerState.FetchingARemedyForHome, 1, tom);
+        Assert.EndsWith($"{tom.Name} has gone to the herbalist's for a remedy.", world.HealthNoteFor(ada), StringComparison.Ordinal);
+        StepUntil(loop, () => ada.TendedBy != 0, 16, tom);
+        string all = string.Join("\n", log.Entries.Select(e => e.Message));
+        Assert.Contains($"{tom.FullName} walked to the herbalist's for a remedy for {ada.FullName}.", all, StringComparison.Ordinal);
+        Assert.Contains($"{tom.FullName} brought {ada.FullName} a remedy from the herbalist's.", all, StringComparison.Ordinal);
+    }
+
+    /// <summary>⛔ A remedy in arms at a door is never put in a larder (D959's trap): it stays in hand, for the errand to take on.</summary>
+    [Fact]
+    public void ARemedyAtADoorIsNeverPutInTheLarder()
+    {
+        (SimLoop loop, _, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        (_, Villager tom) = APair(world, herbalist);
+        tom.Carried.Receive(Goods.Remedy, 1);
+        BehaviorSystem.UnloadAtHomeForTest(world, tom);
+        Assert.Equal(1, tom.Carried[Goods.Remedy]);
+        Assert.Equal(0, world.HouseholdOf(tom).Stockpile[Goods.Remedy]);
+    }
+
+    /// <summary>
+    /// A fetch broken off gives up its claim, so it is asked again — a stale claim would leave the patient to nobody, the
+    /// fetcher's own included.
+    /// </summary>
+    [Fact]
+    public void AFetchBrokenOffIsAskedAgain()
+    {
+        (SimLoop loop, _, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        BusyTheHerbalist(world, herbalist);
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        world.GiveAFever(ada);
+        tom.TendingWhom = ada.Id;
+        tom.State = VillagerState.Resting;
+        StepUntil(loop, () => tom.State == VillagerState.FetchingARemedyForHome, 2, tom);
+        Assert.Equal(VillagerState.FetchingARemedyForHome, tom.State);
+        Assert.Equal(ada.Id, tom.TendingWhom);
+    }
+
+    /// <summary>A remedy on its way home counts against the remedy limit, as the shelf does (`HeldAgainstItsLimit`).</summary>
+    [Fact]
+    public void ARemedyOnItsWayHomeCountsAgainstTheLimit()
+    {
+        (SimLoop loop, Workplace hut, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        (_, Villager tom) = APair(world, herbalist);
+        Assert.True(hut.Store.TryTake(Goods.Remedy, 1));
+        tom.Carried.Receive(Goods.Remedy, 1);
+        tom.State = VillagerState.BringingARemedyHome;
+        Assert.Equal(3, world.HeldAgainstItsLimit(Goods.Remedy));
+    }
+
+    /// <summary>The posed village that fetches: the herbalist at their own housemate's bedside, a housemate sent for another's.</summary>
+    private static (ulong Hash, int TendedByTom) TheFetchGoldensVillage()
+    {
+        (SimLoop loop, _, Villager herbalist) = Kept(3, LongFever);
+        SimWorld world = loop.World;
+        BusyTheHerbalist(world, herbalist);
+        (Villager ada, Villager tom) = APair(world, herbalist);
+        world.GiveAFever(ada);
+        StepDays(loop, 16);
+        return (Kith.Sim.Determinism.StateHash.Compute(world), ada.TendedBy == tom.Id ? 1 : 0);
+    }
+
+    private const ulong FetchGoldenHash = 5599661790045561756UL; // taken at D961: the posed village, a remedy fetched from home
+
+    /// <summary>⭐ A golden that reaches a remedy fetched from home (call 16(a), D961) — the fever golden's herbalist always claims first.</summary>
+    [Fact]
+    public void TheGoldenThatSeesARemedyFetched()
+    {
+        var run = TheFetchGoldensVillage();
+        Assert.Equal(1, run.TendedByTom);
+        Assert.Equal(run, TheFetchGoldensVillage());
+        Assert.Equal(FetchGoldenHash, run.Hash);
     }
 
     /// <summary>The card says who tended them and when they will be up; and someone on the way says so.</summary>
@@ -403,7 +608,12 @@ public sealed class HerbalistTests
         Villager[] v = world.Villagers.Where(x => x.Alive).ToArray();
         world.GiveAFever(v[0]);
         v[1].TendingWhom = v[0].Id;
+        Assert.EndsWith($"{v[1].Name} has gone to the herbalist's for a remedy.", world.HealthNoteFor(v[0]), StringComparison.Ordinal);
+        Assert.EndsWith($" {v[1].Name} was still on the road with a remedy.", world.FeverEpitaph(v[0]), StringComparison.Ordinal);
+        world.FirstIllnessTick ??= 0UL;
+        v[1].WorkplaceId = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut).Id;
         Assert.EndsWith($"{v[1].Name} is on the way.", world.HealthNoteFor(v[0]), StringComparison.Ordinal);
+        Assert.EndsWith(" The herbalist was still on the road.", world.FeverEpitaph(v[0]), StringComparison.Ordinal);
         v[0].TendedBy = v[1].Id;
         v[0].FeverDay = 7;
         Assert.Equal($"{v[0].Name} has a fever; {v[1].Name} has tended them, and they'll be up in four days.", world.HealthNoteFor(v[0]));
@@ -602,7 +812,7 @@ public sealed class HerbalistTests
             world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
     }
 
-    private const ulong FeverGoldenHash = 11469451263891475073UL; // re-taken at D960 (the winter wait at the hut; D958 took the first)
+    private const ulong FeverGoldenHash = 11311718500062901976UL; // re-taken at D961 (a remedy fetched from home; D958, D960 before)
 
     /// <summary>
     /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the

@@ -2164,7 +2164,8 @@ public sealed partial class SimWorld : IObstacles
         {
             Villager villager = Villagers[i];
             if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm
-                or VillagerState.CarryingAle or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick)
+                or VillagerState.CarryingAle or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick
+                or VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
             {
                 held += villager.Carried[goods];
             }

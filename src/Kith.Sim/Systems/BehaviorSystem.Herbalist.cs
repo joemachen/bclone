@@ -261,6 +261,313 @@ public sealed partial class BehaviorSystem
 
     private static bool NeedsTending(Villager patient) => patient.Alive && patient.FeverDay > 0 && patient.TendedBy == 0;
 
+    // ---------------------------------------------------------------
+    //  ⭐ A REMEDY FETCHED FROM HOME (Joe's call 16(a), D961 — "Yes, (a)"; `health.md §6.3`)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ The household's errand for a fever (D961): someone of theirs lies fevered and untended, a hut has a remedy on its shelf —
+    /// a well grown-up walks there, takes one, and brings it home; the emergency restock's place in the tick, so it breaks off a
+    /// job. ⛔ And a remedy in arms outside the errand (a walk broken off by the cold, a door reached) is taken on: home to a patient,
+    /// or back to a shelf — never into a larder (D959's trap). True when it set them walking.
+    /// </summary>
+    private static bool TryFetchARemedy(SimWorld world, Villager villager)
+    {
+        if (!world.Config.FeverOn || !villager.Alive
+            || villager.State is VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome
+            || ErrandKind(villager.State) == JobKind.Herbalist)
+        {
+            return false;
+        }
+
+        if (villager.Carried[Goods.Remedy] > 0)
+        {
+            if (!IsTheHerbalist(world, villager) && TheFeveredAtHomeOf(world, villager) is Villager waiting)
+            {
+                villager.ActionTicksRemaining = 0;
+                villager.TendingWhom = waiting.Id;
+                BringItHome(world, villager, waiting);
+                return true;
+            }
+
+            // With no hut standing it stays in hand, and the tick goes on — never broken off for it every tick.
+            if (NearestHut(world, villager.Tile) is null)
+            {
+                return false;
+            }
+
+            villager.ActionTicksRemaining = 0;
+            villager.TendingWhom = 0;
+            return TakeItBack(world, villager);
+        }
+
+        if (!CanFetch(world, villager) || villager.IsCarrying || TheFeveredAtHomeOf(world, villager) is not Villager patient)
+        {
+            return false;
+        }
+
+        if (NearestShelfWithARemedy(world, world.RestingPoint(patient).ToTile()) is not Workplace hut)
+        {
+            return false;
+        }
+
+        villager.ActionTicksRemaining = 0;
+        villager.WorkNote = string.Empty;
+        villager.TendingWhom = patient.Id;
+        villager.ErrandX = hut.Tile.X;
+        villager.ErrandY = hut.Tile.Y;
+        villager.State = VillagerState.FetchingARemedyForHome;
+        world.SayTheyHaveGoneForARemedy(villager, patient);
+        Travel(world, villager, hut.Position, VillagerState.FetchingARemedyForHome);
+        return true;
+    }
+
+    /// <summary>A claim a non-herbalist holds outside the fetch's own states is a fetch broken off: dropped.</summary>
+    private static void ForgetABrokenOffFetch(SimWorld world, Villager villager)
+    {
+        if (villager.TendingWhom != 0
+            && villager.State is not (VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
+            && !IsTheHerbalist(world, villager))
+        {
+            villager.TendingWhom = 0;
+        }
+    }
+
+    /// <summary>A well grown-up who could fetch: adult or elder, not fevered or ill, not the herbalist (they tend instead).</summary>
+    private static bool CanFetch(SimWorld world, Villager v) =>
+        v.Alive && v.CanWork && v.FeverDay == 0 && v.SickDays == 0 && v.State != VillagerState.SickInBed && !IsTheHerbalist(world, v);
+
+    private static bool IsTheHerbalist(SimWorld world, Villager v) =>
+        v.WorkplaceId != 0 && world.FindWorkplace(v.WorkplaceId) is { Kind: JobKind.Herbalist };
+
+    /// <summary>Someone of <paramref name="villager"/>'s household fevered, untended, and nobody on the way to them.</summary>
+    private static Villager? TheFeveredAtHomeOf(SimWorld world, Villager villager)
+    {
+        Household household = world.HouseholdOf(villager);
+        for (int i = 0; i < household.MemberIds.Count; i++)
+        {
+            if (world.FindVillager(household.MemberIds[i]) is Villager v && v.Id != villager.Id && NeedsTending(v) && !Claimed(world, v))
+            {
+                return v;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether somebody — the herbalist or a housemate — is already on the way to <paramref name="patient"/>.</summary>
+    private static bool Claimed(SimWorld world, Villager patient)
+    {
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            if (world.Villagers[i] is { Alive: true } v && v.TendingWhom == patient.Id)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The herbalist's hut nearest <paramref name="from"/> with a remedy on its shelf, or null.</summary>
+    private static Workplace? NearestShelfWithARemedy(SimWorld world, GridPos from)
+    {
+        Workplace? best = null;
+        int bestWalk = int.MaxValue;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace w = world.Workplaces[i];
+            if (w is { Kind: JobKind.Herbalist, IsSite: false } && w.Store[Goods.Remedy] > 0)
+            {
+                int walk = world.TravelCost.TicksBetween(from, w.Tile);
+                if (walk < bestWalk)
+                {
+                    best = w;
+                    bestWalk = walk;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>The nearest herbalist's hut at all — a remedy nobody needs goes back to its shelf.</summary>
+    private static Workplace? NearestHut(SimWorld world, GridPos from)
+    {
+        Workplace? best = null;
+        int bestWalk = int.MaxValue;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace w = world.Workplaces[i];
+            if (w is { Kind: JobKind.Herbalist, IsSite: false })
+            {
+                int walk = world.TravelCost.TicksBetween(from, w.Tile);
+                if (walk < bestWalk)
+                {
+                    best = w;
+                    bestWalk = walk;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    private static void BringItHome(SimWorld world, Villager villager, Villager patient)
+    {
+        Point home = world.RestingPoint(patient);
+        if (villager.Tile == home.ToTile())
+        {
+            GiveTheRemedyBrought(world, villager, patient);
+            return;
+        }
+
+        villager.State = VillagerState.BringingARemedyHome;
+        Travel(world, villager, home, VillagerState.BringingARemedyHome);
+    }
+
+    /// <summary>A remedy nobody needs, back to the nearest hut's shelf; with no hut standing, it stays in hand and nothing is said.</summary>
+    private static bool TakeItBack(SimWorld world, Villager villager)
+    {
+        if (NearestHut(world, villager.Tile) is not Workplace hut)
+        {
+            return false;
+        }
+
+        villager.ErrandX = hut.Tile.X;
+        villager.ErrandY = hut.Tile.Y;
+        if (villager.Tile == hut.Tile)
+        {
+            hut.Store.Receive(Goods.Remedy, villager.Carried[Goods.Remedy]);
+            villager.Carried.TryTake(Goods.Remedy, villager.Carried[Goods.Remedy]);
+            return false;
+        }
+
+        villager.State = VillagerState.FetchingARemedyForHome;
+        Travel(world, villager, hut.Position, VillagerState.FetchingARemedyForHome);
+        return true;
+    }
+
+    /// <summary>At home with it: given, and the patient tended by the one who brought it (as a herbalist's visit tends).</summary>
+    private static void GiveTheRemedyBrought(SimWorld world, Villager villager, Villager patient)
+    {
+        villager.TendingWhom = 0;
+        if (!NeedsTending(patient))
+        {
+            TakeItBack(world, villager);
+            return;
+        }
+
+        GiveARemedy(world, villager, patient);
+        world.SayTheyBroughtARemedy(villager, patient);
+        Decide(world, villager);
+    }
+
+    /// <summary>On arrival at the hut or at home, the fetch's next step.</summary>
+    private static bool ArriveOnTheFetch(SimWorld world, Villager villager, VillagerState onArrival)
+    {
+        if (onArrival == VillagerState.BringingARemedyHome)
+        {
+            if (world.FindVillager(villager.TendingWhom) is Villager patient)
+            {
+                GiveTheRemedyBrought(world, villager, patient);
+            }
+            else
+            {
+                villager.TendingWhom = 0;
+                TakeItBack(world, villager);
+            }
+
+            return true;
+        }
+
+        if (onArrival != VillagerState.FetchingARemedyForHome)
+        {
+            return false;
+        }
+
+        Workplace? hut = world.Workplaces.FirstOrDefault(w => w is { Kind: JobKind.Herbalist, IsSite: false } && w.Tile == villager.Tile);
+        if (hut is not null && villager.Carried[Goods.Remedy] > 0)
+        {
+            // Carried back: on the shelf again.
+            hut.Store.Receive(Goods.Remedy, villager.Carried[Goods.Remedy]);
+            villager.Carried.TryTake(Goods.Remedy, villager.Carried[Goods.Remedy]);
+            villager.TendingWhom = 0;
+            Decide(world, villager);
+            return true;
+        }
+
+        if (hut is not null && world.FindVillager(villager.TendingWhom) is Villager waiting && NeedsTending(waiting)
+            && hut.Store.TryTake(Goods.Remedy, 1))
+        {
+            villager.Carried.Receive(Goods.Remedy, 1);
+            BringItHome(world, villager, waiting);
+            return true;
+        }
+
+        // The shelf emptied on the way, or the patient no longer needs it: home, and the errand asked again from there.
+        villager.TendingWhom = 0;
+        GoHome(world, villager);
+        return true;
+    }
+
+    /// <summary>Mid-walk on the fetch: the legs re-asked; a patient who no longer needs it turns an empty-handed fetcher home.</summary>
+    private static bool WalkOnTheFetch(SimWorld world, Villager villager)
+    {
+        switch (villager.State)
+        {
+            case VillagerState.FetchingARemedyForHome:
+                bool takingItBack = villager.Carried[Goods.Remedy] > 0;
+                if (!takingItBack && !(world.FindVillager(villager.TendingWhom) is Villager p && NeedsTending(p)))
+                {
+                    villager.TendingWhom = 0;
+                    GoHome(world, villager);
+                    return true;
+                }
+
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.FetchingARemedyForHome);
+                return true;
+
+            case VillagerState.BringingARemedyHome:
+                if (world.FindVillager(villager.TendingWhom) is Villager patient && NeedsTending(patient))
+                {
+                    Travel(world, villager, world.RestingPoint(patient), VillagerState.BringingARemedyHome);
+                }
+                else
+                {
+                    villager.TendingWhom = 0;
+                    TakeItBack(world, villager);
+                }
+
+                return true;
+
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// ⭐ A remedy given — by the herbalist at the bedside or by the one who fetched it: the patient tended, up in what is left
+    /// (half, or a quarter with <i>the old remedies</i>), and never dying of it.
+    /// </summary>
+    private static void GiveARemedy(SimWorld world, Villager giver, Villager patient)
+    {
+        giver.Carried.TryTake(Goods.Remedy, 1);
+        if (!NeedsTending(patient))
+        {
+            return;
+        }
+
+        patient.TendedBy = giver.Id;
+        int daysLeft = Math.Max(0, world.Config.FeverDays - patient.FeverDay);
+        int halved = daysLeft * world.TendedDaysLeftPercent() / 100;
+        patient.FeverDay = world.Config.FeverDays - halved;
+        if (patient.State == VillagerState.SickInBed)
+        {
+            patient.ActionTicksRemaining = Math.Min(patient.ActionTicksRemaining, (halved + 1) * world.Config.TicksPerDay);
+        }
+    }
+
     /// <summary>The weak before the well, then the soonest to their crisis (the longest fevered), then the nearest, then by id.</summary>
     private static Villager? TheNextToTend(SimWorld world, Villager herbalist)
     {
@@ -301,18 +608,10 @@ public sealed partial class BehaviorSystem
     /// </summary>
     private static void SitWith(SimWorld world, Villager herbalist, Villager patient)
     {
-        herbalist.Carried.TryTake(Goods.Remedy, 1);
-        if (NeedsTending(patient))
+        bool needed = NeedsTending(patient);
+        GiveARemedy(world, herbalist, patient);
+        if (needed)
         {
-            patient.TendedBy = herbalist.Id;
-            int daysLeft = Math.Max(0, world.Config.FeverDays - patient.FeverDay);
-            int halved = daysLeft * world.TendedDaysLeftPercent() / 100;
-            patient.FeverDay = world.Config.FeverDays - halved;
-            if (patient.State == VillagerState.SickInBed)
-            {
-                patient.ActionTicksRemaining = Math.Min(patient.ActionTicksRemaining, (halved + 1) * world.Config.TicksPerDay);
-            }
-
             world.SayTheyAreTended(herbalist, patient);
         }
 

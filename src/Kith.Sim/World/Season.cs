@@ -465,6 +465,15 @@ public enum VillagerState
     /// (Joe's call 13(a), D960, `health.md §6.3`). Walking there too, as the groundskeeper's keeping is. Appended.
     /// </summary>
     WaitingAtTheHut,
+
+    /// <summary>
+    /// ⭐ A well grown-up walking to the herbalist's hut for a remedy for someone fevered at home (Joe's call 16(a), D961) — or
+    /// carrying back one nobody needed. Appended.
+    /// </summary>
+    FetchingARemedyForHome,
+
+    /// <summary>A well grown-up bringing a remedy home to someone fevered there (call 16(a)). Appended.</summary>
+    BringingARemedyHome,
 }
 
 /// <summary>

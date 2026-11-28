@@ -171,6 +171,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.WalkingToTheSick => "on the way to someone fevered",
         VillagerState.TendingTheSick => "tending the sick",
         VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
+        VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
+        VillagerState.BringingARemedyHome => "bringing a remedy home",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -257,6 +259,10 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
+        // ⭐ A fetch broken off — by the cold, or a household's emergency restock — gives up its claim on the patient at once, so
+        // it is asked again when they are free and never blocks another (D961: a restock took a fetcher and the claim stayed).
+        ForgetABrokenOffFetch(world, villager);
+
         if (villager.Rhythm > 0 && villager.CanWork)
         {
             villager.Rhythm--;
@@ -306,6 +312,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         // Above warmth would be worse than useless — a villager freezing on the way to
         // collect the fuel they are freezing for.
         if (TryEmergencyRestock(world, villager))
+        {
+            return;
+        }
+
+        // ⭐ Then a remedy for someone fevered at home (Joe's call 16(a), D961): the restock's place and shape — above work, below
+        // eating and warmth — and a remedy in arms outside the errand taken on, home or back to a shelf.
+        if (TryFetchARemedy(world, villager))
         {
             return;
         }
@@ -380,6 +393,11 @@ public sealed partial class BehaviorSystem : ISimSystem
             case VillagerState.WalkingToTheSick:
             case VillagerState.WaitingAtTheHut:
                 WalkOnTheHerbalistsErrand(world, villager);
+                return;
+
+            case VillagerState.FetchingARemedyForHome:
+            case VillagerState.BringingARemedyHome:
+                WalkOnTheFetch(world, villager);
                 return;
 
             case VillagerState.TravelingToGame:
@@ -1299,6 +1317,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         SimConfig config = world.Config;
         int share = config.RestockEmergencyPercent;
         if (share <= 0)
+        {
+            return false;
+        }
+
+        // ⭐ Nor one on the way for a remedy (call 16(a), D961): a fever's errand is finished first — their own warmth still comes
+        // before it — and the larder is asked again when they are home.
+        if (villager.State is VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
         {
             return false;
         }
@@ -5460,7 +5485,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         {
             var goods = (Goods)g;
             int held = villager.Carried[goods];
-            if (held == 0 || AnywhereToPut(world, goods))
+            // ⛔ Nor a remedy (D961, D959's trap): it has a shelf, and `TryFetchARemedy` takes it home to a patient or back there.
+            if (held == 0 || AnywhereToPut(world, goods) || goods == Goods.Remedy)
             {
                 continue;
             }
@@ -5640,7 +5666,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
-        if (ArriveOnTheHerbalistsErrand(world, villager, onArrival))
+        if (ArriveOnTheHerbalistsErrand(world, villager, onArrival) || ArriveOnTheFetch(world, villager, onArrival))
         {
             return;
         }

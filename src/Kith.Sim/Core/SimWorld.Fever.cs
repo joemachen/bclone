@@ -122,9 +122,9 @@ public sealed partial class SimWorld
             return $"{villager.Name} has a fever; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
         }
 
-        return HerbalistOnTheWayTo(villager) is Villager coming
-            ? $"{fever} {coming.Name} is on the way."
-            : $"{fever} Nobody has tended them yet.";
+        return HerbalistOnTheWayTo(villager) is not Villager coming ? $"{fever} Nobody has tended them yet."
+            : IsAHerbalist(coming) ? $"{fever} {coming.Name} is on the way."
+            : $"{fever} {coming.Name} has gone to the herbalist's for a remedy.";
     }
 
     /// <summary>The herbalist on the way to <paramref name="patient"/>, if one is.</summary>
@@ -307,6 +307,17 @@ public sealed partial class SimWorld
     };
 
     /// <summary><i>"Mabel Fern is tending Ada Fern."</i></summary>
+    /// <summary>Whether <paramref name="v"/> keeps a herbalist's hut — the one on the way is the herbalist, not a housemate.</summary>
+    private bool IsAHerbalist(Villager v) => v.WorkplaceId != 0 && FindWorkplace(v.WorkplaceId) is { Kind: JobKind.Herbalist };
+
+    /// <summary><i>"Tom Fern walked to the herbalist's for a remedy for Ada Fern."</i> (call 16(a), D961)</summary>
+    internal void SayTheyHaveGoneForARemedy(Villager fetcher, Villager patient) =>
+        Narrate($"{fetcher.FullName} walked to the herbalist's for a remedy for {patient.FullName}. {Clock.SeasonAndYear()}.");
+
+    /// <summary><i>"Tom Fern brought Ada Fern a remedy from the herbalist's."</i></summary>
+    internal void SayTheyBroughtARemedy(Villager fetcher, Villager patient) =>
+        Narrate($"{fetcher.FullName} brought {patient.FullName} a remedy from the herbalist's. {Clock.SeasonAndYear()}.");
+
     internal void SayTheyAreTended(Villager herbalist, Villager patient) =>
         Narrate($"{herbalist.FullName} is tending {patient.FullName}. {Clock.SeasonAndYear()}.");
 
@@ -321,7 +332,9 @@ public sealed partial class SimWorld
         string why = IsRunDown(villager)
             ? $" They had eaten nothing but {FoodGroups.Word(villager.PlainOn)} for {YearsWord(villager.PlainSeasons)}."
             : villager.LifeStage == LifeStage.Elder ? " They were old and frail." : string.Empty;
-        string nobody = HerbalistOnTheWayTo(villager) is not null ? " The herbalist was still on the road." : " Nobody tended them.";
+        string nobody = HerbalistOnTheWayTo(villager) is not Villager coming ? " Nobody tended them."
+            : IsAHerbalist(coming) ? " The herbalist was still on the road."
+            : $" {coming.Name} was still on the road with a remedy.";
         return $"{villager.FullName} died of fever at {villager.AgeYears}, {Clock}, {where}.{why}{nobody}";
     }
 }
