@@ -467,6 +467,100 @@ public sealed class HerbalistTests
         Assert.Empty(Foretold(off));
     }
 
+    // ---------------------------------------------------------------
+    //  Step 7 — the hut's card (the sim's sentence)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// The hut's card says who keeps it — or that nobody does — and how many homes are beyond a fever's crisis away (Joe's call
+    /// 11; D843's trap: a reach counted on the card).
+    /// </summary>
+    [Fact]
+    public void TheHutsCardSaysWhoKeepsItAndTheHomesTooFar()
+    {
+        SimWorld world = Founded().World;
+        world.FirstIllnessTick = 0;
+        Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        Assert.Equal((false, "Nobody keeps it — the village wants a herbalist here."), world.SayTheHerbalistsHut(hut));
+
+        SimWorld kept = Founded().World;
+        Workplace near = RaiseAHut(kept);
+        Villager keeper = kept.Villagers.Single(x => x.WorkplaceId == near.Id);
+        int far = kept.HomesTooFarFrom(near);
+        (bool working, string said) = kept.SayTheHerbalistsHut(near);
+        Assert.True(working);
+        Assert.StartsWith($"{keeper.Name} keeps the herbs.", said, StringComparison.Ordinal);
+        Assert.Equal(far > 0, said.Contains("fever turns dangerous on its fifth day", StringComparison.Ordinal));
+
+        // One home moved to a reachable tile more than three days' walk off: one more too far, and the card says so.
+        Household other = kept.Households.First(h => h.HomeTile is GridPos home && kept.TravelCost.TicksBetween(near.Tile, home) <= 12);
+        GridPos away = Enumerable.Range(0, kept.Map.Width * kept.Map.Height)
+            .Select(i => new GridPos(i % kept.Map.Width + kept.Map.MinX, i / kept.Map.Width + kept.Map.MinY))
+            .First(t => kept.TravelCost.TicksBetween(near.Tile, t) is > 12 and < 40);
+        other.HomePosition = Point.CentreOf(away);
+        Assert.Equal(far + 1, kept.HomesTooFarFrom(near));
+        string spelled = far + 1 == 1 ? "One home is" : $"{(far + 1 == 2 ? "Two" : (far + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))} homes are";
+        Assert.Contains($"{spelled} more than three days' walk from here; fever turns dangerous on its fifth day.", kept.SayTheHerbalistsHut(near).Sentence, StringComparison.Ordinal);
+    }
+
+    // ---------------------------------------------------------------
+    //  Step 8 — the golden that reaches a fever and a tending (Phase 6 gate item 2)
+    // ---------------------------------------------------------------
+
+    /// <summary>The posed village: the fixture's founding run down, fever on, a hut and its pinned herbalist, two winters on.</summary>
+    private static (ulong Hash, int Fevers, int Tended, int Made, int Gathered, int Died) TheFeverGoldensVillage(bool fever)
+    {
+        SimLoop loop = Founded(fever ? Config : Config with { FeverDays = 0 });
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        foreach (Villager v in world.Villagers.Where(x => x.Alive && x.WorkplaceId != hut.Id))
+        {
+            v.PlainSeasons = 12;
+            v.PlainOn = FoodGroup.Forage;
+        }
+
+        int fevers = 0, tended = 0, made = 0, gathered = 0;
+        var seenFever = new HashSet<(int, int)>();
+        var seenTended = new HashSet<(int, int)>();
+        int lastRemedies = 0, lastHerbs = 0;
+        for (int t = 0; t < world.Config.TicksPerYear * 2; t++)
+        {
+            loop.StepOnce();
+            foreach (Villager v in world.Villagers)
+            {
+                if (v.FeverDay > 0 && seenFever.Add((v.Id, v.FeverYear))) { fevers++; }
+                if (v.TendedBy != 0 && seenTended.Add((v.Id, v.FeverYear))) { tended++; }
+            }
+
+            made += Math.Max(0, hut.Store[Goods.Remedy] - lastRemedies);
+            gathered += Math.Max(0, hut.Store[Goods.Herbs] - lastHerbs);
+            (lastRemedies, lastHerbs) = (hut.Store[Goods.Remedy], hut.Store[Goods.Herbs]);
+        }
+
+        return (Kith.Sim.Determinism.StateHash.Compute(world), fevers, tended, made, gathered,
+            world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
+    }
+
+    private const ulong FeverGoldenHash = 6212623705178042559UL; // taken at D958: the posed village, two years, fever on
+
+    /// <summary>
+    /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the
+    /// herbalist at a bedside — every other golden is a village that never builds the hut. Fever off, the same village hashes
+    /// otherwise: the guard has teeth both ways.
+    /// </summary>
+    [Fact]
+    public void TheGoldenThatSeesAFeverTended()
+    {
+        var on = TheFeverGoldensVillage(fever: true);
+        Assert.True(on.Gathered > 0, "no herbs gathered");
+        Assert.True(on.Made > 0, "no remedy made");
+        Assert.True(on.Fevers > 0, "no fever");
+        Assert.True(on.Tended > 0, "nobody tended");
+        Assert.Equal(on, TheFeverGoldensVillage(fever: true));
+        Assert.NotEqual(on.Hash, TheFeverGoldensVillage(fever: false).Hash);
+        Assert.Equal(FeverGoldenHash, on.Hash);
+    }
+
     /// <summary>A ring with no woods gives no herbs (call 7: a hut with no woods near gathers nothing).</summary>
     [Fact]
     public void ABaldRingGivesNoHerbs()

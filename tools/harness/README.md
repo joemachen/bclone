@@ -307,3 +307,6 @@ against a number from an older commit.
   model, its own seeded generator, never fed back), five shapes at once; a herbalist on visits or vigils, walking the sim's routes from
   the founding site or the best home. `ZZ_SAVES` (copies), `ZZ_PLAYED=1` (forage-only), `ZZ_EVERY=1` (varied); ZZW / ZZH / ZZF lines.
   Copy in, `-c Release --filter ZzFever`, delete.
+- `ZzFeverReal.cs` — D958's measurement for `specs/health.md §6.8`: piece 2 with the real code, `ZZ_ARM=off|bare|kept` (fever off;
+  on with no hut; on with a hut raised beside the homes' medoid and a hand pinned to it). `ZZ_SAVES` (copies), `ZZ_PLAYED=1`; one ZZR
+  line a run — deaths by cause with fever its own, fevers, those tended, remedies made, herbs gathered. Copy in, `-c Release`, delete.

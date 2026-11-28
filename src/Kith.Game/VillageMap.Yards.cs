@@ -132,6 +132,9 @@ public partial class VillageMap
 
         /// <summary>The tavern's ale (A199).</summary>
         Ale,
+
+        /// <summary>The herbalist's remedies on the hut's own shelf (W6 piece 2) — the jars by the door, two a level.</summary>
+        Remedy,
     }
 
     /// <summary>
@@ -150,6 +153,9 @@ public partial class VillageMap
 
         // ⭐ The tavern keeps its ale in its own store (A199, §3.2): casks by the door, by level.
         YardKind.Tavern => (StockRead.Ale, StockRead.None, false),
+
+        // ⭐ The herbalist's remedies, kept at the hut (W6 piece 2, `health.md §6.2`): jars on the shelf by the door.
+        YardKind.Herbalist => (StockRead.Remedy, StockRead.None, false),
         YardKind.FoundersCart => (StockRead.Edible, StockRead.Tools, false),
         YardKind.Woodcutter or YardKind.Builder or YardKind.Forager or YardKind.Smith or YardKind.Quarry or YardKind.Mine
             or YardKind.Bakery or YardKind.Tailor or YardKind.Mill or YardKind.Brewery => (StockRead.None, StockRead.None, true),
@@ -171,6 +177,7 @@ public partial class VillageMap
         StockRead.Hay => store[Goods.Hay],
         StockRead.Tools => store[Goods.Tools],
         StockRead.Ale => store[Goods.Ale],
+        StockRead.Remedy => store[Goods.Remedy],
         _ => 0,
     };
 

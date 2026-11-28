@@ -1761,6 +1761,16 @@ public partial class Main
                 Number(card, 0, $"{place.Store[Goods.Ale]}", "ale in");
                 Number(card, 1, $"{place.EveningsThisSeason}", "evenings this season");
             }
+            else if (place.Kind == JobKind.Herbalist)
+            {
+                // ⭐ THE HERBALIST'S HUT (W6 piece 2, `health.md §6.3`): who keeps it and who they are with, the homes too far for a
+                // fever's crisis (call 11), the shelf — the sim's sentence, never the view's.
+                (bool working, string sentence) = world.SayTheHerbalistsHut(place);
+                Status(card, working, sentence);
+                Number(card, 0, $"{place.Store[Goods.Remedy]}", "remedies");
+                Number(card, 1, $"{place.Store[Goods.Herbs]}", "herbs");
+                Number(card, 2, $"{world.HomesTooFarFrom(place)}", "homes too far");
+            }
             else if (place.Kind == JobKind.Groundskeeper)
             {
                 // ⭐ THE CEMETERY (W4, `cemetery.md §5.3`): how many lie there and how many graves are free, who keeps it, who waits; the

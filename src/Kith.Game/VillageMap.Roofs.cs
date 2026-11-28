@@ -183,6 +183,10 @@ public partial class VillageMap
         // beside it is tile), its copper in its yard; the tavern a thatched hall, its sign and its ale out front.
         JobKind.Brewer => new(RoofForm.Roof, RoofMaterial.Shingle, Chimneys: 1, Yard: YardKind.Brewery),
         JobKind.TavernKeeper => new(RoofForm.Roof, RoofMaterial.Thatch, Chimneys: 1, Yard: YardKind.Tavern),
+
+        // ⭐ The herbalist's hut (W6 piece 2; `herbalist-art.md §3`, A326): thatch, a chimney — the remedies are boiled — and the
+        // herb garden in front, the art lane's yard.
+        JobKind.Herbalist => new(RoofForm.Roof, RoofMaterial.Thatch, Chimneys: 1, Yard: YardKind.Herbalist),
         JobKind.Woodcutter => new(RoofForm.Roof, RoofMaterial.Shingle, Yard: YardKind.Woodcutter),
         JobKind.Builder => new(RoofForm.Roof, RoofMaterial.Shingle, Yard: YardKind.Builder),
         JobKind.Hunter => new(RoofForm.Roof, RoofMaterial.Shingle, Yard: YardKind.Hunter),

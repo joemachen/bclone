@@ -219,6 +219,69 @@ public sealed partial class SimWorld
 
     private static string Spelled(int n) => n == 1 ? "one" : CountWord(n);
 
+    /// <summary>
+    /// ⭐ The herbalist's hut's card (§6.3; Joe's call 11): who keeps it and who they are with — and the homes more than a walk of
+    /// <c>fever_crisis_day</c> − 2 days away, where a fever's crisis comes before the herbalist can (D843's trap: a reach counted on
+    /// the card). <i>"Mabel keeps the herbs. Four homes are more than three days' walk from here; fever turns dangerous on its fifth
+    /// day."</i>
+    /// </summary>
+    public (bool Working, string Sentence) SayTheHerbalistsHut(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        Villager? keeper = null;
+        for (int i = 0; i < Villagers.Count && keeper is null; i++)
+        {
+            if (Villagers[i] is { Alive: true } v && v.WorkplaceId == hut.Id)
+            {
+                keeper = v;
+            }
+        }
+
+        if (keeper is null)
+        {
+            return (false, "Nobody keeps it — the village wants a herbalist here.");
+        }
+
+        string doing = keeper.TendingWhom != 0 && FindVillager(keeper.TendingWhom) is Villager patient
+            ? $"{keeper.Name} is with {patient.Name}, who has a fever."
+            : $"{keeper.Name} keeps the herbs.";
+        int far = HomesTooFarFrom(hut);
+        int days = Math.Max(1, Config.FeverCrisisDay - 2);
+        string reach = far == 0
+            ? string.Empty
+            : $" {Capitalised(Spelled(far))} {(far == 1 ? "home is" : "homes are")} more than {(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk "
+                + $"from here; fever turns dangerous on its {Ordinal(Config.FeverCrisisDay)} day.";
+        return (true, doing + reach);
+    }
+
+    /// <summary>
+    /// Homes more than <c>fever_crisis_day</c> − 2 days' walk from <paramref name="hut"/> (three, at the shipped five) — read when a
+    /// card asks, never kept (D335).
+    /// </summary>
+    public int HomesTooFarFrom(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        int ticks = Math.Max(1, Config.FeverCrisisDay - 2) * Config.TicksPerDay;
+        int far = 0;
+        for (int i = 0; i < Households.Count; i++)
+        {
+            Household household = Households[i];
+            if (household.HomeTile is GridPos home && LivingMembersOf(household) > 0 && TravelCost.TicksBetween(hut.Tile, home) > ticks)
+            {
+                far++;
+            }
+        }
+
+        return far;
+    }
+
+    private static string Ordinal(int n) => n switch
+    {
+        1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh",
+        8 => "eighth", 9 => "ninth", 10 => "tenth",
+        _ => $"{n}th",
+    };
+
     /// <summary><i>"Mabel Fern is tending Ada Fern."</i></summary>
     internal void SayTheyAreTended(Villager herbalist, Villager patient) =>
         Narrate($"{herbalist.FullName} is tending {patient.FullName}. {Clock.SeasonAndYear()}.");
