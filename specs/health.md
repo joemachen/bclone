@@ -373,7 +373,13 @@ Said once each autumn, **only when the village has weak people and a herbalist c
 5. The skill row and *the old remedies*, unwritable.
 6. The foretelling and the log lines; the card's sentence.
 7. The view: the hut's row in `VillageMap.Roofs.cs` (thatch, a chimney, `YardKind.Herbalist`), its colour, the stock read, the
-   bar, the card; the pictures found by name (`herbalist-art.md §3` on `art`), stand-ins until they merge.
+   bar, the card. ✅ **The pictures are in `main`** (A324–A327, `c66b9c3`, not pushed): found by the row names *herbalist's
+   hut*, *herbs*, *remedy*, *herbalist*; `YardKind.Herbalist` and its garden already built (`VillageMap.Herbalist.cs`, probe
+   `herbalist's hut:`). The slice adds: `RoofOf` → thatch, one chimney, `YardKind.Herbalist`; `StockRead.Remedy` (the hut's own
+   remedies) with `StockReadOf`'s row **and** its row in `VillageMap.YardsProbe.cs`'s §2 table (else `building yards:` goes red);
+   `TradeGlyph` `#8b78a6`, `GoodsPalette` herbs `#8fae6a`, remedy `#7a4a6e`; after taking `main`, one headless `--import` and the
+   `.uid` / `.import` churn tidied (HANDOFF's art trap 56). `herbalist-art.md §3, §5`. The herbalist's two poses (gathering,
+   tending) are asked of the art lane once the code exists.
 8. Measured with the real code on his saves and the harness (§6.0 again); the goldens, each move proven by ablation; a golden
    that reaches a fever and a tending.
 
