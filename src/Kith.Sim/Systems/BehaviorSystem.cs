@@ -2624,6 +2624,29 @@ public sealed partial class BehaviorSystem : ISimSystem
         MarketErrand? best = null;
         int bestCost = int.MaxValue;
 
+        // ⭐⭐ A SWOLLEN FOOD HUT FIRST WHILE THE SHELVES ARE THIN (`food-in-the-huts.md §3`, Joe's "7", D964). Joe's Ravenscar
+        // starved the Fullers beside 1,914 meat in the lodge, the shelves at 318: the counter was stocked first and the lodge
+        // reached only "when nothing more pressing" (D370) — which, with the families short, it is. D370's carriers are
+        // unchanged (the producer, then the marketer); only the marketer's order, and only while the shelves are thin.
+        if (world.TheShelvesAreThin(world.Config.MarketHutsFirstPerHead))
+        {
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                Workplace hut = world.Workplaces[i];
+                if (SimWorld.IsAFoodHut(hut) && world.BufferIsSwollen(hut) && world.BufferWorthClearing(hut)
+                    && !world.SomebodyIsClearing(hut.Tile)
+                    && world.GoodWorthClearing(hut) is Goods food && world.GoodsCatalog.Edible(food))
+                {
+                    Offer(hut.Tile, food);
+                }
+            }
+
+            if (best is not null)
+            {
+                return best;
+            }
+        }
+
         OfferMarketRestock(world, villager, ref best, ref bestCost);
 
         // IN: goods in a house with nobody left in it — the stranded larder D34 left behind,

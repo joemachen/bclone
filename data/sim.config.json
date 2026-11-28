@@ -1784,6 +1784,16 @@
   "fever_young_age": 5,
   "fever_grace_years": 1,
   "fever_warning_village_size": 50,
+  // FOOD IN THE HUTS (specs/food-in-the-huts.md, D964; Joe's Ravenscar: the
+  // Fullers starved beside 1,914 meat in the lodge). While the shelves hold
+  // less than market_huts_first_per_head food a head, a marketer carries out
+  // of a swollen food hut before stocking the counter; with the shelves under
+  // hut_warning_per_head a head and a food hut swollen, the hut's card and the
+  // log at each season's turn say where the food is. Measured on 38 of Joe's
+  // saves: the warning was on before every hunger line it could see, and in no
+  // village that did not starve. 0 turns either off.
+  "market_huts_first_per_head": 15,
+  "hut_warning_per_head": 10,
   // THE HERBALIST (W6 piece 2, specs/health.md 6.2-6.3; Joe's calls, D954). A
   // 2x2 hut, one herbalist, learned at the village's first illness. Herbs are
   // gathered spring to autumn in the woods of the hut's ring (the forager's),

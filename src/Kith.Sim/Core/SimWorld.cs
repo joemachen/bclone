@@ -1072,7 +1072,8 @@ public sealed partial class SimWorld : IObstacles
                 + $"{food.Grouped()} waiting, {armfuls} armfuls.";
         }
 
-        return $"Working — {food.Grouped()} waiting to be carried in, {armfuls} armfuls.";
+        // ⭐ The warning first while it holds (`food-in-the-huts.md §4`, D964): the shelves thin, and the food here.
+        return FoodWaitingNote(workplace) ?? $"Working — {food.Grouped()} waiting to be carried in, {armfuls} armfuls.";
     }
 
     /// <summary>

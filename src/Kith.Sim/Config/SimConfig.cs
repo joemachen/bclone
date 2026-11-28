@@ -3526,6 +3526,21 @@ public sealed record SimConfig
     [JsonPropertyName("fever_warning_village_size")]
     public int FeverWarningVillageSize { get; init; } = 50;
 
+    /// <summary>
+    /// ⭐ While the shelves hold less than this much food a head, a marketer goes to a swollen food hut before the counter
+    /// (`food-in-the-huts.md §3`, Joe's "7", D964) — <b>15</b>, measured on 38 of his saves. 0 turns it off.
+    /// </summary>
+    [JsonPropertyName("market_huts_first_per_head")]
+    public int MarketHutsFirstPerHead { get; init; } = 15;
+
+    /// <summary>
+    /// ⭐ The warning (`food-in-the-huts.md §4`, D964): the shelves under this much food a head and a food hut swollen —
+    /// <b>10</b>, on before every hunger line it could see on 38 of Joe's saves and never in a village that did not starve
+    /// (at 20 it came on in three). 0 turns it off.
+    /// </summary>
+    [JsonPropertyName("hut_warning_per_head")]
+    public int HutWarningPerHead { get; init; } = 10;
+
     /// <summary>Logs a herbalist's hut takes (W6 piece 2, Joe's call 5).</summary>
     [JsonPropertyName("herbalists_hut_logs")]
     public int HerbalistsHutLogs { get; init; } = 20;
@@ -7069,6 +7084,14 @@ public sealed record SimConfig
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "
                 + $"chances and ages may not be negative (got days {FeverDays}, crisis {FeverCrisisDay}, kill {FeverKillOneIn}).");
+        }
+
+        // `food-in-the-huts.md §3–§4` (D964): nought turns each off; below it is meaningless.
+        if (MarketHutsFirstPerHead < 0 || HutWarningPerHead < 0)
+        {
+            throw new SimConfigException(
+                $"market_huts_first_per_head and hut_warning_per_head may not be negative — 0 turns each off (got "
+                + $"{MarketHutsFirstPerHead}, {HutWarningPerHead}).");
         }
 
         if (HealthFallIllOneInDays < 1 || HealthSickDays < 1)
