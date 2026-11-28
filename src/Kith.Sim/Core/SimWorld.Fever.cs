@@ -36,6 +36,27 @@ public sealed partial class SimWorld
         Narrate($"{villager.FullName} has a fever. {Clock.SeasonAndYear()}.");
     }
 
+    /// <summary>
+    /// ⭐ A herbalist who catches the fever doses themselves from their own shelf (D959): tended from its first day — so they never
+    /// die of it, and are up in the time a tending leaves — if a remedy is there. Found measuring: in a run-down village the
+    /// herbalist, as run down as the rest, caught it, and nobody was left to tend anyone.
+    /// </summary>
+    internal void DoseTheirOwnFever(Villager villager)
+    {
+        if (villager.FeverDay == 0 || villager.TendedBy != 0
+            || FindWorkplace(villager.WorkplaceId) is not { Kind: JobKind.Herbalist, IsSite: false } hut
+            || !hut.Store.TryTake(Goods.Remedy, 1))
+        {
+            return;
+        }
+
+        villager.TendedBy = villager.Id;
+        int kept = Math.Max(0, Config.FeverDays - villager.FeverDay) * TendedDaysLeftPercent() / 100;
+        villager.FeverDay = Config.FeverDays - kept;
+        villager.SickDays = Math.Max(1, kept + 1);
+        Narrate($"{villager.FullName} has taken a remedy for their own fever. {Clock.SeasonAndYear()}.");
+    }
+
     /// <summary>The herbalist's hut's refusal until the village's first illness (§6.3).</summary>
     internal const string NobodyHasBeenIllYet = "Nobody here has fallen ill yet — the herbs are learned at the first illness.";
 
@@ -245,13 +266,16 @@ public sealed partial class SimWorld
         string doing = keeper.TendingWhom != 0 && FindVillager(keeper.TendingWhom) is Villager patient
             ? $"{keeper.Name} is with {patient.Name}, who has a fever."
             : $"{keeper.Name} keeps the herbs.";
+        // ⭐ Call 7's promise: a hut with no woods in its ring gathers nothing, and says so (D959 — found measuring: one hut among
+        // his cleared homes made not a remedy in five years, and nothing told the player why).
+        string woods = HerbsAGatherAt(hut) <= 0 ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
         int far = HomesTooFarFrom(hut);
         int days = Math.Max(1, Config.FeverCrisisDay - 2);
         string reach = far == 0
             ? string.Empty
             : $" {Capitalised(Spelled(far))} {(far == 1 ? "home is" : "homes are")} more than {(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk "
                 + $"from here; fever turns dangerous on its {Ordinal(Config.FeverCrisisDay)} day.";
-        return (true, doing + reach);
+        return (true, doing + woods + reach);
     }
 
     /// <summary>

@@ -143,6 +143,7 @@ public sealed class HealthSystem : ISimSystem
             }
 
             world.GiveAFever(villager);
+            world.DoseTheirOwnFever(villager);
         }
     }
 

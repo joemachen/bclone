@@ -111,45 +111,71 @@ public sealed class ZzFeverReal
             + $"fevers {fevers} tended {tended} made {made} gathered {gathered} hut {where} furthest {furthest}");
     }
 
-    /// <summary>The hut beside the home with the least walk to the others, its herbalist pinned, herbalism known.</summary>
+    /// <summary>
+    /// The hut where a player would put it (D959): of the buildable tiles within 12 tiles' walk of the homes' medoid, one whose ring
+    /// has woods — the most herbs a gather first, then the least walk to the medoid; a hand pinned to it, herbalism known.
+    /// </summary>
     private static (Workplace? Hut, string Where, int Furthest) RaiseAHutAmongTheHomes(SimWorld world)
     {
         world.FirstIllnessTick ??= world.Tick;
         var homes = world.Households.Where(h => h.HomeTile is not null && world.LivingMembersOf(h) > 0).Select(h => h.HomeTile!.Value).Distinct().ToList();
         if (homes.Count == 0) { return (null, "nohomes", 0); }
         GridPos centre = homes.OrderBy(a => homes.Sum(b => (long)Math.Min(world.TravelCost.TicksBetween(a, b), 400))).First();
-        for (int radius = 2; radius < 25; radius++)
+        var candidates = new List<(int Herbs, int Walk, GridPos At)>();
+        for (int dy = -12; dy <= 12; dy++)
         {
-            for (int dy = -radius; dy <= radius; dy++)
+            for (int dx = -12; dx <= 12; dx++)
             {
-                for (int dx = -radius; dx <= radius; dx++)
-                {
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) { continue; }
-                    var tile = new GridPos(centre.X + dx, centre.Y + dy);
-                    if (!world.CanBuildAt(BuildingKind.HerbalistsHut, tile).Allowed || !world.Mark(BuildingKind.HerbalistsHut, tile).Allowed) { continue; }
-                    Workplace plan = world.Workplaces.Last(w => w.Construction?.Kind == BuildingKind.HerbalistsHut);
-                    BuildFixtures.StockTheSite(plan);
-                    for (int i = 0; i <= plan.Construction!.Recipe.WorkTicks; i++) { plan.Construction.Work(); }
-                    GridPos stood = plan.Tile;
-                    world.Complete(plan);
-                    Workplace hut = world.Workplaces.Single(w => !w.IsSite && w.Tile == stood && w.Kind == JobKind.Herbalist);
-                    Villager? hand = world.Villagers.Where(v => v.Alive && v.CanTakeAJob)
-                        .OrderBy(v => world.TravelCost.TicksBetween(hut.Tile, world.RestingPoint(v).ToTile())).FirstOrDefault();
-                    if (hand is not null)
-                    {
-                        foreach (Workplace other in world.Workplaces) { other.WorkerIds.Remove(hand.Id); }
-                        hut.WorkerIds.Add(hand.Id);
-                        hand.WorkplaceId = hut.Id;
-                        hand.PinnedTrade = JobKind.Herbalist;
-                    }
-
-                    int furthest = homes.Max(h => Math.Min(world.TravelCost.TicksBetween(hut.Tile, h), 999));
-                    return (hut, $"{stood.X},{stood.Y}", furthest);
-                }
+                var tile = new GridPos(centre.X + dx, centre.Y + dy);
+                if (!world.Map.Contains(tile) || !world.CanBuildAt(BuildingKind.HerbalistsHut, tile).Allowed) { continue; }
+                int walk = world.TravelCost.TicksBetween(tile, centre);
+                if (walk > 12) { continue; }
+                int herbs = HerbsAround(world, tile);
+                candidates.Add((herbs, walk, tile));
             }
         }
 
+        foreach ((int herbs, int walk, GridPos tile) in candidates.OrderByDescending(c => c.Herbs).ThenBy(c => c.Walk).ThenBy(c => c.At.Y).ThenBy(c => c.At.X))
+        {
+            if (!world.Mark(BuildingKind.HerbalistsHut, tile).Allowed) { continue; }
+            Workplace plan = world.Workplaces.Last(w => w.Construction?.Kind == BuildingKind.HerbalistsHut);
+            BuildFixtures.StockTheSite(plan);
+            for (int i = 0; i <= plan.Construction!.Recipe.WorkTicks; i++) { plan.Construction.Work(); }
+            GridPos stood = plan.Tile;
+            world.Complete(plan);
+            Workplace hut = world.Workplaces.Single(w => !w.IsSite && w.Tile == stood && w.Kind == JobKind.Herbalist);
+            Villager? hand = world.Villagers.Where(v => v.Alive && v.CanTakeAJob)
+                .OrderBy(v => world.TravelCost.TicksBetween(hut.Tile, world.RestingPoint(v).ToTile())).FirstOrDefault();
+            // ZZ_PIN=0: no hand pinned — the village hires its herbalist as the game does, after the food floor (D959).
+            if (hand is not null && Environment.GetEnvironmentVariable("ZZ_PIN") != "0")
+            {
+                foreach (Workplace other in world.Workplaces) { other.WorkerIds.Remove(hand.Id); }
+                hut.WorkerIds.Add(hand.Id);
+                hand.WorkplaceId = hut.Id;
+                hand.PinnedTrade = JobKind.Herbalist;
+            }
+
+            int furthest = homes.Max(h => Math.Min(world.TravelCost.TicksBetween(hut.Tile, h), 999));
+            return (hut, $"{stood.X},{stood.Y}/h{world.HerbsAGatherAt(hut)}", furthest);
+        }
+
         return (null, "nowhere", 0);
+    }
+
+    /// <summary>Forest tiles within the forager's ring of <paramref name="at"/> — the cheap question asked of every candidate.</summary>
+    private static int HerbsAround(SimWorld world, GridPos at)
+    {
+        int r = world.Config.GathererHutRingTiles, n = 0;
+        for (int dy = -r; dy <= r; dy++)
+        {
+            for (int dx = -(r - Math.Abs(dy)); dx <= r - Math.Abs(dy); dx++)
+            {
+                var t = new GridPos(at.X + dx, at.Y + dy);
+                if (world.Map.Contains(t) && world.Map.TerrainAt(t) == Terrain.Forest) { n++; }
+            }
+        }
+
+        return n;
     }
 
     public static IEnumerable<object[]> Saves()

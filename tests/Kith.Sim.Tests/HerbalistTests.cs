@@ -561,6 +561,51 @@ public sealed class HerbalistTests
         Assert.Equal(FeverGoldenHash, on.Hash);
     }
 
+    /// <summary>
+    /// ⭐ A fevered herbalist doses themselves from their own shelf (D959): tended from the first day — never dying of it, up
+    /// sooner — while a remedy is there; with none, they lie untended like anyone.
+    /// </summary>
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(0, false)]
+    public void AFeveredHerbalistDosesThemselves(int remedies, bool dosed)
+    {
+        (SimLoop loop, Workplace hut, Villager herbalist) = Kept(remedies, Config with { FeverStartRunDownOneIn = 1, FeverStartWeakOneIn = 1, FeverStartWellOneIn = 1 });
+        SimWorld world = loop.World;
+        world.Tick += (ulong)world.Config.TicksPerDay;
+        new HealthSystem().Execute(world);
+        Assert.True(herbalist.FeverDay > 0, "the premise: the herbalist caught it");
+        Assert.Equal(dosed ? herbalist.Id : 0, herbalist.TendedBy);
+        Assert.Equal(0, hut.Store[Goods.Remedy]);
+        if (dosed)
+        {
+            Assert.Equal(world.Config.FeverDays - ((world.Config.FeverDays - 1) / 2), herbalist.FeverDay);
+        }
+    }
+
+    /// <summary>Call 7's promise kept on the card (D959): a hut with no woods in its ring says it gathers no herbs.</summary>
+    [Fact]
+    public void AHutWithNoWoodsNearSaysSo()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        Assert.DoesNotContain("No woods grow", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        int radius = hut.GatheringRadius + 1;
+        for (int dy = -radius; dy <= radius; dy++)
+        {
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                var at = new GridPos(hut.Tile.X + dx, hut.Tile.Y + dy);
+                if (world.Map.Contains(at) && world.Map.TerrainAt(at) == Terrain.Forest)
+                {
+                    world.SetTerrain(at, Terrain.Grass);
+                }
+            }
+        }
+
+        Assert.Contains("No woods grow within reach of the hut, so it gathers no herbs.", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+    }
+
     /// <summary>A ring with no woods gives no herbs (call 7: a hut with no woods near gathers nothing).</summary>
     [Fact]
     public void ABaldRingGivesNoHerbs()
