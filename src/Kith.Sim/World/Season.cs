@@ -459,6 +459,12 @@ public enum VillagerState
     /// which is the farmhand's in a sown field (D956).
     /// </summary>
     TendingTheSick,
+
+    /// <summary>
+    /// ⭐ The herbalist waiting at the hut in winter, ready for the sick — a tick at a time, so a fever is seen the tick it begins
+    /// (Joe's call 13(a), D960, `health.md §6.3`). Walking there too, as the groundskeeper's keeping is. Appended.
+    /// </summary>
+    WaitingAtTheHut,
 }
 
 /// <summary>

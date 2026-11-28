@@ -170,6 +170,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FetchingARemedy => "fetching a remedy",
         VillagerState.WalkingToTheSick => "on the way to someone fevered",
         VillagerState.TendingTheSick => "tending the sick",
+        VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -377,6 +378,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             case VillagerState.CarryingHerbs:
             case VillagerState.FetchingARemedy:
             case VillagerState.WalkingToTheSick:
+            case VillagerState.WaitingAtTheHut:
                 WalkOnTheHerbalistsErrand(world, villager);
                 return;
 
@@ -832,7 +834,8 @@ public sealed partial class BehaviorSystem : ISimSystem
     {
         // The herbalist's own legs (W6 piece 2) — never the forager's, whose gathering states these are not.
         if (state is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs or VillagerState.CarryingHerbs
-            or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick)
+            or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
+            or VillagerState.WaitingAtTheHut)
         {
             return JobKind.Herbalist;
         }
@@ -7740,6 +7743,11 @@ public sealed partial class BehaviorSystem : ISimSystem
 
             case VillagerState.TendingTheSick:
                 villager.TendingWhom = 0;
+                Decide(world, villager);
+                return;
+
+            // ⭐ A tick's wait at the hut done (call 13, D960): the day asked again from the top — a fever begun is seen now.
+            case VillagerState.WaitingAtTheHut:
                 Decide(world, villager);
                 return;
 

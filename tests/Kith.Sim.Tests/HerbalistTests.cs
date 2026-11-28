@@ -207,25 +207,86 @@ public sealed class HerbalistTests
         Assert.StartsWith("Nothing to make — you asked the village to keep 10 remedy", world.WhyTheBatchWaits(hut), StringComparison.Ordinal);
     }
 
+    /// <summary>No fever starts on its own: a test gives the fevers it wants.</summary>
+    private static SimConfig NoFeverStarts(SimConfig c) => c with { FeverStartRunDownOneIn = 0, FeverStartWeakOneIn = 0, FeverStartWellOneIn = 0 };
+
+    /// <summary>Three days stepped: the ticks the herbalist spent waiting at the hut (and where), and those spent helping out.</summary>
+    private static (int Waiting, int WaitingAway, int HelpingOut) ThreeDaysOf(SimLoop loop, Workplace hut)
+    {
+        SimWorld world = loop.World;
+        Villager herbalist = world.Villagers.Single(x => x.Alive && x.WorkplaceId == hut.Id);
+        int waiting = 0, away = 0, helping = 0;
+        for (int t = 0; t < world.Config.TicksPerDay * 3; t++)
+        {
+            loop.StepOnce();
+            if (herbalist.State == VillagerState.WaitingAtTheHut && herbalist.ActionTicksRemaining > 0)
+            {
+                waiting++;
+                away += herbalist.Tile == hut.Tile ? 0 : 1;
+            }
+
+            helping += herbalist.WorkNote == BehaviorSystem.NothingForTheHerbalist ? 1 : 0;
+        }
+
+        return (waiting, away, helping);
+    }
+
     /// <summary>
-    /// In winter with nothing on the shelf to make and no herbs to gather, the herbalist helps out — a laborer between — and the
-    /// card says why.
+    /// ⭐ In winter, nothing to tend, shelve or make, the herbalist waits at the hut, ready — never a laborer between (Joe's call
+    /// 13(a), D960: <i>"Yes, (a)"</i>).
     /// </summary>
     [Fact]
-    public void WithNothingToDoTheHerbalistHelpsOut()
+    public void InWinterTheHerbalistWaitsAtTheHut()
     {
-        SimLoop loop = Founded();
+        SimLoop loop = Founded(NoFeverStarts(Config));
+        Workplace hut = RaiseAHut(loop.World);
+        At(loop.World, 3);
+        (int waiting, int away, int helping) = ThreeDaysOf(loop, hut);
+        Assert.True(waiting > 0, "never waited at the hut");
+        Assert.Equal(0, away);
+        Assert.Equal(0, helping);
+    }
+
+    /// <summary>
+    /// Out of winter, with nothing on the shelf to make and no herbs wanted, the herbalist helps out — a laborer between, call 8 —
+    /// and the card says why; and in a winter with fever off, as before call 13.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 10)]
+    [InlineData(3, 0)]
+    public void OtherwiseTheHerbalistHelpsOut(int season, int feverDays)
+    {
+        SimLoop loop = Founded(NoFeverStarts(Config) with { FeverDays = feverDays });
         SimWorld world = loop.World;
         Workplace hut = RaiseAHut(world);
-        At(world, 3);
-        for (int t = 0; t < world.Config.TicksPerDay * 3; t++)
+        world.StockLimits.Set(Goods.Herbs, 20);
+        world.StockLimits.Set(Goods.Remedy, 10);
+        hut.Store.Receive(Goods.Herbs, 20);
+        hut.Store.Receive(Goods.Remedy, 10);
+        At(world, season);
+        Assert.True(world.LimitIsMet(Goods.Herbs) && world.LimitIsMet(Goods.Remedy), "the pose wants both shelves full");
+        (int waiting, _, int helping) = ThreeDaysOf(loop, hut);
+        Assert.Equal(0, waiting);
+        Assert.True(helping > 0, "never helped out");
+    }
+
+    /// <summary>⭐ A fever begun while the herbalist waits is seen the next tick — the herbalist sets off for it at once (call 13).</summary>
+    [Fact]
+    public void AFeverBegunWhileTheHerbalistWaitsIsSeenAtOnce()
+    {
+        (SimLoop loop, Workplace hut, Villager herbalist) = Kept(3, NoFeverStarts(Config));
+        SimWorld world = loop.World;
+        for (int t = 0; t < world.Config.TicksPerDay * 3 && !(herbalist.State == VillagerState.WaitingAtTheHut && herbalist.Tile == hut.Tile && herbalist.ActionTicksRemaining > 0); t++)
         {
             loop.StepOnce();
         }
 
-        Villager herbalist = Assert.Single(world.Villagers, x => x.Alive && x.WorkplaceId == hut.Id);
-        Assert.Equal(BehaviorSystem.NothingForTheHerbalist, herbalist.WorkNote);
-        Assert.NotEqual(VillagerState.GatheringHerbs, herbalist.State);
+        Assert.Equal(VillagerState.WaitingAtTheHut, herbalist.State);
+        Villager ada = world.Villagers.First(x => x.Alive && x.Id != herbalist.Id);
+        world.GiveAFever(ada);
+        loop.StepOnce();
+        Assert.Equal(ada.Id, herbalist.TendingWhom);
+        Assert.Equal(VillagerState.WalkingToTheSick, herbalist.State);
     }
 
     // ---------------------------------------------------------------
@@ -541,7 +602,7 @@ public sealed class HerbalistTests
             world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
     }
 
-    private const ulong FeverGoldenHash = 6212623705178042559UL; // taken at D958: the posed village, two years, fever on
+    private const ulong FeverGoldenHash = 11469451263891475073UL; // re-taken at D960 (the winter wait at the hut; D958 took the first)
 
     /// <summary>
     /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the

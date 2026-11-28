@@ -19,7 +19,9 @@ namespace Kith.Sim.Tests;
 //   OnSaves   — ZZ_SAVES (COPIES of Joe's saves, the newest in each folder), ZZ_YEARS (5); lived-in only (Year 2+, 5 people+).
 //   OnPlayed  — the played opening, forage alone (ZZ_PLAYED=1), seeds ZZ_SEEDS (1–24), ZZ_YEARS (30), a granary and a
 //               warehouse at Year 3.
-// ZZ_ARM = off | bare | kept.
+// ZZ_ARM = off | bare | kept. ZZ_PIN=0: the herbalist hired by the village, not pinned. ZZ_CRISIS=n: fever's danger from day n
+// (D960's gentler fever). ZZ_TRACE=1: a ZZT line a run — what the herbalist was doing on each tick someone lay fevered and
+// untended (D960: on the way 31%, back to the hut for the next remedy 17%, not hired 14%).
 //
 // Copy in; `dotnet test tests/Kith.Sim.Tests -c Release --filter ZzFeverReal --logger "console;verbosity=detailed"`; delete.
 public sealed class ZzFeverReal
@@ -30,7 +32,11 @@ public sealed class ZzFeverReal
 
     private static string ArmName => Environment.GetEnvironmentVariable("ZZ_ARM") ?? "kept";
 
-    private static SimConfig Arm(SimConfig c) => ArmName == "off" ? c with { FeverDays = 0 } : c;
+    private static SimConfig Arm(SimConfig c)
+    {
+        SimConfig a = ArmName == "off" ? c with { FeverDays = 0 } : c;
+        return Environment.GetEnvironmentVariable("ZZ_CRISIS") is string crisis ? a with { FeverCrisisDay = int.Parse(crisis) } : a;
+    }
 
     [Theory]
     [MemberData(nameof(Saves))]
@@ -72,6 +78,8 @@ public sealed class ZzFeverReal
         var seenFever = new HashSet<(int, int)>();
         var seenTended = new HashSet<(int, int)>();
         int lastRemedy = 0, lastHerbs = 0;
+        var trace = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        bool tracing = Environment.GetEnvironmentVariable("ZZ_TRACE") == "1";
         for (int t = 0; t < config.TicksPerYear * years; t++)
         {
             if (markAt > 0 && t == config.TicksPerYear * markAt)
@@ -102,6 +110,16 @@ public sealed class ZzFeverReal
             }
 
             peakPeople = Math.Max(peakPeople, world.Population);
+            if (tracing && hut is not null && world.Villagers.Any(v => v.Alive && v.FeverDay > 0 && v.TendedBy == 0))
+            {
+                string why = WhyUntended(world, hut);
+                trace[why] = trace.GetValueOrDefault(why) + 1;
+            }
+        }
+
+        if (tracing)
+        {
+            _o.WriteLine($"ZZT {label} " + string.Join(" ", trace.Select(kv => $"{kv.Key}={kv.Value}")));
         }
 
         var died = world.Villagers.Where(v => !v.Alive && !dead0.Contains(v.Id) && v.State != VillagerState.Left).ToList();
@@ -160,6 +178,17 @@ public sealed class ZzFeverReal
         }
 
         return (null, "nowhere", 0);
+    }
+
+    /// <summary>ZZ_TRACE: what the hut's herbalist is doing on a tick someone lies fevered and untended.</summary>
+    private static string WhyUntended(SimWorld world, Workplace hut)
+    {
+        Villager? h = world.Villagers.FirstOrDefault(v => v.Alive && v.WorkplaceId == hut.Id);
+        if (h is null) { return "nobody-hired"; }
+        if (h.FeverDay > 0 || h.State == VillagerState.SickInBed) { return "herbalist-ill"; }
+        if (hut.Store[Goods.Remedy] == 0 && h.Carried[Goods.Remedy] == 0) { return "no-remedy:" + h.State; }
+        if (h.TendingWhom != 0) { return "going:" + h.State; }
+        return "else:" + h.State + ":" + world.Clock.Season;
     }
 
     /// <summary>Forest tiles within the forager's ring of <paramref name="at"/> — the cheap question asked of every candidate.</summary>

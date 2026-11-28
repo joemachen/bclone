@@ -413,6 +413,9 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.WalkingToTheSick => true,
         VillagerState.TendingTheSick => true,
 
+        // The herbalist's winter wait at the hut (call 13, D960): a tick waiting for the work, not out on it (D183).
+        VillagerState.WaitingAtTheHut => false,
+
         // The merchant's errands are his work (D594).
         VillagerState.CollectingForThePost => true,
         VillagerState.StockingThePost => true,

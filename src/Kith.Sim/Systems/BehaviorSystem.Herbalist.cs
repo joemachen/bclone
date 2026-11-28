@@ -86,7 +86,32 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
+        // ⭐ In winter, while fever is on, never a laborer between: at the hut, ready (Joe's call 13(a), D960 — "Yes, (a)"). D959
+        // measured why: two thirds of a fever's wait was the herbalist's walk back from helping out to fetch a remedy.
+        if (world.Config.FeverOn && world.Clock.Season == Season.Winter)
+        {
+            villager.WorkNote = string.Empty;
+            if (villager.Tile == hut.Tile)
+            {
+                WaitAtTheHut(villager);
+            }
+            else
+            {
+                villager.State = VillagerState.WaitingAtTheHut;
+                Travel(world, villager, hut.Position, VillagerState.WaitingAtTheHut);
+            }
+
+            return true;
+        }
+
         return false;
+    }
+
+    /// <summary>A tick's wait at the hut — asked again on the next, so a fever is seen the tick it begins (call 13).</summary>
+    private static void WaitAtTheHut(Villager villager)
+    {
+        villager.State = VillagerState.WaitingAtTheHut;
+        villager.ActionTicksRemaining = 1;
     }
 
     private static void BeginGatheringHerbs(SimWorld world, Villager villager)
@@ -142,7 +167,7 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
-        if (onArrival is VillagerState.FetchingARemedy)
+        if (onArrival is VillagerState.FetchingARemedy or VillagerState.WaitingAtTheHut)
         {
             Decide(world, villager);
             return true;
@@ -306,6 +331,7 @@ public sealed partial class BehaviorSystem
 
             case VillagerState.CarryingHerbs:
             case VillagerState.FetchingARemedy:
+            case VillagerState.WaitingAtTheHut:
                 if (WorkplaceOf(world, villager) is { Kind: JobKind.Herbalist, IsSite: false } hut)
                 {
                     Travel(world, villager, hut.Position, villager.State);

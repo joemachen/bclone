@@ -310,3 +310,7 @@ against a number from an older commit.
 - `ZzFeverReal.cs` — D958's measurement for `specs/health.md §6.8`: piece 2 with the real code, `ZZ_ARM=off|bare|kept` (fever off;
   on with no hut; on with a hut raised beside the homes' medoid and a hand pinned to it). `ZZ_SAVES` (copies), `ZZ_PLAYED=1`; one ZZR
   line a run — deaths by cause with fever its own, fevers, those tended, remedies made, herbs gathered. Copy in, `-c Release`, delete.
+  D959–D960: the hut where a player would put it (among the homes, woods in its ring); `ZZ_PIN=0` hires its keeper as the game does;
+  `ZZ_CRISIS=n` moves fever's danger to day n; `ZZ_TRACE=1` adds a ZZT line — the herbalist's state on every tick somebody lies
+  fevered and untended. ⚠️ A copy of the repo used for a scratch prototype needs `Kith.sln` in it: `ShippedConfig` finds the
+  data by it ("Could not find the repo root").
