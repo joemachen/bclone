@@ -56,6 +56,14 @@ public static class ShippedConfig
     /// the player's instruction, not the shipped economy's numbers, and those guards are about the
     /// numbers. <b>Everything else keeps <see cref="Established"/></b>, which plays the game as shipped.
     /// </remarks>
+    /// <summary>
+    /// <see cref="Established"/> with no fever (W6 piece 2, D955) — <b>for a guard that needs a village to live long</b>: people
+    /// growing old, masters made, a market kept for decades. An unattended established village eats forage alone and never
+    /// raises a herbalist, so from about Year 4 an untended winter fever takes its run-down people, and nobody lived to grow old
+    /// in eighty years. Fever's answer is a building the player raises; these guards measure everything but fever.
+    /// </summary>
+    public static SimConfig EstablishedWithNoFever() => Established() with { FeverDays = 0 };
+
     public static SimConfig EstablishedWithNoLimitsSet() =>
         Established() with { StartingStockLimits = new Dictionary<string, int>() };
 

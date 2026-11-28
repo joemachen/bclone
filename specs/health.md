@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955).** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -283,8 +283,11 @@ fifty.** A well adult catches it about one winter in fifty and always gets up.
   **child under five** **1 in 480**, anyone else **1 in 2,400** — in id order, on the world's seeded generator, at health's place
   in the tick (step 6d). **Each fevered person under the roof passes it** with **1 in 12** a day to the weak and **1 in 60** to
   the well. **One fever a person a winter.** *(Calls 1–2.)*
-- **In bed for ten days** — `SickInBed`, as piece 1's illness, with the fever named (`Villager.Fever`): home, no work, the job
-  held, eating as anyone does. Piece 1's illness stays as it is beside it (any season, five days, never fatal).
+- **Ten days from its first** — `SickInBed`, as piece 1's illness, with the fever's day kept (`Villager.FeverDay`, 1 on its
+  first; `FeverYear`, one a winter): home, no work, the job held, eating as anyone does. **The ten days run from the fever's
+  first, the walk home among them** — the bed holds what is left (D955); and **it breaks after its tenth day in bed or not**, so
+  nobody is left fevered, and drawing at the crisis, for ever (a child, or anyone who never reached their bed). Piece 1's illness
+  stays as it is beside it (any season, five days, never fatal).
 - ⭐ **The crisis comes on its fifth day.** From then, a **weak** patient **nobody has tended** dies with a chance of **1 in 30 a
   day**. A well adult always gets up. A **tended** patient (§6.3) gets up in half the time left and **never dies of it**.
 - ⛔ **No death before the answer:** fever kills nobody in a village that has not known herbalism for a full year (§6.3's
@@ -368,8 +371,15 @@ Said once each autumn, **only when the village has weak people and a herbalist c
 
 ### 6.7 Build order — one step a commit, TDD, red-checked
 
-1. Fever: the draw, passing under a roof, ten days in bed, the crisis, `CauseOfDeath.Fever` and its epitaph; the year's grace;
-   saved and hashed. *(goldens move)*
+1. ✅ **Built (D955).** Fever: the draw, passing under a roof, ten days in bed, the crisis, `CauseOfDeath.Fever` and its epitaph;
+   the year's grace (`SimWorld.FirstIllnessTick`); saved and hashed. **With fever off nothing of piece 2 is kept** — not even
+   the first illness — so a village with `fever_days` 0 hashes as before, and that proved the three goldens that moved (the
+   shipped fifty-year pair, `SkillTests`' shipped fifty years, the Phase 5 golden). ⚠️ **The fixture village keeps fever off**
+   (`VillageFixtures.Village`, and Phase 0's village of one): it eats forage alone and nobody builds it a herbalist, so an
+   untended fever took seven of its twelve by Year 8 and moved 57 guards of other systems; five shipped-config guards that need
+   a village to live long (`KnowledgeAtRiskTests`, two of `SkillTests`', `MarketShopTests`' kept market) take
+   `ShippedConfig.EstablishedWithNoFever()`, and the band's save pose its fixture with fever off. Fever's own guards
+   (`FeverTests`, 18 tests, 30 cases) pose it on.
 2. Herbs and remedy: the two goods, the batch row, the hut's shelf and limits.
 3. The hut and the herbalist: the row, learned at the first illness, the want of one, the year's order, a laborer between.
 4. Tending: the visit, who first, the halving, never dying; more than one hut.

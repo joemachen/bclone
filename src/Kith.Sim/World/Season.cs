@@ -498,4 +498,10 @@ public enum CauseOfDeath
     /// between this and <see cref="Starvation"/> — see <c>MortalitySystem</c>.
     /// </remarks>
     Cold,
+
+    /// <summary>
+    /// A winter's fever, untended (W6 piece 2, `health.md §6.1`): only the weak — the run down, the old, the under-fives — and
+    /// only from the fever's crisis. Appended: the number is the save's.
+    /// </summary>
+    Fever,
 }

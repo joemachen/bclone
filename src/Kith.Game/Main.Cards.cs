@@ -2306,6 +2306,7 @@ public partial class Main
             HealthState.PlainDiet => "Plain diet",
             HealthState.RunDown => "Run down",
             HealthState.Sick => "Sick",
+            HealthState.Fever => "Fever",  // W6 piece 2 (call 12): its own word, the fevered face below
             _ => "Well",
         }, world.HealthNoteFor(villager) ?? $"{villager.Name} is well.");
 
@@ -2321,7 +2322,7 @@ public partial class Main
         {
             HealthState.PlainDiet => "plain-diet",
             HealthState.RunDown => "run-down",
-            HealthState.Sick => "sick",
+            HealthState.Sick or HealthState.Fever => "sick",
             _ => null,
         } : null);
 

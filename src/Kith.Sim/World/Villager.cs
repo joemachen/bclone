@@ -675,6 +675,16 @@ public sealed class Villager
     /// </summary>
     public int SickDays { get; set; }
 
+    /// <summary>
+    /// ⭐ W6 piece 2 (`health.md §6.1`): the fever's day — 1 on the day it starts, one more each day — and 0 when there is none.
+    /// From <c>fever_crisis_day</c> an untended weak patient may die of it. Cleared when they get out of bed. Saved when set;
+    /// hashed sparsely.
+    /// </summary>
+    public int FeverDay { get; set; }
+
+    /// <summary>The year of the winter of their last fever (0, never) — one a person a winter. Saved when set; hashed sparsely.</summary>
+    public int FeverYear { get; set; }
+
     /// <summary>Winters survived — the unit a hard life is measured in.</summary>
     public int WintersSurvived { get; set; }
 
@@ -1180,6 +1190,8 @@ public sealed class Villager
             ["plain_seasons"] = PlainSeasons != 0 ? PlainSeasons : null,
             ["plain_on"] = PlainOn != FoodGroup.None ? SaveWriter.Enum(PlainOn) : null,
             ["sick_days"] = SickDays != 0 ? SickDays : null,
+            ["fever_day"] = FeverDay != 0 ? FeverDay : null,
+            ["fever_year"] = FeverYear != 0 ? FeverYear : null,
             ["winters_survived"] = WintersSurvived,
             ["total_gathers"] = TotalGathers,
             ["gathers_this_season"] = GathersThisSeason,
@@ -1265,6 +1277,8 @@ public sealed class Villager
             PlainSeasons = save.HasValue("plain_seasons") ? save.Int("plain_seasons") : 0,
             PlainOn = save.HasValue("plain_on") ? save.Enum<FoodGroup>("plain_on") : FoodGroup.None,
             SickDays = save.HasValue("sick_days") ? save.Int("sick_days") : 0,
+            FeverDay = save.HasValue("fever_day") ? save.Int("fever_day") : 0,
+            FeverYear = save.HasValue("fever_year") ? save.Int("fever_year") : 0,
             WintersSurvived = save.Int("winters_survived"),
             TotalGathers = save.Int("total_gathers"),
             GathersThisSeason = save.Int("gathers_this_season"),

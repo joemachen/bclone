@@ -3467,6 +3467,61 @@ public sealed record SimConfig
     [JsonIgnore]
     public bool HealthOn => HealthPlainPercent > 0;
 
+    // ---- Fever (W6 piece 2, `specs/health.md §6.1`; measured D952, Joe's calls D954) ----
+
+    /// <summary>
+    /// ⭐ The chance a winter day a <b>run-down</b> person starts a fever, as one in this many — <b>90</b> (Joe's call 2; about a
+    /// quarter of the run down in a winter). 0 = never.
+    /// </summary>
+    [JsonPropertyName("fever_start_run_down_one_in")]
+    public int FeverStartRunDownOneIn { get; init; } = 90;
+
+    /// <summary>The same for the <b>old</b> (frail) and the <b>under-fives</b> — <b>480</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_start_weak_one_in")]
+    public int FeverStartWeakOneIn { get; init; } = 480;
+
+    /// <summary>The same for anyone else — <b>2,400</b>, about one in eighty a winter. 0 = never.</summary>
+    [JsonPropertyName("fever_start_well_one_in")]
+    public int FeverStartWellOneIn { get; init; } = 2400;
+
+    /// <summary>The chance a day each fevered housemate passes it to a weak person under the same roof — <b>12</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_pass_weak_one_in")]
+    public int FeverPassWeakOneIn { get; init; } = 12;
+
+    /// <summary>The same to a well one — <b>60</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_pass_well_one_in")]
+    public int FeverPassWellOneIn { get; init; } = 60;
+
+    /// <summary>Days in bed a fever holds them to — <b>10</b>. <b>0 turns fever off.</b></summary>
+    [JsonPropertyName("fever_days")]
+    public int FeverDays { get; init; } = 10;
+
+    /// <summary>
+    /// ⭐ The fever's crisis: the day (its first is 1) from which an untended weak patient may die — <b>5</b> (D952: a herbalist
+    /// reaches nearly every home within four days; a fever that could kill from the first beat them there to half the sick).
+    /// </summary>
+    [JsonPropertyName("fever_crisis_day")]
+    public int FeverCrisisDay { get; init; } = 5;
+
+    /// <summary>From the crisis, the chance a day an untended weak patient dies, as one in this many — <b>30</b>.</summary>
+    [JsonPropertyName("fever_kill_one_in")]
+    public int FeverKillOneIn { get; init; } = 30;
+
+    /// <summary>A child younger than this is weak against fever — <b>5</b>.</summary>
+    [JsonPropertyName("fever_young_age")]
+    public int FeverYoungAge { get; init; } = 5;
+
+    /// <summary>
+    /// ⛔ No death before the answer (Joe's call 3): years after the village's first illness — when herbalism is learned — before
+    /// fever can kill anyone — <b>1</b>.
+    /// </summary>
+    [JsonPropertyName("fever_grace_years")]
+    public int FeverGraceYears { get; init; } = 1;
+
+    /// <summary>Whether fever comes at all (health on and <see cref="FeverDays"/> above nought).</summary>
+    [JsonIgnore]
+    public bool FeverOn => HealthOn && FeverDays > 0;
+
     /// <summary>Wood a couple needs before they can build a home of their own.</summary>
     /// <remarks>
     /// <para>
@@ -6876,6 +6931,16 @@ public sealed record SimConfig
         {
             throw new SimConfigException(
                 $"health_plain_percent must be 0 (off) or above 50 and at most 100 (got {HealthPlainPercent}) — a plain season is one food's.");
+        }
+
+        // W6 piece 2 (`health.md §6.1`): the crisis falls inside the fever, and once it comes a death is possible.
+        if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
+            || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
+            || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0)
+        {
+            throw new SimConfigException(
+                $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "
+                + $"chances and ages may not be negative (got days {FeverDays}, crisis {FeverCrisisDay}, kill {FeverKillOneIn}).");
         }
 
         if (HealthFallIllOneInDays < 1 || HealthSickDays < 1)

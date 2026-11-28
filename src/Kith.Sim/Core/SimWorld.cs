@@ -141,6 +141,13 @@ public sealed partial class SimWorld : IObstacles
     /// </remarks>
     public ulong FirstGranaryTick { get; private set; }
 
+    /// <summary>
+    /// ⭐ W6 piece 2 (`health.md §6.3`): the tick of the village's first illness — piece 1's or a first fever — when herbalism is
+    /// learned; null until then. Fever kills nobody until <c>fever_grace_years</c> after it (Joe's call 3). Set once and never
+    /// moved; saved; hashed sparsely. A save from before reads null, and the next illness sets it.
+    /// </summary>
+    public ulong? FirstIllnessTick { get; set; }
+
     /// <summary>Whether the village has already been told it can write. An edge, said once.</summary>
     internal bool SaidTheyCanWrite { get; set; }
 
@@ -15719,6 +15726,7 @@ public sealed partial class SimWorld : IObstacles
             ["moments"] = All(Moments, m => m.ToSave()),
             ["knowledge"] = knowledge,
             ["first_granary_tick"] = SaveWriter.Hex(FirstGranaryTick),
+            ["first_illness_tick"] = FirstIllnessTick is ulong ill ? SaveWriter.Hex(ill) : null,
             ["food_produced_this_year"] = FoodProducedThisYear,
             ["food_produced_last_year"] = FoodProducedLastYear,
             ["food_ledger_years"] = FoodLedgerYears,
@@ -15919,6 +15927,7 @@ public sealed partial class SimWorld : IObstacles
         }
 
         FirstGranaryTick = save.ULong("first_granary_tick");
+        FirstIllnessTick = save.HasValue("first_illness_tick") ? save.ULong("first_illness_tick") : null;
         FoodProducedThisYear = save.Int("food_produced_this_year");
         FoodProducedLastYear = save.Int("food_produced_last_year");
         FoodLedgerYears = save.Int("food_ledger_years");

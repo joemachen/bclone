@@ -2716,6 +2716,12 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ Home and ill (W6): to bed for the illness's days, before any errand from the door.
             if (villager.SickDays > 0)
             {
+                // A fever runs its days from its first, not from the bed (W6 piece 2, D955): the walk home is part of it.
+                if (villager.FeverDay > 0)
+                {
+                    villager.SickDays = Math.Max(1, world.Config.FeverDays - villager.FeverDay + 1);
+                }
+
                 villager.State = VillagerState.SickInBed;
                 villager.ActionTicksRemaining = villager.SickDays * world.Config.TicksPerDay;
                 return;
@@ -8199,6 +8205,13 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ The illness's days lain (W6, `health.md §5.5`): up again — still run down until they eat something else.
             case VillagerState.SickInBed:
                 villager.SickDays = 0;
+                if (villager.FeverDay > 0)
+                {
+                    // W6 piece 2: the fever ends when they get up (§6.1a).
+                    villager.FeverDay = 0;
+                    world.SayTheFeverHasBroken(villager);
+                }
+
                 world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
                 Decide(world, villager);
                 return;

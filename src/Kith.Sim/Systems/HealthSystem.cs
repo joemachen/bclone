@@ -39,6 +39,103 @@ public sealed class HealthSystem : ISimSystem
         }
 
         FallIll(world, config);
+        if (config.FeverOn)
+        {
+            Fevers(world, config);
+        }
+    }
+
+    /// <summary>
+    /// ⭐ W6 piece 2 (`health.md §6.1`): a day of fever. First the fevered — a day further on, and from the crisis an untended
+    /// weak patient may die (only once the village has known herbalism a year); then, in winter, new fevers — a start of one's
+    /// own (the run down, the old and young, the well, each their own chance), else caught from each fevered housemate counted
+    /// before today's — one a person a winter. In id order on the world's seeded generator, a draw only where it could matter.
+    /// </summary>
+    private static void Fevers(SimWorld world, SimConfig config)
+    {
+        var fevered = new Dictionary<int, int>();
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager villager = world.Villagers[i];
+            if (villager.Alive && villager.FeverDay > 0)
+            {
+                fevered[villager.HouseholdId] = fevered.GetValueOrDefault(villager.HouseholdId) + 1;
+            }
+        }
+
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager villager = world.Villagers[i];
+            if (!villager.Alive || villager.FeverDay == 0)
+            {
+                continue;
+            }
+
+            villager.FeverDay++;
+            if (villager.FeverDay > config.FeverDays)
+            {
+                // ⭐ The fever runs its days and breaks, in bed or not (D955): a child, or anyone who never reached their bed,
+                // is not left fevered — and drawing at the crisis — for ever. A bed still running ends within the day.
+                villager.FeverDay = 0;
+                if (villager.State != VillagerState.SickInBed)
+                {
+                    villager.SickDays = 0;
+                }
+
+                world.SayTheFeverHasBroken(villager);
+                continue;
+            }
+
+            if (villager.FeverDay >= config.FeverCrisisDay && world.IsWeakAgainstFever(villager) && world.FeverCanKill
+                && world.Rng.NextInt(0, config.FeverKillOneIn) == 0)
+            {
+                MortalitySystem.Kill(world, villager, CauseOfDeath.Fever, world.FeverEpitaph(villager));
+            }
+        }
+
+        if (world.Clock.Season != Season.Winter)
+        {
+            return;
+        }
+
+        int year = world.Clock.Year;
+        bool comeAlready = false;
+        for (int i = 0; i < world.Villagers.Count && !comeAlready; i++)
+        {
+            comeAlready = world.Villagers[i].FeverYear == year;
+        }
+
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager villager = world.Villagers[i];
+            if (!villager.Alive || villager.FeverDay > 0 || villager.SickDays > 0 || villager.FeverYear == year)
+            {
+                continue;
+            }
+
+            bool weak = world.IsWeakAgainstFever(villager);
+            int start = world.IsRunDown(villager) ? config.FeverStartRunDownOneIn
+                : weak ? config.FeverStartWeakOneIn : config.FeverStartWellOneIn;
+            bool ill = start > 0 && world.Rng.NextInt(0, start) == 0;
+            int pass = weak ? config.FeverPassWeakOneIn : config.FeverPassWellOneIn;
+            for (int k = fevered.GetValueOrDefault(villager.HouseholdId); !ill && pass > 0 && k > 0; k--)
+            {
+                ill = world.Rng.NextInt(0, pass) == 0;
+            }
+
+            if (!ill)
+            {
+                continue;
+            }
+
+            if (!comeAlready)
+            {
+                world.SayFeverHasCome();
+                comeAlready = true;
+            }
+
+            world.GiveAFever(villager);
+        }
     }
 
     /// <summary>

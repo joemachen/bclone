@@ -1759,6 +1759,27 @@
   // (piece 1; fever and the herbalist come together in piece 2, D935).
   "health_fall_ill_one_in_days": 120,
   "health_sick_days": 5,
+  // FEVER (W6 piece 2, specs/health.md 6.1; measured D952, Joe's calls D954).
+  // Winter only. Each winter day a run-down person starts one with a chance of
+  // one in fever_start_run_down_one_in, the old and the under-fives one in
+  // fever_start_weak_one_in, anyone else one in fever_start_well_one_in; each
+  // fevered housemate passes it one in fever_pass_weak_one_in a day to the weak,
+  // one in fever_pass_well_one_in to the well; one a person a winter. Ten days
+  // in bed. From the fever's crisis day an untended weak patient dies one in
+  // fever_kill_one_in a day; a well adult always gets up. Nobody dies of it
+  // until fever_grace_years after the village's first illness. Measured on
+  // Joe's saves: untended, his villages lose someone about one winter in six.
+  // fever_days 0 turns it off.
+  "fever_start_run_down_one_in": 90,
+  "fever_start_weak_one_in": 480,
+  "fever_start_well_one_in": 2400,
+  "fever_pass_weak_one_in": 12,
+  "fever_pass_well_one_in": 60,
+  "fever_days": 10,
+  "fever_crisis_day": 5,
+  "fever_kill_one_in": 30,
+  "fever_young_age": 5,
+  "fever_grace_years": 1,
 
   // ---- Storage (D30, D32) ------------------------------------
   // Two buildings, not one. Food spoils and timber does not, and one
