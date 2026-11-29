@@ -33,6 +33,10 @@ public partial class VillageMap
     private static Phrase? PhraseOf(JobKind? trade, VillagerState state) => (trade, state) switch
     {
         (JobKind.Forager, VillagerState.Gathering) => new Phrase(2.4f, 3, 1, 2, 1.0f, 1f),
+
+        // ⭐ The herbalist (A345, `herbalist-art.md §6.2` A): the forager's phrase with the sickle — reached down, the cut drawn
+        // back, three times, then up straight to lay the cut in the trug.
+        (JobKind.Herbalist, VillagerState.GatheringHerbs) => new Phrase(2.4f, 3, 1, 2, 1.0f, 1f),
         (JobKind.Builder, VillagerState.Building) => new Phrase(1.2f, 5, 1, 2, 1.5f, 0.4f),
         (JobKind.Farmer, VillagerState.Sowing) => new Phrase(2.4f, 4, PersonPainter.SowReach, PersonPainter.SowToss, 0f, 0f),
         (JobKind.Farmer, VillagerState.Reaping or VillagerState.Tending) => new Phrase(2.4f, 4, 1, 2, 0f, 0f),
@@ -90,15 +94,15 @@ public partial class VillageMap
             float phase = (float)((s % p.Period) / p.Period);
             int beat = phase < 0.62f ? p.Up : p.Down;
             bool down = beat == p.Down;
-            float stoop = trade == JobKind.Forager ? 0.06f : trade == JobKind.Farmer ? 0.02f : 0f;
+            float stoop = trade is JobKind.Forager or JobKind.Herbalist ? 0.06f : trade == JobKind.Farmer ? 0.02f : 0f;
             return new RhythmMoment(beat, RhythmPart.Work, phase, new PersonMotion(beat, 0f, down ? 0.012f : 0f, 0f, down ? 1f - stoop : 1f));
         }
 
         float within = (float)((s - strokes) / p.SecondSeconds);
         return trade switch
         {
-            // straightened, the pickings dropped in: up a little, the basket at the hip
-            JobKind.Forager => new RhythmMoment(0, RhythmPart.Second, within, new PersonMotion(0, 0f, -0.006f * Mathf.Sin(Mathf.Pi * within), 0f, 1f)),
+            // straightened, the pickings dropped in: up a little, the basket at the hip (the herbalist's cut into the trug, A345)
+            JobKind.Forager or JobKind.Herbalist => new RhythmMoment(0, RhythmPart.Second, within, new PersonMotion(0, 0f, -0.006f * Mathf.Sin(Mathf.Pi * within), 0f, 1f)),
             // stooped for a plank and up with it
             JobKind.Builder => new RhythmMoment(0, RhythmPart.Second, within, within < 0.5f
                 ? new PersonMotion(0, 0f, 0.012f, 0f, 0.9f) : new PersonMotion(0, 0f, 0f, 0f, 1f)),

@@ -131,6 +131,12 @@ internal static class PersonPainter
     private static readonly Rgb Cheek = Rgb.Hex("#d8706a");
     private static readonly Rgb Shiver = Rgb.Hex("#3a6ea8");
     private static readonly Rgb Basket = Rgb.Hex("#a8804a");
+
+    // ⭐ The herbalist's (A345, `herbalist-art.md §6`): the sickle's blade, the trug's handle, the herbs, the remedy jar and its cover.
+    private static readonly Rgb Blade = Rgb.Hex("#c2c8d0"), TrugHandle = Rgb.Hex("#7a5a32");
+    private static readonly Rgb HerbLeaf = Rgb.Hex("#7f9a5a"), HerbFlower = Rgb.Hex("#8e7bb5"), HerbStem = Rgb.Hex("#5f7a42");
+    internal static readonly Rgb RemedyJar = Rgb.Hex("#7a4a6e"), JarCover = Rgb.Hex("#e8dcc0");
+    internal static readonly Rgb HerbalistHood = Rgb.Hex("#6c4a6e");
     private static readonly Rgb OarBlade = Rgb.Hex("#b08a5a");
 
     // ⭐ The cask (A203): the yard's casks' oak and iron (`VillageMap.Yards` Timber, YardIron), so ale looks the same carried and stood.
@@ -182,6 +188,9 @@ internal static class PersonPainter
 
         /// <summary>The brewer's mash oar: a pole taller than the head, a slotted wooden blade at its foot (A203).</summary>
         Oar,
+
+        /// <summary>The herbalist's sickle (A345, `herbalist-art.md §6.2`): a short handle, a curved blade.</summary>
+        Sickle,
     }
 
     private enum Length
@@ -225,6 +234,10 @@ internal static class PersonPainter
         // cloth over one shoulder.
         JobKind.Brewer => new(Rgb.Hex("#9a5e14"), Head.Bare, Tool.Oar, Length.Calf, Apron: Rgb.Hex("#6a4a34")),
         JobKind.TavernKeeper => new(Rgb.Hex("#8a2f3e"), Head.Bare, Tool.None, Length.Ankle, Apron: Linen, Cloth: true),
+
+        // ⭐ W6 piece 2's (A345, `herbalist-art.md §6.1`; Joe: "All as recommended"): the trade's lavender to the calf and a plum
+        // hood — the forester's and the hunter's shape in a colour nobody else wears — and the sickle.
+        JobKind.Herbalist => new(Rgb.Hex("#8b78a6"), Head.Liripipe, Tool.Sickle, Length.Calf, Hood: HerbalistHood),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -247,6 +260,8 @@ internal static class PersonPainter
         Goods.Bread => Rgb.Hex("#b87a3a"),
         Goods.Hay => Rgb.Hex("#ccbc6a"),
         Goods.Clothing => Rgb.Hex("#56703f"),
+        Goods.Herbs => HerbLeaf,
+        Goods.Remedy => RemedyJar,
         _ => Rgb.Hex("#b4b4b4"),
     };
 
@@ -360,6 +375,12 @@ internal static class PersonPainter
             if (Tool == Tool.Spade && f.Beat is FellRaise or FellStrike or FellRest)
             {
                 Tool = Tool.Axe;
+            }
+
+            // ⭐ The herbalist bent into the cut (A345, §6.2 A): the forager's bend, deeper — reached down, and the cut drawn back.
+            if (Tool == Tool.Sickle && f.Hold == FigureHold.Tool && !f.Walking && f.Beat is 1 or 2)
+            {
+                Stoop = SickleStoop;
             }
 
             RodLine = f.Beat < RodBack;
@@ -1080,6 +1101,10 @@ internal static class PersonPainter
                 c.Poly(new[] { (-0.04f, -0.66f), (0.13f, -0.68f), (0.14f, -0.53f), (-0.03f, -0.51f) }, Rgb.Hex("#8e2e2a"));
                 c.Poly(new[] { (-0.02f, -0.65f), (0.12f, -0.67f), (0.125f, -0.64f), (-0.015f, -0.62f) }, Linen, ink: false);
                 break;
+            case Tool.Sickle:
+                c.Limb((x, y + 0.03f), (x + 0.015f, y - 0.09f), 0.03f, Wood);
+                c.Arc(x + 0.085f, y - 0.10f, 0.07f, 180f, 330f, Blade, 0.024f);
+                break;
             case Tool.Basket:
                 c.Ell(x + 0.02f, y + 0.04f, 0.085f, 0.06f, Basket);
                 c.Ell(x + 0.02f, y, 0.07f, 0.03f, Rgb.Hex("#5a9a3a"));
@@ -1218,6 +1243,31 @@ internal static class PersonPainter
                 break;
             }
 
+            // ⭐ A remedy (A345, `herbalist-art.md §6.3`): the plum jar of `goods/remedy` in both hands, its cream cover on — the
+            // herbalist to the sick, a housemate bringing one home.
+            case Goods.Remedy:
+            {
+                float jx = pose == FigurePose.Side ? 0.15f : 0f;
+                c.Poly(new[] { (jx - 0.05f, -0.62f), (jx + 0.05f, -0.62f), (jx + 0.075f, -0.57f), (jx + 0.075f, -0.50f), (jx + 0.05f, -0.46f), (jx - 0.05f, -0.46f), (jx - 0.075f, -0.50f), (jx - 0.075f, -0.57f) }, RemedyJar);
+                c.Ell(jx, -0.625f, 0.06f, 0.022f, JarCover);
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.04f } : new[] { -0.065f, 0.065f })
+                {
+                    c.Ell(jx + s, -0.53f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+            }
+
+            // Herbs (A345): a bunch held in both arms, the leaves and a flower over the stems' tie — the herbs icon's bunch.
+            case Goods.Herbs:
+                c.Limb((x0, -0.55f), (x0 + 0.01f, -0.45f), 0.035f, HerbStem);
+                foreach ((float sx, float sy, Rgb leaf) in new[] { (-0.06f, -0.58f, HerbLeaf), (0.06f, -0.58f, HerbLeaf), (0f, -0.61f, HerbLeaf.Shade(0.9f)), (-0.03f, -0.555f, HerbLeaf), (0.03f, -0.555f, HerbLeaf.Shade(0.9f)), (0.015f, -0.64f, HerbFlower), (-0.045f, -0.62f, HerbFlower) })
+                {
+                    c.Ell(x0 + sx, sy, 0.036f, 0.026f, leaf);
+                }
+
+                c.Ell(x0 + 0.004f, -0.51f, 0.03f, 0.016f, TrugHandle);
+                break;
             case Goods.Clothing:
             case Goods.Leather:
                 for (int k = 0; k < 3; k++)
@@ -1231,6 +1281,27 @@ internal static class PersonPainter
                 c.Ell(x0, -0.55f, 0.10f, 0.08f, col);
                 break;
         }
+    }
+
+    /// <summary>
+    /// ⭐ The herbalist's trug on the free arm (A345, `herbalist-art.md §6.2`), whenever the sickle is out — going to the herbs and
+    /// at them: a shallow basket, a few leaves and a flower over its rim, the handle arched over. Hidden from behind.
+    /// </summary>
+    private static void Trug(Canvas c, FigurePose pose)
+    {
+        if (pose == FigurePose.Back)
+        {
+            return;
+        }
+
+        float tx = pose == FigurePose.Side ? -0.04f : -0.2f;
+        foreach ((float sx, float sy, Rgb col) in new[] { (-0.05f, -0.50f, HerbLeaf), (0f, -0.52f, HerbFlower), (0.04f, -0.50f, HerbLeaf), (-0.02f, -0.49f, HerbLeaf) })
+        {
+            c.Ell(tx + sx, sy, 0.03f, 0.022f, col);
+        }
+
+        c.Poly(new[] { (tx - 0.12f, -0.48f), (tx + 0.10f, -0.48f), (tx + 0.08f, -0.41f), (tx - 0.10f, -0.41f) }, Basket);
+        c.Arc(tx - 0.01f, -0.48f, 0.09f, 180f, 360f, TrugHandle, 0.014f);
     }
 
     /// <summary>The keeper's linen cloth over one shoulder.</summary>
@@ -1395,6 +1466,9 @@ internal static class PersonPainter
         (Tool.Basket, SowToss) => (0.05f, -0.12f, 0f),
         (Tool.Fork, HayLift) => (0f, -0.12f, 14f),
         (Tool.Fork, HayPitch) => (0f, 0.05f, -22f),
+        // ⭐ The herbalist's cut (A345, §6.2 A): reached down to the stems, then the cut drawn back.
+        (Tool.Sickle, 1) => (0.04f, 0.22f, 60f),
+        (Tool.Sickle, 2) => (-0.03f, 0.27f, -25f),
         (Tool.Basket, 1) => (-0.02f, 0.06f, 0f),
         (Tool.Basket, 2) => (-0.05f, 0.16f, 0f),
         (Tool.Saw, 1) => (0.05f, -0.02f, 0f),
@@ -1426,6 +1500,9 @@ internal static class PersonPainter
     /// <summary>The highest beat any person is painted in.</summary>
     internal const int MostBeats = HayPitch;
 
+    /// <summary>How far the herbalist's body leans into the cut (A345): the elder's stoop twice over, the forager's bend deeper.</summary>
+    internal const float SickleStoop = 0.10f;
+
     /// <summary>
     /// ⭐ Pure: where the rod's tip is in a beat, in figure units from the feet (x to the right, unmirrored; up negative) — the
     /// hand where <see cref="WorkPose"/> puts it and the tip <see cref="ToolFront"/> paints, turned about the hand the same way.
@@ -1455,14 +1532,14 @@ internal static class PersonPainter
         Tool.Hammer => 1.2f,
         Tool.Saw => 0.96f,
         Tool.Rod => 4.8f,
-        Tool.Fork or Tool.Spade or Tool.Basket or Tool.Peel or Tool.Bow => 2.4f,
+        Tool.Fork or Tool.Spade or Tool.Basket or Tool.Peel or Tool.Bow or Tool.Sickle => 2.4f,
         _ => 0f,
     };
 
     /// <summary>How far the body bends into the stroke, as a share of its height (picking, digging, pitching).</summary>
     internal static float StoopOf(JobKind? trade, LifeStage stage) => ToolOf(trade, stage) switch
     {
-        Tool.Basket => 0.06f,
+        Tool.Basket or Tool.Sickle => 0.06f,
         Tool.Spade => 0.03f,
         Tool.Fork => 0.02f,
         _ => 0f,
@@ -1531,6 +1608,11 @@ internal static class PersonPainter
         }
 
         PaperInHand(c, w, pose, f.Hold);
+        if (f.ToolOut && w.Tool == Tool.Sickle)
+        {
+            Trug(c, pose);
+        }
+
         if (pose == FigurePose.Side)
         {
             Cart(c, w, pose);

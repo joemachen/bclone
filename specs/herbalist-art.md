@@ -1,6 +1,6 @@
 # The herbalist's pictures — the hut on the map, its icon, herbs, the remedy and the trade (A324)
 
-> **Status: the poses ✍️ MOCKED (A330, §6); ✅ Joe: *"All as recommended"* (A331) — the build waits for `slice/w6-fever`'s code (§6.5). The hut and icons ✅ BUILT (A326, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A327, *"Yes, merge"*, `51f6fc8`), pushed at his word (A328) — Joe: *"All as recommended"* (§5). Nothing shows in play until W6 piece 2 adds the rows of §3.** Mocked A325; claimed A324. Art lane (CLAUDE.md
+> **Status: the poses 🎨 BUILT on `art` (A345, 2026-11-28, §6.7), unmerged — after `slice/w6-fever` reached `main` (D967); mocked A330, ✅ Joe: *"All as recommended"* (A331). The hut and icons ✅ BUILT (A326, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A327, *"Yes, merge"*, `51f6fc8`), pushed at his word (A328) — Joe: *"All as recommended"* (§5). Nothing shows in play until W6 piece 2 adds the rows of §3.** Mocked A325; claimed A324. Art lane (CLAUDE.md
 > *Two tracks*), branch `art`. W6 piece 2's ask of the lane (`health.md §11`), painted **ahead of the systems lane**: no
 > `BuildingKind`, `JobKind`, good or job for the herbalist, herbs or remedy exists yet — W6 piece 2 makes them on its own slice.
 > Mocks: `D:\Projects\brushes\herbalist\` (`herbalist_pick.jpg`; renders in `out\`, the scratch game in `game\`; `mock.py` and
@@ -103,7 +103,7 @@ His answer, said back before building: **the map look A, the hut's icon A, herbs
 - **For the slice, besides §3:** `building yards:`'s §2 table wants a row for `YardKind.Herbalist` once `StockReadOf` reads the remedy — `(YardKind.Herbalist, StockRead.Remedy, StockRead.None, false)` — or that line goes red.
 - **Seen:** `herbalist_built.jpg` (on his Hollowmere, the hut drawn by the built code through a scratch stand-in for §3's row; the shelf empty and full).
 
-## 6. The herbalist's two poses — ✍️ MOCKED (A330); ✅ all four as recommended (A331); not built until the slice's code exists
+## 6. The herbalist's two poses — ✍️ MOCKED (A330); ✅ all four as recommended (A331); 🎨 BUILT (A345, §6.7)
 
 Joe to the coordinator: *"Yes, mock them now"* (A329's claim). `health.md §11`'s *gathering herbs* and *tending* (kneeling at a
 bedside), mocked before W6 piece 2 (`slice/w6-fever`, D951) has a state for either. Sheet:
@@ -185,3 +185,26 @@ The slice took §6.4's *"or a new state"*: `ErrandKind` reads `Gathering` / `Tra
 | `HealthOf` → `HealthState.Fever` | a fever | the sick mark's face, as built (A320–A321) |
 
 Unchanged: `JobKind.Herbalist` (21), `BuildingKind.HerbalistsHut` (38), `Goods.Herbs` (18), `Goods.Remedy` (19), a new `StoreKind.Hut` (7), and the rows *"herbalist's hut"*, *"herbs"*, *"remedy"*, *"herbalist"* (the icons A326 built find them by name). ⚠️ **The view's housing of `TendingTheSick` and `GatheringHerbs` is the art lane's, not the slice's** (its words): until the build, a herbalist tending is drawn standing at the patient's resting point, and one gathering is drawn with no work beats. `ShownOnTheMap` asks `AsksForAHouse` of the villager's own household today — tending needs the patient's, through `TendingWhom`.
+
+### 6.7 Built (A345) — on `art`, after `slice/w6-fever` reached `main`
+
+W6 piece 2 merged into `main` (D967, `cd23deed`); `art` took `main` (`e9a147c5`), and the four calls were built as Joe answered them (A331).
+
+- **The look** (`PersonPainter.cs`): `JobKind.Herbalist` wears the trade's lavender to the calf and the plum hood (`Head.Liripipe`, `#6c4a6e`), with a new `Tool.Sickle`.
+- **Gathering, stooped** (§6.2 A):
+  - `GatheringHerbs` is `AtWork` and `WalkingToTheHerbs` is `GoingToWork` (`VillageMap.People.cs`): the sickle in hand and the trug on the free arm, out and at the herbs.
+  - The cut is the forager's phrase (`VillageMap.Rhythm.cs`): reached down (beat 1) and drawn back (beat 2) three times, then up straight to lay the cut in the trug; a breather about one phrase in six.
+  - The body leans into the cut by `SickleStoop` (0.10), the forager's bend deeper.
+- **Carried:** a remedy is the plum jar with its cream cover in both hands — the herbalist to the sick, and a housemate bringing one home (`BringingARemedyHome`). Herbs are a green bunch tied at the stems.
+- **Tending, indoors** (§6.3 A, `VillageMap.Indoors.cs`):
+  - `TendingTheSick` is indoors when the **patient's** household has a home (`HousedFor`, via `TendingWhom`). With no roof over the patient, the herbalist is drawn standing by them.
+  - `CarryingHerbs`, `FetchingARemedy` and `FetchingARemedyForHome` go in at the hut's door, as every errand into a store (A141). `WaitingAtTheHut` was the slice's (D960).
+- **The jar beside a tended face** (`VillageMap.SickMark.cs`): while `SimWorld.IsTended` (from the bedside until the fever breaks), `goods/remedy` stands to the right of the sick face, 21 px at every zoom. This is over the house in bed at home, and over the head out of doors.
+- **Probe** `herbalist's poses:` (`VillageMap.HerbalistPosesProbe.cs`, riding on `herbalist's hut:`'s line). It checks:
+  - the states the view keys on, and the keys they give;
+  - the hood, sickle, trug, jar, cover and herbs counted on painted figures, matched through the painter's wash (trap 88);
+  - the jar counted as what carrying adds, since the hood's plum is near the jar's (trap 105);
+  - the cut's reach and the stoop measured;
+  - the bedside housed by the patient's house, the hut's errands at its door, and the jar's place beside the face.
+  - **Red-checked: 7 of 7 mutants red.**
+- **Not in it:** B's kneel and the door-side bedside (Joe took A for both). Nothing in `data/` or the sim.
