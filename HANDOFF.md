@@ -11195,6 +11195,7 @@ recorded (`specs/grass-look.md`, D632–D633); the game's ground is flat parchme
   `ModdedBuildingTests` (and their `catalog.Count` asserts, 39 → 40), the herbalist's `also_works_at` in `ModdedJobTests` ×2,
   `ModdedBuildingTests` and `WorkshopTests` (a building no trade staffs is refused at load), and `BuildingsCatalogTests`' ring.
   Run `--filter Modded|Workshop|BuildingsCatalog` before the suite.
+- **`.\run.bat` typed in a Python string from a heredoc reached the file as a carriage return, and Python's own read hid it** (D984): the tool call's doubled backslash arrived single, so `\r` was CR; `open()` without `newline=""` turns CR into a newline, so every later `count()` missed the text and a commit went out reading `.<CR>un.bat`. Build a backslash with `chr(92)`, read and write with `newline=""`, and `grep -c` for a CR in the doc before committing.
 
 ## ⛔ THE TRAPS `slice/move-revamp` PAID FOR (D945–)
 
