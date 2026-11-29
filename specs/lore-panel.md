@@ -4,9 +4,10 @@
 panel's shape and its probe); the rules of the map (`§3.1–§3.5`: nodes as rows, the three states, the sim's own numbers, the
 introduction) are unchanged. Neighbours: `tech-tree.md §9` (the ten trunks), D440 / D443 (the map), D815 (*Lore* is the
 player's word). Brief `D:\Projects\brushes\lore-panel\brief.md`; Joe's concept `concept.jpg` beside it (the idea only).
-**Status:** 🔨 **BEING BUILT on `slice/lore-panel`.** ✅ **Joe's three calls answered (D978, *"Yes, all three"*): empty trunks
-hidden; the draft's trunks with the tavern in Ground; a floor of 80 %.** *(Read "✍️ SPECCED AND MOCKED, NOT BUILT; three calls
-Joe's" until D978.)* Owner: Joe + Claude Code.
+**Status:** ✅ **BUILT on `slice/lore-panel` (D979), red-checked; ⏸️ UNPLAYED, UNMERGED — Joe plays it, the merge at his word.**
+✅ **Joe's three calls answered (D978, *"Yes, all three"*): empty trunks hidden; the draft's trunks with the tavern in Ground; a
+floor of 80 %.** *(Read "✍️ SPECCED AND MOCKED, NOT BUILT; three calls Joe's" until D978, "🔨 BEING BUILT" until D979.)* Owner:
+Joe + Claude Code.
 
 ---
 
@@ -140,6 +141,20 @@ runs because `TechTree.cs` changes.
   in progress, one short) at the worst case — every trunk with a technique has its lane; every chip is in a lane; it fits
   the room at or above the floor; the band never overlaps a lane; no label trims; the band holds the longest sentence.
 - Red-checked, and the reds counted (D326).
+
+**Built, and red-checked (D979).** Four sim guards, new: `EveryTechniqueSitsInATrunk`, `ANodeFollowsItsFirstParentsTrunk`,
+`ABrokenTrunkIsRefusedAtLoad`, `TechniquesWithOneConditionAreLearnedTogether`; `ABrokenTreeIsRefusedAtLoad` passes the trunks.
+**6 sim mutants, 6 red:** `TrunkOf` not following a parent (8 of the 10 tech-tree tests — the shipped tree no longer loads);
+the unknown-trunk refusal off (1); the no-trunk refusal off (1 — the test asserts its own words, so the other refusal cannot
+stand in for it); the horizon learned together (1); a node learned with itself (1); the tavern put back in Gathering-in (1).
+**Probe `tech tree:`, 7 mutants, 7 red:** the empty trunks shown (*"lanes … herd … keeping … bodies …"* — and at the worst
+screen it would need 708 tall at 80 %: *"past the floor"*, the call's own reason, measured); the band raised 30 into the last
+lane (*"overlaps the gathering lane"*); the band 70 tall (*"needs 85 for quarry"*); the chips 30 tall (*"needs 150×39"*); the
+labels let trim (31); a floor of 90 % (*"needs … at 90 %"*); every chip 20 low (outside its lane). **Green:** 21 chips in 7
+lanes, 826 × 558; on 1280 × 800 drawn whole at the dial's 100 % (room 1634 × 832) and at 88 % at its 150 % (room 1078 × 489);
+the chips need 40 of 40; the band 85 of 96 (the quarry's), below every lane. **Rendered on his saves with the real build:**
+Ravenscar whole at 1920 × 1080 / 100 %, at 88 % at 1280 × 800 / 150 %, wholly on screen from his saved spot; Elderwood's "?"
+chips without the rings, and *"Not yet seen"* in the band on one hovered.
 
 ## 7. Joe's calls — ✅ all three as recommended (D978, *"Yes, all three"*)
 
