@@ -15,7 +15,8 @@ namespace Kith.Sim.Tests;
 //             village as the game does (ZZ_PIN=1 pins one instead);
 //   noroof  — kept, and fever no longer passes under a roof (both pass chances 0): the ceiling of "fever stops passing round a home";
 //   ward    — noroof, and every fevered patient tended from their second day off the hut's shelf (one remedy each, while there is
-//             one): the ceiling of "the sick are carried to the beds and the healer is already there".
+//             one): the ceiling of "the sick are carried to the beds and the healer is already there";
+//   bed     — ward, but tended only once they lie in bed (SickInBed): an infirmary among the homes, its walk as long as the walk home.
 // One ZZI line a run: alive at the start and the end, peak people, deaths by cause; the outbreaks — winters, winters whose most
 // fevered at once reached 2 / 3 / 4 / 6, the most at once, the most in one home at once; cases, cases caught at home (a housemate
 // fevered the day before), fever deaths and how many of them were caught at home; tended; the ward's misses (empty shelf); and the
@@ -37,7 +38,7 @@ public sealed class ZzInfirmary
     private static bool Hut => ArmName != "bare";
 
     private static SimConfig Arm(SimConfig c) =>
-        ArmName is "noroof" or "ward" ? c with { FeverPassWeakOneIn = 0, FeverPassWellOneIn = 0 } : c;
+        ArmName is "noroof" or "ward" or "bed" ? c with { FeverPassWeakOneIn = 0, FeverPassWellOneIn = 0 } : c;
 
     [Theory]
     [MemberData(nameof(Saves))]
@@ -103,11 +104,11 @@ public sealed class ZzInfirmary
             bool dayTurn = world.Tick % (ulong)config.TicksPerDay == 0UL;
 
             // the ward's ceiling: a patient carried in on their first day is tended from their second, off the hut's shelf
-            if (ArmName == "ward" && dayTurn && hut is not null)
+            if (ArmName is "ward" or "bed" && dayTurn && hut is not null)
             {
                 foreach (Villager v in world.Villagers)
                 {
-                    if (!v.Alive || v.FeverDay < 2 || v.TendedBy != 0) { continue; }
+                    if (!v.Alive || v.FeverDay < 2 || v.TendedBy != 0 || (ArmName == "bed" && v.State != VillagerState.SickInBed)) { continue; }
                     if (!hut.Store.TryTake(Goods.Remedy, 1)) { wardShort++; continue; }
                     v.TendedBy = v.Id;
                     int halved = Math.Max(0, config.FeverDays - v.FeverDay) * world.TendedDaysLeftPercent() / 100;
