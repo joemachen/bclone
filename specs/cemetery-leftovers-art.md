@@ -86,6 +86,9 @@ Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the 
 - **Icons:** 80 × 80 RGBA PNGs, mipmaps on, each with its `.import`: `textures/ui/icons/buildings/{small-cemetery,cemetery,large-cemetery}{,-owed}.png`
   and `textures/ui/icons/trades/groundskeeper.png`. Rerun `icons\paint_mock.ps1 <set> all both`, pointed at the worktree. Each name off
   `ArtAwaited` in the same commit as its file.
+  - ✅ **As built (A354):** B, three pictures as the cards, with their owed versions (the medallion at `medal.py`'s spot), and the spade in yew
+    `#3d584a` — `icons\paint_final.ps1`; `TradeGlyph.ColourOf(JobKind.Groundskeeper)` yew; the four names off `ArtAwaited`. ⚠️ `--import` wrote
+    `mipmaps/generate=false` for a new icon: set it `true` (as every neighbour) and import again, or the probe fails it.
 - **The roof cache (CLAUDE.md: nothing derivable rebuilt per frame).** `CachedRoof` re-lays when its signature (which carries `YardState`)
   changes. The season goes in `YardState` as a byte, from `SeasonOnScreen` so the title's season override follows: one re-lay a season.
   **The snow must not** — `Lying` moves every frame during a fall. Its pieces are laid once into the cached roof as their own set (as the

@@ -104,6 +104,9 @@ public sealed partial class TradeGlyph : Control
         // ⭐ The herbalist (W6 piece 2; Joe's pick, A325): lavender — no trade is violet, ΔE 17.5 from the merchant's blue-grey.
         JobKind.Herbalist => new Color("#8b78a6"),
 
+        // ⭐ The groundskeeper (W4; Joe's pick, A353): yew, the churchyard's own tree — ΔE 22 from the farmer's brown, the nearest.
+        JobKind.Groundskeeper => new Color("#3d584a"),
+
         // ⚠️ A MODDER'S TRADE GETS A MARK RATHER THAN A CRASH, and it is deliberately drab — the
         // same answer `GoodsPalette` gives a good nobody has chosen a colour for.
         _ => new Color(0.70f, 0.70f, 0.70f),
