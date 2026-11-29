@@ -22,7 +22,7 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ The first outbreak (§7.2; Joe's call 2): on a fever's day, after its draws, <c>infirmary_outbreak_at</c> (3) or more lying
+    /// ⭐ The first outbreak (§7.2; Joe's call 2; its last words his call 9(a), D985 — it is built instead of the hut): on a fever's day, after its draws, <c>infirmary_outbreak_at</c> (3) or more lying
     /// fevered at once teaches the infirmary — once, with its moment, as the first death teaches the cemetery. No draw of its own.
     /// </summary>
     internal void CountTheOutbreak()
@@ -50,7 +50,7 @@ public sealed partial class SimWorld
         RaiseMoment(
             "The first outbreak",
             $"{Capitalised(Spelled(fevered))} lie fevered in {Name} at once. Kept apart from their families in a house of beds, the "
-                + "sick would not pass it round the homes — an infirmary can be built now.");
+                + "sick would not pass it round the homes — an infirmary can be built now, in place of the herbalist's hut.");
     }
 
     /// <summary>The walk from home an infirmary reaches — the hut card's <c>fever_crisis_day</c> − 2 days (three, at the shipped five).</summary>

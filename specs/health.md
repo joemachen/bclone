@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ⏸️ calls 9–10 his; his play of pieces 2 and 3 next.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ▶️ his play of pieces 2 and 3 next.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -621,7 +621,7 @@ eleven as recommended; **call 9 his: the old remedies is written down** (§6.4).
     12 → 6). **Recommended: (a).** The herbalist becomes the building a growing or a hungry village wants, which is the planning
     choice call 15 already accepts. ✅ **Joe: *"Yes, (a)"* (D962, 2026-11-28) — §6.8 and §6.1b reworded; the warning's rule built.**
 
-## 7. Piece 3 — the infirmary — 🔨 CLAIMED ON `slice/w6-infirmary` (D981), 📏 MEASURED AND 📝 SPECCED (D982), ✅ CALLS 1–8 JOE'S (D983), ✅ BUILT AND 📏 MEASURED (D984), ⏸️ CALLS 9–10 AND HIS PLAY
+## 7. Piece 3 — the infirmary — 🔨 CLAIMED ON `slice/w6-infirmary` (D981), 📏 MEASURED AND 📝 SPECCED (D982), ✅ CALLS 1–8 JOE'S (D983), ✅ BUILT AND 📏 MEASURED (D984), ✅ CALLS 9–10 JOE'S (D985), ▶️ HIS PLAY
 
 *(Read until D982: "A larger house of beds where the sick are carried and one healer tends several at once, and fever stops
 passing round a home — quarantine practice, `tech-tree.md §9.7`'s CRISIS node, learned from the village's first outbreak (several
@@ -726,7 +726,8 @@ trade, no new trade icon, and the herbalist's poses as they are.
 
 The day **three people in the village lie fevered at once** — once, remembered (`SimWorld.FirstOutbreakTick`), as the cemetery is
 at the first death and the hut at the first illness. Its moment: *"Three lie fevered in Fernhollow at once. Kept apart from their
-families in a house of beds, the sick would not pass it round the homes."* Before then the bar's refusal: *"Fever has not yet come
+families in a house of beds, the sick would not pass it round the homes — an infirmary can be built now, in place of the
+herbalist's hut."* (its last words Joe's call 9(a), D985) Before then the bar's refusal: *"Fever has not yet come
 to several at once — the infirmary is learned at the first outbreak."* Herbalism is always known by then (the first illness).
 ⚠️ This is the cemetery's *learned at the event* shape (`SimWorld.WhyNotYet`), not the CRISIS unlock route, which stays out of
 Phase 6 with the other four (D789, `systems-complete.md §5.1`). `tech-tree.md §9.7`'s *Quarantine practice* is this building.
@@ -805,7 +806,7 @@ Phase 6 with the other four (D789, `systems-complete.md §5.1`). `tech-tree.md �
   infirmary sending someone home, the card's beds.
 - DESIGN §6 and §7, HANDOFF, the art lane's list.
 
-### 7.9 Joe's calls — each with a recommendation — ✅ 1–8 ANSWERED (D983, 2026-11-29); ⏸️ 9–10 OPEN (D984)
+### 7.9 Joe's calls — each with a recommendation — ✅ ANSWERED (1–8 D983; 9–10 D985, 2026-11-29)
 
 **Joe, typed in this session:** *"All as recommended"* — all eight as below. His play of piece 2's fever saves is still asked;
 if it changes the picture, the spec follows it.
@@ -843,10 +844,12 @@ if it changes the picture, the spec follows it.
    moment could add *"…an infirmary can be built now, in place of the herbalist's hut."* (b) **Measure a longer reach** (four or
    five days, the crisis day) for a big village before you play, knowing a longer walk to a bed is a longer walk with a fever.
    **Recommended: (a)**, the moment's words as given; a big village's answer is a second infirmary nearer its far homes, which
-   it can build now.
+   it can build now. ✅ **Joe: *"Yes, both"* (D985) — (a): the moment ends *"…an infirmary can be built now, in place of the
+   herbalist's hut."*; §7.0b is what it promises.**
 10. **Its sentence on the build card** — new words beside your 32: *"The fevered lie here, kept from their families, and the
     herbalist tends them all at once."* **Recommended: as written.** And ⭐ **the stove** (§7.4) — added building it, on the
-    school's and the tavern's rule, because a cold infirmary sends its sick out to a fire: **recommended: keep.**
+    school's and the tavern's rule, because a cold infirmary sends its sick out to a fire: **recommended: keep.** ✅ **Joe: *"Yes,
+    both"* (D985) — the sentence as written, the stove kept.**
 
 ## 8. Determinism, the hash, saves, goldens
 

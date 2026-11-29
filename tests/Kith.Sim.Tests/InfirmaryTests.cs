@@ -91,7 +91,7 @@ public sealed class InfirmaryTests
         Assert.Null(world.WhyNotYet(BuildingKind.Infirmary));
         Moment moment = Assert.Single(world.Moments, m => m.Title == "The first outbreak");
         Assert.StartsWith("Three lie fevered in ", moment.Body, StringComparison.Ordinal);
-        Assert.EndsWith("an infirmary can be built now.", moment.Body, StringComparison.Ordinal);
+        Assert.EndsWith("an infirmary can be built now, in place of the herbalist's hut.", moment.Body, StringComparison.Ordinal);
 
         ulong first = world.Tick;
         world.GiveAFever(v[3]);
