@@ -66,6 +66,18 @@ public sealed record BuildingRow
     [JsonPropertyName("name")]
     public string Name { get; init; } = string.Empty;
 
+    /// <summary>
+    /// What it does, in one plain sentence a player reads — the build card's last line (`specs/build-cards.md §3.1`, D971).
+    /// Empty for none.
+    /// </summary>
+    /// <remarks>
+    /// <b>Content, not state</b>: never hashed, never saved — the catalogue is neither. Beside <see cref="Name"/> because a
+    /// modder adds a building through its row, and says what it does there. ⛔ A shipped sentence holds no number
+    /// (<c>BuildCardTests</c>): a number in prose goes false the day the data changes, and the card's rules carry the numbers.
+    /// </remarks>
+    [JsonPropertyName("description")]
+    public string Description { get; init; } = string.Empty;
+
     /// <summary>What it costs, as goods and amounts. Empty for a building that is free.</summary>
     /// <remarks>
     /// <para>

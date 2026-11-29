@@ -678,6 +678,7 @@ public partial class Main : Control
 
         ProbeTheControlBar();
         GD.Print(NoTwoFloatersMeet());
+        GD.Print(TheBuildCardsAreWired());
         GD.Print(WhatIsNewIsGoldUntilClicked());
         GD.Print(TheRedBrushIsOnTheBar());
         GD.Print(_map.TheSquareBrushTurns());
@@ -8048,10 +8049,9 @@ public partial class Main : Control
             bool known = System.Enum.IsDefined(kind);
             BuildingKind captured = kind;
 
-            Button button = StripButton(
-                Titled(catalogue.NameOf(kind)),
-                UiIcons.Or("buildings", catalogue.NameOf(kind), () => new BuildingGlyph(kind, known)),
-                () => _map.BeginBuilding(captured));
+            // ⭐ A CARD, ITS NAME OVER ITS PAINTING (`build-cards.md §2.1`, D971) — the strip's button still, so every light,
+            // tint, star and new mark below reaches it as it reached the icon button.
+            Button button = CardButton(Titled(catalogue.NameOf(kind)), kind, known, () => _map.BeginBuilding(captured));
 
             if (kind == BuildingKind.Library)
             {
@@ -8158,8 +8158,8 @@ public partial class Main : Control
             }
 
             BuildingKind captured = kind;
-            Button button = StripButton(
-                label, UiIcons.Or("buildings", catalogue.NameOf(kind), () => new BuildingGlyph(kind, true)), () => ChooseHomesAs(captured));
+            // A card too (D971): the house, the stone cottage and the manor are three of the paintings.
+            Button button = CardButton(label, kind, true, () => ChooseHomesAs(captured));
             _homesAs.Add((kind, button));
             _stripRow.AddChild(button);
         }

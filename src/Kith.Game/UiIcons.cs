@@ -117,6 +117,11 @@ internal static class UiIcons
             {
                 icon.Owed = owed;
             }
+            else if (child is BuildCardFace face)
+            {
+                // ⭐ A build card's medallion (D971): drawn by the game over the painting, not a second file.
+                face.Owed = owed;
+            }
         }
     }
 }

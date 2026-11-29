@@ -186,6 +186,8 @@ default arm gain real behaviour (as `LimitedBy` did), or is it one bool read onc
 BuildingRow
   Id               int          appended, never renumbered — 0..9 are the built-in ten
   Name             string       the label: "granary", "warehouse", "woodcutter's hut"
+  Description      string       one plain sentence a player reads on the build card (`build-cards.md §3.1`, D971);
+                                content, never hashed or saved; no number in a shipped one
   Materials        list         what it costs: (good id, amount), sorted by good id, no zeros
   WorkTicks        int          work owed once the materials are on site. 0 with no materials = free and instant
   Stores           StoreKind?   the store it becomes, or none

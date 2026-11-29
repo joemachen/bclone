@@ -4852,6 +4852,7 @@ public sealed record SimConfig
             // not words anybody reads, and renaming them would rewrite `data/sim.config.json` for
             // no player-visible gain — the catalogue row is the one place a building is named.
             Name = "forager's hut",
+            Description = "Foragers walk the land around it for berries, roots and greens, and carry them home to the stores.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, GathererHutLogs),
@@ -4883,6 +4884,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Farmhouse,
             Name = "farmhouse",
+            Description = "The farmer sows the fields you paint beside it in spring, and reaps them in autumn.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, FarmhouseLogs),
@@ -4979,6 +4981,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.FishingHut,
             Name = "fishing hut",
+            Description = "Fishers work the water off its jetty, and the catch changes with the water and the season.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, FishingHutLogs),
@@ -5001,6 +5004,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.HunterLodge,
             Name = "hunter's lodge",
+            Description = "Hunters bring home meat and hides from the woods around it; game hunted hard grows scarce, and comes back when left alone.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HunterLodgeLogs),
@@ -5211,6 +5215,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Brewery,
             Name = "brewery",
+            Description = "The brewer turns barley into ale, for the tavern to pour.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, BreweryLogs),
