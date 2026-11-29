@@ -1,6 +1,6 @@
 # Spec: The build cards' paintings — one small painting per building (art lane)
 
-> **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ⏸️ Joe's look at the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`, then the merge at his word.
+> **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. ⏸️ The merge at his word.
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences
 >   approved as drafted (*"the paintings and sentences are fine as drafted"*).
 > - **Paintings:** 37: Food's five from the mock, and 32 more (A341).
