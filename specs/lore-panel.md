@@ -4,7 +4,8 @@
 panel's shape and its probe); the rules of the map (`§3.1–§3.5`: nodes as rows, the three states, the sim's own numbers, the
 introduction) are unchanged. Neighbours: `tech-tree.md §9` (the ten trunks), D440 / D443 (the map), D815 (*Lore* is the
 player's word). Brief `D:\Projects\brushes\lore-panel\brief.md`; Joe's concept `concept.jpg` beside it (the idea only).
-**Status:** ✅ **BUILT on `slice/lore-panel` (D979), red-checked; ⏸️ UNPLAYED, UNMERGED — Joe plays it, the merge at his word.**
+**Status:** ✅ **BUILT (D979), red-checked; played, MERGED INTO `main` AND PUSHED AT JOE'S WORD (D980, *"merge and push"*, `163d3a4f`).**
+*(Read "⏸️ UNPLAYED, UNMERGED" until D980.)*
 ✅ **Joe's three calls answered (D978, *"Yes, all three"*): empty trunks hidden; the draft's trunks with the tavern in Ground; a
 floor of 80 %.** *(Read "✍️ SPECCED AND MOCKED, NOT BUILT; three calls Joe's" until D978, "🔨 BEING BUILT" until D979.)* Owner:
 Joe + Claude Code.
