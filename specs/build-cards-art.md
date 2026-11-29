@@ -1,9 +1,9 @@
 # Spec: The build cards' paintings — one small painting per building (art lane)
 
-> **Status: 🔨 being built on `art` (A340, 2026-11-28; Joe: *"start painting cards for every building"*). Nothing wired.**
+> **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ⏸️ Joe's look at the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`, then the merge at his word.
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences
 >   approved as drafted (*"the paintings and sentences are fine as drafted"*).
-> - **Paintings:** 33 still to paint, 38 with Food's five.
+> - **Paintings:** 37: Food's five from the mock, and 32 more (A341).
 > - **Mock:** `D:\Projects\brushes\build-cards\build_cards_pick.jpg`.
 > - **Brief:** the coordinator's, `D:\Projects\brushes\build-cards\brief.md`.
 > - **Neighbours:** `build-bar.md`, `hud.md §8` (the flyout is its own floater) and `ui-assets.md §4.2` (each building's icon
@@ -47,7 +47,7 @@
   in `paint/psd/`).
 - **Version B's wide painting is not made:** Joe picked A.
 
-## 3. The list — every building the bar offers (38)
+## 3. The list — every building the bar offers (37)
 
 | Category | Buildings |
 |---|---|
@@ -59,7 +59,25 @@
 | Civic | town hall, tavern, small cemetery, cemetery, large cemetery, herbalist's hut (W6 piece 2's row, ahead of its merge) |
 | Homes | house, stone cottage, insulated manor, well |
 
-✅ = painted in the mock and approved as drafted.
+✅ = painted in the mock and approved as drafted. All 37 are painted (A341).
+
+### 3.1 Painted (A341)
+
+- **The files:** `textures/ui/cards/<name>.png`, 37 of them, each 264 × 336, RGB.
+  - Flattened onto the paper colour `#e9d6ae`: the export's downsize left some edge pixels at alpha 230, and a card is opaque.
+  - Each has its `.import`, lossless with mipmaps, as the icons have (`mipmaps/generate=true` set by hand; the project's default is off).
+- **One scene each.** Each scene's backdrop suits the building:
+  - meadow, village, woods or rock;
+  - a river for the bridges and the trading post;
+  - a raised wash for the quarry and the mine.
+- **The three cemeteries** differ by their bounds, so they tell apart at 37 px:
+  - the small one: a picket fence, two stones and a cross;
+  - the cemetery: a hedge and a lych gate;
+  - the large one: a stone wall, the lych gate, a yew and ten stones.
+- **Checked at 37 px** on the sheet's lower strip. Two were repainted once after that check:
+  - the small cemetery, whose stones were specks;
+  - the herbalist's lavender, which read as eggs.
+- **Scripts:** `D:\Projects\brushes\build-cards\cards.jsx` (the scenes) and `sheet_all.py` (the sheet).
 
 ## 4. For the systems lane (when the bar is built — not this lane's)
 
