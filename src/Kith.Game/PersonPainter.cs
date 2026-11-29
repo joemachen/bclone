@@ -27,6 +27,12 @@ internal enum FigureHold
 
     /// <summary>One palm raised, speaking — the manuscripts' gesture.</summary>
     Talk,
+
+    /// <summary>
+    /// ⭐ At a grave (A356, `cemetery-leftovers-art.md §4`): the hands clasped at the waist round a little posy, the head bowed — still,
+    /// and turned to the stone by the map.
+    /// </summary>
+    Mourn,
 }
 
 /// <summary>
@@ -53,9 +59,10 @@ internal enum FigureHold
 /// </param>
 /// <param name="Dye">The cloak's dye, the household's (A143, <see cref="PersonPainter.CloakDyes"/>).</param>
 /// <param name="Paper">Bringing paper home from the library (A246): a few blank sheets in the hand.</param>
+/// <param name="Posy">On the way to a grave or standing at it (A356): a little posy of primrose, dog-rose and daisy in the hand.</param>
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
-    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false);
+    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false);
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -137,6 +144,13 @@ internal static class PersonPainter
     private static readonly Rgb HerbLeaf = Rgb.Hex("#7f9a5a"), HerbFlower = Rgb.Hex("#8e7bb5"), HerbStem = Rgb.Hex("#5f7a42");
     internal static readonly Rgb RemedyJar = Rgb.Hex("#7a4a6e"), JarCover = Rgb.Hex("#e8dcc0");
     internal static readonly Rgb HerbalistHood = Rgb.Hex("#6c4a6e");
+
+    /// <summary>The groundskeeper's yew (A354, `TradeGlyph`'s) and the posy's three flowers and its leaf (A356).</summary>
+    internal static readonly Rgb GroundskeeperYew = Rgb.Hex("#3d584a");
+    internal static readonly Rgb PosyPrimrose = Rgb.Hex("#e8cf5a"), PosyRose = Rgb.Hex("#e08aa2"), PosyDaisy = Rgb.Hex("#f4f0e4"), PosyLeaf = Rgb.Hex("#6f8f4a");
+
+    /// <summary>A clod of grave earth on the spade, thrown, or tipped back (A356).</summary>
+    internal static readonly Rgb Clod = Rgb.Hex("#5a4029");
     private static readonly Rgb OarBlade = Rgb.Hex("#b08a5a");
 
     // ⭐ The cask (A203): the yard's casks' oak and iron (`VillageMap.Yards` Timber, YardIron), so ale looks the same carried and stood.
@@ -191,6 +205,9 @@ internal static class PersonPainter
 
         /// <summary>The herbalist's sickle (A345, `herbalist-art.md §6.2`): a short handle, a curved blade.</summary>
         Sickle,
+
+        /// <summary>The groundskeeper's rake (A356): a long haft, a wooden head with iron teeth — swapped in for the spade to tend.</summary>
+        Rake,
     }
 
     private enum Length
@@ -238,6 +255,10 @@ internal static class PersonPainter
         // ⭐ W6 piece 2's (A345, `herbalist-art.md §6.1`; Joe: "All as recommended"): the trade's lavender to the calf and a plum
         // hood — the forester's and the hunter's shape in a colour nobody else wears — and the sickle.
         JobKind.Herbalist => new(Rgb.Hex("#8b78a6"), Head.Liripipe, Tool.Sickle, Length.Calf, Hood: HerbalistHood),
+
+        // ⭐ W4's keeper (A356, `cemetery-leftovers-art.md` call 6 A; Joe: "All as recommended"): the trade's yew to the calf, a dark
+        // felt hat, the spade.
+        JobKind.Groundskeeper => new(GroundskeeperYew, Head.Felt, Tool.Spade, Length.Calf),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -284,6 +305,12 @@ internal static class PersonPainter
         internal float K = 1f, HeadK = 1f, Stoop, Sway;
         internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper;
 
+        /// <summary>A356: the posy in the hand, the head bowed at a grave, and a clod of earth on the spade.</summary>
+        internal bool Posy, Bowed, Clod;
+
+        /// <summary>Something held still in the free hand while walking — paper (A246) or a posy (A356).</summary>
+        internal bool InHand => Paper || Posy;
+
         /// <summary>The rod's own short line hanging from its tip (A93); the cast's beats leave it to the map (A277).</summary>
         internal bool RodLine = true;
 
@@ -323,7 +350,7 @@ internal static class PersonPainter
             Sway = (Hash01(i, "sway") - 0.5f) * 0.04f;
             if (f.Stage == LifeStage.Child)
             {
-                K = 0.62f;
+                K = HeightOf(LifeStage.Child);
                 HeadK = 1.28f;
                 Gown = Pick(i, "childcloth", ChildCloth);
                 Sleeve = Gown.Shade(0.86f);
@@ -337,7 +364,7 @@ internal static class PersonPainter
             else if (f.Stage == LifeStage.Elder)
             {
                 Elder = true;
-                K = 0.94f;
+                K = HeightOf(LifeStage.Elder);
                 Stoop = 0.05f;
                 Hair = Pick(i, "grey", Greys);
                 Head = Head.Liripipe;
@@ -383,6 +410,19 @@ internal static class PersonPainter
                 Stoop = SickleStoop;
             }
 
+            // ⭐ The groundskeeper (A356): the rake swapped in for the spade to tend; bent into the dig, the fill and the rake's reach.
+            if (Tool == Tool.Spade && f.Beat is RakeReach or RakePull)
+            {
+                Tool = Tool.Rake;
+            }
+
+            if (f.Hold == FigureHold.Tool && !f.Walking && DigStoop(f.Beat) is float bent and > 0f)
+            {
+                Stoop = bent;
+            }
+
+            Clod = Tool == Tool.Spade && f.Hold == FigureHold.Tool && ClodOnTheSpadeAt(f.Beat) is not null;
+
             RodLine = f.Beat < RodBack;
             RodShown = f.Beat != NetThrow;
             CoatOn = f.Coat;
@@ -390,6 +430,8 @@ internal static class PersonPainter
             CartOn = f.Cart;
             Cold = f.Cold;
             Paper = f.Paper && f.Hold != FigureHold.Front; // both arms full: nothing in the hand
+            Posy = f.Posy && !Paper && f.Hold is FigureHold.None or FigureHold.Mourn;
+            Bowed = f.Hold == FigureHold.Mourn;
             Good = f.Good;
         }
     }
@@ -778,7 +820,7 @@ internal static class PersonPainter
     private static void HeadOf(Canvas c, Who w, FigurePose pose, float top)
     {
         float hk = w.HeadK;
-        float hy = top - (0.105f * hk);
+        float hy = top - (0.105f * hk) + (w.Bowed ? BowDrop : 0f);
         float hx = HeadForward(w.Stoop, w.Elder) + (w.Sway * 1.4f) + (pose == FigurePose.Side ? 0.02f : 0f);
         float rx = 0.074f * hk, ry = 0.088f * hk;
         c.Limb((hx * 0.6f, top + 0.02f), (hx, hy + (ry * 0.6f)), 0.045f * hk, w.Skin.Shade(0.9f));
@@ -812,6 +854,15 @@ internal static class PersonPainter
         else
         {
             float fx = hx + (pose == FigurePose.Side ? rx * 0.25f : 0f);
+            if (w.Bowed && !covered)
+            {
+                // ⭐ Bowed (A356): the crown toward us, the face only a sliver of chin and brow under it.
+                c.Ell(fx, hy + (ry * 0.08f), rx * (pose == FigurePose.Side ? 0.78f : 0.86f), ry * 0.86f, w.Hair);
+                c.Ell(fx + (pose == FigurePose.Side ? rx * 0.25f : 0f), hy + (ry * 0.42f), rx * (pose == FigurePose.Side ? 0.6f : 0.72f), ry * 0.5f, w.Skin);
+                Hat(c, w, pose, hx, hy, rx, ry, top);
+                return;
+            }
+
             c.Ell(fx, hy + (ry * 0.08f), rx * (pose == FigurePose.Side ? 0.78f : 0.86f), ry * 0.86f, w.Skin);
             if (!covered)
             {
@@ -953,6 +1004,31 @@ internal static class PersonPainter
         // ⭐ The shoulders where the gown's top is (A348): a stoop or a sway leans it by this, and until A348 the arms stayed
         // upright — the herbalist's cut drew the left arm as a pole beside the body.
         float lean = w.Stoop + w.Sway;
+
+        // ⭐ At a grave (A356): the hands clasped at the waist, in front — from the side the near arm forward to them.
+        if (hold == FigureHold.Mourn)
+        {
+            if (pose == FigurePose.Side)
+            {
+                c.Limb(Shoulder(0f, top, lean), MournHandsSide, aw, sl);
+                c.Ell(MournHandsSide.X, MournHandsSide.Y, 0.034f, 0.034f, w.Skin);
+                return MournHandsSide;
+            }
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                c.Limb(Shoulder(s, top, lean), (s * 0.12f, -0.52f), aw, sl);
+                c.Limb((s * 0.12f, -0.52f), (s * 0.025f, MournHands.Y), aw, sl);
+            }
+
+            if (pose == FigurePose.Front)
+            {
+                c.Ell(MournHands.X, MournHands.Y, 0.045f, 0.034f, w.Skin);
+            }
+
+            return MournHands;
+        }
+
         if (pose == FigurePose.Side)
         {
             if (hold is FigureHold.Front or FigureHold.Hug)
@@ -964,7 +1040,7 @@ internal static class PersonPainter
 
             // the free arm swings forward on a stride (beat 0) and hangs on the passing step (beat 1)
             // — held still with paper in it (A246).
-            float swing = w.Paper ? PaperSide : walking && beat == 0 ? 0.09f : 0f;
+            float swing = w.InHand ? PaperSide : walking && beat == 0 ? 0.09f : 0f;
             c.Limb(Shoulder(0f, top, lean), (swing, -0.45f), aw, sl);
             c.Ell(swing, -0.45f, 0.032f, 0.032f, w.Skin);
             return (swing, -0.45f);
@@ -1009,8 +1085,8 @@ internal static class PersonPainter
 
         // Walking toward or away, the hand opposite the stepping foot comes up a little (A130, after play) — not the hand
         // with the paper in it (A246): the left of the picture from the front, so the right from behind.
-        float rightUp = walking && hold == FigureHold.None && beat == 0 && !(w.Paper && pose == FigurePose.Back) ? 0.045f : 0f;
-        float leftUp = walking && hold == FigureHold.None && beat == 1 && !(w.Paper && pose == FigurePose.Front) ? 0.045f : 0f;
+        float rightUp = walking && hold == FigureHold.None && beat == 0 && !(w.InHand && pose == FigurePose.Back) ? 0.045f : 0f;
+        float leftUp = walking && hold == FigureHold.None && beat == 1 && !(w.InHand && pose == FigurePose.Front) ? 0.045f : 0f;
         (float, float) right = hold == FigureHold.Tool ? workHand : (0.185f - (rightUp * 0.4f), -0.45f - rightUp);
         (float, float) left = (-0.185f + (leftUp * 0.4f), -0.45f - leftUp);
         c.Limb(Shoulder(-1f, top, lean), left, aw, sl);
@@ -1048,6 +1124,20 @@ internal static class PersonPainter
                 c.Limb((x + 0.01f, -0.86f), (x + 0.01f, -0.14f), tw, Wood);
                 c.Limb((x - 0.025f, -0.86f), (x + 0.045f, -0.86f), 0.022f, Wood);
                 c.Poly(new[] { (x - 0.04f, -0.15f), (x + 0.06f, -0.15f), (x + 0.05f, 0f), (x - 0.03f, 0f) }, Iron);
+                if (w.Clod)
+                {
+                    c.Ell(x + 0.06f, -0.07f, 0.06f, 0.075f, Clod);
+                }
+
+                break;
+            case Tool.Rake:
+                c.Limb((x - 0.02f, -0.86f), (x + 0.16f, -0.03f), tw, Wood);
+                c.Limb((x + 0.03f, -0.03f), (x + 0.29f, -0.03f), 0.026f, Wood);
+                foreach (float o in new[] { 0.05f, 0.11f, 0.17f, 0.23f, 0.28f })
+                {
+                    c.Stroke((x + o, -0.03f), (x + o - 0.01f, 0.01f), Iron, 0.014f);
+                }
+
                 break;
             case Tool.Crook:
                 c.Limb((x + 0.01f, -0.02f), (x + 0.01f, -0.98f), tw, Wood);
@@ -1392,6 +1482,41 @@ internal static class PersonPainter
         c.Ell(x + (side ? -0.01f : 0.02f * m), y - 0.015f, 0.034f, 0.034f, w.Skin);
     }
 
+    /// <summary>
+    /// ⭐ The posy (A356, `cemetery-leftovers-art.md` call 10 B): a primrose, a dog-rose and a daisy on a green stem — in the clasped
+    /// hands at a grave, in the free hand on the way there. Hidden from behind.
+    /// </summary>
+    private static void PosyInHand(Canvas c, Who w, FigurePose pose, FigureHold hold, (float X, float Y) hand)
+    {
+        if (!w.Posy || pose == FigurePose.Back)
+        {
+            return;
+        }
+
+        (float px, float py) = hold == FigureHold.Mourn ? hand : pose == FigurePose.Side ? (PaperSide, -0.45f) : (-0.185f, -0.45f);
+        c.Stroke((px, py), (px + 0.01f, py + 0.10f), PosyLeaf, 0.012f);
+        c.Ell(px - 0.03f, py - 0.035f, 0.026f, 0.024f, PosyPrimrose);
+        c.Ell(px + 0.025f, py - 0.045f, 0.026f, 0.024f, PosyRose);
+        c.Ell(px, py - 0.07f, 0.026f, 0.024f, PosyDaisy);
+        c.Ell(px + 0.04f, py - 0.005f, 0.02f, 0.014f, PosyLeaf, ink: false);
+    }
+
+    /// <summary>
+    /// ⭐ The grave's earth (A356): clods off the spade to the right onto the heap at the toss; tipped into the grave before them at the fill.
+    /// </summary>
+    private static void EarthInTheAir(Canvas c, Who w, FigureKey f)
+    {
+        if (w.Tool != Tool.Spade || f.Hold != FigureHold.Tool || f.Walking)
+        {
+            return;
+        }
+
+        foreach ((float x, float y, float r) in EarthOf(f.Beat))
+        {
+            c.Ell(x, y, r, r * 0.9f, Clod);
+        }
+    }
+
     /// <summary>One sheet of paper about its middle, turned some degrees clockwise on screen.</summary>
     private static void SheetOf(Canvas c, float cx, float cy, float wide, float tall, float degrees, Rgb col)
     {
@@ -1456,6 +1581,12 @@ internal static class PersonPainter
         (Tool.Hammer, 2) => (-0.09f, 0.03f, -105f),
         (Tool.Fork, 1) => (0f, -0.12f, 14f),
         (Tool.Fork, 2) => (0f, 0.05f, -22f),
+        (Tool.Spade, DigDrive) => (0.02f, 0.10f, 0f),
+        (Tool.Spade, DigLift) => (-0.02f, -0.04f, -42f),
+        (Tool.Spade, DigToss) => (0.02f, -0.16f, -82f),
+        (Tool.Spade, FillTip) => (-0.02f, 0.04f, 22f),
+        (Tool.Rake, RakeReach) => (0.03f, 0.04f, -16f),
+        (Tool.Rake, RakePull) => (-0.05f, -0.02f, 10f),
         (Tool.Spade, 1) => (0f, -0.10f, -18f),
         (Tool.Spade, 2) => (0f, 0.07f, 0f),
         (Tool.Rod, 1) => (0f, -0.02f, 3f),
@@ -1521,8 +1652,73 @@ internal static class PersonPainter
     /// <summary>The herdsman at hay (A297): the fork lifted and pitched — the fork swapped in for the crook.</summary>
     internal const int HayLift = 19, HayPitch = 20;
 
+    /// <summary>
+    /// ⭐ The groundskeeper (A356, `cemetery-leftovers-art.md` calls 8–9): the dig — the spade driven in, a clod lifted, tossed onto
+    /// the heap — then the fill, the heap scooped (the lift's picture) and tipped back; and the rake reached out and drawn in.
+    /// </summary>
+    internal const int DigDrive = 21, DigLift = 22, DigToss = 23, FillTip = 24, RakeReach = 25, RakePull = 26;
+
     /// <summary>The highest beat any person is painted in.</summary>
-    internal const int MostBeats = HayPitch;
+    internal const int MostBeats = RakePull;
+
+    /// <summary>Pure (A356): how far the groundskeeper bends into a beat of the dig, the fill or the rake; 0 for any other beat.</summary>
+    internal static float DigStoop(int beat) => beat switch
+    {
+        DigDrive => 0.07f,
+        DigLift => 0.06f,
+        DigToss => 0.02f,
+        FillTip => 0.08f,
+        RakeReach => 0.07f,
+        RakePull => 0.03f,
+        _ => 0f,
+    };
+
+    private static readonly (float X, float Y, float R)[] TossedEarth = { (0.50f, -0.62f, 0.045f), (0.58f, -0.52f, 0.03f), (0.44f, -0.70f, 0.022f) };
+    private static readonly (float X, float Y, float R)[] TippedEarth = { (0.08f, 0.07f, 0.04f), (0.0f, 0.12f, 0.03f), (0.15f, 0.11f, 0.024f) };
+
+    /// <summary>
+    /// ⭐ Pure (A356): the clods in the air in a beat, in figure units from the feet (facing us) — off the spade to the right onto the
+    /// heap at the toss, down into the grave before their feet at the tip; none otherwise.
+    /// </summary>
+    internal static (float X, float Y, float R)[] EarthOf(int beat) => beat switch
+    {
+        DigToss => TossedEarth,
+        FillTip => TippedEarth,
+        _ => Array.Empty<(float, float, float)>(),
+    };
+
+    /// <summary>
+    /// ⭐ Pure (A356): where the clod on the spade's blade is in a beat — the lift (and the fill's scoop, the same picture) — turned with
+    /// the spade about the hand as <see cref="WorkPose"/> holds it; null for a beat with no earth on the blade.
+    /// </summary>
+    internal static (float X, float Y)? ClodOnTheSpadeAt(int beat)
+    {
+        if (beat != DigLift || WorkPose(Tool.Spade, beat) is not (float dx, float dy, float degrees))
+        {
+            return null;
+        }
+
+        (float hx, float hy) = (0.21f + dx, -0.46f + dy);
+        float a = degrees * MathF.PI / 180f, ox = 0.06f, oy = -0.07f - hy;
+        return (hx + (ox * MathF.Cos(a)) - (oy * MathF.Sin(a)), hy + (ox * MathF.Sin(a)) + (oy * MathF.Cos(a)));
+    }
+
+    /// <summary>Where the clasped hands are at a grave (A356), facing us and from the side.</summary>
+    internal static readonly (float X, float Y) MournHands = (0f, -0.47f), MournHandsSide = (0.08f, -0.47f);
+
+    /// <summary>How far a bowed head drops (A356).</summary>
+    internal const float BowDrop = 0.03f;
+
+    /// <summary>
+    /// Pure (A356): how tall a person of this stage is painted, in an adult's height (the painter's own scale) — the map stands
+    /// a mourner's feet beside a grave by it.
+    /// </summary>
+    internal static float HeightOf(LifeStage stage) => stage switch
+    {
+        LifeStage.Child => 0.62f,
+        LifeStage.Elder => 0.94f,
+        _ => 1f,
+    };
 
     /// <summary>How far the herbalist's body leans into the cut (A345): the elder's stoop twice over, the forager's bend deeper.</summary>
     internal const float SickleStoop = 0.10f;
@@ -1632,6 +1828,8 @@ internal static class PersonPainter
         }
 
         PaperInHand(c, w, pose, f.Hold);
+        PosyInHand(c, w, pose, f.Hold, hand);
+        EarthInTheAir(c, w, f);
         if (f.ToolOut && w.Tool == Tool.Sickle)
         {
             Trug(c, pose);

@@ -32,6 +32,11 @@ public partial class VillageMap
     /// <summary>Pure: the phrase a trade at a state works in, or null — the trades this piece varies, at their outdoor work.</summary>
     private static Phrase? PhraseOf(JobKind? trade, VillagerState state) => (trade, state) switch
     {
+        // ⭐ The groundskeeper (A356, `cemetery-leftovers-art.md` calls 8–9): the spade driven in and a clod lifted, then tossed onto
+        // the heap; filling (`GraveIsFilling`: the grave's last share), the heap scooped (the same two) and tipped back. Tending: the rake reached out and drawn in.
+        (JobKind.Groundskeeper, VillagerState.Burying) => new Phrase(1.6f, 1, PersonPainter.DigDrive, PersonPainter.DigLift, 0.9f, 1f),
+        (JobKind.Groundskeeper, VillagerState.KeepingTheCemetery) => new Phrase(1.8f, 4, PersonPainter.RakeReach, PersonPainter.RakePull, 0f, 0f),
+
         (JobKind.Forager, VillagerState.Gathering) => new Phrase(2.4f, 3, 1, 2, 1.0f, 1f),
 
         // ⭐ The herbalist (A345, `herbalist-art.md §6.2` A): the forager's phrase with the sickle — reached down, the cut drawn
@@ -52,7 +57,7 @@ public partial class VillageMap
     /// ⭐ Pure: a person's moment in their trade's phrase on the people's <paramref name="clock"/>. A phrase is a breather (about one
     /// in six, its first 1.6 s), the strokes, then the second motion where the trade has one and this phrase draws it.
     /// </summary>
-    internal static RhythmMoment? RhythmAt(JobKind? trade, VillagerState state, int id, double clock)
+    internal static RhythmMoment? RhythmAt(JobKind? trade, VillagerState state, int id, double clock, bool filling = false)
     {
         if (PhraseOf(trade, state) is not Phrase p)
         {
@@ -106,6 +111,8 @@ public partial class VillageMap
             // stooped for a plank and up with it
             JobKind.Builder => new RhythmMoment(0, RhythmPart.Second, within, within < 0.5f
                 ? new PersonMotion(0, 0f, 0.012f, 0f, 0.9f) : new PersonMotion(0, 0f, 0f, 0f, 1f)),
+            // the earth off the spade: tossed onto the heap while digging, tipped back into the grave while filling (A356)
+            JobKind.Groundskeeper => new RhythmMoment(filling ? PersonPainter.FillTip : PersonPainter.DigToss, RhythmPart.Second, within, new PersonMotion(0, 0f, 0f, 0f, 1f)),
             // the bow: drawn, loosed (the arrow away), lowered
             JobKind.Hunter => new RhythmMoment(within < 0.45f ? 2 : within < 0.6f ? 1 : 0, RhythmPart.Second, within, new PersonMotion(0, 0f, 0f, 0f, 1f)),
             _ => new RhythmMoment(0, RhythmPart.Second, within, new PersonMotion(0, 0f, 0f, 0f, 1f)),

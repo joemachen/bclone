@@ -70,7 +70,10 @@ public partial class VillageMap
         or VillagerState.ClearingABuffer
 
         // ⭐ The herbalist at the herbs (A345, `herbalist-art.md §6.6`): the sickle's cut, stooped.
-        or VillagerState.GatheringHerbs;
+        or VillagerState.GatheringHerbs
+
+        // ⭐ The groundskeeper (A356, `cemetery-leftovers-art.md` calls 8–9): the spade at the grave, the rake keeping the cemetery.
+        or VillagerState.Burying or VillagerState.KeepingTheCemetery;
 
     /// <summary>On the way to the work: the tool carried along.</summary>
     internal static bool GoingToWork(VillagerState state) => state is VillagerState.TravelingToFood
@@ -127,16 +130,22 @@ public partial class VillageMap
 
         bool cold = state == VillagerState.SeekingShelter;
         bool talking = state == VillagerState.Idle && !moving;
+
+        // ⭐ The family at the grave (A356, call 10 B): standing there, the hands clasped round a posy and the head bowed — an elder too,
+        // the stick laid by; the posy in the hand on the way there.
+        bool mourning = state == VillagerState.AtTheGrave && !moving;
+        bool posy = state is VillagerState.WalkingToTheGrave or VillagerState.AtTheGrave;
         // ⭐ An elder fishing holds the rod (A277): the stick everywhere else (A93), but a cast needs the rod, and an old fisher is
         // the commonest fisher there is.
         bool hasTool = PersonPainter.HasATool(trade, stage) || (stage == LifeStage.Elder && state == VillagerState.Fishing && trade == JobKind.Fisher);
         FigureHold hold = cold ? FigureHold.Hug
+            : mourning ? FigureHold.Mourn
             : good is Goods g && !PersonPainter.OnTheShoulder(g) ? FigureHold.Front
             : (working || GoingToWork(state)) && hasTool ? FigureHold.Tool
             : talking && pose == FigurePose.Front ? FigureHold.Talk
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
-        return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper);
+        return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy);
     }
 
     /// <summary>
@@ -165,6 +174,15 @@ public partial class VillageMap
         return PersonKeyOf(villager.Id, villager.LifeStage, trade, villager.State, heading, most, villager.CoatDays > 0, cart,
             CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State));
     }
+
+    /// <summary>
+    /// ⭐ Where the cemetery stands a person (A356): the digger beside the open grave, a mourner beside their own one's mound — the
+    /// drawn point (the belt) over the feet it gives, by their height. Null for anyone else: the ordinary glide.
+    /// </summary>
+    private Vector2? CemeteryPointOf(SimWorld world, Villager villager) =>
+        villager.Alive && StoodByTheCemetery(villager.State) && CemeteryStandOf(world, villager) is (Vector2 feet, _)
+            ? feet - new Vector2(0f, PersonPixels * PersonPainter.HeightOf(villager.LifeStage) * PersonPointUp)
+            : null;
 
     /// <summary>An adult's height on screen at this zoom.</summary>
     private float PersonPixels => Mathf.Max(PersonMinPixels, _pixelsPerTile * PersonTiles);
@@ -257,7 +275,7 @@ public partial class VillageMap
                 continue;
             }
 
-            Vector2 point = DrawnCentre(villager);
+            Vector2 point = CemeteryPointOf(world, villager) ?? DrawnCentre(villager);
             _peopleThisFrame.Add((point.Y, villager, point));
         }
 
@@ -292,6 +310,20 @@ public partial class VillageMap
                 : WalkOutPlaceOf(villager.Id, out shown) ?? live;
             (float walked, Vector2 heading) = WalkedTo(villager.Id, villager.LifeStage, road);
             FigureKey still = PersonKeyOf(villager, world, heading);
+
+            // ⭐ A mourner turned to the stone they stand at (A356, call 10 B); anyone else standing still faces us.
+            if (villager.Alive && still.Hold == FigureHold.Mourn && CemeteryStandOf(world, villager) is (Vector2 standing, Vector2 stone))
+            {
+                (FigurePose turned, bool flip) = FacingToward(standing, stone);
+                still = still with { Pose = turned, Flip = flip };
+            }
+
+            // ⭐ The digger mirrored at a grave right of the yard's middle (A356): the earth tossed inward, the heap off the hedge.
+            if (villager.Alive && villager.State == VillagerState.Burying && DiggerMirrored(world, villager))
+            {
+                still = still with { Flip = true };
+            }
+
             PersonMotion motion = MotionOf(still, AtWork(villager.State), walked, _peopleClock, poses);
             FigureKey key = still with { Beat = motion.Beat };
 
@@ -325,7 +357,7 @@ public partial class VillageMap
 
             // ⭐ The other outdoor trades, in phrases (A297): strokes, a breather, a motion of their own.
             RhythmMoment? rhythm = villager.Alive && poses && still.Hold == FigureHold.Tool && !still.Walking
-                ? RhythmAt(still.Trade, villager.State, villager.Id, _peopleClock) : null;
+                ? RhythmAt(still.Trade, villager.State, villager.Id, _peopleClock, GraveFillingFor(world, villager)) : null;
             if (rhythm is RhythmMoment rm)
             {
                 key = still with { Beat = rm.Beat };
@@ -387,11 +419,23 @@ public partial class VillageMap
                 DrawTheRound(round, feet, tall);
             }
 
+            // ⭐ The keeper's hand-bier (A356, call 7 B): out empty to fetch, back laden — behind them, or over them walking away.
+            BierLoad load = villager.Alive && still.Trade == JobKind.Groundskeeper ? BierOf(villager.State, villager.CarryingTheDead != 0) : BierLoad.None;
+            BierShape? bier = BierFor(villager, load, feet, tall, heading);
+            if (bier is BierShape behind && behind.Centre.Y <= feet.Y)
+            {
+                DrawTheBier(behind, load == BierLoad.Laden);
+            }
+
             // The person, lifted, leaned and squashed about their feet as the motion says.
             DrawSetTransform(feet + (new Vector2(motion.Dx, motion.Dy) * tall), Mathf.DegToRad(motion.Turn), new Vector2(1f, motion.Squash));
             var rect = new Rect2(-(new Vector2(f.FeetX, f.FeetY) * scale), new Vector2(f.Width, f.Height) * scale);
             DrawTextureRect(held.Texture, rect, tile: false, modulate: faded);
             DrawSetTransformMatrix(Transform2D.Identity);
+            if (bier is BierShape ahead && ahead.Centre.Y > feet.Y)
+            {
+                DrawTheBier(ahead, load == BierLoad.Laden);
+            }
             if (rhythm is RhythmMoment rd)
             {
                 DrawTheRhythm(still.Trade, villager.State, rd, feet, tall, villager.Id);
@@ -467,7 +511,7 @@ public partial class VillageMap
     private void KeepTheOtherPoses(FigureKey key, ulong frame)
     {
         int most = key.Trade is JobKind.Fisher or JobKind.Quarrier or JobKind.Miner or JobKind.Woodcutter or JobKind.Forester
-            or JobKind.Farmer or JobKind.Herdsman ? PersonPainter.MostBeats : 2;
+            or JobKind.Farmer or JobKind.Herdsman or JobKind.Groundskeeper ? PersonPainter.MostBeats : 2;
         for (int b = 0; b <= most; b++)
         {
             if (b != key.Beat && _people.TryGetValue(key with { Beat = b }, out PersonCache? other))

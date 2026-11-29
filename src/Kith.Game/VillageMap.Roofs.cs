@@ -238,6 +238,9 @@ public partial class VillageMap
         DrawTheGlow(roof.Yard, held, alpha);
         DrawRoofRuns(held, alpha);
 
+        // ⭐ A355: a cemetery's snow, as the land has it — its snowed yard, laid once with the roof, drawn at the snow lying now.
+        DrawTheSnowedYard(held, alpha);
+
         // ⭐ Smoke from its chimneys while its fire burns (A139, `indoors-and-smoke.md §2`).
         DrawTheSmoke(held, burning, alpha);
 
@@ -282,6 +285,15 @@ public partial class VillageMap
 
         /// <summary>A mill's hub, in the view's tiles (A145): what its sails turn about.</summary>
         public Vector2 Hub { get; init; }
+
+        /// <summary>
+        /// ⭐ A355: a cemetery's yard as it lies under the snow, laid once with the roof (autumn and winter only, the year's snow
+        /// window) and kept apart from its runs as the lamps are: drawn each frame over them at the snow lying (<see cref="VillageMap.CemeterySnowShown"/>).
+        /// </summary>
+        public List<RoofRun> Snowed { get; init; } = new();
+
+        /// <summary>Its ground's height as the snow line reads it (A355, 0 low … 1 high), found once as it is laid.</summary>
+        public float SnowRise { get; init; }
 
         /// <summary>Its lamplight — the tavern's (A199), a home's, the forge's and the oven's (A249) — in the view's tiles: drawn each frame at <see cref="Light"/>, never in the runs.</summary>
         public RoofPiece[] Lamps { get; init; } = Array.Empty<RoofPiece>();
@@ -328,8 +340,10 @@ public partial class VillageMap
             signature.Look, signature.At, signature.Wide, signature.Deep, signature.Facing, signature.Colour, 1f,
             signature.Door, signature.DoorAt, signature.Seed, signature.FallenIn, signature.Yard, homeYard?.Invoke(signature.At));
         pieces.AddRange(LampsOf(signature));
+        List<RoofPiece> snowed = SnowedYardOf(signature);
         var laid = new RoofCache
         {
+            Snowed = snowed.Count == 0 ? new List<RoofRun>() : RoofRuns(snowed, _pixelsPerTile), SnowRise = snowed.Count == 0 ? 0f : RiseAt(signature.At),
             Signature = signature, Runs = RoofRuns(pieces.Where(p => !IsLamplight(p)).ToList(), _pixelsPerTile), Flues = FluesOf(pieces), Smoke = held?.Smoke ?? 0f,
             Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces), Steam = held?.Steam ?? 0f,
             Hub = HubOf(pieces), SailsAt = held?.SailsAt ?? 0f, SailSpeed = held?.SailSpeed ?? 0f,
@@ -521,16 +535,49 @@ public partial class VillageMap
     internal static RoofRun RelaidForTheZoom(RoofRun run, List<RoofPiece> lines, float ppt) => RoofLineRun(lines, ppt) with { Turns = run.Turns };
 
     /// <summary>Draw a building's runs, each mesh through the frame's one transform; its lines laid again if the zoom has moved.</summary>
-    private void DrawRoofRuns(RoofCache roof, float alpha)
+    private void DrawRoofRuns(RoofCache roof, float alpha) => DrawRoofRuns(roof, roof.Runs, alpha);
+
+    /// <summary>A cemetery's snowed yard over its runs, at the snow lying now (A355); nothing drawn while none lies.</summary>
+    private void DrawTheSnowedYard(RoofCache roof, float alpha)
+    {
+        if (roof.Snowed.Count == 0)
+        {
+            return;
+        }
+
+        float shown = CemeterySnowShown(TheSnowNow().Lying, roof.SnowRise, ValleyWatercolourLook.Current) * alpha;
+        if (shown > 0.004f)
+        {
+            DrawRoofRuns(roof, roof.Snowed, shown);
+        }
+    }
+
+    /// <summary>
+    /// A tile's ground as the snow line reads it (A355): its height's share of the look's green levels, as the terrain shader's
+    /// <c>rise</c> — 0 low … 1 high; 0.5 with no world or no heights. Asked once, when a snowed yard is laid.
+    /// </summary>
+    private float RiseAt(Vector2 tile)
+    {
+        if (_world is not SimWorld world || world.Map.Heights is not { Count: > 0 } heights)
+        {
+            return 0.5f;
+        }
+
+        int x = Math.Clamp((int)tile.X, 0, world.Config.MapWidth - 1), y = Math.Clamp((int)tile.Y, 0, world.Config.MapHeight - 1);
+        Vector2 levels = ValleyWatercolourLook.Current.GreenLevels;
+        return Mathf.Clamp((heights[(y * world.Config.MapWidth) + x] - levels.X) / Mathf.Max(levels.Y - levels.X, 1f), 0f, 1f);
+    }
+
+    private void DrawRoofRuns(RoofCache roof, List<RoofRun> runs, float alpha)
     {
         Transform2D toScreen = TileToScreen();
         Rid canvas = GetCanvasItem();
-        for (int i = 0; i < roof.Runs.Count; i++)
+        for (int i = 0; i < runs.Count; i++)
         {
-            RoofRun run = roof.Runs[i];
+            RoofRun run = runs[i];
             if (run.Lines is { } lines && run.LinePpt != _pixelsPerTile)
             {
-                run = roof.Runs[i] = RelaidForTheZoom(run, lines, _pixelsPerTile);
+                run = runs[i] = RelaidForTheZoom(run, lines, _pixelsPerTile);
             }
 
             if (run.Mesh.GetSurfaceCount() == 0)

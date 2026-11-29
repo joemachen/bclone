@@ -21,7 +21,8 @@ public partial class Main
     /// </summary>
     private static readonly string[] ArtAwaited =
     {
-        "buildings/small-cemetery", "buildings/cemetery", "buildings/large-cemetery", "trades/groundskeeper",
+        // ✅ W4's cemetery (D908) came off here at A354: the three cemeteries painted as their cards, their owed versions with them,
+        // and the groundskeeper's spade in yew.
 
         // ⏳ W6 piece 3's infirmary (D984): asked of the art lane (`health.md §11`), its owed version with it.
         "buildings/infirmary",
