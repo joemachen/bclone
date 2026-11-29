@@ -3189,6 +3189,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         // (§13.2b) but is never the household's. The trade's own branch: the next errand from here with the cart, or home with it.
         if (villager.CartForTheWorks && WorkplaceOf(world, villager) is { IsACartOwner: true } worksInHand)
         {
+            // ⭐ A hut's cart in hand, pulled away by a need, goes back to the hut before anything else (`food-in-the-huts.md §5`).
+            if (worksInHand.IsAHutCartOwner)
+            {
+                ReturnTheHutsCart(world, villager, worksInHand);
+                return;
+            }
+
             if (worksInHand.Kind == JobKind.Marketer)
             {
                 WorkTheMarket(world, villager, worksInHand);
@@ -3559,6 +3566,12 @@ public sealed partial class BehaviorSystem : ISimSystem
         // fisherman's job"*). A hut that cannot take another load sends its own worker to the
         // store with an armful before they hunt, fish or idle again — whether or not the village
         // wants more food, because meat in a lodge nobody can reach is D362's starvation game.
+        // ⭐ The lodge's own handcart (`food-in-the-huts.md §5`, D965): fetched first when it has none and a store racks one.
+        if (canHunt && TryFetchTheWorksCart(world, villager, job!))
+        {
+            return;
+        }
+
         if (canHunt && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood))
         {
             return;
@@ -3606,6 +3619,11 @@ public sealed partial class BehaviorSystem : ISimSystem
         }
 
         bool canFish = villager.CanWork && job?.Kind == JobKind.Fisher;
+
+        if (canFish && TryFetchTheWorksCart(world, villager, job!))
+        {
+            return;
+        }
 
         if (canFish && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood))
         {
@@ -4328,6 +4346,28 @@ public sealed partial class BehaviorSystem : ISimSystem
         }
     }
 
+    /// <summary>
+    /// Whether a hut holds more than one armful of the good worth clearing (`food-in-the-huts.md §5`): a cart is taken for a
+    /// load, never for an armful — on grass it is slower than the arms (§6).
+    /// </summary>
+    private static bool MoreThanAnArmfulToClear(SimWorld world, Workplace hut, int armful) =>
+        world.GoodWorthClearing(hut) is Goods good
+        && (world.GoodsCatalog.Edible(good) ? world.FoodIn(hut.Store) : hut.Store[good]) > armful;
+
+    /// <summary>
+    /// ⭐ The hut's cart goes back to the hut (`food-in-the-huts.md §5`, D965): the clearing walk with empty arms, whose arrival
+    /// (<see cref="TakeFromTheBuffer"/>) parks it — and loads again if the hut holds more. The cart lives where the next carry begins.
+    /// </summary>
+    private static void ReturnTheHutsCart(SimWorld world, Villager villager, Workplace hut)
+    {
+        villager.WorkNote = string.Empty;
+        villager.ErrandX = hut.Tile.X;
+        villager.ErrandY = hut.Tile.Y;
+        villager.ActionTicksRemaining = 0;
+        villager.State = VillagerState.ClearingABuffer;
+        Travel(world, villager, hut.Position, VillagerState.ClearingABuffer);
+    }
+
     /// <summary>An armful out of the buffer — the good that sent the carrier (D664) — and to a store by the ordinary path.</summary>
     private static void TakeFromTheBuffer(SimWorld world, Villager villager)
     {
@@ -4335,7 +4375,17 @@ public sealed partial class BehaviorSystem : ISimSystem
         villager.ErrandX = 0;
         villager.ErrandY = 0;
 
-        Workplace? workplace = null;
+        // ⭐ THE HUT'S OWN CART (`food-in-the-huts.md §5`, D965): at their own lodge or fishing hut, a cart they push in is
+        // parked at its door first — a round trip worn, a new cart's walk in not (§13.2) — and taken again for a load of more
+        // than an armful, as the market's is taken at its door (`TakeTheWorksCart`: one pusher a hut).
+        Workplace? own = WorkplaceOf(world, villager);
+        bool atOwnHut = own is { IsAHutCartOwner: true } && villager.Tile == own.Tile;
+        if (atOwnHut && villager.CartForTheWorks && villager.PushingACart)
+        {
+            ParkTheWorksCart(world, villager, own!);
+        }
+
+        Workplace? workplace = atOwnHut ? own : null;
         for (int i = 0; i < world.Workplaces.Count && workplace is null; i++)
         {
             if (world.Workplaces[i].Tile == at && !world.Workplaces[i].IsSite)
@@ -4346,7 +4396,14 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         if (workplace is not null)
         {
-            TakeTheArmfulThatSentThem(world, villager, workplace, SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity));
+            int armful = SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity);
+            if (atOwnHut && MoreThanAnArmfulToClear(world, workplace, armful))
+            {
+                TakeTheWorksCart(world, villager, workplace);
+            }
+
+            bool carted = atOwnHut && villager.CartForTheWorks && villager.PushingACart;
+            TakeTheArmfulThatSentThem(world, villager, workplace, carted ? armful * world.Config.CartArmfuls : armful);
         }
 
         if (!villager.IsCarrying)
@@ -5799,6 +5856,13 @@ public sealed partial class BehaviorSystem : ISimSystem
             // stand again this instant. **A field is different because the work is a block of
             // ground the farmer is part-way through**, and a season is the deadline — a reaper
             // who stops for the walk home after every armful is not a reaper.
+            // ⭐ THE HUT'S CART BACK TO THE HUT, NOT HOME (`food-in-the-huts.md §5`, D965): the next carry begins there.
+            if (villager.CartForTheWorks && villager.PushingACart && WorkplaceOf(world, villager) is { IsAHutCartOwner: true } hut)
+            {
+                ReturnTheHutsCart(world, villager, hut);
+                return;
+            }
+
             if (world.MayReapToday()
                 && WorkplaceOf(world, villager) is { Kind: JobKind.Farmer } farm
                 && world.NextFieldToWork(farm, villager.Tile) is not null)
@@ -7036,6 +7100,10 @@ public sealed partial class BehaviorSystem : ISimSystem
     }
 
     /// <summary>The leg that ends at a cart owner's door — the market's counter, or the post (`handcart.md §13.2`).</summary>
+    /// <remarks>
+    /// ⚠️ A hut's new cart walks in under the market's arrival too (`food-in-the-huts.md §5`, D965): <c>PutItInTheMarket</c> parks
+    /// any works' cart at its own building's door, so a hut's walk-in of its own scored zero on the red-check and was deleted.
+    /// </remarks>
     private static VillagerState StockingStateOf(Workplace works) =>
         works.Kind == JobKind.Merchant ? VillagerState.StockingThePost : VillagerState.StockingTheMarket;
 

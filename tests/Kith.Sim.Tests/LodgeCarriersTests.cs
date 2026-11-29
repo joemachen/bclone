@@ -38,7 +38,11 @@ public sealed class LodgeCarriersTests
         // Eight founders, not four: the carriers are asked at the marketer's rank, after the foragers and the
         // woodcutter the derivation wants first (a typed nought is applied after the hands are shared out, `Asked`),
         // and four hands leave one for the lodge.
-        SimConfig config = Config with { StartingHouseholds = 4 };
+        // ⚠️ AND THE MARKETERS' OLD ORDER FOR THE FIXTURE'S FIRST YEAR (D965): with the shelves thin beside the swollen lodge the
+        // marketer now carries out of it first (`food-in-the-huts.md §3`, D964), which builds a different village — measured, the
+        // same seven adults, the lodge's three seats still kept (`SeatsKeptToDrainSwollenBuffers` 3), but the hands shared out
+        // otherwise and the quota at two. These guards are D683's quota on Joe's pose, not the year that leads to it.
+        SimConfig config = Config with { StartingHouseholds = 4, MarketHutsFirstPerHead = 0 };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         SimWorld world = loop.World;
         Workplace lodge = HuntingTests.RaiseALodgeFor(world);

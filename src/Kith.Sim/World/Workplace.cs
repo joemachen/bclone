@@ -786,7 +786,15 @@ public sealed class Workplace
     /// Whether this building may own a handcart (`handcart.md §13.2`): a <b>standing, open</b> market or trading post. A site
     /// is not an owner, and a closed building asks the carpenter for nothing.
     /// </summary>
-    public bool IsACartOwner => !IsSite && Places > 0 && Kind is JobKind.Marketer or JobKind.Merchant;
+    public bool IsACartOwner => IsAHutCartOwner || (!IsSite && Places > 0 && Kind is JobKind.Marketer or JobKind.Merchant);
+
+    /// <summary>
+    /// ⭐ A hunter's lodge or a fishing hut owns its own handcart (`food-in-the-huts.md §5`, D965; Joe: <i>"(a) The hut's own
+    /// cart"</i>) — §13's works' cart one more owner over: a standing lodge or hut with seats. Its worker takes it at the door to
+    /// carry <c>cart_armfuls</c> out of the buffer, and pushes it back to the hut. ⚠️ Not the forager's hut: Joe's ask named the
+    /// hunters and the fishers, and a forager's buffer is a gather or two.
+    /// </summary>
+    public bool IsAHutCartOwner => !IsSite && Places > 0 && Kind is JobKind.Hunter or JobKind.Fisher;
 
     /// <summary>
     /// The pasture a barn's fence closes round — its tiles as the zone map indexes them, sorted, frozen at <i>Fence the

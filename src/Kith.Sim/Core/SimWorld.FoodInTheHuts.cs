@@ -66,7 +66,7 @@ public sealed partial class SimWorld
         }
 
         return $"Only {FoodInGranaries().Grouped()} food on the shelves for {Population} people, and {FoodIn(hut.Store).Grouped()} "
-            + $"waiting here, {ArmfulsWaitingIn(hut)} armfuls — {WhoCarriesItIn(hut)}. {WhatWouldBringItIn("here")}";
+            + $"waiting here, {ArmfulsWaitingIn(hut)} armfuls — {WhoCarriesItIn(hut)}. {WhatWouldBringItIn(hut, "here")}";
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed partial class SimWorld
         }
 
         Narrate($"The food is waiting in the huts — {FoodIn(hut.Store).Grouped()} in the {hut.Name}, only "
-            + $"{FoodInGranaries().Grouped()} on the shelves for {Population} people. {WhatWouldBringItIn($"at the {hut.Name}")}",
+            + $"{FoodInGranaries().Grouped()} on the shelves for {Population} people. {WhatWouldBringItIn(hut, $"at the {hut.Name}")}",
             LogCategory.Warning);
     }
 
@@ -106,5 +106,9 @@ public sealed partial class SimWorld
         };
     }
 
-    private static string WhatWouldBringItIn(string where) => $"More hands {where}, or a granary beside it, would bring it in.";
+    /// <summary>What would bring it in — a handcart offered only to a hut that can own one and has none (§5, D965).</summary>
+    private static string WhatWouldBringItIn(Workplace hut, string where) =>
+        hut.IsAHutCartOwner && hut.HandcartUses <= 0
+            ? $"More hands {where}, a handcart for it, or a granary beside it, would bring it in."
+            : $"More hands {where}, or a granary beside it, would bring it in.";
 }

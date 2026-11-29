@@ -1,7 +1,7 @@
 # Food in the huts — carrying it in before a family starves beside it
 
 **Status: 🔨 BEING BUILT on `slice/w6-fever` (Joe: *"4 + 7 + warning"*, then *"(a) The hut's own cart"*, 2026-11-28).
-✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). 🔨 Piece B (§5 the hut's cart) — D965. Unplayed.**
+✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). ✅ Piece B (§5 the hut's cart) BUILT — D965 (13 mutants, 21 reds; measured with the real code: starved 44 → 5, alive 1,072 → 1,155). Unplayed.**
 
 > **Where this sits.** Joe's Ravenscar, Year 26: *"Help me understand how these people have nothing to eat"* — the bar read
 > 2,742 food and the Fuller family starved. Traced on his save (§1), then seven ideas of his and Claude's were measured on
@@ -88,7 +88,9 @@ hut own a handcart as the market and the post do.
   death or a leaving, and the card's line read them unchanged. ⚠️ **Not the forager's hut** — Joe's ask named hunters and
   fishers; a forager's buffer is a gather or two.
 - **The fetch.** A worker of a hut with no cart, free (§13.2's `TryFetchTheWorksCart`), walks for one from the row's stores and
-  pushes it to the hut, where it is **parked at the door** — asked first in the hunter's and the fisher's own branch.
+  pushes it to the hut, where it is **parked at the door** — asked first in the hunter's and the fisher's own branch. The walk in
+  ends under the market's arrival (`PutItInTheMarket` parks any works' cart at its own building); a hut's arrival of its own
+  scored zero on the red-check and was deleted (D965).
 - **Taken at the door.** A worker clearing their own hut (`TryClearOwnBuffer`'s arrival, `TakeFromTheBuffer`) takes the cart
   when it is parked there, nobody has it out (one pusher a hut) and the hut holds **more than one armful** of the good worth
   clearing; the load is **`cart_armfuls` × `carry_capacity`** (240) of it.

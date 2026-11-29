@@ -381,6 +381,10 @@ the chip beside the building, the cards' line, the probes.
 > marketer's cart *later*; this is later. The ox cart (Heavy Haulage, the draught-animal node), the caravan and the laborers'
 > hauls are not here; **nothing about the household's cart changes** (§3–§7 stand as built, their numbers untouched).
 
+> ⭐ **Two more owners since D965:** a hunter's lodge and a fishing hut own their own cart (`food-in-the-huts.md §5`, Joe: *"(a)
+> The hut's own cart"*) — `Workplace.IsAHutCartOwner`, taken at the hut's door for a load of more than an armful and pushed back
+> to the hut, never home.
+
 ### 13.1 Why the trades, and what the numbers said first (§13.6 has the table)
 
 The household's shop walk was the measured number (D668) and the household's cart moved it (D689). The marketer's walk is the

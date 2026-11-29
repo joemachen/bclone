@@ -1051,7 +1051,7 @@ public sealed class Villager
             // laborer at a seam (found by D434).
             VillagerState.Clearing => "clearing ground the village marked",
             VillagerState.TidyingGround => "fetching a load left on the ground",
-            VillagerState.ClearingABuffer => "carrying food out of a hut to a store",
+            VillagerState.ClearingABuffer => CartForTheWorks && !IsCarrying ? "pushing the hut's handcart back" : "carrying food out of a hut to a store",
             VillagerState.ClearingAStore => "carrying goods out of a store being cleared",
             VillagerState.TravelingToField => $"walking out to the fields at {where}",
             VillagerState.Sowing => "sowing a field",

@@ -208,7 +208,7 @@ public sealed class FoodInTheHutsTests
         _output.WriteLine(note);
         Assert.StartsWith($"Only {world.FoodInGranaries().Grouped()} food on the shelves for {world.Population} people", note);
         Assert.Contains("2,000 waiting here", note);
-        Assert.Contains("More hands here, or a granary beside it, would bring it in.", note);
+        Assert.Contains("More hands here, a handcart for it, or a granary beside it, would bring it in.", note); // no cart yet (§5)
         string who = lodge.WorkerIds.Count switch
         {
             0 => "nobody is carrying it in",
@@ -282,6 +282,236 @@ public sealed class FoodInTheHutsTests
         sink.Clear();
         loop.Step(config.TicksPerDay);
         Assert.DoesNotContain(sink.Entries, e => e.Message.StartsWith("The food is waiting in the huts", StringComparison.Ordinal));
+    }
+
+    // ---------------------------------------------------------------
+    //  §5 — the hut's own cart (D965)
+    // ---------------------------------------------------------------
+
+    /// <summary>The hunters of a lodge (the fixture seats three).</summary>
+    private static List<Villager> HuntersOf(SimWorld world, Workplace lodge) =>
+        lodge.WorkerIds.Select(id => world.FindVillager(id)!).Where(v => v.Alive).ToList();
+
+    private static bool PushingTheHutsCart(Villager v) => v.CartForTheWorks && v.PushingACart;
+
+    /// <summary>
+    /// ⭐ §5: a lodge with no cart, a store racking handcarts — a hunter walks for one and pushes it to the lodge, where it is
+    /// parked with every trip in it (a new cart's walk in wears none).
+    /// </summary>
+    [Fact]
+    public void ALodgeFetchesItsOwnCart()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        Assert.Equal(0, lodge.HandcartUses);
+        world.StoreBuildings.First(s => s.Kind == StoreKind.Warehouse).Store.Add(Goods.Handcart, 20);
+
+        bool pushedIn = false;
+        for (int t = 0; t < 240 && lodge.HandcartUses == 0; t++)
+        {
+            loop.Step(1);
+            pushedIn |= HuntersOf(world, lodge).Any(h => h.CartForTheWorks && h.State == VillagerState.PushingAHandcart);
+        }
+
+        _output.WriteLine($"the lodge's cart: {lodge.HandcartUses} trips, pushed in by a hunter: {pushedIn}");
+        Assert.True(pushedIn, "a hunter pushes the new cart in");
+        Assert.True(lodge.HandcartUses >= world.Config.HandcartUses - 1, $"parked with its trips in it ({lodge.HandcartUses})");
+    }
+
+    /// <summary>§5: the fisher's branch fetches the fishing hut's cart as the hunter's does the lodge's.</summary>
+    [Fact]
+    public void AFishingHutFetchesItsOwnCart()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        loop.Step(Config.TicksPerYear + 1);
+        Workplace fishery = FishingTests.RaiseAFishery(world);
+        world.SetJobLimit(JobKind.Fisher, 1);
+        LabourAllocator.TakeUpSlack(world);
+        Assert.NotEmpty(fishery.WorkerIds);
+        world.StoreBuildings.First(s => s.Kind == StoreKind.Warehouse).Store.Add(Goods.Handcart, 20);
+
+        bool pushedIn = false;
+        for (int t = 0; t < 240 && fishery.HandcartUses == 0; t++)
+        {
+            loop.Step(1);
+            pushedIn |= fishery.WorkerIds.Any(id => world.FindVillager(id) is { CartForTheWorks: true, State: VillagerState.PushingAHandcart });
+        }
+
+        Assert.True(pushedIn, "the fisher pushes the new cart in");
+        Assert.True(fishery.HandcartUses > 0);
+    }
+
+    /// <summary>
+    /// ⭐⭐ §5: with the lodge's cart parked and the lodge swollen, a hunter takes it at the door and carries
+    /// <c>cart_armfuls</c> armfuls of meat — then pushes it back to the lodge with empty arms, where it is parked, a trip worn.
+    /// Never two at once, never out hunting, and never home with the hunter.
+    /// </summary>
+    [Fact]
+    public void AHunterCarriesThreeArmfulsWithTheLodgesCartAndPushesItBack()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        SimConfig c = world.Config;
+        lodge.HandcartUses = c.HandcartUses;
+        int load = c.CarryCapacity * c.CartArmfuls;
+        bool aCartLoad = false; // a schooled hand packs fuller (D761): three of their own armfuls
+
+        int biggest = 0, pushersAtOnce = 0, wentBack = 0, worn = 0, hunting = 0, homeWithIt = 0;
+        var last = new Dictionary<int, VillagerState>();
+        for (int t = 0; t < 480; t++)
+        {
+            int usesBefore = lodge.HandcartUses;
+            loop.Step(1);
+            worn += Math.Max(0, usesBefore - lodge.HandcartUses);
+            List<Villager> hunters = HuntersOf(world, lodge);
+            pushersAtOnce = Math.Max(pushersAtOnce, hunters.Count(PushingTheHutsCart));
+            foreach (Villager h in hunters)
+            {
+                if (PushingTheHutsCart(h))
+                {
+                    biggest = Math.Max(biggest, h.Carried[Goods.Meat]);
+                    aCartLoad |= h.Carried[Goods.Meat] == SchoolGives.Load(c, h, c.CarryCapacity) * c.CartArmfuls;
+                    if (h.State is VillagerState.TravelingToGame or VillagerState.Hunting) { hunting++; }
+                    if (h.State == VillagerState.Resting && h.Tile == world.HomePlaceOf(h)) { homeWithIt++; }
+                    if (h.State == VillagerState.ClearingABuffer && !h.IsCarrying
+                        && last.GetValueOrDefault(h.Id) == VillagerState.HaulingToStore)
+                    {
+                        wentBack++;
+                        Assert.Equal("pushing the hut's handcart back", h.DescribeState());
+                    }
+                }
+
+                last[h.Id] = h.State;
+            }
+        }
+
+        _output.WriteLine($"biggest load {biggest} (cart {load}), pushers at once {pushersAtOnce}, back to the lodge {wentBack}, "
+            + $"trips worn {worn}, hunting with it {hunting}, resting at home with it {homeWithIt}");
+        Assert.True(aCartLoad, $"a load of {c.CartArmfuls} of the hunter's own armfuls (biggest {biggest})");
+        Assert.True(biggest >= load, "more than two armfuls");
+        Assert.Equal(1, pushersAtOnce);
+        Assert.True(wentBack > 0, "the cart goes back to the lodge after a haul");
+        Assert.True(worn > 0, "a round trip wears the cart a use");
+        Assert.Equal(0, hunting);
+    }
+
+    /// <summary>
+    /// §5: a hunter pulled away with the lodge's cart — at home with it, deciding afresh — takes it back to the lodge before
+    /// anything else, where it is parked (`Decide`'s works-first clause). Not left at their door for good.
+    /// </summary>
+    [Fact]
+    public void APusherPulledAwayTakesTheCartBack()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, 0, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        lodge.HandcartUses = world.Config.HandcartUses;
+        Villager hunter = HuntersOf(world, lodge)[0];
+        hunter.Position = world.HomePoint(hunter);
+        hunter.State = VillagerState.Idle;
+        hunter.ActionTicksRemaining = 0;
+        hunter.CartForTheWorks = true;
+        hunter.PushingACart = true;
+
+        bool atTheLodgeWithIt = false;
+        for (int t = 0; t < 120 && hunter.CartForTheWorks; t++)
+        {
+            loop.Step(1);
+            atTheLodgeWithIt |= hunter.CartForTheWorks && hunter.Tile == lodge.Tile;
+        }
+
+        Assert.False(hunter.CartForTheWorks, "the cart is parked again");
+        Assert.True(atTheLodgeWithIt, "it went back to the lodge");
+        Assert.Equal(world.Config.HandcartUses - 1, lodge.HandcartUses);
+    }
+
+    /// <summary>§5: a lodge holding one armful is cleared on foot — a cart is for a load, never an armful.</summary>
+    [Fact]
+    public void NeverTakenForOneArmful()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, 0, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        lodge.HandcartUses = world.Config.HandcartUses;
+        lodge.Store.Add(Goods.Meat, world.Config.CarryCapacity);
+        Villager hunter = HuntersOf(world, lodge)[0];
+        hunter.State = VillagerState.ClearingABuffer;
+        hunter.ErrandX = lodge.Tile.X;
+        hunter.ErrandY = lodge.Tile.Y;
+
+        bool carried = false;
+        for (int t = 0; t < 120 && !carried; t++)
+        {
+            loop.Step(1);
+            if (hunter.Carried[Goods.Meat] > 0)
+            {
+                carried = true;
+                Assert.False(PushingTheHutsCart(hunter), "one armful goes on foot");
+            }
+        }
+
+        Assert.True(carried, "the premise: the hunter carried the armful");
+        Assert.Equal(world.Config.HandcartUses, lodge.HandcartUses);
+    }
+
+    /// <summary>§5: a pusher who loses the seat leaves the cart where it counts — back at the lodge, its trips untouched.</summary>
+    [Fact]
+    public void ASeatLostLeavesTheCartAtTheHut()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        lodge.HandcartUses = world.Config.HandcartUses;
+        Villager? pusher = null;
+        for (int t = 0; t < 240 && pusher is null; t++)
+        {
+            loop.Step(1);
+            pusher = HuntersOf(world, lodge).FirstOrDefault(PushingTheHutsCart);
+        }
+
+        Assert.NotNull(pusher);
+        int uses = lodge.HandcartUses;
+        lodge.WorkerIds.Remove(pusher!.Id);
+        pusher.WorkplaceId = 0;
+        for (int t = 0; t < 40 && pusher.CartForTheWorks; t++)
+        {
+            loop.Step(1);
+        }
+
+        Assert.False(pusher.CartForTheWorks);
+        Assert.False(pusher.PushingACart);
+        Assert.Equal(uses, lodge.HandcartUses);
+    }
+
+    /// <summary>
+    /// §5: the lodge and the fishing hut own a cart, the forager's hut does not; and the carpenter counts a lodge with none
+    /// (`LabourQuota.HandcartsWanted`), as it counts the market.
+    /// </summary>
+    [Fact]
+    public void TheLodgeAndTheFishingHutOwnACartAndTheCarpenterCountsThem()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, _ => 0);
+        SimWorld world = loop.World;
+        Assert.True(lodge.IsAHutCartOwner);
+        Assert.True(lodge.IsACartOwner);
+        Workplace fishery = FishingTests.RaiseAFishery(world);
+        Assert.True(fishery.IsAHutCartOwner);
+        Workplace forage = FoodChainTests.RaiseA(world, BuildingKind.GathererHut);
+        Assert.Equal(JobKind.Forager, forage.Kind);
+        Assert.False(forage.IsACartOwner);
+
+        int wanted = LabourQuota.HandcartsWanted(world);
+        lodge.HandcartUses = world.Config.HandcartUses;
+        Assert.Equal(wanted - 1, LabourQuota.HandcartsWanted(world));
+    }
+
+    /// <summary>§4 with §5: the card offers a handcart only while the hut has none.</summary>
+    [Fact]
+    public void TheWarningOffersACartOnlyWhileTheHutHasNone()
+    {
+        (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, _ => 0);
+        SimWorld world = loop.World;
+        Assert.EndsWith("More hands here, a handcart for it, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge));
+        lodge.HandcartUses = 1;
+        Assert.EndsWith("More hands here, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge));
     }
 
     /// <summary>The two numbers ship as measured, and neither may be negative (§3, §4).</summary>
