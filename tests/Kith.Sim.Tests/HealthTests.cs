@@ -343,7 +343,8 @@ public sealed class HealthTests
         int people = 0, fell = 0;
         for (ulong seed = 1; seed <= 12; seed++)
         {
-            SimWorld world = SimFactory.CreatePhase0(Config with { Seed = seed }, new InMemoryLogSink()).World;
+            // piece 1's draw alone: a winter's fever is piece 2's
+            SimWorld world = SimFactory.CreatePhase0(Config with { Seed = seed, FeverDays = 0 }, new InMemoryLogSink()).World;
             Villager[] v = world.Villagers.Where(x => x.Alive).ToArray();
             foreach (Villager x in v)
             {

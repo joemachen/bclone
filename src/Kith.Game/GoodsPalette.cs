@@ -60,6 +60,10 @@ internal static class GoodsPalette
         // ⏳ Ale (W3): a stand-in amber until the art lane takes its colour from the painting, as barley's was (D829).
         Goods.Ale => new Color("#9a5e14"),
 
+        // ⭐ Herbs sage, the remedy plum (W6 piece 2; Joe's picks, A325).
+        Goods.Herbs => new Color("#8fae6a"),
+        Goods.Remedy => new Color("#7a4a6e"),
+
         // The food chain (D522): flour the pale cream of a sack, bread the brown of a crust — so the
         // two read apart from the wheat they came from and from each other.
         Goods.Flour => new Color(0.92f, 0.88f, 0.78f),

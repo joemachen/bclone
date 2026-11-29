@@ -141,6 +141,13 @@ public sealed partial class SimWorld : IObstacles
     /// </remarks>
     public ulong FirstGranaryTick { get; private set; }
 
+    /// <summary>
+    /// ⭐ W6 piece 2 (`health.md §6.3`): the tick of the village's first illness — piece 1's or a first fever — when herbalism is
+    /// learned; null until then. Fever kills nobody until <c>fever_grace_years</c> after it (Joe's call 3). Set once and never
+    /// moved; saved; hashed sparsely. A save from before reads null, and the next illness sets it.
+    /// </summary>
+    public ulong? FirstIllnessTick { get; set; }
+
     /// <summary>Whether the village has already been told it can write. An edge, said once.</summary>
     internal bool SaidTheyCanWrite { get; set; }
 
@@ -1065,7 +1072,8 @@ public sealed partial class SimWorld : IObstacles
                 + $"{food.Grouped()} waiting, {armfuls} armfuls.";
         }
 
-        return $"Working — {food.Grouped()} waiting to be carried in, {armfuls} armfuls.";
+        // ⭐ The warning first while it holds (`food-in-the-huts.md §4`, D964): the shelves thin, and the food here.
+        return FoodWaitingNote(workplace) ?? $"Working — {food.Grouped()} waiting to be carried in, {armfuls} armfuls.";
     }
 
     /// <summary>
@@ -2157,7 +2165,8 @@ public sealed partial class SimWorld : IObstacles
         {
             Villager villager = Villagers[i];
             if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm
-                or VillagerState.CarryingAle)
+                or VillagerState.CarryingAle or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick
+                or VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
             {
                 held += villager.Carried[goods];
             }
@@ -4207,6 +4216,9 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE CEMETERIES (W4, `cemetery.md §5.1`; D395, Joe's): learned at the village's first death — a leaver is not one.
         _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,
 
+        // ⭐ THE HERBALIST'S HUT IS LEARNED AT THE FIRST ILLNESS (W6 piece 2, `health.md §6.3`; Joe's call 5).
+        BuildingKind.HerbalistsHut when FirstIllnessTick is null => NobodyHasBeenIllYet,
+
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
     };
@@ -4273,9 +4285,15 @@ public sealed partial class SimWorld : IObstacles
         }
 
         // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
-        // tailor's, the carpenter's and a modder's.
+        // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
+        // the herbalist's herbs as well as the remedy.
         foreach (BatchRow row in Batches.Rows)
         {
+            if (row.KeptAtTheHut && row.Input == goods && JobsCatalog.WorksAt(row.Trade) is BuildingKind gatheredAt)
+            {
+                return known(gatheredAt);
+            }
+
             if (BatchFor(row.Trade) is Batch batch && batch.Output == goods
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
@@ -4587,6 +4605,15 @@ public sealed partial class SimWorld : IObstacles
         {
             return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)} "
                 + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output)} stored.";
+        }
+
+        // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs on the hut's own shelf, never a store's.
+        if (Batches.For(at.Kind) is { KeptAtTheHut: true })
+        {
+            return at.Store[batch.Input] >= batch.InputPerBatch
+                ? null
+                : $"{nothing} — {at.Name} holds {at.Store[batch.Input]} {GoodsCatalog.NameOf(batch.Input)}, and {batch.OneOf} takes "
+                    + $"{batch.InputPerBatch}.";
         }
 
         // ⭐ THE ROW'S OWN STOP (`batch-trade.md §3`, W1) — each a named demand rule, read in the order they always were.
@@ -15719,6 +15746,7 @@ public sealed partial class SimWorld : IObstacles
             ["moments"] = All(Moments, m => m.ToSave()),
             ["knowledge"] = knowledge,
             ["first_granary_tick"] = SaveWriter.Hex(FirstGranaryTick),
+            ["first_illness_tick"] = FirstIllnessTick is ulong ill ? SaveWriter.Hex(ill) : null,
             ["food_produced_this_year"] = FoodProducedThisYear,
             ["food_produced_last_year"] = FoodProducedLastYear,
             ["food_ledger_years"] = FoodLedgerYears,
@@ -15919,6 +15947,7 @@ public sealed partial class SimWorld : IObstacles
         }
 
         FirstGranaryTick = save.ULong("first_granary_tick");
+        FirstIllnessTick = save.HasValue("first_illness_tick") ? save.ULong("first_illness_tick") : null;
         FoodProducedThisYear = save.Int("food_produced_this_year");
         FoodProducedLastYear = save.Int("food_produced_last_year");
         FoodLedgerYears = save.Int("food_ledger_years");

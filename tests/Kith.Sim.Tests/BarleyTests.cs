@@ -274,10 +274,16 @@ public sealed class BarleyTests
 
         // ⚠️ Cut back past ale first (D836): the last good is ale now, and a save "from before barley" lacks both. Cutting one
         // good went on posing a save from before ALE, and the barley filter's claim went red for a reason that was not barley's.
-        int cutAle = CutBackAGood(document["world"], goods);
-        goods--;
+        // ⚠️ And past herbs and the remedy (D957) — so by id now, every good after barley, whatever is appended next.
+        int cutAle = 0;
+        while (goods > (int)Goods.Barley + 1)
+        {
+            cutAle += CutBackAGood(document["world"], goods);
+            goods--;
+        }
+
         int cut = CutBackAGood(document["world"], goods);
-        _output.WriteLine($"{cutAle} lists cut back past ale, then {cut} from {goods} goods to {goods - 1}");
+        _output.WriteLine($"{cutAle} lists cut back past barley's followers, then {cut} from {goods} goods to {goods - 1}");
         Assert.True(cut > 10, $"Only {cut} lists were cut: the pose is not a save from before barley.");
 
         SimLoop loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), world.Config, null);

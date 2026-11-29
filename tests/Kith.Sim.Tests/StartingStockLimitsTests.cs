@@ -73,6 +73,11 @@ public sealed class StartingStockLimitsTests
 
             // ⭐ Ale at D697's 50 (W3, D836): a ceiling on what is held, never on what is drunk.
             [Goods.Ale] = 50,
+
+            // ⭐ The herbalist's shelf (W6 piece 2, Joe's call 10, D954): 20 herbs and 10 remedies, a village under 50's worst winter
+            // wanting 7 (D952).
+            [Goods.Herbs] = 20,
+            [Goods.Remedy] = 10,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

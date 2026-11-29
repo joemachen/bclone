@@ -259,7 +259,8 @@ public sealed class BuildingsCatalogTests
             BuildingRow row = catalog[id];
             var kind = (BuildingKind)id;
 
-            Assert.Equal(kind == BuildingKind.GathererHut ? config.GathererHutRingTiles : 0,
+            // The herbalist's hut gathers its herbs in the forager's ring (W6 piece 2, D957) — the same ring, a second gatherer.
+            Assert.Equal(kind is BuildingKind.GathererHut or BuildingKind.HerbalistsHut ? config.GathererHutRingTiles : 0,
                 row.GatheringRadius);
             // ⛔ THE BUFFER IS NO LONGER THE FARMHOUSE'S ALONE (2026-09-03). A fishing hut holds
             // its catch for the same reason and by the same column — Joe: *"the fishing hut should

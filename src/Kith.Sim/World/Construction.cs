@@ -465,6 +465,12 @@ public enum BuildingKind
     /// a shelf for every technique, given when the village has learned every technique there is. <b>Appended at 37.</b>
     /// </summary>
     GreatLibrary = 37,
+
+    /// <summary>
+    /// ⭐ The herbalist's hut (W6 piece 2, `health.md §6.3`; Joe's calls, D954) — 2×2, one herbalist, its herbs and remedies kept
+    /// on its own shelf. Learned at the village's first illness. <b>Appended at 38.</b>
+    /// </summary>
+    HerbalistsHut = 38,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

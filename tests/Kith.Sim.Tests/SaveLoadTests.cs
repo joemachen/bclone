@@ -90,7 +90,13 @@ public sealed class SaveLoadTests : IDisposable
     {
         var log = new InMemoryLogSink();
         SimLoop loop;
-        if (pose.StartsWith("fixture", StringComparison.Ordinal))
+        if (pose.StartsWith("fixture village, the day after", StringComparison.Ordinal))
+        {
+            // ⚠️ Fever off for the band's pose (D955): the fixture eats forage alone, and an untended winter fever had emptied two
+            // homes by Year 12, so the band moved into them and no arrival was roofless — the one state this pose is for.
+            loop = SimFactory.CreatePhase0(VillageFixtures.Village with { FeverDays = 0 }, log);
+        }
+        else if (pose.StartsWith("fixture", StringComparison.Ordinal))
         {
             loop = SimFactory.CreatePhase0(VillageFixtures.Village, log);
         }
@@ -331,6 +337,8 @@ public sealed class SaveLoadTests : IDisposable
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // W4 (D905): the dead before it are gone — `burials_from`, written in every save (`CemeteryTests`).
             "BurialsFromTick", "AFreeCemeteryIsOwed",
+            // W6 piece 2: the village's first illness — herbalism learned (`FeverTests.TheFeverFieldsAreSaved`).
+            "FirstIllnessTick",
         }),
         (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
         (typeof(SimWorld), Kept.Data, new[]
@@ -391,6 +399,9 @@ public sealed class SaveLoadTests : IDisposable
 
             // Health (W6) — saved only when set, so a save from before reads everybody well (`HealthTests.TheHealthFieldsAreSaved`).
             "AteThisSeason", "MealsThisSeason", "PlainSeasons", "PlainOn", "SickDays",
+
+            // Fever (W6 piece 2) — saved only when set (`FeverTests.TheFeverFieldsAreSaved`).
+            "FeverDay", "FeverYear", "TendedBy", "TendingWhom",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
 

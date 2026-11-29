@@ -358,7 +358,7 @@ public sealed class WorkshopTests
         int carpenter = Array.IndexOf(kinds, JobKind.Carpenter);
         Assert.True(carpenter > 0, "The allocator never claims a seat for a carpenter.");
         Assert.Equal(Array.IndexOf(kinds, JobKind.Tailor) + 1, carpenter);
-        Assert.Equal(Array.IndexOf(kinds, JobKind.Quarrier) - 1, carpenter);
+        Assert.Equal(Array.IndexOf(kinds, JobKind.Herbalist) - 1, carpenter); // the quarrier until the herbalist came between (D957)
 
         // `KnowsOf`: handcarts are unknown until the workshop is (the standing-shop list).
         Assert.False(world.KnowsOf(Goods.Handcart), "Handcarts were known before the workshop.");
@@ -662,7 +662,8 @@ public sealed class WorkshopTests
         Assert.False(world.WorkshopLearned);
         Assert.Equal((int)Goods.Handcart + 1, (int)Goods.Barley); // the handcart was the last good until barley (D825)
         Assert.Equal((int)Goods.Barley + 1, (int)Goods.Ale); // and barley until ale (D836)
-        Assert.Equal((int)Goods.Ale, world.GoodsCatalog.Count - 1);
+        Assert.Equal((int)Goods.Ale + 2, (int)Goods.Remedy); // and ale until herbs and remedy (D957)
+        Assert.Equal((int)Goods.Remedy, world.GoodsCatalog.Count - 1);
         Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
         Assert.Equal(0, world.InStores(Goods.Handcart));
         Assert.All(world.Workplaces, w => Assert.Equal(Goods.Handcart, w.MakeGood));
@@ -707,7 +708,8 @@ public sealed class WorkshopTests
             { "id": 17, "name": "teacher",   "plural": "teachers",    "doing": "teaching",           "works_at": "School" },
             { "id": 18, "name": "brewer",    "plural": "brewers",     "doing": "brewing ale",        "works_at": "Brewery",       "limited_by": "Ale", "uses_tool": true },
             { "id": 19, "name": "tavern keeper", "plural": "tavern keepers", "doing": "keeping the tavern", "works_at": "Tavern" },
-            { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] }
+            { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] },
+            { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut" }
           ]
         }
         """;
@@ -780,7 +782,7 @@ public sealed class WorkshopTests
     }
 
     /// <summary>A modder's second workshop product — planks, three logs each — above every built-in good.</summary>
-    private static Goods Planks => (Goods)18; // 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836).
+    private static Goods Planks => (Goods)20; // 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957).
 
     private static SimConfig ConfigWithPlanks() => SimConfigLoader.Parse(PlanksJson("""[{ "goods": "Logs", "amount": 3 }]"""), "<modded>");
 
@@ -810,7 +812,9 @@ public sealed class WorkshopTests
           "made_from": [{ "goods": "Logs", "amount": 10 }] },
         { "id": 16, "name": "barley", "category": "Food", "food_group": "Grain",   "source_name": "the fields",   "nutrition": 1, "stored_by": ["Granary", "Market", "Cart"] },
         { "id": 17, "name": "ale", "category": "FuelAndGoods", "trade_worth": 2, "source_name": "the brewery", "stored_by": ["Warehouse", "Cart"] },
-        { "id": 18, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
+        { "id": 18, "name": "herbs", "category": "FuelAndGoods", "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
+        { "id": 19, "name": "remedy", "category": "FuelAndGoods", "trade_worth": 3, "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
+        { "id": 20, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
           "made_from": {{{madeFrom}}} }
       ]
     }

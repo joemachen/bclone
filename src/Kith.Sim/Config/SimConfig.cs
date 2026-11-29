@@ -3467,6 +3467,116 @@ public sealed record SimConfig
     [JsonIgnore]
     public bool HealthOn => HealthPlainPercent > 0;
 
+    // ---- Fever (W6 piece 2, `specs/health.md §6.1`; measured D952, Joe's calls D954) ----
+
+    /// <summary>
+    /// ⭐ The chance a winter day a <b>run-down</b> person starts a fever, as one in this many — <b>90</b> (Joe's call 2; about a
+    /// quarter of the run down in a winter). 0 = never.
+    /// </summary>
+    [JsonPropertyName("fever_start_run_down_one_in")]
+    public int FeverStartRunDownOneIn { get; init; } = 90;
+
+    /// <summary>The same for the <b>old</b> (frail) and the <b>under-fives</b> — <b>480</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_start_weak_one_in")]
+    public int FeverStartWeakOneIn { get; init; } = 480;
+
+    /// <summary>The same for anyone else — <b>2,400</b>, about one in eighty a winter. 0 = never.</summary>
+    [JsonPropertyName("fever_start_well_one_in")]
+    public int FeverStartWellOneIn { get; init; } = 2400;
+
+    /// <summary>The chance a day each fevered housemate passes it to a weak person under the same roof — <b>12</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_pass_weak_one_in")]
+    public int FeverPassWeakOneIn { get; init; } = 12;
+
+    /// <summary>The same to a well one — <b>60</b>. 0 = never.</summary>
+    [JsonPropertyName("fever_pass_well_one_in")]
+    public int FeverPassWellOneIn { get; init; } = 60;
+
+    /// <summary>Days in bed a fever holds them to — <b>10</b>. <b>0 turns fever off.</b></summary>
+    [JsonPropertyName("fever_days")]
+    public int FeverDays { get; init; } = 10;
+
+    /// <summary>
+    /// ⭐ The fever's crisis: the day (its first is 1) from which an untended weak patient may die — <b>5</b> (D952: a herbalist
+    /// reaches nearly every home within four days; a fever that could kill from the first beat them there to half the sick).
+    /// </summary>
+    [JsonPropertyName("fever_crisis_day")]
+    public int FeverCrisisDay { get; init; } = 5;
+
+    /// <summary>From the crisis, the chance a day an untended weak patient dies, as one in this many — <b>30</b>.</summary>
+    [JsonPropertyName("fever_kill_one_in")]
+    public int FeverKillOneIn { get; init; } = 30;
+
+    /// <summary>A child younger than this is weak against fever — <b>5</b>.</summary>
+    [JsonPropertyName("fever_young_age")]
+    public int FeverYoungAge { get; init; } = 5;
+
+    /// <summary>
+    /// ⛔ No death before the answer (Joe's call 3): years after the village's first illness — when herbalism is learned — before
+    /// fever can kill anyone — <b>1</b>.
+    /// </summary>
+    [JsonPropertyName("fever_grace_years")]
+    public int FeverGraceYears { get; init; } = 1;
+
+    /// <summary>
+    /// ⭐ The autumn warning goes to a village run down, or of at least this many people (Joe's call 17(a), D962) — <b>50</b>, the
+    /// size every measurement split at (`health.md §6.7c`): below it a well-fed village's few fever deaths are not changed by a
+    /// herbalist. 0 warns every village with weak people (D954's rule).
+    /// </summary>
+    [JsonPropertyName("fever_warning_village_size")]
+    public int FeverWarningVillageSize { get; init; } = 50;
+
+    /// <summary>
+    /// ⭐ While the shelves hold less than this much food a head, a marketer goes to a swollen food hut before the counter
+    /// (`food-in-the-huts.md §3`, Joe's "7", D964) — <b>15</b>, measured on 38 of his saves. 0 turns it off.
+    /// </summary>
+    [JsonPropertyName("market_huts_first_per_head")]
+    public int MarketHutsFirstPerHead { get; init; } = 15;
+
+    /// <summary>
+    /// ⭐ The warning (`food-in-the-huts.md §4`, D964): the shelves under this much food a head and a food hut swollen —
+    /// <b>10</b>, on before every hunger line it could see on 38 of Joe's saves and never in a village that did not starve
+    /// (at 20 it came on in three). 0 turns it off.
+    /// </summary>
+    [JsonPropertyName("hut_warning_per_head")]
+    public int HutWarningPerHead { get; init; } = 10;
+
+    /// <summary>Logs a herbalist's hut takes (W6 piece 2, Joe's call 5).</summary>
+    [JsonPropertyName("herbalists_hut_logs")]
+    public int HerbalistsHutLogs { get; init; } = 20;
+
+    /// <summary>Stone in a herbalist's hut — its hearth, for the remedies are boiled.</summary>
+    [JsonPropertyName("herbalists_hut_stone")]
+    public int HerbalistsHutStone { get; init; } = 5;
+
+    /// <summary>Ticks of a builder's work a herbalist's hut takes.</summary>
+    [JsonPropertyName("herbalists_hut_work_ticks")]
+    public int HerbalistsHutWorkTicks { get; init; } = 30;
+
+    /// <summary>How many herbalists a hut seats — <b>1</b> (Joe's call 5).</summary>
+    [JsonPropertyName("herbalists_hut_capacity")]
+    public int HerbalistsHutCapacity { get; init; } = 1;
+
+    /// <summary>Herbs a gather brings in at a ring of full woods — <b>4</b> (call 7), fewer as the woods thin, never none while any stand.</summary>
+    [JsonPropertyName("herbs_per_gather")]
+    public int HerbsPerGather { get; init; } = 4;
+
+    /// <summary>Herbs a remedy takes — <b>2</b> (call 10).</summary>
+    [JsonPropertyName("herbs_per_remedy")]
+    public int HerbsPerRemedy { get; init; } = 2;
+
+    /// <summary>Ticks a remedy takes to make — <b>4</b>, a day.</summary>
+    [JsonPropertyName("remedy_make_ticks")]
+    public int RemedyMakeTicks { get; init; } = 4;
+
+    /// <summary>Remedies made in one stint at the hut — <b>4</b>.</summary>
+    [JsonPropertyName("remedies_per_stint")]
+    public int RemediesPerStint { get; init; } = 4;
+
+    /// <summary>Whether fever comes at all (health on and <see cref="FeverDays"/> above nought).</summary>
+    [JsonIgnore]
+    public bool FeverOn => HealthOn && FeverDays > 0;
+
     /// <summary>Wood a couple needs before they can build a home of their own.</summary>
     /// <remarks>
     /// <para>
@@ -4076,6 +4186,28 @@ public sealed record SimConfig
             // ⭐ ON FOOD'S SIDE OF THE ROOF (Joe, D838): a granary that may hold ale stays a granary, all its room for food.
             KeptWithFood = true,
         },
+
+        // ⭐ HERBS AND THE REMEDY (W6 piece 2, `health.md §6.2`; Joe's calls 7 and 10, D954). ⛔ NOT FOOD, and KEPT AT THE HUT
+        // (`StoreKind.Hut`): the herbalist gathers them into the hut's own store and makes remedies there, and nobody carries
+        // either away — so autumn's shelf of remedies is the winter's answer, the way the granary is.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Herbs,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "herbs",
+            TradeWorth = 1,
+            SourceName = "the herbalist's hut",
+            StoredBy = new[] { StoreKind.Hut },
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Remedy,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "remedy",
+            TradeWorth = 3,
+            SourceName = "the herbalist's hut",
+            StoredBy = new[] { StoreKind.Hut },
+        },
     };
 
     /// <summary>
@@ -4369,6 +4501,14 @@ public sealed record SimConfig
         },
         new JobRow
         {
+            Id = (int)JobKind.Herbalist,
+            Name = "herbalist",
+            Plural = "herbalists",
+            Doing = "keeping the herbs",
+            WorksAt = BuildingKind.HerbalistsHut,
+        },
+        new JobRow
+        {
             Id = (int)JobKind.TavernKeeper,
             Name = "tavern keeper",
             Plural = "tavern keepers",
@@ -4533,6 +4673,19 @@ public sealed record SimConfig
             StintWord = "brew", FirstBatch = "mashing the barley",
             Stop = BatchStop.FedFirst, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
+        },
+
+        // ⭐ THE HERBALIST (W6 piece 2, `health.md §6.2–6.3`; the batch row's next user, as `batch-trade.md` named it) — herbs in,
+        // a remedy out, no firing, ⭐ BOTH KEPT AT THE HUT (`KeptAtTheHut`). Hired every seat all year (a fever does not wait for a
+        // shelf to empty), in the tools band after the carpenter; ⛔ never stands down in a famine — a need, not a comfort (call 8).
+        new BatchRow
+        {
+            Trade = JobKind.Herbalist, Input = World.Goods.Herbs, InputPerBatch = HerbsPerRemedy,
+            Output = World.Goods.Remedy, OutputPerBatch = 1, Ticks = RemedyMakeTicks,
+            PerStint = RemediesPerStint, Verb = "make", OneOf = "a remedy", WalkTo = "the herbalist's hut", Working = "making remedies",
+            FirstBatch = "steeping the herbs",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatAllYear,
+            QuotaBand = QuotaBand.AfterTools, StandsDownInFamine = false, KeptAtTheHut = true,
         },
     };
 
@@ -4784,7 +4937,8 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Stone, GreatLibraryStone),
             },
             WorkTicks = GreatLibraryWorkTicks,
-            Shelves = 11,
+            // 11 until the old remedies (W6 piece 2, D957): a shelf for every technique.
+            Shelves = 12,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -5066,6 +5220,23 @@ public sealed record SimConfig
             Seats = BreweryCapacity,
             ExtentWidth = 2,
             ExtentHeight = 1,
+        },
+        // ⭐ THE HERBALIST'S HUT (W6 piece 2, `health.md §6.3`; Joe's call 5) — 2×2 so its herb garden reads (the art lane's), one
+        // herbalist, the forager's ring for the herbs.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.HerbalistsHut,
+            Name = "herbalist's hut",
+            Materials = new[]
+            {
+                new MaterialCost(World.Goods.Logs, HerbalistsHutLogs),
+                new MaterialCost(World.Goods.Stone, HerbalistsHutStone),
+            },
+            WorkTicks = HerbalistsHutWorkTicks,
+            Seats = HerbalistsHutCapacity,
+            GatheringRadius = GathererHutRingTiles,
+            ExtentWidth = 2,
+            ExtentHeight = 2,
         },
         new BuildingRow
         {
@@ -5467,6 +5638,18 @@ public sealed record SimConfig
             MasteryLine = "{0} has kept the cemetery for {1} years. "
                 + "Every grave is known, and whose it is.",
         },
+
+        // ⭐ HERBALISM (W6 piece 2, `health.md §6.4`): a master gathers, makes and sits at a bedside in half the time, as every
+        // trade's master works.
+        new SkillRow
+        {
+            Id = 21,
+            Name = "herbalism",
+            GrownBy = JobKind.Herbalist,
+            YearsPhrase = "as a herbalist",
+            MasteryLine = "{0} has kept the herbs for {1} years. "
+                + "There is no fever in the valley they have not seen.",
+        },
     };
 
     /// <summary>
@@ -5772,6 +5955,20 @@ public sealed record SimConfig
             DiscoveryLine = "{0} has farmed these fields for thirty years, and has learned to leave a standing crop "
                 + "stooked against the frost. What is not reaped by winter keeps a few days longer now.",
             LostLine = "The first frost takes the standing crop again. {0} was the last who knew how to keep it.",
+        },
+
+        // ⭐⭐ THE OLD REMEDIES (W6 piece 2, `health.md §6.4`) — ⭐ WRITTEN DOWN (Joe, D954: "this should be written down in the
+        // library"), so a library keeps it as it keeps tempering; worked out at mastery. A tended patient keeps a quarter of
+        // their fever's days left instead of half.
+        new TechniqueRow
+        {
+            Id = 11,
+            Name = "the old remedies",
+            Skill = 21,
+            TendedDaysLeftPercent = 25,
+            DiscoveryLine = "{0} has kept the herbs long enough to know the old remedies. "
+                + "The fevered they sit with are up twice as fast now.",
+            LostLine = "Nobody knows the old remedies now. {0} was the last.",
         },
     };
 
@@ -6878,6 +7075,25 @@ public sealed record SimConfig
                 $"health_plain_percent must be 0 (off) or above 50 and at most 100 (got {HealthPlainPercent}) — a plain season is one food's.");
         }
 
+        // W6 piece 2 (`health.md §6.1`): the crisis falls inside the fever, and once it comes a death is possible.
+        if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
+            || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
+            || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0
+            || FeverWarningVillageSize < 0)
+        {
+            throw new SimConfigException(
+                $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "
+                + $"chances and ages may not be negative (got days {FeverDays}, crisis {FeverCrisisDay}, kill {FeverKillOneIn}).");
+        }
+
+        // `food-in-the-huts.md §3–§4` (D964): nought turns each off; below it is meaningless.
+        if (MarketHutsFirstPerHead < 0 || HutWarningPerHead < 0)
+        {
+            throw new SimConfigException(
+                $"market_huts_first_per_head and hut_warning_per_head may not be negative — 0 turns each off (got "
+                + $"{MarketHutsFirstPerHead}, {HutWarningPerHead}).");
+        }
+
         if (HealthFallIllOneInDays < 1 || HealthSickDays < 1)
         {
             throw new SimConfigException(
@@ -7311,6 +7527,9 @@ public sealed record SimConfig
             ("cemetery_medium_work_ticks", CemeteryMediumWorkTicks), ("cemetery_large_work_ticks", CemeteryLargeWorkTicks),
             ("grave_dig_ticks", GraveDigTicks), ("grave_fill_ticks", GraveFillTicks), ("grave_visit_days", GraveVisitDays), ("cemetery_tended_days_a_season", CemeteryTendedDaysASeason), ("cemetery_tend_after_seasons", CemeteryTendAfterSeasons), ("tavern_reach_tiles", TavernReachTiles), ("tavern_every_days", TavernEveryDays),
             ("tavern_sit_ticks", TavernSitTicks), ("tavern_stock", TavernStock),
+            ("herbalists_hut_logs", HerbalistsHutLogs), ("herbalists_hut_work_ticks", HerbalistsHutWorkTicks),
+            ("herbalists_hut_capacity", HerbalistsHutCapacity), ("herbs_per_gather", HerbsPerGather),
+            ("herbs_per_remedy", HerbsPerRemedy), ("remedy_make_ticks", RemedyMakeTicks), ("remedies_per_stint", RemediesPerStint),
             ("library_reach_tiles", LibraryReachTiles), ("letter_every_days", LetterEveryDays),
             ("library_sit_ticks", LibrarySitTicks), ("letters_answered_within", LettersAnsweredWithin),
             ("letters_generation_years", LettersGenerationYears),
@@ -8105,6 +8324,24 @@ public sealed record SimConfig
         }
 
         return rows;
+    }
+
+    /// <summary>
+    /// The skill with this <see cref="SkillRow.Id"/>, or null — <b>by id, never by place</b> (D966). Ids start at 1 and the list
+    /// at 0, so <c>Skills[id]</c> is the next skill along: the library card read <i>"Tracking +15 % to smithing"</i> (Joe,
+    /// 2026-11-28), every technique one trade off, while the sim (matching by id) gave the bonus to the right trade.
+    /// </summary>
+    public SkillRow? SkillWithId(int id)
+    {
+        for (int i = 0; i < Skills.Count; i++)
+        {
+            if (Skills[i].Id == id)
+            {
+                return Skills[i];
+            }
+        }
+
+        return null;
     }
 
     private SkillRow? SkillNamed(string name)

@@ -53,7 +53,10 @@ public partial class VillageMap
         or VillagerState.StockingThePost or VillagerState.FetchingFromStore or VillagerState.FetchingMaterials
         or VillagerState.FetchingATool or VillagerState.FetchingACoat or VillagerState.FetchingAHandcart
         or VillagerState.FetchingHay or VillagerState.FetchingFromThePost or VillagerState.CollectingForMarket
-        or VillagerState.CollectingForThePost or VillagerState.ClearingAStore or VillagerState.WalkingToTheMarket;
+        or VillagerState.CollectingForThePost or VillagerState.ClearingAStore or VillagerState.WalkingToTheMarket
+
+        // ⭐ The herbalist's winter wait (W6 piece 2, call 13, D960): inside the hut once at its door, as the batch at work is.
+        or VillagerState.WaitingAtTheHut;
 
     /// <summary>
     /// Whether a villager in this state is drawn: anyone not <see cref="Indoors"/>, and anyone indoors whose walk has not
@@ -192,6 +195,7 @@ public partial class VillageMap
             Want(!Indoors(VillagerState.SeekingShelter, false, inADooredBuilding: false), "walking to a fire is indoors");
             Want(Indoors(VillagerState.Forging, false, true) && Indoors(VillagerState.WorkingABatch, false, true), "the smith or a batch trade at work inside is not indoors (call 3)");
             Want(!Indoors(VillagerState.Forging, false, false), "a smith not inside is indoors");
+            Want(Indoors(VillagerState.WaitingAtTheHut, false, true) && !Indoors(VillagerState.WaitingAtTheHut, false, false), "the herbalist waiting at the hut is not inside it, or is inside before the door (call 13)");
             Want(Indoors(VillagerState.AtTheLibrary, false, false) && !Indoors(VillagerState.WalkingToTheLibrary, false, true), "taking paper is out on the library's roof, or walking there is indoors (A246)");
             Want(!ShownAsAPerson(VillagerState.AtTheLibrary, true) && ShownAsAPerson(VillagerState.AtTheLibrary, true, arrived: false), "someone in the library is drawn, or is not seen walking up to it (A246)");
             Want(!Indoors(VillagerState.Fishing, false, true), "a fisher at the hut is indoors (piece (b)'s place)");

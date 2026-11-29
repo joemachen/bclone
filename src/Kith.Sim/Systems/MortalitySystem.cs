@@ -78,7 +78,12 @@ public sealed class MortalitySystem : ISimSystem
         Kill(world, villager, coldOverrun > hungerOverrun ? CauseOfDeath.Cold : CauseOfDeath.Starvation);
     }
 
-    private static void Kill(SimWorld world, Villager villager, CauseOfDeath cause)
+    /// <summary>
+    /// A death. ⭐ Every death goes through here — the epitaph, the cemetery's count, the empty valley — so a cause decided
+    /// elsewhere (fever, W6 piece 2, decided by <c>HealthSystem</c>) hands in its own epitaph, written while the facts it names
+    /// (in bed, run down) are still true.
+    /// </summary>
+    internal static void Kill(SimWorld world, Villager villager, CauseOfDeath cause, string? epitaphFor = null)
     {
         villager.Alive = false;
         villager.CauseOfDeath = cause;
@@ -92,7 +97,7 @@ public sealed class MortalitySystem : ISimSystem
         villager.PushingACart = false;
         villager.CartForTheWorks = false;
 
-        string epitaph = cause switch
+        string epitaph = epitaphFor ?? cause switch
         {
             CauseOfDeath.OldAge =>
                 $"{villager.FullName} died of old age at {villager.AgeYears}, " +
@@ -164,6 +169,7 @@ public sealed class MortalitySystem : ISimSystem
         CauseOfDeath.Cold => "froze",
         CauseOfDeath.Starvation => "starved",
         CauseOfDeath.OldAge => "died of old age",
+        CauseOfDeath.Fever => "died of fever",
         _ => "died",
     };
 

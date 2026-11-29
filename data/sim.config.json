@@ -1759,6 +1759,54 @@
   // (piece 1; fever and the herbalist come together in piece 2, D935).
   "health_fall_ill_one_in_days": 120,
   "health_sick_days": 5,
+  // FEVER (W6 piece 2, specs/health.md 6.1; measured D952, Joe's calls D954).
+  // Winter only. Each winter day a run-down person starts one with a chance of
+  // one in fever_start_run_down_one_in, the old and the under-fives one in
+  // fever_start_weak_one_in, anyone else one in fever_start_well_one_in; each
+  // fevered housemate passes it one in fever_pass_weak_one_in a day to the weak,
+  // one in fever_pass_well_one_in to the well; one a person a winter. Ten days
+  // in bed. From the fever's crisis day an untended weak patient dies one in
+  // fever_kill_one_in a day; a well adult always gets up. Nobody dies of it
+  // until fever_grace_years after the village's first illness. Measured with
+  // the real code (D959-D961): untended, his villages under 50 lose about one
+  // person a village every twelve winters; a forage village far more. The
+  // autumn warning goes only to a village with somebody run down, or of
+  // fever_warning_village_size people or more (Joe's call 17, D962; 0 warns
+  // every village with old or small people). fever_days 0 turns it off.
+  "fever_start_run_down_one_in": 90,
+  "fever_start_weak_one_in": 480,
+  "fever_start_well_one_in": 2400,
+  "fever_pass_weak_one_in": 12,
+  "fever_pass_well_one_in": 60,
+  "fever_days": 10,
+  "fever_crisis_day": 5,
+  "fever_kill_one_in": 30,
+  "fever_young_age": 5,
+  "fever_grace_years": 1,
+  "fever_warning_village_size": 50,
+  // FOOD IN THE HUTS (specs/food-in-the-huts.md, D964; Joe's Ravenscar: the
+  // Fullers starved beside 1,914 meat in the lodge). While the shelves hold
+  // less than market_huts_first_per_head food a head, a marketer carries out
+  // of a swollen food hut before stocking the counter; with the shelves under
+  // hut_warning_per_head a head and a food hut swollen, the hut's card and the
+  // log at each season's turn say where the food is. Measured on 38 of Joe's
+  // saves: the warning was on before every hunger line it could see, and in no
+  // village that did not starve. 0 turns either off.
+  "market_huts_first_per_head": 15,
+  "hut_warning_per_head": 10,
+  // THE HERBALIST (W6 piece 2, specs/health.md 6.2-6.3; Joe's calls, D954). A
+  // 2x2 hut, one herbalist, learned at the village's first illness. Herbs are
+  // gathered spring to autumn in the woods of the hut's ring (the forager's),
+  // herbs_per_gather at full woods; a remedy takes herbs_per_remedy, made at
+  // the hut on W1's batch row; both kept at the hut, under the stock limits.
+  "herbalists_hut_logs": 20,
+  "herbalists_hut_stone": 5,
+  "herbalists_hut_work_ticks": 30,
+  "herbalists_hut_capacity": 1,
+  "herbs_per_gather": 4,
+  "herbs_per_remedy": 2,
+  "remedy_make_ticks": 4,
+  "remedies_per_stint": 4,
 
   // ---- Storage (D30, D32) ------------------------------------
   // Two buildings, not one. Food spoils and timber does not, and one
@@ -2234,6 +2282,11 @@
     // demand (Joe, D838: "i want ale to have a stock limit - not be determined by
     // the tavern"): the brewer brews to it, tavern or not, as the oven bakes to bread's.
     "ale": 50,
+    // W6 piece 2 (Joe's call 10): a hut keeps up to 10 remedies and 20 herbs --
+    // the worst winter of a village under 50 wanted 7 (D952). Raise them for a
+    // second hut.
+    "herbs": 20,
+    "remedy": 10,
     // ⭐ D711 -- HAY 2,000 (Joe, 2026-11-07: "Hay at 2,000"). Unlimited until now
     // (D590). NOT 50 like the other unlocked goods: a met hay row stops the cutting
     // (D139), and one full barn's winter is 1,728 -- 2 herdsmen x 8 head x 108 hay a

@@ -32,7 +32,8 @@ public sealed class KnowledgeAtRiskTests
 
     public KnowledgeAtRiskTests(ITestOutputHelper output) => _output = output;
 
-    private static SimConfig Config => ShippedConfig.Established();
+    // Fever off (D955): these villages must live long enough for their masters to grow old.
+    private static SimConfig Config => ShippedConfig.EstablishedWithNoFever();
 
     private static SimLoop Loop(SimConfig config) =>
         SimFactory.CreatePhase0(config, new InMemoryLogSink());

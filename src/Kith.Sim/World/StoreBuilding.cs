@@ -91,6 +91,7 @@ public enum StoreKind
     /// <summary>A barn — where the herd's hay is kept (D590, `livestock.md §0`). Hay is the only good it takes.</summary>
     Barn = 5,
 
+
     /// <summary>
     /// A trading post — what the merchant has carried down to sell, and what a boat left (D590, `trade.md §4.5`).
     /// </summary>
@@ -99,6 +100,13 @@ public enum StoreKind
     /// nearest store; only the merchant's errands fill and empty it.
     /// </remarks>
     TradingPost = 6,
+
+    /// <summary>
+    /// ⭐ Kept only at the hut that gathers or makes it, in the workplace's own store (W6 piece 2): no store building is a hut,
+    /// so nothing carries such a good away — the herbalist's herbs and remedies stay on the hut's shelf. <b>Appended at 7</b>
+    /// (⚠️ D957's first draft put it at 6, which the trading post already held — found by `TradeRowsTests`).
+    /// </summary>
+    Hut = 7,
 }
 
 /// <summary>
@@ -969,4 +977,16 @@ public enum Goods
     /// </summary>
     /// <remarks>Appended at 17, never renumbered; a save from before it opens with none held anywhere (D827).</remarks>
     Ale = 17,
+
+    /// <summary>
+    /// ⭐ Herbs (W6 piece 2, `health.md §6.2`) — gathered by the herbalist in the woods round the hut, spring to autumn, and kept
+    /// there (<see cref="StoreKind.Hut"/>). Not food. <b>Appended at 18.</b>
+    /// </summary>
+    Herbs = 18,
+
+    /// <summary>
+    /// ⭐ A remedy (W6 piece 2, `health.md §6.2`) — made at the herbalist's hut from herbs on W1's batch row, kept on its shelf, one
+    /// carried to each fevered patient tended. Not food. <b>Appended at 19.</b>
+    /// </summary>
+    Remedy = 19,
 }
