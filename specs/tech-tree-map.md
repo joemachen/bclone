@@ -10,6 +10,8 @@ moment), D434 / D442 (the quarry's unlock and its stop), `tools-and-the-smith.md
 **Status:** ✅ **BUILT (D443, 2026-09-30), played and merged with `slice/quarry` (D445, D447).** The
 smithy's node and its gate (D444) read the one key, `smithy_unlock_iron`; **the iron mine's node is
 real since D449** (`iron_tools_forged` against `mine_unlock_iron_tools`, `specs/iron-mine.md §3.4`). Owner: Joe + Claude Code.
+⭐ **The panel's shape is redone (D976–D979): one lane per trunk, chips, a band at the foot — `specs/lore-panel.md`, which
+amends §3.6, §5 and §6 below (the cards in columns by depth, and the 176 × 160 card's probe, are gone).**
 
 ---
 
@@ -112,6 +114,7 @@ the window, its button and this line; the data, the save and the code keep "tech
   Before then the bar is unchanged — **and Settings does not list the Tree window either** (D486, B2):
   its tick follows the same latch.
 - **The moment's panel gets a second button, *See the tree*,** on the introducing moment only.
+- *(Replaced by `lore-panel.md §3.2–§3.5` (D979): lanes, chips and a band. Read what follows as the first version's.)*
 - **The panel is a card skin like the others:** draggable and foldable. Nodes are drawn as small
   cards in columns by depth, with the `requires` edges as lines between them. A known node is in the
   colour of the building it unlocks; one in sight is plain with a progress bar; a fogged one is a

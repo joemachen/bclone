@@ -5,171 +5,533 @@ using Godot;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ The tech-tree map (`tech-tree-map.md`, D440) — <b>what the village may yet learn, and what it
-/// takes</b>, read off the sim's own gates.
+/// ⭐ Lore (`tech-tree-map.md`, D440; its lanes `lore-panel.md`, D976–) — <b>what the village may yet learn, and what it
+/// takes</b>, read off the sim's own gates. One lane per trunk, techniques as chips left to right by prerequisite, and one
+/// band at the foot that says the hovered technique in full.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Nodes are cards in columns by depth (how many nodes a node hangs from), each in the row of its
-/// first parent, roots in the order the data lists them; the <c>requires</c> edges are lines between
-/// them. A known node is lit; one in sight shows its name, its sentence and a bar of the gate's own
-/// number; a fogged one is a grey silhouette with no name.
+/// ⛔ <b>Built when asked, never per frame</b>: <see cref="Show(SimWorld)"/> rebuilds the chips from
+/// <see cref="TechTree.StateOf"/>; the window calls it when it opens and once a season while open. A hover only rewrites the
+/// band. <see cref="Fit"/> is asked when the panel opens, when it is rebuilt, and when the screen or the UI dial changes.
+/// ⛔ Nothing here unlocks anything — a chip has a hover, never a press (§2.7).
 /// </para>
 /// <para>
-/// ⛔ <b>Built when asked, never per frame</b> (CLAUDE.md): <see cref="Show(SimWorld)"/> rebuilds the cards from
-/// <see cref="TechTree.StateOf"/>; the window calls it when it opens and once a season while open.
-/// ⛔ Nothing here unlocks anything — there is no button on a node (§2.7).
+/// Everything is laid out at full size on <see cref="_canvas"/>, which is then scaled to fit (§3.5); the lines and lanes'
+/// rules are drawn under the chips, the ticks, rings, brackets and the band's ring over them (<see cref="_marks"/>).
 /// </para>
 /// </remarks>
 public partial class TechTreeView : Control
 {
-    /// <summary>A card's width — wide enough for a name and a two-line sentence.</summary>
-    public const float CardWidth = 176f;
+    /// <summary>A chip's width — the longest name at its size, and its margins.</summary>
+    public const float ChipWidth = 150f;
 
-    /// <summary>A card's height.</summary>
-    public const float CardHeight = 160f;
+    /// <summary>A chip's height — a name, and a bar or a tick beneath it.</summary>
+    public const float ChipHeight = 40f;
 
-    private const float Gap = 28f;
-    private const float Margin = 8f;
+    /// <summary>The trunks' names' column: <i>"Building and / ground works"</i> in two lines.</summary>
+    public const float LabelWidth = 136f;
 
-    private static Color Lit => UiLook.Known;
-    private static Color Edge => UiLook.TreeEdge;
+    /// <summary>The band's height, fixed: the lanes never take it and it never moves (§3.5).</summary>
+    public const float BandHeight = 96f;
 
-    private readonly List<(TechNodeRow Node, PanelContainer Card, Vector2 At)> _cards = new();
+    /// <summary>⭐ The legibility floor (Joe's call 3, D978): Lore may be drawn this small against what the UI dial draws, and no smaller.</summary>
+    public const float Floor = 0.8f;
 
-    /// <summary>The labels on the cards, for the probe's trimming check.</summary>
-    public IEnumerable<Label> Labels() => _cards.SelectMany(c => Every<Label>(c.Card));
+    private const float ColumnGap = 26f;
+    private const float RowGap = 8f;
+    private const float LaneGap = 10f;
+    private const float Margin = 6f;
 
-    /// <summary>Rebuild every card from the village's state now.</summary>
+    /// <summary>The narrowest the panel lays out, so the band's sentence has a line's room in a small tree.</summary>
+    private const float NarrowestWidth = 560f;
+
+    /// <summary>The four looks a chip has (`lore-panel.md §3.2`) — the sim's three states, with in sight split by its bar.</summary>
+    public enum Look
+    {
+        /// <summary>Learned: the lit card and a tick.</summary>
+        Known,
+
+        /// <summary>In sight and on its way: the plain card and a bar.</summary>
+        InProgress,
+
+        /// <summary>In sight with nothing done toward it, or on the horizon: the plain card, faded, nothing beneath.</summary>
+        NotYet,
+
+        /// <summary>Not yet seen: the grey card and a question mark.</summary>
+        Unseen,
+    }
+
+    private sealed record Chip(TechNodeRow Node, Look Look, int Progress, int Of, PanelContainer Card, Vector2 At);
+
+    private readonly Control _canvas = new() { MouseFilter = MouseFilterEnum.Pass };
+    private readonly Control _marks = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly List<Chip> _chips = new();
+    private readonly List<Label> _laneNames = new();
+    private readonly List<(string Trunk, Rect2 Rect)> _lanes = new();
+    private readonly List<(Chip From, Chip To)> _edges = new();
+    private readonly Dictionary<Chip, IReadOnlyList<Chip>> _with = new();
+    private readonly PanelContainer _band = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly VBoxContainer _bandBox = new();
+    private readonly Label _bandName = Line(string.Empty, 17, header: true);
+    private readonly Label _bandSays = Line(string.Empty, 15);
+    private readonly Label _bandFar = Line(string.Empty, 14);
+    private readonly ProgressBar _bandBar = new()
+    {
+        ShowPercentage = false,
+        CustomMinimumSize = new Vector2(0f, 6f),
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+
+    private SimWorld? _world;
+    private Vector2 _natural;
+    private float _scale = 1f;
+    private Chip? _closest;
+    private Chip? _shown;
+
+    public TechTreeView()
+    {
+        AddChild(_canvas);
+        _canvas.Draw += DrawUnder;
+        _marks.Draw += DrawOver;
+        if (UiLook.TechCard("insight") is { } frame)
+        {
+            _band.AddThemeStyleboxOverride("panel", frame);
+        }
+
+        _bandBox.AddThemeConstantOverride("separation", 2);
+        _bandBox.AddChild(_bandName);
+        _bandBox.AddChild(_bandSays);
+        _bandBox.AddChild(_bandBar);
+        _bandBox.AddChild(_bandFar);
+        _band.AddChild(_bandBox);
+        _canvas.AddChild(_band);
+        _canvas.AddChild(_marks);
+    }
+
+    /// <summary>Every label in the panel, for the probe's trimming check.</summary>
+    public IEnumerable<Label> Labels() => Every<Label>(_canvas);
+
+    /// <summary>The panel's size at full scale, in its own units.</summary>
+    public Vector2 Natural => _natural;
+
+    /// <summary>What it is drawn at now: 1, or down to <see cref="Floor"/> (§3.5).</summary>
+    public float DrawnAt => _scale;
+
+    /// <summary>The lanes shown, top to bottom, and where each lies at full scale — the probe's.</summary>
+    public IReadOnlyList<(string Trunk, Rect2 Rect)> Lanes => _lanes;
+
+    /// <summary>The chips, each with its look and where it lies at full scale — the probe's.</summary>
+    public IEnumerable<(string Id, Look Look, Rect2 Rect)> Chips() =>
+        _chips.Select(c => (c.Node.Id, c.Look, new Rect2(c.At, new Vector2(ChipWidth, ChipHeight))));
+
+    /// <summary>What each chip's words want, against <see cref="ChipWidth"/> × <see cref="ChipHeight"/> — the probe's.</summary>
+    public IEnumerable<Vector2> ChipsNeed() => _chips.Select(c => c.Card.GetCombinedMinimumSize());
+
+    /// <summary>Where the band lies at full scale — the probe's.</summary>
+    public Rect2 BandRect => new(_band.Position, _band.Size);
+
+    /// <summary>How tall the band's words want to be for what it shows now — the probe holds it under <see cref="BandHeight"/>.</summary>
+    public float BandWants =>
+        _bandBox.GetCombinedMinimumSize().Y
+        + (_band.GetThemeStylebox("panel") is { } box ? box.GetMargin(Side.Top) + box.GetMargin(Side.Bottom) : 0f);
+
+    /// <summary>The technique the band is saying, or null — the probe's.</summary>
+    public string? Shown => _shown?.Node.Id;
+
+    /// <summary>Rebuild every chip from the village's state now.</summary>
     public void Show(SimWorld world) => Show(world, node => TechTree.StateOf(world, node));
 
     /// <summary>
-    /// Rebuild every card from a given state — the probe's door, posing the fullest cards without
-    /// writing the sim's state (the view may not).
+    /// Rebuild every chip from a given state — the probe's door, posing the fullest chips without writing the sim's
+    /// state (the view may not).
     /// </summary>
     public void Show(SimWorld world, Func<TechNodeRow, (TechState State, int Progress, int Of)> stateOf)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(stateOf);
+        _world = world;
 
-        foreach ((TechNodeRow _, PanelContainer card, Vector2 _) in _cards)
+        foreach (Chip chip in _chips)
         {
-            card.QueueFree();
+            chip.Card.QueueFree();
         }
 
-        _cards.Clear();
-        IReadOnlyList<TechNodeRow> nodes = world.Config.TechNodeRows;
-        var rowOf = new Dictionary<string, int>(StringComparer.Ordinal);
-        var used = new HashSet<(int, int)>();
-        int roots = 0;
-        int deepest = 0;
-        int lowest = 0;
-
-        foreach (TechNodeRow node in nodes.OrderBy(n => TechTree.DepthOf(nodes, n)))
+        foreach (Label name in _laneNames)
         {
-            int depth = TechTree.DepthOf(nodes, node);
-            int row = depth == 0 || node.Requires.Count == 0 || !rowOf.TryGetValue(node.Requires[0], out int parentRow)
-                ? roots++
-                : parentRow;
-            while (!used.Add((depth, row)))
+            name.QueueFree();
+        }
+
+        _chips.Clear();
+        _laneNames.Clear();
+        _lanes.Clear();
+        _edges.Clear();
+        _with.Clear();
+
+        IReadOnlyList<TechNodeRow> nodes = world.Config.TechNodeRows;
+        var trunkOf = nodes.ToDictionary(n => n.Id, n => TechTree.TrunkOf(nodes, n), StringComparer.Ordinal);
+        var colOf = new Dictionary<string, int>(StringComparer.Ordinal);
+        var byId = new Dictionary<string, Chip>(StringComparer.Ordinal);
+        float y = Margin;
+        float widest = 0f;
+
+        foreach (TechTrunkRow trunk in world.Config.TechTrunkRows)
+        {
+            var members = nodes.Where(n => trunkOf[n.Id] == trunk.Id).ToList();
+
+            // ⭐ Joe's call 1 (D978): an empty trunk is hidden until the data puts a technique in it.
+            if (members.Count == 0)
             {
-                row++;
+                continue;
             }
 
-            rowOf[node.Id] = row;
-            deepest = Math.Max(deepest, depth);
-            lowest = Math.Max(lowest, row);
+            (int Rows, Dictionary<string, (int Col, int Row)> Place) laid = LayOut(members, colOf);
+            var label = Line(trunk.Name, 14, header: true);
+            label.CustomMinimumSize = new Vector2(LabelWidth - 12f, 0f);
+            label.VerticalAlignment = VerticalAlignment.Center;
+            _canvas.AddChild(label);
+            _laneNames.Add(label);
 
-            var at = new Vector2(Margin + (depth * (CardWidth + Gap)), Margin + (row * (CardHeight + (Gap / 2f))));
-            PanelContainer card = CardFor(node, stateOf(node), world);
-            card.Position = at;
-            card.Size = new Vector2(CardWidth, CardHeight);
-            AddChild(card);
-            _cards.Add((node, card, at));
+            // ⚠️ Sized before it is measured: a wrapping label measures at the width it has, not the one it will get.
+            label.Size = new Vector2(LabelWidth - 12f, 0f);
+            float height = Math.Max((laid.Rows * ChipHeight) + ((laid.Rows - 1) * RowGap), label.GetCombinedMinimumSize().Y);
+            label.Position = new Vector2(Margin, y);
+            label.Size = new Vector2(LabelWidth - 12f, height);
+
+            foreach (TechNodeRow node in members)
+            {
+                (int col, int row) = laid.Place[node.Id];
+                var at = new Vector2(
+                    Margin + LabelWidth + (col * (ChipWidth + ColumnGap)),
+                    y + (row * (ChipHeight + RowGap)));
+                (TechState state, int progress, int of) = stateOf(node);
+                Look look = LookOf(node, state, progress);
+                PanelContainer card = CardFor(node, look, progress, of);
+                card.Position = at;
+                card.Size = new Vector2(ChipWidth, ChipHeight);
+                _canvas.AddChild(card);
+                var chip = new Chip(node, look, progress, of, card, at);
+                card.MouseEntered += () => ShowInBand(chip);
+                card.MouseExited += () => ShowInBand(_closest);
+                _chips.Add(chip);
+                byId[node.Id] = chip;
+                widest = Math.Max(widest, at.X + ChipWidth);
+            }
+
+            _lanes.Add((trunk.Id, new Rect2(Margin, y, 0f, height)));
+            y += height + LaneGap;
         }
 
-        CustomMinimumSize = new Vector2(
-            (Margin * 2f) + ((deepest + 1) * CardWidth) + (deepest * Gap),
-            (Margin * 2f) + ((lowest + 1) * CardHeight) + (lowest * (Gap / 2f)));
-        QueueRedraw();
+        foreach (Chip chip in _chips)
+        {
+            foreach (string parent in chip.Node.Requires)
+            {
+                if (byId.TryGetValue(parent, out Chip? from))
+                {
+                    _edges.Add((from, chip));
+                }
+            }
+
+            IReadOnlyList<TechNodeRow> with = TechTree.LearnedWith(nodes, chip.Node);
+            if (with.Count > 0)
+            {
+                _with[chip] = with.Where(n => byId.ContainsKey(n.Id)).Select(n => byId[n.Id]).ToList();
+            }
+        }
+
+        float wide = Math.Max(widest + Margin, NarrowestWidth);
+        for (int i = 0; i < _lanes.Count; i++)
+        {
+            _lanes[i] = (_lanes[i].Trunk, new Rect2(_lanes[i].Rect.Position, new Vector2(wide - (2f * Margin), _lanes[i].Rect.Size.Y)));
+        }
+
+        y -= LaneGap;
+        y += Margin * 2f;
+        _band.Position = new Vector2(Margin, y);
+        _band.Size = new Vector2(wide - (2f * Margin), BandHeight);
+        _band.CustomMinimumSize = _band.Size;
+        foreach (Label label in new[] { _bandName, _bandSays, _bandFar })
+        {
+            // ⚠️ Sized as well as floored, so the band measures its words at the width they will have (the probe's first
+            // run read 264 for the mill's, wrapped at the constructor's 134).
+            label.CustomMinimumSize = new Vector2(wide - (2f * Margin) - 20f, 0f);
+            label.Size = new Vector2(label.CustomMinimumSize.X, label.Size.Y);
+        }
+
+        _natural = new Vector2(wide, y + BandHeight + Margin);
+        _marks.Size = _natural;
+        _canvas.MoveChild(_band, -1);
+        _canvas.MoveChild(_marks, -1);
+        _closest = Closest();
+        ShowInBand(_closest);
+        Fit(_room);
     }
 
-    /// <summary>The lines between a node and what it hangs from.</summary>
-    public override void _Draw()
+    private Vector2 _room = new(float.MaxValue, float.MaxValue);
+
+    /// <summary>
+    /// ⭐ Fit the room the screen gives, in the panel's units at the UI dial's scale (§3.5): drawn whole when it fits,
+    /// smaller when it does not, never below <see cref="Floor"/>. Returns what it is drawn at.
+    /// </summary>
+    public float Fit(Vector2 room)
     {
-        foreach ((TechNodeRow node, PanelContainer _, Vector2 at) in _cards)
+        _room = room;
+        float k = Math.Min(1f, Math.Min(room.X / Math.Max(1f, _natural.X), room.Y / Math.Max(1f, _natural.Y)));
+        _scale = Math.Max(Floor, k);
+        _canvas.Scale = new Vector2(_scale, _scale);
+        CustomMinimumSize = _natural * _scale;
+        _canvas.QueueRedraw();
+        _marks.QueueRedraw();
+        return _scale;
+    }
+
+    /// <summary>Show a technique in the band as a hover would — the probe's door.</summary>
+    public void Hover(string? id) => ShowInBand(id is null ? _closest : _chips.FirstOrDefault(c => c.Node.Id == id));
+
+    /// <summary>
+    /// Lay a trunk's techniques out (§3.3): chains side by side on the shared column grid, a first child beside its parent, a
+    /// second child a row down; a chain hung from another lane's node after the lane's own, right of its parent.
+    /// </summary>
+    private static (int Rows, Dictionary<string, (int Col, int Row)> Place) LayOut(List<TechNodeRow> members, Dictionary<string, int> colOf)
+    {
+        TechNodeRow? ParentIn(TechNodeRow n)
         {
-            foreach (string parent in node.Requires)
+            foreach (string r in n.Requires)
             {
-                foreach ((TechNodeRow other, PanelContainer _, Vector2 from) in _cards)
+                if (members.FirstOrDefault(m => m.Id == r) is { } parent)
                 {
-                    if (other.Id == parent)
-                    {
-                        DrawLine(
-                            from + new Vector2(CardWidth, CardHeight / 2f),
-                            at + new Vector2(0f, CardHeight / 2f),
-                            Edge,
-                            2f);
-                    }
+                    return parent;
+                }
+            }
+
+            return null;
+        }
+
+        int After(TechNodeRow n) => n.Requires.Where(colOf.ContainsKey).Select(r => colOf[r] + 1).DefaultIfEmpty(0).Max();
+
+        var place = new Dictionary<string, (int Col, int Row)>(StringComparer.Ordinal);
+        int nextCol = 0;
+        int rows = 1;
+        foreach (TechNodeRow root in members.Where(m => ParentIn(m) is null).OrderBy(m => After(m) > 0 ? 1 : 0))
+        {
+            nextCol = Math.Max(nextCol, After(root));
+            int deepest = nextCol;
+            rows = Math.Max(rows, Place(root, nextCol, 0) + 1);
+            nextCol = deepest + 1;
+
+            int Place(TechNodeRow n, int col, int row)
+            {
+                place[n.Id] = (col, row);
+                colOf[n.Id] = col;
+                deepest = Math.Max(deepest, col);
+                int lowest = row;
+                bool first = true;
+                foreach (TechNodeRow child in members.Where(m => ParentIn(m) == n))
+                {
+                    lowest = Place(child, col + 1, first ? row : lowest + 1);
+                    first = false;
+                }
+
+                return lowest;
+            }
+        }
+
+        return (rows, place);
+    }
+
+    private static Look LookOf(TechNodeRow node, TechState state, int progress) => state switch
+    {
+        TechState.Known => Look.Known,
+        TechState.Fogged => Look.Unseen,
+        _ when node.Condition == TechCondition.NotYet || progress <= 0 => Look.NotYet,
+        _ => Look.InProgress,
+    };
+
+    /// <summary>
+    /// The band's subject with nothing hovered (§3.5): of those in progress, the fullest bar, the data's order breaking a tie;
+    /// with none, the first not yet known; with neither, nothing.
+    /// </summary>
+    private Chip? Closest()
+    {
+        Chip? best = null;
+        foreach (Chip chip in _chips)
+        {
+            if (chip.Look == Look.InProgress && chip.Of > 0
+                && (best is null || (long)chip.Progress * best.Of > (long)best.Progress * chip.Of))
+            {
+                best = chip;
+            }
+        }
+
+        return best ?? _chips.FirstOrDefault(c => c.Look == Look.NotYet);
+    }
+
+    private void ShowInBand(Chip? chip)
+    {
+        _shown = chip;
+        _marks.QueueRedraw();
+        _bandBar.Visible = false;
+        _bandFar.Visible = true;
+        if (chip is null || _world is null)
+        {
+            _bandName.Text = "Nothing in sight yet";
+            _bandSays.Text = "What the village may learn shows here as it comes into sight.";
+            _bandFar.Visible = false;
+            return;
+        }
+
+        if (chip.Look == Look.Unseen)
+        {
+            _bandName.Text = "Not yet seen";
+            _bandSays.Text = "Something the village may learn, once what comes before it is known.";
+            _bandFar.Visible = false;
+            return;
+        }
+
+        TechNodeRow node = chip.Node;
+        string with = _with.TryGetValue(chip, out IReadOnlyList<Chip>? others) && others.Count > 0
+            ? " Learned with " + string.Join(" and ", others.Select(o => o.Look == Look.Unseen ? "something not yet seen" : Lower(o.Node.Name))) + "."
+            : string.Empty;
+
+        _bandName.Text = (chip == _closest && chip.Look == Look.InProgress ? "Closest: " : string.Empty) + node.Name;
+        _bandSays.Text = node.Says;
+        if (chip.Look == Look.InProgress)
+        {
+            _bandBar.Visible = true;
+            _bandBar.MaxValue = Math.Max(1, chip.Of);
+            _bandBar.Value = Math.Min(chip.Progress, chip.Of);
+        }
+
+        _bandFar.Text = chip.Look switch
+        {
+            Look.Known => (node.Unlocks is not null ? "Known — it is in the build menu."
+                : node.UnlocksCrop is not null ? "Known — a farm's card can sow it."
+                : "Known.") + with,
+            _ when node.Condition == TechCondition.NotYet => "Nobody in this valley knows how yet.",
+            _ => (node.Condition is TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree
+                ? FamilyTreeHowFar(TechTree.FamilyTreeOf(_world, node.Condition))
+                : HowFar(node.Condition, chip.Progress, chip.Of)) + "." + with,
+        };
+    }
+
+    /// <summary><i>"The bakery"</i> inside a sentence: <i>"the bakery"</i>; <i>"Barley"</i>: <i>"barley"</i>.</summary>
+    private static string Lower(string name) =>
+        name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name[4..] : name.ToLowerInvariant();
+
+    /// <summary>Under the chips: the rules between lanes and the lines between techniques (§3.3).</summary>
+    private void DrawUnder()
+    {
+        Color ink = UiLook.TreeEdge;
+        for (int i = 1; i < _lanes.Count; i++)
+        {
+            float at = _lanes[i].Rect.Position.Y - (LaneGap / 2f);
+            _canvas.DrawLine(new Vector2(Margin, at), new Vector2(_natural.X - Margin, at), UiLook.Empty, 1f);
+        }
+
+        foreach ((Chip from, Chip to) in _edges)
+        {
+            Vector2 a = from.At + new Vector2(ChipWidth, ChipHeight / 2f);
+            Vector2 b = to.At + new Vector2(0f, ChipHeight / 2f);
+            if (Mathf.IsEqualApprox(a.Y, b.Y))
+            {
+                _canvas.DrawLine(a, b, ink, 2f);
+                continue;
+            }
+
+            // A branch, or a lane crossed: out, along the gap just left of the child, and in.
+            float down = b.X - (ColumnGap / 2f);
+            _canvas.DrawPolyline(new[] { a, new Vector2(down, a.Y), new Vector2(down, b.Y), b }, ink, 2f);
+        }
+    }
+
+    /// <summary>Over the chips: the ticks, the learned-with rings and brackets (§3.4), and the ring on the band's chip.</summary>
+    private void DrawOver()
+    {
+        Color ink = UiLook.TreeEdge;
+        foreach ((Chip chip, IReadOnlyList<Chip> others) in _with)
+        {
+            if (chip.Look == Look.Unseen)
+            {
+                continue;
+            }
+
+            Vector2 c = chip.At + new Vector2(ChipWidth - 14f, 10f);
+            _marks.DrawArc(c - new Vector2(3f, 0f), 4f, 0f, Mathf.Tau, 16, ink, 1.5f);
+            _marks.DrawArc(c + new Vector2(3f, 0f), 4f, 0f, Mathf.Tau, 16, ink, 1.5f);
+
+            // A bracket only to the next of its moment beside it in the row, where no line already joins them.
+            foreach (Chip other in others)
+            {
+                bool beside = Mathf.IsEqualApprox(other.At.Y, chip.At.Y)
+                    && Mathf.IsEqualApprox(other.At.X - chip.At.X, ChipWidth + ColumnGap);
+                bool joined = _edges.Any(e => (e.From == chip && e.To == other) || (e.From == other && e.To == chip));
+                if (beside && !joined && other.Look != Look.Unseen)
+                {
+                    float under = chip.At.Y + ChipHeight + 3f;
+                    float l = chip.At.X + 10f;
+                    float r = other.At.X + ChipWidth - 10f;
+                    _marks.DrawPolyline(new[] { new Vector2(l, under - 3f), new Vector2(l, under), new Vector2(r, under), new Vector2(r, under - 3f) }, ink, 1.5f);
                 }
             }
         }
+
+        foreach (Chip chip in _chips)
+        {
+            if (chip.Look == Look.Known)
+            {
+                Vector2 o = chip.At + new Vector2(ChipWidth - 22f, ChipHeight - 14f);
+                _marks.DrawPolyline(new[] { o, o + new Vector2(4f, 5f), o + new Vector2(12f, -5f) }, UiLook.Known, 2.5f);
+            }
+        }
+
+        if (_shown is not null)
+        {
+            _marks.DrawRect(new Rect2(_shown.At - new Vector2(2f, 2f), new Vector2(ChipWidth + 4f, ChipHeight + 4f)), UiLook.SelectedEdge, false, 2f);
+        }
     }
 
-    private static PanelContainer CardFor(TechNodeRow node, (TechState State, int Progress, int Of) at, SimWorld world)
+    private static PanelContainer CardFor(TechNodeRow node, Look look, int progress, int of)
     {
-        (TechState state, int progress, int of) = at;
-
-        var card = new PanelContainer { CustomMinimumSize = new Vector2(CardWidth, CardHeight) };
-        if (UiLook.TechCard(state.ToString().ToLowerInvariant()) is { } painted)
+        var card = new PanelContainer { CustomMinimumSize = new Vector2(ChipWidth, ChipHeight), MouseFilter = MouseFilterEnum.Stop };
+        string skin = look switch { Look.Known => "known", Look.Unseen => "fogged", _ => "insight" };
+        if (UiLook.TechCard(skin) is { } painted)
         {
             card.AddThemeStyleboxOverride("panel", painted);
         }
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 4);
+
+        var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 3);
         card.AddChild(box);
 
-        if (state == TechState.Fogged)
+        if (look == Look.Unseen)
         {
             card.Modulate = UiLook.Fade;
-            box.AddChild(Line("?", 15, bold: true));
-            box.AddChild(Line("Not yet seen.", 12));
+            box.AddChild(Line("?", 16));
             return card;
         }
 
-        Label name = Line(node.Name, 15, bold: true);
-        if (state == TechState.Known)
+        Label name = Line(node.Name, 16);
+        if (look == Look.Known)
         {
-            UiLook.Tint(name, Lit);
+            UiLook.Tint(name, UiLook.Known);
+        }
+        else if (look == Look.NotYet)
+        {
+            // Faded by its ink, in the colours the look already has (`UiLook.cs` is the art lane's).
+            UiLook.Tint(name, UiLook.Faint);
         }
 
         box.AddChild(name);
-        box.AddChild(Line(node.Says, 12));
-
-        if (state == TechState.Known)
+        if (look == Look.InProgress)
         {
-            box.AddChild(Line(
-                node.Unlocks is not null ? "Known — it is in the build menu."
-                : node.UnlocksCrop is not null ? "Known — a farm's card can sow it."
-                : "Known.", 12));
-        }
-        else if (node.Condition == TechCondition.NotYet)
-        {
-            box.AddChild(Line("Nobody in this valley knows how yet.", 12));
-        }
-        else
-        {
-            var bar = new ProgressBar
+            box.AddChild(new ProgressBar
             {
                 MaxValue = Math.Max(1, of),
                 Value = Math.Min(progress, of),
                 ShowPercentage = false,
-                CustomMinimumSize = new Vector2(0f, 6f),
-            };
-            box.AddChild(bar);
-            box.AddChild(Line(node.Condition is TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree
-                ? FamilyTreeHowFar(TechTree.FamilyTreeOf(world, node.Condition))
-                : HowFar(node.Condition, progress, of), 12));
+                CustomMinimumSize = new Vector2(ChipWidth - 24f, 5f),
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
         }
 
         return card;
@@ -185,7 +547,14 @@ public partial class TechTreeView : Control
         TechCondition.LeatherHeld => $"{progress} of {of} leather handled",
         TechCondition.LogsFelled => $"{progress} of {of} logs felled",
         TechCondition.ForageGathered => $"{progress} of {of} gathered from the wild",
-        _ => string.Empty,
+        TechCondition.WheatReaped => $"{progress} of {of} wheat reaped",
+        TechCondition.IronToolsForged => $"{progress} of {of} iron tools forged",
+        TechCondition.VillageSize => $"{progress} of {of} people at once",
+        TechCondition.CrossingsWalked => $"{progress} of {of} crossings walked over the bridges",
+        TechCondition.LongWalk => $"{progress} of {of} households walking far to shop",
+        TechCondition.SomebodyDied => "Not yet — nobody of the village has died",
+        TechCondition.EveryTechniqueKnown => $"{progress} of {of} techniques known",
+        _ => $"{progress} of {of}",
     };
 
     /// <summary>The family tree's two factors in words (`house-tiers.md §6`, D721) — both numbers, never a percentage.</summary>
@@ -193,17 +562,22 @@ public partial class TechTreeView : Control
         $"{Math.Min(far.Generation, far.OfGeneration)} of {far.OfGeneration} generations · "
         + $"{Math.Min(far.People, far.OfPeople)} of {far.OfPeople} people";
 
-    private static Label Line(string text, int size, bool bold = false)
+    private static Label Line(string text, int size, bool header = false)
     {
         var label = new Label
         {
             Text = text,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming,
-            CustomMinimumSize = new Vector2(CardWidth - 16f, 0f),
+            CustomMinimumSize = new Vector2(ChipWidth - 16f, 0f),
+            MouseFilter = MouseFilterEnum.Ignore,
         };
         label.AddThemeFontSizeOverride("font_size", size);
-        if (!bold)
+        if (header)
+        {
+            UiLook.Header(label);
+        }
+        else
         {
             UiLook.Tint(label, UiLook.Strong);
         }

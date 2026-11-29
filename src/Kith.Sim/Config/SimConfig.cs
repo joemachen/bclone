@@ -4595,6 +4595,14 @@ public sealed record SimConfig
     [JsonPropertyName("tech_nodes")]
     public IReadOnlyList<TechNodeRow>? TechNodes { get; init; }
 
+    /// <summary>The tree's trunks, Lore's lanes in order (`lore-panel.md`) — a file's own list, or the built-in ten.</summary>
+    [JsonPropertyName("tech_trunks")]
+    public IReadOnlyList<TechTrunkRow>? TechTrunks { get; init; }
+
+    /// <summary>The trunks this config describes — its own list, or <see cref="TechTree.DefaultTrunks"/>.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<TechTrunkRow> TechTrunkRows => TechTrunks ?? TechTree.DefaultTrunks();
+
     /// <summary>The nodes this config describes — its own list, or <see cref="TechTree.DefaultNodes"/>.</summary>
     [JsonIgnore]
     public IReadOnlyList<TechNodeRow> TechNodeRows => TechNodes ?? TechTree.DefaultNodes();
@@ -7456,7 +7464,7 @@ public sealed record SimConfig
         ValidateJobs();
         ValidateBuildings();
         ValidateTheRegion();
-        TechTree.Validate(TechNodeRows);
+        TechTree.Validate(TechNodeRows, TechTrunkRows);
         foreach (TechNodeRow node in TechNodeRows)
         {
             if (node.UnlocksCrop is int crop && !Crops.Any(row => row.Id == crop))
