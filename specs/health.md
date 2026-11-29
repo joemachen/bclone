@@ -430,7 +430,7 @@ herbalist does not change it (§6.7c). 0 tells every village with weak people, a
    the epitaph *"The herbalist was still on the road."* when one was. `SimWorld.IsTended(villager)` for the art lane's jar.
 5. ✅ **Built (D957).** Skill 21, *herbalism*; technique 11, ***the old remedies***, recordable (Joe, D954), worked out at
    mastery, a new column `tended_days_left_percent` (25: a tended patient keeps a quarter of the days left, untaught half); the
-   great library's shelves 11 → 12. ⏸️ **The reading of call 9 put to Joe** (written like tempering; no five-years carrying).
+   great library's shelves 11 → 12. ✅ **The reading of call 9 his** (D969, *"Yes, as built"*: written like tempering; no five-years carrying).
 6. ✅ **Built (D957).** At autumn's turn (`SimWorld.ForetellTheFever`, derived, latched nowhere): *"Fever comes with the
    winter. Here two are run down and one is old; a herbalist could see them through it."* (no herbalism yet: *"…and nobody
    here knows the herbs."*), or *"The herbalist has no remedies for the two here who could die of it."*; nothing with remedies
