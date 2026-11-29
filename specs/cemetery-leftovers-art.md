@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: ✍️ MOCKED (A352, 2026-11-29), ⏸️ JOE'S CALLS (§3); NOTHING BUILT.** Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: 🔨 BEING BUILT ON `art` — Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
@@ -57,7 +57,9 @@ the Ravenscar render. Keyed on the sim's own states:
 Each motion measured where it is seen (trap 60), screen pixels changed at true size: dig drive→lift 380, lift→toss 543, fill 442, rake
 513, shears 59, carry A step 99, carry B step 163; the posy is a speck of colour (19).
 
-## 3. Joe's calls
+## 3. Joe's calls — answered: Joe, 2026-11-29, *"All as recommended"* (A353)
+
+Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the lychgate roof bare; wild as a meadow; the gown and felt hat; the hand-bier; dig then fill at the grave, the dead by the gate; the rake; mourners with a posy; the Lore picture dropped; his OK for the seven files.
 
 1. **The building icons:** ⭐ B three pictures, as the cards; or A one picture at three sizes.
 2. **The groundskeeper's colour** (icon and clothes): ⭐ yew; dog-rose; primrose.
