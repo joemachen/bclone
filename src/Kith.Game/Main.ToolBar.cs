@@ -31,6 +31,9 @@ public partial class Main
     /// <summary>Whether a flyout is open — which one is <c>_tab</c> and <c>_filter</c> (a category's on Build).</summary>
     private bool _flyoutOpen;
 
+    /// <summary>The flyout and width its row was last laid out for (D973) — laid out again only when one changes.</summary>
+    private (BuildTab Tab, BuildCategory? Filter, float Width)? _flyoutLaidOutFor;
+
     /// <summary>The category buttons on the bar, in today's order.</summary>
     private readonly List<(BuildCategory Category, Button Button)> _categoryButtons = new();
 
@@ -155,6 +158,9 @@ public partial class Main
         options.AddChild(_escButton);
         _toolOptions.Visible = false;
         _map.BrushChanged += RelabelTheBrush;
+
+        // ⭐ THE INFO CARD (`build-cards.md §2.2`, D971): text only, docked beside the flyout, its foot on the bar.
+        BuildTheInfoCard();
         RelabelTheBrush();
 
         // ⚠️ The body face, not the headers' (D883): set in Metamorphous the row stood 104 logical and 1,160 px wide at
@@ -166,6 +172,7 @@ public partial class Main
         RefuseKeyboardFocus(body);
         RefuseKeyboardFocus(flyBody);
         RefuseKeyboardFocus(optBody);
+        RefuseKeyboardFocus(_infoBody);
 
         // ⭐ THE BAR RELIGHTS ITSELF FROM THE MAP, NOT FROM THE BUTTON THAT WAS PRESSED — one source (unchanged).
         _map.ToolChanged += RelightTheStrip;
@@ -272,6 +279,16 @@ public partial class Main
                 _stripRow.CustomMinimumSize = new Vector2(inside, 0f);
             }
 
+            // ⛔ LAID OUT AT ITS NEW WIDTH BEFORE IT IS PLACED (Joe, D973: *"there seems to be a jump/shift. like it initially
+            // opens above and then corrects"*). Left to the next layout pass, the row wrapped at the last flyout's width for one
+            // frame — Food's cards stacked three deep and the flyout stood ~500 px high on his Ravenscar, then dropped. Only
+            // when the flyout or its width changes, never every frame.
+            if (_flyoutLaidOutFor != (_tab, _filter, inside))
+            {
+                _flyoutLaidOutFor = (_tab, _filter, inside);
+                LayOutTheFlyoutRow();
+            }
+
             Rect2 fly = FlyoutRect(Size.X, Size.Y, TheFlyoutsButton());
             _flyout.OffsetLeft = fly.Position.X;
             _flyout.OffsetRight = fly.Position.X;
@@ -291,6 +308,8 @@ public partial class Main
         _toolOptions.OffsetTop = -Edge;
         _toolOptions.OffsetBottom = -Edge;
         _ = opt;
+
+        PlaceTheInfoCard();
     }
 
     /// <summary>The bar as drawn on a window this size: centred, its foot an edge above the bottom.</summary>
@@ -380,11 +399,19 @@ public partial class Main
         targets.Add((BuildTab.Harvest, null, _harvestButton));
         foreach ((BuildTab tab, BuildCategory? category, Button button) in targets)
         {
+            // ⭐ The first frame, as the game draws it (D973): placed by the bar's own pass, then compared with the row laid out
+            // by hand — a flyout drawn at the last one's wrap for a frame jumps, and this is the frame Joe saw.
             ToggleTheFlyout(tab, category);
             PlaceTheToolBar();
+            Rect2 firstFrame = FlyoutRect(Size.X, Size.Y, button);
+            LayOutTheFlyoutRow();
             Rect2 fly = FlyoutRect(Size.X, Size.Y, button);
             Rect2 bar = ToolBarRect(Size.X, Size.Y);
             string name = category?.ToString() ?? tab.ToString();
+            if (!firstFrame.IsEqualApprox(fly))
+            {
+                faults.Add($"{name}'s flyout opens at {firstFrame} and then jumps to {fly}");
+            }
             int items = _stripRow.GetChildren().OfType<Control>().Count(c => c.Visible);
             // Other is posed shown with nothing in it (no modded building here): its count is not asked.
             if (!_flyoutOpen || !button.ButtonPressed || (items == 0 && category != BuildCategory.Other))
@@ -541,6 +568,9 @@ public partial class Main
         bool optionsWere = _toolOptions.Visible;
         var faults = new List<string>();
         var widths = new List<string>();
+        int infoCards = 0;
+        float flyTallest = 0f;
+        float infoTallest = 0f;
         foreach ((float w, float h) in new[] { (1280f, 800f), (1422f, 800f) })
         {
             var rects = TheFloatersAt(w, h);
@@ -552,7 +582,9 @@ public partial class Main
             {
                 ToggleTheFlyout(tab, category);
                 PlaceTheToolBar();
+                LayOutTheFlyoutRow();
                 Rect2 fly = FlyoutRect(w, h, button);
+                flyTallest = Mathf.Max(flyTallest, fly.Size.Y / _uiScale);
                 foreach ((string name, Rect2 rect) in rects)
                 {
                     if (name != "the tool bar" && Meet(fly, rect))
@@ -561,6 +593,29 @@ public partial class Main
                     }
                 }
 
+                // ⭐ And the info card open beside it (`build-cards.md §5`, D971) — every card's, since each is its own height.
+                foreach (BuildCardButton card in CardsShownInTheFlyout())
+                {
+                    _cardHovered = card.Kind;
+                    PlaceTheInfoCard();
+                    Rect2 info = InfoCardRect(w, h);
+                    infoTallest = Mathf.Max(infoTallest, info.Size.Y / _uiScale);
+                    infoCards++;
+                    if (Meet(info, fly) || info.Position.X < Edge - 0.5f || info.End.X > w - Edge + 0.5f || info.Position.Y < 0f)
+                    {
+                        faults.Add($"at {w:F0}: {card.Text}'s info card {info} meets its flyout {fly} or leaves the window");
+                    }
+
+                    foreach ((string name, Rect2 rect) in rects)
+                    {
+                        if (name != "the tool bar" && Meet(info, rect))
+                        {
+                            faults.Add($"at {w:F0}: {card.Text}'s info card meets {name}");
+                        }
+                    }
+                }
+
+                _cardHovered = null;
                 ToggleTheFlyout(tab, category);
             }
 
@@ -580,8 +635,14 @@ public partial class Main
         }
 
         _toolOptions.Visible = optionsWere;
+        PlaceTheInfoCard();
+        if (infoCards == 0)
+        {
+            faults.Add("no info card was posed beside a flyout");
+        }
+
         return faults.Count == 0
-            ? $"[widths] hud overlap: ✅ every category earned, no two floaters meet at 1,280 × 800 or 1,422 × 800 ({string.Join("; ", widths)}); every flyout clear of all but its bar"
+            ? $"[widths] hud overlap: ✅ every category earned, no two floaters meet at 1,280 × 800 or 1,422 × 800 ({string.Join("; ", widths)}); every flyout clear of all but its bar (the tallest {flyTallest:F0} logical), and every card's info card ({infoCards} posed, the tallest {infoTallest:F0}) clear of all but the bar"
             : $"[widths] hud overlap: ⛔ {string.Join("; ", faults.Distinct())}";
 
         static bool Meet(Rect2 a, Rect2 b) => a.Size.X > 0f && b.Size.X > 0f && a.Grow(-0.5f).Intersects(b.Grow(-0.5f));

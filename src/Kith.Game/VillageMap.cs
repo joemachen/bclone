@@ -1006,6 +1006,19 @@ public partial class VillageMap : Control
     /// </remarks>
     public BuildingKind? PendingBuilding => _building;
 
+    /// <summary>Where the building in hand would stand under the cursor — the build card's held check asks its rules here (D971).</summary>
+    public Point GhostPoint => _hoveredPoint;
+
+    /// <summary>Whether the cursor has been over the valley — off it, the card's rules read plain.</summary>
+    public bool GhostOnTheMap => _world is not null && _world.Map.Contains(_hovered);
+
+    /// <summary>The cursor posed over this point, as a motion over it would leave it — <b>for the probe</b> (<c>build cards:</c>).</summary>
+    internal void PoseTheGhostAt(Point where)
+    {
+        _hovered = where.ToTile();
+        _hoveredPoint = where;
+    }
+
     /// <summary>Which harvest mode the brush is set to, or null when that is not the tool.</summary>
     public HarvestBrush? PendingHarvest => _harvestMode;
 

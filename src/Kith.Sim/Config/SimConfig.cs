@@ -4696,6 +4696,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Granary,
             Name = "granary",
+            Description = "Keeps the village's food, and keeping its count is what first teaches the village to write.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, GranaryLogs),
@@ -4717,6 +4718,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Warehouse,
             Name = "warehouse",
+            Description = "A roofed store for timber, stone, tools and the village's other goods, but not its food.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, WarehouseLogs),
@@ -4738,6 +4740,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Market,
             Name = "market",
+            Description = "Marketers keep the market stocked from the stores, so households shop nearer home.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, MarketLogs),
@@ -4761,6 +4764,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.WoodcutterHut,
             Name = "woodcutter's hut",
+            Description = "Woodcutters split logs into firewood for the village's winter hearths.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HutLogs),
@@ -4782,6 +4786,7 @@ public sealed record SimConfig
             // store, larder, workplace and pair of arms holds; this is the name of one kind of
             // store building.
             Name = "stockpile",
+            Description = "Open ground where everything but food is stacked; it costs nothing to lay out.",
 
             // NOTHING AT ALL — no materials and no work (D96), which is what `Mark` reads to know
             // it is free and instant. A village with nowhere to put things cannot begin, and asking
@@ -4799,6 +4804,7 @@ public sealed record SimConfig
             // is identified by the family in it. Carried so the row is complete and so a modded
             // dwelling has somewhere to put its word.
             Name = "house",
+            Description = "A wooden cabin for one household, warmed through the winter with firewood.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, LogsPerHouse),
@@ -4823,6 +4829,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.BuilderHut,
             Name = "builder's hut",
+            Description = "Builders carry the timber and stone to every site you mark out and raise it, and mend what has worn.",
 
             // ⭐ FREE AND INSTANT, LIKE THE STOCKPILE (D108). It is the one building that must exist
             // before any other can be raised, so charging timber for it would be the same circle.
@@ -4852,6 +4859,7 @@ public sealed record SimConfig
             // not words anybody reads, and renaming them would rewrite `data/sim.config.json` for
             // no player-visible gain — the catalogue row is the one place a building is named.
             Name = "forager's hut",
+            Description = "Foragers walk the land around it for berries, roots and greens, and carry them home to the stores.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, GathererHutLogs),
@@ -4868,6 +4876,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.ForesterHut,
             Name = "forester's hut",
+            Description = "Foresters fell the woods you paint for logs, and plant them again.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, ForesterHutLogs),
@@ -4883,6 +4892,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Farmhouse,
             Name = "farmhouse",
+            Description = "The farmer sows the fields you paint beside it in spring, and reaps them in autumn.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, FarmhouseLogs),
@@ -4904,6 +4914,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Library,
             Name = "library",
+            Description = "Masters' techniques are written down here so they outlive the people who knew them, and nearby homes borrow paper to write to kin.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, LibraryLogs),
@@ -4931,6 +4942,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.GreatLibrary,
             Name = "great library",
+            Description = "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, GreatLibraryLogs),
@@ -4948,6 +4960,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.TownHall,
             Name = "town hall",
+            Description = "Once the hall stands the barn and the trading post can be built, and newcomers come more often.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, TownHallLogs),
@@ -4979,6 +4992,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.FishingHut,
             Name = "fishing hut",
+            Description = "Fishers work the water off its jetty, and the catch changes with the water and the season.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, FishingHutLogs),
@@ -5001,6 +5015,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.HunterLodge,
             Name = "hunter's lodge",
+            Description = "Hunters bring home meat and hides from the woods around it; game hunted hard grows scarce, and comes back when left alone.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HunterLodgeLogs),
@@ -5024,6 +5039,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Smithy,
             Name = "smithy",
+            Description = "The smith makes tools from stone or iron, and a worker with tools works faster and brings in more.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, SmithyLogs),
@@ -5046,6 +5062,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Well,
             Name = "well",
+            Description = "Households nearby draw their water here, and new houses gather round it.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, WellLogs),
@@ -5061,6 +5078,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Bridge,
             Name = "wooden bridge",
+            Description = "A wooden deck laid from bank to bank, so the far side of the water is a walk away.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, BridgeLogsPerTile) },
             WorkTicks = BridgeWorkTicksPerTile,
             SpansWater = true,
@@ -5070,6 +5088,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.StoneBridge,
             Name = "stone bridge",
+            Description = "A stone deck that never wears, and can be raised in place over a wooden one.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, StoneBridgeLogsPerTile),
@@ -5087,6 +5106,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Quarry,
             Name = "quarry",
+            Description = "Quarriers cut stone from the rock beside it, and the face never runs out.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, QuarryLogs),
@@ -5107,6 +5127,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Mine,
             Name = "iron mine",
+            Description = "Miners dig iron from the seam beside it, for the smith to forge.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, MineLogs),
@@ -5128,6 +5149,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Mill,
             Name = "mill",
+            Description = "The miller grinds wheat into flour for the bakery's ovens.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, MillLogs),
@@ -5142,6 +5164,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Bakery,
             Name = "bakery",
+            Description = "The baker turns flour into bread, burning firewood in the oven.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, BakeryLogs),
@@ -5159,6 +5182,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.TailorShop,
             Name = "tailor's shop",
+            Description = "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HutLogs),
@@ -5176,6 +5200,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Workshop,
             Name = "workshop",
+            Description = "The carpenter makes handcarts, so a household brings more home from the stores in one trip.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, WorkshopLogs),
@@ -5193,6 +5218,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.School,
             Name = "school",
+            Description = "Children are taught here by a teacher, and grow up to carry fuller loads, judge the cold better and age more gently.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, SchoolLogs),
@@ -5211,6 +5237,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Brewery,
             Name = "brewery",
+            Description = "The brewer turns barley into ale, for the tavern to pour.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, BreweryLogs),
@@ -5227,6 +5254,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.HerbalistsHut,
             Name = "herbalist's hut",
+            Description = "The herbalist gathers herbs nearby, makes remedies, and tends the fevered in their homes.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HerbalistsHutLogs),
@@ -5242,6 +5270,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Tavern,
             Name = "tavern",
+            Description = "The keeper pours ale for the neighbours of an evening, and an evening out keeps people content.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, TavernLogs),
@@ -5259,6 +5288,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.MarketStall,
             Name = "market stall",
+            Description = "A small market kept by its own marketer, for the houses far from the market.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, MarketStallLogs),
@@ -5278,6 +5308,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Barn,
             Name = "barn",
+            Description = "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, BarnLogs) },
             WorkTicks = BarnWorkTicks,
             Seats = BarnCapacity,
@@ -5294,6 +5325,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.TradingPost,
             Name = "trading post",
+            Description = "Neighbours up and down the river trade here by standing order when a boat calls, every few years.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, TradingPostLogs),
@@ -5324,6 +5356,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Cottage,
             Name = "stone cottage",
+            Description = "A stone house that burns less firewood than a cabin and holds out the cold longer.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, CottageLogs),
@@ -5341,6 +5374,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Manor,
             Name = "insulated manor",
+            Description = "The warmest house in the valley, burning the least firewood of all.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, ManorLogs),
@@ -5363,6 +5397,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.CemeterySmall,
             Name = "small cemetery",
+            Description = "The groundskeeper buries the village's dead here and keeps the graves, and a family whose dead have a place rests easier.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, CemeterySmallLogs),
@@ -5378,6 +5413,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.CemeteryMedium,
             Name = "cemetery",
+            Description = "A larger burial ground for a growing village, its graves dug and kept by a groundskeeper.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, CemeteryMediumLogs),
@@ -5393,6 +5429,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.CemeteryLarge,
             Name = "large cemetery",
+            Description = "The largest burial ground, for a village that has buried many generations, its graves kept by a groundskeeper.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, CemeteryLargeLogs),
