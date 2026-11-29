@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: 🔨 BEING BUILT ON `art` — Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: 🔨 BEING BUILT ON `art` — the icons built (A354), the yard built (A355), the figures next; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
@@ -94,6 +94,26 @@ Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the 
   **The snow must not** — `Lying` moves every frame during a fall. Its pieces are laid once into the cached roof as their own set (as the
   lamps are) and drawn each frame at `TheSnowNow().Lying`: no re-lays, and the thaw fades evenly (the mock's thaw is patchy; the build's
   will not be).
+  - ✅ **As built (A355)** — `VillageMap.Cemetery.cs`, `VillageMap.Yards.cs` (`YardState.Season`, a byte), `VillageMap.Roofs.cs` (the snow's draw), at his OK:
+    - **The seasons:** `CemeteryYardOf` passes `SeasonOnScreen` (the title's shown season follows). The ground is the season's — spring `#a6be76`,
+      summer W4's `CemeteryGrass`, autumn `#b0b074`, winter `#a0aa86` — darkened by the wear as W4's colours step it. Spring: daisies, four primroses
+      at each stone's foot and a daffodil at every other; summer: daisies; autumn: leaves along the hedge's inner edge and a few loose, a third of
+      the hedge's light clumps russet; winter: the hedge darker. The mown stripes fade through the year.
+    - **The wear, four distinct:** sound mown; worn W4's rough, no stripes, dandelions, a little long grass; overgrown a step between rough and
+      wild (W4 drew overgrown and wild in the same colour), long grass with seedheads, moss on the stones; wild W4's wild, a meadow of tall grass
+      and wildflowers, the hedge shaggy with sprigs out of line, the stones leaning a little. W4's tufts kept. Every stone drawn at every wear.
+    - **The snow, never in the signature:** `SnowedYardOf(signature)` lays the yard as it lies under snow (white ground and faint drifts, the worn
+      line trodden with footprints and a path off it to each grave, humps on the mounds with a blue shadow, a cap on every stone and a blue
+      shadow beside it, long grass through it when overgrown or wild, the hedge dusted, the lychgate drawn last and bare) once, beside the roof, in
+      autumn and winter only, into `RoofCache.Snowed`; `DrawTheSnowedYard` draws it over the runs each frame at `CemeterySnowShown`.
+      ⚠️ **Not the raw `Lying`** (trap 108): the terrain shader's own curve at the yard's height — its frost (`SnowDust`), then its drift at the
+      snow line (`SnowLand.x`, the high ground first), the rise read once from the map's heights as the roof is laid (`RoofCache.SnowRise`).
+      Drawn at `Lying` it was white at winter's day 9 while the land round it showed a frost.
+    - **Probe `cemetery:`** extended: four seasons lay four grounds and four wears four; the snow its own set (a snowed ground, a cap a stone,
+      none in the drawing itself, none in spring or summer) shown at 0 for none lying, a dusting at 0.3, rising, whole at 1, and the high ground
+      whiter than the low; the lychgate drawn after every snow piece in its own colours; four stones wild and four under snow, wildflowers wild
+      and none overgrown. Red-checked: 6 mutants, 6 red.
+    - Seen in the game on his Ravenscar: `D:\Projects\brushes\cemetery-leftovers\yard_built.jpg` (the mock above, the build below).
 - **The figures:** the digger drawn at the next free place, not the sim's centre tile; the cloth off the digger's side once `Burying`
   begins, drawn by the gate; mourners turned to the stone (anyone standing still is painted facing us today); the bier drawn on the map
   rather than in the figure's canvas, which is too narrow for a person's length; an elder mourning without the stick.
