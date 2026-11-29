@@ -37,6 +37,10 @@ public partial class VillageMap
 
         // ⭐ Ill in bed (W6, `health.md §5.5`): at home, inside — the house's lit window says somebody is there (stand-in).
         VillagerState.SickInBed => housed,
+
+        // ⭐ The herbalist at a bedside (A345, `herbalist-art.md §6.3` A): inside with the patient — `housed` is the PATIENT's
+        // house (<see cref="HousedFor"/>); with no roof over them, drawn standing by them.
+        VillagerState.TendingTheSick => housed,
         _ => GoesInByTheDoor(state) && inADooredBuilding,
     };
 
@@ -56,7 +60,11 @@ public partial class VillageMap
         or VillagerState.CollectingForThePost or VillagerState.ClearingAStore or VillagerState.WalkingToTheMarket
 
         // ⭐ The herbalist's winter wait (W6 piece 2, call 13, D960): inside the hut once at its door, as the batch at work is.
-        or VillagerState.WaitingAtTheHut;
+        or VillagerState.WaitingAtTheHut
+
+        // ⭐ The hut's errands (A345, `herbalist-art.md §6.6`), as every errand into a store (A141): the herbs put on its shelf, a
+        // remedy fetched by the herbalist or by a housemate (or one nobody needed carried back).
+        or VillagerState.CarryingHerbs or VillagerState.FetchingARemedy or VillagerState.FetchingARemedyForHome;
 
     /// <summary>
     /// Whether a villager in this state is drawn: anyone not <see cref="Indoors"/>, and anyone indoors whose walk has not
@@ -73,12 +81,24 @@ public partial class VillageMap
     {
         VillagerState state = villager.State;
         // ⭐ A321: lying sick asks for the house too — before it, a person in bed at home was drawn standing at their door.
-        bool housed = AsksForAHouse(state) && world.HouseholdOf(villager).HasHome;
+        // ⭐ A345: a herbalist at a bedside asks for the patient's house, not their own.
+        bool housed = HousedFor(state,
+            ownHome: AsksForAHouse(state) && world.HouseholdOf(villager).HasHome,
+            patientHome: state == VillagerState.TendingTheSick && world.FindVillager(villager.TendingWhom) is Villager patient
+                && world.HouseholdOf(patient).HasHome);
         bool inside = GoesInByTheDoor(state) && world.DoorCovering(villager.Tile) is Door { Shut: false };
         bool arrived = !_tiles.TryGetValue(villager.Id, out var known)
             || AtTheDoorAlready(AtTheDoor(known.Previous, state), AtTheDoor(known.Current, state), (float)_alpha);
         return ShownAsAPerson(state, housed, inside, arrived);
     }
+
+    /// <summary>
+    /// ⭐ Pure (A345, `herbalist-art.md §6.6`): whose house <see cref="Indoors"/>'s <c>housed</c> is — the herbalist tending asks
+    /// for the patient's (A320's trap: a state housed by the wrong house is drawn at a door, or vanishes into the herbalist's own);
+    /// everyone else for their own, and only in a state that <see cref="AsksForAHouse"/>.
+    /// </summary>
+    internal static bool HousedFor(VillagerState state, bool ownHome, bool patientHome) =>
+        state == VillagerState.TendingTheSick ? patientHome : AsksForAHouse(state) && ownHome;
 
     /// <summary>Within this of the door (tiles), someone going in is in (call 4, <i>"instant"</i>): no slow last shuffle.</summary>
     internal const float InAtTheDoorTiles = 0.15f;

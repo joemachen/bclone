@@ -23,8 +23,14 @@ public partial class VillageMap
     /// <summary>The straw bed's size, and the sprig's height, in tiles.</summary>
     private const float StrawTiles = 0.95f, SprigTiles = 0.42f;
 
-    /// <summary>The homes somebody lies sick in, by household — noted once a tick where the states change (<see cref="NoteTheSick"/>).</summary>
-    private readonly HashSet<int> _homesSick = new();
+    /// <summary>
+    /// The homes somebody lies sick in, by household — noted once a tick where the states change (<see cref="NoteTheSick"/>) —
+    /// and whether a fever there has been tended (A345: the remedy jar beside the face).
+    /// </summary>
+    private readonly Dictionary<int, bool> _homesSick = new();
+
+    /// <summary>The remedy jar beside a tended patient's face (A345, `herbalist-art.md §6.3` A), in pixels at every zoom.</summary>
+    internal const float RemedyJarPixels = 21f;
 
     private Texture2D? _straw, _sprig;
 
@@ -56,7 +62,7 @@ public partial class VillageMap
     {
         if (villager.State == VillagerState.SickInBed && world.HouseholdOf(villager) is { HasHome: true } own)
         {
-            _homesSick.Add(own.Id);
+            _homesSick[own.Id] = (_homesSick.TryGetValue(own.Id, out bool tended) && tended) || world.IsTended(villager);
         }
     }
 
@@ -70,7 +76,7 @@ public partial class VillageMap
 
         foreach (Household household in world.Households)
         {
-            if (!_homesSick.Contains(household.Id) || household.HomePosition is not Point site || world.DoorOf(household) is not Door door)
+            if (!_homesSick.ContainsKey(household.Id) || household.HomePosition is not Point site || world.DoorOf(household) is not Door door)
             {
                 continue;
             }
@@ -107,9 +113,14 @@ public partial class VillageMap
 
         foreach (Household household in world.Households)
         {
-            if (_homesSick.Contains(household.Id) && household.HomePosition is Point site)
+            if (_homesSick.TryGetValue(household.Id, out bool tended) && household.HomePosition is Point site)
             {
-                DrawTheSickFace(ToScreen(site) - new Vector2(0f, SickFacePixels * 0.5f));
+                Vector2 face = ToScreen(site) - new Vector2(0f, SickFacePixels * 0.5f);
+                DrawTheSickFace(face);
+                if (tended)
+                {
+                    DrawTheRemedyBeside(face);
+                }
             }
         }
     }
@@ -125,6 +136,27 @@ public partial class VillageMap
         float s = SickFacePixels;
         DrawCircle(centre + new Vector2(s * 0.1f, s * 0.14f), s * 0.44f, new Color(0.16f, 0.12f, 0.08f, 0.28f));
         DrawTextureRect(face, new Rect2(centre - new Vector2(s / 2f, s / 2f), new Vector2(s, s)), tile: false);
+    }
+
+    /// <summary>
+    /// ⭐ Pure (A345, `herbalist-art.md §6.3` A): where the remedy jar stands beside a sick face centred here — to its right, its
+    /// foot level with the face's chin, <see cref="RemedyJarPixels"/> square. Tended against alone, at a glance: fever kills only
+    /// the untended (`health.md §6.1`).
+    /// </summary>
+    internal static Rect2 RemedyRectBeside(Vector2 faceCentre) =>
+        new(faceCentre + new Vector2(SickFacePixels * 0.36f, (SickFacePixels * 0.5f) - RemedyJarPixels), new Vector2(RemedyJarPixels, RemedyJarPixels));
+
+    /// <summary>The remedy jar (`goods/remedy`, A326's icon) beside the sick face centred here, a soft shadow under it.</summary>
+    private void DrawTheRemedyBeside(Vector2 faceCentre)
+    {
+        if (UiIcons.Find("goods", "remedy") is not Texture2D jar)
+        {
+            return;
+        }
+
+        Rect2 at = RemedyRectBeside(faceCentre);
+        DrawCircle(at.GetCenter() + new Vector2(RemedyJarPixels * 0.08f, RemedyJarPixels * 0.12f), RemedyJarPixels * 0.4f, new Color(0.16f, 0.12f, 0.08f, 0.28f));
+        DrawTextureRect(jar, at, tile: false);
     }
 
     private Texture2D TheStraw() => _straw ??= Painted(PaintTheStraw(), StrawPixels, StrawPixels);

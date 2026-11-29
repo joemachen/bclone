@@ -67,14 +67,20 @@ public partial class VillageMap
         or VillagerState.Tending or VillagerState.WorkingABatch or VillagerState.CuttingHay
         or VillagerState.FeedingTheHerd or VillagerState.Culling
         or VillagerState.StockingTheMarket or VillagerState.StockingThePost or VillagerState.ClearingAStore
-        or VillagerState.ClearingABuffer;
+        or VillagerState.ClearingABuffer
+
+        // ⭐ The herbalist at the herbs (A345, `herbalist-art.md §6.6`): the sickle's cut, stooped.
+        or VillagerState.GatheringHerbs;
 
     /// <summary>On the way to the work: the tool carried along.</summary>
     internal static bool GoingToWork(VillagerState state) => state is VillagerState.TravelingToFood
         or VillagerState.TravelingToTrees or VillagerState.TravelingToHut or VillagerState.TravelingToField
         or VillagerState.TravelingToWater or VillagerState.TravelingToGame or VillagerState.TravelingToSmithy
         or VillagerState.TravelingToQuarry or VillagerState.TravelingToMine or VillagerState.WalkingOutToTend
-        or VillagerState.TravelingToABatch;
+        or VillagerState.TravelingToABatch
+
+        // ⭐ Out to the herbs (A345, §6.6): the sickle in hand and the trug on the arm.
+        or VillagerState.WalkingToTheHerbs;
 
     /// <summary>
     /// ⭐ Pure: a household's cloak dye (A143, <c>villager-art.md §9</c>) — its place in the founding order round the seven, so
@@ -418,7 +424,12 @@ public partial class VillageMap
             // ⭐ A321: ill out of doors (walking home, or in bed with no roof) — Joe's sick face over the head. Anyone drawn is out.
             if (SickMarkOf(villager.State, villager.SickDays, housed: false) == SickMarkAt.OverTheHead)
             {
-                DrawTheSickFace(overHead - new Vector2(0f, SickFacePixels * 0.6f));
+                Vector2 face = overHead - new Vector2(0f, SickFacePixels * 0.6f);
+                DrawTheSickFace(face);
+                if (world.IsTended(villager))
+                {
+                    DrawTheRemedyBeside(face);
+                }
             }
 
             if (_mealShownUntil.TryGetValue(villager.Id, out double until))
