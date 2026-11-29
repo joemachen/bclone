@@ -4,7 +4,9 @@
 panel's shape and its probe); the rules of the map (`§3.1–§3.5`: nodes as rows, the three states, the sim's own numbers, the
 introduction) are unchanged. Neighbours: `tech-tree.md §9` (the ten trunks), D440 / D443 (the map), D815 (*Lore* is the
 player's word). Brief `D:\Projects\brushes\lore-panel\brief.md`; Joe's concept `concept.jpg` beside it (the idea only).
-**Status:** ✍️ **SPECCED AND MOCKED, NOT BUILT.** ⏸️ **Three calls are Joe's (§7) before any code.** Owner: Joe + Claude Code.
+**Status:** 🔨 **BEING BUILT on `slice/lore-panel`.** ✅ **Joe's three calls answered (D978, *"Yes, all three"*): empty trunks
+hidden; the draft's trunks with the tavern in Ground; a floor of 80 %.** *(Read "✍️ SPECCED AND MOCKED, NOT BUILT; three calls
+Joe's" until D978.)* Owner: Joe + Claude Code.
 
 ---
 
@@ -42,7 +44,9 @@ the art style** (the same parchment, cards, font and connectors); read-only.
   (`TechTree.TrunkOf`). A node may set its own to sit in a lane other than its parent's.
 - **Validated at load:** trunk ids unique and non-blank; every node's trunk (its own or inherited) names a trunk; a node with
   no parent and no trunk is refused in words.
-- The 21 built-in nodes' trunks: **Joe's call 2 (§7)**.
+- The 21 built-in nodes' trunks: **Joe's call 2 (§7), settled: the draft, with the tavern in Ground** — 13 chain-starting
+  nodes carry a `trunk`; the mason, the manor, the mine, the great library, the school, the stone bridge, the brewery and the
+  tavern follow their first parent.
 
 ### 3.2 Four looks from three states — the view's, derived
 
@@ -60,7 +64,7 @@ at the chip's 150 × 40 they hold the name with room, so no new frames are asked
 
 ### 3.3 Lanes
 
-- **One lane per trunk that has a technique in it** (or every trunk: Joe's call 1, §7), in `tech_trunks` order. The trunk's
+- **One lane per trunk that has a technique in it** (Joe's call 1, D978: an empty trunk is hidden), in `tech_trunks` order. The trunk's
   name in a left column (136 wide, the header face, wrapping to two lines: *"Building and / ground works"*); a faint rule
   between lanes.
 - **In a lane, left to right by prerequisite.** A chain is a node with no parent in its own lane and what hangs from it in
@@ -92,7 +96,8 @@ with no line between them (the mill and the bakery) they get **a bracket underne
   known; with neither, a line saying nothing is in sight yet. The chip the band is about is ringed in the selection ink.
 - **Fitting.** The room is **the screen above the tool bar** (Lore may lie over the top bar while it is read), less the
   window's own chrome (title and caption), in the panel's units at the UI dial's scale. When the panel at the dial's size
-  is wider or taller than the room, it is drawn smaller **down to the legibility floor (Joe's call 3)** and no further.
+  is wider or taller than the room, it is drawn smaller **down to the legibility floor, 80 % (Joe's call 3, D978)** and no
+  further.
   Never a scroll bar, never a trimmed name. **Lore opens wholly on screen** — moved in from where the player left it if it
   would hang off an edge (the mock found Joe's saved spot, x 460, hanging it off the right at the worst case).
 - **The worst case** is the window at 1280 × 800 with the dial at 150 % (drawn at 1.125): the room is 1078 × 489.
@@ -136,7 +141,10 @@ runs because `TechTree.cs` changes.
   the room at or above the floor; the band never overlaps a lane; no label trims; the band holds the longest sentence.
 - Red-checked, and the reds counted (D326).
 
-## 7. ⏸️ Joe's calls
+## 7. Joe's calls — ✅ all three as recommended (D978, *"Yes, all three"*)
+
+**Settled: hidden; B (the tavern in Ground, under the brewery — it follows barley, so it needs no `trunk` of its own); 80 %.**
+*(As put to him, kept for the reasoning:)*
 
 1. **Empty trunks** (Herd, Keeping and Bodies have no technique today). ⭐ **Recommended: hidden until the data puts a
    technique in one** — three empty lanes are about a third more height and say nothing, and shown they would not fit the
