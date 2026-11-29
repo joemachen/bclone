@@ -774,6 +774,12 @@ public static class StateHash
             hash = MixUInt64(MixByte(hash, 0x6D), ill);
         }
 
+        // W6 piece 3: the village's first outbreak — the infirmary learned. Sparse.
+        if (world.FirstOutbreakTick is ulong outbreak)
+        {
+            hash = MixUInt64(MixByte(hash, 0x98), outbreak);
+        }
+
         // ⭐ THE DESIRE PATHS (§2.6, D358): every trodden tile, index and wear, in map order —
         // sparse, so a valley nobody has walked mixes nothing. It is state because it decides
         // where people go and how long they take; a fingerprint that skipped it would stay green
@@ -1587,6 +1593,7 @@ public static class StateHash
         hash = MixSparse(hash, 40u, villager.FeverYear);
         hash = MixSparse(hash, 41u, villager.TendedBy);
         hash = MixSparse(hash, 42u, villager.TendingWhom);
+        hash = MixSparse(hash, 43u, villager.BedAt);
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

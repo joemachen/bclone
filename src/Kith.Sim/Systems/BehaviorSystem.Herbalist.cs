@@ -19,6 +19,12 @@ public sealed partial class BehaviorSystem
     /// <summary>The herbalist's day — true when it found them something of the hut's to do; otherwise false, touching nothing.</summary>
     private static bool KeepTheHerbs(SimWorld world, Villager villager, Workplace hut)
     {
+        // ⭐ At an infirmary, its own beds before anything (W6 piece 3, `health.md §7.1`): several at once, no walk.
+        if (TendTheBeds(world, villager, hut))
+        {
+            return true;
+        }
+
         // ⭐ The fevered first, in any season (step 4): the one already chosen, or the next.
         if (TendTheSick(world, villager, hut))
         {
@@ -261,6 +267,58 @@ public sealed partial class BehaviorSystem
 
     private static bool NeedsTending(Villager patient) => patient.Alive && patient.FeverDay > 0 && patient.TendedBy == 0;
 
+    /// <summary>Needs a visit or a fetch: untended and not in an infirmary's bed, where its own herbalist tends them (§7.3).</summary>
+    private static bool NeedsAVisit(Villager patient) => NeedsTending(patient) && patient.BedAt == 0;
+
+    /// <summary>
+    /// ⭐ THE BEDS (W6 piece 3, `health.md §7.1`; Joe's calls 1 and 3, D983): an infirmary's herbalist, in, tends everyone lying in its
+    /// beds untended — one remedy each off its shelf, the weak first, without the day at each bedside a home visit takes. True when
+    /// anyone was tended: a short sitting, then the day asked again.
+    /// </summary>
+    private static bool TendTheBeds(SimWorld world, Villager herbalist, Workplace infirmary)
+    {
+        if (!SimWorld.IsAnInfirmary(infirmary) || herbalist.Tile != infirmary.Tile || herbalist.Carried[Goods.Remedy] > 0)
+        {
+            return false;
+        }
+
+        Villager? last = null;
+        foreach (bool weakPass in new[] { true, false })
+        {
+            for (int i = 0; i < world.Villagers.Count && infirmary.Store[Goods.Remedy] > 0; i++)
+            {
+                Villager patient = world.Villagers[i];
+                if (patient.BedAt != infirmary.Id || patient.State != VillagerState.SickInBed || !NeedsTending(patient)
+                    || world.IsWeakAgainstFever(patient) != weakPass || !infirmary.Store.TryTake(Goods.Remedy, 1))
+                {
+                    continue;
+                }
+
+                herbalist.Carried.Receive(Goods.Remedy, 1);
+                GiveARemedy(world, herbalist, patient);
+                world.SayTheyAreTendedAtTheInfirmary(herbalist, patient, infirmary);
+                last = patient;
+            }
+        }
+
+        if (last is null)
+        {
+            return false;
+        }
+
+        SitAtTheBeds(world, herbalist, last);
+        return true;
+    }
+
+    /// <summary>A short sitting among the beds — the last tended named, so the view finds them indoors at the infirmary.</summary>
+    private static void SitAtTheBeds(SimWorld world, Villager herbalist, Villager last)
+    {
+        herbalist.WorkNote = string.Empty;
+        herbalist.TendingWhom = last.Id;
+        herbalist.State = VillagerState.TendingTheSick;
+        herbalist.ActionTicksRemaining = world.BeginWork(herbalist, JobKind.Herbalist, 1);
+    }
+
     // ---------------------------------------------------------------
     //  ⭐ A REMEDY FETCHED FROM HOME (Joe's call 16(a), D961 — "Yes, (a)"; `health.md §6.3`)
     // ---------------------------------------------------------------
@@ -346,7 +404,7 @@ public sealed partial class BehaviorSystem
         Household household = world.HouseholdOf(villager);
         for (int i = 0; i < household.MemberIds.Count; i++)
         {
-            if (world.FindVillager(household.MemberIds[i]) is Villager v && v.Id != villager.Id && NeedsTending(v) && !Claimed(world, v))
+            if (world.FindVillager(household.MemberIds[i]) is Villager v && v.Id != villager.Id && NeedsAVisit(v) && !Claimed(world, v))
             {
                 return v;
             }
@@ -585,7 +643,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager v = world.Villagers[i];
-            if (!NeedsTending(v) || taken.Contains(v.Id))
+            if (!NeedsAVisit(v) || taken.Contains(v.Id))
             {
                 continue;
             }

@@ -3221,6 +3221,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // They fell ill wherever they were; they lie down only once there, so nothing is dropped and no errand broken.
         if (villager.SickDays > 0)
         {
+            // ⭐ W6 piece 3 (`health.md §7.3`): a fever goes to an infirmary's bed instead, if one is free and in reach of home.
+            world.TakeAnInfirmaryBed(villager);
             GoHome(world, villager);
             return;
         }
@@ -8378,6 +8380,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ The illness's days lain (W6, `health.md §5.5`): up again — still run down until they eat something else.
             case VillagerState.SickInBed:
                 villager.SickDays = 0;
+                villager.BedAt = 0; // up from an infirmary's bed: home from here (W6 piece 3)
                 if (villager.FeverDay > 0)
                 {
                     // W6 piece 2: the fever ends when they get up (§6.1a).

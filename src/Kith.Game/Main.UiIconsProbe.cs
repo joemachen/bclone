@@ -23,6 +23,9 @@ public partial class Main
     {
         "buildings/small-cemetery", "buildings/cemetery", "buildings/large-cemetery", "trades/groundskeeper",
 
+        // ⏳ W6 piece 3's infirmary (D984): asked of the art lane (`health.md §11`), its owed version with it.
+        "buildings/infirmary",
+
         // ✅ W5's great library (D927) came off here at A306: painted, its owed version with it.
 
         // ✅ W6's two warnings' faces (D942) came off here at D943: painted (A317).

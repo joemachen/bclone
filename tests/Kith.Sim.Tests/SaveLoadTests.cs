@@ -339,6 +339,8 @@ public sealed class SaveLoadTests : IDisposable
             "BurialsFromTick", "AFreeCemeteryIsOwed",
             // W6 piece 2: the village's first illness — herbalism learned (`FeverTests.TheFeverFieldsAreSaved`).
             "FirstIllnessTick",
+            // W6 piece 3: the village's first outbreak — the infirmary learned (`InfirmaryTests.TheInfirmaryFieldsAreSaved`).
+            "FirstOutbreakTick",
         }),
         (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
         (typeof(SimWorld), Kept.Data, new[]
@@ -401,7 +403,7 @@ public sealed class SaveLoadTests : IDisposable
             "AteThisSeason", "MealsThisSeason", "PlainSeasons", "PlainOn", "SickDays",
 
             // Fever (W6 piece 2) — saved only when set (`FeverTests.TheFeverFieldsAreSaved`).
-            "FeverDay", "FeverYear", "TendedBy", "TendingWhom",
+            "FeverDay", "FeverYear", "TendedBy", "TendingWhom", "BedAt",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
 

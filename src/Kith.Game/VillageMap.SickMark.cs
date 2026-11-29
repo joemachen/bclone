@@ -29,6 +29,12 @@ public partial class VillageMap
     /// </summary>
     private readonly Dictionary<int, bool> _homesSick = new();
 
+    /// <summary>
+    /// ⭐ W6 piece 3 (`health.md §7.5`): each infirmary with somebody lying in its beds, and whether any of them is tended — the
+    /// face drawn over the infirmary, not the patient's home (a stand-in until the art lane's beds through the roof).
+    /// </summary>
+    private readonly Dictionary<int, bool> _infirmariesSick = new();
+
     /// <summary>The remedy jar beside a tended patient's face (A345, `herbalist-art.md §6.3` A), in pixels at every zoom.</summary>
     internal const float RemedyJarPixels = 21f;
 
@@ -60,6 +66,13 @@ public partial class VillageMap
     /// <summary>Once a tick, for each villager (<see cref="NoteTheFires"/>): whose home has somebody lying sick in it.</summary>
     private void NoteTheSick(SimWorld world, Villager villager)
     {
+        // ⭐ In an infirmary's bed (W6 piece 3): the face over the infirmary, and no straw at a home they are not in.
+        if (villager.State == VillagerState.SickInBed && world.InfirmaryBedOf(villager) is Workplace bed)
+        {
+            _infirmariesSick[bed.Id] = (_infirmariesSick.TryGetValue(bed.Id, out bool bedTended) && bedTended) || world.IsTended(villager);
+            return;
+        }
+
         if (villager.State == VillagerState.SickInBed && world.HouseholdOf(villager) is { HasHome: true } own)
         {
             _homesSick[own.Id] = (_homesSick.TryGetValue(own.Id, out bool tended) && tended) || world.IsTended(villager);
@@ -106,6 +119,19 @@ public partial class VillageMap
     /// <summary>Joe's sick face over each house somebody lies sick in — over the people, at its own size on screen.</summary>
     private void DrawTheSickFacesOverHouses(SimWorld world)
     {
+        foreach ((int id, bool bedTended) in _infirmariesSick)
+        {
+            if (world.FindWorkplace(id) is Workplace infirmary)
+            {
+                Vector2 over = ToScreen(infirmary.Position) - new Vector2(0f, SickFacePixels * 0.5f);
+                DrawTheSickFace(over);
+                if (bedTended)
+                {
+                    DrawTheRemedyBeside(over);
+                }
+            }
+        }
+
         if (_homesSick.Count == 0)
         {
             return;

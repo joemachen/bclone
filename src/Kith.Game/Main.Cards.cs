@@ -3587,14 +3587,15 @@ public partial class Main
         _schoolKnown = true;
         bool barley = _barleyKnown;
         _barleyKnown = true;
-        (bool brewery, bool tavern, bool cemetery, bool herbalist) = (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown);
-        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown) = (true, true, true, true);
+        (bool brewery, bool tavern, bool cemetery, bool herbalist, bool infirmary) =
+            (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown);
+        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
         RefreshTheStrip();
         Ask("all learned", learned: true);
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) = (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         _schoolKnown = school;
         _barleyKnown = barley;
-        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown) = (brewery, tavern, cemetery, herbalist);
+        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);

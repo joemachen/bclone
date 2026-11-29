@@ -148,6 +148,13 @@ public sealed partial class SimWorld : IObstacles
     /// </summary>
     public ulong? FirstIllnessTick { get; set; }
 
+    /// <summary>
+    /// ⭐ W6 piece 3 (`health.md §7.2`): the tick of the village's first outbreak — the first day <c>infirmary_outbreak_at</c> (3)
+    /// lay fevered at once — when the infirmary is learned; null until then. Set once and never moved; saved; hashed sparsely. A
+    /// save from before reads null, and the next day's count sets it.
+    /// </summary>
+    public ulong? FirstOutbreakTick { get; set; }
+
     /// <summary>Whether the village has already been told it can write. An edge, said once.</summary>
     internal bool SaidTheyCanWrite { get; set; }
 
@@ -4218,6 +4225,9 @@ public sealed partial class SimWorld : IObstacles
 
         // ⭐ THE HERBALIST'S HUT IS LEARNED AT THE FIRST ILLNESS (W6 piece 2, `health.md §6.3`; Joe's call 5).
         BuildingKind.HerbalistsHut when FirstIllnessTick is null => NobodyHasBeenIllYet,
+
+        // ⭐ THE INFIRMARY IS LEARNED AT THE FIRST OUTBREAK (W6 piece 3, `health.md §7.2`; Joe's call 2, D983).
+        BuildingKind.Infirmary when FirstOutbreakTick is null => NoOutbreakYet,
 
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
@@ -14846,7 +14856,8 @@ public sealed partial class SimWorld : IObstacles
             // ground, and the teacher standing in the weather all winter.
             // ⭐ AND A WARM TAVERN (W3, `tavern.md §5.4b`: "warm inside, like the school") — the school's stove, one building
             // over: a fire while its keeper is seated and its pile holds wood, a roof otherwise.
-            if (workplace.Kind is JobKind.Teacher or JobKind.TavernKeeper && !workplace.IsSite)
+            // ⭐ AND A WARM INFIRMARY (W6 piece 3, `health.md §7.4`): the sick lie ten days there in winter — the tavern's stove.
+            if ((workplace.Kind is JobKind.Teacher or JobKind.TavernKeeper || IsAnInfirmary(workplace)) && !workplace.IsSite)
             {
                 return workplace.WorkerIds.Count > 0 && workplace.Store.Firewood > 0 ? Shelter.Fire : Shelter.Roof;
             }
@@ -15410,7 +15421,9 @@ public sealed partial class SimWorld : IObstacles
 
     /// <summary>The same place as a <see cref="Point"/>, which is what a walk stands ON (D354).</summary>
     public Point RestingPoint(Villager villager) =>
-        RestsAtTheSteading(villager, out Workplace? farm) ? farm!.Position : HomePoint(villager);
+        // ⭐ A bed at an infirmary is where a fevered person lies (W6 piece 3, `health.md §7.3`) — and where the sick are visited.
+        InfirmaryBedOf(villager) is Workplace bed ? bed.Position
+        : RestsAtTheSteading(villager, out Workplace? farm) ? farm!.Position : HomePoint(villager);
 
     /// <summary>
     /// Whether this villager stops at their farm rather than at home just now (D511,
@@ -15730,6 +15743,7 @@ public sealed partial class SimWorld : IObstacles
             ["knowledge"] = knowledge,
             ["first_granary_tick"] = SaveWriter.Hex(FirstGranaryTick),
             ["first_illness_tick"] = FirstIllnessTick is ulong ill ? SaveWriter.Hex(ill) : null,
+            ["first_outbreak_tick"] = FirstOutbreakTick is ulong outbreak ? SaveWriter.Hex(outbreak) : null,
             ["food_produced_this_year"] = FoodProducedThisYear,
             ["food_produced_last_year"] = FoodProducedLastYear,
             ["food_ledger_years"] = FoodLedgerYears,
@@ -15931,6 +15945,7 @@ public sealed partial class SimWorld : IObstacles
 
         FirstGranaryTick = save.ULong("first_granary_tick");
         FirstIllnessTick = save.HasValue("first_illness_tick") ? save.ULong("first_illness_tick") : null;
+        FirstOutbreakTick = save.HasValue("first_outbreak_tick") ? save.ULong("first_outbreak_tick") : null;
         FoodProducedThisYear = save.Int("food_produced_this_year");
         FoodProducedLastYear = save.Int("food_produced_last_year");
         FoodLedgerYears = save.Int("food_ledger_years");

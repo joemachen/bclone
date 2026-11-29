@@ -98,6 +98,7 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Brewery => TradeGlyph.ColourOf(JobKind.Brewer),
         BuildingKind.Tavern => TradeGlyph.ColourOf(JobKind.TavernKeeper),
         BuildingKind.HerbalistsHut => TradeGlyph.ColourOf(JobKind.Herbalist),
+        BuildingKind.Infirmary => TradeGlyph.ColourOf(JobKind.Herbalist),
 
         _ => Unchosen,
     };

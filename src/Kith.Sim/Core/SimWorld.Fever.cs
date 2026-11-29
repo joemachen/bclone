@@ -114,12 +114,15 @@ public sealed partial class SimWorld
     private string FeverNoteFor(Villager villager)
     {
         string days = villager.FeverDay == 1 ? "a day" : $"{CountWord(villager.FeverDay)} days";
-        string fever = $"{villager.Name} has a fever, {days} in.";
+        // ⭐ W6 piece 3 (`health.md §7.5`): a bed at the infirmary, or the walk there, said where the fever is.
+        string at = InfirmaryBedOf(villager) is null ? string.Empty
+            : villager.State == VillagerState.SickInBed ? ", in a bed at the infirmary" : ", on the way to the infirmary";
+        string fever = $"{villager.Name} has a fever, {days} in{at}.";
         if (villager.TendedBy != 0)
         {
             int left = Math.Max(1, Config.FeverDays - villager.FeverDay + 1);
             string who = FindVillager(villager.TendedBy)?.Name ?? "The herbalist";
-            return $"{villager.Name} has a fever; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
+            return $"{villager.Name} has a fever{at}; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
         }
 
         return HerbalistOnTheWayTo(villager) is not Villager coming ? $"{fever} Nobody has tended them yet."
@@ -282,7 +285,7 @@ public sealed partial class SimWorld
             ? string.Empty
             : $" {Capitalised(Spelled(far))} {(far == 1 ? "home is" : "homes are")} more than {(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk "
                 + $"from here; fever turns dangerous on its {Ordinal(Config.FeverCrisisDay)} day.";
-        return (true, doing + woods + reach);
+        return (true, BedsLineOf(hut) + doing + woods + reach);
     }
 
     /// <summary>
@@ -335,13 +338,19 @@ public sealed partial class SimWorld
     /// </summary>
     internal string FeverEpitaph(Villager villager)
     {
-        string where = villager.State == VillagerState.SickInBed ? "in bed" : "on the way home to bed";
+        bool atTheInfirmary = InfirmaryBedOf(villager) is not null;
+        string where = villager.State == VillagerState.SickInBed
+            ? atTheInfirmary ? "in the infirmary" : "in bed"
+            : atTheInfirmary ? "on the way to the infirmary" : "on the way home to bed";
         string why = IsRunDown(villager)
             ? $" They had eaten nothing but {FoodGroups.Word(villager.PlainOn)} for {YearsWord(villager.PlainSeasons)}."
             : villager.LifeStage == LifeStage.Elder ? " They were old and frail." : string.Empty;
         string nobody = HerbalistOnTheWayTo(villager) is not Villager coming ? " Nobody tended them."
             : IsAHerbalist(coming) ? " The herbalist was still on the road."
             : $" {coming.Name} was still on the road with a remedy.";
+
+        // ⭐ W6 piece 3 (`health.md §7.5`): where the infirmary failed them, said — an empty shelf, or its beds full.
+        nobody = InfirmaryClauseFor(villager) ?? nobody;
         return $"{villager.FullName} died of fever at {villager.AgeYears}, {Clock}, {where}.{why}{nobody}";
     }
 }

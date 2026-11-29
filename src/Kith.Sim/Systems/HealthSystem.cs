@@ -63,7 +63,8 @@ public sealed class HealthSystem : ISimSystem
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager villager = world.Villagers[i];
-            if (villager.Alive && villager.FeverDay > 0)
+            // ⭐ Kept apart (W6 piece 3, `health.md §7.3`): someone bound for or lying in an infirmary bed counts for nobody's roof.
+            if (villager.Alive && villager.FeverDay > 0 && villager.BedAt == 0)
             {
                 fevered[villager.HouseholdId] = fevered.GetValueOrDefault(villager.HouseholdId) + 1;
             }
@@ -87,6 +88,7 @@ public sealed class HealthSystem : ISimSystem
                 if (villager.State != VillagerState.SickInBed)
                 {
                     villager.SickDays = 0;
+                    villager.BedAt = 0; // still on the way: home instead (a bed lain in is given up when they get up)
                 }
 
                 world.SayTheFeverHasBroken(villager);
@@ -145,6 +147,9 @@ public sealed class HealthSystem : ISimSystem
             world.GiveAFever(villager);
             world.DoseTheirOwnFever(villager);
         }
+
+        // ⭐ W6 piece 3 (`health.md §7.2`): the first outbreak, counted after the day's draws — no draw of its own.
+        world.CountTheOutbreak();
     }
 
     /// <summary>

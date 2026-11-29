@@ -17,6 +17,9 @@ namespace Kith.Sim.Tests;
 //   ward    — noroof, and every fevered patient tended from their second day off the hut's shelf (one remedy each, while there is
 //             one): the ceiling of "the sick are carried to the beds and the healer is already there";
 //   bed     — ward, but tended only once they lie in bed (SickInBed): an infirmary among the homes, its walk as long as the walk home.
+// ⭐ And the real code (D984, `health.md §7.7` step 6):
+//   both    — kept, and an infirmary raised among the homes too (as a player who builds both would have it): two herbalists hired;
+//   inf     — an infirmary alone, no hut (the village that builds it instead): one herbalist.
 // One ZZI line a run: alive at the start and the end, peak people, deaths by cause; the outbreaks — winters, winters whose most
 // fevered at once reached 2 / 3 / 4 / 6, the most at once, the most in one home at once; cases, cases caught at home (a housemate
 // fevered the day before), fever deaths and how many of them were caught at home; tended; the ward's misses (empty shelf); and the
@@ -35,7 +38,9 @@ public sealed class ZzInfirmary
 
     private static string ArmName => Environment.GetEnvironmentVariable("ZZ_ARM") ?? "kept";
 
-    private static bool Hut => ArmName != "bare";
+    private static bool Hut => ArmName is not ("bare" or "inf");
+
+    private static bool Infirmary => ArmName is "both" or "inf";
 
     private static SimConfig Arm(SimConfig c) =>
         ArmName is "noroof" or "ward" or "bed" ? c with { FeverPassWeakOneIn = 0, FeverPassWellOneIn = 0 } : c;
@@ -75,8 +80,9 @@ public sealed class ZzInfirmary
         SimConfig config = world.Config;
         int y0 = world.Clock.Year, alive0 = world.Population, peakPeople = alive0;
         var dead0 = world.Villagers.Where(v => !v.Alive).Select(v => v.Id).ToHashSet();
-        Workplace? hut = null;
+        Workplace? hut = null, infirmary = null;
         bool raised = false;
+        int bedsMost = 0, inBedDays = 0;
 
         var seen = new HashSet<(int, int)>();
         var caughtAtHome = new HashSet<int>();     // villager ids whose latest case was caught at home
@@ -94,10 +100,16 @@ public sealed class ZzInfirmary
                 ColdStartTests.MarkSomewhereNear(world, BuildingKind.Warehouse, world.Map.FoundingSite, 8);
             }
 
-            if (Hut && !raised && t == (markAt > 0 ? config.TicksPerYear * 2 : 0))
+            if (!raised && t == (markAt > 0 ? config.TicksPerYear * 2 : 0))
             {
                 raised = true;
-                hut = RaiseAHutAmongTheHomes(world);
+                if (Hut) { hut = RaiseAHutAmongTheHomes(world, BuildingKind.HerbalistsHut); }
+                if (Infirmary)
+                {
+                    world.FirstOutbreakTick ??= world.Tick;
+                    infirmary = RaiseAHutAmongTheHomes(world, BuildingKind.Infirmary);
+                    hut ??= infirmary;
+                }
             }
 
             loop.StepOnce();
@@ -153,6 +165,12 @@ public sealed class ZzInfirmary
             }
 
             peakPeople = Math.Max(peakPeople, world.Population);
+            if (infirmary is not null)
+            {
+                int beds = world.BedsTakenAt(infirmary);
+                bedsMost = Math.Max(bedsMost, beds);
+                if (dayTurn) { inBedDays += beds; }
+            }
         }
 
         var died = world.Villagers.Where(v => !v.Alive && !dead0.Contains(v.Id) && v.State != VillagerState.Left).ToList();
@@ -162,11 +180,12 @@ public sealed class ZzInfirmary
             + $"old {died.Count(v => v.CauseOfDeath == CauseOfDeath.OldAge)} starved {died.Count(v => v.CauseOfDeath == CauseOfDeath.Starvation)} "
             + $"cold {died.Count(v => v.CauseOfDeath == CauseOfDeath.Cold)} fever {fever.Count} feverhome {fever.Count(v => caughtAtHome.Contains(v.Id))} "
             + $"winters {winterPeak.Count} w2 {W(2)} w3 {W(3)} w4 {W(4)} w6 {W(6)} most {maxAtOnce} mosthome {maxInAHome} "
-            + $"cases {cases} athome {atHome} tended {tended} wardshort {wardShort} first2 {firstAt[2]} first3 {firstAt[3]} first4 {firstAt[4]}");
+            + $"cases {cases} athome {atHome} tended {tended} wardshort {wardShort} first2 {firstAt[2]} first3 {firstAt[3]} first4 {firstAt[4]} "
+            + $"inf {(infirmary is null ? "-" : "yes")} bedsmost {bedsMost} beddays {inBedDays} hired {world.Workplaces.Where(w => w.Kind == JobKind.Herbalist).Sum(w => w.WorkerIds.Count)}");
     }
 
     /// <summary>ZzFeverReal's placement (D959): the woodiest buildable tile within 12 tiles' walk of the homes' medoid.</summary>
-    private static Workplace? RaiseAHutAmongTheHomes(SimWorld world)
+    private static Workplace? RaiseAHutAmongTheHomes(SimWorld world, BuildingKind kind)
     {
         world.FirstIllnessTick ??= world.Tick;
         var homes = world.Households.Where(h => h.HomeTile is not null && world.LivingMembersOf(h) > 0).Select(h => h.HomeTile!.Value).Distinct().ToList();
@@ -178,7 +197,7 @@ public sealed class ZzInfirmary
             for (int dx = -12; dx <= 12; dx++)
             {
                 var tile = new GridPos(centre.X + dx, centre.Y + dy);
-                if (!world.Map.Contains(tile) || !world.CanBuildAt(BuildingKind.HerbalistsHut, tile).Allowed) { continue; }
+                if (!world.Map.Contains(tile) || !world.CanBuildAt(kind, tile).Allowed) { continue; }
                 int walk = world.TravelCost.TicksBetween(tile, centre);
                 if (walk > 12) { continue; }
                 candidates.Add((HerbsAround(world, tile), walk, tile));
@@ -187,13 +206,13 @@ public sealed class ZzInfirmary
 
         foreach ((int _, int _, GridPos tile) in candidates.OrderByDescending(c => c.Herbs).ThenBy(c => c.Walk).ThenBy(c => c.At.Y).ThenBy(c => c.At.X))
         {
-            if (!world.Mark(BuildingKind.HerbalistsHut, tile).Allowed) { continue; }
-            Workplace plan = world.Workplaces.Last(w => w.Construction?.Kind == BuildingKind.HerbalistsHut);
+            if (!world.Mark(kind, tile).Allowed) { continue; }
+            Workplace plan = world.Workplaces.Last(w => w.Construction?.Kind == kind);
             BuildFixtures.StockTheSite(plan);
             for (int i = 0; i <= plan.Construction!.Recipe.WorkTicks; i++) { plan.Construction.Work(); }
             GridPos stood = plan.Tile;
             world.Complete(plan);
-            Workplace hut = world.Workplaces.Single(w => !w.IsSite && w.Tile == stood && w.Kind == JobKind.Herbalist);
+            Workplace hut = world.Workplaces.Single(w => !w.IsSite && w.Tile == stood && w.Kind == JobKind.Herbalist && world.BuildingKindOf(w) == kind);
             if (Environment.GetEnvironmentVariable("ZZ_PIN") == "1")
             {
                 Villager? hand = world.Villagers.Where(v => v.Alive && v.CanTakeAJob)

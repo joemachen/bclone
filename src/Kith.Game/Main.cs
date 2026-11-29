@@ -2260,6 +2260,7 @@ public partial class Main : Control
     private Button? _breweryButton;
     private Button? _tavernButton;
     private Button? _herbalistsHutButton;
+    private Button? _infirmaryButton;
     private Button? _marketStallButton;
 
     // ⭐ The cemeteries (W4, `cemetery.md §5`): three buttons, learned together at the first death; the small one is the gift.
@@ -2442,6 +2443,10 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.HerbalistsHut, JobKind.Herbalist, _herbalistsHutButton, ref _herbalistsHutKnown,
             ref _herbalistsHutTried);
 
+        // ⭐ The infirmary, learned at the first outbreak (W6 piece 3, `health.md §7.2`) — lit until marked. No trade: the herbalist
+        // already works at the hut, so only an infirmary's own site marks it tried (the market stall's way).
+        RefreshALearnedButton(world, BuildingKind.Infirmary, null, _infirmaryButton, ref _infirmaryKnown, ref _infirmaryTried);
+
         // ⭐ The market stall, learned by the long walk (W14, `market-stand.md §5.4`) — lit until the first is marked. No trade:
         // the marketer already works at the market, so only a stall's own site marks it tried.
         RefreshALearnedButton(world, BuildingKind.MarketStall, null, _marketStallButton, ref _marketStallKnown, ref _marketStallTried);
@@ -2514,6 +2519,8 @@ public partial class Main : Control
     private bool _tavernTried;
     private bool _herbalistsHutKnown;
     private bool _herbalistsHutTried;
+    private bool _infirmaryKnown;
+    private bool _infirmaryTried;
     private bool _marketStallKnown;
     private bool _marketStallTried;
     private bool _bridgeKnown;
@@ -8257,6 +8264,10 @@ public partial class Main : Control
             {
                 _herbalistsHutButton = button;
             }
+            else if (kind == BuildingKind.Infirmary)
+            {
+                _infirmaryButton = button;
+            }
             else if (kind == BuildingKind.MarketStall)
             {
                 _marketStallButton = button;
@@ -8511,6 +8522,9 @@ public partial class Main : Control
             // ⭐ The herbalist's hut with the hall (W6 piece 2): the village's care for its sick, as the cemetery is its memory.
             BuildingKind.HerbalistsHut => BuildCategory.Civic,
 
+            // ⭐ And the infirmary beside it (W6 piece 3): the village's care for its sick, a bigger house of it.
+            BuildingKind.Infirmary => BuildCategory.Civic,
+
             // ⭐ The cemeteries with the hall (W4, `cemetery.md §5.2`): the village's memory, not a trade's building.
             BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge => BuildCategory.Civic,
 
@@ -8626,6 +8640,9 @@ public partial class Main : Control
 
         // ⛔ The herbalist's hut's arm (W6 piece 2) — without it `_ => true` offers it at the founding.
         BuildingKind.HerbalistsHut => _herbalistsHutKnown,
+
+        // ⛔ The infirmary's arm (W6 piece 3) — without it `_ => true` offers it at the founding.
+        BuildingKind.Infirmary => _infirmaryKnown,
 
         // ⛔ The market stall's arm (W14) — without it `_ => true` offers a stall at the founding.
         BuildingKind.MarketStall => _marketStallKnown,
