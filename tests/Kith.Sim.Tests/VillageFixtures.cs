@@ -39,6 +39,12 @@ public static class VillageFixtures
         // And the shipped leaving (W2 step 5): Phase 0's fixture lets nobody leave its village of one; here a person two
         // years unsettled goes, as in the game.
         ContentmentLeavingSeasons = 8,
+
+        // ⚠️ But NOT the shipped fever (W6 piece 2, D955): this village eats forage alone and nobody builds it a herbalist, so an
+        // untended winter fever took seven of its people by Year 8 and moved 57 guards of other systems — survival, births,
+        // the nomads, the repairs — that measure everything but fever. Fever is answered only by a building the player
+        // raises; its own guards (`FeverTests`) and the gate's golden pose it on, and the shipped file keeps it.
+        FeverDays = 0,
                 // THE SHIPPED CALENDAR (D49), which this fixture did not have for four
                 // commits. D49 moved `data/sim.config.json` to thirty-day seasons and
                 // re-derived the economy around them; nothing moved the tests, so every

@@ -55,6 +55,10 @@ public static class Phase0Fixtures
         // leaving. *(D806 wrote "no roof to offer": it has one, measured — D808.)*
         ContentmentLeavingSeasons = 0,
 
+        // And no fever (W6 piece 2, D955): one full life, and fever is a second way to lose it whose answer — a herbalist — a
+        // village of one never builds.
+        FeverDays = 0,
+
         TicksPerDay = 4,
         DaysPerSeason = 15,
         TargetTicksPerSecond = 1.0,

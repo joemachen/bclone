@@ -134,8 +134,11 @@ public sealed class TechTreeTests
 
             // ⭐ And ale waits on the brewery, learned with barley (W3, D834).
             bool brewed = goods == Goods.Ale;
+
+            // ⭐ And herbs and the remedy wait on the herbalist's hut, learned at the first illness (W6 piece 2, D957).
+            bool kept = goods is Goods.Herbs or Goods.Remedy;
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -158,6 +161,8 @@ public sealed class TechTreeTests
         world.BarleyLearned = true;
         Assert.True(world.KnowsOf(Goods.Barley));
         world.TownHall = new TownHall { Position = Point.CentreOf(world.Map.FoundingSite), Name = "the hall", RaisedAtTick = 1 };
+        Assert.False(world.KnowsOf(Goods.Remedy), "Remedies were known before anybody fell ill.");
+        world.FirstIllnessTick = 0;
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }
 

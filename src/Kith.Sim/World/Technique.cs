@@ -159,6 +159,13 @@ public sealed record TechniqueRow
     public int StandsIntoWinterDays { get; init; }
 
     /// <summary>
+    /// ⭐ While known, the share of a fever's days left a tended patient keeps — <b>25</b> for <i>the old remedies</i> (W6 piece 2,
+    /// `health.md §6.4`), where untaught tending keeps half (50). 0 = not this technique's.
+    /// </summary>
+    [JsonPropertyName("tended_days_left_percent")]
+    public int TendedDaysLeftPercent { get; init; }
+
+    /// <summary>
     /// Years on the task — the calendar fact, <see cref="SkillProgress.Ticks"/> — before a home-grown master works this out,
     /// or null to work it out at mastery as every other technique does (W5, call 5: farming's second, at thirty).
     /// </summary>

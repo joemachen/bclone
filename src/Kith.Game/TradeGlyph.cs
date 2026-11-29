@@ -101,6 +101,9 @@ public sealed partial class TradeGlyph : Control
         JobKind.Brewer => new Color("#9a5e14"),
         JobKind.TavernKeeper => new Color("#8a2f3e"),
 
+        // ⭐ The herbalist (W6 piece 2; Joe's pick, A325): lavender — no trade is violet, ΔE 17.5 from the merchant's blue-grey.
+        JobKind.Herbalist => new Color("#8b78a6"),
+
         // ⚠️ A MODDER'S TRADE GETS A MARK RATHER THAN A CRASH, and it is deliberately drab — the
         // same answer `GoodsPalette` gives a good nobody has chosen a colour for.
         _ => new Color(0.70f, 0.70f, 0.70f),

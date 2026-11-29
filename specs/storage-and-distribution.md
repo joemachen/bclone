@@ -508,7 +508,9 @@ counter and content households staffed nobody to fill it (D185's shape, a fourth
 1. **No home deliveries.** The *out* leg of §14.3 — `Consider(...)` offering a household below
    target, `DeliveringToHome`, `HandOverAtHome` — is deleted. The marketer's day is: stock the
    counter from storage up to each good's limit (§14.9.3); then, with nothing more pressing,
-   clear a producer's buffer to storage; then rest. **The dead-larder collection (§14.3 *in*)
+   clear a producer's buffer to storage; then rest. ⭐ **While the shelves are thin** (under
+   `market_huts_first_per_head`, 15 food a head) **a swollen food hut comes first** —
+   `food-in-the-huts.md §3`, D964 (Joe's Ravenscar starved beside 1,914 meat in the lodge). **The dead-larder collection (§14.3 *in*)
    stays**: a house with nobody living in it and a larder full of food is still the marketer's to
    empty (D36's promise that no larder is stranded). ⛔ This reverses the half of D36 that reads
    *"the market delivers"*; §14.4's *"switch the market off and the village survives"* is

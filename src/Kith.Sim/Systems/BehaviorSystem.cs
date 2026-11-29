@@ -164,6 +164,15 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.WalkingToTheGrave => "walking to a grave",
         VillagerState.AtTheGrave => "at a grave",
         VillagerState.SickInBed => "ill in bed",
+        VillagerState.WalkingToTheHerbs => "walking out to gather herbs",
+        VillagerState.GatheringHerbs => "gathering herbs",
+        VillagerState.CarryingHerbs => "carrying herbs to the hut",
+        VillagerState.FetchingARemedy => "fetching a remedy",
+        VillagerState.WalkingToTheSick => "on the way to someone fevered",
+        VillagerState.TendingTheSick => "tending the sick",
+        VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
+        VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
+        VillagerState.BringingARemedyHome => "bringing a remedy home",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -250,6 +259,10 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
+        // ⭐ A fetch broken off — by the cold, or a household's emergency restock — gives up its claim on the patient at once, so
+        // it is asked again when they are free and never blocks another (D961: a restock took a fetcher and the claim stayed).
+        ForgetABrokenOffFetch(world, villager);
+
         if (villager.Rhythm > 0 && villager.CanWork)
         {
             villager.Rhythm--;
@@ -303,13 +316,21 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
+        // ⭐ Then a remedy for someone fevered at home (Joe's call 16(a), D961): the restock's place and shape — above work, below
+        // eating and warmth — and a remedy in arms outside the errand taken on, home or back to a shelf.
+        if (TryFetchARemedy(world, villager))
+        {
+            return;
+        }
+
         // Abandon a foraging trip the moment the season turns.
         //
         // The season is checked in Decide(), but a villager already walking to the
         // patch never returns there, so without this they forage straight through
         // winter — and the life log reports "Foraging stops" and then a gather on
         // the very next line. A log that contradicts itself is worse than no log.
-        if (!SeasonRules.IsGatherable(world.Clock.Season) && IsForaging(villager.State))
+        if (!SeasonRules.IsGatherable(world.Clock.Season)
+            && (IsForaging(villager.State) || villager.State is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs))
         {
             GoHome(world, villager);
             return;
@@ -364,6 +385,19 @@ public sealed partial class BehaviorSystem : ISimSystem
                 // forester's is — this leg is entered only from the forager's branch of `Decide`,
                 // which set it.
                 TravelToThePatch(world, villager, WorkplaceOf(world, villager)!, new GridPos(villager.ErrandX, villager.ErrandY));
+                return;
+
+            case VillagerState.WalkingToTheHerbs:
+            case VillagerState.CarryingHerbs:
+            case VillagerState.FetchingARemedy:
+            case VillagerState.WalkingToTheSick:
+            case VillagerState.WaitingAtTheHut:
+                WalkOnTheHerbalistsErrand(world, villager);
+                return;
+
+            case VillagerState.FetchingARemedyForHome:
+            case VillagerState.BringingARemedyHome:
+                WalkOnTheFetch(world, villager);
                 return;
 
             case VillagerState.TravelingToGame:
@@ -816,6 +850,14 @@ public sealed partial class BehaviorSystem : ISimSystem
     /// </remarks>
     private static JobKind? ErrandKind(VillagerState state)
     {
+        // The herbalist's own legs (W6 piece 2) — never the forager's, whose gathering states these are not.
+        if (state is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs or VillagerState.CarryingHerbs
+            or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
+            or VillagerState.WaitingAtTheHut)
+        {
+            return JobKind.Herbalist;
+        }
+
         if (IsForaging(state))
         {
             return JobKind.Forager;
@@ -1275,6 +1317,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         SimConfig config = world.Config;
         int share = config.RestockEmergencyPercent;
         if (share <= 0)
+        {
+            return false;
+        }
+
+        // ⭐ Nor one on the way for a remedy (call 16(a), D961): a fever's errand is finished first — their own warmth still comes
+        // before it — and the larder is asked again when they are home.
+        if (villager.State is VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
         {
             return false;
         }
@@ -2575,6 +2624,29 @@ public sealed partial class BehaviorSystem : ISimSystem
         MarketErrand? best = null;
         int bestCost = int.MaxValue;
 
+        // ⭐⭐ A SWOLLEN FOOD HUT FIRST WHILE THE SHELVES ARE THIN (`food-in-the-huts.md §3`, Joe's "7", D964). Joe's Ravenscar
+        // starved the Fullers beside 1,914 meat in the lodge, the shelves at 318: the counter was stocked first and the lodge
+        // reached only "when nothing more pressing" (D370) — which, with the families short, it is. D370's carriers are
+        // unchanged (the producer, then the marketer); only the marketer's order, and only while the shelves are thin.
+        if (world.TheShelvesAreThin(world.Config.MarketHutsFirstPerHead))
+        {
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                Workplace hut = world.Workplaces[i];
+                if (SimWorld.IsAFoodHut(hut) && world.BufferIsSwollen(hut) && world.BufferWorthClearing(hut)
+                    && !world.SomebodyIsClearing(hut.Tile)
+                    && world.GoodWorthClearing(hut) is Goods food && world.GoodsCatalog.Edible(food))
+                {
+                    Offer(hut.Tile, food);
+                }
+            }
+
+            if (best is not null)
+            {
+                return best;
+            }
+        }
+
         OfferMarketRestock(world, villager, ref best, ref bestCost);
 
         // IN: goods in a house with nobody left in it — the stranded larder D34 left behind,
@@ -2716,6 +2788,12 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ Home and ill (W6): to bed for the illness's days, before any errand from the door.
             if (villager.SickDays > 0)
             {
+                // A fever runs its days from its first, not from the bed (W6 piece 2, D955): the walk home is part of it.
+                if (villager.FeverDay > 0)
+                {
+                    villager.SickDays = Math.Max(1, world.Config.FeverDays - villager.FeverDay + 1);
+                }
+
                 villager.State = VillagerState.SickInBed;
                 villager.ActionTicksRemaining = villager.SickDays * world.Config.TicksPerDay;
                 return;
@@ -3111,6 +3189,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         // (§13.2b) but is never the household's. The trade's own branch: the next errand from here with the cart, or home with it.
         if (villager.CartForTheWorks && WorkplaceOf(world, villager) is { IsACartOwner: true } worksInHand)
         {
+            // ⭐ A hut's cart in hand, pulled away by a need, goes back to the hut before anything else (`food-in-the-huts.md §5`).
+            if (worksInHand.IsAHutCartOwner)
+            {
+                ReturnTheHutsCart(world, villager, worksInHand);
+                return;
+            }
+
             if (worksInHand.Kind == JobKind.Marketer)
             {
                 WorkTheMarket(world, villager, worksInHand);
@@ -3342,6 +3427,18 @@ public sealed partial class BehaviorSystem : ISimSystem
             villager.WorkNote = NothingToKeep;
         }
 
+        // ⭐ THE HERBALIST (W6 piece 2, `health.md §6.3`) — herbs home, then a remedy, then herbs to gather; ⭐ otherwise a laborer
+        // between, the groundskeeper's shape: the seat stays theirs and they fall through to what any spare hand does.
+        if (villager.CanWork && job is { Kind: JobKind.Herbalist, IsSite: false })
+        {
+            if (KeepTheHerbs(world, villager, job))
+            {
+                return;
+            }
+
+            villager.WorkNote = NothingForTheHerbalist;
+        }
+
         // ⭐ THE SMITH (D391) — the woodcutter's shape, one good over: a stint at the forge while
         // a store within reach holds a forge's iron and firewood, the tools limit is not met, and
         // ⛔ the sheds hold what the homes want, because a forge that burns the winter's firewood
@@ -3376,7 +3473,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // ⭐ THE MILLER AND THE BAKER (D522, `food-chain.md §4`) — the smith's stint, one recipe over: to
         // the hut while it has work, a batch at a time up to a day's stint. `WhyTheBatchWaits` is the one
         // place the reasons not to live, read here, after every batch, and by the card.
-        if (villager.CanWork && job is not null && world.BatchFor(job.Kind) is Batch)
+        // (The herbalist's batch is theirs to choose, above: never this branch's.)
+        if (villager.CanWork && job is not null && job.Kind != JobKind.Herbalist && world.BatchFor(job.Kind) is Batch)
         {
             if (world.WhyTheBatchWaits(job) is string waits)
             {
@@ -3468,6 +3566,12 @@ public sealed partial class BehaviorSystem : ISimSystem
         // fisherman's job"*). A hut that cannot take another load sends its own worker to the
         // store with an armful before they hunt, fish or idle again — whether or not the village
         // wants more food, because meat in a lodge nobody can reach is D362's starvation game.
+        // ⭐ The lodge's own handcart (`food-in-the-huts.md §5`, D965): fetched first when it has none and a store racks one.
+        if (canHunt && TryFetchTheWorksCart(world, villager, job!))
+        {
+            return;
+        }
+
         if (canHunt && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood))
         {
             return;
@@ -3515,6 +3619,11 @@ public sealed partial class BehaviorSystem : ISimSystem
         }
 
         bool canFish = villager.CanWork && job?.Kind == JobKind.Fisher;
+
+        if (canFish && TryFetchTheWorksCart(world, villager, job!))
+        {
+            return;
+        }
 
         if (canFish && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood))
         {
@@ -4237,6 +4346,28 @@ public sealed partial class BehaviorSystem : ISimSystem
         }
     }
 
+    /// <summary>
+    /// Whether a hut holds more than one armful of the good worth clearing (`food-in-the-huts.md §5`): a cart is taken for a
+    /// load, never for an armful — on grass it is slower than the arms (§6).
+    /// </summary>
+    private static bool MoreThanAnArmfulToClear(SimWorld world, Workplace hut, int armful) =>
+        world.GoodWorthClearing(hut) is Goods good
+        && (world.GoodsCatalog.Edible(good) ? world.FoodIn(hut.Store) : hut.Store[good]) > armful;
+
+    /// <summary>
+    /// ⭐ The hut's cart goes back to the hut (`food-in-the-huts.md §5`, D965): the clearing walk with empty arms, whose arrival
+    /// (<see cref="TakeFromTheBuffer"/>) parks it — and loads again if the hut holds more. The cart lives where the next carry begins.
+    /// </summary>
+    private static void ReturnTheHutsCart(SimWorld world, Villager villager, Workplace hut)
+    {
+        villager.WorkNote = string.Empty;
+        villager.ErrandX = hut.Tile.X;
+        villager.ErrandY = hut.Tile.Y;
+        villager.ActionTicksRemaining = 0;
+        villager.State = VillagerState.ClearingABuffer;
+        Travel(world, villager, hut.Position, VillagerState.ClearingABuffer);
+    }
+
     /// <summary>An armful out of the buffer — the good that sent the carrier (D664) — and to a store by the ordinary path.</summary>
     private static void TakeFromTheBuffer(SimWorld world, Villager villager)
     {
@@ -4244,7 +4375,17 @@ public sealed partial class BehaviorSystem : ISimSystem
         villager.ErrandX = 0;
         villager.ErrandY = 0;
 
-        Workplace? workplace = null;
+        // ⭐ THE HUT'S OWN CART (`food-in-the-huts.md §5`, D965): at their own lodge or fishing hut, a cart they push in is
+        // parked at its door first — a round trip worn, a new cart's walk in not (§13.2) — and taken again for a load of more
+        // than an armful, as the market's is taken at its door (`TakeTheWorksCart`: one pusher a hut).
+        Workplace? own = WorkplaceOf(world, villager);
+        bool atOwnHut = own is { IsAHutCartOwner: true } && villager.Tile == own.Tile;
+        if (atOwnHut && villager.CartForTheWorks && villager.PushingACart)
+        {
+            ParkTheWorksCart(world, villager, own!);
+        }
+
+        Workplace? workplace = atOwnHut ? own : null;
         for (int i = 0; i < world.Workplaces.Count && workplace is null; i++)
         {
             if (world.Workplaces[i].Tile == at && !world.Workplaces[i].IsSite)
@@ -4255,7 +4396,14 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         if (workplace is not null)
         {
-            TakeTheArmfulThatSentThem(world, villager, workplace, SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity));
+            int armful = SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity);
+            if (atOwnHut && MoreThanAnArmfulToClear(world, workplace, armful))
+            {
+                TakeTheWorksCart(world, villager, workplace);
+            }
+
+            bool carted = atOwnHut && villager.CartForTheWorks && villager.PushingACart;
+            TakeTheArmfulThatSentThem(world, villager, workplace, carted ? armful * world.Config.CartArmfuls : armful);
         }
 
         if (!villager.IsCarrying)
@@ -5417,7 +5565,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         {
             var goods = (Goods)g;
             int held = villager.Carried[goods];
-            if (held == 0 || AnywhereToPut(world, goods))
+            // ⛔ Nor a remedy (D961, D959's trap): it has a shelf, and `TryFetchARemedy` takes it home to a patient or back there.
+            if (held == 0 || AnywhereToPut(world, goods) || goods == Goods.Remedy)
             {
                 continue;
             }
@@ -5597,6 +5746,11 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
+        if (ArriveOnTheHerbalistsErrand(world, villager, onArrival) || ArriveOnTheFetch(world, villager, onArrival))
+        {
+            return;
+        }
+
         if (ArriveToKeepTheHerd(world, villager, onArrival))
         {
             return;
@@ -5702,6 +5856,13 @@ public sealed partial class BehaviorSystem : ISimSystem
             // stand again this instant. **A field is different because the work is a block of
             // ground the farmer is part-way through**, and a season is the deadline — a reaper
             // who stops for the walk home after every armful is not a reaper.
+            // ⭐ THE HUT'S CART BACK TO THE HUT, NOT HOME (`food-in-the-huts.md §5`, D965): the next carry begins there.
+            if (villager.CartForTheWorks && villager.PushingACart && WorkplaceOf(world, villager) is { IsAHutCartOwner: true } hut)
+            {
+                ReturnTheHutsCart(world, villager, hut);
+                return;
+            }
+
             if (world.MayReapToday()
                 && WorkplaceOf(world, villager) is { Kind: JobKind.Farmer } farm
                 && world.NextFieldToWork(farm, villager.Tile) is not null)
@@ -6939,6 +7100,10 @@ public sealed partial class BehaviorSystem : ISimSystem
     }
 
     /// <summary>The leg that ends at a cart owner's door — the market's counter, or the post (`handcart.md §13.2`).</summary>
+    /// <remarks>
+    /// ⚠️ A hut's new cart walks in under the market's arrival too (`food-in-the-huts.md §5`, D965): <c>PutItInTheMarket</c> parks
+    /// any works' cart at its own building's door, so a hut's walk-in of its own scored zero on the red-check and was deleted.
+    /// </remarks>
     private static VillagerState StockingStateOf(Workplace works) =>
         works.Kind == JobKind.Merchant ? VillagerState.StockingThePost : VillagerState.StockingTheMarket;
 
@@ -7689,6 +7854,20 @@ public sealed partial class BehaviorSystem : ISimSystem
                     $" — {world.Clock}.");
                 return;
 
+            case VillagerState.GatheringHerbs:
+                FinishGatheringHerbs(world, villager);
+                return;
+
+            case VillagerState.TendingTheSick:
+                villager.TendingWhom = 0;
+                Decide(world, villager);
+                return;
+
+            // ⭐ A tick's wait at the hut done (call 13, D960): the day asked again from the top — a fever begun is seen now.
+            case VillagerState.WaitingAtTheHut:
+                Decide(world, villager);
+                return;
+
             case VillagerState.Cutting:
                 // ⭐ A FORESTER'S HUT WORKS A TILE; A TREE STAND IS A SPOT YOU STAND ON.
                 // (`forests-and-gathering.md`, D86.) The stand yields forever, which is the
@@ -8199,6 +8378,14 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ The illness's days lain (W6, `health.md §5.5`): up again — still run down until they eat something else.
             case VillagerState.SickInBed:
                 villager.SickDays = 0;
+                if (villager.FeverDay > 0)
+                {
+                    // W6 piece 2: the fever ends when they get up (§6.1a).
+                    villager.FeverDay = 0;
+                    villager.TendedBy = 0;
+                    world.SayTheFeverHasBroken(villager);
+                }
+
                 world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
                 Decide(world, villager);
                 return;
@@ -8259,6 +8446,30 @@ public sealed partial class BehaviorSystem : ISimSystem
             || world.BatchFor(hut.Kind) is not Batch batch
             || world.WhyTheBatchWaits(hut) is not null)
         {
+            villager.BatchesThisStint = 0;
+            villager.State = VillagerState.TravelingHome;
+            return;
+        }
+
+        // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs off the hut's own shelf and the remedy back onto it — no store, no walk.
+        if (world.Batches.For(hut.Kind) is { KeptAtTheHut: true })
+        {
+            if (!hut.Store.TryTake(batch.Input, batch.InputPerBatch))
+            {
+                villager.BatchesThisStint = 0;
+                villager.State = VillagerState.TravelingHome;
+                return;
+            }
+
+            hut.Store.Receive(batch.Output, batch.OutputPerBatch);
+            world.Batched(batch.Output, batch.OutputPerBatch);
+            villager.BatchesThisStint++;
+            if (villager.BatchesThisStint < batch.PerStint && world.WhyTheBatchWaits(hut) is null)
+            {
+                villager.ActionTicksRemaining = world.BeginWork(villager, batch.Trade, batch.Ticks);
+                return;
+            }
+
             villager.BatchesThisStint = 0;
             villager.State = VillagerState.TravelingHome;
             return;

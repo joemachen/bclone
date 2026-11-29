@@ -285,7 +285,8 @@ public sealed class MarketShopTests
     [Fact]
     public void AMarketIsStockedToItsOwnLimit()
     {
-        SimConfig config = ShippedConfig.Established();
+        // Fever off (D955): an unattended village must live long enough for this.
+        SimConfig config = ShippedConfig.EstablishedWithNoFever();
         SimLoop loop = Build(config);
         SimWorld world = loop.World;
 

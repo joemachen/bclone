@@ -405,6 +405,21 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.FeedingTheHerd => true,
         VillagerState.Culling => true,
 
+        // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
+        VillagerState.WalkingToTheHerbs => true,
+        VillagerState.GatheringHerbs => true,
+        VillagerState.CarryingHerbs => true,
+        VillagerState.FetchingARemedy => true,
+        VillagerState.WalkingToTheSick => true,
+        VillagerState.TendingTheSick => true,
+
+        // The herbalist's winter wait at the hut (call 13, D960): a tick waiting for the work, not out on it (D183).
+        VillagerState.WaitingAtTheHut => false,
+
+        // A remedy fetched from home (call 16(a), D961): a household's errand, nobody's trade.
+        VillagerState.FetchingARemedyForHome => false,
+        VillagerState.BringingARemedyHome => false,
+
         // The merchant's errands are his work (D594).
         VillagerState.CollectingForThePost => true,
         VillagerState.StockingThePost => true,

@@ -64,7 +64,10 @@ cards since D396, and a well since D427: *"Where 3 households draw their water"*
 the trips made and the tiles it reaches — and since D397 they read at a glance: a library's shelf is two lines, the
 technique and *"+10 % to foraging · Amos, Year 58"* (the row's own `yield_bonus_percent` on the
 skill's trade, the record's finder and year — `LibraryRecord.FoundInYear`, unhashed by D258's
-rule); the hall's founders are *name — 77 · 57 winters*, the name giving way and the numerals
+rule; ⭐ since D966 the sim's own sentence, `SimWorld.ShelfLine`: the trade is the skill **with the row's id**
+(`SimConfig.SkillWithId`) — the card's copy read the list by place and named the next trade, *"Tracking +15 % to
+smithing"* — and a gift that is not yield says itself: *"smithing — tools last 25 % longer"*, *"farming — a crop
+stands 5 days into winter"*, *"herbalism — a tended fever keeps 25 % of its days left"*); the hall's founders are *name — 77 · 57 winters*, the name giving way and the numerals
 never, under a **View records** button that also sits on the control bar beside Settings while the
 hall stands — one click away, saying *"not written up yet"* until `town-hall.md` slices 2–4 land.
 Joe asked whether to make the card bigger: no — a card is 268 by D367/D376's rule; the words fit

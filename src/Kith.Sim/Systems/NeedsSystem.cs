@@ -26,6 +26,13 @@ public sealed class NeedsSystem : ISimSystem
         if (world.Tick % (ulong)config.TicksPerDay == 0UL)
         {
             DrinkTheDaysWater(world, config);
+
+            // ⭐ Where the food is waiting, at each season's turn while the shelves are thin beside a swollen hut
+            // (`food-in-the-huts.md §4`, D964) — once a season, from the clock, so nothing is saved.
+            if (world.Tick > 0UL && world.Tick % ((ulong)config.TicksPerDay * (ulong)config.DaysPerSeason) == 0UL)
+            {
+                world.SayWhereTheFoodIsWaiting();
+            }
         }
 
         // Always in id order — see spec §4b.

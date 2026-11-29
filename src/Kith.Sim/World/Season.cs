@@ -438,6 +438,42 @@ public enum VillagerState
     /// slower pace (D207): they eat as anyone does, keep their job and do none of it.
     /// </summary>
     SickInBed,
+
+    /// <summary>The herbalist walking to a wooded tile in the hut's ring to gather herbs (W6 piece 2, `health.md §6.2`).</summary>
+    WalkingToTheHerbs,
+
+    /// <summary>The herbalist gathering herbs, stooped, with a sickle and a trug (A331).</summary>
+    GatheringHerbs,
+
+    /// <summary>The herbalist carrying the herbs back to the hut's shelf.</summary>
+    CarryingHerbs,
+
+    /// <summary>The herbalist to the hut for a remedy, someone fevered waiting (W6 piece 2, `health.md §6.3`).</summary>
+    FetchingARemedy,
+
+    /// <summary>The herbalist walking to a fevered patient's home with a remedy.</summary>
+    WalkingToTheSick,
+
+    /// <summary>
+    /// ⭐ The herbalist at a fevered patient's bedside, a day — indoors at the patient's home (A331). Not <see cref="Tending"/>,
+    /// which is the farmhand's in a sown field (D956).
+    /// </summary>
+    TendingTheSick,
+
+    /// <summary>
+    /// ⭐ The herbalist waiting at the hut in winter, ready for the sick — a tick at a time, so a fever is seen the tick it begins
+    /// (Joe's call 13(a), D960, `health.md §6.3`). Walking there too, as the groundskeeper's keeping is. Appended.
+    /// </summary>
+    WaitingAtTheHut,
+
+    /// <summary>
+    /// ⭐ A well grown-up walking to the herbalist's hut for a remedy for someone fevered at home (Joe's call 16(a), D961) — or
+    /// carrying back one nobody needed. Appended.
+    /// </summary>
+    FetchingARemedyForHome,
+
+    /// <summary>A well grown-up bringing a remedy home to someone fevered there (call 16(a)). Appended.</summary>
+    BringingARemedyHome,
 }
 
 /// <summary>
@@ -498,4 +534,10 @@ public enum CauseOfDeath
     /// between this and <see cref="Starvation"/> — see <c>MortalitySystem</c>.
     /// </remarks>
     Cold,
+
+    /// <summary>
+    /// A winter's fever, untended (W6 piece 2, `health.md §6.1`): only the weak — the run down, the old, the under-fives — and
+    /// only from the fever's crisis. Appended: the number is the save's.
+    /// </summary>
+    Fever,
 }

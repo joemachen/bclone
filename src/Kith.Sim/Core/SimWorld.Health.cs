@@ -17,6 +17,9 @@ public enum HealthState
 
     /// <summary>Ill — on their way home to bed, or in it (§5.5).</summary>
     Sick = 3,
+
+    /// <summary>A fever (W6 piece 2, §6.1) — on their way home to bed, or in it; the weak may die of it untended.</summary>
+    Fever = 4,
 }
 
 /// <summary>
@@ -29,6 +32,11 @@ public sealed partial class SimWorld
     public HealthState HealthOf(Villager villager)
     {
         ArgumentNullException.ThrowIfNull(villager);
+        if (villager.FeverDay > 0)
+        {
+            return HealthState.Fever;
+        }
+
         if (villager.SickDays > 0 || villager.State == VillagerState.SickInBed)
         {
             return HealthState.Sick;
@@ -53,6 +61,11 @@ public sealed partial class SimWorld
         if (state == HealthState.Well)
         {
             return null;
+        }
+
+        if (state == HealthState.Fever)
+        {
+            return FeverNoteFor(villager);
         }
 
         string food = FoodGroups.Word(villager.PlainOn);
@@ -117,9 +130,15 @@ public sealed partial class SimWorld
     }
 
     /// <summary>The log's line when a run-down person falls ill (§5.5): <i>"Ada Fern has taken to bed — run down after three years of nothing but forage."</i></summary>
-    internal void SayTheyFellIll(Villager villager) =>
+    internal void SayTheyFellIll(Villager villager)
+    {
+        // Herbalism is learned at the first illness (W6 piece 2) — kept only while there is fever for it to answer, so a village
+        // with fever off hashes as it did before piece 2 (D955's ablation).
+        LearnHerbalism(villager);
+
         Narrate($"{villager.FullName} has taken to bed — run down after {YearsWord(villager.PlainSeasons)} of nothing but "
             + $"{FoodGroups.Word(villager.PlainOn)}. {Clock.SeasonAndYear()}.");
+    }
 
     private static FoodGroup CommonestPlainFood(IReadOnlyList<Villager> newly)
     {

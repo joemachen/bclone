@@ -160,7 +160,7 @@ public sealed class BatchTradeTests
             }
         }
 
-        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer }.Order(), batched.Order());
+        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer, JobKind.Herbalist }.Order(), batched.Order());
     }
 
     // ---------------------------------------------------------------
@@ -494,6 +494,9 @@ public sealed class BatchTradeTests
                 "Miller: FedFirst, OvensSupplied, EverySeatWithWork, AfterStone, famine works",
                 "Baker: None, EverySeatWithWork, AfterStone, famine works",
                 "Brewer: FedFirst, EverySeatWithWork, AfterStone, famine stands down",
+
+                // W6 piece 2 (D957): every seat all year, kept at the hut, never stood down — a need, not a comfort (Joe's call 8).
+                "Herbalist: None, EverySeatAllYear, AfterTools, famine works",
             },
             Config.BatchRows.Select(Rule));
     }
@@ -614,7 +617,8 @@ public sealed class BatchTradeTests
 
         Assert.Equal(At(JobKind.Smith) + 1, At(JobKind.Tailor));
         Assert.Equal(At(JobKind.Tailor) + 1, At(JobKind.Carpenter));
-        Assert.Equal(At(JobKind.Carpenter) + 1, At(JobKind.Quarrier));
+        Assert.Equal(At(JobKind.Carpenter) + 1, At(JobKind.Herbalist));  // W6 piece 2: the tools band's third row (D957)
+        Assert.Equal(At(JobKind.Herbalist) + 1, At(JobKind.Quarrier));
         Assert.Equal(At(JobKind.Miner) + 1, At(JobKind.Miller));
         Assert.Equal(At(JobKind.Miller) + 1, At(JobKind.Baker));
         Assert.Equal(At(JobKind.Baker) + 1, At(JobKind.Brewer));

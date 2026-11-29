@@ -1761,6 +1761,16 @@ public partial class Main
                 Number(card, 0, $"{place.Store[Goods.Ale]}", "ale in");
                 Number(card, 1, $"{place.EveningsThisSeason}", "evenings this season");
             }
+            else if (place.Kind == JobKind.Herbalist)
+            {
+                // ⭐ THE HERBALIST'S HUT (W6 piece 2, `health.md §6.3`): who keeps it and who they are with, the homes too far for a
+                // fever's crisis (call 11), the shelf — the sim's sentence, never the view's.
+                (bool working, string sentence) = world.SayTheHerbalistsHut(place);
+                Status(card, working, sentence);
+                Number(card, 0, $"{place.Store[Goods.Remedy]}", "remedies");
+                Number(card, 1, $"{place.Store[Goods.Herbs]}", "herbs");
+                Number(card, 2, $"{world.HomesTooFarFrom(place)}", "homes too far");
+            }
             else if (place.Kind == JobKind.Groundskeeper)
             {
                 // ⭐ THE CEMETERY (W4, `cemetery.md §5.3`): how many lie there and how many graves are free, who keeps it, who waits; the
@@ -2306,6 +2316,7 @@ public partial class Main
             HealthState.PlainDiet => "Plain diet",
             HealthState.RunDown => "Run down",
             HealthState.Sick => "Sick",
+            HealthState.Fever => "Fever",  // W6 piece 2 (call 12): its own word, the fevered face below
             _ => "Well",
         }, world.HealthNoteFor(villager) ?? $"{villager.Name} is well.");
 
@@ -2321,7 +2332,7 @@ public partial class Main
         {
             HealthState.PlainDiet => "plain-diet",
             HealthState.RunDown => "run-down",
-            HealthState.Sick => "sick",
+            HealthState.Sick or HealthState.Fever => "sick",
             _ => null,
         } : null);
 
@@ -2681,7 +2692,7 @@ public partial class Main
         {
             LibraryRecord record = library.Records[i];
             TechniqueRow row = world.TechniquesCatalog[record.TechniqueId];
-            records.Add((row.Name, ShelfLine(world, row, record)));
+            records.Add((row.Name, world.ShelfLine(row, record)));
         }
 
         WriteLibraryCard(card, library.Name, library.Shelves, records, library.ExtentWidth, library.ExtentHeight, library.Facing.Raw);
@@ -2695,19 +2706,6 @@ public partial class Main
         (bool lends, string borrowing) = world.SayTheLibrary(library);
         LettersLine(card, borrowing, amber: !lends && world.LettersEnabled);
         return true;
-    }
-
-    /// <summary>What a technique is worth, who worked it out and when — the shelf's second line (D397).</summary>
-    /// <remarks>
-    /// Joe: *"Tended patches — discovered by Amos in Year 58. +15% buff to X."* The benefit is the
-    /// row's own `yield_bonus_percent` on the skill's trade — nothing new is typed for the card;
-    /// the finder and the year are the record's (history, unhashed — D258).
-    /// </remarks>
-    private static string ShelfLine(SimWorld world, TechniqueRow row, LibraryRecord record)
-    {
-        string trade = row.Skill >= 0 && row.Skill < world.Config.Skills.Count ? world.Config.Skills[row.Skill].Name : "its trade";
-        string worth = $"+{row.YieldBonusPercent} % to {trade}";
-        return record.FoundBy.Length > 0 ? $"{worth} · {record.FoundBy}, Year {record.FoundInYear}" : worth;
     }
 
     /// <summary>The library card from plain facts — so the probe can pose a full one where none stands.</summary>
@@ -3589,14 +3587,14 @@ public partial class Main
         _schoolKnown = true;
         bool barley = _barleyKnown;
         _barleyKnown = true;
-        (bool brewery, bool tavern, bool cemetery) = (_breweryKnown, _tavernKnown, _cemeteryKnown);
-        (_breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true);
+        (bool brewery, bool tavern, bool cemetery, bool herbalist) = (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown);
+        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown) = (true, true, true, true);
         RefreshTheStrip();
         Ask("all learned", learned: true);
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) = (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         _schoolKnown = school;
         _barleyKnown = barley;
-        (_breweryKnown, _tavernKnown, _cemeteryKnown) = (brewery, tavern, cemetery);
+        (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown) = (brewery, tavern, cemetery, herbalist);
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);
