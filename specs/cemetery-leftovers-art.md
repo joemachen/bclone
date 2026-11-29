@@ -1,0 +1,94 @@
+# The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
+
+> **Status: ✍️ MOCKED (A352, 2026-11-29), ⏸️ JOE'S CALLS (§3); NOTHING BUILT.** Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
+> W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
+> small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
+> `icons_pick.jpg`, `seasons_pick.jpg`, `wear_pick.jpg`, `figures_pick.jpg`; the scratch beside them (`icons\`, `seasons\`, `figures\`).
+
+## 1. What is there today
+
+- **Icons:** the three cemeteries and the groundskeeper keep glyphs. The Professions table shows a grey square for the groundskeeper. The
+  Buildings list shows no icon at all for a small cemetery. All four names are on `Main.UiIconsProbe.ArtAwaited`.
+- **Seasons and snow:** the yard is the same flat green all year. In snow it is a green rectangle in a white valley. No building's roof
+  takes snow, and neither does a pasture's fenced ground.
+- **Wear:** worn is darker with a few tufts. Overgrown and wild look the same, because both use `CemeteryWild` and the tufts barely show.
+- **The groundskeeper:** `PersonPainter`'s default (beige, bare head, no tool). Carrying the dead draws the cloth at their side at 0.7.
+  The sim stands the digger on the cemetery's centre tile, not at the grave. The cloth stays at the digger's side through the whole dig
+  (`CarryingTheDead` holds until the burial ends), though the spec has the dead lying by the gate while the grave is dug (D909).
+- **Mourners** (`AtTheGrave`): the family stands as anyone stands, facing us.
+- **The Lore picture:** the Lore panel (D976–D979, `lore-panel.md`) is chips (a painted card and the name) and a band at the foot (name,
+  sentence, bar). No technique has a picture anywhere in it.
+
+## 2. The mock
+
+**The icons (`icons_pick.jpg`).** Painted by the Photoshop-by-script pipeline (`icons\p3_icons_cem.jsx`, `paint_mock.ps1`), owed versions with
+the gold medallion (`medal.py`), shown big, at 20 px and 30 px, and in his Ravenscar's Professions table and Buildings list.
+- ⭐ **B three pictures, as the three build cards paint them:** small — two round-topped stones and a wooden cross behind a hedge; cemetery —
+  the lychgate with stones either side; large — the lychgate with a yew under it, two rows of stones, a stone wall. At 20 px they still
+  read apart: no roof; a roof over hedge; a roof over grey stone.
+- **A one picture at three sizes:** the cemetery's drawing at 62 %, 81 %, 100 %. At 20 px the small is a speck.
+- **The groundskeeper:** a long diagonal spade, its haft and grip in the trade's colour (as the woodcutter's axe haft is his), a small
+  posy at its foot. The colour, each measured against all 21 trade colours: ⭐ **yew `#3d584a`** (the churchyard's tree; ≥ 22 from every
+  other), **dog-rose `#b07a86`** (≥ 25, soft and warm), **primrose `#c2ae5a`** (≥ 18, bright). The same colour dresses the figure.
+
+**The seasons and snow (`seasons_pick.jpg`).** Today's four seasons rendered (`ShowTheSeason`), then painted over:
+- spring — primroses and a daffodil at the stones, daisies; summer — as built, a few daisies; autumn — warmer grass, leaves drifted under
+  the hedge, russet tips on it; winter — duller, the hedge darker.
+- **Snow:** ⭐ **A as the land has it** — the ground white by the land's own lying amount, soft humps on the mounds with blue shadows, caps on
+  the stones, a trodden path up the worn line with side paths to the graves; thinning as the land thaws. **B only a frost** — still reads as
+  a hole in a white valley.
+
+**The wear (`wear_pick.jpg`).** Today's four levels (posed by setting the stamps back), then painted: sound — as built; worn — the stripes
+gone, dandelions; overgrown — long grass with seedheads, moss on the stones; wild ⭐ **A a meadow** (tall grass, wildflowers, the hedge
+shaggy, stones leaning a little) or **B brambles and ivy** up the stones, darker. Every stone still reads, in snow too.
+
+**The figures (`figures_pick.jpg`).** Painted by the game's own `PersonPainter` (a scratch copy and harness), big and at true size on
+the Ravenscar render. Keyed on the sim's own states:
+
+| State | The mock |
+|---|---|
+| the look (every state) | ⭐ **A** a calf-length gown in the trade colour, a dark felt hat, the spade; **B** a knee-length gown, leather apron, linen coif under a cap |
+| `FetchingTheDead`, `CarryingTheDead` | ⭐ **B** a small two-wheeled hand-bier, pulled out empty and back with the linen on it; **A** the linen held across both arms |
+| `Burying` | dig (drive, lift, toss on the heap) for the first 8 of its 12 days, then fill (scoop, tip back) — `action_ticks_remaining` reaches the view; the open grave and its heap drawn at the next free place |
+| `KeepingTheCemetery` | ⭐ **C** raking; A shears (2–3 px of blade: does not read); B kneeling to set flowers (taken for a mourner). No scythe, on purpose |
+| `WalkingToTheGrave`, `AtTheGrave` | ⭐ **B** standing still, hands clasped, head bowed, a little posy in the hands, and a posy drawn at the stone through the family's 30 days; **A** the same with no posy |
+
+Each motion measured where it is seen (trap 60), screen pixels changed at true size: dig drive→lift 380, lift→toss 543, fill 442, rake
+513, shears 59, carry A step 99, carry B step 163; the posy is a speck of colour (19).
+
+## 3. Joe's calls
+
+1. **The building icons:** ⭐ B three pictures, as the cards; or A one picture at three sizes.
+2. **The groundskeeper's colour** (icon and clothes): ⭐ yew; dog-rose; primrose.
+3. **The seasons** as mocked (spring flowers, summer daisies, autumn leaves, a duller winter): ⭐ yes; or green all year as today.
+4. **Snow:** ⭐ A as the land has it; or B a frost. The lychgate's little roof: ⭐ bare like every other roof in the village (the mock
+   showed it snowed); roofs in snow would be a question of its own, for every building.
+5. **The wear:** ⭐ as mocked, wild as A a meadow; or wild as B brambles and ivy.
+6. **The groundskeeper's look:** ⭐ A the gown and felt hat; or B the apron and cap.
+7. **Fetching and carrying the dead:** ⭐ B the hand-bier; or A in both arms.
+8. **Burying:** ⭐ dig then fill at the grave, the open grave and heap drawn there, and the dead set down by the gate while it is dug, as
+   W4's own spec says; or one digging pose for the whole of it.
+9. **Tending:** ⭐ C the rake; A shears; B kneeling with flowers.
+10. **The mourners:** ⭐ B with a posy, and a posy at the stone for the family's 30 days; or A hands clasped, no posy.
+11. **The Lore picture:** ⭐ drop it — the Lore panel has no picture for any technique, and one for the cemetery alone would stand out;
+    or a picture in the band at the foot for **every** technique (21 paintings, its own piece of work, and a systems file).
+12. **His OK for files outside the lane's table:** `VillageMap.Cemetery.cs` (the systems lane's, D912: the seasons, snow, wear, the open
+    grave and heap, the cloth by the gate, the posy, where the digger stands), `VillageMap.Yards.cs` (a season on `YardState`),
+    `PersonPainter.cs` (the look, the rake, the beats, the bier, clasped hands, bowed head, the posy), `VillageMap.People.cs` (the work
+    holds, the bier, the clasp, mourners turned to the stone), `VillageMap.Rhythm.cs` (the dig and rake phrases), `TradeGlyph.cs` (the
+    colour), and `Main.UiIconsProbe.cs` (the four names off `ArtAwaited` as their files land). Plus a new probe for the poses and the yard.
+
+## 4. For the build
+
+- **Icons:** 80 × 80 RGBA PNGs, mipmaps on, each with its `.import`: `textures/ui/icons/buildings/{small-cemetery,cemetery,large-cemetery}{,-owed}.png`
+  and `textures/ui/icons/trades/groundskeeper.png`. Rerun `icons\paint_mock.ps1 <set> all both`, pointed at the worktree. Each name off
+  `ArtAwaited` in the same commit as its file.
+- **The roof cache (CLAUDE.md: nothing derivable rebuilt per frame).** `CachedRoof` re-lays when its signature (which carries `YardState`)
+  changes. The season goes in `YardState` as a byte, from `SeasonOnScreen` so the title's season override follows: one re-lay a season.
+  **The snow must not** — `Lying` moves every frame during a fall. Its pieces are laid once into the cached roof as their own set (as the
+  lamps are) and drawn each frame at `TheSnowNow().Lying`: no re-lays, and the thaw fades evenly (the mock's thaw is patchy; the build's
+  will not be).
+- **The figures:** the digger drawn at the next free place, not the sim's centre tile; the cloth off the digger's side once `Burying`
+  begins, drawn by the gate; mourners turned to the stone (anyone standing still is painted facing us today); the bier drawn on the map
+  rather than in the figure's canvas, which is too narrow for a person's length; an elder mourning without the stick.
