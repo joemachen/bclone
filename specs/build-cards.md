@@ -110,6 +110,8 @@ D966's lesson: *put a sentence a player reads in the sim where a guard can read 
 ## 4. Edge cases and failure modes
 - **A long name** (*Woodcutter's hut*, *Small cemetery ★*): stepped down to fit; the probe fails a name that does not fit at the
   floor.
+- **Opening a flyout after a narrower one** (D973, Joe: *"it initially opens above and then corrects"*): the row is laid out at
+  its new width before the flyout is placed, so it stands in its place on its first frame; `flyouts:` reads that first frame.
 - **The flyout wraps** at a narrow window: two rows of cards, the info card still docked on the bar.
 - **A building in hand with no flyout**: the card docks over its category's button.
 - **The windows' column and the right column**: the info card must meet neither (`hud overlap:` holds with it open).

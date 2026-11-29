@@ -31,6 +31,9 @@ public partial class Main
     /// <summary>Whether a flyout is open — which one is <c>_tab</c> and <c>_filter</c> (a category's on Build).</summary>
     private bool _flyoutOpen;
 
+    /// <summary>The flyout and width its row was last laid out for (D973) — laid out again only when one changes.</summary>
+    private (BuildTab Tab, BuildCategory? Filter, float Width)? _flyoutLaidOutFor;
+
     /// <summary>The category buttons on the bar, in today's order.</summary>
     private readonly List<(BuildCategory Category, Button Button)> _categoryButtons = new();
 
@@ -276,6 +279,16 @@ public partial class Main
                 _stripRow.CustomMinimumSize = new Vector2(inside, 0f);
             }
 
+            // ⛔ LAID OUT AT ITS NEW WIDTH BEFORE IT IS PLACED (Joe, D973: *"there seems to be a jump/shift. like it initially
+            // opens above and then corrects"*). Left to the next layout pass, the row wrapped at the last flyout's width for one
+            // frame — Food's cards stacked three deep and the flyout stood ~500 px high on his Ravenscar, then dropped. Only
+            // when the flyout or its width changes, never every frame.
+            if (_flyoutLaidOutFor != (_tab, _filter, inside))
+            {
+                _flyoutLaidOutFor = (_tab, _filter, inside);
+                LayOutTheFlyoutRow();
+            }
+
             Rect2 fly = FlyoutRect(Size.X, Size.Y, TheFlyoutsButton());
             _flyout.OffsetLeft = fly.Position.X;
             _flyout.OffsetRight = fly.Position.X;
@@ -386,12 +399,19 @@ public partial class Main
         targets.Add((BuildTab.Harvest, null, _harvestButton));
         foreach ((BuildTab tab, BuildCategory? category, Button button) in targets)
         {
+            // ⭐ The first frame, as the game draws it (D973): placed by the bar's own pass, then compared with the row laid out
+            // by hand — a flyout drawn at the last one's wrap for a frame jumps, and this is the frame Joe saw.
             ToggleTheFlyout(tab, category);
             PlaceTheToolBar();
-            SettleForTheProbe();
+            Rect2 firstFrame = FlyoutRect(Size.X, Size.Y, button);
+            LayOutTheFlyoutRow();
             Rect2 fly = FlyoutRect(Size.X, Size.Y, button);
             Rect2 bar = ToolBarRect(Size.X, Size.Y);
             string name = category?.ToString() ?? tab.ToString();
+            if (!firstFrame.IsEqualApprox(fly))
+            {
+                faults.Add($"{name}'s flyout opens at {firstFrame} and then jumps to {fly}");
+            }
             int items = _stripRow.GetChildren().OfType<Control>().Count(c => c.Visible);
             // Other is posed shown with nothing in it (no modded building here): its count is not asked.
             if (!_flyoutOpen || !button.ButtonPressed || (items == 0 && category != BuildCategory.Other))
@@ -562,7 +582,7 @@ public partial class Main
             {
                 ToggleTheFlyout(tab, category);
                 PlaceTheToolBar();
-                SettleForTheProbe();
+                LayOutTheFlyoutRow();
                 Rect2 fly = FlyoutRect(w, h, button);
                 flyTallest = Mathf.Max(flyTallest, fly.Size.Y / _uiScale);
                 foreach ((string name, Rect2 rect) in rects)

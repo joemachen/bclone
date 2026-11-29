@@ -94,10 +94,11 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⚠️ <b>For the probe:</b> lay the flyout's wrapping row out now, at its width. A flow container's minimum height is the
-    /// one its last sort found, and a headless probe asks in the same frame — the flyout read 24 px tall, its cards unseen.
+    /// Lay the flyout's wrapping row out now, at its width. A flow container's minimum height is the one its last sort found —
+    /// at the last flyout's width — so a flyout placed before the next layout pass stood at the wrong height for a frame and
+    /// jumped (D973), and a headless probe asking in the same frame read it 24 px tall (D971).
     /// </summary>
-    private void SettleForTheProbe()
+    private void LayOutTheFlyoutRow()
     {
         _stripRow.Size = new Vector2(_stripRow.CustomMinimumSize.X, 0f);
         _stripRow.Notification((int)Container.NotificationSortChildren);
@@ -482,9 +483,7 @@ public partial class Main
         // Hovered — through the pointer's own signal, so the card's wiring is what is asked (a hover set by hand passed
         // with it cut): shown, beside the flyout, on the bar, inside the window.
         fishing.EmitSignal(Control.SignalName.MouseEntered);
-        SettleForTheProbe();
         PlaceTheToolBar();
-        SettleForTheProbe();
         Rect2 card = InfoCardRect(Size.X, Size.Y);
         Rect2 fly = FlyoutRect(Size.X, Size.Y, TheFlyoutsButton());
         Rect2 bar = ToolBarRect(Size.X, Size.Y);
