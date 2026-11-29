@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: 🔨 BEING BUILT ON `art` — the icons built (A354), the yard built (A355), the figures next; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: 🔨 BEING BUILT ON `art` — the icons built (A354), the yard built (A355), the figures built (A356) — ⏸️ Joe's play, then the merge at his word; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
@@ -117,3 +117,23 @@ Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the 
 - **The figures:** the digger drawn at the next free place, not the sim's centre tile; the cloth off the digger's side once `Burying`
   begins, drawn by the gate; mourners turned to the stone (anyone standing still is painted facing us today); the bier drawn on the map
   rather than in the figure's canvas, which is too narrow for a person's length; an elder mourning without the stick.
+  - ✅ **As built (A356)** — `PersonPainter.cs`, `VillageMap.People.cs`, `VillageMap.Rhythm.cs`, `VillageMap.Cemetery.cs`, at his OK, and the probe's
+    new `VillageMap.GroundskeeperProbe.cs`:
+    - **The look** (call 6 A): `LookOf(Groundskeeper)` — `GroundskeeperYew` to the calf, `Head.Felt`, the spade.
+    - **The hand-bier** (call 7 B): `BierOf(state, carrying)` — empty while `FetchingTheDead`, laden while carried, none once `Burying` begins;
+      `BierAt` lays it on the map half a tile behind the puller the way they last walked (`_bierHeadings`), a bed on two wheels, its shafts to
+      the hands, the linen along it (`DrawTheCloth` takes a direction now); drawn before the person, or after them walking away.
+    - **Burying** (call 8): `BurialOf` — the place by `NextPlaceOf` (`SimWorld.PlaceFor`'s rule, mirrored: it is internal to the sim) and the work's
+      length by `WorkTicksFor`, once a burial; `CemeteryStandOf` stands the digger in the grave, mirrored (`DiggerFacesLeft`) at a grave right of the yard's middle, the heap on the inward side (`HeapFrom`);
+      `GraveIsFilling` — the last `grave_fill_ticks` share; the dig's phrase (drive, lift with a clod, toss onto the heap) and the fill's
+      (drive, scoop, tip in at their feet) in `VillageMap.Rhythm.cs`; `DrawTheOpenGrave` — the hole, its rim, the heap growing as it is dug and going back,
+      the hole turning to fresh earth; the dead outside the lychgate (`ByTheGateLocal`, `LaidByTheGate`).
+    - **Tending** (call 9 C): `KeepingTheCemetery` is at work; the rake (`Tool.Rake`, swapped in for the spade at `RakeReach` / `RakePull`), stood on
+      the grass beside the worn line (`RakingLocal`) — the sim's tile is the door's, drawn at its step outside the hedge (`StoodByTheCemetery`).
+    - **The family** (call 10 B): `FigureHold.Mourn` at the grave (the hands clasped round the posy, the head bowed by `BowDrop`, no stick);
+      `FigureKey.Posy` on the way and there; stood side by side along the mound of their own one buried latest by their visit (`GraveMournedBy`,
+      `MournerLocal`, once a visit), turned to its stone (`FacingToward`); `DrawThePosies` — a posy at each stone through `grave_visit_days`, laid once a day.
+    - ⚠️ **Not done, outside his OK:** a click finds the digger and the family at the cemetery's centre, where the sim stands them
+      (`DrawnCentre`, `VillageMap.cs`); they snap to the grave rather than walk. The view mirrors `PlaceFor`; a public one on the sim would
+      end the mirror (the systems lane's, if wanted).
+    - **Probe `groundskeeper:`**, riding on `cemetery:`. Red-checked: 23 of 23 red. Seen on his Ravenscar: `figures_built.jpg`.

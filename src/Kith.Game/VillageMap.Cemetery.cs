@@ -566,14 +566,39 @@ public partial class VillageMap
             DrawTheCloth(ToScreen(dead.Position), 1f);
         }
 
-        // In a groundskeeper's arms: the same cloth, small, at their side.
+        // In a groundskeeper's keeping (A356): set down by the gate while the grave is dug, the grave open with its heap; on the bier
+        // the keeper pulls, drawn with them; with the painted people off, the same cloth, small, at their side as before.
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager keeper = world.Villagers[i];
-            if (keeper.Alive && keeper.CarryingTheDead != 0)
+            if (!keeper.Alive)
+            {
+                continue;
+            }
+
+            if (PaintsPeople && keeper.State == VillagerState.Burying)
+            {
+                DrawTheOpenGrave(world, keeper);
+            }
+
+            if (keeper.CarryingTheDead == 0)
+            {
+                continue;
+            }
+
+            if (LaidByTheGate(keeper.State, carrying: true))
+            {
+                DrawTheDeadByTheGate(world, keeper);
+            }
+            else if (!PaintsPeople)
             {
                 DrawTheCloth(DrawnCentre(keeper) + new Vector2(_pixelsPerTile * 0.18f, -_pixelsPerTile * 0.1f), 0.7f);
             }
+        }
+
+        if (PaintsPeople)
+        {
+            DrawThePosies(world);
         }
     }
 
@@ -584,10 +609,14 @@ public partial class VillageMap
     /// ⭐ The dead waiting, under plain linen (A287, `cemetery-art.md §2`; Joe: "All as recommended" — cozy, never grim): a person's
     /// length, rounded at both ends, a soft shadow, three soft folds.
     /// </summary>
-    private void DrawTheCloth(Vector2 at, float scale)
+    /// <remarks>A356: <paramref name="along"/> lays it along a bier or a gate; across the screen when not given, as before.</remarks>
+    private void DrawTheCloth(Vector2 at, float scale, Vector2? along = null)
     {
         float w = _pixelsPerTile * 0.55f * scale;
         float h = _pixelsPerTile * 0.22f * scale;
+        Vector2 u = along is Vector2 a0 && a0.LengthSquared() > 1e-8f ? a0.Normalized() : new Vector2(1f, 0f);
+        Vector2 v = new(-u.Y, u.X);
+        float turned = Mathf.Atan2(u.Y, u.X);
         Vector2[] Stadium(Vector2 c)
         {
             const int n = 10;
@@ -595,8 +624,8 @@ public partial class VillageMap
             for (int i = 0; i <= n; i++)
             {
                 float a = (Mathf.Pi / 2f) + (i * Mathf.Pi / n);
-                shape[i] = c + new Vector2((-w / 2f) + (h / 2f) + (Mathf.Cos(a) * h / 2f), Mathf.Sin(a) * h / 2f);
-                shape[n + 1 + i] = c + new Vector2((w / 2f) - (h / 2f) - (Mathf.Cos(a) * h / 2f), -Mathf.Sin(a) * h / 2f);
+                shape[i] = c + (u * ((-w / 2f) + (h / 2f) + (Mathf.Cos(a) * h / 2f))) + (v * (Mathf.Sin(a) * h / 2f));
+                shape[n + 1 + i] = c + (u * ((w / 2f) - (h / 2f) - (Mathf.Cos(a) * h / 2f))) + (v * (-Mathf.Sin(a) * h / 2f));
             }
 
             return shape;
@@ -607,7 +636,7 @@ public partial class VillageMap
         DrawColoredPolygon(cloth, AtNight(Shroud));
         foreach (float k in new[] { -0.25f, 0.05f, 0.3f })
         {
-            DrawArc(at + new Vector2(w * k, 0f), h * 0.42f, -0.9f, 0.9f, 6, AtNight(ShroudFold), Mathf.Max(1f, h * 0.08f), true);
+            DrawArc(at + (u * (w * k)), h * 0.42f, turned - 0.9f, turned + 0.9f, 6, AtNight(ShroudFold), Mathf.Max(1f, h * 0.08f), true);
         }
 
         var ring = new Vector2[cloth.Length + 1];
@@ -616,12 +645,483 @@ public partial class VillageMap
         DrawPolyline(ring, AtNight(Ink with { A = 0.7f }), 1f, antialiased: true);
     }
 
+    // ---------------------------------------------------------------------------------------------------------------------------
+    // ⭐ A356 — the groundskeeper and the mourners (`cemetery-leftovers-art.md` calls 7–10; Joe: "All as recommended", A353). The sim
+    // stands the digger and the family on the cemetery's own tile; the view stands them at the grave, turns the family to its stone,
+    // draws the open grave and its heap there, the dead set down by the gate while it is dug, the hand-bier the keeper pulls out empty
+    // and back laden, and a posy at each stone through the family's 30 days. All derived; each laid once per burial, visit or day.
+    // ---------------------------------------------------------------------------------------------------------------------------
+
+    /// <summary>A cemetery drawn edge to edge — the map's own share for it (VillageMap.cs, W4's 0.96).</summary>
+    internal const float CemeteryShare = 0.96f;
+
+    /// <summary>The mound's middle lies this far from the stone toward the gate (<see cref="Grave"/>'s).</summary>
+    internal const float GraveMiddleFromHead = 0.36f;
+
+    /// <summary>What the keeper's hand-bier carries (call 7 B): none, out empty to fetch, or the dead on it.</summary>
+    internal enum BierLoad
+    {
+        None,
+        Empty,
+        Laden,
+    }
+
+    private static readonly Color BierWood = new("#7a5634"), BierWheel = new("#5a4028"), BierHub = new("#a8885a"), GraveDark = new("#4a3424");
+
+    /// <summary>
+    /// ⭐ Pure (call 7 B): the bier out empty while fetching, laden with whoever is carried — set down by the gate once the grave is
+    /// begun (call 8: <see cref="LaidByTheGate"/>), so none while burying.
+    /// </summary>
+    internal static BierLoad BierOf(VillagerState state, bool carrying) => state switch
+    {
+        VillagerState.Burying => BierLoad.None,
+        VillagerState.FetchingTheDead => carrying ? BierLoad.Laden : BierLoad.Empty,
+        _ => carrying ? BierLoad.Laden : BierLoad.None,
+    };
+
+    /// <summary>⭐ Pure (call 8, W4's own D909): while the grave is dug the dead lie by the gate, not at the digger's side.</summary>
+    internal static bool LaidByTheGate(VillagerState state, bool carrying) => carrying && state == VillagerState.Burying;
+
+    /// <summary>
+    /// ⭐ Pure (call 8): the grave is filled, not dug, through its last share — <c>grave_fill_ticks</c> of <c>grave_dig_ticks</c> +
+    /// <c>grave_fill_ticks</c>, of however long the work takes this keeper (a master buries in half the time, W5).
+    /// </summary>
+    internal static bool GraveIsFilling(int remaining, int total, int dig, int fill) =>
+        total > 0 && dig + fill > 0 && (long)remaining * (dig + fill) <= (long)total * fill;
+
+    /// <summary>⭐ Pure (call 10 B): a posy lies at the stone from the burial through the family's visiting days.</summary>
+    internal static bool PosyLies(ulong now, ulong buriedAt, ulong window) => now >= buriedAt && now - buriedAt <= window;
+
+    /// <summary>
+    /// ⭐ Pure: the place somebody will be laid in — <c>SimWorld.PlaceFor</c>'s rule, which the view cannot call (internal to the sim):
+    /// next to the partner's grave, else next to one of the household's, else the lowest free place. <i>Next to</i> is the same row,
+    /// one either side, then the rows in front and behind. Null when full.
+    /// </summary>
+    internal static int? NextPlaceOf(IReadOnlyList<int> places, int width, int? partnerPlace, IEnumerable<int> kinPlaces)
+    {
+        width = Math.Max(1, width);
+        int? NextTo(int p)
+        {
+            foreach (int q in new[] { p + 1, p - 1, p + width, p - width })
+            {
+                bool sameRowOrColumn = Math.Abs(q - p) == width || q / width == p / width;
+                if (q >= 0 && q < places.Count && sameRowOrColumn && places[q] == 0)
+                {
+                    return q;
+                }
+            }
+
+            return null;
+        }
+
+        if (partnerPlace is int pp && NextTo(pp) is int byPartner)
+        {
+            return byPartner;
+        }
+
+        foreach (int k in kinPlaces)
+        {
+            if (NextTo(k) is int byKin)
+            {
+                return byKin;
+            }
+        }
+
+        for (int q = 0; q < places.Count; q++)
+        {
+            if (places[q] == 0)
+            {
+                return q;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ Pure: where a place's stone stands in the cemetery's own frame — <see cref="Cemetery"/>'s <c>HeadOf</c>, to the number (the
+    /// probe lays the yard and holds the two together).
+    /// </summary>
+    internal static Vector2 GraveHeadLocal(int place, float hw, float hd, int wide, int count)
+    {
+        wide = Math.Max(1, wide);
+        int rows = Math.Max(1, (count + wide - 1) / wide);
+        float cw = 2f * hw / wide;
+        float ch = 2f * hd / rows;
+        int row = place / wide, col = place % wide;
+        float aside = wide > 2 ? (col < wide / 2 ? -0.07f : 0.07f) * cw : 0f;
+        return new Vector2(-hw + ((col + 0.5f) * cw) + aside, hd - ((row + 0.5f) * ch) - (ch * 0.3f));
+    }
+
+    /// <summary>
+    /// ⭐ Pure (call 10 B): the way a mourner stands to face a stone — from the side when it lies more across than up or down, facing
+    /// us when it is in front of them (below on screen), walking-away's back when it is behind.
+    /// </summary>
+    internal static (FigurePose Pose, bool Flip) FacingToward(Vector2 feet, Vector2 stone)
+    {
+        Vector2 d = stone - feet;
+        if (Mathf.Abs(d.X) > Mathf.Abs(d.Y) * 0.8f)
+        {
+            return (FigurePose.Side, d.X < 0f);
+        }
+
+        return (d.Y >= 0f ? FigurePose.Front : FigurePose.Back, false);
+    }
+
+    /// <summary>The hand-bier's shape on screen (A356): its middle, the way it is pulled, the bed, the two wheels and their size, the shafts.</summary>
+    internal readonly record struct BierShape(Vector2 Centre, Vector2 Along, Vector2[] Bed, Vector2[] Wheels, float WheelR, Vector2[] Shafts);
+
+    /// <summary>
+    /// ⭐ Pure (call 7 B): the hand-bier on screen, trailing behind whoever pulls it along <paramref name="heading"/> — a wooden bed on
+    /// two wheels, its shafts up to the hands. In pixels; <paramref name="tall"/> is the person's height.
+    /// </summary>
+    internal static BierShape BierAt(Vector2 feet, float tall, Vector2 heading, float ppt)
+    {
+        Vector2 along = heading.LengthSquared() > 1e-8f ? heading.Normalized() : new Vector2(1f, 0f);
+        Vector2 across = new(-along.Y, along.X);
+        Vector2 centre = feet - (along * 0.52f * ppt) + new Vector2(0f, -0.12f * ppt);
+        float half = 0.3f * ppt, side = 0.12f * ppt;
+        Vector2[] bed =
+        {
+            centre + (along * half) + (across * side), centre + (along * half) - (across * side),
+            centre - (along * half) - (across * side), centre - (along * half) + (across * side),
+        };
+        Vector2 down = new(0f, 0.07f * ppt);
+        Vector2[] wheels = { centre + (across * 0.15f * ppt) + down, centre - (across * 0.15f * ppt) + down };
+        Vector2 hands = feet + new Vector2(0f, -0.42f * tall);
+        Vector2[] shafts =
+        {
+            centre + (along * half) + (across * 0.07f * ppt), hands + (across * 0.12f * tall),
+            centre + (along * half) - (across * 0.07f * ppt), hands - (across * 0.12f * tall),
+        };
+        return new BierShape(centre, along, bed, wheels, 0.085f * ppt, shafts);
+    }
+
+    /// <summary>Each keeper's last heading, so a bier stood still keeps the way it was pulled.</summary>
+    private readonly Dictionary<int, Vector2> _bierHeadings = new();
+
+    /// <summary>The bier a keeper pulls this frame, or null — its shape trailing behind them (the way they last walked).</summary>
+    private BierShape? BierFor(Villager keeper, BierLoad load, Vector2 feet, float tall, Vector2 heading)
+    {
+        if (load == BierLoad.None)
+        {
+            return null;
+        }
+
+        if (heading.LengthSquared() > 1e-8f)
+        {
+            _bierHeadings[keeper.Id] = heading;
+        }
+
+        return BierAt(feet, tall, _bierHeadings.TryGetValue(keeper.Id, out Vector2 was) ? was : new Vector2(1f, 0f), _pixelsPerTile);
+    }
+
+    /// <summary>The hand-bier drawn: wheels, the bed and its shafts, the dead on it under linen when laden.</summary>
+    private void DrawTheBier(BierShape b, bool laden)
+    {
+        Color ink = AtNight(Ink with { A = 0.85f });
+        foreach (Vector2 w in b.Wheels)
+        {
+            DrawCircle(w, b.WheelR, AtNight(BierWheel));
+            DrawArc(w, b.WheelR, 0f, Mathf.Tau, 14, ink, 1f, true);
+            DrawCircle(w, b.WheelR * 0.35f, AtNight(BierHub));
+        }
+
+        DrawColoredPolygon(b.Bed, AtNight(BierWood));
+        DrawPolyline(new[] { b.Bed[0], b.Bed[1], b.Bed[2], b.Bed[3], b.Bed[0] }, ink, 1f, true);
+        float shaft = Mathf.Max(1f, _pixelsPerTile * 0.03f);
+        DrawLine(b.Shafts[0], b.Shafts[1], AtNight(BierWood.Darkened(0.1f)), shaft, true);
+        DrawLine(b.Shafts[2], b.Shafts[3], AtNight(BierWood.Darkened(0.1f)), shaft, true);
+        if (laden)
+        {
+            DrawTheCloth(b.Centre + new Vector2(0f, -0.04f * _pixelsPerTile), 0.85f, b.Along);
+        }
+    }
+
+    /// <summary>A cemetery's own frame on screen, and its halves in tiles — as the map lays its yard.</summary>
+    private (RoofFrame Frame, float Hw, float Hd) CemeteryFrameOf(Workplace cemetery) =>
+        (new RoofFrame(ToScreen(cemetery.Position), cemetery.Facing.Raw, _pixelsPerTile), cemetery.ExtentWidth * CemeteryShare / 2f, cemetery.ExtentHeight * CemeteryShare / 2f);
+
+    /// <summary>A place's stone and the middle of its mound, on screen.</summary>
+    private (Vector2 Head, Vector2 Middle, RoofFrame Frame, Vector2 HeadLocal) GraveOnScreen(Workplace cemetery, int place, int count)
+    {
+        (RoofFrame frame, float hw, float hd) = CemeteryFrameOf(cemetery);
+        Vector2 head = GraveHeadLocal(place, hw, hd, cemetery.ExtentWidth, count);
+        return (frame.At(head), frame.At(head + new Vector2(0f, GraveMiddleFromHead)), frame, head);
+    }
+
+    /// <summary>A burial under way: the place the grave is dug in and how long this keeper's work takes — laid once a burial.</summary>
+    private readonly Dictionary<int, (long Key, int Place, int Total)> _burials = new();
+
+    private (Workplace Cemetery, int Place, int Total)? BurialOf(SimWorld world, Villager keeper)
+    {
+        if (keeper.State != VillagerState.Burying || keeper.CarryingTheDead == 0 || world.FindWorkplace(keeper.WorkplaceId) is not { Kind: JobKind.Groundskeeper } cemetery)
+        {
+            return null;
+        }
+
+        long key = ((long)keeper.CarryingTheDead << 32) ^ world.GraveGeneration;
+        if (!_burials.TryGetValue(keeper.Id, out (long Key, int Place, int Total) held) || held.Key != key)
+        {
+            int place = -1;
+            if (world.FindVillager(keeper.CarryingTheDead) is Villager dead)
+            {
+                int? partner = dead.PartnerId != 0 && world.FindVillager(dead.PartnerId) is { BuriedAtTick: not null } p && p.GraveAt == cemetery.Id ? p.GravePlace : null;
+                var kin = new List<int>();
+                foreach (Villager k in world.Villagers)
+                {
+                    if (k.Id != dead.Id && k.HouseholdId == dead.HouseholdId && k.GraveAt == cemetery.Id && k.BuriedAtTick is not null)
+                    {
+                        kin.Add(k.GravePlace);
+                    }
+                }
+
+                place = NextPlaceOf(world.GravesLaidIn(cemetery), cemetery.ExtentWidth, partner, kin) ?? -1;
+            }
+
+            int total = world.WorkTicksFor(keeper, JobKind.Groundskeeper, world.Config.GraveDigTicks + world.Config.GraveFillTicks);
+            held = (key, place, total);
+            _burials[keeper.Id] = held;
+        }
+
+        return held.Place < 0 ? null : (cemetery, held.Place, held.Total);
+    }
+
+    /// <summary>Whether this keeper's grave is being filled now (call 8) — false for anyone not burying.</summary>
+    private bool GraveFillingFor(SimWorld world, Villager keeper) =>
+        BurialOf(world, keeper) is (_, _, int total) && GraveIsFilling(keeper.ActionTicksRemaining, total, world.Config.GraveDigTicks, world.Config.GraveFillTicks);
+
+    /// <summary>
+    /// The grave a mourner stands at — of their own (household or partner), the latest buried by their visit — and their slot beside
+    /// it among the family already there (by id): laid once a visit.
+    /// </summary>
+    private readonly Dictionary<int, (long Key, int Cemetery, int Place, int Slot)> _mourned = new();
+
+    private (Workplace Cemetery, int Place, int Slot)? GraveMournedBy(SimWorld world, Villager person)
+    {
+        if (person.State != VillagerState.AtTheGrave)
+        {
+            return null;
+        }
+
+        long key = ((long)(person.LastGraveVisitTick ?? 0UL) << 20) ^ world.GraveGeneration;
+        if (!_mourned.TryGetValue(person.Id, out (long Key, int Cemetery, int Place, int Slot) held) || held.Key != key)
+        {
+            ulong by = person.LastGraveVisitTick ?? world.Tick;
+            Villager? best = null;
+            foreach (Villager buried in world.Villagers)
+            {
+                if (buried.Id != person.Id && buried.BuriedAtTick is ulong at && at <= by && buried.GraveAt != 0
+                    && (buried.HouseholdId == person.HouseholdId || buried.PartnerId == person.Id)
+                    && (best is null || at > best.BuriedAtTick))
+                {
+                    best = buried;
+                }
+            }
+
+            int slot = 0;
+            if (best is not null)
+            {
+                foreach (Villager other in world.Villagers)
+                {
+                    bool same = other.Id < person.Id && other.Alive && other.State == VillagerState.AtTheGrave && other.HouseholdId == person.HouseholdId;
+                    slot += same ? 1 : 0;
+                }
+            }
+
+            held = (key, best?.GraveAt ?? 0, best?.GravePlace ?? -1, slot);
+            _mourned[person.Id] = held;
+        }
+
+        return held.Place >= 0 && world.FindWorkplace(held.Cemetery) is { Kind: JobKind.Groundskeeper } cemetery ? (cemetery, held.Place, held.Slot) : null;
+    }
+
+    /// <summary>
+    /// Where the cemetery stands a person, on screen, when the sim stands them on its centre tile: the digger beside the open grave
+    /// (the heap on the other side), a mourner beside their own one's mound — and the stone they face. Null for anyone else.
+    /// </summary>
+    private (Vector2 Feet, Vector2? Stone)? CemeteryStandOf(SimWorld world, Villager v)
+    {
+        if (BurialOf(world, v) is (Workplace c, int place, _))
+        {
+            (_, Vector2 middle, _, _) = GraveOnScreen(c, place, world.GravesLaidIn(c).Count);
+            return (middle + (DiggerFromGrave * _pixelsPerTile), null);
+        }
+
+        if (GraveMournedBy(world, v) is (Workplace kin, int at, int slot))
+        {
+            (Vector2 head, _, RoofFrame frame, Vector2 local) = GraveOnScreen(kin, at, world.GravesLaidIn(kin).Count);
+            return (frame.At(local + MournerLocal(local, slot)), head);
+        }
+
+        // ⭐ Keeping it: on the grass beside the worn line. The sim stands them on the cemetery's own tile, which is its door's, and
+        // the view draws anyone on a door's tile at its step — outside the hedge (A356, found).
+        if (v.State == VillagerState.KeepingTheCemetery && world.FindWorkplace(v.WorkplaceId) is { Kind: JobKind.Groundskeeper } kept && v.Tile == kept.Tile)
+        {
+            (RoofFrame frame, _, _) = CemeteryFrameOf(kept);
+            return (frame.At(RakingLocal), null);
+        }
+
+        return null;
+    }
+
+    /// <summary>Pure: the states the cemetery stands a person in itself — digging at the grave, at their own one's grave, keeping it.</summary>
+    internal static bool StoodByTheCemetery(VillagerState state) =>
+        state is VillagerState.Burying or VillagerState.AtTheGrave or VillagerState.KeepingTheCemetery;
+
+    /// <summary>Where the keeper rakes, in the cemetery's frame: on the grass a little to the side of the worn line, clear of the graves.</summary>
+    internal static readonly Vector2 RakingLocal = new(0.3f, 0.2f);
+
+    /// <summary>
+    /// ⭐ Pure: where a mourner stands from the stone, in the cemetery's frame, by their slot among the family there — beside the mound
+    /// on the yard's inner side (away from the hedge), one after another along it, a second row beyond.
+    /// </summary>
+    internal static Vector2 MournerLocal(Vector2 head, int slot)
+    {
+        float inward = head.X > 0f ? -1f : 1f;
+        float[] along = { 0f, -0.24f, 0.24f, -0.48f };
+        int k = Math.Max(0, slot);
+        return new Vector2(inward * MournerFromGrave * (1f + (k / 4 * 0.6f)), GraveMiddleFromHead + along[k % 4]);
+    }
+
+    /// <summary>
+    /// The digger stands this far from the grave's middle (screen tiles): in it, facing us — at the yard's edge a digger beside the
+    /// grave stood in the hedge; the heap to their right, where the spade tosses the earth (`PersonPainter.EarthOf`), and the fill
+    /// tipped back at their feet.
+    /// </summary>
+    internal static readonly Vector2 DiggerFromGrave = new(0f, 0.04f), HeapFromGrave = new(0.40f, -0.04f);
+
+    /// <summary>
+    /// ⭐ Pure: whether the digger works mirrored, the spade in the left hand — a grave right of the yard's middle tosses its earth to
+    /// the left, inward, so the heap is never on the hedge.
+    /// </summary>
+    internal static bool DiggerFacesLeft(Vector2 graveMiddle, Vector2 yardMiddle) => graveMiddle.X > yardMiddle.X;
+
+    /// <summary>Pure: where the heap is from the grave's middle (screen tiles) — to the right, or to the left for a mirrored digger.</summary>
+    internal static Vector2 HeapFrom(bool facesLeft) => facesLeft ? new Vector2(-HeapFromGrave.X, HeapFromGrave.Y) : HeapFromGrave;
+
+    /// <summary>Whether this keeper digs mirrored (<see cref="DiggerFacesLeft"/>); false for anyone not burying.</summary>
+    private bool DiggerMirrored(SimWorld world, Villager keeper)
+    {
+        if (BurialOf(world, keeper) is not (Workplace c, int place, _))
+        {
+            return false;
+        }
+
+        (_, Vector2 middle, _, _) = GraveOnScreen(c, place, world.GravesLaidIn(c).Count);
+        return DiggerFacesLeft(middle, ToScreen(c.Position));
+    }
+
+    /// <summary>A mourner stands this far to the side of the mound, in the cemetery's frame.</summary>
+    internal const float MournerFromGrave = 0.32f;
+
+    /// <summary>The open grave and its heap (call 8): the heap grows as it is dug and goes back as it is filled, the hole turning to fresh earth.</summary>
+    private void DrawTheOpenGrave(SimWorld world, Villager keeper)
+    {
+        if (BurialOf(world, keeper) is not (Workplace c, int place, int total))
+        {
+            return;
+        }
+
+        (_, Vector2 middle, RoofFrame frame, Vector2 local) = GraveOnScreen(c, place, world.GravesLaidIn(c).Count);
+        int dig = world.Config.GraveDigTicks, fill = world.Config.GraveFillTicks;
+        float done = Mathf.Clamp((total - (keeper.ActionTicksRemaining - (float)_alpha)) / Mathf.Max(1, total), 0f, 1f);
+        float digShare = dig + fill > 0 ? (float)dig / (dig + fill) : 1f;
+        float filled = done <= digShare ? 0f : (done - digShare) / Mathf.Max(0.01f, 1f - digShare);
+        float heap = done <= digShare ? 0.45f + (0.55f * done / Mathf.Max(0.01f, digShare)) : 1f - (0.65f * filled);
+
+        Vector2[] Mound(float rx, float ry)
+        {
+            var points = new Vector2[16];
+            for (int i = 0; i < points.Length; i++)
+            {
+                float a = i * Mathf.Tau / points.Length;
+                points[i] = frame.At(local + new Vector2(0f, GraveMiddleFromHead) + new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry));
+            }
+
+            return points;
+        }
+
+        Vector2[] rim = Mound(0.13f, 0.31f);
+        DrawColoredPolygon(rim, AtNight(FreshEarth));
+        DrawColoredPolygon(Mound(0.1f, 0.27f), AtNight(GraveDark with { A = 1f - filled }));
+        DrawPolyline(rim.Append(rim[0]).ToArray(), AtNight(Ink with { A = 0.7f }), 1f, true);
+
+        Vector2 h = middle + (HeapFrom(DiggerFacesLeft(middle, ToScreen(c.Position))) * _pixelsPerTile);
+        float hr = 0.17f * _pixelsPerTile * heap;
+        DrawSetTransform(h, 0f, new Vector2(1f, 0.62f));
+        DrawCircle(Vector2.Zero, hr, AtNight(FreshEarth));
+        DrawCircle(new Vector2(-hr * 0.25f, -hr * 0.3f), hr * 0.5f, AtNight(FreshEarthLight));
+        DrawArc(Vector2.Zero, hr, 0f, Mathf.Tau, 18, AtNight(Ink with { A = 0.7f }), 1f, true);
+        DrawSetTransformMatrix(Transform2D.Identity);
+    }
+
+    /// <summary>The graves with a posy at the stone: buried within the family's visiting days — laid once a day.</summary>
+    private (long Key, List<(int Cemetery, int Place)> Graves) _posies = (-1, new());
+
+    /// <summary>A posy at each stone through the family's 30 days (call 10 B): three flowers on a green stem at its foot.</summary>
+    private void DrawThePosies(SimWorld world)
+    {
+        ulong perDay = (ulong)Math.Max(1, world.Config.TicksPerDay);
+        long key = ((long)world.GraveGeneration << 32) ^ (long)(world.Tick / perDay);
+        if (_posies.Key != key)
+        {
+            ulong window = (ulong)world.Config.GraveVisitDays * perDay;
+            var graves = new List<(int, int)>();
+            foreach (Villager buried in world.Villagers)
+            {
+                if (buried.BuriedAtTick is ulong at && buried.GraveAt != 0 && PosyLies(world.Tick, at, window))
+                {
+                    graves.Add((buried.GraveAt, buried.GravePlace));
+                }
+            }
+
+            _posies = (key, graves);
+        }
+
+        float r = Mathf.Max(1.2f, _pixelsPerTile * 0.035f);
+        foreach ((int id, int place) in _posies.Graves)
+        {
+            if (world.FindWorkplace(id) is not { Kind: JobKind.Groundskeeper } c)
+            {
+                continue;
+            }
+
+            (RoofFrame frame, float hw, float hd) = CemeteryFrameOf(c);
+            Vector2 at = frame.At(GraveHeadLocal(place, hw, hd, c.ExtentWidth, world.GravesLaidIn(c).Count) + new Vector2(0f, 0.1f)) + new Vector2(0f, 0.06f * _pixelsPerTile);
+            DrawLine(at + new Vector2(-r * 1.6f, r * 0.6f), at + new Vector2(r * 1.6f, -r * 0.2f), AtNight(ToColour(PersonPainter.PosyLeaf)), Mathf.Max(1f, r * 0.6f), true);
+            DrawCircle(at + new Vector2(-r * 1.2f, -r * 0.3f), r, AtNight(ToColour(PersonPainter.PosyPrimrose)));
+            DrawCircle(at + new Vector2(r * 0.2f, -r * 1.1f), r, AtNight(ToColour(PersonPainter.PosyRose)));
+            DrawCircle(at + new Vector2(r * 1.3f, -r * 0.1f), r, AtNight(ToColour(PersonPainter.PosyDaisy)));
+        }
+    }
+
+    private static Color ToColour(PersonPainter.Rgb c) => Color.Color8(c.R, c.G, c.B);
+
+    /// <summary>The cloth by the gate (call 8): just outside the lychgate, lying along it, while the grave is dug.</summary>
+    private void DrawTheDeadByTheGate(SimWorld world, Villager keeper)
+    {
+        if (world.FindWorkplace(keeper.WorkplaceId) is not { Kind: JobKind.Groundskeeper } c)
+        {
+            return;
+        }
+
+        (RoofFrame frame, _, float hd) = CemeteryFrameOf(c);
+        DrawTheCloth(frame.At(ByTheGateLocal(hd)), 1f, frame.Turn(new Vector2(1f, 0f)));
+    }
+
+    /// <summary>Where the dead are set down by the gate, in the cemetery's frame: just outside the lychgate, on the way in.</summary>
+    internal static Vector2 ByTheGateLocal(float hd) => new(0f, hd + 0.3f);
+
+    /// <summary>The probe's <c>cemetery:</c> line, and riding on it <c>groundskeeper:</c> (A356, trap 73).</summary>
+    internal string TheCemeteryHolds() => TheYardHolds() + "\n" + TheGroundskeeperHolds();
+
     /// <summary>
     /// ⭐ The probe's <c>cemetery:</c> line (W4 step 7, D912) — the view has no tests (D11), so the drawing is posed here: a cemetery is
     /// ground and graves and no roof; a stone a grave, a mound before the first year's; tufts only as it wears; the card's words a
     /// cemetery's, never the builders'.
     /// </summary>
-    internal string TheCemeteryHolds()
+    private string TheYardHolds()
     {
         try
         {
