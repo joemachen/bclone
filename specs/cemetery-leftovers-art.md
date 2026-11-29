@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: ✅ BUILT (A354–A356), played and merged into `main` at Joe's word (A357, *"Played it, merge"*, `17ac455c`); pushed at his word (A358, *"Push main"*); 🔨 the lychgate moved to the door's wall (A359, *"Move the lychgate"*, §5), unmerged; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: ✅ BUILT (A354–A356), played and merged into `main` at Joe's word (A357, *"Played it, merge"*, `17ac455c`); pushed at his word (A358, *"Push main"*); 🔨 the lychgate moved to the door's wall (A359, *"Move the lychgate"*, §5), ✅ played and approved by Joe (*"both are approved"*, typed in the coordinator's session and relayed), unmerged until his merge word; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
@@ -138,7 +138,7 @@ Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the 
       end the mirror (the systems lane's, if wanted).
     - **Probe `groundskeeper:`**, riding on `cemetery:`. Red-checked: 23 of 23 red. Seen on his Ravenscar: `figures_built.jpg`.
 
-## 5. The lychgate on the door's wall (A359, unmerged)
+## 5. The lychgate on the door's wall (A359, played and approved, unmerged)
 
 Joe, after his play and the merge: the keeper took the dead in round the back — the sim's door opened through the cemetery's front, and
 the lychgate (A287) stood on its back wall. Asked which moves, he typed *"Move the lychgate"*. **The sim is untouched.**
