@@ -2692,7 +2692,7 @@ public partial class Main
         {
             LibraryRecord record = library.Records[i];
             TechniqueRow row = world.TechniquesCatalog[record.TechniqueId];
-            records.Add((row.Name, ShelfLine(world, row, record)));
+            records.Add((row.Name, world.ShelfLine(row, record)));
         }
 
         WriteLibraryCard(card, library.Name, library.Shelves, records, library.ExtentWidth, library.ExtentHeight, library.Facing.Raw);
@@ -2706,19 +2706,6 @@ public partial class Main
         (bool lends, string borrowing) = world.SayTheLibrary(library);
         LettersLine(card, borrowing, amber: !lends && world.LettersEnabled);
         return true;
-    }
-
-    /// <summary>What a technique is worth, who worked it out and when — the shelf's second line (D397).</summary>
-    /// <remarks>
-    /// Joe: *"Tended patches — discovered by Amos in Year 58. +15% buff to X."* The benefit is the
-    /// row's own `yield_bonus_percent` on the skill's trade — nothing new is typed for the card;
-    /// the finder and the year are the record's (history, unhashed — D258).
-    /// </remarks>
-    private static string ShelfLine(SimWorld world, TechniqueRow row, LibraryRecord record)
-    {
-        string trade = row.Skill >= 0 && row.Skill < world.Config.Skills.Count ? world.Config.Skills[row.Skill].Name : "its trade";
-        string worth = $"+{row.YieldBonusPercent} % to {trade}";
-        return record.FoundBy.Length > 0 ? $"{worth} · {record.FoundBy}, Year {record.FoundInYear}" : worth;
     }
 
     /// <summary>The library card from plain facts — so the probe can pose a full one where none stands.</summary>

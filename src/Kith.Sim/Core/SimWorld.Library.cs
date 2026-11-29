@@ -12,6 +12,47 @@ namespace Kith.Sim.Core;
 public sealed partial class SimWorld
 {
     /// <summary>
+    /// A library shelf's second line (D397): what the technique is worth to its own trade, who worked it out and when —
+    /// <i>"+15 % to hunting · Agward, Year 27"</i>. The trade is the skill the row names, found by id (D966).
+    /// </summary>
+    /// <remarks>
+    /// Joe: <i>"Tended patches — discovered by Amos in Year 58. +15% buff to X."</i> The benefit is the row's own
+    /// <c>yield_bonus_percent</c>; the finder and the year are the record's (history, unhashed — D258). Here rather than on the
+    /// card so a guard can read it: the card's own copy looked the skill up by place and named the trade next door (D966).
+    /// </remarks>
+    public string ShelfLine(TechniqueRow row, LibraryRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        string trade = Config.SkillWithId(row.Skill)?.Name ?? "its trade";
+
+        // ⭐ AND WHAT IT IS WORTH, WHATEVER IT GIVES (D966): a yield bonus is "+15 % to hunting"; the techniques whose gift is
+        // not yield read "+0 %" until D966 — tempering's tools, the standing crop, the old remedies — so each says its own.
+        var gifts = new List<string>();
+        if (row.YieldBonusPercent != 0)
+        {
+            gifts.Add($"+{row.YieldBonusPercent} % to {trade}");
+        }
+
+        if (row.ToolUsesBonusPercent != 0)
+        {
+            gifts.Add($"{trade} — tools last {row.ToolUsesBonusPercent} % longer");
+        }
+
+        if (row.StandsIntoWinterDays != 0)
+        {
+            gifts.Add($"{trade} — a crop stands {row.StandsIntoWinterDays} days into winter");
+        }
+
+        if (row.TendedDaysLeftPercent != 0)
+        {
+            gifts.Add($"{trade} — a tended fever keeps {row.TendedDaysLeftPercent} % of its days left");
+        }
+
+        string worth = gifts.Count == 0 ? trade : string.Join("; ", gifts);
+        return record.FoundBy.Length > 0 ? $"{worth} · {record.FoundBy}, Year {record.FoundInYear}" : worth;
+    }
+
+    /// <summary>
     /// ⭐ The letters switch (Joe's addition 2, D865) — the Nomads switch's shape: on, households near a library write to kin;
     /// off, nobody fetches paper and no kin come. The village's own, started from <c>letters_enabled</c>, saved, hashed only
     /// when off; a toggle on every library's card.

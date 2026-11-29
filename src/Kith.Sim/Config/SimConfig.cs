@@ -8326,6 +8326,24 @@ public sealed record SimConfig
         return rows;
     }
 
+    /// <summary>
+    /// The skill with this <see cref="SkillRow.Id"/>, or null — <b>by id, never by place</b> (D966). Ids start at 1 and the list
+    /// at 0, so <c>Skills[id]</c> is the next skill along: the library card read <i>"Tracking +15 % to smithing"</i> (Joe,
+    /// 2026-11-28), every technique one trade off, while the sim (matching by id) gave the bonus to the right trade.
+    /// </summary>
+    public SkillRow? SkillWithId(int id)
+    {
+        for (int i = 0; i < Skills.Count; i++)
+        {
+            if (Skills[i].Id == id)
+            {
+                return Skills[i];
+            }
+        }
+
+        return null;
+    }
+
     private SkillRow? SkillNamed(string name)
     {
         for (int i = 0; i < Skills.Count; i++)

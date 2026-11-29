@@ -1119,4 +1119,38 @@ public sealed class TechniqueTests
 
         throw new System.InvalidOperationException("No living villager to make a master of.");
     }
+
+    /// <summary>
+    /// ⭐ D966 — the library's shelf line names the technique's OWN trade, the skill whose id the row names. Joe: <i>"why does it
+    /// show +15% to smithing for a hunter technique?"</i> — the card looked the skill up by its place in the list, and ids start
+    /// at 1 where places start at 0, so every shelf named the trade next door. Every technique, and Joe's by name.
+    /// </summary>
+    [Fact]
+    public void AShelfLineNamesTheTechniquesOwnTrade()
+    {
+        SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), new InMemoryLogSink()).World;
+        SimConfig config = world.Config;
+        Assert.Contains(Enumerable.Range(0, config.Skills.Count), i => config.Skills[i].Id != i); // the premise: ids are not places
+
+        foreach (TechniqueRow row in config.Techniques)
+        {
+            string line = world.ShelfLine(row, new LibraryRecord(row.Id, "Agward", 27));
+            string trade = config.Skills.Single(s => s.Id == row.Skill).Name;
+            _output.WriteLine($"{row.Name}: {line}");
+            Assert.Contains(trade, line);
+            Assert.EndsWith(" · Agward, Year 27", line);
+            Assert.DoesNotContain("+0 %", line); // a technique whose gift is not yield says its own (below)
+        }
+
+        Assert.Equal("+15 % to hunting", Line("tracking"));
+        Assert.Equal("smithing — tools last 25 % longer", Line("tempering"));
+        Assert.Equal("farming — a crop stands 5 days into winter", Line("standing into winter"));
+        Assert.Equal("herbalism — a tended fever keeps 25 % of its days left", Line("the old remedies"));
+
+        string Line(string name)
+        {
+            TechniqueRow row = config.Techniques.Single(t => t.Name == name);
+            return world.ShelfLine(row, new LibraryRecord(row.Id, string.Empty, 0));
+        }
+    }
 }
