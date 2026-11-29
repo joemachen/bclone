@@ -184,6 +184,9 @@ public sealed class ZzInfirmary
             + $"inf {(infirmary is null ? "-" : "yes")} bedsmost {bedsMost} beddays {inBedDays} hired {world.Workplaces.Where(w => w.Kind == JobKind.Herbalist).Sum(w => w.WorkerIds.Count)}");
     }
 
+    /// <summary>The placement below, for ZzUnlocks (D986).</summary>
+    internal static Workplace? RaiseAHutAmongTheHomesFor(SimWorld world, BuildingKind kind) => RaiseAHutAmongTheHomes(world, kind);
+
     /// <summary>ZzFeverReal's placement (D959): the woodiest buildable tile within 12 tiles' walk of the homes' medoid.</summary>
     private static Workplace? RaiseAHutAmongTheHomes(SimWorld world, BuildingKind kind)
     {
