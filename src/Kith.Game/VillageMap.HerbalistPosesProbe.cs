@@ -115,6 +115,23 @@ public partial class VillageMap
             float lean = Centroid(reached, hood).X - Centroid(held, hood).X;
             Want(lean > 3f, $"reached down, the hood leans {lean:0.0} px into the cut (§6.2 A stooped: want > 3)");
 
+            // A348: the arms hang from the leaned shoulders, the cut within an arm's length of them, the head over them.
+            float top = PersonPainter.GownTop(PersonPainter.SickleStoop);
+            Want(Mathf.Abs(PersonPainter.Shoulder(-1f, top, PersonPainter.SickleStoop).X - (-0.15f + PersonPainter.SickleStoop)) < 0.001f,
+                "the shoulders do not lean with the body (A348: the left arm a pole beside it)");
+            (float sx, float sy) = PersonPainter.Shoulder(1f, top, PersonPainter.SickleStoop);
+            float reach = 0f;
+            foreach (int b in new[] { 1, 2 })
+            {
+                (float hx, float hy) = PersonPainter.WorkHand(JobKind.Herbalist, b);
+                reach = Mathf.Max(reach, Mathf.Sqrt(((hx - sx) * (hx - sx)) + ((hy - sy) * (hy - sy))));
+            }
+
+            Want(reach <= 0.31f, $"the cut's hand is {reach:0.00} from the shoulder (an arm hangs 0.27: want 0.31 or less, A348)");
+            float forward = PersonPainter.HeadForward(PersonPainter.SickleStoop, elder: false) - PersonPainter.SickleStoop;
+            Want(forward >= 0f && forward <= 0.03f, $"the head sits {forward:0.00} past the leaned shoulders (want 0–0.03, A348)");
+            Want(Mathf.Abs(PersonPainter.HeadForward(0.05f, elder: true) - 0.08f) < 0.001f, "the elder's head no longer pokes forward (A93)");
+
             PaintedFigure carrying = PersonPainter.Paint(toTheSick);
             PaintedFigure away = PersonPainter.Paint(toTheSick with { Pose = FigurePose.Back });
             PaintedFigure housemate = PersonPainter.Paint(home);
@@ -148,7 +165,7 @@ public partial class VillageMap
             Want(RemedyJarPixels < SickFacePixels && RemedyJarPixels >= 16f, $"the jar is {RemedyJarPixels} px (want under the face's {SickFacePixels}, 16 or more)");
 
             return faults.Count == 0
-                ? $"[widths] herbalist's poses: ✅ the plum hood ({hoodPx} px), the sickle and the trug out to the herbs and at them; the cut reached down {y1 - y0:0} px and drawn back, stooped {lean:0} px, in the forager's phrase; the remedy jar in both hands ({jarPx} px), hidden from behind, a housemate's too; the herbs a green bunch; the bedside housed by the patient's house; the hut's errands in at its door; the jar beside a tended face (A345)"
+                ? $"[widths] herbalist's poses: ✅ the plum hood ({hoodPx} px), the sickle and the trug out to the herbs and at them; the cut reached down {y1 - y0:0} px and drawn back, stooped {lean:0} px, in the forager's phrase, the arms from the leaned shoulders (the hand {reach:0.00} from them) and the head over them; the remedy jar in both hands ({jarPx} px), hidden from behind, a housemate's too; the herbs a green bunch; the bedside housed by the patient's house; the hut's errands in at its door; the jar beside a tended face (A345)"
                 : $"[widths] herbalist's poses: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)

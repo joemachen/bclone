@@ -668,7 +668,7 @@ internal static class PersonPainter
     {
         float hem = Hem[w.Length];
         bool side = pose == FigurePose.Side;
-        float top = -0.75f + (w.Stoop * 0.3f);
+        float top = GownTop(w.Stoop);
         float lean = w.Stoop + w.Sway;
         float sh = side ? 0.10f : 0.15f;
         float flare = (w.Length switch { Length.Ankle => 0.22f, Length.Calf => 0.20f, _ => 0.17f }) * (side ? 0.72f : 1f);
@@ -779,7 +779,7 @@ internal static class PersonPainter
     {
         float hk = w.HeadK;
         float hy = top - (0.105f * hk);
-        float hx = (w.Stoop * 1.6f) + (w.Sway * 1.4f) + (pose == FigurePose.Side ? 0.02f : 0f);
+        float hx = HeadForward(w.Stoop, w.Elder) + (w.Sway * 1.4f) + (pose == FigurePose.Side ? 0.02f : 0f);
         float rx = 0.074f * hk, ry = 0.088f * hk;
         c.Limb((hx * 0.6f, top + 0.02f), (hx, hy + (ry * 0.6f)), 0.045f * hk, w.Skin.Shade(0.9f));
         bool covered = w.Head is Head.Coif or Head.CoifCap or Head.Liripipe;
@@ -925,16 +925,39 @@ internal static class PersonPainter
         }
     }
 
+    /// <summary>
+    /// ⭐ Pure (A348): the shoulder an arm hangs from — <paramref name="side"/> −1 the left, 1 the right, 0 seen from the side — at
+    /// the gown's top, leaned with it by the stoop and the sway.
+    /// </summary>
+    internal static (float X, float Y) Shoulder(float side, float top, float lean) => ((side * 0.15f) + lean, top + 0.03f);
+
+    /// <summary>Pure: the gown's top for a stoop (<see cref="Gown"/>'s).</summary>
+    internal static float GownTop(float stoop) => -0.75f + (stoop * 0.3f);
+
+    /// <summary>
+    /// ⭐ Pure (A348): how far forward the head sits for a stoop — the elder's poked forward of the shoulders (A93), a worker bent
+    /// into the work keeps it over them, a little forward (A345's herbalist at 1.6 had the hood overhanging the gown).
+    /// </summary>
+    internal static float HeadForward(float stoop, bool elder) => stoop * (elder ? 1.6f : 1.2f);
+
+    /// <summary>Pure: where an adult's working hand is in a beat of their trade's tool (<see cref="Paint"/>'s, facing us).</summary>
+    internal static (float X, float Y) WorkHand(JobKind? trade, int beat) =>
+        WorkPose(ToolOf(trade, LifeStage.Adult), beat) is (float dx, float dy, _) ? (0.21f + dx, -0.46f + dy) : (0.21f, -0.46f);
+
     private static (float X, float Y) Arms(Canvas c, Who w, FigurePose pose, float top, FigureHold hold, bool walking, int beat,
         (float X, float Y) workHand)
     {
-        const float aw = 0.058f, sx = 0.15f;
+        const float aw = 0.058f;
         Rgb sl = w.Sleeve;
+
+        // ⭐ The shoulders where the gown's top is (A348): a stoop or a sway leans it by this, and until A348 the arms stayed
+        // upright — the herbalist's cut drew the left arm as a pole beside the body.
+        float lean = w.Stoop + w.Sway;
         if (pose == FigurePose.Side)
         {
             if (hold is FigureHold.Front or FigureHold.Hug)
             {
-                c.Limb((0f, top + 0.03f), (0.13f, -0.50f), aw, sl);
+                c.Limb(Shoulder(0f, top, lean), (0.13f, -0.50f), aw, sl);
                 c.Ell(0.14f, -0.50f, 0.032f, 0.032f, w.Skin);
                 return (0.14f, -0.50f);
             }
@@ -942,7 +965,7 @@ internal static class PersonPainter
             // the free arm swings forward on a stride (beat 0) and hangs on the passing step (beat 1)
             // — held still with paper in it (A246).
             float swing = w.Paper ? PaperSide : walking && beat == 0 ? 0.09f : 0f;
-            c.Limb((0f, top + 0.03f), (swing, -0.45f), aw, sl);
+            c.Limb(Shoulder(0f, top, lean), (swing, -0.45f), aw, sl);
             c.Ell(swing, -0.45f, 0.032f, 0.032f, w.Skin);
             return (swing, -0.45f);
         }
@@ -952,7 +975,7 @@ internal static class PersonPainter
             case FigureHold.Front:
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    c.Limb((s * sx, top + 0.03f), (s * 0.16f, -0.55f), aw, sl);
+                    c.Limb(Shoulder(s, top, lean), (s * 0.16f, -0.55f), aw, sl);
                     c.Limb((s * 0.16f, -0.55f), (s * 0.08f, -0.53f), aw, sl);
                     if (pose == FigurePose.Front)
                     {
@@ -964,7 +987,7 @@ internal static class PersonPainter
             case FigureHold.Hug:
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    c.Limb((s * sx, top + 0.03f), (s * 0.17f, -0.58f), aw, sl);
+                    c.Limb(Shoulder(s, top, lean), (s * 0.17f, -0.58f), aw, sl);
                     c.Limb((s * 0.17f, -0.58f), (-s * 0.06f, -0.62f), aw, sl);
                 }
 
@@ -975,9 +998,9 @@ internal static class PersonPainter
                 float k = beat == 1 ? 1f : 0f;
                 (float X, float Y) elbow = (0.22f - (0.02f * k), -0.60f + (0.06f * k));
                 (float X, float Y) palm = (0.20f - (0.07f * k), -0.75f + (0.15f * k));
-                c.Limb((-sx, top + 0.03f), (-0.185f, -0.45f), aw, sl);
+                c.Limb(Shoulder(-1f, top, lean), (-0.185f, -0.45f), aw, sl);
                 c.Ell(-0.185f, -0.45f, 0.032f, 0.032f, w.Skin);
-                c.Limb((sx, top + 0.03f), elbow, aw, sl);
+                c.Limb(Shoulder(1f, top, lean), elbow, aw, sl);
                 c.Limb(elbow, (palm.X, palm.Y + 0.03f), aw, sl);
                 c.Ell(palm.X, palm.Y, 0.034f, 0.045f - (0.01f * k), w.Skin);
                 return palm;
@@ -990,8 +1013,8 @@ internal static class PersonPainter
         float leftUp = walking && hold == FigureHold.None && beat == 1 && !(w.Paper && pose == FigurePose.Front) ? 0.045f : 0f;
         (float, float) right = hold == FigureHold.Tool ? workHand : (0.185f - (rightUp * 0.4f), -0.45f - rightUp);
         (float, float) left = (-0.185f + (leftUp * 0.4f), -0.45f - leftUp);
-        c.Limb((-sx, top + 0.03f), left, aw, sl);
-        c.Limb((sx, top + 0.03f), right, aw, sl);
+        c.Limb(Shoulder(-1f, top, lean), left, aw, sl);
+        c.Limb(Shoulder(1f, top, lean), right, aw, sl);
         if (pose == FigurePose.Front)
         {
             c.Ell(left.Item1, left.Item2, 0.032f, 0.032f, w.Skin);
@@ -1466,9 +1489,10 @@ internal static class PersonPainter
         (Tool.Basket, SowToss) => (0.05f, -0.12f, 0f),
         (Tool.Fork, HayLift) => (0f, -0.12f, 14f),
         (Tool.Fork, HayPitch) => (0f, 0.05f, -22f),
-        // ⭐ The herbalist's cut (A345, §6.2 A): reached down to the stems, then the cut drawn back.
-        (Tool.Sickle, 1) => (0.04f, 0.22f, 60f),
-        (Tool.Sickle, 2) => (-0.03f, 0.27f, -25f),
+        // ⭐ The herbalist's cut (A345, §6.2 A): reached forward and down to the stems, then the cut drawn back — the hand within an
+        // arm's length of the leaned shoulder (A348: A345's hand dropped to the knee and stretched the arm to twice its length).
+        (Tool.Sickle, 1) => (0.10f, 0.06f, 60f),
+        (Tool.Sickle, 2) => (-0.02f, 0.04f, -25f),
         (Tool.Basket, 1) => (-0.02f, 0.06f, 0f),
         (Tool.Basket, 2) => (-0.05f, 0.16f, 0f),
         (Tool.Saw, 1) => (0.05f, -0.02f, 0f),

@@ -1,6 +1,6 @@
 # The herbalist's pictures — the hut on the map, its icon, herbs, the remedy and the trade (A324)
 
-> **Status: the poses 🎨 BUILT on `art` (A345, 2026-11-28, §6.7), unmerged — after `slice/w6-fever` reached `main` (D967); mocked A330, ✅ Joe: *"All as recommended"* (A331). The hut and icons ✅ BUILT (A326, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A327, *"Yes, merge"*, `51f6fc8`), pushed at his word (A328) — Joe: *"All as recommended"* (§5). Nothing shows in play until W6 piece 2 adds the rows of §3.** Mocked A325; claimed A324. Art lane (CLAUDE.md
+> **Status: the poses 🎨 BUILT (A345, 2026-11-28, §6.7) and 🔀 MERGED INTO `main` AT JOE'S WORD (A346, *"Merge"*, `762fe7db`), pushed at his word (A347); ✏️ the cut's arms fixed on `art` (A348, §6.8), unmerged — after `slice/w6-fever` reached `main` (D967); mocked A330, ✅ Joe: *"All as recommended"* (A331). The hut and icons ✅ BUILT (A326, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A327, *"Yes, merge"*, `51f6fc8`), pushed at his word (A328) — Joe: *"All as recommended"* (§5). Nothing shows in play until W6 piece 2 adds the rows of §3.** Mocked A325; claimed A324. Art lane (CLAUDE.md
 > *Two tracks*), branch `art`. W6 piece 2's ask of the lane (`health.md §11`), painted **ahead of the systems lane**: no
 > `BuildingKind`, `JobKind`, good or job for the herbalist, herbs or remedy exists yet — W6 piece 2 makes them on its own slice.
 > Mocks: `D:\Projects\brushes\herbalist\` (`herbalist_pick.jpg`; renders in `out\`, the scratch game in `game\`; `mock.py` and
@@ -208,3 +208,26 @@ W6 piece 2 merged into `main` (D967, `cd23deed`); `art` took `main` (`e9a147c5`)
   - the bedside housed by the patient's house, the hut's errands at its door, and the jar's place beside the face.
   - **Red-checked: 7 of 7 mutants red.**
 - **Not in it:** B's kneel and the door-side bedside (Joe took A for both). Nothing in `data/` or the sim.
+
+### 6.8 The cut's arms fixed (A348) — Joe, on the 4× sheet: *"what is going on with these ones?"*
+
+In the cut's two beats (reached down, drawn back), the body and head leaned into the cut by `SickleStoop` (0.10), and the arms did not:
+
+- `Arms()` hung them from the upright shoulders, so the left arm stood as a pole beside the leaned body.
+- The reach dropped the hand to the knee, 0.45 from the shoulder against an arm's 0.27, so the right arm stretched to nearly twice its length.
+- The head sat 1.6 × the stoop forward, the elder's poke, so the hood overhung the gown.
+
+The mock (A330) ran the same code, so it had the same flaw; at map size it read as a lean.
+
+**The fix (`PersonPainter.cs`):**
+- Every arm hangs from `Shoulder(side, top, lean)`, at the gown's top and leaned with it by the stoop and the sway. Everyone's shoulders follow their sway now, a pixel at most; an elder's follow the stoop.
+- The cut's hand is within an arm's length: reached forward and down (0.30 from the shoulder), then drawn back to the hip. The blade still drops 14 px.
+- A worker's head sits `HeadForward` = 1.2 × the stoop, over the shoulders. The elder's 1.6 is kept.
+
+**Probe:** `herbalist's poses:` also checks:
+- the shoulders lean with the body;
+- the cut's hand is within 0.31 of the shoulder;
+- the head is 0–0.03 past the shoulders;
+- the elder's poke is unchanged.
+
+Red-checked: 3 of 3 new mutants red.
