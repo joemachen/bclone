@@ -1,11 +1,11 @@
 # Spec: The build cards — the paintings on the bar, and the card beside the flyout (systems lane)
 
-> **Status: ✅ BUILT on `slice/build-cards` (D970 claimed, D971 built, 2026-11-28), unplayed, unmerged.** Joe: *"write the cards
+> **Status: ✅ BUILT, PLAYED AND MERGED INTO `main` at Joe's word (D974, *"approved. merge."*); claimed D970, built D971, his 32 sentences D972, his play note fixed D973. Not pushed.** *(Read "unplayed, unmerged" until D974.)* Joe: *"write the cards
 > in as the next systems slice once the fever slice merges"*. The design is his pick in `build-cards-art.md §1` (version **A**,
 > *"A, docked beside"*); this is the wiring. The cards, the info card, the held check, the `description` field and the probe
 > line are in; `BuildCardTests` 15 green. ✅ **Every one of the 37 has its sentence**: the five Food ones his from the mock
-> (*"the paintings and sentences are fine as drafted"*), the other 32 his at D972 (*"Yes, as drafted"*). ⏸️ His play, then the
-> merge at his word.
+> (*"the paintings and sentences are fine as drafted"*), the other 32 his at D972 (*"Yes, as drafted"*). ✅ Played; merged at his
+> word.
 > - **Neighbours:** `build-cards-art.md` (the paintings, the art lane's), `hud.md §8` (the bar and its flyouts — a flyout is its
 >   own floater, one at a time, never on hover), `buildings-catalog.md §3` (the row), `building-placement.md` (the refusals).
 > - **Brief:** `D:\Projects\brushes\build-cards\systems-brief.md`. Mock: `D:\Projects\brushes\build-cards\build_cards_pick.jpg`.
