@@ -3,8 +3,8 @@
 > **Status: ✅ BUILT on `slice/build-cards` (D970 claimed, D971 built, 2026-11-28), unplayed, unmerged.** Joe: *"write the cards
 > in as the next systems slice once the fever slice merges"*. The design is his pick in `build-cards-art.md §1` (version **A**,
 > *"A, docked beside"*); this is the wiring. The cards, the info card, the held check, the `description` field and the probe
-> line are in; `BuildCardTests` 14 green. ⏸️ **Joe's: the 32 sentences** (§6) — drafted and put to him, not in the data; the
-> five Food sentences are his already (*"the paintings and sentences are fine as drafted"*) and are in. Then his play, and the
+> line are in; `BuildCardTests` 15 green. ✅ **Every one of the 37 has its sentence**: the five Food ones his from the mock
+> (*"the paintings and sentences are fine as drafted"*), the other 32 his at D972 (*"Yes, as drafted"*). ⏸️ His play, then the
 > merge at his word.
 > - **Neighbours:** `build-cards-art.md` (the paintings, the art lane's), `hud.md §8` (the bar and its flyouts — a flyout is its
 >   own floater, one at a time, never on hover), `buildings-catalog.md §3` (the row), `building-placement.md` (the refusals).
@@ -140,15 +140,15 @@ D966's lesson: *put a sentence a player reads in the sim where a guard can read 
   `SettleForTheProbe` lays them out first, so `hud overlap:` and `flyouts:` ask the real sizes (the flyout 140, the tallest
   card 211).
 
-## 6. ⏸️ Joe's call — the 32 sentences
-The five Food sentences are his. The other 32 are drafted (one plain sentence each, no numbers, true to the sim today, checked
-against the code) and put to him as one list before they are committed. Until then those rows have no sentence and their
-cards show none.
+## 6. ✅ Joe's call — the 32 sentences (answered D972, *"Yes, as drafted"*)
+The five Food sentences are his. The other 32 were drafted (one plain sentence each, no numbers, true to the sim today, each
+claim traced to the code — five first drafts corrected), put to him as one list, and taken as drafted; they are in
+`SimConfig.DefaultBuildings` beside each name. `BuildCardTests.EveryBuildingOnTheBarHasItsSentence` holds all 37.
 
 ## 7. Definition of Done
 1. This spec current, its status line true.
 2. `BuildCardTests` green; the determinism test green; no golden moved.
 3. The cards, the info card and the held check working in the game; the probe's `build cards:` ✅, red-checked; `bar height`
    110; `hud overlap:` ✅ with the card open.
-4. Joe's yes on the 32 sentences, and the sentences in.
+4. ✅ Joe's yes on the 32 sentences, and the sentences in (D972).
 5. `DESIGN.md §6`, §7 and HANDOFF updated; the merge at his word.

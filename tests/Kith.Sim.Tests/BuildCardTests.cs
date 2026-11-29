@@ -278,6 +278,16 @@ public sealed class BuildCardTests
         Assert.True(written >= 5, $"only {written} rows carry a sentence");
     }
 
+    /// <summary>Every building on the bar says what it does — Joe's five and his yes on the other 32 (D972, *"Yes, as drafted"*).</summary>
+    [Fact]
+    public void EveryBuildingOnTheBarHasItsSentence()
+    {
+        SimConfig config = ShippedConfig.Load();
+        string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
+        Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
+        Assert.Equal(37, BarRows(config).Count());
+    }
+
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>
     [Fact]
     public void ADescriptionIsReadFromARowsData()
