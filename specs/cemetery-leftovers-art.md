@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: 🔨 BEING BUILT ON `art` — the icons built (A354), the yard built (A355), the figures built (A356) — ⏸️ Joe's play, then the merge at his word; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: ✅ BUILT (A354–A356), played and merged into `main` at Joe's word (A357, *"Played it, merge"*, `17ac455c`); not yet pushed; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
