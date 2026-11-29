@@ -78,9 +78,11 @@ public sealed class InfirmaryTests
     public void TheInfirmaryIsLearnedTheFirstTimeThreeLieFeveredAtOnce()
     {
         SimWorld world = Founded(Quiet(Config)).World;
-        At(world, 3);
+        At(world, 11); // a third winter, the herbs known since the founding: past the floor (call 13(a))
+        world.FirstIllnessTick = 0;
         Villager[] v = Living(world);
-        Assert.Equal(SimWorld.NoOutbreakYet, world.WhyNotYet(BuildingKind.Infirmary));
+        Assert.Equal(world.NoOutbreakYet, world.WhyNotYet(BuildingKind.Infirmary));
+        Assert.Contains("once the herbs have been known two years", world.NoOutbreakYet, StringComparison.Ordinal);
         world.GiveAFever(v[0]);
         world.GiveAFever(v[1]);
         ADay(world);
@@ -91,13 +93,35 @@ public sealed class InfirmaryTests
         Assert.Null(world.WhyNotYet(BuildingKind.Infirmary));
         Moment moment = Assert.Single(world.Moments, m => m.Title == "The first outbreak");
         Assert.StartsWith("Three lie fevered in ", moment.Body, StringComparison.Ordinal);
-        Assert.EndsWith("an infirmary can be built now, in place of the herbalist's hut.", moment.Body, StringComparison.Ordinal);
+        Assert.EndsWith("an infirmary can be built now; the herbalist's hut will keep it in remedies.", moment.Body, StringComparison.Ordinal);
 
         ulong first = world.Tick;
         world.GiveAFever(v[3]);
         ADay(world);
         Assert.Equal(first, world.FirstOutbreakTick);
         Assert.Single(world.Moments, m => m.Title == "The first outbreak");
+    }
+
+    /// <summary>
+    /// ⭐ The floor (Joe's call 13(a), D987): three fevered at once teach it only once the herbs have been known two years — the hut
+    /// first. A day short, nothing; two years, learned.
+    /// </summary>
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void NotBeforeTheHerbsHaveBeenKnownTwoYears(int yearsKnown, bool learned)
+    {
+        SimWorld world = Founded(Quiet(Config)).World;
+        At(world, 11);
+        ulong year = (ulong)world.Config.TicksPerYear;
+        world.FirstIllnessTick = world.Tick + (ulong)world.Config.TicksPerDay - (year * (ulong)yearsKnown) - (learned ? (ulong)world.Config.TicksPerDay : 0UL);
+        foreach (Villager v in Living(world).Take(3))
+        {
+            world.GiveAFever(v);
+        }
+
+        ADay(world);
+        Assert.Equal(learned, world.FirstOutbreakTick is not null);
     }
 
     /// <summary>The ablation the goldens are proven by: <c>infirmary_outbreak_at</c> 0, or fever off, and it is never learned.</summary>
@@ -124,10 +148,11 @@ public sealed class InfirmaryTests
     {
         SimConfig c = ShippedConfig.Load();
         Assert.Equal((3, 6, 30, 12, 1), (c.InfirmaryOutbreakAt, c.InfirmaryBeds, c.InfirmaryLogs, c.InfirmaryStone, c.InfirmaryCapacity));
+        Assert.Equal(2, c.InfirmaryAfterHerbsYears);
         SimWorld world = Founded(c).World;
         BuildingRow row = world.BuildingsCatalog[BuildingKind.Infirmary]!;
         Assert.Equal(("infirmary", 3, 2, 1), (row.Name, row.ExtentWidth, row.ExtentHeight, row.Seats));
-        Assert.Equal(c.GathererHutRingTiles, row.GatheringRadius);
+        Assert.Equal(0, row.GatheringRadius); // the beds, not the herbs (call 11, D987)
         Assert.Equal(JobKind.Herbalist, world.BuildingsCatalog.EmployedBy(BuildingKind.Infirmary));
     }
 
@@ -142,10 +167,11 @@ public sealed class InfirmaryTests
     }
 
     [Theory]
-    [InlineData(-1, 6)]
-    [InlineData(3, 0)]
-    public void ANegativeOutbreakOrNoBedsIsRefused(int outbreakAt, int beds) =>
-        Assert.Throws<SimConfigException>(() => (Config with { InfirmaryOutbreakAt = outbreakAt, InfirmaryBeds = beds }).Validate());
+    [InlineData(-1, 6, 2)]
+    [InlineData(3, 0, 2)]
+    [InlineData(3, 6, -1)]
+    public void ANegativeOutbreakNoBedsOrANegativeFloorIsRefused(int outbreakAt, int beds, int floor) =>
+        Assert.Throws<SimConfigException>(() => (Config with { InfirmaryOutbreakAt = outbreakAt, InfirmaryBeds = beds, InfirmaryAfterHerbsYears = floor }).Validate());
 
     [Theory]
     [InlineData("outbreak")]
@@ -381,6 +407,88 @@ public sealed class InfirmaryTests
         Assert.Equal(world.HomePoint(ada), world.RestingPoint(ada));
     }
 
+    // ---------------------------------------------------------------
+    //  The split (Joe's call 11, D987) — the hut the herbs, the infirmary the beds
+    // ---------------------------------------------------------------
+
+    /// <summary>What it fetches from a hut: up to a remedy a bed, never more than half the hut's shelf (rounded up).</summary>
+    [Theory]
+    [InlineData(0, 8, 4)]
+    [InlineData(0, 20, 6)]
+    [InlineData(4, 8, 2)]
+    [InlineData(6, 8, 0)]
+    [InlineData(0, 1, 1)]
+    [InlineData(0, 0, 0)]
+    public void ItTakesUpToABedsWorthAndNeverMoreThanHalf(int atTheInfirmary, int atTheHut, int taken)
+    {
+        SimWorld world = Founded().World;
+        (Workplace infirmary, _) = RaiseAnInfirmary(world, atTheInfirmary);
+        Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        hut.Store.Receive(Goods.Remedy, atTheHut);
+        Assert.Equal(taken, world.RemediesToStockFrom(infirmary, hut));
+    }
+
+    /// <summary>⭐ Its herbalist walks to the hut, takes the remedies and shelves them at the infirmary — the hut keeps the rest.</summary>
+    [Fact]
+    public void ItIsStockedFromAHut()
+    {
+        SimLoop loop = Founded(Quiet(Config));
+        SimWorld world = loop.World;
+        (Workplace infirmary, Villager herbalist) = RaiseAnInfirmary(world);
+        Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        hut.Store.Receive(Goods.Remedy, 8);
+        At(world, 1);
+        var seen = new HashSet<VillagerState>();
+        for (int t = 0; t < world.Config.TicksPerDay * 12 && infirmary.Store[Goods.Remedy] < 4; t++)
+        {
+            loop.StepOnce();
+            seen.Add(herbalist.State);
+        }
+
+        Assert.Equal(4, infirmary.Store[Goods.Remedy]);
+        Assert.Equal(4, hut.Store[Goods.Remedy]);
+        Assert.Contains(VillagerState.StockingTheBeds, seen);
+        Assert.Equal(0, herbalist.Carried[Goods.Remedy]);
+    }
+
+    /// <summary>⭐ It gathers and makes nothing: herbs on its shelf stay herbs, and its herbalist never walks out to the woods.</summary>
+    [Fact]
+    public void AnInfirmaryGathersAndMakesNothing()
+    {
+        SimLoop loop = Founded(Quiet(Config));
+        SimWorld world = loop.World;
+        (Workplace infirmary, Villager herbalist) = RaiseAnInfirmary(world);
+        infirmary.Store.Receive(Goods.Herbs, 10);
+        At(world, 1);
+        for (int t = 0; t < world.Config.TicksPerDay * 6; t++)
+        {
+            loop.StepOnce();
+            Assert.DoesNotContain(herbalist.State, new[] { VillagerState.WalkingToTheHerbs, VillagerState.GatheringHerbs, VillagerState.TravelingToABatch, VillagerState.WorkingABatch });
+            Assert.Null(herbalist.BatchTrade);
+        }
+
+        Assert.Equal((10, 0), (infirmary.Store[Goods.Herbs], infirmary.Store[Goods.Remedy]));
+        Assert.Equal(0, world.HerbsAGatherAt(infirmary));
+    }
+
+    /// <summary>The hut keeps the visits and the fetch: an infirmary's herbalist leaves a fever at home to them, and no housemate fetches from its shelf.</summary>
+    [Fact]
+    public void NobodyIsVisitedFromOrFetchesFromAnInfirmary()
+    {
+        SimLoop loop = Founded(Quiet(Config) with { FeverDays = 40, InfirmaryBeds = 1 });
+        SimWorld world = loop.World;
+        (Workplace infirmary, Villager herbalist) = RaiseAnInfirmary(world, remedies: 5);
+        At(world, 7);
+        Villager other = Living(world).First(v => v.Id != herbalist.Id);
+        other.BedAt = infirmary.Id; // the one bed taken
+        Villager ada = Living(world).First(v => v.Id != herbalist.Id && v.Id != other.Id && v.HouseholdId != herbalist.HouseholdId);
+        world.GiveAFever(ada);
+        StepDays(loop, 3);
+        Assert.Equal(0, ada.BedAt);
+        Assert.True(world.Villagers.All(v => v.TendingWhom != ada.Id), "someone set off for a fever at home from the infirmary");
+        Assert.Equal(0, ada.TendedBy);
+    }
+
     /// <summary>Warm while its herbalist is seated and its pile holds wood (the tavern's stove); a hut is not.</summary>
     [Fact]
     public void TheInfirmaryIsWarmWhileKept()
@@ -435,7 +543,7 @@ public sealed class InfirmaryTests
         Assert.Equal(BedsGoldenHash, on.Hash);
     }
 
-    private const ulong BedsGoldenHash = 9150096849919902749UL;
+    private const ulong BedsGoldenHash = 13604188575185157881UL; // 9150096849919902749 until the split (Joe's call 11, D987): the infirmary's herbalist no longer gathers, makes or visits homes — a change of behaviour, re-taken
 
     /// <summary>The shipped config's fever, a stocked infirmary (or none) beside the founding, three fevers given in a second winter, twenty days.</summary>
     private static (ulong Hash, int Beds, int Tended) TheBedsGoldensVillage(bool infirmary)
@@ -491,6 +599,8 @@ public sealed class InfirmaryTests
         Assert.Equal("ill in bed at the infirmary", ada.DescribeState());
         ada.BedAt = 0;
         Assert.Equal("ill in bed", ada.DescribeState());
+        ada.State = VillagerState.StockingTheBeds;
+        Assert.Equal("walking to the herbalist's hut for the infirmary's remedies", ada.DescribeState());
     }
 
     /// <summary>The infirmary's card counts its beds before the hut's lines.</summary>
@@ -499,11 +609,14 @@ public sealed class InfirmaryTests
     {
         SimWorld world = Founded().World;
         (Workplace infirmary, Villager herbalist) = RaiseAnInfirmary(world);
-        Assert.StartsWith("All six beds free. ", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
+        Assert.StartsWith("All six beds free. No herbalist's hut keeps it in remedies. ", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
+        Assert.Contains("keeps the beds.", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
         Living(world).First(v => v.Id != herbalist.Id).BedAt = infirmary.Id;
         Assert.StartsWith("One of six beds taken. ", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
         Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
         Assert.DoesNotContain("beds", world.SayTheHerbalistsHut(hut).Sentence, StringComparison.Ordinal);
+        Assert.DoesNotContain("No herbalist's hut", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
+        Assert.DoesNotContain("No woods", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);
 
         At(world, 3);
         Assert.Contains("The stove is cold", world.SayTheHerbalistsHut(infirmary).Sentence, StringComparison.Ordinal);

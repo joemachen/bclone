@@ -167,7 +167,7 @@ public sealed class ModdedBuildingTests
         { "id": 36, "name": "large cemetery", "seats": 1, "graves": 80, "extent_width": 8, "extent_height": 10, "work_ticks": 60, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 20 } ] },
         { "id": 37, "name": "great library", "shelves": 12, "holds_every_technique": true, "singleton": true, "extent_width": 3, "extent_height": 3, "work_ticks": 110, "materials": [ { "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 } ] },
         { "id": 38, "name": "herbalist's hut", "seats": 1, "gathering_radius": 8, "extent_width": 2, "extent_height": 2, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 5 } ] },
-        { "id": 39, "name": "infirmary", "seats": 1, "gathering_radius": 8, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] }
+        { "id": 39, "name": "infirmary", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] }
       ]
     }
     """;
@@ -386,7 +386,7 @@ public sealed class ModdedBuildingTests
             { "id": 36, "name": "large cemetery", "seats": 1, "graves": 80, "extent_width": 8, "extent_height": 10, "work_ticks": 60, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 20 } ] },
             { "id": 37, "name": "great library", "shelves": 12, "holds_every_technique": true, "singleton": true, "extent_width": 3, "extent_height": 3, "work_ticks": 110, "materials": [ { "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 } ] },
             { "id": 38, "name": "herbalist's hut", "seats": 1, "gathering_radius": 8, "extent_width": 2, "extent_height": 2, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 5 } ] },
-            { "id": 39, "name": "infirmary", "seats": 1, "gathering_radius": 8, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] },
+            { "id": 39, "name": "infirmary", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] },
             { "id": 28, "name": "stone cottage", "house_capacity": 5, "local_store_cap": 600, "winter_firewood": 12, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 30 } ] },
             { "id": 21, "name": "wooden bridge",  "spans_water": true, "deck_tile_cost": 10,       "work_ticks": 10, "materials": [ { "goods": "Logs", "amount": 8 } ] },
             { "id": 4,  "name": "stockpile",       "stores": "Pile" },

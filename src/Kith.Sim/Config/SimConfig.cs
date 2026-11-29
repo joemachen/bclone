@@ -3582,6 +3582,14 @@ public sealed record SimConfig
     public int InfirmaryOutbreakAt { get; init; } = 3;
 
     /// <summary>Beds in an infirmary — <b>6</b> (call 6): the sick kept apart, six held every winter measured (D982).</summary>
+    /// <summary>
+    /// ⭐ The floor on the first outbreak (Joe's call 13(a), D987): it teaches the infirmary only once the herbs have been known this
+    /// many years — <b>2</b>. Measured (D986): a hungry village learned the hut and the infirmary in one winter 9 times in 21; with
+    /// the floor, never within two years (about Year 6). 0: no floor.
+    /// </summary>
+    [JsonPropertyName("infirmary_after_herbs_years")]
+    public int InfirmaryAfterHerbsYears { get; init; } = 2;
+
     [JsonPropertyName("infirmary_beds")]
     public int InfirmaryBeds { get; init; } = 6;
 
@@ -5305,8 +5313,8 @@ public sealed record SimConfig
             ExtentWidth = 2,
             ExtentHeight = 2,
         },
-        // ⭐ THE INFIRMARY (W6 piece 3, `health.md §7.4`; Joe's call 6, D983) — 3×2, six beds, one herbalist, the hut's ring for its
-        // herbs; the tavern's and the school's price.
+        // ⭐ THE INFIRMARY (W6 piece 3, `health.md §7.4`; Joe's call 6, D983) — 3×2, six beds, one herbalist, the tavern's and the
+        // school's price; no ring of its own since the split (call 11, D987): it keeps the beds, a hut keeps it in remedies.
         new BuildingRow
         {
             Id = (int)BuildingKind.Infirmary,
@@ -5319,7 +5327,8 @@ public sealed record SimConfig
             },
             WorkTicks = InfirmaryWorkTicks,
             Seats = InfirmaryCapacity,
-            GatheringRadius = GathererHutRingTiles,
+
+            // ⭐ No ring (Joe's call 11, D987): the beds, not the herbs — its remedies come from a hut.
             ExtentWidth = 3,
             ExtentHeight = 2,
         },
@@ -7173,7 +7182,7 @@ public sealed record SimConfig
         if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
             || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
             || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0
-            || FeverWarningVillageSize < 0 || InfirmaryOutbreakAt < 0 || InfirmaryBeds < 1)
+            || FeverWarningVillageSize < 0 || InfirmaryOutbreakAt < 0 || InfirmaryBeds < 1 || InfirmaryAfterHerbsYears < 0)
         {
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "

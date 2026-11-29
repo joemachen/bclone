@@ -10,9 +10,12 @@ namespace Kith.Sim.Core;
 /// </summary>
 public sealed partial class SimWorld
 {
-    /// <summary>The infirmary's refusal until the village's first outbreak (§7.2).</summary>
-    internal const string NoOutbreakYet =
-        "Fever has not yet come to several at once — the infirmary is learned at the first outbreak.";
+    /// <summary>The infirmary's refusal until the village's first outbreak (§7.2), and the floor's years (call 13(a), D987).</summary>
+    internal string NoOutbreakYet =>
+        Config.InfirmaryAfterHerbsYears <= 0
+            ? "Fever has not yet come to several at once — the infirmary is learned at the first outbreak."
+            : "The infirmary is learned at an outbreak — three fevered at once — once the herbs have been known "
+                + $"{(Config.InfirmaryAfterHerbsYears == 1 ? "a year" : $"{CountWord(Config.InfirmaryAfterHerbsYears)} years")}.";
 
     /// <summary>Whether <paramref name="workplace"/> is an infirmary — the herbalist's trade raised as one (Joe's call 3).</summary>
     public static bool IsAnInfirmary(Workplace workplace)
@@ -22,12 +25,19 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ The first outbreak (§7.2; Joe's call 2; its last words his call 9(a), D985 — it is built instead of the hut): on a fever's day, after its draws, <c>infirmary_outbreak_at</c> (3) or more lying
+    /// ⭐ The first outbreak (§7.2; Joe's call 2; its last words call 11, D987 — a hut keeps it in remedies): on a fever's day, after its draws, <c>infirmary_outbreak_at</c> (3) or more lying
     /// fevered at once teaches the infirmary — once, with its moment, as the first death teaches the cemetery. No draw of its own.
     /// </summary>
     internal void CountTheOutbreak()
     {
         if (!Config.FeverOn || Config.InfirmaryOutbreakAt <= 0 || FirstOutbreakTick is not null)
+        {
+            return;
+        }
+
+        // ⭐ The floor (Joe's call 13(a), D987): not before the herbs have been known `infirmary_after_herbs_years` — the hut first.
+        ulong floor = (ulong)Config.InfirmaryAfterHerbsYears * (ulong)Config.TicksPerYear;
+        if (FirstIllnessTick is not ulong herbs || Tick < herbs + floor)
         {
             return;
         }
@@ -50,7 +60,7 @@ public sealed partial class SimWorld
         RaiseMoment(
             "The first outbreak",
             $"{Capitalised(Spelled(fevered))} lie fevered in {Name} at once. Kept apart from their families in a house of beds, the "
-                + "sick would not pass it round the homes — an infirmary can be built now, in place of the herbalist's hut.");
+                + "sick would not pass it round the homes — an infirmary can be built now; the herbalist's hut will keep it in remedies.");
     }
 
     /// <summary>The walk from home an infirmary reaches — the hut card's <c>fever_crisis_day</c> − 2 days (three, at the shipped five).</summary>
@@ -134,6 +144,49 @@ public sealed partial class SimWorld
     internal void SayTheyAreTendedAtTheInfirmary(Villager herbalist, Villager patient, Workplace infirmary) =>
         Narrate($"{herbalist.FullName} is tending {patient.FullName} at {infirmary.Name}. {Clock.SeasonAndYear()}.");
 
+    /// <summary>The standing herbalist's huts — the herbs' buildings, not an infirmary (call 11, D987).</summary>
+    public static bool IsAHut(Workplace workplace)
+    {
+        ArgumentNullException.ThrowIfNull(workplace);
+        return workplace.Kind == JobKind.Herbalist && !IsAnInfirmary(workplace) && !workplace.IsSite && !workplace.Closed;
+    }
+
+    /// <summary>
+    /// ⭐ What an infirmary's herbalist fetches from a hut (call 11, D987): its shelf up to a remedy a bed, but never more than half
+    /// what the hut holds (rounded up) — the hut keeps the rest for its own visits. 0 when nothing is wanted or the hut holds none.
+    /// </summary>
+    public int RemediesToStockFrom(Workplace infirmary, Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(infirmary);
+        ArgumentNullException.ThrowIfNull(hut);
+        int wanted = Config.InfirmaryBeds - infirmary.Store[Goods.Remedy];
+        int spare = (hut.Store[Goods.Remedy] + 1) / 2;
+        return Math.Max(0, Math.Min(wanted, spare));
+    }
+
+    /// <summary>The nearest hut <paramref name="infirmary"/> can stock from (a remedy to spare), or null.</summary>
+    internal Workplace? AHutToStock(Workplace infirmary)
+    {
+        ArgumentNullException.ThrowIfNull(infirmary);
+        Workplace? best = null;
+        int bestWalk = int.MaxValue;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Workplace w = Workplaces[i];
+            if (IsAHut(w) && RemediesToStockFrom(infirmary, w) > 0)
+            {
+                int walk = TravelCost.TicksBetween(infirmary.Tile, w.Tile);
+                if (walk < bestWalk)
+                {
+                    best = w;
+                    bestWalk = walk;
+                }
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>
     /// The infirmary's card line before the hut's (§7.5): <i>"Four of six beds taken."</i>, and in winter a cold stove said — empty
     /// for a hut.
@@ -149,6 +202,18 @@ public sealed partial class SimWorld
         string beds = taken == 0
             ? $"All {CountWord(Config.InfirmaryBeds)} beds free. "
             : $"{Capitalised(Spelled(taken))} of {CountWord(Config.InfirmaryBeds)} beds taken. ";
+
+        // ⭐ No hut, no remedies (call 11, D987): said, as call 7 said a hut with no woods.
+        bool hut = false;
+        for (int i = 0; i < Workplaces.Count && !hut; i++)
+        {
+            hut = IsAHut(Workplaces[i]);
+        }
+
+        if (!hut)
+        {
+            beds += "No herbalist's hut keeps it in remedies. ";
+        }
 
         // ⭐ The school's words for a cold stove (D764): a cold infirmary sends its sick out to the nearest fire.
         return Clock.IsWinter && ShelterAt(workplace.Tile) != Shelter.Fire

@@ -1807,14 +1807,18 @@
   "herbs_per_remedy": 2,
   "remedy_make_ticks": 4,
   "remedies_per_stint": 4,
-  // THE INFIRMARY (W6 piece 3, specs/health.md 7; Joe's calls, D983). A 3x2
-  // herbalist's house with infirmary_beds beds, learned the first time
-  // infirmary_outbreak_at people lie fevered at once (0: never). The fevered
+  // THE INFIRMARY (W6 piece 3, specs/health.md 7; Joe's calls, D983, D987).
+  // A 3x2 house of infirmary_beds beds kept by a herbalist, who stocks it with
+  // remedies from a herbalist's hut (it gathers and makes nothing); learned the
+  // first time infirmary_outbreak_at people lie fevered at once (0: never). The fevered
   // within three days' walk of a staffed infirmary with a free bed go there
   // instead of home: kept apart (they pass it to nobody) and tended as they lie
   // down. Warm like the school while its herbalist is seated. Measured on his
   // saves (D982): about half of all fever is caught at home.
   "infirmary_outbreak_at": 3,
+  // Not before the herbs have been known this many years (Joe's call 13, D987):
+  // a hungry village learned both in one winter without it (D986).
+  "infirmary_after_herbs_years": 2,
   "infirmary_beds": 6,
   "infirmary_logs": 30,
   "infirmary_stone": 12,

@@ -474,6 +474,12 @@ public enum VillagerState
 
     /// <summary>A well grown-up bringing a remedy home to someone fevered there (call 16(a)). Appended.</summary>
     BringingARemedyHome,
+
+    /// <summary>
+    /// ⭐ An infirmary's herbalist walking to a herbalist's hut for remedies for its beds (W6 piece 3, Joe's call 11, D987); home
+    /// with them as <see cref="CarryingHerbs"/>. Appended.
+    /// </summary>
+    StockingTheBeds,
 }
 
 /// <summary>

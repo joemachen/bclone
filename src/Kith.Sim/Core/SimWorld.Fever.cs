@@ -275,10 +275,11 @@ public sealed partial class SimWorld
 
         string doing = keeper.TendingWhom != 0 && FindVillager(keeper.TendingWhom) is Villager patient
             ? $"{keeper.Name} is with {patient.Name}, who has a fever."
-            : $"{keeper.Name} keeps the herbs.";
+            : IsAnInfirmary(hut) ? $"{keeper.Name} keeps the beds." : $"{keeper.Name} keeps the herbs.";
         // ⭐ Call 7's promise: a hut with no woods in its ring gathers nothing, and says so (D959 — found measuring: one hut among
         // his cleared homes made not a remedy in five years, and nothing told the player why).
-        string woods = HerbsAGatherAt(hut) <= 0 ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
+        string woods = !IsAnInfirmary(hut) && HerbsAGatherAt(hut) <= 0
+            ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
         int far = HomesTooFarFrom(hut);
         int days = Math.Max(1, Config.FeverCrisisDay - 2);
         string reach = far == 0

@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ⏸️ **revisited (D986, §7.10): Joe wants the hut and the infirmary each worth having, and their moments spaced — the split proposed, the two moments measured (`ZzUnlocks`), three calls his; nothing of it built.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ✅ **revisited (D986, §7.10): the hut and the infirmary each worth having, their moments spaced — calls 11–13 his, *"All as recommended"* (D987), and built: the hut the herbs, the infirmary the beds stocked from a hut, the outbreak not before the herbs have been known two years.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -851,12 +851,13 @@ if it changes the picture, the spec follows it.
     school's and the tavern's rule, because a cold infirmary sends its sick out to a fire: **recommended: keep.** ✅ **Joe: *"Yes,
     both"* (D985) — the sentence as written, the stove kept.**
 
-### 7.10 Revisited (D986) — the hut and the infirmary each worth having, and their two moments spaced — ⏸️ THREE CALLS JOE'S
+### 7.10 Revisited (D986) — the hut and the infirmary each worth having, and their two moments spaced — ✅ THREE CALLS JOE'S (D987), 🔨 BUILT
 
 **Joe, after the build (2026-11-29):** *"what is the value of the herbalist hut vs the infirmary?"* — as built (call 3(a)), the
 infirmary does all the hut does and more, so once learned the hut is only the cheaper, earlier one — and then: *"i think i want them
 both to be valuable in their own ways"* and *"let's revisit the infirmary unlock trigger vs the herbalist hut unlock trigger to
-ensure they are 1) showing up at the right time, and 2) sufficiently spaced apart in time"*. **Nothing below is built.**
+ensure they are 1) showing up at the right time, and 2) sufficiently spaced apart in time"*. ✅ **His calls 11–13, *"All as
+recommended"* (D987), and built (§7.10d).**
 
 #### 7.10a The split proposed (D986): the hut is the herbs, the infirmary is the beds
 
@@ -902,7 +903,7 @@ how a played village grows; his saves are §7.0's. Years from the founding (medi
   and a hut whose herbalist the village never hires never teaches it. *A death* is the tech tree's CRISIS reading, but 5 of 21 came
   within two years, and it waits for someone to die.
 
-#### 7.10c Joe's calls — each with a recommendation — ⏸️ OPEN
+#### 7.10c Joe's calls — each with a recommendation — ✅ ANSWERED (D987, *"All as recommended"*)
 
 11. **The split** (§7.10a): the hut gathers and makes; the infirmary only keeps the beds, stocked from a hut, its herbalist a laborer
     outside winter; it replaces call 3(a) (*a bigger hut*) and D985's *"in place of the herbalist's hut"*. **Recommended: yes**,
@@ -913,6 +914,48 @@ how a played village grows; his saves are §7.0's. Years from the founding (medi
     about Year 6, never within two years of the hut; the bar's refusal says both (*"…learned at an outbreak, once the herbs have
     been known two years."*); (b) the same at three years (a hungry village about Year 9); (c) the herbalists' practice — five
     fevers tended; (d) the first death of fever; (e) as built. **Recommended: (a).**
+
+#### 7.10d ✅ Built (D987)
+
+- **The floor:** `infirmary_after_herbs_years` (2) — `CountTheOutbreak` counts nothing until the herbs (`FirstIllnessTick`) have been
+  known that long; the bar's refusal: *"The infirmary is learned at an outbreak — three fevered at once — once the herbs have been
+  known two years."* The moment ends *"…an infirmary can be built now; the herbalist's hut will keep it in remedies."*
+- **The infirmary gathers and makes nothing**: its row has no ring (`GatheringRadius` 0), its herbalist skips the batch, the
+  gathering and the visits to homes. **It is stocked from a hut:** while its shelf holds fewer remedies than it has beds, its
+  herbalist walks to the nearest hut with any to spare (`AHutToStock`), takes what `RemediesToStockFrom` allows — **up to a remedy
+  a bed, never more than half the hut's shelf, rounded up** — and carries them home as herbs are carried (`StockingTheBeds`, then
+  `CarryingHerbs`; *walking to the herbalist's hut for the infirmary's remedies*). Otherwise, outside winter, a laborer between;
+  in winter, waiting at the infirmary, ready.
+- **The hut keeps the visits and the fetch:** a housemate's fetch, and a remedy taken back, go to a hut's shelf, never an
+  infirmary's (`NearestShelfWithARemedy`, `NearestHut`).
+- **The card:** *"Mabel keeps the beds."*, no woods line; with no hut standing, *"No herbalist's hut keeps it in remedies."*
+- ⚠️ The village-wide remedy limit (10) counts every shelf, the infirmary's too: with its six stocked, a hut makes up to four more
+  — the player's limit to raise.
+
+#### 7.10e 📏 The split measured with the real code (D987) — ⭐ each now does what the other cannot
+
+`ZzInfirmary` (§7.0b's saves and valleys), every herbalist hired by the village; *both* is a hut and an infirmary, *alone* an
+infirmary with no hut — beds, kept apart, and no remedies.
+
+| | under 50 — fever dead · alive (480) · starved | 50 or more — fever dead | valleys — fever dead · alive (96) · starved |
+|---|---|---|---|
+| untended | 14 · 602 · 5 | 6 | 206 · 115 · 1 |
+| a hut | 15 · 572 · 11 | 8 | 131 · 151 · 21 |
+| ⭐ **a hut and an infirmary (the split)** | **9** · **593** · **5** | 11 | **61** · **157** · 78 |
+| an infirmary alone (no remedies) | 9 · 600 · 4 | 8 | 168 · 130 · 0 |
+| *(D984's bigger hut, alone, for scale)* | *4 · 597 · 13* | *9* | *58 · 177 · 72* |
+
+- ⭐ **Each does what the other cannot.** In a hungry valley the hut alone saves a third (206 → 131) and an infirmary without a hut
+  saves almost nothing (168 — kept apart, but nobody tended); **together, 61**. In a small village the hut alone saves nobody
+  measurable; with an infirmary beside it, 15 → 9.
+- ⭐ **The hand no longer costs a small village**: its infirmary's herbalist is a laborer outside winter, so with both standing the
+  starved are the untended village's (5 against the hut's 11; D984's two gathering herbalists starved 25).
+- ⚠️ **Less than D984's bigger hut saved in a small village** (9 against 4): that infirmary also gathered and made its own remedies
+  and visited homes. The split trades that for a hut that matters. **A big village is still not measurably changed** (8 / 11 / 8 —
+  noise), its homes beyond three days' walk.
+- **The moments with the real floor** (`ZzUnlocks`, the code's own `FirstOutbreakTick`): a hungry village learns the infirmary at
+  Year 5.9, never sooner than two years after the hut (gap 2.0–6.8); a well-fed one in 7 of 24 games. The real floor and §7.10b's
+  measure of it agree in 46 of 48 games, and the other two by a few days.
 
 ## 8. Determinism, the hash, saves, goldens
 

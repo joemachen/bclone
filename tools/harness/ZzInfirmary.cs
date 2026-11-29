@@ -207,7 +207,11 @@ public sealed class ZzInfirmary
             }
         }
 
-        foreach ((int _, int _, GridPos tile) in candidates.OrderByDescending(c => c.Herbs).ThenBy(c => c.Walk).ThenBy(c => c.At.Y).ThenBy(c => c.At.X))
+        // D987: the infirmary needs no woods since the split — the least walk to the homes first; a hut the woodiest.
+        var ordered = kind == BuildingKind.Infirmary
+            ? candidates.OrderBy(c => c.Walk).ThenBy(c => c.At.Y).ThenBy(c => c.At.X)
+            : candidates.OrderByDescending(c => c.Herbs).ThenBy(c => c.Walk).ThenBy(c => c.At.Y).ThenBy(c => c.At.X);
+        foreach ((int _, int _, GridPos tile) in ordered)
         {
             if (!world.Mark(kind, tile).Allowed) { continue; }
             Workplace plan = world.Workplaces.Last(w => w.Construction?.Kind == kind);

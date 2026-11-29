@@ -1119,6 +1119,7 @@ public sealed class Villager
             VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
             VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
             VillagerState.BringingARemedyHome => "bringing a remedy home",
+            VillagerState.StockingTheBeds => "walking to the herbalist's hut for the infirmary's remedies",
             VillagerState.WalkingToTheRiver => "walking to the river for water",
             VillagerState.DrawingAtTheRiver => "drawing water at the river",
             VillagerState.WalkingOutToTend => $"walking out to tend the wheat at {where}",

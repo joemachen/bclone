@@ -173,6 +173,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
         VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
         VillagerState.BringingARemedyHome => "bringing a remedy home",
+        VillagerState.StockingTheBeds => "walking to the herbalist's hut for the infirmary's remedies",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -392,6 +393,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             case VillagerState.FetchingARemedy:
             case VillagerState.WalkingToTheSick:
             case VillagerState.WaitingAtTheHut:
+            case VillagerState.StockingTheBeds:
                 WalkOnTheHerbalistsErrand(world, villager);
                 return;
 
@@ -853,7 +855,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         // The herbalist's own legs (W6 piece 2) — never the forager's, whose gathering states these are not.
         if (state is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs or VillagerState.CarryingHerbs
             or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
-            or VillagerState.WaitingAtTheHut)
+            or VillagerState.WaitingAtTheHut or VillagerState.StockingTheBeds)
         {
             return JobKind.Herbalist;
         }

@@ -64,7 +64,10 @@ public partial class VillageMap
 
         // ⭐ The hut's errands (A345, `herbalist-art.md §6.6`), as every errand into a store (A141): the herbs put on its shelf, a
         // remedy fetched by the herbalist or by a housemate (or one nobody needed carried back).
-        or VillagerState.CarryingHerbs or VillagerState.FetchingARemedy or VillagerState.FetchingARemedyForHome;
+        or VillagerState.CarryingHerbs or VillagerState.FetchingARemedy or VillagerState.FetchingARemedyForHome
+
+        // ⭐ And an infirmary's herbalist into a hut for its remedies (W6 piece 3, D987) — the fetch's door.
+        or VillagerState.StockingTheBeds;
 
     /// <summary>
     /// Whether a villager in this state is drawn: anyone not <see cref="Indoors"/>, and anyone indoors whose walk has not

@@ -25,8 +25,10 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
-        // ⭐ The fevered first, in any season (step 4): the one already chosen, or the next.
-        if (TendTheSick(world, villager, hut))
+        // ⭐ The fevered first, in any season (step 4): the one already chosen, or the next. ⭐ Not from an infirmary (Joe's call 11,
+        // D987): the hut keeps the visits; the infirmary keeps its beds.
+        bool infirmary = SimWorld.IsAnInfirmary(hut);
+        if (!infirmary && TendTheSick(world, villager, hut))
         {
             return true;
         }
@@ -47,8 +49,27 @@ public sealed partial class BehaviorSystem
             }
         }
 
+        // ⭐ An infirmary gathers and makes nothing (call 11, D987): it is stocked from a hut — a remedy a bed, half the hut's at most.
+        if (infirmary && world.AHutToStock(hut) is Workplace supplier)
+        {
+            villager.WorkNote = string.Empty;
+            villager.ErrandX = supplier.Tile.X;
+            villager.ErrandY = supplier.Tile.Y;
+            villager.State = VillagerState.StockingTheBeds;
+            if (villager.Tile == supplier.Tile)
+            {
+                TakeRemediesForTheBeds(world, villager, hut, supplier);
+            }
+            else
+            {
+                Travel(world, villager, supplier.Position, VillagerState.StockingTheBeds);
+            }
+
+            return true;
+        }
+
         // A remedy, while the hut has herbs for one and the shelf room (W1's row, kept at the hut).
-        if (world.WhyTheBatchWaits(hut) is null)
+        if (!infirmary && world.WhyTheBatchWaits(hut) is null)
         {
             villager.WorkNote = string.Empty;
             world.SetBatchOf(villager, JobKind.Herbalist);
@@ -66,7 +87,7 @@ public sealed partial class BehaviorSystem
         }
 
         // Herbs, spring to autumn, while the village wants more and the ring has woods to give them.
-        if (SeasonRules.IsGatherable(world.Clock.Season) && !world.LimitIsMet(Goods.Herbs) && world.HerbsAGatherAt(hut) > 0)
+        if (!infirmary && SeasonRules.IsGatherable(world.Clock.Season) && !world.LimitIsMet(Goods.Herbs) && world.HerbsAGatherAt(hut) > 0)
         {
             villager.WorkNote = string.Empty;
             GridPos patch = world.AGatheringTileFor(hut, villager);
@@ -111,6 +132,29 @@ public sealed partial class BehaviorSystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// ⭐ At the hut for the infirmary's remedies (call 11, D987): as many as <see cref="SimWorld.RemediesToStockFrom"/> allows into
+    /// their arms, and back to the infirmary's shelf as herbs are carried home; none to spare, the day asked again.
+    /// </summary>
+    private static void TakeRemediesForTheBeds(SimWorld world, Villager villager, Workplace infirmary, Workplace supplier)
+    {
+        int take = world.RemediesToStockFrom(infirmary, supplier);
+        if (take <= 0 || !supplier.Store.TryTake(Goods.Remedy, take))
+        {
+            Decide(world, villager);
+            return;
+        }
+
+        villager.Carried.Receive(Goods.Remedy, take);
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "behavior", $"{villager.Name} took {take} remedies from {supplier.Name} for {infirmary.Name} — {world.Clock}.");
+        }
+
+        villager.State = VillagerState.CarryingHerbs;
+        Travel(world, villager, infirmary.Position, VillagerState.CarryingHerbs);
     }
 
     /// <summary>A tick's wait at the hut — asked again on the next, so a fever is seen the tick it begins (call 13).</summary>
@@ -176,6 +220,22 @@ public sealed partial class BehaviorSystem
         if (onArrival is VillagerState.FetchingARemedy or VillagerState.WaitingAtTheHut)
         {
             Decide(world, villager);
+            return true;
+        }
+
+        // ⭐ At the hut for the beds (D987): the remedies taken, or — none to spare now — the day asked again.
+        if (onArrival == VillagerState.StockingTheBeds)
+        {
+            Workplace? supplier = world.Workplaces.FirstOrDefault(w => SimWorld.IsAHut(w) && w.Tile == villager.Tile);
+            if (supplier is not null && WorkplaceOf(world, villager) is Workplace infirmary && SimWorld.IsAnInfirmary(infirmary))
+            {
+                TakeRemediesForTheBeds(world, villager, infirmary, supplier);
+            }
+            else
+            {
+                Decide(world, villager);
+            }
+
             return true;
         }
 
@@ -435,7 +495,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace w = world.Workplaces[i];
-            if (w is { Kind: JobKind.Herbalist, IsSite: false } && w.Store[Goods.Remedy] > 0)
+            if (w is { Kind: JobKind.Herbalist, IsSite: false } && !SimWorld.IsAnInfirmary(w) && w.Store[Goods.Remedy] > 0)
             {
                 int walk = world.TravelCost.TicksBetween(from, w.Tile);
                 if (walk < bestWalk)
@@ -457,7 +517,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace w = world.Workplaces[i];
-            if (w is { Kind: JobKind.Herbalist, IsSite: false })
+            if (w is { Kind: JobKind.Herbalist, IsSite: false } && !SimWorld.IsAnInfirmary(w))
             {
                 int walk = world.TravelCost.TicksBetween(from, w.Tile);
                 if (walk < bestWalk)
@@ -684,6 +744,10 @@ public sealed partial class BehaviorSystem
         {
             case VillagerState.WalkingToTheHerbs:
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.GatheringHerbs);
+                return true;
+
+            case VillagerState.StockingTheBeds:
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.StockingTheBeds);
                 return true;
 
             case VillagerState.CarryingHerbs:
