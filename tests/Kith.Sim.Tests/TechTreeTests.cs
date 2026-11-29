@@ -182,14 +182,108 @@ public sealed class TechTreeTests
     {
         TechNodeRow a = new() { Id = "a", Name = "A", Condition = TechCondition.NotYet, Requires = new[] { "b" } };
         TechNodeRow b = new() { Id = "b", Name = "B", Condition = TechCondition.NotYet, Requires = new[] { "a" } };
-        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { a, b }));
+        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { a, b }, TechTree.DefaultTrunks()));
 
         TechNodeRow orphan = new() { Id = "c", Name = "C", Condition = TechCondition.NotYet, Requires = new[] { "nobody" } };
-        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { orphan }));
+        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { orphan }, TechTree.DefaultTrunks()));
 
         TechNodeRow horizonThatBuilds = new() { Id = "d", Name = "D", Unlocks = BuildingKind.Well, Condition = TechCondition.NotYet };
-        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { horizonThatBuilds }));
+        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { horizonThatBuilds }, TechTree.DefaultTrunks()));
 
-        TechTree.Validate(TechTree.DefaultNodes());
+        TechTree.Validate(TechTree.DefaultNodes(), TechTree.DefaultTrunks());
+    }
+
+    /// <summary>
+    /// ⭐ Every built-in technique sits in a trunk's lane (`lore-panel.md §3.1`, D978): set on a chain's first node, followed
+    /// by the rest — the tavern after barley into Ground (Joe's B), the mason after the quarry into Fire and materials.
+    /// </summary>
+    [Fact]
+    public void EveryTechniqueSitsInATrunk()
+    {
+        IReadOnlyList<TechNodeRow> nodes = TechTree.DefaultNodes();
+        var trunks = TechTree.DefaultTrunks().Select(t => t.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (TechNodeRow node in nodes)
+        {
+            string? trunk = TechTree.TrunkOf(nodes, node);
+            Assert.True(trunk is not null && trunks.Contains(trunk), $"{node.Id} sits in no trunk (\"{trunk}\")");
+        }
+
+        string Of(string id) => TechTree.TrunkOf(nodes, nodes.Single(n => n.Id == id))!;
+        Assert.Equal(
+            new[] { "ground", "ground", "ground", "ground", "ground" },
+            new[] { Of("mill"), Of("bakery"), Of("barley"), Of("brewery"), Of("tavern") });
+        Assert.Equal("woods", Of("workshop"));
+        Assert.Equal(new[] { "fire", "fire", "fire", "fire" }, new[] { Of("quarry"), Of("mason"), Of("smithy"), Of("mine") });
+        Assert.Equal(
+            new[] { "building", "building", "building", "building" },
+            new[] { Of("cottage"), Of("manor"), Of("bridging"), Of("stone-arch") });
+        Assert.Equal(new[] { "knowing", "knowing", "knowing" }, new[] { Of("library"), Of("school"), Of("great-library") });
+        Assert.Equal("cloth", Of("tailor"));
+        Assert.Equal(
+            new[] { "gathering", "gathering", "gathering" },
+            new[] { Of("town-hall"), Of("market-stall"), Of("cemetery") });
+        Assert.Equal(
+            new[] { "Ground", "Woods", "Herd", "Fire and materials", "Keeping", "Building and ground works", "Bodies", "Knowing", "Cloth and hide", "Gathering-in" },
+            TechTree.DefaultTrunks().Select(t => t.Name));
+    }
+
+    /// <summary>A node with no trunk of its own follows its first parent; its own trunk wins (§3.1).</summary>
+    [Fact]
+    public void ANodeFollowsItsFirstParentsTrunk()
+    {
+        TechNodeRow root = new() { Id = "root", Name = "Root", Condition = TechCondition.NotYet, Trunk = "woods" };
+        TechNodeRow other = new() { Id = "other", Name = "Other", Condition = TechCondition.NotYet, Trunk = "herd" };
+        TechNodeRow child = new() { Id = "child", Name = "Child", Condition = TechCondition.NotYet, Requires = new[] { "root", "other" } };
+        TechNodeRow grandchild = new() { Id = "grand", Name = "Grand", Condition = TechCondition.NotYet, Requires = new[] { "child" } };
+        TechNodeRow own = new() { Id = "own", Name = "Own", Condition = TechCondition.NotYet, Requires = new[] { "root" }, Trunk = "keeping" };
+        TechNodeRow[] nodes = { root, other, child, grandchild, own };
+
+        Assert.Equal("woods", TechTree.TrunkOf(nodes, child));
+        Assert.Equal("woods", TechTree.TrunkOf(nodes, grandchild));
+        Assert.Equal("keeping", TechTree.TrunkOf(nodes, own));
+        TechTree.Validate(nodes, TechTree.DefaultTrunks());
+    }
+
+    /// <summary>A tree whose lanes cannot be drawn is refused at load, in words (§3.1).</summary>
+    [Fact]
+    public void ABrokenTrunkIsRefusedAtLoad()
+    {
+        IReadOnlyList<TechTrunkRow> trunks = TechTree.DefaultTrunks();
+        TechNodeRow nowhere = new() { Id = "a", Name = "A", Condition = TechCondition.NotYet, Trunk = "orchards" };
+        Assert.Contains("orchards", Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { nowhere }, trunks)).Message);
+
+        TechNodeRow rootless = new() { Id = "b", Name = "B", Condition = TechCondition.NotYet };
+        Assert.Contains("\"b\" sits in no trunk", Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { rootless }, trunks)).Message);
+
+        TechNodeRow fine = new() { Id = "c", Name = "C", Condition = TechCondition.NotYet, Trunk = "woods" };
+        TechTrunkRow[] twice = { new() { Id = "woods", Name = "Woods" }, new() { Id = "woods", Name = "Trees" } };
+        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { fine }, twice));
+        TechTrunkRow[] blank = { new() { Id = "woods", Name = "Woods" }, new() { Id = " ", Name = "Nothing" } };
+        Assert.Throws<SimConfigException>(() => TechTree.Validate(new[] { fine }, blank));
+
+        SimConfigException modded = Assert.Throws<SimConfigException>(() => SimConfigLoader.Parse(
+            """{ "tech_trunks": [ { "id": "woods", "name": "Woods" } ] }""", "<modded>"));
+        Assert.Contains("trunk", modded.Message);
+    }
+
+    /// <summary>
+    /// ⭐ Learned together is the same condition — the same moment by <c>StateOf</c>'s own rule — derived, never typed
+    /// (`lore-panel.md §3.4`): the mill and the bakery; barley, the brewery and the tavern. The horizon is never a moment.
+    /// </summary>
+    [Fact]
+    public void TechniquesWithOneConditionAreLearnedTogether()
+    {
+        IReadOnlyList<TechNodeRow> nodes = TechTree.DefaultNodes();
+        string[] With(string id) => TechTree.LearnedWith(nodes, nodes.Single(n => n.Id == id)).Select(n => n.Id).ToArray();
+
+        Assert.Equal(new[] { "bakery" }, With("mill"));
+        Assert.Equal(new[] { "mill" }, With("bakery"));
+        Assert.Equal(new[] { "brewery", "tavern" }, With("barley"));
+        Assert.Equal(new[] { "barley", "brewery" }, With("tavern"));
+        Assert.Empty(With("quarry"));
+
+        TechNodeRow far = new() { Id = "far", Name = "Far", Condition = TechCondition.NotYet, Trunk = "woods" };
+        TechNodeRow farther = new() { Id = "farther", Name = "Farther", Condition = TechCondition.NotYet, Trunk = "woods" };
+        Assert.Empty(TechTree.LearnedWith(new[] { far, farther }, far));
     }
 }

@@ -133,6 +133,25 @@ public sealed record TechNodeRow
     /// <summary>What it takes, in the village's words.</summary>
     [JsonPropertyName("says")]
     public string Says { get; init; } = string.Empty;
+
+    /// <summary>
+    /// ⭐ The trunk whose lane it sits in (`lore-panel.md`) — a <see cref="TechTrunkRow.Id"/>. Set on a chain's first node;
+    /// a node without one follows its first parent (<see cref="TechTree.TrunkOf"/>).
+    /// </summary>
+    [JsonPropertyName("trunk")]
+    public string? Trunk { get; init; }
+}
+
+/// <summary>One trunk of the tree (`tech-tree.md §9`) — one lane of Lore (`lore-panel.md`). The list's order is the lanes'.</summary>
+public sealed record TechTrunkRow
+{
+    /// <summary>A stable id a node's <see cref="TechNodeRow.Trunk"/> names.</summary>
+    [JsonPropertyName("id")]
+    public required string Id { get; init; }
+
+    /// <summary>The lane's name as the player reads it.</summary>
+    [JsonPropertyName("name")]
+    public required string Name { get; init; }
 }
 
 /// <summary>
@@ -152,34 +171,80 @@ public sealed record TechNodeRow
 /// </remarks>
 public static class TechTree
 {
+    /// <summary>The ten trunks of `tech-tree.md §9`, in its order — Lore's lanes, top to bottom.</summary>
+    public static IReadOnlyList<TechTrunkRow> DefaultTrunks() => new[]
+    {
+        new TechTrunkRow { Id = "ground", Name = "Ground" },
+        new TechTrunkRow { Id = "woods", Name = "Woods" },
+        new TechTrunkRow { Id = "herd", Name = "Herd" },
+        new TechTrunkRow { Id = "fire", Name = "Fire and materials" },
+        new TechTrunkRow { Id = "keeping", Name = "Keeping" },
+        new TechTrunkRow { Id = "building", Name = "Building and ground works" },
+        new TechTrunkRow { Id = "bodies", Name = "Bodies" },
+        new TechTrunkRow { Id = "knowing", Name = "Knowing" },
+        new TechTrunkRow { Id = "cloth", Name = "Cloth and hide" },
+        new TechTrunkRow { Id = "gathering", Name = "Gathering-in" },
+    };
+
+    /// <summary>The trunk a node sits in: its own, or its first parent's (`lore-panel.md`).</summary>
+    public static string? TrunkOf(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        ArgumentNullException.ThrowIfNull(node);
+        for (TechNodeRow? at = node; at is not null;)
+        {
+            if (at.Trunk is not null)
+            {
+                return at.Trunk;
+            }
+
+            TechNodeRow? parent = null;
+            if (at.Requires.Count > 0)
+            {
+                for (int j = 0; j < nodes.Count; j++)
+                {
+                    if (nodes[j].Id == at.Requires[0])
+                    {
+                        parent = nodes[j];
+                        break;
+                    }
+                }
+            }
+
+            at = parent;
+        }
+
+        return null;
+    }
+
     /// <summary>The built-in nodes: what exists (D440), and a fogged horizon from `tech-tree.md §9`.</summary>
     public static IReadOnlyList<TechNodeRow> DefaultNodes() => new[]
     {
         new TechNodeRow
         {
-            Id = "quarry", Name = "The quarry", Unlocks = BuildingKind.Quarry, Condition = TechCondition.StoneDug,
+            Id = "quarry", Trunk = "fire", Name = "The quarry", Unlocks = BuildingKind.Quarry, Condition = TechCondition.StoneDug,
             Says = "Dig stone out of a seam by hand, and somebody works out how to cut a quarry.",
         },
         new TechNodeRow
         {
-            Id = "smithy", Name = "The smithy", Unlocks = BuildingKind.Smithy, Condition = TechCondition.IronDug,
+            Id = "smithy", Trunk = "fire", Name = "The smithy", Unlocks = BuildingKind.Smithy, Condition = TechCondition.IronDug,
             Says = "Dig iron out of a seam by hand, and the smith's craft comes to the village.",
         },
         new TechNodeRow
         {
-            Id = "library", Name = "The library", Unlocks = BuildingKind.Library, Condition = TechCondition.KeptGranaryYears,
+            Id = "library", Trunk = "knowing", Name = "The library", Unlocks = BuildingKind.Library, Condition = TechCondition.KeptGranaryYears,
             Says = "Keep a granary's count for long enough, and the counting becomes writing.",
         },
         new TechNodeRow
         {
-            // ⭐ W5 (D922). One sentence: the tree's card is 160 tall (`tech tree:`).
+            // ⭐ W5 (D922). One sentence: Lore's band holds it (`tech tree:`).
             Id = "great-library", Name = "The great library", Unlocks = BuildingKind.GreatLibrary,
             Condition = TechCondition.EveryTechniqueKnown, Requires = new[] { "library" },
             Says = "Know every technique there is, and the village raises a library with a shelf for each.",
         },
         new TechNodeRow
         {
-            Id = "town-hall", Name = "The town hall", Unlocks = BuildingKind.TownHall, Condition = TechCondition.FoundersGone,
+            Id = "town-hall", Trunk = "gathering", Name = "The town hall", Unlocks = BuildingKind.TownHall, Condition = TechCondition.FoundersGone,
             Says = "When the last of the founders is gone, the village raises a hall to remember them.",
         },
         new TechNodeRow
@@ -188,10 +253,10 @@ public static class TechTree
             Says = "Cut stone dressed into blocks — what every lasting building stands on.",
         },
         // ⭐ THE FAMILY TREE, BOTH RUNGS (`house-tiers.md §4.4`, D721) — no longer hung from the mason: Joe, D717, *"i dont
-        // want it to be stone related. it should feel earned"*. One sentence each: the tree's card is 160 tall (`tech tree:`).
+        // want it to be stone related. it should feel earned"*. One sentence each: Lore's band holds it (`tech tree:`).
         new TechNodeRow
         {
-            Id = "cottage", Name = "The stone cottage", Unlocks = BuildingKind.Cottage, Condition = TechCondition.CottageFamilyTree,
+            Id = "cottage", Trunk = "building", Name = "The stone cottage", Unlocks = BuildingKind.Cottage, Condition = TechCondition.CottageFamilyTree,
             Says = "Raise grandchildren in the valley and grow the village, and it learns to build in stone — half the firewood.",
         },
         new TechNodeRow
@@ -209,31 +274,31 @@ public static class TechTree
         },
         new TechNodeRow
         {
-            Id = "mill", Name = "The mill", Unlocks = BuildingKind.Mill, Condition = TechCondition.WheatReaped,
+            Id = "mill", Trunk = "ground", Name = "The mill", Unlocks = BuildingKind.Mill, Condition = TechCondition.WheatReaped,
             Says = "Reap enough wheat, and somebody works out how to set millstones turning — and the bakery "
                 + "comes with it.",
         },
         new TechNodeRow
         {
-            Id = "bakery", Name = "The bakery", Unlocks = BuildingKind.Bakery, Condition = TechCondition.WheatReaped,
+            Id = "bakery", Trunk = "ground", Name = "The bakery", Unlocks = BuildingKind.Bakery, Condition = TechCondition.WheatReaped,
             Says = "Learned with the mill: an oven to bake its flour into bread, which keeps a villager "
                 + "full for longer than grain.",
         },
         new TechNodeRow
         {
-            Id = "tailor", Name = "The tailor's shop", Unlocks = BuildingKind.TailorShop, Condition = TechCondition.LeatherHeld,
-            // One sentence: the tree's card is 160 tall and the probe holds it there (`tech tree:`).
+            Id = "tailor", Trunk = "cloth", Name = "The tailor's shop", Unlocks = BuildingKind.TailorShop, Condition = TechCondition.LeatherHeld,
+            // One sentence: Lore's band holds it, and the probe says so (`tech tree:`, `lore-panel.md §3.5`).
             Says = "Handle enough hides, and somebody works out how to cut and sew them into a coat — a roof you wear.",
         },
         new TechNodeRow
         {
-            Id = "workshop", Name = "The workshop", Unlocks = BuildingKind.Workshop, Condition = TechCondition.LogsFelled,
-            // One sentence, as the tailor's: the tree's card is 160 tall and the probe holds it there (`tech tree:`).
+            Id = "workshop", Trunk = "woods", Name = "The workshop", Unlocks = BuildingKind.Workshop, Condition = TechCondition.LogsFelled,
+            // One sentence, as the tailor's: Lore's band holds it, and the probe says so (`tech tree:`, `lore-panel.md §3.5`).
             Says = "Fell enough timber, and somebody works out the wheelwright's trade — a workshop that makes a household's handcart.",
         },
         new TechNodeRow
         {
-            Id = "bridging", Name = "The wooden bridge", Unlocks = BuildingKind.Bridge, Condition = TechCondition.VillageSize,
+            Id = "bridging", Trunk = "building", Name = "The wooden bridge", Unlocks = BuildingKind.Bridge, Condition = TechCondition.VillageSize,
             Says = "Grow the village, and somebody works out how to put a span of timber across the water.",
         },
         new TechNodeRow
@@ -253,14 +318,14 @@ public static class TechTree
         new TechNodeRow
         {
             // ⭐ W7 (`barley.md §9.1`, Joe, D824: *"Yes, the forager's find"*) — a crop, not a building, so it unlocks none;
-            // the farm's card is where it is used. One sentence: the tree's card is 160 tall (`tech tree:`).
-            Id = "barley", Name = "Barley", UnlocksCrop = 2, Condition = TechCondition.ForageGathered,
+            // the farm's card is where it is used. One sentence: Lore's band holds it (`tech tree:`).
+            Id = "barley", Trunk = "ground", Name = "Barley", UnlocksCrop = 2, Condition = TechCondition.ForageGathered,
             Says = "Gather enough from the wild, and a forager comes home with wild barley — a second grain for the fields.",
         },
         new TechNodeRow
         {
             // ⭐ W3 (`tavern.md §5.5`, Joe's call 2A, D834) — learned with barley, at the find itself; the tavern comes with it,
-            // as the bakery comes with the mill. One sentence each: the tree's card is 160 tall (`tech tree:`).
+            // as the bakery comes with the mill. One sentence each: Lore's band holds it (`tech tree:`).
             Id = "brewery", Name = "The brewery", Unlocks = BuildingKind.Brewery, Condition = TechCondition.ForageGathered,
             Requires = new[] { "barley" },
             Says = "Learned with barley: a copper to brew it into ale — and the tavern comes with it.",
@@ -274,15 +339,15 @@ public static class TechTree
         new TechNodeRow
         {
             // ⭐ W14 (`market-stand.md §5.4`, Joe, D839: "The long walk") — learned by the far houses' own feet. One sentence:
-            // the tree's card is 160 tall (`tech tree:`).
-            Id = "market-stall", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
+            // Lore's band holds it (`tech tree:`).
+            Id = "market-stall", Trunk = "gathering", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
             Says = "When enough households walk far to shop, the far houses ask for a stall of their own.",
         },
         new TechNodeRow
         {
             // ⭐ W4 (`cemetery.md §5.1`, D395, D906) — learned at the village's first death; the three sizes come with it. One
-            // sentence: the tree's card is 160 tall (`tech tree:`).
-            Id = "cemetery", Name = "The cemetery", Unlocks = BuildingKind.CemeterySmall, Condition = TechCondition.SomebodyDied,
+            // sentence: Lore's band holds it (`tech tree:`).
+            Id = "cemetery", Trunk = "gathering", Name = "The cemetery", Unlocks = BuildingKind.CemeterySmall, Condition = TechCondition.SomebodyDied,
             Says = "Learned at the village's first death: somewhere its dead can lie, and somebody to keep it.",
         },
     };
@@ -443,10 +508,28 @@ public static class TechTree
         return deepest;
     }
 
-    /// <summary>Refuse a tree that cannot be drawn honestly: repeated ids, unknown parents, a cycle.</summary>
-    public static void Validate(IReadOnlyList<TechNodeRow> nodes)
+    /// <summary>
+    /// ⭐ What a technique is learned together with (`lore-panel.md §3.4`): every other node on the same condition, in the
+    /// data's order — the same moment by <see cref="StateOf"/>'s own rule, so the mark cannot disagree with the sim. Derived,
+    /// never typed. A horizon node is learned with nothing.
+    /// </summary>
+    public static IReadOnlyList<TechNodeRow> LearnedWith(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)
     {
         ArgumentNullException.ThrowIfNull(nodes);
+        ArgumentNullException.ThrowIfNull(node);
+        return node.Condition == TechCondition.NotYet
+            ? Array.Empty<TechNodeRow>()
+            : nodes.Where(n => n.Condition == node.Condition && !ReferenceEquals(n, node) && n.Id != node.Id).ToArray();
+    }
+
+    /// <summary>
+    /// Refuse a tree that cannot be drawn honestly: repeated ids, unknown parents, a cycle — and since `lore-panel.md §3.1`,
+    /// a trunk list with a blank or repeated id, a node in no trunk the list has, or a chain's first node with no trunk.
+    /// </summary>
+    public static void Validate(IReadOnlyList<TechNodeRow> nodes, IReadOnlyList<TechTrunkRow> trunks)
+    {
+        ArgumentNullException.ThrowIfNull(nodes);
+        ArgumentNullException.ThrowIfNull(trunks);
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (TechNodeRow node in nodes)
@@ -483,6 +566,31 @@ public static class TechTree
         foreach (TechNodeRow node in nodes)
         {
             Climb(node, new HashSet<string>(StringComparer.Ordinal));
+        }
+
+        // The lanes (`lore-panel.md §3.1`) — after the cycle check, which TrunkOf's climb leans on.
+        var trunkIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (TechTrunkRow trunk in trunks)
+        {
+            if (string.IsNullOrWhiteSpace(trunk.Id) || !trunkIds.Add(trunk.Id))
+            {
+                throw new SimConfigException($"tech_trunks repeats or blanks an id (\"{trunk.Id}\").");
+            }
+        }
+
+        foreach (TechNodeRow node in nodes)
+        {
+            string? trunk = TrunkOf(nodes, node);
+            if (trunk is null)
+            {
+                throw new SimConfigException(
+                    $"tech node \"{node.Id}\" sits in no trunk: a chain's first node names its trunk, and the rest follow it.");
+            }
+
+            if (!trunkIds.Contains(trunk))
+            {
+                throw new SimConfigException($"tech node \"{node.Id}\" sits in trunk \"{trunk}\", which tech_trunks does not list.");
+            }
         }
 
         void Climb(TechNodeRow node, HashSet<string> above)

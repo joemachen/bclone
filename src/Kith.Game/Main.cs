@@ -678,6 +678,7 @@ public partial class Main : Control
 
         ProbeTheControlBar();
         GD.Print(NoTwoFloatersMeet());
+        GD.Print(TheBuildCardsAreWired());
         GD.Print(WhatIsNewIsGoldUntilClicked());
         GD.Print(TheRedBrushIsOnTheBar());
         GD.Print(_map.TheSquareBrushTurns());
@@ -2646,48 +2647,100 @@ public partial class Main : Control
     private ulong _treeSeason = ulong.MaxValue;
 
     /// <summary>
-    /// ⭐ The tech-tree map's window (`tech-tree-map.md §3.6`, D440) — hidden and unticked until the
-    /// player opens it, like Stock limits.
+    /// ⭐ Lore at its fullest fits the worst screen and says everything it holds — <b>a probe line</b> (`lore-panel.md §6`,
+    /// replacing D443's card check; traps 138/139: assert the budget, not only the behaviour inside it).
     /// </summary>
-    /// <summary>
-    /// The tech-tree map at its fullest fits its window and trims nothing — <b>a probe line</b>
-    /// (`tech-tree-map.md §6`; traps 138/139: assert the budget, not only the behaviour inside it).
-    /// </summary>
+    /// <remarks>
+    /// Posed with every technique in progress, one short of its bar (the bar and the longest words a chip and the band
+    /// carry), at the UI dial's 100 % and at its biggest on this screen — the game lays out at 1280 × 800 and stretches, so
+    /// the dial is the squeeze (§3.5). Posed in the view, never written to the sim; the dial is put back.
+    /// </remarks>
     private string TheTreeHoldsItsShape()
     {
         SimWorld world = _loop.World;
         var faults = new List<string>();
+        float dial = _uiScale;
 
-        // Posed with every node IN SIGHT, one short of its bar — the longest text a card carries
-        // (a progress line and a bar under the sentence). Posed in the view, never written to the sim.
         _treePanel.Visible = true;
         _treeView.Show(world, node =>
         {
             (int _, int of) = TechTree.ProgressOf(world, node.Condition);
-            return (TechState.InSight, Math.Max(0, of - 1), of);
+            return (TechState.InSight, Math.Max(1, of - 1), Math.Max(2, of));
         });
         ForceUpdateTransform();
 
-        int cards = 0;
-        float tallest = 0f;
-        foreach (Node child in _treeView.GetChildren())
+        // Every trunk with a technique has its lane, in the data's order, and no other (Joe's call 1, D978).
+        IReadOnlyList<TechNodeRow> nodes = world.Config.TechNodeRows;
+        string[] wanted = world.Config.TechTrunkRows
+            .Where(t => nodes.Any(n => TechTree.TrunkOf(nodes, n) == t.Id))
+            .Select(t => t.Id)
+            .ToArray();
+        string[] lanes = _treeView.Lanes.Select(l => l.Trunk).ToArray();
+        if (!wanted.SequenceEqual(lanes))
         {
-            if (child is PanelContainer card && !card.IsQueuedForDeletion())
+            faults.Add($"lanes {string.Join(",", lanes)} for trunks {string.Join(",", wanted)}");
+        }
+
+        // Every technique a chip, inside its own lane, overlapping no other; the band below every lane.
+        var chips = _treeView.Chips().ToList();
+        if (chips.Count != nodes.Count)
+        {
+            faults.Add($"{chips.Count} chips for {nodes.Count} techniques");
+        }
+
+        foreach ((string id, TechTreeView.Look _, Rect2 rect) in chips)
+        {
+            string? trunk = TechTree.TrunkOf(nodes, nodes.First(n => n.Id == id));
+            (string Trunk, Rect2 Rect) lane = _treeView.Lanes.FirstOrDefault(l => l.Trunk == trunk);
+            if (rect.Position.Y < lane.Rect.Position.Y - 0.5f || rect.End.Y > lane.Rect.End.Y + 0.5f)
             {
-                cards++;
-                Vector2 needs = card.GetCombinedMinimumSize();
-                tallest = Mathf.Max(tallest, needs.Y);
-                if (needs.X > TechTreeView.CardWidth + 1f || needs.Y > TechTreeView.CardHeight + 1f)
-                {
-                    faults.Add($"a card needs {needs.X:F0}×{needs.Y:F0}, more than its {TechTreeView.CardWidth:F0}×{TechTreeView.CardHeight:F0}");
-                }
+                faults.Add($"{id} outside its lane");
+            }
+
+            if (chips.Any(o => o.Id != id && o.Rect.Intersects(rect)))
+            {
+                faults.Add($"{id} overlaps another chip");
             }
         }
 
-        float wide = _treePanel.GetCombinedMinimumSize().X;
-        if (wide > TreeWidth + 1f)
+        Rect2 band = _treeView.BandRect;
+        foreach ((string trunk, Rect2 rect) in _treeView.Lanes)
         {
-            faults.Add($"the window widens to {wide:F0} against {TreeWidth:F0}");
+            if (band.Position.Y < rect.End.Y)
+            {
+                faults.Add($"the band overlaps the {trunk} lane");
+            }
+        }
+
+        // Every chip holds its words at its size.
+        float chipNeeds = 0f;
+        foreach (Vector2 needs in _treeView.ChipsNeed())
+        {
+            chipNeeds = Mathf.Max(chipNeeds, needs.Y);
+            if (needs.X > TechTreeView.ChipWidth + 1f || needs.Y > TechTreeView.ChipHeight + 1f)
+            {
+                faults.Add($"a chip needs {needs.X:F0}×{needs.Y:F0}, more than its {TechTreeView.ChipWidth:F0}×{TechTreeView.ChipHeight:F0}");
+                break;
+            }
+        }
+
+        // The band holds the longest of what it can say, hovered or not.
+        float bandNeeds = 0f;
+        string longest = string.Empty;
+        foreach (string? id in nodes.Select(n => (string?)n.Id).Append(null))
+        {
+            _treeView.Hover(id);
+            if (_treeView.BandWants > bandNeeds)
+            {
+                bandNeeds = _treeView.BandWants;
+                longest = id ?? "nothing hovered";
+            }
+        }
+
+        _treeView.Hover(null);
+        if (bandNeeds > TechTreeView.BandHeight + 1f)
+        {
+            faults.Add($"the band needs {bandNeeds:F0} for {longest}, more than its {TechTreeView.BandHeight:F0}");
         }
 
         int trimming = _treeView.Labels().Count(l => l.ClipText || l.TextOverrunBehavior != TextServer.OverrunBehavior.NoTrimming);
@@ -2696,17 +2749,103 @@ public partial class Main : Control
             faults.Add($"{trimming} label(s) may trim");
         }
 
-        if (cards != world.Config.TechNodeRows.Count)
+        // ⭐ It fits the smallest screen the game lays out on — the project's 1280 × 800, whatever window the probe has —
+        // at the dial's 100 %, and at its biggest drawn no smaller than the floor (§3.5, D978).
+        var smallest = new Vector2(
+            (int)ProjectSettings.GetSetting("display/window/size/viewport_width"),
+            (int)ProjectSettings.GetSetting("display/window/size/viewport_height"));
+        _uiScale = DrawnScale(PlayerSettings.DefaultUiScalePercent);
+        (Vector2 roomUsual, float atUsual) = FitTheTree(smallest);
+        _uiScale = DrawnScale(PlayerSettings.LargestUiScalePercent);
+        (Vector2 roomWorst, float atWorst) = FitTheTree(smallest);
+        Vector2 natural = _treeView.Natural;
+        if (natural.X * atUsual > roomUsual.X + 1f || natural.Y * atUsual > roomUsual.Y + 1f)
         {
-            faults.Add($"{cards} cards for {world.Config.TechNodeRows.Count} nodes");
+            faults.Add($"at the dial's {PlayerSettings.DefaultUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atUsual:P0} against a room of {roomUsual.X:F0}×{roomUsual.Y:F0}");
         }
 
+        if (natural.X * atWorst > roomWorst.X + 1f || natural.Y * atWorst > roomWorst.Y + 1f)
+        {
+            faults.Add($"at the dial's {PlayerSettings.LargestUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atWorst:P0} against a room of {roomWorst.X:F0}×{roomWorst.Y:F0} — past the floor");
+        }
+
+        _uiScale = dial;
+        FitTheTree();
         _treePanel.Visible = false;
 
         return faults.Count == 0
-            ? $"[widths] tech tree: ✅ {cards} cards, the tallest {tallest:F0} of {TechTreeView.CardHeight:F0}; the window {wide:F0} of {TreeWidth:F0}; no label trims"
+            ? $"[widths] tech tree: ✅ {chips.Count} chips in {lanes.Length} lanes ({string.Join(", ", lanes)}); {natural.X:F0}×{natural.Y:F0}; on {smallest.X:F0}×{smallest.Y:F0} "
+                + $"at the dial's {PlayerSettings.DefaultUiScalePercent} % drawn at {atUsual:P0} (room {roomUsual.X:F0}×{roomUsual.Y:F0}), at its {PlayerSettings.LargestUiScalePercent} % at {atWorst:P0} "
+                + $"(room {roomWorst.X:F0}×{roomWorst.Y:F0}; floor {TechTreeView.Floor:P0}); the chips need {chipNeeds:F0} of {TechTreeView.ChipHeight:F0}; "
+                + $"the band needs {bandNeeds:F0} of {TechTreeView.BandHeight:F0} ({longest}), below every lane; no label trims"
             : $"[widths] tech tree: ⛔ {string.Join("; ", faults)}";
     }
+
+    /// <summary>
+    /// ⭐ The room the screen gives Lore — the screen above the tool bar, less the window's own title and caption, in the
+    /// panel's units at the dial's scale — and the view fitted to it (`lore-panel.md §3.5`). Lore may lie over the top bar
+    /// while it is read; it never runs under the tool bar.
+    /// </summary>
+    private (Vector2 Room, float DrawnAt) FitTheTree(Vector2? screen = null)
+    {
+        Vector2 on = screen ?? Size;
+        float bar = _toolBarPanel.Size.Y * _uiScale;
+        Vector2 chrome = _treePanel.GetCombinedMinimumSize() - _treeView.CustomMinimumSize;
+        var room = new Vector2(
+            ((on.X - (2f * Edge)) / _uiScale) - chrome.X,
+            ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome.Y);
+        return (room, _treeView.Fit(room));
+    }
+
+    /// <summary>
+    /// Fit Lore when it was asked to be (opened, rebuilt) or when the screen or the dial changed — a comparison a frame, the
+    /// work only then. ⚠️ Not on the frame it is asked: the caption wraps to the panel's width, so the window's chrome is
+    /// only honest once it has been laid out (the mock read 1,759 for it on the first frame). Three passes, so the caption
+    /// re-wrapping at the fitted width settles; on opening, the last pass brings the window wholly on screen (§3.5).
+    /// </summary>
+    private void FitTheTreeWhenAsked()
+    {
+        if (!_treePanel.Visible)
+        {
+            return;
+        }
+
+        if (Size != _treeFittedFor || !Mathf.IsEqualApprox(_uiScale, _treeFittedAt))
+        {
+            _treeFittedFor = Size;
+            _treeFittedAt = _uiScale;
+            _treeFitPasses = Math.Max(_treeFitPasses, 3);
+        }
+
+        if (_treeFitPasses <= 0 || ++_treeSettled < 2)
+        {
+            return;
+        }
+
+        FitTheTree();
+        if (--_treeFitPasses == 0 && _treeComesOnScreen)
+        {
+            _treeComesOnScreen = false;
+            float bar = _toolBarPanel.Size.Y * _uiScale;
+            Vector2 corner = DrawnTopLeft(_treePanel);
+            Vector2 to = WhollyOnScreen(corner, _treePanel.Size * _uiScale, Size - new Vector2(0f, bar));
+            MovePanel(_treePanel, to - corner);
+        }
+    }
+
+    /// <summary>Ask for <see cref="FitTheTreeWhenAsked"/>'s passes — on opening (and then on screen) or on a rebuild.</summary>
+    private void AskTheTreeToFit(bool comeOnScreen)
+    {
+        _treeFitPasses = 3;
+        _treeSettled = 0;
+        _treeComesOnScreen |= comeOnScreen;
+    }
+
+    private int _treeFitPasses;
+    private int _treeSettled;
+    private bool _treeComesOnScreen;
+    private Vector2 _treeFittedFor;
+    private float _treeFittedAt;
 
     private void BuildTheTreePanel()
     {
@@ -2717,13 +2856,17 @@ public partial class Main : Control
         _treePanel.Visible = false;
         _windows[^1].Wanted = false;
 
-        body.AddChild(Caption("What the village may yet learn, and what each will take. Nothing here is "
-            + "clicked — it is done."));
+        // One line, never wrapped: the window's chrome is then the same before a layout pass as after, so Lore can be
+        // fitted the frame it is asked (`lore-panel.md §3.5`). It is narrower than the narrowest tree at the floor.
+        Label caption = Caption("What the village may yet learn, and what each will take. Nothing here is "
+            + "clicked — it is done.");
+        caption.AutowrapMode = TextServer.AutowrapMode.Off;
+        body.AddChild(caption);
         _treeView = new TechTreeView();
         body.AddChild(_treeView);
     }
 
-    /// <summary>The tree's window width — three columns of cards and the gaps between them.</summary>
+    /// <summary>The tree's window's starting width — the panel grows to its lanes (`lore-panel.md §3.5`).</summary>
     private const float TreeWidth = 640f;
 
     /// <summary>The button follows the sim's flag; an open tree is re-read once a season, never per frame.</summary>
@@ -2741,6 +2884,7 @@ public partial class Main : Control
         {
             _treeSeason = season;
             _treeView.Show(world);
+            AskTheTreeToFit(comeOnScreen: false);
         }
     }
 
@@ -2767,6 +2911,10 @@ public partial class Main : Control
         _treePanel.Visible = true;
         _treeSeason = _loop.World.Tick / (ulong)_loop.World.Config.TicksPerSeason;
         _treeView.Show(_loop.World);
+
+        // Read whole, so it opens in front of the windows already open, as a selected card comes forward (`lore-panel.md §3.5`).
+        _treePanel.MoveToFront();
+        AskTheTreeToFit(comeOnScreen: true);
     }
 
     private void RefreshTheTownHallButton(SimWorld world)
@@ -6232,6 +6380,7 @@ public partial class Main : Control
         {
             PlaceWhatThePlayerPlaced();
             KeepWindowsOnScreen();
+            FitTheTreeWhenAsked();
         }
 
         PlaceTheWindowsColumn();
@@ -8048,10 +8197,9 @@ public partial class Main : Control
             bool known = System.Enum.IsDefined(kind);
             BuildingKind captured = kind;
 
-            Button button = StripButton(
-                Titled(catalogue.NameOf(kind)),
-                UiIcons.Or("buildings", catalogue.NameOf(kind), () => new BuildingGlyph(kind, known)),
-                () => _map.BeginBuilding(captured));
+            // ⭐ A CARD, ITS NAME OVER ITS PAINTING (`build-cards.md §2.1`, D971) — the strip's button still, so every light,
+            // tint, star and new mark below reaches it as it reached the icon button.
+            Button button = CardButton(Titled(catalogue.NameOf(kind)), kind, known, () => _map.BeginBuilding(captured));
 
             if (kind == BuildingKind.Library)
             {
@@ -8158,8 +8306,8 @@ public partial class Main : Control
             }
 
             BuildingKind captured = kind;
-            Button button = StripButton(
-                label, UiIcons.Or("buildings", catalogue.NameOf(kind), () => new BuildingGlyph(kind, true)), () => ChooseHomesAs(captured));
+            // A card too (D971): the house, the stone cottage and the manor are three of the paintings.
+            Button button = CardButton(label, kind, true, () => ChooseHomesAs(captured));
             _homesAs.Add((kind, button));
             _stripRow.AddChild(button);
         }

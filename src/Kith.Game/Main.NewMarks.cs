@@ -184,11 +184,16 @@ public partial class Main
         {
             button.AddThemeColorOverride("font_color", UiLook.New);
             button.AddThemeColorOverride("font_hover_color", UiLook.New);
-            if (UiLook.NewStroke is StyleBox stroke)
+            if (UiLook.NewStroke is StyleBox stroke && button is BuildCardButton card)
+            {
+                // A build card wears it fitted to its own margins, so its painting keeps its size (D971).
+                card.Wear(stroke);
+            }
+            else if (UiLook.NewStroke is StyleBox plain)
             {
                 // Under the pointer too: the hover's wash gives way to the stroke, as the swash D880 wore did.
-                button.AddThemeStyleboxOverride("normal", stroke);
-                button.AddThemeStyleboxOverride("hover", stroke);
+                button.AddThemeStyleboxOverride("normal", plain);
+                button.AddThemeStyleboxOverride("hover", plain);
             }
 
             button.SetMeta(NewMeta, true);
@@ -203,9 +208,14 @@ public partial class Main
                 button.RemoveThemeColorOverride("font_color");
             }
 
+            if (button is BuildCardButton card)
+            {
+                card.Unwear();
+            }
+
             foreach (string state in new[] { "normal", "hover" })
             {
-                if (StrokeOn(button, state))
+                if (button is not BuildCardButton && StrokeOn(button, state))
                 {
                     button.RemoveThemeStyleboxOverride(state);
                 }
@@ -216,8 +226,9 @@ public partial class Main
     }
 
     /// <summary>Whether a button wears the new mark's stroke in this state.</summary>
-    private static bool StrokeOn(Button button, string state) =>
-        UiLook.NewStroke is { } stroke && button.HasThemeStyleboxOverride(state) && ReferenceEquals(button.GetThemeStylebox(state), stroke);
+    private static bool StrokeOn(Button button, string state) => button is BuildCardButton card
+        ? card.WearsTheStroke(state)
+        : UiLook.NewStroke is { } stroke && button.HasThemeStyleboxOverride(state) && ReferenceEquals(button.GetThemeStylebox(state), stroke);
 
     private const string NewMeta = "kith_new";
 

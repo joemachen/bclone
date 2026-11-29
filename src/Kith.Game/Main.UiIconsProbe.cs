@@ -153,11 +153,13 @@ public partial class Main
                 icon ??= child as UiIcon;
             }
 
+            // ⭐ A build card shows owed as its medallion (D971) — its face, not an icon file.
+            BuildCardFace? face = (library as BuildCardButton)?.Face;
             bool was = world.AFreeLibraryIsOwed;
             UiIcons.MarkOwed(library, true);
-            bool showedOwed = icon?.Owed == true;
+            bool showedOwed = icon?.Owed == true || face?.Owed == true;
             UiIcons.MarkOwed(library, false);
-            bool wentBack = icon?.Owed == false;
+            bool wentBack = icon is not null ? !icon.Owed : face?.Owed == false;
             UiIcons.MarkOwed(library, was);
             if (!showedOwed || !wentBack)
             {

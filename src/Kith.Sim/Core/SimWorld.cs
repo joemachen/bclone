@@ -9925,21 +9925,10 @@ public sealed partial class SimWorld : IObstacles
         // village is going to have, and refusing the second only once the first is finished would
         // let a player queue five of them and watch four fail silently. `alreadyStanding` is the
         // relocation's flag — moving the one hall is not building a second one.
-        if (alreadyStanding is false && BuildingsCatalog[kind]?.Singleton == true
-            && OneIsAlreadyMarkedOrStanding(kind))
+        // ⭐ The build card asks the same method (`build-cards.md §3.2`, D971), so its red line is this sentence.
+        if (alreadyStanding is false && SingletonRefusal(kind) is string onlyOne)
         {
-            string what = BuildingsCatalog[kind]!.Name;
-
-            // ⚠️ THE TWO CASES GET DIFFERENT SENTENCES, AND THAT IS D43 RATHER THAN POLISH. A
-            // player who marked one out ten seconds ago and is told *"the village has one
-            // already"* is being told something they can see is not true — nothing is standing.
-            // **A refusal has to name the thing that is actually in the way**, or it reads as the
-            // game being wrong rather than as the player being early.
-            return PlacementVerdict.No(TownHall is not null
-                ? $"The village has a {what} already, and there is only ever one. Move it if it "
-                    + "is in the wrong place."
-                : $"A {what} is already marked out and waiting to be built, and there is only "
-                    + "ever one. Pull the site down first if you want it somewhere else.");
+            return PlacementVerdict.No(onlyOne);
         }
 
         if (alreadyStanding is false && BuildingsCatalog[kind]?.Shelves > 0 && !HasLiteracy)
@@ -9979,12 +9968,9 @@ public sealed partial class SimWorld : IObstacles
         // no route, by the check above, and never reaches this one; a hut in a meadow is refused
         // here for being nowhere near the water. **Two different mistakes, two different
         // sentences**, which is what stops *"why not there?"* being unanswerable (D43).
-        if (BuildingsCatalog[kind]?.MustTouch is Terrain wanted && !Touches(position, wanted))
+        if (TouchRefusal(kind, position) is string notTouching)
         {
-            string ground = NameOfTerrain(wanted);
-            return PlacementVerdict.No(
-                $"A {BuildingsCatalog[kind]!.Name} has to stand against {ground}, and nothing "
-                + $"beside that tile is {ground}.");
+            return PlacementVerdict.No(notTouching);
         }
 
         // ⭐ AND A LODGE NEEDS SOMETHING TO HUNT — the same shape one building over, and the third
@@ -9994,12 +9980,9 @@ public sealed partial class SimWorld : IObstacles
         // ⚠️ A REACH, NOT A TOUCH, WHICH IS WHY IT IS NOT `MustTouch`. A fishery stands ON the
         // bank; a lodge stands where its RANGE holds woods, and the range is wide. Asking it to
         // touch a tree would put every lodge in the treeline and none of them near a village.
-        if (BuildingsCatalog[kind]?.HuntingRadius is int reach and > 0
-            && ForestTilesWithin(position, reach) == 0)
+        if (HuntingRefusal(kind, position) is string nothingToHunt)
         {
-            return PlacementVerdict.No(
-                $"A {BuildingsCatalog[kind]!.Name} needs woods to hunt, and there is not a tree "
-                + $"within {reach} tiles of there.");
+            return PlacementVerdict.No(nothingToHunt);
         }
 
         // ⭐ AND A QUARRY OR A MINE STANDS NEAR ITS SEAM (Joe, D540: *"same way fishing hut is for water"*,
@@ -10255,7 +10238,7 @@ public sealed partial class SimWorld : IObstacles
 
         // ⭐ THE GIFT IS SPENT HERE, ON THE FIRST ONE MARKED. The villagers gathered the materials;
         // the crew still raise it, so the work stands and only the cost falls away.
-        if (AFreeLibraryIsOwed && BuildingsCatalog[kind] is { Shelves: > 0, HoldsEveryTechnique: false })
+        if (TheLibraryGiftCovers(kind))
         {
             AFreeLibraryIsOwed = false;
             recipe = new BuildingRecipe(recipe.WorkTicks);
@@ -10264,7 +10247,7 @@ public sealed partial class SimWorld : IObstacles
         }
 
         // ⭐ AND THE GREAT LIBRARY'S (W5, D922): asked of the row, as the library's is.
-        if (AFreeGreatLibraryIsOwed && BuildingsCatalog[kind]?.HoldsEveryTechnique == true)
+        if (TheGreatLibraryGiftCovers(kind))
         {
             AFreeGreatLibraryIsOwed = false;
             recipe = new BuildingRecipe(recipe.WorkTicks);
@@ -10274,7 +10257,7 @@ public sealed partial class SimWorld : IObstacles
 
         // ⭐ AND THE SMITHY'S (D444): the third gift, the same two rules — asked of the ROW (the trade
         // it employs), like the two around it, so a modder's forge can be the gift too.
-        if (AFreeSmithyIsOwed && BuildingsCatalog.EmployedBy(kind) == JobKind.Smith)
+        if (TheSmithyGiftCovers(kind))
         {
             AFreeSmithyIsOwed = false;
             recipe = new BuildingRecipe(recipe.WorkTicks);
@@ -10283,7 +10266,7 @@ public sealed partial class SimWorld : IObstacles
         }
 
         // ⭐ AND THE CEMETERY'S (W4, D906, Joe: *"first free"*): the row with the fewest graves, the same two rules.
-        if (AFreeCemeteryIsOwed && kind == TheFreeCemetery())
+        if (TheCemeteryGiftCovers(kind))
         {
             AFreeCemeteryIsOwed = false;
             recipe = new BuildingRecipe(recipe.WorkTicks);
@@ -10294,7 +10277,7 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE SAME GIFT, THE SAME PLACE, THE SAME TWO RULES (D252): the materials fall away and
         // the work stands, because a building that appeared finished would be the only one in the
         // game nobody built. Asked of the ROW, like the library's above.
-        if (ATownHallIsOwed && BuildingsCatalog[kind]?.Civic == true)
+        if (TheTownHallGiftCovers(kind))
         {
             ATownHallIsOwed = false;
             recipe = new BuildingRecipe(recipe.WorkTicks);
