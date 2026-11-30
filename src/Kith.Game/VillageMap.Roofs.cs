@@ -759,6 +759,12 @@ public partial class VillageMap
                     YardOver(pieces, frame, look.Yard, layout);
                 }
 
+                // ⭐ A364: the infirmary's louvre, or its roof off over the beds while anyone lies there; its stove's chimney.
+                if (look.Yard == YardKind.Infirmary)
+                {
+                    InfirmaryOver(pieces, frame, yard, seed, ew, ed, roofAt, colour);
+                }
+
                 break;
         }
 
