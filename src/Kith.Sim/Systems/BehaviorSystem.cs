@@ -319,6 +319,12 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         // ⭐ Then a remedy for someone fevered at home (Joe's call 16(a), D961): the restock's place and shape — above work, below
         // eating and warmth — and a remedy in arms outside the errand taken on, home or back to a shelf.
+        // ⭐ And the founder who knows herbs, from the founders' chest (W6, call 16, D990): the herbalist's visit, before any hut.
+        if (TryTendFromTheChest(world, villager))
+        {
+            return;
+        }
+
         if (TryFetchARemedy(world, villager))
         {
             return;

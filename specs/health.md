@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
-> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ✅ **revisited (D986, §7.10): the hut and the infirmary each worth having, their moments spaced — calls 11–13 his, *"All as recommended"* (D987), and built: the hut the herbs, the infirmary the beds stocked from a hut, the outbreak not before the herbs have been known two years.** ⏸️ **And the founders' remedy chest and fever from outside (D989, §7.11): Joe, *"okay spec and measure founders remedies plus fever from outside"* — measured (`ZzOutside`), six calls his (14–19); nothing of it built.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
+> recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ▶️ **Piece 3 — the infirmary — 🔨 claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ✅ **revisited (D986, §7.10): the hut and the infirmary each worth having, their moments spaced — calls 11–13 his, *"All as recommended"* (D987), and built: the hut the herbs, the infirmary the beds stocked from a hut, the outbreak not before the herbs have been known two years.** ✅ **And the founders' remedy chest and fever from outside (D989–D990, §7.11): calls 14–19 his and every health sign hidden until the first fever — built; a hungry village meets fever at Year 10, its hut at 11, its infirmary at 14, no more dead.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
 >
 > Phase 6, W6 of the workplan (`systems-complete.md §5.1`). Its blocker is answered (§4.1 there; D520). It comes before W8,
@@ -957,7 +957,7 @@ infirmary with no hut — beds, kept apart, and no remedies.
   Year 5.9, never sooner than two years after the hut (gap 2.0–6.8); a well-fed one in 7 of 24 games. The real floor and §7.10b's
   measure of it agree in 46 of 48 games, and the other two by a few days.
 
-### 7.11 The founders' remedy chest and fever from outside (D989) — 📏 MEASURED, 📝 SPECCED, ⏸️ SIX CALLS JOE'S; NOTHING BUILT
+### 7.11 The founders' remedy chest and fever from outside (D989) — 📏 MEASURED, 📝 SPECCED, ✅ CALLS 14–19 JOE'S AND HEALTH HIDDEN UNTIL THE FIRST FEVER (D990), 🔨 BUILT
 
 **Joe (2026-11-29, in the coordinator's session):** *"with the intro of health/fevers/flu/herbalist, it feels a little too difficult
 and complex at the beginning. what are some novel and innovative ways to delay the introduction of the health aspect until the
@@ -1042,7 +1042,11 @@ in the unattended opening's first winter (a harness loss, not the design): the h
 - **Saves:** an old save whose village has seen nomads, or has fever on its record, is past the gate; one that has not starts gated.
   A save from before the chest gets no chest and keeps the first illness as the hut's moment if the hut is not yet learned.
 
-#### 7.11c Joe's calls — each with a recommendation — ⏸️ OPEN
+#### 7.11c Joe's calls — each with a recommendation — ✅ ANSWERED (D990)
+
+**Joe, typed in this session:** *"all as recommended and we should hide the health badge until the first fever"* — and, asked what
+to hide: **every health sign** (the card's pill, the strip's run-down count, the village's two diet warnings) until the first fever;
+the diet still counts underneath.
 
 14. **When fever first comes.** (a) **The first nomads — or ten people with nomads switched off** — Year 9 in a hungry village, 12 in a
     well-fed one, against Year 4 and 9 today; (b) fifteen people (a hungry village often never gets there); (c) the first trade (after
@@ -1060,7 +1064,49 @@ in the unattended opening's first winter (a harness loss, not the design): the h
 
 *Not picked, and the measurements make it matter a little:* a hungry village sees *Plain diet* at Year 1 and *Run down* at Year 3, and
 under (14) and (17) nothing comes of either until Year 9. Hiding the health pill and warnings until the first fever would remove that
-gap; reworded warnings (17) may be enough.
+gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign hidden until the first fever.**
+
+#### 7.11d ✅ Built (D990)
+
+- **The gate** (`fever_arrives_people` 10; 0 — as built): `SimWorld.FeverMayCome` — no new fever until the first band of nomads
+  (`BandsEverKnocked`), or, nomads off, `MostEverAlive` ten; `FirstFeverTick` latched at the first case (only where the gate is on, so
+  a world without it hashes as before); the autumn warning waits for it; the first case says *"…with the winter. The nomads brought a
+  fever with them."*
+- **Health hidden until the first fever** (`SimWorld.HealthShown`): the card's health pill, the strip's run-down count and the
+  village's two diet warnings; nobody falls ill (piece 1) before it either (call 17). The plain seasons still count.
+- **The chest and the founder** (`founders_remedies` 10, `founders_remedies_low` 2; 0 — none): a cold start's cart carries the
+  remedies; the founder who came with no trade (the last founder otherwise) knows herbs — a journeyman herbalist, three quarters of a
+  master as every journeyman founder is (D187: past the speed step — *"half a master's"* in §7.11b read as the project's journeyman);
+  `SimWorld.FoundersHealerId`, saved and hashed. While no hut stands she sits with the fevered from the chest — the herbalist's visit,
+  the weak first (`TryTendFromTheChest`, the fetch's place in the tick) — doses her own fever from it, and a housemate may fetch from
+  the cart as from a hut. The grace before fever may kill counts from the founding (`HerbsKnownSince`).
+- **The hut's moment** (`CheckTheFoundersChest`): the chest down to two, or the founder dead — either once fever has come; *"The
+  founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."* Before it
+  the bar says *"The founders' chest will do for now — ten remedies — the herbs are learned when it runs low."* The first hut takes
+  what is left of the chest, and her, if she is free. The infirmary's floor counts from the hut's moment (call 18).
+- **The cart's card** says, once health is shown, *"Mabel knows the herbs the founders brought — six remedies left in the chest."*
+- **An old save**: no founder who knows herbs (piece 2's rules); a fever on record counts as its first fever.
+- **⚠️ The defaults in code are 0** and the shipped data sets 10 and 10, so the derived test fixture is as it was (D955's rule — it keeps
+  fever off for the same reason).
+
+#### 7.11e 📏 Measured with the real code (D990) — `tools/harness/ZzFounders.cs`
+
+The same 48 fresh games, thirty years; a hut raised a season after the hut's moment, its herbalist hired by the village; *as built* is
+`founders_remedies` 0 and `fever_arrives_people` 0.
+
+| | first fever | the hut's moment | the infirmary's | people at the first fever | fever dead, first three fever winters · thirty years |
+|---|---|---|---|---|---|
+| hungry, as built | 3.8 | 3.1 | 5.9 | 6 | 14 · 134 |
+| ⭐ **hungry, built** | **9.8** | **11.0** | **13.9** | 10 | **16 · 127** |
+| well-fed, as built | 9.0 | 9.0 | 22.8 (7 of 24) | 6 | 1 · 7 |
+| well-fed, built | 15.9 | 15.9 | 19.9 (13) | 11 | 0 · 3 |
+
+- ⭐ **Health arrives six to eight years later at no cost in lives**: a hungry village meets fever at Year 10 rather than 4, its hut at
+  11 rather than 3, its infirmary at 14 rather than 6 — and the bigger first winter the gate alone made (D989) is cushioned to as
+  built's (16 dead in the first three fever winters against 14; 127 in thirty years against 134).
+- ⚠️ In the well-fed set the unattended opening loses a founder in its first winter, sometimes her — then the hut is learned at the
+  first fever (her death's path), as it should be.
+
 
 ## 8. Determinism, the hash, saves, goldens
 

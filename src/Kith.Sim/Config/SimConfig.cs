@@ -3587,6 +3587,26 @@ public sealed record SimConfig
     /// many years — <b>2</b>. Measured (D986): a hungry village learned the hut and the infirmary in one winter 9 times in 21; with
     /// the floor, never within two years (about Year 6). 0: no floor.
     /// </summary>
+    /// <summary>
+    /// ⭐ THE FOUNDERS' REMEDY CHEST (`health.md §7.11`; Joe's call 15(a), D990): remedies in the founders' cart at a cold start —
+    /// <b>10</b>, two to three winters once fever comes (D989: the first three fever winters' dead 31 → 8). With it, one founder knows
+    /// herbs (call 16). 0: no chest and no founder who knows herbs — piece 2 as built.
+    /// </summary>
+    [JsonPropertyName("founders_remedies")]
+    public int FoundersRemedies { get; init; } // 10 shipped (`data/sim.config.json`); 0 here, so a derived fixture is as before (D955's rule)
+
+    /// <summary>The chest this low teaches the herbalist's hut (call 16) — <b>2</b>; about Year 11 in a hungry village (D989).</summary>
+    [JsonPropertyName("founders_remedies_low")]
+    public int FoundersRemediesLow { get; init; } = 2;
+
+    /// <summary>
+    /// ⭐ FEVER FROM OUTSIDE (call 14(a), D990): no fever starts until the first band of nomads has come — or, with nomads switched
+    /// off, the village has held this many people — <b>10</b>; and nothing of health is shown until the first fever (Joe). D989: a
+    /// hungry village's first fever moves from Year 3.8 to 9.8. 0: fever from the founding, health shown, as built.
+    /// </summary>
+    [JsonPropertyName("fever_arrives_people")]
+    public int FeverArrivesPeople { get; init; } // 10 shipped; 0 here — fever from the founding, health shown, as built
+
     [JsonPropertyName("infirmary_after_herbs_years")]
     public int InfirmaryAfterHerbsYears { get; init; } = 2;
 
@@ -7182,7 +7202,8 @@ public sealed record SimConfig
         if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
             || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
             || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0
-            || FeverWarningVillageSize < 0 || InfirmaryOutbreakAt < 0 || InfirmaryBeds < 1 || InfirmaryAfterHerbsYears < 0)
+            || FeverWarningVillageSize < 0 || InfirmaryOutbreakAt < 0 || InfirmaryBeds < 1 || InfirmaryAfterHerbsYears < 0
+            || FoundersRemedies < 0 || FoundersRemediesLow < 0 || FeverArrivesPeople < 0)
         {
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "

@@ -1610,21 +1610,24 @@ public partial class Main
         MovingLine(card, world, store.Tile);
 
         int used = store.Store.Capacity - store.Store.FreeSpace;
+
+        // ⭐ The founders' remedy chest rides in the cart (W6, D990) — its line once health is shown, never a row of its own.
+        string chest = store.Kind == StoreKind.Cart && world.SayTheFoundersChest() is string said ? " " + said : string.Empty;
         if (store.Emptying)
         {
-            Status(card, working: false, $"Being emptied — {used} left to carry out; open again when it is.");
+            Status(card, working: false, $"Being emptied — {used} left to carry out; open again when it is.{chest}");
         }
         else if (store.Stocking == Stocking.Closed)
         {
-            Status(card, working: false, $"Closed to deliveries — holds {used}; households still fetch from it.");
+            Status(card, working: false, $"Closed to deliveries — holds {used}; households still fetch from it.{chest}");
         }
         else if (store.Store.IsFull)
         {
-            Status(card, working: false, $"Full — {used} of {store.Store.Capacity}. Nothing more fits until something leaves.");
+            Status(card, working: false, $"Full — {used} of {store.Store.Capacity}. Nothing more fits until something leaves.{chest}");
         }
         else
         {
-            Status(card, working: true, $"{used} of {store.Store.Capacity} used.");
+            Status(card, working: true, $"{used} of {store.Store.Capacity} used.{chest}");
         }
 
         // ⭐ A market's marketers and a stall's keeper, as the school's teachers (Joe's play note 12, D895).
@@ -2310,7 +2313,8 @@ public partial class Main
         // ⭐ HEALTH (W6, `health.md §5.4`): the body's word, everybody's (a child eats too), amber from a plain diet on; the sim's
         // sentence is the tooltip — the food named, never a number.
         HealthState health = world.HealthOf(villager);
-        p.Needs[5].Pill.Visible = world.Config.HealthOn;
+        // ⭐ Hidden until the first fever, where fever comes from outside (Joe: "hide the health badge until the first fever", D990).
+        p.Needs[5].Pill.Visible = world.Config.HealthOn && world.HealthShown;
         SetNeed(p.Needs[5], health == HealthState.Well, health switch
         {
             HealthState.PlainDiet => "Plain diet",

@@ -3527,7 +3527,7 @@ public partial class Main : Control
                 : $"{unhoused} people have no roof and the painted land is full — paint more housing");
         int runDown = world.RunDownCount();
         _runDownLabel.Text = $"·  {runDown} run down";
-        _runDownLabel.Visible = runDown > 0;
+        _runDownLabel.Visible = runDown > 0 && world.HealthShown; // hidden until the first fever (D990)
         _runDownLabel.TooltipText = runDown == 1
             ? "1 person has eaten one kind of food for three years and falls ill now and then — a second kind of food sets it right"
             : $"{runDown} people have eaten one kind of food for three years and fall ill now and then — a second kind of food sets it right";

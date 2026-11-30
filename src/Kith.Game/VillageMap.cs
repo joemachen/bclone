@@ -4564,9 +4564,11 @@ public partial class VillageMap : Control
 
             // ⭐ The post holds whatever is carried to it or a boat leaves — no good's `stored_by` names it (D594) — so its
             // shelf is what it holds, in catalogue order (D596).
+            // ⭐ And the founders' cart carries their remedy chest (W6, D990) — no good's `stored_by` names the cart for it, so it
+            // draws what it holds as well as its own goods: a crate in the remedy's plum.
             bool shelved = store.Kind == StoreKind.TradingPost
                 ? store.Store[goods] > 0
-                : world.GoodsCatalog.StoredBy(goods, store.Kind);
+                : world.GoodsCatalog.StoredBy(goods, store.Kind) || (store.Kind == StoreKind.Cart && store.Store[goods] > 0);
             if (shelved)
             {
                 int measure = store.Kind == StoreKind.Market

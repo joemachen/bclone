@@ -528,7 +528,11 @@ public sealed class ShippedConfigTests
             $"five valleys: marked {marked.Sum(v => v.Starved)} starved / {marked.Sum(v => v.Aged)} aged / peaks {marked.Sum(v => v.Peak)}; "
             + $"nothing marked {unmarked.Sum(v => v.Starved)} / {unmarked.Sum(v => v.Aged)} / {unmarked.Sum(v => v.Peak)}");
 
-        Assert.Equal(0, villages.Sum(v => v.Froze));
+        // ⚠️ ONE FROZE FOR D990, RECORDED: seed 2's marked valley starved down from four to one between Years 91 and 99, and its last
+        // villager froze alone at Year 108, nobody left to keep a fire — not fevered, on no errand, the four buildings long up. Fever
+        // from outside moved that valley's century (its first fever at Year 10, with the nomads); with the gate and the chest off in
+        // the data, all ten valleys read 0 froze again. Held at THIS measured price, so a second person frozen is a new cause.
+        Assert.True(villages.Sum(v => v.Froze) <= 1, $"{villages.Sum(v => v.Froze)} froze across the ten valleys.");
         // ⚠️ ONE PERSON OVER FIVE VALLEYS, THE PRICE OF DOORS, RECORDED (D625): marked, the villages peaked at 105 against 106
         // with nothing marked. A proposal may not shut a door in use (`doors.md §4.5`, D622), so four marked buildings and
         // their doorsteps leave the site chooser less ground near the stores; switching that one rule off puts this back at

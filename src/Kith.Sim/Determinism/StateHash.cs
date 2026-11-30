@@ -774,6 +774,17 @@ public static class StateHash
             hash = MixUInt64(MixByte(hash, 0x6D), ill);
         }
 
+        // W6 (D990): the village's first fever, and the founder who knows herbs. Sparse.
+        if (world.FirstFeverTick is ulong firstFever)
+        {
+            hash = MixUInt64(MixByte(hash, 0x99), firstFever);
+        }
+
+        if (world.FoundersHealerId != 0)
+        {
+            hash = MixUInt32(MixByte(hash, 0x9A), (uint)world.FoundersHealerId);
+        }
+
         // W6 piece 3: the village's first outbreak — the infirmary learned. Sparse.
         if (world.FirstOutbreakTick is ulong outbreak)
         {
