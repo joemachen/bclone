@@ -2650,6 +2650,13 @@ public sealed partial class SimWorld : IObstacles
                 : null;
         }
 
+        // ⭐ An infirmary makes nothing (W6 piece 3, Joe's call 11, D987): the batch's reasons are not its, and it is never idle
+        // for want of herbs — found by the art lane mocking it (every infirmary wore the idle ring all the time).
+        if (IsAnInfirmary(workplace))
+        {
+            return null;
+        }
+
         // Every batch trade by its row (W1): the one copy of its reasons.
         if (Batches.For(workplace.Kind) is not null)
         {

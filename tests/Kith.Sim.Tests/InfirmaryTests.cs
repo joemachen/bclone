@@ -603,6 +603,22 @@ public sealed class InfirmaryTests
         Assert.Equal("walking to the herbalist's hut for the infirmary's remedies", ada.DescribeState());
     }
 
+    /// <summary>
+    /// 🐞 An infirmary is never idle for want of herbs (D992): it makes nothing since the split, so the batch's reasons are not its —
+    /// every infirmary wore the idle ring all the time. A hut with no herbs still says why.
+    /// </summary>
+    [Fact]
+    public void AnInfirmaryIsNeverIdleForWantOfHerbs()
+    {
+        SimWorld world = Founded().World;
+        (Workplace infirmary, _) = RaiseAnInfirmary(world);
+        Assert.Null(world.IdleNote(infirmary));
+        Workplace hut = HerbalistTests.RaiseAHut(world);
+        hut.WorkerIds.Clear();
+        hut.WorkerIds.Add(world.Villagers.First(v => v.Alive && v.WorkplaceId != infirmary.Id).Id);
+        Assert.NotNull(world.WhyTheBatchWaits(hut));
+    }
+
     /// <summary>The infirmary's card counts its beds before the hut's lines.</summary>
     [Fact]
     public void TheCardCountsTheBeds()
