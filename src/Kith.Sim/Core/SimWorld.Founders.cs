@@ -6,8 +6,8 @@ namespace Kith.Sim.Core;
 /// <summary>
 /// ⭐ W6 — the founders' remedy chest and fever from outside (`specs/health.md §7.11`; Joe's calls 14–19, D990, and his *"hide the
 /// health badge until the first fever"*). Joe: *"with the intro of health/fevers/flu/herbalist, it feels a little too difficult and
-/// complex at the beginning."* So: <b>fever comes from outside</b> — no fever starts until the first band of nomads has come (or, with
-/// nomads switched off, the village has held <c>fever_arrives_people</c>); <b>the founders bring a chest of remedies</b> in their cart,
+/// complex at the beginning."* So: <b>fever comes from outside</b> — no fever starts until the village has held
+/// <c>fever_arrives_people</c> (15, D993); <b>the founders bring a chest of remedies</b> in their cart,
 /// and <b>one of them knows herbs</b> — she sits with the fevered from the chest; <b>the herbalist's hut is learned when the chest runs
 /// low</b>, not at the first illness; and <b>nothing of health is shown until the first fever</b>.
 /// </summary>
@@ -29,13 +29,12 @@ public sealed partial class SimWorld
     internal bool FeverComesFromOutside => Config.FeverOn && Config.FeverArrivesPeople > 0;
 
     /// <summary>
-    /// ⭐ Whether fever may start here yet (Joe's call 14(a)): always, as built, when it does not come from outside; otherwise once it
-    /// has come, or the first band of nomads has, or — nomads switched off — the village has held `fever_arrives_people`. Derived:
-    /// every part of it is already state.
+    /// ⭐ Whether fever may start here yet (Joe, D993: <i>"15 people to give some separation from the 10-people milestone"</i>, the wooden
+    /// bridge): always, as built, when it does not come from outside; otherwise once it has come, or the village has held
+    /// `fever_arrives_people` (15) — nomads or not. Derived: every part of it is already state (`MostEverAlive` is the peak).
     /// </summary>
     internal bool FeverMayCome =>
-        !FeverComesFromOutside || FirstFeverTick is not null || BandsEverKnocked > 0
-        || (!NomadsEnabled && MostEverAlive >= Config.FeverArrivesPeople);
+        !FeverComesFromOutside || FirstFeverTick is not null || MostEverAlive >= Config.FeverArrivesPeople;
 
     /// <summary>
     /// ⭐ Whether health is shown — the card's pill, the strip's count, the village's diet warnings (Joe: *"we should hide the health

@@ -1816,15 +1816,15 @@
   // down. Warm like the school while its herbalist is seated. Measured on his
   // saves (D982): about half of all fever is caught at home.
   // FEVER FROM OUTSIDE, AND THE FOUNDERS' REMEDY CHEST (specs/health.md 7.11;
-  // Joe's calls 14-19, D990). No fever starts until the first band of nomads
-  // has come (or, nomads off, the village has held fever_arrives_people), and
-  // nothing of health is shown until the first fever. A cold start's cart
+  // Joe's calls 14-19, D990, D993). No fever starts until the village has held
+  // fever_arrives_people (15 - apart from the wooden bridge's ten), and nothing
+  // of health is shown until the first fever. A cold start's cart
   // carries founders_remedies remedies and one founder knows herbs; she sits
   // with the fevered from it, and the herbalist's hut is learned when it is down
   // to founders_remedies_low. 0 / 0 turn both off (piece 2 as built).
   "founders_remedies": 10,
   "founders_remedies_low": 2,
-  "fever_arrives_people": 10,
+  "fever_arrives_people": 15,
   "infirmary_outbreak_at": 3,
   // Not before the herbs have been known this many years (Joe's call 13, D987):
   // a hungry village learned both in one winter without it (D986).

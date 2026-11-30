@@ -48,7 +48,7 @@ public sealed class FoundersChestTests
     public void JoesNumbersShip()
     {
         SimConfig c = ShippedConfig.Load();
-        Assert.Equal((10, 2, 10), (c.FoundersRemedies, c.FoundersRemediesLow, c.FeverArrivesPeople));
+        Assert.Equal((10, 2, 15), (c.FoundersRemedies, c.FoundersRemediesLow, c.FeverArrivesPeople));
     }
 
     // ---------------------------------------------------------------
@@ -132,7 +132,6 @@ public sealed class FoundersChestTests
     {
         SimWorld world = ColdStart(Quiet).World;
         At(world, 3);
-        world.BandsEverKnocked = 1;
         world.GiveAFever(Living(world)[0]);
         Assert.Null(world.FirstIllnessTick);
         Assert.Equal(world.Tick, world.FirstFeverTick);
@@ -191,24 +190,25 @@ public sealed class FoundersChestTests
     //  Fever from outside
     // ---------------------------------------------------------------
 
-    /// <summary>⭐ No fever starts until the first nomads (call 14(a)) — or, nomads off, ten people; as built with the gate at 0.</summary>
+    /// <summary>
+    /// ⭐ No fever starts until the village has held fifteen (Joe, D993) — nomads or not; the founders' four are at the gate when it is
+    /// four. As built with the gate at 0.
+    /// </summary>
     [Theory]
     [InlineData("closed", false)]
-    [InlineData("nomads", true)]
-    [InlineData("ten, nomads off", true)]
-    [InlineData("ten, nomads on", false)]
+    [InlineData("nomads, still small", false)]
+    [InlineData("held enough", true)]
     [InlineData("gate off", true)]
     public void FeverComesFromOutside(string pose, bool fever)
     {
         SimWorld world = ColdStart(c => c with { FeverStartWellOneIn = 1, FeverStartWeakOneIn = 1, FeverStartRunDownOneIn = 1,
-            FeverArrivesPeople = pose == "gate off" ? 0 : pose.StartsWith("ten", StringComparison.Ordinal) ? 4 : 10 }).World;
+            FeverArrivesPeople = pose == "gate off" ? 0 : pose == "held enough" ? 4 : 15 }).World;
         At(world, 3);
-        if (pose == "nomads")
+        if (pose == "nomads, still small")
         {
             world.BandsEverKnocked = 1;
         }
 
-        world.NomadsEnabled = pose != "ten, nomads off";
         ADay(world);
         Assert.Equal(fever, world.Villagers.Any(v => v.FeverDay > 0));
     }
@@ -218,7 +218,7 @@ public sealed class FoundersChestTests
     public void TheNomadsBroughtAFeverWithThem()
     {
         var log = new InMemoryLogSink();
-        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Load() with { FeverStartWellOneIn = 1 }, log);
+        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Load() with { FeverStartWellOneIn = 1, FeverArrivesPeople = 4 }, log);
         SimWorld world = loop.World;
         At(world, 3);
         world.BandsEverKnocked = 1;

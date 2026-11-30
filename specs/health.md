@@ -1089,6 +1089,20 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
 - **⚠️ The defaults in code are 0** and the shipped data sets 10 and 10, so the derived test fixture is as it was (D955's rule — it keeps
   fever off for the same reason).
 
+#### 7.11d′ ⭐ The gate at fifteen people (D993) — Joe's later answer
+
+Joe, typed in the coordinator's session: *"When fever first arrives: 15 people to give some separation from the 10-people milestone"*
+(the wooden bridge, which the first nomads usually bring), *"How many remedies the founders' cart brings: 15"* — and, put back to him
+with the measurement (`ZzOutside`: fifteen remedies last 2.9 winters against ten's 2.8, one founder visiting one a day, and in a
+well-fed village the chest never runs low so the hut never comes that way in thirty years), typed in this session: ***"15 people, 10
+remedies"***. **Built:** `fever_arrives_people` 15, and the gate is the people alone — the first nomads no longer open it
+(`FeverMayCome`: the first fever, or `MostEverAlive` at fifteen). Measured unattended (§7.11a's harness): a hungry village reaches
+fifteen in 14 of 24 games (about Year 25) and a well-fed one in 20 of 24 (about Year 20); **of his own 39 played saves 18 hold fifteen
+or more**, so a played village meets it sooner. A village that never grows to fifteen never meets fever — the cosy reading, his call.
+**Measured with the real code (D993, `ZzFounders`):** a hungry village meets fever at Year 24.8 (17 of 24 games in thirty years), its
+hut at 26.4, its infirmary at 27.9 (10 of 24); fever dead in thirty years 29 against as built's 134. A well-fed one at 22.4 (18 of 24). Two
+guards of other systems that fever's arrival flipped (the copse's thinning, the four buildings' valleys) now pose fever off, D955's rule.
+
 #### 7.11e 📏 Measured with the real code (D990) — `tools/harness/ZzFounders.cs`
 
 The same 48 fresh games, thirty years; a hut raised a season after the hut's moment, its herbalist hired by the village; *as built* is

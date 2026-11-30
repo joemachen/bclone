@@ -3600,12 +3600,12 @@ public sealed record SimConfig
     public int FoundersRemediesLow { get; init; } = 2;
 
     /// <summary>
-    /// ⭐ FEVER FROM OUTSIDE (call 14(a), D990): no fever starts until the first band of nomads has come — or, with nomads switched
-    /// off, the village has held this many people — <b>10</b>; and nothing of health is shown until the first fever (Joe). D989: a
-    /// hungry village's first fever moves from Year 3.8 to 9.8. 0: fever from the founding, health shown, as built.
+    /// ⭐ FEVER FROM OUTSIDE (Joe, D993: <i>"15 people to give some separation from the 10-people milestone"</i> — the wooden bridge;
+    /// D990's first nomads replaced): no fever starts until the village has held this many people — <b>15</b>; and nothing of health
+    /// is shown until the first fever. 0: fever from the founding, health shown, as built.
     /// </summary>
     [JsonPropertyName("fever_arrives_people")]
-    public int FeverArrivesPeople { get; init; } // 10 shipped; 0 here — fever from the founding, health shown, as built
+    public int FeverArrivesPeople { get; init; } // 15 shipped; 0 here — fever from the founding, health shown, as built
 
     [JsonPropertyName("infirmary_after_herbs_years")]
     public int InfirmaryAfterHerbsYears { get; init; } = 2;
