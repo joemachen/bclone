@@ -43,6 +43,9 @@ internal enum YardKind
 
     /// <summary>W6 piece 2's herbalist's hut (A326, `herbalist-art.md`): its herb garden in front, its remedies by the door.</summary>
     Herbalist,
+
+    /// <summary>W6 piece 3's infirmary (A364, `infirmary-art.md`): the long ward, its sheets out and its roof off while anyone lies there.</summary>
+    Infirmary,
 }
 
 /// <summary>
@@ -51,11 +54,12 @@ internal enum YardKind
 /// it is working, the side its water is on (−1 none, 0 −y, 1 +x, 2 +y, 3 −x), a ground counter (the plot's or the
 /// terrain's edits), and a stockpile's goods by size (<see cref="VillageMap.PileSizesOf"/>, `stock-piles.md §5`). ⭐ A cemetery's
 /// season on screen (A355, 0 spring … 3 winter): laid again once a season; its snow is never here (it lies by the frame, drawn at
-/// the land's lying over the cached snowed yard — <see cref="VillageMap.CemeterySnowShown"/>).
+/// the land's lying over the cached snowed yard — <see cref="VillageMap.CemeterySnowShown"/>). ⭐ An infirmary's (A364): its remedies
+/// held in <c>Stock</c>, its beds taken in <c>Stock2</c>, and of those how many are tended in <c>Tended</c>.
 /// </summary>
 internal readonly record struct YardState(
     byte Stock = 0, byte Stock2 = 0, bool Working = false, sbyte Water = -1, int Ground = 0, string? Piles = null,
-    string? Graves = null, byte GravesWide = 0, byte Season = 0);
+    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0);
 
 /// <remarks>
 /// ⭐⭐ THE YARDS AND THE PEN (A86, `specs/building-yards.md`; Joe: *"a 'yard' for each building to add some visual
@@ -401,6 +405,9 @@ public partial class VillageMap
 
             case YardKind.Herbalist:
                 return HerbalistLayout(fw, fd, doorOut, doorLocal, gap);
+
+            case YardKind.Infirmary:
+                return InfirmaryLayout(hw, hd, fw, fd, doorOut, doorLocal, gap);
 
             case YardKind.Mill:
             {
@@ -1670,6 +1677,10 @@ public partial class VillageMap
 
             case YardKind.Herbalist:
                 HerbalistYard(k, l, s, seed);
+                break;
+
+            case YardKind.Infirmary:
+                InfirmaryYard(k, l, s, seed);
                 break;
 
             case YardKind.Well:

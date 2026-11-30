@@ -1,6 +1,6 @@
 # The infirmary's pictures — its roof and yard, its beds, its icon and its card (A362)
 
-> **Status: ✍️ MOCKED (A363, 2026-11-29), nothing built; ⏸️ six calls Joe's (§4).** Claimed A362. Art lane (CLAUDE.md *Two
+> **Status: 🎨 BUILT ON `art` (A364, 2026-11-29), UNMERGED — Joe: *"All as recommended"* (§5). Nothing shows in play until `slice/w6-infirmary` is in `main` and the three hook-up lines of §3 are added.** Mocked A363; claimed A362. Art lane (CLAUDE.md *Two
 > tracks*), branch `art`. W6 piece 3's ask of the lane (`health.md §7.5`, §11; the brief
 > `D:\Projects\brushes\infirmary\art-brief.md`). ⚠️ **The infirmary's code is on `slice/w6-infirmary` (D981–D989), not in `main`**:
 > `BuildingKind.Infirmary`, `Workplace.RaisedAs`'s use for it, `SimWorld.InfirmaryBedOf`, `StockingTheBeds`. Mocks:
@@ -95,3 +95,32 @@ sends `StockingTheBeds`. Tending in its beds is a one-tick sitting indoors: the 
    Nothing in `data/` or the sim, so the suite stays skipped by D846.
 6. **When:** ⭐ the icon, the card and the yard now on `art` (merged at his word, harmless before the slice); the wiring after
    `slice/w6-infirmary` merges into `main` (systems first, D710).
+
+## 5. Built (A364) — all six as recommended
+
+His answer, typed in the art session: *"All as recommended"* — **the long ward with its sheets out (A), the beds open, icon A, the
+card as painted, his OK for the files of call 5, and the icon, card and ward now with the hook-up after the slice.**
+
+- **The pictures:** `textures/ui/icons/buildings/infirmary.png` and `-owed` (80 × 80, mipmapped; the owed medallion at (205, 210) on
+  the 256 grid, by eye, inside the walls), painted by `D:/Projects/brushes/infirmary/p3_icons_inf.jsx` (a copy of `p3_icons_herb.jsx`
+  with the ward's shapes; the shared painter untouched); `textures/ui/cards/infirmary.png` (264 × 336, mipmapped) by `cards_inf.jsx`.
+  Found by name, so they wait harmlessly for the slice's row.
+- **The ward:** `YardKind.Infirmary` (`VillageMap.Yards.cs`: the enum, `LayoutOf`'s case, `YardUnder`'s case, and `YardState.Tended`);
+  everything else in the new `VillageMap.Infirmary.cs`, its over-the-roof part called from `RoofDrawing` (`VillageMap.Roofs.cs`, one
+  hook). `InfirmaryLook` is the look the slice's workplace takes: shingle, no chimney of the table's — `InfirmaryOver` draws the stove's
+  chimney at the ward's far end, so the smoke finds it as any chimney's (`FluesOf`). Its state: `Stock` the remedies held (a jar each, to
+  six, on a shelf by the door), `Stock2` the beds taken (the sheets out and the roof off from one), `Tended` how many of those are
+  tended (a jar on a stool by the pillow). Nobody in: the roof whole with its louvre.
+- **The probe:** `infirmary:`, riding on `herbalist's hut:` after the herbalist's poses (trap 73): the ward behind and long, the yard in
+  front, clear of it, at four doors; every count of beds taken (0–6) against every count tended — the floor, six beds, a sleeper each
+  taken, the rest made, a jar each tended, the louvre only when nobody is in, four sheets only when somebody is, one flue; no herb
+  garden; the remedies a jar each to six, the shelf only with a jar; at four turns a full ward's beds on its floor, apart and off the
+  stove, the flue over the stove, everything on its 3 × 2 ground. Its first run found the beds' and sheets' shadows counted as beds and
+  sheets (they are named shadows now). **Red-checked: 14 mutants, 14 red** (`D:/Projects/brushes/infirmary/redcheck364.log`).
+- **Seen:** `D:/Projects/brushes/infirmary/infirmary_built.jpg` — the built code in a scratch copy of the slice on his Ravenscar, with a
+  stand-in for §3's three lines (`built.py`): Garren in bed as his save stands (one bed, untended, five remedies), four in with two
+  tended, nobody in, and the middle zoom.
+- **What waits for `slice/w6-infirmary` in `main`** (§3, the art lane's, OK'd): the roof by `RaisedAs` in `VillageMap.cs`; the beds taken
+  and tended counted once a tick where the sick are noted (`VillageMap.Smoke.cs`/`SickMark.cs`, never per frame) and the remedies read
+  from its shelf; the slice's one face over the infirmary dropped. And the slice's `ArtAwaited` loses `buildings/infirmary` when it takes
+  `main` with these pictures in it.
