@@ -1,6 +1,6 @@
 # The cemetery's leftovers — the icons, the seasons and snow, the wear, the groundskeeper and the mourners (A351)
 
-> **Status: 🔨 BEING BUILT ON `art` — the icons built (A354), the yard built (A355), the figures built (A356) — ⏸️ Joe's play, then the merge at his word; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: ✅ BUILT (A354–A356), played and merged into `main` at Joe's word (A357, *"Played it, merge"*, `17ac455c`); pushed at his word (A358, *"Push main"*); 🔨 the lychgate moved to the door's wall (A359, *"Move the lychgate"*, §5), ✅ played and approved by Joe (*"both are approved"*, typed in the coordinator's session and relayed), unmerged until his merge word; Joe's calls answered (A353, 2026-11-29, typed in the art session: *"All as recommended"*); mocked A352.** Pieces: the icons and colour, the yard, the figures — each its own commit. Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Joe, typed in the coordinator's session: *"cemetery leftovers for art, infirmary for systems"*. What `cemetery-art.md §4` left of
 > W4's ask (`cemetery.md §11`). Mocked on a copy of his newest save, Ravenscar (`ravenscar-sloe-vale-56`, autosave-1, 29 Nov): its
 > small cemetery 1 (4 × 5, four graves, Holret its keeper), at the closest zoom. Sheets in `D:\Projects\brushes\cemetery-leftovers\`:
@@ -137,3 +137,20 @@ Every ⭐ below: three pictures; yew; the seasons; snow as the land has it, the 
       (`DrawnCentre`, `VillageMap.cs`); they snap to the grave rather than walk. The view mirrors `PlaceFor`; a public one on the sim would
       end the mirror (the systems lane's, if wanted).
     - **Probe `groundskeeper:`**, riding on `cemetery:`. Red-checked: 23 of 23 red. Seen on his Ravenscar: `figures_built.jpg`.
+
+## 5. The lychgate on the door's wall (A359, played and approved, unmerged)
+
+Joe, after his play and the merge: the keeper took the dead in round the back — the sim's door opened through the cemetery's front, and
+the lychgate (A287) stood on its back wall. Asked which moves, he typed *"Move the lychgate"*. **The sim is untouched.**
+
+- A building's own front is its frame's local −y (`DoorInFrame`); A287 drew the gate at +y, which only the no-door default ever meant.
+- `CemeteryTurns(door)` gives the quarter turns that put the cemetery's +y on the wall the door opens through — half round for a door on
+  the front, a quarter more for a side a blocked front moved it to; `GateFrame` turns the frame and swaps the halves on a quarter turn.
+  Every cemetery frame goes through it: the drawing (`RoofDrawing`), the snowed yard (`SnowedYardOf`), the figures' (`CemeteryFrameOf`).
+  So the hedge's gap, the lychgate, the worn line and the snow's trodden path, the graves (row by row from the gate, as the sim lays
+  them, `cemetery.md §5.2`), the dead by the gate, the digger, the rake and the mourners all turn together. A row holds the tiles along
+  the gate's wall (`GraveRowOf`); `NextPlaceOf` keeps the sim's own width.
+- ⚠️ On his Ravenscar the gate moved from the east wall to the west, toward the village, and his four graves with it, into the row by the gate.
+- Probe `cemetery:` — a door on each of the four walls: the lychgate drawn, and under snow, within 0.45 tiles of that wall's middle.
+  Red-checked: 4 mutants, 4 red (no turn — the old gate, which put it 4.7 tiles from the door; a quarter off; the halves not swapped;
+  the snow not turned). Render: `D:\Projects\brushes\cemetery-leftovers\gate_moved.jpg`.

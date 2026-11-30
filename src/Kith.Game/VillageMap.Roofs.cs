@@ -695,8 +695,12 @@ public partial class VillageMap
                 Wagon(pieces, frame, yard, seed);
                 break;
             case RoofForm.Cemetery:
-                Cemetery(pieces, frame, hw, hd, yard, seed);
-                break;
+                {
+                    // ⭐ A359: turned so its lychgate stands on the wall the sim's door opens through.
+                    (RoofFrame gate, float ghw, float ghd) = GateFrame(centre, facing, ppt, hw, hd, CemeteryTurns(door));
+                    Cemetery(pieces, gate, ghw, ghd, yard, seed);
+                    break;
+                }
             case RoofForm.Cloister:
                 Cloister(pieces, frame, look, wide, deep, facing, colour, door, doorAt, doorIn.Out, ppt, fallenIn, seed);
                 break;
