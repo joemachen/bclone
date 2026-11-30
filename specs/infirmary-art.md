@@ -1,6 +1,6 @@
 # The infirmary's pictures — its roof and yard, its beds, its icon and its card (A362)
 
-> **Status: 🎨 BUILT (A364, 2026-11-29) — Joe: *"All as recommended"* (§5) — 🔀 MERGED INTO `main` AT HIS WORD (A365, *"Merge"*, `f71a6523`), PUSHED AT HIS WORD (A366). Nothing shows in play until `slice/w6-infirmary` is in `main` and the three hook-up lines of §3 are added.** Mocked A363; claimed A362. Art lane (CLAUDE.md *Two
+> **Status: 🎨 BUILT (A364, 2026-11-29) — Joe: *"All as recommended"* (§5) — 🔀 MERGED INTO `main` AT HIS WORD (A365, *"Merge"*, `f71a6523`), PUSHED AT HIS WORD (A366). 🔌 HOOKED UP ON `art` (A367, 2026-11-30, §6) after `slice/w6-infirmary` reached `main` (D996), UNMERGED. Nothing shows in play until `slice/w6-infirmary` is in `main` and the three hook-up lines of §3 are added.** Mocked A363; claimed A362. Art lane (CLAUDE.md *Two
 > tracks*), branch `art`. W6 piece 3's ask of the lane (`health.md §7.5`, §11; the brief
 > `D:\Projects\brushes\infirmary\art-brief.md`). ⚠️ **The infirmary's code is on `slice/w6-infirmary` (D981–D989), not in `main`**:
 > `BuildingKind.Infirmary`, `Workplace.RaisedAs`'s use for it, `SimWorld.InfirmaryBedOf`, `StockingTheBeds`. Mocks:
@@ -124,3 +124,24 @@ card as painted, his OK for the files of call 5, and the icon, card and ward now
   and tended counted once a tick where the sick are noted (`VillageMap.Smoke.cs`/`SickMark.cs`, never per frame) and the remedies read
   from its shelf; the slice's one face over the infirmary dropped. And the slice's `ArtAwaited` loses `buildings/infirmary` when it takes
   `main` with these pictures in it.
+
+## 6. Hooked up (A367) — after the slice reached `main`
+
+`slice/w6-infirmary` merged into `main` at Joe's word (D996, `8fa7d80c`); `art` took `main` (`dcf7241e`) and added §3's three lines, as
+OK'd (call 5). The slice had already taken `buildings/infirmary` off `ArtAwaited` (D994) and fixed the idle ring (`IsAnInfirmary` in
+`IdleNote`), so neither was left for this lane.
+
+- **The look** (`VillageMap.cs`, the workplace's draw): `WorkplaceLookOf(workplace)` — `InfirmaryLook` for the herbalist's trade raised as
+  an infirmary (`SimWorld.IsAnInfirmary`, the sim's own test), the trade's look otherwise (trap 111). The card's portrait paints from the
+  map's cache, so it follows.
+- **The ward's state:** `WardStateOf` — the remedies on its own shelf (`Store[Goods.Remedy]`), and the beds taken and tended as noted
+  **once a tick** in `NoteTheSick` (`_infirmariesSick` now holds the two counts, `NoteAPatient`), never counted per frame. `WardState`
+  holds each to six, tended to taken.
+- **The one face dropped** (`VillageMap.SickMark.cs`): over an infirmary only where the buildings are not painted
+  (`FaceOverTheInfirmary`) — painted, its beds show who lies there. `VillageMap.Smoke.cs` needed no change (it calls `NoteTheSick`).
+- **Probe** `infirmary:` gains: the infirmary drawn in its look and the hut and the stall in theirs; the ward's state to six, tended to
+  taken; three patients counted (3, 2); no face over a painted infirmary. **Red-checked: 9 mutants, 6 red; 3 zero, written down** — the
+  three live call sites (the map asking the trade, the face always drawn, no remedies read) need a world with an infirmary, which the probe
+  has not. Their evidence is the render: the art worktree's own build on a copy of his Ravenscar of 2026-11-30 16:43 draws infirmary 188 as
+  the ward, Garren's bed taken, no face over it, five jars on its shelf (its five remedies), and no idle ring
+  (`D:/Projects/brushes/infirmary/out/art367_z0.png`, `_z-3.png`).

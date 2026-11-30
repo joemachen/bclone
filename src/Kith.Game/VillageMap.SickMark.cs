@@ -33,7 +33,8 @@ public partial class VillageMap
     /// ⭐ W6 piece 3 (`health.md §7.5`): each infirmary with somebody lying in its beds, and whether any of them is tended — the
     /// face drawn over the infirmary, not the patient's home (a stand-in until the art lane's beds through the roof).
     /// </summary>
-    private readonly Dictionary<int, bool> _infirmariesSick = new();
+    /// <remarks>⭐ A367: how many lie in its beds and how many of them are tended — the ward drawn open over them (A364).</remarks>
+    private readonly Dictionary<int, (int Taken, int Tended)> _infirmariesSick = new();
 
     /// <summary>The remedy jar beside a tended patient's face (A345, `herbalist-art.md §6.3` A), in pixels at every zoom.</summary>
     internal const float RemedyJarPixels = 21f;
@@ -69,7 +70,7 @@ public partial class VillageMap
         // ⭐ In an infirmary's bed (W6 piece 3): the face over the infirmary, and no straw at a home they are not in.
         if (villager.State == VillagerState.SickInBed && world.InfirmaryBedOf(villager) is Workplace bed)
         {
-            _infirmariesSick[bed.Id] = (_infirmariesSick.TryGetValue(bed.Id, out bool bedTended) && bedTended) || world.IsTended(villager);
+            _infirmariesSick[bed.Id] = NoteAPatient(_infirmariesSick.GetValueOrDefault(bed.Id), world.IsTended(villager));
             return;
         }
 
@@ -119,13 +120,15 @@ public partial class VillageMap
     /// <summary>Joe's sick face over each house somebody lies sick in — over the people, at its own size on screen.</summary>
     private void DrawTheSickFacesOverHouses(SimWorld world)
     {
-        foreach ((int id, bool bedTended) in _infirmariesSick)
+        // ⭐ A367 (Joe's "open", A364): a painted infirmary shows its patients in its beds, roof off — no face over it. The face stays
+        // only where the buildings are not painted.
+        foreach ((int id, (int _, int bedsTended)) in FaceOverTheInfirmary(PaintsBuildings) ? _infirmariesSick : new Dictionary<int, (int, int)>())
         {
             if (world.FindWorkplace(id) is Workplace infirmary)
             {
                 Vector2 over = ToScreen(infirmary.Position) - new Vector2(0f, SickFacePixels * 0.5f);
                 DrawTheSickFace(over);
-                if (bedTended)
+                if (bedsTended > 0)
                 {
                     DrawTheRemedyBeside(over);
                 }
