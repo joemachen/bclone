@@ -1,0 +1,97 @@
+# The infirmary's pictures — its roof and yard, its beds, its icon and its card (A362)
+
+> **Status: ✍️ MOCKED (A363, 2026-11-29), nothing built; ⏸️ six calls Joe's (§4).** Claimed A362. Art lane (CLAUDE.md *Two
+> tracks*), branch `art`. W6 piece 3's ask of the lane (`health.md §7.5`, §11; the brief
+> `D:\Projects\brushes\infirmary\art-brief.md`). ⚠️ **The infirmary's code is on `slice/w6-infirmary` (D981–D989), not in `main`**:
+> `BuildingKind.Infirmary`, `Workplace.RaisedAs`'s use for it, `SimWorld.InfirmaryBedOf`, `StockingTheBeds`. Mocks:
+> `D:\Projects\brushes\infirmary\` (`infirmary_pick.jpg`; renders in `out\`; `game\` a scratch copy of the slice's tree, `mock.py` and
+> `VillageMap.MockInf.cs` patch it; `p3_icons_inf.jsx`, `cards_inf.jsx` and `paint.ps1` the icon and card, scratch copies of the
+> painters).
+
+## 1. What is there today (on the slice)
+
+- **The roof:** the view picks a workplace's roof by its trade (`VillageMap.cs`, `RoofOf(workplace.Kind)`), and the infirmary is a
+  herbalist's workplace raised as an infirmary (`Workplace.RaisedAs`). So it is drawn as **the herbalist's hut** — lavender thatch, a
+  chimney, the herb garden in front — stretched to 3 × 2. Since Joe's split (D987) the infirmary gathers and makes nothing, so the
+  garden says the wrong thing.
+- **Its patients:** drawn indoors (not seen); the slice's stand-in puts Joe's sick face over the infirmary while anyone lies there
+  (`_infirmariesSick`, `VillageMap.SickMark.cs`), with the remedy jar beside it if any is tended — one face however many.
+- **The bar:** no icon (`buildings/infirmary` is on `ArtAwaited` on the slice, so the bar shows `BuildingGlyph`'s fallback); no card
+  painting (`build-cards.md`'s fallback).
+- ⛔ **Found while mocking — the systems lane's, not this lane's:** every infirmary wears the blue *idle* ring, always.
+  `SimWorld.IdleNote` asks a herbalist's workplace why its batch waits, and the hut's answer (*"Nothing to make — infirmary 1 holds 0
+  herbs …"*) is true of an infirmary forever: it never holds herbs. Seen on his newest Ravenscar. Passed to the coordinator.
+
+## 2. The mock
+
+On a copy of **his newest save** (Ravenscar, `ravenscar-sloe-vale-56`, autosave of 18:57 today, winter), which already has his
+infirmary standing (3 × 2, on the village's south edge) and Garren in one of its beds. Drawn by the slice's own game with the
+map's own painter (`RoofDrawing`, its faces, pen and yards) in a scratch copy; the mock's patients, remedies and looks are switches
+in that copy. The idle ring is hidden in the mock (§1).
+
+**The building on the map** — the trade's lavender washes the roof, as every workplace's does (the hut's colour: the same trade).
+Not thatch (that is the hut). The ward is long, along the 3, the yard a strip on the door's side:
+
+- ⭐ **A — the long ward, the linen out.** A shingled hall with a louvre on its ridge (airing the ward) and the stove's chimney; in
+  front, a bench by the door, the remedies on a shelf, and **a line of white sheets drying while anyone lies there** — the yard
+  says *sick inside* from across the valley, and is bare when the beds are empty.
+- **B — the ward with a porch.** A tiled hall with a lean-to porch of boards along its front, on posts (where the sick would sit
+  out); a water butt at one end, the remedies at the other. At the middle zoom the porch reads as a second, grey building.
+- **C — the quiet yard.** A slated hall with two chimneys; in front, a kept lawn in a clipped hedge, two benches facing, a stone
+  basin, the remedies by the door. Green and square: the nearest of the three to the hut's garden at a glance.
+
+**The remedies** (every look): plum jars on a shelf by the door, **one jar a remedy, to six — one a bed** (the hut's are two a
+level; the infirmary stocks to its beds, D987). Empty, no shelf.
+
+**The beds seen through the roof** — on A, with four patients and two beds free:
+
+- ⭐ **Open — the roof taken off over the ward while anyone lies there.** The floor and its boards, the walls' rim in the roof's
+  lavender, the stove at the far end, **six beds in two rows, heads to the long walls**; a taken bed has a sleeper's head on the
+  pillow and the blanket up, a free bed is made with the blanket folded at the foot, and **a tended bed has the remedy jar on a
+  stool by the pillow** (the jar beside the face, A345's rule, moved to the bed). Nobody in: the roof whole. *How many, how many
+  free, who is tended*, at a glance — the free beds are what decides whether the next fevered walks here or home.
+- **Faces — the roof whole, one sick face over the roof for each bed taken**, in the beds' two rows. The count reads; free beds and
+  tended do not.
+- **One face — as the slice draws it now:** one face however many lie there; the card counts them.
+
+⚠️ **He turned down a bed seen through the roof once** (A311, a single bed in an oval washed in a cottage's roof: *"i dont like the
+bed"*). The open ward is a different picture — the whole roof off, six beds, a building that *is* its beds — but it is the same idea,
+so it is put to him plainly (call 2).
+
+**Its icon** (`buildings/infirmary` and `-owed`), painted by the icons' own painter (a scratch copy), big and at the bar's 20 px
+beside the hut's: ⭐ **A — the long ward with a bed made up before it** (where the hut has its raised bed of herbs — the pair reads
+as a family); **B — a bed under a roof of its own**, open at the front.
+
+**Its card's painting** (`textures/ui/cards/infirmary.png`, 264 × 336, as the other 37): the long ward from its side, its louvre and
+smoking chimney, three windows, a bench, and two sheets drying on a line before it. Painted to go with A; it follows his pick.
+
+## 3. What the build touches — and what waits for the slice
+
+The icon and the card are **found by name** (`UiIcons.Slug`, the card by its row): they can land in `main` before the slice, harmless
+(nothing looks for them until the row exists). ⚠️ The slice's `ArtAwaited` holds `buildings/infirmary`: whichever merges second takes
+it off (if the icon is in `main` first, the slice drops the line when it takes `main`).
+
+The map's picture keys on `BuildingKind.Infirmary`, which is the slice's. Built ahead on `art` as the hut was (A326): **a
+`YardKind.Infirmary`** (its layout, its yard, its jars, the open ward and its beds, read from a `YardState` carrying the beds taken,
+the beds tended and the remedies held), in a new `VillageMap.Infirmary.cs` with a probe line, hooked into `VillageMap.Yards.cs` and
+`VillageMap.Roofs.cs` — nothing in it names the slice's kinds. **After the slice merges** the art lane adds the three lines that do:
+the roof picked by `RaisedAs` (`VillageMap.cs`, at the workplace's draw), the yard state counted from `InfirmaryBedOf` (once a tick,
+where the sick faces are noted, never per frame), and — on *open* or *faces* — the slice's one face over the infirmary dropped
+(`VillageMap.SickMark.cs`).
+
+Already drawn, nothing to add (the brief's optional item): the infirmary's herbalist walking back from a hut **carries what it
+carries** — `PersonPainter` draws `Goods.Remedy` as the plum jar in both hands (A345) — and in at the hut's door the slice already
+sends `StockingTheBeds`. Tending in its beds is a one-tick sitting indoors: the jar on the stool says it.
+
+## 4. Calls — ⏸️ Joe's
+
+1. **The building on the map:** ⭐ A (long ward, linen out), B (porch) or C (quiet yard).
+2. **The beds:** ⭐ open (the roof off over the six beds while anyone lies there), faces (one per bed over the roof), or one face as now.
+3. **The icon:** ⭐ A (the ward and a bed) or B (a bed under a roof).
+4. **The card's painting:** as painted (⭐, to go with A), or what to change.
+5. **His OK for the files outside the lane's table:** `VillageMap.Yards.cs` and `VillageMap.Roofs.cs` (the hooks), a new
+   `VillageMap.Infirmary.cs` and its probe, now; after the slice merges, `VillageMap.cs` (one line, the roof by `RaisedAs`),
+   `VillageMap.Smoke.cs` (the beds counted where the sick are noted) and `VillageMap.SickMark.cs` (the one face dropped on *open*).
+   Nothing in `data/` or the sim, so the suite stays skipped by D846.
+6. **When:** ⭐ the icon, the card and the yard now on `art` (merged at his word, harmless before the slice); the wiring after
+   `slice/w6-infirmary` merges into `main` (systems first, D710).
