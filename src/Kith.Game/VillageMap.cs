@@ -8063,8 +8063,9 @@ public partial class VillageMap : Control
             Color paint = Weathered(colour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): stock from its own store where it keeps one, else whether it is working.
-            RoofLook workLook = RoofOf(workplace.Kind);
-            YardState workYard = PaintsBuildings ? YardStateOf(world, workplace, workLook.Yard) : default;
+            // ⭐ A367: an infirmary in its own look, its yard its beds and remedies (`infirmary-art.md §3`).
+            RoofLook workLook = WorkplaceLookOf(workplace);
+            YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
             if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, yard: workYard, burning: FireLitAt(world, workplace)))

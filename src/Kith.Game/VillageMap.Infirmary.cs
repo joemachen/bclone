@@ -1,3 +1,5 @@
+using Kith.Sim.Core;
+using Kith.Sim.World;
 using Godot;
 
 namespace Kith.Game;
@@ -24,6 +26,35 @@ public partial class VillageMap
 
     /// <summary>The beds an infirmary keeps (<c>infirmary_beds</c>, the slice's data): two rows of three.</summary>
     internal const int InfirmaryBeds = 6;
+
+    /// <summary>
+    /// ⭐ A367 (trap 111): the look a workplace is drawn in — its trade's, or <see cref="InfirmaryLook"/> for the herbalist's trade raised
+    /// as an infirmary (<see cref="SimWorld.IsAnInfirmary"/>, the sim's own test). Before it the infirmary wore the hut's thatch and garden.
+    /// </summary>
+    internal static RoofLook WorkplaceLookOf(Workplace workplace) => WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
+
+    /// <summary>Pure: a trade's look, or the infirmary's when its building is one.</summary>
+    internal static RoofLook WorkplaceLookOf(JobKind kind, bool infirmary) => infirmary ? InfirmaryLook : RoofOf(kind);
+
+    /// <summary>Pure (A367): the sick face over an infirmary only where the buildings are not painted — painted, its beds show them.</summary>
+    internal static bool FaceOverTheInfirmary(bool paintsBuildings) => !paintsBuildings;
+
+    /// <summary>Pure: the ward's yard — the remedies on its shelf, the beds taken, of those how many tended, each to six.</summary>
+    internal static YardState WardState(int remedies, int taken, int tended)
+    {
+        int beds = Math.Clamp(taken, 0, InfirmaryBeds);
+        return new YardState(Stock: (byte)Math.Clamp(remedies, 0, InfirmaryBeds), Stock2: (byte)beds, Tended: (byte)Math.Clamp(tended, 0, beds));
+    }
+
+    /// <summary>Pure: one patient noted into a ward's count, once a tick (<see cref="NoteTheSick"/>).</summary>
+    internal static (int Taken, int Tended) NoteAPatient((int Taken, int Tended) ward, bool tended) => (ward.Taken + 1, ward.Tended + (tended ? 1 : 0));
+
+    /// <summary>An infirmary's yard as it stands: its shelf's remedies, and its beds as noted this tick (never counted per frame).</summary>
+    private YardState WardStateOf(Workplace infirmary)
+    {
+        (int taken, int tended) = _infirmariesSick.GetValueOrDefault(infirmary.Id);
+        return WardState(infirmary.Store[Goods.Remedy], taken, tended);
+    }
 
     /// <summary>The ward's walls, left standing round the floor when the roof is off, in tiles.</summary>
     private const float WardWall = 0.1f;

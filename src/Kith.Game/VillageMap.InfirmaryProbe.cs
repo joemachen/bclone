@@ -1,3 +1,4 @@
+using Kith.Sim.World;
 using Godot;
 
 namespace Kith.Game;
@@ -131,8 +132,31 @@ public partial class VillageMap
                 }
             }
 
+            // ⭐ A367, the hook-up: the infirmary drawn in its own look and the hut and the stall in theirs; the ward's state to six; the
+            // patients counted one at a time; no face over a painted infirmary.
+            if (WorkplaceLookOf(JobKind.Herbalist, true) != InfirmaryLook || WorkplaceLookOf(JobKind.Herbalist, false).Yard != YardKind.Herbalist
+                || WorkplaceLookOf(JobKind.Marketer, false) != RoofOf(JobKind.Marketer))
+            {
+                faults.Add($"the looks: an infirmary {WorkplaceLookOf(JobKind.Herbalist, true).Yard}, a hut {WorkplaceLookOf(JobKind.Herbalist, false).Yard} (want Infirmary, Herbalist)");
+            }
+
+            YardState big = WardState(9, 8, 9), some = WardState(2, 3, 1), none = WardState(0, 0, 5);
+            (int Taken, int Tended) counted = default;
+            foreach (bool tended in new[] { true, false, true })
+            {
+                counted = NoteAPatient(counted, tended);
+            }
+
+            if (big != new YardState(Stock: 6, Stock2: 6, Tended: 6) || some != new YardState(Stock: 2, Stock2: 3, Tended: 1) || none.Tended != 0
+                || counted != (3, 2) || FaceOverTheInfirmary(true) || !FaceOverTheInfirmary(false))
+            {
+                faults.Add($"the ward: (9, 8, 9) reads {big.Stock}/{big.Stock2}/{big.Tended}, (2, 3, 1) {some.Stock}/{some.Stock2}/{some.Tended}, "
+                    + $"none tended {none.Tended}; three noted {counted}; a face painted {FaceOverTheInfirmary(true)}, unpainted {FaceOverTheInfirmary(false)} "
+                    + "(want 6/6/6, 2/3/1, 0; (3, 2); False, True)");
+            }
+
             return faults.Count == 0
-                ? "[widths] infirmary: ✅ the ward behind and long, the yard in front clear of it at four doors; nobody in, the roof whole with its louvre, no sheets; 1–6 in, the roof off — six beds, a sleeper in each taken, the rest made, a jar by each tended, four sheets out; one flue, over the stove; no herb garden; the remedies one jar each to six, the shelf only with a jar; at four turns the beds on the floor, apart, off the stove, everything on its 3 × 2 ground (A364)"
+                ? "[widths] infirmary: ✅ the ward behind and long, the yard in front clear of it at four doors; nobody in, the roof whole with its louvre, no sheets; 1–6 in, the roof off — six beds, a sleeper in each taken, the rest made, a jar by each tended, four sheets out; one flue, over the stove; no herb garden; the remedies one jar each to six, the shelf only with a jar; at four turns the beds on the floor, apart, off the stove, everything on its 3 × 2 ground (A364); drawn in its own look where the hut and the stall keep theirs, its beds and remedies to six, its patients counted one by one, no face over it painted (A367)"
                 : $"[widths] infirmary: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
