@@ -1609,12 +1609,6 @@ public partial class VillageMap : Control
             return;
         }
 
-        // ⭐ The before/after line, if a press lands on it, before anything under it is clicked (A25).
-        if (TheBeforeAfterLineTakes(@event))
-        {
-            return;
-        }
-
         // The ghost follows the cursor, and the verdict is recomputed as it moves.
         // CanBuildAt is pure, so asking it every frame costs nothing and changes
         // nothing — which is what lets the answer be shown BEFORE anybody commits.
@@ -3589,9 +3583,9 @@ public partial class VillageMap : Control
         // ⭐⭐ THE PAINTED CANOPY OVER THE WHOLE VILLAGE (A36, Joe: *"buildings should be covered by trees"*, and asked
         // what should stay above the canopy, *"Everything under"*). With the watercolour tick on, the trees are drawn
         // after every building, heap, cart and villager, so a branch overhanging a house or a path hides it as a real one
-        // would. ⚠️ A villager in the woods is hidden too — his call, made knowing it (A36); the *draw the trees* tick is
-        // the way to see under. Only what is in the player's hand stays above: the selection, the ghost, the brushful
-        // and the before/after line — and, dashed, every building site's outline (A53). With the tick off the order above
+        // would. ⚠️ A villager in the woods is hidden too — his call, made knowing it (A36); the *draw the trees* tick that
+        // was the way to see under went at D995, Joe's. Only what is in the player's hand stays above: the selection, the
+        // ghost and the brushful — and, dashed, every building site's outline (A53). With the tick off the order above
         // is the order it always was, to the byte.
         if (canopyOver)
         {
@@ -3609,9 +3603,6 @@ public partial class VillageMap : Control
         // The ghost last, over everything, because it is the thing being decided.
         DrawTheGhost();
         DrawTheBrushful();
-
-        // The before/after line over even the ghost: it is a tool in the hand (A25). Draws nothing unless both ticks are on.
-        DrawTheBeforeAfterLine();
 
         RecordTheFrame(frameStarted);
     }
@@ -4564,9 +4555,11 @@ public partial class VillageMap : Control
 
             // ⭐ The post holds whatever is carried to it or a boat leaves — no good's `stored_by` names it (D594) — so its
             // shelf is what it holds, in catalogue order (D596).
+            // ⭐ And the founders' cart carries their remedy chest (W6, D990) — no good's `stored_by` names the cart for it, so it
+            // draws what it holds as well as its own goods: a crate in the remedy's plum.
             bool shelved = store.Kind == StoreKind.TradingPost
                 ? store.Store[goods] > 0
-                : world.GoodsCatalog.StoredBy(goods, store.Kind);
+                : world.GoodsCatalog.StoredBy(goods, store.Kind) || (store.Kind == StoreKind.Cart && store.Store[goods] > 0);
             if (shelved)
             {
                 int measure = store.Kind == StoreKind.Market

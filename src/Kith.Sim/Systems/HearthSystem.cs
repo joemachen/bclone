@@ -166,7 +166,9 @@ public sealed class HearthSystem : ISimSystem
         {
             Workplace school = world.Workplaces[i];
             // ⭐ And the tavern's (W3): the school's stove one building over — burnt while its keeper is seated.
-            if (school.Kind is not (JobKind.Teacher or JobKind.TavernKeeper) || school.IsSite || school.WorkerIds.Count == 0)
+            // ⭐ And the infirmary's (W6 piece 3): the sick lie there in winter.
+            if (!(school.Kind is JobKind.Teacher or JobKind.TavernKeeper || SimWorld.IsAnInfirmary(school)) || school.IsSite
+                || school.WorkerIds.Count == 0)
             {
                 continue;
             }

@@ -82,6 +82,9 @@ public partial class Main
     /// settings"</i>). Every tick in the village's Settings is made from its row here (<see cref="Tick"/>), and the title's
     /// Settings lists the same rows — so the two can never offer different words or defaults. Each tick's handler stays where
     /// it is built: it moves the map, which the title has none of. <c>Group</c> is the heading the title files it under.
+    /// ⛔ <b>Gone at D995</b> (Joe: <i>"they are junking up the settings menu"</i>): <c>watercolour</c>, <c>trees</c>,
+    /// <c>moving_water</c>, <c>animals</c> and <c>berries</c> — always on now — and <c>before_after</c> with its slider. An
+    /// older file's keys for them are kept as any key this build does not draw is, and never read (<see cref="RetiredTicks"/>).
     /// </summary>
     internal static readonly PlayerTick[] PlayerTicks =
     {
@@ -91,18 +94,15 @@ public partial class Main
         new("snap", "snap buildings to the grid", false, "On the map"),
         new("grid", "draw the tile grid", false, "On the map"),
         new("topography", "show the land's height", false, "On the map"),
-        new("watercolour", "paint the valley in watercolour", true, "On the map"),
         new(NightToggle, "show the valley by night", false, "On the map"),
-        new("before_after", "before/after slider over the watercolour", false, "On the map"),
-        new("trees", "draw the trees", true, "On the map"),
-        new("moving_water", "moving water", true, "On the map"),
         new("housing", "shade ground marked for housing", true, "On the map"),
         new("work_ground", "shade ground a workplace has claimed", true, "On the map"),
         new("harvest", "shade ground marked for harvest", true, "On the map"),
-        new("animals", "animals in the woods", true, "On the map"),
-        new("berries", "berry patches in the woods", true, "On the map"),
         new(AlertSpeedToggle, "go back to my speed after an alert", false, "Alerts"),
     };
+
+    /// <summary>The ticks D995 took out of Settings — an older file may still hold them; nothing applies them.</summary>
+    internal static readonly string[] RetiredTicks = { "watercolour", "before_after", "trees", "moving_water", "animals", "berries" };
 
     /// <summary>A tick's row — a key with no row is a programming error, and throws where it is built.</summary>
     private static PlayerTick TickRow(string key) => PlayerTicks.First(t => t.Key == key);
@@ -133,6 +133,50 @@ public partial class Main
         }
 
         WriteTheSettings(_settings);
+    }
+
+    /// <summary>
+    /// ⭐ D995 — <b>a probe line</b> (Joe: <i>"those things stay on - just remove the options from the settings"</i>): no Settings
+    /// tick and no row of the title's table for any of <see cref="RetiredTicks"/>; at a founding the map shows the watercolour,
+    /// the trees, the water moving, the animals and the berries; and an older file holding all six as off, applied, leaves
+    /// every one of them on.
+    /// </summary>
+    private string TheRetiredTicksStayOn()
+    {
+        var faults = new List<string>();
+        foreach (string key in RetiredTicks)
+        {
+            if (PlayerTicks.Any(t => t.Key == key) || _viewToggles.Any(t => t.Key == key))
+            {
+                faults.Add($"Settings still offers the {key} tick");
+            }
+        }
+
+        bool AllOn() => _map.WatercolourShown && _map.TreesShown && _map.MovingWaterShown && _map.GameShown && _map.ForageShown;
+        string Shown() => $"watercolour {_map.WatercolourShown}, trees {_map.TreesShown}, water moving {_map.MovingWaterShown}, "
+            + $"animals {_map.GameShown}, berries {_map.ForageShown}";
+        if (!AllOn())
+        {
+            faults.Add($"at a founding {Shown()} (want all on)");
+        }
+
+        PlayerSettings now = CaptureSettings();
+        var toggles = new Dictionary<string, bool>(now.Toggles, StringComparer.Ordinal);
+        foreach (string key in RetiredTicks)
+        {
+            toggles[key] = false;
+        }
+
+        ApplySettings(now with { Toggles = toggles });
+        if (!AllOn())
+        {
+            faults.Add($"an older file with all six off, applied: {Shown()} (want all on)");
+        }
+
+        ApplySettings(now);
+        return faults.Count == 0
+            ? $"[widths] retired ticks: ✅ none of the {RetiredTicks.Length} D995 took out is in Settings or the title's table; the watercolour, the trees, the water moving, the animals and the berries on at a founding, and still on with an older file that says off"
+            : $"[widths] retired ticks: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>The title's Settings moved the UI size a step: kept and written, as the village's dial does.</summary>

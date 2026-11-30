@@ -24,6 +24,8 @@ public partial class Main
         // ✅ W4's cemetery (D908) came off here at A354: the three cemeteries painted as their cards, their owed versions with them,
         // and the groundskeeper's spade in yew.
 
+        // ✅ W6 piece 3's infirmary (D984) came off here at D994: painted (A364), its owed version with it.
+
         // ✅ W5's great library (D927) came off here at A306: painted, its owed version with it.
 
         // ✅ W6's two warnings' faces (D942) came off here at D943: painted (A317).

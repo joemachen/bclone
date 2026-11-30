@@ -528,6 +528,8 @@ public sealed class ShippedConfigTests
             $"five valleys: marked {marked.Sum(v => v.Starved)} starved / {marked.Sum(v => v.Aged)} aged / peaks {marked.Sum(v => v.Peak)}; "
             + $"nothing marked {unmarked.Sum(v => v.Starved)} / {unmarked.Sum(v => v.Aged)} / {unmarked.Sum(v => v.Peak)}");
 
+        // (D990 held this at one froze — a dying valley's last villager, its century moved by the fever gate; D993 poses the guard with
+        // fever off, D955's rule, and it reads 0 again.)
         Assert.Equal(0, villages.Sum(v => v.Froze));
         // ⚠️ ONE PERSON OVER FIVE VALLEYS, THE PRICE OF DOORS, RECORDED (D625): marked, the villages peaked at 105 against 106
         // with nothing marked. A proposal may not shut a door in use (`doors.md §4.5`, D622), so four marked buildings and
@@ -560,7 +562,9 @@ public sealed class ShippedConfigTests
     /// </summary>
     private static (int Marked, int Peak, int Froze, int Starved, int Aged, int Granaries, int Warehouses) AskedToBuild(ulong seed, bool mark)
     {
-        SimConfig config = Shipped with { Seed = seed };
+        // Fever off (D993, D955's rule): the guard is about the four buildings, and fever from outside at fifteen people moved these
+        // unattended centuries enough to cost the marked valleys seven at the peak — health's noise, not the buildings'.
+        SimConfig config = ShippedConfig.EstablishedWithNoFever() with { Seed = seed };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         loop.Step(config.TicksPerYear * 15);
 

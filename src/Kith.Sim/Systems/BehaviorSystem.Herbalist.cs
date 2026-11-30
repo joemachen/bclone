@@ -19,8 +19,16 @@ public sealed partial class BehaviorSystem
     /// <summary>The herbalist's day — true when it found them something of the hut's to do; otherwise false, touching nothing.</summary>
     private static bool KeepTheHerbs(SimWorld world, Villager villager, Workplace hut)
     {
-        // ⭐ The fevered first, in any season (step 4): the one already chosen, or the next.
-        if (TendTheSick(world, villager, hut))
+        // ⭐ At an infirmary, its own beds before anything (W6 piece 3, `health.md §7.1`): several at once, no walk.
+        if (TendTheBeds(world, villager, hut))
+        {
+            return true;
+        }
+
+        // ⭐ The fevered first, in any season (step 4): the one already chosen, or the next. ⭐ Not from an infirmary (Joe's call 11,
+        // D987): the hut keeps the visits; the infirmary keeps its beds.
+        bool infirmary = SimWorld.IsAnInfirmary(hut);
+        if (!infirmary && TendTheSick(world, villager, hut))
         {
             return true;
         }
@@ -41,8 +49,27 @@ public sealed partial class BehaviorSystem
             }
         }
 
+        // ⭐ An infirmary gathers and makes nothing (call 11, D987): it is stocked from a hut — a remedy a bed, half the hut's at most.
+        if (infirmary && world.AHutToStock(hut) is Workplace supplier)
+        {
+            villager.WorkNote = string.Empty;
+            villager.ErrandX = supplier.Tile.X;
+            villager.ErrandY = supplier.Tile.Y;
+            villager.State = VillagerState.StockingTheBeds;
+            if (villager.Tile == supplier.Tile)
+            {
+                TakeRemediesForTheBeds(world, villager, hut, supplier);
+            }
+            else
+            {
+                Travel(world, villager, supplier.Position, VillagerState.StockingTheBeds);
+            }
+
+            return true;
+        }
+
         // A remedy, while the hut has herbs for one and the shelf room (W1's row, kept at the hut).
-        if (world.WhyTheBatchWaits(hut) is null)
+        if (!infirmary && world.WhyTheBatchWaits(hut) is null)
         {
             villager.WorkNote = string.Empty;
             world.SetBatchOf(villager, JobKind.Herbalist);
@@ -60,7 +87,7 @@ public sealed partial class BehaviorSystem
         }
 
         // Herbs, spring to autumn, while the village wants more and the ring has woods to give them.
-        if (SeasonRules.IsGatherable(world.Clock.Season) && !world.LimitIsMet(Goods.Herbs) && world.HerbsAGatherAt(hut) > 0)
+        if (!infirmary && SeasonRules.IsGatherable(world.Clock.Season) && !world.LimitIsMet(Goods.Herbs) && world.HerbsAGatherAt(hut) > 0)
         {
             villager.WorkNote = string.Empty;
             GridPos patch = world.AGatheringTileFor(hut, villager);
@@ -105,6 +132,29 @@ public sealed partial class BehaviorSystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// ⭐ At the hut for the infirmary's remedies (call 11, D987): as many as <see cref="SimWorld.RemediesToStockFrom"/> allows into
+    /// their arms, and back to the infirmary's shelf as herbs are carried home; none to spare, the day asked again.
+    /// </summary>
+    private static void TakeRemediesForTheBeds(SimWorld world, Villager villager, Workplace infirmary, Workplace supplier)
+    {
+        int take = world.RemediesToStockFrom(infirmary, supplier);
+        if (take <= 0 || !supplier.Store.TryTake(Goods.Remedy, take))
+        {
+            Decide(world, villager);
+            return;
+        }
+
+        villager.Carried.Receive(Goods.Remedy, take);
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "behavior", $"{villager.Name} took {take} remedies from {supplier.Name} for {infirmary.Name} — {world.Clock}.");
+        }
+
+        villager.State = VillagerState.CarryingHerbs;
+        Travel(world, villager, infirmary.Position, VillagerState.CarryingHerbs);
     }
 
     /// <summary>A tick's wait at the hut — asked again on the next, so a fever is seen the tick it begins (call 13).</summary>
@@ -167,9 +217,32 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
+        // ⭐ The founder who knows herbs at the cart (D990): a remedy from the chest, and on to the patient.
+        if (onArrival == VillagerState.FetchingARemedy && OnTheFoundersErrandTo(world, villager) is Villager waiting)
+        {
+            TakeFromTheChestAndGo(world, villager, waiting);
+            return true;
+        }
+
         if (onArrival is VillagerState.FetchingARemedy or VillagerState.WaitingAtTheHut)
         {
             Decide(world, villager);
+            return true;
+        }
+
+        // ⭐ At the hut for the beds (D987): the remedies taken, or — none to spare now — the day asked again.
+        if (onArrival == VillagerState.StockingTheBeds)
+        {
+            Workplace? supplier = world.Workplaces.FirstOrDefault(w => SimWorld.IsAHut(w) && w.Tile == villager.Tile);
+            if (supplier is not null && WorkplaceOf(world, villager) is Workplace infirmary && SimWorld.IsAnInfirmary(infirmary))
+            {
+                TakeRemediesForTheBeds(world, villager, infirmary, supplier);
+            }
+            else
+            {
+                Decide(world, villager);
+            }
+
             return true;
         }
 
@@ -261,6 +334,58 @@ public sealed partial class BehaviorSystem
 
     private static bool NeedsTending(Villager patient) => patient.Alive && patient.FeverDay > 0 && patient.TendedBy == 0;
 
+    /// <summary>Needs a visit or a fetch: untended and not in an infirmary's bed, where its own herbalist tends them (§7.3).</summary>
+    private static bool NeedsAVisit(Villager patient) => NeedsTending(patient) && patient.BedAt == 0;
+
+    /// <summary>
+    /// ⭐ THE BEDS (W6 piece 3, `health.md §7.1`; Joe's calls 1 and 3, D983): an infirmary's herbalist, in, tends everyone lying in its
+    /// beds untended — one remedy each off its shelf, the weak first, without the day at each bedside a home visit takes. True when
+    /// anyone was tended: a short sitting, then the day asked again.
+    /// </summary>
+    private static bool TendTheBeds(SimWorld world, Villager herbalist, Workplace infirmary)
+    {
+        if (!SimWorld.IsAnInfirmary(infirmary) || herbalist.Tile != infirmary.Tile || herbalist.Carried[Goods.Remedy] > 0)
+        {
+            return false;
+        }
+
+        Villager? last = null;
+        foreach (bool weakPass in new[] { true, false })
+        {
+            for (int i = 0; i < world.Villagers.Count && infirmary.Store[Goods.Remedy] > 0; i++)
+            {
+                Villager patient = world.Villagers[i];
+                if (patient.BedAt != infirmary.Id || patient.State != VillagerState.SickInBed || !NeedsTending(patient)
+                    || world.IsWeakAgainstFever(patient) != weakPass || !infirmary.Store.TryTake(Goods.Remedy, 1))
+                {
+                    continue;
+                }
+
+                herbalist.Carried.Receive(Goods.Remedy, 1);
+                GiveARemedy(world, herbalist, patient);
+                world.SayTheyAreTendedAtTheInfirmary(herbalist, patient, infirmary);
+                last = patient;
+            }
+        }
+
+        if (last is null)
+        {
+            return false;
+        }
+
+        SitAtTheBeds(world, herbalist, last);
+        return true;
+    }
+
+    /// <summary>A short sitting among the beds — the last tended named, so the view finds them indoors at the infirmary.</summary>
+    private static void SitAtTheBeds(SimWorld world, Villager herbalist, Villager last)
+    {
+        herbalist.WorkNote = string.Empty;
+        herbalist.TendingWhom = last.Id;
+        herbalist.State = VillagerState.TendingTheSick;
+        herbalist.ActionTicksRemaining = world.BeginWork(herbalist, JobKind.Herbalist, 1);
+    }
+
     // ---------------------------------------------------------------
     //  ⭐ A REMEDY FETCHED FROM HOME (Joe's call 16(a), D961 — "Yes, (a)"; `health.md §6.3`)
     // ---------------------------------------------------------------
@@ -308,7 +433,22 @@ public sealed partial class BehaviorSystem
 
         if (NearestShelfWithARemedy(world, world.RestingPoint(patient).ToTile()) is not Workplace hut)
         {
-            return false;
+            // ⭐ No hut yet: the founders' chest, as a hut's shelf (D990) — the household's errand to the cart.
+            if (world.FoundersHealerId == 0 || world.Workplaces.Exists(SimWorld.IsAHut) || world.TheCart is not StoreBuilding cart
+                || cart.Store[Goods.Remedy] == 0)
+            {
+                return false;
+            }
+
+            villager.ActionTicksRemaining = 0;
+            villager.WorkNote = string.Empty;
+            villager.TendingWhom = patient.Id;
+            villager.ErrandX = cart.Tile.X;
+            villager.ErrandY = cart.Tile.Y;
+            villager.State = VillagerState.FetchingARemedyForHome;
+            world.SayTheyHaveGoneForARemedy(villager, patient);
+            Travel(world, villager, cart.Position, VillagerState.FetchingARemedyForHome);
+            return true;
         }
 
         villager.ActionTicksRemaining = 0;
@@ -322,12 +462,91 @@ public sealed partial class BehaviorSystem
         return true;
     }
 
+    /// <summary>
+    /// ⭐ THE FOUNDER WHO KNOWS HERBS (W6, `health.md §7.11b`; Joe's call 16, D990): while no herbalist's hut stands, someone fevered and
+    /// untended, a remedy in the founders' chest (or in her hand) — she goes to the cart for one, walks to them and sits a day, the
+    /// herbalist's visit (the weak first, then the longest fevered, then the nearest). The fetch's place in the tick, so it breaks off a
+    /// job: a fever is the most urgent thing in the village. Not while she is ill, carrying a load, or already on the way.
+    /// </summary>
+    private static bool TryTendFromTheChest(SimWorld world, Villager villager)
+    {
+        if (!world.Config.FeverOn || villager.Id != world.FoundersHealerId || !villager.Alive || !villager.CanWork
+            || villager.FeverDay > 0 || villager.SickDays > 0 || villager.State == VillagerState.SickInBed
+            || villager.State is VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
+            || IsTheHerbalist(world, villager) || world.Workplaces.Exists(SimWorld.IsAHut) || world.TheCart is not StoreBuilding cart)
+        {
+            return false;
+        }
+
+        bool carrying = villager.Carried[Goods.Remedy] > 0;
+        if ((!carrying && cart.Store[Goods.Remedy] == 0) || (villager.IsCarrying && !carrying))
+        {
+            return false;
+        }
+
+        if (TheNextToTend(world, villager) is not Villager patient)
+        {
+            return false;
+        }
+
+        villager.ActionTicksRemaining = 0;
+        villager.WorkNote = string.Empty;
+        villager.TendingWhom = patient.Id;
+        if (carrying || villager.Tile == cart.Tile)
+        {
+            TakeFromTheChestAndGo(world, villager, patient);
+        }
+        else
+        {
+            villager.State = VillagerState.FetchingARemedy;
+            Travel(world, villager, cart.Position, VillagerState.FetchingARemedy);
+        }
+
+        return true;
+    }
+
+    /// <summary>At the cart (or with one in hand already): a remedy from the chest, and off to the patient's bed.</summary>
+    private static void TakeFromTheChestAndGo(SimWorld world, Villager healer, Villager patient)
+    {
+        if (healer.Carried[Goods.Remedy] == 0 && !(world.TheCart is StoreBuilding cart && cart.Store.TryTake(Goods.Remedy, 1)))
+        {
+            healer.TendingWhom = 0;
+            Decide(world, healer);
+            return;
+        }
+
+        if (healer.Carried[Goods.Remedy] == 0)
+        {
+            healer.Carried.Receive(Goods.Remedy, 1);
+        }
+
+        Point home = world.RestingPoint(patient);
+        if (healer.Tile == home.ToTile())
+        {
+            SitWith(world, healer, patient);
+            return;
+        }
+
+        healer.State = VillagerState.WalkingToTheSick;
+        Travel(world, healer, home, VillagerState.WalkingToTheSick);
+    }
+
+    /// <summary>The patient the founder who knows herbs is on her way to, while she is (D990) — or null.</summary>
+    private static Villager? OnTheFoundersErrandTo(SimWorld world, Villager v) =>
+        v.Id == world.FoundersHealerId && !IsTheHerbalist(world, v) && world.FindVillager(v.TendingWhom) is Villager p && NeedsTending(p)
+            ? p : null;
+
+    /// <summary>Whether <paramref name="v"/> is the founder who knows herbs, on her errand from the chest (D990).</summary>
+    private static bool OnTheFoundersErrand(SimWorld world, Villager v) =>
+        v.Id == world.FoundersHealerId && !IsTheHerbalist(world, v)
+        && v.State is VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick;
+
     /// <summary>A claim a non-herbalist holds outside the fetch's own states is a fetch broken off: dropped.</summary>
     private static void ForgetABrokenOffFetch(SimWorld world, Villager villager)
     {
         if (villager.TendingWhom != 0
             && villager.State is not (VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
-            && !IsTheHerbalist(world, villager))
+            && !IsTheHerbalist(world, villager) && !OnTheFoundersErrand(world, villager))
         {
             villager.TendingWhom = 0;
         }
@@ -346,7 +565,7 @@ public sealed partial class BehaviorSystem
         Household household = world.HouseholdOf(villager);
         for (int i = 0; i < household.MemberIds.Count; i++)
         {
-            if (world.FindVillager(household.MemberIds[i]) is Villager v && v.Id != villager.Id && NeedsTending(v) && !Claimed(world, v))
+            if (world.FindVillager(household.MemberIds[i]) is Villager v && v.Id != villager.Id && NeedsAVisit(v) && !Claimed(world, v))
             {
                 return v;
             }
@@ -377,7 +596,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace w = world.Workplaces[i];
-            if (w is { Kind: JobKind.Herbalist, IsSite: false } && w.Store[Goods.Remedy] > 0)
+            if (w is { Kind: JobKind.Herbalist, IsSite: false } && !SimWorld.IsAnInfirmary(w) && w.Store[Goods.Remedy] > 0)
             {
                 int walk = world.TravelCost.TicksBetween(from, w.Tile);
                 if (walk < bestWalk)
@@ -399,7 +618,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace w = world.Workplaces[i];
-            if (w is { Kind: JobKind.Herbalist, IsSite: false })
+            if (w is { Kind: JobKind.Herbalist, IsSite: false } && !SimWorld.IsAnInfirmary(w))
             {
                 int walk = world.TravelCost.TicksBetween(from, w.Tile);
                 if (walk < bestWalk)
@@ -505,6 +724,15 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
+        // ⭐ At the founders' cart (D990): one from the chest.
+        if (hut is null && world.TheCart is StoreBuilding chest && chest.Tile == villager.Tile
+            && world.FindVillager(villager.TendingWhom) is Villager forHome && NeedsTending(forHome) && chest.Store.TryTake(Goods.Remedy, 1))
+        {
+            villager.Carried.Receive(Goods.Remedy, 1);
+            BringItHome(world, villager, forHome);
+            return true;
+        }
+
         // The shelf emptied on the way, or the patient no longer needs it: home, and the errand asked again from there.
         villager.TendingWhom = 0;
         GoHome(world, villager);
@@ -585,7 +813,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager v = world.Villagers[i];
-            if (!NeedsTending(v) || taken.Contains(v.Id))
+            if (!NeedsAVisit(v) || taken.Contains(v.Id))
             {
                 continue;
             }
@@ -628,12 +856,22 @@ public sealed partial class BehaviorSystem
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.GatheringHerbs);
                 return true;
 
+            case VillagerState.StockingTheBeds:
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.StockingTheBeds);
+                return true;
+
             case VillagerState.CarryingHerbs:
             case VillagerState.FetchingARemedy:
             case VillagerState.WaitingAtTheHut:
                 if (WorkplaceOf(world, villager) is { Kind: JobKind.Herbalist, IsSite: false } hut)
                 {
                     Travel(world, villager, hut.Position, villager.State);
+                }
+                else if (villager.State == VillagerState.FetchingARemedy && world.TheCart is StoreBuilding chest
+                    && OnTheFoundersErrandTo(world, villager) is not null)
+                {
+                    // ⭐ The founder who knows herbs, on her way to the chest (D990).
+                    Travel(world, villager, chest.Position, VillagerState.FetchingARemedy);
                 }
                 else
                 {

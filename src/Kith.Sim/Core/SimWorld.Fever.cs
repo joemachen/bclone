@@ -32,7 +32,18 @@ public sealed partial class SimWorld
         villager.FeverDay = 1;
         villager.FeverYear = Clock.Year;
         villager.SickDays = Config.FeverDays;
-        LearnHerbalism(villager);
+        // The first fever, where it comes from outside (D990) — kept nowhere else, so a world without the gate hashes as before.
+        if (FeverComesFromOutside)
+        {
+            FirstFeverTick ??= Tick;
+        }
+
+        // ⭐ With the founders' chest the hut is learned when it runs low (call 16, D990), not at the first illness.
+        if (FoundersHealerId == 0)
+        {
+            LearnHerbalism(villager);
+        }
+
         Narrate($"{villager.FullName} has a fever. {Clock.SeasonAndYear()}.");
     }
 
@@ -43,9 +54,16 @@ public sealed partial class SimWorld
     /// </summary>
     internal void DoseTheirOwnFever(Villager villager)
     {
-        if (villager.FeverDay == 0 || villager.TendedBy != 0
-            || FindWorkplace(villager.WorkplaceId) is not { Kind: JobKind.Herbalist, IsSite: false } hut
-            || !hut.Store.TryTake(Goods.Remedy, 1))
+        if (villager.FeverDay == 0 || villager.TendedBy != 0)
+        {
+            return;
+        }
+
+        // ⭐ The founder who knows herbs doses herself from the founders' chest while no hut stands (D990).
+        bool fromTheChest = villager.Id == FoundersHealerId && !Workplaces.Exists(IsAHut) && TheCart is StoreBuilding cart
+            && cart.Store.TryTake(Goods.Remedy, 1);
+        if (!fromTheChest && (FindWorkplace(villager.WorkplaceId) is not { Kind: JobKind.Herbalist, IsSite: false } hut
+            || !hut.Store.TryTake(Goods.Remedy, 1)))
         {
             return;
         }
@@ -97,11 +115,12 @@ public sealed partial class SimWorld
 
     /// <summary>⛔ Whether fever may kill here yet (Joe's call 3): a full <c>fever_grace_years</c> since the village's first illness.</summary>
     internal bool FeverCanKill =>
-        FirstIllnessTick is ulong first && Tick >= first + ((ulong)Config.FeverGraceYears * (ulong)Config.TicksPerYear);
+        HerbsKnownSince is ulong first && Tick >= first + ((ulong)Config.FeverGraceYears * (ulong)Config.TicksPerYear);
 
     /// <summary>The village's line, once a winter on its first case: <i>"Fever has come to Fernhollow with the winter."</i></summary>
     internal void SayFeverHasCome() =>
-        Narrate($"Fever has come to {Name} with the winter. {Clock.SeasonAndYear()}.", LogCategory.Warning);
+        Narrate($"Fever has come to {Name} with the winter.{(FeverComesFromOutside && FirstFeverTick is null ? FeverCameWith() : string.Empty)} "
+            + $"{Clock.SeasonAndYear()}.", LogCategory.Warning);
 
     /// <summary><i>"Ada Fern's fever has broken."</i> — said as they get out of bed.</summary>
     internal void SayTheFeverHasBroken(Villager villager) =>
@@ -114,12 +133,15 @@ public sealed partial class SimWorld
     private string FeverNoteFor(Villager villager)
     {
         string days = villager.FeverDay == 1 ? "a day" : $"{CountWord(villager.FeverDay)} days";
-        string fever = $"{villager.Name} has a fever, {days} in.";
+        // ⭐ W6 piece 3 (`health.md §7.5`): a bed at the infirmary, or the walk there, said where the fever is.
+        string at = InfirmaryBedOf(villager) is null ? string.Empty
+            : villager.State == VillagerState.SickInBed ? ", in a bed at the infirmary" : ", on the way to the infirmary";
+        string fever = $"{villager.Name} has a fever, {days} in{at}.";
         if (villager.TendedBy != 0)
         {
             int left = Math.Max(1, Config.FeverDays - villager.FeverDay + 1);
             string who = FindVillager(villager.TendedBy)?.Name ?? "The herbalist";
-            return $"{villager.Name} has a fever; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
+            return $"{villager.Name} has a fever{at}; {who} has tended them, and they'll be up in {(left == 1 ? "a day" : $"{CountWord(left)} days")}.";
         }
 
         return HerbalistOnTheWayTo(villager) is not Villager coming ? $"{fever} Nobody has tended them yet."
@@ -173,6 +195,12 @@ public sealed partial class SimWorld
     /// </summary>
     internal void ForetellTheFever()
     {
+        // ⭐ Nothing foretold before fever can come (Joe's call 14(a), D990).
+        if (!FeverMayCome)
+        {
+            return;
+        }
+
         int runDown = 0, old = 0, small = 0;
         for (int i = 0; i < Villagers.Count; i++)
         {
@@ -227,7 +255,7 @@ public sealed partial class SimWorld
             if (old > 0) { parts.Add($"{Spelled(old)} {(old == 1 ? "is" : "are")} old"); }
             if (small > 0) { parts.Add($"{Spelled(small)} {(small == 1 ? "is" : "are")} small"); }
             string who = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
-            body = FirstIllnessTick is null
+            body = HerbsKnownSince is null
                 ? $"Fever comes with the winter. Here {who}, and nobody here knows the herbs."
                 : $"Fever comes with the winter. Here {who}; a herbalist could save some of them.";
         }
@@ -272,17 +300,18 @@ public sealed partial class SimWorld
 
         string doing = keeper.TendingWhom != 0 && FindVillager(keeper.TendingWhom) is Villager patient
             ? $"{keeper.Name} is with {patient.Name}, who has a fever."
-            : $"{keeper.Name} keeps the herbs.";
+            : IsAnInfirmary(hut) ? $"{keeper.Name} keeps the beds." : $"{keeper.Name} keeps the herbs.";
         // ⭐ Call 7's promise: a hut with no woods in its ring gathers nothing, and says so (D959 — found measuring: one hut among
         // his cleared homes made not a remedy in five years, and nothing told the player why).
-        string woods = HerbsAGatherAt(hut) <= 0 ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
+        string woods = !IsAnInfirmary(hut) && HerbsAGatherAt(hut) <= 0
+            ? " No woods grow within reach of the hut, so it gathers no herbs." : string.Empty;
         int far = HomesTooFarFrom(hut);
         int days = Math.Max(1, Config.FeverCrisisDay - 2);
         string reach = far == 0
             ? string.Empty
             : $" {Capitalised(Spelled(far))} {(far == 1 ? "home is" : "homes are")} more than {(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk "
                 + $"from here; fever turns dangerous on its {Ordinal(Config.FeverCrisisDay)} day.";
-        return (true, doing + woods + reach);
+        return (true, BedsLineOf(hut) + doing + woods + reach);
     }
 
     /// <summary>
@@ -335,13 +364,19 @@ public sealed partial class SimWorld
     /// </summary>
     internal string FeverEpitaph(Villager villager)
     {
-        string where = villager.State == VillagerState.SickInBed ? "in bed" : "on the way home to bed";
+        bool atTheInfirmary = InfirmaryBedOf(villager) is not null;
+        string where = villager.State == VillagerState.SickInBed
+            ? atTheInfirmary ? "in the infirmary" : "in bed"
+            : atTheInfirmary ? "on the way to the infirmary" : "on the way home to bed";
         string why = IsRunDown(villager)
             ? $" They had eaten nothing but {FoodGroups.Word(villager.PlainOn)} for {YearsWord(villager.PlainSeasons)}."
             : villager.LifeStage == LifeStage.Elder ? " They were old and frail." : string.Empty;
         string nobody = HerbalistOnTheWayTo(villager) is not Villager coming ? " Nobody tended them."
             : IsAHerbalist(coming) ? " The herbalist was still on the road."
             : $" {coming.Name} was still on the road with a remedy.";
+
+        // ⭐ W6 piece 3 (`health.md §7.5`): where the infirmary failed them, said — an empty shelf, or its beds full.
+        nobody = InfirmaryClauseFor(villager) ?? nobody;
         return $"{villager.FullName} died of fever at {villager.AgeYears}, {Clock}, {where}.{why}{nobody}";
     }
 }

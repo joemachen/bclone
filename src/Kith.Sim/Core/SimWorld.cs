@@ -148,6 +148,13 @@ public sealed partial class SimWorld : IObstacles
     /// </summary>
     public ulong? FirstIllnessTick { get; set; }
 
+    /// <summary>
+    /// ⭐ W6 piece 3 (`health.md §7.2`): the tick of the village's first outbreak — the first day <c>infirmary_outbreak_at</c> (3)
+    /// lay fevered at once — when the infirmary is learned; null until then. Set once and never moved; saved; hashed sparsely. A
+    /// save from before reads null, and the next day's count sets it.
+    /// </summary>
+    public ulong? FirstOutbreakTick { get; set; }
+
     /// <summary>Whether the village has already been told it can write. An edge, said once.</summary>
     internal bool SaidTheyCanWrite { get; set; }
 
@@ -2643,6 +2650,13 @@ public sealed partial class SimWorld : IObstacles
                 : null;
         }
 
+        // ⭐ An infirmary makes nothing (W6 piece 3, Joe's call 11, D987): the batch's reasons are not its, and it is never idle
+        // for want of herbs — found by the art lane mocking it (every infirmary wore the idle ring all the time).
+        if (IsAnInfirmary(workplace))
+        {
+            return null;
+        }
+
         // Every batch trade by its row (W1): the one copy of its reasons.
         if (Batches.For(workplace.Kind) is not null)
         {
@@ -4217,7 +4231,10 @@ public sealed partial class SimWorld : IObstacles
         _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,
 
         // ⭐ THE HERBALIST'S HUT IS LEARNED AT THE FIRST ILLNESS (W6 piece 2, `health.md §6.3`; Joe's call 5).
-        BuildingKind.HerbalistsHut when FirstIllnessTick is null => NobodyHasBeenIllYet,
+        BuildingKind.HerbalistsHut when FirstIllnessTick is null => FoundersHealerId != 0 ? TheChestWillDo : NobodyHasBeenIllYet,
+
+        // ⭐ THE INFIRMARY IS LEARNED AT THE FIRST OUTBREAK (W6 piece 3, `health.md §7.2`; Joe's call 2, D983).
+        BuildingKind.Infirmary when FirstOutbreakTick is null => NoOutbreakYet,
 
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
@@ -11648,6 +11665,9 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ A QUARRY OR A MINE TAKES THE SEAM IT STANDS BY (D613, Joe: "when the player places a mine or quarry near its ore
         // node, the building 'smart draws' ... around the nearest node") — claimed, not painted.
         ClaimTheSeam(Workplaces[^1]);
+
+        // ⭐ The first herbalist's hut takes what is left of the founders' chest, and the founder who knows herbs (D990, call 16).
+        TheFirstHutTakesTheChest(Workplaces[^1]);
     }
 
     /// <summary>
@@ -13372,6 +13392,12 @@ public sealed partial class SimWorld : IObstacles
 
         GiveTheFoundersTheirTrades(config);
         PairFounders();
+
+        // ⭐ The founders' remedy chest and the founder who knows herbs (W6, call 16, D990) — a cold start's cart only.
+        if (TheCart is StoreBuilding cart)
+        {
+            PackTheFoundersChest(config, cart);
+        }
     }
 
     /// <summary>
@@ -14846,7 +14872,8 @@ public sealed partial class SimWorld : IObstacles
             // ground, and the teacher standing in the weather all winter.
             // ⭐ AND A WARM TAVERN (W3, `tavern.md §5.4b`: "warm inside, like the school") — the school's stove, one building
             // over: a fire while its keeper is seated and its pile holds wood, a roof otherwise.
-            if (workplace.Kind is JobKind.Teacher or JobKind.TavernKeeper && !workplace.IsSite)
+            // ⭐ AND A WARM INFIRMARY (W6 piece 3, `health.md §7.4`): the sick lie ten days there in winter — the tavern's stove.
+            if ((workplace.Kind is JobKind.Teacher or JobKind.TavernKeeper || IsAnInfirmary(workplace)) && !workplace.IsSite)
             {
                 return workplace.WorkerIds.Count > 0 && workplace.Store.Firewood > 0 ? Shelter.Fire : Shelter.Roof;
             }
@@ -15410,7 +15437,9 @@ public sealed partial class SimWorld : IObstacles
 
     /// <summary>The same place as a <see cref="Point"/>, which is what a walk stands ON (D354).</summary>
     public Point RestingPoint(Villager villager) =>
-        RestsAtTheSteading(villager, out Workplace? farm) ? farm!.Position : HomePoint(villager);
+        // ⭐ A bed at an infirmary is where a fevered person lies (W6 piece 3, `health.md §7.3`) — and where the sick are visited.
+        InfirmaryBedOf(villager) is Workplace bed ? bed.Position
+        : RestsAtTheSteading(villager, out Workplace? farm) ? farm!.Position : HomePoint(villager);
 
     /// <summary>
     /// Whether this villager stops at their farm rather than at home just now (D511,
@@ -15581,6 +15610,7 @@ public sealed partial class SimWorld : IObstacles
 
         StandingChanged();
         StoreBuildings.Add(cart);
+        // ⭐ And the founders' remedy chest (W6, `health.md §7.11`, D990) — packed once the founders exist (`FoundVillage`).
         // Food first, then the tools they carried — the order capacity binds in, stated
         // rather than implied by an argument list (Stockpile.Receive). Received rather than
         // added: the founders did not make any of it here.
@@ -15730,6 +15760,9 @@ public sealed partial class SimWorld : IObstacles
             ["knowledge"] = knowledge,
             ["first_granary_tick"] = SaveWriter.Hex(FirstGranaryTick),
             ["first_illness_tick"] = FirstIllnessTick is ulong ill ? SaveWriter.Hex(ill) : null,
+            ["first_outbreak_tick"] = FirstOutbreakTick is ulong outbreak ? SaveWriter.Hex(outbreak) : null,
+            ["first_fever_tick"] = FirstFeverTick is ulong fever ? SaveWriter.Hex(fever) : null,
+            ["founders_healer"] = FoundersHealerId != 0 ? FoundersHealerId : null,
             ["food_produced_this_year"] = FoodProducedThisYear,
             ["food_produced_last_year"] = FoodProducedLastYear,
             ["food_ledger_years"] = FoodLedgerYears,
@@ -15931,6 +15964,15 @@ public sealed partial class SimWorld : IObstacles
 
         FirstGranaryTick = save.ULong("first_granary_tick");
         FirstIllnessTick = save.HasValue("first_illness_tick") ? save.ULong("first_illness_tick") : null;
+        FirstOutbreakTick = save.HasValue("first_outbreak_tick") ? save.ULong("first_outbreak_tick") : null;
+        FirstFeverTick = save.HasValue("first_fever_tick") ? save.ULong("first_fever_tick") : null;
+
+        // ⭐ A save from before D990 with a fever on its record has had its first fever (`health.md §7.11b`): past the gate, and shown.
+        if (!save.HasValue("first_fever_tick") && Villagers.Exists(v => v.FeverYear > 0))
+        {
+            FirstFeverTick = Tick;
+        }
+        FoundersHealerId = save.HasValue("founders_healer") ? save.Int("founders_healer") : 0;
         FoodProducedThisYear = save.Int("food_produced_this_year");
         FoodProducedLastYear = save.Int("food_produced_last_year");
         FoodLedgerYears = save.Int("food_ledger_years");

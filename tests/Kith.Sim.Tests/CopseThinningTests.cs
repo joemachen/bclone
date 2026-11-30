@@ -34,6 +34,12 @@ public sealed class CopseThinningTests
 
     private static SimConfig Shipped => ShippedConfig.Established();
 
+    /// <summary>
+    /// Fever off, for the seventy-year comparison (D993, D955's rule): the guard is about the copse, and fever from outside at fifteen
+    /// people moved both arms' villages enough to flip a 1.4-point margin (58.3 against 56.9) — health's noise, not the thinning.
+    /// </summary>
+    private static SimConfig NoFever => ShippedConfig.EstablishedWithNoFever();
+
     private static SimLoop Loop(SimConfig config, ulong seed) =>
         SimFactory.CreatePhase0(config, new InMemoryLogSink(), seed);
 
@@ -117,7 +123,7 @@ public sealed class CopseThinningTests
     [Fact]
     public void SwitchedOnTheRingIsThinnerThanItWouldHaveBeen()
     {
-        SimConfig off = Shipped with { GathersPerThinnedTile = 0 };
+        SimConfig off = NoFever with { GathersPerThinnedTile = 0 };
         // ⛔ ONE GATHER A TILE, NOT THREE (D262). ⚠️ **THE CAP MADE THINNING TOO SLOW TO SEE.**
         // A hut seats two now instead of seven, so the same thirty years produce 556 gathers
         // where they used to produce four times as many — about six thinned tiles a year, which
@@ -127,7 +133,7 @@ public sealed class CopseThinningTests
         // ⭐ The rate is posed rather than the guard re-timed, because this is a guard about
         // WHAT THINNING LEAVES — young wood, not grass — and not about how fast it arrives.
         // (The rate itself ships at 0, off; `gathers_per_thinned_tile` is Joe's dial.)
-        SimConfig on = Shipped with { GathersPerThinnedTile = 1 };
+        SimConfig on = NoFever with { GathersPerThinnedTile = 1 };
 
         SimLoop quiet = Loop(off, 12345UL);
         SimLoop worked = Loop(on, 12345UL);

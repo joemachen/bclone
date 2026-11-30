@@ -105,7 +105,9 @@ public sealed class TradeSkillTests
     [Fact]
     public void NoFoundingMovesWithTheTradeRows()
     {
-        SimConfig with = ShippedConfig.Load();
+        // The founders' chest off on both sides (D990): with it, one founder knows herbs — a herbalism row by design, which a catalogue
+        // cut at row 11 does not have. What this guards is the founders' trades, drawn from `founding_trades`.
+        SimConfig with = ShippedConfig.Load() with { FoundersRemedies = 0 };
         SimConfig without = with with
         {
             Skills = with.Skills.Where(s => s.Id <= 11).ToList(),

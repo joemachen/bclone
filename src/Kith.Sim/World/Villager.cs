@@ -694,6 +694,13 @@ public sealed class Villager
     /// <summary>A herbalist's patient (their id; 0, nobody) — fixed when the herbalist sets off, so two never go to one. Saved; hashed.</summary>
     public int TendingWhom { get; set; }
 
+    /// <summary>
+    /// ⭐ The infirmary whose bed this fevered person has taken (its workplace id; 0, at home) — W6 piece 3, `health.md §7.3`. Set when
+    /// they set off for it, so from then they are kept apart (they pass the fever to nobody's roof); cleared when the fever breaks
+    /// and they get up. Saved when set; hashed sparsely.
+    /// </summary>
+    public int BedAt { get; set; }
+
     /// <summary>Winters survived — the unit a hard life is measured in.</summary>
     public int WintersSurvived { get; set; }
 
@@ -1021,6 +1028,8 @@ public sealed class Villager
         VillagerState.TravelingToWater => "walking to the water",
         VillagerState.TravelingToGame => "walking out to the woods",
         VillagerState.Hunting => "hunting in the woods",
+            // ⭐ W6 piece 3 (`health.md §7.3`): a fever's walk to a bed at the infirmary is the walk home's leg, told as itself.
+            VillagerState.TravelingHome when BedAt != 0 => "walking to the infirmary with a fever",
             VillagerState.TravelingHome => atTheSteading && !IsCarrying ? $"walking back to {where}"
                 // The works' cart home for the night (`handcart.md §13.2b`); the household's as before (§8).
                 : PushingACart ? (IsCarrying ? "pushing a load home" : CartForTheWorks ? "pushing the handcart home for the night" : "pushing the cart home")
@@ -1100,7 +1109,7 @@ public sealed class Villager
             VillagerState.KeepingTheCemetery => $"keeping {where}",
             VillagerState.WalkingToTheGrave => "walking to the grave of one of their own",
             VillagerState.AtTheGrave => "standing at the grave of one of their own",
-            VillagerState.SickInBed => "ill in bed",
+            VillagerState.SickInBed => BedAt != 0 ? "ill in bed at the infirmary" : "ill in bed",
             VillagerState.WalkingToTheHerbs => "walking out to gather herbs",
             VillagerState.GatheringHerbs => "gathering herbs",
             VillagerState.CarryingHerbs => "carrying herbs to the hut",
@@ -1110,6 +1119,7 @@ public sealed class Villager
             VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
             VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
             VillagerState.BringingARemedyHome => "bringing a remedy home",
+            VillagerState.StockingTheBeds => "walking to the herbalist's hut for the infirmary's remedies",
             VillagerState.WalkingToTheRiver => "walking to the river for water",
             VillagerState.DrawingAtTheRiver => "drawing water at the river",
             VillagerState.WalkingOutToTend => $"walking out to tend the wheat at {where}",
@@ -1212,6 +1222,7 @@ public sealed class Villager
             ["fever_year"] = FeverYear != 0 ? FeverYear : null,
             ["tended_by"] = TendedBy != 0 ? TendedBy : null,
             ["tending_whom"] = TendingWhom != 0 ? TendingWhom : null,
+            ["bed_at"] = BedAt != 0 ? BedAt : null,
             ["winters_survived"] = WintersSurvived,
             ["total_gathers"] = TotalGathers,
             ["gathers_this_season"] = GathersThisSeason,
@@ -1301,6 +1312,7 @@ public sealed class Villager
             FeverYear = save.HasValue("fever_year") ? save.Int("fever_year") : 0,
             TendedBy = save.HasValue("tended_by") ? save.Int("tended_by") : 0,
             TendingWhom = save.HasValue("tending_whom") ? save.Int("tending_whom") : 0,
+            BedAt = save.HasValue("bed_at") ? save.Int("bed_at") : 0,
             WintersSurvived = save.Int("winters_survived"),
             TotalGathers = save.Int("total_gathers"),
             GathersThisSeason = save.Int("gathers_this_season"),
