@@ -82,7 +82,8 @@ public partial class VillageMap
         var pieces = new List<RoofPiece>();
         if (s.Look.Form == RoofForm.Cemetery && s.Yard.Season >= (byte)Season.Fall)
         {
-            Cemetery(pieces, new RoofFrame(s.At, s.Facing, 1f), s.Wide / 2f, s.Deep / 2f, s.Yard, s.Seed, snowed: true);
+            (RoofFrame gate, float hw, float hd) = GateFrame(s.At, s.Facing, 1f, s.Wide / 2f, s.Deep / 2f, CemeteryTurns(s.Door));
+            Cemetery(pieces, gate, hw, hd, s.Yard, s.Seed, snowed: true);
         }
 
         return pieces;
@@ -129,7 +130,7 @@ public partial class VillageMap
         };
 
         // ⭐ A355: the season on screen (the title's shown season too) — the yard is laid again once a season, never for the snow.
-        return new YardState(Stock: wear, Graves: held.Graves, GravesWide: (byte)Math.Clamp(cemetery.ExtentWidth, 1, 255), Season: (byte)SeasonOnScreen(world));
+        return new YardState(Stock: wear, Graves: held.Graves, GravesWide: (byte)Math.Clamp(GraveRowOf(cemetery), 1, 255), Season: (byte)SeasonOnScreen(world));
     }
 
     /// <summary>
@@ -838,15 +839,32 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>A cemetery's own frame on screen, and its halves in tiles — as the map lays its yard.</summary>
+    /// <summary>A cemetery's own frame on screen, turned to its gate (A359), and its halves in tiles — as the map lays its yard.</summary>
     private (RoofFrame Frame, float Hw, float Hd) CemeteryFrameOf(Workplace cemetery) =>
-        (new RoofFrame(ToScreen(cemetery.Position), cemetery.Facing.Raw, _pixelsPerTile), cemetery.ExtentWidth * CemeteryShare / 2f, cemetery.ExtentHeight * CemeteryShare / 2f);
+        GateFrame(ToScreen(cemetery.Position), cemetery.Facing.Raw, _pixelsPerTile, cemetery.ExtentWidth * CemeteryShare / 2f,
+            cemetery.ExtentHeight * CemeteryShare / 2f, CemeteryTurns(_world?.DoorOf(cemetery)));
+
+    /// <summary>
+    /// ⭐ A359 (Joe: <i>"Move the lychgate"</i>): the quarter turns that stand the cemetery's gate — its local +y, where the lychgate,
+    /// the worn line and the waiting dead are drawn — on the wall the sim's door opens through, so the keeper and the family come
+    /// in under it. A building's own front is local −y (<see cref="DoorInFrame"/>), so a door on the front turns the yard half round,
+    /// and a door a blocked front moved to a side a quarter more. No door: as laid.
+    /// </summary>
+    internal static int CemeteryTurns(Door? door) => door is Door d ? ((((int)d.Faces - (int)d.Front) & 3) + 2) & 3 : 0;
+
+    /// <summary>The cemetery's frame turned <paramref name="turns"/> quarters, and its halves along and across its gate's wall.</summary>
+    private static (RoofFrame Frame, float Hw, float Hd) GateFrame(Vector2 centre, ushort facing, float ppt, float hw, float hd, int turns) =>
+        (new RoofFrame(centre, unchecked((ushort)(facing + (turns * 16384))), ppt), (turns & 1) == 1 ? hd : hw, (turns & 1) == 1 ? hw : hd);
+
+    /// <summary>How many graves a row holds: the tiles along the gate's wall (A359).</summary>
+    private int GraveRowOf(Workplace cemetery) =>
+        (CemeteryTurns(_world?.DoorOf(cemetery)) & 1) == 1 ? cemetery.ExtentHeight : cemetery.ExtentWidth;
 
     /// <summary>A place's stone and the middle of its mound, on screen.</summary>
     private (Vector2 Head, Vector2 Middle, RoofFrame Frame, Vector2 HeadLocal) GraveOnScreen(Workplace cemetery, int place, int count)
     {
         (RoofFrame frame, float hw, float hd) = CemeteryFrameOf(cemetery);
-        Vector2 head = GraveHeadLocal(place, hw, hd, cemetery.ExtentWidth, count);
+        Vector2 head = GraveHeadLocal(place, hw, hd, GraveRowOf(cemetery), count);
         return (frame.At(head), frame.At(head + new Vector2(0f, GraveMiddleFromHead)), frame, head);
     }
 
@@ -1088,7 +1106,7 @@ public partial class VillageMap
             }
 
             (RoofFrame frame, float hw, float hd) = CemeteryFrameOf(c);
-            Vector2 at = frame.At(GraveHeadLocal(place, hw, hd, c.ExtentWidth, world.GravesLaidIn(c).Count) + new Vector2(0f, 0.1f)) + new Vector2(0f, 0.06f * _pixelsPerTile);
+            Vector2 at = frame.At(GraveHeadLocal(place, hw, hd, GraveRowOf(c), world.GravesLaidIn(c).Count) + new Vector2(0f, 0.1f)) + new Vector2(0f, 0.06f * _pixelsPerTile);
             DrawLine(at + new Vector2(-r * 1.6f, r * 0.6f), at + new Vector2(r * 1.6f, -r * 0.2f), AtNight(ToColour(PersonPainter.PosyLeaf)), Mathf.Max(1f, r * 0.6f), true);
             DrawCircle(at + new Vector2(-r * 1.2f, -r * 0.3f), r, AtNight(ToColour(PersonPainter.PosyPrimrose)));
             DrawCircle(at + new Vector2(r * 0.2f, -r * 1.1f), r, AtNight(ToColour(PersonPainter.PosyRose)));
@@ -1208,6 +1226,32 @@ public partial class VillageMap
             if (firstGate < 0 || lastSnow > firstGate || !bare)
             {
                 faults.Add($"the lychgate under snow: its first piece at {firstGate}, the last snow piece at {lastSnow}, its roof in its own colours {bare}");
+            }
+
+            // ⭐ A359 (Joe: "Move the lychgate"): the lychgate stands on the wall the sim's door opens through — the front (the
+            // building's local −y), or the side a blocked front moved it to — at that wall's middle, and the snow's with it.
+            var gateFrame = new RoofFrame(new Vector2(10f, 10f), 0, 40f);
+            foreach (Compass faces in Enum.GetValues<Compass>())
+            {
+                var door = new Door(default, default, faces, Compass.North, DoorBlock.None, default, false);
+                (Vector2 outward, Vector2 middle) = DoorInFrame(gateFrame, 4f * 0.96f, 5f * 0.96f, 0, door, new Vector2(10f, 10f), 40f);
+                var yard = new YardState(Stock: 0, Graves: "s" + new string('.', 19), GravesWide: 4, Season: 3);
+                Vector2? GateAt(List<RoofPiece> pieces)
+                {
+                    Vector2[] points = pieces.Where(p => p.Part == "gate" && p.Kind == RoofPieceKind.Fill).SelectMany(p => p.Points).ToArray();
+                    return points.Length == 0 ? null : gateFrame.Local(((points.Aggregate(Vector2.Zero, (a, b) => a + b) / points.Length) - new Vector2(10f, 10f)) / 40f);
+                }
+
+                Vector2? drawn = GateAt(RoofDrawing(look, new Vector2(10f, 10f), 4f * 0.96f, 5f * 0.96f, 0, Colors.White, 40f, door, new Vector2(10f, 10f), 5, false, yard));
+                Vector2? snowedGate = GateAt(SnowedYardOf(new RoofSignature(look, new Vector2(10f, 10f), 4f * 0.96f, 5f * 0.96f, 0, Colors.White, false, door, new Vector2(10f, 10f), 5, yard))
+                    .Select(p => p with { Points = p.Points.Select(q => new Vector2(10f, 10f) + ((q - new Vector2(10f, 10f)) * 40f)).ToArray() }).ToList());
+                foreach ((string what, Vector2? at) in new[] { ("drawn", drawn), ("under snow", snowedGate) })
+                {
+                    if (at is not Vector2 a || (a - middle).Length() > 0.45f)
+                    {
+                        faults.Add($"a door facing {faces}: the lychgate {what} stands at {at?.ToString("F2") ?? "nowhere"}, the door's wall middle is {middle:F2} (out {outward})");
+                    }
+                }
             }
 
             // Every stone still drawn, wild and under the snow; wild a meadow (wildflowers), overgrown not.

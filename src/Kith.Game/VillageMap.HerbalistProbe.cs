@@ -101,7 +101,7 @@ public partial class VillageMap
 
             return (faults.Count == 0
                 ? "[widths] herbalist's hut: ✅ the hut at the back under half the plot, the garden in front on the door's side at four doors; six beds, the path in the slot nearest the door at five doors and no bed on it, the wattle, five bundles on the rack; the remedies two jars a level to six, the shelf only with a jar; every thing on its ground at four turns, at 2 × 2 and 2 × 1 (A326)"
-                : $"[widths] herbalist's hut: ⛔ {string.Join("; ", faults)}") + "\n" + TheHerbalistsPosesHold();
+                : $"[widths] herbalist's hut: ⛔ {string.Join("; ", faults)}") + "\n" + TheHerbalistsPosesHold() + "\n" + TheInfirmaryHolds();
         }
         catch (Exception e)
         {
