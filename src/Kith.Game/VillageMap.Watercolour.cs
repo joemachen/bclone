@@ -7,7 +7,8 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐⭐ The valley in watercolour — the terrain shader drawn on the real ground (<c>specs/terrain-shader.md §5</c>, A22–A25),
-/// behind Joe's tick <i>paint the valley in watercolour</i>, with a before/after line beside it (A23).
+/// always on since D995 (Joe: <i>"this is the default game state and players dont get the option"</i>) — the tick and A23's
+/// before/after line are gone.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,9 +31,6 @@ public partial class VillageMap
     /// <summary>The valley's shader (A25).</summary>
     internal const string WatercolourShaderPath = "res://shaders/valley_terrain.gdshader";
 
-    /// <summary>How near the before/after line a press must land to take hold of it, in screen pixels.</summary>
-    private const float SplitGrabPixels = 10f;
-
     /// <summary>
     /// The share of a season that holds its own palette before it turns into the next (<c>seasonal-grass.md §6.4</c>, D628:
     /// 20 days of 30, then a 10-day turn) — and so when the snow comes and goes (A23).
@@ -40,11 +38,6 @@ public partial class VillageMap
     private const double SeasonHolds = 2.0 / 3.0;
 
     private bool _watercolour;
-    private bool _beforeAfter;
-    private bool _draggingTheSplit;
-
-    /// <summary>Where the before/after line stands, as a share of the map's width. It opens in the middle.</summary>
-    private float _splitShare = 0.5f;
 
     private Control? _watercolourLayer;
     private ShaderMaterial? _watercolourMaterial;
@@ -538,19 +531,16 @@ public partial class VillageMap
     /// <summary>The fields' edge wash: a dark earth, pooled pigment rather than a pen (A61).</summary>
     private static readonly Color FieldPooling = new("#5b4a33");
 
-    /// <summary>Whether the valley is drawn in watercolour — the Settings tick's state.</summary>
+    /// <summary>Whether the valley is drawn in watercolour — always, in the game (D995); off only while a probe compares.</summary>
     public bool WatercolourShown => _watercolour;
-
-    /// <summary>Whether the before/after line is shown — its tick's state. It shows only while the valley is in watercolour.</summary>
-    public bool BeforeAfterShown => _beforeAfter;
 
     /// <summary>The layer's material, for the probe to ask (null until the tick first goes on).</summary>
     internal ShaderMaterial? WatercolourMaterial => _watercolourMaterial;
 
-    /// <summary>The before/after line's place, as a share of the map's width — for the probe.</summary>
-    internal float SplitShare => _splitShare;
-
-    /// <summary>The Settings tick <i>paint the valley in watercolour</i> (A23, call 5), off until Joe approves the look.</summary>
+    /// <summary>
+    /// The valley in watercolour, on or off. The game switches it on once and never off (D995: no Settings tick); the probes
+    /// switch it off to compare with the plain map, and the new-game preview and the title's snapshot switch theirs on.
+    /// </summary>
     public void ShowWatercolour(bool on)
     {
         _watercolour = on;
@@ -1020,14 +1010,6 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>The Settings tick <i>before/after slider</i> (A23): the line between today's valley and the watercolour.</summary>
-    public void ShowBeforeAfter(bool on)
-    {
-        _beforeAfter = on;
-        _draggingTheSplit = false;
-        QueueRedraw();
-    }
-
     /// <summary>
     /// The layer, the material and everything it reads — once, on the first switching on. ⚠️ The game's bake is swapped
     /// for one that keeps the ground's mix (A24); it bakes on the next refresh, a second or so, once.
@@ -1221,9 +1203,7 @@ public partial class VillageMap
         // ⭐ The snow from its snowfalls (A76, `snowfall.md`), not the calendar's one ramp: lying to the ground, falling to the flakes.
         HandTheSnowOver(material, TheSnowNow(), TheSnowYear());
 
-        float split = _beforeAfter && valley.Size.X > 0f ? ((_splitShare * Size.X) - valley.Position.X) / valley.Size.X : -1f;
-        material.SetShaderParameter("split_u", split);
-        HandTheFieldsTheValley(valley, config, split);
+        HandTheFieldsTheValley(valley, config);
         HandTheNightOver(material);
     }
 
@@ -1785,83 +1765,6 @@ public partial class VillageMap
         return ((float)(season + turning), (float)snow);
     }
 
-    /// <summary>
-    /// The before/after line, over everything: a hairline in the map's ink, a handle at the middle, and the two words —
-    /// drawn last in <c>_Draw</c>, as the ghost is, because it is a tool in the hand.
-    /// </summary>
-    private void DrawTheBeforeAfterLine()
-    {
-        if (!_watercolour || !_beforeAfter)
-        {
-            return;
-        }
-
-        float x = _splitShare * Size.X;
-        var ink = new Color(0.12f, 0.13f, 0.13f, 0.9f);
-        var paper = new Color(0.97f, 0.95f, 0.90f, 0.95f);
-        DrawLine(new Vector2(x, 0f), new Vector2(x, Size.Y), ink, 2f);
-
-        var handle = new Rect2(x - 14f, (Size.Y / 2f) - 14f, 28f, 28f);
-        DrawRect(handle, paper);
-        DrawRect(handle, ink, filled: false, width: 1.5f);
-        float mid = Size.Y / 2f;
-        DrawLine(new Vector2(x - 3f, mid - 5f), new Vector2(x - 8f, mid), ink, 2f);
-        DrawLine(new Vector2(x - 8f, mid), new Vector2(x - 3f, mid + 5f), ink, 2f);
-        DrawLine(new Vector2(x + 3f, mid - 5f), new Vector2(x + 8f, mid), ink, 2f);
-        DrawLine(new Vector2(x + 8f, mid), new Vector2(x + 3f, mid + 5f), ink, 2f);
-
-        Font font = ThemeDB.FallbackFont;
-        const int size = 13;
-        DrawTheWord("Before", new Vector2(x - 12f - font.GetStringSize("Before", fontSize: size).X, 36f));
-        DrawTheWord("After", new Vector2(x + 12f, 36f));
-
-        void DrawTheWord(string word, Vector2 at)
-        {
-            Vector2 measured = font.GetStringSize(word, fontSize: size);
-            DrawRect(new Rect2(at - new Vector2(6f, measured.Y - 2f), measured + new Vector2(12f, 4f)), paper);
-            DrawString(font, at, word, fontSize: size, modulate: ink);
-        }
-    }
-
-    /// <summary>
-    /// ⭐ A press on the before/after line takes hold of it, and a drag moves it — <b>before anything else the map does with a
-    /// press</b>, so the line moves and nothing under it is clicked. Anywhere else, the press is the map's as ever.
-    /// </summary>
-    private bool TheBeforeAfterLineTakes(InputEvent @event)
-    {
-        if (!_watercolour || !_beforeAfter)
-        {
-            return false;
-        }
-
-        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left } press)
-        {
-            if (press.Pressed && Mathf.Abs(press.Position.X - (_splitShare * Size.X)) <= SplitGrabPixels)
-            {
-                _draggingTheSplit = true;
-                AcceptEvent();
-                return true;
-            }
-
-            if (!press.Pressed && _draggingTheSplit)
-            {
-                _draggingTheSplit = false;
-                AcceptEvent();
-                return true;
-            }
-        }
-
-        if (_draggingTheSplit && @event is InputEventMouseMotion drag && Size.X > 0f)
-        {
-            _splitShare = Mathf.Clamp(drag.Position.X / Size.X, 0f, 1f);
-            QueueRedraw();
-            AcceptEvent();
-            return true;
-        }
-
-        return false;
-    }
-
     // ---- The fields' layer (A126, `painted-paths.md §3.6`) ---------------------------------------------------------------
 
     /// <summary>The fields' own shader: the crops, their edges and snow, with the worn tracks cut out of the crop.</summary>
@@ -1934,7 +1837,7 @@ public partial class VillageMap
     private static float FieldCutPenPx(ValleyWatercolourLook look) => 0.25f * look.InkWidthPx * look.PathPenWidthShare;
 
     /// <summary>The valley's place and zoom to the fields' layer — the same values the valley's layer takes, each draw.</summary>
-    private void HandTheFieldsTheValley(Rect2 valley, SimConfig config, float split)
+    private void HandTheFieldsTheValley(Rect2 valley, SimConfig config)
     {
         if (_fieldsMaterial is not ShaderMaterial material)
         {
@@ -1945,7 +1848,6 @@ public partial class VillageMap
         material.SetShaderParameter("valley_size_px", valley.Size);
         material.SetShaderParameter("px_per_tile", _pixelsPerTile);
         material.SetShaderParameter("ground_map_tiles", new Vector2(config.MapWidth, config.MapHeight));
-        material.SetShaderParameter("split_u", split);
     }
 
     /// <summary>
@@ -2006,7 +1908,7 @@ public partial class VillageMap
     /// <summary>Every uniform the map sets on the fields' layer — what its compiled shader must declare (art trap 6).</summary>
     private static readonly string[] FieldsUniforms =
     {
-        "valley_origin_px", "valley_size_px", "px_per_tile", "ground_map_tiles", "split_u", "paths_on", "path_map",
+        "valley_origin_px", "valley_size_px", "px_per_tile", "ground_map_tiles", "paths_on", "path_map",
         "path_field_range", "path_wobble_tiles", "field_cut", "field_cut_pen_px", "field_pool", "field_pool_srgb",
         "path_map_from", "path_fade", "path_fade_patch",
     };
@@ -2091,7 +1993,7 @@ public partial class VillageMap
         "snow_srgb", "snow_blend", "snow_patchiness", "snow_patch_tiles", "ground_tex_tiles", "ground_tex_antitile",
         "beyond_srgb", "ground_srgb", "kind_wood", "kind_young", "kind_stone", "kind_iron", "kind_water", "kind_shallows",
         "ground_wood", "ground_stone", "ground_iron", "ground_water", "valley_colour", "ground_map", "ground_map_shares",
-        "ground_map_tiles", "valley_origin_px", "valley_size_px", "px_per_tile", "grass_season", "snow_amount", "split_u",
+        "ground_map_tiles", "valley_origin_px", "valley_size_px", "px_per_tile", "grass_season", "snow_amount",
         "ink_srgb", "ink_strength", "ink_width_px", "ink_pressure", "ink_pressure_tiles", "ink_lifts", "ink_feather_px",
         "pool_strength", "pool_width_px", "snow_peak", "snow_shadow_srgb", "snow_shadow_strength", "ice_srgb",
         "ice_width_tiles", "ice_strength", "river_winter_darken", "river_on", "river_table", "river_rows", "river_along",
@@ -2121,8 +2023,8 @@ public partial class VillageMap
     /// It opens on, the layer built and showing (A58: the default since Joe's *"make watercolour the default look"*; it opened
     /// off with nothing loaded until then, A23's leanness); switched on, the shader compiles and declares every uniform the map
     /// sets; every look value is the two look files' and every colour the palette's; the valley's turn of <c>_Draw</c>
-    /// hands it a bake that keeps the mix, the valley's rect and the zoom; the line takes a press on it and a drag, and
-    /// nothing else; the year's grass and snow land where A23 says on five days; and switched off, the map is as it was.
+    /// hands it a bake that keeps the mix, the valley's rect and the zoom; the year's grass and snow land where A23 says on five
+    /// days; and switched off, the map is as it was.
     /// ⚠️ It leaves the layer built but hidden — switching on is a one-time cost the probe has now paid.
     /// </remarks>
     internal string TheWatercolourHolds()
@@ -2134,13 +2036,11 @@ public partial class VillageMap
         }
 
         bool wasOn = _watercolour;
-        bool wasBeforeAfter = _beforeAfter;
-        float wasSplit = _splitShare;
 
-        // ⛔ Named from the decision, not read off the tick (A58): the valley opens in watercolour, the slider off.
-        if (!wasOn || wasBeforeAfter || _watercolourLayer is not { Visible: true })
+        // ⛔ Named from the decision (A58; always since D995, no tick): the valley opens in watercolour.
+        if (!wasOn || _watercolourLayer is not { Visible: true })
         {
-            faults.Add($"opens with the tick {wasOn}, the slider {wasBeforeAfter}, a layer {_watercolourLayer is not null} showing {_watercolourLayer?.Visible} (want the tick on, the slider off, the layer built and showing)");
+            faults.Add($"opens with the watercolour {wasOn}, a layer {_watercolourLayer is not null} showing {_watercolourLayer?.Visible} (want on, the layer built and showing)");
         }
 
         ShowWatercolour(true);
@@ -2264,23 +2164,6 @@ public partial class VillageMap
         Same("valley_size_px", material.GetShaderParameter("valley_size_px").AsVector2() == valley.Size);
         Same("ground_map_tiles", material.GetShaderParameter("ground_map_tiles").AsVector2() == new Vector2(config.MapWidth, config.MapHeight));
         Near("px_per_tile", _pixelsPerTile);
-        Near("split_u", -1f);
-
-        // The line: shown, it stands mid-map; a press on it and a drag move it; a press away from it is the map's.
-        ShowBeforeAfter(true);
-        PaintTheWatercolour(valley);
-        float expected = ((0.5f * Size.X) - valley.Position.X) / valley.Size.X;
-        Near("split_u", expected);
-        float x = _splitShare * Size.X;
-        bool away = TheBeforeAfterLineTakes(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = new Vector2(x + 40f, Size.Y / 2f) });
-        bool took = TheBeforeAfterLineTakes(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = new Vector2(x + 4f, Size.Y / 2f) });
-        bool dragged = TheBeforeAfterLineTakes(new InputEventMouseMotion { Position = new Vector2(Size.X * 0.25f, Size.Y / 2f) });
-        bool let = TheBeforeAfterLineTakes(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = new Vector2(Size.X * 0.25f, Size.Y / 2f) });
-        bool after = TheBeforeAfterLineTakes(new InputEventMouseMotion { Position = new Vector2(Size.X * 0.75f, Size.Y / 2f) });
-        if (away || !took || !dragged || !let || after || Mathf.Abs(_splitShare - 0.25f) > 1e-4f)
-        {
-            faults.Add($"the line: a press 40 px off taken {away}, on it {took}, the drag {dragged}, the release {let}, a move after {after}; it stands at {_splitShare:F3} (want false, true, true, true, false, 0.250)");
-        }
 
         // The year (A23): five moments, as seasons into the year, each with what the grass and the snow should be there.
         // A season holds for its first two thirds and turns over the last third.
@@ -2291,9 +2174,7 @@ public partial class VillageMap
         Year(0.1, 0f, 0f, "early spring: bare");
 
         // Off, the map is as it was before the watercolour: the layer hidden, no ink on the trees (A28).
-        ShowBeforeAfter(wasBeforeAfter);
         ShowWatercolour(false);
-        _splitShare = wasSplit;
         if (_watercolour || _watercolourLayer is { Visible: true })
         {
             faults.Add("switched off, the layer still shows");
@@ -2317,7 +2198,7 @@ public partial class VillageMap
         return Said();
 
         string Said() => faults.Count == 0
-            ? $"[widths] watercolour: ✅ opens on, the layer showing (A58); on, valley_terrain.gdshader declares all {WatercolourUniforms.Length} uniforms the map sets, every value the look files' and the palette's, the mix and the colour handed over, the line taken and dragged and nothing else, the year's snow on five days, the trees inked; the fields on their own layer after the valley's, valley_fields.gdshader declaring all {FieldsUniforms.Length} of its uniforms, the look's cut and the valley's path field handed over (A126); off, as it was, the fields the map's"
+            ? $"[widths] watercolour: ✅ opens on, the layer showing (A58); on, valley_terrain.gdshader declares all {WatercolourUniforms.Length} uniforms the map sets, every value the look files' and the palette's, the mix and the colour handed over, the year's snow on five days, the trees inked; the fields on their own layer after the valley's, valley_fields.gdshader declaring all {FieldsUniforms.Length} of its uniforms, the look's cut and the valley's path field handed over (A126); off, as it was, the fields the map's"
             : $"[widths] watercolour: ⛔ {string.Join("; ", faults)}";
 
         void Near(string uniform, float want)

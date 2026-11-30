@@ -603,6 +603,7 @@ public partial class Main : Control
         GD.Print(_map.TheHomesAreLit());
         GD.Print(TheLaborersAreCountedWhereJoeReadsThem());
         GD.Print(TheWindowIsFullScreenByDefault());
+        GD.Print(TheRetiredTicksStayOn());
         GD.Print(F5SavesAndF7SaysWhenThereIsNothing());
         GD.Print(AMetLimitIsMarkedOnTheBar());
 
@@ -7458,17 +7459,12 @@ public partial class Main : Control
         body.AddChild(topography);
         _viewToggles.Add(("topography", "the land's height", topography, () => _map.TopographyShown));
 
-        // ⭐ THE VALLEY IN WATERCOLOUR (A25, `terrain-shader.md §5`; Joe, A23: *"Yes add a tick box"*, and a before/after
-        // slider *"like in the attached image"*). ⭐ ON BY DEFAULT SINCE A58 (Joe: *"yes, make watercolour the default look"*):
-        // the tick starts pressed and the map is switched on with it here, because a tick pressed in its initializer never
-        // fires its handler. ⚠️ TWO DEFAULTS THAT MOVE TOGETHER, as the grid's: this tick and the map's watercolour. A player
-        // whose settings say off gets it off when they are applied. Everything behind it is `VillageMap.Watercolour.cs`.
-        var watercolour = Tick("watercolour");
-        watercolour.AddThemeFontSizeOverride("font_size", 12);
-        watercolour.Toggled += on => _map.ShowWatercolour(on);
-        _map.ShowWatercolour(watercolour.ButtonPressed);
-        body.AddChild(watercolour);
-        _viewToggles.Add(("watercolour", "the valley in watercolour", watercolour, () => _map.WatercolourShown));
+        // ⭐ THE VALLEY IN WATERCOLOUR (A25, `terrain-shader.md §5`), THE DEFAULT SINCE A58 AND ALWAYS SINCE D995 — Joe: *"this
+        // is the default game state and players dont get the option"*. Its tick and A23's before/after slider are gone, and so
+        // are the trees', the moving water's, the animals' and the berries' (*"those things stay on - just remove the options
+        // from the settings"*): the map's own switches for those start on, and only the probes turn them off to compare.
+        // Everything behind the watercolour is `VillageMap.Watercolour.cs`.
+        _map.ShowWatercolour(true);
 
         // ⭐ THE NIGHT VIEW (A249, `night-view.md`; Joe: "a button toggle on the main screen … basically lights on/lights off"). One
         // tick: the strip's sun and moon and the key n press this, so there is one answer. Off by default.
@@ -7477,28 +7473,6 @@ public partial class Main : Control
         _nightTick.Toggled += NightChanged;
         body.AddChild(_nightTick);
         _viewToggles.Add((NightToggle, "the night", _nightTick, () => _map.NightShown));
-
-        var beforeAfter = Tick("before_after");
-        beforeAfter.AddThemeFontSizeOverride("font_size", 12);
-        beforeAfter.Toggled += on => _map.ShowBeforeAfter(on);
-        body.AddChild(beforeAfter);
-        _viewToggles.Add(("before_after", "the before/after slider", beforeAfter, () => _map.BeforeAfterShown));
-
-        // ⭐ THE TREES, ON OR OFF (A36, Joe: *"give settings options to disable trees (so user can see land underneath)"*).
-        // On by default: the map opens as it was. Off hides every tree, in either look; boulders and berries stay.
-        var trees = Tick("trees");
-        trees.AddThemeFontSizeOverride("font_size", 12);
-        trees.Toggled += on => _map.ShowTrees(on);
-        body.AddChild(trees);
-        _viewToggles.Add(("trees", "the trees", trees, () => _map.TreesShown));
-
-        // ⭐ THE WATER MOVING, ON OR OFF (A45 call 4, `river-drawn.md §4.5`). On by default; off, the river's ripples are
-        // drawn but hold still, for a player who finds motion at the edge of the eye a distraction.
-        var movingWater = Tick("moving_water");
-        movingWater.AddThemeFontSizeOverride("font_size", 12);
-        movingWater.Toggled += on => _map.ShowMovingWater(on);
-        body.AddChild(movingWater);
-        _viewToggles.Add(("moving_water", "the water moving", movingWater, () => _map.MovingWaterShown));
 
         // ⭐⭐ THE THREE PAINTED LAYERS, ONE SWITCH EACH (D340, Joe: *"i would like to be
         // able to toggle these overlays of the painted areas for trees, houses, and farms off in
@@ -7525,21 +7499,6 @@ public partial class Main : Control
         marked.Toggled += on => _map.ShowHarvestLand(on);
         body.AddChild(marked);
         _viewToggles.Add(("harvest", "ground marked for harvest", marked, () => _map.HarvestLandShown));
-
-        var wildlife = Tick("animals");
-        wildlife.AddThemeFontSizeOverride("font_size", 12);
-        wildlife.Toggled += on => _map.ShowGame(on);
-        body.AddChild(wildlife);
-        _viewToggles.Add(("animals", "animals in the woods", wildlife, () => _map.GameShown));
-
-        // Its own switch rather than one "scenery" tick, because the two answer different
-        // questions: what the woods FEED and what they HOLD. A player hunting for a quieter
-        // map may well want one and not the other.
-        var forage = Tick("berries");
-        forage.AddThemeFontSizeOverride("font_size", 12);
-        forage.Toggled += on => _map.ShowForage(on);
-        body.AddChild(forage);
-        _viewToggles.Add(("berries", "berry patches in the woods", forage, () => _map.ForageShown));
 
         // ⭐ THE ALERTS' SPEED (Joe, D578): every pop-up brings the village to 1×, and by default it stays there. The
         // player's own preference — under its own heading, not *How the village runs*, which is the village's rules.

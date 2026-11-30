@@ -64,7 +64,7 @@ by an exception to this line.
 | View | *The village* panel's order (D609; its column titles since D616): `name` (first name; the default) / `age` (oldest first) / `trade` (children last) | `roster_sort` |
 | View | Professions' order (D896): `type` (A→Z) / `assigned` / `max` (most first); absent until a heading is clicked — the data's own order | `professions_sort` |
 | View | *Buildings*' order (D900): `name` (the default) / `kind` / `condition` (worst first) | `buildings_sort` |
-| View | the *Paths* overlay and every *On the map* tick (grid, snap, the two markers, the three shaded grounds, animals, berries) | `toggles.<id>` |
+| View | the *Paths* overlay and every *On the map* tick (grid, snap, the two markers, the land's height, the night, the three shaded grounds — the watercolour, before/after, trees, moving water, animals and berries went at D995, §12) | `toggles.<id>` |
 | View | *Alerts*: go back to my speed after an alert (D578; default **off** — every alert leaves the village at 1×) | `toggles.alert_speed_back` |
 | Windows | each window's Settings tick (*shown*; its word on the windows' column since D876, `hud.md §9.3`) and whether it is rolled up (*open*) | `windows.<title>.shown/open` |
 | Windows | where the player **dragged** it | `windows.<title>.side/x/y` |
@@ -172,8 +172,10 @@ file it deletes.
 8. Saving leaves no `.tmp` behind and replaces an existing file.
 9. Remembered rows: an unknown row is dropped, a refused value is the config's default, an allowed one
    is kept; and the share code of the remembered screen equals the same values chosen by hand.
+10. ⭐ A file from before D995 (§12) holding the six retired ticks reads with no problem and keeps them
+   (`AFileFromBeforeTheRetiredTicksReadsCleanlyAndKeepsThem`).
 
-**View (probe line `settings:`):**
+**View (probe lines `settings:` and, since D995, `retired ticks:` — §12):**
 1. Under the probe the player's file was not read.
 2. A posed record — every toggle flipped, 100 %, Routes all, the roster by trade, every shown window rolled up and moved —
    goes through a scratch file, is applied, and is captured back **equal** (places to the pixel); then
@@ -219,3 +221,17 @@ file it deletes.
   *On the map* tick and the alerts' tick, read and written through the same keys (`ui_scale_percent`, `toggles.<id>`) and
   written at once (no village is open to write them). The ticks are one table, `Main.PlayerTicks`, which the village's
   Settings builds each tick from. Full screen applies from the title, not from a village's founding.
+
+## 12. Six ticks taken out (D995, Joe's play note, 2026-11-29)
+
+Joe: *"you can remove from settings: "paint the valley in watercolor" - this is the default game state and players dont get the option / "before/after slider over the watercolour" - not needed / "moving water" - not needed / "animals in the woods" - remove / "berry patches in the woods" - remove / "draw the trees" - remove"*, and, asked, *"yes, those things stay on - just remove the options from the settings. i dont need them in my QA anymore and they are junking up the settings menu. yes, before/after slide gone entirely."*
+
+- **Gone from Settings, and so from the title's** (one table, `Main.PlayerTicks`): `watercolour`, `trees`, `moving_water`,
+  `animals`, `berries` — each **always on** now — and `before_after`, **deleted with its slider** (`VillageMap`'s line, its
+  drag and the probe's check of it). The map's own switches for the five stay, because the probes turn them off to compare
+  with the plain map and the new-game preview turns its animals and berries off; the game turns the watercolour on once.
+- **An older file that still holds them** reads with no problem (§8 sim 10) — a toggle key is a key — and **keeps them**, as
+  any key this build does not draw is kept (the capture starts from the file it read). **Nothing applies them**: the view
+  applies only the keys its Settings draws (`_viewToggles`). `Main.RetiredTicks` names the six for the probe line
+  `retired ticks:` — none is in Settings or the table; the five are on at a founding; a file saying all six off, applied,
+  leaves all five on.

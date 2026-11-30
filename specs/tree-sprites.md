@@ -193,7 +193,8 @@ In the founding valley: 28 % conifers, 151 willows, 387 birches, of 3,770 trees.
 when the painted trees are on, since a neighbour's kind can change with it.
 
 **The canopy over the village** (§2, changed). **The *draw the trees* tick** in Settings, on by default: off, no tree is
-meshed in either look — the land, the boulders and the berries show. **Every zoom** (piece 3): the painted trees have no
+meshed in either look — the land, the boulders and the berries show. ⛔ **Taken out of Settings at D995** (Joe: *"remove"*):
+the trees always drawn; `VillageMap.ShowTrees` stays for the probes (`settings-persistence.md §12`). **Every zoom** (piece 3): the painted trees have no
 zoom floor.
 
 ## 9. Through the year — winter and the trees (A40, piece 4 with `terrain-shader.md §7` piece 4)

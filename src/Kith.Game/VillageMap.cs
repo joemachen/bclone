@@ -1609,12 +1609,6 @@ public partial class VillageMap : Control
             return;
         }
 
-        // ⭐ The before/after line, if a press lands on it, before anything under it is clicked (A25).
-        if (TheBeforeAfterLineTakes(@event))
-        {
-            return;
-        }
-
         // The ghost follows the cursor, and the verdict is recomputed as it moves.
         // CanBuildAt is pure, so asking it every frame costs nothing and changes
         // nothing — which is what lets the answer be shown BEFORE anybody commits.
@@ -3589,9 +3583,9 @@ public partial class VillageMap : Control
         // ⭐⭐ THE PAINTED CANOPY OVER THE WHOLE VILLAGE (A36, Joe: *"buildings should be covered by trees"*, and asked
         // what should stay above the canopy, *"Everything under"*). With the watercolour tick on, the trees are drawn
         // after every building, heap, cart and villager, so a branch overhanging a house or a path hides it as a real one
-        // would. ⚠️ A villager in the woods is hidden too — his call, made knowing it (A36); the *draw the trees* tick is
-        // the way to see under. Only what is in the player's hand stays above: the selection, the ghost, the brushful
-        // and the before/after line — and, dashed, every building site's outline (A53). With the tick off the order above
+        // would. ⚠️ A villager in the woods is hidden too — his call, made knowing it (A36); the *draw the trees* tick that
+        // was the way to see under went at D995, Joe's. Only what is in the player's hand stays above: the selection, the
+        // ghost and the brushful — and, dashed, every building site's outline (A53). With the tick off the order above
         // is the order it always was, to the byte.
         if (canopyOver)
         {
@@ -3609,9 +3603,6 @@ public partial class VillageMap : Control
         // The ghost last, over everything, because it is the thing being decided.
         DrawTheGhost();
         DrawTheBrushful();
-
-        // The before/after line over even the ghost: it is a tool in the hand (A25). Draws nothing unless both ticks are on.
-        DrawTheBeforeAfterLine();
 
         RecordTheFrame(frameStarted);
     }

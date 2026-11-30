@@ -31,7 +31,7 @@ public sealed class PlayerSettingsTests : IDisposable
         RosterSort = "age",
         ProfessionsSort = "max",
         BuildingsSort = "condition",
-        Toggles = new Dictionary<string, bool> { ["grid"] = true, ["snap"] = true, ["animals"] = false, ["paths"] = true },
+        Toggles = new Dictionary<string, bool> { ["grid"] = true, ["snap"] = true, ["full_markers"] = false, ["paths"] = true },
         Windows = new Dictionary<string, WindowPrefs>
         {
             ["Professions"] = new(true, false, new WindowPlace(PlayerSettings.LeftSide, 420, 96)),
@@ -71,7 +71,7 @@ public sealed class PlayerSettingsTests : IDisposable
         Assert.Equal("age", read.RosterSort);
         Assert.Equal("max", read.ProfessionsSort);
         Assert.Equal("condition", read.BuildingsSort);
-        Assert.False(read.Toggles["animals"]);
+        Assert.False(read.Toggles["full_markers"]);
         Assert.Equal(new WindowPlace(PlayerSettings.RightSide, 12, 300), read.Windows["What's here"].Place);
         Assert.Null(read.Windows["What's here"].Open);
         Assert.Equal("rich", read.NewGameRows["stone"]);
@@ -84,8 +84,29 @@ public sealed class PlayerSettingsTests : IDisposable
         string json = Everything().ToJson();
 
         Assert.Contains("\"What's here\"", json, StringComparison.Ordinal);
-        Assert.True(json.IndexOf("\"animals\"", StringComparison.Ordinal) < json.IndexOf("\"grid\"", StringComparison.Ordinal));
+        Assert.True(json.IndexOf("\"full_markers\"", StringComparison.Ordinal) < json.IndexOf("\"grid\"", StringComparison.Ordinal));
         Assert.True(json.IndexOf("\"Professions\"", StringComparison.Ordinal) < json.IndexOf("\"Stock limits\"", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// ⭐ §8.2a (D995): a file from before Joe took six ticks out of Settings — the watercolour, the before/after slider, the
+    /// trees, the moving water, the animals, the berries — reads with no problem, every other tick as written, and keeps the
+    /// six as any key this build does not draw is kept. The view never applies them (probe line <c>retired ticks:</c>).
+    /// </summary>
+    [Fact]
+    public void AFileFromBeforeTheRetiredTicksReadsCleanlyAndKeepsThem()
+    {
+        var problems = new List<PlayerSettingsProblem>();
+        PlayerSettings read = LoadText(
+            "{ \"toggles\": { \"watercolour\": false, \"before_after\": true, \"trees\": false, \"moving_water\": false, "
+            + "\"animals\": false, \"berries\": false, \"grid\": true } }",
+            problems);
+
+        Assert.Empty(problems);
+        Assert.True(read.Toggles["grid"]);
+        Assert.Equal(7, read.Toggles.Count);
+        Assert.False(read.Toggles["watercolour"]);
+        Assert.True(read.Toggles["before_after"]);
     }
 
     // ---- §8.3 ---------------------------------------------------------------------------------
