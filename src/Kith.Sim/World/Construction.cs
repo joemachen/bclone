@@ -471,6 +471,13 @@ public enum BuildingKind
     /// on its own shelf. Learned at the village's first illness. <b>Appended at 38.</b>
     /// </summary>
     HerbalistsHut = 38,
+
+    /// <summary>
+    /// ⭐ The infirmary (W6 piece 3, `health.md §7`; Joe's calls, D983) — a bigger herbalist's house, 3×2, with six beds where the
+    /// fevered lie kept apart from their families and are tended as they lie down. Kept by a herbalist (the hut's trade at a second
+    /// building, as the marketer at the stall). Learned the first time three lie fevered at once. <b>Appended at 39.</b>
+    /// </summary>
+    Infirmary = 39,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

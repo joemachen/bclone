@@ -455,7 +455,7 @@ That must be a standing, visible, actionable state — surfaced years ahead of t
 | Midwifery | PEOPLE | **Tacit — unwritable** |
 | ★ Herbalism / **Herbal Medicine** | PEOPLE | *Apothecary & Infirmary.* ~~**Tacit — unwritable.**~~ *(⛔ Joe, D954: its technique, *the old remedies*, is **written down in the library** — `health.md §6.4`; the herbalist's skill dies with the person, as every skill does)* ⚠️ Joe's version treats and anaesthetises, which is more machinery than "herbalism" implied |
 | ★ Clean water / well | ~~CRISIS + SCALE~~ | ⚠️ **CONFLICT: Joe makes the Basic Well *default unlocked* at T1.** This spec had it **taught by an outbreak.** Free-at-founding is the cosier reading and loses a CRISIS node; his call |
-| Quarantine practice | CRISIS | Taught by an outbreak |
+| Quarantine practice | CRISIS | Taught by an outbreak — ⭐ **the infirmary** (W6 piece 3, `health.md §7`, D982): learned the first time three lie fevered at once, as the cemetery is at the first death (the CRISIS route itself stays out of Phase 6, D789) |
 
 This branch is deliberately the most tacit-heavy. Health knowledge should be the most fragile thing the village holds.
 

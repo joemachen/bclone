@@ -1,0 +1,317 @@
+using System.Text.Json.Nodes;
+using Kith.Sim.Config;
+using Kith.Sim.Core;
+using Kith.Sim.Determinism;
+using Kith.Sim.Logging;
+using Kith.Sim.Persistence;
+using Kith.Sim.Systems;
+using Kith.Sim.World;
+using Xunit;
+
+namespace Kith.Sim.Tests;
+
+/// <summary>
+/// ⭐ W6 — the founders' remedy chest and fever from outside (`specs/health.md §7.11`; Joe's calls 14–19, D990: <i>"all as recommended
+/// and we should hide the health badge until the first fever"</i>). No fever starts until the first band of nomads (or, nomads off,
+/// ten people); a cold start's cart carries ten remedies and one founder knows herbs; she sits with the fevered from the chest; the
+/// herbalist's hut is learned when the chest is down to two; nothing of health is shown, and nobody takes to bed, before the first
+/// fever.
+/// </summary>
+public sealed class FoundersChestTests
+{
+    /// <summary>The shipped config: a cold start, the chest packed, fever from outside.</summary>
+    private static SimLoop ColdStart(Func<SimConfig, SimConfig>? change = null)
+    {
+        SimConfig c = ShippedConfig.Load();
+        c = change?.Invoke(c) ?? c;
+        return SimFactory.CreatePhase0(c, new InMemoryLogSink());
+    }
+
+    /// <summary>Nobody starts or catches a fever unless the test gives it.</summary>
+    private static SimConfig Quiet(SimConfig c) => c with
+    {
+        FeverStartRunDownOneIn = 0, FeverStartWeakOneIn = 0, FeverStartWellOneIn = 0, FeverPassWeakOneIn = 0, FeverPassWellOneIn = 0,
+    };
+
+    private static void At(SimWorld world, int season) =>
+        world.Tick = (ulong)world.Config.TicksPerDay * (ulong)world.Config.DaysPerSeason * (ulong)season;
+
+    private static void ADay(SimWorld world)
+    {
+        world.Tick += (ulong)world.Config.TicksPerDay;
+        new HealthSystem().Execute(world);
+    }
+
+    private static Villager[] Living(SimWorld world) => world.Villagers.Where(v => v.Alive).ToArray();
+
+    [Fact]
+    public void JoesNumbersShip()
+    {
+        SimConfig c = ShippedConfig.Load();
+        Assert.Equal((10, 2, 15), (c.FoundersRemedies, c.FoundersRemediesLow, c.FeverArrivesPeople));
+    }
+
+    // ---------------------------------------------------------------
+    //  The chest and the founder who knows herbs
+    // ---------------------------------------------------------------
+
+    /// <summary>⭐ A cold start's cart carries the chest, and one founder knows herbs — a journeyman, as every journeyman founder is.</summary>
+    [Fact]
+    public void TheFoundersBringAChestAndAHealer()
+    {
+        SimWorld world = ColdStart().World;
+        Assert.Equal(10, world.FoundersRemedies);
+        Villager healer = Assert.IsType<Villager>(world.TheFoundersHealer);
+        Assert.True(healer.Founder);
+        SkillRow herbalism = world.Config.Skills.Single(s => s.GrownBy == JobKind.Herbalist);
+        Assert.Equal(world.Config.MasteryWorkFor(herbalism) * 3 / 4, healer.FindProgressIn(herbalism.Id)!.Work);
+    }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(10, 0)]
+    public void OffThereIsNoChestAndNoHealer(int remedies, int feverDays)
+    {
+        SimWorld world = ColdStart(c => c with { FoundersRemedies = remedies, FeverDays = feverDays }).World;
+        Assert.Equal((0, 0), (world.FoundersRemedies, world.FoundersHealerId));
+    }
+
+    /// <summary>⭐ She sits with someone fevered: to the cart for a remedy, to their bed, and they are tended — the chest one fewer.</summary>
+    [Fact]
+    public void TheFounderWhoKnowsHerbsTendsFromTheChest()
+    {
+        SimLoop loop = ColdStart(c => Quiet(c) with { FeverDays = 40 });
+        SimWorld world = loop.World;
+        At(world, 3);
+        Villager healer = world.TheFoundersHealer!;
+        Villager ada = Living(world).First(v => v.Id != healer.Id && v.HouseholdId != healer.HouseholdId);
+        foreach (Villager housemate in Living(world).Where(v => v.HouseholdId == ada.HouseholdId && v.Id != ada.Id))
+        {
+            housemate.SickDays = 60; // ill in bed — nobody at home to fetch, so the visit is hers
+        }
+
+        world.GiveAFever(ada);
+        var seen = new HashSet<VillagerState>();
+        for (int t = 0; t < world.Config.TicksPerDay * 12 && ada.TendedBy == 0; t++)
+        {
+            loop.StepOnce();
+            seen.Add(healer.State);
+        }
+
+        Assert.Equal(healer.Id, ada.TendedBy);
+        Assert.Equal(9, world.FoundersRemedies);
+        Assert.Contains(VillagerState.TendingTheSick, seen); // a cold start's homes are the cart, so the walk may be none
+    }
+
+    /// <summary>⭐ The hut's moment (call 16): the chest down to two, once fever has come — or she is dead. Never before the first fever.</summary>
+    [Theory]
+    [InlineData(3, true, true, false)]
+    [InlineData(2, true, true, true)]
+    [InlineData(2, false, true, false)]
+    [InlineData(9, true, false, true)]
+    public void TheHutIsLearnedWhenTheChestRunsLow(int left, bool feverCome, bool healerAlive, bool learned)
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        world.TheCart!.Store.TryTake(Goods.Remedy, 10 - left);
+        world.FirstFeverTick = feverCome ? world.Tick : null;
+        if (!healerAlive)
+        {
+            MortalitySystem.Kill(world, world.TheFoundersHealer!, CauseOfDeath.Cold, "test");
+        }
+
+        Assert.Equal(world.TheChestWillDo, world.WhyNotYet(BuildingKind.HerbalistsHut));
+        world.CheckTheFoundersChest();
+        Assert.Equal(learned, world.FirstIllnessTick is not null);
+        Assert.Equal(learned ? 1 : 0, world.Moments.Count(m => m.Title == "The founders' remedies"));
+    }
+
+    /// <summary>With the chest, a first illness teaches nothing: the hut waits for the chest (an old village keeps the first illness).</summary>
+    [Fact]
+    public void AFirstFeverDoesNotTeachTheHutWithAChest()
+    {
+        SimWorld world = ColdStart(Quiet).World;
+        At(world, 3);
+        world.GiveAFever(Living(world)[0]);
+        Assert.Null(world.FirstIllnessTick);
+        Assert.Equal(world.Tick, world.FirstFeverTick);
+    }
+
+    /// <summary>⭐ A housemate may fetch from the cart, as from a hut's shelf, while no hut stands — the founder fevered herself.</summary>
+    [Fact]
+    public void AHousemateFetchesFromTheCart()
+    {
+        SimLoop loop = ColdStart(c => Quiet(c) with { FeverDays = 40 });
+        SimWorld world = loop.World;
+        At(world, 3);
+        Villager healer = world.TheFoundersHealer!;
+        world.GiveAFever(healer);
+        world.DoseTheirOwnFever(healer); // from the chest, as the day's fever pass does — and she is in bed
+        Villager ada = Living(world).First(v => v.HouseholdId != healer.HouseholdId);
+        Villager tom = Living(world).First(v => v.HouseholdId == ada.HouseholdId && v.Id != ada.Id);
+        world.GiveAFever(ada);
+        for (int t = 0; t < world.Config.TicksPerDay * 12 && ada.TendedBy == 0; t++)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.Equal(tom.Id, ada.TendedBy);
+        Assert.Equal(healer.Id, healer.TendedBy);
+        Assert.Equal(8, world.FoundersRemedies);
+    }
+
+    /// <summary>The grace before fever may kill counts from the founding where a founder knows herbs (call 3 as she makes it).</summary>
+    [Fact]
+    public void TheHerbsAreKnownFromTheFounding()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        Assert.False(world.FeverCanKill);
+        At(world, 7);
+        Assert.True(world.FeverCanKill);
+        Assert.Null(world.FirstIllnessTick);
+    }
+
+    /// <summary>⭐ The first hut takes what is left of the chest, and the founder who knows herbs keeps it.</summary>
+    [Fact]
+    public void TheFirstHutTakesTheChestAndHer()
+    {
+        SimWorld world = ColdStart().World;
+        world.FirstIllnessTick = 0;
+        Villager healer = world.TheFoundersHealer!;
+        healer.WorkplaceId = 0;
+        Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        Assert.Equal((0, 10), (world.FoundersRemedies, hut.Store[Goods.Remedy]));
+        Assert.Equal(hut.Id, healer.WorkplaceId);
+        Assert.Contains(healer.Id, hut.WorkerIds);
+    }
+
+    // ---------------------------------------------------------------
+    //  Fever from outside
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ No fever starts until the village has held fifteen (Joe, D993) — nomads or not; the founders' four are at the gate when it is
+    /// four. As built with the gate at 0.
+    /// </summary>
+    [Theory]
+    [InlineData("closed", false)]
+    [InlineData("nomads, still small", false)]
+    [InlineData("held enough", true)]
+    [InlineData("gate off", true)]
+    public void FeverComesFromOutside(string pose, bool fever)
+    {
+        SimWorld world = ColdStart(c => c with { FeverStartWellOneIn = 1, FeverStartWeakOneIn = 1, FeverStartRunDownOneIn = 1,
+            FeverArrivesPeople = pose == "gate off" ? 0 : pose == "held enough" ? 4 : 15 }).World;
+        At(world, 3);
+        if (pose == "nomads, still small")
+        {
+            world.BandsEverKnocked = 1;
+        }
+
+        ADay(world);
+        Assert.Equal(fever, world.Villagers.Any(v => v.FeverDay > 0));
+    }
+
+    /// <summary>The first fever says how it came (call 19).</summary>
+    [Fact]
+    public void TheNomadsBroughtAFeverWithThem()
+    {
+        var log = new InMemoryLogSink();
+        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Load() with { FeverStartWellOneIn = 1, FeverArrivesPeople = 4 }, log);
+        SimWorld world = loop.World;
+        At(world, 3);
+        world.BandsEverKnocked = 1;
+        ADay(world);
+        Assert.Contains(log.Entries, e => e.Message.Contains("with the winter. The nomads brought a fever with them.", StringComparison.Ordinal));
+    }
+
+    // ---------------------------------------------------------------
+    //  Nothing of health before the first fever (Joe, D990)
+    // ---------------------------------------------------------------
+
+    [Fact]
+    public void HealthIsShownFromTheFirstFever()
+    {
+        SimWorld world = ColdStart().World;
+        Assert.False(world.HealthShown);
+        world.FirstFeverTick = 5;
+        Assert.True(world.HealthShown);
+        Assert.True(ColdStart(c => c with { FeverArrivesPeople = 0 }).World.HealthShown);
+    }
+
+    /// <summary>⭐ Nobody takes to bed before the first fever (call 17(a)); from it, the run down fall ill as before.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void NobodyFallsIllBeforeTheFirstFever(bool feverCome, bool ill)
+    {
+        SimWorld world = ColdStart(c => Quiet(c) with { HealthFallIllOneInDays = 1 }).World;
+        At(world, 1);
+        Villager a = Living(world)[0];
+        a.PlainSeasons = 12;
+        a.PlainOn = FoodGroup.Forage;
+        world.FirstFeverTick = feverCome ? 1UL : null;
+        ADay(world);
+        Assert.Equal(ill, a.SickDays > 0);
+    }
+
+    /// <summary>⭐ The diet's two warnings wait for the first fever too; the count still reads.</summary>
+    [Fact]
+    public void TheDietIsNotToldBeforeTheFirstFever()
+    {
+        SimWorld world = ColdStart(Quiet).World;
+        At(world, 1);
+        foreach (Villager v in Living(world))
+        {
+            v.PlainSeasons = 3;
+            v.AteThisSeason[FoodGroups.Slot(FoodGroup.Forage)] += 60;
+            v.MealsThisSeason += 6;
+        }
+
+        world.Tick = (ulong)world.Config.TicksPerDay * (ulong)world.Config.DaysPerSeason * 2;
+        new HealthSystem().Execute(world);
+        Assert.Equal(0, world.Moments.Count(m => m.Title == "A plain diet"));
+        Assert.All(Living(world), v => Assert.Equal(4, v.PlainSeasons));
+    }
+
+    // ---------------------------------------------------------------
+    //  Saved, hashed
+    // ---------------------------------------------------------------
+
+    [Theory]
+    [InlineData("fever")]
+    [InlineData("healer")]
+    public void TheFieldsAreHashed(string field)
+    {
+        SimWorld world = SimFactory.CreatePhase0(VillageFixtures.Village, new InMemoryLogSink()).World;
+        ulong before = StateHash.Compute(world);
+        switch (field)
+        {
+            case "fever": world.FirstFeverTick = 3; break;
+            case "healer": world.FoundersHealerId = 2; break;
+            default: throw new ArgumentOutOfRangeException(nameof(field), field, "no such field");
+        }
+
+        Assert.NotEqual(before, StateHash.Compute(world));
+    }
+
+    /// <summary>Both survive a save; a save from before with a fever on record has had its first fever.</summary>
+    [Fact]
+    public void TheFieldsAreSavedAndAnOldFeverCounts()
+    {
+        SimLoop loop = ColdStart();
+        loop.World.FirstFeverTick = 77;
+        JsonObject doc = SaveGame.Capture(loop, "test", "now", "test");
+        SimWorld back = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(doc))!.AsObject(), loop.World.Config).World;
+        Assert.Equal((77UL, loop.World.FoundersHealerId), (back.FirstFeverTick!.Value, back.FoundersHealerId));
+        Assert.NotEqual(0, back.FoundersHealerId);
+
+        loop.World.FirstFeverTick = null;
+        Living(loop.World)[0].FeverYear = 1;
+        JsonObject old = SaveGame.Capture(loop, "test", "now", "test");
+        old["world"]!.AsObject().Remove("first_fever_tick");
+        SimWorld oldBack = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(old))!.AsObject(), loop.World.Config).World;
+        Assert.NotNull(oldBack.FirstFeverTick);
+    }
+}

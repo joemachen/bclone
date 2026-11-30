@@ -3573,6 +3573,62 @@ public sealed record SimConfig
     [JsonPropertyName("remedies_per_stint")]
     public int RemediesPerStint { get; init; } = 4;
 
+    /// <summary>
+    /// ⭐ THE INFIRMARY (W6 piece 3, `health.md §7.2`; Joe's call 2, D983): it is learned the first time this many people in the
+    /// village lie fevered at once — <b>3</b>, the first outbreak. Measured (D982): within five winters in 12 of his 32 small
+    /// villages, 6 of 7 big ones, 21 of 24 forage valleys. 0: never learned.
+    /// </summary>
+    [JsonPropertyName("infirmary_outbreak_at")]
+    public int InfirmaryOutbreakAt { get; init; } = 3;
+
+    /// <summary>Beds in an infirmary — <b>6</b> (call 6): the sick kept apart, six held every winter measured (D982).</summary>
+    /// <summary>
+    /// ⭐ The floor on the first outbreak (Joe's call 13(a), D987): it teaches the infirmary only once the herbs have been known this
+    /// many years — <b>2</b>. Measured (D986): a hungry village learned the hut and the infirmary in one winter 9 times in 21; with
+    /// the floor, never within two years (about Year 6). 0: no floor.
+    /// </summary>
+    /// <summary>
+    /// ⭐ THE FOUNDERS' REMEDY CHEST (`health.md §7.11`; Joe's call 15(a), D990): remedies in the founders' cart at a cold start —
+    /// <b>10</b>, two to three winters once fever comes (D989: the first three fever winters' dead 31 → 8). With it, one founder knows
+    /// herbs (call 16). 0: no chest and no founder who knows herbs — piece 2 as built.
+    /// </summary>
+    [JsonPropertyName("founders_remedies")]
+    public int FoundersRemedies { get; init; } // 10 shipped (`data/sim.config.json`); 0 here, so a derived fixture is as before (D955's rule)
+
+    /// <summary>The chest this low teaches the herbalist's hut (call 16) — <b>2</b>; about Year 11 in a hungry village (D989).</summary>
+    [JsonPropertyName("founders_remedies_low")]
+    public int FoundersRemediesLow { get; init; } = 2;
+
+    /// <summary>
+    /// ⭐ FEVER FROM OUTSIDE (Joe, D993: <i>"15 people to give some separation from the 10-people milestone"</i> — the wooden bridge;
+    /// D990's first nomads replaced): no fever starts until the village has held this many people — <b>15</b>; and nothing of health
+    /// is shown until the first fever. 0: fever from the founding, health shown, as built.
+    /// </summary>
+    [JsonPropertyName("fever_arrives_people")]
+    public int FeverArrivesPeople { get; init; } // 15 shipped; 0 here — fever from the founding, health shown, as built
+
+    [JsonPropertyName("infirmary_after_herbs_years")]
+    public int InfirmaryAfterHerbsYears { get; init; } = 2;
+
+    [JsonPropertyName("infirmary_beds")]
+    public int InfirmaryBeds { get; init; } = 6;
+
+    /// <summary>Logs an infirmary takes — <b>30</b> (call 6: the tavern's and the school's price, a choice).</summary>
+    [JsonPropertyName("infirmary_logs")]
+    public int InfirmaryLogs { get; init; } = 30;
+
+    /// <summary>Stone in an infirmary — <b>12</b>.</summary>
+    [JsonPropertyName("infirmary_stone")]
+    public int InfirmaryStone { get; init; } = 12;
+
+    /// <summary>Ticks of a builder's work an infirmary takes — the school's 40.</summary>
+    [JsonPropertyName("infirmary_work_ticks")]
+    public int InfirmaryWorkTicks { get; init; } = 40;
+
+    /// <summary>How many herbalists an infirmary seats — <b>1</b> (call 3: the herbalist keeps it, as a hut).</summary>
+    [JsonPropertyName("infirmary_capacity")]
+    public int InfirmaryCapacity { get; init; } = 1;
+
     /// <summary>Whether fever comes at all (health on and <see cref="FeverDays"/> above nought).</summary>
     [JsonIgnore]
     public bool FeverOn => HealthOn && FeverDays > 0;
@@ -4506,6 +4562,9 @@ public sealed record SimConfig
             Plural = "herbalists",
             Doing = "keeping the herbs",
             WorksAt = BuildingKind.HerbalistsHut,
+
+            // ⭐ And the infirmary (W6 piece 3, Joe's call 3, D983): the same trade at a second building, as the marketer at the stall.
+            AlsoWorksAt = new[] { BuildingKind.Infirmary },
         },
         new JobRow
         {
@@ -5272,6 +5331,25 @@ public sealed record SimConfig
             Seats = HerbalistsHutCapacity,
             GatheringRadius = GathererHutRingTiles,
             ExtentWidth = 2,
+            ExtentHeight = 2,
+        },
+        // ⭐ THE INFIRMARY (W6 piece 3, `health.md §7.4`; Joe's call 6, D983) — 3×2, six beds, one herbalist, the tavern's and the
+        // school's price; no ring of its own since the split (call 11, D987): it keeps the beds, a hut keeps it in remedies.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Infirmary,
+            Name = "infirmary",
+            Description = "The fevered lie here, kept from their families, and the herbalist tends them all at once.",
+            Materials = new[]
+            {
+                new MaterialCost(World.Goods.Logs, InfirmaryLogs),
+                new MaterialCost(World.Goods.Stone, InfirmaryStone),
+            },
+            WorkTicks = InfirmaryWorkTicks,
+            Seats = InfirmaryCapacity,
+
+            // ⭐ No ring (Joe's call 11, D987): the beds, not the herbs — its remedies come from a hut.
+            ExtentWidth = 3,
             ExtentHeight = 2,
         },
         new BuildingRow
@@ -7124,7 +7202,8 @@ public sealed record SimConfig
         if (FeverDays < 0 || (FeverDays > 0 && (FeverCrisisDay < 1 || FeverCrisisDay > FeverDays || FeverKillOneIn < 1))
             || FeverStartRunDownOneIn < 0 || FeverStartWeakOneIn < 0 || FeverStartWellOneIn < 0
             || FeverPassWeakOneIn < 0 || FeverPassWellOneIn < 0 || FeverYoungAge < 0 || FeverGraceYears < 0
-            || FeverWarningVillageSize < 0)
+            || FeverWarningVillageSize < 0 || InfirmaryOutbreakAt < 0 || InfirmaryBeds < 1 || InfirmaryAfterHerbsYears < 0
+            || FoundersRemedies < 0 || FoundersRemediesLow < 0 || FeverArrivesPeople < 0)
         {
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "
@@ -7575,6 +7654,7 @@ public sealed record SimConfig
             ("herbalists_hut_logs", HerbalistsHutLogs), ("herbalists_hut_work_ticks", HerbalistsHutWorkTicks),
             ("herbalists_hut_capacity", HerbalistsHutCapacity), ("herbs_per_gather", HerbsPerGather),
             ("herbs_per_remedy", HerbsPerRemedy), ("remedy_make_ticks", RemedyMakeTicks), ("remedies_per_stint", RemediesPerStint),
+            ("infirmary_logs", InfirmaryLogs), ("infirmary_work_ticks", InfirmaryWorkTicks), ("infirmary_capacity", InfirmaryCapacity),
             ("library_reach_tiles", LibraryReachTiles), ("letter_every_days", LetterEveryDays),
             ("library_sit_ticks", LibrarySitTicks), ("letters_answered_within", LettersAnsweredWithin),
             ("letters_generation_years", LettersGenerationYears),

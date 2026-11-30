@@ -173,6 +173,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.WaitingAtTheHut => "waiting at the hut, ready for the sick",
         VillagerState.FetchingARemedyForHome => "walking to the herbalist's for a remedy",
         VillagerState.BringingARemedyHome => "bringing a remedy home",
+        VillagerState.StockingTheBeds => "walking to the herbalist's hut for the infirmary's remedies",
         VillagerState.WalkingToTheLibrary => "walking to the library",
         VillagerState.AtTheLibrary => "at the library",
         VillagerState.WalkingOutToTend => "walking out to tend the field",
@@ -318,6 +319,12 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         // ⭐ Then a remedy for someone fevered at home (Joe's call 16(a), D961): the restock's place and shape — above work, below
         // eating and warmth — and a remedy in arms outside the errand taken on, home or back to a shelf.
+        // ⭐ And the founder who knows herbs, from the founders' chest (W6, call 16, D990): the herbalist's visit, before any hut.
+        if (TryTendFromTheChest(world, villager))
+        {
+            return;
+        }
+
         if (TryFetchARemedy(world, villager))
         {
             return;
@@ -392,6 +399,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             case VillagerState.FetchingARemedy:
             case VillagerState.WalkingToTheSick:
             case VillagerState.WaitingAtTheHut:
+            case VillagerState.StockingTheBeds:
                 WalkOnTheHerbalistsErrand(world, villager);
                 return;
 
@@ -853,7 +861,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         // The herbalist's own legs (W6 piece 2) — never the forager's, whose gathering states these are not.
         if (state is VillagerState.WalkingToTheHerbs or VillagerState.GatheringHerbs or VillagerState.CarryingHerbs
             or VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
-            or VillagerState.WaitingAtTheHut)
+            or VillagerState.WaitingAtTheHut or VillagerState.StockingTheBeds)
         {
             return JobKind.Herbalist;
         }
@@ -3221,6 +3229,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // They fell ill wherever they were; they lie down only once there, so nothing is dropped and no errand broken.
         if (villager.SickDays > 0)
         {
+            // ⭐ W6 piece 3 (`health.md §7.3`): a fever goes to an infirmary's bed instead, if one is free and in reach of home.
+            world.TakeAnInfirmaryBed(villager);
             GoHome(world, villager);
             return;
         }
@@ -8378,6 +8388,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             // ⭐ The illness's days lain (W6, `health.md §5.5`): up again — still run down until they eat something else.
             case VillagerState.SickInBed:
                 villager.SickDays = 0;
+                villager.BedAt = 0; // up from an infirmary's bed: home from here (W6 piece 3)
                 if (villager.FeverDay > 0)
                 {
                     // W6 piece 2: the fever ends when they get up (§6.1a).

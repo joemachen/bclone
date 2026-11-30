@@ -128,7 +128,8 @@ downstream.
 
 *Moving water*, on by default, beside *draw the trees*. With it off, the ripples are drawn but hold still, as if paused.
 It is for a player who finds motion at the edge of their eye a distraction. One line in `Main.cs`'s view ticks, as the
-trees' tick was (A36).
+trees' tick was (A36). ⛔ **Taken out of Settings at D995** (Joe: *"not needed"*): the water always moves;
+`VillageMap.ShowMovingWater` stays for the probe (`settings-persistence.md §12`).
 
 ## 5. Cost
 

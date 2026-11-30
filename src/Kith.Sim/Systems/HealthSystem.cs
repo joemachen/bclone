@@ -44,10 +44,18 @@ public sealed class HealthSystem : ISimSystem
             }
         }
 
-        FallIll(world, config);
+        // ⭐ Nobody takes to bed until fever has come, where it comes from outside (Joe's call 17(a), D990).
+        if (world.HealthShown)
+        {
+            FallIll(world, config);
+        }
+
         if (config.FeverOn)
         {
             Fevers(world, config);
+
+            // ⭐ The founders' chest running low teaches the herbalist's hut (call 16, D990).
+            world.CheckTheFoundersChest();
         }
     }
 
@@ -63,7 +71,8 @@ public sealed class HealthSystem : ISimSystem
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager villager = world.Villagers[i];
-            if (villager.Alive && villager.FeverDay > 0)
+            // ⭐ Kept apart (W6 piece 3, `health.md §7.3`): someone bound for or lying in an infirmary bed counts for nobody's roof.
+            if (villager.Alive && villager.FeverDay > 0 && villager.BedAt == 0)
             {
                 fevered[villager.HouseholdId] = fevered.GetValueOrDefault(villager.HouseholdId) + 1;
             }
@@ -87,6 +96,7 @@ public sealed class HealthSystem : ISimSystem
                 if (villager.State != VillagerState.SickInBed)
                 {
                     villager.SickDays = 0;
+                    villager.BedAt = 0; // still on the way: home instead (a bed lain in is given up when they get up)
                 }
 
                 world.SayTheFeverHasBroken(villager);
@@ -101,7 +111,8 @@ public sealed class HealthSystem : ISimSystem
             }
         }
 
-        if (world.Clock.Season != Season.Winter)
+        // ⭐ Fever comes from outside (Joe's call 14(a), D990): no new fever until the first nomads, or — nomads off — ten people.
+        if (world.Clock.Season != Season.Winter || !world.FeverMayCome)
         {
             return;
         }
@@ -145,6 +156,9 @@ public sealed class HealthSystem : ISimSystem
             world.GiveAFever(villager);
             world.DoseTheirOwnFever(villager);
         }
+
+        // ⭐ W6 piece 3 (`health.md §7.2`): the first outbreak, counted after the day's draws — no draw of its own.
+        world.CountTheOutbreak();
     }
 
     /// <summary>
@@ -225,12 +239,13 @@ public sealed class HealthSystem : ISimSystem
             villager.MealsThisSeason = 0;
         }
 
-        if (plainBefore == 0 && newlyPlain.Count > 0)
+        // ⭐ Said only once health is shown (Joe: "hide the health badge until the first fever", D990) — the count still reads.
+        if (plainBefore == 0 && newlyPlain.Count > 0 && world.HealthShown)
         {
             world.SayThePlainDiet(plainAfter, newlyPlain);
         }
 
-        if (runDownBefore == 0 && newlyRunDown.Count > 0)
+        if (runDownBefore == 0 && newlyRunDown.Count > 0 && world.HealthShown)
         {
             world.SayTheFirstRunDown(runDownAfter, newlyRunDown);
         }

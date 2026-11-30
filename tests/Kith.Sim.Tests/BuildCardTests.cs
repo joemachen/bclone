@@ -285,7 +285,7 @@ public sealed class BuildCardTests
         SimConfig config = ShippedConfig.Load();
         string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
         Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
-        Assert.Equal(37, BarRows(config).Count());
+        Assert.Equal(38, BarRows(config).Count()); // 37 until the infirmary (D984) — its sentence is put to Joe
     }
 
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>
