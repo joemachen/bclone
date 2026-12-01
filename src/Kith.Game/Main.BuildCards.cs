@@ -321,7 +321,7 @@ public partial class Main
     {
         Rect2 bar = ToolBarRect(width, height);
         Vector2 drawn = _infoCard.GetCombinedMinimumSize() * _uiScale;
-        float left = _windowsColumn is { Visible: true } column && !_columnWasDragged ? Edge + (column.GetCombinedMinimumSize().X * _uiScale) + Edge : Edge;
+        float left = Edge;
         float right = width - Edge;
         float gap = 4f;
         float x;

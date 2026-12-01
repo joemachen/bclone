@@ -238,12 +238,35 @@ public partial class Main
         }
 
         float width = Mathf.Min(StripOnOneLine(), StripRoom(Size.X));
+
+        // ⭐ THE STRIP KEEPS THE TALLEST IT HAS BEEN (Joe's play note, D998: *"sometimes the top bar height changes. lock it
+        // in at the tallest height for now"*) — a number that wraps a group onto another line grows it once, and it never
+        // shrinks back while the window and the UI size stay what they were. The tallest is the slip as last laid out.
+        var heldAt = new Vector2(Size.X, _uiScale);
+        if (heldAt != _stripTallestAt)
+        {
+            _stripTallestAt = heldAt;
+            _stripTallest = 0f;
+            _stripWidthSet = -1f;
+        }
+        else if (_stripSlip.Size.Y > _stripTallest + 0.5f)
+        {
+            _stripTallest = _stripSlip.Size.Y;
+            _stripWidthSet = -1f;
+        }
+
         if (!Mathf.IsEqualApprox(width, _stripWidthSet))
         {
             _stripWidthSet = width;
-            _stripSlip.CustomMinimumSize = new Vector2(width, 0f);
+            _stripSlip.CustomMinimumSize = new Vector2(width, _stripTallest);
         }
     }
+
+    /// <summary>The tallest the strip's slip has been laid out at this window size and UI size, logical px (D998).</summary>
+    private float _stripTallest;
+
+    /// <summary>The window width and UI scale <see cref="_stripTallest"/> was taken at; either changed, it is taken again.</summary>
+    private Vector2 _stripTallestAt = new(-1f, -1f);
 
     /// <summary>How many lines the flow takes in a slip this wide — its own greedy rule, by whole groups.</summary>
     private int StripLinesAt(float slipWidth)
@@ -502,6 +525,56 @@ public partial class Main
     /// the frame readout; it is no window (not on the column, not in the windows' list) and key 5 is 20× through it.
     /// ⚠️ A release build cannot be probed here: its gate is <c>OS.IsDebugBuild()</c>, the one the skips have had since D254.
     /// </summary>
+    /// <summary>
+    /// ⭐ D998 — a probe line, <c>strip height:</c> (Joe: <i>"lock it in at the tallest height for now"</i>): laid out
+    /// taller, the strip keeps that height when its words shrink back; a new window width finds it afresh.
+    /// </summary>
+    private string TheStripKeepsItsTallest()
+    {
+        var faults = new List<string>();
+        Vector2 sizeWas = _stripSlip.Size;
+        float tallestWas = _stripTallest;
+        Vector2 atWas = _stripTallestAt;
+        try
+        {
+            FitTheStrip();
+            float rest = _stripSlip.CustomMinimumSize.Y;
+            float taller = Mathf.Max(rest, sizeWas.Y) + 31f;
+            _stripSlip.Size = new Vector2(sizeWas.X, taller);
+            FitTheStrip();
+            if (Mathf.Abs(_stripSlip.CustomMinimumSize.Y - taller) > 0.5f)
+            {
+                faults.Add($"laid out {taller:F0} tall, it asks {_stripSlip.CustomMinimumSize.Y:F0}");
+            }
+
+            _stripSlip.Size = new Vector2(sizeWas.X, Mathf.Max(1f, taller - 31f));
+            FitTheStrip();
+            if (Mathf.Abs(_stripSlip.CustomMinimumSize.Y - taller) > 0.5f)
+            {
+                faults.Add($"its words shrank back and it asks {_stripSlip.CustomMinimumSize.Y:F0}, not the {taller:F0} it was");
+            }
+
+            _stripTallestAt = new Vector2(Size.X + 1f, _uiScale);
+            FitTheStrip();
+            if (_stripSlip.CustomMinimumSize.Y > 0.5f)
+            {
+                faults.Add($"at a new window width it still asks {_stripSlip.CustomMinimumSize.Y:F0}");
+            }
+        }
+        finally
+        {
+            _stripSlip.Size = sizeWas;
+            _stripTallest = tallestWas;
+            _stripTallestAt = atWas;
+            _stripWidthSet = -1f;
+            FitTheStrip();
+        }
+
+        return faults.Count == 0
+            ? "[widths] strip height: ✅ laid out taller, the strip keeps that height when its words shrink back; a new window width finds it afresh"
+            : $"[widths] strip height: ⛔ {string.Join("; ", faults)}";
+    }
+
     private string TheDevBarHoldsTheDebugTools()
     {
         if (!OS.IsDebugBuild())

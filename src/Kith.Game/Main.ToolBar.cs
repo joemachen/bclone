@@ -5,9 +5,9 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE TOOL BAR AND ITS FLYOUTS (<c>hud.md §8</c>, D879). One band at the bottom centre, one row: the categories with
-/// anything earned (each an icon over its word — its first building's painted icon, call 9), then Paint land, Move,
-/// Remove ▴ and Harvest ▴. A click opens one flyout above its button — that category's buildings, or Remove's and
-/// Harvest's tools — and it closes on a pick, the same button, Esc, right-click or a click elsewhere; one at a time, never
+/// anything earned (each an icon over its word — its first building's painted icon, call 9), a divider, Move, Remove ▴ and
+/// Harvest ▴, a divider, and Menu ▴ (D998, Joe's order — Paint land went into Homes' flyout). A click opens one flyout above
+/// its button — that category's buildings, Remove's and Harvest's tools, or the windows' words — and it closes on a pick, the same button, Esc, right-click or a click elsewhere; one at a time, never
 /// on hover (§1.2). The flyout is its own floater, so the bar is one height in every state. The tabs, the <i>Show:</i>
 /// row, Cancel and the hotkey line went: Esc and right-click put a tool down, and each key is in its button's tooltip or
 /// Settings' <i>Keys</i>. While a tool is in hand its options stand beside the bar: the brush's shape for a brush, and an
@@ -42,7 +42,13 @@ public partial class Main
 
     private Button _harvestButton = null!;
 
-    /// <summary>Paint land and Move: tools on the bar itself, never in a flyout (§8.1).</summary>
+    /// <summary>Menu, at the bar's right end: opens the windows' words as a flyout (D998).</summary>
+    private Button _menuButton = null!;
+
+    /// <summary>Whether the windows' menu is up — a flyout of its own, never with a build flyout (D998).</summary>
+    private bool _menuOpen;
+
+    /// <summary>Move: a tool on the bar itself, never in a flyout (§8.1; Paint land was one until D998).</summary>
     private readonly HashSet<Button> _barTools = new();
 
     /// <summary>The keys that have no button, for Settings' <i>Keys</i> (§8.4) — the old hotkey line's, one a line.</summary>
@@ -97,18 +103,22 @@ public partial class Main
 
         _toolBarRow.AddChild(new VSeparator());
 
-        // The strip's buttons, then Paint land and Move lifted onto the bar (tools, not buildings, §8.1).
+        // The strip's buttons, then Move lifted onto the bar (a tool, not a building, §8.1). ⭐ PAINT LAND STAYS IN HOMES'
+        // FLYOUT (Joe's play note, D998: *"move "paint land" into the "homes" menu"*) — it is where the homes go.
         BuildTheStrip();
         foreach ((BuildTab _, BuildCategory _, Button button, BuildingKind? _, ToolMark? mark) in _strip)
         {
-            if (mark is ToolMark.PaintLand or ToolMark.Move)
+            if (mark is ToolMark.PaintLand)
+            {
+                button.TooltipText = "Paint land: where the village may build its homes — right-click or Esc to put it down";
+            }
+
+            if (mark is ToolMark.Move)
             {
                 _stripRow.RemoveChild(button);
                 _toolBarRow.AddChild(button);
                 _barTools.Add(button);
-                button.TooltipText = mark == ToolMark.PaintLand
-                    ? "Paint land: where the village may build its homes — right-click or Esc to put it down"
-                    : "Move a building — right-click or Esc to put it down";
+                button.TooltipText = "Move a building — right-click or Esc to put it down";
             }
             else
             {
@@ -138,6 +148,17 @@ public partial class Main
         _harvestButton.TooltipText = "Harvest: mark trees, stone and iron to take — painted ground is felled or dug by whoever is spare";
         _toolBarRow.AddChild(_removeButton);
         _toolBarRow.AddChild(_harvestButton);
+
+        // ⭐ MENU, AT THE BAR'S RIGHT END (Joe's play note, D998: *"add "menu" as a button in place of "Paint Land" and that
+        // becomes a flyout for the bottom left text menu … that frees up more screen space"*): the windows' words, once a
+        // column always in the corner, open above it as a flyout does (§8.2). The windows' grip is its mark until the art
+        // lane paints one.
+        _toolBarRow.AddChild(new VSeparator());
+        var menuMark = new Label { Text = "⠿", MouseFilter = MouseFilterEnum.Ignore };
+        menuMark.AddThemeFontSizeOverride("font_size", 12);
+        _menuButton = StripButton("Menu ▴", menuMark, ToggleTheMenu);
+        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the log, the valley and Settings";
+        _toolBarRow.AddChild(_menuButton);
 
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.
         VBoxContainer optBody = Floating(Edge, Edge, 0f, 0f, Corner.BottomLeft);
@@ -204,6 +225,7 @@ public partial class Main
     {
         bool same = _flyoutOpen && _tab == tab && (tab != BuildTab.Build || _filter == category);
         _flyoutOpen = !same;
+        _menuOpen = false;
         _tab = tab;
         _filter = tab == BuildTab.Build ? category : null;
 
@@ -213,14 +235,27 @@ public partial class Main
 
     private void CloseTheFlyout()
     {
-        if (!_flyoutOpen)
+        if (!_flyoutOpen && !_menuOpen)
         {
             return;
         }
 
         _flyoutOpen = false;
+        _menuOpen = false;
         RefreshTheStrip();
     }
+
+    /// <summary>Open the windows' menu above its button, or close it — one flyout at a time, so a build flyout closes (D998).</summary>
+    private void ToggleTheMenu()
+    {
+        bool open = !_menuOpen;
+        _flyoutOpen = false;
+        _menuOpen = open;
+        RefreshTheStrip();
+    }
+
+    /// <summary>Whether a flyout of either kind is up — a category's, a tool's or the menu (D998).</summary>
+    private bool AFlyoutIsUp => _flyoutOpen || _menuOpen;
 
     /// <summary>The bar's button whose flyout this is.</summary>
     private Button? TheFlyoutsButton() => _tab switch
@@ -233,12 +268,13 @@ public partial class Main
     /// <summary>A click outside the flyout and the bar, or a right-click, closes it (§8.2). Never consumed.</summary>
     public override void _Input(InputEvent @event)
     {
-        if (!_flyoutOpen || @event is not InputEventMouseButton { Pressed: true } click)
+        if (!AFlyoutIsUp || @event is not InputEventMouseButton { Pressed: true } click)
         {
             return;
         }
 
-        bool inside = _flyout.GetGlobalRect().HasPoint(click.Position) || _toolBarPanel.GetGlobalRect().HasPoint(click.Position);
+        Control open = _menuOpen ? _windowsColumn : _flyout;
+        bool inside = open.GetGlobalRect().HasPoint(click.Position) || _toolBarPanel.GetGlobalRect().HasPoint(click.Position);
         if (click.ButtonIndex == MouseButton.Right || !inside)
         {
             CloseTheFlyout();
@@ -296,6 +332,17 @@ public partial class Main
             _flyout.OffsetBottom = fly.Position.Y;
         }
 
+        // ⭐ The windows' menu above its button, as a flyout is (D998).
+        _windowsColumn.Visible = shown && _menuOpen;
+        if (_windowsColumn.Visible)
+        {
+            Rect2 menu = MenuRect(Size.X, Size.Y);
+            _windowsColumn.OffsetLeft = menu.Position.X;
+            _windowsColumn.OffsetRight = menu.Position.X;
+            _windowsColumn.OffsetTop = menu.Position.Y;
+            _windowsColumn.OffsetBottom = menu.Position.Y;
+        }
+
         _toolOptions.Visible = shown && _map.IsPlacing;
         if (_shapeButton is not null)
         {
@@ -340,13 +387,23 @@ public partial class Main
     /// <summary>The open flyout as drawn: over its button's centre, kept inside the window, its foot on the bar's top.</summary>
     private Rect2 FlyoutRect(float width, float height, Button? over)
     {
-        Rect2 bar = ToolBarRect(width, height);
         Vector2 drawn = _flyout.GetCombinedMinimumSize() * _uiScale;
+        return AboveTheBar(width, height, drawn, over);
+    }
+
+    /// <summary>The windows' menu as drawn: over Menu's centre, kept inside the window, its foot on the bar's top (D998).</summary>
+    private Rect2 MenuRect(float width, float height) =>
+        AboveTheBar(width, height, _windowsColumn.GetCombinedMinimumSize() * _uiScale, _menuButton);
+
+    /// <summary>
+    /// A flyout this size over its button's centre, kept inside the window, its foot on the bar's top. Since D998 no column
+    /// stands in the bottom-left corner to keep clear of (D879's rule went with it).
+    /// </summary>
+    private Rect2 AboveTheBar(float width, float height, Vector2 drawn, Button? over)
+    {
+        Rect2 bar = ToolBarRect(width, height);
         float centre = over is null ? width / 2f : bar.Position.X + ((over.GetGlobalRect().GetCenter().X - _toolBarPanel.GetGlobalRect().Position.X));
-        // ⭐ Kept clear of the windows' column at the bottom-left (hud overlap:, D879): a flyout over Works clamped to the
-        // window's edge ran up into the column at 1,280 wide.
-        float left = _windowsColumn is { Visible: true } column && !_columnWasDragged ? Edge + (column.GetCombinedMinimumSize().X * _uiScale) + Edge : Edge;
-        float x = Mathf.Clamp(centre - (drawn.X / 2f), left, Mathf.Max(left, width - Edge - drawn.X));
+        float x = Mathf.Clamp(centre - (drawn.X / 2f), Edge, Mathf.Max(Edge, width - Edge - drawn.X));
         return new Rect2(x, bar.Position.Y - drawn.Y, drawn);
     }
 
@@ -558,7 +615,7 @@ public partial class Main
 
     /// <summary>
     /// ⭐ <c>hud overlap:</c> (<c>hud.md §9.3, §14</c> step 6; A215) — no two floaters meet: the strip, the dev bar, the
-    /// valley, the log, Professions, the windows' column, the tool bar, each open flyout and the tool options; a flyout
+    /// valley, the log, Professions, the tool bar, each open flyout, the windows' menu (a flyout since D998) and the tool options; a flyout
     /// touching its own bar is the one meeting allowed. Posed with every category earned, at 1,280 × 800 and 1,422 × 800 —
     /// each floater placed by its own rule for that window (anchored right, centred, under the strip …), from its drawn size.
     /// </summary>
@@ -630,8 +687,20 @@ public partial class Main
                 }
             }
 
-            Rect2 column = rects.Find(r => r.Name == "the windows' column").Rect;
-            widths.Add($"{w:F0}: the bar {bar.Position.X:F0}–{bar.End.X:F0}, {bar.Position.X - column.End.X:F0} px clear of the column");
+            // ⭐ The windows' menu, a flyout above Menu since D998 — clear of all but its bar, as every flyout is.
+            ToggleTheMenu();
+            PlaceTheToolBar();
+            Rect2 menu = MenuRect(w, h);
+            foreach ((string name, Rect2 rect) in rects)
+            {
+                if (name != "the tool bar" && Meet(menu, rect))
+                {
+                    faults.Add($"at {w:F0}: the windows' menu {menu} meets {name} {rect}");
+                }
+            }
+
+            CloseTheFlyout();
+            widths.Add($"{w:F0}: the bar {bar.Position.X:F0}–{bar.End.X:F0}, the menu {menu.Position.X:F0}–{menu.End.X:F0} over it");
         }
 
         _toolOptions.Visible = optionsWere;
@@ -673,8 +742,6 @@ public partial class Main
 
         Vector2 professions = _professionsPanel.GetCombinedMinimumSize() * s;
         rects.Add(("Professions", new Rect2(Edge, TopOfTheLeftColumn(), professions)));
-        Vector2 column = _windowsColumn.GetCombinedMinimumSize() * s;
-        rects.Add(("the windows' column", new Rect2(Edge, h - Edge - column.Y, column)));
         rects.Add(("the tool bar", ToolBarRect(w, h)));
         _toolOptions.Visible = true;
         rects.Add(("the tool options", ToolOptionsRect(w, h)));

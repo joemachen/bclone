@@ -569,6 +569,7 @@ public partial class Main : Control
 
         ProbePanelWidths("at the founding");
         GD.Print(TheCardsHoldTheirShape());
+        GD.Print(TheCardKeepsItsHeight());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
         GD.Print(TheNomadsTickIsTheVillages());
         GD.Print(TheArrivalMomentShowsAtTheSlowDown());
@@ -594,6 +595,7 @@ public partial class Main : Control
         GD.Print(TheFarmSaysWhatItGrows());
         GD.Print(TheTreeHoldsItsShape());
         GD.Print(TheBarsHoldTheirShape());
+        GD.Print(TheStripKeepsItsTallest());
         GD.Print(TheZerosLeaveTheFront("at the founding"));
         GD.Print(TheFoodFigureIsTheVillages());
         GD.Print(TheRunwayIsTheSum());
@@ -616,7 +618,6 @@ public partial class Main : Control
         ProbeASelfScroller("roster", _roster, _roster.GetRoot()?.GetChildCount() ?? 0, "items");
         GD.Print(TheRosterSortsAsAsked());
         GD.Print(TheProfessionsSortAsAsked());
-        GD.Print(TheColumnMoves());
         GD.Print(KinsLineIsWashed());
         GD.Print(TheBuildingsAreListed());
         PoseTheRosterOpen(false);
@@ -679,6 +680,7 @@ public partial class Main : Control
 
         ProbeTheControlBar();
         GD.Print(NoTwoFloatersMeet());
+        GD.Print(TheMenuIsAFlyout());
         GD.Print(TheBuildCardsAreWired());
         GD.Print(WhatIsNewIsGoldUntilClicked());
         GD.Print(TheRedBrushIsOnTheBar());
@@ -2147,8 +2149,9 @@ public partial class Main : Control
             // window should disappear with the esc button"*) — the ✕'s own path, so the selection
             // clears with it. A tool in hand goes down first; the next Esc closes the window.
             case Key.Escape:
-                // ⭐ An open flyout goes first (hud.md §8.2, D879), then a tool, then What's here, then the pause.
-                if (_flyoutOpen)
+                // ⭐ An open flyout goes first (hud.md §8.2, D879) — the windows' menu is one (D998) — then a tool, then What's
+                // here, then the pause.
+                if (AFlyoutIsUp)
                 {
                     CloseTheFlyout();
                 }
@@ -6391,7 +6394,6 @@ public partial class Main : Control
             FitTheTreeWhenAsked();
         }
 
-        PlaceTheWindowsColumn();
         PlaceTheToolBar();
     }
 
@@ -6574,9 +6576,6 @@ public partial class Main : Control
 
         // *What's here* starts where it started (B3): beside its tile, from the next one.
         _whatsHereWasDragged = false;
-
-        // And the windows' column in its corner (D897).
-        _columnWasDragged = false;
 
         PlaceTheDevBar(leftY);
 
@@ -6836,7 +6835,6 @@ public partial class Main : Control
             // opened — which would make the setting work exactly once.
             _settingsWasDragged |= panel == _settingsPanel;
             _whatsHereWasDragged |= panel == _whatsHerePanel;
-            _columnWasDragged |= panel == _windowsColumn;
 
             MovePanel(panel, by);
             grip.AcceptEvent();
@@ -6901,18 +6899,17 @@ public partial class Main : Control
     /// hanging half off the right edge is a legitimate thing to want; a window whose only handle is
     /// past the edge is one the player cannot get back.
     /// </remarks>
+    /// <summary>A corner moved until all of something this size is inside the window, its head kept where it cannot all fit.</summary>
+    private static Vector2 WhollyOnScreen(Vector2 corner, Vector2 drawn, Vector2 window) => new(
+        Mathf.Clamp(corner.X, 0f, Mathf.Max(0f, window.X - drawn.X)),
+        Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, window.Y - drawn.Y)));
+
     private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner)
     {
         const float Handle = 60f;
 
         float wide = panel.Size.X * _uiScale;
         float tall = panel.Size.Y * _uiScale;
-
-        // ⛔ All of the windows' column (D897): its words are the way back to every window.
-        if (panel == _windowsColumn)
-        {
-            return WhollyOnScreen(corner, new Vector2(wide, tall), Size);
-        }
 
         return new Vector2(
             Mathf.Clamp(corner.X, Handle - wide, Size.X - Handle),
@@ -8546,6 +8543,11 @@ public partial class Main : Control
 
         _removeButton?.SetPressedNoSignal(_flyoutOpen && _tab == BuildTab.Removal);
         _harvestButton?.SetPressedNoSignal(_flyoutOpen && _tab == BuildTab.Harvest);
+        _menuButton?.SetPressedNoSignal(_menuOpen);
+        if (_windowsColumn is not null)
+        {
+            _windowsColumn.Visible = _menuOpen && _furnitureShown;
+        }
         if (_flyout is not null)
         {
             _flyout.Visible = _flyoutOpen && _furnitureShown;

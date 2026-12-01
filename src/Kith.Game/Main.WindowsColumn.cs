@@ -1,4 +1,3 @@
-using Kith.Sim.Config;
 using Godot;
 
 namespace Kith.Game;
@@ -9,22 +8,15 @@ namespace Kith.Game;
 /// Records once the hall stands. Each word shows or hides its window and is held in lapis while it is shown (§10). It
 /// replaced Settings' window ticks (D306) and took Centre, Settings, Records and Lore off the control bar: the column is the
 /// one thing always on screen now, so a window switched off is always one click back (D103).
-/// ⭐ AND IT MOVES (Joe's play note 4, D897: <i>"the bottom left window menu should be moveable"</i>): the windows' grip at its head,
-/// dropped anywhere, its place remembered like a window's and put back in its corner by <i>Reset window positions</i>. ⛔ The whole
-/// of it stays on screen, not a strip of it: it is the way back to everything else.
+/// ⭐ SINCE D998 A FLYOUT ABOVE THE TOOL BAR'S <i>MENU</i> (Joe's play note: <i>"add "menu" as a button in place of "Paint Land"
+/// and that becomes a flyout for the bottom left text menu … that frees up more screen space"</i>): the same words, opened and
+/// closed as every flyout is (<c>hud.md §8.2</c>), a word picked closing it. The corner is the map's again; D897's grip and its
+/// remembered place went with the corner — Menu is the one thing always on screen now, and the way back to every window.
 /// </remarks>
 public partial class Main
 {
-    /// <summary>The column itself: an unskinned-title sheet, not a window — never foldable, never in its own list.</summary>
+    /// <summary>The menu's sheet of words: not a window — never foldable, never in its own list, placed by the bar (D998).</summary>
     private PanelContainer _windowsColumn = null!;
-
-    /// <summary>What the column is called in the settings file — its place is all it remembers (D897).</summary>
-    private const string ColumnTitle = "Windows menu";
-
-    private Button _columnGrip = null!;
-
-    /// <summary>The player has moved the column, so its corner no longer places it (Settings' rule, D504).</summary>
-    private bool _columnWasDragged;
 
     /// <summary>Settings' word, held while Settings is open.</summary>
     private Button? _settingsWord;
@@ -34,25 +26,11 @@ public partial class Main
 
     private void BuildTheWindowsColumn()
     {
-        VBoxContainer body = Floating(Edge, Edge, 0, 0, Corner.BottomLeft);
+        // Placed by the bar, as the build flyouts are (`PlaceTheToolBar`), and hidden until Menu opens it (D998).
+        VBoxContainer body = Floating(Edge, Edge, 0, 0, Corner.TopLeft);
         _windowsColumn = _panels[^1];
+        _windowsColumn.Visible = false;
         body.AddThemeConstantOverride("separation", 0);
-
-        // ⭐ The windows' own grip (Joe's play note 4, D897), on a line of its own so every word keeps its place.
-        _columnGrip = new Button
-        {
-            Text = "⠿",
-            Flat = true,
-            Alignment = HorizontalAlignment.Left,
-            TooltipText = "Drag to move this menu",
-            MouseDefaultCursorShape = CursorShape.Move,
-            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
-        };
-        _columnGrip.AddThemeFontSizeOverride("font_size", 12);
-        UiLook.Tint(_columnGrip, UiLook.Ghost);
-        MakeDraggable(_columnGrip, _windowsColumn);
-        body.AddChild(_columnGrip);
-        _titled.Add(new TitledPanel(ColumnTitle, _windowsColumn, null, false));
 
         Button Word(string word, string tooltip, bool toggles)
         {
@@ -67,6 +45,9 @@ public partial class Main
             UiLook.Header(button);
             body.AddChild(button);
             _columnWords.Add((word, button));
+
+            // ⭐ A word picked closes the menu, as a pick closes every flyout (§8.2, D998).
+            button.Pressed += CloseTheFlyout;
             return button;
         }
 
@@ -128,138 +109,104 @@ public partial class Main
     }
 
     /// <summary>
-    /// The column's corner: bottom left, on the window's foot — the tool bar is centred since step 6 (D879), and
-    /// <c>hud overlap:</c> holds the two apart (it stood on the full-width bar from D876 to D878).
+    /// ⭐ D998 — a probe line, <c>menu:</c> (Joe's play note: <i>"Works Food Resources Storage &amp; Trade Knowledge Civic Homes |
+    /// Move Remove Harvest | Menu"</i>). The bar reads in his order with his two dividers; Paint land is in Homes' flyout, not on
+    /// the bar; nothing stands in the bottom-left corner at rest; Menu opens the windows' words above itself, inside the window,
+    /// held while open; a category's flyout and the menu close each other; a word picked, Menu again and Esc each close it.
     /// </summary>
-    private void PlaceTheWindowsColumn()
-    {
-        if (_windowsColumn is null)
-        {
-            return;
-        }
-
-        if (_columnWasDragged)
-        {
-            // Where the player put it, and back on screen if the game has been made smaller or the column taller.
-            MovePanel(_windowsColumn, Vector2.Zero);
-            return;
-        }
-
-        _windowsColumn.OffsetLeft = Edge;
-        _windowsColumn.OffsetRight = Edge;
-        _windowsColumn.OffsetTop = -Edge;
-        _windowsColumn.OffsetBottom = -Edge;
-    }
-
-    /// <summary>The column's corner, kept so the whole of it is inside a window this size — its top left when it is bigger than that.</summary>
-    private static Vector2 WhollyOnScreen(Vector2 corner, Vector2 drawn, Vector2 window) => new(
-        Mathf.Clamp(corner.X, 0f, Mathf.Max(0f, window.X - drawn.X)),
-        Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, window.Y - drawn.Y)));
-
-    /// <summary>
-    /// ⭐ <c>column moves:</c> (Joe's play note 4, D897) — the grip drags it (press, motion and release reach the panel), it stands
-    /// where it is put through the frames after, its place is captured and drawn again from the settings, it cannot leave the
-    /// screen in either direction (nor on a window too small for it), and a reset puts it back in its corner.
-    /// </summary>
-    private string TheColumnMoves()
+    private string TheMenuIsAFlyout()
     {
         var faults = new List<string>();
-        static WindowPlace? Remembered(PlayerSettings settings) =>
-            settings.Windows.TryGetValue(ColumnTitle, out WindowPrefs? prefs) ? prefs.Place : null;
-        PlayerSettings was = CaptureSettings();
-        bool liveWas = _settingsLive;
-        _settingsLive = false;
-        try
+        CloseTheFlyout();
+        PlaceTheToolBar();
+        if (_windowsColumn.Visible)
         {
-            ResetWindowPositions();
-            FitColumns();
-            ForceUpdateTransform();
-            Vector2 corner = DrawnTopLeft(_windowsColumn);
-            Vector2 drawn = _windowsColumn.Size * _uiScale;
-            if (Mathf.Abs(corner.X - Edge) > 1f || Mathf.Abs(corner.Y + drawn.Y - (Size.Y - Edge)) > 1f)
-            {
-                faults.Add($"it starts at {corner}, {drawn} tall, not in the bottom-left corner of {Size}");
-            }
-
-            // The grip's own gesture: a press, a motion and a release make it the player's and remember it.
-            _columnGrip.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
-            _columnGrip.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseMotion());
-            _columnGrip.EmitSignal(Control.SignalName.GuiInput, new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false });
-            if (!_columnWasDragged || !_playerPlaces.ContainsKey(_windowsColumn))
-            {
-                faults.Add($"the grip's drag: the player's {_columnWasDragged}, remembered {_playerPlaces.ContainsKey(_windowsColumn)}");
-            }
-
-            MovePanel(_windowsColumn, new Vector2(400f, -200f));
-            ThePlayerPlaced(_windowsColumn);
-            Vector2 put = DrawnTopLeft(_windowsColumn);
-            FitColumns();
-            FitColumns();
-            if (put.DistanceTo(corner + new Vector2(400f, -200f)) > 1f || DrawnTopLeft(_windowsColumn).DistanceTo(put) > 1f)
-            {
-                faults.Add($"moved by (400, -200) from {corner} it stands at {put}, and at {DrawnTopLeft(_windowsColumn)} two frames on");
-            }
-
-            PlayerSettings kept = CaptureSettings();
-            if (Remembered(kept) is not WindowPlace { Side: PlayerSettings.LeftSide } place || Math.Abs(place.X - put.X) > 1f || Math.Abs(place.Y - put.Y) > 1f)
-            {
-                faults.Add($"put at {put} it is remembered as {Remembered(kept)?.ToString() ?? "nothing"}");
-            }
-
-            ResetWindowPositions();
-            FitColumns();
-            if (DrawnTopLeft(_windowsColumn).DistanceTo(corner) > 1f || Remembered(CaptureSettings()) is not null)
-            {
-                faults.Add($"reset, it stands at {DrawnTopLeft(_windowsColumn)}, not {corner}, or is still remembered");
-            }
-
-            ApplySettings(kept);
-            FitColumns();
-            if (DrawnTopLeft(_windowsColumn).DistanceTo(put) > 1f)
-            {
-                faults.Add($"from the settings it is drawn at {DrawnTopLeft(_windowsColumn)}, not {put}");
-            }
-
-            foreach (Vector2 shove in new[] { new Vector2(9999f, 9999f), new Vector2(-9999f, -9999f) })
-            {
-                MovePanel(_windowsColumn, shove);
-                Vector2 at = DrawnTopLeft(_windowsColumn);
-                if (at.X < -0.5f || at.Y < -0.5f || at.X + drawn.X > Size.X + 0.5f || at.Y + drawn.Y > Size.Y + 0.5f)
-                {
-                    faults.Add($"shoved by {shove} it stands at {at}, {drawn} in {Size}");
-                }
-            }
-
-            // Written out: off the right and bottom of 1,280 × 800; off the top left; and a window it does not fit keeps its head.
-            if (WhollyOnScreen(new Vector2(1250f, 700f), new Vector2(100f, 250f), new Vector2(1280f, 800f)) != new Vector2(1180f, 550f)
-                || WhollyOnScreen(new Vector2(-40f, -5f), new Vector2(100f, 250f), new Vector2(1280f, 800f)) != Vector2.Zero
-                || WhollyOnScreen(new Vector2(60f, 90f), new Vector2(100f, 250f), new Vector2(320f, 200f)) != new Vector2(60f, 0f))
-            {
-                faults.Add("the whole-on-screen rule is wrong at one of its three posed corners");
-            }
+            faults.Add("the windows' words stand in the corner at rest");
         }
-        finally
+
+        // The bar's order: the categories, a divider, the tools, a divider, Menu.
+        var read = new List<string>();
+        foreach (Node child in _toolBarRow.GetChildren())
         {
-            ResetWindowPositions();
-            ApplySettings(was);
-            FitColumns();
-            _settingsLive = liveWas;
+            read.Add(child switch
+            {
+                VSeparator => "|",
+                Button b when _categoryButtons.Exists(c => c.Button == b) => "category",
+                Button b => b.Text,
+                _ => "?",
+            });
+        }
+
+        string tail = string.Join(" ", read.SkipWhile(r => r == "category"));
+        if (tail != "| Move Remove ▴ Harvest ▴ | Menu ▴")
+        {
+            faults.Add($"after the categories the bar reads \"{tail}\"");
+        }
+
+        string[] categories = _categoryButtons.Select(c => c.Button.Text).ToArray();
+        string[] joes = { "Works", "Food", "Resources", "Storage & trade", "Knowledge", "Civic", "Homes" };
+        if (!categories.Take(joes.Length).SequenceEqual(joes))
+        {
+            faults.Add($"the categories read {string.Join(" · ", categories)}");
+        }
+
+        Button? paint = _strip.Find(s => s.Mark == ToolMark.PaintLand).Button;
+        ToggleTheFlyout(BuildTab.Build, BuildCategory.Homes);
+        if (paint is null || paint.GetParent() != _stripRow || !paint.Visible || _barTools.Contains(paint))
+        {
+            faults.Add($"Paint land is not in Homes' flyout (under {paint?.GetParent()?.Name}, shown {paint?.Visible})");
+        }
+
+        // Menu over an open category: the category's flyout closes, the words open above Menu.
+        ToggleTheMenu();
+        PlaceTheToolBar();
+        Rect2 bar = ToolBarRect(Size.X, Size.Y);
+        Rect2 menu = MenuRect(Size.X, Size.Y);
+        if (_flyoutOpen || !_windowsColumn.Visible || !_menuButton.ButtonPressed)
+        {
+            faults.Add($"Menu over Homes' flyout: the flyout open {_flyoutOpen}, the words shown {_windowsColumn.Visible}, Menu held {_menuButton.ButtonPressed}");
+        }
+
+        if (Mathf.Abs(menu.End.Y - bar.Position.Y) > 1f || menu.Position.X < Edge - 0.5f || menu.End.X > Size.X - Edge + 0.5f || menu.Position.Y < 0f)
+        {
+            faults.Add($"the words stand at {menu}, not on the bar's top ({bar.Position.Y:F0}) inside {Size}");
+        }
+
+        // A category's flyout closes the menu; Menu again closes it; a word picked closes it; Esc closes it.
+        ToggleTheFlyout(BuildTab.Build, BuildCategory.Works);
+        bool categoryCloses = !_menuOpen;
+        CloseTheFlyout();
+        ToggleTheMenu();
+        ToggleTheMenu();
+        bool againCloses = !_menuOpen;
+        ToggleTheMenu();
+        _columnWords.Find(w => w.Word == "People").Button.EmitSignal(BaseButton.SignalName.Pressed);
+        bool pickCloses = !_menuOpen;
+        ToggleTheMenu();
+        _UnhandledKeyInput(new InputEventKey { Keycode = Key.Escape, Pressed = true });
+        bool escCloses = !_menuOpen && !ThePauseIsUp;
+        if (!categoryCloses || !againCloses || !pickCloses || !escCloses)
+        {
+            faults.Add($"closed by a category {categoryCloses}, Menu again {againCloses}, a word {pickCloses}, Esc {escCloses}");
+        }
+
+        CloseTheFlyout();
+        PlaceTheToolBar();
+
+        // The whole-on-screen rule the Lore window keeps (written out: off the right and bottom of 1,280 × 800; off the top
+        // left; and a window it does not fit keeps its head) — checked by the column's line until D998.
+        if (WhollyOnScreen(new Vector2(1250f, 700f), new Vector2(100f, 250f), new Vector2(1280f, 800f)) != new Vector2(1180f, 550f)
+            || WhollyOnScreen(new Vector2(-40f, -5f), new Vector2(100f, 250f), new Vector2(1280f, 800f)) != Vector2.Zero
+            || WhollyOnScreen(new Vector2(60f, 90f), new Vector2(100f, 250f), new Vector2(320f, 200f)) != new Vector2(60f, 0f))
+        {
+            faults.Add("the whole-on-screen rule is wrong at one of its three posed corners");
         }
 
         return faults.Count == 0
-            ? "[widths] column moves: ✅ from its corner by its grip to where it is put, through the frames, a save of the settings and back; all of it stays on screen; a reset puts it back"
-            : $"[widths] column moves: ⛔ {string.Join("; ", faults)}";
+            ? "[widths] menu: ✅ the bar reads Works … Homes | Move Remove Harvest | Menu; Paint land in Homes' flyout; the corner empty at rest; Menu opens the windows' words on the bar's top, inside the window, held while open; a category, Menu again, a word picked and Esc each close it"
+            : $"[widths] menu: ⛔ {string.Join("; ", faults)}";
     }
 
-    /// <summary>
-    /// ⚠️ The probe opens the roster for its own lines (D876): it starts shut now (A211), and a shut window is never laid
-    /// out — so the roster's height (D306's trap) and its columns could not be measured. Opened at frame 12 beside What's
-    /// here, shut again after the roster's lines, before <c>windows:</c> asks for the defaults.
-    /// </summary>
-    /// <remarks>
-    /// ⛔ It puts back what it found, never "shut": the first draft shut it, and a mutant that opened the roster on a new
-    /// village scored ZERO at <c>windows:</c> — the probe's own pose had hidden the default it was there to check (D876).
-    /// </remarks>
     private void PoseTheRosterOpen(bool open)
     {
         if (WindowOf(_rosterPanel) is not ShellWindow roster)
