@@ -4,6 +4,9 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
+**A370 (2026-11-30, on `art`): 🔨 §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin of
+grass, its edge a smoothed offset of the bank; Joe's pick from the mock, specced, being built. Not merged.**
+
 **A126 (2026-11-19, on `art`):** with the watercolour on, the painted fields — paintings, edge wash and snow, exactly as
 below — are drawn on **their own layer behind the map** (`VillageMap.Watercolour.cs`, `valley_fields.gdshader`) so a worn
 track can be cut out of the crop and the valley's painted track show through (`painted-paths.md §3.7`). Nothing about how
@@ -218,3 +221,72 @@ three of his saves with half their wheat sown as barley (`half_barley.py`; his f
 `barley_real.jpg`: in spring the barley half a denser blue-green beside wheat's paler shoots; in summer the bluer growing;
 in autumn the warm straw beside wheat's gold, apart and plainly ripe. Probe 139 ✅ 0 ⛔ (`ui icons:` 78, barley's among
 them); view build 0 warnings; goldens unmoved; suite 2,204 passed, 5 skipped, 18 m 24 s (W7's 22 new tests among them).
+
+## 10. Fields at the river's edge (A370, 2026-11-30) — 🔨 BEING BUILT, Joe's pick: (a), painting only, the narrow margin
+
+**Joe's play note:** *"it looks amateur-hour"* — a field's wash runs to the bank's every wiggle. The field is its painted
+quarters traced and filled (D352), and water tiles are never field, so a field painted to the river follows the bank tile
+for tile, notch for notch. **Mocked (A370)** by the game on copies of his Ashbourne larch-heath-28 and Millbrook
+stone-dove-11 (`D:\Projects\brushes\river-edge\1_fields_edge.jpg`, `2_fields_year.jpg`): today; (a) painting only at a
+third and at half a tile; (b) the sim refusing field tiles that touch water. His pick: *"a with narrow margin"*.
+
+### 10.1 What it is
+
+Where a field meets the river, **everything on the fields' layer** — the crop's paintings, its edge wash, its snow, the
+tracks' cuts — is **pulled back from the drawn bank by a margin of grass**, and the crop's edge there is a **smoothed
+offset of the bank**, so the bank's small notches round away instead of being traced. The cut edge pools a little darker,
+as the fields' own edges and a track's cut do (A61, A126).
+
+- **Painting only.** The sim, the field's tiles, the farmer's work, the field's card: unchanged. `git diff main -- src/Kith.Sim
+  data tests` stays empty.
+- **What shows in the margin is the bank's own grass:** the bake already paints worked ground as grass
+  (`ValleyTexture.IsWorked`), so nothing new is painted under the cut.
+- **Only near water.** A field nowhere near the river is drawn byte for byte as before.
+- **Behind the watercolour tick** with the rest of the fields' layer; off, the flat map's fields are as ever.
+
+### 10.2 The bank's distance — built once a world
+
+- **A signed distance, in tiles, to the drawn bank**: where the valley's mix (`ValleyTexture.WeightsBytes`, its alpha the water
+  share, 8 texels a tile) crosses a half — the line the bank's ink is drawn on. Exact (Felzenszwalb–Huttenlocher, both
+  sides), then **blurred by a Gaussian of σ = `FieldBankSmoothingTiles`**: at a straight bank the blur changes nothing, at a
+  notch it fills in, so a contour of the blurred field is the bank's line with its small wiggles rounded off.
+- **A pure function of the mix**, in its own file (`BankDistance.cs`), so the probe can feed it a made-up bank.
+- **Built once a world, never per frame** (CLAUDE.md): no `SetTerrain` makes or unmakes water (`river-drawn.md §2`), so the
+  water's share of the mix does not change in play. Not hashed, not saved (D335): it restates the map.
+- **An `Rf` texture** the size of the mix, handed to the fields' layer once.
+
+### 10.3 The cut (`valley_fields.gdshader`)
+
+`d` = the blurred distance at the pixel, wobbled by `FieldBankWobbleTiles` of value noise (a hand's line, not a ruler's):
+the layer's alpha is 0 inside `FieldBankMarginTiles`, whole `FieldBankSoftTiles` past it (antialiased at the zoom), and
+the crop just past the margin pools toward the fields' pool colour by `FieldBankPool` (x how much, y how far, tiles).
+
+| value (`looks/valley_watercolour.tres`) | first value | what it is |
+|---|---|---|
+| `FieldBankMarginTiles` | 0.3 | grass kept between the drawn bank and the crop (Joe's *narrow*); **0 turns the cut off** |
+| `FieldBankSmoothingTiles` | 0.5 | the blur's σ — how much of the bank's wiggle the edge ignores |
+| `FieldBankSoftTiles` | 0.08 | how far the crop's edge feathers |
+| `FieldBankWobbleTiles` | 0.05 | the edge's hand-drawn wander |
+| `FieldBankPool` | (0.22, 0.10) | the cut edge's pooling, as A126's |
+
+### 10.4 What it hides, said plainly
+
+- The crop on the third of a tile nearest the water. The tile is still field and is still sown and reaped; a farmer working
+  it can stand on the grass strip.
+- The bank's bigger bends are still followed (the narrow margin and σ 0.5 round only the small notches) — Joe chose this
+  having seen the wider margin beside it.
+
+### 10.5 How it is proven
+
+- **The probe, a `field bank:` line** (chained onto `river drawn:`, `VillageMap.Watercolour.cs`):
+  - `BankDistance` on a made-up straight bank: water negative, land positive, a texel's distance within a twentieth of a
+    tile of its true distance, unblurred; blurred, a straight bank unmoved within a tenth; a one-tile notch filled in
+    (the blurred distance at the notch's mouth further from the water than unblurred);
+  - the founding valley's field handed over once — a second hand-over keeps the same texture;
+  - the shader declares the five new uniforms (art trap 6) and holds the look file's values;
+  - margin 0 is off.
+- **Red-checked**, the reds counted (D326).
+- **Renders:** today against built, on his Ashbourne and Millbrook, closest and three out, and through the year (a sown copy).
+- **Byte-identical where there is no water:** a render of a field away from the river, before and after.
+- **GPU:** 4K A/B; the build's milliseconds once a world.
+- **The four checks** (`CLAUDE.md`); Joe's eyes; merged only at his word.
