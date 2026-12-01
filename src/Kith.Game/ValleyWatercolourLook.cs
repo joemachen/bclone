@@ -170,6 +170,29 @@ public sealed partial class ValleyWatercolourLook : Resource
     [Export]
     public float RippleFadePxPerTile { get; set; }
 
+    /// <summary>
+    /// ⭐ The bridge in the stream (A370, <c>river-drawn.md §10</c>): how dark the wake's dashes lie below each post, 0 to 1.
+    /// <b>0 turns the wake, the crescent and the lee off.</b> Joe's pick: the light wake.
+    /// </summary>
+    [Export]
+    public float WakeStrength { get; set; }
+
+    /// <summary>A wake's length in tiles before the post's own width scales it (× 0.55 + its half-width).</summary>
+    [Export]
+    public float WakeLengthTiles { get; set; }
+
+    /// <summary>The pale crescent upstream of each post, 0 to 1.</summary>
+    [Export]
+    public float WakePillow { get; set; }
+
+    /// <summary>How much of the ripples the wake's lee clears, 0 to 1.</summary>
+    [Export]
+    public float WakeLee { get; set; }
+
+    /// <summary>How much the echo lines fade where a deck crosses them, 0 to 1.</summary>
+    [Export]
+    public float WakeEchoBreak { get; set; }
+
     /// <summary>The hills (A66, <c>hill-edges.md</c>): a slope of this many height levels a tile is drawn as a 45° tilt.</summary>
     [Export]
     public float HillFullTiltLevels { get; set; }
@@ -428,6 +451,29 @@ public sealed partial class ValleyWatercolourLook : Resource
     /// <summary>The crop's cut edge pooled darker in the fields' edge colour: x how much, y how far onto the crop (tiles).</summary>
     [Export]
     public Vector2 FieldCutPool { get; set; }
+
+    /// <summary>
+    /// ⭐ Fields at the river's edge (A370, <c>painted-crops.md §10</c>, Joe: <i>"it looks amateur-hour"</i>): the grass kept
+    /// between the drawn bank and a field's crop, in tiles. <b>0 turns the cut off.</b> Joe's pick: the narrow margin.
+    /// </summary>
+    [Export]
+    public float FieldBankMarginTiles { get; set; }
+
+    /// <summary>How much of the bank's wiggle the crop's edge ignores: the blur's σ on the bank's distance, in tiles.</summary>
+    [Export]
+    public float FieldBankSmoothingTiles { get; set; }
+
+    /// <summary>How far the crop's edge at the bank feathers, in tiles.</summary>
+    [Export]
+    public float FieldBankSoftTiles { get; set; }
+
+    /// <summary>The edge's hand-drawn wander, in tiles.</summary>
+    [Export]
+    public float FieldBankWobbleTiles { get; set; }
+
+    /// <summary>The crop's edge at the bank pooled darker, as a track's cut is: x how much, y how far onto the crop (tiles).</summary>
+    [Export]
+    public Vector2 FieldBankPool { get; set; }
 
     /// <summary>
     /// The snowfalls (A76, <c>snowfall.md</c>, Joe: <i>"Snowfalls"</i>): how many a year, the least and the most, each year's

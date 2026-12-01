@@ -8,6 +8,10 @@ branch `art`. It is `terrain-shader.md §7` piece 3, and A26's brief is what it 
 filled — inked bank, two echo lines, a darker channel, flow strokes drifting downstream."* The inked bank is built
 (A27–A28); this is the rest. Owner: Joe + Claude Code.
 
+**A370–A371 (2026-11-30, on `art`): ✅ §10, the bridge in the stream — a pale crescent upstream of each post, a short wake of
+moving dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the
+mock, built (A371). ▶️ His play, running at 1× and 20×; not merged.**
+
 ---
 
 ## 1. What this is, and what it is not
@@ -221,3 +225,64 @@ eighteen values in `looks/valley_watercolour.tres`; the *moving water* tick in `
 | the motion | running, the ripples move **east** (downstream for this valley) about 0.28–0.29 tiles a second across the screen. The river's own length bends, so that is under the 0.35 down it. Paused through the game's own Space key, **0 pixels** change outside the debug readout, against 2,293 a second while running |
 | GPU, 4K, the 3070, three states a round in order | the river **+0.04 ms** (the clean floors: 1.790 → 1.827 ms); the whole switch about 1.83 ms against the 3.5 ms bar, so the cost split is not needed. ⚠️ A noisy sitting: another project's Godot was rendering on the card, and mid-run the card fell into its twice-slower state (art trap 22), so only rounds paired in order were read, by their floors |
 | red-check | **15 mutants, 13 red** (each scored on the line its guard writes: 14 on `river drawn:`, the shader's on `watercolour:`). **Two zeros, kept and written down:** R14, the founding valley's water read with its rows shifted — the probe reads the water through the same `TheWaterTiles` as the code, so it is blind to that reader; R15, no *moving water* tick in Settings — a Settings tick has no probe line, and it is Joe's eyes. The harness's first run hung: R1's off-by-one row threw out of the probe line, which then never reached `done.` and held a headless Godot for 15 minutes. The line now catches a table that throws and says what threw (HANDOFF trap 29) |
+
+## 10. The bridge in the stream (A370, 2026-11-30) — ✅ BUILT (A371), UNMERGED, Joe's pick: the light wake
+
+**The open call** (HANDOFF ⏸️, after the store limits, D1000): whether the water should part round a bridge's piers —
+the art lane's to propose. **Mocked (A370)** by the game on copies of his Millbrook stone-dove-11 (a wooden bridge, ten
+piles in the water) and Ashbourne larch-heath-28 (a stone one, one pier): `D:\Projects\brushes\river-edge\3_bridge_stream.jpg`,
+today, a light wake and a fuller one. His pick: *"light wake"*.
+
+### 10.1 What is drawn
+
+Round **each post a bridge stands on in the water** — the painted bridge's own piles and piers (`painted-bridges.md §3`):
+
+1. **A pale crescent** just upstream, where the water meets the post: a thin arc in the foam's white, bowed toward the
+   current, as wide as the post and a tenth of a tile more.
+2. **A wake below it:** two arms of pen dashes in the ripples' ink, opening downstream from the post's sides at a slope
+   that grows with the post's width (0.2 for a pile, 0.32 for a pier), **as long as `WakeLengthTiles` × (0.55 + the
+   post's half-width)** — a pile's wake about a tile, a pier's a tile and a half — thinning and fading to nothing.
+3. **The dashes slide downstream on the ripples' clock** (`flow_seconds × ripple_drift`): the game's speed, still when
+   paused (A46).
+4. **The ripples are cleared in the wake's lee** — between its arms, fading out down its length.
+5. **The echo lines break at the deck**: within half a tile of the deck's line they fade out, so they stop at the bridge
+   instead of running on under it.
+
+All drawn **in the river's own coordinates** (§3): the post's *down* and *across* are read from the table exactly as the
+pixel's are, so the wake bends with the river and never shears. In the ink, under the night's tint, faded out with the
+ripples below `RippleFadePxPerTile`. Only on water (`weights.a > 0.5`), and over nothing the map draws — the jetty, the
+boats and the bridge itself are drawn on the map above the valley.
+
+| value (`looks/valley_watercolour.tres`) | first value | what it is |
+|---|---|---|
+| `WakeStrength` | 0.8 | the dashes' ink, 0 to 1; **0 turns the wake, the crescent and the lee off** |
+| `WakeLengthTiles` | 1.8 | the wake's length before the post's own width scales it |
+| `WakePillow` | 1 | the crescent's strength |
+| `WakeLee` | 1 | how much of the ripples the lee clears |
+| `WakeEchoBreak` | 1 | how much the echo lines fade at the deck |
+
+### 10.2 The posts — handed over when a bridge changes, never per frame
+
+- **Where the bridge draws them.** `BridgeDrawing` already lays every support across the water; its piles (wood) and its
+  piers (stone, each two cutwaters) are read off its pieces, so a post is never drawn in one place and its wake in another.
+- **Each post:** its centre, and its half-extent along and across the flow (the river table's `Along` and `Across`).
+- **Each bridge:** a box round its posts grown by the wake's reach, its deck's two ends, and its posts' first index and count.
+- **Two float textures** — posts, bridges — and a count. A water pixel asks only the bridges whose box holds it, and only
+  their posts: no cap on how many bridges a valley has, and nothing asked away from a bridge.
+- **Rebuilt** when a bridge is built, rebuilt in stone or comes down (`SimWorld.StandingGeneration`), or for a new world.
+  A site has no posts yet; a fallen-in wooden bridge keeps the posts it is drawn with.
+
+### 10.3 How it is proven
+
+- **The probe, a `bridge wake:` line** (chained onto `river drawn:`):
+  - a made-up bridge across a made-up river: its posts read off `BridgeDrawing` — a wooden span's two piles a bent, a stone
+    span's piers — inside the water, in order, their boxes and deck ends as built;
+  - none for a valley without bridges; the bridges' texture empty and the count 0;
+  - the valley shader declares the new uniforms (art trap 6), and the look file's values reach the layer;
+  - `WakeStrength` 0 is off.
+- **Red-checked**, the reds counted (D326).
+- **Renders** at his zooms and at night, today against built; **a render with no bridge in view byte-identical** to before.
+- **GPU:** 4K A/B on Millbrook (ten posts).
+- **The four checks** (`CLAUDE.md`); Joe's eyes, running at 1× and 20× and paused; merged only at his word.
+
+**As built (A371):** the probe's `bridge wake:` ✅ — eight piles for a wooden span over five tiles of water, a stone span's pier longer along the flow, the two tables boxed and in corner space, this world handed over once, off at a strength of 0. Red-checked 11 mutants, 10 red; the zero is the wake drawn nowhere (draw-time). ⚠️ The founding world has no bridge, so the strength-0 guard asks that no table was built, not only that `wake_on` is false (HANDOFF art trap 113). Built differs from today only round the posts (`brushes\river-edge\built\diff_*.png`).

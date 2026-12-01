@@ -216,6 +216,18 @@ uniform vec2 echo_tiles = vec2(0.15, 0.32);
 uniform float echo_lifts = 0.5;
 uniform float echo_dash_tiles = 1.2;
 uniform float echo_fade_px = 3.0;
+// ⭐ The bridge in the stream (A370, `river-drawn.md §10`): round each post a bridge stands on in the water, a pale crescent
+// upstream, a short wake of dashes below sliding down on the ripples' clock, the ripples cleared in its lee, and the echo lines
+// broken at the deck. Posts and bridges come in two float rows (VillageMap.WakeTablesOf); off until the map hands them over.
+uniform bool wake_on = false;
+uniform sampler2D wake_posts : filter_nearest, repeat_disable;
+uniform sampler2D wake_bridges : filter_nearest, repeat_disable;
+uniform int wake_bridge_count = 0;
+uniform float wake_strength = 0.0;
+uniform float wake_length_tiles = 1.8;
+uniform float wake_pillow = 1.0;
+uniform float wake_lee = 1.0;
+uniform float wake_echo_break = 1.0;
 uniform float ripple_strength = 0.0;
 uniform float ripple_width_px = 1.0;
 uniform vec2 ripple_cell_tiles = vec2(1.6, 0.6);
@@ -323,6 +335,63 @@ float valley_ripples(float down, float across, float water) {
     float lived = smoothstep(0.0, 1.0 / 3.0, f) * (1.0 - smoothstep(2.0 / 3.0, 1.0, f));
     float off_bank = smoothstep(ripple_bank_level, 1.0, water);
     return body * lived * off_bank;
+}
+
+// ⭐ The water round a bridge's posts (A370, `river-drawn.md §10`), at a water pixel `corner` with the river's own `down` and
+// `across` there: x the wake's dashes, y the lee (how much of the ripples to clear), z the crescent upstream, w the echo lines'
+// share kept beside a deck. Each post's own down and across are read from the table exactly as the pixel's are, so the wake
+// bends with the river. Only the bridges whose box holds the pixel are asked, and only their posts.
+vec4 valley_wake(vec2 corner, float down, float across) {
+    vec4 w = vec4(0.0, 0.0, 0.0, 1.0);
+    for (int b = 0; b < wake_bridge_count; b++) {
+        vec4 box = texelFetch(wake_bridges, ivec2(3 * b, 0), 0);
+        if (corner.x < box.x || corner.y < box.y || corner.x > box.z || corner.y > box.w) {
+            continue;
+        }
+
+        // The echo lines break where the deck crosses them: faded within about half a tile of its line.
+        vec4 deck = texelFetch(wake_bridges, ivec2(3 * b + 1, 0), 0);
+        vec2 ab = deck.zw - deck.xy;
+        float t = clamp(dot(corner - deck.xy, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+        w.w = min(w.w, mix(1.0, smoothstep(0.45, 0.95, length(corner - (deck.xy + ab * t))), wake_echo_break));
+
+        vec4 range = texelFetch(wake_bridges, ivec2(3 * b + 2, 0), 0);
+        int first = int(range.x + 0.5);
+        int last = first + int(range.y + 0.5);
+        for (int i = first; i < last; i++) {
+            vec4 post = texelFetch(wake_posts, ivec2(i, 0), 0);
+            float len = wake_length_tiles * (0.55 + post.w);
+            if (distance(corner, post.xy) > len + post.w + 0.6) {
+                continue;
+            }
+
+            vec4 row = textureLod(river_table, vec2((dot(post.xy, river_along) + river_offset) / river_rows, 0.5), 0.0);
+            float da = across - (dot(post.xy, river_across) - row.x) * row.w;
+            float dd = down - row.z - post.z;
+            // Two arms opening downstream from the post's sides, wider for a wider post; dashes sliding on the ripples' clock.
+            float arm = 0.8 * post.w + mix(0.2, 0.32, clamp(post.w * 2.5, 0.0, 1.0)) * max(dd, 0.0);
+            if (dd > 0.0 && dd < len) {
+                float fade = pow(1.0 - dd / len, 0.8) * smoothstep(0.0, 0.08, dd);
+                float half_px = 0.8 * ripple_width_px * (1.0 - 0.4 * dd / len);
+                float body = 1.0 - smoothstep(half_px - 0.5, half_px + 0.5, abs(abs(da) - arm) * px_per_tile);
+                float phase = fract((dd - ripple_drift * flow_seconds) / 0.45 + 0.37 * float(i));
+                float dash = smoothstep(0.0, 0.08, phase) * (1.0 - smoothstep(0.62, 0.72, phase));
+                w.x = max(w.x, body * dash * fade);
+                w.y = max(w.y, (1.0 - smoothstep(0.6 * arm, arm + 0.1, abs(da))) * (1.0 - smoothstep(0.0, 0.8 * len, dd)));
+            }
+
+            // The crescent: a thin arc just upstream, bowed into the current.
+            float up = row.z - post.z - down;
+            float r = post.w + 0.12;
+            if (up > -0.05 && up < 0.25 && abs(da) < r) {
+                float arc = up - 0.07 * (1.0 - (da / r) * (da / r));
+                float line = 1.0 - smoothstep(0.6, 1.4, abs(arc) * px_per_tile);
+                w.z = max(w.z, line * (1.0 - smoothstep(0.7 * r, r, abs(da))));
+            }
+        }
+    }
+
+    return w;
 }
 
 // Pigment pooled at a wash's edge: whole at the contour, gone `reach` pixels inside — and nothing outside the wash.
@@ -743,10 +812,12 @@ void fragment() {
         // the paper's grain, which is the paper's tooth under the pen.
         // The river drawn (A45): the echo lines and the ripples, in the same ink, under the bank's own stroke.
         if (on_river && weights.a > 0.5) {
+            // The water round a bridge's posts (A370): asked once here, used by the echoes, the ripples and its own marks.
+            vec4 wake = wake_on ? valley_wake(tile + 0.5 * ground_map_tiles, river_down, river_across_tiles) : vec4(0.0, 0.0, 0.0, 1.0);
             if (echo_strength > 0.0) {
                 // Two contours of the raw water weight, each at the weight a straight bank has at its depth (§4.1), held
                 // still; each fades out where it would lie within echo_fade_px of the bank (the wide zoom).
-                vec2 seen = smoothstep(vec2(echo_fade_px), vec2(2.0 * echo_fade_px), echo_tiles * px_per_tile);
+                vec2 seen = smoothstep(vec2(echo_fade_px), vec2(2.0 * echo_fade_px), echo_tiles * px_per_tile) * wake.w;
                 float near = valley_pen(tile, abs(weights.a - echo_levels.x) / water_slope, ink_width_px * echo_width_share,
                     echo_dash_tiles, echo_lifts, 93u);
                 float far = valley_pen(tile, abs(weights.a - echo_levels.y) / water_slope, ink_width_px * echo_width_share,
@@ -758,9 +829,16 @@ void fragment() {
             if (ripple_strength > 0.0) {
                 float seen = smoothstep(ripple_fade_px * (2.0 / 3.0), ripple_fade_px, px_per_tile);
                 if (seen > 0.0) {
-                    float ripple = valley_ripples(river_down, river_across_tiles, weights.a);
+                    float ripple = valley_ripples(river_down, river_across_tiles, weights.a) * (1.0 - wake_lee * wake.y);
                     colour = mix(colour, ink_srgb, ripple_strength * seen * ripple * kinds.a);
                 }
+            }
+
+            // The crescent in the foam's white, the wake's dashes in the ink — faded out with the ripples (A370).
+            if (wake_on && wake_strength > 0.0) {
+                float seen = smoothstep(ripple_fade_px * (2.0 / 3.0), ripple_fade_px, px_per_tile);
+                colour = mix(colour, vec3(0.95, 0.97, 0.97), 0.55 * wake_pillow * seen * wake.z * kinds.a);
+                colour = mix(colour, ink_srgb, wake_strength * seen * wake.x * kinds.a);
             }
         }
 
