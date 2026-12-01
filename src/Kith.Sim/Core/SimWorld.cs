@@ -3006,7 +3006,9 @@ public sealed partial class SimWorld : IObstacles
         // stood because the village had enough, not because the hands could not reach it — counted as unreaped, a probe year
         // stepped the farm back and never tried again, so a full granary taught the farm to sow less: the farmer stopping
         // sowing at the limit by the back door, which his rule says he must not. The year is left out; the farm sows the same.
-        if (GrainHeldBackAt(farm) is not null)
+        // ⭐ AND A DRY AUTUMN TEACHES NOTHING (W8, `drought.md §5.2`, D1011): the tiles it withered left the field early and
+        // would read as a field brought in with time to spare, so the farm would sow more into the next year for the drought.
+        if (GrainHeldBackAt(farm) is not null || ADryAutumn)
         {
             farm.FieldProbedThisYear = false;
             return;
@@ -15760,6 +15762,10 @@ public sealed partial class SimWorld : IObstacles
             ["ground_stacks"] = All(GroundStacks, g => g.ToSave()),
             ["carcasses"] = Carcasses.Count > 0 ? All(Carcasses, c => c.ToSave()) : null,
             ["carcasses_left_this_season"] = CarcassesLeftThisSeason > 0 ? CarcassesLeftThisSeason : null,
+            ["harvests_ripened"] = HarvestsRipened > 0 ? HarvestsRipened : null,
+            ["next_dry_year"] = NextDryYear > 0 ? NextDryYear : null,
+            ["dry_year_told_for"] = DryYearToldFor > 0 ? DryYearToldFor : null,
+            ["withered_tiles"] = WitheredTiles.Count > 0 ? All(WitheredTiles, t => (JsonNode)new JsonArray(t.X, t.Y)) : null,
             ["buildings_waiting"] = All(_waitingOnTheGround, p => new JsonObject
             {
                 ["at"] = SaveWriter.Point(p.Position),
@@ -15955,6 +15961,18 @@ public sealed partial class SimWorld : IObstacles
         }
 
         CarcassesLeftThisSeason = save.HasValue("carcasses_left_this_season") ? save.Int("carcasses_left_this_season") : 0;
+
+        // W8 (D1011): optional keys, as the carcass's — a save from before has no drought, and its gate counts from the load.
+        HarvestsRipened = save.HasValue("harvests_ripened") ? save.Int("harvests_ripened") : 0;
+        NextDryYear = save.HasValue("next_dry_year") ? save.Int("next_dry_year") : 0;
+        DryYearToldFor = save.HasValue("dry_year_told_for") ? save.Int("dry_year_told_for") : 0;
+        if (save.HasValue("withered_tiles"))
+        {
+            foreach (JsonNode? pair in save.Array("withered_tiles"))
+            {
+                WitheredTiles.Add(new GridPos((int)pair![0]!, (int)pair[1]!));
+            }
+        }
 
         foreach (SaveReader pending in save.Objects("buildings_waiting"))
         {

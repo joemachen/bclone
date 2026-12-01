@@ -66,6 +66,12 @@ public static class NameHash
     /// <summary>What a household's answering letter is picked by, keyed on how many times kin have answered it (`library-borrowing.md §6`).</summary>
     public const int LetterSalt = 15;
 
+    /// <summary>Which year is dry (W8, `drought.md §5.1`, D1011).</summary>
+    public const int DrySalt = 16;
+
+    /// <summary>Which of a dry year's unwatered ripe tiles wither (W8, `drought.md §5.2`, D1011).</summary>
+    public const int WitherSalt = 17;
+
     /// <summary>
     /// splitmix64's finaliser folded over the seed, the id, the salt and the attempt in turn —
     /// <c>SplitMix64.Fold</c>, well spread even for adjacent ids.

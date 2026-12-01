@@ -1464,12 +1464,19 @@ public partial class Main
         }
     }
 
-    /// <summary>What the farm's card says while the field standing is not what it will sow next (W7, `barley.md §4`).</summary>
-    private static string? GrowsNoteFor(SimWorld world, Workplace farm) =>
-        world.CropStandingAt(farm) is int standing && standing != farm.Grows
-        && world.Crops[standing] is CropRow now && world.Crops[farm.Grows] is CropRow next
-            ? $"Sows {next.Name} from next spring — this year's {now.Name} is still in the ground."
-            : null;
+    /// <summary>
+    /// What the farm's card says while the field standing is not what it will sow next (W7, `barley.md §4`) — and, while a dry year
+    /// is foretold or under way, how much of its ground lies beyond a well's reach (W8, `drought.md §5.4`).
+    /// </summary>
+    private static string? GrowsNoteFor(SimWorld world, Workplace farm)
+    {
+        string? sows = world.CropStandingAt(farm) is int standing && standing != farm.Grows
+            && world.Crops[standing] is CropRow now && world.Crops[farm.Grows] is CropRow next
+                ? $"Sows {next.Name} from next spring — this year's {now.Name} is still in the ground."
+                : null;
+        string? dry = world.DryYearLineFor(farm);
+        return sows is null ? dry : dry is null ? sows : $"{sows}\n{dry}";
+    }
 
     /// <summary>The dropdown's items, once: every good row with a `made_from`, in row order, so the handcart (the default) leads.</summary>
     private static void AddMakeItems(SimWorld world, CardControls c)

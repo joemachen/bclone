@@ -61,6 +61,16 @@ public sealed partial class MomentGlyph : Control
                 DrawRect(new Rect2(s * 0.66f, s * 0.44f, s * 0.10f, s * 0.36f), VillageMap.BridgeColour.Darkened(0.35f));
                 DrawRect(new Rect2(s * 0.04f, s * 0.34f, s * 0.92f, s * 0.14f), VillageMap.BridgeColour);
                 break;
+
+            // W8's dry year (D1011), a stand-in until the art lane's face: a parched field under a hard sun, cracked.
+            case MomentMark.DryYear:
+                DrawCircle(new Vector2(s * 0.72f, s * 0.26f), s * 0.13f, VillageMap.DrySun);
+                DrawRect(new Rect2(s * 0.06f, s * 0.52f, s * 0.88f, s * 0.38f), VillageMap.ParchedField);
+                DrawLine(new Vector2(s * 0.20f, s * 0.60f), new Vector2(s * 0.34f, s * 0.74f), VillageMap.WitheredCrop, 2f);
+                DrawLine(new Vector2(s * 0.34f, s * 0.74f), new Vector2(s * 0.30f, s * 0.86f), VillageMap.WitheredCrop, 2f);
+                DrawLine(new Vector2(s * 0.56f, s * 0.58f), new Vector2(s * 0.62f, s * 0.72f), VillageMap.WitheredCrop, 2f);
+                DrawLine(new Vector2(s * 0.62f, s * 0.72f), new Vector2(s * 0.78f, s * 0.80f), VillageMap.WitheredCrop, 2f);
+                break;
         }
     }
 }

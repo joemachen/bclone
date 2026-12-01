@@ -82,6 +82,55 @@ public sealed class ZzDrought
         Measure(label, opened.Loop, years, dryFrom: 0UL);
     }
 
+    /// <summary>
+    /// ⭐ D1011's step 5 — drought AS BUILT on his saves: `ZZ_REAL=on` the shipped data, `off` with `drought_after_harvests` 0, stepped
+    /// `ZZ_YEARS` (10). One ZZR line a save: people, starved, grain reaped, the dry years told, the tiles withered and the ripe
+    /// tiles at those ripenings, the farms' tiles out of reach, the food held at the end.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Saves))]
+    public void OnSavesReal(string folder, string file)
+    {
+        string? arm = Environment.GetEnvironmentVariable("ZZ_REAL");
+        if (arm is null || file == "none") { return; }
+        SimConfig config = ShippedConfig.Load();
+        if (arm == "off") { config = config with { DroughtAfterHarvests = 0 }; }
+        SaveOpened opened;
+        try { opened = SaveFile.Open(file, config); }
+        catch (Exception e) { _o.WriteLine($"ZZX {folder} {e.GetType().Name}"); return; }
+        if (opened.Loop is null) { return; }
+        SimLoop loop = opened.Loop;
+        SimWorld w = loop.World;
+        if (w.Clock.Year < 2 || w.Population < 5) { return; }
+        int years = int.Parse(Environment.GetEnvironmentVariable("ZZ_YEARS") ?? "10");
+        int alive0 = w.Population, grain0 = Grain(w);
+        var dead0 = w.Villagers.Where(v => !v.Alive).Select(v => v.Id).ToHashSet();
+        int withered = 0, ripeInDry = 0, told = 0, lastTold = 0;
+        var dryYears = new List<int>();
+        Season last = w.Clock.Season;
+        for (int t = 0; t < w.Config.TicksPerYear * years; t++)
+        {
+            loop.StepOnce();
+            if (w.DryYearToldFor != lastTold) { told++; lastTold = w.DryYearToldFor; }
+            if (w.Clock.Season != last)
+            {
+                last = w.Clock.Season;
+            }
+            else if (last == Season.Fall && w.Clock.DayOfSeason == 1 && w.Tick % (ulong)w.Config.TicksPerDay == 1UL && w.WitheredTiles.Count > 0
+                && !dryYears.Contains(w.Clock.Year))
+            {
+                dryYears.Add(w.Clock.Year);
+                withered += w.WitheredTiles.Count;
+                ripeInDry += w.Map.Tiles.Count(x => x == Terrain.Ripe);
+            }
+        }
+
+        var died = w.Villagers.Where(v => !v.Alive && v.State != VillagerState.Left && !dead0.Contains(v.Id)).ToList();
+        _o.WriteLine($"ZZR {folder} arm {arm} Y{w.Clock.Year} alive0 {alive0} alive {w.Population} starved {died.Count(v => v.CauseOfDeath == CauseOfDeath.Starvation)} "
+            + $"dead {died.Count} grain {Grain(w) - grain0} told {told} dryYears {dryYears.Count} withered {withered} ripeLeft {ripeInDry} "
+            + $"ripened {w.HarvestsRipened} next {w.NextDryYear} held {w.FoodHeldAnywhere()} wells {w.Wells.Count}");
+    }
+
     [Theory]
     [MemberData(nameof(Seeds))]
     public void OnEvery(int seed)

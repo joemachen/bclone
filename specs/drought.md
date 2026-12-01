@@ -2,7 +2,8 @@
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
 > `cc7541f6`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1010, 2026-11-30, *"All as recommended"*, typed in this session);
-> 🔨 BUILDING, §7's order.** *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
+> ✅ BUILT (D1011): steps 1–4 — the gate and the year, the warning, the ripening, the view's stand-ins — and 📏 step 5, measured
+> with the real code on his saves (§4.4); ▶️ step 6, HIS PLAY.** *(Read "🔨 BUILDING, §7's order" until D1011.)* *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
 > `METHODOLOGY.md §2`. The instrument is `tools/harness/ZzDrought.cs` + `drought.py` (§4), run on copies of his saves.
 >
 > Neighbours: `systems-complete.md §5.1` (W8's row), DESIGN §4 Phase 6 (*Drought*, *Fire and blight*; gate item 6),
@@ -108,12 +109,21 @@ A field is 42–121 tiles (median 86). **One well in a field's middle** waters, 
 - **The answer works on the tiles it reaches**: with today's wells (6 tiles) and the river (2), 22 of 324 ripe tiles were
   watered — 7 %; with a well in each field, ~98 % (§4.2).
 
+### 4.4 📏 Built, measured with the real code (D1011) — `ZzDrought.OnSavesReal`
+
+His 44 lived-in villages, ten years from each newest save, the shipped data against `drought_after_harvests` 0: **15 farming
+villages met 17 dry years, every one foretold**; 175 of 376 ripe tiles withered at those ripenings (46 %); **starved 10 against
+10**, alive 1,272 against 1,270; grain reaped −3 %; food held at the end within the noise (+3 %). A village that farms meets its
+first dry year 4–6 years after the load (three ripenings, then 1–3 years) and a second within the decade in two of the fifteen.
+
 ## 5. The design — piece 1, as recommended (each number a call in §9)
 
 ### 5.1 Which year is dry
 
 - **Never before the village farms** (call 6): the first dry year can come only once the village's farms have brought in
-  **three harvests** (a counter of autumns with grain reaped, latched like the mill's). Until then nothing about drought
+  **three harvests** — built as **three autumns in which a field ripened** (`SimWorld.HarvestsRipened`, counted at the Fall
+  turn while drought is on; D1011: a ripening is one fact at one moment, where *brought in* would want a snapshot of the reap
+  saved across the autumn). Until then nothing about drought
   shows — no overlay, no card line, no moment (W6's *hidden until the first fever*, D990).
 - **Then about one year in eight** (call 5): the first a hashed 1–3 years after the gate opens; each next one a hashed 6–10
   years after the last (the nomads' clock, D563), **never two running** in this piece. Decided by a hash of the seed and the
@@ -123,11 +133,14 @@ A field is 42–121 tiles (median 86). **One well in a field's middle** waters, 
 ### 5.2 What a dry year does (calls 1–3)
 
 - **The fields only.** At the Fall turn of a dry year, every ripe tile **out of reach of water** withers on a hash with chance
-  `drought_withers_percent` (**50**): it turns `Terrain.Withered` — brown, unreaped, worth nothing — and goes back to `Field`
-  (its crop id kept) at Winter's turn, as rot does. The rest ripen as ever. ⛔ The woods, the river, the hunt, the pasture and
+  `drought_withers_percent` (**50**): it goes back to bare `Field` at once (its crop id kept, as the winter's rot leaves it) —
+  unreaped, worth nothing — and is remembered in `SimWorld.WitheredTiles` until Winter's turn, so the view draws it brown.
+  *(Specced as a new `Terrain.Withered`; built as the list (D1011), because 29 sites read the field's terrain and every one would
+  have had to learn a fourth state that means "bare" to all of them.)* The rest ripen as ever. ⛔ The woods, the river, the hunt, the pasture and
   the household's water are untouched.
-- **A withered tile teaches the farm nothing** (the held crop's rule, D1004): `LearnFromTheAutumn` does not read it as
-  *unreaped*, so a dry year does not shrink next spring's sowing.
+- **A dry autumn teaches the farm nothing** (the held crop's rule, D1004): `LearnFromTheAutumn` returns early in a dry year
+  (`ADryAutumn`) — its withered tiles left the field early and would read as a field brought in with time to spare, so the farm
+  would sow *more* for the drought.
 - **Watered:** within **6 tiles** of a standing well, centre to centre (`drought_well_reach_tiles`), or within **2 tiles** of
   the river (`drought_river_reach_tiles`). A well raised any time before the ripening counts. Derived, never stored.
 
@@ -153,8 +166,8 @@ each well in a field **stays green** to its reach; at the Fall turn the withered
 
 ### 5.6 Determinism, the hash, saves, goldens
 
-`NextDryYear`, the harvests counter and its latch are saved as optional keys and hashed behind their own tag only when set;
-`Terrain.Withered` is a map value (hashed with the map — it exists only in a dry autumn). **`drought_every_years` 0 in code,
+`HarvestsRipened`, `NextDryYear`, `DryYearToldFor` and `WitheredTiles` are saved as optional keys and hashed behind their own
+tag (`DroughtTag`) only once one is set (D1011). **`drought_every_years` 0 in code,
 on in the shipped data** (D955's rule: a pressure whose answer the fixture never builds is off in the fixture, posed on in its
 own guards). A shipped golden that farms for fifty years may meet a dry year and move once — proved and re-pinned in its own
 commit if so. **His saves load as they are; no new game is needed**: an old village that has farmed three harvests meets its
@@ -186,15 +199,18 @@ harvest short of the gate; one with a dry year foretold and no well in its field
 ## 8. ⭐ What the art lane will draw (D774)
 
 - **A parched field** — sown ground dried through a dry summer (the four crop stages' summer stage, dry), wheat and barley.
-- **A withered field tile** — brown, broken stalks among the ripe gold, autumn of a dry year only (`Terrain.Withered`).
+- **A withered field tile** — brown, broken stalks among the ripe gold, autumn of a dry year only (`SimWorld.WitheredTiles`).
 - **The watered ring** — ground kept green round a well in a field, to its reach; and the reach drawn as a ring while a well
   is placed in a dry year.
 - **The warning's moment face** (`MomentMark.DryYear`) and **the strip's *Dry year* chip** icon.
 - No new building, good or villager state.
 
 **What the view keys on:** `SimWorld.DryYearNow` (this year is dry, from its warning to Winter's turn) and
-`SimWorld.DryYearForetold`; `SimWorld.IsWatered(tile)` (derived); `Terrain.Withered`; `Terrain.Sown`/`Ripe` as today;
-`drought_well_reach_tiles` / `drought_river_reach_tiles` for the ring's size.
+`SimWorld.DryYearForetold`; `SimWorld.IsWatered(tile)` (derived, an index rebuilt when the wells or the ground change);
+`SimWorld.WitheredTiles`; `Terrain.Sown`/`Ripe` as today; `drought_well_reach_tiles` / `drought_river_reach_tiles` for the
+ring's size; `MomentMark.DryYear` (on `ArtAwaited` as `moments/dry-year` until painted). The stand-ins today
+(`VillageMap.DrawTheDryYear`, `MomentGlyph`): a green ring at each well's reach, a tan wash over unwatered sown tiles in a
+dry spring and summer, brown tiles with three dark strokes where the crop withered.
 
 ## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1010, *"All as recommended"*)
 

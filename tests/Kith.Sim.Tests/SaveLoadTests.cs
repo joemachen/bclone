@@ -343,6 +343,8 @@ public sealed class SaveLoadTests : IDisposable
             "FirstOutbreakTick",
             // W6 (D990): the first fever and the founder who knows herbs (`FoundersChestTests.TheFieldsAreSavedAndAnOldFeverCounts`).
             "FirstFeverTick", "FoundersHealerId",
+            // W8 (D1011): drought's gate, its year, the year told and the autumn's withered tiles (`DroughtTests.ItsStateIsSavedAndHashed`).
+            "HarvestsRipened", "NextDryYear", "DryYearToldFor", "WitheredTiles",
         }),
         (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
         (typeof(SimWorld), Kept.Data, new[]
@@ -367,6 +369,8 @@ public sealed class SaveLoadTests : IDisposable
             "_deckCost", "_bridgeLands", "_deckSlow", "_deckWalls", "_bridgeIndexBuiltAt", "_seamPatch", "_seamPatchBuiltAt", "_seamTiles", "_smithyCheckedAt", "_aSmithyStands", "_mostEverAliveFor", "_mostEverAlive",
             // How many times the season's condition walk has run (D555): a count the probe reads, nothing in the sim does.
             "ConditionWalks",
+            // Which tiles a dry year leaves watered (D1011): derived from the wells and the river, rebuilt when either changes.
+            "_watered", "_wateredBuiltAt", "_wateredTerrainAt",
             // Which barn's fence holds a tile (D598): rebuilt on load from the barns' fenced tiles and gates.
             "_pastureLocks",
             // Whether the walk under way may raise repairs (D567): set by the caller on every walk, never read between them.

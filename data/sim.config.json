@@ -1824,6 +1824,25 @@
   "founders_remedies": 10,
   "founders_remedies_low": 2,
   "fever_arrives_people": 15,
+  // DROUGHT (W8 piece 1, specs/drought.md; Joe's ten calls, D1010: "All as
+  // recommended"). A dry year withers the fields only: at the ripening, half
+  // (drought_withers_percent) of the ripe tiles out of reach of water wither
+  // brown and give nothing; within drought_well_reach_tiles of a standing well
+  // or drought_river_reach_tiles of the river a field ripens whole. Foretold at
+  // Spring's first day, at Winter's with a living graduate. None until the
+  // village's fields have ripened drought_after_harvests autumns (W6's lesson:
+  // nothing hard, and nothing shown, at the start); the first 1 to
+  // drought_first_within_years after, then 6-10 years apart (floor + a hashed
+  // share of the spread). MEASURED (D1008, his 46 villages): a dry year on the
+  // fields kills nobody - they hold three years of food - and costs a harvest,
+  // some bread and a few per cent of the stores. 0 for the gate turns it off.
+  "drought_after_harvests": 3,
+  "drought_first_within_years": 3,
+  "drought_years_between_floor": 6,
+  "drought_years_between_spread": 4,
+  "drought_withers_percent": 50,
+  "drought_well_reach_tiles": 6,
+  "drought_river_reach_tiles": 2,
   "infirmary_outbreak_at": 3,
   // Not before the herbs have been known this many years (Joe's call 13, D987):
   // a hungry village learned both in one winter without it (D986).
