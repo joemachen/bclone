@@ -1,7 +1,8 @@
 # Spec: Drought — W8, piece 1 (then fire and blight, piece 2)
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
-> `cc7541f6`); ⏸️ TEN CALLS JOE'S (§9), EACH WITH A RECOMMENDATION; NOTHING BUILT.** Owner: Joe + Claude Code. Format per
+> `cc7541f6`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1010, 2026-11-30, *"All as recommended"*, typed in this session);
+> 🔨 BUILDING, §7's order.** *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
 > `METHODOLOGY.md §2`. The instrument is `tools/harness/ZzDrought.cs` + `drought.py` (§4), run on copies of his saves.
 >
 > Neighbours: `systems-complete.md §5.1` (W8's row), DESIGN §4 Phase 6 (*Drought*, *Fire and blight*; gate item 6),
@@ -195,7 +196,7 @@ harvest short of the gate; one with a dry year foretold and no well in its field
 `SimWorld.DryYearForetold`; `SimWorld.IsWatered(tile)` (derived); `Terrain.Withered`; `Terrain.Sown`/`Ripe` as today;
 `drought_well_reach_tiles` / `drought_river_reach_tiles` for the ring's size.
 
-## 9. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1010, *"All as recommended"*)
 
 1. **What a dry year touches.** **(A) The fields only — recommended.** You'd see wheat and barley wither in patches; the woods,
    fish and game carry on. Measured: kills nobody, costs a harvest and some bread. **(B)** The fields and the woods' berries
