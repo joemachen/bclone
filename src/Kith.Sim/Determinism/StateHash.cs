@@ -30,6 +30,9 @@ public static class StateHash
     /// <summary>Mixed before the destroy marks, so they cannot read as harvest marks (D493).</summary>
     private const uint DestroyLayerTag = 0xDE57_0001u;
 
+    /// <summary>Mixed before the carcasses, so they cannot read as heaps (D1004).</summary>
+    private const uint CarcassTag = 0xCA2C_0001u;
+
 
     /// <summary>Fingerprint the whole world.</summary>
     public static ulong Compute(SimWorld world) => Compute(world, skills: true);
@@ -1088,6 +1091,23 @@ public static class StateHash
             hash = MixUInt32(hash, (uint)stack.Position.Y);
             hash = MixByte(hash, (byte)stack.Goods);
             hash = MixUInt32(hash, (uint)stack.Amount);
+        }
+
+        // ---- What the hunters left for the hides (D1004) ----
+        // A fact about the valley, so state — and mixed only when there is one, behind its own tag, so every village that
+        // never left a carcass hashes as it did and no golden moves for the feature existing.
+        if (world.Carcasses.Count > 0 || world.CarcassesLeftThisSeason > 0)
+        {
+            hash = MixUInt32(hash, CarcassTag);
+            hash = MixUInt32(hash, (uint)world.CarcassesLeftThisSeason);
+            for (int i = 0; i < world.Carcasses.Count; i++)
+            {
+                Carcass carcass = world.Carcasses[i];
+                hash = MixUInt32(hash, (uint)carcass.Position.X);
+                hash = MixUInt32(hash, (uint)carcass.Position.Y);
+                hash = MixUInt32(hash, (uint)carcass.Meat);
+                hash = MixUInt64(hash, carcass.RotsAtTick);
+            }
         }
 
         // ---- Piles waiting on their ground to be cleared (D100) ----

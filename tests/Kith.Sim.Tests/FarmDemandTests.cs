@@ -262,4 +262,44 @@ public sealed class FarmDemandTests
         Assert.True(beforeTheCap > 0, "Nobody wanted to reap even before the limit was set.");
         Assert.Equal(0, reaping);
     }
+
+    /// <summary>
+    /// ⭐ D1004 (`store-limits-by-trade.md §5`): the reap re-asks the row on arrival. A farmer who set out for a ripe field
+    /// while the village still wanted grain, and arrives after its row is met, turns back with nothing — he does not reap one
+    /// more field because he was already walking.
+    /// </summary>
+    [Fact]
+    public void AFarmerWalkingOutWhenTheRowIsMetTurnsBackWithNothing()
+    {
+        SimLoop loop = Loop(Config);
+        SimWorld world = loop.World;
+        Workplace farm = FarmFixtures.RaiseAFarm(world);
+        FarmFixtures.GiveItGround(world, farm, reach: 2);
+        FarmFixtures.SowEveryTileOf(world, farm);
+        FarmFixtures.StepToTheStartOf(loop, Season.Fall);
+
+        Villager? walker = null;
+        for (int tick = 0; tick < world.Config.TicksPerSeason && walker is null; tick++)
+        {
+            loop.StepOnce();
+            walker = world.Villagers.Find(v => v.Alive && v.State == VillagerState.TravelingToField && world.MayReapToday());
+        }
+
+        Assert.NotNull(walker);
+        var tile = new GridPos(walker!.ErrandX, walker.ErrandY);
+        Assert.Equal(Terrain.Ripe, world.Map.TerrainAt(tile));
+        Assert.True(world.SetStockLimit(world.GoodGrownAt(farm), 0).Allowed);
+
+        bool reaped = false;
+        for (int tick = 0; tick < 200 && walker.State == VillagerState.TravelingToField; tick++)
+        {
+            loop.StepOnce();
+            reaped |= walker.State == VillagerState.Reaping;
+        }
+
+        _output.WriteLine($"{walker.Name} arrived and is {walker.State}; the tile is {world.Map.TerrainAt(tile)}");
+        Assert.NotEqual(VillagerState.TravelingToField, walker.State);
+        Assert.False(reaped, "the farmer reaped a field after the village's row was met");
+        Assert.Equal(Terrain.Ripe, world.Map.TerrainAt(tile));
+    }
 }

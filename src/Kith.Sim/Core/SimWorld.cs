@@ -1424,6 +1424,29 @@ public sealed partial class SimWorld : IObstacles
     /// </remarks>
     public List<GroundStack> GroundStacks { get; } = new();
 
+    /// <summary>
+    /// ⭐ What hunts for the hide left in the woods (D1004, `store-limits-by-trade.md §4.2`) — not the village's: not food, not
+    /// counted against any row, not fetched. Appended as left; <see cref="Systems.CarcassSystem"/> takes each at its tick.
+    /// </summary>
+    public List<Carcass> Carcasses { get; } = new();
+
+    /// <summary>The carcasses left since the season turned — the log says it once at the turn (D1004).</summary>
+    public int CarcassesLeftThisSeason { get; set; }
+
+    /// <summary>
+    /// A hunt for the hide leaves its meat where the animal fell, to rot in <c>carcass_rot_days</c> (D1004; Joe: <i>"they should still hunt for leather and discard the meat if the leather cap isn't reached"</i>).
+    /// </summary>
+    public void LeaveACarcass(GridPos at, int meat)
+    {
+        Carcasses.Add(new Carcass
+        {
+            Position = at,
+            Meat = meat,
+            RotsAtTick = Tick + ((ulong)Config.CarcassRotDays * (ulong)Config.TicksPerDay),
+        });
+        CarcassesLeftThisSeason++;
+    }
+
     /// <summary>How much of one good is lying in heaps across the valley.</summary>
     /// <remarks>
     /// <b>D134: the player could not see this, and it was the whole answer to a bug they could
@@ -2978,6 +3001,16 @@ public sealed partial class SimWorld : IObstacles
         int hands = farm.FieldHandsAtAutumn;
         farm.FieldSixteenthsSown = 0;
         farm.FieldHandsAtAutumn = 0;
+
+        // ⭐ A CROP THE PLAYER'S ROW HELD ON THE STALK TEACHES NOTHING (D1004, Joe's call (a): *"Both as recommended"*). It
+        // stood because the village had enough, not because the hands could not reach it — counted as unreaped, a probe year
+        // stepped the farm back and never tried again, so a full granary taught the farm to sow less: the farmer stopping
+        // sowing at the limit by the back door, which his rule says he must not. The year is left out; the farm sows the same.
+        if (GrainHeldBackAt(farm) is not null)
+        {
+            farm.FieldProbedThisYear = false;
+            return;
+        }
 
         // A year with no crop teaches nothing — see `Workplace.FieldSixteenthsSown`. An empty
         // field at the turn of winter is what a met stock limit looks like, and it is identical
@@ -5452,32 +5485,6 @@ public sealed partial class SimWorld : IObstacles
         return owner != 0 && FindWorkplace(owner)?.Kind == JobKind.Farmer;
     }
 
-    /// <summary>
-    /// Whether the village may put more ground under seed right now.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// <b>⭐ ONE DOOR, THE WAY <see cref="MayFell"/> IS ONE DOOR (D145, D146).</b> A met food
-    /// limit is simply <em>sowing switched off for a while</em>, and putting the cap and the
-    /// season through one predicate is what stops them becoming two rules that can disagree —
-    /// which is the shape of D128, D139, D142 and D144, four bugs and one form.
-    /// </para>
-    /// <para>
-    /// <b>⚠️ AND IT STOPS THE SOWING ONLY, NEVER THE REAPING, which is the interesting half.</b>
-    /// A limit is an instruction about how much to keep; leaving a standing harvest to rot
-    /// because the granary is presently full would spend a year of the player's work on a
-    /// number they set for a different reason — and `crops-and-orchards.md §5.1`'s
-    /// use-it-or-lose-it is meant to punish inattention, not obedience. So a capped village
-    /// still brings its crop in, and simply does not commit next year's ground until it wants
-    /// the food. That is D146's *"a capped hut can replant"* one job over: the cap stops the
-    /// work that <em>makes</em> the good, not the work that rescues what is already made.
-    /// </para>
-    /// <para>
-    /// <b>What it reads is what the village HOLDS</b> (D161) — stores plus workplaces — because
-    /// a farm's own buffer is food the village has, and comparing a limit against a total that
-    /// cannot see it is D81's seam for the seventh time.
-    /// </para>
-    /// </remarks>
     /// <summary>
     /// Whether a farm may <b>bring the harvest in</b> — <c>false</c> once the player's food limit
     /// is met.
@@ -15204,48 +15211,49 @@ public sealed partial class SimWorld : IObstacles
     }
 
     /// <summary>
-    /// ⭐ Whether a trade stood down by its first good's met limit is kept working for its second (D708) — the hunter's
-    /// hides: the row's <c>also_limited_by</c> has a limit set and not met, and the first good still has a store with room
-    /// to go to.
+    /// ⭐ Whether a trade whose first good's row is met is kept working for its second (D708, D1004) — the hunter's hides: the
+    /// first row set and met, the row's <c>also_limited_by</c> set and not met, and a store with room for the second good.
     /// </summary>
     /// <remarks>
     /// Joe, 2026-11-07: <i>"if meat limit is met, keep hunters there for leather. when leather and meat limits are met they
-    /// can idle."</i> The room clause is D33's: a hunt for the hide still brings the meat home, and meat with nowhere to go
-    /// is a load that cannot be put down. Read by the hunter's plan and by the quota, so the seat and the walk agree.
+    /// can idle."</i> ⭐ And 2026-11-30 (D1004): <i>"they should still hunt for leather and discard the meat if the leather cap isn't reached"</i> — <b>no cap</b>: D714's
+    /// <i>twice the meat row</i> is gone, because the meat of such a hunt no longer comes home (<see cref="LeaveACarcass"/>),
+    /// so it cannot swell the lodge. The room asked is the hide's, for the same reason. Read by the hunter's plan, the kill
+    /// and the quota, so the seat, the walk and the carcass agree.
     /// </remarks>
     public bool KeptWorkingForItsSecondGood(JobKind kind) =>
         JobsCatalog.LimitedBy(kind) is Goods first
+        && LimitIsMet(first)
         && JobsCatalog.AlsoLimitedBy(kind) is Goods second
         && StockLimits.For(second) is int limit
         && HeldAgainstItsLimit(second) < limit
-        && SomewhereToPut(first)
-        && !PastTheSecondGoodCap(first);
+        && SomewhereToPut(second);
 
     /// <summary>
-    /// ⭐ Whether the first good stands at or past <c>second_good_cap_percent</c> of its limit (D714, Joe: <i>"Cap at 2× meat
-    /// limit"</i>) — then a trade kept working for its second good stands down. A good with no limit has no cap.
+    /// ⭐ The lodge's card (D1004, call 8 — Joe's lodge card never said why the leather stopped): while its first row is met,
+    /// whether its hands hunt on for the hides and leave the meat, or wait with both rows met — null otherwise, and for a
+    /// trade with no second good.
     /// </summary>
-    public bool PastTheSecondGoodCap(Goods first) =>
-        StockLimits.For(first) is int limit
-        && (long)HeldAgainstItsLimit(first) * 100 >= (long)limit * Config.SecondGoodCapPercent;
-
-    /// <summary>
-    /// What a hunter stood down by the cap says (D714), or null when the cap is not why: <i>"the village has 5,021 meat, past
-    /// twice its 2,500 — the hides wait (79 of the 200 leather)"</i>.
-    /// </summary>
-    public string? SecondGoodCapNote(JobKind kind)
+    public string? SecondGoodCardNote(Workplace workplace)
     {
-        if (JobsCatalog.LimitedBy(kind) is not Goods first || JobsCatalog.AlsoLimitedBy(kind) is not Goods second
-            || StockLimits.For(first) is not int firstLimit || StockLimits.For(second) is not int secondLimit
-            || HeldAgainstItsLimit(second) >= secondLimit || !PastTheSecondGoodCap(first))
+        ArgumentNullException.ThrowIfNull(workplace);
+        if (JobsCatalog.LimitedBy(workplace.Kind) is not Goods first || JobsCatalog.AlsoLimitedBy(workplace.Kind) is not Goods second
+            || !LimitIsMet(first) || StockLimits.For(first) is not int firstLimit || StockLimits.For(second) is not int secondLimit)
         {
             return null;
         }
 
-        string share = Config.SecondGoodCapPercent == 200 ? "twice" : $"{Config.SecondGoodCapPercent} % of";
-        return $"the village has {HeldAgainstItsLimit(first).Grouped()} {GoodsCatalog.NameOf(first)}, past {share} its "
-            + $"{firstLimit.Grouped()} — the {GoodsCatalog.NameOf(second)} waits ({HeldAgainstItsLimit(second).Grouped()} of the "
-            + $"{secondLimit.Grouped()} asked for)";
+        string hands = JobsCatalog.PluralOf(workplace.Kind);
+        if (KeptWorkingForItsSecondGood(workplace.Kind))
+        {
+            return $"The village has its {firstLimit.Grouped()} {GoodsCatalog.NameOf(first)} — the {hands} {JobsCatalog.DoingOf(workplace.Kind)} on "
+                + $"for the {secondLimit.Grouped()} {GoodsCatalog.NameOf(second)} it asked for ({HeldAgainstItsLimit(second).Grouped()} held), "
+                + $"and leave the {GoodsCatalog.NameOf(first)} in the woods.";
+        }
+
+        return HeldAgainstItsLimit(second) >= secondLimit
+            ? $"The village has its {GoodsCatalog.NameOf(first)} and its {GoodsCatalog.NameOf(second)} — the {hands} wait."
+            : null;
     }
 
     /// <summary>
@@ -15750,6 +15758,8 @@ public sealed partial class SimWorld : IObstacles
             ["wells"] = All(Wells, w => w.ToSave()),
             ["bridges"] = All(Bridges, b => b.ToSave()),
             ["ground_stacks"] = All(GroundStacks, g => g.ToSave()),
+            ["carcasses"] = Carcasses.Count > 0 ? All(Carcasses, c => c.ToSave()) : null,
+            ["carcasses_left_this_season"] = CarcassesLeftThisSeason > 0 ? CarcassesLeftThisSeason : null,
             ["buildings_waiting"] = All(_waitingOnTheGround, p => new JsonObject
             {
                 ["at"] = SaveWriter.Point(p.Position),
@@ -15934,6 +15944,17 @@ public sealed partial class SimWorld : IObstacles
             GroundStacks.Add(stack);
             _onTheGround[(int)stack.Goods] += stack.Amount;
         }
+
+        // D1004: optional keys — a save from before has no carcass, and a format bump would refuse every save Joe has.
+        if (save.HasValue("carcasses"))
+        {
+            foreach (SaveReader carcass in save.Objects("carcasses"))
+            {
+                Carcasses.Add(Carcass.FromSave(carcass));
+            }
+        }
+
+        CarcassesLeftThisSeason = save.HasValue("carcasses_left_this_season") ? save.Int("carcasses_left_this_season") : 0;
 
         foreach (SaveReader pending in save.Objects("buildings_waiting"))
         {

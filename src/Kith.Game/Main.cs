@@ -570,6 +570,7 @@ public partial class Main : Control
         ProbePanelWidths("at the founding");
         GD.Print(TheCardsHoldTheirShape());
         GD.Print(TheCardKeepsItsHeight());
+        GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
         GD.Print(TheNomadsTickIsTheVillages());
         GD.Print(TheArrivalMomentShowsAtTheSlowDown());
@@ -4161,9 +4162,71 @@ public partial class Main : Control
                 + $"{WhyItIsOnTheGround(world, heap.Goods)}.");
         }
 
+        lines.AddRange(CarcassLines(world, tile));
+
         lines.Add(string.Empty);
         lines.Add($"Tile {tile.X}, {tile.Y}");
         return string.Join("\n", lines);
+    }
+
+    /// <summary>
+    /// ⭐ What a hunt for the hide left on this tile (D1004, `store-limits-by-trade.md §4.2`): the meat, why it lies here, and
+    /// when it is gone — so the waste the meat row makes is a thing the player can click on, not a number going nowhere.
+    /// </summary>
+    private static IEnumerable<string> CarcassLines(SimWorld world, GridPos tile)
+    {
+        int perDay = world.Config.TicksPerDay;
+        foreach (Carcass carcass in world.Carcasses)
+        {
+            if (carcass.Position != tile)
+            {
+                continue;
+            }
+
+            ulong left = carcass.RotsAtTick > world.Tick ? carcass.RotsAtTick - world.Tick : 0UL;
+            int days = (int)((left + (ulong)perDay - 1UL) / (ulong)perDay);
+            yield return $"A carcass, left for its hide — {carcass.Meat.Grouped()} meat the village had no use for; "
+                + $"it rots in {days} {(days == 1 ? "day" : "days")}.";
+        }
+    }
+
+    /// <summary>
+    /// ⭐ D1004 — a probe line, <c>carcass:</c>: a carcass posed on a tile is named on that tile's card with its meat and its
+    /// days, on no other tile's; and the world is put back as it was (the pose leaves no carcass and no count behind).
+    /// </summary>
+    private string ACarcassIsNamedWhereItLies()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        GridPos store = world.StoreBuildings[0].Tile;
+        var tile = new GridPos(store.X + 4, store.Y + 4);
+        int countWas = world.CarcassesLeftThisSeason;
+        world.LeaveACarcass(tile, 812);
+        try
+        {
+            string here = DescribeWhatIsAt(world, tile);
+            string beside = DescribeWhatIsAt(world, new GridPos(tile.X + 1, tile.Y));
+            int days = world.Config.CarcassRotDays;
+            if (!here.Contains("A carcass, left for its hide", StringComparison.Ordinal) || !here.Contains("812 meat", StringComparison.Ordinal)
+                || !here.Contains($"rots in {days} days", StringComparison.Ordinal))
+            {
+                faults.Add($"its tile's card reads \"{here.Replace('\n', ' ')}\"");
+            }
+
+            if (beside.Contains("carcass", StringComparison.OrdinalIgnoreCase))
+            {
+                faults.Add("the next tile's card names it too");
+            }
+        }
+        finally
+        {
+            world.Carcasses.Clear();
+            world.CarcassesLeftThisSeason = countWas;
+        }
+
+        return faults.Count == 0
+            ? $"[widths] carcass: ✅ a carcass is named on its own tile's card — its meat, and that it rots in {world.Config.CarcassRotDays} days — and on no other"
+            : $"[widths] carcass: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>"1st", "2nd", "3rd", "4th" — for a queue position a player reads aloud.</summary>

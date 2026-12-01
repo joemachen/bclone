@@ -268,10 +268,8 @@ public sealed class LodgeCarriersTests
         SimWorld world = loop.World;
         SimConfig config = world.Config;
 
-        // D714: met, but under twice the row — the limit set to what the village holds, so the cap does not bind.
         Assert.True(world.SetStockLimit(Goods.Meat, world.HeldAgainstItsLimit(Goods.Meat)).Allowed);
         Assert.True(world.LimitIsMet(Goods.Meat));
-        Assert.False(world.PastTheSecondGoodCap(Goods.Meat), "the premise: under twice the meat row");
         Assert.False(world.BufferIsSwollen(lodge), "the premise: not swollen, so D683's carriers do not keep the seats");
         Assert.True(world.KeptWorkingForItsSecondGood(JobKind.Hunter));
 
@@ -285,11 +283,19 @@ public sealed class LodgeCarriersTests
         Assert.Equal(lodge.Places, lodge.WorkerIds.Count);
 
         int leatherBefore = world.HeldAgainstItsLimit(Goods.Leather);
+        int meatBefore = world.HeldAgainstItsLimit(Goods.Meat);
+        int lodgeMeatBefore = lodge.Store[Goods.Meat];
         int hunted = 0;
+        int carcasses = 0;
+        int roseWhileMet = 0;
         string? said = null;
         for (int tick = 0; tick < config.TicksPerSeason; tick++)
         {
+            bool met = world.LimitIsMet(Goods.Meat);
+            int had = world.FoodEverProducedOf(Goods.Meat);
             loop.StepOnce();
+            roseWhileMet += met && world.FoodEverProducedOf(Goods.Meat) > had ? 1 : 0;
+            carcasses = Math.Max(carcasses, world.Carcasses.Count);
             foreach (int id in lodge.WorkerIds)
             {
                 Villager hunter = world.FindVillager(id)!;
@@ -302,46 +308,55 @@ public sealed class LodgeCarriersTests
         }
 
         int leatherAfter = world.HeldAgainstItsLimit(Goods.Leather);
-        _output.WriteLine($"{hunted} hunter-ticks hunting in a season; leather {leatherBefore} → {leatherAfter}; said: {said}");
+        int meatAfter = world.HeldAgainstItsLimit(Goods.Meat);
+        _output.WriteLine($"{hunted} hunter-ticks hunting in a season; leather {leatherBefore} → {leatherAfter}; meat {meatBefore} → {meatAfter}; "
+            + $"the lodge's meat {lodgeMeatBefore} → {lodge.Store[Goods.Meat]}; at most {carcasses} carcasses at once; said: {said}");
         Assert.True(hunted > 0, "nobody hunted under a met meat row with leather short");
         Assert.True(leatherAfter > leatherBefore, "no hide came home");
         Assert.Contains("but only", said);
         Assert.Contains("leather it asked for", said);
+
+        // ⭐ D1004: the meat of those hunts stayed in the woods. The village eats under its row and the hunters then hunt for
+        // meat again, as they should (one kill is ~900, so the count can end higher) — but no tick that began with the meat row
+        // met produced any meat (`FoodEverProducedOf` — the count held is not the measure: an armful in transit drops out of it
+        // for a tick and comes back).
+        Assert.True(carcasses > 0, "no carcass was left in the woods");
+        Assert.Equal(0, roseWhileMet);
+        _ = lodgeMeatBefore;
+        _ = meatAfter;
     }
 
     /// <summary>
-    /// ⭐ D714, Joe: <i>"Cap at 2× meat limit."</i> His Elderwood ran the meat to twice its 2,500 with hunters out for hides
-    /// (~69 meat a hide). With leather short but the village holding twice its meat row, nobody is kept for the hides,
-    /// nobody hunts in a season, and the hunter's sentence names the cap.
+    /// ⭐ D1004, Joe: <i>"they should still hunt for leather and discard the meat if the leather cap isn't reached"</i> — D714's
+    /// cap at twice the meat row is gone. With the village holding three times its meat row and leather short, every seat is
+    /// kept, the hunters hunt for the hides, and the meat is left in the woods; the meat held does not rise.
     /// </summary>
     [Fact]
-    public void PastTwiceTheMeatRowTheHidesWait()
+    public void FarPastTheMeatRowTheHidesAreStillHunted()
     {
         (SimLoop loop, Workplace lodge) = ALodgeUnderAMetLimit(meat: 1_000, limit: 500, huntersTyped: null, leatherMet: false);
         SimWorld world = loop.World;
         int held = world.HeldAgainstItsLimit(Goods.Meat);
-        // ⚠️ A THIRD, NOT A HALF (D779) — measured. At a half the pose sat exactly on the cap, and a season's eating takes the
-        // village below twice its row: with the river trips at a jar of 40 the meat read 1,327 against a cap of 1,398 on tick 49, and the
-        // hunter went out for the hides, which is D714's rule doing as it says. A third leaves the season's eating room.
         Assert.True(world.SetStockLimit(Goods.Meat, held / 3).Allowed);
-        Assert.True(world.PastTheSecondGoodCap(Goods.Meat), $"the premise: {held} meat is past twice a row of {held / 3}");
         Assert.False(world.LimitIsMet(Goods.Leather), "the premise: leather is short");
         Assert.False(world.BufferIsSwollen(lodge), "the premise: not swollen, so D683's carriers do not keep the seats");
 
-        Assert.False(world.KeptWorkingForItsSecondGood(JobKind.Hunter));
-        Assert.Equal(0, LabourQuota.For(world).For(JobKind.Hunter));
-        Assert.Equal(0, LabourQuota.For(world).Needed(JobKind.Hunter));
+        Assert.True(world.KeptWorkingForItsSecondGood(JobKind.Hunter), $"{held} meat against a row of {held / 3} stood the hide hunt down");
+        Assert.Equal(lodge.Places, LabourQuota.For(world).For(JobKind.Hunter));
+        SeatThem(world);
 
-        string? note = world.SecondGoodCapNote(JobKind.Hunter);
-        _output.WriteLine(note ?? "(null)");
-        Assert.NotNull(note);
-        Assert.Contains("past twice its", note);
-        Assert.Contains("the leather waits", note);
-
+        int meatBefore = world.HeldAgainstItsLimit(Goods.Meat);
         int hunted = 0;
+        int left = 0;
+        int roseWhileMet = 0;
         for (int tick = 0; tick < world.Config.TicksPerSeason; tick++)
         {
+            int had = world.Carcasses.Count;
+            bool met = world.LimitIsMet(Goods.Meat);
+            int meatHad = world.FoodEverProducedOf(Goods.Meat);
             loop.StepOnce();
+            roseWhileMet += met && world.FoodEverProducedOf(Goods.Meat) > meatHad ? 1 : 0;
+            left += Math.Max(0, world.Carcasses.Count - had);
             foreach (Villager villager in world.Villagers)
             {
                 if (villager.Alive && villager.State is VillagerState.Hunting or VillagerState.TravelingToGame)
@@ -351,11 +366,97 @@ public sealed class LodgeCarriersTests
             }
         }
 
-        Assert.Equal(0, hunted);
+        _output.WriteLine($"{hunted} hunter-ticks hunting; {left} carcasses left; meat {meatBefore} → {world.HeldAgainstItsLimit(Goods.Meat)}");
+        Assert.True(hunted > 0, "nobody hunted for the hides past twice the meat row");
+        Assert.True(left > 0, "no carcass was left");
+        Assert.Equal(0, roseWhileMet);
+    }
 
-        // Under the cap the D708 rule holds again, and the sentence says nothing about the cap.
-        Assert.True(world.SetStockLimit(Goods.Meat, world.HeldAgainstItsLimit(Goods.Meat)).Allowed);
-        Assert.Null(world.SecondGoodCapNote(JobKind.Hunter));
+    /// <summary>
+    /// ⭐ D1004: the hide hunt — and the carcass it leaves — is only for a village that has its meat. With the meat row set
+    /// above what it holds and leather short, nobody is kept for the hides alone: a hunt then is a hunt for meat, and its meat
+    /// comes home. (The red-check found nothing asking this; a mutant that dropped the clause scored zero.)
+    /// </summary>
+    [Fact]
+    public void UnderItsMeatRowAHuntIsForTheMeatNotTheHide()
+    {
+        (SimLoop loop, Workplace lodge) = ALodgeUnderAMetLimit(meat: 1_000, limit: 500, huntersTyped: null, leatherMet: false);
+        SimWorld world = loop.World;
+        Assert.True(world.SetStockLimit(Goods.Meat, world.HeldAgainstItsLimit(Goods.Meat) + 5_000).Allowed);
+        Assert.False(world.LimitIsMet(Goods.Meat), "the premise: the village wants meat");
+        Assert.False(world.LimitIsMet(Goods.Leather), "the premise: leather is short");
+        Assert.False(world.KeptWorkingForItsSecondGood(JobKind.Hunter), "kept for the hides while the village still wants meat");
+        Assert.Null(world.SecondGoodCardNote(lodge));
+        _ = loop;
+    }
+
+    /// <summary>
+    /// D1004, call 2: a hide hunt needs a number to hunt to — with no leather row the hunters stop at the meat row.
+    /// </summary>
+    [Fact]
+    public void WithNoLeatherRowTheHuntersStopAtTheMeatRow()
+    {
+        (SimLoop loop, Workplace lodge) = ALodgeUnderAMetLimit(meat: 1_000, limit: 500, huntersTyped: null, leatherMet: false);
+        SimWorld world = loop.World;
+        Assert.True(world.SetStockLimit(Goods.Leather, null).Allowed);
+        Assert.Null(world.StockLimits.For(Goods.Leather));
+        Assert.False(world.KeptWorkingForItsSecondGood(JobKind.Hunter));
+        Assert.Equal(0, LabourQuota.For(world).For(JobKind.Hunter));
+        Assert.Null(world.SecondGoodCardNote(lodge));
+        _ = loop;
+    }
+
+    /// <summary>
+    /// ⭐ D1004, §4.2: a carcass is not the village's — not counted against the meat row, not fetched by anyone — and it is
+    /// gone at its tick; the log says once, at the season's turn, how many the hunters left.
+    /// </summary>
+    [Fact]
+    public void ACarcassIsNeitherCountedNorFetchedAndRotsAtItsTick()
+    {
+        (SimLoop loop, Workplace lodge) = ALodgeUnderAMetLimit(meat: 1_000, limit: 500, huntersTyped: null, leatherMet: true);
+        SimWorld world = loop.World;
+        int heldBefore = world.HeldAgainstItsLimit(Goods.Meat);
+        GridPos where = new(lodge.Tile.X + 3, lodge.Tile.Y + 3);
+        world.LeaveACarcass(where, 900);
+        Carcass carcass = Assert.Single(world.Carcasses);
+        Assert.Equal((ulong)world.Config.CarcassRotDays * (ulong)world.Config.TicksPerDay, carcass.RotsAtTick - world.Tick);
+        Assert.Equal(heldBefore, world.HeldAgainstItsLimit(Goods.Meat));
+        Assert.Equal(1, world.CarcassesLeftThisSeason);
+
+        bool said = false;
+        while (world.Tick < carcass.RotsAtTick || !said)
+        {
+            loop.StepOnce();
+            said |= world.CarcassesLeftThisSeason == 0;
+            if (world.Tick < carcass.RotsAtTick)
+            {
+                Assert.Single(world.Carcasses);
+                Assert.Equal(900, world.Carcasses[0].Meat);
+            }
+        }
+
+        Assert.Empty(world.Carcasses);
+    }
+
+    /// <summary>D1004, call 8: the lodge's card says the hunters hunt on for the hides and leave the meat, or wait with both met.</summary>
+    [Fact]
+    public void TheLodgeSaysWhyTheHidesAreHuntedOrNot()
+    {
+        (SimLoop loop, Workplace lodge) = ALodgeUnderAMetLimit(meat: 1_000, limit: 500, huntersTyped: null, leatherMet: false);
+        SimWorld world = loop.World;
+        string? hunting = world.SecondGoodCardNote(lodge);
+        _output.WriteLine(hunting ?? "(null)");
+        Assert.NotNull(hunting);
+        Assert.Contains("hunt", hunting);
+        Assert.Contains("leave the meat in the woods", hunting);
+
+        Assert.True(world.SetStockLimit(Goods.Leather, world.HeldAgainstItsLimit(Goods.Leather)).Allowed);
+        string? waiting = world.SecondGoodCardNote(lodge);
+        _output.WriteLine(waiting ?? "(null)");
+        Assert.Equal("The village has its meat and its leather — the hunters wait.", waiting);
+
+        Assert.True(world.SetStockLimit(Goods.Meat, world.HeldAgainstItsLimit(Goods.Meat) + 5_000).Allowed);
+        Assert.Null(world.SecondGoodCardNote(lodge));
     }
 
     /// <summary>

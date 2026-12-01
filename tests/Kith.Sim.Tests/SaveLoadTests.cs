@@ -327,7 +327,7 @@ public sealed class SaveLoadTests : IDisposable
             "FoodEverProduced", "FoodEverBroughtIn", "_foodEverProducedOf", "FoodEverEaten", "AFreeLibraryIsOwed", "AFreeSmithyIsOwed", "GreatLibraryLearned", "AFreeGreatLibraryIsOwed",
             "AFirstPathHasWorn", "ATownHallIsOwed", "SaidTheFoundersAreGone", "KnowledgeStates", "LastKnowerIds",
             "Villagers", "Households", "TravelCost", "Map", "Zones", "Paths", "StockLimits", "JobLimits",
-            "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "_waitingOnTheGround",
+            "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "Carcasses", "CarcassesLeftThisSeason", "_waitingOnTheGround",
             "ShownTheTechTree", "_saidThereIsNowhereFor", "_saidKnowledgeIsAtRisk", "_saidSiteIsWaiting",
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
@@ -501,6 +501,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Stockpile), Kept.Saved, new[] { "_held", "_produced", "Capacity" }),
         (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster" }), // beside_a_master written only when set (W5, D922)
         (typeof(GroundStack), Kept.Saved, new[] { "Position", "Goods", "Amount" }),
+        (typeof(Carcass), Kept.Saved, new[] { "Position", "Meat", "RotsAtTick" }),
         (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks" }),
         (typeof(Well), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "Draws", "RaisedAtTick", "RepairedAtTick", "Closed" }),
         (typeof(Bridge), Kept.Saved, new[] { "Near", "Far", "Kind", "Name", "RaisedAtTick", "RepairedAtTick", "Crossings", "CrossingsThisYear", "Closed", "KeptOpenBecause" }),
@@ -598,6 +599,33 @@ public sealed class SaveLoadTests : IDisposable
         Assert.Null(opened.Refusal);
         Assert.NotNull(opened.Loop);
         Assert.Equal(300UL, opened.Header!.Tick);
+    }
+
+    /// <summary>
+    /// ⭐ D1004: a carcass and the season's count ride in the save as optional keys — a village with one hashes the same when
+    /// loaded, and a save written without them (every save before D1004) opens with none, so no save Joe has is refused.
+    /// </summary>
+    [Fact]
+    public void ACarcassComesBackAsItWentAndAnOlderSaveHasNone()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(VillageFixtures.Village);
+        loop.Step(10);
+        loop.World.LeaveACarcass(new GridPos(3, 4), 900);
+        SimLoop loaded = Reload(loop);
+        Carcass carcass = Assert.Single(loaded.World.Carcasses);
+        Assert.Equal(new GridPos(3, 4), carcass.Position);
+        Assert.Equal(900, carcass.Meat);
+        Assert.Equal(loop.World.Carcasses[0].RotsAtTick, carcass.RotsAtTick);
+        Assert.Equal(1, loaded.World.CarcassesLeftThisSeason);
+        Assert.Equal(StateHash.Compute(loop.World), StateHash.Compute(loaded.World));
+
+        // An older save: the same village's document with neither key at all.
+        JsonObject document = SaveGame.Capture(loop, "test", "2026-11-30 12:00", "test");
+        JsonObject village = document["world"]!.AsObject();
+        Assert.True(village.Remove("carcasses") && village.Remove("carcasses_left_this_season"));
+        SimLoop older = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), loop.World.Config);
+        Assert.Empty(older.World.Carcasses);
+        Assert.Equal(0, older.World.CarcassesLeftThisSeason);
     }
 
     /// <summary>
