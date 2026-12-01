@@ -3624,8 +3624,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             string hides = world.StockLimits.For(Goods.Leather) is int leather && world.HeldAgainstItsLimit(Goods.Leather) >= leather
                 ? $", and its {leather.Grouped()} leather"
                 : string.Empty;
-            villager.WorkNote = world.SecondGoodCapNote(JobKind.Hunter)
-                ?? (world.WhyTheVillageWantsNoMoreOf(Goods.Meat) is string enough ? enough + hides : string.Empty);
+            villager.WorkNote = world.WhyTheVillageWantsNoMoreOf(Goods.Meat) is string enough ? enough + hides : string.Empty;
         }
 
         bool canFish = villager.CanWork && job?.Kind == JobKind.Fisher;
@@ -7418,9 +7417,11 @@ public sealed partial class BehaviorSystem : ISimSystem
         var tile = new GridPos(villager.ErrandX, villager.ErrandY);
         Terrain here = world.Map.TerrainAt(tile);
 
+        // ⭐ And the reap re-asks the row (D1004, `store-limits-by-trade.md §5`): a farmer who set out before the village
+        // had its grain turns back with nothing, as a quarrier does at a met stone row.
         bool stillTheWork = work == VillagerState.Sowing
             ? SimWorld.IsSowable(here) && SeasonRules.IsSowing(world.Clock.Season)
-            : here == Terrain.Ripe && world.MayReapToday();
+            : here == Terrain.Ripe && world.MayReapToday() && world.MayReap(world.Crops.GoodOf(world.Map.CropAt(tile)));
 
         if (!stillTheWork)
         {
@@ -7765,8 +7766,21 @@ public sealed partial class BehaviorSystem : ISimSystem
                 // pass a store, as it always did.
                 villager.Carried.Receive(Goods.Leather, hide);
                 world.HeldLeather(hide);
-                villager.Carried.Receive(Goods.Meat, meat);
-                world.RecordFoodProduced(Goods.Meat, meat);
+
+                // ⭐ A HUNT FOR THE HIDE LEAVES THE MEAT WHERE IT FELL (D1004; Joe: *"they should still hunt for leather and
+                // discard the meat if the leather cap isn't reached"*). The meat row is met and the leather row is not — the
+                // hide comes home, the meat lies in the woods as a carcass and rots, seen, never counted and never fetched.
+                if (world.KeptWorkingForItsSecondGood(JobKind.Hunter))
+                {
+                    world.LeaveACarcass(villager.Tile, meat);
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Took {hide} leather in the woods and left {meat} meat where it fell — the village has its meat. {world.Clock}.");
+                }
+                else
+                {
+                    villager.Carried.Receive(Goods.Meat, meat);
+                    world.RecordFoodProduced(Goods.Meat, meat);
+                }
 
                 if (lodge is null)
                 {

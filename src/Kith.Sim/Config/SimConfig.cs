@@ -826,16 +826,12 @@ public sealed record SimConfig
     public int LeatherYield { get; init; } = 10;
 
     /// <summary>
-    /// The share of its first good's limit at which a trade kept working for its second good stops (D714) — the hunter out
-    /// for hides (D708) stands down once the village holds this much of its meat limit. 200: Joe's <i>"Cap at 2× meat limit"</i>.
+    /// How many days a hunt for the hide's meat lies in the woods before it is gone (D1004, Joe's call (b): 10, <i>"Both as
+    /// recommended"</i>) — long enough to be seen at the village's pace, short enough not to litter the woods. At least 1.
+    /// D714's <c>second_good_cap_percent</c> went with this: no meat of such a hunt comes home to be capped.
     /// </summary>
-    /// <remarks>
-    /// A hunt brings about 69 meat for each hide (his Elderwood: 46,020 meat, 667 leather), so a leather row under its limit
-    /// drove the meat to twice its row and kept the lodge swollen. Validated at load: at least 100 — below that the cap
-    /// would bind before the first limit does, and D708 would never fire.
-    /// </remarks>
-    [JsonPropertyName("second_good_cap_percent")]
-    public int SecondGoodCapPercent { get; init; } = 200;
+    [JsonPropertyName("carcass_rot_days")]
+    public int CarcassRotDays { get; init; } = 10;
 
     /// <summary>What a forester's hut costs to raise.</summary>
     [JsonPropertyName("forester_hut_logs")]
@@ -7401,9 +7397,9 @@ public sealed record SimConfig
             throw new SimConfigException($"cart_off_path_slow_percent must be at least 100 (got {CartOffPathSlowPercent}); 100 is a cart no slower on grass.");
         }
 
-        if (SecondGoodCapPercent < 100)
+        if (CarcassRotDays < 1)
         {
-            throw new SimConfigException($"second_good_cap_percent must be at least 100 (got {SecondGoodCapPercent}); below that a trade could never be kept working for its second good.");
+            throw new SimConfigException($"carcass_rot_days must be at least 1 (got {CarcassRotDays}); a carcass that rots as it falls is meat that vanished.");
         }
 
         if (RestockShortArmfulsWithCart < 1)

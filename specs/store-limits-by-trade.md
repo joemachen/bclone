@@ -1,7 +1,8 @@
 # Spec: The store limits, trade by trade
 
-> **Status: ✍️ SPECCED (D1003, 2026-11-30) ON `slice/store-limits`; NOTHING BUILT. ⏸️ TWO CALLS JOE'S (§9) — THE FARM'S
-> MEMORY UNDER A HELD CROP, AND HOW LONG A CARCASS LIES.** His rule (D999) and his eight calls (D1000, *"all as
+> **Status: ✍️ SPECCED (D1003, 2026-11-30) ON `slice/store-limits`; ✅ JOE'S TWO CALLS AS RECOMMENDED (D1004, *"Both as
+> recommended"*); ✅ BUILT (D1004), red-checked; ⏸️ UNPLAYED — HIS PLAY, THEN THE MERGE AT HIS WORD.** *(Read "NOTHING BUILT. ⏸️
+> TWO CALLS JOE'S" until D1004.)* His rule (D999) and his eight calls (D1000, *"all as
 > recommended"*) are §1 and §3. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 
 ## 0. Joe's words
@@ -74,8 +75,10 @@ behaviour, and this slice changes the farm only where §5 says.
 - **Seen:** drawn on the map as a small dark mark where it lies (a stand-in; 🎨 the art lane's to paint), and named on the
   tile's card — *"a carcass, left for its hide — rots in N days"*. The village log says it once a season, not per kill:
   *"The hunters left 4 carcasses in the woods this summer — the village had its meat, and wanted the hides."*
-- **Saved** (format 13 → 14; an older save reads with none) and **hashed only when there is one** (`DestroyTiles`' shape), so a
-  world with no carcass hashes as before and no golden moves (§7).
+- **Saved as two optional keys** (`carcasses`, `carcasses_left_this_season`) — ⛔ *not* a format bump, which the draft said: a
+  bump refuses every save of another format (D507), Joe's Ashbourne included; an older save reads with none (D1004). **Hashed
+  only when there is one** (`DestroyTiles`' shape, behind its own tag), so a world with no carcass hashes as before and no golden
+  moves (§7).
 
 ### 4.3 The card (call 8)
 
@@ -116,13 +119,13 @@ on its tile and named on the tile's card; the lodge card's hide sentence is pose
 
 ## 9. ⏸️ Joe's calls
 
-**(a) A crop held back by his row, and the farm's memory.** A farm learns each autumn how much it can bring in
+**(a) A crop held back by his row, and the farm's memory.** ✅ *As recommended (D1004).* A farm learns each autumn how much it can bring in
 (`LearnFromTheAutumn`): a crop it did not reap counts against it, and the farm sows less next year. Today **a crop held
 back by the row counts the same as one the hands could not reach**, so a full granary teaches the farm to sow less —
 which reads as the farmer stopping sowing at the limit, the thing Joe's rule says he must not do.
 *Recommended:* a crop held back by the row does not count against the farm's memory — it sows the same next spring.
 
-**(b) How long a carcass lies.** *Recommended:* **10 days** (`carcass_rot_days` in `data/sim.config.json`) — long enough to
+**(b) How long a carcass lies.** ✅ *As recommended (D1004).* *Recommended:* **10 days** (`carcass_rot_days` in `data/sim.config.json`) — long enough to
 be seen at the village's pace, short enough not to litter the woods.
 
 ## 10. Definition of done

@@ -652,11 +652,11 @@ public readonly record struct LabourQuota
         // Zeroing it would be the gate arguing with its own purpose.
         //
         // ⚠️ NOR IS IT ZEROED BY A MET FOOD LIMIT, and that is not an oversight either — the cap
-        // is folded in one level down, by `SimWorld.MaySow`, which stops the SOWING and leaves
-        // the REAPING alone. A capped village still brings its harvest in and simply does not
-        // commit next year's ground; leaving a standing crop to rot on a number the player set
-        // for another reason would spend a year of their work to obey them. (D146's *"a capped
-        // hut can replant"* one job over.)
+        // is folded in one level down, by `SimWorld.MayReap`, which holds the REAPING and leaves
+        // the SOWING alone (Joe, 2026-09-05: *"farmers should plant in spring whether or not the
+        // food limit is met — they just shouldn't gather it"*; again D999). ⛔ This comment named
+        // `MaySow`, the rule before his, for months after it went — and D999 read it and told him
+        // the reverse of the code (D1003).
         //
         // Bounded by what the year has work for, which is what makes it safe to place this
         // high: `FarmerSeatsWithGroundToWork` is zero when nothing is sown and nothing is
@@ -1084,10 +1084,11 @@ public readonly record struct LabourQuota
         JobKind.Forester => world.LimitIsMet(Goods.Logs)
             && world.ForesterSeatsWithGroundToPlant() == 0,
 
-        // ⭐ AND A FARMER ONLY WHEN THERE IS NOTHING LEFT TO BRING IN. Exactly the forester's
-        // shape: a met food limit stops the sowing (`SimWorld.MaySow`), and a farm with a crop
-        // still standing has work a cap has no business cancelling — so a professions number
-        // the player typed must not be overruled while it does.
+        // ⭐ AND A FARMER ONLY WHEN THERE IS NOTHING LEFT TO DO. The forester's shape: a met row
+        // holds the reaping (`SimWorld.MayReap`) and never the sowing, so a farm with ground to sow
+        // has work a cap has no business cancelling — and a professions number the player typed
+        // must not be overruled while it does. (This said `MaySow` stopped the sowing — the rule
+        // before Joe's of 2026-09-05; corrected at D1003.)
         // ⭐ Since W7 the limit is each farm's own crop's (`barley.md §4.1`) — the smith's shape below.
         JobKind.Farmer => EveryFarmIsAtItsLimit(world)
             && world.FarmerSeatsWithGroundToWork() == 0,

@@ -1743,10 +1743,16 @@ public partial class Main
             // *Working — 2,184 waiting* with nobody seated, because `IdleNote` is silent for an empty
             // building the village has no use for (D147) and the fallback said *Working*. The sim's
             // sentences, both — `SwollenBufferNote` names the met limit that has the hunters carrying.
-            string? why = world.IdleNote(place) ?? world.NobodyPostedNote(place);
-            bool swollen = why is null && world.BufferIsSwollen(place);
+            // ⭐ AND THE HIDES (D1004, call 8 — Joe's lodge card said *carrying it in rather than hunting* and never why the
+            // leather had stopped): under a met meat row the card says whether its hunters hunt on for the hides and leave the
+            // meat, or wait with both rows met — ahead of the swollen buffer's sentence, which names only the meat.
+            string? nobody = world.NobodyPostedNote(place);
+            string? hides = nobody is null ? world.SecondGoodCardNote(place) : null;
+            bool forTheHides = hides is not null && world.KeptWorkingForItsSecondGood(place.Kind);
+            string? why = forTheHides ? null : hides ?? world.IdleNote(place) ?? nobody;
+            bool swollen = why is null && !forTheHides && world.BufferIsSwollen(place);
             Status(card, working: why is null && !swollen,
-                why ?? (swollen
+                forTheHides ? hides! : why ?? (swollen
                     ? world.SwollenBufferNote(place)
                     : $"Working — {place.WorkerIds.Count} of {place.Places} at it."));
 
