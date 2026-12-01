@@ -1,7 +1,7 @@
 # Spec: The store limits, trade by trade
 
 > **Status: ✍️ SPECCED (D1003, 2026-11-30) ON `slice/store-limits`; ✅ JOE'S TWO CALLS AS RECOMMENDED (D1004, *"Both as
-> recommended"*); ✅ BUILT (D1004), red-checked; ⏸️ UNPLAYED — HIS PLAY, THEN THE MERGE AT HIS WORD.** *(Read "NOTHING BUILT. ⏸️
+> recommended"*); ✅ BUILT (D1004), red-checked; ✅ PLAYED, APPROVED AND MERGED INTO `main` AT HIS WORD (D1005, `a6f8ddc1`).** *(Read "⏸️ UNPLAYED" until D1005.)* *(Read "NOTHING BUILT. ⏸️
 > TWO CALLS JOE'S" until D1004.)* His rule (D999) and his eight calls (D1000, *"all as
 > recommended"*) are §1 and §3. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 
