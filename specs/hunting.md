@@ -249,7 +249,7 @@ while the tailor waited for hides.
   `WithTheMeatAndTheLeatherBothMetTheHuntersIdle`. §6a's five poses now set the leather row met, so they still pose *"nothing but the
   carrying is wanted"*. **4 mutants, 8 reds, no zero:** the plan's switch off (1), the leather limit ignored (5), the seats back to
   §6a's (1), the capped arm without the clause (1).
-- ⭐ **THE CAP (D714, Joe 2026-11-07: *"Cap at 2× meat limit"*).** His Elderwood brought 46,020 meat with 667 hides (~69 meat a hide), so
+- ⛔ **(Gone at D1004 — Joe: *"they should still hunt for leather and discard the meat if the leather cap isn't reached"*; the meat of a hide hunt is left in the woods as a carcass, so it cannot swell the lodge and needs no cap — `store-limits-by-trade.md §4`.)** ~~⭐ **THE CAP (D714, Joe 2026-11-07: *"Cap at 2× meat limit"*).**~~ His Elderwood brought 46,020 meat with 667 hides (~69 meat a hide), so
   with leather short the hunters ran the meat to twice its 2,500 and kept the lodge swollen. `KeptWorkingForItsSecondGood` now also
   asks `!PastTheSecondGoodCap(first)`: the first good under `second_good_cap_percent` (200) of its limit. Past it the hunters stand
   down and say so: *"the village has 5,021 meat, past twice its 2,500 — the leather waits (79 of the 200 asked for)"*

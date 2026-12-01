@@ -9046,6 +9046,8 @@ public partial class VillageMap : Control
             return;
         }
 
+        DrawCarcasses();
+
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
         {
@@ -9059,6 +9061,26 @@ public partial class VillageMap : Control
             DrawRect(box, HeapEdge, filled: false, width: 2f);
         }
     }
+
+    /// <summary>
+    /// ⭐ What a hunt for the hide left in the woods (D1004, `store-limits-by-trade.md §4.2`): a dark mark in its tile's corner,
+    /// drawn with the heaps — over the painted canopy, because the waste is the point and the woods would hide it. A stand-in
+    /// until the art lane paints one.
+    /// </summary>
+    private void DrawCarcasses()
+    {
+        foreach (Carcass carcass in _world!.Carcasses)
+        {
+            Rect2 tile = TileRect(carcass.Position);
+            Vector2 at = tile.Position + (tile.Size * new Vector2(0.7f, 0.72f));
+            float r = tile.Size.X * 0.16f;
+            DrawCircle(at, r, CarcassFill);
+            DrawArc(at, r, 0f, Mathf.Tau, 16, HeapEdge, 1.5f);
+        }
+    }
+
+    /// <summary>The carcass's stand-in colour — old blood, not a good's colour (D1004).</summary>
+    internal static readonly Color CarcassFill = new("#5a2a22");
 
     private readonly Dictionary<GridPos, int> _heapsOnTile = new();
 

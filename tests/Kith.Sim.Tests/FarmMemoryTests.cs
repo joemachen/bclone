@@ -717,4 +717,40 @@ public sealed class FarmMemoryTests
             }
         }
     }
+
+    /// <summary>
+    /// ⭐ D1004, Joe's call (a): a crop the player's row held on the stalk teaches the farm nothing. The probe year's crop is
+    /// held back by a met row instead of by missing hands — and at the winter's lesson the farm keeps what it tried, neither
+    /// stepping back nor marking the probe failed, so a full granary never teaches it to sow less.
+    /// </summary>
+    [Fact]
+    public void ACropHeldBackByItsRowNeverStepsTheFarmBack()
+    {
+        (SimLoop loop, Workplace farm, int walk, int probedAt) = TheFirstFarmThatProbes();
+        SimWorld world = loop.World;
+        _output.WriteLine($"{walk} ticks out: the farm probed in year {probedAt}, trying {farm.FieldTilesLearned} a hand");
+
+        FarmFixtures.StepToTheStartOf(loop, Season.Fall);
+        Assert.True(world.StandingCropSixteenths(farm) > 0, "the probe year sowed nothing");
+        Assert.True(world.SetStockLimit(world.GoodGrownAt(farm), 0).Allowed);
+
+        while (world.Clock.Season != Season.Winter)
+        {
+            loop.StepOnce();
+        }
+
+        int knew = farm.FieldTilesLearned;
+        Assert.True(world.StandingCropSixteenths(farm) > 0, "the held autumn brought the crop in anyway");
+        Assert.NotNull(world.GrainHeldBackAt(farm));
+        loop.StepOnce();
+        while (world.CropStandsUntilDay > 0)
+        {
+            loop.StepOnce();
+        }
+
+        _output.WriteLine($"held back by its row: knew {knew}, now {farm.FieldTilesLearned}, failed {farm.FieldProbeFailed}");
+        Assert.Equal(knew, farm.FieldTilesLearned);
+        Assert.False(farm.FieldProbeFailed);
+        Assert.False(farm.FieldProbedThisYear);
+    }
 }
