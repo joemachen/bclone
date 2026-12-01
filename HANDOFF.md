@@ -11335,7 +11335,7 @@ recorded (`specs/grass-look.md`, D632–D633); the game's ground is flat parchme
 >   herbalist keeps up". Any rule about *being reached in time* — a healer, a fire, a rescue — is measured with
 >   `TravelCost.TicksBetween` from where the building would stand, never assumed, and the danger is timed to what a walk can reach.
 
-- ⏸️ **JOE'S PLAY NOTES OF 2026-11-30 — 🔨 being built on `slice/hud-play-notes` (D998, cut from `main` at `650a4ddc`)**: Menu on
+- ⏸️ **JOE'S PLAY NOTES OF 2026-11-30 — ✅ ⭐ MERGED INTO `main` AT HIS WORD (D1001, *"Merge"*, `1b8ade8b`), NOT PUSHED; `slice/hud-play-notes` DELETED.** *(Read "🔨 being built on `slice/hud-play-notes`" until D1001.)* **Built on `slice/hud-play-notes` (D998, cut from `main` at `650a4ddc`)**: Menu on
   the tool bar and the windows' words its flyout, Paint land in Homes, the strip and a card held at their tallest
   (`hud.md §17`) — built, ✅ played (D1000, *"everything else looks good"*; Menu's grip gone, Take back removed), the merge at
   his word. **And three questions from the same note, his to call:**
