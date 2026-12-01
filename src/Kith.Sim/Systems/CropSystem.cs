@@ -58,6 +58,7 @@ public sealed class CropSystem : ISimSystem
                 world.CropStandsUntilDay = 0;
                 TakeTheAutumnsLesson(world);
                 Rot(world, current);
+                world.AtTheFrost();
             }
 
             return;
@@ -69,11 +70,19 @@ public sealed class CropSystem : ISimSystem
             world.CropStandsUntilDay = 0;
             TakeTheAutumnsLesson(world);
             Rot(world, current);
+            world.AtTheFrost();
         }
 
-        if (current.Season == Season.Fall)
+        if (current.Season == Season.Spring)
         {
-            Ripen(world, current);
+            // ⭐ W8 (`drought.md §5.4`): a dry year is told at Spring's first day, if no graduate told it in the winter.
+            world.AtTheThaw();
+        }
+        else if (current.Season == Season.Fall)
+        {
+            // ⭐ W8 (`drought.md §5.1–§5.2`): the ripening counts toward drought's gate, and in a dry year the tiles out of reach
+            // of water wither — after the ripening, before the farms record what they committed.
+            world.AtTheRipening(Ripen(world, current));
             RecordWhatEachFarmCommitted(world);
         }
         else if (current.Season == Season.Winter)
@@ -99,6 +108,7 @@ public sealed class CropSystem : ISimSystem
 
             TakeTheAutumnsLesson(world);
             Rot(world, current);
+            world.AtTheFrost();
         }
     }
 
@@ -150,7 +160,7 @@ public sealed class CropSystem : ISimSystem
     }
 
     /// <summary>Autumn: everything sown is standing.</summary>
-    private static void Ripen(SimWorld world, SimClock clock)
+    private static int Ripen(SimWorld world, SimClock clock)
     {
         int ripened = 0;
 
@@ -171,6 +181,8 @@ public sealed class CropSystem : ISimSystem
                 $"The fields are ripe — {ripened} {Tiles(ripened)} standing and ready to reap. "
                 + $"{clock.SeasonAndYear()}.", LogCategory.Season);
         }
+
+        return ripened;
     }
 
     /// <summary>

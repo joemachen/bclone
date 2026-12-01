@@ -426,6 +426,8 @@ public partial class Main
 
         _unhousedLabel.Visible = true;
         _runDownLabel.Visible = true;
+        bool dryWas = _dryYearLabel.Visible;
+        _dryYearLabel.Visible = true;
         _foodFigure.Text = "+12,345";
         _runwayLabel.Text = "· lasts over 10 years";
         var cells = new List<Label> { _populationCell, _adultsCell, _childrenCell, _inSchoolCell, _eldersCell, _onTheGround };
@@ -441,12 +443,13 @@ public partial class Main
             mark.Text = "⚠";
         }
 
-        (string clock, string households, string unhoused, string runDown) texts =
-            (_clockLabel.Text, _householdsLabel.Text, _unhousedLabel.Text, _runDownLabel.Text);
+        (string clock, string households, string unhoused, string runDown, string dry) texts =
+            (_clockLabel.Text, _householdsLabel.Text, _unhousedLabel.Text, _runDownLabel.Text, _dryYearLabel.Text);
         _clockLabel.Text = "Day 30, Autumn, Year 1234";
         _householdsLabel.Text = "·  999 households";
         _unhousedLabel.Text = "12,345 unhoused";
         _runDownLabel.Text = "·  999 run down";
+        _dryYearLabel.Text = "·  A dry year coming";
 
         float one = StripOnOneLine();
         var widths = new List<string>();
@@ -482,7 +485,8 @@ public partial class Main
             cells[i].Text = was[i];
         }
 
-        (_clockLabel.Text, _householdsLabel.Text, _unhousedLabel.Text, _runDownLabel.Text) = texts;
+        (_clockLabel.Text, _householdsLabel.Text, _unhousedLabel.Text, _runDownLabel.Text, _dryYearLabel.Text) = texts;
+        _dryYearLabel.Visible = dryWas;
 
         var onTheStrip = _topStrip.FindChildren("*", nameof(Label), owned: false).OfType<Label>().Select(l => l.Text)
             .Concat(_topStrip.FindChildren("*", nameof(Button), owned: false).OfType<Button>().Where(b => b.IsVisibleInTree()).Select(b => b.Text)).ToList();

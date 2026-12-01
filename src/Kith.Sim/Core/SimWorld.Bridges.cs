@@ -119,6 +119,73 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <summary>
+    /// ⭐ Where a walk over this bridge steps off dry land and back onto it — the two LANDINGS, each a point on the bridge's own
+    /// line inside the last dry tile it holds before the water (D1009). A bridge whose end tile meets the water lands at that end
+    /// point exactly, so D705's end-to-end leg is unchanged; one dragged past its banks (Joe's Ashbourne stone bridge, two tiles
+    /// inland at each end) lands where the line leaves the bank, so a walker who comes onto its dry tiles from beside them is
+    /// still aimed along the line over the water.
+    /// </summary>
+    /// <remarks>
+    /// The point is the middle of the line's chord through the landing tile (where it enters the tile and where it leaves, by
+    /// the slab method in <see cref="Fixed"/>), so it lies on the line and inside the tile; the segment between the two
+    /// landings crosses only tiles the bridge holds (<see cref="Bridge.TilesUnder"/> is that line's tiles). Derived on demand
+    /// from a few dozen held tiles, once per leg planned at a bridge — never stored, never hashed. A landing whose chord point
+    /// rounds out of its tile falls back to the bridge's own end point (today's aim).
+    /// </remarks>
+    internal (Point Near, Point Far) LandingsOf(Bridge bridge)
+    {
+        ArgumentNullException.ThrowIfNull(bridge);
+        IReadOnlyList<GridPos> tiles = bridge.Tiles();
+        int first = -1, last = -1;
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            if (Map.Contains(tiles[i]) && Map.TerrainAt(tiles[i]) == Terrain.Water)
+            {
+                first = first < 0 ? i : first;
+                last = i;
+            }
+        }
+
+        if (first < 1 || last < 0 || last >= tiles.Count - 1)
+        {
+            return (bridge.Near, bridge.Far);
+        }
+
+        return (Landing(bridge, tiles, first - 1, bridge.Near), Landing(bridge, tiles, last + 1, bridge.Far));
+    }
+
+    private static Point Landing(Bridge bridge, IReadOnlyList<GridPos> tiles, int at, Point end)
+    {
+        if (at == 0 || at == tiles.Count - 1)
+        {
+            return end;
+        }
+
+        GridPos tile = tiles[at];
+        Fixed dx = bridge.Far.X - bridge.Near.X, dy = bridge.Far.Y - bridge.Near.Y;
+        Fixed enter = Fixed.Zero, leave = Fixed.One;
+        (enter, leave) = Slab(bridge.Near.X, dx, tile.X, enter, leave);
+        (enter, leave) = Slab(bridge.Near.Y, dy, tile.Y, enter, leave);
+        Fixed middle = (enter + leave) * Fixed.FromRatio(1, 2);
+        var point = new Point(bridge.Near.X + (dx * middle), bridge.Near.Y + (dy * middle));
+        return point.ToTile() == tile ? point : end;
+    }
+
+    /// <summary>The span of the line's parameter inside one tile's column (or row), narrowing what is already known.</summary>
+    private static (Fixed Enter, Fixed Leave) Slab(Fixed from, Fixed delta, int cell, Fixed enter, Fixed leave)
+    {
+        if (delta == Fixed.Zero)
+        {
+            return (enter, leave);
+        }
+
+        Fixed a = (Fixed.FromInt(cell) - from) / delta;
+        Fixed b = (Fixed.FromInt(cell + 1) - from) / delta;
+        Fixed lo = a < b ? a : b, hi = a < b ? b : a;
+        return (lo > enter ? lo : enter, hi < leave ? hi : leave);
+    }
+
     /// <summary>Whether a bridge, finished or still a site, lands on or crosses this tile — nothing else may stand there.</summary>
     public bool BridgeLandsOn(GridPos tile)
     {

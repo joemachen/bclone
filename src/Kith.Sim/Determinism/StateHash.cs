@@ -33,6 +33,9 @@ public static class StateHash
     /// <summary>Mixed before the carcasses, so they cannot read as heaps (D1004).</summary>
     private const uint CarcassTag = 0xCA2C_0001u;
 
+    /// <summary>Mixed before drought's state, so it cannot read as a carcass (D1011).</summary>
+    private const uint DroughtTag = 0xD207_0001u;
+
 
     /// <summary>Fingerprint the whole world.</summary>
     public static ulong Compute(SimWorld world) => Compute(world, skills: true);
@@ -1107,6 +1110,22 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)carcass.Position.Y);
                 hash = MixUInt32(hash, (uint)carcass.Meat);
                 hash = MixUInt64(hash, carcass.RotsAtTick);
+            }
+        }
+
+        // ---- Drought (W8, D1011) ----
+        // State, and mixed only once it exists — a village whose fields have never ripened with drought on, and every fixture
+        // (drought off), hashes as it did.
+        if (world.HarvestsRipened > 0 || world.NextDryYear > 0 || world.DryYearToldFor > 0 || world.WitheredTiles.Count > 0)
+        {
+            hash = MixUInt32(hash, DroughtTag);
+            hash = MixUInt32(hash, (uint)world.HarvestsRipened);
+            hash = MixUInt32(hash, (uint)world.NextDryYear);
+            hash = MixUInt32(hash, (uint)world.DryYearToldFor);
+            for (int i = 0; i < world.WitheredTiles.Count; i++)
+            {
+                hash = MixUInt32(hash, (uint)world.WitheredTiles[i].X);
+                hash = MixUInt32(hash, (uint)world.WitheredTiles[i].Y);
             }
         }
 

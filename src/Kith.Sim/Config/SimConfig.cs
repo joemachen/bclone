@@ -3603,6 +3603,38 @@ public sealed record SimConfig
     [JsonPropertyName("fever_arrives_people")]
     public int FeverArrivesPeople { get; init; } // 15 shipped; 0 here — fever from the founding, health shown, as built
 
+    /// <summary>
+    /// ⭐ DROUGHT (W8 piece 1, `drought.md §5`; Joe's ten calls, D1010: <i>"All as recommended"</i>): no dry year — and nothing of
+    /// drought shown — until the village's fields have ripened this many autumns — <b>3</b> shipped; 0 here: drought off, as
+    /// built (D955's rule — a pressure whose answer the fixture never builds is off in the fixture).
+    /// </summary>
+    [JsonPropertyName("drought_after_harvests")]
+    public int DroughtAfterHarvests { get; init; } // 3 shipped; 0 here — no drought
+
+    /// <summary>The first dry year comes a hashed 1 to this many years after the gate opens — <b>3</b> (call 6).</summary>
+    [JsonPropertyName("drought_first_within_years")]
+    public int DroughtFirstWithinYears { get; init; } = 3;
+
+    /// <summary>Each next dry year at least this many years after the last — <b>6</b>; never two running (call 5).</summary>
+    [JsonPropertyName("drought_years_between_floor")]
+    public int DroughtYearsBetweenFloor { get; init; } = 6;
+
+    /// <summary>…and a hashed 0 to this many more — <b>4</b>, so 6 to 10 years apart: about one year in eight (call 5).</summary>
+    [JsonPropertyName("drought_years_between_spread")]
+    public int DroughtYearsBetweenSpread { get; init; } = 4;
+
+    /// <summary>The share of a dry year's unwatered ripe tiles that wither, on a hash — <b>50</b> (calls 2–3).</summary>
+    [JsonPropertyName("drought_withers_percent")]
+    public int DroughtWithersPercent { get; init; } = 50;
+
+    /// <summary>A ripe tile within this many tiles of a standing well, centre to centre, is watered — <b>6</b> (call 4).</summary>
+    [JsonPropertyName("drought_well_reach_tiles")]
+    public int DroughtWellReachTiles { get; init; } = 6;
+
+    /// <summary>…or within this many of the river, tile to tile — <b>2</b> (call 4).</summary>
+    [JsonPropertyName("drought_river_reach_tiles")]
+    public int DroughtRiverReachTiles { get; init; } = 2;
+
     [JsonPropertyName("infirmary_after_herbs_years")]
     public int InfirmaryAfterHerbsYears { get; init; } = 2;
 
@@ -7204,6 +7236,16 @@ public sealed record SimConfig
             throw new SimConfigException(
                 $"fever_days must be 0 (off) or at least fever_crisis_day, which is at least 1, with fever_kill_one_in at least 1; the "
                 + $"chances and ages may not be negative (got days {FeverDays}, crisis {FeverCrisisDay}, kill {FeverKillOneIn}).");
+        }
+
+        // W8 drought (`drought.md §5`, D1010): the gate 0 turns it off; a dry year needs a year between, never two running.
+        if (DroughtAfterHarvests < 0 || DroughtFirstWithinYears < 1 || DroughtYearsBetweenFloor < 2 || DroughtYearsBetweenSpread < 0
+            || DroughtWithersPercent < 0 || DroughtWithersPercent > 100 || DroughtWellReachTiles < 0 || DroughtRiverReachTiles < 0)
+        {
+            throw new SimConfigException(
+                "drought_after_harvests may not be negative (0 is off); drought_first_within_years at least 1; drought_years_between_floor "
+                + $"at least 2, so no two dry years run; drought_withers_percent 0 to 100; the reaches not negative (got {DroughtAfterHarvests}, "
+                + $"{DroughtFirstWithinYears}, {DroughtYearsBetweenFloor}, {DroughtWithersPercent}, {DroughtWellReachTiles}, {DroughtRiverReachTiles}).");
         }
 
         // `food-in-the-huts.md §3–§4` (D964): nought turns each off; below it is meaningless.
