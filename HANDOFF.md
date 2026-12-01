@@ -11348,6 +11348,8 @@ recorded (`specs/grass-look.md`, D632–D633); the game's ground is flat parchme
 >   herbalist keeps up". Any rule about *being reached in time* — a healer, a fire, a rescue — is measured with
 >   `TravelCost.TicksBetween` from where the building would stand, never assumed, and the danger is timed to what a walk can reach.
 
+- ⏸️ **W8, DROUGHT — THEN FIRE AND BLIGHT — 🔨 being built on `slice/w8-drought` (D1007, 2026-11-30, cut from `main` at `cc7541f6`; Joe, typed in the coordinator's session: *"for systems, start w8"*).** Two pieces, drought first (the row's order); fire and blight specced after drought is played, as W6's pieces went. **Spec first** (`specs/drought.md`): measured on copies of his lived-in saves before a number is typed, his calls in plain words each with a recommendation — among them **when the first dry year may come**, after his W6 note that health felt *"too difficult and complex at the beginning"* (D989–D993). **Nothing is built until he answers.** The art lane mocks W8's pictures after the river-edge mocks.
+
 - ⏸️ **JOE'S PLAY NOTES OF 2026-11-30 — ✅ ⭐ MERGED INTO `main` AT HIS WORD (D1001, *"Merge"*, `1b8ade8b`), NOT PUSHED; `slice/hud-play-notes` DELETED.** *(Read "🔨 being built on `slice/hud-play-notes`" until D1001.)* **Built on `slice/hud-play-notes` (D998, cut from `main` at `650a4ddc`)**: Menu on
   the tool bar and the windows' words its flyout, Paint land in Homes, the strip and a card held at their tallest
   (`hud.md §17`) — built, ✅ played (D1000, *"everything else looks good"*; Menu's grip gone, Take back removed), the merge at
