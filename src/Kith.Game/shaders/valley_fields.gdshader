@@ -41,6 +41,18 @@ uniform float field_cut_pen_px = 0.3;
 uniform vec2 field_pool = vec2(0.22, 0.06);
 uniform vec3 field_pool_srgb = vec3(0.357, 0.29, 0.2);
 
+// ⭐ Fields at the river's edge (A370, `painted-crops.md §10`, Joe: *"it looks amateur-hour"*): the crop pulled back from the
+// drawn bank by a margin of grass, along a contour of the bank's blurred distance (BankDistance), so the bank's small notches
+// round away. Off until the map hands the distance over, and at a margin of 0.
+uniform bool bank_on = false;
+uniform sampler2D bank_distance : hint_default_white, filter_linear, repeat_disable;
+// The texture's 0–1 as tiles: x at 0, y the span (BankDistance.Range).
+uniform vec2 bank_range = vec2(-1.0, 4.0);
+uniform float bank_margin_tiles = 0.0;
+uniform float bank_soft_tiles = 0.08;
+uniform float bank_wobble_tiles = 0.05;
+uniform vec2 bank_pool = vec2(0.22, 0.1);
+
 varying vec2 local_px;
 
 void vertex() {
@@ -77,6 +89,22 @@ void fragment() {
             float pool = (1.0 - smoothstep(0.0, max(field_pool.y, aa), edge)) * (1.0 - inside);
             c.rgb = mix(c.rgb, field_pool_srgb, field_pool.x * pool * mix(0.6, 1.0, packed));
             c.a *= 1.0 - inside * mix(field_cut.x, field_cut.y, packed);
+        }
+    }
+
+    // The crop kept off the water (A370): nothing inside the margin, whole a soft width past it, its cut edge pooled.
+    if (bank_on && bank_margin_tiles > 0.0) {
+        float d = texture(bank_distance, uv).r * bank_range.y + bank_range.x;
+        float reach = bank_margin_tiles + bank_soft_tiles + bank_wobble_tiles + bank_pool.y + 0.1;
+        if (d < reach) {
+            vec2 tile = (uv - 0.5) * ground_map_tiles;
+            d += bank_wobble_tiles * (2.0 * at_value_noise(tile / 1.3, 141u) - 1.0);
+            float aa = 0.6 / max(px_per_tile, 1e-3);
+            float edge = d - bank_margin_tiles;
+            float keep = smoothstep(-aa, bank_soft_tiles + aa, edge);
+            float pool = (1.0 - smoothstep(0.0, max(bank_pool.y, aa), edge - bank_soft_tiles)) * keep;
+            c.rgb = mix(c.rgb, field_pool_srgb, bank_pool.x * pool);
+            c.a *= keep;
         }
     }
 

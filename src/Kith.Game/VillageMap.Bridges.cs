@@ -535,4 +535,67 @@ public partial class VillageMap
 
         return pieces;
     }
+
+    // ------------------------------------------------------------------ the bridge in the stream (A370)
+
+    /// <summary>
+    /// ⭐ THE BRIDGE IN THE STREAM (A370, <c>river-drawn.md §10</c>): the posts a bridge stands on in the water, for the wake the
+    /// river draws round each — <b>read off the bridge's own drawing</b>, so a post's wake is never somewhere the post is not.
+    /// Each is its centre (the view's tiles) and its half-extent along the flow (<paramref name="flow"/>) and across it
+    /// (<paramref name="cross"/>): a pile is a pile's round, a stone pier its two cutwaters taken together (four fifths of their
+    /// reach — the tips are points, the water parts at the shoulders). Pure: the probe asks it of a made-up bridge.
+    /// </summary>
+    internal static List<(Vector2 At, float Along, float Across)> BridgePostsOf(BridgeSignature s, Func<Vector2, bool> isWater, Vector2 flow,
+        Vector2 cross)
+    {
+        var posts = new List<(Vector2 At, float Along, float Across)>();
+        var cutwaters = new List<Vector2[]>();
+        foreach (RoofPiece piece in BridgeDrawing(s with { Drawn = Condition.Sound }, isWater))
+        {
+            if (piece.Part == "pile")
+            {
+                Vector2 at = CentreOf(piece.Points);
+                float r = 0f;
+                foreach (Vector2 p in piece.Points)
+                {
+                    r = Mathf.Max(r, p.DistanceTo(at));
+                }
+
+                posts.Add((at, r, r));
+            }
+            else if (piece.Part == "pier")
+            {
+                cutwaters.Add(piece.Points);
+            }
+        }
+
+        // A pier is drawn as its two cutwaters, one each side, one after the other (§3 step 3).
+        for (int i = 0; i + 1 < cutwaters.Count; i += 2)
+        {
+            Vector2[] both = cutwaters[i].Concat(cutwaters[i + 1]).ToArray();
+            Vector2 at = CentreOf(both);
+            float along = 0f;
+            float across = 0f;
+            foreach (Vector2 p in both)
+            {
+                along = Mathf.Max(along, Mathf.Abs((p - at).Dot(flow)));
+                across = Mathf.Max(across, Mathf.Abs((p - at).Dot(cross)));
+            }
+
+            posts.Add((at, 0.8f * along, 0.8f * across));
+        }
+
+        return posts;
+
+        static Vector2 CentreOf(Vector2[] points)
+        {
+            Vector2 sum = Vector2.Zero;
+            foreach (Vector2 p in points)
+            {
+                sum += p;
+            }
+
+            return sum / points.Length;
+        }
+    }
 }

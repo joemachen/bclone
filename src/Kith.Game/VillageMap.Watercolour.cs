@@ -1089,6 +1089,12 @@ public partial class VillageMap
         material.SetShaderParameter("ripple_bank_level", BankWeightAt(watercolour.RippleBankTiles));
         material.SetShaderParameter("ripple_drift", watercolour.RippleDriftTilesPerSecond);
         material.SetShaderParameter("ripple_fade_px", watercolour.RippleFadePxPerTile);
+        material.SetShaderParameter("wake_on", false);
+        material.SetShaderParameter("wake_strength", watercolour.WakeStrength);
+        material.SetShaderParameter("wake_length_tiles", watercolour.WakeLengthTiles);
+        material.SetShaderParameter("wake_pillow", watercolour.WakePillow);
+        material.SetShaderParameter("wake_lee", watercolour.WakeLee);
+        material.SetShaderParameter("wake_echo_break", watercolour.WakeEchoBreak);
         material.SetShaderParameter("hill_full_tilt_levels", watercolour.HillFullTiltLevels);
         material.SetShaderParameter("green_on", watercolour.GreenOn);
         material.SetShaderParameter("green_deep", Srgb(watercolour.GreenDeep));
@@ -1195,6 +1201,7 @@ public partial class VillageMap
         material.SetShaderParameter("valley_size_px", valley.Size);
         material.SetShaderParameter("px_per_tile", _pixelsPerTile);
         HandTheRiverOver(material, config);
+        HandTheWakesOver(material, config);
         HandTheHillsOver(material, config);
 
         (float season, float _) = TheYearAt(SeasonTick(), config.TicksPerSeason);
@@ -1246,6 +1253,98 @@ public partial class VillageMap
 
     /// <summary>The painted crowns' tint (A68, <c>green-ground.md §3.8</c>): the look file's with the tick on.</summary>
     private Color _treeTint = Colors.White;
+
+    /// <summary>The world and the standing counter the wakes were handed over at (A370): a monotonic counter, never a frame.</summary>
+    private SimWorld? _wakesOf;
+    private int _wakesAt = -1;
+
+    /// <summary>How many bridges and posts the layer was last handed — the probe's.</summary>
+    internal (int Bridges, int Posts) WakesHanded { get; private set; }
+
+    /// <summary>
+    /// ⭐ THE BRIDGE IN THE STREAM (A370, <c>river-drawn.md §10</c>): every bridge's posts to the layer, for the crescent, the
+    /// wake and the lee round each — <b>again only when a bridge is built, rebuilt or comes down</b>
+    /// (<see cref="SimWorld.StandingGeneration"/>), or for a new world. Never per frame.
+    /// </summary>
+    private void HandTheWakesOver(ShaderMaterial material, SimConfig config)
+    {
+        if (_riverTable is null || ValleyWatercolourLook.Current.WakeStrength <= 0f)
+        {
+            material.SetShaderParameter("wake_on", false);
+            return;
+        }
+
+        SimWorld world = _world!;
+        if (ReferenceEquals(_wakesOf, world) && _wakesAt == world.StandingGeneration)
+        {
+            return;
+        }
+
+        _wakesOf = world;
+        _wakesAt = world.StandingGeneration;
+        var signatures = new List<BridgeSignature>(world.Bridges.Count);
+        foreach (Bridge bridge in world.Bridges)
+        {
+            signatures.Add(BridgeSignatureOf(bridge, Condition.Sound));
+        }
+
+        (float[] posts, float[] bridges, int bridgeCount, int postCount) = WakeTablesOf(signatures, at => IsWaterInView(world, at),
+            _riverTable.Along.Normalized(), _riverTable.Across.Normalized(), new Vector2(config.MapMinX - 0.5f, config.MapMinY - 0.5f),
+            ValleyWatercolourLook.Current.WakeLengthTiles);
+        material.SetShaderParameter("wake_posts", FloatRow(posts));
+        material.SetShaderParameter("wake_bridges", FloatRow(bridges));
+        material.SetShaderParameter("wake_bridge_count", bridgeCount);
+        material.SetShaderParameter("wake_on", bridgeCount > 0);
+        WakesHanded = (bridgeCount, postCount);
+    }
+
+    /// <summary>
+    /// Pure (A370): the wake's two tables, RGBA a texel, in the shader's corner space (the view's tiles less
+    /// <paramref name="origin"/>). <b>Posts:</b> (x, y, half-extent along the flow, across it). <b>Bridges</b>, three texels each:
+    /// the box a pixel must be in to ask its posts (grown by the wake's reach), the deck's two ends, and (its first post, how many).
+    /// </summary>
+    internal static (float[] Posts, float[] Bridges, int BridgeCount, int PostCount) WakeTablesOf(IReadOnlyList<BridgeSignature> bridges,
+        Func<Vector2, bool> isWater, Vector2 flow, Vector2 cross, Vector2 origin, float lengthTiles)
+    {
+        var posts = new List<float>();
+        var rows = new List<float>();
+        int postCount = 0;
+        foreach (BridgeSignature s in bridges)
+        {
+            List<(Vector2 At, float Along, float Across)> standing = BridgePostsOf(s, isWater, flow, cross);
+            float widest = 0f;
+            Vector2 low = Lower(s.Near, s.Far);
+            Vector2 high = Higher(s.Near, s.Far);
+            foreach ((Vector2 at, float along, float across) in standing)
+            {
+                posts.AddRange(new[] { at.X - origin.X, at.Y - origin.Y, along, across });
+                widest = Mathf.Max(widest, Mathf.Max(along, across));
+                low = Lower(low, at);
+                high = Higher(high, at);
+            }
+
+            // Far enough for the longest wake, its spread, and the echo lines' break beside the deck.
+            float reach = Mathf.Max(1.2f, (lengthTiles * (0.55f + widest)) + widest + 0.6f);
+            rows.AddRange(new[] { low.X - reach - origin.X, low.Y - reach - origin.Y, high.X + reach - origin.X, high.Y + reach - origin.Y });
+            rows.AddRange(new[] { s.Near.X - origin.X, s.Near.Y - origin.Y, s.Far.X - origin.X, s.Far.Y - origin.Y });
+            rows.AddRange(new[] { (float)postCount, standing.Count, 0f, 0f });
+            postCount += standing.Count;
+        }
+
+        return (posts.ToArray(), rows.ToArray(), bridges.Count, postCount);
+
+        static Vector2 Lower(Vector2 a, Vector2 b) => new(Mathf.Min(a.X, b.X), Mathf.Min(a.Y, b.Y));
+        static Vector2 Higher(Vector2 a, Vector2 b) => new(Mathf.Max(a.X, b.X), Mathf.Max(a.Y, b.Y));
+    }
+
+    /// <summary>A row of RGBA floats as a texture one texel high (one blank texel when there are none: a texture has a width).</summary>
+    private static ImageTexture FloatRow(float[] rgba)
+    {
+        float[] values = rgba.Length > 0 ? rgba : new float[4];
+        var bytes = new byte[values.Length * 4];
+        Buffer.BlockCopy(values, 0, bytes, 0, bytes.Length);
+        return ImageTexture.CreateFromImage(Image.CreateFromData(values.Length / 4, 1, false, Image.Format.Rgbaf, bytes));
+    }
 
     /// <summary>
     /// ⭐ The valley's heights to the shader (A66, <c>hill-edges.md §4</c>), once a world: they never change in play. Not
@@ -1812,6 +1911,14 @@ public partial class VillageMap
         material.SetShaderParameter("field_cut_pen_px", FieldCutPenPx(look));
         material.SetShaderParameter("field_pool", look.FieldCutPool);
         material.SetShaderParameter("field_pool_srgb", Srgb(FieldPooling));
+
+        // Fields at the river's edge (A370): the look's values now, the bank's distance when there is a valley to measure.
+        material.SetShaderParameter("bank_on", false);
+        material.SetShaderParameter("bank_range", BankDistance.Range);
+        material.SetShaderParameter("bank_margin_tiles", look.FieldBankMarginTiles);
+        material.SetShaderParameter("bank_soft_tiles", look.FieldBankSoftTiles);
+        material.SetShaderParameter("bank_wobble_tiles", look.FieldBankWobbleTiles);
+        material.SetShaderParameter("bank_pool", look.FieldBankPool);
         _fieldsMaterial = material;
 
         var layer = new Control
@@ -1848,6 +1955,29 @@ public partial class VillageMap
         material.SetShaderParameter("valley_size_px", valley.Size);
         material.SetShaderParameter("px_per_tile", _pixelsPerTile);
         material.SetShaderParameter("ground_map_tiles", new Vector2(config.MapWidth, config.MapHeight));
+        HandTheFieldsTheBank(material, config);
+    }
+
+    /// <summary>The world whose bank the fields' layer holds — handed over once a world (A370).</summary>
+    private SimWorld? _fieldsBankOf;
+
+    /// <summary>
+    /// ⭐ Fields at the river's edge (A370, <c>painted-crops.md §10</c>): the bank's distance to the fields' layer — <b>once a
+    /// world</b>, after the valley's bake holds its mix. <see cref="BankDistance"/> builds it the first time it is asked for a
+    /// world and keeps it, so the title's still map is handed the live one's.
+    /// </summary>
+    private void HandTheFieldsTheBank(ShaderMaterial material, SimConfig config)
+    {
+        if (ReferenceEquals(_fieldsBankOf, _world) || _valley?.WeightsBytes is not byte[] mix
+            || ValleyWatercolourLook.Current.FieldBankMarginTiles <= 0f)
+        {
+            return;
+        }
+
+        _fieldsBankOf = _world;
+        material.SetShaderParameter("bank_distance", BankDistance.For(_world!, mix, config.MapWidth * ValleyTexture.WeightsPerTile,
+            config.MapHeight * ValleyTexture.WeightsPerTile, ValleyTexture.WeightsPerTile, ValleyWatercolourLook.Current.FieldBankSmoothingTiles));
+        material.SetShaderParameter("bank_on", true);
     }
 
     /// <summary>
@@ -1911,6 +2041,7 @@ public partial class VillageMap
         "valley_origin_px", "valley_size_px", "px_per_tile", "ground_map_tiles", "paths_on", "path_map",
         "path_field_range", "path_wobble_tiles", "field_cut", "field_cut_pen_px", "field_pool", "field_pool_srgb",
         "path_map_from", "path_fade", "path_fade_patch",
+        "bank_on", "bank_distance", "bank_range", "bank_margin_tiles", "bank_soft_tiles", "bank_wobble_tiles", "bank_pool",
     };
 
     /// <summary>
@@ -2000,7 +2131,8 @@ public partial class VillageMap
         "river_across", "river_offset", "channel_strength", "echo_strength", "echo_width_share", "echo_levels", "echo_tiles",
         "echo_lifts", "echo_dash_tiles", "echo_fade_px", "ripple_strength", "ripple_width_px", "ripple_cell_tiles",
         "ripple_share", "ripple_length_tiles", "ripple_bow_tiles", "ripple_bank_tiles", "ripple_bank_level", "ripple_drift", "ripple_life_s",
-        "ripple_fade_px", "ripple_repeat_cells", "flow_seconds", "flow_period_s", "hills_on", "heights_map",
+        "ripple_fade_px", "ripple_repeat_cells", "flow_seconds", "flow_period_s", "wake_on", "wake_posts", "wake_bridges",
+        "wake_bridge_count", "wake_strength", "wake_length_tiles", "wake_pillow", "wake_lee", "wake_echo_break", "hills_on", "heights_map",
         "hill_full_tilt_levels", "hill_lip_strength", "hill_lip_width_share",
         "green_on", "green_deep", "green_low", "green_mid", "green_high", "green_crest", "green_warm", "green_cool",
         "green_spring", "green_summer", "green_autumn", "green_winter", "green_levels", "green_flat_level", "green_wander",
@@ -2227,6 +2359,262 @@ public partial class VillageMap
                 faults.Add($"{when}: grass season {s:F3}, snow {w:F3} (want {season:F3}, {snow:F3})");
             }
         }
+    }
+
+    /// <summary>
+    /// ⭐ The probe's <c>field bank:</c> line (A370, <c>painted-crops.md §10.5</c>) — the bank's distance on made-up banks (named
+    /// here from the geometry, not read from the code: a straight bank's every texel is its own distance across), built once a
+    /// world, handed to the fields' layer with the look file's values, and off at a margin of 0.
+    /// </summary>
+    internal string TheFieldBankHolds()
+    {
+        var faults = new System.Collections.Generic.List<string>();
+        if (_world is null)
+        {
+            return "[widths] field bank: ⛔ no world to draw";
+        }
+
+        // (a) A straight bank, eight texels a tile: water left of texel 24, so a texel's distance is (x + ½ − 24) ÷ 8 tiles.
+        const int wide = 64;
+        const int tall = 48;
+        const int per = 8;
+        byte[] Bank(Func<int, int, bool> wet)
+        {
+            var mix = new byte[wide * tall * 4];
+            for (int y = 0; y < tall; y++)
+            {
+                for (int x = 0; x < wide; x++)
+                {
+                    mix[(((y * wide) + x) * 4) + 3] = wet(x, y) ? (byte)255 : (byte)0;
+                }
+            }
+
+            return mix;
+        }
+
+        byte[] straight = Bank((x, _) => x < 24);
+        float[] exact = BankDistance.Of(straight, wide, tall, per, 0f);
+        float[] smooth = BankDistance.Of(straight, wide, tall, per, 0.5f);
+        float worstExact = 0f;
+        float worstSmooth = 0f;
+        for (int y = 0; y < tall; y++)
+        {
+            for (int x = 0; x < wide; x++)
+            {
+                float truth = (x + 0.5f - 24f) / per;
+                worstExact = MathF.Max(worstExact, MathF.Abs(exact[(y * wide) + x] - truth));
+                if (x >= 16 && x < 48)
+                {
+                    worstSmooth = MathF.Max(worstSmooth, MathF.Abs(smooth[(y * wide) + x] - truth));
+                }
+            }
+        }
+
+        if (worstExact > 0.05f || exact[(20 * wide) + 23] >= 0f || exact[(20 * wide) + 24] <= 0f)
+        {
+            faults.Add($"a straight bank's exact distance is off by up to {worstExact:F3} tiles (want under 0.05), the last water texel {exact[(20 * wide) + 23]:F3} (want below 0), the first land {exact[(20 * wide) + 24]:F3} (want above 0)");
+        }
+
+        if (worstSmooth > 0.1f)
+        {
+            faults.Add($"blurred, a straight bank moved up to {worstSmooth:F3} tiles (want under 0.1: a blur leaves a straight bank where it is)");
+        }
+
+        // (b) A notch: a tile of water pushed into the land. Blurred, the land at its tip lies further from the water than the
+        // exact distance says — the notch is rounded off, which is the point.
+        byte[] notched = Bank((x, y) => x < 24 || (x < 32 && y >= 20 && y < 28));
+        float tipExact = BankDistance.Of(notched, wide, tall, per, 0f)[(23 * wide) + 32];
+        float tipSmooth = BankDistance.Of(notched, wide, tall, per, 0.5f)[(23 * wide) + 32];
+        if (tipSmooth < tipExact + 0.1f)
+        {
+            faults.Add($"at a one-tile notch's tip the blurred distance is {tipSmooth:F3} against the exact {tipExact:F3} (want at least a tenth of a tile further: the notch rounded off)");
+        }
+
+        // (c) This world's, handed over once: a second hand-over builds nothing, and the layer holds the look's values.
+        ValleyWatercolourLook look = ValleyWatercolourLook.Current;
+        if (_fieldsMaterial is not ShaderMaterial material)
+        {
+            faults.Add("no fields' layer to hand the bank to");
+        }
+        else
+        {
+            if (_valley.WeightsBytes is null)
+            {
+                _valley.Refresh(_world);
+            }
+
+            SimConfig config = _world.Config;
+            _fieldsBankOf = null;
+            HandTheFieldsTheBank(material, config);
+            int builds = BankDistance.Builds;
+            Variant first = material.GetShaderParameter("bank_distance");
+            HandTheFieldsTheBank(material, config);
+            _fieldsBankOf = null;
+            HandTheFieldsTheBank(material, config);
+            if (BankDistance.Builds != builds || first.AsGodotObject() is not ImageTexture held
+                || !ReferenceEquals(held, material.GetShaderParameter("bank_distance").AsGodotObject()))
+            {
+                faults.Add($"asked again for the same world the bank was built {BankDistance.Builds - builds} more times (want 0) or handed a different texture");
+            }
+
+            if (!material.GetShaderParameter("bank_on").AsBool()
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("bank_margin_tiles").AsSingle(), look.FieldBankMarginTiles)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("bank_soft_tiles").AsSingle(), look.FieldBankSoftTiles)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("bank_wobble_tiles").AsSingle(), look.FieldBankWobbleTiles)
+                || material.GetShaderParameter("bank_pool").AsVector2() != look.FieldBankPool
+                || material.GetShaderParameter("bank_range").AsVector2() != BankDistance.Range)
+            {
+                faults.Add("the fields' layer is not on, or does not hold the look file's margin, softness, wander, pooling and range");
+            }
+
+            // (d) A margin of 0 is off: a fresh material is never switched on.
+            var spare = new ShaderMaterial { Shader = material.Shader };
+            float margin = look.FieldBankMarginTiles;
+            look.FieldBankMarginTiles = 0f;
+            _fieldsBankOf = null;
+            HandTheFieldsTheBank(spare, config);
+            look.FieldBankMarginTiles = margin;
+            _fieldsBankOf = _world;
+            if (spare.GetShaderParameter("bank_on").AsBool())
+            {
+                faults.Add("at a margin of 0 the bank was still handed over and switched on");
+            }
+        }
+
+        if (look.FieldBankMarginTiles <= 0f || look.FieldBankMarginTiles > 1f)
+        {
+            faults.Add($"the look's margin is {look.FieldBankMarginTiles} tiles (Joe's narrow margin is about a third: want above 0 and at most 1)");
+        }
+
+        return faults.Count == 0
+            ? $"[widths] field bank: ✅ a straight bank's distance exact within {worstExact:F3} tiles, unmoved by the blur within {worstSmooth:F3}; a one-tile notch rounded off ({tipExact:F2} → {tipSmooth:F2} at its tip); this world's built once ({BankDistance.LastBuildMs:F0} ms) and handed over with the look's {look.FieldBankMarginTiles} tile margin; off at 0"
+            : $"[widths] field bank: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ The probe's <c>bridge wake:</c> line (A370, <c>river-drawn.md §10.3</c>) — posts read off a made-up wooden and stone
+    /// bridge across a made-up river, the two tables they pack into, this world's handed over once a standing change, the look's
+    /// values on the layer, and off at a strength of 0.
+    /// </summary>
+    internal string TheBridgeWakeHolds()
+    {
+        var faults = new System.Collections.Generic.List<string>();
+        if (_world is null)
+        {
+            return "[widths] bridge wake: ⛔ no world to draw";
+        }
+
+        // (a) A river five tiles wide running east (water while |y| < 2.5), a bridge straight across it north to south.
+        static bool Wet(Vector2 at) => MathF.Abs(at.Y) < 2.5f;
+        var flow = new Vector2(1f, 0f);
+        var cross = new Vector2(0f, 1f);
+        var wood = new BridgeSignature(new Vector2(0f, -4f), new Vector2(0f, 4f), false, Condition.Sound, 7);
+        var stone = wood with { Stone = true, Near = new Vector2(10f, -4f), Far = new Vector2(10f, 4f) };
+        List<(Vector2 At, float Along, float Across)> piles = BridgePostsOf(wood, Wet, flow, cross);
+        List<(Vector2 At, float Along, float Across)> piers = BridgePostsOf(stone, Wet, flow, cross);
+
+        // A wooden span stands on bents, a pile each side of the deck, in the water; nothing on the bank.
+        bool pilesRight = piles.Count >= 4 && piles.Count % 2 == 0;
+        foreach ((Vector2 at, float along, float across) in piles)
+        {
+            pilesRight &= Wet(at) && Mathf.IsEqualApprox(MathF.Abs(at.X), BridgeHalfWidth + 0.04f, 0.01f)
+                && along > 0.05f && along < 0.1f && Mathf.IsEqualApprox(along, across, 0.01f);
+        }
+
+        if (!pilesRight)
+        {
+            faults.Add($"a wooden span over five tiles of water stood on {piles.Count} posts ({string.Join(", ", piles.Select(p => $"{p.At} {p.Along:F2}×{p.Across:F2}"))}) — want an even number, at least four, each in the water, {BridgeHalfWidth + 0.04f:F2} either side of the deck, a pile's round of about 0.075");
+        }
+
+        // A stone span stands on piers between its arches: in the water, on the deck's line, longer along the flow than across.
+        bool piersRight = piers.Count >= 1;
+        foreach ((Vector2 at, float along, float across) in piers)
+        {
+            piersRight &= Wet(at) && Mathf.IsEqualApprox(at.X, 10f, 0.05f) && along > across && along > 0.3f;
+        }
+
+        if (!piersRight)
+        {
+            faults.Add($"a stone span over five tiles of water stood on {piers.Count} piers ({string.Join(", ", piers.Select(p => $"{p.At} {p.Along:F2}×{p.Across:F2}"))}) — want at least one, in the water on the deck's line, longer along the flow than across and over 0.3");
+        }
+
+        // (b) The two tables: posts in order, the second bridge's first post after the first's, boxes round their posts and
+        // decks, the corner space the shader's.
+        var origin = new Vector2(-60.5f, -40.5f);
+        (float[] posts, float[] rows, int bridgeCount, int postCount) = WakeTablesOf(new[] { wood, stone }, Wet, flow, cross, origin, 1.8f);
+        bool tablesRight = bridgeCount == 2 && postCount == piles.Count + piers.Count && posts.Length == 4 * postCount && rows.Length == 24
+            && rows[8] == 0f && (int)rows[9] == piles.Count && (int)rows[20] == piles.Count && (int)rows[21] == piers.Count
+            && Mathf.IsEqualApprox(rows[4], wood.Near.X - origin.X) && Mathf.IsEqualApprox(rows[7], wood.Far.Y - origin.Y)
+            && Mathf.IsEqualApprox(posts[0], piles[0].At.X - origin.X);
+        for (int b = 0; b < 2 && tablesRight; b++)
+        {
+            int first = (int)rows[(12 * b) + 8];
+            for (int i = first; i < first + (int)rows[(12 * b) + 9]; i++)
+            {
+                float x = posts[4 * i];
+                float y = posts[(4 * i) + 1];
+                tablesRight &= x > rows[12 * b] && y > rows[(12 * b) + 1] && x < rows[(12 * b) + 2] && y < rows[(12 * b) + 3];
+            }
+        }
+
+        (_, _, int none, int nonePosts) = WakeTablesOf(Array.Empty<BridgeSignature>(), Wet, flow, cross, origin, 1.8f);
+        if (!tablesRight || none != 0 || nonePosts != 0)
+        {
+            faults.Add($"the tables: {bridgeCount} bridges, {postCount} posts in {posts.Length} floats, {rows.Length} bridge floats (want 2, {piles.Count + piers.Count}, ×4, 24 — each bridge's posts in its own box, its deck's ends in corner space); no bridges gave {none} and {nonePosts} (want 0)");
+        }
+
+        // (c) This world's, on the layer: as many bridges as stand, once a standing change; the look's values; off at 0.
+        ValleyWatercolourLook look = ValleyWatercolourLook.Current;
+        if (_watercolourMaterial is ShaderMaterial material && _riverTable is not null)
+        {
+            SimConfig config = _world.Config;
+            _wakesOf = null;
+            HandTheWakesOver(material, config);
+            (int Bridges, int Posts) handed = WakesHanded;
+            Variant table = material.GetShaderParameter("wake_posts");
+            HandTheWakesOver(material, config);
+            if (handed.Bridges != _world.Bridges.Count || material.GetShaderParameter("wake_on").AsBool() != (_world.Bridges.Count > 0)
+                || !ReferenceEquals(table.AsGodotObject(), material.GetShaderParameter("wake_posts").AsGodotObject()))
+            {
+                faults.Add($"this world's {_world.Bridges.Count} bridges were handed over as {handed.Bridges} (on {material.GetShaderParameter("wake_on").AsBool()}), or handed again with nothing built");
+            }
+
+            if (!Mathf.IsEqualApprox(material.GetShaderParameter("wake_strength").AsSingle(), look.WakeStrength)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_length_tiles").AsSingle(), look.WakeLengthTiles)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_pillow").AsSingle(), look.WakePillow)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_lee").AsSingle(), look.WakeLee)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_echo_break").AsSingle(), look.WakeEchoBreak))
+            {
+                faults.Add("the layer does not hold the look file's wake strength, length, crescent, lee and echo break");
+            }
+
+            var spare = new ShaderMaterial { Shader = material.Shader };
+            spare.SetShaderParameter("wake_on", true);
+            float strength = look.WakeStrength;
+            look.WakeStrength = 0f;
+            _wakesOf = null;
+            HandTheWakesOver(spare, config);
+            look.WakeStrength = strength;
+            _wakesOf = null;
+            HandTheWakesOver(material, config);
+            if (spare.GetShaderParameter("wake_on").AsBool())
+            {
+                faults.Add("at a strength of 0 the wake was still switched on");
+            }
+        }
+        else
+        {
+            faults.Add("no valley layer, or no river table, to hand the wakes to");
+        }
+
+        if (look.WakeStrength <= 0f || look.WakeStrength > 1f)
+        {
+            faults.Add($"the look's wake strength is {look.WakeStrength} (Joe's light wake: want above 0, at most 1)");
+        }
+
+        return faults.Count == 0
+            ? $"[widths] bridge wake: ✅ a wooden span over five tiles of water on {piles.Count} piles either side of its deck, a stone one on {piers.Count} pier(s) longer along the flow; packed into two tables, each bridge's posts inside its own box; this world's {WakesHanded.Bridges} bridge(s) and {WakesHanded.Posts} posts handed over once, with the look's values; off at 0"
+            : $"[widths] bridge wake: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
@@ -3238,9 +3626,12 @@ public partial class VillageMap
 
         ShowWatercolour(wasOn);
 
-        return faults.Count == 0
+        string river = faults.Count == 0
             ? $"[widths] river drawn: ✅ the founding valley's table one run a row ({worst}); four made-up rivers run east, south, south-east and north-east, middles and widths as cut; no water, no table; the channel, the echoes at a bank's 0.675 and 0.886 and the ripples on, every value the file's; the clock still paused and with the tick off, the game's speed running (1× a second a second, 20× twenty), wrapping at {period:F0} s"
             : $"[widths] river drawn: ⛔ {string.Join("; ", faults)}";
+
+        // A370: the field's edge at the bank and the water round a bridge's posts are read from the river too.
+        return river + "\n" + TheFieldBankHolds() + "\n" + TheBridgeWakeHolds();
 
         void Near(string uniform, float want)
         {
