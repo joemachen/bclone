@@ -4,8 +4,8 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
-**A370 (2026-11-30, on `art`): 🔨 §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin of
-grass, its edge a smoothed offset of the bank; Joe's pick from the mock, specced, being built. Not merged.**
+**A370–A371 (2026-11-30, on `art`): ✅ §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin
+of grass, its edge a smoothed offset of the bank; Joe's pick from the mock, built (A371). ▶️ His play; not merged.**
 
 **A126 (2026-11-19, on `art`):** with the watercolour on, the painted fields — paintings, edge wash and snow, exactly as
 below — are drawn on **their own layer behind the map** (`VillageMap.Watercolour.cs`, `valley_fields.gdshader`) so a worn
@@ -222,7 +222,7 @@ three of his saves with half their wheat sown as barley (`half_barley.py`; his f
 in autumn the warm straw beside wheat's gold, apart and plainly ripe. Probe 139 ✅ 0 ⛔ (`ui icons:` 78, barley's among
 them); view build 0 warnings; goldens unmoved; suite 2,204 passed, 5 skipped, 18 m 24 s (W7's 22 new tests among them).
 
-## 10. Fields at the river's edge (A370, 2026-11-30) — 🔨 BEING BUILT, Joe's pick: (a), painting only, the narrow margin
+## 10. Fields at the river's edge (A370, 2026-11-30) — ✅ BUILT (A371), UNMERGED, Joe's pick: (a), painting only, the narrow margin
 
 **Joe's play note:** *"it looks amateur-hour"* — a field's wash runs to the bank's every wiggle. The field is its painted
 quarters traced and filled (D352), and water tiles are never field, so a field painted to the river follows the bank tile
@@ -290,3 +290,5 @@ the crop just past the margin pools toward the fields' pool colour by `FieldBank
 - **Byte-identical where there is no water:** a render of a field away from the river, before and after.
 - **GPU:** 4K A/B; the build's milliseconds once a world.
 - **The four checks** (`CLAUDE.md`); Joe's eyes; merged only at his word.
+
+**As built (A371):** the probe's `field bank:` ✅ — a straight bank exact within 0.000 tiles and unmoved by the blur, a one-tile notch rounded off (0.06 → 0.23 at its tip), built once (186 ms, debug) and handed over with the look's values, off at a margin of 0. Red-checked 10 mutants, 8 red; the zeros are the per-world cache (it answers the every-frame mutant anyway) and the cut drawn nowhere (draw-time). Built differs from today only at the bank (`brushes\river-edge\built\diff_*.png`).

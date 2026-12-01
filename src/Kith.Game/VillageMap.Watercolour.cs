@@ -2545,7 +2545,7 @@ public partial class VillageMap
         bool tablesRight = bridgeCount == 2 && postCount == piles.Count + piers.Count && posts.Length == 4 * postCount && rows.Length == 24
             && rows[8] == 0f && (int)rows[9] == piles.Count && (int)rows[20] == piles.Count && (int)rows[21] == piers.Count
             && Mathf.IsEqualApprox(rows[4], wood.Near.X - origin.X) && Mathf.IsEqualApprox(rows[7], wood.Far.Y - origin.Y)
-            && Mathf.IsEqualApprox(posts[0], piles[0].At.X - origin.X);
+            && piles.Count > 0 && Mathf.IsEqualApprox(posts[0], piles[0].At.X - origin.X);
         for (int b = 0; b < 2 && tablesRight; b++)
         {
             int first = (int)rows[(12 * b) + 8];
@@ -2597,9 +2597,10 @@ public partial class VillageMap
             look.WakeStrength = strength;
             _wakesOf = null;
             HandTheWakesOver(material, config);
-            if (spare.GetShaderParameter("wake_on").AsBool())
+            // ⚠️ Asked of the tables too, not only wake_on: in a world with no bridges wake_on is false either way (A370's red-check, W8).
+            if (spare.GetShaderParameter("wake_on").AsBool() || spare.GetShaderParameter("wake_posts").AsGodotObject() is not null)
             {
-                faults.Add("at a strength of 0 the wake was still switched on");
+                faults.Add("at a strength of 0 the wake was still switched on, or its tables built");
             }
         }
         else

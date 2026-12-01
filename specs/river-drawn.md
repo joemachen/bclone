@@ -8,9 +8,9 @@ branch `art`. It is `terrain-shader.md §7` piece 3, and A26's brief is what it 
 filled — inked bank, two echo lines, a darker channel, flow strokes drifting downstream."* The inked bank is built
 (A27–A28); this is the rest. Owner: Joe + Claude Code.
 
-**A370 (2026-11-30, on `art`): 🔨 §10, the bridge in the stream — a pale crescent upstream of each post, a short wake of moving
-dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the mock,
-specced, being built. Not merged.**
+**A370–A371 (2026-11-30, on `art`): ✅ §10, the bridge in the stream — a pale crescent upstream of each post, a short wake of
+moving dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the
+mock, built (A371). ▶️ His play, running at 1× and 20×; not merged.**
 
 ---
 
@@ -226,7 +226,7 @@ eighteen values in `looks/valley_watercolour.tres`; the *moving water* tick in `
 | GPU, 4K, the 3070, three states a round in order | the river **+0.04 ms** (the clean floors: 1.790 → 1.827 ms); the whole switch about 1.83 ms against the 3.5 ms bar, so the cost split is not needed. ⚠️ A noisy sitting: another project's Godot was rendering on the card, and mid-run the card fell into its twice-slower state (art trap 22), so only rounds paired in order were read, by their floors |
 | red-check | **15 mutants, 13 red** (each scored on the line its guard writes: 14 on `river drawn:`, the shader's on `watercolour:`). **Two zeros, kept and written down:** R14, the founding valley's water read with its rows shifted — the probe reads the water through the same `TheWaterTiles` as the code, so it is blind to that reader; R15, no *moving water* tick in Settings — a Settings tick has no probe line, and it is Joe's eyes. The harness's first run hung: R1's off-by-one row threw out of the probe line, which then never reached `done.` and held a headless Godot for 15 minutes. The line now catches a table that throws and says what threw (HANDOFF trap 29) |
 
-## 10. The bridge in the stream (A370, 2026-11-30) — 🔨 BEING BUILT, Joe's pick: the light wake
+## 10. The bridge in the stream (A370, 2026-11-30) — ✅ BUILT (A371), UNMERGED, Joe's pick: the light wake
 
 **The open call** (HANDOFF ⏸️, after the store limits, D1000): whether the water should part round a bridge's piers —
 the art lane's to propose. **Mocked (A370)** by the game on copies of his Millbrook stone-dove-11 (a wooden bridge, ten
@@ -284,3 +284,5 @@ boats and the bridge itself are drawn on the map above the valley.
 - **Renders** at his zooms and at night, today against built; **a render with no bridge in view byte-identical** to before.
 - **GPU:** 4K A/B on Millbrook (ten posts).
 - **The four checks** (`CLAUDE.md`); Joe's eyes, running at 1× and 20× and paused; merged only at his word.
+
+**As built (A371):** the probe's `bridge wake:` ✅ — eight piles for a wooden span over five tiles of water, a stone span's pier longer along the flow, the two tables boxed and in corner space, this world handed over once, off at a strength of 0. Red-checked 11 mutants, 10 red; the zero is the wake drawn nowhere (draw-time). ⚠️ The founding world has no bridge, so the strength-0 guard asks that no table was built, not only that `wake_on` is false (HANDOFF art trap 113). Built differs from today only round the posts (`brushes\river-edge\built\diff_*.png`).
