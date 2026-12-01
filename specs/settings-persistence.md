@@ -68,7 +68,7 @@ by an exception to this line.
 | View | *Alerts*: go back to my speed after an alert (D578; default **off** — every alert leaves the village at 1×) | `toggles.alert_speed_back` |
 | Windows | each window's Settings tick (*shown*; its word on the windows' column since D876, `hud.md §9.3`) and whether it is rolled up (*open*) | `windows.<title>.shown/open` |
 | Windows | where the player **dragged** it | `windows.<title>.side/x/y` |
-| Windows | where the player dragged the windows' column (D897) — its place alone | `windows["Windows menu"].side/x/y` |
+| Windows | ~~where the player dragged the windows' column (D897) — its place alone~~ ⛔ since D998 the column is Menu's flyout (`hud.md §17`); an older file's place is kept and ignored | `windows["Windows menu"].side/x/y` |
 | New game | each row's value from the last valley founded | `new_game.<row id>` |
 
 > ⚠️ **A persisted *"shade ground"* tick can hide a brush's own work, so a brush in hand overrides it (D559).** Joe, after

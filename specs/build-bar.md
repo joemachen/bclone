@@ -56,7 +56,7 @@ buildings catalogue** instead of being ten hand-written buttons.
 1. **Three tabs, absorbing the strays.** There are more brushes than tabs, and rather than grow
    the tab row they are placed by what the player is *doing*:
    - **BUILD** — every placeable building, plus **Paint land** (the housing brush) and **Move**.
-   - **REMOVAL** — **Demolish**, **Take back** (unpainting homes), **Empty**.
+   - **REMOVAL** — **Demolish**, **Take back** (unpainting homes; ⛔ gone since D1000, `hud.md §17`), **Empty**.
    - **HARVEST** — **Trees / Stone / Iron / All**, plus **Unmark**.
    ✅ **Move and Empty are confirmed** (Joe, 2026-09-06: *"sounds like move and empty are on the
    right tabs"*). They were not named in his three-tab answer, so this spec put Move under BUILD as

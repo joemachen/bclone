@@ -11,7 +11,7 @@
 > difference, Joe's call). ✅ Joe approved it, the bar's size
 > included (D884, *"approved"*). ✅ Merged into `main` and pushed
 > at his word (D885, `592c754`). ✅ **Call 1 reversed by Joe's play (D887, merged into `main` at his word, D888):** a trade has a
-> Professions row from the day its building can be built (§9.2); at rest on Day 1 that is about 4 points more of the screen. 🔨 **Joe's second batch of play notes (D893–D900), merged (D902), unplayed:** a category new with its building (§8.3), the column moveable (§9.3), the log's kin line (§9.4), Professions sorted (§9.5), a Buildings window (§9.6). The build
+> Professions row from the day its building can be built (§9.2); at rest on Day 1 that is about 4 points more of the screen. 🔨 **Joe's second batch of play notes (D893–D900), merged (D902), unplayed:** a category new with its building (§8.3), the column moveable (§9.3), the log's kin line (§9.4), Professions sorted (§9.5), a Buildings window (§9.6). 🔨 **Joe's play notes of 2026-11-30 (D998, §17), on `slice/hud-play-notes`, unplayed:** Menu on the bar and the windows' words its flyout (the column out of the corner), Paint land in Homes, the strip held at its tallest, a card's height held. The build
 > is its own **systems slice** (`slice/library-borrowing`, which it waited on, merged as D871): every bar, window and panel below is drawn in
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
@@ -164,8 +164,9 @@ icon-only strip is a memory test):
   only when something in it is earned (`AnythingEarnedIn`, today's grey-out rule made a hide, A210). **All goes**: with
   flyouts it would be the whole catalogue in one row, the flat list this replaces. A category's icon is its first building's
   painted icon *(call 9)*.
-- **The tools:** **Paint land**, **Move**, **Remove ▴** (Demolish, Take back, Empty, Destroy) and **Harvest ▴** (Trees, Stone,
-  Iron, All, Unmark). **The BUILD / REMOVAL / HARVEST tabs go**: BUILD is the categories, the other two are the tools'
+- **The tools:** **Paint land**, **Move**, **Remove ▴** (Demolish, ~~Take back~~ (⛔ D1000), Empty, Destroy) and **Harvest ▴** (Trees, Stone,
+  Iron, All, Unmark). ⭐ **Since D998 (§17): Works … Homes | Move, Remove ▴, Harvest ▴ | Menu ▴** — Paint land in Homes' flyout,
+  Menu the windows' words. **The BUILD / REMOVAL / HARVEST tabs go**: BUILD is the categories, the other two are the tools'
   flyouts. Their notes (*"taking a building back is a builder's job…"*) become the flyouts' tooltips.
 - **Homes' flyout** holds the well, the *Build homes as* choices (Cabins …, D721) and *Rebuild older homes*. Paint land is a
   tool, not a building, so it sits with the tools.
@@ -245,6 +246,9 @@ standing or being built, or anyone working it** — a zero row only means someth
 folded to its title by default.
 
 ### 9.3 The windows' column (A215)
+
+⛔ **Out of the corner since D998 (§17): the same words are Menu's flyout on the tool bar** — the grip, the remembered place
+and `column moves:` went with the corner. What follows is the column as it stood until then.
 
 The bottom-left corner, one `sheet` of words (Metamorphous), **one a line**: **Centre, People, Professions, Stores,
 Build queue, Lore, Log, Valley, Settings**, plus *Records* once the hall stands. About 137 × 262 logical px. *(Buildings after
@@ -401,3 +405,32 @@ Cut from `main` after `slice/library-borrowing` merges. The art lane's files (§
 4. This spec's status line true; `build-bar.md`, `ui-assets.md §1.1`, `settings-persistence.md` and `CLAUDE.md`'s bar height
    updated in the same commits.
 5. Joe plays it.
+
+## 17. Joe's play notes of 2026-11-30 (D998) — on `slice/hud-play-notes`
+
+Joe, typed in the infirmary's session: *"teh building description box size and text seem to jump up and down quite a bit … it jumps almost nonstop"*; *"sometimes the top bar height changes. lock it in at the tallest height for now - we are going to revisit the design later, but its annoying at the moment"*; *"on the bottom build menu: -move "paint land" into the "homes" menu -add "menu" as a button in place of "Paint Land" and that becomes a flyout for the bottom left text menu (center, people, professions, buildings, stores, etc.) - that frees up more screen space. And reorder it like this, with an added divider: Works Food Resources Storage & Trade Knowledge Civic Homes | Move Remove Harvest | Menu"*
+
+- **The bar** (§8.1): **Works, Food, Resources, Storage & trade, Knowledge, Civic, Homes** (and *Other*, shown only when
+  something in it is earned, as before) **| Move, Remove ▴, Harvest ▴ | Menu ▴**. Paint land is in **Homes' flyout**, beside the
+  well and *Build homes as*; it is no longer lifted onto the bar. The *Esc* button stands beside the bar while a tool is in hand,
+  as before (§8.4).
+- **Menu ▴** opens **the windows' words** — Centre, People, Professions, Buildings, Stores, Build queue, Lore, Log, Valley,
+  Settings, Records — **as a flyout** (§8.2): above its button, its foot on the bar, inside the window, held in lapis while open;
+  one flyout at a time, so it and a category's close each other; **a word picked closes it**, as a pick closes every flyout, and
+  so do Menu again, Esc, right-click and a click on the map. **Nothing stands in the bottom-left corner at rest.** D897's grip,
+  the column's remembered place (`windows["Windows menu"]`, now ignored where an older file holds it) and the flyouts' clearance
+  of the corner went with it. Its mark is the windows' grip **⠿** until the art lane paints one (🎨 owed).
+- **The strip keeps its tallest** (§6): laid out taller — a number that wraps a group onto another line — it keeps that height
+  and never shrinks back while the window width and the UI size stay what they were; either changed, it finds it again.
+  *"For now"*: the strip's design is to be revisited.
+- **A card keeps its tallest** while its subject and its shown rows are the same — a status that changes length tick by tick no
+  longer moves its foot (the hunter's lodge read three lines, then one, at every carry). A row shown or hidden, or a new
+  subject, and it finds its height again (the old reason for resetting it, *a people list just hid*, holds).
+- **Probe lines:** `menu:` (new), `strip height:` (new), `card height:` (new); `column moves:` **deleted** — what it guarded
+  (the column's grip and its remembered place) is gone; its whole-on-screen arithmetic, which the Lore window still uses, moved
+  to `menu:`. `hud overlap:` poses the menu as a flyout and no longer places a column in the corner.
+
+**Played (D1000):** Joe — *"remove the handle/grip from 'menu' and put it in line with the other menu items - everything else
+looks good"*, and *"remove the 'take back' brush. its redundant."* Menu carries no mark: a blank of Remove's icon's size stands
+above its word, so the word sits on the others' line. **Take back is gone from Remove's flyout** — a right-click with Paint land's
+brush still takes land back (D327), and Demolish pulls a house down. `menu:` asks both.

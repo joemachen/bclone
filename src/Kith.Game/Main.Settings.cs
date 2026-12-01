@@ -374,7 +374,6 @@ public partial class Main
     {
         _settingsWasDragged |= _playerPlaces.ContainsKey(_settingsPanel);
         _whatsHereWasDragged |= _playerPlaces.ContainsKey(_whatsHerePanel);
-        _columnWasDragged |= _playerPlaces.ContainsKey(_windowsColumn);
     }
 
     /// <summary>Put each remembered window where the player left it, on the first frame it is shown with a size.</summary>

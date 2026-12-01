@@ -56,6 +56,16 @@ public partial class Main
         public required PanelContainer Panel { get; init; }
         public required CardSubject Subject { get; set; }
 
+        /// <summary>
+        /// ⭐ The tallest this card has needed for <see cref="HeldFor"/> (Joe's play note, D998: <i>"the building description box
+        /// size and text seem to jump up and down … almost nonstop"</i>) — a sentence that changes length tick by tick no
+        /// longer moves the card's foot.
+        /// </summary>
+        public float Tallest { get; set; }
+
+        /// <summary>The subject and which rows were shown when <see cref="Tallest"/> was taken; a change lets the card shrink.</summary>
+        public string HeldFor { get; set; } = string.Empty;
+
         /// <summary>A person's line under the name — trade · age · household (D431). Hidden on buildings.</summary>
         public required Label Subtitle { get; init; }
 
@@ -850,8 +860,10 @@ public partial class Main
             }
 
             // ⚠️ A top-level Control grows to its minimum and never shrinks back; a card whose
-            // people list just hid would keep the room. Reset to the width and let it find its height.
-            card.Panel.Size = new Vector2(CardWidth, 0f);
+            // people list just hid would keep the room. ⭐ But a card that found its height afresh every
+            // refresh jumped with every sentence that changed length (D998) — so it keeps its tallest
+            // while its subject and its rows are the same, and finds its height again when they change.
+            FitTheCardsHeight(card);
 
             // At the UI scale, like every panel (D379, Joe: *"the scale is larger than the rest
             // of the UI panels"*). A card is added straight to the scene and was never in the
@@ -862,6 +874,31 @@ public partial class Main
             card.Panel.PivotOffset = Vector2.Zero;
             card.Panel.Scale = new Vector2(_uiScale, _uiScale);
         }
+    }
+
+    /// <summary>
+    /// ⭐ D998 — the card as tall as the tallest it has needed while its subject and its shown rows stay the same; a row
+    /// shown or hidden, or a new subject, and it finds its height again. Never shorter than what it holds now.
+    /// </summary>
+    private static void FitTheCardsHeight(Card card)
+    {
+        string shape = TheCardsShape(card);
+        float needed = card.Panel.GetCombinedMinimumSize().Y;
+        card.Tallest = shape == card.HeldFor ? Mathf.Max(card.Tallest, needed) : needed;
+        card.HeldFor = shape;
+        card.Panel.Size = new Vector2(CardWidth, card.Tallest);
+    }
+
+    /// <summary>The card's subject and which of its controls are shown — what may change its height for a reason.</summary>
+    private static string TheCardsShape(Card card)
+    {
+        var shape = new System.Text.StringBuilder($"{card.Subject.Kind}:{card.Subject.Id}:");
+        foreach (Node node in card.Panel.FindChildren("*", nameof(Control), owned: false))
+        {
+            shape.Append(node is Control { Visible: true } ? '1' : '0');
+        }
+
+        return shape.ToString();
     }
 
     /// <summary>Write the card; false if its subject no longer exists.</summary>
@@ -4768,6 +4805,69 @@ public partial class Main
         return faults.Count == 0
             ? "[widths] counter staffing: ✅ a market's card reads Marketers 0 / 2 and a stall's 0 / 1, − and + move it, + stops at the seats and − at nobody; the cart's has no row; a workplace's own card is as it was"
             : $"[widths] counter staffing: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ D998 — a probe line, <c>card height:</c> (Joe: <i>"the building description box size and text seem to jump up and
+    /// down quite a bit"</i>): a building's card grows for a longer sentence, keeps that height when the sentence shortens,
+    /// finds its height again when a row hides, and is never shorter than what it holds.
+    /// </summary>
+    private string TheCardKeepsItsHeight()
+    {
+        var faults = new List<string>();
+
+        // A store, because one stands at every founding — the status and door rows are every building card's.
+        OpenCard(new CardSubject(CardKind.Store, _loop.World.StoreBuildings[0].Id));
+        Card card = _selectedCard!;
+        string sentenceWas = card.Status.Text;
+        bool doorWas = card.Door.Visible;
+        try
+        {
+            card.Door.Visible = true;
+            card.Door.Text = "Its door is on the side.";
+            card.Status.Text = "Working.";
+            FitTheCardsHeight(card);
+            float shortSaid = card.Panel.Size.Y;
+
+            card.Status.Text = string.Concat(Enumerable.Repeat("The village has its meat, so the hunters are carrying it in. ", 4));
+            FitTheCardsHeight(card);
+            float longSaid = card.Panel.Size.Y;
+            if (longSaid <= shortSaid + 1f)
+            {
+                faults.Add($"a four-sentence status left it {longSaid:F0} tall, {shortSaid:F0} with one word");
+            }
+
+            card.Status.Text = "Working.";
+            FitTheCardsHeight(card);
+            if (Mathf.Abs(card.Panel.Size.Y - longSaid) > 0.5f)
+            {
+                faults.Add($"the status shortened again and the card went {longSaid:F0} → {card.Panel.Size.Y:F0} (it should hold)");
+            }
+
+            card.Door.Visible = false;
+            FitTheCardsHeight(card);
+            float rowHidden = card.Panel.Size.Y;
+            if (rowHidden >= longSaid - 1f)
+            {
+                faults.Add($"a row hidden left it {rowHidden:F0} tall, as tall as the longest sentence ({longSaid:F0})");
+            }
+
+            float holds = card.Panel.GetCombinedMinimumSize().Y;
+            if (rowHidden + 0.5f < holds)
+            {
+                faults.Add($"it stands {rowHidden:F0} tall, shorter than the {holds:F0} it holds");
+            }
+        }
+        finally
+        {
+            card.Status.Text = sentenceWas;
+            card.Door.Visible = doorWas;
+            CloseCard(card);
+        }
+
+        return faults.Count == 0
+            ? "[widths] card height: ✅ a building card grows for a longer status, holds that height when it shortens, finds its height again when a row hides, never shorter than it holds"
+            : $"[widths] card height: ⛔ {string.Join("; ", faults)}";
     }
 
     private string TheCardsHoldTheirShape()
