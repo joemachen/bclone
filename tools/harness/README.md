@@ -314,3 +314,11 @@ against a number from an older commit.
   `ZZ_CRISIS=n` moves fever's danger to day n; `ZZ_TRACE=1` adds a ZZT line — the herbalist's state on every tick somebody lies
   fevered and untended. ⚠️ A copy of the repo used for a scratch prototype needs `Kith.sln` in it: `ShippedConfig` finds the
   data by it ("Could not find the repo root").
+- `ZzDrought.cs` + `drought.py` — D1008's measurement for `specs/drought.md` (W8 piece 1): on Joe's saves (`ZZ_SAVES` a *copy*,
+  the newest per folder or every save with `ZZ_ALL=1`, `ZZ_SHARD=k/n`) a dry year posed from the test side and stepped
+  `ZZ_YEARS` on — `ZZ_ARM=base|half|wither|dry`, `ZZ_PCT`, `ZZ_CROP` / `ZZ_FORAGE` / `ZZ_HAY` (the `dry` arm's three swaps),
+  `ZZ_RUN` (dry years running), `ZZ_WELL` / `ZZ_BANK` (the reach that waters a tile in `wither`); `ZZ_STATIC=1` reads without
+  stepping (ZZS a save, ZZF a field: its size, its cover by one well at its middle at each reach, whether a well fits there);
+  `OnEvery` the same on fresh foundings with a farm raised free (`ZZ_EVERY=1`, `ZZ_DRYAT`). Copy in, `-c Release --filter
+  ZzDrought --logger "console;verbosity=detailed"`, delete; `drought.py <logs>` sums them against `base`. A whole arm on his 46
+  villages runs in about half a minute.
