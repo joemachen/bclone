@@ -3,7 +3,7 @@
 > **Status: 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
 > `cc7541f6`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1010, 2026-11-30, *"All as recommended"*, typed in this session);
 > ✅ BUILT (D1011): steps 1–4 — the gate and the year, the warning, the ripening, the view's stand-ins — and 📏 step 5, measured
-> with the real code on his saves (§4.4); ▶️ step 6, HIS PLAY.** *(Read "🔨 BUILDING, §7's order" until D1011.)* *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
+> with the real code on his saves (§4.4); ✅ step 6, PLAYED AND ⭐ MERGED INTO `main` AT HIS WORD (D1012, 2026-12-01, `5289a99a`), not pushed. Piece 2, fire and blight, not started.** *(Read "▶️ step 6, HIS PLAY" until D1012.)* *(Read "🔨 BUILDING, §7's order" until D1011.)* *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
 > `METHODOLOGY.md §2`. The instrument is `tools/harness/ZzDrought.cs` + `drought.py` (§4), run on copies of his saves.
 >
 > Neighbours: `systems-complete.md §5.1` (W8's row), DESIGN §4 Phase 6 (*Drought*, *Fire and blight*; gate item 6),
