@@ -142,7 +142,7 @@ public partial class Main
 
         _removeButton = StripButton("Remove ▴", UiIcons.Or("tools", nameof(ToolMark.Demolish), () => new ToolGlyph(ToolMark.Demolish)),
             () => ToggleTheFlyout(BuildTab.Removal, null));
-        _removeButton.TooltipText = "Remove: demolish, take back, empty, destroy — taking a building back is a builder's job, and costs half what raising it did";
+        _removeButton.TooltipText = "Remove: demolish, empty, destroy — pulling a building down is a builder's job, and costs half what raising it did";
         _harvestButton = StripButton("Harvest ▴", UiIcons.Or("tools", nameof(ToolMark.HarvestAll), () => new ToolGlyph(ToolMark.HarvestAll)),
             () => ToggleTheFlyout(BuildTab.Harvest, null));
         _harvestButton.TooltipText = "Harvest: mark trees, stone and iron to take — painted ground is felled or dug by whoever is spare";
@@ -151,12 +151,20 @@ public partial class Main
 
         // ⭐ MENU, AT THE BAR'S RIGHT END (Joe's play note, D998: *"add "menu" as a button in place of "Paint Land" and that
         // becomes a flyout for the bottom left text menu … that frees up more screen space"*): the windows' words, once a
-        // column always in the corner, open above it as a flyout does (§8.2). The windows' grip is its mark until the art
-        // lane paints one.
+        // column always in the corner, open above it as a flyout does (§8.2). Its mark was the windows' grip until
+        // Joe saw it. ⭐ NO MARK, AND ITS WORD ON THE OTHERS' LINE (Joe, D1000: *"remove the handle/grip from 'menu' and put it
+        // in line with the other menu items"*): a blank of Remove's icon's size, laid out above the word as theirs is.
         _toolBarRow.AddChild(new VSeparator());
-        var menuMark = new Label { Text = "⠿", MouseFilter = MouseFilterEnum.Ignore };
-        menuMark.AddThemeFontSizeOverride("font_size", 12);
-        _menuButton = StripButton("Menu ▴", menuMark, ToggleTheMenu);
+        _menuButton = StripButton("Menu ▴", new Control { MouseFilter = MouseFilterEnum.Ignore }, ToggleTheMenu);
+        if (_removeButton.Icon is Texture2D beside)
+        {
+            _menuButton.Icon = ImageTexture.CreateFromImage(Image.CreateEmpty(beside.GetWidth(), beside.GetHeight(), false, Image.Format.Rgba8));
+            _menuButton.IconAlignment = _removeButton.IconAlignment;
+            _menuButton.VerticalIconAlignment = _removeButton.VerticalIconAlignment;
+            _menuButton.ExpandIcon = _removeButton.ExpandIcon;
+            _menuButton.AddThemeConstantOverride("icon_max_width", _removeButton.GetThemeConstant("icon_max_width"));
+        }
+
         _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the log, the valley and Settings";
         _toolBarRow.AddChild(_menuButton);
 

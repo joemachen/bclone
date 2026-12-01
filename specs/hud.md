@@ -164,7 +164,7 @@ icon-only strip is a memory test):
   only when something in it is earned (`AnythingEarnedIn`, today's grey-out rule made a hide, A210). **All goes**: with
   flyouts it would be the whole catalogue in one row, the flat list this replaces. A category's icon is its first building's
   painted icon *(call 9)*.
-- **The tools:** **Paint land**, **Move**, **Remove ▴** (Demolish, Take back, Empty, Destroy) and **Harvest ▴** (Trees, Stone,
+- **The tools:** **Paint land**, **Move**, **Remove ▴** (Demolish, ~~Take back~~ (⛔ D1000), Empty, Destroy) and **Harvest ▴** (Trees, Stone,
   Iron, All, Unmark). ⭐ **Since D998 (§17): Works … Homes | Move, Remove ▴, Harvest ▴ | Menu ▴** — Paint land in Homes' flyout,
   Menu the windows' words. **The BUILD / REMOVAL / HARVEST tabs go**: BUILD is the categories, the other two are the tools'
   flyouts. Their notes (*"taking a building back is a builder's job…"*) become the flyouts' tooltips.
@@ -429,3 +429,8 @@ Joe, typed in the infirmary's session: *"teh building description box size and t
 - **Probe lines:** `menu:` (new), `strip height:` (new), `card height:` (new); `column moves:` **deleted** — what it guarded
   (the column's grip and its remembered place) is gone; its whole-on-screen arithmetic, which the Lore window still uses, moved
   to `menu:`. `hud overlap:` poses the menu as a flyout and no longer places a column in the corner.
+
+**Played (D1000):** Joe — *"remove the handle/grip from 'menu' and put it in line with the other menu items - everything else
+looks good"*, and *"remove the 'take back' brush. its redundant."* Menu carries no mark: a blank of Remove's icon's size stands
+above its word, so the word sits on the others' line. **Take back is gone from Remove's flyout** — a right-click with Paint land's
+brush still takes land back (D327), and Demolish pulls a house down. `menu:` asks both.

@@ -8306,8 +8306,8 @@ public partial class Main : Control
 
         Add(BuildTab.Removal, BuildCategory.Works, "Demolish", ToolMark.Demolish,
             () => _map.BeginDemolishing());
-        Add(BuildTab.Removal, BuildCategory.Homes, "Take back", ToolMark.TakeBack,
-            () => _map.BeginPainting(-1));
+        // ⛔ TAKE BACK WENT (Joe, D1000: *"remove the 'take back' brush. its redundant."*) — a right-click with Paint land's
+        // brush takes land back (D327), and Demolish pulls a house down.
         Add(BuildTab.Removal, BuildCategory.Storage, "Empty", ToolMark.Empty,
             () => _map.BeginEmptying());
 

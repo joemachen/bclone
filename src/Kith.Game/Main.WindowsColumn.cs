@@ -150,6 +150,21 @@ public partial class Main
             faults.Add($"the categories read {string.Join(" · ", categories)}");
         }
 
+        // ⭐ D1000: Menu carries no mark and its word stands on Remove's line — an icon of Remove's size above it; and Take
+        // back is gone from Remove's flyout.
+        if (_menuButton.Icon is not Texture2D blank || _removeButton.Icon is not Texture2D beside || blank.GetSize() != beside.GetSize()
+            || Mathf.Abs(_menuButton.GetCombinedMinimumSize().Y - _removeButton.GetCombinedMinimumSize().Y) > 0.5f
+            || _menuButton.GetChildren().OfType<Label>().Any())
+        {
+            faults.Add($"Menu's word is not on Remove's line (its icon {_menuButton.Icon?.GetSize()}, Remove's {_removeButton.Icon?.GetSize()}; "
+                + $"{_menuButton.GetCombinedMinimumSize().Y:F0} tall against {_removeButton.GetCombinedMinimumSize().Y:F0}), or it wears a mark");
+        }
+
+        if (_strip.Exists(s => s.Mark == ToolMark.TakeBack))
+        {
+            faults.Add("Take back is still in Remove's flyout");
+        }
+
         Button? paint = _strip.Find(s => s.Mark == ToolMark.PaintLand).Button;
         ToggleTheFlyout(BuildTab.Build, BuildCategory.Homes);
         if (paint is null || paint.GetParent() != _stripRow || !paint.Visible || _barTools.Contains(paint))
@@ -203,7 +218,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] menu: ✅ the bar reads Works … Homes | Move Remove Harvest | Menu; Paint land in Homes' flyout; the corner empty at rest; Menu opens the windows' words on the bar's top, inside the window, held while open; a category, Menu again, a word picked and Esc each close it"
+            ? "[widths] menu: ✅ the bar reads Works … Homes | Move Remove Harvest | Menu; Menu's word on Remove's line, no mark; no Take back; Paint land in Homes' flyout; the corner empty at rest; Menu opens the windows' words on the bar's top, inside the window, held while open; a category, Menu again, a word picked and Esc each close it"
             : $"[widths] menu: ⛔ {string.Join("; ", faults)}";
     }
 
