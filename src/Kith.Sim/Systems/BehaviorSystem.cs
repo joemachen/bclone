@@ -4833,7 +4833,14 @@ public sealed partial class BehaviorSystem : ISimSystem
         int routeGrass = world.TravelCost.IsUnworn(route[0]) ? 1 : 0;
         for (int i = 1; i < route.Count; i++)
         {
-            if (!LineOfSight.Clear(world.Map, world, villager.Position, Point.CentreOf(route[i]), leaving, arriving))
+            // ⭐ AND OVER THE WATER OF A BRIDGE DRAGGED PAST ITS BANKS, EVERY LEG IS AIMED (D1009): there a straight line to a
+            // deck tile's centre can be clear and still not the bridge's line — it crosses held dry tiles and the deck at its own
+            // angle, half a tile off the drawn deck — so the aim is asked at the first water tile, clear or not, and at once by a
+            // walker re-planning over the water (turned back for shelter, say). A bridge whose ends meet the water is walked as
+            // D705 and D858 left it.
+            if (OverTheWaterPastItsBanks(world, route[i])
+                || (i == 1 && OverTheWaterPastItsBanks(world, villager.Tile))
+                || !LineOfSight.Clear(world.Map, world, villager.Position, Point.CentreOf(route[i]), leaving, arriving))
             {
                 // ⭐⭐ A LEG ACROSS A DECK RUNS END TO END (Joe, 2026-11-07: *"they clearly walk in a 'staircase'
                 // pattern"*). A slanted deck is a one-wide edge-joined staircase of water tiles made walkable, and the
@@ -4949,6 +4956,11 @@ public sealed partial class BehaviorSystem : ISimSystem
     /// walker stands exactly on the end and plans again from there, where the first case applies.</item>
     /// </list>
     /// <para>
+    /// ⭐ <b>The ends are the LANDINGS</b> (D1009, <see cref="SimWorld.LandingsOf"/>): the end points themselves on a bridge
+    /// whose end tiles meet the water, otherwise where its line leaves the bank — and on such a bridge two more cases: a walker
+    /// in a landing's tile steps to its point, and one re-planning over the water walks to the landing the route reaches next.
+    /// </para>
+    /// <para>
     /// A re-plan from mid-deck fits neither and keeps today's behaviour. <c>WalkedOver</c> and clock B read
     /// <paramref name="furthest"/> unchanged; the deck still takes no wear; <c>CrossedOnto</c> still fires once, at the
     /// step from land onto the deck. Once per leg, never per tick; <see cref="SimWorld.BridgeAt"/> walks a few bridges'
@@ -4966,12 +4978,16 @@ public sealed partial class BehaviorSystem : ISimSystem
             return null;
         }
 
-        GridPos nearTile = bridge.Near.ToTile();
-        GridPos farTile = bridge.Far.ToTile();
+        // ⭐ THE ENDS ARE THE LANDINGS (D1009): where the line leaves the bank, which is the end point itself unless the bridge
+        // was dragged past its banks — Joe's Ashbourne stone bridge holds two dry tiles inland of the water at each end, walkers
+        // came onto those from beside them, passed neither end point, and this aim never fired.
+        (Point nearEnd, Point farEnd) = world.LandingsOf(bridge);
+        GridPos nearTile = nearEnd.ToTile();
+        GridPos farTile = farEnd.ToTile();
 
         // On one end exactly: straight to the other, where the route reaches it.
-        Point? across = villager.Position == bridge.Near ? bridge.Far
-            : villager.Position == bridge.Far ? bridge.Near
+        Point? across = villager.Position == nearEnd ? farEnd
+            : villager.Position == farEnd ? nearEnd
             : null;
         if (across is Point otherEnd)
         {
@@ -4998,7 +5014,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         {
             if (route[j] == nearTile || route[j] == farTile)
             {
-                Point end = route[j] == nearTile ? bridge.Near : bridge.Far;
+                Point end = route[j] == nearTile ? nearEnd : farEnd;
                 if (!LineOfSight.Clear(world.Map, world, villager.Position, end, leaving, arriving))
                 {
                     return null;
@@ -5009,8 +5025,56 @@ public sealed partial class BehaviorSystem : ISimSystem
             }
         }
 
+        // ⭐ D1009, for a bridge dragged past its banks only (its landings are not its ends): a walker standing in a landing's
+        // tile but not on its point — the last leg off the bank ended at the tile's centre — steps to the point first; and one
+        // re-planning over the water walks to the landing the route reaches next, on the line, rather than tile by tile.
+        if ((nearEnd, farEnd) == (bridge.Near, bridge.Far))
+        {
+            return null;
+        }
+
+        if (villager.Tile == nearTile || villager.Tile == farTile)
+        {
+            Point end = villager.Tile == nearTile ? nearEnd : farEnd;
+            if (!LineOfSight.Clear(world.Map, world, villager.Position, end, leaving, arriving))
+            {
+                return null;
+            }
+
+            furthest = 0;
+            return end;
+        }
+
+        if (world.Map.TerrainAt(villager.Tile) == Terrain.Water && bridge.Holds(villager.Tile))
+        {
+            for (int k = blockedAt; k < route.Count; k++)
+            {
+                if (route[k] == nearTile || route[k] == farTile)
+                {
+                    Point end = route[k] == nearTile ? nearEnd : farEnd;
+                    if (!LineOfSight.Clear(world.Map, world, villager.Position, end, leaving, arriving))
+                    {
+                        return null;
+                    }
+
+                    furthest = k;
+                    return end;
+                }
+            }
+        }
+
         return null;
     }
+
+    /// <summary>
+    /// Whether this route tile is water under a finished bridge whose landings are not its two ends (D1009) — where a clear line
+    /// to the tile's centre is still not the deck's line. O(1) off every deck; a few dozen held tiles on one.
+    /// </summary>
+    private static bool OverTheWaterPastItsBanks(SimWorld world, GridPos tile) =>
+        world.DeckOn(tile) != 0
+        && world.Map.TerrainAt(tile) == Terrain.Water
+        && world.BridgeAt(tile) is Bridge bridge
+        && world.LandingsOf(bridge) != (bridge.Near, bridge.Far);
 
     /// <summary>
     /// What a leg's route tiles cost to enter, summed to <paramref name="furthest"/>, and how many of them are grass —

@@ -571,6 +571,7 @@ public partial class Main : Control
         GD.Print(TheCardsHoldTheirShape());
         GD.Print(TheCardKeepsItsHeight());
         GD.Print(ACarcassIsNamedWhereItLies());
+        GD.Print(TheDryYearIsOnTheStrip());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
         GD.Print(TheNomadsTickIsTheVillages());
         GD.Print(TheArrivalMomentShowsAtTheSlowDown());
@@ -3537,6 +3538,13 @@ public partial class Main : Control
             ? "1 person has eaten one kind of food for three years and falls ill now and then — a second kind of food sets it right"
             : $"{runDown} people have eaten one kind of food for three years and fall ill now and then — a second kind of food sets it right";
         _runDownLabel.MouseFilter = Control.MouseFilterEnum.Stop;
+        // ⭐ W8 (`drought.md §5.4`): the dry year's chip, from its warning to Winter's turn — never before the gate opens.
+        _dryYearLabel.Visible = world.DryYearNow || world.DryYearForetold;
+        _dryYearLabel.Text = world.DryYearNow ? "·  A dry year" : "·  A dry year coming";
+        _dryYearLabel.TooltipText = $"The summer {(world.DryYearNow ? "is" : "will be")} dry: half of every field more than "
+            + $"{world.Config.DroughtWellReachTiles} tiles from a well, or {world.Config.DroughtRiverReachTiles} from the river, will wither at the "
+            + "ripening — a well in the field saves it";
+        _dryYearLabel.MouseFilter = Control.MouseFilterEnum.Stop;
         _clockLabel.Text = world.Clock.ToString();
         _householdsLabel.Text = $"·  {LivingHouseholds(world)} households";
         ShowTheSeason(world.Clock.Season);
@@ -4227,6 +4235,48 @@ public partial class Main : Control
         return faults.Count == 0
             ? $"[widths] carcass: ✅ a carcass is named on its own tile's card — its meat, and that it rots in {world.Config.CarcassRotDays} days — and on no other"
             : $"[widths] carcass: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ D1011 — a probe line, <c>dry year:</c>: the strip's chip is hidden at the founding (nothing of drought before the gate,
+    /// call 6), shows <i>A dry year</i> with a dry year posed, and hides again when the pose is taken back.
+    /// </summary>
+    private string TheDryYearIsOnTheStrip()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        (int harvests, int next, int told) was = (world.HarvestsRipened, world.NextDryYear, world.DryYearToldFor);
+        Refresh();
+        if (_dryYearLabel.Visible)
+        {
+            faults.Add("the chip shows at the founding, before the gate");
+        }
+
+        try
+        {
+            world.HarvestsRipened = Math.Max(1, world.Config.DroughtAfterHarvests);
+            world.NextDryYear = world.Clock.Year;
+            world.DryYearToldFor = world.Clock.Year;
+            Refresh();
+            if (world.DroughtOn && (!_dryYearLabel.Visible || !_dryYearLabel.Text.Contains("A dry year", StringComparison.Ordinal)))
+            {
+                faults.Add($"with a dry year posed the chip reads \"{_dryYearLabel.Text}\", visible {_dryYearLabel.Visible}");
+            }
+        }
+        finally
+        {
+            (world.HarvestsRipened, world.NextDryYear, world.DryYearToldFor) = was;
+            Refresh();
+        }
+
+        if (_dryYearLabel.Visible)
+        {
+            faults.Add("the chip stays after the pose is taken back");
+        }
+
+        return !world.DroughtOn ? "[widths] dry year: ⛔ drought is off in the data the game loads"
+            : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed, hidden again"
+            : $"[widths] dry year: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>"1st", "2nd", "3rd", "4th" — for a queue position a player reads aloud.</summary>
@@ -5199,6 +5249,11 @@ public partial class Main : Control
         // one person or the village; its tooltip says why and what answers it.
         _runDownLabel = Muted(string.Empty);
         counts.AddChild(_runDownLabel);
+
+        // ⭐ THE DRY YEAR (W8, `drought.md §5.4`): shown from its warning to Winter's turn; its tooltip says what answers it.
+        _dryYearLabel = Muted(string.Empty);
+        _dryYearLabel.Visible = false;
+        counts.AddChild(_dryYearLabel);
         return counts;
     }
 
@@ -5233,6 +5288,8 @@ public partial class Main : Control
     private Label _eldersCell = null!;
     private Label _unhousedLabel = null!;
     private Label _runDownLabel = null!;
+
+    private Label _dryYearLabel = null!;
     private CheckBox _nomadsTick = null!;
 
     /// <summary>

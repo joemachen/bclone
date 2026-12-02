@@ -120,6 +120,21 @@ right-click lets go of a drag.
   same 1,500 ticks:** 44 crossings, every one NEAR→FAR in one leg on the deck (the three flagged are builders at the near
   end tile, not crossings). ⚠️ What it costs: a walker beside a mid-span deck walks to the end to board — a tile or two on
   his bridge 1. ⚠️ Dry tiles a bridge holds mid-span (an island) are not walled, so it may be boarded there too.
+  *(⚠️ "the bank meets it there and nowhere else" holds only for a bridge whose end tiles touch the water — D1009 below.)*
+- ⭐ **A bridge dragged past its banks lands where its line leaves the bank** (2026-11-30, D1009 — Joe, playing Ashbourne:
+  *"villagers still definitely staircase walk on the bridge"*). His stone bridge's two points lie two tiles inland of the
+  water at each end, so the bridge holds dry tiles between each end and the river; the walls (D858) are on water tiles only,
+  so walkers came onto those dry tiles from beside them, passed neither end point, and D705's aim never fired — **every one
+  of 529 crossings in 1,500 ticks of his quicksave went tile centre to tile centre**, up to 0.9 of a tile off the line
+  (`ZzBridgeWalk` on copies of his four saves; the bridge being stone, rebuilt over wood, was not the cause). **The rule:
+  the ends D705 aims at are the bridge's LANDINGS** (`SimWorld.LandingsOf`): the end point itself where the end tile meets
+  the water, otherwise the middle of the line's chord through the last dry tile before the water — on the line, inside that
+  tile, derived per leg, never stored. On such a bridge every leg reaching its water is aimed, clear or not (a straight line
+  to a deck tile's centre can be clear and still half a tile off the drawn deck); a walker standing in a landing's tile
+  steps to its point first; one re-planning over the water walks to the landing the route reaches next. **A bridge whose
+  ends meet the water is walked exactly as D705 and D858 left it.** **After, his four saves, 1,500 ticks each:** 1,381
+  crossings over the water, **0 staircased after the first 8 ticks** (5 in them — legs already in flight in the save,
+  planned by the old rule).
 
 ---
 

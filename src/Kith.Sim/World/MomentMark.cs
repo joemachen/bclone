@@ -29,4 +29,7 @@ public enum MomentMark
 
     /// <summary>W6's second, three years on one food — the queasy face (A314).</summary>
     RunDown = 6,
+
+    /// <summary>W8's warning, a dry year foretold (`drought.md §5.4`, D1011) — the art lane's face to come; a stand-in until then.</summary>
+    DryYear = 7,
 }

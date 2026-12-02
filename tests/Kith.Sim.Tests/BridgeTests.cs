@@ -536,6 +536,90 @@ public sealed class BridgeTests
     }
 
     /// <summary>
+    /// ⭐ A bridge dragged past its banks is walked along its own line over the water (D1009). Joe, playing Ashbourne: <i>"villagers
+    /// still definitely staircase walk on the bridge"</i>. His stone bridge's two points lie two tiles inland of the water, so the
+    /// bridge holds dry tiles between each end and the river; a walker came onto those from the bank beside them, passed neither
+    /// end point, and D705's aim never fired — every crossing went tile centre to tile centre (529 of 529 in 1,500 ticks of his
+    /// quicksave, up to 0.9 of a tile off the line). Posed: the test valley's slant-3 crossing dragged two tiles further at each end;
+    /// a walker from the bank beside the near approach to the bank beside the far one — or, turned back, from the middle of the
+    /// deck over the water to the bank beside the near approach (a re-plan over the water: shelter, a changed errand) — or from the
+    /// centre of the last dry tile before the water, where a leg off the bank ends when it stops at a tile (half his crossings).
+    /// Every leg walked over the water must begin and end on the bridge's own line.
+    /// </summary>
+    [Theory]
+    [InlineData("beside")]
+    [InlineData("turned back")]
+    [InlineData("landing tile")]
+    public void ABridgeDraggedPastItsBanksIsWalkedAlongItsOwnLineOverTheWater(string from)
+    {
+        bool turnedBack = from == "turned back";
+        SimWorld world = AValley(Open).World;
+        Crossing banks = ACrossing(world, slant: 3);
+        Fixed dx = banks.To.X - banks.From.X, dy = banks.To.Y - banks.From.Y;
+        Fixed scale = Fixed.FromInt(2) / ((dx * dx) + (dy * dy)).Sqrt();
+        // ⚠️ Nudged off the tile centres, as D705's off-centre pose is: dragged from bank centre to bank centre, the line passes
+        // through the landing tiles' centres and a leg aimed at a centre would pass for one aimed at the line.
+        Fixed nudge = Fixed.FromRatio(3, 10);
+        var past = new Crossing(
+            new Point(banks.From.X - (dx * scale) + nudge, banks.From.Y - (dy * scale)),
+            new Point(banks.To.X + (dx * scale) + nudge, banks.To.Y + (dy * scale) - nudge));
+        Bridge bridge = RaiseABridge(world, past);
+
+        IReadOnlyList<GridPos> tiles = bridge.Tiles();
+        int firstWater = tiles.ToList().FindIndex(t => world.Map.TerrainAt(t) == Terrain.Water);
+        int lastWater = tiles.ToList().FindLastIndex(t => world.Map.TerrainAt(t) == Terrain.Water);
+        Assert.True(firstWater >= 2 && lastWater <= tiles.Count - 3, "the pose needs dry tiles between each end and the water");
+
+        // From walkable ground beside the near approach (not the end, not the bridge's) to ground beside the far approach.
+        // The approach tiles nearest the water first; an end tile is not an approach.
+        GridPos BesideTheApproach(IEnumerable<int> approach) => approach
+            .SelectMany(at => Steps4.Select(s => new GridPos(tiles[at].X + s.X, tiles[at].Y + s.Y)))
+            .First(t => !bridge.Holds(t) && world.IsWalkable(t) && !world.StandsOn(t));
+        GridPos nearSide = BesideTheApproach(Enumerable.Range(1, firstWater - 1).Reverse());
+        GridPos farSide = BesideTheApproach(Enumerable.Range(lastWater + 1, tiles.Count - 2 - lastWater));
+        GridPos goal = turnedBack ? nearSide : farSide;
+
+        Villager walker = world.Villagers.First(v => v.Alive);
+        var middle = new Point(
+            bridge.Near.X + ((bridge.Far.X - bridge.Near.X) * Fixed.FromRatio(1, 2)),
+            bridge.Near.Y + ((bridge.Far.Y - bridge.Near.Y) * Fixed.FromRatio(1, 2)));
+        Assert.True(!turnedBack || world.Map.TerrainAt(middle.ToTile()) == Terrain.Water, "the deck's middle is not over the water");
+        walker.StandAt(turnedBack ? middle : from == "landing tile" ? Point.CentreOf(tiles[firstWater - 1]) : Point.CentreOf(nearSide));
+        double ax = bridge.Near.X.RawBits, ay = bridge.Near.Y.RawBits;
+        double bx = bridge.Far.X.RawBits - ax, by = bridge.Far.Y.RawBits - ay;
+        double furthest = 0, legEnds = 0;
+        int steps = 0, onWater = 0;
+        double OffTheLine(Point p)
+        {
+            double px = p.X.RawBits - ax, py = p.Y.RawBits - ay;
+            return Math.Abs((px * by) - (py * bx)) / Math.Sqrt((bx * bx) + (by * by)) / (1L << 32);
+        }
+
+        while (steps < 200 && !(walker.Tile == goal && walker.LegTicks == Fixed.Zero))
+        {
+            BehaviorSystem.TravelForTest(world, walker, goal);
+            if (world.Map.TerrainAt(walker.Tile) == Terrain.Water)
+            {
+                onWater++;
+                furthest = Math.Max(furthest, OffTheLine(walker.Position));
+                legEnds = Math.Max(legEnds, Math.Max(OffTheLine(walker.LegFrom), OffTheLine(walker.LegTo)));
+            }
+
+            steps++;
+        }
+
+        _output.WriteLine($"{(turnedBack ? "turned back" : "across")}: {tiles.Count} tiles held, water {firstWater}..{lastWater}; {steps} steps, {onWater} over the water; "
+            + $"furthest from the line over the water {furthest:F3} tiles, a leg's end {legEnds:F3}");
+        Assert.Equal(goal, walker.Tile);
+        Assert.Equal(turnedBack ? 0 : 1, world.BridgeCrossings);
+        Assert.True(onWater > 0, "the walk never went over the water, so the guard asked nothing");
+        Assert.True(furthest < 0.25, $"over the water the walk strayed {furthest:F2} tiles off the bridge's line — the staircase");
+        Assert.True(legEnds < 0.01, $"a leg over the water began or ended {legEnds:F3} tiles off the bridge's line");
+    }
+
+    private static readonly (int X, int Y)[] Steps4 = { (1, 0), (-1, 0), (0, 1), (0, -1) };
+
+    /// <summary>
     /// Stand a villager on the bridge's near point and walk them to its far tile, a tick at a time: the ticks it took,
     /// how far they ever stood from the bridge's own line (in tiles), and how many distinct legs ran from one of the
     /// bridge's two points exactly to the other.
