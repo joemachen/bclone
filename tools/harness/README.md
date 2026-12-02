@@ -322,3 +322,17 @@ against a number from an older commit.
   `OnEvery` the same on fresh foundings with a farm raised free (`ZZ_EVERY=1`, `ZZ_DRYAT`). Copy in, `-c Release --filter
   ZzDrought --logger "console;verbosity=detailed"`, delete; `drought.py <logs>` sums them against `base`. A whole arm on his 46
   villages runs in about half a minute.
+- `ZzFire.cs` + `fire.py` — D1015's measurement for `specs/fire-and-blight.md` (W8 piece 2): on Joe's saves (`ZZ_SAVES` a *copy*,
+  the newest of each folder; `ZZ_SHARD=k/n` splits them across processes). `ZZ_STATIC=1` reads without stepping: one ZZT line a
+  save (homes, stone homes, buildings that would burn, wells within 4/6/8 of them, food in homes and the fullest store, builders,
+  libraries and records, farms by crop, barley learned, crop rotation) and one ZZK line per gap (0 touching, 1, 2): the blocks the
+  buildings stand in, what is in the biggest, and what a fire from every hearth would take through its block, with and without a
+  well within 6 sparing a building (`ZZ_STONE=1` keeps cottages and manors out). `ZZ_ARM=base|fire|granary|blight|library`,
+  stepped `ZZ_YEARS` (3): `fire` at the first day of `ZZ_WHEN` (summer|winter) at a hearth picked by a stable hash of the folder
+  name (`ZZ_START=store` the hearth whose block holds the most food), spreading through `ZZ_GAP` (−1 none, 0 touching, 1, 2),
+  `ZZ_WELL` sparing, `ZZ_KEEP=1` keeping the contents; `granary` the fullest store alone; `blight` `ZZ_PCT` % of the main crop's
+  ripe tiles at the first ripening (`ZZ_RUN`, `ZZ_DRY=1`); `library` the fullest library's records burnt, one day on. A burnt
+  building is posed as a ruin: closed, emptied, a repair raised on it (the repair price, no priority). ⚠️ **The hashed pick was
+  `string.GetHashCode` at first — randomised per process in .NET, so every run picked a different hearth;** FNV now, and two runs
+  are byte-identical. Copy in, `-c Release --filter ZzFire --logger "console;verbosity=detailed"`, delete. An arm on his 44 villages
+  in four shards takes about 15 seconds.

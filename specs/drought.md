@@ -247,6 +247,9 @@ dry spring and summer, brown tiles with three dark strokes where the crop wither
 
 ## 10. Piece 2 — fire and blight (after drought is played)
 
+> **Specced in its own file: `fire-and-blight.md` (D1015)** — measured on his saves, twelve calls his. What follows is what was
+> known before it.
+
 Specced after drought is played, on the same rule (gate item 6: telegraphed, legible on the map, answerable). Already known
 for it: **6 of his 18 farming villages are one-crop** (wheat only) and barley is learned in 13 — blight's answer is *not to be
 one-crop* (W7), rotation the technique; fire's answer a well or a firebreak. The art lane's row: a burning building and its
