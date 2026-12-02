@@ -3997,6 +3997,9 @@ public partial class VillageMap : Control
             return;
         }
 
+        // ⭐ A well's reach while it is placed in a dry year (A373, `drought-art.md` pick 4), under the ghost.
+        DrawTheWellsReach();
+
         Color colour = AtNight(_verdict switch
         {
             { Allowed: false } => GhostRefused,
@@ -5042,7 +5045,8 @@ public partial class VillageMap : Control
             && _outlinesTracedAtTerrain == _world!.TerrainGeneration
             && _outlinesTracedAtBuildings == _world.BuildingGeneration
             && _outlinesTracedAtWalls == zones.WallGeneration
-            && _outlinesTracedAtStanding == _world.StandingGeneration)
+            && _outlinesTracedAtStanding == _world.StandingGeneration
+            && _outlinesTracedAtDry == DryState)
         {
             return;
         }
@@ -5054,6 +5058,7 @@ public partial class VillageMap : Control
         _outlinesTracedAtBuildings = _world.BuildingGeneration;
         _outlinesTracedAtWalls = zones.WallGeneration;
         _outlinesTracedAtStanding = _world.StandingGeneration;
+        _outlinesTracedAtDry = DryState;
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
@@ -5062,6 +5067,8 @@ public partial class VillageMap : Control
         _zoneFills.Clear();
         _fieldFills.Clear();
         _fieldEdges.Clear();
+        _dryFills.Clear();
+        _witheredEdges.Clear();
         _palisadePosts.Clear();
 
         var residential = new HashSet<Vector2I>();
@@ -5377,6 +5384,9 @@ public partial class VillageMap : Control
                 {
                     KeepStage(traced, field, cells, Terrain.Ripe, crop, field.Count);
                 }
+
+                // ⭐ W8's dry year, cut from this same fill (A373, `drought-art.md §3`).
+                KeepTheDryYear(field, traced);
 
                 // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4).
                 foreach (Vector2[] loop in loops)
@@ -7444,6 +7454,7 @@ public partial class VillageMap : Control
 
         if (_paintedCrops && !onTheirLayer)
         {
+            LayTheDryYear(GetCanvasItem());
             DrawTheFieldsEdgesAndSnow(GetCanvasItem());
         }
 
@@ -9047,7 +9058,6 @@ public partial class VillageMap : Control
         }
 
         DrawCarcasses();
-        DrawTheDryYear();
 
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
@@ -9084,67 +9094,9 @@ public partial class VillageMap : Control
     internal static readonly Color CarcassFill = new("#5a2a22");
 
     /// <summary>
-    /// ⭐ W8's dry year (D1011, `drought.md §5.5`), stand-ins until the art lane paints them (§8): while a dry year is told of or
-    /// under way, each well's watering reach as a green ring; through its spring and summer every sown tile beyond water washed
-    /// parched; in its autumn the withered tiles brown among the ripe. Walks the farms' own ground, never the whole valley, and
-    /// draws nothing while there is no dry year (CLAUDE.md: nothing rebuilt per frame that need not be).
+    /// W8's dry-year colours (D1011), kept for <see cref="MomentGlyph"/>'s face, drawn only if `moments/dry-year.png` is missing:
+    /// the field, its withered stalks, the sun. The map paints the dry year since A373 (`VillageMap.DryYear.cs`).
     /// </summary>
-    private void DrawTheDryYear()
-    {
-        SimWorld world = _world!;
-        if (!(world.DryYearNow || world.DryYearForetold))
-        {
-            return;
-        }
-
-        float reach = world.Config.DroughtWellReachTiles;
-        foreach (Well well in world.Wells)
-        {
-            if (well.Closed)
-            {
-                continue;
-            }
-
-            Rect2 at = TileRect(well.Tile);
-            DrawArc(at.GetCenter(), at.Size.X * (reach + 0.5f), 0f, Mathf.Tau, 48, WateredRing, 2f);
-        }
-
-        if (world.DryYearNow && world.Clock.Season is Season.Spring or Season.Summer)
-        {
-            foreach (Workplace farm in world.Workplaces)
-            {
-                if (farm.Kind != JobKind.Farmer || farm.IsSite)
-                {
-                    continue;
-                }
-
-                IReadOnlyList<int> ground = world.Zones.WorkGroundOf(farm.Id);
-                for (int i = 0; i < ground.Count; i++)
-                {
-                    GridPos tile = world.Zones.PositionOf(ground[i]);
-                    if (world.Map.TerrainAt(tile) == Terrain.Sown && !world.IsWatered(tile))
-                    {
-                        DrawRect(TileRect(tile), ParchedWash);
-                    }
-                }
-            }
-        }
-
-        foreach (GridPos tile in world.WitheredTiles)
-        {
-            Rect2 r = TileRect(tile);
-            DrawRect(r, ParchedField);
-            DrawLine(r.Position + (r.Size * new Vector2(0.25f, 0.30f)), r.Position + (r.Size * new Vector2(0.35f, 0.75f)), WitheredCrop, 1.5f);
-            DrawLine(r.Position + (r.Size * new Vector2(0.55f, 0.25f)), r.Position + (r.Size * new Vector2(0.50f, 0.70f)), WitheredCrop, 1.5f);
-            DrawLine(r.Position + (r.Size * new Vector2(0.75f, 0.35f)), r.Position + (r.Size * new Vector2(0.70f, 0.80f)), WitheredCrop, 1.5f);
-        }
-    }
-
-    /// <summary>W8's stand-in colours (D1011): a well's watering reach, a parched wash, a withered tile and its broken stalks, the moment's sun.</summary>
-    internal static readonly Color WateredRing = new("#4f7a3a", 0.85f);
-
-    internal static readonly Color ParchedWash = new("#c9a25a", 0.45f);
-
     internal static readonly Color ParchedField = new("#a8864e");
 
     internal static readonly Color WitheredCrop = new("#5b4022");

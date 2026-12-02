@@ -449,7 +449,7 @@ public partial class Main
         _householdsLabel.Text = "·  999 households";
         _unhousedLabel.Text = "12,345 unhoused";
         _runDownLabel.Text = "·  999 run down";
-        _dryYearLabel.Text = "·  A dry year coming";
+        _dryYearLabel.Text = "A dry year coming";
 
         float one = StripOnOneLine();
         var widths = new List<string>();

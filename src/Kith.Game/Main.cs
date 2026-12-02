@@ -659,6 +659,7 @@ public partial class Main : Control
         GD.Print(_map.TheDemolishFindsWhatIsDrawn());
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
+        GD.Print(_map.TheDryYearIsPainted());
         GD.Print(_map.TheHillEdgesHold());
         GD.Print(_map.TheGreenGroundHolds());
         GD.Print(_map.ThePaintedPathsHold());
@@ -3092,6 +3093,7 @@ public partial class Main : Control
             // surface (`Moment` remarks).
             _passingTitle.Text = passing.Title;
             _passingBody.Text = passing.Body;
+            ShowThePassingMark(passing);
             _passingPanel!.Visible = true;
             _passingUntilMsec = Time.GetTicksMsec() + PassingMomentMsec;
 
@@ -3177,8 +3179,14 @@ public partial class Main : Control
         box.AddChild(_passingTitle);
 
         _passingBody = Wrapped(Body(string.Empty));
-        _passingBody.CustomMinimumSize = new Vector2(420f, 0f);
-        box.AddChild(_passingBody);
+        _passingBody.CustomMinimumSize = new Vector2(MomentTextWidth, 0f);
+
+        // ⭐ Its moment's mark beside the words, as a waiting moment's paragraphs have it (A373, `drought-art.md` pick 5): the dry
+        // year's warning is a passing moment, and the banner drew no mark, so its face was never seen.
+        _passingRow = new HBoxContainer();
+        _passingRow.AddThemeConstantOverride("separation", MomentMarkGap);
+        _passingRow.AddChild(_passingBody);
+        box.AddChild(_passingRow);
 
         var go = new Button { Text = "Good" };
         go.Pressed += () =>
@@ -3194,6 +3202,33 @@ public partial class Main : Control
         AddChild(panel);
         _passingPanel = panel;
     }
+
+    /// <summary>
+    /// The passing banner's mark (A373): the moment's first, beside its words; none, and the words take the whole width.
+    /// </summary>
+    private void ShowThePassingMark(Moment passing)
+    {
+        if (_passingMark is not null)
+        {
+            _passingRow.RemoveChild(_passingMark);
+            _passingMark.QueueFree();
+            _passingMark = null;
+        }
+
+        bool marked = passing.Marks.Count > 0 && passing.Marks[0] != MomentMark.None;
+        if (marked)
+        {
+            _passingMark = MarkFor(passing.Marks[0]);
+            _passingRow.AddChild(_passingMark);
+            _passingRow.MoveChild(_passingMark, 0);
+        }
+
+        _passingBody.CustomMinimumSize = new Vector2(marked ? MomentTextWidth - MomentGlyph.Side - MomentMarkGap : MomentTextWidth, 0f);
+    }
+
+    private HBoxContainer _passingRow = null!;
+
+    private Control? _passingMark;
 
     /// <summary>
     /// A moment's paragraphs, each its own block with the mark the sim named beside it (D577, Joe: <i>"1 word wall.
@@ -3540,7 +3575,7 @@ public partial class Main : Control
         _runDownLabel.MouseFilter = Control.MouseFilterEnum.Stop;
         // ⭐ W8 (`drought.md §5.4`): the dry year's chip, from its warning to Winter's turn — never before the gate opens.
         _dryYearLabel.Visible = world.DryYearNow || world.DryYearForetold;
-        _dryYearLabel.Text = world.DryYearNow ? "·  A dry year" : "·  A dry year coming";
+        _dryYearLabel.Text = world.DryYearNow ? "A dry year" : "A dry year coming";
         _dryYearLabel.TooltipText = $"The summer {(world.DryYearNow ? "is" : "will be")} dry: half of every field more than "
             + $"{world.Config.DroughtWellReachTiles} tiles from a well, or {world.Config.DroughtRiverReachTiles} from the river, will wither at the "
             + "ripening — a well in the field saves it";
@@ -4247,7 +4282,7 @@ public partial class Main : Control
         var faults = new List<string>();
         (int harvests, int next, int told) was = (world.HarvestsRipened, world.NextDryYear, world.DryYearToldFor);
         Refresh();
-        if (_dryYearLabel.Visible)
+        if (_dryYearLabel.Visible || _dryYearDot.Visible || _dryYearIcon.Visible)
         {
             faults.Add("the chip shows at the founding, before the gate");
         }
@@ -4262,6 +4297,12 @@ public partial class Main : Control
             {
                 faults.Add($"with a dry year posed the chip reads \"{_dryYearLabel.Text}\", visible {_dryYearLabel.Visible}");
             }
+
+            // ⭐ Its dot and painted icon with the words (A373).
+            if (world.DroughtOn && (!_dryYearDot.Visible || !_dryYearIcon.Visible || _dryYearIcon.Texture is null))
+            {
+                faults.Add($"with a dry year posed the chip's dot shows {_dryYearDot.Visible}, its icon {_dryYearIcon.Visible} ({(_dryYearIcon.Texture is null ? "no picture" : "painted")})");
+            }
         }
         finally
         {
@@ -4269,13 +4310,26 @@ public partial class Main : Control
             Refresh();
         }
 
-        if (_dryYearLabel.Visible)
+        if (_dryYearLabel.Visible || _dryYearDot.Visible || _dryYearIcon.Visible)
         {
             faults.Add("the chip stays after the pose is taken back");
         }
 
+        // ⭐ The passing banner wears its moment's mark (A373): the warning's face beside its words, none for an unmarked moment.
+        ShowThePassingMark(new Moment { Title = "Posed", Body = "posed by the probe", Marks = new[] { MomentMark.DryYear } });
+        if (_passingMark is not UiIcon || _passingMark.GetParent() != _passingRow || _passingMark.GetIndex() != 0)
+        {
+            faults.Add($"the passing banner's dry-year mark is {_passingMark?.GetType().Name ?? "none"}, not the painted face before the words");
+        }
+
+        ShowThePassingMark(new Moment { Title = "Posed", Body = "posed by the probe" });
+        if (_passingMark is not null || _passingBody.CustomMinimumSize.X != MomentTextWidth)
+        {
+            faults.Add("an unmarked passing moment kept a mark, or its words not the whole width");
+        }
+
         return !world.DroughtOn ? "[widths] dry year: ⛔ drought is off in the data the game loads"
-            : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed, hidden again"
+            : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed — its dot and painted icon with the words — hidden again; the passing banner wears the warning's face, an unmarked one none"
             : $"[widths] dry year: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -5251,8 +5305,23 @@ public partial class Main : Control
         counts.AddChild(_runDownLabel);
 
         // ⭐ THE DRY YEAR (W8, `drought.md §5.4`): shown from its warning to Winter's turn; its tooltip says what answers it.
+        // Its dot and its painted icon before the words (A373, `drought-art.md` pick 6), shown and hidden with them, so every
+        // place that sets the words' visibility sets the chip's.
+        _dryYearDot = Muted("·");
+        _dryYearIcon = UiIcons.Slot(UiIcons.Side);
+        _dryYearIcon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        UiIcons.Show(_dryYearIcon, "alerts", "dry-year");
         _dryYearLabel = Muted(string.Empty);
+        _dryYearLabel.VisibilityChanged += () =>
+        {
+            _dryYearDot.Visible = _dryYearLabel.Visible;
+            _dryYearIcon.Visible = _dryYearLabel.Visible && _dryYearIcon.Texture is not null;
+        };
         _dryYearLabel.Visible = false;
+        _dryYearDot.Visible = false;
+        _dryYearIcon.Visible = false;
+        counts.AddChild(_dryYearDot);
+        counts.AddChild(_dryYearIcon);
         counts.AddChild(_dryYearLabel);
         return counts;
     }
@@ -5290,6 +5359,10 @@ public partial class Main : Control
     private Label _runDownLabel = null!;
 
     private Label _dryYearLabel = null!;
+
+    private Label _dryYearDot = null!;
+
+    private TextureRect _dryYearIcon = null!;
     private CheckBox _nomadsTick = null!;
 
     /// <summary>

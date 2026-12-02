@@ -2032,6 +2032,7 @@ public partial class VillageMap
             }
         }
 
+        LayTheDryYear(canvas);
         DrawTheFieldsEdgesAndSnow(canvas);
     }
 
