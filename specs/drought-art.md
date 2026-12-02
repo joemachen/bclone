@@ -1,7 +1,7 @@
 # W8's pictures — the dry year on the fields, the well's reach, the warning's face and the chip (A373)
 
-> **Status: ✍️ SPECCED, JOE'S PICKS IN (A373, 2026-12-01, *"All as recommended"*, typed in the art session) — 🔨 being built on
-> `art`.** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*), branch `art`. `drought.md §8` is the ask; the systems
+> **Status: ✍️ SPECCED, JOE'S PICKS IN (A373, 2026-12-01, *"All as recommended"*, typed in the art session); ✅ BUILT ON `art`
+> (A374, `220cf6de`, §6), UNMERGED — ▶️ HIS PLAY, then the merge at his word.** *(Read "🔨 being built on `art`" until A374.)* Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*), branch `art`. `drought.md §8` is the ask; the systems
 > lane built drought with stand-ins (D1011) and merged it (D1012). Mocks: `D:\Projects\brushes\w8\dry-year\` (sheets `1_…`–`5_…jpg`;
 > `game\` a scratch archive of `art` at `ea6629e6`; `VillageMap.DryMock.cs`, `Main.DryChipMock.cs`, `hook.py`, `hook2.py` the scratch
 > hooks; `ZzDryPose.cs` the posed saves; `build_dry_stages.py` and `paint_faces.py` the paintings).
@@ -69,6 +69,36 @@
 - `dry year:` (strip, extended) — the chip's icon shows with the words and hides with them.
 - The passing banner: a marked moment shows its mark, an unmarked one none (`TheMomentSpeaksInParagraphs`'s neighbour).
 - Draw-time only, written down as zeros if a probe cannot reach them: the drops' ring, the layer's order under the canopy.
+
+## 6. As built (A374, 2026-12-01) — on `art` (`220cf6de`), unmerged
+
+- **Files:** new `VillageMap.DryYear.cs` (`KeepTheDryYear`, `ParchedOf`, `LayTheDryYear`, `ParchedShare`, `DrawTheWellsReach`) and
+  `VillageMap.DryYearProbe.cs`; hooks in `VillageMap.cs` (the field builder, the cache's `DryState` key, the ghost, the non-layer
+  draw; `DrawTheDryYear`, `WateredRing` and `ParchedWash` deleted), `VillageMap.Watercolour.cs` (`LayTheFields`), `VillageMap.Still.cs`,
+  `Main.cs` (`ShowThePassingMark`, the chip's dot and icon), `Main.Strip.cs`, `Main.UiIconsProbe.cs` (`moments/dry-year` off
+  `ArtAwaited`; `alerts/dry-year` checked at 80). Pictures: `crops/wheat|barley/parched.png`, `crops/_ground/withered.png`,
+  `ui/icons/moments/dry-year.png` (face A), `ui/icons/alerts/dry-year.png`.
+- ⚠️ **The circle cut is paid at every rebuild, and the field is rebuilt at every tile sown or reaped.** Clipping every triangle by the
+  circle cost ~75 ms a rebuild on his 86-tile field (the tile edge ~16 ms); `ParchedOf` now clips only the triangles that cross a rim
+  (inside dropped, clear kept): **1.0 ms on 2,528 triangles** in the probe. A frame adds one painting per crop's parched ground and one
+  for the withered, only in a dry year.
+- **Probe:** `dry year art:` ✅ (the paintings; a round field less a well's circle on its rim, 62.17 tiles² against 62.14 from the
+  geometry, none outside the field or inside the circle; the same on a fine field, timed under 5 ms; far and covering wells; the season's
+  share; nothing kept with no dry year); `dry year:` ✅ extended (the chip's dot and icon with the words; the banner's mark).
+- **Red-checked (D326): 9 mutants, 9 red.** M1 no circle cut, M2 summer not whole, M3 dry state never 0 (`dry year art:`); M4 the icon
+  never shows, M5 the dot stays, M6 the banner's mark not added, M7 an unmarked banner keeps narrow words (`dry year:`); M8 the face
+  still on `ArtAwaited` (`ui icons:`); M9 every triangle clipped — **scored zero at a 25 ms line (11.1 ms), red at 5 ms**, so the line
+  is 5. **Zeros written down** (draw-time or no world to pose, not probed): the withered tiles' geometry on a real field, the river's
+  strip kept green by the tile, the drops' ring under the ghost, and the order on the fields' layer (under the canopy, under the snow) —
+  seen in renders on his save copies (`D:\Projects\brushes\w8\dry-year\built\`), not guarded.
+- **Checks:** suite skipped — no sim, data or test file differs from `26e3fb11` (its suite 2620 / 0 / 5); view build 0 warnings, 0
+  errors; probe 233 lines, 198 ✅, 0 ⛔, bar height 110, tile centres ✅, new game ✅, `done.`, no Godot left running; goldens 466,
+  none moved.
+- **His play:** `.\run.bat` from the art worktree (`D:\Projects\bclone\.claude\worktrees\art`); load *Hollowmere — Summer, Year 85 ·
+  dry-summer-hollowmere* (a copy of his dry-year save stepped to the dry summer, the farm's field sown whole and a well raised at its
+  west edge) for the dry crop and the green circle, run on into autumn for the withered tiles; *Hollowmere — Winter, Year 84 ·
+  dry-year-hollowmere* (his own) for the warning's banner and the chip a few days in; pick up a well to place in the dry year for the
+  ring of drops.
 
 ## 5. Joe's play
 
