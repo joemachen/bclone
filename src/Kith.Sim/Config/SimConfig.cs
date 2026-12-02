@@ -3635,6 +3635,35 @@ public sealed record SimConfig
     [JsonPropertyName("drought_river_reach_tiles")]
     public int DroughtRiverReachTiles { get; init; } = 2;
 
+    /// <summary>
+    /// ⭐ BLIGHT (W8 piece 2, build A, `fire-and-blight.md §5.1`; Joe's twelve calls, D1016: <i>"All as recommended"</i>): no
+    /// blight — and nothing of it shown — until the village knows barley and its fields have ripened this many autumns — <b>3</b>
+    /// shipped, drought's gate; 0 here: blight off, as built (D955's rule). Never below drought's own while drought is on, so a
+    /// blight is never told for a year drought then makes dry (call 6).
+    /// </summary>
+    [JsonPropertyName("blight_after_harvests")]
+    public int BlightAfterHarvests { get; init; } // 3 shipped; 0 here — no blight
+
+    /// <summary>The first blight comes at least this many years after its gate opens — <b>2</b> (call 6)…</summary>
+    [JsonPropertyName("blight_first_floor_years")]
+    public int BlightFirstFloorYears { get; init; } = 2;
+
+    /// <summary>…and a hashed 0 to this many more — <b>2</b>, so 2 to 4 years after the gate.</summary>
+    [JsonPropertyName("blight_first_spread_years")]
+    public int BlightFirstSpreadYears { get; init; } = 2;
+
+    /// <summary>Each next blight at least this many years after the last — <b>8</b>; never two running (call 6)…</summary>
+    [JsonPropertyName("blight_years_between_floor")]
+    public int BlightYearsBetweenFloor { get; init; } = 8;
+
+    /// <summary>…and a hashed 0 to this many more — <b>4</b>, so 8 to 12 years apart: about one year in ten.</summary>
+    [JsonPropertyName("blight_years_between_spread")]
+    public int BlightYearsBetweenSpread { get; init; } = 4;
+
+    /// <summary>Where crop rotation is known, the share of the struck crop's ripe tiles the rested fields hold, on a hash — <b>50</b> (call 5).</summary>
+    [JsonPropertyName("blight_rotation_spares_percent")]
+    public int BlightRotationSparesPercent { get; init; } = 50;
+
     [JsonPropertyName("infirmary_after_herbs_years")]
     public int InfirmaryAfterHerbsYears { get; init; } = 2;
 
@@ -7246,6 +7275,18 @@ public sealed record SimConfig
                 "drought_after_harvests may not be negative (0 is off); drought_first_within_years at least 1; drought_years_between_floor "
                 + $"at least 2, so no two dry years run; drought_withers_percent 0 to 100; the reaches not negative (got {DroughtAfterHarvests}, "
                 + $"{DroughtFirstWithinYears}, {DroughtYearsBetweenFloor}, {DroughtWithersPercent}, {DroughtWellReachTiles}, {DroughtRiverReachTiles}).");
+        }
+
+        // W8 blight (`fire-and-blight.md §5.1`, D1016): the gate 0 turns it off; never two running; its gate never before drought's.
+        if (BlightAfterHarvests < 0 || BlightFirstFloorYears < 1 || BlightFirstSpreadYears < 0 || BlightYearsBetweenFloor < 2
+            || BlightYearsBetweenSpread < 0 || BlightRotationSparesPercent < 0 || BlightRotationSparesPercent > 100
+            || (BlightAfterHarvests > 0 && DroughtAfterHarvests > 0 && BlightAfterHarvests < DroughtAfterHarvests))
+        {
+            throw new SimConfigException(
+                "blight_after_harvests may not be negative (0 is off), nor below drought_after_harvests while drought is on; "
+                + "blight_first_floor_years at least 1; blight_years_between_floor at least 2, so no two blights run; the spreads not "
+                + $"negative; blight_rotation_spares_percent 0 to 100 (got {BlightAfterHarvests} against drought's {DroughtAfterHarvests}, "
+                + $"{BlightFirstFloorYears}, {BlightFirstSpreadYears}, {BlightYearsBetweenFloor}, {BlightYearsBetweenSpread}, {BlightRotationSparesPercent}).");
         }
 
         // `food-in-the-huts.md §3–§4` (D964): nought turns each off; below it is meaningless.

@@ -2,7 +2,9 @@
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
 > `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
-> session); 🔨 BUILDING A, BLIGHT, FIRST (§7).** *(Read "⏸️ TWELVE CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ▶️ HIS PLAY (`blight-millbrook`);
+> B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED.** *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
+> CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
 >
 > Neighbours: `drought.md` (W8 piece 1 — its gate, its warning, its well ring and its ripening hook are reused here),
@@ -206,7 +208,7 @@ a salt (`NameHash`), never an `Rng` draw, so neither reshuffles anything else. N
 `BlightCrop`, `BlightedTiles`, `FireDoneFor`, a burnt building's stamp, a household taken in) is saved as optional keys and
 hashed behind its own tag only once set (drought's shape, D1011) — **no save format bump**. Derived (never hashed, D335): the
 hearths at risk. **`blight_*` and `fire_*` off in code, on in the shipped data** (D955's rule), posed on in their own guards. A
-shipped golden that farms fifty years may meet a blight or a fire and move once — proved and re-pinned in its own commit if so.
+shipped golden that farms fifty years may meet a blight or a fire and move once — proved and re-pinned in its own commit if so. *(Blight moved one — the Phase Five golden, both its hashes — re-pinned in the build commit itself so no commit is left red, as drought's was (D1011), and proved by ablation: `blight_after_harvests` 0 gives both old values back exactly — D1017.)*
 **His saves load as they are; no new game is needed.**
 
 ### 5.5 What they must not do
@@ -260,7 +262,8 @@ well beside it).
 - **The fire's moment face** (`MomentMark.Fire`, `moments/fire`).
 - **A family taken in** — no new figure; the household card says where they sleep.
 
-**What the view will key on (names as specced; final at build):** `SimWorld.BlightNow`, `BlightForetold`, `BlightCrop`,
+**What the view will key on (names as specced; blight's final at D1017 — as below, plus `SimWorld.BlightLineFor(farm)`, and the
+*Blight* chip is the dry year's own strip label, one chip for both since they never share a year):** `SimWorld.BlightNow`, `BlightForetold`, `BlightCrop`,
 `BlightedTiles`; `SimWorld.FireAtRisk(building)` (derived: a dry spring or summer ∧ keeps a fire ∧ `burns` ∧ no standing well
 within `drought_well_reach_tiles`); a building's `BurningOn` day and burnt / scorched stamps; `MomentMark.Blight` and `.Fire`.
 **No new good, trade or villager state.** Mock blight on a farming save with a blight posed (§7 A6 hands one over); fire on a
@@ -314,3 +317,49 @@ dry-year save (`dry-year-hollowmere` already starts one).
 
 **And, as drought: no new game** — your saves load as they are; I'll hand you labelled saves to watch each. *(Your flood idea,
 D913, stays on the ideas list.)*
+
+## 10. ✅ Build A, blight — as built (D1017)
+
+**Built as §5.1 and §9 say, test first** (`BlightTests`, 15 facts). Names as they landed:
+
+- **Data** (`sim.config.json`, all off in code, on in the shipped data — D955): `blight_after_harvests` 3 (drought's count,
+  `HarvestsRipened`, now counted while either is on; the validator refuses it below `drought_after_harvests`, so a blight is never
+  told for a year drought then makes dry), `blight_first_floor_years` 2 + `blight_first_spread_years` 2 (the first 2–4 years after
+  the gate), `blight_years_between_floor` 8 + `blight_years_between_spread` 4 (8–12 apart), `blight_rotation_spares_percent` 50.
+- **State** (`SimWorld.Blight.cs`): `NextBlightYear`, `BlightToldFor`, `BlightCrop`, `BlightedTiles` — optional save keys
+  (`next_blight_year`, `blight_told_for`, `blight_crop`, `blighted_tiles`) and hashed behind `BlightTag` only once the gate has
+  opened, so every fixture and every village not yet knowing barley hashes as before. Derived: `BlightOn`, `BlightShown`,
+  `BlightNow`, `BlightForetold`. Which year, and which tiles rotation holds, are `NameHash` (salts 18 and 19).
+- **The gate** opens at the first ripening that finds barley known and three harvests counted. **Never in a dry year**: a blight
+  about to be told for drought's year is put off one year *before* it is told (dry years are six apart), so a told blight always
+  comes. Drought's hooks split so each runs on its own switch (`AtTheRipening` / `AtTheFrost` call both, drought first).
+- **Told** at the frost (Winter's first day), or at the Fall turn with a living graduate (`TheGraduateWhoReadsTheYear`, drought's),
+  naming `TheCropMostFarmsGrow()` (ties to the lower id): *"Word has come up the valley: there is rust in the lowland wheat, and
+  the old ones say it will be in ours by harvest. Wheat sown this spring will blacken in the field; barley will stand."* — plus
+  *"Where the fields are rested in turn, about half will hold."* where rotation is known. `MomentMark.Blight` (8).
+- **The ripening** (after drought's): every ripe tile of the struck crop is bare `Field`, crop kept, listed — the rested fields'
+  share held where rotation is known; the log says it farm by farm (*"The blight blackened 13 tiles of wheat at …"*, *"The barley
+  at … stood."*). **A farm it struck learns nothing that autumn** (`ABlightedAutumnAt`, beside drought's rule); a farm it missed
+  learns as ever. The frost clears the tiles and sets the next.
+- **The view's stand-ins** (the art lane's to paint, §8): the farm card's line (`BlightLineFor` — before the sowing *"Blight is
+  coming to the wheat: every tile of wheat this farm sows will blacken at the harvest. Set this farm to barley before spring and it
+  will stand."*, once sown *"Blight is in the wheat: the 16 tiles of wheat here will blacken at the harvest."*, and on the other
+  crop's farm *"…this farm's barley will stand."*). ⚠️ **Two false cards caught before they reached him**: a first draft counted
+  the farm's whole ground — 47 tiles on his Millbrook, where the farm sowed 16 — so before the sowing the card now names no number
+  it cannot know; and the farm's crop was read off its first standing tile (`CropStandingAt`), which would have called a field
+  changed mid-sowing *barley* while its wheat blackened — it now counts the struck crop tile by tile; the strip's chip, *Blight coming* / *A blight year*, with the crop in its tooltip; the
+  blackened tiles drawn rust-dark with black stalks; a rusted-field glyph for the moment, `moments/blight` on `ArtAwaited`. The
+  probe's `blight:` line poses it.
+- **Measured again with the real code** (`ZzFire`, arm `real` against `base` with `ZZ_NOBLIGHT=1`, four years, twice and
+  byte-identical): on his 18 farming villages, the 13 that know barley — the warning unheeded, every farm left on its crop —
+  **nobody starved and nobody froze**; three more died of other causes across the 13 as the runs drifted apart; food held a median
+  ±0 % (−14 % to +18 %). The real code gives back D1015's posed blight to the unit on the same save (Millbrook: 16 tiles of 25,
+  grain 4,292, food 13,266).
+- **Red-checked** (D326): 18 mutants of the sim, 21 reds, every one at least one; three scored zero at first and their guards
+  were mended — the harvest count (a guard with barley known from the founding,
+  `BarleyKnownFromTheStartStillWaitsForTheThirdRipening`), the struck farm's lesson (the fixture's farms have no hands, so neither
+  farm could learn either way; the autumn's record is now posed), and the card's crop check (the pose's farm held one crop; a tile
+  of barley now sits in its wheat). The probe's `blight:` line: 1 mutant, 1 ⛔.
+- **For his play:** `blight-millbrook` (the list shows *Millbrook — Fall, Year 41 · blight-millbrook*) in his saves folder — Millbrook three days before winter, one farm on wheat and one on barley, a blight
+  due next year and not yet told. ⚠️ **No new game** — his saves open as they are; a village that knows barley and has ripened
+  three autumns opens its gate at its next ripening and meets its first blight 2–4 years on.

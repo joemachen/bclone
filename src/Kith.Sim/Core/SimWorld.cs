@@ -3008,7 +3008,8 @@ public sealed partial class SimWorld : IObstacles
         // sowing at the limit by the back door, which his rule says he must not. The year is left out; the farm sows the same.
         // ⭐ AND A DRY AUTUMN TEACHES NOTHING (W8, `drought.md §5.2`, D1011): the tiles it withered left the field early and
         // would read as a field brought in with time to spare, so the farm would sow more into the next year for the drought.
-        if (GrainHeldBackAt(farm) is not null || ADryAutumn)
+        // ⭐ AND NEITHER DOES A BLIGHTED ONE, AT A FARM IT STRUCK (W8 piece 2, `fire-and-blight.md §5.1`, D1017): the same reason.
+        if (GrainHeldBackAt(farm) is not null || ADryAutumn || ABlightedAutumnAt(farm))
         {
             farm.FieldProbedThisYear = false;
             return;
@@ -15766,6 +15767,10 @@ public sealed partial class SimWorld : IObstacles
             ["next_dry_year"] = NextDryYear > 0 ? NextDryYear : null,
             ["dry_year_told_for"] = DryYearToldFor > 0 ? DryYearToldFor : null,
             ["withered_tiles"] = WitheredTiles.Count > 0 ? All(WitheredTiles, t => (JsonNode)new JsonArray(t.X, t.Y)) : null,
+            ["next_blight_year"] = NextBlightYear > 0 ? NextBlightYear : null,
+            ["blight_told_for"] = BlightToldFor > 0 ? BlightToldFor : null,
+            ["blight_crop"] = BlightCrop > 0 ? BlightCrop : null,
+            ["blighted_tiles"] = BlightedTiles.Count > 0 ? All(BlightedTiles, t => (JsonNode)new JsonArray(t.X, t.Y)) : null,
             ["buildings_waiting"] = All(_waitingOnTheGround, p => new JsonObject
             {
                 ["at"] = SaveWriter.Point(p.Position),
@@ -15971,6 +15976,18 @@ public sealed partial class SimWorld : IObstacles
             foreach (JsonNode? pair in save.Array("withered_tiles"))
             {
                 WitheredTiles.Add(new GridPos((int)pair![0]!, (int)pair[1]!));
+            }
+        }
+
+        // W8 piece 2 (D1017): blight's, optional the same way — a save from before has none, and its gate opens from the load.
+        NextBlightYear = save.HasValue("next_blight_year") ? save.Int("next_blight_year") : 0;
+        BlightToldFor = save.HasValue("blight_told_for") ? save.Int("blight_told_for") : 0;
+        BlightCrop = save.HasValue("blight_crop") ? save.Int("blight_crop") : 0;
+        if (save.HasValue("blighted_tiles"))
+        {
+            foreach (JsonNode? pair in save.Array("blighted_tiles"))
+            {
+                BlightedTiles.Add(new GridPos((int)pair![0]!, (int)pair[1]!));
             }
         }
 

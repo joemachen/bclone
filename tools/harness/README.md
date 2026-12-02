@@ -335,4 +335,10 @@ against a number from an older commit.
   building is posed as a ruin: closed, emptied, a repair raised on it (the repair price, no priority). ⚠️ **The hashed pick was
   `string.GetHashCode` at first — randomised per process in .NET, so every run picked a different hearth;** FNV now, and two runs
   are byte-identical. Copy in, `-c Release --filter ZzFire --logger "console;verbosity=detailed"`, delete. An arm on his 44 villages
-  in four shards takes about 15 seconds.
+  in four shards takes about 15 seconds. ⭐ **Arm `real` (D1017, build A built):** the game's own blight, told at the load as the
+  real code tells it (`TheCropMostFarmsGrow`; this year's if the crop is still to ripen, else next year's) and left to the sim —
+  run it against `base` with `ZZ_NOBLIGHT=1`; one ZZB line a save (crop, barley known, rotation, a dry-year clash, blackened,
+  starved, dead, grain, food).
+- `ZzBlightSave.cs` — D1017's play-save maker: `ZZ_SRC` (a copy of a save) stepped to the last days of an autumn, its first two
+  farms set to wheat and barley, a blight due next year and not yet told, written to `ZZ_DST`; then proved on the build — read
+  back, the warning at Winter's first day, the cards, and what blackened and stood at the next ripening. Copy in, run, delete.

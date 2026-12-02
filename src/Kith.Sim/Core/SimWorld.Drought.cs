@@ -162,12 +162,12 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// The Fall turn, after the crops ripen (<c>CropSystem</c>): count the harvest toward the gate, open it, and in a dry year
-    /// wither the unwatered ripe tiles on their hash and say so, farm by farm.
+    /// The Fall turn, after the crops ripen (<c>CropSystem</c>): count the harvest toward the gates (drought's and blight's), then
+    /// drought's ripening and blight's.
     /// </summary>
     internal void AtTheRipening(int ripened)
     {
-        if (!DroughtOn)
+        if (!DroughtOn && !BlightOn)
         {
             return;
         }
@@ -175,6 +175,18 @@ public sealed partial class SimWorld
         if (ripened > 0)
         {
             HarvestsRipened++;
+        }
+
+        DroughtAtTheRipening();
+        BlightAtTheRipening();
+    }
+
+    /// <summary>Drought's ripening: open its gate, and in a dry year wither the unwatered ripe tiles on their hash, farm by farm.</summary>
+    private void DroughtAtTheRipening()
+    {
+        if (!DroughtOn)
+        {
+            return;
         }
 
         if (NextDryYear == 0 && HarvestsRipened >= Config.DroughtAfterHarvests)
@@ -233,10 +245,20 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// The Winter turn, after the autumn's lesson and the rot: a dry year ends (its withered tiles forgotten, the next set 6–10
-    /// years on), and a village with a living graduate is told of next year's a season early (call 7).
+    /// The Winter turn, after the autumn's lesson and the rot: drought's, then blight's — drought first, so a blight told now is
+    /// told against the dry year drought has just set (call 6).
     /// </summary>
     internal void AtTheFrost()
+    {
+        DroughtAtTheFrost();
+        BlightAtTheFrost();
+    }
+
+    /// <summary>
+    /// Drought's frost: a dry year ends (its withered tiles forgotten, the next set 6–10 years on), and a village with a living
+    /// graduate is told of next year's a season early (call 7).
+    /// </summary>
+    private void DroughtAtTheFrost()
     {
         if (!DroughtShown)
         {

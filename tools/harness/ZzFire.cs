@@ -28,6 +28,11 @@ namespace Kith.Sim.Tests;
 //   blight   — at the first ripening, ZZ_PCT (100) % of the ripe tiles of the crop with the most ripe tiles wither (bare Field, the
 //              crop kept — drought's way); ZZ_DRY=1 also withers half of the other crop's tiles out of a well's 6 / the river's 2;
 //              ZZ_RUN (1) ripenings running.
+//   real     — ⭐ D1017, build A built: THE GAME'S OWN BLIGHT, told at the load as the real code tells it (the crop most farms are
+//              set to grow, `TheCropMostFarmsGrow`; this year's if the sowing is still to ripen, else next year's), and left to the
+//              sim — the ripening blackens it, rotation holds its half, the farms' lesson skipped, the frost clears it. The farms
+//              are left on their crops: the warning unheeded, the worst case. Pair it with `base` and ZZ_NOBLIGHT=1 (blight off
+//              in the config, so neither arm meets a blight of its own). One ZZB line a save beside the ZZF line.
 //
 //   OnSaves — ZZ_SAVES (COPIES of Joe's saves); the newest of each folder; lived-in only (Year 2+, 5 people+). ZZ_SHARD=k/n.
 //
@@ -63,7 +68,8 @@ public sealed class ZzFire
         string? root = Environment.GetEnvironmentVariable("ZZ_SAVES");
         if (root is null || file == "none") { return; }
         SaveOpened opened;
-        try { opened = SaveFile.Open(file, ShippedConfig.Load()); }
+        SimConfig config = Environment.GetEnvironmentVariable("ZZ_NOBLIGHT") == "1" ? ShippedConfig.Load() with { BlightAfterHarvests = 0 } : ShippedConfig.Load();
+        try { opened = SaveFile.Open(file, config); }
         catch (Exception e) { _o.WriteLine($"ZZX {folder} {e.GetType().Name}"); return; }
         if (opened.Loop is null) { _o.WriteLine($"ZZX {folder} refused"); return; }
         SimWorld w = opened.Loop.World;
@@ -374,8 +380,22 @@ public sealed class ZzFire
         int burntCount = 0, burntHomes = 0, burntPeople = 0, foodLost = 0, logsLost = 0, woodLost = 0, blighted = 0, ripeAt = 0, blightsDone = 0;
         int homelessWinterDays = 0, reopenedDay = -1, foodMin = int.MaxValue;
         List<B> burnt = new();
-        bool posed = Arm is "base" or "blight", witherDue = false;
-        int day = 0;
+        bool posed = Arm is "base" or "blight" or "real", witherDue = false;
+        int day = 0, blackenedMost = 0;
+        string realCrop = "-";
+        bool knowsBarley = w.BarleyLearned, rotation = false, dryClash = false;
+        if (Arm == "real")
+        {
+            int year = w.Clock.Season is Season.Spring or Season.Summer ? w.Clock.Year : w.Clock.Year + 1;
+            w.NextBlightYear = year;
+            w.BlightToldFor = year;
+            w.BlightCrop = w.TheCropMostFarmsGrow();
+            realCrop = w.Crops[w.BlightCrop]?.Name ?? "?";
+            dryClash = w.NextDryYear == year;
+            int tech = w.SkillGrownBy(JobKind.Farmer) is SkillRow sk ? w.TechniquesCatalog.FromSkill(sk.Id) : -1;
+            rotation = tech >= 0 && w.KnowledgeStates[tech] != KnowledgeState.Unknown;
+        }
+
         Season last = w.Clock.Season;
         for (int t = 0; t < c.TicksPerYear * years; t++)
         {
@@ -389,6 +409,7 @@ public sealed class ZzFire
                 blightsDone++;
             }
 
+            blackenedMost = Math.Max(blackenedMost, w.BlightedTiles.Count);
             Season now = w.Clock.Season;
             if (now != last)
             {
@@ -455,6 +476,11 @@ public sealed class ZzFire
             + $"builderBurnt {burnt.Count(b => b.Kind == BuildingKind.BuilderHut)} pileBurnt {burnt.Count(b => b.Kind == BuildingKind.Pile)} storeBurnt {burnt.Count(b => b.What == "store")} "
             + $"builders {w.Workplaces.Where(x => x.Kind == JobKind.Builder && !x.IsSite).Sum(x => x.WorkerIds.Count)} startKind {(burnt.Count > 0 ? burnt[0].Kind.ToString() : "-")} "
             + $"homeDead {died.Count(v => burnt.Any(b => b.Ref is Household h && h.Id == v.HouseholdId))}");
+        _o.WriteLine($"ZZB {label} arm {Arm} noblight {Environment.GetEnvironmentVariable("ZZ_NOBLIGHT") ?? "0"} Y{w.Clock.Year} crop {realCrop} "
+            + $"barley {(knowsBarley ? 1 : 0)} rotation {(rotation ? 1 : 0)} dryClash {(dryClash ? 1 : 0)} farms {w.Workplaces.Count(x => x.Kind == JobKind.Farmer && !x.IsSite)} "
+            + $"blackened {blackenedMost} alive0 {alive0} alive {w.Population} starved {died.Count(v => v.CauseOfDeath == CauseOfDeath.Starvation)} dead {died.Count} "
+            + $"grain {Grain(w) - grain0} bread {w.FoodEverProducedOf(Goods.Bread) - bread0} food0 {food0} food {w.FoodHeldAnywhere()} foodMin {(foodMin == int.MaxValue ? -1 : foodMin)} "
+            + $"nextBlight {w.NextBlightYear} blightMoments {w.Moments.Count(m => m.Marks.Contains(MomentMark.Blight))}");
     }
 
     /// <summary>FNV-1a over the label — string.GetHashCode is randomised per process, so it would pick a different hearth each run.</summary>
