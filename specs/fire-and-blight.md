@@ -1,7 +1,8 @@
 # Spec: Fire and blight — W8, piece 2
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
-> `2e471c0b`); ⏸️ TWELVE CALLS JOE'S (§9); NOTHING BUILT.** Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
+> session); 🔨 BUILDING A, BLIGHT, FIRST (§7).** *(Read "⏸️ TWELVE CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
 >
 > Neighbours: `drought.md` (W8 piece 1 — its gate, its warning, its well ring and its ripening hook are reused here),
@@ -265,7 +266,7 @@ within `drought_well_reach_tiles`); a building's `BurningOn` day and burnt / sco
 **No new good, trade or villager state.** Mock blight on a farming save with a blight posed (§7 A6 hands one over); fire on a
 dry-year save (`dry-year-hollowmere` already starts one).
 
-## 9. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1016, *"All as recommended"*)
 
 1. **Two builds, one spec.** **(A) Blight first, then fire, each played and merged before the next — recommended.** Blight is
    small and leans on drought's machinery; fire is bigger (a new way for a building to fall, a family's care, the library).
