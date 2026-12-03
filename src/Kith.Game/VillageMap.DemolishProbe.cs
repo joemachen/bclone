@@ -91,4 +91,106 @@ public partial class VillageMap
                 + $"drawing over {rounded}, not its own tile {anchor}"
             : $"[widths] demolish: ⛔ {fault}";
     }
+
+    /// <summary>
+    /// ⭐ BETWEEN TWO DRAWINGS, THE NEARER (D1022, Joe: <i>"i couldn't demolish the well by the smithy - it chose the smithy
+    /// when i clicked on the well."</i>): two piles a quarter-tile apart — A at x + 0.30, owning tile x; B at x + 1.55,
+    /// owning x + 1 — and Demolish clicked at x + 0.97, on neither drawing. That rounds to A's tile, and B is drawn nearer
+    /// (0.08 against 0.17): B comes down and A stands.
+    /// </summary>
+    internal string TheDemolishTakesTheNearerDrawing()
+    {
+        SimWorld world = _world!;
+        if (world.BuildingsCatalog.ThatStores(StoreKind.Pile) is not BuildingKind pile)
+        {
+            return "[widths] demolish between: ⛔ no building stores a pile";
+        }
+
+        GridPos founding = world.Map.FoundingSite;
+        Fixed half = Fixed.FromRatio(1, 2);
+        StoreBuilding? a = null;
+        StoreBuilding? b = null;
+        for (int r = 3; r <= 14 && b is null; r++)
+        {
+            for (int dy = -r; dy <= r && b is null; dy++)
+            {
+                for (int dx = -r; dx <= r && b is null; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r
+                        || !world.GroundIsClearAt(new GridPos(founding.X + dx, founding.Y + dy))
+                        || !world.GroundIsClearAt(new GridPos(founding.X + dx + 1, founding.Y + dy)))
+                    {
+                        continue;
+                    }
+
+                    Fixed x = Fixed.FromInt(founding.X + dx);
+                    Fixed y = Fixed.FromInt(founding.Y + dy) + half;
+                    int before = world.StoreBuildings.Count;
+                    if (!world.Mark(pile, new Point(x + Fixed.FromRatio(30, 100), y)).Allowed || world.StoreBuildings.Count != before + 1)
+                    {
+                        continue;
+                    }
+
+                    a = world.StoreBuildings[^1];
+                    if (world.Mark(pile, new Point(x + Fixed.FromRatio(155, 100), y)).Allowed && world.StoreBuildings.Count == before + 2)
+                    {
+                        b = world.StoreBuildings[^1];
+                    }
+                    else
+                    {
+                        world.Demolish(a);
+                        a = null;
+                    }
+                }
+            }
+        }
+
+        if (a is null || b is null)
+        {
+            return "[widths] demolish between: ⛔ no ground near the founding took two piles a quarter-tile apart";
+        }
+
+        Point gap = new(a.Footprint.Origin.X + Fixed.FromRatio(67, 100), a.Footprint.Origin.Y);
+        Vector2 screen = ToScreen(gap);
+        Vector2 inView = ToTile(screen);
+        var rounded = new GridPos(Mathf.RoundToInt(inView.X), Mathf.RoundToInt(inView.Y));
+        string? fault = null;
+        if (world.WhatStandsUnder(gap) is not null || !a.Footprint.Covers(rounded))
+        {
+            fault = $"the pose missed: {gap} under {world.WhatStandsUnder(gap)}, rounding to {rounded}, A's {a.Footprint.Covers(rounded)}";
+        }
+
+        (MapTool tool, BuildingKind? building, HarvestBrush? harvest, int groundFor, int brush) =
+            (Tool, _building, _harvestMode, _groundFor, _brush);
+        try
+        {
+            SetTool(MapTool.Demolishing);
+            PlaceOrPullDown(screen);
+        }
+        finally
+        {
+            SetTool(tool, building, harvest, groundFor, brush);
+        }
+
+        bool aStands = world.StoreBuildings.Contains(a);
+        bool bStands = world.StoreBuildings.Contains(b);
+        if (!aStands || bStands)
+        {
+            fault ??= $"Demolish in the gap took {(aStands ? "" : "A (the tile's owner, drawn further) ")}{(bStands ? "" : "B")}"
+                + $"{(bStands ? "nothing of B" : "")}";
+        }
+
+        foreach (StoreBuilding left in new[] { a, b })
+        {
+            if (world.StoreBuildings.Contains(left))
+            {
+                world.Demolish(left);
+            }
+        }
+
+        return fault is null
+            ? $"[widths] demolish between: ✅ Demolish at {gap}, on neither pile and rounding to A's tile {rounded}, took B "
+                + $"at {b.Footprint.Origin} (drawn nearer), not A at {a.Footprint.Origin}"
+            : $"[widths] demolish between: ⛔ {fault}";
+    }
 }

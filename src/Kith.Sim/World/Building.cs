@@ -350,6 +350,21 @@ public sealed record BuildingRow
     public bool DrawsWater { get; init; }
 
     /// <summary>
+    /// Whether a fire can take this building (W8, `fire-and-blight.md §5.2` call 10) — a timber roof. <b>False for a stone house</b>
+    /// (the cottage and the manor: the house tier's third payoff), and for what has no roof to burn. A modder's row that omits it
+    /// never burns.
+    /// </summary>
+    [JsonPropertyName("burns")]
+    public bool Burns { get; init; }
+
+    /// <summary>
+    /// Whether a fire is kept here — where a fire can <em>start</em> in a dry summer (call 8): the wooden home, the smithy, the
+    /// bakery, the brewery, the tavern, the school. A building that keeps no fire burns only by touching one that burns.
+    /// </summary>
+    [JsonPropertyName("keeps_a_fire")]
+    public bool KeepsAFire { get; init; }
+
+    /// <summary>
     /// Whether this is a bridge — <b>a deck laid over the water, bank to bank</b>, and the seventh
     /// reason a building may exist (D546, `specs/bridges.md`).
     /// </summary>

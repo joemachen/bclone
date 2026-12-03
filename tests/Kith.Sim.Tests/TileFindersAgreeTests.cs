@@ -284,6 +284,57 @@ public sealed class TileFindersAgreeTests
     /// written down.*
     /// </para>
     /// </remarks>
+    /// <summary>
+    /// ⭐ A click between two drawings goes to the nearer, not to whoever owns the tile it rounds to (D1022).
+    /// </summary>
+    /// <remarks>
+    /// Joe's own pose, from his save (hollowmere-honey-harrow-82): smithy 1 free-placed at (−3.637, 5.333), turned 92°, 2×1,
+    /// owning (−4, 4) and (−4, 5); well 3 on (−3, 4). Moved 200 tiles east and south, clear of the founding. <i>"i couldn't
+    /// demolish the well by the smithy - it chose the smithy when i clicked on the well."</i>
+    /// </remarks>
+    [Fact]
+    public void AClickBetweenTwoDrawingsMeansTheNearer()
+    {
+        SimWorld world = World();
+        Fixed far = Fixed.FromInt(200);
+        Point P(int x1000, int y1000) => new(Fixed.FromRatio(x1000, 1000) + far, Fixed.FromRatio(y1000, 1000) + far);
+        GridPos T(int x, int y) => new(x + 200, y + 200);
+
+        var smithy = new Workplace
+        {
+            Store = new Stockpile(world.GoodsCatalog.Count),
+            Id = 9101,
+            Kind = JobKind.Smith,
+            Name = "smithy 1",
+            Position = P(-3637, 5333),
+            Facing = Angle.FromDegrees(92),
+            ExtentWidth = 2,
+            ExtentHeight = 1,
+            Capacity = 1,
+        };
+        world.Workplaces.Add(smithy);
+        var well = new Well { Position = P(-2500, 4500), Facing = Angle.FromDegrees(90), Name = "well 3", Kind = BuildingKind.Well };
+        world.Wells.Add(well);
+        GridPos smithyAt = smithy.Footprint.Origin.ToTile();
+        GridPos wellAt = well.Footprint.Origin.ToTile();
+
+        // The pose is Joe's: the smithy owns the tile left of the well, and the gap between them is on neither.
+        Assert.True(smithy.Footprint.Covers(T(-4, 4)));
+        Assert.Equal(T(-3, 4), wellAt);
+        Point gap = P(-3050, 4500);
+        Assert.Null(world.WhatStandsUnder(gap));
+
+        // In the gap beside the well — rounded, the smithy's tile (−4, 4): the well, drawn 0.05 away against the smithy's 0.06+.
+        Assert.Equal(wellAt, world.WhatStandsNearest(gap, T(-4, 4)));
+
+        // In the gap beside the smithy, past the well's end: the smithy, still.
+        Assert.Equal(smithyAt, world.WhatStandsNearest(P(-3050, 5600), T(-4, 5)));
+
+        // Bare ground beside the well is bare ground: nothing, so the click still asks about the tile.
+        Assert.Null(world.WhatStandsUnder(P(-1900, 4500)));
+        Assert.Null(world.WhatStandsNearest(P(-1900, 4500), T(-2, 4)));
+    }
+
     [Fact]
     public void EveryKindOfBuildingCanBeClickedOn()
     {

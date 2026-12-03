@@ -614,6 +614,13 @@ buildings gaining an extent and a facing is the change that moves them, with one
    **The view falls back to the rounded tile when nothing is under the point, and that is
    load-bearing:** a true-rect test alone would lose D331's anchor forgiveness for a small turned
    building. *Asking the rectangle first and the tile second can only add a hit.*
+   - ⭐ **AND BETWEEN TWO DRAWINGS, THE NEARER** (D1022, Joe: *"i couldn't demolish the well by the smithy - it chose the
+     smithy when i clicked on the well."*). The fallback rounded a click in the gap between a turned smithy and the well beside
+     it to the smithy's tile — the smithy's ground by the centre rule, but its drawing further off than the well's. **A click
+     on no drawing that rounds to a building's tile now goes to the building drawn nearest it** (`SimWorld.WhatStandsNearest`,
+     `Footprint.GapSquared`, one copy of the rotation with `Covers`); bare ground stays bare ground, and D331's anchor
+     forgiveness stands, since a building is always within reach of its own anchor. Guarded by
+     `AClickBetweenTwoDrawingsMeansTheNearer` (his pose) and the probe's `demolish between:` line.
    - ⛔ **AND THE HIGHLIGHT HAD TO LEARN THE SAME THING, ONE COMMIT LATER** (D341, Joe again): *"it looks off visually, because the building's square is outlined, which doesn't align with the building itself."* **Teaching the click and not the outline left the mismatch on screen**, which is worse than not fixing either. *When a rule about geometry changes, every reader of that geometry changes with it — the click, the highlight, and whatever asks next.*
 
 6. ✅ **A DEMOLITION OR A MOVE PUTS BACK THE BUILDING THAT STOOD, AT ITS ANGLE (D325, guarded D455).**

@@ -897,6 +897,8 @@ public sealed class Workplace
     public int EffectiveQueueRank => Construction switch
     {
         { Demolishing: true } => int.MinValue / 2 + Id,
+        // ⭐ W8 (`fire-and-blight.md §5.2.4`): what a fire burnt down is raised again ahead of everything but a demolition.
+        { AfterAFire: true } => int.MinValue / 4 + Id,
         { RebuildsHome: true } => int.MaxValue / 2 + Id,
         _ => QueueRank ?? Id,
     };

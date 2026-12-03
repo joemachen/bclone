@@ -13816,6 +13816,47 @@ public sealed partial class SimWorld : IObstacles
     }
 
     /// <summary>
+    /// ⭐ The building a click on <b>no</b> building's drawing means, when the tile it rounds to is a building's: <b>the one
+    /// drawn nearest the click</b>, not the one that owns the tile (D1022). Null on bare ground, so a bare tile is still a bare
+    /// tile.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Joe, from play: <i>"i couldn't demolish the well by the smithy - it chose the smithy when i clicked on the well."</i></b>
+    /// The smithy stood free-placed at (−3.64, 5.33), turned 92°, owning tiles (−4, 4) and (−4, 5) by D319's centre rule —
+    /// whose ground runs to x = −3.0 — while its rectangle ends at −3.14 and its painting, at 0.8 of that, at −3.24. The well
+    /// sat on (−3, 4), painted at 0.7, its left edge at −2.85. <b>A click in the gap between the two paintings was on neither
+    /// rectangle, so the view rounded it to a tile, and the tile was the smithy's</b> — a building drawn further from the
+    /// click than the well was. Measured on his own save (hollowmere-honey-harrow-82): the smithy's demolition order he never
+    /// meant, and well 3 still standing.
+    /// </para>
+    /// <para>
+    /// ⛔ <b>Only when the rounded tile is a building's</b> (<see cref="Footprint.Covers(GridPos)"/>, D331's forgiveness
+    /// included). A click on bare ground beside a house still asks about the ground, as it always has; this only changes
+    /// <i>which</i> building a click on a building's tile means. A building more than a tile from the click is never chosen.
+    /// The first of equals wins, in <see cref="StandingShapes"/>' order — the order every other finder keeps.
+    /// </para>
+    /// </remarks>
+    public GridPos? WhatStandsNearest(Point at, GridPos rounded)
+    {
+        bool onABuilding = false;
+        GridPos? nearest = null;
+        Fixed best = Fixed.One;
+        foreach ((Footprint shape, GridPos anchor) in StandingShapes())
+        {
+            onABuilding |= shape.Covers(rounded);
+            Fixed gap = shape.GapSquared(at);
+            if (gap < best || (nearest is null && gap <= best))
+            {
+                best = gap;
+                nearest = anchor;
+            }
+        }
+
+        return onABuilding ? nearest : null;
+    }
+
+    /// <summary>
     /// ⭐ The shape of whatever stands on a tile — <b>so the view can outline the building
     /// rather than the tile</b> (D341).
     /// </summary>
@@ -14974,7 +15015,8 @@ public sealed partial class SimWorld : IObstacles
     /// </remarks>
     public int TargetFoodFor(Household household)
     {
-        int wanted = Config.StockpileTarget * Math.Max(1, LivingMembersOf(household));
+        // ⭐ W8 (call 11): a larder that has taken a burnt-out family in feeds them too.
+        int wanted = Config.StockpileTarget * Math.Max(1, LivingMembersOf(household) + LodgersAt(household));
         // The family's own house's walls and its own hearth's share (D719): a cottage keeps more food at home.
         int walls = LarderCapacityOf(household.HasHome ? household.HomeKind : BuildingKind.Home);
         int room = walls == int.MaxValue
@@ -15033,7 +15075,7 @@ public sealed partial class SimWorld : IObstacles
         int total = 0;
         for (int i = 0; i < Households.Count; i++)
         {
-            if (LivingMembersOf(Households[i]) > 0)
+            if (LivingMembersOf(Households[i]) > 0 && !IsTakenIn(Households[i]))
             {
                 int room = TargetFoodFor(Households[i]) - FoodIn(Households[i].Stockpile);
                 if (room > 0)
@@ -15422,7 +15464,8 @@ public sealed partial class SimWorld : IObstacles
     /// <summary>Their house; else the cart, else the founding site — no roof.</summary>
     public Point HomePoint(Villager villager)
     {
-        Household household = HouseholdOf(villager);
+        // ⭐ W8 (call 11): a family burnt out of its house sleeps at the door of the household that took it in.
+        Household household = HouseKeptBy(villager);
         return household.HomePosition
             ?? TheCart?.Position
             ?? Point.CentreOf(Map.FoundingSite);
@@ -15771,6 +15814,11 @@ public sealed partial class SimWorld : IObstacles
             ["blight_told_for"] = BlightToldFor > 0 ? BlightToldFor : null,
             ["blight_crop"] = BlightCrop > 0 ? BlightCrop : null,
             ["blighted_tiles"] = BlightedTiles.Count > 0 ? All(BlightedTiles, t => (JsonNode)new JsonArray(t.X, t.Y)) : null,
+            ["fire_done_for"] = FireDoneFor > 0 ? FireDoneFor : null,
+            ["fire_marks"] = FireMarks.Count > 0
+                ? All(FireMarks, m => (JsonNode)new JsonArray(m.Site.X, m.Site.Y, (long)m.AtTick, m.Scorched))
+                : null,
+            ["taken_in"] = TakenIn.Count > 0 ? All(TakenIn.ToList(), t => (JsonNode)new JsonArray(t.Key, t.Value)) : null,
             ["buildings_waiting"] = All(_waitingOnTheGround, p => new JsonObject
             {
                 ["at"] = SaveWriter.Point(p.Position),
@@ -15988,6 +16036,24 @@ public sealed partial class SimWorld : IObstacles
             foreach (JsonNode? pair in save.Array("blighted_tiles"))
             {
                 BlightedTiles.Add(new GridPos((int)pair![0]!, (int)pair[1]!));
+            }
+        }
+
+        // W8 piece 2, build B (D1021): fire's, optional the same way — a save from before has none.
+        FireDoneFor = save.HasValue("fire_done_for") ? save.Int("fire_done_for") : 0;
+        if (save.HasValue("fire_marks"))
+        {
+            foreach (JsonNode? mark in save.Array("fire_marks"))
+            {
+                FireMarks.Add(new FireMark(new GridPos((int)mark![0]!, (int)mark[1]!), (ulong)(long)mark[2]!, (bool)mark[3]!));
+            }
+        }
+
+        if (save.HasValue("taken_in"))
+        {
+            foreach (JsonNode? pair in save.Array("taken_in"))
+            {
+                TakenIn[(int)pair![0]!] = (int)pair[1]!;
             }
         }
 
