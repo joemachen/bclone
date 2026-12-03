@@ -248,7 +248,7 @@ well beside it).
 
 ## 8. ⭐ What the art lane will draw (D774)
 
-**Blight (build A):**
+**Blight (build A):** ✅ painted by the art lane (A380, `specs/blight-art.md`): the tile on the fields' layer, the face, the chip.
 - **A blighted field tile** — rusted, blackened stalks among the ripe gold (wheat and barley), autumn of a blight year only —
   distinct at a glance from drought's brown *withered* tile (`SimWorld.BlightedTiles`, beside `WitheredTiles`).
 - **The warning's moment face** (`MomentMark.Blight`, on `ArtAwaited` as `moments/blight`) and **the strip's *Blight* chip** icon.

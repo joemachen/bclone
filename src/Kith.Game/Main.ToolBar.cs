@@ -212,8 +212,17 @@ public partial class Main
     }
 
     /// <summary>The first building of a category, in the catalogue's order — its icon is the category's (call 9).</summary>
+    /// <remarks>
+    /// ⭐ Homes wears the cabin's (A376): it wore the well's, its one building on the strip, until the well went to Civic; the
+    /// dwellings are chosen under *Build homes as*, not filed by <see cref="CategoryOf"/>, so the loop never finds them.
+    /// </remarks>
     private BuildingKind? FirstBuildingIn(BuildCategory category)
     {
+        if (category == BuildCategory.Homes)
+        {
+            return BuildingKind.Home;
+        }
+
         BuildingsCatalog catalogue = _loop.World.BuildingsCatalog;
         for (int id = 0; id < catalogue.Count; id++)
         {
@@ -428,8 +437,8 @@ public partial class Main
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ <c>categories:</c>, <c>flyouts:</c> and <c>bar height:</c> (<c>hud.md §8</c>, step 6). At the founding Knowledge,
-    /// Civic and Other are hidden and Works and Food shown (A210, the old grey-out made a hide). Then, with every category
+    /// ⭐ <c>categories:</c>, <c>flyouts:</c> and <c>bar height:</c> (<c>hud.md §8</c>, step 6). At the founding Knowledge
+    /// and Other are hidden and Works, Food and Civic shown (A210; Civic since the well joined it, A376). Then, with every category
     /// posed earned: every category's flyout and both tools' open above their buttons, inside the window, their foot on the
     /// bar's top, one at a time; and the bar stands <see cref="ToolBarHeight"/> tall in every state — closed, each flyout
     /// open, a tool in hand — the number, not only the spread (the old line asserted 183 nowhere).
@@ -438,11 +447,15 @@ public partial class Main
     {
         var hidden = _categoryButtons.Where(c => !c.Button.Visible).Select(c => c.Category.ToString()).ToList();
         var shown = _categoryButtons.Where(c => c.Button.Visible).Select(c => c.Category.ToString()).ToList();
-        bool rightAtTheFounding = hidden.Contains("Knowledge") && hidden.Contains("Civic") && hidden.Contains("Other")
-            && shown.Contains("Works") && shown.Contains("Food");
+        // ⭐ Civic shown at the founding since the well joined it (A376): the well is buildable from the first day.
+        bool rightAtTheFounding = hidden.Contains("Knowledge") && hidden.Contains("Other")
+            && shown.Contains("Works") && shown.Contains("Food") && shown.Contains("Civic")
+            && CategoryOf(BuildingKind.Well, known: true) == BuildCategory.Civic
+            && FirstBuildingIn(BuildCategory.Homes) == BuildingKind.Home && FirstBuildingIn(BuildCategory.Civic) == BuildingKind.TownHall;
+        string pictures = $"Homes wears the {FirstBuildingIn(BuildCategory.Homes)}'s picture, Civic the {FirstBuildingIn(BuildCategory.Civic)}'s";
         GD.Print(rightAtTheFounding
-            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}"
-            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)} — Knowledge, Civic and Other should be hidden and Works and Food shown");
+            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic; {pictures}"
+            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic), Homes the cabin's picture and Civic the hall's");
 
         using PosedEarned posed = PoseEveryCategoryEarned();
         var faults = new List<string>();
