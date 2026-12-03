@@ -2118,11 +2118,17 @@ public partial class VillageMap : Control
     /// rounded to the tile, so a pile placed off a tile's centre opened its card and then said <i>"There is nothing there to
     /// pull down"</i> over most of its own drawing (Joe, 2026-11-16). The fallback can only add a hit (D331's anchor).
     /// </summary>
+    /// <remarks>
+    /// ⭐ <b>And between two drawings, the nearer</b> (D1022, Joe: <i>"it chose the smithy when i clicked on the well"</i>): a
+    /// click on no drawing that rounds to a building's tile goes to the building drawn nearest it — the gap between a turned
+    /// smithy and the well beside it rounded to the smithy's tile. Bare ground is still bare ground.
+    /// </remarks>
     private GridPos TileUnderTheCursor(Vector2 screen)
     {
         Vector2 tile = ToTile(screen);
-        return _world!.WhatStandsUnder(PointUnderTheCursor(screen))
-            ?? new GridPos(Mathf.RoundToInt(tile.X), Mathf.RoundToInt(tile.Y));
+        Point at = PointUnderTheCursor(screen);
+        var rounded = new GridPos(Mathf.RoundToInt(tile.X), Mathf.RoundToInt(tile.Y));
+        return _world!.WhatStandsUnder(at) ?? _world.WhatStandsNearest(at, rounded) ?? rounded;
     }
 
     private void PlaceOrPullDown(Vector2 at)
@@ -8442,6 +8448,53 @@ public partial class VillageMap : Control
         QueueRedraw();
     }
 
+    /// <inheritdoc cref="GridShown"/>
+    public bool WellCoverageShown => _showWellCoverage;
+
+    /// <summary>Off until the player ticks it (D1022) — never switched on by the game, a dry year included.</summary>
+    private bool _showWellCoverage;
+
+    /// <summary>Show or hide every standing well's reach (D1022).</summary>
+    public void ShowWellCoverage(bool on)
+    {
+        _showWellCoverage = on;
+        QueueRedraw();
+    }
+
+    /// <summary>
+    /// ⭐ The rings the well-coverage tick draws (D1022): one at every standing well, its reach drought's
+    /// (<c>drought_well_reach_tiles</c>, the same 6 tiles a fire asks about) — <b>and none while the tick is off</b>, in a dry
+    /// year as in any other. A list, so the probe counts what the drawing draws.
+    /// </summary>
+    internal List<(Vector2 Centre, float Radius)> WellRings()
+    {
+        var rings = new List<(Vector2 Centre, float Radius)>();
+        if (!_showWellCoverage || _world is null)
+        {
+            return rings;
+        }
+
+        float reach = _world.Config.DroughtWellReachTiles;
+        foreach (Well well in _world.Wells)
+        {
+            if (!well.Closed)
+            {
+                Rect2 at = TileRect(well.Tile);
+                rings.Add((at.GetCenter(), at.Size.X * (reach + 0.5f)));
+            }
+        }
+
+        return rings;
+    }
+
+    private void DrawWellCoverage()
+    {
+        foreach ((Vector2 centre, float radius) in WellRings())
+        {
+            DrawArc(centre, radius, 0f, Mathf.Tau, 48, WateredRing, 2f);
+        }
+    }
+
     /// <summary>
     /// The probe's <c>fences:</c> line (D712): with every shading switched off, every fence and palisade line the trace holds is
     /// still drawn — the same count as with every shading on, and more than none — and the player's switches are left as they were.
@@ -9047,6 +9100,7 @@ public partial class VillageMap : Control
         }
 
         DrawCarcasses();
+        DrawWellCoverage();
         DrawTheDryYear();
         DrawTheBlight();
         DrawTheFire();
@@ -9086,10 +9140,10 @@ public partial class VillageMap : Control
     internal static readonly Color CarcassFill = new("#5a2a22");
 
     /// <summary>
-    /// ⭐ W8's dry year (D1011, `drought.md §5.5`), stand-ins until the art lane paints them (§8): while a dry year is told of or
-    /// under way, each well's watering reach as a green ring; through its spring and summer every sown tile beyond water washed
-    /// parched; in its autumn the withered tiles brown among the ripe. Walks the farms' own ground, never the whole valley, and
-    /// draws nothing while there is no dry year (CLAUDE.md: nothing rebuilt per frame that need not be).
+    /// ⭐ W8's dry year (D1011, `drought.md §5.5`), stand-ins until the art lane paints them (§8): through its spring and summer every
+    /// sown tile beyond water washed parched; in its autumn the withered tiles brown among the ripe. Walks the farms' own ground,
+    /// never the whole valley, and draws nothing while there is no dry year (CLAUDE.md: nothing rebuilt per frame that need not be).
+    /// ⚠️ <b>The wells' rings are no longer drawn here</b> (D1022): only the player's tick draws them (<see cref="WellRings"/>).
     /// </summary>
     private void DrawTheDryYear()
     {
@@ -9097,18 +9151,6 @@ public partial class VillageMap : Control
         if (!(world.DryYearNow || world.DryYearForetold))
         {
             return;
-        }
-
-        float reach = world.Config.DroughtWellReachTiles;
-        foreach (Well well in world.Wells)
-        {
-            if (well.Closed)
-            {
-                continue;
-            }
-
-            Rect2 at = TileRect(well.Tile);
-            DrawArc(at.GetCenter(), at.Size.X * (reach + 0.5f), 0f, Mathf.Tau, 48, WateredRing, 2f);
         }
 
         if (world.DryYearNow && world.Clock.Season is Season.Spring or Season.Summer)

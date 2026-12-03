@@ -13816,6 +13816,47 @@ public sealed partial class SimWorld : IObstacles
     }
 
     /// <summary>
+    /// ⭐ The building a click on <b>no</b> building's drawing means, when the tile it rounds to is a building's: <b>the one
+    /// drawn nearest the click</b>, not the one that owns the tile (D1022). Null on bare ground, so a bare tile is still a bare
+    /// tile.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Joe, from play: <i>"i couldn't demolish the well by the smithy - it chose the smithy when i clicked on the well."</i></b>
+    /// The smithy stood free-placed at (−3.64, 5.33), turned 92°, owning tiles (−4, 4) and (−4, 5) by D319's centre rule —
+    /// whose ground runs to x = −3.0 — while its rectangle ends at −3.14 and its painting, at 0.8 of that, at −3.24. The well
+    /// sat on (−3, 4), painted at 0.7, its left edge at −2.85. <b>A click in the gap between the two paintings was on neither
+    /// rectangle, so the view rounded it to a tile, and the tile was the smithy's</b> — a building drawn further from the
+    /// click than the well was. Measured on his own save (hollowmere-honey-harrow-82): the smithy's demolition order he never
+    /// meant, and well 3 still standing.
+    /// </para>
+    /// <para>
+    /// ⛔ <b>Only when the rounded tile is a building's</b> (<see cref="Footprint.Covers(GridPos)"/>, D331's forgiveness
+    /// included). A click on bare ground beside a house still asks about the ground, as it always has; this only changes
+    /// <i>which</i> building a click on a building's tile means. A building more than a tile from the click is never chosen.
+    /// The first of equals wins, in <see cref="StandingShapes"/>' order — the order every other finder keeps.
+    /// </para>
+    /// </remarks>
+    public GridPos? WhatStandsNearest(Point at, GridPos rounded)
+    {
+        bool onABuilding = false;
+        GridPos? nearest = null;
+        Fixed best = Fixed.One;
+        foreach ((Footprint shape, GridPos anchor) in StandingShapes())
+        {
+            onABuilding |= shape.Covers(rounded);
+            Fixed gap = shape.GapSquared(at);
+            if (gap < best || (nearest is null && gap <= best))
+            {
+                best = gap;
+                nearest = anchor;
+            }
+        }
+
+        return onABuilding ? nearest : null;
+    }
+
+    /// <summary>
     /// ⭐ The shape of whatever stands on a tile — <b>so the view can outline the building
     /// rather than the tile</b> (D341).
     /// </summary>

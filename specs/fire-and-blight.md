@@ -418,6 +418,8 @@ D913, stays on the ideas list.)*
   family, and the house's hearth is a hearth; (e) a neighbour a well spares is **untouched**, not scorched; (f) a building's
   repair already under way burns with it and the rebuild takes its place; (g) **no well-placement ring over buildings** —
   drought already rings every standing well through a dry year, and the at-risk flame says which hearths lie outside them.
+  *(void — since D1022 drought rings nothing by itself: the ring is Settings' **show well coverage** tick, off by default, Joe's
+  call. The at-risk flame still says which hearths lie outside a well's reach.)*
 - **Measured with the real code** (`ZzFire` arm `realfire` against the same with `ZZ_NOFIRE=1`, three years, on copies of his
   saves — 46 villages): a dry year posed told for the coming summer in every one. **39 fires** — the 7 others had nobody at work
   as a builder on the day, and their summer passed with none — **31 buildings burnt, 12 scorched; 16 families taken in, every one

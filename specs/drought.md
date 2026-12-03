@@ -148,6 +148,9 @@ first dry year 4–6 years after the load (three ripenings, then 1–3 years) an
 
 **A well in the field.** The same building, the same price; placing one shows its 6-tile ring over the fields while a dry
 year is foretold or under way. No new building, no new trade, no water carried (call 4).
+⚠️ **Since D1022 the ring is the player's alone** (Joe: *"it should be off by default and only the user should toggle it
+on"*): Settings' *On the map* tick **show well coverage**, off by default, rings every standing well in any year; the game
+never draws it by itself, a dry year included.
 
 ### 5.4 ⭐ Foretold — the warning sentence (gate item 6)
 
@@ -209,8 +212,9 @@ harvest short of the gate; one with a dry year foretold and no well in its field
 `SimWorld.DryYearForetold`; `SimWorld.IsWatered(tile)` (derived, an index rebuilt when the wells or the ground change);
 `SimWorld.WitheredTiles`; `Terrain.Sown`/`Ripe` as today; `drought_well_reach_tiles` / `drought_river_reach_tiles` for the
 ring's size; `MomentMark.DryYear` (on `ArtAwaited` as `moments/dry-year` until painted). The stand-ins today
-(`VillageMap.DrawTheDryYear`, `MomentGlyph`): a green ring at each well's reach, a tan wash over unwatered sown tiles in a
-dry spring and summer, brown tiles with three dark strokes where the crop withered.
+(`VillageMap.DrawTheDryYear`, `MomentGlyph`): a tan wash over unwatered sown tiles in a dry spring and summer, brown tiles
+with three dark strokes where the crop withered; and the green ring at each well's reach — **only while the player's
+*show well coverage* tick is on** (`VillageMap.WellRings`, D1022), never by the dry year itself.
 
 ## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1010, *"All as recommended"*)
 

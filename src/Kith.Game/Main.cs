@@ -659,6 +659,8 @@ public partial class Main : Control
         GD.Print(_map.TheSitesShowThroughTheCanopy());
         GD.Print(_map.TheFreeBuildingsWaitingAreDrawn());
         GD.Print(_map.TheDemolishFindsWhatIsDrawn());
+        GD.Print(_map.TheDemolishTakesTheNearerDrawing());
+        GD.Print(TheWellCoverageIsThePlayersAlone());
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
         GD.Print(_map.TheHillEdgesHold());
@@ -7763,6 +7765,15 @@ public partial class Main : Control
         marked.Toggled += on => _map.ShowHarvestLand(on);
         body.AddChild(marked);
         _viewToggles.Add(("harvest", "ground marked for harvest", marked, () => _map.HarvestLandShown));
+
+        // ⭐ WELL COVERAGE, THE PLAYER'S AND ONLY THE PLAYER'S (D1022, Joe: *"i just want the well coverage ring shown/hidden by
+        // settings - it should be off by default and only the user should toggle it on."*). It was drawn by itself through a dry
+        // year (D1011); now nothing but this tick draws it, and ticked it rings every standing well, any year.
+        var wellReach = Tick(WellCoverageToggle);
+        wellReach.AddThemeFontSizeOverride("font_size", 12);
+        wellReach.Toggled += on => _map.ShowWellCoverage(on);
+        body.AddChild(wellReach);
+        _viewToggles.Add((WellCoverageToggle, "well coverage", wellReach, () => _map.WellCoverageShown));
 
         // ⭐ THE ALERTS' SPEED (Joe, D578): every pop-up brings the village to 1×, and by default it stays there. The
         // player's own preference — under its own heading, not *How the village runs*, which is the village's rules.
