@@ -1,17 +1,19 @@
 using Godot;
 using Kith.Sim.Core;
+using Kith.Sim.World;
 
 namespace Kith.Game;
 
-/// <summary>The probe's <c>dry year art:</c> line (A373, <c>drought-art.md §4</c>).</summary>
+/// <summary>The probe's <c>dry year art:</c> line (A373, <c>drought-art.md §4</c>; blight's tile with it since A380, <c>blight-art.md §4</c>).</summary>
 public partial class VillageMap
 {
     /// <summary>
-    /// ⭐ The dry year's paintings and geometry, checked headless: the three paintings load and are their own; on a made-up round
+    /// ⭐ The dry year's paintings and geometry, checked headless: the paintings load and are their own (blight's blackened tile with them, A380); on a made-up round
     /// field (radius 5) with a well's circle (radius 3.5) on its rim, the parched ground lies wholly inside the field and wholly
     /// outside the circle and its area is the field's less the lens the two share (named here from the geometry, not from the
     /// code); a circle that misses the field changes nothing, one that covers it leaves nothing; the season's share creeps in
-    /// through spring, is whole in summer and gone after; and on a world with no dry year nothing is kept.
+    /// through spring, is whole in summer and gone after; on a world with no dry year and no blight nothing is kept; and a tile
+    /// posed blackened moves the cache key (A380).
     /// </summary>
     internal string TheDryYearIsPainted()
     {
@@ -35,6 +37,13 @@ public partial class VillageMap
         if (withered is null || !withered.Contains("/_ground/withered", StringComparison.Ordinal))
         {
             faults.Add($"the withered painting is {withered ?? "missing"}");
+        }
+
+        // (a2) Blight's blackened tile (A380): its own painting, not the withered's.
+        string? blighted = TheCropPainting(0, Blighted)?.DiffuseTexture?.ResourcePath;
+        if (blighted is null || !blighted.Contains("/_ground/blighted", StringComparison.Ordinal) || blighted == withered)
+        {
+            faults.Add($"the blighted painting is {blighted ?? "missing"}");
         }
 
         // (b) A made-up round field, triangulated as the map triangulates a fill.
@@ -135,15 +144,27 @@ public partial class VillageMap
             }
         }
 
-        // (d) No dry year, nothing kept.
+        // (d) No dry year and no blight, nothing kept.
         TraceTheZonesIfTheyMoved(world.Zones);
-        if (!world.DryYearNow && world.WitheredTiles.Count == 0 && (_dryFills.Count > 0 || _witheredEdges.Count > 0 || DryState != 0))
+        if (!world.DryYearNow && world.WitheredTiles.Count == 0 && world.BlightedTiles.Count == 0
+            && (_dryFills.Count > 0 || _witheredEdges.Count > 0 || _blightedEdges.Count > 0 || DryState != 0))
         {
-            faults.Add($"with no dry year {_dryFills.Count} dry fills are kept");
+            faults.Add($"with no dry year and no blight {_dryFills.Count} dry fills are kept");
+        }
+
+        // (e) A tile posed blackened moves the cache key, so the frost forgetting the list (no terrain change) rebuilds the fills.
+        // ⚠️ The pose is the view's alone and taken back at once: the list is read here, never hashed by the view.
+        int before = DryState;
+        world.BlightedTiles.Add(new GridPos(0, 0));
+        int posed = DryState;
+        world.BlightedTiles.RemoveAt(world.BlightedTiles.Count - 1);
+        if (posed == before || DryState != before)
+        {
+            faults.Add($"a blackened tile moved the dry state {before} -> {posed} (back to {DryState})");
         }
 
         return faults.Count == 0
-            ? $"[widths] dry year art: ✅ the parched and withered paintings load ({world.Config.Crops.Count} crops); a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in through spring, whole in summer, gone after; nothing kept with no dry year"
+            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count} crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in through spring, whole in summer, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
             : $"[widths] dry year art: ⛔ {string.Join("; ", faults)}";
     }
 

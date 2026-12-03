@@ -69,6 +69,7 @@ public sealed partial class VillageMap
         _fieldEdges.AddRange(live._fieldEdges);
         _dryFills.AddRange(live._dryFills);
         _witheredEdges.AddRange(live._witheredEdges);
+        _blightedEdges.AddRange(live._blightedEdges);
         _householdFences.AddRange(live._householdFences);
         _householdFenceLoops.UnionWith(live._householdFenceLoops);
         _fencePieces = live._fencePieces;
