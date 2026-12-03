@@ -8677,9 +8677,10 @@ public partial class Main : Control
             // ⭐ The cemeteries with the hall (W4, `cemetery.md §5.2`): the village's memory, not a trade's building.
             BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge => BuildCategory.Civic,
 
-            // ⭐ The well sits with the homes (D427): it is where a neighbourhood gathers, placed
-            // beside the paint the houses go into — not a store, not a trade.
-            BuildingKind.Well => BuildCategory.Homes,
+            // ⭐ The well with the hall (A376, Joe: "Yes, Civic"): it sat with the homes (D427), but since drought (W8) it waters
+            // the fields as well as the households — the village's shared water, as the hall is its shared roof. So Civic is
+            // shown from the founding, the well alone in it until the hall, the tavern, the herbalist or a cemetery joins it.
+            BuildingKind.Well => BuildCategory.Civic,
 
             _ => BuildCategory.Other,
         };
