@@ -3576,8 +3576,15 @@ public partial class Main : Control
         _runDownLabel.MouseFilter = Control.MouseFilterEnum.Stop;
         // ⭐ W8 (`drought.md §5.4`, `fire-and-blight.md §5.1.3`): the year's chip — a dry year's or a blight's, from its warning to
         // Winter's turn, never before its gate opens. One chip for both: they never fall in the same year (call 6, D1016).
-        // The dot is its own label and the sun over a crack its icon (A374) — a dry year's only: a blight wears the words alone.
+        // The dot is its own label and its icon the year's: the sun over a crack a dry year's (A374), the black ear a blight's (A380)
+        // — one slot, its picture swapped only when the year's kind changes.
         bool blight = world.BlightNow || world.BlightForetold;
+        if (blight != _dryYearIconIsBlight)
+        {
+            _dryYearIconIsBlight = blight;
+            UiIcons.Show(_dryYearIcon, "alerts", blight ? "blight" : "dry-year");
+        }
+
         _dryYearLabel.Visible = world.DryYearNow || world.DryYearForetold || blight;
         _dryYearIcon.Visible = DryYearIconShows();
         string struck = world.Crops[world.BlightCrop]?.Name ?? "crop";
@@ -4309,9 +4316,10 @@ public partial class Main : Control
             }
 
             // ⭐ Its dot and painted icon with the words (A373).
-            if (world.DroughtOn && (!_dryYearDot.Visible || !_dryYearIcon.Visible || _dryYearIcon.Texture is null))
+            if (world.DroughtOn && (!_dryYearDot.Visible || !_dryYearIcon.Visible || _dryYearIcon.Texture is null
+                || _dryYearIcon.Texture != UiIcons.Find("alerts", "dry-year")))
             {
-                faults.Add($"with a dry year posed the chip's dot shows {_dryYearDot.Visible}, its icon {_dryYearIcon.Visible} ({(_dryYearIcon.Texture is null ? "no picture" : "painted")})");
+                faults.Add($"with a dry year posed the chip's dot shows {_dryYearDot.Visible}, its icon {_dryYearIcon.Visible} ({_dryYearIcon.Texture?.ResourcePath ?? "no picture"})");
             }
         }
         finally
@@ -4339,7 +4347,7 @@ public partial class Main : Control
         }
 
         return !world.DroughtOn ? "[widths] dry year: ⛔ drought is off in the data the game loads"
-            : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed — its dot and painted icon with the words — hidden again; the passing banner wears the warning's face, an unmarked one none"
+            : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed — its dot and the sun over a crack with the words — hidden again; the passing banner wears the warning's face, an unmarked one none"
             : $"[widths] dry year: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -4372,10 +4380,11 @@ public partial class Main : Control
                     faults.Add($"with a blight posed for Year {year} the chip reads \"{_dryYearLabel.Text}\", visible {_dryYearLabel.Visible}");
                 }
 
-                // The dry year's sun over a crack is a dry year's (A374): a blight wears its dot and words alone.
-                if (world.BlightOn && (_dryYearIcon.Visible || !_dryYearDot.Visible))
+                // The chip wears blight's own picture, the black ear (A380) — never the dry year's sun (A374).
+                if (world.BlightOn && (!_dryYearIcon.Visible || !_dryYearDot.Visible || _dryYearIcon.Texture != UiIcons.Find("alerts", "blight")
+                    || _dryYearIcon.Texture is null))
                 {
-                    faults.Add($"with a blight posed for Year {year} the dry year's icon shows {_dryYearIcon.Visible}, the dot {_dryYearDot.Visible}");
+                    faults.Add($"with a blight posed for Year {year} the chip's icon shows {_dryYearIcon.Visible} ({_dryYearIcon.Texture?.ResourcePath ?? "no picture"}), the dot {_dryYearDot.Visible}");
                 }
             }
         }
@@ -4391,7 +4400,7 @@ public partial class Main : Control
         }
 
         return !world.BlightOn ? "[widths] blight: ⛔ blight is off in the data the game loads"
-            : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way, hidden again"
+            : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way — its dot and the black ear with the words — hidden again"
             : $"[widths] blight: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -5426,9 +5435,12 @@ public partial class Main : Control
 
     private TextureRect _dryYearIcon = null!;
 
-    /// <summary>The chip's sun over a crack: with its words, painted, and a dry year's only — a blight wears the words alone.</summary>
-    private bool DryYearIconShows() =>
-        _dryYearLabel.Visible && _dryYearIcon.Texture is not null && !(_loop.World.BlightNow || _loop.World.BlightForetold);
+    /// <summary>Which picture the chip's icon holds: the black ear (a blight's, A380) or the sun over a crack (a dry year's).</summary>
+    private bool _dryYearIconIsBlight;
+
+    /// <summary>The chip's icon shows with its words, when its year's picture is painted.</summary>
+    private bool DryYearIconShows() => _dryYearLabel.Visible && _dryYearIcon.Texture is not null;
+
     private CheckBox _nomadsTick = null!;
 
     /// <summary>

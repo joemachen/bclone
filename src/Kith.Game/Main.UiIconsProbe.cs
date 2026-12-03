@@ -32,8 +32,7 @@ public partial class Main
 
         // ✅ W8's dry year (D1011) came off here at A373: its moment's face painted, and the strip's chip with it.
 
-        // W8's blight (D1017, `fire-and-blight.md §8`): its moment's face, a stand-in glyph until the art lane paints it.
-        "moments/blight",
+        // ✅ W8's blight (D1017) came off here at A380: its moment's face painted, and the strip's chip with it.
     };
 
     private string TheIconsArePainted()
@@ -98,6 +97,7 @@ public partial class Main
         Check("moments", nameof(MomentMark.DryYear), 104);
         Check("alerts", "dry-year", 80);
         Check("moments", nameof(MomentMark.Blight), 104);
+        Check("alerts", "blight", 80);
         foreach (string face in new[] { "plain-diet", "run-down", "sick" })
         {
             Check("health", face, 128);

@@ -5,7 +5,8 @@ using Kith.Sim.World;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ W8's dry year, painted (A373, <c>specs/drought-art.md</c>; the ask <c>drought.md §8</c>; Joe: <i>"All as recommended"</i>).
+/// ⭐ W8's dry year, painted (A373, <c>specs/drought-art.md</c>; the ask <c>drought.md §8</c>; Joe: <i>"All as recommended"</i>) —
+/// and W8's blight beside it (A380, <c>specs/blight-art.md</c>; the ask <c>fire-and-blight.md §8</c>; Joe's picks the same words).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,17 +24,35 @@ namespace Kith.Game;
 /// its square inside the field and the field's curve at the fence, its edge pooled — countable.
 /// </para>
 /// <para>
+/// <b>Blighted</b> (A380, blight's pick 2): each tile of <see cref="SimWorld.BlightedTiles"/> at the harvest, laid as the withered
+/// are — the crop still standing in its rows, blackened, rust on the heads (pick 1, <c>crops/_ground/blighted.png</c>), its edge
+/// pooled darker. It replaces D1017's stand-in squares, which drew over the canopy (D1012's trap again).
+/// </para>
+/// <para>
 /// ⛔ Nothing here is derived per frame (CLAUDE.md): built where the field's own fills are, on the same counters and one more key
 /// (<see cref="DryState"/>); a frame lays one painting per crop's parched ground and one for the withered.
 /// </para>
 /// </remarks>
 public partial class VillageMap
 {
-    /// <summary>The dry year's fills, in tile space, beside <see cref="_fieldFills"/>: parched by crop, and the withered (crop 0).</summary>
-    private readonly List<(bool Withered, byte Crop, Vector2[] Triangles, Vector2[] Uvs, int[] Indices)> _dryFills = new();
+    /// <summary>
+    /// The dry year's and the blight's fills, in tile space, beside <see cref="_fieldFills"/>: each its painting's stage —
+    /// <see cref="Parched"/> by crop, <see cref="Withered"/> and <see cref="Blighted"/> on the bare ground (crop 0).
+    /// </summary>
+    private readonly List<(string Stage, byte Crop, Vector2[] Triangles, Vector2[] Uvs, int[] Indices)> _dryFills = new();
+
+    /// <summary>The stages' paintings, by name (<see cref="TheCropPainting"/>).</summary>
+    internal const string Parched = "parched";
+
+    internal const string Withered = "withered";
+
+    internal const string Blighted = "blighted";
 
     /// <summary>The withered patches' own traced edges, in tile space, for their pooled wash.</summary>
     private readonly List<Vector2[]> _witheredEdges = new();
+
+    /// <summary>The blackened patches' own traced edges (A380), as <see cref="_witheredEdges"/>.</summary>
+    private readonly List<Vector2[]> _blightedEdges = new();
 
     /// <summary>How much of the parched painting lies over the crop in spring, at the season's turn (pick 1: it creeps in).</summary>
     internal const float ParchedInSpring = 0.6f;
@@ -41,22 +60,27 @@ public partial class VillageMap
     /// <summary>The withered patches' pooled edge: the fields' own edge colour, a little stronger.</summary>
     private static readonly Color WitheredEdge = new("#4a3620", 0.22f);
 
+    /// <summary>The blackened patches' pooled edge (A380): soot, a little stronger than the withered's.</summary>
+    private static readonly Color BlightedEdge = new("#1c1008", 0.3f);
+
     /// <summary>
     /// The dry state the traced fields were built at, a key beside the counters: a dry year's start or end, or the withered list
-    /// filling or clearing, rebuilds the fills once. 0 with no dry year and nothing withered.
+    /// filling or clearing, rebuilds the fills once; so does the blight's list (A380) — its tiles blacken with a terrain change, but
+    /// the frost forgets them without one. 0 with no dry year, nothing withered and nothing blighted.
     /// </summary>
-    private int DryState => _world is not SimWorld world ? 0 : (world.DryYearNow ? 1 : 0) + (2 * world.WitheredTiles.Count);
+    private int DryState => _world is not SimWorld world ? 0
+        : (world.DryYearNow ? 1 : 0) + (2 * world.WitheredTiles.Count) + (65536 * world.BlightedTiles.Count);
 
     private int _outlinesTracedAtDry;
 
     /// <summary>
     /// One farm's dry ground, kept after its stages: <paramref name="field"/> its cells, <paramref name="traced"/> its smooth fill
-    /// (sub-tile space). Nothing is kept while there is no dry year and nothing withered.
+    /// (sub-tile space). Nothing is kept while there is no dry year, nothing withered and nothing blighted.
     /// </summary>
     private void KeepTheDryYear(HashSet<Vector2I> field, Vector2[] traced)
     {
         SimWorld world = _world!;
-        if (!world.DryYearNow && world.WitheredTiles.Count == 0)
+        if (!world.DryYearNow && world.WitheredTiles.Count == 0 && world.BlightedTiles.Count == 0)
         {
             return;
         }
@@ -65,6 +89,8 @@ public partial class VillageMap
         var sownByCrop = new SortedDictionary<byte, HashSet<Vector2I>>();
         var withered = new HashSet<Vector2I>();
         var witheredTiles = new HashSet<GridPos>(world.WitheredTiles);
+        var blighted = new HashSet<Vector2I>();
+        var blightedTiles = new HashSet<GridPos>(world.BlightedTiles);
         var wells = new List<Vector2>();
         foreach (Well well in world.Wells)
         {
@@ -83,6 +109,11 @@ public partial class VillageMap
                 withered.Add(cell);
             }
 
+            if (ground == Terrain.Field && blightedTiles.Contains(tile))
+            {
+                blighted.Add(cell);
+            }
+
             // The sown ground the circles are cut from: all of it but the river's watered strip, which stays green by the tile.
             if (world.DryYearNow && ground == Terrain.Sown && (!world.IsWatered(tile) || AWellWaters(tile, wells, reach)))
             {
@@ -99,19 +130,28 @@ public partial class VillageMap
         foreach ((byte crop, HashSet<Vector2I> cells) in sownByCrop)
         {
             Vector2[] sown = InTiles(cells.Count == field.Count ? traced : ZoneOutline.ClipToCells(traced, cells, field, SubTile.PerTile));
-            KeepDry(false, crop, ParchedOf(sown, wells, reach + 0.5f));
+            KeepDry(Parched, crop, ParchedOf(sown, wells, reach + 0.5f));
         }
 
-        if (withered.Count > 0)
+        KeepBare(Withered, withered, _witheredEdges);
+        KeepBare(Blighted, blighted, _blightedEdges);
+
+        // The bare tiles' painting, by the tile: each cell's square inside the field, the field's curve at the fence; its edge traced.
+        void KeepBare(string stage, HashSet<Vector2I> cells, List<Vector2[]> edges)
         {
-            KeepDry(true, 0, InTiles(ZoneOutline.ClipToCells(traced, withered, field, SubTile.PerTile)));
-            foreach (Vector2[] loop in ZoneOutline.Trace(withered, SubTile.PerTile))
+            if (cells.Count == 0)
             {
-                _witheredEdges.Add(InTiles(loop));
+                return;
+            }
+
+            KeepDry(stage, 0, InTiles(ZoneOutline.ClipToCells(traced, cells, field, SubTile.PerTile)));
+            foreach (Vector2[] loop in ZoneOutline.Trace(cells, SubTile.PerTile))
+            {
+                edges.Add(InTiles(loop));
             }
         }
 
-        void KeepDry(bool isWithered, byte crop, Vector2[] triangles)
+        void KeepDry(string stage, byte crop, Vector2[] triangles)
         {
             if (triangles.Length == 0)
             {
@@ -126,7 +166,7 @@ public partial class VillageMap
                 indices[i] = i;
             }
 
-            _dryFills.Add((isWithered, crop, triangles, uvs, indices));
+            _dryFills.Add((stage, crop, triangles, uvs, indices));
         }
     }
 
@@ -293,7 +333,7 @@ public partial class VillageMap
 
     /// <summary>
     /// The dry year on the fields' layer, after the crops and before their edges and snow: the parched painting over the sown
-    /// ground at the season's share, then the withered painting and its pooled edge.
+    /// ground at the season's share, then the withered and the blighted paintings and their pooled edges.
     /// </summary>
     private void LayTheDryYear(Rid canvas)
     {
@@ -303,10 +343,10 @@ public partial class VillageMap
         }
 
         float parched = ParchedShare(TheYearAt(SeasonTick(), _world!.Config.TicksPerSeason).Item1);
-        foreach ((bool withered, byte crop, Vector2[] triangles, Vector2[] uvs, int[] indices) in _dryFills)
+        foreach ((string stage, byte crop, Vector2[] triangles, Vector2[] uvs, int[] indices) in _dryFills)
         {
-            float alpha = withered ? 1f : parched;
-            if (alpha <= 0f || TheCropPainting(crop, withered ? "withered" : "parched") is not CanvasTexture painting)
+            float alpha = stage == Parched ? parched : 1f;
+            if (alpha <= 0f || TheCropPainting(crop, stage) is not CanvasTexture painting)
             {
                 continue;
             }
@@ -320,16 +360,22 @@ public partial class VillageMap
             LayTheCrop(canvas, onScreen, uvs, indices, painting, alpha);
         }
 
-        foreach (Vector2[] edge in _witheredEdges)
-        {
-            var onScreen = new Vector2[edge.Length + 1];
-            for (int p = 0; p < edge.Length; p++)
-            {
-                onScreen[p] = ToScreen(edge[p]);
-            }
+        LayTheEdges(_witheredEdges, WitheredEdge);
+        LayTheEdges(_blightedEdges, BlightedEdge);
 
-            onScreen[edge.Length] = onScreen[0];
-            RenderingServer.CanvasItemAddPolyline(canvas, onScreen, new[] { WitheredEdge }, Mathf.Max(1.5f, _pixelsPerTile * 0.09f), antialiased: true);
+        void LayTheEdges(List<Vector2[]> edges, Color ink)
+        {
+            foreach (Vector2[] edge in edges)
+            {
+                var onScreen = new Vector2[edge.Length + 1];
+                for (int p = 0; p < edge.Length; p++)
+                {
+                    onScreen[p] = ToScreen(edge[p]);
+                }
+
+                onScreen[edge.Length] = onScreen[0];
+                RenderingServer.CanvasItemAddPolyline(canvas, onScreen, new[] { ink }, Mathf.Max(1.5f, _pixelsPerTile * 0.09f), antialiased: true);
+            }
         }
     }
 
