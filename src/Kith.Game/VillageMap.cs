@@ -5065,6 +5065,10 @@ public partial class VillageMap : Control
         _outlinesTracedAtWalls = zones.WallGeneration;
         _outlinesTracedAtStanding = _world.StandingGeneration;
         _outlinesTracedAtDry = DryState;
+        // ⭐ A387: the fields' looks begin again — the old dry edges kept, to fade out (`VillageMap.FieldFade.cs`).
+        var witheredWas = new List<Vector2[]>(_witheredEdges);
+        var blightedWas = new List<Vector2[]>(_blightedEdges);
+        BeginTheFieldsLooks();
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
@@ -5393,7 +5397,11 @@ public partial class VillageMap : Control
                 }
 
                 // ⭐ W8's dry year, cut from this same fill (A373, `drought-art.md §3`).
-                KeepTheDryYear(field, traced);
+                var dryOf = new Dictionary<Vector2I, string>();
+                KeepTheDryYear(field, traced, dryOf);
+
+                // ⭐ A387: each cell's look noted, and the cells whose look changed cut as they were, to fade out.
+                NoteTheFieldsLooks(field, traced, dryOf);
 
                 // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4).
                 foreach (Vector2[] loop in loops)
@@ -5431,6 +5439,8 @@ public partial class VillageMap : Control
                 }
             }
         }
+
+        FinishTheFieldsLooks(witheredWas, blightedWas);
 
         void KeepTraced(Vector2[] traced, Terrain stage, byte crop)
         {

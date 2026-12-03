@@ -664,6 +664,7 @@ public partial class Main : Control
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
         GD.Print(_map.TheDryYearIsPainted());
+        GD.Print(_map.TheFieldsFade());
         GD.Print(_map.TheHillEdgesHold());
         GD.Print(_map.TheGreenGroundHolds());
         GD.Print(_map.ThePaintedPathsHold());

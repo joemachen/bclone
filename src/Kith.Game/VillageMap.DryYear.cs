@@ -77,7 +77,7 @@ public partial class VillageMap
     /// One farm's dry ground, kept after its stages: <paramref name="field"/> its cells, <paramref name="traced"/> its smooth fill
     /// (sub-tile space). Nothing is kept while there is no dry year, nothing withered and nothing blighted.
     /// </summary>
-    private void KeepTheDryYear(HashSet<Vector2I> field, Vector2[] traced)
+    private void KeepTheDryYear(HashSet<Vector2I> field, Vector2[] traced, Dictionary<Vector2I, string> dryOf)
     {
         SimWorld world = _world!;
         if (!world.DryYearNow && world.WitheredTiles.Count == 0 && world.BlightedTiles.Count == 0)
@@ -107,11 +107,13 @@ public partial class VillageMap
             if (ground == Terrain.Field && witheredTiles.Contains(tile))
             {
                 withered.Add(cell);
+                dryOf[cell] = Withered;
             }
 
             if (ground == Terrain.Field && blightedTiles.Contains(tile))
             {
                 blighted.Add(cell);
+                dryOf[cell] = Blighted;
             }
 
             // The sown ground the circles are cut from: all of it but the river's watered strip, which stays green by the tile.
@@ -124,6 +126,7 @@ public partial class VillageMap
                 }
 
                 cells.Add(cell);
+                dryOf[cell] = Parched;
             }
         }
 
@@ -337,12 +340,13 @@ public partial class VillageMap
     /// </summary>
     private void LayTheDryYear(Rid canvas)
     {
-        if (_dryFills.Count == 0)
+        float edgesNew = DryEdgesShown();
+        if (_dryFills.Count == 0 && (edgesNew >= 1f || (_witheredEdgesWas.Count == 0 && _blightedEdgesWas.Count == 0)))
         {
             return;
         }
 
-        float parched = ParchedShare(TheYearAt(SeasonTick(), _world!.Config.TicksPerSeason).Item1);
+        float parched = ParchedShare(SeasonRawAt(SeasonTick(), _world!.Config.TicksPerSeason));
         foreach ((string stage, byte crop, Vector2[] triangles, Vector2[] uvs, int[] indices) in _dryFills)
         {
             float alpha = stage == Parched ? parched : 1f;
@@ -360,8 +364,14 @@ public partial class VillageMap
             LayTheCrop(canvas, onScreen, uvs, indices, painting, alpha);
         }
 
-        LayTheEdges(_witheredEdges, WitheredEdge);
-        LayTheEdges(_blightedEdges, BlightedEdge);
+        // ⭐ A387: the patches' edges crossfade as the patches do — the old out, the new in.
+        LayTheEdges(_witheredEdges, WitheredEdge with { A = WitheredEdge.A * edgesNew });
+        LayTheEdges(_blightedEdges, BlightedEdge with { A = BlightedEdge.A * edgesNew });
+        if (edgesNew < 1f)
+        {
+            LayTheEdges(_witheredEdgesWas, WitheredEdge with { A = WitheredEdge.A * (1f - edgesNew) });
+            LayTheEdges(_blightedEdgesWas, BlightedEdge with { A = BlightedEdge.A * (1f - edgesNew) });
+        }
 
         void LayTheEdges(List<Vector2[]> edges, Color ink)
         {
@@ -379,11 +389,28 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>How much of the parched painting shows at a season (<c>TheYearAt</c>'s clock): creeping in through spring, whole in summer, none after.</summary>
+    /// <summary>
+    /// How much of the parched painting shows at a point of the year (<see cref="SeasonRawAt"/>, the calendar with no hold): none
+    /// through spring's first two thirds, creeping in to <see cref="ParchedInSpring"/> by its end, then — ⭐ A387, no step — on up
+    /// to whole over summer's first sixth, whole to its end; none after, when every sown tile has ripened (the fields' fade
+    /// carries the parched cells out as they ripen).
+    /// </summary>
     internal static float ParchedShare(float season)
     {
-        float quarter = season - (4f * Mathf.Floor(season / 4f));
-        return quarter < 1f ? ParchedInSpring * quarter : quarter < 2f ? 1f : 0f;
+        float q = season - (4f * Mathf.Floor(season / 4f));
+        float holds = (float)SeasonHolds;
+        if (q < 1f)
+        {
+            return ParchedInSpring * Mathf.Clamp((q - holds) / (1f - holds), 0f, 1f);
+        }
+
+        if (q < 2f)
+        {
+            float u = Mathf.Clamp((q - 1f) * 6f, 0f, 1f);
+            return ParchedInSpring + ((1f - ParchedInSpring) * u * u * (3f - (2f * u)));
+        }
+
+        return 0f;
     }
 
     /// <summary>

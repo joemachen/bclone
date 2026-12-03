@@ -23,7 +23,7 @@
 
 1. **The parched summer field — painted, full strength.** Each crop's growing stage painted dry (`textures/crops/<crop>/parched.png`):
    thinner, broken straw-yellow rows, cracked earth between — laid over the sown crop on the **fields' layer** (A126), so under the
-   canopy and the roofs, cut to the field's own traced edge. It creeps in through spring (0.6 × the turn of the season) and is whole
+   canopy and the roofs, cut to the field's own traced edge. It creeps in through spring (0.6 × the turn of the season; ⭐ A387: on the calendar, late in spring, and on up to whole over summer's first sixth with no step, `field-fade.md §3`) and is whole
    through summer; gone at the Fall turn (the ripe tiles ripen gold, the withered go brown).
 2. **The green round a well — a circle.** The parched painting is laid on the sown ground **less a circle of `drought_well_reach_tiles`
    + ½ round each standing well**, cut along the field's curve. ⚠️ The sim's rule is tile centres within 6 (`IsWatered`); the circle
