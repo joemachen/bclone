@@ -1,0 +1,163 @@
+using Godot;
+using Kith.Sim.Core;
+
+namespace Kith.Game;
+
+/// <summary>The probe's <c>dry year art:</c> line (A373, <c>drought-art.md §4</c>).</summary>
+public partial class VillageMap
+{
+    /// <summary>
+    /// ⭐ The dry year's paintings and geometry, checked headless: the three paintings load and are their own; on a made-up round
+    /// field (radius 5) with a well's circle (radius 3.5) on its rim, the parched ground lies wholly inside the field and wholly
+    /// outside the circle and its area is the field's less the lens the two share (named here from the geometry, not from the
+    /// code); a circle that misses the field changes nothing, one that covers it leaves nothing; the season's share creeps in
+    /// through spring, is whole in summer and gone after; and on a world with no dry year nothing is kept.
+    /// </summary>
+    internal string TheDryYearIsPainted()
+    {
+        var faults = new List<string>();
+        if (_world is not SimWorld world)
+        {
+            return "[widths] dry year art: ⛔ no world to draw";
+        }
+
+        // (a) The paintings: each crop's parched, and the shared withered — each its own file.
+        foreach (var row in world.Config.Crops)
+        {
+            string? path = TheCropPainting((byte)row.Id, "parched")?.DiffuseTexture?.ResourcePath;
+            if (path is null || !path.Contains($"/{row.Name}/parched", StringComparison.Ordinal))
+            {
+                faults.Add($"{row.Name}'s parched painting is {path ?? "missing"}");
+            }
+        }
+
+        string? withered = TheCropPainting(0, "withered")?.DiffuseTexture?.ResourcePath;
+        if (withered is null || !withered.Contains("/_ground/withered", StringComparison.Ordinal))
+        {
+            faults.Add($"the withered painting is {withered ?? "missing"}");
+        }
+
+        // (b) A made-up round field, triangulated as the map triangulates a fill.
+        const float fieldR = 5f;
+        const float wellR = 3.5f;
+        var rim = new Vector2[96];
+        for (int i = 0; i < rim.Length; i++)
+        {
+            rim[i] = Vector2.Right.Rotated(Mathf.Tau * i / rim.Length) * fieldR;
+        }
+
+        var field = new List<Vector2>();
+        foreach (int i in Geometry2D.TriangulatePolygon(rim))
+        {
+            field.Add(rim[i]);
+        }
+
+        Vector2[] sown = field.ToArray();
+        var well = new Vector2(-fieldR, 0f);
+        Vector2[] parched = ParchedOf(sown, new[] { well, new Vector2(40f, 40f) }, wellR);
+        float area = AreaOf(parched);
+        float whole = AreaOf(sown);
+
+        // The lens two circles of radius R and r share at distance d (the textbook formula), and the field's polygon's own shortfall.
+        double d = fieldR;
+        double lens = (wellR * wellR * Math.Acos(((d * d) + (wellR * wellR) - (fieldR * fieldR)) / (2 * d * wellR)))
+            + (fieldR * fieldR * Math.Acos(((d * d) + (fieldR * fieldR) - (wellR * wellR)) / (2 * d * fieldR)))
+            - (0.5 * Math.Sqrt((-d + wellR + fieldR) * (d + wellR - fieldR) * (d - wellR + fieldR) * (d + wellR + fieldR)));
+        double want = whole - lens;
+        double off = Math.Abs(area - want) / want;
+        if (off > 0.03)
+        {
+            faults.Add($"the parched ground is {area:F2} tiles², want the field's {whole:F2} less the lens {lens:F2} ({off:P1} off)");
+        }
+
+        int inside = 0;
+        int nearWell = 0;
+        for (int t = 0; t + 2 < parched.Length; t += 3)
+        {
+            Vector2 c = (parched[t] + parched[t + 1] + parched[t + 2]) / 3f;
+            inside += c.Length() <= fieldR + 0.01f ? 0 : 1;
+            nearWell += c.DistanceTo(well) >= wellR - 0.05f ? 0 : 1;
+        }
+
+        if (inside > 0 || nearWell > 0)
+        {
+            faults.Add($"{inside} parched triangles lie outside the field and {nearWell} inside the well's circle");
+        }
+
+        if (Math.Abs(AreaOf(ParchedOf(sown, new[] { new Vector2(40f, 40f) }, wellR)) - whole) > 1e-3f)
+        {
+            faults.Add("a well far off changed the parched ground");
+        }
+
+        if (AreaOf(ParchedOf(sown, new[] { Vector2.Zero }, fieldR + 1f)) > 1e-3f)
+        {
+            faults.Add("a well whose reach covers the field left parched ground");
+        }
+
+        // (b2) As fine as a real field's fill (quarter-tile squares, two triangles each, ~2,500 in a disc of radius 5), timed: the
+        // circle is cut where it crosses the rim only. Clipping every triangle cost ~75 ms a rebuild on his 86-tile field.
+        var fine = new List<Vector2>();
+        for (float y = -fieldR; y < fieldR; y += 0.25f)
+        {
+            for (float x = -fieldR; x < fieldR; x += 0.25f)
+            {
+                if (new Vector2(x + 0.125f, y + 0.125f).Length() <= fieldR)
+                {
+                    fine.AddRange(new[] { new Vector2(x, y), new Vector2(x + 0.25f, y), new Vector2(x + 0.25f, y + 0.25f) });
+                    fine.AddRange(new[] { new Vector2(x, y), new Vector2(x + 0.25f, y + 0.25f), new Vector2(x, y + 0.25f) });
+                }
+            }
+        }
+
+        Vector2[] fineField = fine.ToArray();
+        ParchedOf(fineField, new[] { well }, wellR);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Vector2[] fineParched = ParchedOf(fineField, new[] { well }, wellR);
+        double fineMs = watch.Elapsed.TotalMilliseconds;
+        float fineOff = Math.Abs(AreaOf(fineParched) - (AreaOf(fineField) - (float)lens)) / AreaOf(fineField);
+        if (fineOff > 0.03f)
+        {
+            faults.Add($"on the fine field the parched ground is {AreaOf(fineParched):F2} tiles², {fineOff:P1} off the field less the lens");
+        }
+
+        if (fineMs > 5.0)
+        {
+            faults.Add($"the circle's cut took {fineMs:F1} ms on {fineField.Length / 3} triangles (a rebuild happens at every tile sown)");
+        }
+
+        // (c) The season's share.
+        (float season, float want)[] shares = { (0f, 0f), (0.5f, ParchedInSpring * 0.5f), (1.5f, 1f), (2.5f, 0f), (3.5f, 0f), (4.5f, ParchedInSpring * 0.5f) };
+        foreach ((float s, float w) in shares)
+        {
+            if (Math.Abs(ParchedShare(s) - w) > 1e-4f)
+            {
+                faults.Add($"at season {s} the parched share is {ParchedShare(s):F2}, want {w:F2}");
+            }
+        }
+
+        // (d) No dry year, nothing kept.
+        TraceTheZonesIfTheyMoved(world.Zones);
+        if (!world.DryYearNow && world.WitheredTiles.Count == 0 && (_dryFills.Count > 0 || _witheredEdges.Count > 0 || DryState != 0))
+        {
+            faults.Add($"with no dry year {_dryFills.Count} dry fills are kept");
+        }
+
+        return faults.Count == 0
+            ? $"[widths] dry year art: ✅ the parched and withered paintings load ({world.Config.Crops.Count} crops); a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in through spring, whole in summer, gone after; nothing kept with no dry year"
+            : $"[widths] dry year art: ⛔ {string.Join("; ", faults)}";
+    }
+
+    private static float AreaOf(Vector2[] triangles)
+    {
+        float sum = 0f;
+        for (int t = 0; t + 2 < triangles.Length; t += 3)
+        {
+            Vector2 a = triangles[t];
+            Vector2 b = triangles[t + 1];
+            Vector2 c = triangles[t + 2];
+            sum += Math.Abs(((b.X - a.X) * (c.Y - a.Y)) - ((c.X - a.X) * (b.Y - a.Y))) / 2f;
+        }
+
+        return sum;
+    }
+}

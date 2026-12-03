@@ -67,6 +67,8 @@ public sealed partial class VillageMap
         _zoneFills.AddRange(live._zoneFills);
         _fieldFills.AddRange(live._fieldFills);
         _fieldEdges.AddRange(live._fieldEdges);
+        _dryFills.AddRange(live._dryFills);
+        _witheredEdges.AddRange(live._witheredEdges);
         _householdFences.AddRange(live._householdFences);
         _householdFenceLoops.UnionWith(live._householdFenceLoops);
         _fencePieces = live._fencePieces;
@@ -82,6 +84,7 @@ public sealed partial class VillageMap
         _outlinesTracedAtBuildings = live._outlinesTracedAtBuildings;
         _outlinesTracedAtWalls = live._outlinesTracedAtWalls;
         _outlinesTracedAtStanding = live._outlinesTracedAtStanding;
+        _outlinesTracedAtDry = live._outlinesTracedAtDry;
         _spentAtEdits = live._spentAtEdits;
         _spentAtTerrain = live._spentAtTerrain;
 

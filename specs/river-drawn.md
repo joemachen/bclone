@@ -10,7 +10,7 @@ filled — inked bank, two echo lines, a darker channel, flow strokes drifting d
 
 **A370–A371 (2026-11-30, on `art`): ✅ §10, the bridge in the stream — a pale crescent upstream of each post, a short wake of
 moving dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the
-mock, built (A371). ▶️ His play, running at 1× and 20×; not merged.**
+mock, built (A371), played and merged into `main` (A372).**
 
 ---
 
@@ -226,7 +226,7 @@ eighteen values in `looks/valley_watercolour.tres`; the *moving water* tick in `
 | GPU, 4K, the 3070, three states a round in order | the river **+0.04 ms** (the clean floors: 1.790 → 1.827 ms); the whole switch about 1.83 ms against the 3.5 ms bar, so the cost split is not needed. ⚠️ A noisy sitting: another project's Godot was rendering on the card, and mid-run the card fell into its twice-slower state (art trap 22), so only rounds paired in order were read, by their floors |
 | red-check | **15 mutants, 13 red** (each scored on the line its guard writes: 14 on `river drawn:`, the shader's on `watercolour:`). **Two zeros, kept and written down:** R14, the founding valley's water read with its rows shifted — the probe reads the water through the same `TheWaterTiles` as the code, so it is blind to that reader; R15, no *moving water* tick in Settings — a Settings tick has no probe line, and it is Joe's eyes. The harness's first run hung: R1's off-by-one row threw out of the probe line, which then never reached `done.` and held a headless Godot for 15 minutes. The line now catches a table that throws and says what threw (HANDOFF trap 29) |
 
-## 10. The bridge in the stream (A370, 2026-11-30) — ✅ BUILT (A371), UNMERGED, Joe's pick: the light wake
+## 10. The bridge in the stream (A370, 2026-11-30) — ✅ BUILT (A371), MERGED (A372), Joe's pick: the light wake
 
 **The open call** (HANDOFF ⏸️, after the store limits, D1000): whether the water should part round a bridge's piers —
 the art lane's to propose. **Mocked (A370)** by the game on copies of his Millbrook stone-dove-11 (a wooden bridge, ten

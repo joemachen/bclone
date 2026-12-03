@@ -5,7 +5,7 @@ more crops will be unlockable, so wheat won't be the only crop image we need to 
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
 **A370–A371 (2026-11-30, on `art`): ✅ §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin
-of grass, its edge a smoothed offset of the bank; Joe's pick from the mock, built (A371). ▶️ His play; not merged.**
+of grass, its edge a smoothed offset of the bank; Joe's pick from the mock, built (A371), played and merged into `main` (A372).**
 
 **A126 (2026-11-19, on `art`):** with the watercolour on, the painted fields — paintings, edge wash and snow, exactly as
 below — are drawn on **their own layer behind the map** (`VillageMap.Watercolour.cs`, `valley_fields.gdshader`) so a worn
@@ -222,7 +222,7 @@ three of his saves with half their wheat sown as barley (`half_barley.py`; his f
 in autumn the warm straw beside wheat's gold, apart and plainly ripe. Probe 139 ✅ 0 ⛔ (`ui icons:` 78, barley's among
 them); view build 0 warnings; goldens unmoved; suite 2,204 passed, 5 skipped, 18 m 24 s (W7's 22 new tests among them).
 
-## 10. Fields at the river's edge (A370, 2026-11-30) — ✅ BUILT (A371), UNMERGED, Joe's pick: (a), painting only, the narrow margin
+## 10. Fields at the river's edge (A370, 2026-11-30) — ✅ BUILT (A371), MERGED (A372), Joe's pick: (a), painting only, the narrow margin
 
 **Joe's play note:** *"it looks amateur-hour"* — a field's wash runs to the bank's every wiggle. The field is its painted
 quarters traced and filled (D352), and water tiles are never field, so a field painted to the river follows the bank tile
