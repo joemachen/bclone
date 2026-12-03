@@ -7936,11 +7936,12 @@ public partial class VillageMap : Control
 
         foreach (Workplace workplace in world.Workplaces)
         {
-            // A385: nor a rebuild while the fire still burns on it.
-            if (workplace.Construction is not null && !TheFireHidesTheSite(workplace))
+            // A385: nor a rebuild while the fire still burns on it — faded in as it goes out (A386).
+            float left = workplace.Construction is null ? 0f : TheFireLeavesTheSite(workplace);
+            if (left > 0f)
             {
                 (Vector2 centre, float wide, float deep, ushort facing, Color _, Color edge) = SiteShapeOf(world, workplace);
-                sites.Add((FootprintQuad(centre, wide, deep, facing), edge));
+                sites.Add((FootprintQuad(centre, wide, deep, facing), edge with { A = edge.A * left }));
             }
         }
 
@@ -8043,19 +8044,23 @@ public partial class VillageMap : Control
             // buildings with labour buys, and it is the one you can actually see.
             if (workplace.Construction is { } site)
             {
-                // ⭐ A385: a rebuild after a fire is not drawn while the fire burns on it — there is only the fire to see.
-                if (TheFireHidesTheSite(workplace))
+                // ⭐ A385: a rebuild after a fire is not drawn while the fire burns on it — there is only the fire to see — and
+                // fades in as it goes out (A386).
+                float left = TheFireLeavesTheSite(workplace);
+                if (left <= 0f)
                 {
                     continue;
                 }
 
                 (centre, float wide, float deep, ushort facing, Color colourOfWork, Color edgeOfWork) = SiteShapeOf(world, workplace);
+                colourOfWork.A *= left;
+                edgeOfWork.A *= left;
 
                 // Every material plus the work (D213); a demolition drains — one rule, the card's picture asks it too (A262).
                 float shown = SiteShown(site);
 
                 DrawColoredPolygon(
-                    FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f });
+                    FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f * left });
 
                 // ⭐ Filled from the building's own bottom edge rather than the screen's, so a
                 // turned site fills ALONG itself instead of being sliced by a horizontal band that
@@ -8064,7 +8069,7 @@ public partial class VillageMap : Control
                 {
                     DrawColoredPolygon(
                         FootprintQuad(centre, wide, deep, facing, 1f - shown, 1f),
-                        colourOfWork with { A = 0.55f });
+                        colourOfWork with { A = 0.55f * left });
                 }
 
                 Vector2[] outline = FootprintQuad(centre, wide, deep, facing);

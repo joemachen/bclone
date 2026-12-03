@@ -227,15 +227,21 @@ public partial class VillageMap
         ulong frame = Engine.GetProcessFrames();
         ForgetGoneRoofs(frame);
 
-        // ⭐ A385: a building a fire touched (`fire-art.md`) — its light on the ground, or its char where its roof was. A roof
-        // ablaze stands whole: it is closed as a ruin is, but it has not fallen in, and its edges must not read as one's.
+        // ⭐ A385: a building a fire touched (`fire-art.md`) — its light on the ground and its char under the roof, the roof drawn
+        // over them as it falls in (A386), none once it has. A roof ablaze stands whole: it is closed as a ruin is, but it has not
+        // fallen in, and its edges must not read as one's.
         FireNow? fire = FireOnTheBuildingAt(at);
-        if (fire is FireNow under && DrawTheFireUnderTheRoof(under, centre, wide, deep, facing))
+        if (fire is FireNow under)
         {
-            return true;
+            DrawTheFireUnderTheRoof(under, centre, wide, deep, facing);
+            if (under.Look.Roof <= 0f)
+            {
+                DrawTheFireOverTheRoof(under, centre, wide, deep, facing);
+                return true;
+            }
         }
 
-        bool fallenIn = worn == Condition.Ruin && fire is not { Phase: FirePhase.RoofAblaze };
+        bool fallenIn = worn == Condition.Ruin && fire is not { Site.Mark.Scorched: false };
         RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard), homeYard);
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
@@ -246,7 +252,7 @@ public partial class VillageMap
 
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
         DrawTheGlow(roof.Yard, held, alpha);
-        DrawRoofRuns(held, alpha);
+        DrawRoofRuns(held, alpha * (fire?.Look.Roof ?? 1f));
         if (fire is FireNow over)
         {
             DrawTheFireOverTheRoof(over, centre, wide, deep, facing);

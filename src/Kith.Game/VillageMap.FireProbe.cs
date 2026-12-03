@@ -11,8 +11,8 @@ public partial class VillageMap
     /// ⭐ W8's fire, painted, checked headless. Every expectation is named from the spec — the files and their sizes, the phases'
     /// days, the seal's clamp — never read back from the code's own lists (art traps 17, 25): (a) the paintings load from their
     /// own paths, at their painted sizes with mipmaps; (b) a footprint takes its size's painting; (c) the phases fall on their days —
-    /// one ablaze, two the frame burning, then out; put out, one; a rebuild started ends it; (d) the smoke trails two days,
-    /// thinning; (e) a burnt mark posed on the founding's store is found once, at the store's place and nowhere else, its roof
+    /// one ablaze, two the frame burning, then out; put out, one; a rebuild started ends it; the smoke out by day 5; (d) no
+    /// cut anywhere (A386) — sampled every 0.01 day, no part moves more than 0.08 — and each low flame dies by day 3; (e) a burnt mark posed on the founding's store is found once, at the store's place and nowhere else, its roof
     /// standing on day 0 and gone on days 1½ and 4, a scorched one's roof standing throughout; asked again with nothing
     /// changed, nothing is found again; taken back, nothing is left; (f) a seal per hearth at risk, placed once per risk index,
     /// at the roof's top-right corner, 13–30 px.
@@ -55,26 +55,56 @@ public partial class VillageMap
             }
         }
 
-        // (c) The phases (A384, Joe: "Yes, 1 + 2 days").
-        foreach ((float days, bool scorched, bool started, FirePhase want) in new[]
+        // (c) The look on the days the spec names (A384's 1 + 2 days, A386's blends).
+        static string Read(FireLook l) =>
+            $"roof {l.Roof:F2}, char {l.Char:F2}, ridge {l.Ridge:F2}, soot2 {l.SecondSoot:F2}, embers {l.Embers:F2}, low {l.LowFlames:F2}, smoke {l.Smoke:F2}, col2 {l.SecondColumn:F2}, site {l.Site:F2}";
+        foreach ((float days, bool scorched, bool started, Func<FireLook, bool> holds, string want) in new (float, bool, bool, Func<FireLook, bool>, string)[]
         {
-            (0f, false, false, FirePhase.RoofAblaze), (0.99f, false, false, FirePhase.RoofAblaze), (1f, false, false, FirePhase.FrameBurning),
-            (2.99f, false, false, FirePhase.FrameBurning), (3f, false, false, FirePhase.Out), (2f, false, true, FirePhase.Out),
-            (0.5f, true, false, FirePhase.RoofAblaze), (1f, true, false, FirePhase.Out), (2f, true, false, FirePhase.Out),
+            (0.5f, false, false, l => l.Roof == 1f && l.Char == 0f && l.Ridge == 1f && l.Site == 0f, "the roof ablaze, no char, no site"),
+            (1.5f, false, false, l => l.Roof == 0f && l.Char == 1f && l.Ridge == 0f && l.Embers > 0.3f && l.LowFlames == 1f, "fallen in, the frame burning"),
+            (2f, false, false, l => l.Site == 0f && l.Embers > 0f, "still burning, its site hidden"),
+            (3f, false, false, l => l.Embers == 0f && l.Site == 1f && l.SecondColumn == 0f && Mathf.Abs(l.Smoke - 0.65f) < 0.01f, "out: no glow, the site, one column at 0.65"),
+            (5f, false, false, l => l.Smoke == 0f && l.Char == 1f, "the smoke gone, the char"),
+            (1.5f, false, true, l => l.Embers == 0f && l.Site == 1f && l.Roof == 0f, "its rebuild started: out"),
+            (0.5f, true, false, l => l.Roof == 1f && l.Char == 0f && l.Ridge == 1f && l.SecondSoot == 0f, "put out: ablaze, one soot"),
+            (1.25f, true, false, l => l.Roof == 1f && l.Ridge == 0f && l.SecondSoot == 1f && l.Site == 1f, "put out: the strong soot, its site"),
+            (2f, true, false, l => l.Smoke == 0f && l.Char == 0f, "put out: no smoke, never a char"),
         })
         {
-            if (FirePhaseOf(days, scorched, started) != want)
+            FireLook look = FireLookOf(days, scorched, started);
+            if (!holds(look))
             {
-                faults.Add($"day {days}, {(scorched ? "put out" : "burnt")}{(started ? ", its rebuild started" : "")}, is {FirePhaseOf(days, scorched, started)} (want {want})");
+                faults.Add($"day {days}, {(scorched ? "put out" : "burnt")}{(started ? ", its rebuild started" : "")}: {Read(look)} (want {want})");
             }
         }
 
-        // (d) The smoke trails two days after the flames are out, thinning from 0.65 to none.
-        foreach ((float since, float want) in new[] { (-0.1f, 0f), (0f, 0.65f), (1f, 0.325f), (1.99f, 0.00325f), (2f, 0f), (3f, 0f) })
+        // (d) ⭐ No cut (A386, Joe: "the transitions feel abrupt"): sampled every 0.01 day from the catch to day 6, no part of the
+        // look moves more than 0.08 in a step — the steepest blend the spec allows, a quarter-day ease, moves 0.06.
+        foreach (bool scorched in new[] { false, true })
         {
-            if (Mathf.Abs(TrailingSmoke(since) - want) > 0.001f)
+            FireLook was = FireLookOf(0f, scorched, false);
+            for (int k = 1; k <= 600; k++)
             {
-                faults.Add($"{since} days out the smoke is {TrailingSmoke(since):F4} (want {want})");
+                FireLook now = FireLookOf(k / 100f, scorched, false);
+                float[] a = { was.Roof, was.Char, was.Ridge, was.Soot, was.SecondSoot, was.Embers, was.LowFlames, was.Smoke, was.SecondColumn, was.Site };
+                float[] b = { now.Roof, now.Char, now.Ridge, now.Soot, now.SecondSoot, now.Embers, now.LowFlames, now.Smoke, now.SecondColumn, now.Site };
+                int cut = Enumerable.Range(0, a.Length).FirstOrDefault(i => Mathf.Abs(a[i] - b[i]) > 0.08f, -1);
+                if (cut >= 0)
+                {
+                    faults.Add($"{(scorched ? "put out" : "burnt")}, a cut at day {k / 100f}: part {cut} {a[cut]:F2} → {b[cut]:F2}");
+                    break;
+                }
+
+                was = now;
+            }
+        }
+
+        // Each low flame dies by the end of phase 2, at its own time, from its full size.
+        foreach (float end in new[] { 0.45f, 0.7f, 1f })
+        {
+            if (LowFlameLeft(1f, end) != 0f || LowFlameLeft(0f, end) != 1f || LowFlameLeft(end - 0.15f, end) is <= 0f or >= 1f)
+            {
+                faults.Add($"a low flame ending at {end} is {LowFlameLeft(0f, end)} / {LowFlameLeft(end - 0.15f, end)} / {LowFlameLeft(1f, end)} (want 1, between, 0)");
             }
         }
 
@@ -116,18 +146,21 @@ public partial class VillageMap
                 }
 
                 int perDay = world.Config.TicksPerDay;
-                foreach ((float day, bool scorched, bool stands, FirePhase phase) in new[]
-                {
-                    (0f, false, true, FirePhase.RoofAblaze), (1.5f, false, false, FirePhase.FrameBurning), (4f, false, false, FirePhase.Out),
-                    (0f, true, true, FirePhase.RoofAblaze), (1.5f, true, true, FirePhase.Out), (4f, true, true, FirePhase.Out),
-                })
+                foreach ((float day, bool scorched, float roof) in new[] { (0f, false, 1f), (1.5f, false, 0f), (4f, false, 0f), (0f, true, 1f), (1.5f, true, 1f), (4f, true, 1f) })
                 {
                     FireSite posed = sites[0] with { Mark = sites[0].Mark with { Scorched = scorched } };
-                    FireNow now = FireNowOf(posed, world.Tick + (ulong)(day * perDay), perDay);
-                    if (now.Phase != phase || now.RoofStands != stands)
+                    FireNow now = FireNowOf(posed, world.Tick + (ulong)(day * perDay), 0.0, perDay);
+                    if (now.Look.Roof != roof)
                     {
-                        faults.Add($"{(scorched ? "scorched" : "burnt")}, day {day}: {now.Phase}, roof standing {now.RoofStands} (want {phase}, {stands})");
+                        faults.Add($"{(scorched ? "scorched" : "burnt")}, day {day}: the roof at {now.Look.Roof} (want {roof})");
                     }
+                }
+
+                // Between ticks the picture moves on: half a tick on is half a tick's days, and never past the next tick.
+                float half = FireNowOf(sites[0], world.Tick, 0.5, perDay).Days, over = FireNowOf(sites[0], world.Tick, 7.0, perDay).Days;
+                if (Mathf.Abs(half - (0.5f / perDay)) > 0.0001f || Mathf.Abs(over - (1f / perDay)) > 0.0001f)
+                {
+                    faults.Add($"half a tick on is {half} days and seven ticks' share {over} (want {0.5f / perDay} and {1f / perDay})");
                 }
             }
 
@@ -184,7 +217,7 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? "[widths] fire pictures: ✅ 16 paintings at their sizes; the phases 1 + 2 days, put out 1, cut short by the rebuild; the smoke trails 2 days; a posed mark found once, on its own roof, the roof gone in phase 2; a seal a hearth, placed once an index, 13–30 px"
+            ? "[widths] fire pictures: ✅ 16 paintings at their sizes; the look on its days (1 + 2, put out 1, cut short by the rebuild, the smoke out by day 5); no cut — nothing moves 0.08 in 0.01 day; the low flames die by day 3; a posed mark found once, on its own roof, moving between ticks; a seal a hearth, placed once an index, 13–30 px"
             : $"[widths] fire pictures: ⛔ {string.Join("; ", faults)}";
     }
 

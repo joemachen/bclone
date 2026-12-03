@@ -33,45 +33,68 @@ public partial class VillageMap
     /// <summary>How long the smoke trails after a burnt building's fire is out, in game days (call 1b).</summary>
     internal const float SmokeTrailsDays = 2f;
 
-    /// <summary>A fire's picture as it stands now.</summary>
-    internal enum FirePhase
-    {
-        /// <summary>The roof standing, ablaze.</summary>
-        RoofAblaze = 1,
-
-        /// <summary>The roof fallen in, its frame burning.</summary>
-        FrameBurning = 2,
-
-        /// <summary>Out: burnt, or scorched.</summary>
-        Out = 3,
-    }
-
     /// <summary>A building a fire touched, as the view keeps it: where it is drawn (the view's tiles) and its rebuild, if raised.</summary>
     internal readonly record struct FireSite(FireMark Mark, Vector2 At, int Wide, int Deep, Workplace? Rebuild);
 
-    /// <summary>A fire site's picture at a tick.</summary>
-    internal readonly record struct FireNow(FireSite Site, FirePhase Phase, float Days, float OutAt)
+    /// <summary>A fire site and how it looks now.</summary>
+    internal readonly record struct FireNow(FireSite Site, FireLook Look, float Days);
+
+    /// <summary>
+    /// ⭐ How a fire looks at a moment, every part a weight from 0 to 1 (A386, Joe: <i>"the transitions feel abrupt. is there a way
+    /// to smooth them?"</i>) — so nothing appears, vanishes or changes at a stroke: the fire catches over a few hours, the roof falls
+    /// in over half a day as the char shows through it, the frame's glow, flames and light die all the way to nothing by the end of
+    /// day 3, the smoke thins from one strength into the next, and the rebuild's site fades in as the flames end.
+    /// </summary>
+    /// <param name="Roof">The roof, drawn at this alpha over the char (1 standing … 0 fallen in).</param>
+    /// <param name="Char">The charred skeleton, under the roof.</param>
+    /// <param name="Ridge">Phase 1: the flames along the ridge, the glow on the building and the warm light on the ground.</param>
+    /// <param name="Soot">The roof's soot (a scorched building's first layer).</param>
+    /// <param name="SecondSoot">A scorched building's second layer — the strong soot (call 3), as its fire goes out.</param>
+    /// <param name="Embers">Phase 2: the char's timbers aglow, and the lower, redder light.</param>
+    /// <param name="LowFlames">Phase 2: the low flames standing among the timbers coming up (each then dies at its own time).</param>
+    /// <param name="Through">How far through phase 2 (0 just fallen … 1 out) — when each low flame dies.</param>
+    /// <param name="Smoke">The smoke's strength (1 the heaviest).</param>
+    /// <param name="SecondColumn">The second smoke column's share of it.</param>
+    /// <param name="Site">The rebuild's or repair's site — hidden while the fire burns, faded in as it goes out.</param>
+    internal readonly record struct FireLook(
+        float Roof, float Char, float Ridge, float Soot, float SecondSoot, float Embers, float LowFlames, float Through, float Smoke,
+        float SecondColumn, float Site);
+
+    /// <summary>Pure: 0 before <paramref name="from"/>, 1 after <paramref name="to"/>, eased between (no edge to see at either end).</summary>
+    internal static float FireRamp(float days, float from, float to)
     {
-        /// <summary>Whether its roof is drawn at all: never once the frame has fallen in on a building that burnt down.</summary>
-        public bool RoofStands => Phase == FirePhase.RoofAblaze || Site.Mark.Scorched;
+        float t = Mathf.Clamp((days - from) / (to - from), 0f, 1f);
+        return t * t * (3f - (2f * t));
     }
 
     /// <summary>
-    /// ⭐ Pure: which phase a fire is in, <paramref name="days"/> after it caught (A384). Put out by a well: phase 1 only. A rebuild
-    /// started (goods delivered or work done) ends it at once.
+    /// ⭐ Pure: a fire's look <paramref name="days"/> after it caught (A384's phases, A386's blends). Burnt down: phase 1 a day, the
+    /// roof falling in from ¾ to 1¼; phase 2 to day 3, dying down to nothing; the smoke thinning to none by day 5. Put out by a
+    /// well: its day ablaze, out from 0.6 to 1, the strong soot laid as it goes out. A rebuild started puts it at day 3 (burnt) or
+    /// 1¼ (put out) at least: a builder never works inside a fire.
     /// </summary>
-    internal static FirePhase FirePhaseOf(float days, bool scorched, bool rebuildStarted)
+    internal static FireLook FireLookOf(float days, bool scorched, bool rebuildStarted)
     {
-        float ablaze = RoofAblazeDays, frame = scorched ? 0f : FrameBurnsDays;
-        return rebuildStarted ? FirePhase.Out : days < ablaze ? FirePhase.RoofAblaze : days < ablaze + frame ? FirePhase.FrameBurning : FirePhase.Out;
+        float d = rebuildStarted ? Mathf.Max(days, scorched ? 1.25f : RoofAblazeDays + FrameBurnsDays) : days;
+        float caught = FireRamp(d, 0f, 0.25f);
+        if (scorched)
+        {
+            float outNow = FireRamp(d, 0.6f, 1f);
+            return new FireLook(1f, 0f, caught * (1f - outNow), FireRamp(d, 0f, 0.5f), FireRamp(d, 0.6f, 1.2f), 0f, 0f, 0f,
+                0.55f * caught * (1f - FireRamp(d, 0.6f, 1.5f)), 0f, FireRamp(d, 0.8f, 1.2f));
+        }
+
+        float fallen = FireRamp(d, 0.75f, 1.25f);
+        float through = Mathf.Clamp((d - RoofAblazeDays) / FrameBurnsDays, 0f, 1f);
+        float dying = 1f - FireRamp(d, RoofAblazeDays, RoofAblazeDays + FrameBurnsDays);
+        float out_ = RoofAblazeDays + FrameBurnsDays;
+        float smoke = caught * (0.9f + (0.1f * fallen)) * (1f - (0.35f * through)) * (1f - FireRamp(d, out_, out_ + SmokeTrailsDays));
+        return new FireLook(1f - fallen, fallen, caught * (1f - fallen), FireRamp(d, 0f, 0.5f), 0f, fallen * dying,
+            FireRamp(d, 0.9f, 1.3f), through, smoke, 1f - FireRamp(d, 2.25f, 3f), FireRamp(d, out_ - 0.5f, out_));
     }
 
-    /// <summary>Pure: the day a fire's flames are out — a day put out, three burnt down.</summary>
-    internal static float FireOutAt(bool scorched) => RoofAblazeDays + (scorched ? 0f : FrameBurnsDays);
-
-    /// <summary>Pure: how strong the trailing smoke is, <paramref name="sinceOut"/> days after the flames went out (call 1b): thinning to none at two days.</summary>
-    internal static float TrailingSmoke(float sinceOut) =>
-        sinceOut < 0f || sinceOut >= SmokeTrailsDays ? 0f : 0.65f * (1f - (sinceOut / SmokeTrailsDays));
+    /// <summary>Pure: a low flame's size (0 … 1) as phase 2 goes <paramref name="through"/> — each dies at its own <paramref name="end"/> (0.45 … 1), shrinking over the last 0.3 before it.</summary>
+    internal static float LowFlameLeft(float through, float end) => 1f - FireRamp(through, end - 0.3f, end);
 
     /// <summary>Pure: the painting a footprint takes — 1×1, 2×1, 2×2 or 3×2, its long side first; anything bigger the 3×2.</summary>
     internal static string FireSizeOf(int wide, int deep)
@@ -196,12 +219,15 @@ public partial class VillageMap
         return null;
     }
 
-    /// <summary>A fire site's picture at <paramref name="tick"/>.</summary>
-    internal static FireNow FireNowOf(FireSite site, ulong tick, int ticksPerDay)
+    /// <summary>
+    /// A fire site's look at <paramref name="tick"/> and <paramref name="between"/> of the way to the next — the map's own
+    /// in-between-ticks share, so the picture moves on every frame rather than a quarter-day at a step (A386).
+    /// </summary>
+    internal static FireNow FireNowOf(FireSite site, ulong tick, double between, int ticksPerDay)
     {
-        float days = (float)((long)tick - (long)site.Mark.AtTick) / Math.Max(1, ticksPerDay);
+        float days = (float)(((long)tick - (long)site.Mark.AtTick + Math.Clamp(between, 0.0, 1.0)) / Math.Max(1, ticksPerDay));
         bool started = site.Rebuild?.Construction is { } plan && (plan.WorkDone > 0 || plan.TotalDelivered > 0);
-        return new FireNow(site, FirePhaseOf(days, site.Mark.Scorched, started), days, FireOutAt(site.Mark.Scorched));
+        return new FireNow(site, FireLookOf(days, site.Mark.Scorched, started), days);
     }
 
     /// <summary>The fire on the building drawn at <paramref name="at"/> (the view's tiles), if any — nothing asked while there is none.</summary>
@@ -212,7 +238,7 @@ public partial class VillageMap
         {
             if ((sites[i].At - at).LengthSquared() < 0.09f)
             {
-                return FireNowOf(sites[i], _world!.Tick, _world.Config.TicksPerDay);
+                return FireNowOf(sites[i], _world!.Tick, _alpha, _world.Config.TicksPerDay);
             }
         }
 
@@ -220,15 +246,15 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// ⭐ Whether a rebuild's (or a scorched building's repair's) site is left undrawn: while the fire burns on it (phases 1 and 2)
-    /// there is no building site to see, only the fire. Once out, its outline and fill come back — over the char, the rebuild
-    /// rising, which is A53's purpose; white at night as every site's edge is.
+    /// ⭐ How much of a rebuild's (or a scorched building's repair's) site is drawn, 0 … 1: none while the fire burns on it — there
+    /// is no building site to see, only the fire — and faded in as it goes out (A386). Then it draws as every site does: over the
+    /// char, the rebuild rising, which is A53's purpose; white at night as every site's edge is. 1 for every other site.
     /// </summary>
-    private bool TheFireHidesTheSite(Workplace site)
+    private float TheFireLeavesTheSite(Workplace site)
     {
         if (!PaintsBuildings || site.Construction is not { Repairing: true } || _world is not SimWorld world)
         {
-            return false;
+            return 1f;
         }
 
         IReadOnlyList<FireSite> sites = TheFireSites();
@@ -236,33 +262,43 @@ public partial class VillageMap
         {
             if (ReferenceEquals(sites[i].Rebuild, site))
             {
-                return FireNowOf(sites[i], world.Tick, world.Config.TicksPerDay).Phase != FirePhase.Out;
+                return FireNowOf(sites[i], world.Tick, _alpha, world.Config.TicksPerDay).Look.Site;
             }
         }
 
-        return false;
+        return 1f;
     }
 
     // ------------------------------------------------------------------ the drawing
 
     /// <summary>
-    /// Before the roof: the light of a fire on the ground (phase 1), or — the roof gone — the char, its frame burning (phase 2) or
-    /// burnt, under the snow and the trailing smoke. <b>True means the roof is not drawn.</b>
+    /// Before the roof: the light on the ground (phase 1's warm, phase 2's lower and redder), and the char with its embers, low
+    /// flames and snow — under the roof, which is drawn over them at <see cref="FireLook.Roof"/> as it falls in.
     /// </summary>
-    private bool DrawTheFireUnderTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing)
+    private void DrawTheFireUnderTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing)
     {
         FireMark mark = fire.Site.Mark;
-        if (fire.RoofStands)
-        {
-            if (fire.Phase == FirePhase.RoofAblaze)
-            {
-                // ⭐ The light on the ground round it, before its roof, so the walls and the yard are lit: faint by day, strong by night.
-                float r = (mark.Scorched ? 1.8f : 2.8f) * _pixelsPerTile;
-                DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(r, r), new Vector2(r, r) * 2f), tile: false,
-                    modulate: Lifted(FireLight, 1f) with { A = (0.08f + (0.62f * _nightLevel)) * (mark.Scorched ? 0.7f : 1f) });
-            }
+        FireLook look = fire.Look;
+        float ppt = _pixelsPerTile;
 
-            return false;
+        // ⭐ The light on the ground round it, before its roof, so the walls and the yard are lit: faint by day, strong by night.
+        if (look.Ridge > 0f)
+        {
+            float r = (mark.Scorched ? 1.8f : 2.8f) * ppt;
+            DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(r, r), new Vector2(r, r) * 2f), tile: false,
+                modulate: Lifted(FireLight, 1f) with { A = (0.08f + (0.62f * _nightLevel)) * (mark.Scorched ? 0.7f : 1f) * look.Ridge });
+        }
+
+        if (look.Embers > 0f)
+        {
+            float r = (2.2f - (0.6f * look.Through)) * ppt;
+            DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(r, r), new Vector2(r, r) * 2f), tile: false,
+                modulate: Lifted(FireEmberLight, 1f) with { A = (0.06f + (0.55f * _nightLevel)) * look.Embers });
+        }
+
+        if (look.Char <= 0f)
+        {
+            return;
         }
 
         // The burnt ground fills the whole footprint — the walls stood there — not the roof's 0.8.
@@ -270,105 +306,87 @@ public partial class VillageMap
         string size = FireSizeOf(fire.Site.Wide, fire.Site.Deep);
         if (FirePainting($"char_{size}") is Texture2D char_)
         {
-            DrawFireQuad(char_, centre, wide * s, deep * s, facing, AtNight(Colors.White, new Color(0.42f, 0.45f, 0.62f)));
+            DrawFireQuad(char_, centre, wide * s, deep * s, facing, AtNight(Colors.White, new Color(0.42f, 0.45f, 0.62f)) with { A = look.Char });
         }
 
-        int seed = FireSeedOf(mark);
-        if (fire.Phase == FirePhase.FrameBurning)
+        if (look.Embers > 0f && FirePainting($"embers_{size}") is Texture2D embers)
         {
-            DrawTheFrameBurning(fire, size, centre, wide, deep, facing, s, seed);
-            return true;
+            DrawFireQuad(embers, centre, wide * s, deep * s, facing, Lifted(Colors.White, 1f) with { A = look.Embers });
+        }
+
+        // Low flames standing among the fallen timbers, each dying down at its own time.
+        if (look.LowFlames > 0f)
+        {
+            int seed = FireSeedOf(mark);
+            Vector2[] q = FootprintQuad(centre, wide, deep, facing);
+            int n = Math.Max(1, (int)Mathf.Round(Mathf.Max(wide, deep) / 0.8f * 1.5f));
+            for (int i = 0; i < n; i++)
+            {
+                float left = look.LowFlames * LowFlameLeft(look.Through, 0.45f + (0.55f * Hash01(seed, i, 557)));
+                if (left <= 0f)
+                {
+                    continue;
+                }
+
+                float u = 0.2f + (0.6f * Hash01(seed, i, 313)), v = 0.25f + (0.5f * Hash01(seed, i, 717));
+                Vector2 foot = q[0].Lerp(q[1], u).Lerp(q[3].Lerp(q[2], u), v);
+                float high = (0.35f + (0.2f * Hash01(seed, i, 911))) * ppt * (0.4f + (0.6f * left));
+                DrawAFlame(foot, high, 0.65f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.1) + (i * 1.7f), 0.9f * left);
+            }
         }
 
         // Call 6: the char takes the snow as the ground does — a pale wash at the snow lying, the timbers through it.
-        float lying = TheSnowNow().Lying;
+        float lying = TheSnowNow().Lying * look.Char;
         if (lying > 0.01f)
         {
             DrawColoredPolygon(FootprintQuad(centre, wide * s * 0.97f, deep * s * 0.94f, facing),
                 AtNight(new Color(0.93f, 0.94f, 0.96f, 0.62f * lying), new Color(0.55f, 0.58f, 0.7f, 0.62f * lying)));
         }
-
-        // Call 1b: the smoke goes on, thinning, two days after the flames are out — a fire looked away from is still seen.
-        float smoke = TrailingSmoke(fire.Days - fire.OutAt);
-        if (smoke > 0f)
-        {
-            DrawTheFireSmoke(fire.Site.At, 1, smoke, seed);
-        }
-
-        return true;
     }
 
-    /// <summary>Phase 2: the char's timbers aglow, low flames among them, the heaviest smoke, the light lower and redder — dying down.</summary>
-    private void DrawTheFrameBurning(FireNow fire, string size, Vector2 centre, float wide, float deep, ushort facing, float s, int seed)
-    {
-        float ppt = _pixelsPerTile;
-        float through = Mathf.Clamp((fire.Days - RoofAblazeDays) / FrameBurnsDays, 0f, 1f); // 0 just fallen .. 1 dying
-
-        float r = (2.2f - (0.6f * through)) * ppt;
-        DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(r, r), new Vector2(r, r) * 2f), tile: false,
-            modulate: Lifted(FireEmberLight, 1f) with { A = (0.06f + (0.55f * _nightLevel)) * (1f - (0.5f * through)) });
-
-        if (FirePainting($"embers_{size}") is Texture2D embers)
-        {
-            DrawFireQuad(embers, centre, wide * s, deep * s, facing, Lifted(Colors.White, 1f) with { A = 1f - (0.55f * through) });
-        }
-
-        // Low flames standing among the fallen timbers, fewer and lower as it burns down.
-        Vector2[] q = FootprintQuad(centre, wide, deep, facing);
-        int n = Math.Max(1, (int)Mathf.Round(Mathf.Max(wide, deep) / 0.8f * 1.5f * (1f - (0.6f * through))));
-        for (int i = 0; i < n; i++)
-        {
-            float u = 0.2f + (0.6f * Hash01(seed, i, 313)), v = 0.25f + (0.5f * Hash01(seed, i, 717));
-            Vector2 foot = q[0].Lerp(q[1], u).Lerp(q[3].Lerp(q[2], u), v);
-            float high = (0.35f + (0.2f * Hash01(seed, i, 911))) * ppt * (1f - (0.5f * through));
-            DrawAFlame(foot, high, 0.65f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.1) + (i * 1.7f), 0.9f);
-        }
-
-        DrawTheFireSmoke(fire.Site.At, 2, 1f - (0.35f * through), seed);
-    }
-
-    /// <summary>After the roof: phase 1's soot, glow, flames and smoke on it; a scorched one's strong soot once it is out.</summary>
+    /// <summary>After the roof (or where it was): its soot, phase 1's glow and ridge flames, and the smoke — each at its weight.</summary>
     private void DrawTheFireOverTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing)
     {
         FireMark mark = fire.Site.Mark;
-        string size = FireSizeOf(fire.Site.Wide, fire.Site.Deep);
-        Texture2D? soot = FirePainting($"soot_{size}");
-        if (fire.Phase != FirePhase.RoofAblaze)
-        {
-            if (mark.Scorched && soot is not null)
-            {
-                // Call 3, the strong soot: laid twice.
-                DrawFireQuad(soot, centre, wide * 1.04f, deep * 1.04f, facing, Colors.White);
-                DrawFireQuad(soot, centre, wide * 1.04f, deep * 1.04f, facing, Colors.White);
-            }
-
-            return;
-        }
-
+        FireLook look = fire.Look;
         float ppt = _pixelsPerTile;
         int seed = FireSeedOf(mark);
-        if (soot is not null)
+        if (FirePainting($"soot_{FireSizeOf(fire.Site.Wide, fire.Site.Deep)}") is Texture2D soot)
         {
-            DrawFireQuad(soot, centre, wide * 1.04f, deep * 1.04f, facing, Colors.White);
+            // Call 3, the strong soot: a scorched roof's second layer is laid as its fire goes out.
+            foreach (float layer in new[] { look.Soot * look.Roof, look.SecondSoot * look.Roof })
+            {
+                if (layer > 0f)
+                {
+                    DrawFireQuad(soot, centre, wide * 1.04f, deep * 1.04f, facing, Colors.White with { A = layer });
+                }
+            }
         }
 
-        // The glow on the building itself, strongest by night.
-        float glow = Mathf.Max(wide, deep) * 0.9f * ppt;
-        DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(glow, glow), new Vector2(glow, glow) * 2f), tile: false,
-            modulate: Lifted(FireGlow, 1f) with { A = (mark.Scorched ? 0.25f : 0.38f) + (0.5f * _nightLevel) });
-
-        // Flames standing along the ridge, each a painted tongue, swaying slowly — no flicker, no pulse (§1.2).
-        Vector2[] q = FootprintQuad(centre, wide, deep, facing);
-        (Vector2 a, Vector2 b) = deep > wide ? ((q[0] + q[1]) / 2f, (q[2] + q[3]) / 2f) : ((q[0] + q[3]) / 2f, (q[1] + q[2]) / 2f);
-        int n = mark.Scorched ? 1 : Math.Max(2, (int)Mathf.Round(Mathf.Max(wide, deep) / 0.8f * 1.6f));
-        for (int i = 0; i < n; i++)
+        if (look.Ridge > 0f)
         {
-            float t = n == 1 ? 0.3f : 0.12f + (0.76f * i / (n - 1));
-            float high = (0.75f + (0.35f * Hash01(seed, i, 911))) * ppt * (mark.Scorched ? 0.6f : 1f);
-            DrawAFlame(a.Lerp(b, t) + new Vector2(0f, 0.12f * ppt), high, 0.6f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.3) + i, 0.95f);
+            // The glow on the building itself, strongest by night.
+            float glow = Mathf.Max(wide, deep) * 0.9f * ppt;
+            DrawTextureRect(ThePool(), new Rect2(centre - new Vector2(glow, glow), new Vector2(glow, glow) * 2f), tile: false,
+                modulate: Lifted(FireGlow, 1f) with { A = ((mark.Scorched ? 0.25f : 0.38f) + (0.5f * _nightLevel)) * look.Ridge });
+
+            // Flames standing along the ridge, each a painted tongue, swaying slowly — no flicker, no pulse (§1.2); rising as it
+            // catches, sinking as the roof falls in or the neighbours put it out.
+            Vector2[] q = FootprintQuad(centre, wide, deep, facing);
+            (Vector2 a, Vector2 b) = deep > wide ? ((q[0] + q[1]) / 2f, (q[2] + q[3]) / 2f) : ((q[0] + q[3]) / 2f, (q[1] + q[2]) / 2f);
+            int n = mark.Scorched ? 1 : Math.Max(2, (int)Mathf.Round(Mathf.Max(wide, deep) / 0.8f * 1.6f));
+            for (int i = 0; i < n; i++)
+            {
+                float t = n == 1 ? 0.3f : 0.12f + (0.76f * i / (n - 1));
+                float high = (0.75f + (0.35f * Hash01(seed, i, 911))) * ppt * (mark.Scorched ? 0.6f : 1f) * (0.4f + (0.6f * look.Ridge));
+                DrawAFlame(a.Lerp(b, t) + new Vector2(0f, 0.12f * ppt), high, 0.6f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.3) + i, 0.95f * look.Ridge);
+            }
         }
 
-        DrawTheFireSmoke(fire.Site.At, mark.Scorched ? 1 : 2, mark.Scorched ? 0.55f : 0.9f, seed);
+        if (look.Smoke > 0f)
+        {
+            DrawTheFireSmoke(fire.Site.At, look.Smoke, mark.Scorched ? null : look.SecondColumn, seed);
+        }
     }
 
     /// <summary>One painted tongue of flame standing on <paramref name="foot"/>, swaying slowly.</summary>
@@ -385,13 +403,24 @@ public partial class VillageMap
             modulate: Lifted(Colors.White, 1f) with { A = alpha });
     }
 
-    /// <summary>A column (or two) of dark smoke rising from the building: the chimney's puffs, bigger, more of them, a 6 s rise.</summary>
-    private void DrawTheFireSmoke(Vector2 at, int columns, float strength, int seed)
+    /// <summary>
+    /// Dark smoke rising from the building — the chimney's puffs, bigger, more of them, a 6 s rise: one column on a building put
+    /// out (<paramref name="second"/> null), two on one burning down, the second thinning away on its own (A386) while the first
+    /// stays where it stood.
+    /// </summary>
+    private void DrawTheFireSmoke(Vector2 at, float strength, float? second, int seed)
     {
         Texture2D[] puffs = ThePuffs();
         float ppt = _pixelsPerTile;
+        int columns = second is null ? 1 : 2;
         for (int c = 0; c < columns; c++)
         {
+            float share = c == 0 ? 1f : second!.Value;
+            if (share <= 0f)
+            {
+                continue;
+            }
+
             Vector2 from = at + new Vector2((c - ((columns - 1) / 2f)) * 0.5f, -0.2f);
             float phase = Hash01(seed, c, 4451);
             for (int i = 0; i < 9; i++)
@@ -399,7 +428,7 @@ public partial class VillageMap
                 float u = (float)(((_peopleClock / 6.0) + (i / 9f) + phase) % 1.0);
                 var offset = new Vector2((0.9f * u * u) + (0.08f * Mathf.Sin((u * 5f) + (phase * 6f))), -2.6f * u);
                 float radius = 0.35f + (0.75f * u);
-                float show = Mathf.Min(1f, u / 0.08f) * Mathf.Pow(1f - u, 1.1f) * strength;
+                float show = Mathf.Min(1f, u / 0.08f) * Mathf.Pow(1f - u, 1.1f) * strength * share;
                 Vector2 p = ToScreen(from + offset);
                 var size = new Vector2(2f * radius, 1.56f * radius) * ppt;
                 DrawTextureRect(puffs[(i + c) % PuffPaintings], new Rect2(p - (size / 2f), size), tile: false,

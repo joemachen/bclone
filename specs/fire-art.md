@@ -1,6 +1,6 @@
 # W8's pictures, fire — burning, burnt, scorched, the at-risk mark and the moment's face (A383)
 
-> **Status: ✅ BUILT ON `art`, UNMERGED (A385, 2026-12-02; §6) — ▶️ Joe plays it and says merge. His picks A383 (*"proceed. ill review in game."*), the two-phase burn A384 (*"Yes, 1 + 2 days"*).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
+> **Status: ✅ BUILT ON `art`, UNMERGED (A385, 2026-12-02; §6), ITS TRANSITIONS SMOOTHED (A386, §7) — ▶️ Joe plays it and says merge. His picks A383 (*"proceed. ill review in game."*), the two-phase burn A384 (*"Yes, 1 + 2 days"*).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
 > branch `art`. `fire-and-blight.md §8` is the ask and `§11` the names as built. Mocks: `D:\Projects\brushes\w8\fire\` — sheets
 > `fire_1_burning_day.jpg` … `fire_6_face.jpg`; `code\` a scratch `git archive` of `slice/w8-fire` merged with `main` (the
 > merge-tree `07526b70`, its two clashes settled in the copy by `resolve.py`) with the mock painter `VillageMap.FireMock.cs` wired
@@ -99,3 +99,9 @@ stand-in `DrawTheFire` leaves when this builds.
 - **Paintings:** `textures/buildings/fire/` `char_` / `embers_` / `soot_` `1x1|2x1|2x2|3x2` (128 px a tile), `flame_0..2` (96 × 160), `risk` (64); the face `textures/ui/icons/moments/fire.png` (104, fire-a), off `ArtAwaited`.
 - **Probe** `fire pictures:` (`VillageMap.FireProbe.cs`, chained to `ThePaintedBuildingsHold`): the 16 paintings, the size table, the phases, the trailing smoke, a mark posed on the founding's store (found once, on its own roof only, the roof gone in phase 2, a scorched one's standing), the seals (once an index, the store's and a bare tile's, the clamp, the corner). **Red-checked: 12 mutants, 12 red**, only the fire line ⛔. Not headless (D340): the flames, light, snow and the hidden site are the renders' — `D:\Projects\brushes\w8\fire\fire_8_built.jpg`.
 - **Four checks:** suite skipped — no sim, data or test file differs from `c8a4d8e8` (its suite 2656 / 0 / 5); view build 0 warnings; probe 238 lines, 203 ✅, 0 ⛔, bar 110, `done.`; goldens 466, none moved.
+
+## 7. Smoothed (A386, Joe: *"the transitions feel abrupt. is there a way to smooth them?"*)
+
+- **One look, no phases in the code:** `FireLookOf(days, scorched, rebuildStarted)` gives every part a weight 0–1 on an eased ramp (`FireRamp`, a smoothstep, so no edge shows at either end). Burnt down: caught 0–¼ day; the roof drawn at a falling alpha over the char ¾–1¼ (`DrawRoofRuns` at `alpha × Roof`), the ridge flames sinking and the warm light going with it; the embers and the red light dying 1–3; the low flames coming up 0.9–1.3 and each dying at its own time before day 3 (`LowFlameLeft`); the smoke heaviest at the fall, 0.65 at day 3, gone by day 5; the second column thinning 2¼–3; the site fading in 2½–3 (its fill, edge and the canopy's dashes at that alpha). Put out: caught 0–¼, out 0.6–1, the strong soot's second layer 0.6–1.2, its smoke gone by 1½, its repair's site 0.8–1.2. A rebuild started puts it at day 3 (1¼ put out).
+- **Between ticks:** the days carry the map's `_alpha` (the share of the way to the next tick), so the picture moves every frame, not a quarter-day at a step.
+- **Probe:** the look on the days named here; **no cut** — every part sampled every 0.01 day from the catch to day 6 moves no more than 0.08 a step (the steepest ramp, a quarter-day, moves 0.06); the low flames gone by day 3; half a tick on is half a tick's days. Red-checked 16 / 16.
