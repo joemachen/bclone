@@ -35,6 +35,9 @@ public partial class Main
 
         // W8's blight (D1017, `fire-and-blight.md §8`): its moment's face, the same.
         "moments/blight",
+
+        // W8's fire (D1021, `fire-and-blight.md §8`): its moment's face, the same.
+        "moments/fire",
     };
 
     private string TheIconsArePainted()
@@ -98,6 +101,7 @@ public partial class Main
         Check("moments", nameof(MomentMark.RunDown), 104);
         Check("moments", nameof(MomentMark.DryYear), 104);
         Check("moments", nameof(MomentMark.Blight), 104);
+        Check("moments", nameof(MomentMark.Fire), 104);
         foreach (string face in new[] { "plain-diet", "run-down", "sick" })
         {
             Check("health", face, 128);

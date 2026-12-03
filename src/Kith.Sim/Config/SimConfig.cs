@@ -3664,6 +3664,15 @@ public sealed record SimConfig
     [JsonPropertyName("blight_rotation_spares_percent")]
     public int BlightRotationSparesPercent { get; init; } = 50;
 
+    /// <summary>
+    /// ⭐ FIRE (W8 piece 2, build B, `fire-and-blight.md §5.2`; Joe's twelve calls, D1016): one fire in each dry year's summer, at
+    /// a hashed building that keeps a fire, never in a village with no builder at work — put out and scorched with a well within
+    /// <see cref="DroughtWellReachTiles"/>, else burnt with what is inside, leaping once to what touches it. <b>Off in code, on in
+    /// the shipped data</b> (D955's rule); no number of its own — its reach is drought's.
+    /// </summary>
+    [JsonPropertyName("fire_in_dry_summers")]
+    public bool FireInDrySummers { get; init; }
+
     [JsonPropertyName("infirmary_after_herbs_years")]
     public int InfirmaryAfterHerbsYears { get; init; } = 2;
 
@@ -5603,6 +5612,7 @@ public sealed record SimConfig
     /// </remarks>
     private BuildingRow[] WithTheShippedWear(BuildingRow[] rows)
     {
+        WithTheShippedFire(rows);
         for (int i = 0; i < rows.Length; i++)
         {
             BuildingKind id = (BuildingKind)rows[i].Id;
@@ -5622,6 +5632,29 @@ public sealed record SimConfig
         }
 
         return rows;
+    }
+
+    /// <summary>
+    /// ⭐ What burns and what keeps a fire, for the shipped rows (`fire-and-blight.md §5.2`, calls 8 and 10). Everything with a
+    /// timber roof burns — but not a stone cottage or a manor (the house tier's third payoff), nor a well, a bridge, the quarry,
+    /// the mine, a fence or a cemetery; ⚠️ nor the town hall, which has no closing to fall into, nor the builder's hut, whose
+    /// burning would leave nobody to raise anything again (§5.5: fire never makes a village with no builder — D1021). A fire
+    /// starts only where one is kept: the wooden home, the smithy, the bakery, the brewery, the tavern, the school. A modder's
+    /// `buildings` array is taken as typed and burns only where it says so.
+    /// </summary>
+    private static void WithTheShippedFire(BuildingRow[] rows)
+    {
+        for (int i = 0; i < rows.Length; i++)
+        {
+            BuildingKind id = (BuildingKind)rows[i].Id;
+            bool burns = id is not (BuildingKind.Cottage or BuildingKind.Manor or BuildingKind.Well or BuildingKind.Bridge
+                or BuildingKind.StoneBridge or BuildingKind.Quarry or BuildingKind.Mine or BuildingKind.PastureFence
+                or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
+                or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile);
+            bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
+                or BuildingKind.Tavern or BuildingKind.School;
+            rows[i] = rows[i] with { Burns = burns, KeepsAFire = keepsAFire };
+        }
     }
 
     [JsonPropertyName("skills")]

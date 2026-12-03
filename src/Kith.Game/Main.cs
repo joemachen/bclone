@@ -573,6 +573,7 @@ public partial class Main : Control
         GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheDryYearIsOnTheStrip());
         GD.Print(TheBlightIsOnTheStrip());
+        GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
         GD.Print(TheNomadsTickIsTheVillages());
         GD.Print(TheArrivalMomentShowsAtTheSlowDown());
@@ -4331,6 +4332,98 @@ public partial class Main : Control
         return !world.BlightOn ? "[widths] blight: ⛔ blight is off in the data the game loads"
             : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way, hidden again"
             : $"[widths] blight: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ D1021 — a probe line, <c>fire:</c>: a founding household's card reads no fire at the founding; posed burnt out and
+    /// taken in by its neighbour (a fire's state, nothing burnt), the line says where they sleep; the founding's store, posed
+    /// scorched, says so; the poses taken back, both cards read as they did.
+    /// ⚠️ The probe's founding has painted no housing, so its families are roofless — the household is posed as one whose house
+    /// burnt, and the scorch is read on the store, which stands. A roofless host cannot take anyone in, so the sim keeps such a
+    /// family under its own name (the host's choice is <c>FireTests</c>' to prove); the card is held to say whom the sim says.
+    /// </summary>
+    private string AFireIsOnTheCard()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        List<Household> homes = world.Households.Where(h => world.LivingMembersOf(h) > 0).ToList();
+        if (!world.FireOn)
+        {
+            return "[widths] fire: ⛔ fire is off in the data the game loads";
+        }
+
+        if (homes.Count < 2 || world.StoreBuildings.Count == 0)
+        {
+            return "[widths] fire: ⛔ the founding has no two households and a store to pose on";
+        }
+
+        bool wasClosed = homes[0].HomeClosed;
+        StoreBuilding store = world.StoreBuildings[0];
+        string Line() => _selectedCard is Card c && c.Wear.Visible ? c.Wear.Text : "(none)";
+        string Read(CardSubject subject)
+        {
+            if (_selectedCard is Card open)
+            {
+                CloseCard(open);
+            }
+
+            OpenCard(subject);
+            Refresh();
+            return Line();
+        }
+
+        var household = new CardSubject(CardKind.Household, homes[0].Id);
+        var storeCard = new CardSubject(CardKind.Store, store.Id);
+        try
+        {
+            string homeSound = Read(household), storeSound = Read(storeCard);
+            foreach (string sound in new[] { homeSound, storeSound })
+            {
+                if (sound.Contains("fire", StringComparison.OrdinalIgnoreCase) || sound.Contains("Burnt", StringComparison.Ordinal))
+                {
+                    faults.Add($"at the founding a card reads \"{sound}\"");
+                }
+            }
+
+            homes[0].HomeClosed = true;
+            world.TakenIn[homes[0].Id] = homes[1].Id;
+            string burnt = Read(household);
+            if (!burnt.StartsWith($"Burnt out of their house — taken in by the {world.HouseKeptBy(homes[0]).Name} household", StringComparison.Ordinal))
+            {
+                faults.Add($"burnt out, the household's card reads \"{burnt}\"");
+            }
+
+            homes[0].HomeClosed = wasClosed;
+            world.TakenIn.Clear();
+            world.FireMarks.Add(new FireMark(store.Tile, world.Tick, Scorched: true));
+            string scorched = Read(storeCard);
+            if (!scorched.StartsWith("Scorched", StringComparison.Ordinal))
+            {
+                faults.Add($"scorched, the store's card reads \"{scorched}\"");
+            }
+
+            world.FireMarks.Clear();
+            if (Read(storeCard) != storeSound || Read(household) != homeSound)
+            {
+                faults.Add("with the poses taken back a card no longer reads as it did");
+            }
+        }
+        finally
+        {
+            homes[0].HomeClosed = wasClosed;
+            world.TakenIn.Clear();
+            world.FireMarks.Clear();
+            if (_selectedCard is Card card)
+            {
+                CloseCard(card);
+            }
+
+            Refresh();
+        }
+
+        return faults.Count == 0
+            ? "[widths] fire: ✅ a household's card reads \"taken in by\" burnt out, the store's \"Scorched\" put out, and both as they were after"
+            : $"[widths] fire: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>"1st", "2nd", "3rd", "4th" — for a queue position a player reads aloud.</summary>

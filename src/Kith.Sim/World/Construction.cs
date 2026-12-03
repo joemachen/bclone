@@ -799,6 +799,12 @@ public sealed class ConstructionSite
     /// </summary>
     public bool Repairing { get; init; }
 
+    /// <summary>
+    /// ⭐ A repair that raises again what a fire burnt down (W8, `fire-and-blight.md §5.2.4`, call 9): priced at the building's
+    /// full recipe, and taken ahead of all other mending (<see cref="Workplace.EffectiveQueueRank"/>). Saved only when set.
+    /// </summary>
+    public bool AfterAFire { get; init; }
+
     /// <summary>What it costs. Set once, at marking.</summary>
     /// <remarks>
     /// <b>A constructor parameter rather than an <c>init</c> property since D213</b>, because
@@ -1048,6 +1054,7 @@ public sealed class ConstructionSite
             ["rebuilds_home"] = RebuildsHome,
             ["fences_barn"] = FencesBarnId,
             ["repairing"] = Repairing,
+            ["after_a_fire"] = AfterAFire ? true : null,
             ["work_ticks"] = Recipe.WorkTicks,
             ["materials"] = materials,
             ["work_done"] = WorkDone,
@@ -1077,6 +1084,7 @@ public sealed class ConstructionSite
             RebuildsHome = save.Bool("rebuilds_home"),
             FencesBarnId = save.HasValue("fences_barn") ? save.Int("fences_barn") : 0,
             Repairing = save.Bool("repairing"),
+            AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),
             WorkDone = save.Int("work_done"),
         };
 

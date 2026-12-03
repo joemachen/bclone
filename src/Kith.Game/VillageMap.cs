@@ -9049,6 +9049,7 @@ public partial class VillageMap : Control
         DrawCarcasses();
         DrawTheDryYear();
         DrawTheBlight();
+        DrawTheFire();
 
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
@@ -9157,6 +9158,61 @@ public partial class VillageMap : Control
             DrawLine(r.Position + (r.Size * new Vector2(0.74f, 0.78f)), r.Position + (r.Size * new Vector2(0.68f, 0.30f)), BlightedCrop, 1.5f);
         }
     }
+
+    /// <summary>
+    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`), stand-ins until the art lane paints them (§8): a small flame on every hearth at
+    /// risk in a dry spring and summer; a building burning, the day it burns; charred, until raised again; sooted, where a well
+    /// saved it. Walks the risk index and the year's marks only — nothing while there are none.
+    /// </summary>
+    private void DrawTheFire()
+    {
+        SimWorld world = _world!;
+        foreach (GridPos site in world.HearthsAtRisk)
+        {
+            Rect2 r = TileRect(site);
+            Vector2 top = r.Position + (r.Size * new Vector2(0.80f, 0.02f));
+            DrawColoredPolygon(new[] { top, top + (r.Size * new Vector2(0.14f, 0.34f)), top + (r.Size * new Vector2(-0.14f, 0.34f)) }, FireRisk);
+        }
+
+        foreach (FireMark mark in world.FireMarks)
+        {
+            if (world.RepairSiteAt(mark.Site) is not Workplace site)
+            {
+                continue;
+            }
+
+            bool burning = world.Tick < mark.AtTick + (ulong)world.Config.TicksPerDay;
+            foreach (GridPos tile in site.Footprint.CoveredTiles())
+            {
+                Rect2 r = TileRect(tile);
+                if (burning)
+                {
+                    DrawRect(r, FireBurning);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.30f, 0.90f)), r.Position + (r.Size * new Vector2(0.38f, 0.20f)), FireRisk, 2f);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.66f, 0.90f)), r.Position + (r.Size * new Vector2(0.60f, 0.32f)), FireRisk, 2f);
+                }
+                else if (mark.Scorched)
+                {
+                    DrawRect(r, FireScorched);
+                }
+                else
+                {
+                    DrawRect(r, FireBurnt);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.15f, 0.25f)), r.Position + (r.Size * new Vector2(0.85f, 0.75f)), BlightedCrop, 2f);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.15f, 0.75f)), r.Position + (r.Size * new Vector2(0.85f, 0.25f)), BlightedCrop, 2f);
+                }
+            }
+        }
+    }
+
+    /// <summary>W8's fire stand-in colours (D1021): the flame, a building burning, a burnt one's charcoal, a scorched one's soot.</summary>
+    internal static readonly Color FireRisk = new("#e8742a");
+
+    internal static readonly Color FireBurning = new(0.86f, 0.36f, 0.12f, 0.75f);
+
+    internal static readonly Color FireBurnt = new("#2a2420");
+
+    internal static readonly Color FireScorched = new(0.12f, 0.10f, 0.09f, 0.45f);
 
     /// <summary>W8's blight stand-in colours (D1017): rusted ground, and its blackened stalks.</summary>
     internal static readonly Color BlightedField = new("#5a3a2a");

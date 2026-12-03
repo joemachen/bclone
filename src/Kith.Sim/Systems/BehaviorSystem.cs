@@ -1336,7 +1336,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             return false;
         }
 
-        Household household = world.HouseholdOf(villager);
+        Household household = world.HouseKeptBy(villager);
 
         // Already on the way — keep going rather than reconsidering every tick, or they
         // shuttle between the two nearest stores forever.
@@ -1703,7 +1703,7 @@ public sealed partial class BehaviorSystem : ISimSystem
 
     private static StoreBuilding? PlanFetch(SimWorld world, Villager villager)
     {
-        Household household = world.HouseholdOf(villager);
+        Household household = world.HouseKeptBy(villager);
         SimConfig config = world.Config;
 
         // ⭐ ONE FETCHER PER HOUSEHOLD AT A TIME (D372) — the emergency's own claim, applied to the
@@ -3103,7 +3103,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             return true;
         }
 
-        Stockpile larder = world.HouseholdOf(villager).Stockpile;
+        Stockpile larder = world.HouseKeptBy(villager).Stockpile;
         if (world.FoodIn(larder) < mealCost)
         {
             return false;
@@ -3125,8 +3125,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         // the rare path and not the common one is worse than none — it invites exactly
         // the wrong conclusion about how often people eat.
         world.LogVillager(LogLevel.Debug, villager, "needs",
-            $"ate {mealCost} from the {world.HouseholdOf(villager).Name} larder " +
-            $"(hunger was {villager.Hunger}, {world.FoodIn(world.HouseholdOf(villager).Stockpile)} left)");
+            $"ate {mealCost} from the {world.HouseKeptBy(villager).Name} larder " +
+            $"(hunger was {villager.Hunger}, {world.FoodIn(world.HouseKeptBy(villager).Stockpile)} left)");
 
         Feed(villager, config, mealCost, worth, best);
         return true;
@@ -5313,7 +5313,7 @@ public sealed partial class BehaviorSystem : ISimSystem
 
     private static void CollectFromStore(SimWorld world, Villager villager)
     {
-        Household household = world.HouseholdOf(villager);
+        Household household = world.HouseKeptBy(villager);
         SimConfig config = world.Config;
 
         // ⭐ THE CART IS WHAT A CART BUYS (`handcart.md §5`, Slice H): with the household's handcart in their hands the trip
@@ -5598,7 +5598,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             return;
         }
 
-        Stockpile larder = world.HouseholdOf(villager).Stockpile;
+        Stockpile larder = world.HouseKeptBy(villager).Stockpile;
 
         // Received, not produced — the lifetime counters mean "this household made
         // this much", and a fetch is goods changing hands (see Stockpile.Receive).

@@ -14974,7 +14974,8 @@ public sealed partial class SimWorld : IObstacles
     /// </remarks>
     public int TargetFoodFor(Household household)
     {
-        int wanted = Config.StockpileTarget * Math.Max(1, LivingMembersOf(household));
+        // ⭐ W8 (call 11): a larder that has taken a burnt-out family in feeds them too.
+        int wanted = Config.StockpileTarget * Math.Max(1, LivingMembersOf(household) + LodgersAt(household));
         // The family's own house's walls and its own hearth's share (D719): a cottage keeps more food at home.
         int walls = LarderCapacityOf(household.HasHome ? household.HomeKind : BuildingKind.Home);
         int room = walls == int.MaxValue
@@ -15033,7 +15034,7 @@ public sealed partial class SimWorld : IObstacles
         int total = 0;
         for (int i = 0; i < Households.Count; i++)
         {
-            if (LivingMembersOf(Households[i]) > 0)
+            if (LivingMembersOf(Households[i]) > 0 && !IsTakenIn(Households[i]))
             {
                 int room = TargetFoodFor(Households[i]) - FoodIn(Households[i].Stockpile);
                 if (room > 0)
@@ -15422,7 +15423,8 @@ public sealed partial class SimWorld : IObstacles
     /// <summary>Their house; else the cart, else the founding site — no roof.</summary>
     public Point HomePoint(Villager villager)
     {
-        Household household = HouseholdOf(villager);
+        // ⭐ W8 (call 11): a family burnt out of its house sleeps at the door of the household that took it in.
+        Household household = HouseKeptBy(villager);
         return household.HomePosition
             ?? TheCart?.Position
             ?? Point.CentreOf(Map.FoundingSite);
@@ -15771,6 +15773,11 @@ public sealed partial class SimWorld : IObstacles
             ["blight_told_for"] = BlightToldFor > 0 ? BlightToldFor : null,
             ["blight_crop"] = BlightCrop > 0 ? BlightCrop : null,
             ["blighted_tiles"] = BlightedTiles.Count > 0 ? All(BlightedTiles, t => (JsonNode)new JsonArray(t.X, t.Y)) : null,
+            ["fire_done_for"] = FireDoneFor > 0 ? FireDoneFor : null,
+            ["fire_marks"] = FireMarks.Count > 0
+                ? All(FireMarks, m => (JsonNode)new JsonArray(m.Site.X, m.Site.Y, (long)m.AtTick, m.Scorched))
+                : null,
+            ["taken_in"] = TakenIn.Count > 0 ? All(TakenIn.ToList(), t => (JsonNode)new JsonArray(t.Key, t.Value)) : null,
             ["buildings_waiting"] = All(_waitingOnTheGround, p => new JsonObject
             {
                 ["at"] = SaveWriter.Point(p.Position),
@@ -15988,6 +15995,24 @@ public sealed partial class SimWorld : IObstacles
             foreach (JsonNode? pair in save.Array("blighted_tiles"))
             {
                 BlightedTiles.Add(new GridPos((int)pair![0]!, (int)pair[1]!));
+            }
+        }
+
+        // W8 piece 2, build B (D1021): fire's, optional the same way — a save from before has none.
+        FireDoneFor = save.HasValue("fire_done_for") ? save.Int("fire_done_for") : 0;
+        if (save.HasValue("fire_marks"))
+        {
+            foreach (JsonNode? mark in save.Array("fire_marks"))
+            {
+                FireMarks.Add(new FireMark(new GridPos((int)mark![0]!, (int)mark[1]!), (ulong)(long)mark[2]!, (bool)mark[3]!));
+            }
+        }
+
+        if (save.HasValue("taken_in"))
+        {
+            foreach (JsonNode? pair in save.Array("taken_in"))
+            {
+                TakenIn[(int)pair![0]!] = (int)pair[1]!;
             }
         }
 

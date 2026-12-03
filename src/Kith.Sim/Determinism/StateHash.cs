@@ -39,6 +39,9 @@ public static class StateHash
     /// <summary>Mixed before blight's state, so it cannot read as drought's (D1017).</summary>
     private const uint BlightTag = 0xB119_0001u;
 
+    /// <summary>Mixed before fire's state, so it cannot read as blight's (D1021).</summary>
+    private const uint FireTag = 0xF12E_0001u;
+
 
     /// <summary>Fingerprint the whole world.</summary>
     public static ulong Compute(SimWorld world) => Compute(world, skills: true);
@@ -1144,6 +1147,38 @@ public static class StateHash
             {
                 hash = MixUInt32(hash, (uint)world.BlightedTiles[i].X);
                 hash = MixUInt32(hash, (uint)world.BlightedTiles[i].Y);
+            }
+        }
+
+        // ---- W8's fire (D1021): sparse — a village no fire has come to mixes nothing ----
+        if (world.FireDoneFor > 0 || world.FireMarks.Count > 0 || world.TakenIn.Count > 0)
+        {
+            hash = MixUInt32(hash, FireTag);
+            hash = MixUInt32(hash, (uint)world.FireDoneFor);
+            hash = MixUInt32(hash, (uint)world.FireMarks.Count);
+            for (int i = 0; i < world.FireMarks.Count; i++)
+            {
+                FireMark mark = world.FireMarks[i];
+                hash = MixUInt32(hash, (uint)mark.Site.X);
+                hash = MixUInt32(hash, (uint)mark.Site.Y);
+                hash = MixUInt32(hash, (uint)mark.AtTick);
+                hash = MixUInt32(hash, mark.Scorched ? 1u : 0u);
+            }
+
+            hash = MixUInt32(hash, (uint)world.TakenIn.Count);
+            foreach ((int family, int host) in world.TakenIn)
+            {
+                hash = MixUInt32(hash, (uint)family);
+                hash = MixUInt32(hash, (uint)host);
+            }
+
+            // A rebuild after a fire sorts ahead of all mending, so the flag is a fact about who builds what next.
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                if (world.Workplaces[i].Construction is { AfterAFire: true })
+                {
+                    hash = MixUInt32(hash, (uint)world.Workplaces[i].Id);
+                }
             }
         }
 

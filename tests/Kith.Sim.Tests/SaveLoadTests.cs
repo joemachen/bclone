@@ -347,6 +347,9 @@ public sealed class SaveLoadTests : IDisposable
             "HarvestsRipened", "NextDryYear", "DryYearToldFor", "WitheredTiles",
             // W8 piece 2 (D1017): blight's year, the year told, its crop and the autumn's blackened tiles (`BlightTests.ItsStateIsSavedAndHashed`).
             "NextBlightYear", "BlightToldFor", "BlightCrop", "BlightedTiles",
+            // W8 piece 2, build B (D1021): the year fire came, what it burnt or scorched until mended, and the families taken in
+            // (`FireTests.ItsStateIsSavedAndHashed`).
+            "FireDoneFor", "FireMarks", "TakenIn",
         }),
         (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
         (typeof(SimWorld), Kept.Data, new[]
@@ -373,6 +376,9 @@ public sealed class SaveLoadTests : IDisposable
             "ConditionWalks",
             // Which tiles a dry year leaves watered (D1011): derived from the wells and the river, rebuilt when either changes.
             "_watered", "_wateredBuiltAt", "_wateredTerrainAt",
+            // Which hearths a dry summer puts at risk, and what touches them (D1021): derived from the standing and the wells,
+            // rebuilt when either changes; whether a builder is at work, asked once a tick.
+            "_hearthsAtRisk", "_touchingAHearthAtRisk", "_riskBuiltAt", "_riskTerrainAt", "_builderAskedAt", "_builderAtWork",
             // Which barn's fence holds a tile (D598): rebuilt on load from the barns' fenced tiles and gates.
             "_pastureLocks",
             // Whether the walk under way may raise repairs (D567): set by the caller on every walk, never read between them.
@@ -453,7 +459,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(ConstructionSite), Kept.Saved, new[]
         {
             "Kind", "Name", "ForHouseholdId", "MovingFrom", "Facing", "Demolishing", "Recipe", "_delivered", "WorkDone",
-            "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome",
+            "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
         }),
         (typeof(BuildingRecipe), Kept.Saved, new[] { "_materials", "WorkTicks" }),
         (typeof(GeneratedMap), Kept.Saved, new[]

@@ -1511,7 +1511,7 @@ public readonly record struct LabourQuota
         for (int i = 0; i < world.Households.Count; i++)
         {
             Household household = world.Households[i];
-            if (world.LivingMembersOf(household) == 0)
+            if (world.LivingMembersOf(household) == 0 || world.IsTakenIn(household))
             {
                 continue;
             }

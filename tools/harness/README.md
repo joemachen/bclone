@@ -338,7 +338,19 @@ against a number from an older commit.
   in four shards takes about 15 seconds. ⭐ **Arm `real` (D1017, build A built):** the game's own blight, told at the load as the
   real code tells it (`TheCropMostFarmsGrow`; this year's if the crop is still to ripen, else next year's) and left to the sim —
   run it against `base` with `ZZ_NOBLIGHT=1`; one ZZB line a save (crop, barley known, rotation, a dry-year clash, blackened,
-  starved, dead, grain, food).
+  starved, dead, grain, food). ⭐ **Arm `realfire` (D1021, build B built):** the game's own fire — a dry year posed told for the
+  coming summer (this year's if its fire day is still to come, else next year's) and left to the sim; pair it with `ZZ_NOFIRE=1`
+  (fire off, the same dry year posed). One ZZX line a save (the fire's day, a builder at work then, burnt, scorched, still
+  marked, families taken in and still taken in, starved, froze, dead, the dead of a family taken in, food, the moment's words)
+  and one ZZS line for each building still marked at the end (what its site still waits for — workers, work, materials owed
+  against held). ⚠️ **A copy made with `cp -r` loses the files' times, and the newest of each folder is read by time** — two
+  copies of one folder can pick different autosaves, which reads like nondeterminism and is not; `cp -rp`, or copy the times
+  across with `touch -r`.
+- `ZzFireSave.cs` — D1021's play-save maker: `ZZ_SRC` (a copy of a save in the last days of a winter before a dry year —
+  `dry-year-hollowmere`) written as it stands to `ZZ_DST`, and again to `ZZ_DST_WELL` with a well raised the game's own way
+  beside the hearth the summer's fire will start at (read off a copy stepped to it); then both proved on the build — the
+  warning at the thaw, the hearths at risk, the card's line, the fire, the marks, who was taken in and when all was mended.
+  Copy in, run, delete.
 - `ZzBlightSave.cs` — D1017's play-save maker: `ZZ_SRC` (a copy of a save) stepped to the last days of an autumn, its first two
   farms set to wheat and barley, a blight due next year and not yet told, written to `ZZ_DST`; then proved on the build — read
   back, the warning at Winter's first day, the cards, and what blackened and stood at the next ripening. Copy in, run, delete.

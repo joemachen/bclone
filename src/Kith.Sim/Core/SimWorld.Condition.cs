@@ -503,6 +503,7 @@ public sealed partial class SimWorld
             mended = true;
         }
 
+        ClearTheFireAt(tile);
         StandingChanged();
         Narrate(mended
             ? $"{Capitalised(name)} was mended. {Clock.SeasonAndYear()}."

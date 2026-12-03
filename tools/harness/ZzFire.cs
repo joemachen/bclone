@@ -33,6 +33,10 @@ namespace Kith.Sim.Tests;
 //              sim — the ripening blackens it, rotation holds its half, the farms' lesson skipped, the frost clears it. The farms
 //              are left on their crops: the warning unheeded, the worst case. Pair it with `base` and ZZ_NOBLIGHT=1 (blight off
 //              in the config, so neither arm meets a blight of its own). One ZZB line a save beside the ZZF line.
+//   realfire — ⭐ D1021, build B built: THE GAME'S OWN FIRE. A dry year is posed told for the coming summer (this year's if its
+//              fire day is still to come, else next year's) and the sim is left to it — the hashed day, the hashed hearth, the
+//              well, the one-step leap, the rebuild first, the family taken in. Pair it with ZZ_NOFIRE=1 (fire off in the config,
+//              the same dry year posed) for the village without it. One ZZX line a save.
 //
 //   OnSaves — ZZ_SAVES (COPIES of Joe's saves); the newest of each folder; lived-in only (Year 2+, 5 people+). ZZ_SHARD=k/n.
 //
@@ -69,6 +73,10 @@ public sealed class ZzFire
         if (root is null || file == "none") { return; }
         SaveOpened opened;
         SimConfig config = Environment.GetEnvironmentVariable("ZZ_NOBLIGHT") == "1" ? ShippedConfig.Load() with { BlightAfterHarvests = 0 } : ShippedConfig.Load();
+        if (Environment.GetEnvironmentVariable("ZZ_NOFIRE") == "1")
+        {
+            config = config with { FireInDrySummers = false };
+        }
         try { opened = SaveFile.Open(file, config); }
         catch (Exception e) { _o.WriteLine($"ZZX {folder} {e.GetType().Name}"); return; }
         if (opened.Loop is null) { _o.WriteLine($"ZZX {folder} refused"); return; }
@@ -380,7 +388,19 @@ public sealed class ZzFire
         int burntCount = 0, burntHomes = 0, burntPeople = 0, foodLost = 0, logsLost = 0, woodLost = 0, blighted = 0, ripeAt = 0, blightsDone = 0;
         int homelessWinterDays = 0, reopenedDay = -1, foodMin = int.MaxValue;
         List<B> burnt = new();
-        bool posed = Arm is "base" or "blight" or "real", witherDue = false;
+        bool posed = Arm is "base" or "blight" or "real" or "realfire", witherDue = false;
+        int fireYear = 0, takenInMost = 0, fireDay = -1;
+        var takenEver = new HashSet<int>();
+        var marksEver = new Dictionary<GridPos, bool>();
+        bool builderAtFire = false;
+        if (Arm == "realfire")
+        {
+            bool before = w.Clock.Season is Season.Spring || (w.Clock.Season is Season.Summer && w.Clock.DayOfSeason < w.FireDayThisYear);
+            fireYear = before ? w.Clock.Year : w.Clock.Year + 1;
+            w.NextDryYear = fireYear;
+            w.DryYearToldFor = fireYear;
+        }
+
         int day = 0, blackenedMost = 0;
         string realCrop = "-";
         bool knowsBarley = w.BarleyLearned, rotation = false, dryClash = false;
@@ -410,6 +430,18 @@ public sealed class ZzFire
             }
 
             blackenedMost = Math.Max(blackenedMost, w.BlightedTiles.Count);
+            if (Arm == "realfire")
+            {
+                if (fireDay < 0 && w.FireDoneFor == fireYear)
+                {
+                    fireDay = day;
+                    builderAtFire = w.ABuilderAtWork();
+                }
+
+                foreach (FireMark m in w.FireMarks) { marksEver[m.Site] = m.Scorched; }
+                foreach (int k in w.TakenIn.Keys) { takenEver.Add(k); }
+                takenInMost = Math.Max(takenInMost, w.TakenIn.Count);
+            }
             Season now = w.Clock.Season;
             if (now != last)
             {
@@ -476,6 +508,27 @@ public sealed class ZzFire
             + $"builderBurnt {burnt.Count(b => b.Kind == BuildingKind.BuilderHut)} pileBurnt {burnt.Count(b => b.Kind == BuildingKind.Pile)} storeBurnt {burnt.Count(b => b.What == "store")} "
             + $"builders {w.Workplaces.Where(x => x.Kind == JobKind.Builder && !x.IsSite).Sum(x => x.WorkerIds.Count)} startKind {(burnt.Count > 0 ? burnt[0].Kind.ToString() : "-")} "
             + $"homeDead {died.Count(v => burnt.Any(b => b.Ref is Household h && h.Id == v.HouseholdId))}");
+        if (Arm == "realfire")
+        {
+            _o.WriteLine($"ZZX {label} nofire {Environment.GetEnvironmentVariable("ZZ_NOFIRE") ?? "0"} Y{w.Clock.Year} fireYear {fireYear} fireDay {fireDay} "
+                + $"builder {(builderAtFire ? 1 : 0)} burnt {marksEver.Count(m => !m.Value)} scorched {marksEver.Count(m => m.Value)} stillMarked {w.FireMarks.Count} "
+                + $"takenIn {takenEver.Count} takenInMost {takenInMost} stillTakenIn {w.TakenIn.Count} "
+                + $"alive0 {alive0} alive {w.Population} starved {died.Count(v => v.CauseOfDeath == CauseOfDeath.Starvation)} "
+                + $"cold {died.Count(v => v.CauseOfDeath == CauseOfDeath.Cold)} dead {died.Count} takenDead {died.Count(v => takenEver.Contains(v.HouseholdId))} "
+                + $"food0 {food0} food {w.FoodHeldAnywhere()} fireMoments {w.Moments.Count(m => m.Marks.Contains(MomentMark.Fire))} "
+                + $"said {w.Moments.LastOrDefault(m => m.Marks.Contains(MomentMark.Fire))?.Body.Replace(' ', '_') ?? "-"}");
+        }
+
+        // Any building fire left unraised at the end: what its site still waits for (D1021).
+        foreach (FireMark m in Arm == "realfire" ? w.FireMarks : new List<FireMark>())
+        {
+            Workplace? site = w.RepairSiteAt(m.Site);
+            ConstructionSite? cs = site?.Construction;
+            _o.WriteLine($"ZZS {label} at {m.Site.X},{m.Site.Y} scorched {m.Scorched} site {site?.Name.Replace(' ', '_') ?? "-"} workers {site?.WorkerIds.Count ?? -1} "
+                + $"work {cs?.WorkDone ?? -1}/{cs?.Recipe.WorkTicks ?? -1} mats {cs?.HasMaterials} "
+                + string.Join(" ", cs?.Recipe.Materials.Select(x => $"{x.Goods}:{cs.StillNeeded(x.Goods)}owed/{w.InStores(x.Goods)}held") ?? []));
+        }
+
         _o.WriteLine($"ZZB {label} arm {Arm} noblight {Environment.GetEnvironmentVariable("ZZ_NOBLIGHT") ?? "0"} Y{w.Clock.Year} crop {realCrop} "
             + $"barley {(knowsBarley ? 1 : 0)} rotation {(rotation ? 1 : 0)} dryClash {(dryClash ? 1 : 0)} farms {w.Workplaces.Count(x => x.Kind == JobKind.Farmer && !x.IsSite)} "
             + $"blackened {blackenedMost} alive0 {alive0} alive {w.Population} starved {died.Count(v => v.CauseOfDeath == CauseOfDeath.Starvation)} dead {died.Count} "

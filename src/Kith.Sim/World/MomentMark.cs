@@ -35,4 +35,7 @@ public enum MomentMark
 
     /// <summary>W8's blight foretold (`fire-and-blight.md §5.1`, D1017) — the art lane's face to come; a stand-in until then.</summary>
     Blight = 8,
+
+    /// <summary>W8's fire (`fire-and-blight.md §5.2`, D1021) — burnt down or put out; the art lane's face to come.</summary>
+    Fire = 9,
 }

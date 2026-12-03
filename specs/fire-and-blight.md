@@ -3,7 +3,8 @@
 > **Status: 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
 > `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
-> 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*).** *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
+> 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his
+> saves, nobody dies of it; ▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`).** *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
 > (`blight-millbrook`); B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED" until D1018.)* *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
 > CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
@@ -364,3 +365,80 @@ D913, stays on the ideas list.)*
 - **For his play:** `blight-millbrook` (the list shows *Millbrook — Fall, Year 41 · blight-millbrook*) in his saves folder — Millbrook three days before winter, one farm on wheat and one on barley, a blight
   due next year and not yet told. ⚠️ **No new game** — his saves open as they are; a village that knows barley and has ripened
   three autumns opens its gate at its next ripening and meets its first blight 2–4 years on.
+
+## 11. ✅ Build B, fire — as built (D1021)
+
+**Built as §5.2 and §9 say, test first** (`FireTests`, 18 facts). Names as they landed:
+
+- **Data** (`sim.config.json`; off in code, on in the shipped data — D955): `fire_in_dry_summers` true. It needs drought's dry
+  years (`FireOn` = the flag ∧ `DroughtOn`). Two flags on every building row, set by the shipped data (`WithTheShippedFire`):
+  `burns` — everything but the stone cottage and manor (call 10), the well, both bridges, the quarry, the mine, the pasture fence,
+  the three cemeteries, **the town hall, the builder's hut and the open stockpile** — and `keeps_a_fire` — a wooden home, the
+  smithy, the bakery, the brewery, the tavern, the school.
+- **State** (`SimWorld.Fire.cs`): `FireDoneFor` (the dry year whose fire has come, or was passed over), `FireMarks`
+  (`FireMark(Site, AtTick, Scorched)` — a building burnt or scorched, until mended), `TakenIn` (a burnt-out household → its host),
+  and a rebuild site's `ConstructionSite.AfterAFire`. Optional save keys (`fire_done_for`, `fire_marks`, `taken_in`,
+  `after_a_fire`), hashed behind `FireTag` only once any is set — **no save bump, no new game**. Which day (`FireDayThisYear`)
+  and which hearth are `NameHash` (salt 20). Derived, never hashed (D335): the hearths at risk and what touches them, an index
+  rebuilt on `StandingGeneration` / `TerrainGeneration`.
+- **When** (call 7): `FireAtTheHour`, from `ClockSystem` each tick with anybody alive — a dry year's summer, on its hashed day,
+  once; **no builder at work** (a builder's hut standing, open, with a worker — `ABuilderAtWork`, asked once a tick) **and the
+  summer passes with none**.
+- **The well** (call 8): a standing well within drought's 6 tiles (or the river within 2 — drought's own `IsWatered`) of any tile
+  of the hearth — **put out**: a repair raised at the repair price, nothing inside lost, a sooted mark, the moment *"Fire put
+  out"*. Otherwise **burnt down** (call 9): closed by the flag a ruin uses (`HomeClosed`, `Closed`), everything inside emptied,
+  workers released, a repair already on it retired, and **raised again at full price ahead of all other mending**
+  (`AfterAFire` sorts first in the queue). It leaps **once** to every building whose footprint touches the burning one's — wall to
+  wall or corner to corner — unless that building has a well near; never on from those. The moment, `MomentMark.Fire` (9):
+  *"Fire at the Forester household's house! It burned to the ground, and stockpile 2 against it caught too. The well kept the
+  bakery from catching. The builders will raise them again before any other mending."*
+- **The family** (call 11): taken in by the nearest household with a bed free (living + lodgers + them within its house's
+  capacity) — **or, with none anywhere, the nearest, crowded in**. `HouseKeptBy` is where it sleeps, eats, fetches food to and
+  carries food home; the host's larder target counts the lodgers; a family taken in asks no larder room and no firewood of its
+  own. A household whose own guests it was hosting burns re-lodges them. `Mend` clears the mark and sends the family home
+  (*"The Forester household are back under their own roof."*).
+- **The library** (call 12): a burnt library loses every record, named in the moment.
+- **Foretold**: the dry year's warning (both — the graduate's at the frost and the thaw's) gains *"And the thatch is dry as
+  tinder: a hearth with no well within six tiles could burn this summer."* while a builder is at work. Through a dry spring and
+  summer until the fire, `HearthsAtRisk` / `FireAtRisk(site)` and `FireCouldReach(site)` — a hearth with no well near, and a
+  building touching one with none near itself.
+- **The view's stand-ins** (the art lane's to paint, §8): the cards' line in the wear line's place, amber (`FireLineAt`, and the
+  household card's `FireLineFor`) — *"No well within six tiles — in this dry summer a spark here would burn it down."*, *"It
+  stands touching a hearth with no well near — in this dry summer a fire there would take it too."* (a library's: *"…would take
+  its records too."*), *"Burnt down in the fire — the builders will raise it again before any other mending."*, *"Scorched by a
+  fire the neighbours put out — the builders will mend it."*, *"Burnt out of their house — taken in by the Bramble household
+  until it is raised again."*; `VillageMap.DrawTheFire` — a small flame on every hearth at risk (`FireRisk` `#e8742a`), a
+  building burning for its day (`FireBurning`), charcoal with a cross until raised (`FireBurnt` `#2a2420`), soot where a well saved
+  it (`FireScorched`); `MomentGlyph`'s `Fire` case; `moments/fire` on `ArtAwaited`. The probe's `fire:` line poses a household
+  burnt out and taken in, and the store scorched.
+- **Judgement calls not in §5.2, his to overrule:** (a) **the builder's hut does not burn** — burnt, nobody could raise it again;
+  (b) **the town hall does not burn** — it has no closing; (c) **an open stockpile does not burn** — it has no thatch and costs
+  nothing, so a burnt one could never be raised again: measured, one stood three years with nobody sent (wear already passes it
+  by); (d) **"crowded in"** at the nearest house where §5.2.6 said *"the stores feed them where they lie"* — one rule for every
+  family, and the house's hearth is a hearth; (e) a neighbour a well spares is **untouched**, not scorched; (f) a building's
+  repair already under way burns with it and the rebuild takes its place; (g) **no well-placement ring over buildings** —
+  drought already rings every standing well through a dry year, and the at-risk flame says which hearths lie outside them.
+- **Measured with the real code** (`ZzFire` arm `realfire` against the same with `ZZ_NOFIRE=1`, three years, on copies of his
+  saves — 46 villages): a dry year posed told for the coming summer in every one. **39 fires** — the 7 others had nobody at work
+  as a builder on the day, and their summer passed with none — **31 buildings burnt, 12 scorched; 16 families taken in, every one
+  home again by the end. Starved 10 against 10, froze 0 against 0, dead 49 against 50**: the 4 dead of families taken in die in
+  the run without fire too (a five-person founding village starving either way, and age). One building still marked at the end —
+  a scorched house in that same starving village, its repair never reached. ⚠️ **Caught by the measurement: a burnt stockpile
+  stood three years unraised** (Millbrook-brook-meadow) — a pile costs no work, so no builder was ever sent; **piles no longer
+  burn**, and a guard says every row that burns costs work to raise again.
+- **Red-checked** (D326): 35 mutants of the sim written, 34 built (one left `ClearTheFireAt` unused, refused by the build, and
+  was replaced by two inside it). First pass: 22 red (31 reds), **11 zero**. Mended: the well that spares a neighbour (the guard
+  returned early when no tile fitted — the bound asked for more than the reach; it must find one now), a workplace emptied (a
+  new guard), the rebuild ahead of a site already queued (with no other site standing the rank guard read true of nothing), the
+  lodgers counted, the risk in a dry autumn (a save from before fire, loaded then), the risk after the fire (posed come), fire
+  needing drought, a burnt host's guests re-lodged, and the two halves of the mend (marks, home) — each now red. **Two zeros kept
+  and written down:** *the roomiest before the nearest* (the fixture has two houses, so a burnt-out family has one possible host
+  — the order needs three) and *eating from the host's larder* (no guard poses a taken-in family's meal; `HouseKeptBy` itself is
+  guarded at the door, `HomePoint`, and in the larder's target). 32 of 34 red, 42 reds.
+- **For his play:** two saves in his saves folder, both his Hollowmere (`dry-year-hollowmere`) three days before the dry year's
+  spring — the list shows *Hollowmere — Winter, Year 84 · fire-hollowmere* and *· fire-hollowmere-well*. In `fire-hollowmere`
+  the warning comes at Spring's first day with the tinder sentence, two hearths are flamed on the map (the smithy's card: *"No
+  well within six tiles…"*), and on Day 26 of Summer **smithy 1 burns with workshop 1 against it**; both are raised again by
+  Day 18 of Fall, nobody dies. In `fire-hollowmere-well` a well stands beside the smithy (raised the game's own way, nothing else
+  touched): one hearth flamed, and the same day the smithy is **scorched, put out**, mended six days on. ⚠️ **No new game** — his
+  saves open as they are; a village meets its first fire in its first dry summer with a builder at work.
