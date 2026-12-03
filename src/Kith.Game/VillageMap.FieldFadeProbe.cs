@@ -65,6 +65,20 @@ public partial class VillageMap
             faults.Add("a trace with nothing changed, or the first, found changes");
         }
 
+        // (b2) A388: a parched cell's look carries the wells whose circle may reach it — a well dug near it changes it, one far off not.
+        var tile = new Vector2(10f, 10f);
+        var none = new List<Vector2>();
+        var near = new List<Vector2> { new(13f, 10f) };
+        var nearAndFar = new List<Vector2> { new(13f, 10f), new(60f, 10f) };
+        var twoNear = new List<Vector2> { new(13f, 10f), new(10f, 14f) };
+        int wellsNone = WellsReaching(tile, none, 6.5f), wellsNear = WellsReaching(tile, near, 6.5f);
+        if (wellsNone != 0 || wellsNear == 0 || WellsReaching(tile, nearAndFar, 6.5f) != wellsNear || WellsReaching(tile, twoNear, 6.5f) == wellsNear
+            || FieldLooksChanged(new Dictionary<Vector2I, FieldLook> { [Vector2I.Zero] = sown with { Dry = Parched } },
+                new Dictionary<Vector2I, FieldLook> { [Vector2I.Zero] = sown with { Dry = Parched, Wells = wellsNear } }).Count != 1)
+        {
+            faults.Add($"the wells reaching a tile read {wellsNone} with none and {wellsNear} with one near (a far one, a second near: {WellsReaching(tile, nearAndFar, 6.5f)}, {WellsReaching(tile, twoNear, 6.5f)}), or a well dug changed no look");
+        }
+
         // (c) The trace: nothing changed starts nothing; a finished fade pruned, one under way kept.
         TraceTheZonesIfTheyMoved(world.Zones);
         int started = FieldFadesStarted;
@@ -126,7 +140,7 @@ public partial class VillageMap
             }
 
             return faults.Count == 0
-                ? $"[widths] field fade: ✅ eased over {FieldFadeTicks:F0} ticks, half-way at half, no step; only a cell in both traces whose look changed fades, by its old look; a trace with no field change starts none ({cells} field cells traced), a finished fade pruned and one under way kept; a new world snaps; {live}"
+                ? $"[widths] field fade: ✅ eased over {FieldFadeTicks:F0} ticks, half-way at half, no step; only a cell in both traces whose look changed fades, by its old look; a trace with no field change starts none ({cells} field cells traced), a finished fade pruned and one under way kept; a new world snaps; a well dug changes a parched cell's look, a far one not; {live}"
                 : $"[widths] field fade: ⛔ {string.Join("; ", faults)}";
         }
         finally

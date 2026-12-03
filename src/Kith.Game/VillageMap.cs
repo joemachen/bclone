@@ -4277,7 +4277,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(library);
             Color paint = Weathered(LibraryColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i))
+            if (!DrawPaintedBuilding(RoofOf(library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4322,7 +4322,7 @@ public partial class VillageMap : Control
         float size = Mathf.Max(9f, _pixelsPerTile * 0.95f);
         // ⭐ Through the footprint like every other building (D325).
         // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-        if (!DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound, _world.DoorOf(hall), 0))
+        if (!DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound, _world.DoorOf(hall), 0, RaisedFadeIn(hall, hall.RaisedAtTick)))
         {
             DrawFootprint(
                 centre,
@@ -4351,7 +4351,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(well);
             Color paint = Weathered(WellColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(BuildingKind.Well), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i))
+            if (!DrawPaintedBuilding(RoofOf(BuildingKind.Well), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4470,7 +4470,7 @@ public partial class VillageMap : Control
             {
                 storeYard = storeYard with { Piles = PileSizesOf(building.Store, world.GoodsCatalog.Count) };
             }
-            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, yard: storeYard))
+            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard))
             {
                 DrawFootprint(
                     centre,
@@ -8113,7 +8113,7 @@ public partial class VillageMap : Control
             YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
-            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, yard: workYard, burning: FireLitAt(world, workplace)))
+            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace)))
             {
                 DrawFootprint(
                     centre,
@@ -8685,7 +8685,8 @@ public partial class VillageMap : Control
             float deep = row.ExtentHeight * share;
             ushort facing = household.HomeFacing.Raw;
             Condition worn = world.ConditionOf(household);
-            float alpha = occupied ? 1f : 0.25f;
+            // ⭐ A388: an emptied house fades to its quarter, and a house finished fades in (`VillageMap.BuildingFade.cs`).
+            float alpha = HomeShown(household.Id, occupied ? 1f : 0.25f) * RaisedFadeIn(household, household.HomeRaisedAtTick);
             Color weathered = Weathered(DwellingColourOf(kind), worn);
 
             // A house whose family has died still stands, and reads as abandoned. One that has fallen in has a broken

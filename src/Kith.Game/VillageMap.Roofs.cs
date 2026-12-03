@@ -253,6 +253,7 @@ public partial class VillageMap
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
         DrawTheGlow(roof.Yard, held, alpha);
         DrawRoofRuns(held, alpha * (fire?.Look.Roof ?? 1f));
+        DrawWhatItWas(held, alpha * (fire?.Look.Roof ?? 1f));
         if (fire is FireNow over)
         {
             DrawTheFireOverTheRoof(over, centre, wide, deep, facing);
@@ -296,6 +297,11 @@ public partial class VillageMap
         public required List<RoofRun> Runs { get; init; }
 
         public ulong LastSeen { get; set; }
+
+        /// <summary>⭐ A388: the look it had where it stands, drawn over it fading out from <see cref="WasSince"/> (game ticks); let go once faded.</summary>
+        public RoofCache? Was { get; set; }
+
+        public double WasSince { get; set; }
 
         /// <summary>Its chimneys' flues, in the view's tiles (A139): where its smoke rises from.</summary>
         public Vector2[] Flues { get; init; } = Array.Empty<Vector2>();
@@ -368,6 +374,14 @@ public partial class VillageMap
             Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces), Steam = held?.Steam ?? 0f,
             Hub = HubOf(pieces), SailsAt = held?.SailsAt ?? 0f, SailSpeed = held?.SailSpeed ?? 0f,
         };
+        if (held is not null)
+        {
+            // ⭐ A388: its old look kept, to fade out over the new (`VillageMap.BuildingFade.cs`).
+            laid.Was = held;
+            laid.WasSince = FadeNow;
+            KeepFewLooks(laid);
+        }
+
         _roofCache[signature.At] = laid;
         KeepTheStep(signature, pieces);
         return laid;

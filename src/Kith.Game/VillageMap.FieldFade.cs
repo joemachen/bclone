@@ -25,8 +25,11 @@ public partial class VillageMap
     /// <summary>The fade's length in ticks: 4, a game day, ≈ 5 s at 1×.</summary>
     internal const float FieldFadeTicks = 4f;
 
-    /// <summary>A field cell's look: its stage, its crop (0 on bare ground) and its dry year's or blight's mark, if any.</summary>
-    internal readonly record struct FieldLook(Terrain Stage, byte Crop, string? Dry);
+    /// <summary>
+    /// A field cell's look: its stage, its crop (0 on bare ground) and its dry year's or blight's mark, if any — and, parched, the open
+    /// wells whose green circle may reach it (A388: a well dug in a dry year greens its circle over the fade, not at a stroke).
+    /// </summary>
+    internal readonly record struct FieldLook(Terrain Stage, byte Crop, string? Dry, int Wells = 0);
 
     /// <summary>One old look's cells, cut once: its crop's fill, and its dry mark's (the parched cut by the wells' circles).</summary>
     private sealed record FieldFadeFill(FieldLook Look, Vector2[] Triangles, Vector2[] Uvs, int[] Indices, Vector2[]? DryTriangles, Vector2[]? DryUvs, int[]? DryIndices, float Parched);
@@ -38,6 +41,9 @@ public partial class VillageMap
     private Dictionary<Vector2I, FieldLook> _fieldLooksNext = new();
     private SimWorld? _fieldLooksOf;
     private readonly List<FieldFadeFill> _fieldFadeNext = new();
+
+    /// <summary>The open wells at the last trace and at this one: an old parched look is cut by the circles it was laid with.</summary>
+    private List<Vector2>? _fieldWellsWas, _fieldWellsNow;
 
     /// <summary>The fades under way, oldest first.</summary>
     private readonly List<FieldFade> _fieldFades = new();
@@ -70,7 +76,7 @@ public partial class VillageMap
         {
             if (was.TryGetValue(cell, out FieldLook before) && before != look)
             {
-                string key = $"{(int)before.Stage}/{before.Crop}/{before.Dry}";
+                string key = $"{(int)before.Stage}/{before.Crop}/{before.Dry}/{before.Wells}";
                 if (!changed.TryGetValue(key, out (FieldLook Look, HashSet<Vector2I> Cells) group))
                 {
                     group = (before, new HashSet<Vector2I>());
@@ -93,6 +99,7 @@ public partial class VillageMap
         {
             _fieldLooksOf = _world;
             _fieldLooks = new Dictionary<Vector2I, FieldLook>();
+            _fieldWellsWas = null;
             _fieldFades.Clear();
             _dryEdgesFadeStart = double.NegativeInfinity;
             _dryEdgesKey = _world is SimWorld w ? (w.WitheredTiles.Count, w.BlightedTiles.Count) : default;
@@ -106,22 +113,6 @@ public partial class VillageMap
     private void NoteTheFieldsLooks(HashSet<Vector2I> field, Vector2[] traced, Dictionary<Vector2I, string> dryOf)
     {
         SimWorld world = _world!;
-        var here = new Dictionary<Vector2I, FieldLook>();
-        foreach (Vector2I cell in field)
-        {
-            GridPos tile = new SubTile(cell.X, cell.Y).Tile;
-            Terrain stage = FieldStageDrawn(world.Map.TerrainAt(tile), world.StandsOn(tile));
-            byte crop = stage is Terrain.Sown or Terrain.Ripe ? world.Map.CropAt(tile) : (byte)0;
-            here[cell] = new FieldLook(stage, crop, dryOf.TryGetValue(cell, out string? dry) ? dry : null);
-            _fieldLooksNext[cell] = here[cell];
-        }
-
-        SortedDictionary<string, (FieldLook Look, HashSet<Vector2I> Cells)> changed = FieldLooksChanged(_fieldLooks, here);
-        if (changed.Count == 0)
-        {
-            return;
-        }
-
         var wells = new List<Vector2>();
         foreach (Well well in world.Wells)
         {
@@ -129,6 +120,25 @@ public partial class VillageMap
             {
                 wells.Add(new Vector2(well.Tile.X, well.Tile.Y));
             }
+        }
+
+        _fieldWellsNow = wells;
+        float reach = world.Config.DroughtWellReachTiles + 0.5f;
+        var here = new Dictionary<Vector2I, FieldLook>();
+        foreach (Vector2I cell in field)
+        {
+            GridPos tile = new SubTile(cell.X, cell.Y).Tile;
+            Terrain stage = FieldStageDrawn(world.Map.TerrainAt(tile), world.StandsOn(tile));
+            byte crop = stage is Terrain.Sown or Terrain.Ripe ? world.Map.CropAt(tile) : (byte)0;
+            string? dry = dryOf.TryGetValue(cell, out string? mark) ? mark : null;
+            here[cell] = new FieldLook(stage, crop, dry, dry == Parched ? WellsReaching(new Vector2(tile.X, tile.Y), wells, reach) : 0);
+            _fieldLooksNext[cell] = here[cell];
+        }
+
+        SortedDictionary<string, (FieldLook Look, HashSet<Vector2I> Cells)> changed = FieldLooksChanged(_fieldLooks, here);
+        if (changed.Count == 0)
+        {
+            return;
         }
 
         float parched = ParchedShare(SeasonRawAt(SeasonTick(), world.Config.TicksPerSeason));
@@ -141,7 +151,7 @@ public partial class VillageMap
             }
 
             Vector2[]? dry = look.Dry is null ? null
-                : look.Dry == Parched ? ParchedOf(triangles, wells, world.Config.DroughtWellReachTiles + 0.5f)
+                : look.Dry == Parched ? ParchedOf(triangles, _fieldWellsWas ?? wells, reach)
                 : triangles;
             _fieldFadeNext.Add(new FieldFadeFill(look, triangles, UvsOf(triangles), IndicesOf(triangles),
                 dry, dry is null ? null : UvsOf(dry), dry is null ? null : IndicesOf(dry), parched));
@@ -183,6 +193,7 @@ public partial class VillageMap
 
         _fieldFadeNext.Clear();
         _fieldLooks = _fieldLooksNext;
+        _fieldWellsWas = _fieldWellsNow;
 
         (int, int) key = (_world.WitheredTiles.Count, _world.BlightedTiles.Count);
         if (key != _dryEdgesKey)
@@ -235,6 +246,25 @@ public partial class VillageMap
 
             return onScreen;
         }
+    }
+
+    /// <summary>
+    /// Pure: which open wells' circles may reach a tile (its centre within the reach and a tile's diagonal), as one number — 0 for
+    /// none. A well dug or closed near a parched tile changes it, and the tile's look with it.
+    /// </summary>
+    internal static int WellsReaching(Vector2 tile, IReadOnlyList<Vector2> wells, float reach)
+    {
+        int seen = 0;
+        float near = (reach + 0.75f) * (reach + 0.75f);
+        foreach (Vector2 well in wells)
+        {
+            if ((well - tile).LengthSquared() <= near)
+            {
+                seen = unchecked((seen * 31) + ((int)well.X * 73_856_093) + ((int)well.Y * 19_349_663) + 1);
+            }
+        }
+
+        return seen;
     }
 
     /// <summary>The withered and blackened edges' share now: the new at this, the old at one less.</summary>

@@ -1,6 +1,6 @@
 # The fields' fade (A387)
 
-> **Status: ✅ BUILT ON `art`, UNMERGED (A387, 2026-12-02) — ▶️ Joe plays it with the fire (A385/A386) and says merge.** Art
+> **Status: ✅ BUILT ON `art`, UNMERGED (A387, 2026-12-02; the buildings and the well's circle A388, §6) — ▶️ Joe plays it with the fire (A385/A386) and says merge.** Art
 > lane, branch `art`. View only: no sim, data or test file changes. Joe, having seen the fire's transitions smoothed (A386):
 > *"same thing happens with the blight crops transitioning to spring and should be reviewed across all crop transitions, tree
 > transitions, etc"*.
@@ -86,15 +86,54 @@ season through spring and summer.
 
 **Not guarded headless:** what is drawn, and in what order (nothing draws headless, D340). Joe's eye is the check.
 
-## 5. Still cut, for Joe to call
+## 5. Still cut (after A388)
 
-- A building finishing: its site goes and the building appears.
-- An empty house's alpha, 1 → 0.25.
-- The cemetery's colour, which follows the season's name.
-- A yard's or pile's level.
-- A deposit mined out, and berries picked.
-- The green circle round a well.
-- A bridge.
-- Trees when the painted trees are off.
-- The trees' snow and the ground's snow, which run on different clocks.
-- **Condition is stepped on purpose** (D556).
+- **Done in A388 (§6):** a building finishing, an empty house, the cemetery's season, yard and pile levels, the green circle
+  round a well, bridges, a house raised a tier.
+- **Left, each for a reason:**
+  - **The trees' snow and the ground's snow, on different clocks.** The trees' snow is painted into their winter pictures,
+    which follow the calendar. The ground's snow follows the year's own falls. To match them, the trees need a snowless
+    winter set plus a snow layer, which means new paintings: Joe's call.
+  - **A deposit mined out, and berries going when a wood is cleared.** These are drawn in 8×8-tile chunk meshes, laid again
+    when a tile changes. The ground under them already fades (A300); the stones and bushes pop. Fading them needs a second,
+    departing mesh per chunk. It can be done, but it is a bigger piece than the rest.
+  - **Trees when the painted trees are off.** No one plays that way.
+  - **Condition** steps by design (D556), but its look on a building now crossfades over a game day (§6). Say if you want it to
+    stay a hard cut.
+
+## 6. The buildings (A388, Joe: *"looks good. proceed as planned"*)
+
+- **A building finished fades in** over 4 ticks from the tick the sim raised it (`RaisedAtTick`, saved). This covers
+  workplaces, stores, wells, libraries, the hall, houses (`HomeRaisedAtTick`) and bridges. Exceptions:
+  - The founding's buildings (raised at 0) show whole.
+  - A building seen again with a later raise was rebuilt where it stood: it shows whole and crossfades (next point).
+- **A look changing where it stands crossfades.** The roof cache lays a building's look once and keeps it (CLAUDE.md). When
+  the look is laid again, the old one is kept (`RoofCache.Was`) and drawn over the new, fading out over 4 ticks. Newest
+  first, older over; at most 3 kept. This covers:
+  - a yard's or pile's level
+  - the cemetery's season
+  - a house raised a tier
+  - wear
+  - a stone deck over a wooden one (`BridgeCache.Was`, the same way)
+  - ⚠️ The old look laid over the new darkens a translucent wash slightly while it fades.
+- **An emptied house eases to its quarter** (and back), from where it was when it emptied.
+- **The well's green circle:** a parched cell's look now carries the open wells whose circle may reach it (`WellsReaching`).
+  A well dug or closed in a dry year changes those cells' looks. They fade from the parched ground cut by the old circles to
+  the new.
+- **⚠️ A let-go look is held through the next draw.** HANDOFF trap (121): without that, a render logged *"Parameter "mesh"
+  is null"* 181 times. With the old looks not drawn: none. With the hold: none.
+- **Probe:** `building fade:` (new) and `field fade:` (b2).
+  - **Red-checked 10 mutants, 9 red:**
+    - The fade-in ignored.
+    - A rebuild fading from nothing.
+    - The founding fading.
+    - A house not snapping when first seen.
+    - A house jumping.
+    - The old look let go.
+    - No cap.
+    - The wrong start.
+    - The wells never reaching.
+  - **⚠️ One scores zero, as expected:** the wells left out of a cell's look. The founding valley has no field.
+  - **The batches were wrong the first time.** The fade-in mutant hid the founding one. The probe's clock stood at exactly 0, so
+    "since 0" read as "since now". The line now runs half a tick on, and the two were re-run alone: red.
+- **Not guarded headless:** the drawing itself, and the hold. The hold's check is the render's error count, above.
