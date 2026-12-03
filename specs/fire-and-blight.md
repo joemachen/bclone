@@ -3,7 +3,7 @@
 > **Status: 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
 > `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
-> 2026-12-02, *"merge"*, `a324a79b`), not pushed; B, FIRE, NOT STARTED — on a new slice at his word.** *(Read "▶️ HIS PLAY
+> 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*).** *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
 > (`blight-millbrook`); B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED" until D1018.)* *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
 > CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
