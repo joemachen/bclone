@@ -572,6 +572,7 @@ public partial class Main : Control
         GD.Print(TheCardKeepsItsHeight());
         GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheDryYearIsOnTheStrip());
+        GD.Print(TheBlightIsOnTheStrip());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
         GD.Print(TheNomadsTickIsTheVillages());
         GD.Print(TheArrivalMomentShowsAtTheSlowDown());
@@ -3573,12 +3574,21 @@ public partial class Main : Control
             ? "1 person has eaten one kind of food for three years and falls ill now and then — a second kind of food sets it right"
             : $"{runDown} people have eaten one kind of food for three years and fall ill now and then — a second kind of food sets it right";
         _runDownLabel.MouseFilter = Control.MouseFilterEnum.Stop;
-        // ⭐ W8 (`drought.md §5.4`): the dry year's chip, from its warning to Winter's turn — never before the gate opens.
-        _dryYearLabel.Visible = world.DryYearNow || world.DryYearForetold;
-        _dryYearLabel.Text = world.DryYearNow ? "A dry year" : "A dry year coming";
-        _dryYearLabel.TooltipText = $"The summer {(world.DryYearNow ? "is" : "will be")} dry: half of every field more than "
-            + $"{world.Config.DroughtWellReachTiles} tiles from a well, or {world.Config.DroughtRiverReachTiles} from the river, will wither at the "
-            + "ripening — a well in the field saves it";
+        // ⭐ W8 (`drought.md §5.4`, `fire-and-blight.md §5.1.3`): the year's chip — a dry year's or a blight's, from its warning to
+        // Winter's turn, never before its gate opens. One chip for both: they never fall in the same year (call 6, D1016).
+        // The dot is its own label and the sun over a crack its icon (A374) — a dry year's only: a blight wears the words alone.
+        bool blight = world.BlightNow || world.BlightForetold;
+        _dryYearLabel.Visible = world.DryYearNow || world.DryYearForetold || blight;
+        _dryYearIcon.Visible = DryYearIconShows();
+        string struck = world.Crops[world.BlightCrop]?.Name ?? "crop";
+        _dryYearLabel.Text = blight ? (world.BlightNow ? "A blight year" : "Blight coming")
+            : world.DryYearNow ? "A dry year" : "A dry year coming";
+        _dryYearLabel.TooltipText = blight
+            ? $"Blight {(world.BlightNow ? "is in" : "is coming to")} the {struck}: every ripe tile of it will blacken at the harvest"
+                + " — a farm set to the other crop before spring stands"
+            : $"The summer {(world.DryYearNow ? "is" : "will be")} dry: half of every field more than "
+                + $"{world.Config.DroughtWellReachTiles} tiles from a well, or {world.Config.DroughtRiverReachTiles} from the river, will wither at the "
+                + "ripening — a well in the field saves it";
         _dryYearLabel.MouseFilter = Control.MouseFilterEnum.Stop;
         _clockLabel.Text = world.Clock.ToString();
         _householdsLabel.Text = $"·  {LivingHouseholds(world)} households";
@@ -4331,6 +4341,58 @@ public partial class Main : Control
         return !world.DroughtOn ? "[widths] dry year: ⛔ drought is off in the data the game loads"
             : faults.Count == 0 ? "[widths] dry year: ✅ the strip's chip hidden before the gate, shown with a dry year posed — its dot and painted icon with the words — hidden again; the passing banner wears the warning's face, an unmarked one none"
             : $"[widths] dry year: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ D1017 — a probe line, <c>blight:</c>: the year's chip is hidden at the founding (nothing of blight before its gate, call
+    /// 2), reads <i>Blight coming</i> with a blight foretold and <i>A blight year</i> with one under way, and hides again when the
+    /// pose is taken back.
+    /// </summary>
+    private string TheBlightIsOnTheStrip()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        (int next, int told, int crop) was = (world.NextBlightYear, world.BlightToldFor, world.BlightCrop);
+        Refresh();
+        if (_dryYearLabel.Visible)
+        {
+            faults.Add("the chip shows at the founding, before the gate");
+        }
+
+        try
+        {
+            world.BlightCrop = Workplace.DefaultGrows;
+            foreach ((int year, string reads) in new[] { (world.Clock.Year + 1, "Blight coming"), (world.Clock.Year, "A blight year") })
+            {
+                world.NextBlightYear = year;
+                world.BlightToldFor = year;
+                Refresh();
+                if (world.BlightOn && (!_dryYearLabel.Visible || !_dryYearLabel.Text.Contains(reads, StringComparison.Ordinal)))
+                {
+                    faults.Add($"with a blight posed for Year {year} the chip reads \"{_dryYearLabel.Text}\", visible {_dryYearLabel.Visible}");
+                }
+
+                // The dry year's sun over a crack is a dry year's (A374): a blight wears its dot and words alone.
+                if (world.BlightOn && (_dryYearIcon.Visible || !_dryYearDot.Visible))
+                {
+                    faults.Add($"with a blight posed for Year {year} the dry year's icon shows {_dryYearIcon.Visible}, the dot {_dryYearDot.Visible}");
+                }
+            }
+        }
+        finally
+        {
+            (world.NextBlightYear, world.BlightToldFor, world.BlightCrop) = was;
+            Refresh();
+        }
+
+        if (_dryYearLabel.Visible)
+        {
+            faults.Add("the chip stays after the pose is taken back");
+        }
+
+        return !world.BlightOn ? "[widths] blight: ⛔ blight is off in the data the game loads"
+            : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way, hidden again"
+            : $"[widths] blight: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>"1st", "2nd", "3rd", "4th" — for a queue position a player reads aloud.</summary>
@@ -5315,7 +5377,7 @@ public partial class Main : Control
         _dryYearLabel.VisibilityChanged += () =>
         {
             _dryYearDot.Visible = _dryYearLabel.Visible;
-            _dryYearIcon.Visible = _dryYearLabel.Visible && _dryYearIcon.Texture is not null;
+            _dryYearIcon.Visible = DryYearIconShows();
         };
         _dryYearLabel.Visible = false;
         _dryYearDot.Visible = false;
@@ -5363,6 +5425,10 @@ public partial class Main : Control
     private Label _dryYearDot = null!;
 
     private TextureRect _dryYearIcon = null!;
+
+    /// <summary>The chip's sun over a crack: with its words, painted, and a dry year's only — a blight wears the words alone.</summary>
+    private bool DryYearIconShows() =>
+        _dryYearLabel.Visible && _dryYearIcon.Texture is not null && !(_loop.World.BlightNow || _loop.World.BlightForetold);
     private CheckBox _nomadsTick = null!;
 
     /// <summary>

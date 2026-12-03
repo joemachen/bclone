@@ -71,6 +71,14 @@ public sealed partial class MomentGlyph : Control
                 DrawLine(new Vector2(s * 0.56f, s * 0.58f), new Vector2(s * 0.62f, s * 0.72f), VillageMap.WitheredCrop, 2f);
                 DrawLine(new Vector2(s * 0.62f, s * 0.72f), new Vector2(s * 0.78f, s * 0.80f), VillageMap.WitheredCrop, 2f);
                 break;
+
+            // W8's blight (D1017), a stand-in until the art lane's face: rusted ground and three blackened stalks.
+            case MomentMark.Blight:
+                DrawRect(new Rect2(s * 0.06f, s * 0.52f, s * 0.88f, s * 0.38f), VillageMap.BlightedField);
+                DrawLine(new Vector2(s * 0.26f, s * 0.86f), new Vector2(s * 0.32f, s * 0.30f), VillageMap.BlightedCrop, 2f);
+                DrawLine(new Vector2(s * 0.50f, s * 0.86f), new Vector2(s * 0.54f, s * 0.22f), VillageMap.BlightedCrop, 2f);
+                DrawLine(new Vector2(s * 0.74f, s * 0.86f), new Vector2(s * 0.68f, s * 0.32f), VillageMap.BlightedCrop, 2f);
+                break;
         }
     }
 }

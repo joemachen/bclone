@@ -50,7 +50,8 @@ public sealed class FarmMemoryTests
     // player's starting wheat and forage limits stand in front of both. See `ShippedConfig`.
     // ⚠️ Drought off (D1011): a dry year at Year 3–5 withers the fields this guard counts, and it is a guard of the farm's memory,
     // not of drought (D955's rule — a pressure the guard does not answer is turned off with its reason beside it).
-    private static SimConfig Config => ShippedConfig.EstablishedWithNoLimitsSet() with { DroughtAfterHarvests = 0 };
+    // ⚠️ And blight off (D1017), for the same reason: a blighted autumn blackens the fields this guard counts and skips the lesson.
+    private static SimConfig Config => ShippedConfig.EstablishedWithNoLimitsSet() with { DroughtAfterHarvests = 0, BlightAfterHarvests = 0 };
 
     private static SimLoop Loop(SimConfig config) =>
         SimFactory.CreatePhase0(config, new InMemoryLogSink());

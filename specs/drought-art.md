@@ -1,7 +1,7 @@
 # W8's pictures — the dry year on the fields, the well's reach, the warning's face and the chip (A373)
 
 > **Status: ✍️ SPECCED, JOE'S PICKS IN (A373, 2026-12-01, *"All as recommended"*, typed in the art session); ✅ BUILT ON `art`
-> (A374, `220cf6de`, §6), UNMERGED — ▶️ HIS PLAY, then the merge at his word.** *(Read "🔨 being built on `art`" until A374.)* Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*), branch `art`. `drought.md §8` is the ask; the systems
+> (A374, `220cf6de`, §6); ⭐ PLAYED AND MERGED INTO `main` AT HIS WORD (A377, *"Played, merge"*).** *(Read "🔨 being built on `art`" until A374.)* Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*), branch `art`. `drought.md §8` is the ask; the systems
 > lane built drought with stand-ins (D1011) and merged it (D1012). Mocks: `D:\Projects\brushes\w8\dry-year\` (sheets `1_…`–`5_…jpg`;
 > `game\` a scratch archive of `art` at `ea6629e6`; `VillageMap.DryMock.cs`, `Main.DryChipMock.cs`, `hook.py`, `hook2.py` the scratch
 > hooks; `ZzDryPose.cs` the posed saves; `build_dry_stages.py` and `paint_faces.py` the paintings).

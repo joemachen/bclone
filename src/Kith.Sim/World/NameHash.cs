@@ -72,6 +72,12 @@ public static class NameHash
     /// <summary>Which of a dry year's unwatered ripe tiles wither (W8, `drought.md §5.2`, D1011).</summary>
     public const int WitherSalt = 17;
 
+    /// <summary>Which year a blight falls in (W8 piece 2, `fire-and-blight.md §5.1`, D1017).</summary>
+    public const int BlightSalt = 18;
+
+    /// <summary>Which of a blighted crop's ripe tiles the rested fields hold, where crop rotation is known (D1017).</summary>
+    public const int BlightSpareSalt = 19;
+
     /// <summary>
     /// splitmix64's finaliser folded over the seed, the id, the salt and the attempt in turn —
     /// <c>SplitMix64.Fold</c>, well spread even for adjacent ids.

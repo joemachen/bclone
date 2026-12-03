@@ -32,4 +32,7 @@ public enum MomentMark
 
     /// <summary>W8's warning, a dry year foretold (`drought.md §5.4`, D1011) — the art lane's face to come; a stand-in until then.</summary>
     DryYear = 7,
+
+    /// <summary>W8's blight foretold (`fire-and-blight.md §5.1`, D1017) — the art lane's face to come; a stand-in until then.</summary>
+    Blight = 8,
 }
