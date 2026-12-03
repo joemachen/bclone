@@ -1843,6 +1843,21 @@
   "drought_withers_percent": 50,
   "drought_well_reach_tiles": 6,
   "drought_river_reach_tiles": 2,
+  // BLIGHT (W8 piece 2, build A, specs/fire-and-blight.md 5.1; Joe's twelve
+  // calls, D1016: "All as recommended"): none - and nothing of it shown -
+  // until the village knows barley and its fields have ripened
+  // blight_after_harvests autumns (drought's gate; never below it). Then the
+  // first 2-4 years on (floor + a hashed spread), each next 8-12 after the last,
+  // never in a dry year, never two running. Told at Winter's first day (the Fall
+  // turn with a living graduate), naming the crop most farms are set to grow; at
+  // the ripening every ripe tile of it blackens and gives nothing - where crop
+  // rotation is known, blight_rotation_spares_percent of them hold. 0: off.
+  "blight_after_harvests": 3,
+  "blight_first_floor_years": 2,
+  "blight_first_spread_years": 2,
+  "blight_years_between_floor": 8,
+  "blight_years_between_spread": 4,
+  "blight_rotation_spares_percent": 50,
   "infirmary_outbreak_at": 3,
   // Not before the herbs have been known this many years (Joe's call 13, D987):
   // a hungry village learned both in one winter without it (D986).

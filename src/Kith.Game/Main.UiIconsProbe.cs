@@ -32,6 +32,9 @@ public partial class Main
 
         // W8's dry year (D1011, `drought.md §8`): its moment's face, a stand-in glyph until the art lane paints it.
         "moments/dry-year",
+
+        // W8's blight (D1017, `fire-and-blight.md §8`): its moment's face, the same.
+        "moments/blight",
     };
 
     private string TheIconsArePainted()
@@ -94,6 +97,7 @@ public partial class Main
         Check("moments", nameof(MomentMark.PlainDiet), 104);
         Check("moments", nameof(MomentMark.RunDown), 104);
         Check("moments", nameof(MomentMark.DryYear), 104);
+        Check("moments", nameof(MomentMark.Blight), 104);
         foreach (string face in new[] { "plain-diet", "run-down", "sick" })
         {
             Check("health", face, 128);

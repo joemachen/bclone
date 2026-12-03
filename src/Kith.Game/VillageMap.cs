@@ -9048,6 +9048,7 @@ public partial class VillageMap : Control
 
         DrawCarcasses();
         DrawTheDryYear();
+        DrawTheBlight();
 
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
@@ -9139,6 +9140,28 @@ public partial class VillageMap : Control
             DrawLine(r.Position + (r.Size * new Vector2(0.75f, 0.35f)), r.Position + (r.Size * new Vector2(0.70f, 0.80f)), WitheredCrop, 1.5f);
         }
     }
+
+    /// <summary>
+    /// ⭐ W8's blight (D1017, `fire-and-blight.md §5.3`), a stand-in until the art lane paints it (§8): in a blight year's autumn the
+    /// blackened tiles among the ripe — rust-dark ground and black stalks, apart at a glance from drought's brown. Walks the year's
+    /// list only, and nothing while there is none.
+    /// </summary>
+    private void DrawTheBlight()
+    {
+        foreach (GridPos tile in _world!.BlightedTiles)
+        {
+            Rect2 r = TileRect(tile);
+            DrawRect(r, BlightedField);
+            DrawLine(r.Position + (r.Size * new Vector2(0.22f, 0.80f)), r.Position + (r.Size * new Vector2(0.30f, 0.28f)), BlightedCrop, 1.5f);
+            DrawLine(r.Position + (r.Size * new Vector2(0.48f, 0.82f)), r.Position + (r.Size * new Vector2(0.52f, 0.22f)), BlightedCrop, 1.5f);
+            DrawLine(r.Position + (r.Size * new Vector2(0.74f, 0.78f)), r.Position + (r.Size * new Vector2(0.68f, 0.30f)), BlightedCrop, 1.5f);
+        }
+    }
+
+    /// <summary>W8's blight stand-in colours (D1017): rusted ground, and its blackened stalks.</summary>
+    internal static readonly Color BlightedField = new("#5a3a2a");
+
+    internal static readonly Color BlightedCrop = new("#1c1410");
 
     /// <summary>W8's stand-in colours (D1011): a well's watering reach, a parched wash, a withered tile and its broken stalks, the moment's sun.</summary>
     internal static readonly Color WateredRing = new("#4f7a3a", 0.85f);

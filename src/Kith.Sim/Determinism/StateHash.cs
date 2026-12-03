@@ -36,6 +36,9 @@ public static class StateHash
     /// <summary>Mixed before drought's state, so it cannot read as a carcass (D1011).</summary>
     private const uint DroughtTag = 0xD207_0001u;
 
+    /// <summary>Mixed before blight's state, so it cannot read as drought's (D1017).</summary>
+    private const uint BlightTag = 0xB119_0001u;
+
 
     /// <summary>Fingerprint the whole world.</summary>
     public static ulong Compute(SimWorld world) => Compute(world, skills: true);
@@ -1126,6 +1129,21 @@ public static class StateHash
             {
                 hash = MixUInt32(hash, (uint)world.WitheredTiles[i].X);
                 hash = MixUInt32(hash, (uint)world.WitheredTiles[i].Y);
+            }
+        }
+
+        // ---- Blight (W8 piece 2, D1017) ----
+        // Mixed only once its gate has opened — every fixture (blight off), and a village not yet knowing barley, hashes as it did.
+        if (world.NextBlightYear > 0 || world.BlightToldFor > 0 || world.BlightCrop > 0 || world.BlightedTiles.Count > 0)
+        {
+            hash = MixUInt32(hash, BlightTag);
+            hash = MixUInt32(hash, (uint)world.NextBlightYear);
+            hash = MixUInt32(hash, (uint)world.BlightToldFor);
+            hash = MixUInt32(hash, (uint)world.BlightCrop);
+            for (int i = 0; i < world.BlightedTiles.Count; i++)
+            {
+                hash = MixUInt32(hash, (uint)world.BlightedTiles[i].X);
+                hash = MixUInt32(hash, (uint)world.BlightedTiles[i].Y);
             }
         }
 

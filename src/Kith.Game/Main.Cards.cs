@@ -1474,7 +1474,7 @@ public partial class Main
             && world.Crops[standing] is CropRow now && world.Crops[farm.Grows] is CropRow next
                 ? $"Sows {next.Name} from next spring — this year's {now.Name} is still in the ground."
                 : null;
-        string? dry = world.DryYearLineFor(farm);
+        string? dry = world.DryYearLineFor(farm) ?? world.BlightLineFor(farm); // never both: call 6 (D1016)
         return sows is null ? dry : dry is null ? sows : $"{sows}\n{dry}";
     }
 

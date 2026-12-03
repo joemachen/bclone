@@ -345,6 +345,8 @@ public sealed class SaveLoadTests : IDisposable
             "FirstFeverTick", "FoundersHealerId",
             // W8 (D1011): drought's gate, its year, the year told and the autumn's withered tiles (`DroughtTests.ItsStateIsSavedAndHashed`).
             "HarvestsRipened", "NextDryYear", "DryYearToldFor", "WitheredTiles",
+            // W8 piece 2 (D1017): blight's year, the year told, its crop and the autumn's blackened tiles (`BlightTests.ItsStateIsSavedAndHashed`).
+            "NextBlightYear", "BlightToldFor", "BlightCrop", "BlightedTiles",
         }),
         (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
         (typeof(SimWorld), Kept.Data, new[]
