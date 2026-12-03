@@ -1,8 +1,6 @@
 # W8's pictures, fire — burning, burnt, scorched, the at-risk mark and the moment's face (A383)
 
-> **Status: ✍️ SPECCED, HIS PICKS TAKEN (A383; the two-phase burn A384; 2026-12-02, Joe: *"proceed. ill review in game."* — read as all seven calls as
-> recommended); ⏸️ NOTHING BUILT — the build waits for `slice/w8-fire` (D1021) to merge into `main`** (the brief's rule: the art
-> lane builds on `main`'s names, never on an unmerged slice). Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
+> **Status: ✅ BUILT ON `art`, UNMERGED (A385, 2026-12-02; §6) — ▶️ Joe plays it and says merge. His picks A383 (*"proceed. ill review in game."*), the two-phase burn A384 (*"Yes, 1 + 2 days"*).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
 > branch `art`. `fire-and-blight.md §8` is the ask and `§11` the names as built. Mocks: `D:\Projects\brushes\w8\fire\` — sheets
 > `fire_1_burning_day.jpg` … `fire_6_face.jpg`; `code\` a scratch `git archive` of `slice/w8-fire` merged with `main` (the
 > merge-tree `07526b70`, its two clashes settled in the copy by `resolve.py`) with the mock painter `VillageMap.FireMock.cs` wired
@@ -90,3 +88,14 @@ case (a flame over charcoal); `moments/fire` on `ArtAwaited`.
 
 No new seam is needed: `FireMarks`, `HearthsAtRisk`, `RepairSiteAt`, `TicksPerDay` and `MomentMark.Fire` are enough. ⚠️ The
 stand-in `DrawTheFire` leaves when this builds.
+
+## 6. As built (A385)
+
+- `main` (fire, D1023) merged into `art` first — clean (the two clashes §4 named were settled on `main`).
+- **`VillageMap.Fire.cs`.** Two hooks in `DrawPaintedBuilding`: before the roof, `FireOnTheBuildingAt(at)` → `DrawTheFireUnderTheRoof` (phase 1's light on the ground; phase 2's char, embers, light, low flames and smoke; burnt's char, snow and trailing smoke — **true = no roof**); after the roof runs, `DrawTheFireOverTheRoof` (phase 1's soot, glow, ridge flames and smoke; scorched's soot laid twice). A roof ablaze is drawn not fallen in (no ruin edges at night). Pure: `FirePhaseOf`, `FireOutAt`, `TrailingSmoke`, `FireSizeOf`, `FireSealPixels`, `TopRightOf`.
+- ⚠️ **Not as §4 planned:** the char, embers and soot are **textured quads drawn in the roof pass**, not pieces laid in the roof cache — a quad a frame is drawing, not deriving; the burnt building's roof cache simply goes unseen and is forgotten. What *is* derived is kept: **the fire sites** (each mark's place, size and rebuild) found again only when the marks, `StandingGeneration` or `BuildingGeneration` change, matched per roof by distance among the handful there are (none most of the year); **the seals** placed again only when `HearthsAtRisk` is a new set (the sim builds a new one each time it is stale).
+- **The sites:** a rebuild's or a repair's site is not drawn while its fire burns (phases 1–2), nor dashed through the canopy; once out it draws as every site does — over the char, **white at night** (A53's purpose, the rebuild rising; not put under the char after all). No door over the char: its walls' break is the doorway.
+- **`VillageMap.cs` `DrawTheFire`:** the seals (with the watercolour on or off); D1021's tile stand-ins only with the watercolour off (the flat map has no roofs to paint on). `FireRisk` / `FireBurnt` stay for `MomentGlyph`.
+- **Paintings:** `textures/buildings/fire/` `char_` / `embers_` / `soot_` `1x1|2x1|2x2|3x2` (128 px a tile), `flame_0..2` (96 × 160), `risk` (64); the face `textures/ui/icons/moments/fire.png` (104, fire-a), off `ArtAwaited`.
+- **Probe** `fire pictures:` (`VillageMap.FireProbe.cs`, chained to `ThePaintedBuildingsHold`): the 16 paintings, the size table, the phases, the trailing smoke, a mark posed on the founding's store (found once, on its own roof only, the roof gone in phase 2, a scorched one's standing), the seals (once an index, the store's and a bare tile's, the clamp, the corner). **Red-checked: 12 mutants, 12 red**, only the fire line ⛔. Not headless (D340): the flames, light, snow and the hidden site are the renders' — `D:\Projects\brushes\w8\fire\fire_8_built.jpg`.
+- **Four checks:** suite skipped — no sim, data or test file differs from `c8a4d8e8` (its suite 2656 / 0 / 5); view build 0 warnings; probe 238 lines, 203 ✅, 0 ⛔, bar 110, `done.`; goldens 466, none moved.

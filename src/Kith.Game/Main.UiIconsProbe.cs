@@ -34,8 +34,7 @@ public partial class Main
 
         // ✅ W8's blight (D1017) came off here at A380: its moment's face painted, and the strip's chip with it.
 
-        // W8's fire (D1021, `fire-and-blight.md §8`): its moment's face, awaited.
-        "moments/fire",
+        // ✅ W8's fire (D1021) came off here at A385: its moment's face painted (`fire-art.md` call 5).
     };
 
     private string TheIconsArePainted()

@@ -7936,7 +7936,8 @@ public partial class VillageMap : Control
 
         foreach (Workplace workplace in world.Workplaces)
         {
-            if (workplace.Construction is not null)
+            // A385: nor a rebuild while the fire still burns on it.
+            if (workplace.Construction is not null && !TheFireHidesTheSite(workplace))
             {
                 (Vector2 centre, float wide, float deep, ushort facing, Color _, Color edge) = SiteShapeOf(world, workplace);
                 sites.Add((FootprintQuad(centre, wide, deep, facing), edge));
@@ -8042,6 +8043,12 @@ public partial class VillageMap : Control
             // buildings with labour buys, and it is the one you can actually see.
             if (workplace.Construction is { } site)
             {
+                // ⭐ A385: a rebuild after a fire is not drawn while the fire burns on it — there is only the fire to see.
+                if (TheFireHidesTheSite(workplace))
+                {
+                    continue;
+                }
+
                 (centre, float wide, float deep, ushort facing, Color colourOfWork, Color edgeOfWork) = SiteShapeOf(world, workplace);
 
                 // Every material plus the work (D213); a demolition drains — one rule, the card's picture asks it too (A262).
@@ -8066,8 +8073,13 @@ public partial class VillageMap : Control
                     DrawLine(outline[edge], outline[(edge + 1) % 4], AtNight(edgeOfWork), 2f);
                 }
 
-                // ⭐ A site takes the door of what it raises (`doors.md §4.1`), drawn in the site's own edge (§12.2).
-                DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                // ⭐ A site takes the door of what it raises (`doors.md §4.1`), drawn in the site's own edge (§12.2) — but not over
+                // a burnt building's char (A385): its walls' own break is its doorway until the walls are raised again.
+                if (!(site.AfterAFire && PaintsBuildings))
+                {
+                    DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                }
+
                 continue;
             }
 
@@ -9156,18 +9168,18 @@ public partial class VillageMap : Control
     internal static readonly Color CarcassFill = new("#5a2a22");
 
     /// <summary>
-    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`), stand-ins until the art lane paints them (§8): a small flame on every hearth at
-    /// risk in a dry spring and summer; a building burning, the day it burns; charred, until raised again; sooted, where a well
-    /// saved it. Walks the risk index and the year's marks only — nothing while there are none.
+    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`) on the heaps' layer, over the canopy: the seal on every hearth at risk in a
+    /// dry spring and summer (A385, `fire-art.md` call 4). The fire itself — burning, burnt, scorched — is painted in the roof
+    /// pass, in each building's own place (`VillageMap.Fire.cs`); with the watercolour off, D1021's tile stand-ins draw it here as
+    /// they always did. Walks the risk index and the year's marks only — nothing while there are none.
     /// </summary>
     private void DrawTheFire()
     {
         SimWorld world = _world!;
-        foreach (GridPos site in world.HearthsAtRisk)
+        DrawTheFireSeals(world.HearthsAtRisk);
+        if (PaintsBuildings)
         {
-            Rect2 r = TileRect(site);
-            Vector2 top = r.Position + (r.Size * new Vector2(0.80f, 0.02f));
-            DrawColoredPolygon(new[] { top, top + (r.Size * new Vector2(0.14f, 0.34f)), top + (r.Size * new Vector2(-0.14f, 0.34f)) }, FireRisk);
+            return;
         }
 
         foreach (FireMark mark in world.FireMarks)

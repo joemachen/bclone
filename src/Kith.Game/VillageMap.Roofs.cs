@@ -226,7 +226,17 @@ public partial class VillageMap
         Vector2 doorAt = door is Door d ? RoofRounded(new Vector2(d.Tile.X, d.Tile.Y)) : at;
         ulong frame = Engine.GetProcessFrames();
         ForgetGoneRoofs(frame);
-        RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, worn == Condition.Ruin, door, doorAt, seed, yard), homeYard);
+
+        // ⭐ A385: a building a fire touched (`fire-art.md`) — its light on the ground, or its char where its roof was. A roof
+        // ablaze stands whole: it is closed as a ruin is, but it has not fallen in, and its edges must not read as one's.
+        FireNow? fire = FireOnTheBuildingAt(at);
+        if (fire is FireNow under && DrawTheFireUnderTheRoof(under, centre, wide, deep, facing))
+        {
+            return true;
+        }
+
+        bool fallenIn = worn == Condition.Ruin && fire is not { Phase: FirePhase.RoofAblaze };
+        RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard), homeYard);
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
         {
@@ -237,6 +247,10 @@ public partial class VillageMap
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
         DrawTheGlow(roof.Yard, held, alpha);
         DrawRoofRuns(held, alpha);
+        if (fire is FireNow over)
+        {
+            DrawTheFireOverTheRoof(over, centre, wide, deep, facing);
+        }
 
         // ⭐ A355: a cemetery's snow, as the land has it — its snowed yard, laid once with the roof, drawn at the snow lying now.
         DrawTheSnowedYard(held, alpha);
@@ -1140,7 +1154,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold();
 
     private string ThePaintedRoofsHold()
     {
