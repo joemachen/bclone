@@ -1,6 +1,6 @@
 # W8's pictures, fire — burning, burnt, scorched, the at-risk mark and the moment's face (A383)
 
-> **Status: ✍️ SPECCED, HIS PICKS TAKEN (A383, 2026-12-02, Joe: *"proceed. ill review in game."* — read as all seven calls as
+> **Status: ✍️ SPECCED, HIS PICKS TAKEN (A383; the two-phase burn A384; 2026-12-02, Joe: *"proceed. ill review in game."* — read as all seven calls as
 > recommended); ⏸️ NOTHING BUILT — the build waits for `slice/w8-fire` (D1021) to merge into `main`** (the brief's rule: the art
 > lane builds on `main`'s names, never on an unmerged slice). Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
 > branch `art`. `fire-and-blight.md §8` is the ask and `§11` the names as built. Mocks: `D:\Projects\brushes\w8\fire\` — sheets
@@ -34,8 +34,18 @@ case (a flame over charcoal); `moments/fire` on `ArtAwaited`.
    ground round it (2.8 tiles; 1.8 put out), faint by day, strong by night, drawn before the roof so walls and yard are lit; a
    glow on the building itself. Moves gently: the smoke rises and drifts (the chimney's puffs, bigger and darker, a 6 s rise), the
    flames sway slowly; **no flicker, no pulse** (§1.2). *(B, smoke and glow without flames, not taken.)*
-   - **1b. The smoke goes on, thinning, for two days after the burning day** — the burning day is 5 s at 1×, so a fire a player
-     looked away from is still seen. View only (the mark's `AtTick`).
+   - **1b. The smoke goes on, thinning, for two days after the fire is out** — so a fire a player looked away from is still
+     seen. View only (the mark's `AtTick`).
+   - ⭐ **1c. Longer, in two phases (A384, Joe after playing the mock: *"the fires should take longer to burn down. and id like
+     to see 2 phases of burning down/being destroyed"*; on the proposal, *"Yes, 1 + 2 days"*).** **Phase 1, 1 day — the roof
+     ablaze**: as call 1 says, the roof standing under its flames. **Phase 2, 2 days — the roof fallen in, its frame burning**:
+     no roof; the char (call 2) with its timbers aglow in patches (`embers_<size>`, the same timbers as the char's), low flames
+     standing among them, the heaviest smoke (two columns), the light lower and redder; flames, glow and light die down through
+     the two days. Then out, the smoke trailing (1b). **On screen 3 days ≈ 16 s at 1× (was one day, 5 s).** ⛔ **Cut short the
+     moment the rebuild is started** (`ConstructionSite.WorkDone > 0 || TotalDelivered > 0`, both public) — a builder never works
+     inside a fire. Measured on `fire-hollowmere`: the first goods reach the rebuild at day 4½, work at day 9½, so the full three
+     days show there. **A fire put out by a well: phase 1 only, one day.** **The sim is unchanged** — the building is closed,
+     emptied and its family taken in at the hour it catches, as D1021 built; only the picture lasts.
 2. **Burnt: A — the roof's charred skeleton** (the ridge beam, its rafters, some burnt through or broken short) on charcoal with
    ash blooms and ember stains, the wall footings round it solid with one break. **No roof at all** — so it can never read as a
    ruin fallen in by age, which keeps its roof and wears a dashed edge (`building-condition.md §6`). Laid over the whole footprint
