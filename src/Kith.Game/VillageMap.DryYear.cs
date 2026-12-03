@@ -355,11 +355,12 @@ public partial class VillageMap
         Vector2 centre = ToScreen(world.FootprintOf(BuildingKind.Well, _hoveredPoint, _ghostFacing).Origin);
         float radius = (world.Config.DroughtWellReachTiles + 0.5f) * _pixelsPerTile;
         int drops = Mathf.Max(28, (int)(Mathf.Tau * radius / (_pixelsPerTile * 0.6f)));
-        float size = Mathf.Max(2.6f, _pixelsPerTile * 0.12f);
+        // Half the drop first built (A375, Joe: "scale the ring's dot size down 50%"), its ink with it.
+        float size = Mathf.Max(1.3f, _pixelsPerTile * 0.06f);
         for (int i = 0; i < drops; i++)
         {
             Vector2 at = centre + (Vector2.Right.Rotated(Mathf.Tau * i / drops) * radius);
-            DrawCircle(at, size + 1.2f, AtNight(ReachDropInk));
+            DrawCircle(at, size + 0.6f, AtNight(ReachDropInk));
             DrawCircle(at, size, AtNight(ReachDrop));
         }
     }

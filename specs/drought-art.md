@@ -99,6 +99,7 @@
   west edge) for the dry crop and the green circle, run on into autumn for the withered tiles; *Hollowmere — Winter, Year 84 ·
   dry-year-hollowmere* (his own) for the warning's banner and the chip a few days in; pick up a well to place in the dry year for the
   ring of drops.
+- **A375 (2026-12-02), Joe from play:** *"i love the well radius outline - can you scale the ring's dot size down 50%?"* — the drop is `max(1.3, 0.06 × ppt)`, its ink `+0.6`; count and circle unchanged.
 
 ## 5. Joe's play
 
