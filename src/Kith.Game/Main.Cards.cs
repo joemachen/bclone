@@ -1643,6 +1643,7 @@ public partial class Main
     {
         Title(card, store.Name, renamable: true);
         Wear(card, world.WearOf(store), world.Config);
+        FireOverWear(card, world.FireLineAt(store.Tile));
         if (store.Kind == StoreKind.Cart)
         {
             // ⭐ Never built, so never established (`the-cards.md §6`, D784): it came with them.
@@ -1740,6 +1741,7 @@ public partial class Main
         else
         {
             Wear(card, world.WearOf(place), world.Config, isACemetery: place.Kind == JobKind.Groundskeeper);
+            FireOverWear(card, world.FireLineAt(place.Tile));
 
             // ⭐ The market's or the post's handcart (`handcart.md §13.5`): the household card's line, one owner over.
             CartLine(card, place.IsACartOwner ? WorksCartSentence(world, place) : null);
@@ -2076,6 +2078,7 @@ public partial class Main
         card.Storage.Visible = false;
         Title(card, $"The {home.Name} household", renamable: true);
         Wear(card, world.WearOf(home), world.Config);
+        FireOverWear(card, FireLineFor(world, home));
         DoorLine(card, world.SayWhereTheDoorIs(world.DoorOf(home)));
         CartLine(card, CartSentence(world, home));
         WaterLine(card, WaterSentence(world, home), dry: home.Water <= 0);
@@ -2752,6 +2755,7 @@ public partial class Main
         WriteLibraryCard(card, library.Name, library.Shelves, records, library.ExtentWidth, library.ExtentHeight, library.Facing.Raw);
         card.Portrait.Paint(_map, library.Position);
         Wear(card, world.WearOf(library), world.Config);
+        FireOverWear(card, world.FireLineAt(library.Tile, isALibrary: true));
         DoorLine(card, world.SayWhereTheDoorIs(world.DoorOf(library)));
         MovingLine(card, world, library.Tile);
 
@@ -3226,6 +3230,28 @@ public partial class Main
             UiLook.Tint(card.Wear, said.Warn ? LightStopped : UiLook.Soft);
         }
     }
+
+    /// <summary>
+    /// ⭐ W8's fire (`fire-and-blight.md §5.2.3`, D1021): burnt down, scorched, at risk in a dry summer, or a family taken in — said
+    /// in the wear line's place, amber, while it is true; the wear comes back when it is mended or the summer ends.
+    /// </summary>
+    private static void FireOverWear(Card card, string? fire)
+    {
+        if (fire is null)
+        {
+            return;
+        }
+
+        card.Wear.Visible = true;
+        card.Wear.Text = fire;
+        UiLook.Tint(card.Wear, LightStopped);
+    }
+
+    /// <summary>The household card's fire line: where a burnt-out family sleeps, or what the fire did or may do to its house.</summary>
+    internal static string? FireLineFor(SimWorld world, Household home) =>
+        world.IsTakenIn(home)
+            ? $"Burnt out of their house — taken in by the {world.HouseKeptBy(home).Name} household until it is raised again."
+            : world.FireSiteOf(home) is GridPos at ? world.FireLineAt(at) : null;
 
     /// <summary>
     /// ⭐ THE DAY IT WAS ESTABLISHED (`the-cards.md §6`, D784, Joe: <i>"every building should have an 'Established: Spring 23,

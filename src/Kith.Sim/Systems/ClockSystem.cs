@@ -54,6 +54,12 @@ public sealed class ClockSystem : ISimSystem
             foragedThisSeason += villager.GathersThisSeason;
         }
 
+        // ⭐ W8's fire (`fire-and-blight.md §5.2`, D1021): asked every tick, nothing until a dry summer's hashed day.
+        if (livingCount > 0)
+        {
+            world.FireAtTheHour();
+        }
+
         if (current.Season == previous.Season)
         {
             return;

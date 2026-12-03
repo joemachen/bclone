@@ -78,6 +78,9 @@ public static class NameHash
     /// <summary>Which of a blighted crop's ripe tiles the rested fields hold, where crop rotation is known (D1017).</summary>
     public const int BlightSpareSalt = 19;
 
+    /// <summary>W8's fire (D1021): which summer day, and which hearth.</summary>
+    public const int FireSalt = 20;
+
     /// <summary>
     /// splitmix64's finaliser folded over the seed, the id, the salt and the attempt in turn —
     /// <c>SplitMix64.Fold</c>, well spread even for adjacent ids.

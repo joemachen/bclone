@@ -1858,6 +1858,15 @@
   "blight_years_between_floor": 8,
   "blight_years_between_spread": 4,
   "blight_rotation_spares_percent": 50,
+  // FIRE (W8 piece 2, build B, specs/fire-and-blight.md 5.2; Joe's twelve calls,
+  // D1016): one fire in each dry year's summer, on a hashed day, at a hashed
+  // building that keeps a fire - never in a village with no builder at work.
+  // A well within drought_well_reach_tiles puts it out (scorched: a repair, nothing
+  // lost); without one it burns down with what is inside, the builders raise it
+  // again first, at its full price, and it leaps once to any building touching
+  // it that has no well near - a one-tile gap is a firebreak. Stone houses do not
+  // burn. Nobody dies of it: a burnt-out family is taken in until it is raised.
+  "fire_in_dry_summers": true,
   "infirmary_outbreak_at": 3,
   // Not before the herbs have been known this many years (Joe's call 13, D987):
   // a hungry village learned both in one winter without it (D986).

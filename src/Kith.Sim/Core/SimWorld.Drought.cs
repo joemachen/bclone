@@ -279,7 +279,7 @@ public sealed partial class SimWorld
                 "A dry year coming",
                 $"{reader.FullName}, who learned to read the year at school, says the summer coming will be dry — the snows are thin "
                 + $"and the springs are low. A field within {CountWord(Config.DroughtWellReachTiles)} tiles of a well will ripen whole; the "
-                + "rest will wither in patches.",
+                + "rest will wither in patches." + FireWarningSentence(),
                 stops: false,
                 LogCategory.Warning,
                 new[] { MomentMark.DryYear });
@@ -299,7 +299,7 @@ public sealed partial class SimWorld
             "A dry year",
             $"The snows were thin and the springs are low — the old ones say this summer in {Name} will be dry. A field "
             + $"within {CountWord(Config.DroughtWellReachTiles)} "
-            + "tiles of a well will ripen whole; the rest will wither in patches.",
+            + "tiles of a well will ripen whole; the rest will wither in patches." + FireWarningSentence(),
             stops: false,
             LogCategory.Warning,
             new[] { MomentMark.DryYear });

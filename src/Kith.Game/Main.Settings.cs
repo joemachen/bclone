@@ -1,5 +1,7 @@
 using Kith.Sim.Config;
+using Kith.Sim.Core;
 using Kith.Sim.Logging;
+using Kith.Sim.World;
 using Godot;
 
 namespace Kith.Game;
@@ -98,8 +100,12 @@ public partial class Main
         new("housing", "shade ground marked for housing", true, "On the map"),
         new("work_ground", "shade ground a workplace has claimed", true, "On the map"),
         new("harvest", "shade ground marked for harvest", true, "On the map"),
+        new(WellCoverageToggle, "show well coverage", false, "On the map"),
         new(AlertSpeedToggle, "go back to my speed after an alert", false, "Alerts"),
     };
+
+    /// <summary>The well-coverage tick's key (D1022): every standing well's reach ringed — off unless the player ticks it.</summary>
+    internal const string WellCoverageToggle = "well_coverage";
 
     /// <summary>The ticks D995 took out of Settings — an older file may still hold them; nothing applies them.</summary>
     internal static readonly string[] RetiredTicks = { "watercolour", "before_after", "trees", "moving_water", "animals", "berries" };
@@ -657,6 +663,71 @@ public partial class Main
     /// again — the probe ends where it started.
     /// </para>
     /// </remarks>
+    /// <summary>
+    /// The probe's <c>well coverage:</c> line (D1022, Joe: <i>"it should be off by default and only the user should toggle it on"</i>):
+    /// the row's default is off, the tick is built off, no ring is drawn while it is off, ticked it rings every standing well, and
+    /// unticked they go — the tick's own <c>Toggled</c>, not the map's switch. A well is posed if the founding has none, and taken away.
+    /// </summary>
+    private string TheWellCoverageIsThePlayersAlone()
+    {
+        var faults = new List<string>();
+        SimWorld world = _loop.World;
+        if (TickRow(WellCoverageToggle).Default)
+        {
+            faults.Add("its row is on by default");
+        }
+
+        if (_viewToggles.Find(t => t.Key == WellCoverageToggle) is not (_, _, CheckBox box, _))
+        {
+            return "[widths] well coverage: ⛔ no tick in Settings";
+        }
+
+        bool was = box.ButtonPressed;
+        if (was)
+        {
+            faults.Add("the tick was built on");
+        }
+
+        Well? posed = null;
+        if (!world.Wells.Any(w => !w.Closed))
+        {
+            posed = new Well { Position = Point.CentreOf(world.Map.FoundingSite), Name = "the probe's well", Kind = BuildingKind.Well };
+            world.Wells.Add(posed);
+        }
+
+        int standing = world.Wells.Count(w => !w.Closed);
+        try
+        {
+            box.ButtonPressed = false;
+            int off = _map.WellRings().Count;
+            box.ButtonPressed = true;
+            int on = _map.WellRings().Count;
+            box.ButtonPressed = false;
+            int offAgain = _map.WellRings().Count;
+            if (off != 0 || offAgain != 0)
+            {
+                faults.Add($"{off} rings off, {offAgain} off again");
+            }
+
+            if (on != standing)
+            {
+                faults.Add($"{on} rings ticked for {standing} standing wells");
+            }
+        }
+        finally
+        {
+            box.ButtonPressed = was;
+            if (posed is not null)
+            {
+                world.Wells.Remove(posed);
+            }
+        }
+
+        return faults.Count == 0
+            ? $"[widths] well coverage: ✅ off by default and built off; no ring while off, {standing} ticked (every standing well), none unticked"
+            : $"[widths] well coverage: ⛔ {string.Join("; ", faults)}";
+    }
+
     private string TheSettingsComeBackAsTheyWent()
     {
         var faults = new List<string>();

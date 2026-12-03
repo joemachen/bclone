@@ -2118,11 +2118,17 @@ public partial class VillageMap : Control
     /// rounded to the tile, so a pile placed off a tile's centre opened its card and then said <i>"There is nothing there to
     /// pull down"</i> over most of its own drawing (Joe, 2026-11-16). The fallback can only add a hit (D331's anchor).
     /// </summary>
+    /// <remarks>
+    /// ⭐ <b>And between two drawings, the nearer</b> (D1022, Joe: <i>"it chose the smithy when i clicked on the well"</i>): a
+    /// click on no drawing that rounds to a building's tile goes to the building drawn nearest it — the gap between a turned
+    /// smithy and the well beside it rounded to the smithy's tile. Bare ground is still bare ground.
+    /// </remarks>
     private GridPos TileUnderTheCursor(Vector2 screen)
     {
         Vector2 tile = ToTile(screen);
-        return _world!.WhatStandsUnder(PointUnderTheCursor(screen))
-            ?? new GridPos(Mathf.RoundToInt(tile.X), Mathf.RoundToInt(tile.Y));
+        Point at = PointUnderTheCursor(screen);
+        var rounded = new GridPos(Mathf.RoundToInt(tile.X), Mathf.RoundToInt(tile.Y));
+        return _world!.WhatStandsUnder(at) ?? _world.WhatStandsNearest(at, rounded) ?? rounded;
     }
 
     private void PlaceOrPullDown(Vector2 at)
@@ -8454,6 +8460,59 @@ public partial class VillageMap : Control
         QueueRedraw();
     }
 
+    /// <inheritdoc cref="GridShown"/>
+    public bool WellCoverageShown => _showWellCoverage;
+
+    /// <summary>Off until the player ticks it (D1022) — never switched on by the game, a dry year included.</summary>
+    private bool _showWellCoverage;
+
+    /// <summary>Show or hide every standing well's reach (D1022).</summary>
+    public void ShowWellCoverage(bool on)
+    {
+        _showWellCoverage = on;
+        QueueRedraw();
+    }
+
+    /// <summary>
+    /// ⭐ The rings the well-coverage tick draws (D1022): one at every standing well, its reach drought's
+    /// (<c>drought_well_reach_tiles</c>, the same 6 tiles a fire asks about) — <b>and none while the tick is off</b>, in a dry
+    /// year as in any other. A list, so the probe counts what the drawing draws.
+    /// </summary>
+    internal List<(Vector2 Centre, float Radius)> WellRings()
+    {
+        var rings = new List<(Vector2 Centre, float Radius)>();
+        if (!_showWellCoverage || _world is null)
+        {
+            return rings;
+        }
+
+        float reach = _world.Config.DroughtWellReachTiles;
+        foreach (Well well in _world.Wells)
+        {
+            if (!well.Closed)
+            {
+                Rect2 at = TileRect(well.Tile);
+                rings.Add((at.GetCenter(), at.Size.X * (reach + 0.5f)));
+            }
+        }
+
+        return rings;
+    }
+
+    private void DrawWellCoverage()
+    {
+        foreach ((Vector2 centre, float radius) in WellRings())
+        {
+            DrawArc(centre, radius, 0f, Mathf.Tau, 48, WateredRing, 2f);
+        }
+    }
+
+    /// <summary>
+    /// The well-coverage ring's stand-in colour (D1011's green, kept by D1022 when the art lane's A373 took the dry year's own ring
+    /// away): the art lane's to paint — its drops (<c>DrawTheWellsReach</c>, shown only while a well is placed) are one way.
+    /// </summary>
+    internal static readonly Color WateredRing = new("#4f7a3a", 0.85f);
+
     /// <summary>
     /// The probe's <c>fences:</c> line (D712): with every shading switched off, every fence and palisade line the trace holds is
     /// still drawn — the same count as with every shading on, and more than none — and the player's switches are left as they were.
@@ -9059,6 +9118,8 @@ public partial class VillageMap : Control
         }
 
         DrawCarcasses();
+        DrawWellCoverage();
+        DrawTheFire();
 
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
@@ -9093,6 +9154,61 @@ public partial class VillageMap : Control
 
     /// <summary>The carcass's stand-in colour — old blood, not a good's colour (D1004).</summary>
     internal static readonly Color CarcassFill = new("#5a2a22");
+
+    /// <summary>
+    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`), stand-ins until the art lane paints them (§8): a small flame on every hearth at
+    /// risk in a dry spring and summer; a building burning, the day it burns; charred, until raised again; sooted, where a well
+    /// saved it. Walks the risk index and the year's marks only — nothing while there are none.
+    /// </summary>
+    private void DrawTheFire()
+    {
+        SimWorld world = _world!;
+        foreach (GridPos site in world.HearthsAtRisk)
+        {
+            Rect2 r = TileRect(site);
+            Vector2 top = r.Position + (r.Size * new Vector2(0.80f, 0.02f));
+            DrawColoredPolygon(new[] { top, top + (r.Size * new Vector2(0.14f, 0.34f)), top + (r.Size * new Vector2(-0.14f, 0.34f)) }, FireRisk);
+        }
+
+        foreach (FireMark mark in world.FireMarks)
+        {
+            if (world.RepairSiteAt(mark.Site) is not Workplace site)
+            {
+                continue;
+            }
+
+            bool burning = world.Tick < mark.AtTick + (ulong)world.Config.TicksPerDay;
+            foreach (GridPos tile in site.Footprint.CoveredTiles())
+            {
+                Rect2 r = TileRect(tile);
+                if (burning)
+                {
+                    DrawRect(r, FireBurning);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.30f, 0.90f)), r.Position + (r.Size * new Vector2(0.38f, 0.20f)), FireRisk, 2f);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.66f, 0.90f)), r.Position + (r.Size * new Vector2(0.60f, 0.32f)), FireRisk, 2f);
+                }
+                else if (mark.Scorched)
+                {
+                    DrawRect(r, FireScorched);
+                }
+                else
+                {
+                    DrawRect(r, FireBurnt);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.15f, 0.25f)), r.Position + (r.Size * new Vector2(0.85f, 0.75f)), BlightedCrop, 2f);
+                    DrawLine(r.Position + (r.Size * new Vector2(0.15f, 0.75f)), r.Position + (r.Size * new Vector2(0.85f, 0.25f)), BlightedCrop, 2f);
+                }
+            }
+        }
+    }
+
+    /// <summary>W8's fire stand-in colours (D1021): the flame, a building burning, a burnt one's charcoal, a scorched one's soot.</summary>
+    internal static readonly Color FireRisk = new("#e8742a");
+
+    internal static readonly Color FireBurning = new(0.86f, 0.36f, 0.12f, 0.75f);
+
+    internal static readonly Color FireBurnt = new("#2a2420");
+
+    internal static readonly Color FireScorched = new(0.12f, 0.10f, 0.09f, 0.45f);
 
     /// <summary>
     /// W8's blight colours (D1017), kept for <see cref="MomentGlyph"/>'s face, drawn only if `moments/blight.png` is missing:

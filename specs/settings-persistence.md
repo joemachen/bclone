@@ -64,7 +64,7 @@ by an exception to this line.
 | View | *The village* panel's order (D609; its column titles since D616): `name` (first name; the default) / `age` (oldest first) / `trade` (children last) | `roster_sort` |
 | View | Professions' order (D896): `type` (A→Z) / `assigned` / `max` (most first); absent until a heading is clicked — the data's own order | `professions_sort` |
 | View | *Buildings*' order (D900): `name` (the default) / `kind` / `condition` (worst first) | `buildings_sort` |
-| View | the *Paths* overlay and every *On the map* tick (grid, snap, the two markers, the land's height, the night, the three shaded grounds — the watercolour, before/after, trees, moving water, animals and berries went at D995, §12) | `toggles.<id>` |
+| View | the *Paths* overlay and every *On the map* tick (grid, snap, the two markers, the land's height, the night, the three shaded grounds, well coverage (D1022; default **off**) — the watercolour, before/after, trees, moving water, animals and berries went at D995, §12) | `toggles.<id>` |
 | View | *Alerts*: go back to my speed after an alert (D578; default **off** — every alert leaves the village at 1×) | `toggles.alert_speed_back` |
 | Windows | each window's Settings tick (*shown*; its word on the windows' column since D876, `hud.md §9.3`) and whether it is rolled up (*open*) | `windows.<title>.shown/open` |
 | Windows | where the player **dragged** it | `windows.<title>.side/x/y` |

@@ -300,11 +300,28 @@ public readonly record struct Footprint
     /// </remarks>
     public bool Covers(Point at)
     {
-        Point local = (at - Origin).RotatedBy(-Facing);
+        Point local = Local(at);
 
         return Abs(local.X) <= Fixed.FromRatio(Width, 2)
             && Abs(local.Y) <= Fixed.FromRatio(Height, 2);
     }
+
+    /// <summary>
+    /// ⭐ How far a point lies outside the rectangle, squared, in tiles² — zero on or inside it (D1022). For the mouse only:
+    /// which building a click on <i>no</i> building's drawing was nearest, never a question about ground.
+    /// </summary>
+    /// <remarks>Squared, because <see cref="Fixed"/> has no square root worth paying for a comparison.</remarks>
+    public Fixed GapSquared(Point at)
+    {
+        Point local = Local(at);
+        Fixed dx = Max(Abs(local.X) - Fixed.FromRatio(Width, 2), Fixed.Zero);
+        Fixed dy = Max(Abs(local.Y) - Fixed.FromRatio(Height, 2), Fixed.Zero);
+
+        return (dx * dx) + (dy * dy);
+    }
+
+    /// <summary>A point in the rectangle's own frame, its centre at zero — <b>the one copy of the rotation</b> both tests share.</summary>
+    private Point Local(Point at) => (at - Origin).RotatedBy(-Facing);
 
     /// <summary>The centre test on its own — <b>the arithmetic both callers share</b>.</summary>
     /// <remarks>
@@ -374,4 +391,6 @@ public readonly record struct Footprint
     private static Fixed Dot(Point left, Point right) => (left.X * right.X) + (left.Y * right.Y);
 
     private static Fixed Abs(Fixed value) => value < Fixed.Zero ? -value : value;
+
+    private static Fixed Max(Fixed a, Fixed b) => a > b ? a : b;
 }
