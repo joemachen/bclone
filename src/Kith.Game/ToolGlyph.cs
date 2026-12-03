@@ -45,6 +45,9 @@ public enum ToolMark
     /// <summary>Destroy what stands, goods and all (D494).</summary>
     Destroy,
 
+    /// <summary>Take a laid road up again (W9, S7) — appended, so no mark before it is renumbered.</summary>
+    TakeUpRoad,
+
     /// <summary>Put down whatever is in hand.</summary>
     Cancel,
 }
@@ -145,6 +148,17 @@ public sealed partial class ToolGlyph : Control
                         new Vector2(s * 0.78f, s * 0.86f),
                         new Vector2(s * 0.54f, s * 0.86f),
                     }, Undo);
+                break;
+
+            // ⭐ A road coming up (W9): a run of stones, the last lifted off it.
+            case ToolMark.TakeUpRoad:
+                for (int i = 0; i < 3; i++)
+                {
+                    DrawRect(new Rect2(s * (0.08f + (i * 0.22f)), s * 0.62f, s * 0.18f, s * 0.18f), Undo);
+                }
+
+                DrawRect(new Rect2(s * 0.74f, s * 0.24f, s * 0.18f, s * 0.18f), Undo, filled: false, width: 1.3f);
+                DrawLine(new Vector2(s * 0.83f, s * 0.58f), new Vector2(s * 0.83f, s * 0.46f), Undo, 1.3f);
                 break;
 
             // A building lifted and set down to the right.

@@ -316,6 +316,37 @@ public sealed record SimConfig
     [JsonPropertyName("path_packed_tile_cost")]
     public int PathPackedTileCost { get; init; } = 8;
 
+    /// <summary>Cost of crossing a tile laid with gravel (W9, `paving.md §4.2`) — cheaper than packed earth, and it never fades.</summary>
+    [JsonPropertyName("path_gravel_tile_cost")]
+    public int PathGravelTileCost { get; init; } = 7;
+
+    /// <summary>Cost of crossing a cobbled tile (W9) — the cheapest ground in the valley, and §2.6's cap on the discount.</summary>
+    [JsonPropertyName("path_cobble_tile_cost")]
+    public int PathCobbleTileCost { get; init; } = 6;
+
+    /// <summary>Stone one tile of gravel road costs (W9) — hauled to its site like any building's.</summary>
+    [JsonPropertyName("gravel_road_stone_per_tile")]
+    public int GravelRoadStonePerTile { get; init; } = 2;
+
+    /// <summary>Builders' work one tile of gravel road owes (W9).</summary>
+    [JsonPropertyName("gravel_road_work_ticks_per_tile")]
+    public int GravelRoadWorkTicksPerTile { get; init; } = 4;
+
+    /// <summary>Stone one tile of cobbled road costs (W9).</summary>
+    [JsonPropertyName("cobbled_road_stone_per_tile")]
+    public int CobbledRoadStonePerTile { get; init; } = 5;
+
+    /// <summary>Builders' work one tile of cobbled road owes (W9).</summary>
+    [JsonPropertyName("cobbled_road_work_ticks_per_tile")]
+    public int CobbledRoadWorkTicksPerTile { get; init; } = 8;
+
+    /// <summary>
+    /// The most staked tiles one builders' site takes (W9, `paving.md §4.4`): a long road is laid as a run of sites along it,
+    /// each standing in its stretch, so its builders and its heap of stone are where the work is.
+    /// </summary>
+    [JsonPropertyName("paving_tiles_per_site")]
+    public int PavingTilesPerSite { get; init; } = 8;
+
     /// <summary>
     /// Food a household stores <b>per member</b> before it stops foraging and rests.
     /// </summary>
@@ -5502,6 +5533,27 @@ public sealed record SimConfig
             EnclosesPasture = true,
         },
 
+        // ⭐ THE ROADS (W9, `specs/paving.md`): a tile of stone over a worn path, staked out with the paving brush, never placed —
+        // priced per tile as a bridge is. Gravel once a quarry stands; cobbles while a master builder lives (Joe, A336).
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.GravelRoad,
+            Name = "gravel road",
+            Description = "Gravel laid over a worn path, so the village walks it quicker and it never grows back.",
+            Materials = new[] { new MaterialCost(World.Goods.Stone, GravelRoadStonePerTile) },
+            WorkTicks = GravelRoadWorkTicksPerTile,
+            Paves = World.PathWear.Gravel,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.CobbledRoad,
+            Name = "cobbled road",
+            Description = "Cobbles set over a worn path, the quickest ground in the valley to walk.",
+            Materials = new[] { new MaterialCost(World.Goods.Stone, CobbledRoadStonePerTile) },
+            WorkTicks = CobbledRoadWorkTicksPerTile,
+            Paves = World.PathWear.Cobble,
+        },
+
         // ⭐ THE HOUSE LADDER (D206; `specs/house-tiers.md`, D716–D719): two more dwelling rows on the cabin's 2×1 ground.
         // Three rows, one mechanism — a household's `HomeKind` says which it lives in, `SimWorld.HomeRowOf` reads it.
         new BuildingRow
@@ -5649,6 +5701,7 @@ public sealed record SimConfig
             BuildingKind id = (BuildingKind)rows[i].Id;
             bool burns = id is not (BuildingKind.Cottage or BuildingKind.Manor or BuildingKind.Well or BuildingKind.Bridge
                 or BuildingKind.StoneBridge or BuildingKind.Quarry or BuildingKind.Mine or BuildingKind.PastureFence
+                or BuildingKind.GravelRoad or BuildingKind.CobbledRoad
                 or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
                 or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile);
             bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
@@ -6892,6 +6945,19 @@ public sealed record SimConfig
         {
             throw new SimConfigException(
                 $"path costs must run 1 <= path_packed_tile_cost <= path_worn_tile_cost <= {World.TravelCostField.BaseTileCost} (got worn {PathWornTileCost}, packed {PathPackedTileCost}).");
+        }
+
+        // ⭐ W9: stone is cheaper than earth, cobble cheapest — and never below one, or Dial's ring cannot hold it.
+        if (PathCobbleTileCost < 1 || PathGravelTileCost < PathCobbleTileCost || PathPackedTileCost < PathGravelTileCost)
+        {
+            throw new SimConfigException(
+                "paved costs must run 1 <= path_cobble_tile_cost <= path_gravel_tile_cost <= path_packed_tile_cost "
+                + $"(got gravel {PathGravelTileCost}, cobble {PathCobbleTileCost}, packed {PathPackedTileCost}).");
+        }
+
+        if (PavingTilesPerSite < 1)
+        {
+            throw new SimConfigException($"paving_tiles_per_site must be at least one (got {PavingTilesPerSite}).");
         }
 
         if (StockpileTarget <= 0)
@@ -8489,7 +8555,7 @@ public sealed record SimConfig
 
             // ⭐ AND SPANNING WATER IS A SEVENTH (D546) — the bridge, refused the same way, a fourth time.
             if (row.Stores is null && !anybodyWorksThere && row.HouseCapacity <= 0
-                && row.Shelves <= 0 && !row.Civic && !row.DrawsWater && !row.SpansWater && !row.EnclosesPasture)
+                && row.Shelves <= 0 && !row.Civic && !row.DrawsWater && !row.SpansWater && !row.EnclosesPasture && row.Paves == 0)
             {
                 throw new SimConfigException(
                     $"buildings[{i}] (id {row.Id}, {row.Name}) stores nothing, employs nobody, "

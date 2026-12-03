@@ -47,7 +47,7 @@ public sealed partial class SimWorld
     /// </remarks>
     internal static bool HasADoor(BuildingKind kind) =>
         kind is not (BuildingKind.Well or BuildingKind.Pile or BuildingKind.Bridge or BuildingKind.StoneBridge or BuildingKind.PastureFence
-            or BuildingKind.Farmhouse or BuildingKind.Barn);
+            or BuildingKind.Farmhouse or BuildingKind.Barn or BuildingKind.GravelRoad or BuildingKind.CobbledRoad);
 
     /// <summary>
     /// A workplace's door — or a site's, which is the door of the building it raises (§4.1). Null for a building, or a
@@ -230,7 +230,7 @@ public sealed partial class SimWorld
         {
             // A repair's site stands on the building it mends, whose door is listed already, and so does a house's rebuild
             // (D721); a bridge's has none.
-            if (!IsABridgeSite(Workplaces[i]) && !StandsOnABuilding(Workplaces[i]))
+            if (!IsABridgeSite(Workplaces[i]) && !StandsOnABuilding(Workplaces[i]) && !IsAPavingSite(Workplaces[i]))
             {
                 // A site is named for what it raises ("granary 2", not "granary 2 (building)").
                 Add(Workplaces[i].Footprint, DoorOf(Workplaces[i]), Workplaces[i].Construction?.Name ?? Workplaces[i].Name);

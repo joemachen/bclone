@@ -47,6 +47,8 @@ public sealed class PathWear
         _minY = map.MinY;
         _wear = new ushort[_width * _height];
         _priceClass = new byte[_width * _height];
+        _paved = new byte[_width * _height];
+        _staked = new byte[_width * _height];
     }
 
     /// <summary>Every tile's wear, in map order — the state, hashed and drawn.</summary>
@@ -184,14 +186,235 @@ public sealed class PathWear
         TroddenTiles = trodden;
         PathTiles = paths;
         Generation++;
-        if (reprice && _routesDirty)
+
+        // ⭐ PAVING REACHES THE ROUTES AT THE NEXT SEASON'S TURN, WHATEVER THE SEASON (W9, `paving.md §4.3`): a laid road is a
+        // deliberate act, a few a year, so it is not held to spring as wear is — and the same hand-over carries wear's classes.
+        if ((reprice || _pavingDirty) && (_routesDirty || _pavingDirty))
         {
             RoutesGeneration++;
             _routesDirty = false;
+            _pavingDirty = false;
         }
 
         return trodden;
     }
+
+    // ---------------------------------------------------------------
+    //  Paving (W9, `specs/paving.md`) — the player's half of §2.6
+    // ---------------------------------------------------------------
+    //
+    // ⭐ TWO LAYERS BESIDE THE WEAR, NOT A FOURTH AND FIFTH WEAR CLASS (`paving.md §4.1`, S1). Wear keeps counting under the
+    // stone and fades as it always did (S6): the stone stops the PATH going, never the measuring — which is what lets the
+    // view age a road nobody walks. So a tile carries two facts, how trodden it is and what was laid on it, and the price
+    // reads both (`TravelCostField.WearCostToEnter`: the stone first). Both layers are state: hashed, saved.
+
+    /// <summary>What is laid on each tile: 0 nothing, <see cref="Gravel"/>, <see cref="Cobble"/>. State, hashed and saved.</summary>
+    private readonly byte[] _paved;
+
+    /// <summary>
+    /// What the player has staked out on each tile and not yet had laid: 0 nothing, else the grade wanted (1 gravel, 2 cobble),
+    /// with <see cref="Claimed"/> set once a builders' site has taken the tile. State, hashed and saved.
+    /// </summary>
+    private readonly byte[] _staked;
+
+    /// <summary>The first grade of stone: gravel, the quarry's chippings.</summary>
+    public const byte Gravel = 1;
+
+    /// <summary>The second: cobbles, laid by a village with a master builder.</summary>
+    public const byte Cobble = 2;
+
+    /// <summary>The bit on a staked tile that says a builders' site has taken it.</summary>
+    private const byte Claimed = 0x80;
+
+    private bool _pavingDirty;
+
+    /// <summary>How many tiles are paved. Derived — kept where a tile is laid or lifted — never hashed.</summary>
+    public int PavedTiles { get; private set; }
+
+    /// <summary>How many tiles are staked out and not laid. Derived, never hashed.</summary>
+    public int StakedTiles { get; private set; }
+
+    /// <summary>How many staked tiles no site has taken yet — the day's grouping looks only when this is not 0. Derived.</summary>
+    public int UnclaimedStakes { get; private set; }
+
+    /// <summary>Moves whenever a stake is put down or taken up — for the view's marks, never hashed.</summary>
+    public int StakesGeneration { get; private set; }
+
+    /// <summary>What is laid on a tile — 0 off the map or on bare ground.</summary>
+    public byte PavedAt(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        return index < 0 ? (byte)0 : _paved[index];
+    }
+
+    /// <summary>What is laid on a tile, by map-order index — the view's read (S1).</summary>
+    public byte PavedGradeAt(int index) => _paved[index];
+
+    /// <summary>The grade staked out on a tile and not laid, or 0.</summary>
+    public byte StakedAt(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        return index < 0 ? (byte)0 : (byte)(_staked[index] & ~Claimed);
+    }
+
+    /// <summary>The grade staked on a tile, by map-order index — the view's read (S2).</summary>
+    public byte StakedGradeAt(int index) => (byte)(_staked[index] & ~Claimed);
+
+    /// <summary>Whether a builders' site has taken this staked tile.</summary>
+    public bool StakeIsClaimed(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        return index >= 0 && (_staked[index] & Claimed) != 0;
+    }
+
+    /// <summary>
+    /// Lay <paramref name="grade"/> on a tile: the stake on it is taken up, the routes are owed a hand-over at the next season's
+    /// turn (or when the stretch's site is finished — <see cref="HandPavingToTheRoutes"/>), and the view's trails redraw.
+    /// </summary>
+    public void Pave(GridPos tile, byte grade)
+    {
+        int index = IndexOf(tile);
+        if (index < 0 || grade is not (Gravel or Cobble))
+        {
+            throw new ArgumentOutOfRangeException(nameof(tile), $"Cannot pave {tile} with grade {grade}.");
+        }
+
+        Unstake(index);
+        if (_paved[index] == grade)
+        {
+            return;
+        }
+
+        if (_paved[index] == 0)
+        {
+            PavedTiles++;
+        }
+
+        _paved[index] = grade;
+        _pavingDirty = true;
+        Generation++;
+    }
+
+    /// <summary>Take the stone up off a tile; it is a worn track again, its own wear deciding which (S7, S8).</summary>
+    public void Unpave(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        if (index < 0 || _paved[index] == 0)
+        {
+            return;
+        }
+
+        _paved[index] = 0;
+        PavedTiles--;
+        _pavingDirty = true;
+        Generation++;
+    }
+
+    /// <summary>Stake <paramref name="grade"/> out on a tile, unclaimed — the player's brush (`paving.md §4.4`).</summary>
+    public void Stake(GridPos tile, byte grade)
+    {
+        int index = IndexOf(tile);
+        if (index < 0 || grade is not (Gravel or Cobble))
+        {
+            throw new ArgumentOutOfRangeException(nameof(tile), $"Cannot stake {tile} with grade {grade}.");
+        }
+
+        if (_staked[index] == grade)
+        {
+            return;
+        }
+
+        Unstake(index);
+        _staked[index] = grade;
+        StakedTiles++;
+        UnclaimedStakes++;
+        StakesGeneration++;
+    }
+
+    /// <summary>Take a stake up, claimed or not.</summary>
+    public void Unstake(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        if (index >= 0)
+        {
+            Unstake(index);
+        }
+    }
+
+    private void Unstake(int index)
+    {
+        if (_staked[index] == 0)
+        {
+            return;
+        }
+
+        if ((_staked[index] & Claimed) == 0)
+        {
+            UnclaimedStakes--;
+        }
+
+        _staked[index] = 0;
+        StakedTiles--;
+        StakesGeneration++;
+    }
+
+    /// <summary>A builders' site takes a staked tile.</summary>
+    public void ClaimStake(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        if (index < 0 || _staked[index] == 0 || (_staked[index] & Claimed) != 0)
+        {
+            throw new InvalidOperationException($"{tile} is not an unclaimed stake.");
+        }
+
+        _staked[index] |= Claimed;
+        UnclaimedStakes--;
+        StakesGeneration++;
+    }
+
+    /// <summary>
+    /// ⭐ Hand the laid stone to the routes now, rather than at the season's turn — when a stretch's site is finished, so a
+    /// road opens the day it is done. Nothing if nothing was laid or lifted since the last hand-over.
+    /// </summary>
+    public void HandPavingToTheRoutes()
+    {
+        if (!_pavingDirty)
+        {
+            return;
+        }
+
+        RoutesGeneration++;
+        _routesDirty = false;
+        _pavingDirty = false;
+    }
+
+    /// <summary>The first unclaimed stake at or after <paramref name="from"/> in map order, or −1 — the day's grouping walks this.</summary>
+    internal int NextUnclaimedStake(int from)
+    {
+        if (UnclaimedStakes == 0)
+        {
+            return -1;
+        }
+
+        for (int i = Math.Max(0, from); i < _staked.Length; i++)
+        {
+            if (_staked[i] != 0 && (_staked[i] & Claimed) == 0)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>A stake as it is stored — the grade and the claim bit — for the hash.</summary>
+    internal byte StakeRawAt(int index) => _staked[index];
+
+    /// <summary>Whether a map-order index is an unclaimed stake of <paramref name="grade"/>.</summary>
+    internal bool IsUnclaimedStakeOf(int index, byte grade) => _staked[index] == grade;
+
+    /// <summary>A map-order index, or −1 off the map.</summary>
+    internal int IndexOfTile(GridPos tile) => IndexOf(tile);
 
     /// <summary>A tile's class as of the last sweep — 0 grass, 1 worn, 2 packed — by map-order index. The ONE answer the routes price and the view draws (D362).</summary>
     public byte PriceClassAt(int index) => _priceClass[index];
@@ -288,7 +511,14 @@ public sealed class PathWear
     // config's and are set again by `SimWorld` exactly as at a founding. `Generation` starts fresh — it
     // only answers "has this changed since I looked?" and nothing has looked yet.
 
-    internal JsonObject ToSave() => new()
+    internal JsonObject ToSave()
+    {
+        JsonObject paths = Wear();
+        WritePavingInto(paths);
+        return paths;
+    }
+
+    private JsonObject Wear() => new()
     {
         ["wear"] = SaveWriter.UShorts(_wear),
         ["price_class"] = SaveWriter.Bytes(_priceClass),
@@ -298,6 +528,22 @@ public sealed class PathWear
         ["routes_dirty"] = _routesDirty,
     };
 
+    /// <summary>
+    /// ⭐ Paving's keys, written only once anything has been staked or laid (W9) — so a village that never paved saves as it
+    /// did, and an old save loads with no stone and no stakes.
+    /// </summary>
+    internal void WritePavingInto(JsonObject paths)
+    {
+        if (PavedTiles == 0 && StakedTiles == 0 && !_pavingDirty)
+        {
+            return;
+        }
+
+        paths["paved"] = SaveWriter.Bytes(_paved);
+        paths["staked"] = SaveWriter.Bytes(_staked);
+        paths["paving_dirty"] = _pavingDirty;
+    }
+
     internal void ReadSave(SaveReader save)
     {
         save.UShortsInto("wear", _wear);
@@ -306,5 +552,22 @@ public sealed class PathWear
         PathTiles = save.Int("path_tiles");
         RoutesGeneration = save.Int("routes_generation");
         _routesDirty = save.Bool("routes_dirty");
+        if (!save.HasValue("paved"))
+        {
+            return;
+        }
+
+        save.BytesInto("paved", _paved);
+        save.BytesInto("staked", _staked);
+        _pavingDirty = save.Bool("paving_dirty");
+        PavedTiles = 0;
+        StakedTiles = 0;
+        UnclaimedStakes = 0;
+        for (int i = 0; i < _paved.Length; i++)
+        {
+            PavedTiles += _paved[i] != 0 ? 1 : 0;
+            StakedTiles += _staked[i] != 0 ? 1 : 0;
+            UnclaimedStakes += _staked[i] != 0 && (_staked[i] & Claimed) == 0 ? 1 : 0;
+        }
     }
 }

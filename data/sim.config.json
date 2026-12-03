@@ -323,6 +323,23 @@
   "path_shortcut_grass_allowance": 0,
   "path_wear_ceiling": 130,
 
+  // W9, PAVING (specs/paving.md, D1026). Every number here was ASSUMED
+  // OVERNIGHT and is Joe's to overrule. A laid tile costs what it is made of
+  // to cross, under packed earth's 8 and never fading: gravel 7, cobble 6.
+  // The cap 2.6 asks for, as for packed: a cobbled detour may be at most
+  // 10/6 = 1.67x the straight walk over grass before it is slower, so a road
+  // cannot lock a bad route for long. Must hold 1 <= cobble <= gravel <=
+  // packed. Priced per tile and staked over a worn path only; the stakes are
+  // gathered once a day into stretches of up to paving_tiles_per_site, each a
+  // builders' site its stone is hauled to.
+  "path_gravel_tile_cost": 7,
+  "path_cobble_tile_cost": 6,
+  "gravel_road_stone_per_tile": 2,
+  "gravel_road_work_ticks_per_tile": 4,
+  "cobbled_road_stone_per_tile": 5,
+  "cobbled_road_work_ticks_per_tile": 8,
+  "paving_tiles_per_site": 8,
+
   // Also DERIVED: enough to carry one member through a foraging-less
   // winter, plus the margin that absorbs a worker dying part-way
   // through one. Per member, not per household.

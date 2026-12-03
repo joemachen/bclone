@@ -391,6 +391,14 @@ public sealed record BuildingRow
     public bool EnclosesPasture { get; init; }
 
     /// <summary>
+    /// A road (W9, `specs/paving.md`): the grade of stone it lays over a worn path — 1 gravel, 2 cobble — or 0 for every other
+    /// building. Staked out with the paving brush, never placed, and <b>priced per tile</b>: <see cref="Materials"/> and
+    /// <see cref="WorkTicks"/> are for one, as a bridge's are.
+    /// </summary>
+    [JsonPropertyName("paves")]
+    public int Paves { get; init; }
+
+    /// <summary>
     /// For a bridge, what a step onto its deck costs in the shared cost field — grass is 10, a packed
     /// path 8 (`desire-paths.md §3`). Between 1 and 10, or Dial's bucket queue refuses it.
     /// </summary>

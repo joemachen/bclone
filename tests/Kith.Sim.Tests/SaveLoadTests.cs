@@ -360,6 +360,8 @@ public sealed class SaveLoadTests : IDisposable
         }),
         (typeof(SimWorld), Kept.Cache, new[]
         {
+            // W9: whether a master builder lives, asked of the people at most once a tick — derived, never a fact.
+            "_masterBuilderAskedAt", "_masterBuilderThen",
             "_terrainGeneration", "BuildingGeneration", "StandingGeneration", "_standing", "_standingOwner",
             "_standingFootprints", "_standingBuiltAt", "_freeGroundToday", "_freeGroundTodayGeneration",
             "_freeGroundTodayWalls", "_freeGroundTodayPieces",
@@ -460,6 +462,7 @@ public sealed class SaveLoadTests : IDisposable
         {
             "Kind", "Name", "ForHouseholdId", "MovingFrom", "Facing", "Demolishing", "Recipe", "_delivered", "WorkDone",
             "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
+            "PavesTiles", // a stretch of road's tiles, in the order they are laid (W9)
         }),
         (typeof(BuildingRecipe), Kept.Saved, new[] { "_materials", "WorkTicks" }),
         (typeof(GeneratedMap), Kept.Saved, new[]
@@ -488,16 +491,22 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(PathWear), Kept.Saved, new[]
         {
             "_wear", "_priceClass", "TroddenTiles", "PathTiles", "RoutesGeneration", "_routesDirty",
+            // W9 (`paving.md §4.1`): what is laid and what is staked, and whether the routes have been told of the last change.
+            "_paved", "_staked", "_pavingDirty",
         }),
         (typeof(PathWear), Kept.Rebuilt, new[]
         {
             "_width", "_height", "_minX", "_minY", "_ceiling", "_wornAt", "_packedAt", "_holdsFor",
         }),
         (typeof(PathWear), Kept.Cache, new[] { "Generation" }),
+
+        // W9: counted again from the saved layers on load — derived, kept where a tile is laid or staked, never saved.
+        (typeof(PathWear), Kept.Rebuilt, new[] { "PavedTiles", "StakedTiles", "UnclaimedStakes" }),
+        (typeof(PathWear), Kept.Cache, new[] { "StakesGeneration" }),
         (typeof(TravelCostField), Kept.Saved, new[] { "_anythingWorn", "_entryCost" }),
         (typeof(TravelCostField), Kept.Rebuilt, new[]
         {
-            "_ticksPerBaseTile", "_wornCost", "_packedCost",
+            "_ticksPerBaseTile", "_wornCost", "_packedCost", "_gravelCost", "_cobbleCost",
             // The slope's prices and the dearest step (D735): from the map's saved heights and today's config.
             "_slopePercent", "_largestStep",
         }),
