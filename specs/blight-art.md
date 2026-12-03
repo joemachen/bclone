@@ -1,6 +1,7 @@
 # W8's pictures, blight — the blackened tile at the harvest, the warning's face and the chip (A379)
 
-> **Status: ✅ BUILT ON `art` (A380, 2026-12-02), UNMERGED — ▶️ JOE'S PLAY, then his word to merge (§6 is the record).
+> **Status: ✅ BUILT (A380), PLAYED AND ⭐ MERGED INTO `main` AT JOE'S WORD (A381, 2026-12-02, *"Played, merge"*), not pushed
+> (§6 is the record).
 > Specced A379 (*"All as recommended"*, typed in the art session).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*), branch `art`, claimed A378. `fire-and-blight.md §8` is
 > the ask; the systems lane built blight with stand-ins (D1017) and merged it (D1018). Mocks: `D:\Projects\brushes\w8\blight\`
 > (sheets `1_blackened_tiles.jpg`, `2_face_and_chip.jpg`, `3_tiles_up_close.jpg`; `game\` a scratch archive of `art` at
@@ -53,7 +54,7 @@
 - `ui icons:`: `moments/blight` painted, off `ArtAwaited`; `alerts/blight` at 80.
 - Draw-time only, written down as zeros: the blighted geometry on a real field, the layer's order under the canopy.
 
-## 6. As built (A380, 2026-12-02) — on `art`, unmerged
+## 6. As built (A380, 2026-12-02) — merged into `main` (A381)
 
 - **The tile**: `textures/crops/_ground/blighted.png` (1024, seamless, mipmapped), the kit's `paint/_ground/blighted-a.png`.
   `VillageMap.DryYear.cs`: `KeepTheDryYear` runs while a dry year is under way or tiles lie withered **or blighted**; the blighted
