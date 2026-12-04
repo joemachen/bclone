@@ -758,6 +758,102 @@ public sealed class VillagerPointTests
         Assert.True(ontoABuilding > 0, "nobody ever walked onto a building's own point, so arrival was never tested");
     }
 
+    /// <summary>
+    /// ⭐ The longest stride is the cheapest ground's (D1029): cobbles in the shipped data, and a cheaper bridge deck or road
+    /// moves it — the number the view's snap line reads, so it must not be a constant anybody can outwalk.
+    /// </summary>
+    [Fact]
+    public void TheLongestStrideIsTheCheapestGrounds()
+    {
+        SimConfig config = ShippedConfig.Load();
+        Fixed shipped = SimFactory.CreatePhase0(config, new InMemoryLogSink()).World.LongestStride;
+        Fixed cheapDeck = SimFactory.CreatePhase0(config with { BridgeStoneTileCost = 4 }, new InMemoryLogSink()).World.LongestStride;
+        Fixed cheapCobble = SimFactory.CreatePhase0(config with { PathCobbleTileCost = 5 }, new InMemoryLogSink()).World.LongestStride;
+        _output.WriteLine($"shipped {shipped}, a stone deck at 4 {cheapDeck}, cobbles at 5 {cheapCobble}");
+
+        Assert.Equal(Fixed.FromRatio(TravelCostField.BaseTileCost, config.PathCobbleTileCost), shipped);
+        Assert.Equal(Fixed.FromRatio(TravelCostField.BaseTileCost, 4), cheapDeck);
+        Assert.Equal(Fixed.FromRatio(TravelCostField.BaseTileCost, 5), cheapCobble);
+    }
+
+    /// <summary>
+    /// ⛔⭐ THE HOP ON A ROAD (D1029) — <b>no walking tick strides further than <see cref="SimWorld.LongestStride"/></b>, on a
+    /// village whose lanes are cobbled.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The test above takes packed earth as the longest stride and runs a village with no road, so it never saw W9's cobbles
+    /// stride 1.67 — past the √2 line the view snapped at, so every walking tick on a road was drawn as a hop and a freeze
+    /// (Joe: <i>"all kinds of villagers jumping around on the hollowmere save"</i>). The sim is right — speed is what paving is
+    /// for — and the view's line now reads this bound; this holds the bound to what the walkers actually do.
+    /// </para>
+    /// <para>
+    /// The shipped village wears its lanes for three years, then every packed tile is cobbled and it walks five more.
+    /// Anti-vacuity: somebody strode over √2, so the cobbles were walked at their pace.
+    /// </para>
+    /// </remarks>
+    [Fact]
+    public void NoWalkingTickStridesFurtherThanTheStoneAllows()
+    {
+        SimConfig config = ShippedConfig.Established();
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        for (int i = 0; i < config.TicksPerYear * 3; i++)
+        {
+            loop.StepOnce();
+        }
+
+        int cobbled = 0;
+        for (int y = world.Map.MinY; y < world.Map.MinY + world.Map.Height; y++)
+        {
+            for (int x = world.Map.MinX; x < world.Map.MinX + world.Map.Width; x++)
+            {
+                var tile = new GridPos(x, y);
+                if (world.Paths.ClassAt(tile) == 2)
+                {
+                    world.Paths.Pave(tile, PathWear.Cobble);
+                    cobbled++;
+                }
+            }
+        }
+
+        world.Paths.HandPavingToTheRoutes();
+        Fixed longest = world.LongestStride;
+        Fixed allowed = longest + Fixed.FromRatio(1, 1024);
+        var was = world.Villagers.Where(v => v.Alive).ToDictionary(v => v.Id, v => v.Position);
+        int walking = 0;
+        int overRootTwo = 0;
+        Fixed worst = Fixed.Zero;
+        for (int i = 0; i < config.TicksPerYear * 5; i++)
+        {
+            loop.StepOnce();
+            foreach (Villager villager in world.Villagers)
+            {
+                if (!villager.Alive)
+                {
+                    continue;
+                }
+
+                if (was.TryGetValue(villager.Id, out Point before) && before != villager.Position)
+                {
+                    Fixed stride = before.DistanceTo(villager.Position);
+                    walking++;
+                    overRootTwo += stride * stride > Fixed.FromInt(2) ? 1 : 0;
+                    worst = stride > worst ? stride : worst;
+                    Assert.True(
+                        stride <= allowed,
+                        $"tick {world.Tick}: {villager.Name} (#{villager.Id}, {villager.State}) moved {stride} tiles "
+                        + $"from {before} to {villager.Position} — the ground allows {longest}");
+                }
+
+                was[villager.Id] = villager.Position;
+            }
+        }
+
+        _output.WriteLine($"{cobbled} tiles cobbled; {walking} walking ticks, {overRootTwo} over √2; longest {worst} of {longest}");
+        Assert.True(overRootTwo > 0, "nobody strode over √2 — the cobbles were never walked at their pace, so the bound was never tested");
+    }
+
     /// <summary>A villager at home stands on the doorstep — the home's own <c>Point</c>.</summary>
     [Fact]
     public void AVillagerAtHomeStandsOnTheDoorstep()

@@ -680,6 +680,36 @@ public sealed partial class SimWorld : IObstacles
     public TravelCostField TravelCost { get; }
 
     /// <summary>
+    /// ⭐ The furthest one walking tick can carry anybody, in tiles (D1029): base ⁄ the cheapest ground there is to enter —
+    /// cobbles (`paving.md`), or a bridge's deck if a kind of bridge is cheaper still.
+    /// </summary>
+    /// <remarks>
+    /// D463's steady pace strides <c>BaseTileCost ⁄ entry cost</c> a tick, and nothing makes a tick longer: a slope and a
+    /// cart on grass only make the ground dearer (both validated at 100 % or more). Until W9 the cheapest ground was packed earth,
+    /// 1.25 tiles, under the √2 the view snaps past; cobbles stride 1.67 and gravel 1.43, and every walking tick on a road
+    /// was drawn as a hop and a freeze (Joe: <i>"all kinds of villagers jumping around on the hollowmere save"</i>). The
+    /// view's snap line reads this. Config and catalog never change in play, so it is worked out once; not hashed (D335).
+    /// </remarks>
+    public Fixed LongestStride => _longestStride ??= Fixed.FromRatio(TravelCostField.BaseTileCost, CheapestGround());
+
+    private Fixed? _longestStride;
+
+    /// <summary>The cheapest entry cost any ground can have: cobbles (validated the cheapest path), or a cheaper deck.</summary>
+    private int CheapestGround()
+    {
+        int cheapest = Config.PathCobbleTileCost;
+        for (int id = 0; id < BuildingsCatalog.Count; id++)
+        {
+            if (BuildingsCatalog.Has(id) && BuildingsCatalog[id].DeckTileCost is > 0 and int deck && deck < cheapest)
+            {
+                cheapest = deck;
+            }
+        }
+
+        return cheapest;
+    }
+
+    /// <summary>
     /// The valley, generated from this run's seed (D18).
     /// </summary>
     /// <remarks>

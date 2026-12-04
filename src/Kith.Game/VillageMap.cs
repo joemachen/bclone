@@ -10330,10 +10330,10 @@ public partial class VillageMap : Control
         bool seen = _tiles.TryGetValue(villager.Id, out var known);
         Vector2 previous = seen ? AtTheDoor(known.Previous, villager.State) : current;
 
-        // Lerp from where they were to where they are. If they moved more than a
-        // tile — being born, moving house, or several ticks passing inside one frame at
-        // 10× — snap instead, or they would glide across the map.
-        bool snapped = previous.DistanceSquaredTo(current) > 2f;
+        // Lerp from where they were to where they are. If they moved further than a
+        // tick's walk — being born, moving house, or several ticks passing inside one frame
+        // at 10× — snap instead, or they would glide across the map.
+        bool snapped = Snaps(previous, current, SnapLine(_world!.LongestStride));
         Vector2 drawTile = snapped ? current : previous.Lerp(current, (float)_alpha);
 
         // ⭐ And the crowd fan glides with them (D525) — snapped with them too, so a teleport does not trail
@@ -10343,6 +10343,59 @@ public partial class VillageMap : Control
             : FanDrawn(known.FanPrevious, known.FanCurrent, (float)_alpha);
 
         return drawTile + fan;
+    }
+
+    /// <summary>
+    /// ⭐ How far a villager may move in a tick and still be drawn gliding (D1029): the longest walking stride the ground
+    /// allows (<see cref="SimWorld.LongestStride"/>) and an eighth of a tile — past it, a move is not a walk.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ It was √2 from the start, which held while packed earth's 1.25 was the longest stride (D463). W9's cobbles stride
+    /// 1.67 and gravel 1.43, so every walking tick on a road snapped: a hop, then a freeze for the rest of the tick — D463's
+    /// stutter back, 719 of 10,997 walking ticks in a year of Joe's <c>paving-hollowmere</c>. Read from the sim, so a cheaper
+    /// road or deck moves the line with it.
+    /// </remarks>
+    internal static float SnapLine(Fixed longestStride) => InTiles(longestStride) + 0.125f;
+
+    /// <summary>Whether a move from <paramref name="previous"/> to <paramref name="current"/> is drawn as a jump, not a glide.</summary>
+    internal static bool Snaps(Vector2 previous, Vector2 current, float line) =>
+        previous.DistanceSquaredTo(current) > line * line;
+
+    /// <summary>
+    /// ⭐ Paving glides (D1029) — <b>a probe line</b>: a walking tick at the longest stride this village's ground allows, along
+    /// a row and on the diagonal, is drawn gliding, and a jump of two strides still snaps.
+    /// </summary>
+    internal string PavingGlides()
+    {
+        Fixed longest = _world!.LongestStride;
+        float stride = InTiles(longest);
+        float line = SnapLine(longest);
+        var faults = new List<string>();
+        var from = new Vector2(3f, 3f);
+        if (Snaps(from, from + new Vector2(stride, 0f), line))
+        {
+            faults.Add($"a stride of {stride:F2} along a row snaps (the line is {line:F2})");
+        }
+
+        if (Snaps(from, from + (new Vector2(1f, 1f).Normalized() * stride), line))
+        {
+            faults.Add($"a stride of {stride:F2} on the diagonal snaps");
+        }
+
+        if (!Snaps(from, from + new Vector2(2f * stride, 0f), line))
+        {
+            faults.Add($"a jump of {2f * stride:F2} glides — a birth or a move would be drawn sliding across the map");
+        }
+
+        if (stride <= Mathf.Sqrt2)
+        {
+            faults.Add($"the longest stride is {stride:F2}, under √2 — no road was asked of, so the line was never tested");
+        }
+
+        return faults.Count == 0
+            ? $"[widths] paving glides: ✅ a stride of {stride:F2} (the cobbles') glides along a row and on the diagonal; "
+                + $"two snap (the line {line:F2})"
+            : $"[widths] paving glides: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>

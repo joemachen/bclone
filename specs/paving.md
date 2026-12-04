@@ -103,6 +103,8 @@ a stretch called off part-laid hands over at the next season's turn, with the we
 packed straight walk at 8/6 = 1.33× — so a road cannot lock a bad route for long, and a village whose feet moved on wears a
 new track beside it. **One shared field still** (§2.6): movement, catchment and routing all read it.
 
+🐞 **The stride (D1029).** A walking tick strides base ⁄ cost: gravel 1.43, cobbles 1.67 — past the √2 the view drew a move as a jump at, so until D1029 every walking tick on a road was a hop and a freeze (Joe: *"all kinds of villagers jumping around on the hollowmere save"*). `SimWorld.LongestStride` is base ⁄ the cheapest ground (cobbles, or a cheaper deck); the view snaps past it and an eighth (`VillageMap.SnapLine`, 1.79). The sim is untouched.
+
 ### 4.3 The config (`data/sim.config.json`, all assumed overnight)
 
 | Key | Value | |
@@ -219,6 +221,7 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 
 ## 9. Done, and not
 
+- 🐞 **The hop on a road (D1029):** fixed on `slice/w9-paved-hop` — ▶️ his play, then his word on the merge.
 - ✅ The sim, the data, the brush, the bar, the stand-in picture, the probe line, the tests, the measurement.
 - ⏸️ **His play** (the save `paving-hollowmere`, D1026) and **his word on every assumption in §6**.
 - 🎨 **The art lane:** ✅ built (A391) and merged into `main` at his word (A392) — the road cards' and *Take up road*'s painted icons, and the
