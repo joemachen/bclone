@@ -30,6 +30,12 @@ internal sealed class PathWearSystem : ISimSystem
     {
         ArgumentNullException.ThrowIfNull(world);
 
+        // ⭐ W9: at a day's turn, the stakes no site has taken are gathered into stretches — only when there are any.
+        if (world.Paths.UnclaimedStakes > 0 && world.Tick % (ulong)world.Config.TicksPerDay == 0)
+        {
+            world.TendThePaving();
+        }
+
         SimClock current = SimClock.FromTick(world.Tick, world.Config);
         Season previous = SimClock.FromTick(world.Tick - 1UL, world.Config).Season;
         if (current.Season == previous)

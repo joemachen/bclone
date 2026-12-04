@@ -900,6 +900,9 @@ public sealed class Workplace
         // ⭐ W8 (`fire-and-blight.md §5.2.4`): what a fire burnt down is raised again ahead of everything but a demolition.
         { AfterAFire: true } => int.MinValue / 4 + Id,
         { RebuildsHome: true } => int.MaxValue / 2 + Id,
+        // ⭐ W9 (`paving.md §4.5`, assumed overnight): a stretch of road trails every building the player has marked — it is
+        // the village improving its streets — unless the player moves it up the queue himself.
+        { PavesTiles: not null } => QueueRank ?? (int.MaxValue / 4) + Id,
         _ => QueueRank ?? Id,
     };
 

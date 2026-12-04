@@ -987,6 +987,15 @@ public partial class VillageMap : Control
 
         /// <summary>Marking a store to be carried out into the others (D231).</summary>
         Emptying,
+
+        /// <summary>Staking a road out along the worn paths — <see cref="PendingRoad"/> says which (W9, `paving.md §5`).</summary>
+        Paving,
+
+        /// <summary>Pulling those stakes up.</summary>
+        Unpaving,
+
+        /// <summary>Taking a laid road up again (W9, S7).</summary>
+        TakingUpRoad,
     }
 
     /// <summary>What the player is holding right now.</summary>
@@ -1041,7 +1050,8 @@ public partial class VillageMap : Control
         BuildingKind? building = null,
         HarvestBrush? harvest = null,
         int groundFor = 0,
-        int brush = 0)
+        int brush = 0,
+        BuildingKind? road = null)
     {
         // ⚠️ THE WHOLE HAND, NOT JUST THE ENUM. Granary → Warehouse is `Building` → `Building`,
         // and Trees → Stone is `Harvesting` → `Harvesting` — so a `Tool != tool` test would say
@@ -1050,7 +1060,8 @@ public partial class VillageMap : Control
         bool changed = Tool != tool
             || _building != building
             || _harvestMode != harvest
-            || _groundFor != groundFor;
+            || _groundFor != groundFor
+            || _road != road;
 
         // ⛔ EVERY FIELD, EVERY TIME, IN ONE PLACE. The bug this replaces was never a wrong
         // value — it was a field somebody forgot to clear in one of seven near-identical
@@ -1070,6 +1081,8 @@ public partial class VillageMap : Control
         _moving = tool == MapTool.Moving;
         _emptying = tool == MapTool.Emptying;
         _destroying = tool is MapTool.Destroying or MapTool.Undestroying;
+        _road = tool is MapTool.Paving or MapTool.Unpaving ? road : null;
+        _takingUp = tool == MapTool.TakingUpRoad;
         _moveFrom = null;
         _bridgeFrom = null;
         if (_moveAsked is not null)
@@ -1921,6 +1934,13 @@ public partial class VillageMap : Control
     /// </remarks>
     private void PaintAround(SubTile centre, int direction)
     {
+        // ⭐ The paving brush and Take up road (W9) — their own stroke, tile by tile, before any arm that claims a brush.
+        if (_road is not null || _takingUp)
+        {
+            PaveAround(centre, direction);
+            return;
+        }
+
         string? warning = null;
         int homesUnderTheBrush = 0;
         int cropGivenUp = 0;
@@ -2394,6 +2414,12 @@ public partial class VillageMap : Control
         // from a third direction. It has to be tested BEFORE the `_brush` arms, for the same
         // reason the ground brush is: those arms are written as if residential were the only
         // brush, and they claim anything that reaches them.
+        // The paving brush's own (W9), for the same reason.
+        if (ThePavingSentence() is string paving)
+        {
+            return paving;
+        }
+
         // The red brush's own sentence (D494) — tested before the residential arms for the reason
         // the harvest brush's is: they claim any brush that reaches them.
         if (_destroying)
@@ -3937,6 +3963,10 @@ public partial class VillageMap : Control
                 ? PlacementVerdict.No("That building is gone.")
                 : world.CanPaintWorkGround(owner, tile);
         }
+        else if (_road is not null || _takingUp)
+        {
+            verdict = ThePavingVerdictOn(tile);
+        }
         else if (_destroying)
         {
             verdict = world.CanPaintDestroy(tile);
@@ -4947,6 +4977,9 @@ public partial class VillageMap : Control
         // ground, worn through (D358).
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawTrails();
+
+        // ⭐ And the roads over them (W9) — stone laid on the worn ground, and the stakes still waiting for it.
+        DrawPaving();
         _trailsNow = Since(started);
 
         // ⚠️ The field is cached by the zone trace, so the trace runs before the field draws (D352).
@@ -6473,9 +6506,10 @@ public partial class VillageMap : Control
         // the thresholds, so a lane hovering at the line flickered tile by tile and vanished a
         // season after it was abandoned while the routes still priced it as a path — Joe's dots.
         // The class carries `path_holds_for`: the picture and the walking are the same paths.
+        // ⭐ A laid road is a packed lane to the network (W9): the lanes run on through it however its wear has faded beneath.
         for (int i = 0; i < wear.Count; i++)
         {
-            byte grade = paths.PriceClassAt(i);
+            byte grade = paths.PavedGradeAt(i) != 0 ? (byte)2 : paths.PriceClassAt(i);
             _trailGrade[i] = grade;
             if (grade > 0)
             {
@@ -8439,7 +8473,7 @@ public partial class VillageMap : Control
 
     /// <summary>The layer the brush in hand paints, or null with no brush — read off the fields <c>SetTool</c> writes.</summary>
     private Layer? HeldLayer =>
-        _brush == 0 ? null
+        _brush == 0 || _road is not null || _takingUp ? null
         : _groundFor != 0 ? Layer.WorkGround
         : _destroying ? Layer.Destroy
         : _harvestMode is not null ? Layer.Harvest

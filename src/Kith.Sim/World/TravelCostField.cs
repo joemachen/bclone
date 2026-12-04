@@ -81,6 +81,8 @@ public sealed class TravelCostField
     private PathWear? _wear;
     private int _wornCost;
     private int _packedCost;
+    private int _gravelCost;
+    private int _cobbleCost;
     private int _builtAtWearGeneration = -1;
 
     /// <summary>Whether any tile was worn enough to cost less than grass when the fields were last rebuilt — if not, the sweep is exact. Derived once per generation, never per field.</summary>
@@ -109,7 +111,8 @@ public sealed class TravelCostField
     /// field. Uniform ground (nothing worn yet) still takes D179's breadth-first sweep.
     /// </para>
     /// </remarks>
-    public void ReadWearFrom(PathWear wear, int wornAt, int packedAt, int wornCost, int packedCost, int holdsFor = 0)
+    public void ReadWearFrom(
+        PathWear wear, int wornAt, int packedAt, int wornCost, int packedCost, int holdsFor = 0, int gravelCost = 0, int cobbleCost = 0)
     {
         ArgumentNullException.ThrowIfNull(wear);
         if (wornCost < 1 || packedCost < 1 || packedCost > wornCost || wornCost > BaseTileCost)
@@ -118,6 +121,20 @@ public sealed class TravelCostField
                 nameof(wornCost),
                 $"Path costs must run packed ≤ worn ≤ {BaseTileCost} and stay positive (got worn {wornCost}, packed {packedCost}).");
         }
+
+        // ⭐ W9: the stone's two prices, cheaper still than packed earth (`paving.md §4.2`) — 0 for "as packed", which is what a
+        // caller that predates paving gets.
+        gravelCost = gravelCost == 0 ? packedCost : gravelCost;
+        cobbleCost = cobbleCost == 0 ? gravelCost : cobbleCost;
+        if (cobbleCost < 1 || gravelCost < cobbleCost || packedCost < gravelCost)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(gravelCost),
+                $"Paved costs must run 1 ≤ cobble ≤ gravel ≤ packed (got gravel {gravelCost}, cobble {cobbleCost}, packed {packedCost}).");
+        }
+
+        _gravelCost = gravelCost;
+        _cobbleCost = cobbleCost;
 
         if (wornAt < 1 || packedAt < wornAt)
         {
@@ -220,6 +237,16 @@ public sealed class TravelCostField
         if (_wear is null)
         {
             return BaseTileCost;
+        }
+
+        // ⭐ THE STONE FIRST (W9, `paving.md §4.2`): a laid road costs what it is made of, however worn or unworn the ground
+        // under it — the fossil §2.6 asks for. Its wear still counts and fades beneath (S6), and decides nothing here.
+        switch (_wear.PavedAt(tile))
+        {
+            case PathWear.Cobble:
+                return _cobbleCost;
+            case PathWear.Gravel:
+                return _gravelCost;
         }
 
         // ⭐ The CLASS, not the raw wear (D362): the class carries the hysteresis, so a path that is
@@ -446,7 +473,7 @@ public sealed class TravelCostField
         if (_wear is not null && _wear.RoutesGeneration != _builtAtWearGeneration)
         {
             _builtAtWearGeneration = _wear.RoutesGeneration;
-            _anythingWorn = _wear.PathTiles > 0;
+            _anythingWorn = _wear.PathTiles > 0 || _wear.PavedTiles > 0;
             if (_anythingWorn)
             {
                 _entryCost ??= new byte[_map!.Width * _map.Height];

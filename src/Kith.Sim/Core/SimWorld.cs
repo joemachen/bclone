@@ -4272,6 +4272,9 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE INFIRMARY IS LEARNED AT THE FIRST OUTBREAK (W6 piece 3, `health.md §7.2`; Joe's call 2, D983).
         BuildingKind.Infirmary when FirstOutbreakTick is null => NoOutbreakYet,
 
+        // ⭐ THE ROADS (W9, `paving.md §4.5`; Joe, A336): gravel while a quarry stands, cobbles while a master builder lives.
+        BuildingKind.GravelRoad or BuildingKind.CobbledRoad => WhyNoRoadYet(kind),
+
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
     };
@@ -7275,6 +7278,12 @@ public sealed partial class SimWorld : IObstacles
             return null;
         }
 
+        // ⭐ NOR A STRETCH OF ROAD (W9): it is staked only on open ground, and a tile that grew a sapling since is passed over.
+        if (IsAPavingSite(site))
+        {
+            return null;
+        }
+
         IReadOnlyList<GridPos> covered = site.CoveredTiles;
         for (int i = 0; i < covered.Count; i++)
         {
@@ -9805,6 +9814,12 @@ public sealed partial class SimWorld : IObstacles
             return PlacementVerdict.No("A pasture fence is put up from its barn's card — give the barn ground, then fence it.");
         }
 
+        // ⭐ A ROAD IS STAKED OUT OVER A WORN PATH WITH THE PAVING BRUSH (W9, `paving.md §4.4`) — never placed.
+        if (BuildingsCatalog[kind]?.Paves > 0)
+        {
+            return PlacementVerdict.No("A road is staked out along a worn path with the paving brush — drag it over the path.");
+        }
+
         if (Map.TerrainAt(position) == Terrain.Water)
         {
             return PlacementVerdict.No("The ground there is under water.");
@@ -9849,6 +9864,12 @@ public sealed partial class SimWorld : IObstacles
 
             // ⛔ NOR ON A BRIDGE'S END (D546): it is walkable, not an obstacle, so the overlap test above
             // cannot see it — and a building there would close the crossing it stands on.
+            // ⛔ NOR ON A ROAD OR ITS STAKES (W9, S8): the stone is taken up first, with the paving brush's Take up road.
+            if (RoadUnder(onTheGround[i]) is string road)
+            {
+                return PlacementVerdict.No(road);
+            }
+
             if (BridgeLandsOn(onTheGround[i]))
             {
                 return PlacementVerdict.No("A bridge lands there — it would close the crossing.");
@@ -11284,7 +11305,16 @@ public sealed partial class SimWorld : IObstacles
             throw new ArgumentException($"{site.Name} is not a construction site.", nameof(site));
         }
 
+        // ⚠️ Counted BEFORE it is abandoned — `Abandon` zeroes the work, and with it which tiles were laid (red-checked).
+        int laid = site.Construction.TilesWorked;
         IReadOnlyList<MaterialCost> back = site.Construction.Abandon();
+
+        // ⭐ A stretch of road (W9): its laid tiles stay laid and keep their stone; the stakes not laid come up with it.
+        if (site.Construction.PavesTiles is not null)
+        {
+            back = TheUnlaidShare(site.Construction.PavesTiles.Count, laid, back);
+            UnstakeTheUnlaid(site.Construction);
+        }
 
         // A fence never raised unlocks its pasture, which stays painted (D598, `livestock.md §0.2.3` rule 6).
         if (site.Construction.FencesBarnId != 0 && !site.Construction.Demolishing
@@ -11320,6 +11350,13 @@ public sealed partial class SimWorld : IObstacles
     internal void Complete(Workplace site)
     {
         ConstructionSite plan = site.Construction!;
+
+        // ⭐ A STRETCH OF ROAD (W9) RAISES NOTHING: its tiles are laid, and the routes told.
+        if (plan.PavesTiles is not null)
+        {
+            FinishAStretch(site, plan);
+            return;
+        }
 
         // ⭐⭐ A DEMOLITION FINISHES BY TAKING THE BUILDING AWAY. It is checked before everything
         // else because it is the one kind of site whose completion RAISES NOTHING — falling through
@@ -12780,7 +12817,7 @@ public sealed partial class SimWorld : IObstacles
         Paths = new PathWear(Map);
         TravelCost.ReadWearFrom(
             Paths, config.PathWornAt, config.PathPackedAt, config.PathWornTileCost, config.PathPackedTileCost,
-            config.PathHoldsFor);
+            config.PathHoldsFor, config.PathGravelTileCost, config.PathCobbleTileCost);
         TravelCost.ReadSlope(config.SlopeGentleAt, config.SlopeSteepAt, config.SlopeGentleCostPercent, config.SlopeSteepCostPercent);
         Paths.CapAt(config.PathWearCeiling);
 
@@ -13730,7 +13767,8 @@ public sealed partial class SimWorld : IObstacles
         {
             // A bridge's site is not a shape on the ground (see `StandingShapes`); its ends refuse a
             // building through `SomethingStandsAt`.
-            if (!IsABridgeSite(Workplaces[i]) && !StandsOnABuilding(Workplaces[i]) && Hits(Workplaces[i].Footprint))
+            if (!IsABridgeSite(Workplaces[i]) && !StandsOnABuilding(Workplaces[i]) && !IsAPavingSite(Workplaces[i])
+                && Hits(Workplaces[i].Footprint))
             {
                 return true;
             }
@@ -14030,7 +14068,8 @@ public sealed partial class SimWorld : IObstacles
             // too, it took over the tiles' owner in the index, and the opener then opened the site's shape instead of
             // the building's — a granary under repair was unreachable to everyone fetching food from it (found by
             // `TheMarketKeepsLardersFromRunningDry`: a 15-tick dry spell against a round trip of -2).
-            if (IsABridgeSite(Workplaces[i]) || StandsOnABuilding(Workplaces[i]))
+            // ⭐ Nor a stretch of road (W9): it lies along the path it paves, which stays open while it is laid.
+            if (IsABridgeSite(Workplaces[i]) || StandsOnABuilding(Workplaces[i]) || IsAPavingSite(Workplaces[i]))
             {
                 continue;
             }

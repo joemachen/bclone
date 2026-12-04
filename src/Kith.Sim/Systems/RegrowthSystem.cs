@@ -135,7 +135,7 @@ internal sealed class RegrowthSystem : ISimSystem
     /// a mercy into a chore, which is the anxiety mechanic §1.2 refuses. Painted residential
     /// land is where the player has said people live, so the wood stops at the fence.
     /// </remarks>
-    private static bool CanGrowHere(SimWorld world, GridPos tile)
+    internal static bool CanGrowHere(SimWorld world, GridPos tile)
     {
         // ⭐ ONLY WHERE A WOOD HAS STOOD. This is the bound that stops regrowth eating the
         // valley — see `GeneratedMap.HasEverBeenWooded` for the two measurements that put it
@@ -161,6 +161,12 @@ internal sealed class RegrowthSystem : ISimSystem
         // ⭐ Nor a farm's ground (B4, D491): a field the wood seeds into is a field the farmer has
         // to fight every spring — the chore the paragraph above refuses, one zone over.
         if (world.IsFarmGround(tile))
+        {
+            return false;
+        }
+
+        // ⭐ A road never grows back, nor ground staked for one (W9, §2.6's fossil).
+        if (world.Paths.PavedAt(tile) != 0 || world.Paths.StakedAt(tile) != 0)
         {
             return false;
         }

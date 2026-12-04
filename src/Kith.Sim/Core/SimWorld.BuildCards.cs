@@ -16,7 +16,7 @@ public sealed partial class SimWorld
         BuildingRow row = BuildingsCatalog[kind]
             ?? throw new ArgumentOutOfRangeException(nameof(kind), kind, "That kind of building has no row, so it has no card.");
 
-        string? each = row.SpansWater ? "a tile" : row.EnclosesPasture ? "an edge" : null;
+        string? each = row.SpansWater || row.Paves > 0 ? "a tile" : row.EnclosesPasture ? "an edge" : null;
         return new BuildCard(row.Name, row.Materials, each, AGiftCovers(kind), RulesOf(kind, row), row.Description);
     }
 
