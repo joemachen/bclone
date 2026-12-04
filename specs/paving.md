@@ -1,7 +1,7 @@
 # Spec: Paving — gravel and cobble over the paths the village wore (W9)
 
 > **Status: ✅ BUILT (D1026, 2026-12-02), overnight while Joe slept; played and ⭐ MERGED INTO `main` at his word (D1027,
-> *"merge for now, it looks okay. ill need to see it with art."*), not pushed. ▶️ The art lane's pictures, then his eyes on it with art.** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
+> *"merge for now, it looks okay. ill need to see it with art."*), pushed (D1028). ▶️ The art lane's pictures, then his eyes on it with art.** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
 > quotes him. The roads draw as **stand-ins** (flat stone, pegged string) until the art lane paints them
 > (`paving-art.md`); the probe's `ui icons:` reads ⛔ for the two road cards and *Take up road* until it does.
