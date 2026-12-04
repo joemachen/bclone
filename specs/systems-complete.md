@@ -207,6 +207,10 @@ becomes two steps, in order: **(1) the rows move into the data file** (goods, tr
 crops, animals, and the ~60 code-only numbers) — after which a crop, an animal or a W1-shaped chain is a row and its art;
 **(2) the content**, from §4.3, Joe choosing how much of it v1 carries. Kind C stays after v1.
 
+📝 **Every row of §4.3 and the rest of his tracker's backlog now has a home — `phase7-content.md` (D1031–D1032), ⏸️ five
+calls his:** seven content packs after the rows move (faith, orchards and bees, the fields and the kitchen garden, the wild
+split, the farmyard, the kitchen, building materials), what waits until after v1, and the cuts, each with its reason.
+
 ### 5.3 What moves out of Phase 6 to the shell (Phase 8, release)
 
 Full settings and ironman mode (D507–D508, Phase 4.5's leftovers); camera rotation and the build icons' tooltips (view work,
