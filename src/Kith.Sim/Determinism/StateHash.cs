@@ -42,6 +42,9 @@ public static class StateHash
     /// <summary>Mixed before fire's state, so it cannot read as blight's (D1021).</summary>
     private const uint FireTag = 0xF12E_0001u;
 
+    /// <summary>Mixed before paving's layers, so a laid or staked tile cannot read as wear (W9).</summary>
+    private const uint PavingTag = 0x9A7E_0001u;
+
 
     /// <summary>Fingerprint the whole world.</summary>
     public static ulong Compute(SimWorld world) => Compute(world, skills: true);
@@ -819,6 +822,22 @@ public static class StateHash
         if (world.AFirstPathHasWorn)
         {
             hash = MixByte(hash, 1);
+        }
+
+        // ⭐ W9's PAVING (`paving.md §4.1`): what is laid and what is staked, index by index — sparse under its tag, so a valley
+        // nobody paved mixes nothing. The stake carries whether a site has taken it: who lays which tile next is a fact.
+        if (world.Paths.PavedTiles > 0 || world.Paths.StakedTiles > 0)
+        {
+            hash = MixUInt32(hash, PavingTag);
+            for (int i = 0; i < world.Paths.Tiles.Count; i++)
+            {
+                byte paved = world.Paths.PavedGradeAt(i), staked = world.Paths.StakeRawAt(i);
+                if (paved != 0 || staked != 0)
+                {
+                    hash = MixUInt32(hash, (uint)i);
+                    hash = MixByte(MixByte(hash, paved), staked);
+                }
+            }
         }
 
         // ---- What the village has dug by hand (`quarry.md §3.2`, D434) ----

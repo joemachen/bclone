@@ -698,6 +698,7 @@ public partial class Main : Control
         GD.Print(TheAnnounceIsAHintNotALogLine());
         GD.Print(ShiftRSquaresTheGhost());
         GD.Print(ABridgeIsDraggedBankToBank());
+        GD.Print(ARoadIsStakedWithTheBrush());
         ProbeTheProfessionsPanel();
 
         ProbeTheLogLines();
@@ -1898,6 +1899,58 @@ public partial class Main : Control
     }
 
     /// <summary>
+    /// ⭐ W9's probe line, <c>paving brush:</c> (the art lane's own <c>paving:</c> is its shader's) — the roads on the bar wait for their unlocks, the paving brush lights its road's card
+    /// with its own sentence, and a laid tile and a stake are drawn and taken away again (`paving.md §8`).
+    /// </summary>
+    private string ARoadIsStakedWithTheBrush()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        foreach (BuildingKind road in new[] { BuildingKind.GravelRoad, BuildingKind.CobbledRoad })
+        {
+            (BuildTab Tab, BuildCategory Category, Button Button, BuildingKind? Kind, ToolMark? Mark) entry =
+                _strip.Find(e => e.Kind == road);
+            if (entry.Button is null)
+            {
+                faults.Add($"no {road} on the bar");
+                continue;
+            }
+
+            if (EarnedYet(road) != world.IsUnlocked(road))
+            {
+                faults.Add($"{road} shown {EarnedYet(road)} while the sim says {world.IsUnlocked(road)}");
+            }
+
+            _map.BeginPaving(road, 1);
+            RelightTheStrip();
+            string sentence = _map.TheSentenceForWhatIsHeld();
+            if (_map.Tool != VillageMap.MapTool.Paving || _map.PendingRoad != road || !entry.Button.ButtonPressed)
+            {
+                faults.Add($"{road}: the brush is {_map.Tool}, its card {(entry.Button.ButtonPressed ? "lit" : "dark")}");
+            }
+
+            if (!sentence.Contains("worn path", System.StringComparison.Ordinal))
+            {
+                faults.Add($"{road} said '{sentence}'");
+            }
+
+            _map.PutTheToolDown();
+        }
+
+        if (!_strip.Exists(e => e.Mark == ToolMark.TakeUpRoad && e.Tab == BuildTab.Removal))
+        {
+            faults.Add("no Take up road on Removal");
+        }
+
+        faults.AddRange(_map.ARoadIsDrawn());
+        RelightTheStrip();
+        return faults.Count == 0
+            ? "[widths] paving brush: ✅ gravel and cobbles shown as the sim unlocks them; each card lights the paving brush with its sentence; "
+                + "Take up road on Removal; a cobbled tile and a stake drawn when posed and gone when taken away"
+            : $"[widths] paving brush: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
     /// A tool picked up puts its sentence on the lit button's tooltip and nothing in the log — <b>a probe line</b> (D397).
     /// </summary>
     /// <remarks>
@@ -2282,6 +2335,8 @@ public partial class Main : Control
     private Button? _largeCemeteryButton;
     private Button? _bridgeButton;
     private Button? _stoneBridgeButton;
+    private Button? _gravelRoadButton;
+    private Button? _cobbledRoadButton;
 
     /// <summary>The bar's <i>Records</i> (D397) — shown while the hall stands.</summary>
     private Button? _recordsButton;
@@ -2469,6 +2524,11 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Bridge, null, _bridgeButton, ref _bridgeKnown, ref _bridgeTried);
         RefreshALearnedButton(world, BuildingKind.StoneBridge, null, _stoneBridgeButton, ref _stoneBridgeKnown, ref _stoneBridgeTried);
 
+        // ⭐ The roads (W9, A336): gravel while a quarry stands, cobbles while a master builder lives — lit until the first
+        // stretch is staked. Not latched in the sim: either can be lost again, and the button goes with it.
+        RefreshALearnedButton(world, BuildingKind.GravelRoad, null, _gravelRoadButton, ref _gravelRoadKnown, ref _gravelRoadTried);
+        RefreshALearnedButton(world, BuildingKind.CobbledRoad, null, _cobbledRoadButton, ref _cobbledRoadKnown, ref _cobbledRoadTried);
+
         // ⭐ The houses (D721): a choice on the brush's bar rather than a building to place, so nothing to light as a gift.
         RefreshAHouseTier(world, BuildingKind.Cottage, ref _cottageKnown);
         RefreshAHouseTier(world, BuildingKind.Manor, ref _manorKnown);
@@ -2540,6 +2600,10 @@ public partial class Main : Control
     private bool _bridgeTried;
     private bool _stoneBridgeKnown;
     private bool _stoneBridgeTried;
+    private bool _gravelRoadKnown;
+    private bool _gravelRoadTried;
+    private bool _cobbledRoadKnown;
+    private bool _cobbledRoadTried;
     private bool _cottageKnown;
     private bool _manorKnown;
     private bool _smithyKnown;
@@ -8539,7 +8603,9 @@ public partial class Main : Control
 
             // ⭐ A CARD, ITS NAME OVER ITS PAINTING (`build-cards.md §2.1`, D971) — the strip's button still, so every light,
             // tint, star and new mark below reaches it as it reached the icon button.
-            Button button = CardButton(Titled(catalogue.NameOf(kind)), kind, known, () => _map.BeginBuilding(captured));
+            // ⭐ A road is staked along the worn paths with the paving brush (W9), never placed as a building.
+            System.Action act = catalogue[kind]?.Paves > 0 ? () => _map.BeginPaving(captured, 1) : () => _map.BeginBuilding(captured);
+            Button button = CardButton(Titled(catalogue.NameOf(kind)), kind, known, act);
 
             if (kind == BuildingKind.Library)
             {
@@ -8625,6 +8691,14 @@ public partial class Main : Control
             {
                 _stoneBridgeButton = button;
             }
+            else if (kind == BuildingKind.GravelRoad)
+            {
+                _gravelRoadButton = button;
+            }
+            else if (kind == BuildingKind.CobbledRoad)
+            {
+                _cobbledRoadButton = button;
+            }
 
             _strip.Add((BuildTab.Build, CategoryOf(kind, known), button, kind, null));
             _stripRow.AddChild(button);
@@ -8687,6 +8761,13 @@ public partial class Main : Control
         // brush takes land back (D327), and Demolish pulls a house down.
         Add(BuildTab.Removal, BuildCategory.Storage, "Empty", ToolMark.Empty,
             () => _map.BeginEmptying());
+
+        // ⭐ TAKE UP ROAD (W9, S7, assumed overnight): the stone comes up at once and some of it goes back to store. Beside
+        // Demolish, because it pulls down what the builders laid — and only once a road can be laid at all.
+        if (catalogue.Has((int)BuildingKind.GravelRoad))
+        {
+            Add(BuildTab.Removal, BuildCategory.Works, "Take up road", ToolMark.TakeUpRoad, () => _map.BeginTakingUpRoad());
+        }
 
         // ⭐ THE RED BRUSH (D494, Joe: *"a red (destructive) brush"*) — on Removal, because it takes
         // things away and keeps nothing; harvest is the tab for taking and keeping.
@@ -8887,7 +8968,11 @@ public partial class Main : Control
         {
             bool onThisTab = entry.Tab == _tab;
             bool pastTheFilter = _tab != BuildTab.Build || _filter is null || _filter == entry.Category;
-            entry.Button.Visible = _barTools.Contains(entry.Button) || (onThisTab && pastTheFilter && EarnedYet(entry.Kind));
+            // ⭐ Take up road (W9) once a road can be staked, or one is laid — a counter, not a scan.
+            bool earned = entry.Mark == ToolMark.TakeUpRoad
+                ? _gravelRoadKnown || _cobbledRoadKnown || _loop.World.Paths.PavedTiles > 0
+                : EarnedYet(entry.Kind);
+            entry.Button.Visible = _barTools.Contains(entry.Button) || (onThisTab && pastTheFilter && earned);
         }
 
         // Build homes as (D721): on Build, under All and Homes, each as it is learned.
@@ -8992,6 +9077,10 @@ public partial class Main : Control
         BuildingKind.Bridge => _bridgeKnown,
         BuildingKind.StoneBridge => _stoneBridgeKnown,
 
+        // ⛔ The roads' arms (W9) — without them `_ => true` offers gravel and cobbles at the founding.
+        BuildingKind.GravelRoad => _gravelRoadKnown,
+        BuildingKind.CobbledRoad => _cobbledRoadKnown,
+
         // The houses the family tree teaches (D721) — the sim's latches, through `IsUnlocked`.
         BuildingKind.Cottage => _cottageKnown,
         BuildingKind.Manor => _manorKnown,
@@ -9018,10 +9107,10 @@ public partial class Main : Control
         BuildTab? held = tool switch
         {
             VillageMap.MapTool.Building or VillageMap.MapTool.PaintingHomes
-                or VillageMap.MapTool.Moving => BuildTab.Build,
+                or VillageMap.MapTool.Moving or VillageMap.MapTool.Paving or VillageMap.MapTool.Unpaving => BuildTab.Build,
             VillageMap.MapTool.Demolishing or VillageMap.MapTool.ErasingHomes
                 or VillageMap.MapTool.Emptying or VillageMap.MapTool.Destroying
-                or VillageMap.MapTool.Undestroying => BuildTab.Removal,
+                or VillageMap.MapTool.Undestroying or VillageMap.MapTool.TakingUpRoad => BuildTab.Removal,
             VillageMap.MapTool.Harvesting or VillageMap.MapTool.Unmarking => BuildTab.Harvest,
 
             // ⚠️ The work-ground brush belongs to a BUILDING and is reached from that building's
@@ -9030,7 +9119,7 @@ public partial class Main : Control
         };
 
         // A held bar button is the open flyout; the tint says where your hand is — different questions, different channels.
-        BuildingKind? inHand = tool == VillageMap.MapTool.Building ? _map.PendingBuilding : null;
+        BuildingKind? inHand = tool == VillageMap.MapTool.Building ? _map.PendingBuilding : _map.PendingRoad;
         foreach ((BuildCategory category, Button button) in _categoryButtons)
         {
             bool holds = inHand is BuildingKind kind && CategoryOf(kind, System.Enum.IsDefined(kind)) == category;
@@ -9043,7 +9132,7 @@ public partial class Main : Control
             UiLook.Tint(_harvestButton, held == BuildTab.Harvest ? UiLook.Held : UiLook.Text);
         }
 
-        BuildingKind? building = tool == VillageMap.MapTool.Building ? _map.PendingBuilding : null;
+        BuildingKind? building = tool == VillageMap.MapTool.Building ? _map.PendingBuilding : _map.PendingRoad;
         ToolMark? mark = MarkFor(tool, _map.PendingHarvest);
 
         // ⭐ THE TOOL'S OWN SENTENCE IS THE LIT BUTTON'S TOOLTIP (D397) — *"Drag to mark trees to
@@ -9089,6 +9178,7 @@ public partial class Main : Control
         VillageMap.MapTool.Emptying => ToolMark.Empty,
         VillageMap.MapTool.Unmarking => ToolMark.Unmark,
         VillageMap.MapTool.Destroying or VillageMap.MapTool.Undestroying => ToolMark.Destroy,
+        VillageMap.MapTool.TakingUpRoad => ToolMark.TakeUpRoad,
         VillageMap.MapTool.Harvesting => harvest switch
         {
             HarvestBrush.Trees => ToolMark.HarvestTrees,

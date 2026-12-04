@@ -2215,6 +2215,12 @@ public sealed partial class BehaviorSystem : ISimSystem
             site.Work();
         }
 
+        // ⭐ A stretch of road turns to stone a tile at a time as the work pays for it (W9, `paving.md §4.4`).
+        if (site.PavesTiles is not null)
+        {
+            world.LayWhatIsWorked(job!);
+        }
+
         villager.State = VillagerState.Building;
 
         if (site.IsFinished)

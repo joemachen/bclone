@@ -478,6 +478,19 @@ public enum BuildingKind
     /// building, as the marketer at the stall). Learned the first time three lie fevered at once. <b>Appended at 39.</b>
     /// </summary>
     Infirmary = 39,
+
+    /// <summary>
+    /// ⭐ A gravel road (W9, `specs/paving.md`) — one tile of a worn path paved with the quarry's chippings: staked out with the
+    /// paving brush, laid by the builders as a site its stone is hauled to, priced <b>per tile</b> as a bridge is. Never placed.
+    /// Learned once a quarry stands (Joe, A336). <b>Appended at 40.</b>
+    /// </summary>
+    GravelRoad = 40,
+
+    /// <summary>
+    /// ⭐ A cobbled road (W9) — the same, in cobbles: learned while the village has a master builder living (Joe, A336, §2.7's
+    /// knowledge in a person). <b>Appended at 41.</b>
+    /// </summary>
+    CobbledRoad = 41,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>
@@ -805,6 +818,17 @@ public sealed class ConstructionSite
     /// </summary>
     public bool AfterAFire { get; init; }
 
+    /// <summary>
+    /// ⭐ For a stretch of road (W9, `paving.md §4.4`), the staked tiles it lays, in the order they are laid — the site stands
+    /// in among them and each turns to stone as its share of the work is done. Null for every other site. Saved only when set.
+    /// </summary>
+    public IReadOnlyList<GridPos>? PavesTiles { get; init; }
+
+    /// <summary>How many of <see cref="PavesTiles"/> the work done so far has paid for — the first that many are laid.</summary>
+    public int TilesWorked => PavesTiles is { Count: > 0 } tiles && Recipe.WorkTicks > 0
+        ? Math.Min(tiles.Count, WorkDone * tiles.Count / Recipe.WorkTicks)
+        : 0;
+
     /// <summary>What it costs. Set once, at marking.</summary>
     /// <remarks>
     /// <b>A constructor parameter rather than an <c>init</c> property since D213</b>, because
@@ -1055,6 +1079,7 @@ public sealed class ConstructionSite
             ["fences_barn"] = FencesBarnId,
             ["repairing"] = Repairing,
             ["after_a_fire"] = AfterAFire ? true : null,
+            ["paves"] = PavesTiles is null ? null : SaveWriter.GridPositions(PavesTiles),
             ["work_ticks"] = Recipe.WorkTicks,
             ["materials"] = materials,
             ["work_done"] = WorkDone,
@@ -1085,6 +1110,7 @@ public sealed class ConstructionSite
             FencesBarnId = save.HasValue("fences_barn") ? save.Int("fences_barn") : 0,
             Repairing = save.Bool("repairing"),
             AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),
+            PavesTiles = save.HasValue("paves") ? save.GridPositions("paves") : null,
             WorkDone = save.Int("work_done"),
         };
 

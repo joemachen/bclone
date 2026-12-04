@@ -167,7 +167,9 @@ public sealed class ModdedBuildingTests
         { "id": 36, "name": "large cemetery", "seats": 1, "graves": 80, "extent_width": 8, "extent_height": 10, "work_ticks": 60, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 20 } ] },
         { "id": 37, "name": "great library", "shelves": 12, "holds_every_technique": true, "singleton": true, "extent_width": 3, "extent_height": 3, "work_ticks": 110, "materials": [ { "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 } ] },
         { "id": 38, "name": "herbalist's hut", "seats": 1, "gathering_radius": 8, "extent_width": 2, "extent_height": 2, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 5 } ] },
-        { "id": 39, "name": "infirmary", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] }
+        { "id": 39, "name": "infirmary", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] },
+        { "id": 40, "name": "gravel road", "paves": 1, "work_ticks": 4, "materials": [ { "goods": "Stone", "amount": 2 } ] },
+        { "id": 41, "name": "cobbled road", "paves": 2, "work_ticks": 8, "materials": [ { "goods": "Stone", "amount": 5 } ] }
       ]
     }
     """;
@@ -227,7 +229,7 @@ public sealed class ModdedBuildingTests
         // → 18 with the quarry (D434); → 21 with the mill and the bakery (D522); → 23 with the two
         // bridges (D546); → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the
         // tailor's shop (D661); → 28 with the workshop (D678); → 30 with the stone cottage and the manor (D720); → 31 with the school (D755). The modder's boathouse sits inside the range, at the library's id, on purpose.
-        Assert.Equal(40, catalog.Count); // → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(42, catalog.Count); // → 42 with the gravel and cobbled roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
 
         // ⭐ Everything the sim used to answer with a switch, answered for a building no switch has
         // ever named.
@@ -387,6 +389,8 @@ public sealed class ModdedBuildingTests
             { "id": 37, "name": "great library", "shelves": 12, "holds_every_technique": true, "singleton": true, "extent_width": 3, "extent_height": 3, "work_ticks": 110, "materials": [ { "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 } ] },
             { "id": 38, "name": "herbalist's hut", "seats": 1, "gathering_radius": 8, "extent_width": 2, "extent_height": 2, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 5 } ] },
             { "id": 39, "name": "infirmary", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 } ] },
+            { "id": 41, "name": "cobbled road", "paves": 2, "work_ticks": 8, "materials": [ { "goods": "Stone", "amount": 5 } ] },
+            { "id": 40, "name": "gravel road", "paves": 1, "work_ticks": 4, "materials": [ { "goods": "Stone", "amount": 2 } ] },
             { "id": 28, "name": "stone cottage", "house_capacity": 5, "local_store_cap": 600, "winter_firewood": 12, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 30 } ] },
             { "id": 21, "name": "wooden bridge",  "spans_water": true, "deck_tile_cost": 10,       "work_ticks": 10, "materials": [ { "goods": "Logs", "amount": 8 } ] },
             { "id": 4,  "name": "stockpile",       "stores": "Pile" },
@@ -470,7 +474,7 @@ public sealed class ModdedBuildingTests
 
         SimConfig config = SimConfigLoader.Parse(without, "<retired>");
         var catalog = new BuildingsCatalog(config.BuildingRows, new JobsCatalog(config.JobsCatalog));
-        Assert.Equal(40, catalog.Count); // → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(42, catalog.Count); // → 42 with the two roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
         Assert.False(catalog.Has((int)BuildingKind.Longhouse));
         Assert.True(catalog.Has((int)BuildingKind.Smithy));
 
