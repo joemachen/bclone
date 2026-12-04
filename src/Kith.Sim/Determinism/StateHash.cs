@@ -559,6 +559,13 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)workplace.HerdGrowth);
             }
 
+            // The barn's kind (W10) — sparse under its own tag: a barn never picked (every barn before W10) mixes nothing.
+            if (workplace.HerdKind is int herdKind)
+            {
+                hash = MixByte(hash, 0xA1);
+                hash = MixUInt32(hash, (uint)herdKind);
+            }
+
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.
             if (workplace.FencedTiles.Count > 0)
             {

@@ -363,6 +363,34 @@ public sealed class TradeBoatTests
         Assert.Equal(40 - 2, world.NeighbourStocks[0].Animals);
     }
 
+    /// <summary>
+    /// ⭐ W10: the post's order buys cattle, so cattle land only where cattle are kept — a barn picked for sheep is passed
+    /// over, and its pasture is not counted as room for cattle.
+    /// </summary>
+    [Fact]
+    public void CattleOrderedAtThePostNeverLandInASheepBarn()
+    {
+        (SimLoop loop, _, StoreBuilding post) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace sheep = HerdTests.RaiseABarn(world);
+        HerdTests.GivePasture(world, sheep, 40);
+        Assert.True(world.SetHerdKind(sheep, 1).Allowed);
+        Assert.False(world.SetTradeBuyHead(4).Allowed);      // no room for cattle anywhere
+
+        sheep.HerdKind = null;                              // posed: the order taken while the barn kept cattle
+        Assert.True(world.SetTradeBuyHead(4).Allowed);
+        Assert.True(world.SetHerdKind(sheep, 1).Allowed);
+        world.TradeKeep.Set(Goods.Firewood, 0);
+        post.Put(Goods.Firewood, 800);
+        world.NeighbourStocks[0].Animals = 40;
+        ABoatDocksNext(world);
+
+        loop.StepOnce();
+
+        Assert.Equal(0, sheep.HerdHead);
+        Assert.Equal(40, world.NeighbourStocks[0].Animals);
+    }
+
     // ---------------------------------------------------------------
     //  Send the boat on
     // ---------------------------------------------------------------

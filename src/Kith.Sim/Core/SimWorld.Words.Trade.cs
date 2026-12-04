@@ -13,7 +13,7 @@ public sealed partial class SimWorld
     public int? HayDaysFor(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        int perDay = Config.Animals.Count == 0 ? 0 : barn.HerdHead * Config.Animals[0].HayPerHeadPerWinterDay;
+        int perDay = barn.HerdHead * (AnimalOf(barn)?.HayPerHeadPerWinterDay ?? 0);
         return perDay == 0 ? null : HayHeldFor(barn) / perDay;
     }
 
@@ -23,7 +23,7 @@ public sealed partial class SimWorld
     public string SayTheHerd(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        string plural = Config.Animals.Count == 0 ? "beasts" : Config.Animals[0].Plural;
+        string plural = AnimalOf(barn)?.Plural ?? "beasts";
         int tiles = Zones.WorkGroundTiles(barn.Id);
         int room = PastureFor(barn);
         if (tiles == 0)

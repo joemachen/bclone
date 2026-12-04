@@ -353,7 +353,7 @@ public sealed partial class SimWorld
     {
         for (int i = 0; i < Workplaces.Count && beasts > 0; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn)
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && KeepsCattle(barn))
             {
                 int landed = Math.Min(beasts, Math.Max(0, PastureFor(barn) - barn.HerdHead));
                 barn.HerdHead += landed;
@@ -362,13 +362,16 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <summary>Whether a barn keeps cattle — the only kind the post's order buys (W10: the barn asks for its own).</summary>
+    private static bool KeepsCattle(Workplace barn) => (barn.HerdKind ?? 0) == 0;
+
     /// <summary>Head the village's standing herds hold.</summary>
     private int HeadKept()
     {
         int head = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } barn)
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } barn && KeepsCattle(barn))
             {
                 head += barn.HerdHead;
             }
@@ -383,7 +386,7 @@ public sealed partial class SimWorld
         int room = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn)
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && KeepsCattle(barn))
             {
                 room += Math.Max(0, PastureFor(barn) - barn.HerdHead);
             }

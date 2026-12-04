@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEP 1 BUILT (D1039: the barn's kind, the sheep row).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -242,7 +242,7 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 
 ## 7. Build order (one step a commit) — after his answers
 
-1. The kind on the barn: `HerdKind`, every `Animals[0]` reader made the barn's kind's; sheep row; nothing moves for cattle.
+1. ✅ **Built (D1039).** The kind on the barn: `HerdKind`, every `Animals[0]` reader made the barn's kind's; sheep row; nothing moves for cattle.
 2. The boats per kind and the barn's ask.
 3. Shearing and the fleece; mutton.
 4. The wool coat: the row, warmth, who wears it, the fetch, the chill; the tailor's second recipe and its unlock.

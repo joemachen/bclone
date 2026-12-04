@@ -762,6 +762,13 @@ public sealed class Workplace
     public int HayCutThisYear { get; set; }
 
     /// <summary>
+    /// The kind of animal this barn keeps (W10, `warm-clothing.md §5.1`) — an id in <c>SimConfig.Animals</c>, picked on the
+    /// barn's card while it holds no head (<c>SimWorld.SetHerdKind</c>). Null for a barn never picked, which keeps cattle:
+    /// every herd before W10. Read through <c>SimWorld.AnimalOf</c>, never directly. A fact: saved and hashed only when set.
+    /// </summary>
+    public int? HerdKind { get; set; }
+
+    /// <summary>
     /// The trips left in the building's handcart — <b>0 for no cart</b> (`handcart.md §13.2`; Joe, 2026-11-05: <i>"one more
     /// owner of the same good"</i>). Only a standing market or trading post ever owns one (<see cref="IsACartOwner"/>); every
     /// other workplace stays at nought for ever.
@@ -972,6 +979,9 @@ public sealed class Workplace
         ["herd_growth"] = HerdGrowth,
         ["hay_put_out"] = HayPutOut,
         ["hay_cut_this_year"] = HayCutThisYear,
+
+        // W10: only when a barn's kind is picked, so a save of a barn never picked reads as one from before there was a pick.
+        ["herd_kind"] = HerdKind,
         ["handcart_uses"] = HandcartUses,
 
         // W14 (D852): only when the workplace stands in a building that is not its trade's own — a marketer's stall.
@@ -1019,6 +1029,7 @@ public sealed class Workplace
             HerdGrowth = save.Int("herd_growth"),
             HayPutOut = save.Int("hay_put_out"),
             HayCutThisYear = save.Int("hay_cut_this_year"),
+            HerdKind = save.HasValue("herd_kind") ? save.NullableInt("herd_kind") : null,
             HandcartUses = save.Int("handcart_uses"),
             RaisedAs = save.HasValue("raised_as") ? save.NullableEnum<BuildingKind>("raised_as") : null,
 

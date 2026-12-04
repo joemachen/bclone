@@ -73,10 +73,12 @@ public sealed class TradeWordsTests
     {
         SimWorld world = AVillage().World;
         Assert.True(SimWorld.KeepsWorkGround(JobKind.Herdsman));
+        Workplace barn = HerdTests.RaiseABarn(world);
+        AnimalRow cattle = world.AnimalOf(barn)!;
         Assert.Equal(
-            VillageEconomy.HeadOneHerdsmanKeeps(world.Config) * world.Config.Animals[0].PastureTilesPerHead,
-            world.TilesOneWorkerKeeps(JobKind.Herdsman));
-        Assert.Equal(40, world.TilesOneWorkerKeeps(JobKind.Herdsman));
+            VillageEconomy.HeadOneHerdsmanKeeps(world.Config, cattle) * cattle.PastureTilesPerHead,
+            world.TilesOneWorkerKeeps(barn));
+        Assert.Equal(40, world.TilesOneWorkerKeeps(barn));
     }
 
     /// <summary>

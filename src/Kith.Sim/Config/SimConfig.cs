@@ -2042,6 +2042,16 @@ public sealed record SimConfig
     public IReadOnlyList<AnimalRow> Animals { get; init; } = new[]
     {
         new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle" },
+
+        // ⭐ Sheep (W10, `warm-clothing.md §5.8`): Joe's own numbers — 2 tiles a small ruminant, 1 feed a winter day,
+        // a 45-day gestation of one or two lambs and 60 days to grow (about twice a cow's rate); a third of a cow's meat
+        // and worth, and no hide. A barn keeps one kind (`Workplace.HerdKind`).
+        new AnimalRow
+        {
+            Id = 1, Name = "sheep", Plural = "sheep",
+            PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
+            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
+        },
     };
 
     /// <summary>
@@ -7921,6 +7931,12 @@ public sealed record SimConfig
             if (!animalIds.Add(animal.Id))
             {
                 throw new SimConfigException($"animals[{i}] repeats id {animal.Id}.");
+            }
+
+            // ⛔ A barn keeps its kind by id and reads the row at that place (W10, `Workplace.HerdKind`): ids in order from 0.
+            if (animal.Id != i)
+            {
+                throw new SimConfigException($"animals[{i}] has id {animal.Id}: animals are numbered in order from 0.");
             }
 
             if (string.IsNullOrWhiteSpace(animal.Name) || string.IsNullOrWhiteSpace(animal.Plural))

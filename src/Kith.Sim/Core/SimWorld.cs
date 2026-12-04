@@ -6444,7 +6444,24 @@ public sealed partial class SimWorld : IObstacles
     public int WorkGroundAllowanceFor(Workplace workplace)
     {
         ArgumentNullException.ThrowIfNull(workplace);
-        return workplace.WorkerIds.Count * TilesOneWorkerKeeps(workplace.Kind);
+        return workplace.WorkerIds.Count * TilesOneWorkerKeeps(workplace);
+    }
+
+    /// <summary>
+    /// The ground one worker keeps at this workplace — <see cref="TilesOneWorkerKeeps(JobKind)"/>, except a barn's, which is
+    /// its own kind's (W10): the pasture of the herd one herdsman's hay feeds — eight cattle at five tiles, sixteen sheep at two.
+    /// </summary>
+    public int TilesOneWorkerKeeps(Workplace workplace)
+    {
+        ArgumentNullException.ThrowIfNull(workplace);
+        if (workplace.Kind != JobKind.Herdsman)
+        {
+            return TilesOneWorkerKeeps(workplace.Kind);
+        }
+
+        return AnimalOf(workplace) is AnimalRow animal
+            ? VillageEconomy.HeadOneHerdsmanKeeps(Config, animal) * animal.PastureTilesPerHead
+            : 0;
     }
 
     /// <summary>
@@ -6474,10 +6491,11 @@ public sealed partial class SimWorld : IObstacles
         JobKind.Farmer => VillageEconomy.FieldTilesOneFarmerKeeps(Config),
 
         // ⭐ A herd GRAZES its pasture; the herdsman cuts the winter's hay off part of it (D593). So the ground one
-        // herdsman keeps is the pasture of the herd his hay feeds — eight head at five tiles (D597; D596 priced it as a
-        // farm's thirteen, which is what he cuts, and told Joe 89 of 102 tiles would go untended).
-        JobKind.Herdsman => VillageEconomy.HeadOneHerdsmanKeeps(Config)
-            * (Config.Animals.Count == 0 ? 1 : Config.Animals[0].PastureTilesPerHead),
+        // herdsman keeps is the pasture of the herd his hay feeds (D597; D596 priced it as a farm's thirteen, which is
+        // what he cuts, and told Joe 89 of 102 tiles would go untended) — and since W10 that is the barn's own kind's.
+        // ⛔ Asked of the trade it has no answer: pass the barn.
+        JobKind.Herdsman => throw new ArgumentException(
+            "A barn's ground is its kind's (W10): ask TilesOneWorkerKeeps(Workplace) with the barn.", nameof(kind)),
 
         // A face never empties, so a quarrier needs a few to stand at, not a wood to tend (D434).
         JobKind.Quarrier => Config.QuarryTilesPerWorker,
@@ -6576,7 +6594,7 @@ public sealed partial class SimWorld : IObstacles
         // A barn's pasture is said in head, and in the herdsman's trade (D597 — it said "put another forester on").
         if (workplace.Kind == JobKind.Herdsman)
         {
-            int perHead = Config.Animals.Count == 0 ? 1 : Config.Animals[0].PastureTilesPerHead;
+            int perHead = AnimalOf(workplace)?.PastureTilesPerHead ?? 1;
             return hands == 0
                 ? $"{name}'s pasture has room for {tiles / perHead} head and no herdsman, so no hay will be cut for them. "
                   + "Put a herdsman on, or paint less."
@@ -6596,7 +6614,7 @@ public sealed partial class SimWorld : IObstacles
         return hands == 0
             ? $"{name} has {tiles} tiles and nobody working it, so none of it will be kept. "
               + $"Put a forester on, or paint less — one pair of hands keeps "
-              + $"{TilesOneWorkerKeeps(workplace.Kind)}."
+              + $"{TilesOneWorkerKeeps(workplace)}."
             : $"{name} has {tiles} tiles and {Hands(hands)} to keep them — enough for "
               + $"{allowance}. The other {tiles - allowance} will go untended — put another "
               + "forester on, or paint less.";

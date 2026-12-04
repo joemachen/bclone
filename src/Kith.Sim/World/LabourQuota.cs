@@ -1963,7 +1963,6 @@ public readonly record struct LabourQuota
     public static int HerdsmenWanted(SimWorld world, bool foodComesFirst)
     {
         ArgumentNullException.ThrowIfNull(world);
-        int keeps = VillageEconomy.HeadOneHerdsmanKeeps(world.Config);
         int wanted = 0;
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
@@ -1983,6 +1982,8 @@ public readonly record struct LabourQuota
                 }
                 else if (world.HayIsShort(barn))
                 {
+                    // Per kind (W10): one herdsman's hay feeds 8 cattle, or 16 sheep.
+                    int keeps = world.AnimalOf(barn) is AnimalRow kind ? VillageEconomy.HeadOneHerdsmanKeeps(world.Config, kind) : 0;
                     want = Math.Max(want, keeps <= 0 ? 1 : Math.Max(1, CeilingDivide(world.PastureFor(barn), keeps)));
                 }
             }

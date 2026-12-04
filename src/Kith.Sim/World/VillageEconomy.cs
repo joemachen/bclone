@@ -895,12 +895,12 @@ public static class VillageEconomy
     /// Hay one head eats over a winter with the larder's margin — <c>hay_per_head_per_winter_day</c> × the days of a
     /// season × <c>winter_buffer_percent</c> (D593, `livestock.md §10`: the same margin the larder and the woodpile carry).
     /// </summary>
-    public static int HayOneHeadEatsAWinter(SimConfig config)
+    /// <remarks>Per kind (W10): a sheep eats half a cow's winter.</remarks>
+    public static int HayOneHeadEatsAWinter(SimConfig config, AnimalRow animal)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Animals.Count == 0
-            ? 0
-            : config.Animals[0].HayPerHeadPerWinterDay * config.DaysPerSeason * config.WinterBufferPercent / 100;
+        ArgumentNullException.ThrowIfNull(animal);
+        return animal.HayPerHeadPerWinterDay * config.DaysPerSeason * config.WinterBufferPercent / 100;
     }
 
     /// <summary>
@@ -911,9 +911,10 @@ public static class VillageEconomy
     /// brings in, here at <c>hay_per_tile</c> — so no second derivation of what a pair of hands can cut. 8 today: Joe's own
     /// timber barn's <i>"8 Large"</i> (`livestock.md §10.1.6`).
     /// </remarks>
-    public static int HeadOneHerdsmanKeeps(SimConfig config)
+    /// <remarks>Per kind (W10): 8 cattle, 16 sheep — the same hay, half a head's winter.</remarks>
+    public static int HeadOneHerdsmanKeeps(SimConfig config, AnimalRow animal)
     {
-        int winter = HayOneHeadEatsAWinter(config);
+        int winter = HayOneHeadEatsAWinter(config, animal);
         return winter <= 0 ? 0 : FieldTilesOneFarmerKeeps(config) * config.HayPerTile / winter;
     }
 
@@ -921,10 +922,20 @@ public static class VillageEconomy
     /// ⭐ The barn's room, derived and never typed (`livestock.md §10`): its seats × the head one herdsman keeps × a head's
     /// winter with the margin — a full barn is the winter of the herd its hands can keep (D593).
     /// </summary>
+    /// <remarks>
+    /// The room is the building's, not the herd's, so it is the largest of every kind's (W10): a barn holds the winter of
+    /// whichever herd it keeps. Shipped, the kinds agree to the unit — 8 cattle eat 108 a winter, 16 sheep 54.
+    /// </remarks>
     public static int BarnHayRoom(SimConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        int room = config.BarnCapacity * HeadOneHerdsmanKeeps(config) * HayOneHeadEatsAWinter(config);
+        int room = 0;
+        for (int i = 0; i < config.Animals.Count; i++)
+        {
+            AnimalRow animal = config.Animals[i];
+            room = Math.Max(room, config.BarnCapacity * HeadOneHerdsmanKeeps(config, animal) * HayOneHeadEatsAWinter(config, animal));
+        }
+
         return room < config.CarryCapacity ? config.CarryCapacity : room;
     }
 
