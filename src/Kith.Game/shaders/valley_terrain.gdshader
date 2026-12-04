@@ -248,6 +248,17 @@ vec3 pave_stone(vec2 p, vec2 centre, ivec2 id, float d1, float d2, float cell, v
 }
 
 // The road layers at a point of the ground: the last change faded in.
+// ⭐ A heap's light (A394, Joe: *"what is that circle that has gravel? that doesnt look like a path"*): `d` is the place in heap
+// radii from its middle. A cone at gravel's slope, its crown rounded, lit from the upper left as the map is: the near flank
+// bright, the far one in shade, so it stands up off the ground instead of lying on it as a disc.
+float pave_heap_light(vec2 d) {
+    float r = length(d);
+    vec2 dir = r > 1e-4 ? d / r : vec2(0.0);
+    vec3 normal = normalize(vec3(dir * 0.55 * smoothstep(0.0, 0.5, r), 1.0));
+    vec3 sun = normalize(vec3(-0.55, -0.6, 0.6));
+    return 0.62 + 0.38 * clamp(dot(normal, sun), 0.0, 1.0) / sun.z;
+}
+
 vec4 pave_at(vec2 corner_at) {
     vec2 uv = corner_at / ground_map_tiles;
     return mix(textureLod(pave_map_from, uv, 0.0), textureLod(pave_map, uv, 0.0), pave_fade);
@@ -847,16 +858,22 @@ void fragment() {
                                 textureLod(path_map, (corner + vec2(0.0, e)) / ground_map_tiles, 0.0).r
                                 - textureLod(path_map, (corner - vec2(0.0, e)) / ground_map_tiles, 0.0).r);
                             vec2 n = length(grad) > 1e-5 ? normalize(grad) : vec2(1.0, 0.0);
-                            float along = dot(tile, vec2(-n.y, n.x));
+                            // ⭐ One unbroken string a side (A394, Joe: *"what is the weird zebra pattern that is showing up on the path
+                            // edges?"*): it lies on the contour just inside the edge, so it can never cross the path, even at a fork.
+                            // Until A394 it was dashed by a direction taken from the field, which swings at a fork and turned the dashes
+                            // across the path. The pegs sit where it crosses a tile's middle line — the one square to its run — so
+                            // there is one a tile a side, and a peg is a dot whatever the direction does.
                             float line_s = path_s + 0.05;
                             float string_px = abs(line_s) * px_per_tile;
-                            float dash = step(0.3, fract(along * 4.0));
-                            float cord = (1.0 - smoothstep(0.6, 1.3, string_px)) * dash;
-                            float peg_at = (fract(along * 2.0 + 0.5) - 0.5) * 0.5;
-                            float peg = 1.0 - smoothstep(0.034, 0.046, max(abs(peg_at), abs(line_s)));
+                            float cord = 1.0 - smoothstep(0.45, 1.05, string_px);
+                            vec2 run = vec2(-n.y, n.x);
+                            bool runs_x = abs(run.x) >= abs(run.y);
+                            float peg_u = fract((runs_x ? tile.x : tile.y) + 0.5) - 0.5;
+                            float peg_along = abs(peg_u) / max(runs_x ? abs(run.x) : abs(run.y), 0.7);
+                            float peg = 1.0 - smoothstep(0.03, 0.042, length(vec2(peg_along, line_s)));
                             colour = mix(colour, mix(path_worn_srgb, path_packed_srgb, 0.5) * (1.0 + 0.08 * (mottle - 0.5)),
                                 0.5 * path_inside * planned * (1.0 - g_laid));
-                            colour = mix(colour, pave_string_srgb, 0.9 * cord * planned * on_land);
+                            colour = mix(colour, pave_string_srgb, 0.8 * cord * planned * on_land);
                             colour = mix(colour, pave_peg_srgb, 0.95 * peg * planned * on_land);
                         }
 
@@ -895,8 +912,10 @@ void fragment() {
                 }
 
                 float haa = 0.6 / max(px_per_tile, 1e-3);
-                float sd = length(corner - heap.xy - vec2(0.05, 0.06)) / heap.z;
-                colour *= 1.0 - 0.22 * (1.0 - smoothstep(0.85, 1.05, sd)) * step(1.0, hd + 0.02);
+                vec2 hdv = (corner - heap.xy) / heap.z;
+                // its shadow, cast down and to the right as the trees' are, longer than the heap is wide
+                float sd = length(hdv - vec2(0.42, 0.48)) / 1.05;
+                colour *= 1.0 - 0.3 * (1.0 - smoothstep(0.7, 1.05, sd)) * smoothstep(0.75, 1.0, hd);
                 if (heap.w < 0.5) {
                     vec2 hc; ivec2 hid; float h1; float h2;
                     pave_voronoi(corner, 0.06, 180u, hc, hid, h1, h2);
@@ -905,20 +924,27 @@ void fragment() {
                     float stray = step(hcd, 1.9) * step(at_rand(hid, 182u), 0.2 * (1.9 - hcd)) * step(0.9, hcd);
                     float hs;
                     vec3 hst = pave_stone(corner, hc, hid, h1, h2, 0.06, pave_cobble_srgb, pave_cobble_warm_srgb, 0.006, haa * 0.5, 183u, hs);
-                    float mound = 1.0 + 0.3 * dot((corner - heap.xy) / heap.z, vec2(-0.707, -0.707)) * in_heap;
+                    float mound = mix(1.0, pave_heap_light(hdv) * mix(0.82, 1.0, smoothstep(1.0, 0.6, hcd)), in_heap);
                     float show = max(in_heap, stray * smoothstep(0.003, 0.012, h2 - h1));
                     colour = mix(colour, hst * mound, show * (in_heap > 0.5 ? 1.0 : hs));
                     pave_heap_here = max(pave_heap_here, in_heap);
                 } else {
                     ivec2 gi2 = ivec2(floor(corner / pave_cells.x));
                     float g = at_rand(gi2, 184u);
-                    // a low cone of grit, its edge ragged where it slumped, darker at its foot
-                    float ragged = 0.32 * (at_value_noise(corner / 0.07, 185u) - 0.5) + 0.12 * (at_value_noise(corner / 0.025, 186u) - 0.5);
-                    float edge = 1.0 - smoothstep(0.8, 0.98, hd - ragged);
-                    vec3 gh = pave_gravel_srgb * 0.94 * (g < 0.24 ? 0.78 : g > 0.84 ? 1.1 : 1.0)
-                        * (1.0 + 0.2 * dot((corner - heap.xy) / heap.z, vec2(-0.707, -0.707)))
-                        * mix(0.86, 1.0, smoothstep(0.95, 0.55, hd));
+                    // a cone of grit, its edge ragged where it slumped, its foot darker, grains spilled round it
+                    float ragged = 0.34 * (at_value_noise(corner / (0.5 * heap.z), 185u) - 0.5) + 0.12 * (at_value_noise(corner / 0.03, 186u) - 0.5);
+                    float edge = 1.0 - smoothstep(0.86, 0.98, hd - ragged);
+                    vec3 gh = pave_gravel_srgb * 0.95 * (g < 0.3 ? 0.74 : g > 0.84 ? 1.08 : 1.0)
+                        * pave_heap_light(hdv)
+                        * mix(0.78, 1.0, smoothstep(0.98, 0.7, hd - ragged));
                     colour = mix(colour, gh, edge);
+                    // the pen round its shaded foot, as round a tree's crown
+                    float rim = edge * (1.0 - smoothstep(0.0, 1.6 * haa / heap.z, abs(hd - ragged - 0.92)));
+                    colour = mix(colour, ink_srgb, 0.55 * rim * smoothstep(-0.2, 0.6, dot(normalize(hdv + 1e-4), vec2(0.66, 0.75))));
+                    ivec2 gs = ivec2(floor(corner / 0.035));
+                    float spilled = step(at_rand(gs, 187u), 0.22 * (1.0 - smoothstep(0.95, 1.35, hd))) * (1.0 - edge)
+                        * (1.0 - smoothstep(0.22, 0.4, length(fract(corner / 0.035) - 0.5)));
+                    colour = mix(colour, pave_gravel_srgb * (at_rand(gs, 188u) < 0.4 ? 0.62 : 0.95), 0.85 * spilled);
                     pave_heap_here = max(pave_heap_here, edge);
                 }
             }
