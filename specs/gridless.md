@@ -480,7 +480,7 @@ at half way. **2 mutants, 2 red** (walkers fanned again; no glide). Probe green,
 | 4 | The first-gather pins | ⛔ **moved, for the clock, deliberately**: 37 / 91 → 39 / 100 — traced, the founder's walks to and from the 2×2 store are a tick longer each way (the half-tile onto its corner and the doorstep is walked); the valley pin 52 trips → 51 |
 | 5 | Journey times and the villages measured before and after; goldens move once | ✅ walking 1.3–2.5 points more of villager time; D420's 55 villages 469 → 390 alive at fifty, 100 more shipped seeds 528 → 488 (76 villages alive in both); six goldens moved once — **the price accepted by Joe** (D464: *"accept the cost"*) |
 | 6 | Red checks | ✅ eight mutants, all red (D463); the stride guard scored zero against a fresh pace per call at five years and was lengthened to twenty |
-| 7 | The view needed nothing | ✅ every stride is under `DrawnCentre`'s √2 snap |
+| 7 | The view needed nothing | ✅ every stride is under `DrawnCentre`'s √2 snap — *(true until W9: cobbles stride 1.67, and the line follows `SimWorld.LongestStride` since D1029)* |
 
 ### Slice 5 — ✅ MET (2026-09-12, D361): clock B, a leg costs the distance it is
 
