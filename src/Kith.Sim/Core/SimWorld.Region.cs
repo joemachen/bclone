@@ -125,6 +125,10 @@ public sealed partial class SimWorld
             }
 
             stock.Animals = row.MakesAnimals;
+            for (int kind = 1; kind <= stock.Herds.Length; kind++)
+            {
+                stock.SetHeadOf(kind, row.HeadMadeOf(kind));
+            }
         }
     }
 
@@ -151,6 +155,13 @@ public sealed partial class SimWorld
             }
 
             stock.Animals = Recover(stock.Animals, row.MakesAnimals, share);
+            for (int kind = 1; kind <= stock.Herds.Length; kind++)
+            {
+                if (row.HeadMadeOf(kind) is int size and > 0)
+                {
+                    stock.SetHeadOf(kind, Recover(stock.HeadOf(kind), size, share));
+                }
+            }
         }
 
         static int Recover(int held, int size, int share)

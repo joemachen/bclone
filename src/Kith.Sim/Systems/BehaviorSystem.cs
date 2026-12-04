@@ -183,6 +183,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FetchingHay => "fetching hay from the barn",
         VillagerState.FeedingTheHerd => "feeding the herd",
         VillagerState.Culling => "culling a beast",
+        VillagerState.Shearing => "shearing the flock",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -725,6 +726,7 @@ public sealed partial class BehaviorSystem : ISimSystem
 
             case VillagerState.FetchingHay:
             case VillagerState.Culling:
+            case VillagerState.Shearing:
                 if (WorkplaceOf(world, villager) is not Workplace herdBarn)
                 {
                     GoHome(world, villager);
@@ -3032,7 +3034,9 @@ public sealed partial class BehaviorSystem : ISimSystem
         }
 
         int ticks = ((cost * config.TravelTicksPerUnit) + TravelCostField.BaseTileCost - 1) / TravelCostField.BaseTileCost;
-        int perTick = villager.CoatDays > 0 ? config.ExposurePerTickSheltered : config.ExposurePerTickOutdoors;
+        int warmth = world.CoatWarmthOf(villager);
+        int perTick = warmth >= GoodRow.KeepsTheColdOut ? 0
+            : warmth > 0 ? config.ExposurePerTickSheltered : config.ExposurePerTickOutdoors; // W10: a wool coat, no chill on the way
         return ticks * perTick;
     }
 
@@ -6809,12 +6813,16 @@ public sealed partial class BehaviorSystem : ISimSystem
             return false;
         }
 
-        // The longest-lasting kind in reach, then the nearest store holding it — by the rows, never by name.
+        // The warmest kind in reach they are old enough for, then the longest-lasting, then the nearest store holding it — by the
+        // rows, never by name. ⭐ Cut for a grown body (W10, call 6): a child of five to eleven fetches leather.
         StoreBuilding? source = null;
         IReadOnlyList<Goods> coats = world.GoodsCatalog.CoatsBestFirst;
         for (int i = 0; i < coats.Count && source is null; i++)
         {
-            source = NearestStoreHolding(world, villager.Tile, coats[i]);
+            if (world.WornFrom(coats[i]) <= villager.AgeYears)
+            {
+                source = NearestStoreHolding(world, villager.Tile, coats[i]);
+            }
         }
 
         if (source is null)
@@ -6842,12 +6850,13 @@ public sealed partial class BehaviorSystem : ISimSystem
         for (int i = 0; store is not null && i < coats.Count; i++)
         {
             Goods kind = coats[i];
-            if (!store.Store.TryTake(kind, 1))
+            if (world.WornFrom(kind) > villager.AgeYears || !store.Store.TryTake(kind, 1))
             {
                 continue;
             }
 
             villager.CoatDays = world.GoodsCatalog[kind].CoatWinters * world.Config.DaysPerSeason;
+            villager.CoatGood = kind;
             if (world.Logs(LogLevel.Debug))
             {
                 world.Log(LogLevel.Debug, "behavior",

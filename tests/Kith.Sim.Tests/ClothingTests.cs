@@ -285,7 +285,7 @@ public sealed class ClothingTests
         Assert.True(row.IsCoat);
         Assert.Equal(shipped.CoatWinters, row.CoatWinters);
         Assert.Equal(3, row.CoatWinters);
-        Assert.Equal(new[] { Goods.Clothing }, catalogue.CoatsBestFirst);
+        Assert.Equal(new[] { Goods.WoolCoat, Goods.Clothing }, catalogue.CoatsBestFirst); // the warmest first (W10, D1042)
         Assert.False(catalogue[Goods.Leather].IsCoat);
     }
 

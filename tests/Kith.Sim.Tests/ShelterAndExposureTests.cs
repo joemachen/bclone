@@ -457,7 +457,7 @@ public sealed class ShelterAndExposureTests
 
         Assert.NotNull(coatedLine);
         Assert.NotNull(bareLine);
-        Assert.Contains("coat and all", coatedLine, StringComparison.Ordinal);
+        Assert.Contains("leather coat and all", coatedLine, StringComparison.Ordinal); // the coat named (W10, D1042)
         Assert.Contains("with no coat", bareLine, StringComparison.Ordinal);
         Assert.Contains("going in to get warm", coatedLine, StringComparison.Ordinal);
 

@@ -104,6 +104,11 @@ public sealed class HearthSystem : ISimSystem
             }
 
             villager.CoatDays--;
+            if (villager.CoatDays == 0)
+            {
+                villager.CoatGood = Goods.Clothing; // W10: worn through, and the kind goes with it
+            }
+
             if (villager.CoatDays == 0 && world.Logs(LogLevel.Debug))
             {
                 world.Log(LogLevel.Debug, "hearth", $"{villager.Name}'s coat is worn through — {world.Clock}.");
@@ -279,11 +284,15 @@ public sealed class HearthSystem : ISimSystem
             // ⭐ A COAT IS A ROOF YOU WEAR (Joe, D659; `clothing.md §3.1`): open ground chills a clothed villager at
             // the roof's rate and no faster. The roof's and the fire's arms do not read the coat — a household out of
             // firewood still freezes, so fuel stays the winter's axis (D45, D53, D69).
+            // ⭐ A WOOL COAT KEEPS THE COLD OUT (W10, `warm-clothing.md §5.5`, call 5): no chill outdoors and none under a fireless
+            // roof — and a fire still thaws. The leather coat is unchanged (D723: "the first coat stays as it is").
+            int warmth = world.CoatWarmthOf(villager);
             villager.Cold += world.ShelterAt(villager.Tile) switch
             {
                 Shelter.Fire => -config.ThawPerTickAtAFire,
+                _ when warmth >= GoodRow.KeepsTheColdOut => 0,
                 Shelter.Roof => RoofChillAt(world, villager.Tile),
-                _ => villager.CoatDays > 0 ? config.ExposurePerTickSheltered : config.ExposurePerTickOutdoors,
+                _ => warmth > 0 ? config.ExposurePerTickSheltered : config.ExposurePerTickOutdoors,
             };
 
             // Clamped both ends. Below zero would bank warmth against next winter, which
@@ -325,7 +334,7 @@ public sealed class HearthSystem : ISimSystem
                 int days = perDay > 0 ? (villager.Cold + (perDay / 2)) / perDay : 0;
                 world.Narrate(
                     coated
-                        ? $"{villager.Name} is dangerously cold after {days} days in the cold, coat and all, and is going in to get warm "
+                        ? $"{villager.Name} is dangerously cold after {days} days in the cold, {world.CoatNameOf(villager.CoatGood)} and all, and is going in to get warm "
                             + $"— {world.Clock.SeasonAndYear()}."
                         : $"{villager.Name} is dangerously cold after {days} days in the cold with no coat and is going in to get warm "
                         + $"— {world.Clock.SeasonAndYear()}.",

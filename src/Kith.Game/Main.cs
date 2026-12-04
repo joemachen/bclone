@@ -583,6 +583,7 @@ public partial class Main : Control
         GD.Print(TheMarketStallWaitsForTheLongWalk());
         GD.Print(ThePersonsCardHoldsItsShape());
         GD.Print(TheCardSaysTheCoat());
+        GD.Print(TheWoolWaitsOnTheFirstSheep());
         GD.Print(TheSchoolIsSaid());
         GD.Print(TheCardSaysTheCart());
         GD.Print(TheHouseTiersReadApart());
@@ -2497,6 +2498,20 @@ public partial class Main : Control
         // The workshop, learned by felling wood (D678, `workshop-and-the-carpenter.md §4.1a`) — paid for, lit until the first is marked.
         RefreshALearnedButton(world, BuildingKind.Workshop, JobKind.Carpenter, _workshopButton, ref _workshopKnown, ref _workshopTried);
 
+        // ⭐ WOOL AND THE WOOL COAT APPEAR WITH THE FIRST SHEEP (W10, call 8). Not a building's flag, so nothing else would refresh
+        // the lists the day a flock lands: asked once a sim day (a walk of the workplaces), never per frame (CLAUDE.md).
+        ulong day = world.Tick / (ulong)System.Math.Max(1, world.Config.TicksPerDay);
+        if (day != _woolAskedOn || !ReferenceEquals(world, _woolAskedOf))
+        {
+            (_woolAskedOn, _woolAskedOf) = (day, world);
+            bool wool = world.WoolIsKnown();
+            if (wool != _woolKnown)
+            {
+                _woolKnown = wool;
+                RefreshTheStrip();
+            }
+        }
+
         // ⭐ Barley, a forager's find (W7, D824) — a crop, not a building, so no button to light: the flag the stock limits,
         // the cart and the bar's more ▾ read (`KnowsOf`'s crop answer), latched as the others are, so they cannot disagree.
         _barleyKnown |= world.BarleyLearned;
@@ -2572,6 +2587,11 @@ public partial class Main : Control
 
     private bool _quarryKnown;
     private bool _quarryTried;
+
+    /// <summary>Whether the lists show wool and the wool coat (W10, call 8) — <see cref="SimWorld.WoolIsKnown"/>, asked once a day.</summary>
+    private bool _woolKnown;
+    private ulong _woolAskedOn = ulong.MaxValue;
+    private SimWorld? _woolAskedOf;
     private bool _mineKnown;
     private bool _mineTried;
     private bool _millKnown;
@@ -5403,7 +5423,8 @@ public partial class Main : Control
     private void AddGoodsCell(HBoxContainer row, SimWorld world, Goods goods)
     {
         string goodsName = world.GoodsCatalog.NameOf(goods);
-        Label held = AddBarCell(row, UiIcons.Or("goods", goodsName, () => WorldChip(ChipColour(goods)), UiIcons.BarSide), goodsName);
+        Label held = AddBarCell(row, UiIcons.Or("goods", goodsName, () => WorldChip(ChipColour(goods)), UiIcons.BarSide),
+            world.GoodsCatalog.ShownNameOf(goods));
         _goodsReadouts.Add((goods, held));
 
         // ⭐ THE ⚠ WHEN THE PLAYER'S LIMIT IS MET (D409). Joe: *"there should be a message or signal
@@ -5470,7 +5491,7 @@ public partial class Main : Control
             // ⭐ EVERY GOOD, the front's too (hud.md §6.2): a good at zero leaves the strip's front, so `more ▾` is where every
             // good the village knows stays with its zero (D502 still hides what it does not know).
             Control chip = UiIcons.Or("goods", world.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods)));
-            Label name = Muted(world.GoodsCatalog.NameOf(goods));
+            Label name = Muted(world.GoodsCatalog.ShownNameOf(goods));
             table.AddChild(chip);
             table.AddChild(name);
             Label held = Amount();
@@ -8441,7 +8462,7 @@ public partial class Main : Control
     /// </remarks>
     private static string GoodsName(SimWorld world, Goods goods)
     {
-        string name = world.GoodsCatalog.NameOf(goods);
+        string name = world.GoodsCatalog.ShownNameOf(goods); // W10, call 10: "Leather coats" beside "Wool coats"; the icon keeps the name
         return name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
     }
 

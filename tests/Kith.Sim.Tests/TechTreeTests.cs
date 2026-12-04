@@ -137,8 +137,11 @@ public sealed class TechTreeTests
 
             // ⭐ And herbs and the remedy wait on the herbalist's hut, learned at the first illness (W6 piece 2, D957).
             bool kept = goods is Goods.Herbs or Goods.Remedy;
+
+            // ⭐ And wool and the wool coat wait on the first sheep (W10, call 8; D1043).
+            bool fleeced = SimWorld.WaitsOnTheFirstSheep(goods);
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -163,6 +166,9 @@ public sealed class TechTreeTests
         world.TownHall = new TownHall { Position = Point.CentreOf(world.Map.FoundingSite), Name = "the hall", RaisedAtTick = 1 };
         Assert.False(world.KnowsOf(Goods.Remedy), "Remedies were known before anybody fell ill.");
         world.FirstIllnessTick = 0;
+        Assert.False(world.KnowsOf(Goods.Wool), "Wool was known before the first sheep.");
+        Assert.False(world.KnowsOf(Goods.WoolCoat), "Wool coats were known before the first sheep.");
+        world.WoolEverHeld = 1;
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }
 

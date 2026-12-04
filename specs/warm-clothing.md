@@ -1,0 +1,339 @@
+# Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
+
+> **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — on `slice/w10-warm-clothing`, waiting on Joe's word to merge.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
+>
+> Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
+> D667, D691, D697, D767), `livestock.md` (the herd, the barn and the fenced pasture, D588–D610, D647), `trade.md` (the boat and
+> the post's order for animals, D586–D595), `batch-trade.md` (W1, the tailor as a row), `phase7-content.md` §4 (7F, the farmyard,
+> on this shape) and §8 (the seven rows sent here), `morale.md §13.1` (a cold winter, contentment's cause), `health.md §7.11`
+> (W6's lesson: a system's signs hidden until it first matters).
+
+## 0. Joe's words
+
+- D723, 2026-11-09: *"I want to see fewer to none going in to get warm lines in a properly clothed village (in a later phase)"*;
+  *"we plan to include sheep and other livestock eventually"*.
+- D776 / D789: warm clothing is Phase 6's (W10), *"All as recommended"*.
+- D61: *"I don't want animals available to the user until they trade for it."*
+- 2026-12-04, in the coordinator's session: *"W10 and start the art lane on sheep and coats"*.
+
+## 1. Goal
+
+A **second herd** — sheep, on a barn and its pasture, as cattle are kept — that is **shorn once a year**, and a **wool coat** sewn
+at the tailor's shop from the fleeces that **keeps the winter out entirely**: no chill outdoors, none under a fireless roof
+(D723). What the player reads: the *"… is dangerously cold … going in to get warm"* lines thin to nothing in a village whose
+grown-ups wear wool — the reward for a well-kept flock, late in a village's life.
+
+And the herd built so that a third kind of animal (7F: pigs, hens, goats) is **a row**, not a restructuring.
+
+## 2. Pillars, and what would break them
+
+- **§1.1 legibility.** Two herds and two coats must read apart without a tooltip — on the map (sheep are not cattle), on the
+  person (wool is not leather), and in every sentence (*"… in a wool coat"*). Nothing invisible multiplies anything: the coat
+  stops the chill or it does not.
+- **§1.2 meditative pace.** No *"shear the sheep"* button. Shearing is the herdsman's own summer work, through the quota, as the
+  hay and the cull are. The player decides **which kind a barn keeps** and **how much pasture to give it**, and nothing else.
+- **§1.4 people, not spreadsheets.** The payoff is a sentence about a person that stops being said, and the cost is a person's
+  summer (the herdsman's).
+- **§0.1 cozy but challenging.** ⚠️ **What would break it:** a coat that makes firewood pointless. D723 answered it — *children
+  wear no coat, so a family still needs its hearth* — and D767 has since put children in coats from five. §5.5 keeps D723's
+  reason with the wool coat cut for grown bodies only (call 6). And winter work stays bounded by the stock limits (D533): the
+  gain is the lines gone, never more output.
+- **§1.3 no combat.** The cull is husbandry, resolved at the barn, nothing depicted — as for cattle.
+
+## 3. What is already true (read off the code, `main` at `6bd5c7a7`)
+
+| What | Where | What W10 does with it |
+|---|---|---|
+| **A kind of animal is a row** — `AnimalRow` (id, name, plural, pasture tiles a head, hay a winter day, head-days to a birth, meat and leather a cull, trade worth) | `World/Region.cs`, `SimConfig.Animals` (one row: `cattle`) | Sheep are row 1. **But every reader takes `Config.Animals[0]`** — `PastureFor`, `HerdWantsFeeding`, `TendTheHerds`, `CullABeast`, `HayOneHeadEatsAWinter`, `HeadOneHerdsmanKeeps`, the boat's ask and cargo, the barn's sentence. W10 makes each read **the barn's kind** — the real work of "a second species", and what makes 7F a row. |
+| The herd lives on the barn: `HerdHead`, `HerdGrowth`, `HayPutOut`, `HayCutThisYear` | `Workplace`, `SimWorld.Herd.cs` | One herd a barn, so a barn gets **a kind** (`HerdKind`). |
+| Animals come **only by boat**, at the post's order *"buy up to M head"* across all herds (`TradeBuyHead`), landed barn by barn up to each pasture's room | `SimWorld.Boat.cs` (D595) | Per kind: a neighbour keeps head **of each kind** it makes; a boat brings each kind to the barns that keep it. |
+| The barn is learned **with the trading post, once the town hall stands** (D588) | `SimWorld.WhyNotYet` | Unchanged (call 1). |
+| A coat is a good row with `CoatWinters`; `GoodsCatalog.CoatsBestFirst` sorts coats **by winters**; the fetch takes the best in reach | `Good.cs`, `BehaviorSystem.TryFetchACoat` | A coat row gains its **warmth** and **who may wear it**; best-first sorts by warmth, then winters. |
+| A villager's coat is **days left only** — `Villager.CoatDays`, nothing about which coat | `Villager.cs`, hashed sparsely (tag 8) | A villager gains **which coat** (`CoatGood`), sparse — leather is the default, so nothing moves. |
+| The chill: open ground 15 days to the threshold, a fireless roof 25 (a home tier's own), a fire thaws; a coat makes open ground a roof's rate | `HearthSystem.ChillTheUnsheltered` | The wool coat's arm: **nought outdoors and under a roof**; a fire still thaws. |
+| The tailor's shop is W1's batch row: **2 leather → 1 clothing**; demand `ClothingWanted` (the uncoated from five, and a year's wear); learned at **50 leather** ever held | `SimConfig` batch rows, `LabourQuota.ClothingWanted`, `clothing.md §3.6` | Wool becomes its second recipe (§5.5). No weaver, no cloth (call 7). |
+| ⚠️ **D767: coats from age five** (`coat_from_age` 5; `adult_age` is **12** in the shipped data) | `SimConfig.CoatAge` | W10's row still says *"children still coatless (D659)"* — **stale since D767**; call 6 decides who wears wool. |
+| The upriver neighbour (the hills) and the overland one each keep **6 cattle**; upriver makes clothing (25) | `SimConfig.Neighbours` | D587's rule — the neighbours make every good the game has — so sheep, wool and wool coats join a neighbour's row (§5.7). |
+
+## 4. Measured — `tools/harness/ZzWool.cs` (D1037)
+
+Copies of all 222 of his save folders, the newest save of each, lived-in only (Year 2+, 5 people+): **53 open**, 70 older
+formats refused as the game refuses them. *(A save folder is a name: several are the same village saved again — most of the
+twelve with a town hall are Hollowmere at Year 84–85.)*
+
+### 4.1 What his villages hold
+
+- **The tailor's shop is known in 29 of 53** (Year 17 onward; the 24 without are Year 2–19). Where it stands, **870 of 1,056
+  adults (82 %) and 231 of 291 children of five to eleven (79 %) wear a coat** — D666's generosity holding.
+- **Households** in the tailor villages: 439; **254 (58 %) have a child under twelve**, **135 (31 %) a child under five**.
+- **The town hall stands in 12 of 53**, every one past Year 65. Each has **one barn, a pasture of 64–76 tiles, fenced** — and
+  **no head, no hay**. Boats have come (2–18 each).
+
+### 4.2 ⭐ The finding: his barns stand fenced and empty
+
+In all twelve the post's order for animals is **unset**, while the neighbours hold **6 cattle each** to sell. He built the barn,
+painted the pasture and paid for the fence — and the last step, *"set the trading post to buy some"*, lives on **another
+building's** card. **In 441 of his audit logs (`logs/Kith-*.log`, the main and the play folders) no beast ever landed**; the
+one line about cattle is the barn's own *"… a boat can bring cattle."* So the herd — the shape sheep will ride on — has never
+been lived in his play. **If sheep come the way cattle do today, he will never see a wool coat.** Call 2 moves the ask onto
+the barn.
+
+### 4.3 What a wool coat would do — five years on from each save, four arms
+
+Each arm the same 53 saves stepped five years: **base** as built; **leather** — every villager from five always in today's coat
+(supply never short, posed); **wool** — every villager from five never chilled outdoors or under a fireless roof (D723's coat,
+posed: the tick's chill taken back); **wool for adults** — the same from twelve, children of five to eleven in today's coat.
+*Get-warm lines* are the moment `ChillTheUnsheltered` says *"… is going in to get warm"* (a villager's cold rising through the
+break-off line); *cold winters* are contentment's (six or more cold days, `morale.md §13.1`).
+
+| Arm | Get-warm lines (children 5–11) | Ticks going in to get warm | Cold days | Cold winters | Left the valley | Died (of cold) |
+|---|---|---|---|---|---|---|
+| base — as built | **2,385** (103) | 32,214 | 6,074 | 297 | 14 | 108 (0) |
+| leather — every coat-age villager coated | 1,663 (34) | 21,111 | 4,445 | 180 | 10 | 103 (0) |
+| **wool — everyone from five** | **0** | 439 | 198 | 8 | 7 | 102 (0) |
+| **wool for adults, leather for children** | **31** (31) | 606 | 198 | 8 | 7 | 98 (0) |
+
+- **Today about nine get-warm lines a village a winter** (2,385 ÷ 53 ÷ 5) — **sixteen** in the town-hall villages (958 ÷ 12 ÷ 5),
+  the ones sheep would first reach — and **nobody dies of cold in any arm**. The wool coat is not a life-saver; it is the
+  sentence Joe named, and contentment's cold winters (297 → 8), and half the leaving (14 → 7).
+- **The supply is not the problem; the coat is.** Today's coat on everybody takes the lines down **30 %** (2,385 → 1,663); the
+  wool coat takes them to **nought**. D723's reading holds.
+- **Wool for adults only costs almost nothing:** 31 lines in five years across 53 villages, every one a child of five to eleven
+  — a tenth of a line a village a winter — and children stay the reason a household keeps its fire (D723). **A fireless home
+  chilled anybody** on 166 villager-ticks in the base arm across all 53 villages in five years, almost all of them young
+  villages with no tailor: firewood rarely runs out in his play, so the hearth's job is the children's warmth and contentment's
+  *lit hearth*, both kept.
+- Starved (5–6) is one village that dies out in every arm.
+
+## 5. The design — as recommended (each choice a call in §9)
+
+### 5.1 A barn keeps one kind; the kind is a row (calls 3, 4)
+
+- `AnimalRow` gains what sheep need beside cattle: **`fleece_per_head`** (a yearly yield, nought for cattle) and the goods its
+  cull gives (`meat_per_head`, `leather_per_head`, **`fleece_on_cull`**) — and every reader of `Config.Animals[0]` reads **the
+  barn's kind** instead. A new row needs no code: 7F's pigs, hens and goats bring their own *new* mechanics (pannage, eggs, milk —
+  7F's spec), never a second herd system.
+- **`Workplace.HerdKind`** — the barn's animal: picked on the barn's card while it holds no head (*Keep: cattle · sheep*); a barn
+  with no pick and no head asks for nothing. A barn holding head that was never picked is **cattle** (every herd before W10).
+- **One kind a barn**: a second barn for a second kind. Each barn's hay, hands, cull, room and sentence are its own kind's;
+  `HeadOneHerdsmanKeeps` is per kind (**8 cattle, about 16 sheep** at a sheep's 1 hay a winter day).
+- The barn's sentence says the kind: *"No sheep yet — 76 tiles of pasture for 38; the next boat from the hills with sheep
+  brings them."*
+
+### 5.2 How sheep come, and when they can first appear (calls 1, 2)
+
+- **By boat, as cattle do (D61 stands).** The barn is learned with the trading post once the town hall stands (D588): Year 30–60
+  in the milestone map; **past Year 65 in all twelve of his hall saves**. The first sheep land on the first boat **that carries
+  sheep** after a barn asks — the hills' boat, ~~every two or three years~~ **every four to six** (D1044: a boat every two or three
+  years, from one of the two river neighbours at random, and only the hills keep sheep). ⚠️ **And only if the post holds goods
+  for sale the hills want** (D595: a boat is paid from what is left there to sell) — with the barn's ask alone, none of his
+  twelve saves got a sheep in six years (D1044).
+- **⭐ The barn asks, not the post (call 2).** A barn with a kind picked and **its fence standing** asks the boats to fill its
+  pasture: each boat brings up to the pasture's room in that kind, as far as the post's credit (what the village has left there
+  to sell) pays. The ask is the card's own row (*Ask the boats for sheep: on / off*), **on by default once the fence stands** —
+  a fenced, empty pasture is the player saying what they want. ⚠️ The post's *"buy up to M head"* stays as it is, a cap across
+  the cattle herds (the Phase Five golden sets it); the barn's row is the way the card points to.
+- Nothing is bought unasked: the boat pays only from goods the player has put at the post for sale (D595's rule), and the log
+  says what it took for them.
+
+### 5.3 Shearing — a fleece a head a year (call 4)
+
+- **Summer's first work at a sheep barn** (before the hay, as the cull comes first): while fewer head are shorn this year than
+  stand (`Workplace.ShornThisYear`, a cursor reset at the year's turn, `HayCutThisYear`'s shape), a herdsman walks to the barn
+  and shears (`VillagerState.Shearing`, appended), `shear_ticks` a head: **one fleece a head** into the barn's buffer, carried
+  to a warehouse as the cull's leather is (D664's rules A–D reach wool unchanged).
+- **A summer with nobody seated shears nothing** — that year's fleeces are lost, said on the card (*"nobody sheared the flock
+  this summer"*). No beast dies of it.
+- ~~A weaver, cloth, weaving~~ — the fleece **is** the wool (call 7).
+
+### 5.4 Mutton — meat (call 4)
+
+A sheep culled above the pasture's room gives **meat** (`meat_per_head` **300**, a third of a cow's 900) and its fleece; no hide.
+**The kind is the good** (7E's rule, D1032): mutton is meat in the larder and the diet's meat group, never a good of its own.
+
+### 5.5 The wool coat (calls 5, 6, 7)
+
+- **A second coat row**, `Goods.WoolCoat`: **3 fleeces a coat** at the tailor's shop, lasts **3 winters** (leather's),
+  a material in the warehouse as clothing is, starting limit **50** (D697).
+- **Its warmth (D723, as written): no chill outdoors and none under a fireless roof**; a fire still thaws. A coat row carries
+  **`coat_warmth`**: 1 = *a roof you wear* (leather, unchanged — the first coat stays as it is), 2 = *keeps the cold out* (wool).
+  `CoatsBestFirst` sorts by warmth, then winters.
+- **⭐ Cut for a grown body (call 6):** a coat row carries **`worn_from_age`** — leather `coat_from_age` (5, D767), wool
+  `adult_age` (12). A child of five to eleven fetches leather; a grown villager fetches the warmest in reach. So a household
+  with children still needs its hearth (D723's reason, kept), at a cost of a tenth of a get-warm line a village a winter (§4.3).
+- **Worn out, then changed** — a villager in a leather coat wears it through and fetches wool next, never swaps early (a coat
+  in a drawer wears no faster than one on a back, `clothing.md §3.3`).
+- **The tailor sews the warmest coat a store in reach has a batch for, for whoever is short of one**: wool while grown villagers
+  want wool coats and three fleeces lie in reach; leather for the children and whenever wool is short. **No weaver, no cloth,
+  no player switch** — the card says which and why (*"sewing wool coats"* / *"sewing leather coats — no wool in reach"*).
+- **Learned with the first fleece.** The shop sews wool the day the village has first held a coat's worth (`WoolEverHeld` ≥ 3,
+  `LeatherEverHeld`'s shape). The shop itself is still learned at 50 leather — every one of his hall villages is past 700.
+- The warning sentence (D691) names the coat: *"… after 13 days in the cold, leather coat and all, …"*; a wool-coated grown
+  villager is never on it.
+
+### 5.6 What is hidden until it matters (call 8 — W6's lesson, D990)
+
+Until the village's first sheep land (or a boat brings wool): **wool, the wool coat and shearing are nowhere** — not in the
+stock limits, the goods lists, the tailor's card or the person's coat line. The barn's *Keep: cattle · sheep* row shows from the
+barn's own unlock, because it is how sheep are asked for. Nothing of W10 shows in a fresh game before the town hall.
+
+### 5.7 Trade rows (call 9)
+
+The hills (upriver, by boat) keep **8 sheep** beside their 6 cattle, and make **wool (25)** and **wool coats (25)** — half the
+starting limit, D594's size rule; D587's *"the three make every good the game has"*. A sheep's worth **100** (a third of a
+cow's, by its carcass); wool **2**, a wool coat **8** (clothing's). So a boat can bring wool coats before a flock is kept — the
+same rule leather coats ride today.
+
+### 5.8 The numbers (each a dial in `data/sim.config.json`)
+
+| Key | Value | Why |
+|---|---|---|
+| sheep `pasture_tiles_per_head` | **2** | Joe's *"Small Ruminants (Sheep, Goat) — 2 Tiles"* (`TECH-EXAMPLE.md §3`); a 76-tile pasture holds 38 |
+| sheep `hay_per_head_per_winter_day` | **1** | Joe's *"Small animals (Sheep, Goats, Pigs) consume 1 Feed Unit/day"* |
+| sheep `head_days_per_birth` | **120** | Joe's 45-day gestation, 1–2 lambs, 60 days to grow — about twice a cow's rate (240); a flock of 8 is about 14 a year on |
+| sheep `meat_per_head` / `leather_per_head` / `fleece_on_cull` | **300 / 0 / 1** | a third of a cow's meat; a fleece, not a hide |
+| sheep `fleece_per_head` | **1** a year | one shearing |
+| sheep `trade_worth` | **100** | a third of a cow's 300 |
+| `shear_ticks` | **1** a head | a flock one herdsman keeps (16) is four days of a summer |
+| `wool_per_coat` | **3** | **one herdsman's flock (16) sews five coats a year — clothes 16 grown villagers** at three winters a coat; Joe's bar is one chain for ten adults (D666, *"comfortably"*) |
+| wool coat `coat_winters` | **3** | leather's |
+| wool coat `coat_warmth` / `worn_from_age` | **2 / adult_age** | calls 5, 6 |
+| `wool_coat_unlock_wool` | **3** | a coat's worth — the first shearing |
+| limits `wool` / `wool coat` | **50 / 50** | D697 |
+
+Provisional until built and measured with the real code (§7 step 6); every one Joe's to move in play.
+
+### 5.9 Determinism, the hash, saves, goldens
+
+- **New state, all sparse** (D291's rule): `Workplace.HerdKind` (mixed only when not *unset*), `ShornThisYear`, `AskTheBoats`;
+  `Villager.CoatGood` (only when not leather); `WoolEverHeld`; a neighbour's head **of kinds after cattle** under a new tag (cattle
+  stay `NeighbourStock.Animals`, mixed as today). New goods `Wool` = 20, `WoolCoat` = 21, appended; sparse in every store.
+- **Saves read tolerantly** (`HasValue`): no format bump; **his old saves open and play on** — his fenced Hollowmere barn offers
+  *Keep: cattle · sheep* the day he loads it. No new game needed.
+- **No golden should move**: none keeps a herd past what it does today, none holds wool, and leather's coat row is unchanged.
+  If one moves, it is a bug until it is explained. *(Amended at build, D1040: a golden whose region wakes moves for the hills'
+  flock, a new fact hashed — proved by ablation, the old value back with the hills' `MakesHerds` empty. The cattle cargo's salt
+  is frozen at 20, so the wool good added in step 3 moves no cattle cargo. And at D1041: wool's starting limit (50) is hashed in every
+  shipped village, as herbs' and ale's were (D697, D957) — the Phase Five, beds and fifty-year goldens moved for it, each proved by
+  ablation. And at D1042, the same for the wool coat's limit (50) and the hills' wool coats.)*
+- Once a day, never per tick (`TendTheHerds`'s beat); the shearing cursor is a counter, never a per-tile or per-head memory.
+
+### 5.10 What it must not do
+
+- Never a *"shear"* button, a herd to feed by hand, or a coat the player hands out.
+- Never more winter output: the stock limits still decide winter work (D533).
+- Never touch the leather coat's warmth, life or recipe (D723: *"the first coat stays as it is"*).
+- Never a fresh game's opening: nothing before the town hall.
+
+## 6. Tests (TDD, each red-checked and its reds counted, D326)
+
+- **The kind is read everywhere** — a sheep barn's room, hay, growth, cull and sentence are sheep's; a cattle barn's are as
+  before, to the number (`HerdTests` unchanged, green).
+- **A barn's pick** — refused while it holds head; an unpicked barn with head is cattle; an unpicked empty barn asks nothing.
+- **The boats** — a neighbour's sheep land only in sheep barns that ask, up to each pasture's room, paid from the post's credit;
+  a barn whose fence is not standing asks nothing; the post's cattle cap unchanged.
+- **Shearing** — a fleece a head once a summer, into the buffer; nobody seated, none, and the card says so; the cursor resets
+  at the year's turn; never twice a year.
+- **The cull** — mutton is meat, a fleece, no leather.
+- **The coat** — a grown villager in wool: no chill outdoors, none under a fireless roof, thawed at a fire; in leather as today;
+  a child of five to eleven never takes wool; best-first by warmth; worn through, then changed.
+- **The tailor** — sews wool for the grown and leather for the children; leather when no three fleeces are in reach; learns
+  wool at the first coat's worth.
+- **Hidden until** — no wool line anywhere before the first sheep or wool.
+- **Fingerprint and save** — a village with none of it hashes as before; save → load → hash equal with a sheep barn mid-shearing
+  and a villager in wool; a save from before W10 opens with its barn unpicked and its herd cattle.
+- **The shipped config** (METHODOLOGY §3) — a sheep barn on a shipped valley, fed through a winter, shorn in a summer, its wool
+  sewn into coats a grown villager wears.
+
+## 7. Build order (one step a commit) — after his answers
+
+1. ✅ **Built (D1039).** The kind on the barn: `HerdKind`, every `Animals[0]` reader made the barn's kind's; sheep row; nothing moves for cattle.
+2. ✅ **Built (D1040).** The boats per kind and the barn's ask.
+3. ✅ **Built (D1041).** Shearing and the fleece; mutton.
+4. ✅ **Built (D1042).** The wool coat: the row, warmth, who wears it, the fetch, the chill; the tailor's second recipe and its unlock.
+5. ✅ **Built (D1043).** Hidden until; the cards' and the log's words; the stand-in pictures (§8) and the probe's line.
+6. ✅ **Built (D1044).** 📏 Measured with the real code on his saves (`tools/harness/ZzWoolReal.cs`: his fenced barns set to
+   sheep, with and without goods put for sale at the post) — sheep in 0 of 12 on the ask alone, 4 of 12 with goods for sale.
+   Two fixes from it: the herdsman carries his barn's own buffer (the fleeces sat in the barn), and the boat says why it brought
+   none the barns asked for. The labelled save `w10-sheep-ashbourne` (Year 69, 14 sheep, two grown in wool).
+
+## 8. ⭐ What the art lane will draw (D774)
+
+No new building and no new build-bar card: the barn keeps sheep. What the view keys on — ✅ **final as built (D1043)**; each
+⏳ stand-in below is the systems lane's placeholder, there to be replaced:
+
+1. **Sheep on the pasture** — beside today's cattle (`VillageMap.DrawTheHerds` → `DrawTheBeast`, A298's side-on cow), so the two
+   herds read apart at his play zooms, in summer, snow and at night. **Where each stands is the systems'** (`VillageMap.HerdSpots`,
+   unchanged); the view asks the barn's kind: `Workplace.HerdKind` → `Config.Animals[kind].Name` (*"cattle"*, *"sheep"*). A third
+   kind (7F) must be a third look, not a redesign. ⏳ **Stand-in (D1043):** `VillageMap.DrawASheep` — a round fleece of five
+   circles and a dark face, drawn where `DrawTheHerds` finds `AnimalOf(barn).FleecePerHead > 0`; cattle are unchanged.
+2. **Shorn and fleeced** — `Workplace.ShornThisYear` counts the flock shorn this year (the first that many of `HerdSpots`' order,
+   from the shearing through the summer; by autumn they are fleeced again). Draw a shorn sheep only if it reads at play zoom.
+   ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`).
+3. **Shearing** — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
+   1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads.
+4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
+   `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
+   ✅ **Wool `#b5ab98`, Joe's pick (A398, in D1044; the stand-in was `#a89c84`).** ⏳ **Stand-in:** the wool coat `#46557e` (woad) — both pass `check.py`; the icons
+   `goods/wool` and `goods/wool-coats` are on the probe's `ArtAwaited` list (each keeps its chip until painted).
+5. **The wool coat** — `Goods.WoolCoat` (21) on the person: `Villager.CoatGood` (leather `Goods.Clothing`, or `Goods.WoolCoat`)
+   with `CoatDays > 0`. ✅ `PersonKeyOf` takes the coat's kind: **`FigureKey.Wool`** (true only with `Coat`). Against
+   today's leather cloak (`PersonPainter`, the pale fur collar) and a coatless villager, in winter, at his play zooms. **Children of
+   five to eleven wear leather; only grown villagers wear wool** (call 6). Its icon for the goods lists. ⏳ **Stand-in:**
+   `PersonPainter` hangs a wool coat 0.08 lower (`WoolDrop`) and gives it a collar of its own cloth, not the fur.
+6. **The barn card's pick** — *Keep: cattle · sheep*: a small picture of each (the animal rows), and the card's ask row.
+   ✅ Built as words (D1043, `Main.Cards.cs` `WriteTheHerdRows`): a toggle button an animal row's plural, the kept one pressed,
+   the others locked while a herd stands; *The boats: Ask the boats for sheep: ON / off* and, while on, why it asks nothing. A
+   picture on each button is the art lane's.
+7. **No moment face** — the first sheep are the boat's own line in the log.
+
+**A save to mock on:** none holds sheep yet. His `hollowmere-honey-harrow-82` (Year 85, 70 people) has a fenced 76-tile pasture
+standing empty — the frame a flock of 38 would fill. ✅ **With sheep (D1044): `w10-sheep-ashbourne`** — Ashbourne, Day 1 Fall
+Year 69, 14 sheep on the pasture, 3 wool coats in store, two grown villagers in wool.
+
+## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1038, *"All as recommended"*)
+
+1. **When can sheep first appear?** **(A, recommended)** As cattle do: once the town hall stands, the barn and the trading post
+   are learned, and a boat brings them — Year 30–60 in a typical village; every one of your villages with a hall is past 65. The
+   wool coat is a late reward for a big, settled village, and D61 (*"not until they trade for it"*) stands. **(B)** Sooner: the
+   barn learned with the tailor's shop (about Year 20–40 in your villages) and the first flock walked in by a drover from the
+   hills, paid in goods — a new way for animals to come, and it reverses D588's *"the barn comes with the trading post"*.
+2. **Who asks for the animals?** You built a barn, painted and fenced a pasture in every village that has one — and none ever got
+   a beast, because the order lives on the trading post. **Recommended:** the barn asks for itself — *Ask the boats for sheep*
+   on its own card, **on by default once its fence stands**; the boat pays only from what you have left at the post to sell.
+   (Or: keep the order on the post, and the barn card points at it, as today.)
+3. **One kind per barn?** **Recommended:** yes — pick *cattle* or *sheep* on the barn's card while it is empty; a second barn
+   for the other. The pasture shows one kind, and pigs, hens and goats later are a third and fourth choice. (Or: one barn keeps
+   both, each with its own room.)
+4. **What does a sheep give?** **Recommended:** one fleece a year, shorn by the herdsman at the start of summer; when the flock
+   outgrows its pasture, the extra is culled for **mutton, counted as meat** (a third of a cow), and its fleece — no hide. No sheep
+   dies for want of shearing; a summer with no herdsman just loses that year's wool.
+5. **What does the wool coat do?** **Recommended (your D723, as written):** nobody wearing one gets cold outdoors or under a roof
+   with no fire; a fire still warms. Three fleeces a coat, three winters' wear. Measured on your saves: get-warm lines go from
+   about **9 a village a winter (16 in your biggest villages) to none**; contentment's *cold winters* 297 → 8 in five years; half
+   as many leave the valley. Nobody dies of cold today, so it saves warmth and contentment, not lives.
+6. **Who wears wool?** **(A, recommended)** Grown villagers (twelve and up); children of five to eleven keep leather coats — so a
+   household with children still needs its fire, your D723 reason, and it costs one get-warm line in ten villages a winter.
+   **(B)** Everyone from five, as leather — then only households with a child under five (31 %) need a fire to stay warm.
+7. **A weaver, cloth, weaving?** **Recommended:** none — the tailor sews wool as it sews leather, the warmest coat it has the
+   stuff for, and its card says which and why. No new building, trade or good between the fleece and the coat.
+8. **What's hidden until sheep arrive?** **Recommended:** wool, the wool coat and shearing appear nowhere — stock limits, goods
+   lists, cards — until the first sheep land or a boat brings wool. The barn's *cattle · sheep* pick shows from the barn's unlock.
+9. **Can a boat bring wool and wool coats?** **Recommended:** yes — the hills keep 8 sheep and make wool and wool coats, by the
+   rule that the three neighbours make every good the game has (D587). A boat can sell you wool coats before you keep a flock.
+10. **The names.** **Recommended:** the goods lists say *leather coats* and *wool coats* (today's *clothing* becomes *leather
+    coats* on screen; nothing in a save changes).
+
+## 10. The rows `phase7-content.md` §8 sent here — what this spec decides
+
+| Row | Decided (as recommended, subject to §9) |
+|---|---|
+| Mutton | meat — a culled sheep gives 300 (call 4) |
+| Wool | the fleece, a good (`Goods.Wool`), shorn once a year (call 4) |
+| Cloth | none — the coat is sewn from wool (call 7) |
+| Weaver (building) | none — the tailor's shop (call 7) |
+| Weaver (profession) | none — the tailor (call 7) |
+| Weaving | none — the tailor's sewing (call 7) |
+| Warm clothing: Phase 6 or later | W10, this spec (D789 call 3) |

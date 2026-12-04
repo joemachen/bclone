@@ -35,6 +35,10 @@ public partial class Main
         // ✅ W8's blight (D1017) came off here at A380: its moment's face painted, and the strip's chip with it.
 
         // ✅ W8's fire (D1021) came off here at A385: its moment's face painted (`fire-art.md` call 5).
+
+        // ⏳ W10's wool and wool coat (D1043, `warm-clothing.md §8` items 4, 5): their icons for the stock limits, the strip and the
+        // lists. Each keeps its chip (`GoodsPalette`) until painted.
+        "goods/wool", "goods/wool-coats",
     };
 
     private string TheIconsArePainted()

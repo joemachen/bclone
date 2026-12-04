@@ -559,6 +559,26 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)workplace.HerdGrowth);
             }
 
+            // The barn's kind (W10) — sparse under its own tag: a barn never picked (every barn before W10) mixes nothing.
+            if (workplace.HerdKind is int herdKind)
+            {
+                hash = MixByte(hash, 0xA1);
+                hash = MixUInt32(hash, (uint)herdKind);
+            }
+
+            // The barn's ask switched off (W10) — on is the default, so only off mixes a byte.
+            if (workplace.NotAskingTheBoats)
+            {
+                hash = MixByte(hash, 0xA3);
+            }
+
+            // The flock shorn this year (W10) — sparse under its own tag.
+            if (workplace.ShornThisYear != 0)
+            {
+                hash = MixByte(hash, 0xA4);
+                hash = MixUInt32(hash, (uint)workplace.ShornThisYear);
+            }
+
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.
             if (workplace.FencedTiles.Count > 0)
             {
@@ -877,6 +897,13 @@ public static class StateHash
         {
             hash = MixByte(hash, 0x3B);
             hash = MixUInt32(hash, (uint)world.LeatherEverHeld);
+        }
+
+        // Wool ever held (W10) — sparse under its own tag: a village that never saw a fleece mixes nothing.
+        if (world.WoolEverHeld != 0)
+        {
+            hash = MixByte(hash, 0xA5);
+            hash = MixUInt32(hash, (uint)world.WoolEverHeld);
         }
 
         // Whether the tech-tree map has been introduced (D440) — sparse: a village that never
@@ -1333,6 +1360,18 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)n);
                 hash = MixUInt32(hash, (uint)stock.Animals);
             }
+
+            // Its herds after cattle (W10) — sparse under their own tag, so a region of cattle alone hashes as it did.
+            for (int k = 0; k < stock.Herds.Length; k++)
+            {
+                if (stock.Herds[k] != 0)
+                {
+                    hash = MixByte(hash, 0xA2);
+                    hash = MixUInt32(hash, (uint)n);
+                    hash = MixUInt32(hash, (uint)(k + 1));
+                    hash = MixUInt32(hash, (uint)stock.Herds[k]);
+                }
+            }
         }
 
         return hash;
@@ -1630,6 +1669,12 @@ public static class StateHash
         {
             hash = MixUInt32(hash, 8u);
             hash = MixUInt32(hash, (uint)villager.CoatDays);
+        }
+
+        // The coat's kind (W10) — it decides whether the cold reaches them at all. Sparse: only a coat that is not the leather.
+        if (villager.CoatGood != Goods.Clothing)
+        {
+            hash = MixUInt32(MixUInt32(hash, 44u), (uint)villager.CoatGood);
         }
 
         // The household's cart in their hands (`handcart.md §4`, Slice H) — it decides how much they carry and how fast

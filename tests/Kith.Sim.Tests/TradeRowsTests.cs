@@ -83,13 +83,15 @@ public sealed class TradeRowsTests
         }
     }
 
-    /// <summary>Joe (D588): one kind of animal first. Joe (D587): three neighbours, and between them every good.</summary>
+    /// <summary>
+    /// Joe (D588): one kind of animal first — cattle, still the first row; sheep the second since W10 (`warm-clothing.md`).
+    /// Joe (D587): three neighbours, and between them every good.
+    /// </summary>
     [Fact]
-    public void OneKindOfAnimalAndThreeNeighboursWhoMakeEveryGoodBetweenThem()
+    public void CattleFirstAndThreeNeighboursWhoMakeEveryGoodBetweenThem()
     {
         SimConfig config = ShippedConfig.Load();
-        AnimalRow animal = Assert.Single(config.Animals);
-        Assert.Equal("cattle", animal.Name);
+        Assert.Equal(new[] { "cattle", "sheep" }, config.Animals.Select(a => a.Name).ToArray());
 
         Assert.Equal(3, config.Neighbours.Count);
         Assert.Equal(

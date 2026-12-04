@@ -8902,10 +8902,19 @@ public partial class VillageMap : Control
             }
 
             List<Vector2> spots = HerdSpots(barn, season);
-            List<Vector2>? next = PaintsPeople ? HerdSpots(barn, season + 1.0) : null;
+            bool sheep = _world.AnimalOf(barn) is { FleecePerHead: > 0 };
+            bool summer = _world.Clock.Season == Season.Summer;
+            List<Vector2>? next = PaintsPeople && !sheep ? HerdSpots(barn, season + 1.0) : null;
             for (int b = 0; b < spots.Count; b++)
             {
                 Vector2 at = ToScreen(spots[b]);
+                if (sheep)
+                {
+                    // ⏳ W10 stand-in (`warm-clothing.md §8` items 1, 2): a fleece, a dark face — and in summer, the shorn first.
+                    DrawASheep(at, radius, shorn: summer && b < barn.ShornThisYear);
+                    continue;
+                }
+
                 if (next is not null && b < next.Count)
                 {
                     // ⭐ A cow, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it stands is unchanged.
@@ -8919,6 +8928,26 @@ public partial class VillageMap : Control
                 DrawArc(at, radius, 0f, Mathf.Tau, 12, CattleEdge, 1f);
             }
         }
+    }
+
+    private static readonly Color Fleece = new("#ece6d6"), ShornFleece = new("#d8c4b0"), SheepFace = new("#2e2620");
+
+    /// <summary>
+    /// ⏳ A sheep, until the art lane draws one (W10, `warm-clothing.md §8`): a round fleece wider than a cow's circle, a dark face
+    /// to one side — and shorn, a smaller, pinker body. Read at play zoom against the cattle's pale circles and their side-on cows.
+    /// </summary>
+    private void DrawASheep(Vector2 at, float radius, bool shorn)
+    {
+        float r = radius * (shorn ? 0.85f : 1.15f);
+        Color wool = AtNight(shorn ? ShornFleece : Fleece);
+        foreach ((float x, float y) in new[] { (-0.45f, -0.1f), (0.35f, -0.2f), (0f, 0.25f), (0f, -0.35f) })
+        {
+            DrawCircle(at + new Vector2(x * r, y * r), r * (shorn ? 0.55f : 0.7f), wool);
+        }
+
+        DrawCircle(at, r * 0.8f, wool);
+        DrawCircle(at + new Vector2(r * 0.95f, -r * 0.2f), r * 0.38f, AtNight(SheepFace));
+        DrawArc(at, r * 1.05f, 0f, Mathf.Tau, 14, AtNight(CattleEdge with { A = 0.6f }), 1f);
     }
 
     /// <summary>Salts the second selection so berries do not land where animals do by accident.</summary>

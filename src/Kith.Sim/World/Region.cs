@@ -70,6 +70,17 @@ public sealed record AnimalRow
     public int LeatherPerHead { get; init; } = 10;
 
     /// <summary>
+    /// Fleeces one head gives at its summer's shearing (W10, `warm-clothing.md §5.3`) — <b>0 for a kind nobody shears</b>
+    /// (cattle); a sheep's 1.
+    /// </summary>
+    [JsonPropertyName("fleece_per_head")]
+    public int FleecePerHead { get; init; }
+
+    /// <summary>Fleeces off one culled head (W10) — a sheep's 1, as a cow's hide is its leather.</summary>
+    [JsonPropertyName("fleece_on_cull")]
+    public int FleeceOnCull { get; init; }
+
+    /// <summary>
     /// A live head's worth in barter (D595, `trade.md §4.3`) — the goods' <c>trade_worth</c> scale. ⚠️ Provisional and
     /// Joe's to tune: a third of what its carcass gives (900 meat at 1, 10 leather at 3), so a hall-era village's spare
     /// buys its first beasts in one visit.
@@ -113,6 +124,45 @@ public sealed record NeighbourRow
     /// <summary>What it is short of, and how much of each it would take.</summary>
     [JsonPropertyName("wants")]
     public IReadOnlyList<MaterialCost> Wants { get; init; } = Array.Empty<MaterialCost>();
+
+    /// <summary>
+    /// The herds it keeps of kinds after cattle (W10, `warm-clothing.md §5.7`: the hills' 8 sheep) — cattle stay
+    /// <see cref="MakesAnimals"/>, as every save and golden before W10 has them.
+    /// </summary>
+    [JsonPropertyName("makes_herds")]
+    public IReadOnlyList<HerdSize> MakesHerds { get; init; } = Array.Empty<HerdSize>();
+
+    /// <summary>How many head of <paramref name="kind"/> it keeps when it is well stocked: cattle its
+    /// <see cref="MakesAnimals"/>, any other kind its <see cref="MakesHerds"/> row, or none.</summary>
+    public int HeadMadeOf(int kind)
+    {
+        if (kind == 0)
+        {
+            return MakesAnimals;
+        }
+
+        for (int i = 0; i < MakesHerds.Count; i++)
+        {
+            if (MakesHerds[i].Animal == kind)
+            {
+                return MakesHerds[i].Head;
+            }
+        }
+
+        return 0;
+    }
+}
+
+/// <summary>A herd a neighbour keeps of one kind after cattle (W10): the animal's id, and its head when well stocked.</summary>
+public sealed record HerdSize
+{
+    /// <summary>The animal — an id in <c>SimConfig.Animals</c>, after cattle.</summary>
+    [JsonPropertyName("animal")]
+    public int Animal { get; init; }
+
+    /// <summary>Its head when the neighbour is well stocked.</summary>
+    [JsonPropertyName("head")]
+    public int Head { get; init; }
 }
 
 /// <summary>
@@ -125,21 +175,47 @@ public sealed record NeighbourRow
 /// </remarks>
 public sealed class NeighbourStock
 {
-    /// <summary>A neighbour's stock for a run with <paramref name="goods"/> goods.</summary>
-    public NeighbourStock(int goods) => Held = new int[goods];
+    /// <summary>A neighbour's stock for a run with <paramref name="goods"/> goods and <paramref name="kinds"/> kinds of animal.</summary>
+    public NeighbourStock(int goods, int kinds = 1)
+    {
+        Held = new int[goods];
+        Herds = new int[Math.Max(0, kinds - 1)];
+    }
 
     /// <summary>How much of each good it holds, by good id.</summary>
     public int[] Held { get; }
 
-    /// <summary>How many head it holds.</summary>
+    /// <summary>How many head of cattle it holds — every neighbour's beasts before W10.</summary>
     public int Animals { get; set; }
+
+    /// <summary>
+    /// How many head of each kind after cattle it holds (W10), at the kind's id less one — hashed and saved only where not
+    /// nought, so a region of cattle alone is as it was.
+    /// </summary>
+    public int[] Herds { get; }
+
+    /// <summary>Head of <paramref name="kind"/> it holds: cattle, or a kind after them; nought for a kind the run lacks.</summary>
+    public int HeadOf(int kind) => kind == 0 ? Animals : kind - 1 < Herds.Length ? Herds[kind - 1] : 0;
+
+    /// <summary>Set the head of <paramref name="kind"/> it holds.</summary>
+    public void SetHeadOf(int kind, int head)
+    {
+        if (kind == 0)
+        {
+            Animals = head;
+        }
+        else
+        {
+            Herds[kind - 1] = head;
+        }
+    }
 
     /// <summary>Whether it holds nothing at all — as every neighbour does before the region wakes.</summary>
     public bool IsEmpty
     {
         get
         {
-            if (Animals != 0)
+            if (Animals != 0 || Array.Exists(Herds, h => h != 0))
             {
                 return false;
             }

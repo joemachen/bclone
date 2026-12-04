@@ -217,6 +217,16 @@ public partial class Main
         public Label? FenceLabel { get; set; }
         public Button? FenceButton { get; set; }
         public Label? FenceNote { get; set; }
+
+        /// <summary>The barn's kind (W10, call 3): <i>Keep: cattle · sheep</i>, a button an animal row, and its last refusal.</summary>
+        public VBoxContainer? HerdKindRow { get; set; }
+        public List<Button> HerdKindButtons { get; } = new();
+        public Label? HerdKindNote { get; set; }
+
+        /// <summary>The barn's ask (W10, call 2): <i>Ask the boats for sheep: ON / off</i>, and why it is not asking.</summary>
+        public VBoxContainer? AskRow { get; set; }
+        public Button? AskButton { get; set; }
+        public Label? AskNote { get; set; }
     }
 
     /// <summary>
@@ -1160,6 +1170,39 @@ public partial class Main
                 c.FenceNote = Wrapped(Muted(string.Empty));
                 c.FenceNote.Visible = false;
                 c.FenceRow.AddChild(c.FenceNote);
+
+                // ⭐ W10 (`warm-clothing.md §5.1`, §5.2; calls 2, 3): what the barn keeps — picked while it holds no head — and whether
+                // it asks the boats to fill its pasture. A button an animal row, so a third kind is a third button.
+                (c.HerdKindRow, HFlowContainer kindControls) = InspectorRow(body, Muted("Keep:"));
+                for (int kind = 0; kind < _loop.World.Config.Animals.Count; kind++)
+                {
+                    int picked = kind;
+                    var keep = new Button { Text = _loop.World.Config.Animals[kind].Plural, ToggleMode = true };
+                    keep.Pressed += () => Act(card, () => PickTheHerd(card, picked));
+                    kindControls.AddChild(keep);
+                    c.HerdKindButtons.Add(keep);
+                }
+
+                c.HerdKindNote = Wrapped(Muted(string.Empty));
+                c.HerdKindNote.Visible = false;
+                c.HerdKindRow.AddChild(c.HerdKindNote);
+
+                (c.AskRow, HFlowContainer askControls) = InspectorRow(body, Muted("The boats:"));
+                c.AskButton = new Button
+                {
+                    TooltipText = "On, the barn asks each boat that carries its kind for enough head to fill its pasture, paid from "
+                        + "what you have left at the trading post to sell. Off, the boats bring it none.",
+                };
+                c.AskButton.Pressed += () => Act(card, () =>
+                {
+                    if (_loop.World.FindWorkplace(card.Subject.Id) is Workplace barn)
+                    {
+                        _loop.World.SetAskTheBoats(barn, barn.NotAskingTheBoats);
+                    }
+                });
+                askControls.AddChild(c.AskButton);
+                c.AskNote = Wrapped(Muted(string.Empty));
+                c.AskRow.AddChild(c.AskNote);
                 break;
             }
 
@@ -1342,6 +1385,13 @@ public partial class Main
                 if (c.FenceRow.Visible)
                 {
                     WriteTheFenceRow(c, FenceFactsOf(world, place));
+                }
+
+                c.HerdKindRow!.Visible = built && place.Kind == JobKind.Herdsman;
+                c.AskRow!.Visible = c.HerdKindRow.Visible && place.HerdKind is not null;
+                if (c.HerdKindRow.Visible)
+                {
+                    WriteTheHerdRows(world, c, place);
                 }
 
                 c.PostRow!.Visible = built && place.Kind == JobKind.Merchant;
@@ -1763,7 +1813,8 @@ public partial class Main
             Status(card, working: why is null && !swollen,
                 forTheHides ? hides! : why ?? (swollen
                     ? world.SwollenBufferNote(place)
-                    : $"Working — {place.WorkerIds.Count} of {place.Places} at it."));
+                    : $"Working — {place.WorkerIds.Count} of {place.Places} at it."
+                        + (world.SayWhichCoat(place) is string coat ? $" {Capitalise(coat)}." : string.Empty)));
 
             ShowTheWorkersRow(world, card, place, boundedBySeats: false);
 
@@ -2019,6 +2070,51 @@ public partial class Main
         };
         c.FenceButton.Disabled = f.Refused;
         c.FenceButton.TooltipText = f.Refused ? f.Sentence : string.Empty;
+    }
+
+    /// <summary>
+    /// The barn's <i>Keep:</i> and <i>The boats:</i> rows (W10): the picked kind pressed (an unpicked barn holding head is
+    /// cattle, and shows so), every other kind locked while a herd stands; the ask's switch and, while on, why it asks nothing.
+    /// </summary>
+    private static void WriteTheHerdRows(SimWorld world, CardControls c, Workplace barn)
+    {
+        int keeps = barn.HerdKind ?? (barn.HerdHead > 0 ? 0 : -1);
+        for (int kind = 0; kind < c.HerdKindButtons.Count; kind++)
+        {
+            Button keep = c.HerdKindButtons[kind];
+            keep.SetPressedNoSignal(kind == keeps);
+            keep.Disabled = barn.HerdHead > 0 && kind != keeps;
+            keep.TooltipText = keep.Disabled
+                ? $"A barn keeps one kind: this one changes only once its herd is gone. Raise a second barn for {world.Config.Animals[kind].Plural}."
+                : $"Keep {world.Config.Animals[kind].Plural} at {barn.Name}.";
+        }
+
+        if (barn.HerdKind is not int picked || picked < 0 || picked >= world.Config.Animals.Count)
+        {
+            return;
+        }
+
+        string plural = world.Config.Animals[picked].Plural;
+        c.AskButton!.Text = barn.NotAskingTheBoats ? $"Ask the boats for {plural}: off" : $"Ask the boats for {plural}: ON";
+        c.AskNote!.Text = barn.NotAskingTheBoats || world.AsksTheBoats(barn) ? string.Empty
+            : !barn.FenceStands ? "It asks once its fence stands."
+            : barn.Closed ? "It asks nothing while the barn is closed."
+            : "Its pasture is full — it asks again when there is room.";
+        c.AskNote.Visible = c.AskNote.Text.Length > 0;
+    }
+
+    /// <summary>A <i>Keep:</i> button pressed: pick the barn's kind — or say why it cannot change while a herd stands.</summary>
+    private void PickTheHerd(Card card, int kind)
+    {
+        SimWorld world = _loop.World;
+        if (world.FindWorkplace(card.Subject.Id) is not Workplace barn || card.Controls.HerdKindNote is not Label note)
+        {
+            return;
+        }
+
+        PlacementVerdict verdict = world.SetHerdKind(barn, kind);
+        note.Text = verdict.Allowed ? string.Empty : verdict.Reason;
+        note.Visible = !verdict.Allowed;
     }
 
     /// <summary>The fence button pressed: fence the pasture, or cancel or take its fence down — and say a refusal.</summary>
@@ -2323,9 +2419,14 @@ public partial class Main
             p.CoatBar.MaxValue = Mathf.Max(1, Mathf.Max(aNewCoat, days));
             p.CoatBar.Value = days;
             p.CoatBar.Visible = days > 0;
-            p.CoatText.Text = CoatLine(days, world.Config.DaysPerSeason);
+            // W10 (call 8): the coat is named only once the village knows of wool — before then there is one coat, and it says "Coat".
+            string? coatName = world.WoolIsKnown() ? world.CoatNameOf(villager.CoatGood) : null;
+            bool warm = world.CoatWarmthOf(villager) >= GoodRow.KeepsTheColdOut;
+            p.CoatText.Text = CoatLine(days, world.Config.DaysPerSeason, coatName);
             UiLook.Tint(p.CoatText, days > 0 ? UiLook.Soft : LightStopped);
-            p.CoatSection.TooltipText = days > 0
+            p.CoatSection.TooltipText = warm
+                ? $"A wool coat keeps the cold out: open ground and a fireless roof chill {villager.Name} not at all. {days} winter days left — it wears a day every winter day."
+                : days > 0
                 ? $"A roof you wear: open ground chills {villager.Name} only as a roof does. {days} winter days left — it wears a day every winter day."
                 : $"No coat: open ground chills {villager.Name} at the open's rate, a roof at the roof's. A tailor's shop sews coats from leather; any adult fetches one from a store.";
         }
@@ -2530,15 +2631,16 @@ public partial class Main
     }
 
     /// <summary>The card's coat line (`clothing.md §3.3`): the winters left, rounded up — a day left is still its last winter.</summary>
-    internal static string CoatLine(int coatDays, int daysPerSeason)
+    internal static string CoatLine(int coatDays, int daysPerSeason, string? coatName = null)
     {
         if (coatDays <= 0)
         {
             return "No coat — the cold bites outdoors";
         }
 
+        string coat = coatName is null ? "Coat" : Capitalise(coatName);
         int winters = daysPerSeason <= 0 ? 1 : (coatDays + daysPerSeason - 1) / daysPerSeason;
-        return winters <= 1 ? "Coat — its last winter" : $"Coat — {winters} winters left";
+        return winters <= 1 ? $"{coat} — its last winter" : $"{coat} — {winters} winters left";
     }
 
     /// <summary>The winter days a coat fresh off the shelf holds — the longest-lasting row's, for the bar's full mark.</summary>
@@ -3670,8 +3772,16 @@ public partial class Main
         (bool brewery, bool tavern, bool cemetery, bool herbalist, bool infirmary) =
             (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown);
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
+        // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
+        StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
+        int fleeces = woolStore?.Store.Add(Goods.Wool, world.Config.WoolPerCoat) ?? 0;
         RefreshTheStrip();
         Ask("all learned", learned: true);
+        if (fleeces > 0)
+        {
+            woolStore!.Store.TryTake(Goods.Wool, fleeces);
+        }
+
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) = (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         _schoolKnown = school;
         _barleyKnown = barley;
@@ -3975,6 +4085,98 @@ public partial class Main
         return faults.Count == 0
             ? $"barley: ✅ Grows: reads Wheat ({offered} crops), barley greyed with its sentence until the find and lit after, the note fits a {wants:F0} card"
             : $"barley: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ W10 (`warm-clothing.md §5.6`, call 8; call 10): at the founding the village knows nothing of wool — the coat line says
+    /// <i>"Coat"</i> and the goods lists <i>"Leather coats"</i>; posed known (three fleeces in a store), the line names the coat on
+    /// the back, leather or wool. Every pose is undone.
+    /// </summary>
+    private string TheWoolWaitsOnTheFirstSheep()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        Villager? adult = world.Villagers.FirstOrDefault(v => v.Alive && v.CanWork);
+        StoreBuilding? store = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
+        if (adult is null || store is null)
+        {
+            return $"[widths] wool: ⛔ {(adult is null ? "nobody alive to wear a coat" : "no store at the founding can hold wool")}";
+        }
+
+        if (world.WoolIsKnown())
+        {
+            faults.Add("the founding already knows of wool");
+        }
+
+        if (GoodsName(world, Goods.Clothing) != "Leather coats")
+        {
+            faults.Add($"the goods lists call clothing \"{GoodsName(world, Goods.Clothing)}\"");
+        }
+
+        int days = world.Config.DaysPerSeason;
+        (int daysWas, Goods coatWas) = (adult.CoatDays, adult.CoatGood);
+        int added = 0;
+        try
+        {
+            string Says(Goods coat)
+            {
+                (adult.CoatDays, adult.CoatGood) = ((2 * days) + 1, coat);
+                OpenCard(new CardSubject(CardKind.Villager, adult.Id));
+                Card card = _selectedCard!;
+                string said = card.Person.CoatText.Text;
+                CloseCard(card);
+                return said;
+            }
+
+            string unknown = Says(Goods.Clothing);
+            if (unknown != "Coat — 3 winters left")
+            {
+                faults.Add($"before wool is known the card says \"{unknown}\"");
+            }
+
+            added = store.Store.Add(Goods.Wool, world.Config.WoolPerCoat);
+            if (!world.WoolIsKnown())
+            {
+                faults.Add("three fleeces in a store do not make wool known");
+            }
+
+            // The day's ask (not a building's flag) is what shows the lists' rows: posed as the next day's.
+            _woolAskedOn = ulong.MaxValue;
+            RefreshTheQuarryButton(world);
+            if (!GoodKnown(Goods.Wool) || !GoodKnown(Goods.WoolCoat))
+            {
+                faults.Add("the day wool is known, the lists still hide wool or the wool coat");
+            }
+
+            foreach ((Goods coat, string expected) in new[] { (Goods.Clothing, "Leather coat — 3 winters left"), (Goods.WoolCoat, "Wool coat — 3 winters left") })
+            {
+                string said = Says(coat);
+                if (said != expected)
+                {
+                    faults.Add($"once wool is known the card says \"{said}\" where it should say \"{expected}\"");
+                }
+            }
+        }
+        finally
+        {
+            (adult.CoatDays, adult.CoatGood) = (daysWas, coatWas);
+            if (added > 0)
+            {
+                store.Store.TryTake(Goods.Wool, added);
+            }
+
+            _woolAskedOn = ulong.MaxValue;
+            RefreshTheQuarryButton(world);
+        }
+
+        if (world.WoolIsKnown() || GoodKnown(Goods.Wool))
+        {
+            faults.Add("the pose was not undone: the village still knows of wool");
+        }
+
+        return faults.Count == 0
+            ? "[widths] wool: ✅ hidden at the founding (the coat line says Coat, the lists Leather coats); known, the line names leather and wool"
+            : $"[widths] wool: ⛔ {string.Join("; ", faults)}";
     }
 
     private string TheCardSaysTheCoat()

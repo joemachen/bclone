@@ -70,6 +70,14 @@ public sealed record GoodRow
     public string SourceName { get; init; } = string.Empty;
 
     /// <summary>
+    /// ⭐ What the goods lists call it on screen, when that is not its <see cref="Name"/> (W10, call 10) — today's <i>"clothing"</i>
+    /// is <i>"leather coats"</i> beside <i>"wool coats"</i>. Unset is the name. <b>Nothing keyed on the name changes</b>: a save, a
+    /// stock limit's key and an icon's file still read <see cref="Name"/>.
+    /// </summary>
+    [JsonPropertyName("shown_as")]
+    public string? ShownAs { get; init; }
+
+    /// <summary>
     /// What one tile of its source gives up when cleared. <b>Zero for goods nothing harvests.</b>
     /// </summary>
     /// <remarks>
@@ -252,6 +260,35 @@ public sealed record GoodRow
     public int CoatWinters { get; init; }
 
     /// <summary>
+    /// ⭐ How warm a coat of this good keeps its wearer (W10, `warm-clothing.md §5.5`, call 5): <b>1, a roof you wear</b> — the
+    /// leather coat as it always was (D659: open ground chills at a fireless roof's rate); <b>2, keeps the cold out</b>
+    /// (<see cref="KeepsTheColdOut"/>) — the wool coat: no chill outdoors and none under a fireless roof; a fire still thaws.
+    /// Read only on a coat; unset is 1.
+    /// </summary>
+    [JsonPropertyName("coat_warmth")]
+    public int CoatWarmth { get; init; } = 1;
+
+    /// <summary>
+    /// The age a villager first wears a coat of this good (W10, call 6) — unset is the config's <c>coat_from_age</c> (the leather
+    /// coat, D767); the wool coat is cut for a grown body, from <c>adult_age</c>, so a household with children still needs its
+    /// hearth (D723's reason, kept).
+    /// </summary>
+    [JsonPropertyName("worn_from_age")]
+    public int? WornFromAge { get; init; }
+
+    /// <summary>What one of this coat is called on a back — <i>"leather coat"</i>, <i>"wool coat"</i> (W10); unset is <i>"coat"</i>.</summary>
+    [JsonPropertyName("coat_name")]
+    public string? CoatName { get; init; }
+
+    /// <summary>
+    /// ⭐ What the tailor sews one of this coat from, when it is not the tailor's own row's coat (W10, `warm-clothing.md §5.5`) — the
+    /// wool coat's three fleeces. <b>Empty for anything else</b>: the leather coat's recipe is the tailor's batch row's, as it always
+    /// was. Sewn once the village has learned it (<c>wool_coat_unlock_wool</c>), and never a workshop's (<see cref="MadeFrom"/> is).
+    /// </summary>
+    [JsonPropertyName("sewn_from")]
+    public IReadOnlyList<MaterialCost> SewnFrom { get; init; } = new List<MaterialCost>();
+
+    /// <summary>
     /// What one forge of it takes from a store — <b>empty for anything no smith makes</b> (§9.3).
     /// </summary>
     /// <remarks>
@@ -304,6 +341,9 @@ public sealed record GoodRow
     /// <summary>Whether this is a coat a back can wear (D659). Derived, like <see cref="IsTool"/>.</summary>
     [JsonIgnore]
     public bool IsCoat => CoatWinters > 0;
+
+    /// <summary>The <see cref="CoatWarmth"/> that keeps the cold out entirely (W10, call 5): the wool coat's.</summary>
+    public const int KeepsTheColdOut = 2;
 }
 
 /// <summary>The stock-limit headings, in the order the panel shows them (D409).</summary>
@@ -470,7 +510,7 @@ public sealed class GoodsCatalog
         });
         ToolsBestFirst = tools;
 
-        // ⭐ The coats, the longest-lasting first (D659) — one row today; a wool coat would be a second.
+        // ⭐ The coats, the warmest first and then the longest-lasting (D659; W10 call 5) — the wool coat, then the leather.
         var coats = new List<Goods>();
         for (int id = 0; id < _rows.Length; id++)
         {
@@ -480,7 +520,17 @@ public sealed class GoodsCatalog
             }
         }
 
-        coats.Sort((a, b) => _rows[(int)b].CoatWinters.CompareTo(_rows[(int)a].CoatWinters));
+        coats.Sort((a, b) =>
+        {
+            int warmth = _rows[(int)b].CoatWarmth.CompareTo(_rows[(int)a].CoatWarmth);
+            if (warmth != 0)
+            {
+                return warmth;
+            }
+
+            int winters = _rows[(int)b].CoatWinters.CompareTo(_rows[(int)a].CoatWinters);
+            return winters != 0 ? winters : ((int)a).CompareTo((int)b);
+        });
         CoatsBestFirst = coats;
     }
 
@@ -495,6 +545,9 @@ public sealed class GoodsCatalog
 
     /// <summary>What the village calls it: <em>"forage"</em>, <em>"logs"</em>.</summary>
     public string NameOf(Goods goods) => _rows[(int)goods].Name;
+
+    /// <summary>What the goods lists call a good on screen — its <c>shown_as</c>, or its name (W10, call 10).</summary>
+    public string ShownNameOf(Goods goods) => _rows[(int)goods].ShownAs ?? _rows[(int)goods].Name;
 
     /// <summary>
     /// What the ground it comes from is called, falling back to the good's own name.
