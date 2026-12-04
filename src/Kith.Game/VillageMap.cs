@@ -7981,7 +7981,7 @@ public partial class VillageMap : Control
         foreach (Workplace workplace in world.Workplaces)
         {
             // A385: nor a rebuild while the fire still burns on it — faded in as it goes out (A386).
-            float left = workplace.Construction is null ? 0f : TheFireLeavesTheSite(workplace);
+            float left = workplace.Construction is null || IsAPaintedRoadSite(workplace) ? 0f : TheFireLeavesTheSite(workplace);
             if (left > 0f)
             {
                 (Vector2 centre, float wide, float deep, ushort facing, Color _, Color edge) = SiteShapeOf(world, workplace);
@@ -8088,6 +8088,12 @@ public partial class VillageMap : Control
             // buildings with labour buys, and it is the one you can actually see.
             if (workplace.Construction is { } site)
             {
+                // ⭐ A stretch of road being laid is its stakes and its heap, painted into the ground (A391) — no site's box.
+                if (IsAPaintedRoadSite(workplace))
+                {
+                    continue;
+                }
+
                 // ⭐ A385: a rebuild after a fire is not drawn while the fire burns on it — there is only the fire to see — and
                 // fades in as it goes out (A386).
                 float left = TheFireLeavesTheSite(workplace);

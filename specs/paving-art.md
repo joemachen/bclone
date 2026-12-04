@@ -1,6 +1,6 @@
 # Spec: Paving's pictures — gravel and cobble (W9, art lane)
 
-> **Status: ✍️ MOCKED (A335, 2026-11-28; the unused road's ageing A336), nothing built; ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
+> **Status: ✅ BUILT (A391, 2026-12-03) and ⭐ MERGED INTO `main` at Joe's word (A392, *"Merge"*), not pushed; as built in §6.** *(Read "BUILT ON `art`, UNMERGED" until A392; "✍️ MOCKED (A335 …), nothing built" until A391.)* ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
 > the coordinator, asked what the art lane should mock ahead while the herbalist's poses wait on `slice/w6-fever`). W9's
 > mechanic is **not specced or built** (`systems-complete.md` W9; `DESIGN.md §2.6`): everything here is the look, made ahead,
 > with the seams the systems lane will need set out as **its** calls (§3), not decided. Art lane. Neighbours:
@@ -86,3 +86,51 @@ a fourth channel in the path field (or a second field) carrying the laid grade a
 stakes and heap with their values in the look file; tick off byte for byte as before; a probe line (`paving:`) on a made-up
 network — a gravel lane, a cobbled lane, a planned stretch — red-checked; renders on Joe's save beside this mock. Nothing in
 `Kith.Sim`, `tests/` or `data/` from the art lane.
+
+## 6. As built (A391, 2026-12-03; merged into `main` at A392)
+
+W9's code merged into `main` (D1027) and into `art`; its seams answered (`paving.md §10`). Every call is Joe's A337 pick; the
+code is the mock's shader (`shader_patch.py`, `age_patch.py` as tuned) with the options he did not pick taken out.
+
+- **The road field** (`VillageMap.PaintedRoads.cs`, `RoadField`): **a texel a tile**, RGBA — R gravel laid, G cobble laid, B
+  staked (either grade, taken by a site or not), A the age. Read with linear filtering, so a grade's edge is the tile's edge at a
+  half: the clean join (call 3 A) falls exactly where the paving stops. **Not a fourth channel in the path field** (§5 offered
+  either): the path field is eight texels a tile and fades over half a season; the roads change tile by tile and fade at the
+  buildings' pace. **Baked when `PathWear.Generation` or `StakesGeneration` moves, never a frame** (S5); a change **fades in**
+  over `PaveFadeTicks` (2.25, the buildings' pace, A388) — each tile turning to stone as it is laid; a load or a new layer snaps.
+- **Where it is drawn:** inside the painted path, at the width it wore to (a laid tile reads packed in the network, `paving.md
+  §5`), the pen down each side kept. A stone is laid whole by where its middle is; gravel runs on under the cobbles, so a
+  gravel–cobble join has no dirt between. Far out (below 16–34 px a tile) the stones fade to their average.
+- **Winter:** snow lies in the cobbles' joints (`PaveSnow` x 0.9 of the untrodden snow), the stones clear (y 0.55); gravel
+  thins the snow as any track does.
+- **Being paved (call 4 A):** a staked tile not yet laid has the ground raked paler, a pale string down each side just inside
+  the edge and dark pegs on it — cobbles staked over laid gravel keep the gravel under the string. ⭐ **The heap (S3):** each
+  stretch being laid (`ConstructionSite.PavesTiles`) has its stone **beside its site's tile** — where the haulers bring it — on
+  the side away from the road (the neighbour on land with no road, no stake and the least wear, a fixed order breaking ties),
+  **its size the stone delivered less the laid tiles' share** (`RoadHeapLeft`; 0.12 + 0.05 √stone tiles, at most 0.4): a cone of
+  grit for gravel, a pile of stones for cobbles, the snow only dusting it. No stone, no heap. At most 16 drawn at once
+  (`MostRoadHeaps`); asked once a tick, handed over only when they change. ⚠️ *"At the work's front"* (call 4's words) is the
+  site's middle tile here: a stretch is at most eight tiles, and the heap stands where the stone actually goes.
+- ⭐ **The ageing (call 6 A, S6):** **the age is the wear under the stone** — `1 − wear ⁄ path_worn_at`, clamped: a road the
+  village walks enough to keep even a trail is clean; one whose wear has fallen below that ages as it falls to nothing — about
+  two years at the season's decay (4 a season from 30) — and a road walked again comes back clean at the next bake. No new state.
+  The age is spread to the bare tiles round a road (the most of any laid neighbour's), so the texture's blend does not halve it
+  where the road ends. ⚠️ A road on a busy lane sits at the wear's ceiling (130) and takes ~6 years unwalked to *start* ageing:
+  the fossil's grace is the wear's own.
+- **The site's box is not drawn** for a stretch being laid when the paths are painted (`IsAPaintedRoadSite`): its stakes and its
+  heap are its picture. With the watercolour tick off, the flat map's roads as W9 drew them (`VillageMap.Paving.cs`).
+- **The look file** (`looks/valley_watercolour.tres`): `PaveGravel`, `PaveCobble`, `PaveCobbleWarm`, `PaveCobbleFar`,
+  `PaveJoint`, `PaveString`, `PavePeg`, `PaveMoss`, `PaveDetailPxPerTile`, `PaveCellTiles`, `PaveSnow`, `PaveFadeTicks`.
+- **The icons:** `buildings/gravel-road`, `buildings/cobbled-road` (each with `-owed`) — the road running away up the icon through
+  a patch of meadow, pale speckled grit or grey setts in courses, so the two part at 20 px by their marks; `tools/take-up-road` —
+  setts in the ground, one prised up by a crowbar, the lifting's strikes in rubric (the demolish tool's sign). Painted by
+  `D:\Projects\brushes\paving-build\icons\p3_icons_pave.jsx` (`paint.ps1`), 80 × 80, mipmapped.
+- **Probe `paving:`** (`VillageMap.PaintedRoadsProbe.cs`): a gravel tile, a cobbled one and a stake posed and taken up — each in
+  its channel, aged by the (unwalked) ground under them, the age on the bare tile beside; baked once for the change and not for
+  a frame with none; faded in (0 at once, 1 after `PaveFadeTicks`); the heap 0 / 8 / 4 / 0 through a stretch's life and to one
+  side of a straight road; the shader declares its uniforms. **Red-checked: 7 mutants at once, each by its own fault text,
+  7 red** — gravel into cobble's channel, the age not spread, a bake every frame, the heap ignoring the laid share, a change
+  snapping, the heap on the road, the shader without `pave_snow`; restored by reverse replacement, byte for byte.
+- **Seen** on his `paving-hollowmere` (`D:\Projects\brushes\paving-build\paving_built.jpg`): the cobbles, the gravel half laid,
+  the stakes and the heap, summer, winter and far out; and the ageing on a labelled copy, `paving-ageing` (the wear under the
+  road set low by hand — `make_aged.py`), in his saves.

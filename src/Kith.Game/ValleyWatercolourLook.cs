@@ -440,6 +440,55 @@ public sealed partial class ValleyWatercolourLook : Resource
     [Export]
     public float PathFadePatch { get; set; }
 
+    // ⭐ The roads (A391, `specs/paving-art.md`, Joe: "All as recommended", A337) — W9's gravel and cobbles painted over the
+    // worn paths they were laid on, the stretches being paved staked out, an unused road ageing.
+
+    /// <summary>The grit: a fine pale gravel, a step up from the dirt and a step down from the cobbles (call 1 A).</summary>
+    [Export]
+    public Color PaveGravel { get; set; }
+
+    /// <summary>A cobble's grey and its warm, each stone somewhere between (call 2 A).</summary>
+    [Export]
+    public Color PaveCobble { get; set; }
+
+    [Export]
+    public Color PaveCobbleWarm { get; set; }
+
+    /// <summary>The cobbles' average, far out, where the stones would shimmer.</summary>
+    [Export]
+    public Color PaveCobbleFar { get; set; }
+
+    /// <summary>The joint between two stones.</summary>
+    [Export]
+    public Color PaveJoint { get; set; }
+
+    /// <summary>A stretch being paved (call 4 A): the string down each side, and its pegs.</summary>
+    [Export]
+    public Color PaveString { get; set; }
+
+    [Export]
+    public Color PavePeg { get; set; }
+
+    /// <summary>The moss on an unused road's stones and in its grit (call 6 A).</summary>
+    [Export]
+    public Color PaveMoss { get; set; }
+
+    /// <summary>The stones' detail fades in between these pixels a tile: x none (the average), y all of it.</summary>
+    [Export]
+    public Vector2 PaveDetailPxPerTile { get; set; }
+
+    /// <summary>x the grit's grain, y a cobble's cell, in tiles.</summary>
+    [Export]
+    public Vector2 PaveCellTiles { get; set; }
+
+    /// <summary>Winter on cobbles (call 2): x how much of the untrodden snow lies in the joints, y how much the stones clear.</summary>
+    [Export]
+    public Vector2 PaveSnow { get; set; }
+
+    /// <summary>How many ticks a tile laid (or a stake put down, or a road aged a step) takes to fade in — the buildings' pace (A388).</summary>
+    [Export]
+    public float PaveFadeTicks { get; set; }
+
     /// <summary>
     /// A track across a crop field (A126, Joe: <i>"the paths on/in crop fields need to be given the proper styling like the rest
     /// of the paths in the game"</i>): how much of the crop it takes — x lightly worn (the wheat trampled, thinned), y packed (1

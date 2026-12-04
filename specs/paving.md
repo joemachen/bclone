@@ -1,10 +1,10 @@
 # Spec: Paving — gravel and cobble over the paths the village wore (W9)
 
 > **Status: ✅ BUILT (D1026, 2026-12-02), overnight while Joe slept; played and ⭐ MERGED INTO `main` at his word (D1027,
-> *"merge for now, it looks okay. ill need to see it with art."*), pushed (D1028). ▶️ The art lane's pictures, then his eyes on it with art.** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
+> *"merge for now, it looks okay. ill need to see it with art."*), pushed (D1028). 🎨 **The art lane's pictures built (A391) and ⭐ merged into `main` at his word (A392, *"Merge"*), not pushed** (`paving-art.md §6`).** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
-> quotes him. The roads draw as **stand-ins** (flat stone, pegged string) until the art lane paints them
-> (`paving-art.md`); the probe's `ui icons:` reads ⛔ for the two road cards and *Take up road* until it does.
+> quotes him. The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
+> tick off they draw as W9's flat squares and pegged string.
 > Neighbours: `desire-paths.md` (wear, the cost table this extends), `painted-paths.md`, `paving-art.md` (the pictures,
 > its seams S1–S8 answered in §10), `systems-complete.md` (W9).
 
@@ -146,10 +146,11 @@ paved hashes as it did.
 - **The bar:** the two road cards (catalogue rows, so their painting, *new* mark and lock come with them) pick up the brush
   instead of a building; shown as the sim unlocks them (`EarnedYet`, `RefreshALearnedButton`); *Take up road* on Removal
   (a new `ToolMark.TakeUpRoad`).
-- **⚠️ The stand-in picture** (`DrawPaving`, one mesh built when `Generation` or `StakesGeneration` moves, never a frame):
+- **The flat map's picture** (`DrawPaving`, one mesh built when `Generation` or `StakesGeneration` moves, never a frame):
   a laid tile a flat square, gravel warm grey, cobble cool grey with four darker setts; a stake a pale-ochre string square
-  with a peg at each corner. **The art lane's to paint** (`paving-art.md` §5): grit, cobbles, the clean join, the string
-  and the heap, the ageing.
+  with a peg at each corner. *(The stand-in until A391.)* **With the watercolour on, the art lane's painted roads instead**
+  (A391, `paving-art.md §6`): grit, cobbles, the clean join, the string and the heap, the ageing — and a stretch's site
+  box is not drawn; its stakes and heap are its picture.
 - **The trail network** reads a laid tile as **packed** (`CollectTheTrailsIfTheyMoved`), so the painted lanes run on through
   a road however its wear has faded (`paving-art.md` S1's "at least packed").
 - **Probe:** `paving brush:` (the art lane's own `paving:` will be its shader's) — gravel and cobble shown exactly as the sim
@@ -220,8 +221,8 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 
 - ✅ The sim, the data, the brush, the bar, the stand-in picture, the probe line, the tests, the measurement.
 - ⏸️ **His play** (the save `paving-hollowmere`, D1026) and **his word on every assumption in §6**.
-- 🎨 **The art lane:** the road cards' and *Take up road*'s painted icons (the probe's `ui icons:` ⛔ until then), and the
-  pictures of `paving-art.md` §5 — grit, cobbles, the join, the stakes and heap, the ageing — over the stand-in.
+- 🎨 **The art lane:** ✅ built (A391) and merged into `main` at his word (A392) — the road cards' and *Take up road*'s painted icons, and the
+  pictures of `paving-art.md` §6 — grit, cobbles, the join, the stakes and heap, the ageing.
 - ⏭️ **Auto-pave** (the village paving its own busiest lanes) stays a later policy.
 
 ## 10. `paving-art.md`'s seams, answered
