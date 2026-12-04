@@ -109,6 +109,42 @@ public sealed class SheepByChanceTests
         Assert.DoesNotContain(lowlands.Makes, m => m.Goods is Goods.Wool or Goods.WoolCoat);
     }
 
+    /// <summary>
+    /// ⭐ The boat's arrival line says when it carries sheep (D1046, `§11.1` 5), so the player hears in time to set the post's
+    /// order; a boat without says nothing of them, and cattle — on every boat from the hills — are never named there.
+    /// </summary>
+    [Fact]
+    public void TheBoatsArrivalSaysWhenItCarriesSheep()
+    {
+        var log = new InMemoryLogSink();
+        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Established(), log);
+        TradeTests.RaiseAPost(loop.World);
+        while (loop.World.RegionAwakeSince == 0)
+        {
+            loop.StepOnce();
+        }
+
+        SimWorld world = loop.World;
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        world.NeighbourStocks[0].Animals = 40;
+        var boat = new TradeBoat { NeighbourId = 0, AppearsAtTick = world.Tick + 1, DocksAtTick = world.Tick + 1000, LeavesAtTick = world.Tick + 2000 };
+        int with = Enumerable.Range(0, 50).First(v => { world.BoatsEverCame = v; return world.CargoOf(boat).Head[Sheep] > 0; });
+        int without = Enumerable.Range(0, 50).First(v => { world.BoatsEverCame = v; return world.CargoOf(boat).Head[Sheep] == 0; });
+        world.BoatsEverCame = without;
+        Assert.Equal(string.Empty, world.AboardByChance(boat));
+        world.BoatsEverCame = with;
+        Assert.Equal(", with sheep aboard", world.AboardByChance(boat));
+
+        world.Boat = boat;
+        for (int i = 0; i < 3; i++)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.Contains(log.Entries, e => e.Message.Contains("to the trading post, with sheep aboard.", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Entries, e => e.Message.Contains("cattle aboard", StringComparison.Ordinal));
+    }
+
     /// <summary>⛔ A chance outside nought to a hundred is refused at load.</summary>
     [Theory]
     [InlineData(-1)]

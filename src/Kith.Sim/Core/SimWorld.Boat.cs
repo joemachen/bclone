@@ -275,6 +275,25 @@ public sealed partial class SimWorld
         return (goods, head);
     }
 
+    /// <summary>
+    /// <i>", with sheep aboard"</i> — the beasts a boat carries only now and then (an animal row's chance under 100, D1046), for
+    /// its arrival line, so the player hears of sheep in time to set the post's order; empty when it carries none.
+    /// </summary>
+    public string AboardByChance(TradeBoat boat)
+    {
+        int[] head = CargoOf(boat).Head;
+        var kinds = new List<string>();
+        for (int kind = 0; kind < head.Length; kind++)
+        {
+            if (head[kind] > 0 && Config.Animals[kind].BoatChancePercent < 100)
+            {
+                kinds.Add(Config.Animals[kind].Plural);
+            }
+        }
+
+        return kinds.Count == 0 ? string.Empty : $", with {string.Join(" and ", kinds)} aboard";
+    }
+
     /// <summary>The cattle cargo's salt: the goods' count when beasts first sailed, frozen (see <see cref="CargoOf"/>).</summary>
     private const int CattleCargoSalt = 20;
 
@@ -309,7 +328,7 @@ public sealed partial class SimWorld
         {
             RaiseMoment(
                 $"A boat from {name}",
-                $"A boat from {name} is coming {(fromUpriver ? "down" : "up")} the river to the trading post. {Clock.SeasonAndYear()}.",
+                $"A boat from {name} is coming {(fromUpriver ? "down" : "up")} the river to the trading post{AboardByChance(boat)}. {Clock.SeasonAndYear()}.",
                 stops: false,
                 Logging.LogCategory.Ordinary);
         }

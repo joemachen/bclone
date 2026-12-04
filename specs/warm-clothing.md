@@ -396,5 +396,5 @@ boat carried sheep (every four to six years).
 
 1. ✅ **Built (D1047).** The chance and the lowlands' flock (`boat_chance_percent`, the roll in `CargoOf`); goldens proven by ablation.
 2. ✅ **Built (D1048).** The order per kind; the barn's ask taken out (save, hash, words).
-3. The view: the post's rows, the barn card's pointer, the arrival line; the probe.
+3. ✅ **Built (D1049).** The view: the post's rows, the barn card's pointer, the arrival line; the probe.
 4. Measured again on his saves (an *order* arm in `ZzWoolReal`), the labelled save, the docs.
