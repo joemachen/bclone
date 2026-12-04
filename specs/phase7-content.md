@@ -3,7 +3,8 @@
 > Status: **📝 WRITTEN (D1032, 2026-12-04) on `slice/phase7-content` — docs only, nothing built. ✅ JOE'S FIVE CALLS ALL AS
 > RECOMMENDED (D1033, *"All as recommended"*): faith is 7B and eases grief only; the 93 cuts stand; the packs in the order
 > 7A → 7H, all seven in v1; the garden's vegetables are forage, peas and beans one row; far goods after v1. Every home in §8
-> is his.** ⏸️ The merge into `main` at his word. Claimed D1031, which records his three answers to the coordinator (*"go,
+> is his.** ⭐ **Merged into `main` at his word (D1034, *"Merge"*, `bab172aa`), not pushed; the branch deleted.**
+> *(Read "⏸️ The merge into `main` at his word" until D1034.)* Claimed D1031, which records his three answers to the coordinator (*"go,
 > european, faith in"*).
 > *(Read "⏸️ FIVE CALLS JOE'S (§9) … Until he answers §9 the homes below are recommendations" until D1033.)*
 >
