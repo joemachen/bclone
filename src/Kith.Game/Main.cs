@@ -642,6 +642,7 @@ public partial class Main : Control
         GD.Print(_map.TheCentreOfATileDrawsWhereTheTileDoes());
         GD.Print(_map.AVillagerDrawsWhereTheyStand());
         GD.Print(VillageMap.TheCrowdDoesNotSkip());
+        GD.Print(_map.PavingGlides());
         GD.Print(VillageMap.AMealIsSeen());
         GD.Print(_map.ACartIsSeen());
         GD.Print(VillageMap.DashesEnd());

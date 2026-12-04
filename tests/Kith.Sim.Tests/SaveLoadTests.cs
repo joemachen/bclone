@@ -362,6 +362,8 @@ public sealed class SaveLoadTests : IDisposable
         {
             // W9: whether a master builder lives, asked of the people at most once a tick — derived, never a fact.
             "_masterBuilderAskedAt", "_masterBuilderThen",
+            // The longest stride (D1029): worked out once from today's config and catalogue, the view's snap line.
+            "_longestStride",
             "_terrainGeneration", "BuildingGeneration", "StandingGeneration", "_standing", "_standingOwner",
             "_standingFootprints", "_standingBuiltAt", "_freeGroundToday", "_freeGroundTodayGeneration",
             "_freeGroundTodayWalls", "_freeGroundTodayPieces",
