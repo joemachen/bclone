@@ -1272,6 +1272,20 @@ public sealed record SimConfig
     [JsonPropertyName("leather_per_coat")]
     public int LeatherPerCoat { get; init; } = 2; // 5 until D666: too weak for ten adults on one lodge (Joe).
 
+    /// <summary>
+    /// Fleeces one wool coat takes at the tailor's shop (W10, `warm-clothing.md §5.8`) — <b>3</b>: one herdsman's flock (16) sews five
+    /// coats a year, which clothes sixteen grown villagers at three winters a coat (Joe's bar, D666).
+    /// </summary>
+    [JsonPropertyName("wool_per_coat")]
+    public int WoolPerCoat { get; init; } = 3;
+
+    /// <summary>
+    /// The wool the village must have held before the tailor sews wool (W10, §5.5) — <b>3</b>, a coat's worth: the first shearing.
+    /// <c>tailor_unlock_leather</c>'s shape.
+    /// </summary>
+    [JsonPropertyName("wool_coat_unlock_wool")]
+    public int WoolCoatUnlockWool { get; init; } = 3;
+
     /// <summary>Ticks one coat takes to sew (D659) — between a bake's 4 and a hunt's 15. ⏳ C4.</summary>
     [JsonPropertyName("sew_ticks")]
     public int SewTicks { get; init; } = 10;
@@ -2089,6 +2103,9 @@ public sealed record SimConfig
 
                 // ⭐ Wool off their flock (W10, call 9) — half a starting limit of 50, D594's size.
                 new MaterialCost(World.Goods.Wool, 25),
+
+                // ⭐ And wool coats (W10, call 9): a boat can bring them before a flock is kept, as leather coats ride today.
+                new MaterialCost(World.Goods.WoolCoat, 25),
             },
             MakesAnimals = 6,
 
@@ -4311,6 +4328,7 @@ public sealed record SimConfig
             // household's shop (D372): a coat is fetched by the one who wears it, as a tool is.
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             CoatWinters = CoatWinters,
+            CoatName = "leather coat",
         },
 
         // ⭐ THE HANDCART (D678, `workshop-and-the-carpenter.md §5`): logs made into a cart at the workshop. In Slice W a
@@ -4397,6 +4415,24 @@ public sealed record SimConfig
             TradeWorth = 2,
             SourceName = "the barn",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+        },
+
+        // ⭐ THE WOOL COAT (W10, `warm-clothing.md §5.5`, calls 5–7): sewn by the tailor from three fleeces once the village has held
+        // a coat's worth of wool; leather's three winters and clothing's worth; kept where clothing is. It keeps the cold out, and it
+        // is cut for a grown body.
+        new GoodRow
+        {
+            Id = (int)World.Goods.WoolCoat,
+            Category = World.GoodCategory.Materials,
+            Name = "wool coats",
+            TradeWorth = 8,
+            SourceName = "the tailor's shop",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            CoatWinters = CoatWinters,
+            CoatWarmth = World.GoodRow.KeepsTheColdOut,
+            WornFromAge = AdultAge,
+            CoatName = "wool coat",
+            SewnFrom = Recipe(new MaterialCost(World.Goods.Wool, WoolPerCoat)),
         },
     };
 
@@ -7851,6 +7887,7 @@ public sealed record SimConfig
             ("bread_per_bake", BreadPerBake), ("bake_ticks", BakeTicks), ("bakes_per_stint", BakesPerStint),
             ("mill_capacity", MillCapacity), ("bakery_capacity", BakeryCapacity),
             ("leather_per_coat", LeatherPerCoat), ("sew_ticks", SewTicks), ("sews_per_stint", SewsPerStint),
+            ("wool_per_coat", WoolPerCoat), ("wool_coat_unlock_wool", WoolCoatUnlockWool),
             ("tailor_shop_capacity", TailorShopCapacity),
             ("logs_per_handcart", LogsPerHandcart), ("make_ticks", MakeTicks), ("makes_per_stint", MakesPerStint),
             ("workshop_capacity", WorkshopCapacity),
@@ -8265,6 +8302,33 @@ public sealed record SimConfig
             {
                 throw new SimConfigException(
                     $"goods[{i}] ('{good.Name}') has coat_winters {good.CoatWinters}; a coat lasts zero or more winters.");
+            }
+
+            // ⭐ A coat's warmth, its age and its cloth (W10, `warm-clothing.md §5.5`): a coat is at least a roof you wear, is worn
+            // from an age, and a sewn_from names goods the catalogue has, more than nothing of each — on a coat only.
+            if (good.IsCoat && (good.CoatWarmth < 1 || good.WornFromAge is < 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has coat_warmth {good.CoatWarmth} and worn_from_age {good.WornFromAge}; a coat is "
+                    + "at least 1 warm and worn from an age of nought or more.");
+            }
+
+            if (good.SewnFrom.Count > 0 && !good.IsCoat)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a sewn_from recipe but no coat_winters. Only a coat is sewn; give it winters, "
+                    + "or take the recipe away.");
+            }
+
+            for (int k = 0; k < good.SewnFrom.Count; k++)
+            {
+                int input = (int)good.SewnFrom[k].Goods;
+                if (GoodsCatalog.All(row => row.Id != input) || good.SewnFrom[k].Amount <= 0)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') is sewn from {good.SewnFrom[k].Amount} of good {input}; every input is a good "
+                        + "the catalogue has, and more than nothing of it.");
+                }
             }
 
             if (good.ForgedFrom.Count > 0 && !good.IsTool)

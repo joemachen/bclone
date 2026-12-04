@@ -3932,7 +3932,22 @@ public sealed partial class SimWorld : IObstacles
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace shop = Workplaces[i];
-            if (shop.IsSite || BatchFor(shop.Kind) is not Batch batch || batch.Input != goods)
+            if (shop.IsSite || Batches.For(shop.Kind) is not BatchRow row)
+            {
+                continue;
+            }
+
+            // ⭐ THE WARMER COAT'S CLOTH (W10, `warm-clothing.md §5.5`): short while the grown want those coats and no store in the
+            // shop's reach holds a batch — asked of the recipe, not of the coat the shop sews just now, or the fleeces in the barn's
+            // buffer would never reach a store for the shop to choose them.
+            if (SewnCoatBatch(row) is Batch sewn && sewn.Input == goods)
+            {
+                return held >= sewn.InputPerBatch && CoatWantsBeside(sewn.Output).Grown > InStores(sewn.Output)
+                    && StoreHoldingABatchOf(shop.Tile, sewn) is null;
+            }
+
+            // The trade's own recipe — never the choice between coats, a count over the villagers this is asked too often for.
+            if (BatchFrom(row, choose: false) is not Batch batch || batch.Input != goods)
             {
                 continue;
             }
@@ -4380,7 +4395,9 @@ public sealed partial class SimWorld : IObstacles
                 return known(gatheredAt);
             }
 
-            if (BatchFor(row.Trade) is Batch batch && batch.Output == goods
+            // The row's own recipe (W10): the tailor's coat choice is not what a village knows of — wool and the wool coat are
+            // hidden by their own rule.
+            if (BatchFrom(row, choose: false) is Batch batch && batch.Output == goods
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
                 return known(maker);
@@ -4606,13 +4623,18 @@ public sealed partial class SimWorld : IObstacles
     /// <see cref="Batch"/> has one input) — as the smith reads its tool's <c>forged_from</c> (D446). With one product in
     /// the game every workshop's is the handcart, and the batch is asked of the trade, not the building.
     /// </summary>
-    private Batch? BatchFrom(BatchRow row)
+    /// <remarks>
+    /// ⭐ A row whose output is a coat chooses between its own coat and the warmer one it has learned (W10, <see cref="TheCoatToSew"/>)
+    /// — unless <paramref name="choose"/> is false, which asks for the row's own recipe without the count over the villagers.
+    /// </remarks>
+    private Batch? BatchFrom(BatchRow row, bool choose = true)
     {
         if (!row.FromTheProduct)
         {
-            return new Batch(
+            var own = new Batch(
                 row.Trade, row.Input, row.InputPerBatch, row.Output, row.OutputPerBatch,
                 row.Firing, row.Ticks, row.PerStint, row.Verb, Worded(row.OneOf, row.Output));
+            return choose && SewnCoatBatch(row) is Batch sewn ? TheCoatToSew(row.Trade, own, sewn) : own;
         }
 
         Goods made = Workplace.DefaultMakeGood;
@@ -4723,11 +4745,12 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE TAILOR, WITH NO LIMIT OF THE PLAYER'S, SEWS TOWARD WHAT THE SHELVES SHOULD HOLD (`clothing.md §3.5`, D659):
         // a coat for every adult without one and a year's wear beside them — the derived default under the ceiling
         // (D62), the mill's rule for flour one good over. A set limit is the ceiling, read above.
+        // W10: every coat counts toward it, of either kind — the want is the village's, not the cloth's.
         if ((stop & BatchStop.EveryoneClothed) != 0 && StockLimits.For(batch.Output) is null
-            && HeldAgainstItsLimit(batch.Output) >= LabourQuota.ClothingWanted(this))
+            && CoatsHeld() >= LabourQuota.ClothingWanted(this))
         {
             return $"{nothing} — every adult has a coat, and the shelves hold a year's wear "
-                + $"({HeldAgainstItsLimit(batch.Output)} stored).";
+                + $"({CoatsHeld()} stored).";
         }
 
         // ⭐ THE CARPENTER, WITH NO LIMIT OF THE PLAYER'S, MAKES ONE A HOUSEHOLD AND A SPARE (`workshop-and-the-carpenter.md

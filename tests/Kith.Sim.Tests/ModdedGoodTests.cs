@@ -64,7 +64,10 @@ public sealed class ModdedGoodTests
     // ⛔ AND 17 → 18 THE DAY ALE SHIPPED (D836) — the seventh time, and THE LOADER SAID NOTHING: pitch at 17 filled ale's slot
     // exactly as it once filled clothing's, and every test here stayed green. Found by reading this file for the move, not
     // by a red.
-    private const int PitchId = 20; // 18 until herbs and remedy took 18 and 19 (D957)
+    // ⛔ AND 20 → 22 THE DAY THE WOOL COAT SHIPPED (D1042) — the ninth time, and AGAIN THE LOADER SAID NOTHING for one step: wool took
+    // 20 in W10 step 3 (D1041) and pitch filled its slot with every test green; the wool coat's 21 was the first id nothing here
+    // covered, and only that refused the file.
+    private const int PitchId = 22; // 20 until wool and the wool coat took 20 and 21 (D1041, D1042); 18 until herbs and remedy took 18 and 19 (D957)
 
     private static Goods Pitch => (Goods)PitchId;
 
@@ -108,9 +111,13 @@ public sealed class ModdedGoodTests
         { "id": 18, "name": "herbs", "category": "FuelAndGoods", "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
         { "id": 19, "name": "remedy", "category": "FuelAndGoods", "trade_worth": 3, "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
 
+        { "id": 20, "name": "wool", "category": "Materials", "trade_worth": 2, "source_name": "the barn", "stored_by": ["Warehouse", "Cart", "Pile"] },
+        { "id": 21, "name": "wool coats", "category": "Materials", "trade_worth": 8, "coat_winters": 3, "coat_warmth": 2, "worn_from_age": 12,
+          "sewn_from": [{ "goods": "Wool", "amount": 3 }], "stored_by": ["Warehouse", "Cart", "Pile"] },
+
         // The modder's own good, above every built-in. Nothing in the sim has heard of it. 18 → 20 when herbs and remedy took 18
-        // and 19 (W6 piece 2, D957) — the eighth time.
-        { "id": 20, "name": "pitch", "category": "Materials",   "source_name": "a tar seep",   "yield_per_tile": 5,  "stored_by": ["Warehouse"] }
+        // and 19 (W6 piece 2, D957) — the eighth time; 20 → 22 when wool and the wool coat took 20 and 21 (D1042) — the ninth.
+        { "id": 22, "name": "pitch", "category": "Materials",   "source_name": "a tar seep",   "yield_per_tile": 5,  "stored_by": ["Warehouse"] }
       ]
     }
     """;
@@ -160,7 +167,7 @@ public sealed class ModdedGoodTests
         SimConfig config = ConfigWithPitch();
         var catalog = new GoodsCatalog(config.GoodsCatalog);
 
-        Assert.Equal(21, catalog.Count); // → 21 with herbs and remedy (D957); 12 → 14 with flour and bread (D522); → 15 with hay (D590); → 17 with clothing restated and the handcart (D678); → 18 with barley (D825); → 19 with ale (D836)
+        Assert.Equal(23, catalog.Count); // → 23 with wool and the wool coat (D1042); → 21 with herbs and remedy (D957); 12 → 14 with flour and bread (D522); → 15 with hay (D590); → 17 with clothing restated and the handcart (D678); → 18 with barley (D825); → 19 with ale (D836)
 
         // ⭐ Everything the sim used to answer with a switch, answered for a good no switch
         // has ever named.
@@ -197,10 +204,10 @@ public sealed class ModdedGoodTests
 
         // Every stockpile in the run is sized from the catalogue, so the seventh has a slot —
         // this is the six-good ceiling, gone.
-        Assert.Equal(21, world.Households[0].Stockpile.Slots); // 18 until ale (D836), 19 until herbs and remedy (D957)
+        Assert.Equal(23, world.Households[0].Stockpile.Slots); // 21 until wool and the wool coat (D1042), 18 until ale (D836), 19 until herbs and remedy (D957)
 
         StoreBuilding warehouse = FindWarehouse(world);
-        Assert.Equal(21, warehouse.Store.Slots); // 18 until ale (D836), 19 until herbs and remedy (D957)
+        Assert.Equal(23, warehouse.Store.Slots); // 21 until wool and the wool coat (D1042), 18 until ale (D836), 19 until herbs and remedy (D957)
 
         // ⭐ The warehouse takes it because the ROW says so — `stored_by: ["Warehouse"]` — not because
         // anything in the sim was taught about pitch.
@@ -344,7 +351,7 @@ public sealed class ModdedGoodTests
         // returned -1 and `Set` answered **false** — *the player sets a limit, the control reports
         // no change, and nothing anywhere says why.* Silent refusal is the worst of the three
         // possible failures, because there is nothing to read.
-        Assert.Equal(21, world.StockLimits.Slots); // 18 until ale (D836), 19 until herbs and remedy (D957)
+        Assert.Equal(23, world.StockLimits.Slots); // 21 until wool and the wool coat (D1042), 18 until ale (D836), 19 until herbs and remedy (D957)
 
         Assert.True(world.StockLimits.Set(Pitch, 120), "a modded good can be limited");
         Assert.Equal(120, world.StockLimits.For(Pitch));
@@ -410,11 +417,27 @@ public sealed class ModdedGoodTests
         _output.WriteLine(error.Message);
     }
 
+    /// <summary>W10 (D1042): only a coat is sewn, and a coat is at least a roof you wear — each refused at load, in a sentence.</summary>
+    [Fact]
+    public void ASewnFromOffACoatAndAColdCoatAreRefusedAtLoad()
+    {
+        string sewnPitch = JsonWithPitch.Replace(
+            """"source_name": "a tar seep",   "yield_per_tile": 5,  "stored_by": ["Warehouse"]"""",
+            """"source_name": "a tar seep",   "yield_per_tile": 5,  "stored_by": ["Warehouse"], "sewn_from": [{ "goods": "Wool", "amount": 3 }]"""");
+        SimConfigException sewn = Assert.Throws<SimConfigException>(() => SimConfigLoader.Parse(sewnPitch, "<broken>"));
+        Assert.Contains("sewn_from", sewn.Message, StringComparison.Ordinal);
+
+        string cold = JsonWithPitch.Replace("\"coat_warmth\": 2", "\"coat_warmth\": 0");
+        Assert.NotEqual(JsonWithPitch, cold);
+        SimConfigException warmth = Assert.Throws<SimConfigException>(() => SimConfigLoader.Parse(cold, "<broken>"));
+        Assert.Contains("coat_warmth", warmth.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void TwoGoodsSharingAnIdAreRefusedAtLoad()
     {
         string duplicated = JsonWithPitch.Replace(
-            """{ "id": 20, "name": "pitch",""",
+            """{ "id": 22, "name": "pitch",""",
             """{ "id": 5, "name": "pitch",""");
 
         SimConfigException error = Assert.Throws<SimConfigException>(

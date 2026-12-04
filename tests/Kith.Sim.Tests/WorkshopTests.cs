@@ -664,7 +664,8 @@ public sealed class WorkshopTests
         Assert.Equal((int)Goods.Barley + 1, (int)Goods.Ale); // and barley until ale (D836)
         Assert.Equal((int)Goods.Ale + 2, (int)Goods.Remedy); // and ale until herbs and remedy (D957)
         Assert.Equal((int)Goods.Remedy + 1, (int)Goods.Wool); // and remedy until wool (D1041)
-        Assert.Equal((int)Goods.Wool, world.GoodsCatalog.Count - 1);
+        Assert.Equal((int)Goods.Wool + 1, (int)Goods.WoolCoat); // and wool until the wool coat (D1042)
+        Assert.Equal((int)Goods.WoolCoat, world.GoodsCatalog.Count - 1);
         Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
         Assert.Equal(0, world.InStores(Goods.Handcart));
         Assert.All(world.Workplaces, w => Assert.Equal(Goods.Handcart, w.MakeGood));
@@ -783,7 +784,7 @@ public sealed class WorkshopTests
     }
 
     /// <summary>A modder's second workshop product — planks, three logs each — above every built-in good.</summary>
-    private static Goods Planks => (Goods)20; // 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957).
+    private static Goods Planks => (Goods)22; // 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957); 22 since wool and the wool coat took 20 and 21 (D1041, D1042 — until D1042 planks sat on wool's id here, unnoticed, because the check is only that every built-in id is present).
 
     private static SimConfig ConfigWithPlanks() => SimConfigLoader.Parse(PlanksJson("""[{ "goods": "Logs", "amount": 3 }]"""), "<modded>");
 
@@ -815,7 +816,10 @@ public sealed class WorkshopTests
         { "id": 17, "name": "ale", "category": "FuelAndGoods", "trade_worth": 2, "source_name": "the brewery", "stored_by": ["Warehouse", "Cart"] },
         { "id": 18, "name": "herbs", "category": "FuelAndGoods", "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
         { "id": 19, "name": "remedy", "category": "FuelAndGoods", "trade_worth": 3, "source_name": "the herbalist's hut", "stored_by": ["Hut"] },
-        { "id": 20, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
+        { "id": 20, "name": "wool", "category": "Materials", "trade_worth": 2, "source_name": "the barn", "stored_by": ["Warehouse", "Cart", "Pile"] },
+        { "id": 21, "name": "wool coats", "category": "Materials", "trade_worth": 8, "coat_winters": 3, "coat_warmth": 2, "worn_from_age": 12,
+          "sewn_from": [{ "goods": "Wool", "amount": 3 }], "stored_by": ["Warehouse", "Cart", "Pile"] },
+        { "id": 22, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
           "made_from": {{{madeFrom}}} }
       ]
     }

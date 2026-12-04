@@ -765,6 +765,13 @@ public sealed class Villager
     public int CoatDays { get; set; }
 
     /// <summary>
+    /// ⭐ Which coat is on their back (W10, `warm-clothing.md §5.5`) — read while <see cref="CoatDays"/> is above nought, and back
+    /// to the leather when it wears through. Its row's <c>coat_warmth</c> decides how the cold reaches them. Hashed and saved only
+    /// when it is not the leather, so a village with none hashes and saves as before.
+    /// </summary>
+    public Goods CoatGood { get; set; } = Goods.Clothing;
+
+    /// <summary>
     /// Whether the household's handcart is in their hands just now (`handcart.md §4`, Slice H) — taken from the doorstep
     /// as a shopping trip begins, parked again when they reach the door; and on the walk home with a new cart from the
     /// store (<see cref="VillagerState.PushingAHandcart"/>).
@@ -1231,6 +1238,7 @@ public sealed class Villager
             ["tool_uses"] = ToolUses,
             ["tool_good"] = SaveWriter.Good(ToolGood),
             ["coat_days"] = CoatDays,
+            ["coat_good"] = CoatGood != Goods.Clothing ? SaveWriter.Good(CoatGood) : null,
             ["school_id"] = SchoolId,
             ["school_ticks"] = SchoolTicks,
             ["pushing_a_cart"] = PushingACart,
@@ -1321,6 +1329,7 @@ public sealed class Villager
             ToolUses = save.Int("tool_uses"),
             ToolGood = save.Good("tool_good"),
             CoatDays = save.Int("coat_days"),
+            CoatGood = save.HasValue("coat_good") ? save.Good("coat_good") : Goods.Clothing, // W10: a save from before, the leather
 
             // A save from before the school (D754) has neither key: nobody was a pupil.
             SchoolId = save.NullableInt("school_id") ?? 0,

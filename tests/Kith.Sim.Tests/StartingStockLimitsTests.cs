@@ -81,6 +81,7 @@ public sealed class StartingStockLimitsTests
 
             // ⭐ Wool at D697's 50 (W10, `warm-clothing.md §5.8`) — shown only once the first sheep land (§5.6).
             [Goods.Wool] = 50,
+            [Goods.WoolCoat] = 50,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

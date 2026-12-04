@@ -1671,6 +1671,12 @@ public static class StateHash
             hash = MixUInt32(hash, (uint)villager.CoatDays);
         }
 
+        // The coat's kind (W10) — it decides whether the cold reaches them at all. Sparse: only a coat that is not the leather.
+        if (villager.CoatGood != Goods.Clothing)
+        {
+            hash = MixUInt32(MixUInt32(hash, 44u), (uint)villager.CoatGood);
+        }
+
         // The household's cart in their hands (`handcart.md §4`, Slice H) — it decides how much they carry and how fast
         // they walk. Sparse and tagged like the coat, so a village with no cart hashes as it did before carts existed.
         if (villager.PushingACart)
