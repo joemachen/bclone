@@ -769,13 +769,6 @@ public sealed class Workplace
     public int? HerdKind { get; set; }
 
     /// <summary>
-    /// The barn's ask switched off on its card (W10, `warm-clothing.md §5.2`, call 2). A barn with its kind picked and its
-    /// fence standing asks the boats to fill its pasture <b>by default</b> — a fenced, empty pasture is the player saying what
-    /// they want — so only <i>off</i> is a fact: saved and hashed only when set.
-    /// </summary>
-    public bool NotAskingTheBoats { get; set; }
-
-    /// <summary>
     /// Head shorn this year (W10, `warm-clothing.md §5.3`) — <see cref="HayCutThisYear"/>'s shape: a cursor, back to none at the
     /// year's turn, never a memory per head. The view draws that many of the flock shorn (§8).
     /// </summary>
@@ -995,7 +988,6 @@ public sealed class Workplace
 
         // W10: only when a barn's kind is picked, so a save of a barn never picked reads as one from before there was a pick.
         ["herd_kind"] = HerdKind,
-        ["not_asking_the_boats"] = NotAskingTheBoats ? true : null,
         ["shorn_this_year"] = ShornThisYear != 0 ? ShornThisYear : null,
         ["handcart_uses"] = HandcartUses,
 
@@ -1045,7 +1037,7 @@ public sealed class Workplace
             HayPutOut = save.Int("hay_put_out"),
             HayCutThisYear = save.Int("hay_cut_this_year"),
             HerdKind = save.HasValue("herd_kind") ? save.NullableInt("herd_kind") : null,
-            NotAskingTheBoats = save.HasValue("not_asking_the_boats") && save.Bool("not_asking_the_boats"),
+            // ⚠️ "not_asking_the_boats" (W10's barn ask, D1040–D1045) is read by nobody since D1046: the post's order buys.
             ShornThisYear = save.HasValue("shorn_this_year") ? save.Int("shorn_this_year") : 0,
             HandcartUses = save.Int("handcart_uses"),
             RaisedAs = save.HasValue("raised_as") ? save.NullableEnum<BuildingKind>("raised_as") : null,

@@ -31,21 +31,20 @@ public sealed class TradeWordsTests
 
         HerdTests.GivePasture(world, barn, 40);
         Assert.Equal(
-            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle or sheep) and it asks the boats for them.",
+            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle or sheep), and order them at the trading post.",
             world.SayTheHerd(barn));
         Assert.True(world.SetHerdKind(barn, 0).Allowed);
         Assert.Equal(
             "No cattle yet — 40 tiles of pasture for 8; cattle come by trade, from a trading post on the river.",
             world.SayTheHerd(barn));
         TradeTests.RaiseAPost(world);
-        Assert.Contains("fence the pasture, and the barn asks the boats for cattle", world.SayTheHerd(barn), StringComparison.Ordinal);
-        barn.FenceStands = true;                              // posed: the fence's own guards are FenceTests'
-        Assert.Contains($"the next boat from {world.NeighbourName(0)} with cattle brings them", world.SayTheHerd(barn), StringComparison.Ordinal);
-        Assert.True(world.SetAskTheBoats(barn, false).Allowed);
-        Assert.Contains("not asking the boats", world.SayTheHerd(barn), StringComparison.Ordinal);
-        Assert.True(world.SetAskTheBoats(barn, true).Allowed);
+        Assert.Contains("cattle come by boat, now and then — set an order for them at the trading post", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetTradeBuyHead(6).Allowed);       // D1046: the barn points at the post's order, which buys
+        Assert.Contains($"the post's order asks for up to 6, and the next boat from {world.NeighbourName(0)} with cattle brings them", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetTradeBuyHead(null).Allowed);
         Assert.True(world.SetHerdKind(barn, 1).Allowed);
         Assert.StartsWith("No sheep yet — 40 tiles of pasture for 20;", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.Contains("sheep come by boat, now and then — set an order for them at the trading post", world.SayTheHerd(barn), StringComparison.Ordinal);
         Assert.True(world.SetHerdKind(barn, 0).Allowed);
 
         barn.HerdHead = 4;

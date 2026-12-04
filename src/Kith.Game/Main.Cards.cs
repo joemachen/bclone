@@ -222,11 +222,6 @@ public partial class Main
         public VBoxContainer? HerdKindRow { get; set; }
         public List<Button> HerdKindButtons { get; } = new();
         public Label? HerdKindNote { get; set; }
-
-        /// <summary>The barn's ask (W10, call 2): <i>Ask the boats for sheep: ON / off</i>, and why it is not asking.</summary>
-        public VBoxContainer? AskRow { get; set; }
-        public Button? AskButton { get; set; }
-        public Label? AskNote { get; set; }
     }
 
     /// <summary>
@@ -1171,8 +1166,8 @@ public partial class Main
                 c.FenceNote.Visible = false;
                 c.FenceRow.AddChild(c.FenceNote);
 
-                // ⭐ W10 (`warm-clothing.md §5.1`, §5.2; calls 2, 3): what the barn keeps — picked while it holds no head — and whether
-                // it asks the boats to fill its pasture. A button an animal row, so a third kind is a third button.
+                // ⭐ W10 (`warm-clothing.md §5.1`; call 3): what the barn keeps — picked while it holds no head. A button an animal
+                // row, so a third kind is a third button. (Its ask of the boats went in D1046: beasts are ordered at the post.)
                 (c.HerdKindRow, HFlowContainer kindControls) = InspectorRow(body, Muted("Keep:"));
                 for (int kind = 0; kind < _loop.World.Config.Animals.Count; kind++)
                 {
@@ -1186,23 +1181,6 @@ public partial class Main
                 c.HerdKindNote = Wrapped(Muted(string.Empty));
                 c.HerdKindNote.Visible = false;
                 c.HerdKindRow.AddChild(c.HerdKindNote);
-
-                (c.AskRow, HFlowContainer askControls) = InspectorRow(body, Muted("The boats:"));
-                c.AskButton = new Button
-                {
-                    TooltipText = "On, the barn asks each boat that carries its kind for enough head to fill its pasture, paid from "
-                        + "what you have left at the trading post to sell. Off, the boats bring it none.",
-                };
-                c.AskButton.Pressed += () => Act(card, () =>
-                {
-                    if (_loop.World.FindWorkplace(card.Subject.Id) is Workplace barn)
-                    {
-                        _loop.World.SetAskTheBoats(barn, barn.NotAskingTheBoats);
-                    }
-                });
-                askControls.AddChild(c.AskButton);
-                c.AskNote = Wrapped(Muted(string.Empty));
-                c.AskRow.AddChild(c.AskNote);
                 break;
             }
 
@@ -1388,7 +1366,6 @@ public partial class Main
                 }
 
                 c.HerdKindRow!.Visible = built && place.Kind == JobKind.Herdsman;
-                c.AskRow!.Visible = c.HerdKindRow.Visible && place.HerdKind is not null;
                 if (c.HerdKindRow.Visible)
                 {
                     WriteTheHerdRows(world, c, place);
@@ -2073,8 +2050,8 @@ public partial class Main
     }
 
     /// <summary>
-    /// The barn's <i>Keep:</i> and <i>The boats:</i> rows (W10): the picked kind pressed (an unpicked barn holding head is
-    /// cattle, and shows so), every other kind locked while a herd stands; the ask's switch and, while on, why it asks nothing.
+    /// The barn's <i>Keep:</i> row (W10): the picked kind pressed (an unpicked barn holding head is cattle, and shows so), every
+    /// other kind locked while a herd stands. The status line points at the post's order (D1046).
     /// </summary>
     private static void WriteTheHerdRows(SimWorld world, CardControls c, Workplace barn)
     {
@@ -2088,19 +2065,6 @@ public partial class Main
                 ? $"A barn keeps one kind: this one changes only once its herd is gone. Raise a second barn for {world.Config.Animals[kind].Plural}."
                 : $"Keep {world.Config.Animals[kind].Plural} at {barn.Name}.";
         }
-
-        if (barn.HerdKind is not int picked || picked < 0 || picked >= world.Config.Animals.Count)
-        {
-            return;
-        }
-
-        string plural = world.Config.Animals[picked].Plural;
-        c.AskButton!.Text = barn.NotAskingTheBoats ? $"Ask the boats for {plural}: off" : $"Ask the boats for {plural}: ON";
-        c.AskNote!.Text = barn.NotAskingTheBoats || world.AsksTheBoats(barn) ? string.Empty
-            : !barn.FenceStands ? "It asks once its fence stands."
-            : barn.Closed ? "It asks nothing while the barn is closed."
-            : "Its pasture is full — it asks again when there is room.";
-        c.AskNote.Visible = c.AskNote.Text.Length > 0;
     }
 
     /// <summary>A <i>Keep:</i> button pressed: pick the barn's kind — or say why it cannot change while a herd stands.</summary>

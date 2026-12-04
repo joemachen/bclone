@@ -11,9 +11,11 @@ namespace Kith.Sim.Tests;
 // (ZzWool); this runs the real thing, the player's one act included.
 //
 // OnSaves — ZZ_SAVES (copies, `cp -rp`), the newest save of each folder, lived-in only. ZZ_ARM:
-//   noclick — as loaded: nothing picked, so no barn asks for sheep (an unpicked barn asks for nothing — call 2/3);
-//   click   — the one act: every standing, fenced, empty barn is set to keep sheep (its card's Keep: sheep), at the load.
-//   sell / clicksell — the second act, a third of what the hills want put up for sale at the post (`Sell`), without / with the click.
+//   noclick — as loaded: nothing picked and no order, so no sheep are bought;
+//   click   — the player's act (D1046): every standing, fenced, empty barn set to keep sheep (its card's Keep: sheep), and the
+//             post's order for sheep set to their pastures' room (the post's window, *sheep: buy up to N*), at the load.
+//   sell / clicksell — the second act, a third of what either river neighbour wants put up for sale at the post (`Sell`),
+//             without / with the click. (Until D1050: the hills' wants only, and the click was the pick alone — the barn asked.)
 //   Stepped ZZ_YEARS (6). One ZZR line a save: the first sheep (when, how many), head at the end, fleeces ever held, wool coats
 //   sewn and worn (grown / children — must be 0), leather coats worn, get-warm crossings a year, cold deaths, boats, the hills'
 //   sheep. Then a ZZY line a year: crossings, the grown in wool at the year's winter.
@@ -33,10 +35,19 @@ public sealed class ZzWoolReal
 
     private static int Click(SimWorld w)
     {
-        int picked = 0;
+        int picked = 0, room = 0;
         foreach (Workplace barn in w.Workplaces.Where(x => x is { Kind: JobKind.Herdsman, IsSite: false, FenceStands: true, HerdHead: 0 }))
         {
-            picked += w.SetHerdKind(barn, Sheep).Allowed ? 1 : 0;
+            if (w.SetHerdKind(barn, Sheep).Allowed)
+            {
+                picked++;
+                room += w.PastureFor(barn);
+            }
+        }
+
+        if (picked > 0 && !w.SetTradeBuyHead(room, Sheep).Allowed)
+        {
+            throw new InvalidOperationException("the sheep order was refused with a sheep barn picked");
         }
 
         return picked;
@@ -47,7 +58,7 @@ public sealed class ZzWoolReal
     private static string Sell(SimWorld w)
     {
         var said = new List<string>();
-        foreach (MaterialCost want in w.Config.Neighbours[0].Wants)
+        foreach (MaterialCost want in w.Config.Neighbours[0].Wants.Concat(w.Config.Neighbours[1].Wants).DistinctBy(m => m.Goods))
         {
             int held = w.InStores(want.Goods);
             if (held >= 30)
@@ -138,7 +149,7 @@ public sealed class ZzWoolReal
             + $"woolSewn {woolSewn} woolCoatsHeld {w.InStores(Goods.WoolCoat)} inWool {alive.Count(v => v.CoatDays > 0 && v.CoatGood == Goods.WoolCoat)} "
             + $"inLeather {alive.Count(v => v.CoatDays > 0 && v.CoatGood == Goods.Clothing)} childrenInWoolTicks {childrenInWool} "
             + $"warm {crossings} cold {died.Count(v => v.CauseOfDeath == CauseOfDeath.Cold)} dead {died.Count} boats {w.BoatsEverCame - boats0} "
-            + $"hillsSheep {w.NeighbourStocks[0].HeadOf(Sheep)} known {(w.WoolIsKnown() ? 1 : 0)}");
+            + $"hillsSheep {w.NeighbourStocks[0].HeadOf(Sheep)} lowlandsSheep {w.NeighbourStocks[1].HeadOf(Sheep)} order {w.TradeBuyHeadOf(Sheep)} known {(w.WoolIsKnown() ? 1 : 0)}");
         foreach ((int year, (int c, int g, int n)) in byYear)
         {
             _o.WriteLine($"ZZY {label} arm {Arm} Y{year} warm {c} grownInWool {g}/{n}");
@@ -184,6 +195,74 @@ public sealed class ZzWoolReal
         _o.WriteLine($"ZZS gave up at {w.Clock}: sheep {SheepHead(w)}, wool ever {w.WoolEverHeld}");
     }
 
+    /// <summary>
+    /// D1050's labelled save for Joe to buy sheep by hand: ZZ_BOAT_SRC (a COPY) → ZZ_BOAT_DST. His fenced barns picked for sheep and
+    /// goods put up for sale (`Sell`) — but **no order**, which is his to set — then stepped until a boat carrying sheep has just come
+    /// into view and what is for sale would pay for some: he opens the post's window, reads *It carries … sheep*, sets
+    /// *sheep: buy up to N*, and the boat docks days later.
+    /// </summary>
+    [Fact]
+    public void LabelABoat()
+    {
+        if (Environment.GetEnvironmentVariable("ZZ_BOAT_SRC") is not string src || Environment.GetEnvironmentVariable("ZZ_BOAT_DST") is not string dst) { return; }
+        var log = new Kith.Sim.Logging.InMemoryLogSink(Kith.Sim.Logging.LogLevel.Info);
+        SaveOpened opened = SaveFile.Open(src, ShippedConfig.Load(), log);
+        SimLoop loop = opened.Loop ?? throw new InvalidOperationException($"refused: {opened.Refusal} / {opened.Detail}");
+        SimWorld w = loop.World;
+        int picked = 0;
+        foreach (Workplace barn in w.Workplaces.Where(x => x is { Kind: JobKind.Herdsman, IsSite: false, FenceStands: true, HerdHead: 0 }))
+        {
+            picked += w.SetHerdKind(barn, Sheep).Allowed ? 1 : 0;
+        }
+
+        _o.WriteLine($"ZZB {w.Name} {w.Clock}: picked {picked} barn(s) for sheep, no order; for sale: {Sell(w)}");
+        int cap = w.Config.TicksPerYear * Env("ZZ_MAXYEARS", 12);
+        for (int t = 0; t < cap; t++)
+        {
+            loop.StepOnce();
+            if (w.Boat is not TradeBoat boat || w.Tick != boat.AppearsAtTick + 1)
+            {
+                continue;
+            }
+
+            int n = boat.NeighbourId, carried = w.CargoOf(boat).Head[Sheep];
+            long credit = 0;
+            if (w.Workplaces.FirstOrDefault(x => x is { Kind: JobKind.Merchant, IsSite: false }) is Workplace p && w.PostStoreOf(p) is StoreBuilding post)
+            {
+                for (int g = 0; g < w.GoodsCatalog.Count; g++)
+                {
+                    if (w.TradeKeep.For((Goods)g) is not null && w.OfferOf(n, (Goods)g) is int o && o > 0)
+                    {
+                        credit += (long)Math.Min(post.Store[(Goods)g], w.Config.TradeBoatHold) * o;
+                    }
+                }
+            }
+
+            int ask = w.AskOfAnimals(n, Sheep) ?? int.MaxValue;
+            _o.WriteLine($"ZZB {w.Clock} a boat from {w.NeighbourName(n)}: {carried} sheep aboard, credit {credit}, a sheep {ask}");
+            if (carried > 0 && credit >= ask)
+            {
+                var doc = SaveGame.Capture(loop, opened.Header!.Build, DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), opened.Header.ShareCode);
+                Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                SaveFile.Write(dst, doc);
+                _o.WriteLine($"ZZB wrote {dst}: {w.Name} {w.Clock}; docks in {(boat.DocksAtTick - w.Tick) / (ulong)w.Config.TicksPerDay} days ({boat.DocksAtTick - w.Tick} ticks, {w.Config.TicksPerDay} a day); pays for about {credit / ask}");
+                foreach (Workplace barn in w.Workplaces.Where(x => x.Kind == JobKind.Herdsman && !x.IsSite))
+                {
+                    _o.WriteLine($"ZZB {barn.Name}: {w.SayTheHerd(barn)}");
+                }
+
+                foreach (var e in log.Entries.Where(e => e.Message.Contains("boat", StringComparison.OrdinalIgnoreCase)).TakeLast(3))
+                {
+                    _o.WriteLine($"ZZB log: {e.Message}");
+                }
+
+                return;
+            }
+        }
+
+        _o.WriteLine($"ZZB gave up at {w.Clock}");
+    }
+
     /// <summary>Why no sheep land: ZZ_SRC, the click, the barn's ask and room, then every boat's own line for ZZ_MAXYEARS.</summary>
     [Fact]
     public void Why()
@@ -200,11 +279,11 @@ public sealed class ZzWoolReal
             foreach (Workplace b in w.Workplaces.Where(x => x.Kind == JobKind.Herdsman))
             {
                 _o.WriteLine($"ZZD {when} {b.Name} site {b.IsSite} closed {b.Closed} fence {b.FenceStands} kind {b.HerdKind} head {b.HerdHead} "
-                    + $"pastureTiles {w.Zones.WorkGroundTiles(b.Id)} pastureFor {w.PastureFor(b)} asks {w.AsksTheBoats(b)} notAsking {b.NotAskingTheBoats} "
+                    + $"pastureTiles {w.Zones.WorkGroundTiles(b.Id)} pastureFor {w.PastureFor(b)} "
                     + $"workers {b.WorkerIds.Count} bufferWool {b.Store[Goods.Wool]} bufferHay {b.Store[Goods.Hay]} states {string.Join(",", b.WorkerIds.Select(id => w.FindVillager(id)?.State.ToString() ?? "?"))}");
             }
 
-            _o.WriteLine($"ZZD {when} roomAskedFor sheep {w.RoomAskedFor(Sheep)} hills sheep {w.NeighbourStocks[0].HeadOf(Sheep)} ask {w.AskOfAnimals(0, Sheep)} "
+            _o.WriteLine($"ZZD {when} sheepOrder {w.TradeBuyHeadOf(Sheep)} hills sheep {w.NeighbourStocks[0].HeadOf(Sheep)} lowlands {w.NeighbourStocks[1].HeadOf(Sheep)} ask {w.AskOfAnimals(0, Sheep)} "
                 + $"wool {w.InStores(Goods.Wool)} ever {w.WoolEverHeld} learned {w.WoolCoatsLearned} woolCoats {w.InStores(Goods.WoolCoat)} "
                 + $"post {(w.Workplaces.FirstOrDefault(x => x.Kind == JobKind.Merchant && !x.IsSite) is Workplace p && w.PostStoreOf(p) is StoreBuilding ps ? string.Join(",", Enumerable.Range(0, w.GoodsCatalog.Count).Where(g => ps.Store[(Goods)g] > 0).Select(g => $"{w.GoodsCatalog.NameOf((Goods)g)}:{ps.Store[(Goods)g]}")) : "none")} "
                 + $"buyHead {w.TradeBuyHead} boats {w.BoatsEverCame} boat {(w.Boat is null ? "none" : $"n{w.Boat.NeighbourId} docks {w.Boat.DocksAtTick}")} tick {w.Tick}");

@@ -33,8 +33,12 @@ public partial class Main
         public required Label BoatLine { get; init; }
         public required Button SendOn { get; init; }
         public required Label Verdict { get; init; }
-        public required CheckBox HeadOn { get; init; }
-        public required SpinBox HeadAmount { get; init; }
+
+        /// <summary>
+        /// The post's order for beasts, one an animal row (D595; Joe, D1046: sheep bought <b>by hand at the post</b>): its
+        /// <i>buy up to</i> check and its number in head — cattle first, then sheep, so a third kind is a third pair.
+        /// </summary>
+        public List<(CheckBox On, SpinBox Amount)> Heads { get; } = new();
 
         /// <summary>The goods' grid and the scroll it sits in (D662): seven rows, then a scrollbar.</summary>
         public required GridContainer Grid { get; init; }
@@ -162,8 +166,6 @@ public partial class Main
             BoatLine = boatLine,
             SendOn = sendOn,
             Verdict = verdict,
-            HeadOn = new CheckBox { Text = "buy up to", TooltipText = "head the village's herds should hold" },
-            HeadAmount = new SpinBox { MinValue = 0, MaxValue = 1_000, Step = 1, CustomMinimumSize = new Vector2(PostAmountWidth, 0) },
             Grid = grid,
             GridScroll = gridScroll,
         };
@@ -196,15 +198,39 @@ public partial class Main
             w.Orders.Add((goods, row, name, held, order, amount));
         }
 
-        // The beasts' row, a good's shape: their name, then the order and its number in head.
+        // The beasts' row, a good's shape a kind: its name, then the order and its number in head — every kind on one line
+        // (D1046: sheep beside cattle), so the window grows no taller.
         var beasts = new HBoxContainer();
         beasts.AddThemeConstantOverride("separation", 4);
-        Label herd = Body(BeastsCaption(world));
-        herd.CustomMinimumSize = new Vector2(PostNameWidth, 0);
-        herd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        beasts.AddChild(herd);
-        beasts.AddChild(w.HeadOn);
-        beasts.AddChild(w.HeadAmount);
+        for (int kind = 0; kind < world.Config.Animals.Count; kind++)
+        {
+            AnimalRow animal = world.Config.Animals[kind];
+            Label herd = Body(animal.Plural);
+            herd.CustomMinimumSize = new Vector2(PostNameWidth, 0);
+            herd.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            beasts.AddChild(herd);
+            var on = new CheckBox
+            {
+                Text = "buy up to",
+                TooltipText = animal.BoatChancePercent < 100
+                    ? $"head the village's {animal.Plural} should hold — a boat carries {animal.Plural} now and then, and this buys them when one does"
+                    : $"head the village's {animal.Plural} should hold",
+            };
+            var amount = new SpinBox { MinValue = 0, MaxValue = 1_000, Step = 1, CustomMinimumSize = new Vector2(PostAmountWidth, 0) };
+            beasts.AddChild(on);
+            beasts.AddChild(amount);
+            int ordered = kind;
+            on.Toggled += pressed => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeBuyHead(pressed ? (int)amount.Value : null, ordered)));
+            amount.ValueChanged += value => ActInThePostsWindow(() =>
+            {
+                if (_loop.World.TradeBuyHeadOf(ordered) is not null)
+                {
+                    SayTheVerdict(_loop.World.SetTradeBuyHead((int)value, ordered));
+                }
+            });
+            w.Heads.Add((on, amount));
+        }
+
         column.AddChild(beasts);
 
         // ---- wiring ----
@@ -219,14 +245,6 @@ public partial class Main
             }
         };
         sendOn.Pressed += () => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SendTheBoatOn()));
-        w.HeadOn.Toggled += on => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeBuyHead(on ? (int)w.HeadAmount.Value : null)));
-        w.HeadAmount.ValueChanged += value => ActInThePostsWindow(() =>
-        {
-            if (_loop.World.TradeBuyHead is not null)
-            {
-                SayTheVerdict(_loop.World.SetTradeBuyHead((int)value));
-            }
-        });
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         _postWindow = w;
@@ -249,10 +267,6 @@ public partial class Main
     private const float PostHeldWidth = 52f;
     private const float PostOrderWidth = 94f;
     private const float PostAmountWidth = 66f;
-
-    /// <summary>The post's order buys cattle — the first row (W10: every other kind, and cattle too, the barn asks for).</summary>
-    private static string BeastsCaption(SimWorld world) =>
-        world.Config.Animals.Count == 0 ? "beasts" : world.Config.Animals[0].Plural;
 
     /// <summary>Act on the world from the window, then write the window and the cards afresh.</summary>
     private void ActInThePostsWindow(System.Action action)
@@ -292,7 +306,7 @@ public partial class Main
     private readonly record struct OrderFacts(bool Shown, int Held, int? Keep, int? Buy, string Waits);
 
     /// <summary>What the post's window says — read from the sim once, written by <see cref="WriteThePostsWindow"/>.</summary>
-    private readonly record struct PostFacts(string Title, string Region, string Note, string BoatLine, bool Docked, OrderFacts[] Orders, int? Head);
+    private readonly record struct PostFacts(string Title, string Region, string Note, string BoatLine, bool Docked, OrderFacts[] Orders, int?[] Heads);
 
     /// <summary>Write the window as the village stands, if it is open; close it if its post is gone.</summary>
     private void RefreshThePostsWindow(SimWorld world)
@@ -325,7 +339,13 @@ public partial class Main
         string boatLine = world.Boat is TradeBoat boat && world.Tick >= boat.AppearsAtTick && world.Tick <= boat.LeavesAtTick
             ? $"{due} It carries {WhatTheBoatCarries(world, boat)}."
             : due;
-        WriteThePostsWindow(w, new PostFacts(post.Name, string.Join('\n', world.SayTheRegionInBrief()), world.SayWhatThePostWillDo(), boatLine, world.BoatIsDocked, orders, world.TradeBuyHead));
+        var heads = new int?[w.Heads.Count];
+        for (int kind = 0; kind < heads.Length; kind++)
+        {
+            heads[kind] = world.TradeBuyHeadOf(kind);
+        }
+
+        WriteThePostsWindow(w, new PostFacts(post.Name, string.Join('\n', world.SayTheRegionInBrief()), world.SayWhatThePostWillDo(), boatLine, world.BoatIsDocked, orders, heads));
     }
 
     private static void WriteThePostsWindow(PostWindow w, PostFacts f)
@@ -363,13 +383,17 @@ public partial class Main
             order.TooltipText = o.Waits;
         }
 
-        w.HeadOn.SetPressedNoSignal(f.Head is not null);
-        if (f.Head is int head)
+        for (int kind = 0; kind < w.Heads.Count && kind < f.Heads.Length; kind++)
         {
-            w.HeadAmount.SetValueNoSignal(head);
-        }
+            (CheckBox on, SpinBox amount) = w.Heads[kind];
+            on.SetPressedNoSignal(f.Heads[kind] is not null);
+            if (f.Heads[kind] is int head)
+            {
+                amount.SetValueNoSignal(head);
+            }
 
-        w.HeadAmount.Editable = f.Head is not null;
+            amount.Editable = f.Heads[kind] is not null;
+        }
 
         // The scroll takes the grid's own height up to seven rows (D662): no blank band while few goods are known, and no
         // growth past the window's limit once every good is.
@@ -380,6 +404,10 @@ public partial class Main
     private static string WhatTheBoatCarries(SimWorld world, TradeBoat boat)
     {
         (int[] goods, int[] head) = world.CargoOf(boat);
+        if (world.BoatIsDocked && boat.HeadLeftAboard is int[] aboard)
+        {
+            head = aboard; // D1051: tied up, it carries what the docking sale left, not a fresh roll
+        }
         var parts = new List<string>();
         bool woolKnown = world.WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int g = 0; g < goods.Length; g++)

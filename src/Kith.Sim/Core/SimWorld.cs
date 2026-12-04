@@ -16041,10 +16041,12 @@ public sealed partial class SimWorld : IObstacles
                     ["appears_at"] = SaveWriter.Hex(boat.AppearsAtTick),
                     ["docks_at"] = SaveWriter.Hex(boat.DocksAtTick),
                     ["leaves_at"] = SaveWriter.Hex(boat.LeavesAtTick),
+                    ["head_left_aboard"] = boat.HeadLeftAboard is int[] aboard ? new JsonArray(aboard.Select(h => (JsonNode)h).ToArray()) : null,
                 }
                 : null,
             ["boats_ever_came"] = BoatsEverCame,
             ["trade_buy_head"] = TradeBuyHead,
+            ["trade_buy_heads_after_cattle"] = TheOrdersAfterCattle(),
             ["neighbours"] = new JsonArray(NeighbourStocks
                 .Select(n => (JsonNode)new JsonObject
                 {
@@ -16345,11 +16347,13 @@ public sealed partial class SimWorld : IObstacles
                 AppearsAtTick = boat.ULong("appears_at"),
                 DocksAtTick = boat.ULong("docks_at"),
                 LeavesAtTick = boat.ULong("leaves_at"),
+                HeadLeftAboard = boat.HasValue("head_left_aboard") ? boat.Ints("head_left_aboard").ToArray() : null,
             };
         }
 
         BoatsEverCame = save.Int("boats_ever_came");
         TradeBuyHead = save.NullableInt("trade_buy_head");
+        ReadTheOrdersAfterCattle(save);
         List<SaveReader> neighbours = save.Objects("neighbours").ToList();
         if (neighbours.Count != NeighbourStocks.Count)
         {
