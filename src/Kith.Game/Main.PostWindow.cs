@@ -404,6 +404,10 @@ public partial class Main
     private static string WhatTheBoatCarries(SimWorld world, TradeBoat boat)
     {
         (int[] goods, int[] head) = world.CargoOf(boat);
+        if (world.BoatIsDocked && boat.HeadLeftAboard is int[] aboard)
+        {
+            head = aboard; // D1051: tied up, it carries what the docking sale left, not a fresh roll
+        }
         var parts = new List<string>();
         bool woolKnown = world.WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int g = 0; g < goods.Length; g++)

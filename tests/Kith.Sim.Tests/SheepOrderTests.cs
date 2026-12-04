@@ -310,6 +310,164 @@ public sealed class SheepOrderTests
     }
 
     // ---------------------------------------------------------------
+    //  Tied up (Joe, D1051: "Any day it's tied up")
+    // ---------------------------------------------------------------
+
+    /// <summary>The boat ties up with no order set and firewood for sale: nothing is bought, and it remembers what is aboard.</summary>
+    private static (SimLoop Loop, SimWorld World, StoreBuilding Post, InMemoryLogSink Log, Workplace Barn, int Carried) TiedUpWithNoOrder(int kind, int firewood = 800, int tiles = 80)
+    {
+        (SimLoop loop, StoreBuilding post, InMemoryLogSink log) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = ABarn(world, tiles, kind);
+        if (firewood > 0)
+        {
+            FirewoodForSale(world, post, firewood);
+        }
+
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        world.NeighbourStocks[0].Animals = 40;
+        ABoatDocksNext(world);
+        int carried = world.CargoOf(world.Boat!).Head[kind];
+        Assert.True(carried > 0);
+
+        loop.StepOnce();
+
+        Assert.True(world.BoatIsDocked);
+        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(carried, world.Boat!.HeadLeftAboard![kind]);
+        return (loop, world, post, log, barn, carried);
+    }
+
+    /// <summary>
+    /// ⭐ An order set while the boat is tied up buys from it at once (D1051) — up to the order, the room and what is aboard, as
+    /// far as what is for sale pays — and says what it took and left. Every kind: sheep, and cattle in the same row.
+    /// </summary>
+    [Theory]
+    [InlineData(Sheep)]
+    [InlineData(0)]
+    public void AnOrderSetWhileTheBoatIsTiedUpBuysFromIt(int kind)
+    {
+        (_, SimWorld world, StoreBuilding post, InMemoryLogSink log, Workplace barn, int carried) = TiedUpWithNoOrder(kind);
+        int firewood = post.Store[Goods.Firewood];
+        int ask = world.AskOfAnimals(0, kind)!.Value;
+        int paidFor = Math.Min(firewood, world.Config.TradeBoatHold) * world.OfferOf(0, Goods.Firewood)!.Value / ask;
+        int expected = Math.Min(Math.Min(5, carried), paidFor);
+        Assert.True(expected > 0, "the firewood pays for none");
+
+        PlacementVerdict said = world.SetTradeBuyHead(5, kind);
+
+        Assert.True(said.Allowed);
+        Assert.Contains("tied up at the post, took", said.Warning, StringComparison.Ordinal);
+        Assert.Equal(expected, barn.HerdHead);
+        Assert.Equal(carried - expected, world.Boat!.HeadLeftAboard![kind]);
+        Assert.True(post.Store[Goods.Firewood] < firewood, "nothing was taken to pay");
+        Assert.Contains(log.Entries, e => e.Message.Contains("tied up at the post, took", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// ⛔ No beast is sold twice: whatever the order is raised to while it is tied up, what landed and what is left aboard add up
+    /// to what it carried, and the neighbour's flock loses exactly what landed.
+    /// </summary>
+    [Fact]
+    public void ATiedUpBoatSellsNoBeastTwice()
+    {
+        (_, SimWorld world, StoreBuilding post, _, Workplace barn, int carried) = TiedUpWithNoOrder(Sheep, firewood: 4000);
+        for (int order = 2; order <= 60; order += 7)
+        {
+            world.SetTradeBuyHead(order, Sheep);
+            post.Put(Goods.Firewood, 400);                    // more for sale each time, so the pay is never what stops it
+            Assert.Equal(carried, barn.HerdHead + world.Boat!.HeadLeftAboard![Sheep]);
+            Assert.Equal(40 - barn.HerdHead, world.NeighbourStocks[0].HeadOf(Sheep));
+        }
+
+        Assert.Equal(Math.Min(carried, world.PastureFor(barn)), barn.HerdHead);
+    }
+
+    /// <summary>⛔ A tied-up boat lands no more than the pastures have room for; the rest stay aboard.</summary>
+    [Fact]
+    public void ATiedUpBoatLandsNoMoreThanThePastureHolds()
+    {
+        int oneHead = ShippedConfig.Established().Animals[Sheep].PastureTilesPerHead;
+        (_, SimWorld world, _, _, Workplace barn, int carried) = TiedUpWithNoOrder(Sheep, firewood: 4000, tiles: oneHead);
+        Assert.Equal(1, world.PastureFor(barn));
+        Assert.True(carried > 1, $"the boat carries {carried}, so the room cannot bind");
+
+        Assert.True(world.SetTradeBuyHead(10, Sheep).Allowed);
+
+        Assert.Equal(1, barn.HerdHead);
+        Assert.Equal(carried - 1, world.Boat!.HeadLeftAboard![Sheep]);
+    }
+
+    /// <summary>With nothing for sale the order still stands, nothing lands, and the verdict says why.</summary>
+    [Fact]
+    public void ATiedUpBoatPaidWithNothingSaysWhy()
+    {
+        (_, SimWorld world, _, _, Workplace barn, _) = TiedUpWithNoOrder(Sheep, firewood: 0);
+        PlacementVerdict said = world.SetTradeBuyHead(5, Sheep);
+        Assert.True(said.Allowed);
+        Assert.Equal(5, world.TradeBuyHeadOf(Sheep));
+        Assert.Contains("the post holds nothing", said.Warning, StringComparison.Ordinal);
+        Assert.Equal(0, barn.HerdHead);
+    }
+
+    /// <summary>⛔ Before it ties up the order waits for the docking sale; once it has left, the order waits for the next boat.</summary>
+    [Fact]
+    public void NothingIsBoughtBeforeItTiesUpOrAfterItLeaves()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = ABarn(world, 80, Sheep);
+        FirewoodForSale(world, post, 800);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+        world.Boat = world.Boat! with { DocksAtTick = world.Tick + 5, LeavesAtTick = world.Tick + 5 + world.BoatDockTicks };
+        PlacementVerdict early = world.SetTradeBuyHead(5, Sheep);
+        Assert.Equal(string.Empty, early.Warning);
+        Assert.Equal(0, barn.HerdHead);
+        Assert.Null(world.Boat!.HeadLeftAboard);
+        Assert.True(world.SetTradeBuyHead(null, Sheep).Allowed);
+
+        while (!world.BoatIsDocked)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.True(world.SendTheBoatOn().Allowed);
+        loop.StepOnce();
+        Assert.False(world.BoatIsDocked);
+        PlacementVerdict late = world.SetTradeBuyHead(5, Sheep);
+        Assert.Equal(string.Empty, late.Warning);
+        Assert.Equal(0, barn.HerdHead);
+    }
+
+    /// <summary>
+    /// What is left aboard is a fact: hashed while set, saved and loaded; a tied-up boat from a save before D1051 has none to
+    /// sell, and an order then buys nothing until the next boat.
+    /// </summary>
+    [Fact]
+    public void WhatIsLeftAboardIsHashedAndSaved()
+    {
+        (SimLoop loop, SimWorld world, _, _, Workplace barn, int carried) = TiedUpWithNoOrder(Sheep);
+        ulong before = StateHash.Compute(world);
+        world.Boat!.HeadLeftAboard![Sheep] -= 1;
+        Assert.NotEqual(before, StateHash.Compute(world));
+        world.Boat!.HeadLeftAboard![Sheep] += 1;
+        Assert.Equal(before, StateHash.Compute(world));
+
+        JsonObject document = SaveGame.Capture(loop, "test", "now", "test");
+        SimLoop loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), world.Config, null);
+        Assert.Equal(carried, loaded.World.Boat!.HeadLeftAboard![Sheep]);
+        Assert.Equal(before, StateHash.Compute(loaded.World));
+
+        JsonObject old = JsonNode.Parse(SaveFile.TextOf(document))!.AsObject();
+        Assert.True(old["world"]!["boat"]!.AsObject().Remove("head_left_aboard"));
+        SimLoop fromBefore = SaveGame.Load(old, world.Config, null);
+        Assert.Null(fromBefore.World.Boat!.HeadLeftAboard);
+        Assert.Equal(string.Empty, fromBefore.World.SetTradeBuyHead(5, Sheep).Warning);
+        Assert.Equal(0, fromBefore.World.Workplaces.Single(w => w.Id == barn.Id).HerdHead);
+    }
+
+    // ---------------------------------------------------------------
     //  The hash and the save
     // ---------------------------------------------------------------
 

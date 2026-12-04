@@ -403,10 +403,25 @@ boat carried sheep (every four to six years).
    order set). ⚠️ **A boat is in view two game-days — about nine seconds at 1× — before it ties up, and the order is read
    only then** (D595): §11.4.
 
-### 11.4 ⏸️ Joe's call, open — when the order is read (D1050)
+### 11.4 ✅ Joe's call — when the order is read (D1050; chosen and built, D1051)
 
 A boat comes into view two days before it ties up (`trade_boat_sail_days` 2; a day is 4 ticks, about five seconds at 1×), stays
 ten, and settles the orders **the tick it ties up** (D595). So *"buy when you see sheep aboard"* works only paused, or with the
 order set beforehand (it stands until changed — one setting buys from every boat that carries sheep).
 **(A, recommended)** An order set while a boat is tied up buys from it too, any day of its ten. **(B)** Leave it: the order
 stands, set it ahead.
+
+✅ **Joe chose (A)** (D1051, typed in the session: *"Any day it's tied up"*). **The design:**
+- **The boat remembers what is left aboard** once it ties up: `TradeBoat.HeadLeftAboard` (a head a kind) — what it carried less
+  what the docking sale bought. New state: saved (`head_left_aboard`, absent before it docks and in a save from before D1051,
+  so such a boat sells nothing more) and hashed while set.
+- **An order set or raised while it is tied up buys from it at once** — `SetTradeBuyHead` while `BoatIsDocked`: up to the order
+  less the head kept, the pastures' room and what is left aboard, as far as what is for sale at the post pays (the docking
+  sale's own rule, D595), and the log and the window's verdict say what it left and took (*"The boat from Willowdale, tied up
+  at the post, took 30 firewood and left 3 sheep."*) or why it left none. ⭐ **Every kind, cattle too** — one order shape in
+  one row; cattle were never asked about, and say so in the D-entry.
+- **The window's cargo line while it is tied up** names the beasts left aboard, not a fresh roll.
+- ⛔ Nothing changes before it ties up (the order waits for the docking sale) or after it leaves.
+- ✅ **Built (D1051)** — `SimWorld.Boat.cs` `BuyFromTheTiedUpBoat`; tests `SheepOrderTests` *Tied up*. ⚠️ The window's **goods**
+  line while tied up still rolls the next visit's cargo (`CargoOf` reads `BoatsEverCame`, already counted at docking) — older
+  than W10, not touched here; HANDOFF names it.

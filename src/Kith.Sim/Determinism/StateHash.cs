@@ -1311,6 +1311,16 @@ public static class StateHash
             hash = MixUInt64(hash, boat.AppearsAtTick);
             hash = MixUInt64(hash, boat.DocksAtTick);
             hash = MixUInt64(hash, boat.LeavesAtTick);
+
+            // What is left aboard once it has tied up (D1051) — only while set, a head a kind.
+            if (boat.HeadLeftAboard is int[] aboard)
+            {
+                hash = MixByte(hash, 0x7D);
+                for (int kind = 0; kind < aboard.Length; kind++)
+                {
+                    hash = MixUInt32(hash, (uint)aboard[kind]);
+                }
+            }
         }
 
         if (world.BoatsEverCame != 0)

@@ -182,7 +182,7 @@ public sealed partial class SimWorld
         }
 
         PutTheOrder(kind, head);
-        return PlacementVerdict.Fine;
+        return head is not null && BuyFromTheTiedUpBoat(kind) is string said ? PlacementVerdict.Yes(said) : PlacementVerdict.Fine;
     }
 
     /// <summary>
@@ -336,7 +336,11 @@ public sealed partial class SimWorld
         if (Tick == boat.DocksAtTick)
         {
             // Settled before it is counted, so the cargo is the one the post's window showed while it sailed in.
-            SettleTheOrders(boat, name);
+            if (SettleTheOrders(boat, name) is int[] aboard)
+            {
+                Boat = boat with { HeadLeftAboard = aboard };
+            }
+
             BoatsEverCame++;
         }
 
@@ -352,21 +356,13 @@ public sealed partial class SimWorld
     }
 
     /// <summary>The day it docks: the orders settled at the day's rate, every unit conserved, and said in one line.</summary>
-    private void SettleTheOrders(TradeBoat boat, string name)
+    /// <returns>The beasts left aboard (D1051) — null where no post stands, so nothing more is sold.</returns>
+    private int[]? SettleTheOrders(TradeBoat boat, string name)
     {
-        StoreBuilding? post = null;
-        for (int i = 0; i < Workplaces.Count && post is null; i++)
-        {
-            if (Workplaces[i] is { Kind: JobKind.Merchant, IsSite: false, Closed: false } standing)
-            {
-                post = PostStoreOf(standing);
-            }
-        }
-
-        if (post is null)
+        if (TheOpenPost() is not StoreBuilding post)
         {
             Narrate($"The boat from {name} tied up where no trading post stands, and will sail on.");
-            return;
+            return null;
         }
 
         int n = boat.NeighbourId;
@@ -374,21 +370,7 @@ public sealed partial class SimWorld
         (int[] cargo, int[] cargoHead) = CargoOf(boat);
 
         // The day's rates, read once before anything moves.
-        var offer = new int[slots];
-        var forSale = new int[slots];
-        int hold = Config.TradeBoatHold;
-        long credit = 0;
-        for (int g = 0; g < slots; g++)
-        {
-            var goods = (Goods)g;
-            if (TradeKeep.For(goods) is not null && post.Store[goods] > 0 && OfferOf(n, goods) is int o && o > 0)
-            {
-                offer[g] = o;
-                forSale[g] = Math.Min(post.Store[goods], hold);
-                hold -= forSale[g];
-                credit += (long)forSale[g] * o;
-            }
-        }
+        (int[] offer, int[] forSale, long credit) = WhatPays(post, n);
 
         // What the orders ask for, from the cargo, as far as the credit pays — never a good the village sells.
         var left = new int[slots];
@@ -454,7 +436,7 @@ public sealed partial class SimWorld
                 ? $"the post held nothing {name} wants"
                 : "nobody had asked for anything it carried";
             Narrate($"The boat from {name} called and found nothing to trade — {why}. {Clock.SeasonAndYear()}.");
-            return;
+            return cargoHead;
         }
 
         // The boat takes just enough to cover what it left, good by good; what is not needed stays at the post.
@@ -497,6 +479,121 @@ public sealed partial class SimWorld
         }
 
         Narrate($"The boat from {name} took {Listed(took)} and left {Listed(left, beasts)}. {Clock.SeasonAndYear()}.");
+        var aboard = new int[cargoHead.Length];
+        for (int kind = 0; kind < aboard.Length; kind++)
+        {
+            aboard[kind] = Math.Max(0, cargoHead[kind] - beasts[kind]);
+        }
+
+        return aboard;
+    }
+
+    /// <summary>The first standing, open trading post's store — where the boat trades — or null.</summary>
+    private StoreBuilding? TheOpenPost()
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Merchant, IsSite: false, Closed: false } standing && PostStoreOf(standing) is StoreBuilding post)
+            {
+                return post;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// What pays a boat from <paramref name="n"/> today (D595): each good for sale at the post that it wants, at its offer, up to
+    /// the hold — the offers, the units, and the credit they make. Read before anything moves.
+    /// </summary>
+    private (int[] Offer, int[] ForSale, long Credit) WhatPays(StoreBuilding post, int n)
+    {
+        int slots = post.Store.Slots;
+        var offer = new int[slots];
+        var forSale = new int[slots];
+        int hold = Config.TradeBoatHold;
+        long credit = 0;
+        for (int g = 0; g < slots; g++)
+        {
+            var goods = (Goods)g;
+            if (TradeKeep.For(goods) is not null && post.Store[goods] > 0 && OfferOf(n, goods) is int o && o > 0)
+            {
+                offer[g] = o;
+                forSale[g] = Math.Min(post.Store[goods], hold);
+                hold -= forSale[g];
+                credit += (long)forSale[g] * o;
+            }
+        }
+
+        return (offer, forSale, credit);
+    }
+
+    /// <summary>
+    /// ⭐ An order set while the boat is tied up buys from it at once (Joe, D1051: <i>"Any day it's tied up"</i>): beasts of
+    /// <paramref name="kind"/> up to the order less the head kept, the pastures' room and what is left aboard, as far as what is
+    /// for sale at the post pays — the docking sale's own rule. Returns what was said, or null when the boat is not tied up or
+    /// carries none of the kind (the order then waits for the next boat, as every order does).
+    /// </summary>
+    private string? BuyFromTheTiedUpBoat(int kind)
+    {
+        if (!BoatIsDocked || Boat is not { HeadLeftAboard: int[] aboard } boat || kind >= aboard.Length || aboard[kind] <= 0
+            || TradeBuyHeadOf(kind) is not int order || TheOpenPost() is not StoreBuilding post)
+        {
+            return null;
+        }
+
+        int n = boat.NeighbourId;
+        string name = NeighbourName(n);
+        string plural = Config.Animals[kind].Plural;
+        if (AskOfAnimals(n, kind) is not int ask || ask <= 0)
+        {
+            return null;
+        }
+
+        int wanted = Math.Min(order - HeadKept(kind), PastureHeadRoom(kind));
+        if (wanted <= 0)
+        {
+            return null;
+        }
+
+        (int[] offer, int[] forSale, long credit) = WhatPays(post, n);
+        int bought = (int)Math.Min(Math.Min(wanted, aboard[kind]), credit / ask);
+        if (bought <= 0)
+        {
+            string why = credit == 0
+                ? $"the post holds nothing {name} wants, and a boat is paid only from what is left there to sell"
+                : "what is left at the post to sell would not pay for one";
+            string none = $"The boat from {name} is tied up with {aboard[kind]} {plural} aboard, but {why}.";
+            Narrate($"{none} {Clock.SeasonAndYear()}.");
+            return none;
+        }
+
+        // The boat takes just enough to cover them, good by good, as at its docking.
+        long owed = (long)bought * ask;
+        var took = new int[offer.Length];
+        NeighbourStock stock = NeighbourStocks[n];
+        for (int g = 0; g < offer.Length && owed > 0; g++)
+        {
+            if (forSale[g] > 0)
+            {
+                int units = (int)Math.Min(forSale[g], (owed + offer[g] - 1) / offer[g]);
+                if (post.Store.TryTake((Goods)g, units))
+                {
+                    took[g] = units;
+                    stock.Held[g] += units;
+                    owed -= (long)units * offer[g];
+                }
+            }
+        }
+
+        var beasts = new int[aboard.Length];
+        beasts[kind] = bought;
+        aboard[kind] -= bought;
+        stock.SetHeadOf(kind, stock.HeadOf(kind) - bought);
+        LandTheBeasts(kind, bought);
+        string said = $"The boat from {name}, tied up at the post, took {Listed(took)} and left {Listed(new int[offer.Length], beasts)}.";
+        Narrate($"{said} {Clock.SeasonAndYear()}.");
+        return said;
     }
 
     /// <summary>
