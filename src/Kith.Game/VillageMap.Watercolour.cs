@@ -457,8 +457,8 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>One field fill as its crop's painting, the next stage over it while the season turns. False: no painting.</summary>
-    private bool LayThePaintedCrop(Rid canvas, Terrain stage, byte crop, Vector2[] onScreen, Vector2[] uvs, int[] indices)
+    /// <summary>One field fill as its crop's painting, the next stage over it while the season turns, at <paramref name="alpha"/> (a fading look's, A387). False: no painting.</summary>
+    private bool LayThePaintedCrop(Rid canvas, Terrain stage, byte crop, Vector2[] onScreen, Vector2[] uvs, int[] indices, float alpha = 1f)
     {
         if (stage is not (Terrain.Field or Terrain.Sown or Terrain.Ripe))
         {
@@ -473,10 +473,10 @@ public partial class VillageMap
             return false;
         }
 
-        LayTheCrop(canvas, onScreen, uvs, indices, under, 1f);
+        LayTheCrop(canvas, onScreen, uvs, indices, under, alpha);
         if (share > 0f && to != from && TheCropPainting(crop, to) is CanvasTexture over)
         {
-            LayTheCrop(canvas, onScreen, uvs, indices, over, share);
+            LayTheCrop(canvas, onScreen, uvs, indices, over, share * alpha);
         }
 
         return true;
@@ -2033,6 +2033,7 @@ public partial class VillageMap
         }
 
         LayTheDryYear(canvas);
+        LayTheFieldsFading(canvas);
         DrawTheFieldsEdgesAndSnow(canvas);
     }
 

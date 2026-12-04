@@ -254,7 +254,7 @@ well beside it).
   distinct at a glance from drought's brown *withered* tile (`SimWorld.BlightedTiles`, beside `WitheredTiles`).
 - **The warning's moment face** (`MomentMark.Blight`, on `ArtAwaited` as `moments/blight`) and **the strip's *Blight* chip** icon.
 
-**Fire (build B):**
+**Fire (build B):** ✅ painted by the art lane (A385, `specs/fire-art.md §6`): burning in two phases with its light, burnt, scorched, the seal on a hearth at risk, the face.
 - **A building burning** — fire and smoke over any burning footprint, the day it burns (one picture that fits every size and
   kind, not one per building).
 - **A burnt building** — charred timbers on its footprint until it is raised again, readable as *burnt*, not as the dashed edge of
@@ -410,7 +410,7 @@ D913, stays on the ideas list.)*
   fire the neighbours put out — the builders will mend it."*, *"Burnt out of their house — taken in by the Bramble household
   until it is raised again."*; `VillageMap.DrawTheFire` — a small flame on every hearth at risk (`FireRisk` `#e8742a`), a
   building burning for its day (`FireBurning`), charcoal with a cross until raised (`FireBurnt` `#2a2420`), soot where a well saved
-  it (`FireScorched`); `MomentGlyph`'s `Fire` case; `moments/fire` on `ArtAwaited`. The probe's `fire:` line poses a household
+  it (`FireScorched`); `MomentGlyph`'s `Fire` case; `moments/fire` on `ArtAwaited`. ✅ **Painted since A385** (`fire-art.md §6`): the fire in each building's own place in the roof pass, the seal in `DrawTheFire`; the tile stand-ins stay only with the watercolour off; `moments/fire` off `ArtAwaited`. The probe's `fire:` line poses a household
   burnt out and taken in, and the store scorched.
 - **Judgement calls not in §5.2, his to overrule:** (a) **the builder's hut does not burn** — burnt, nobody could raise it again;
   (b) **the town hall does not burn** — it has no closing; (c) **an open stockpile does not burn** — it has no thatch and costs
