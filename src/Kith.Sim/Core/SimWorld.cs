@@ -12827,7 +12827,7 @@ public sealed partial class SimWorld : IObstacles
         StockLimits = new StockLimits(GoodsCatalog.Count);
         TradeKeep = new StockLimits(GoodsCatalog.Count);
         TradeBuy = new StockLimits(GoodsCatalog.Count);
-        NeighbourStocks = config.Neighbours.Select(_ => new NeighbourStock(GoodsCatalog.Count)).ToArray();
+        NeighbourStocks = config.Neighbours.Select(_ => new NeighbourStock(GoodsCatalog.Count, config.Animals.Count)).ToArray();
         _onTheGround = new int[GoodsCatalog.Count];
 
         // ⭐ THE PLAYER'S STARTING LIMITS, HELD BY THE SIM FROM THE FIRST TICK (D409). They lived
@@ -15999,7 +15999,14 @@ public sealed partial class SimWorld : IObstacles
             ["boats_ever_came"] = BoatsEverCame,
             ["trade_buy_head"] = TradeBuyHead,
             ["neighbours"] = new JsonArray(NeighbourStocks
-                .Select(n => (JsonNode)new JsonObject { ["held"] = SaveWriter.Ints(n.Held), ["animals"] = n.Animals })
+                .Select(n => (JsonNode)new JsonObject
+                {
+                    ["held"] = SaveWriter.Ints(n.Held),
+                    ["animals"] = n.Animals,
+
+                    // W10: the herds after cattle, always — its absence is how a load knows a save from before sheep.
+                    ["herds"] = SaveWriter.Ints(n.Herds),
+                })
                 .ToArray()),
         };
     }
@@ -16315,6 +16322,23 @@ public sealed partial class SimWorld : IObstacles
 
             held.CopyTo(NeighbourStocks[i].Held);
             NeighbourStocks[i].Animals = neighbours[i].Int("animals");
+
+            // ⭐ W10: a save from before sheep holds none of the herds after cattle. Where the region is awake each neighbour
+            // keeps them at its size — the hills have always kept their flock — so his old villages can ask for sheep at once.
+            NeighbourStock stock = NeighbourStocks[i];
+            List<int> herds = neighbours[i].HasValue("herds") ? neighbours[i].Ints("herds") : new List<int>();
+            if (herds.Count > stock.Herds.Length)
+            {
+                throw new SaveFormatException(
+                    $"Neighbour {i} in the save keeps {herds.Count} kinds of herd after cattle and today's data has {stock.Herds.Length}.");
+            }
+
+            for (int kind = 1; kind <= stock.Herds.Length; kind++)
+            {
+                stock.SetHeadOf(kind, kind - 1 < herds.Count
+                    ? herds[kind - 1]
+                    : neighbours[i].HasValue("herds") || RegionAwakeSince == 0UL ? 0 : Config.Neighbours[i].HeadMadeOf(kind));
+            }
         }
 
         // The bridges came in after anything that might have asked: the deck index is rebuilt on the next ask.

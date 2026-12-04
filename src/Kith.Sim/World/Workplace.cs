@@ -769,6 +769,13 @@ public sealed class Workplace
     public int? HerdKind { get; set; }
 
     /// <summary>
+    /// The barn's ask switched off on its card (W10, `warm-clothing.md §5.2`, call 2). A barn with its kind picked and its
+    /// fence standing asks the boats to fill its pasture <b>by default</b> — a fenced, empty pasture is the player saying what
+    /// they want — so only <i>off</i> is a fact: saved and hashed only when set.
+    /// </summary>
+    public bool NotAskingTheBoats { get; set; }
+
+    /// <summary>
     /// The trips left in the building's handcart — <b>0 for no cart</b> (`handcart.md §13.2`; Joe, 2026-11-05: <i>"one more
     /// owner of the same good"</i>). Only a standing market or trading post ever owns one (<see cref="IsACartOwner"/>); every
     /// other workplace stays at nought for ever.
@@ -982,6 +989,7 @@ public sealed class Workplace
 
         // W10: only when a barn's kind is picked, so a save of a barn never picked reads as one from before there was a pick.
         ["herd_kind"] = HerdKind,
+        ["not_asking_the_boats"] = NotAskingTheBoats ? true : null,
         ["handcart_uses"] = HandcartUses,
 
         // W14 (D852): only when the workplace stands in a building that is not its trade's own — a marketer's stall.
@@ -1030,6 +1038,7 @@ public sealed class Workplace
             HayPutOut = save.Int("hay_put_out"),
             HayCutThisYear = save.Int("hay_cut_this_year"),
             HerdKind = save.HasValue("herd_kind") ? save.NullableInt("herd_kind") : null,
+            NotAskingTheBoats = save.HasValue("not_asking_the_boats") && save.Bool("not_asking_the_boats"),
             HandcartUses = save.Int("handcart_uses"),
             RaisedAs = save.HasValue("raised_as") ? save.NullableEnum<BuildingKind>("raised_as") : null,
 

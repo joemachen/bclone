@@ -2080,6 +2080,10 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.IronTools, 12), new MaterialCost(World.Goods.Leather, 100),
             },
             MakesAnimals = 6,
+
+            // ⭐ The hills keep sheep beside their cattle (W10, `warm-clothing.md §5.7`, call 9): 8 — a flock one herdsman
+            // keeps is 16, so a boat's share (a quarter to three quarters) starts a flock without filling a pasture.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Wheat, 500), new MaterialCost(World.Goods.Barley, 500), new MaterialCost(World.Goods.Flour, 100),
@@ -7972,6 +7976,18 @@ public sealed record SimConfig
             if (neighbour.MakesAnimals < 0)
             {
                 throw new SimConfigException($"neighbours[{i}] (id {neighbour.Id}) makes {neighbour.MakesAnimals} animals.");
+            }
+
+            // ⛔ W10: a herd after cattle names an animal the run has (cattle are makes_animals), once, with head to keep.
+            var herdKinds = new HashSet<int>();
+            foreach (HerdSize herd in neighbour.MakesHerds)
+            {
+                if (herd.Animal < 1 || herd.Animal >= Animals.Count || herd.Head < 1 || !herdKinds.Add(herd.Animal))
+                {
+                    throw new SimConfigException(
+                        $"neighbours[{i}] (id {neighbour.Id}) makes_herds {herd.Head} of animal {herd.Animal}: the animal must be "
+                        + "one after cattle the run has (cattle are makes_animals), once, and the head at least one.");
+                }
             }
 
             foreach ((string list, IReadOnlyList<MaterialCost> rows) in new[] { ("makes", neighbour.Makes), ("wants", neighbour.Wants) })

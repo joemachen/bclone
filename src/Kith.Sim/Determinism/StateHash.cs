@@ -566,6 +566,12 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)herdKind);
             }
 
+            // The barn's ask switched off (W10) — on is the default, so only off mixes a byte.
+            if (workplace.NotAskingTheBoats)
+            {
+                hash = MixByte(hash, 0xA3);
+            }
+
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.
             if (workplace.FencedTiles.Count > 0)
             {
@@ -1339,6 +1345,18 @@ public static class StateHash
                 hash = MixByte(hash, 0x75);
                 hash = MixUInt32(hash, (uint)n);
                 hash = MixUInt32(hash, (uint)stock.Animals);
+            }
+
+            // Its herds after cattle (W10) — sparse under their own tag, so a region of cattle alone hashes as it did.
+            for (int k = 0; k < stock.Herds.Length; k++)
+            {
+                if (stock.Herds[k] != 0)
+                {
+                    hash = MixByte(hash, 0xA2);
+                    hash = MixUInt32(hash, (uint)n);
+                    hash = MixUInt32(hash, (uint)(k + 1));
+                    hash = MixUInt32(hash, (uint)stock.Herds[k]);
+                }
             }
         }
 

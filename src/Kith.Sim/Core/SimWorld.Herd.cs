@@ -67,6 +67,31 @@ public sealed partial class SimWorld
         return PlacementVerdict.Fine;
     }
 
+    /// <summary>
+    /// ⭐ Whether a barn asks the boats for its kind (W10, `warm-clothing.md §5.2`, call 2): a standing, open barn with its kind
+    /// picked, its fence up, room on its pasture, and the ask not switched off. An unpicked barn asks for nothing — the
+    /// player has not said what it keeps.
+    /// </summary>
+    public bool AsksTheBoats(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return barn is { Kind: JobKind.Herdsman, IsSite: false, Closed: false, FenceStands: true, HerdKind: not null, NotAskingTheBoats: false }
+            && PastureFor(barn) > barn.HerdHead;
+    }
+
+    /// <summary>Switch a barn's ask on or off (W10, a player input on its card). Refused on anything but a barn.</summary>
+    public PlacementVerdict SetAskTheBoats(Workplace barn, bool ask)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        if (barn.Kind != JobKind.Herdsman)
+        {
+            return PlacementVerdict.No("Only a barn asks the boats for beasts.");
+        }
+
+        barn.NotAskingTheBoats = !ask;
+        return PlacementVerdict.Fine;
+    }
+
     /// <summary>How many head a barn's pasture holds: its painted tiles over the tiles a head of its kind grazes.</summary>
     public int PastureFor(Workplace barn)
     {

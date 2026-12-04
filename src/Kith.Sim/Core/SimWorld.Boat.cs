@@ -169,7 +169,12 @@ public sealed partial class SimWorld
     /// neighbour makes, 25–75 % of what it holds, picked by hash of the seed, the visit and the good — and its beasts the
     /// same way. Never hashed: it is a function of the neighbour's stock and the visit count.
     /// </summary>
-    public (int[] Goods, int Animals) CargoOf(TradeBoat boat)
+    /// <remarks>
+    /// ⛔ <b>The cattle's salt is frozen at 20</b> — the count of goods when beasts first sailed (D595): it was the goods'
+    /// count, and a good added since (W10's wool) would have changed every cattle cargo and moved the goldens. A kind after
+    /// cattle salts at 1000 + its id, clear of any good's.
+    /// </remarks>
+    public (int[] Goods, int[] Head) CargoOf(TradeBoat boat)
     {
         ArgumentNullException.ThrowIfNull(boat);
         NeighbourRow row = Config.Neighbours[boat.NeighbourId];
@@ -181,20 +186,32 @@ public sealed partial class SimWorld
             goods[g] = stock.Held[g] * NameHash.CargoShare(Seed, BoatsEverCame, g, 25, 75) / 100;
         }
 
-        int animals = stock.Animals * NameHash.CargoShare(Seed, BoatsEverCame, stock.Held.Length, 25, 75) / 100;
-        return (goods, animals);
+        var head = new int[Config.Animals.Count];
+        for (int kind = 0; kind < head.Length; kind++)
+        {
+            head[kind] = stock.HeadOf(kind) * NameHash.CargoShare(Seed, BoatsEverCame, kind == 0 ? CattleCargoSalt : 1000 + kind, 25, 75) / 100;
+        }
+
+        return (goods, head);
     }
 
-    /// <summary>What a neighbour asks, in worth, for one of its beasts — <c>trade_worth</c> × its scarcity, as a good's.</summary>
-    public int? AskOfAnimals(int neighbour)
+    /// <summary>The cattle cargo's salt: the goods' count when beasts first sailed, frozen (see <see cref="CargoOf"/>).</summary>
+    private const int CattleCargoSalt = 20;
+
+    /// <summary>
+    /// What a neighbour asks, in worth, for one beast of <paramref name="kind"/> — its row's <c>trade_worth</c> × its scarcity,
+    /// as a good's. Null where it keeps none of that kind.
+    /// </summary>
+    public int? AskOfAnimals(int neighbour, int kind = 0)
     {
         NeighbourRow row = Config.Neighbours[neighbour];
-        if (row.MakesAnimals <= 0 || Config.Animals.Count == 0)
+        int size = row.HeadMadeOf(kind);
+        if (size <= 0 || kind < 0 || kind >= Config.Animals.Count)
         {
             return null;
         }
 
-        return Config.Animals[0].TradeWorth * Scarcity(NeighbourStocks[neighbour].Animals, row.MakesAnimals);
+        return Config.Animals[kind].TradeWorth * Scarcity(NeighbourStocks[neighbour].HeadOf(kind), size);
     }
 
     /// <summary>Each tick: the boat comes into view, docks and settles, leaves, and once it is off the map the next is set.</summary>
@@ -255,7 +272,7 @@ public sealed partial class SimWorld
 
         int n = boat.NeighbourId;
         int slots = post.Store.Slots;
-        (int[] cargo, int cargoAnimals) = CargoOf(boat);
+        (int[] cargo, int[] cargoHead) = CargoOf(boat);
 
         // The day's rates, read once before anything moves.
         var offer = new int[slots];
@@ -297,13 +314,24 @@ public sealed partial class SimWorld
             }
         }
 
-        int beasts = 0;
-        if (TradeBuyHead is int head && AskOfAnimals(n) is int beastAsk && beastAsk > 0)
+        // ⭐ Beasts, kind by kind (W10): cattle by the post's order where one is set — a cap across the cattle herds, as
+        // before — and every kind by the barns that ask (`warm-clothing.md §5.2`), each up to its pasture's room; all of it as
+        // far as what is left of the credit pays, and never a beast the boat does not carry.
+        var beasts = new int[cargoHead.Length];
+        var byTheOrder = new bool[cargoHead.Length];
+        for (int kind = 0; kind < beasts.Length; kind++)
         {
-            beasts = Math.Min(Math.Min(head - HeadKept(), PastureHeadRoom()), cargoAnimals);
-            beasts = (int)Math.Min(beasts, (credit - cost) / beastAsk);
-            beasts = Math.Max(0, beasts);
-            cost += (long)beasts * beastAsk;
+            if (AskOfAnimals(n, kind) is not int beastAsk || beastAsk <= 0)
+            {
+                continue;
+            }
+
+            byTheOrder[kind] = kind == 0 && TradeBuyHead is not null;
+            int wanted = byTheOrder[kind] ? Math.Min(TradeBuyHead!.Value - HeadKept(), PastureHeadRoom()) : RoomAskedFor(kind);
+            int bought = Math.Min(wanted, cargoHead[kind]);
+            bought = (int)Math.Min(bought, (credit - cost) / beastAsk);
+            beasts[kind] = Math.Max(0, bought);
+            cost += (long)beasts[kind] * beastAsk;
         }
 
         if (cost == 0)
@@ -343,17 +371,25 @@ public sealed partial class SimWorld
             }
         }
 
-        stock.Animals -= beasts;
-        LandTheBeasts(beasts);
+        for (int kind = 0; kind < beasts.Length; kind++)
+        {
+            stock.SetHeadOf(kind, stock.HeadOf(kind) - beasts[kind]);
+            LandTheBeasts(kind, beasts[kind], askingOnly: !byTheOrder[kind]);
+        }
+
         Narrate($"The boat from {name} took {Listed(took)} and left {Listed(left, beasts)}. {Clock.SeasonAndYear()}.");
     }
 
-    /// <summary>Bought beasts to the herds with room, barn by barn in id order — never past what a pasture holds.</summary>
-    private void LandTheBeasts(int beasts)
+    /// <summary>
+    /// Bought beasts of <paramref name="kind"/> to the herds of that kind with room, barn by barn in id order — never past what
+    /// a pasture holds. By the post's order, every cattle barn; by the barns' own ask, only the barns asking.
+    /// </summary>
+    private void LandTheBeasts(int kind, int beasts, bool askingOnly)
     {
         for (int i = 0; i < Workplaces.Count && beasts > 0; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && KeepsCattle(barn))
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && (barn.HerdKind ?? 0) == kind
+                && (!askingOnly || AsksTheBoats(barn)))
             {
                 int landed = Math.Min(beasts, Math.Max(0, PastureFor(barn) - barn.HerdHead));
                 barn.HerdHead += landed;
@@ -364,6 +400,21 @@ public sealed partial class SimWorld
 
     /// <summary>Whether a barn keeps cattle — the only kind the post's order buys (W10: the barn asks for its own).</summary>
     private static bool KeepsCattle(Workplace barn) => (barn.HerdKind ?? 0) == 0;
+
+    /// <summary>The room the barns asking for <paramref name="kind"/> have left on their pastures (W10).</summary>
+    public int RoomAskedFor(int kind)
+    {
+        int room = 0;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Herdsman } barn && barn.HerdKind == kind && AsksTheBoats(barn))
+            {
+                room += PastureFor(barn) - barn.HerdHead;
+            }
+        }
+
+        return room;
+    }
 
     /// <summary>Head the village's standing herds hold.</summary>
     private int HeadKept()
@@ -395,8 +446,8 @@ public sealed partial class SimWorld
         return room;
     }
 
-    /// <summary>"60 firewood and 20 stone" — goods in id order, then beasts, in words.</summary>
-    private string Listed(int[] units, int beasts = 0)
+    /// <summary>"60 firewood, 20 stone and 3 sheep" — goods in id order, then beasts kind by kind, in words.</summary>
+    private string Listed(int[] units, int[]? beasts = null)
     {
         var parts = new List<string>();
         for (int g = 0; g < units.Length; g++)
@@ -407,10 +458,13 @@ public sealed partial class SimWorld
             }
         }
 
-        if (beasts > 0 && Config.Animals.Count > 0)
+        for (int kind = 0; beasts is not null && kind < beasts.Length && kind < Config.Animals.Count; kind++)
         {
-            AnimalRow animal = Config.Animals[0];
-            parts.Add($"{beasts} {(beasts == 1 ? animal.Name : animal.Plural)}");
+            if (beasts[kind] > 0)
+            {
+                AnimalRow animal = Config.Animals[kind];
+                parts.Add($"{beasts[kind]} {(beasts[kind] == 1 ? animal.Name : animal.Plural)}");
+            }
         }
 
         return parts.Count switch

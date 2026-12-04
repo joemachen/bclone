@@ -250,6 +250,7 @@ public partial class Main
     private const float PostOrderWidth = 94f;
     private const float PostAmountWidth = 66f;
 
+    /// <summary>The post's order buys cattle — the first row (W10: every other kind, and cattle too, the barn asks for).</summary>
     private static string BeastsCaption(SimWorld world) =>
         world.Config.Animals.Count == 0 ? "beasts" : world.Config.Animals[0].Plural;
 
@@ -378,7 +379,7 @@ public partial class Main
     /// <summary>What a boat on the river carries, in words — its cargo, derived (`SimWorld.CargoOf`).</summary>
     private static string WhatTheBoatCarries(SimWorld world, TradeBoat boat)
     {
-        (int[] goods, int animals) = world.CargoOf(boat);
+        (int[] goods, int[] head) = world.CargoOf(boat);
         var parts = new List<string>();
         for (int g = 0; g < goods.Length; g++)
         {
@@ -388,9 +389,13 @@ public partial class Main
             }
         }
 
-        if (animals > 0 && world.Config.Animals.Count > 0)
+        for (int kind = 0; kind < head.Length; kind++)
         {
-            parts.Add($"{animals} {(animals == 1 ? world.Config.Animals[0].Name : world.Config.Animals[0].Plural)}");
+            if (head[kind] > 0)
+            {
+                AnimalRow animal = world.Config.Animals[kind];
+                parts.Add($"{head[kind]} {(head[kind] == 1 ? animal.Name : animal.Plural)}");
+            }
         }
 
         return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
