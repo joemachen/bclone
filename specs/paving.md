@@ -1,10 +1,10 @@
 # Spec: Paving — gravel and cobble over the paths the village wore (W9)
 
 > **Status: ✅ BUILT (D1026, 2026-12-02), overnight while Joe slept; played and ⭐ MERGED INTO `main` at his word (D1027,
-> *"merge for now, it looks okay. ill need to see it with art."*), not pushed. 🎨 **The art lane's pictures BUILT on `art` (A391), unmerged — ▶️ his eyes on it with art** (`paving-art.md §6`).** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
+> *"merge for now, it looks okay. ill need to see it with art."*), pushed (D1028). 🎨 **The art lane's pictures built (A391) and ⭐ merged into `main` at his word (A392, *"Merge"*), not pushed** (`paving-art.md §6`).** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
-> quotes him. On `art` (A391) the roads are painted and the two road cards and *Take up road* have their icons; on `main`
-> they still draw as stand-ins (flat stone, pegged string) and `ui icons:` reads ⛔ until `art` merges.
+> quotes him. The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
+> tick off they draw as W9's flat squares and pegged string.
 > Neighbours: `desire-paths.md` (wear, the cost table this extends), `painted-paths.md`, `paving-art.md` (the pictures,
 > its seams S1–S8 answered in §10), `systems-complete.md` (W9).
 
@@ -221,8 +221,8 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 
 - ✅ The sim, the data, the brush, the bar, the stand-in picture, the probe line, the tests, the measurement.
 - ⏸️ **His play** (the save `paving-hollowmere`, D1026) and **his word on every assumption in §6**.
-- 🎨 **The art lane:** ✅ built on `art` (A391), unmerged — the road cards' and *Take up road*'s painted icons, and the
-  pictures of `paving-art.md` §6 — grit, cobbles, the join, the stakes and heap, the ageing. ⏸️ His eyes on them.
+- 🎨 **The art lane:** ✅ built (A391) and merged into `main` at his word (A392) — the road cards' and *Take up road*'s painted icons, and the
+  pictures of `paving-art.md` §6 — grit, cobbles, the join, the stakes and heap, the ageing.
 - ⏭️ **Auto-pave** (the village paving its own busiest lanes) stays a later policy.
 
 ## 10. `paving-art.md`'s seams, answered
