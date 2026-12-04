@@ -221,7 +221,7 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 
 ## 9. Done, and not
 
-- 🐞 **The hop on a road (D1029):** fixed on `slice/w9-paved-hop` — ▶️ his play, then his word on the merge.
+- 🐞 **The hop on a road (D1029):** fixed, merged into `main` at his word (D1030).
 - ✅ The sim, the data, the brush, the bar, the stand-in picture, the probe line, the tests, the measurement.
 - ⏸️ **His play** (the save `paving-hollowmere`, D1026) and **his word on every assumption in §6**.
 - 🎨 **The art lane:** ✅ built (A391) and merged into `main` at his word (A392) — the road cards' and *Take up road*'s painted icons, and the
