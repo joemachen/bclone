@@ -1,6 +1,6 @@
 # W8's pictures, fire — burning, burnt, scorched, the at-risk mark and the moment's face (A383)
 
-> **Status: ✅ BUILT (A385, 2026-12-02; §6), ITS TRANSITIONS SMOOTHED (A386, §7), PLAYED AND ⭐ MERGED INTO `main` AT JOE'S WORD (A389, 2026-12-03, *"Merge"*), not pushed. His picks A383 (*"proceed. ill review in game."*), the two-phase burn A384 (*"Yes, 1 + 2 days"*).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
+> **Status: ✅ BUILT (A385, 2026-12-02; §6), ITS TRANSITIONS SMOOTHED (A386, §7), PLAYED AND ⭐ MERGED INTO `main` AT JOE'S WORD (A389, 2026-12-03, *"Merge"*), ⬆️ PUSHED AT HIS WORD (A390, *"Push"*). His picks A383 (*"proceed. ill review in game."*), the two-phase burn A384 (*"Yes, 1 + 2 days"*).** Owner: Joe + Claude Code, the art lane (CLAUDE.md *Two tracks*),
 > branch `art`. `fire-and-blight.md §8` is the ask and `§11` the names as built. Mocks: `D:\Projects\brushes\w8\fire\` — sheets
 > `fire_1_burning_day.jpg` … `fire_6_face.jpg`; `code\` a scratch `git archive` of `slice/w8-fire` merged with `main` (the
 > merge-tree `07526b70`, its two clashes settled in the copy by `resolve.py`) with the mock painter `VillageMap.FireMock.cs` wired

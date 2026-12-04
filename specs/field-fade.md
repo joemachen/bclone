@@ -1,6 +1,6 @@
 # The fields' fade (A387)
 
-> **Status: ✅ BUILT (A387, 2026-12-02; the buildings and the well's circle A388, §6), PLAYED AND ⭐ MERGED INTO `main` AT JOE'S WORD WITH THE FIRE (A389, 2026-12-03, *"Merge"*), not pushed. §5 is what is left.** Art
+> **Status: ✅ BUILT (A387, 2026-12-02; the buildings and the well's circle A388, §6), PLAYED AND ⭐ MERGED INTO `main` AT JOE'S WORD WITH THE FIRE (A389, 2026-12-03, *"Merge"*), ⬆️ PUSHED AT HIS WORD (A390, *"Push"*). §5 is what is left.** Art
 > lane, branch `art`. View only: no sim, data or test file changes. Joe, having seen the fire's transitions smoothed (A386):
 > *"same thing happens with the blight crops transitioning to spring and should be reviewed across all crop transitions, tree
 > transitions, etc"*.
