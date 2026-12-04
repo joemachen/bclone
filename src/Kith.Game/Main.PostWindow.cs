@@ -381,11 +381,12 @@ public partial class Main
     {
         (int[] goods, int[] head) = world.CargoOf(boat);
         var parts = new List<string>();
+        bool woolKnown = world.WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int g = 0; g < goods.Length; g++)
         {
-            if (goods[g] > 0)
+            if (goods[g] > 0 && (woolKnown || !SimWorld.WaitsOnTheFirstSheep((Goods)g)))
             {
-                parts.Add($"{goods[g]:N0} {world.GoodsCatalog.NameOf((Goods)g)}");
+                parts.Add($"{goods[g]:N0} {world.GoodsCatalog.ShownNameOf((Goods)g)}");
             }
         }
 

@@ -4385,6 +4385,13 @@ public sealed partial class SimWorld : IObstacles
             return known(BuildingKind.Smithy) || (goods == Goods.Tools && Config.CartTools > 0);
         }
 
+        // ⭐ WOOL AND THE WOOL COAT WAIT ON THE FIRST SHEEP (W10, call 8; W6's lesson, D990): nowhere — no store's row, no limit,
+        // no list — until a flock is kept, a fleece has been held, or a boat has brought either.
+        if (WaitsOnTheFirstSheep(goods))
+        {
+            return WoolIsKnown();
+        }
+
         // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
         // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
         // the herbalist's herbs as well as the remedy.

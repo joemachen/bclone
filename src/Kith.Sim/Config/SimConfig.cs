@@ -4329,6 +4329,7 @@ public sealed record SimConfig
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             CoatWinters = CoatWinters,
             CoatName = "leather coat",
+            ShownAs = "leather coats", // W10, call 10: beside the wool coats; the row's name, and every save, stay "clothing"
         },
 
         // ⭐ THE HANDCART (D678, `workshop-and-the-carpenter.md §5`): logs made into a cart at the workshop. In Slice W a

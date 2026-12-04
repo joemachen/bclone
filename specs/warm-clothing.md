@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEPS 1–4 BUILT (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEPS 1–5 BUILT (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -250,30 +250,38 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 2. ✅ **Built (D1040).** The boats per kind and the barn's ask.
 3. ✅ **Built (D1041).** Shearing and the fleece; mutton.
 4. ✅ **Built (D1042).** The wool coat: the row, warmth, who wears it, the fetch, the chill; the tailor's second recipe and its unlock.
-5. Hidden until; the cards' and the log's words; the stand-in pictures (§8) and the probe's line.
+5. ✅ **Built (D1043).** Hidden until; the cards' and the log's words; the stand-in pictures (§8) and the probe's line.
 6. 📏 Measured with the real code on his saves (`ZzWool`'s arms, a *real* arm: his fenced barns set to sheep), and a labelled
    save for his play with sheep landed and a winter coming.
 
 ## 8. ⭐ What the art lane will draw (D774)
 
-No new building and no new build-bar card: the barn keeps sheep. What the view keys on (names as specced; final at build —
-this section is updated the day they are):
+No new building and no new build-bar card: the barn keeps sheep. What the view keys on — ✅ **final as built (D1043)**; each
+⏳ stand-in below is the systems lane's placeholder, there to be replaced:
 
 1. **Sheep on the pasture** — beside today's cattle (`VillageMap.DrawTheHerds` → `DrawTheBeast`, A298's side-on cow), so the two
    herds read apart at his play zooms, in summer, snow and at night. **Where each stands is the systems'** (`VillageMap.HerdSpots`,
    unchanged); the view asks the barn's kind: `Workplace.HerdKind` → `Config.Animals[kind].Name` (*"cattle"*, *"sheep"*). A third
-   kind (7F) must be a third look, not a redesign.
+   kind (7F) must be a third look, not a redesign. ⏳ **Stand-in (D1043):** `VillageMap.DrawASheep` — a round fleece of five
+   circles and a dark face, drawn where `DrawTheHerds` finds `AnimalOf(barn).FleecePerHead > 0`; cattle are unchanged.
 2. **Shorn and fleeced** — `Workplace.ShornThisYear` counts the flock shorn this year (the first that many of `HerdSpots`' order,
    from the shearing through the summer; by autumn they are fleeced again). Draw a shorn sheep only if it reads at play zoom.
+   ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`).
 3. **Shearing** — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
    1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads.
 4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
    `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
+   ⏳ **Stand-ins:** `GoodsPalette` wool `#a89c84` (oatmeal), the wool coat `#46557e` (woad) — both pass `check.py`; the icons
+   `goods/wool` and `goods/wool-coats` are on the probe's `ArtAwaited` list (each keeps its chip until painted).
 5. **The wool coat** — `Goods.WoolCoat` (21) on the person: `Villager.CoatGood` (leather `Goods.Clothing`, or `Goods.WoolCoat`)
-   with `CoatDays > 0`. Today `PersonKeyOf` takes only *coated or not* (`villager.CoatDays > 0`); it takes the coat's good. Against
+   with `CoatDays > 0`. ✅ `PersonKeyOf` takes the coat's kind: **`FigureKey.Wool`** (true only with `Coat`). Against
    today's leather cloak (`PersonPainter`, the pale fur collar) and a coatless villager, in winter, at his play zooms. **Children of
-   five to eleven wear leather; only grown villagers wear wool** (call 6). Its icon for the goods lists.
+   five to eleven wear leather; only grown villagers wear wool** (call 6). Its icon for the goods lists. ⏳ **Stand-in:**
+   `PersonPainter` hangs a wool coat 0.08 lower (`WoolDrop`) and gives it a collar of its own cloth, not the fur.
 6. **The barn card's pick** — *Keep: cattle · sheep*: a small picture of each (the animal rows), and the card's ask row.
+   ✅ Built as words (D1043, `Main.Cards.cs` `WriteTheHerdRows`): a toggle button an animal row's plural, the kept one pressed,
+   the others locked while a herd stands; *The boats: Ask the boats for sheep: ON / off* and, while on, why it asks nothing. A
+   picture on each button is the art lane's.
 7. **No moment face** — the first sheep are the boat's own line in the log.
 
 **A save to mock on:** none holds sheep yet. His `hollowmere-honey-harrow-82` (Year 85, 70 people) has a fenced 76-tile pasture

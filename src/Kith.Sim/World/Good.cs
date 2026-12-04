@@ -70,6 +70,14 @@ public sealed record GoodRow
     public string SourceName { get; init; } = string.Empty;
 
     /// <summary>
+    /// ⭐ What the goods lists call it on screen, when that is not its <see cref="Name"/> (W10, call 10) — today's <i>"clothing"</i>
+    /// is <i>"leather coats"</i> beside <i>"wool coats"</i>. Unset is the name. <b>Nothing keyed on the name changes</b>: a save, a
+    /// stock limit's key and an icon's file still read <see cref="Name"/>.
+    /// </summary>
+    [JsonPropertyName("shown_as")]
+    public string? ShownAs { get; init; }
+
+    /// <summary>
     /// What one tile of its source gives up when cleared. <b>Zero for goods nothing harvests.</b>
     /// </summary>
     /// <remarks>
@@ -537,6 +545,9 @@ public sealed class GoodsCatalog
 
     /// <summary>What the village calls it: <em>"forage"</em>, <em>"logs"</em>.</summary>
     public string NameOf(Goods goods) => _rows[(int)goods].Name;
+
+    /// <summary>What the goods lists call a good on screen — its <c>shown_as</c>, or its name (W10, call 10).</summary>
+    public string ShownNameOf(Goods goods) => _rows[(int)goods].ShownAs ?? _rows[(int)goods].Name;
 
     /// <summary>
     /// What the ground it comes from is called, falling back to the good's own name.

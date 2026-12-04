@@ -11327,6 +11327,11 @@ recorded (`specs/grass-look.md`, D632–D633); the game's ground is flat parchme
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
+> - **⛔ TRAP (D1043): A GOOD KNOWN FROM THE SIM'S STATE, NOT A BUILDING'S FLAG, NEVER REACHES THE LISTS BY ITSELF.** The view's
+>   goods lists are refreshed only by `RefreshTheStrip`, which runs when a *building's* flag flips. Wool is known from the first
+>   flock, so its rows would have stayed hidden the day the sheep landed, with every test and the `spoilers:` pose green (the pose
+>   calls `RefreshTheStrip` itself). Anything gated on the sim's state needs its own ask where the flags are read (`_woolKnown`,
+>   once a sim day) — and a probe pose that goes through that ask, not round it.
 > - **⛔ TRAP (D1042): A GOOD APPENDED TO THE ENUM TAKES THE MODDED TESTS' GOOD'S ID, SILENTLY — THE NINTH TIME.** W10 step 3 put wool at
 >   id 20, where `ModdedGoodTests`' *pitch* and `WorkshopTests`' *planks* sat; the validator only checks that every built-in id is
 >   present, so pitch answered for wool and every test stayed green. Only step 4's id 21, which nothing covered, refused the file. **The

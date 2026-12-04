@@ -278,6 +278,43 @@ public sealed class WoolCoatTests
     }
 
     /// <summary>A staffed shop with fleeces in the warehouse sews wool coats, three fleeces each, and the grown wear them.</summary>
+    /// <summary>⭐ The tailor's card says which coat and why (§5.5, call 7) — one copy of the choice, so the card cannot disagree.</summary>
+    [Fact]
+    public void TheTailorSaysWhichCoatAndWhy()
+    {
+        SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
+        Workplace shop = TailorTests.RaiseAShop(world);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        EveryoneGrownAndBare(world);
+        TheWarehouse(world).Store.Add(Goods.Leather, 100);
+        TheWarehouse(world).Store.Add(Goods.Wool, 30);
+        string? Says() => world.SayWhichCoat(shop);
+
+        Assert.Null(Says()); // not learned: nothing of wool shows (call 8)
+        world.WoolEverHeld = world.Config.WoolCoatUnlockWool;
+        Assert.Equal("sewing wool coats — the grown want them, and wool is in reach", Says());
+        Assert.Equal(Goods.WoolCoat, world.BatchFor(JobKind.Tailor)!.Value.Output);
+
+        Villager six = world.Villagers[0];
+        (six.AgeYears, six.LifeStage) = (6, LifeStage.Child);
+        Assert.StartsWith("sewing leather coats — the children are short of them", Says(), StringComparison.Ordinal);
+        TheWarehouse(world).Store.Add(Goods.Clothing, 1);
+
+        world.StockLimits.Set(Goods.WoolCoat, 0);
+        Assert.Equal("sewing leather coats — you asked the village to keep 0 wool coats", Says());
+        Assert.Equal(Goods.Clothing, world.BatchFor(JobKind.Tailor)!.Value.Output);
+        world.StockLimits.Set(Goods.WoolCoat, 50);
+
+        TheWarehouse(world).Store.TakeAll(Goods.Wool);
+        Assert.Equal("sewing leather coats — no wool in reach", Says());
+
+        TheWarehouse(world).Store.Add(Goods.Wool, 30);
+        TheWarehouse(world).Store.Add(Goods.WoolCoat, world.Villagers.Count);
+        Assert.Equal("sewing leather coats — every grown villager has a wool coat or one on the shelf", Says());
+
+        Assert.Null(world.SayWhichCoat(HerdTests.RaiseABarn(world))); // a workplace that sews no coat
+    }
+
     [Fact]
     public void AStaffedShopSewsWoolCoats()
     {

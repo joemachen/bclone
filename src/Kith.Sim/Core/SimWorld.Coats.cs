@@ -105,7 +105,21 @@ public sealed partial class SimWorld
     /// the hides; else <b>the warm coat while the grown want it</b>, its limit is not met, and a store in reach has its cloth; else
     /// leather. No player switch — the card says which and why.
     /// </summary>
-    private Batch TheCoatToSew(JobKind trade, Batch own, Batch sewn)
+    private Batch TheCoatToSew(JobKind trade, Batch own, Batch sewn) => ChooseTheCoat(trade, own, sewn).Batch;
+
+    /// <summary>Why the tailor sews the coat it sews (W10) — what <see cref="SayWhichCoat"/> puts in words.</summary>
+    private enum CoatReason
+    {
+        NoShop,
+        ChildrenShort,
+        Warm,
+        WarmLimitMet,
+        NobodyWantsWarm,
+        NoClothInReach,
+    }
+
+    /// <summary><see cref="TheCoatToSew"/> and its reason — one copy of the choice, so the card and the work cannot disagree.</summary>
+    private (Batch Batch, CoatReason Why) ChooseTheCoat(JobKind trade, Batch own, Batch sewn)
     {
         Workplace? shop = null;
         for (int i = 0; i < Workplaces.Count && shop is null; i++)
@@ -118,17 +132,73 @@ public sealed partial class SimWorld
 
         if (shop is null)
         {
-            return own;
+            return (own, CoatReason.NoShop);
         }
 
         (int young, int grown) = CoatWantsBeside(sewn.Output);
         if (young > InStores(own.Output) && StoreHoldingABatchOf(shop.Tile, own) is not null)
         {
-            return own;
+            return (own, CoatReason.ChildrenShort);
         }
 
-        return grown > InStores(sewn.Output) && !LimitIsMet(sewn.Output) && StoreHoldingABatchOf(shop.Tile, sewn) is not null
-            ? sewn
-            : own;
+        return grown <= InStores(sewn.Output) ? (own, CoatReason.NobodyWantsWarm)
+            : LimitIsMet(sewn.Output) ? (own, CoatReason.WarmLimitMet)
+            : StoreHoldingABatchOf(shop.Tile, sewn) is null ? (own, CoatReason.NoClothInReach)
+            : (sewn, CoatReason.Warm);
+    }
+
+    /// <summary>
+    /// ⭐ THE TAILOR'S CARD SAYS WHICH COAT AND WHY (W10, `warm-clothing.md §5.5`, call 7) — <i>"sewing wool coats — the grown want
+    /// them, and wool is in reach"</i>, <i>"sewing leather coats — no wool in reach"</i>. Null before the village has learned the
+    /// warmer coat (call 8: nothing of it shows), and for any workplace that does not sew coats.
+    /// </summary>
+    public string? SayWhichCoat(Workplace shop)
+    {
+        ArgumentNullException.ThrowIfNull(shop);
+        if (shop.IsSite || Batches.For(shop.Kind) is not BatchRow row || SewnCoatBatch(row) is not Batch sewn
+            || BatchFrom(row, choose: false) is not Batch own)
+        {
+            return null;
+        }
+
+        (_, CoatReason why) = ChooseTheCoat(row.Trade, own, sewn);
+        string leather = GoodsCatalog.ShownNameOf(own.Output);
+        string warm = GoodsCatalog.ShownNameOf(sewn.Output);
+        string cloth = GoodsCatalog.NameOf(sewn.Input);
+        return why switch
+        {
+            CoatReason.Warm => $"sewing {warm} — the grown want them, and {cloth} is in reach",
+            CoatReason.ChildrenShort => $"sewing {leather} — the children are short of them (a {CoatNameOf(sewn.Output)} is cut for the grown)",
+            CoatReason.WarmLimitMet => $"sewing {leather} — you asked the village to keep {StockLimits.For(sewn.Output)} {warm}",
+            CoatReason.NobodyWantsWarm => $"sewing {leather} — every grown villager has a {CoatNameOf(sewn.Output)} or one on the shelf",
+            CoatReason.NoClothInReach => $"sewing {leather} — no {cloth} in reach",
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// ⭐ Whether the village knows of wool yet (W10, call 8) — a flock of a fleeced kind kept, a fleece ever held, or wool or a wool
+    /// coat in a store (a boat's). Until then wool, the wool coat and shearing appear nowhere. Asked where the view's lists are
+    /// filled, never per tick: a walk of the workplaces.
+    /// </summary>
+    /// <summary>The goods <see cref="WoolIsKnown"/> hides (W10, call 8) — wool and the wool coat.</summary>
+    public static bool WaitsOnTheFirstSheep(Goods goods) => goods is Goods.Wool or Goods.WoolCoat;
+
+    public bool WoolIsKnown()
+    {
+        if (WoolEverHeld > 0 || InStores(Goods.Wool) > 0 || InStores(Goods.WoolCoat) > 0)
+        {
+            return true;
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn && AnimalOf(barn) is { FleecePerHead: > 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

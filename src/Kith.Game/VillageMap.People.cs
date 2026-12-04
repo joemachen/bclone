@@ -100,7 +100,7 @@ public partial class VillageMap
     /// at it, they face us and work.
     /// </summary>
     internal static FigureKey PersonKeyOf(int id, LifeStage stage, JobKind? trade, VillagerState state, Vector2 heading,
-        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false)
+        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false)
     {
         bool working = AtWork(state);
         bool moving = heading.LengthSquared() > 1e-6f;
@@ -145,7 +145,8 @@ public partial class VillageMap
             : talking && pose == FigurePose.Front ? FigureHold.Talk
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
-        return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy);
+        return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
+            Wool: coat && wool);
     }
 
     /// <summary>
@@ -172,7 +173,8 @@ public partial class VillageMap
 
         bool cart = villager.PushingACart && !world.TheWorksCartSleepsWith(villager);
         return PersonKeyOf(villager.Id, villager.LifeStage, trade, villager.State, heading, most, villager.CoatDays > 0, cart,
-            CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State));
+            CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State),
+            wool: villager.CoatGood == Goods.WoolCoat); // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
     }
 
     /// <summary>

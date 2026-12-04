@@ -73,6 +73,11 @@ internal static class GoodsPalette
         // fish's blue. Judged by its heap's ink edge under the three-band rule, like every good (`check.py`).
         Goods.Clothing => new Color(0.40f, 0.52f, 0.34f),
 
+        // ⏳ W10 stand-ins until the art lane takes them from a painting: wool the oatmeal grey of a raw fleece (apart from flour's
+        // cream and barley's straw), the wool coat a woad blue (apart from fish's lighter river blue and the leather coat's moss).
+        Goods.Wool => new Color("#a89c84"),
+        Goods.WoolCoat => new Color("#46557e"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

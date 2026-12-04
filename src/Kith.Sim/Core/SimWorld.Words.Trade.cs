@@ -213,6 +213,8 @@ public sealed partial class SimWorld
             return said;
         }
 
+        bool woolKnown = WoolIsKnown(); // once a call, not once a good: a walk of the workplaces
+
         for (int n = 0; n < Config.Neighbours.Count; n++)
         {
             NeighbourRow row = Config.Neighbours[n];
@@ -223,7 +225,12 @@ public sealed partial class SimWorld
             var enough = new List<string>();
             foreach (MaterialCost made in row.Makes)
             {
-                (stock.Held[(int)made.Goods] >= made.Amount ? plenty : low).Add(GoodsCatalog.NameOf(made.Goods));
+                if (!woolKnown && WaitsOnTheFirstSheep(made.Goods))
+                {
+                    continue; // W10, call 8: the hills' wool and wool coats are nowhere until the first sheep
+                }
+
+                (stock.Held[(int)made.Goods] >= made.Amount ? plenty : low).Add(GoodsCatalog.ShownNameOf(made.Goods));
             }
 
             for (int kind = 0; kind < Config.Animals.Count; kind++)
@@ -236,7 +243,12 @@ public sealed partial class SimWorld
 
             foreach (MaterialCost wanted in row.Wants)
             {
-                (stock.Held[(int)wanted.Goods] < wanted.Amount ? shortOf : enough).Add(GoodsCatalog.NameOf(wanted.Goods));
+                if (!woolKnown && WaitsOnTheFirstSheep(wanted.Goods))
+                {
+                    continue;
+                }
+
+                (stock.Held[(int)wanted.Goods] < wanted.Amount ? shortOf : enough).Add(GoodsCatalog.ShownNameOf(wanted.Goods));
             }
 
             var words = new List<string>
@@ -304,11 +316,13 @@ public sealed partial class SimWorld
         }
 
         var lines = new List<string>();
+        bool woolKnown = WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int n = 0; n < Config.Neighbours.Count; n++)
         {
             NeighbourRow row = Config.Neighbours[n];
             NeighbourStock stock = NeighbourStocks[n];
-            var plenty = row.Makes.Where(m => stock.Held[(int)m.Goods] >= m.Amount).Select(m => GoodsCatalog.NameOf(m.Goods)).ToList();
+            var plenty = row.Makes.Where(m => stock.Held[(int)m.Goods] >= m.Amount && (woolKnown || !WaitsOnTheFirstSheep(m.Goods)))
+                .Select(m => GoodsCatalog.ShownNameOf(m.Goods)).ToList();
             for (int kind = 0; kind < Config.Animals.Count; kind++)
             {
                 if (row.HeadMadeOf(kind) is int size and > 0 && stock.HeadOf(kind) >= size)
@@ -317,7 +331,8 @@ public sealed partial class SimWorld
                 }
             }
 
-            var shortOf = row.Wants.Where(w => stock.Held[(int)w.Goods] < w.Amount).Select(w => GoodsCatalog.NameOf(w.Goods)).ToList();
+            var shortOf = row.Wants.Where(w => stock.Held[(int)w.Goods] < w.Amount && (woolKnown || !WaitsOnTheFirstSheep(w.Goods)))
+                .Select(w => GoodsCatalog.ShownNameOf(w.Goods)).ToList();
             string where = row.Direction switch
             {
                 NeighbourDirection.Upriver => "up the river",
