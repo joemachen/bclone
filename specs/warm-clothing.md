@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT.** Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -275,7 +275,7 @@ this section is updated the day they are):
 **A save to mock on:** none holds sheep yet. His `hollowmere-honey-harrow-82` (Year 85, 70 people) has a fenced 76-tile pasture
 standing empty — the frame a flock of 38 would fill. A labelled save with sheep landed comes with §7 step 6.
 
-## 9. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1038, *"All as recommended"*)
 
 1. **When can sheep first appear?** **(A, recommended)** As cattle do: once the town hall stands, the barn and the trading post
    are learned, and a boat brings them — Year 30–60 in a typical village; every one of your villages with a hall is past 65. The
