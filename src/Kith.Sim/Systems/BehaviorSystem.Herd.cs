@@ -60,6 +60,15 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
+        // ⭐ THEN HE CARRIES THE BARN'S OWN BUFFER (W10, D1044) — the fleeces, the cull's meat and hides — as a hunter, a fisher and
+        // a farmer clear theirs (D370: *"first and foremost the fisherman's job"*). Until D1044 only a spare marketer cleared a
+        // barn, and in a market village none is ever spare: Joe's Ashbourne, run six years with sheep, held 98 fleeces in its
+        // barn and none in any store, so the tailor never sewed a wool coat. Asked last, so the herd's own work comes first.
+        if (TryClearOwnBuffer(world, villager, barn, onlyWhenFull: false))
+        {
+            return true;
+        }
+
         villager.WorkNote = barn.HerdHead <= 0
             ? $"{barn.Name} has no herd yet — a boat brings the first beasts."
             : world.Zones.WorkGroundTiles(barn.Id) == 0

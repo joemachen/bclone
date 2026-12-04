@@ -121,6 +121,34 @@ public sealed class BarnAskTests
     }
 
     /// <summary>
+    /// ⭐ The boat says why the barn got none (D1044): Joe's Hollowmere asked for 38 sheep and its log said <i>"nobody had asked
+    /// for anything it carried"</i>. Nothing for sale: the ask and where the pay comes from; too little: that it would not pay.
+    /// </summary>
+    [Theory]
+    [InlineData(0, "the barns asked for sheep, but the post held nothing")]
+    [InlineData(3, "the barns asked for sheep, but what was left at the post to sell would not pay for one")]
+    public void ABoatThatBringsNoSheepSaysWhyTheBarnGotNone(int firewood, string said)
+    {
+        (SimLoop loop, StoreBuilding post, InMemoryLogSink log) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = AFencedBarn(world, 40, Sheep);
+        if (firewood > 0)
+        {
+            FirewoodForSale(world, post, firewood);
+        }
+
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+        Assert.True(world.CargoOf(world.Boat!).Head[Sheep] > 0);
+
+        loop.StepOnce();
+
+        Assert.Equal(0, barn.HerdHead);
+        Assert.Contains(log.Entries, e => e.Message.Contains(said, StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Entries, e => e.Message.Contains("nobody had asked", StringComparison.Ordinal));
+    }
+
+    /// <summary>
     /// ⭐ Nothing unasked (calls 2 and 3): a barn never picked, one whose fence is not up, and one switched off get no beast; a
     /// cattle barn asking gets no sheep; the boat's flock is untouched.
     /// </summary>

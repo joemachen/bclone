@@ -46,6 +46,29 @@ public sealed class ShearingTests
             && loop.World.Tick % (ulong)loop.World.Config.TicksPerDay == 0UL));
     }
 
+    /// <summary>
+    /// ⭐ The herdsman carries the fleeces to a store himself (D1044): Joe's Ashbourne held 98 in its barn and none in any store
+    /// for six years — only a spare marketer cleared a barn, and a market village has none spare. Red-checked (D1044): with the
+    /// herdsman's carry taken out, nobody else carries them here within the year either.
+    /// </summary>
+    [Fact]
+    public void TheHerdsmanCarriesTheFleecesToAStore()
+    {
+        (SimLoop loop, Workplace barn, _) = AFlock(head: 10, herdsman: true);
+        SimWorld world = loop.World;
+        int armful = world.Config.CarryCapacity;
+        barn.Store.Add(Goods.Wool, armful + 5);
+        int before = world.InStores(Goods.Wool);
+
+        for (int t = 0; t < world.Config.TicksPerYear && world.InStores(Goods.Wool) == before; t++)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.True(world.InStores(Goods.Wool) > before, $"the barn still holds {barn.Store[Goods.Wool]} fleeces and no store has more");
+        Assert.True(barn.Store[Goods.Wool] < armful + 5);
+    }
+
     /// <summary>The rows: a sheep gives a fleece a summer and one off its cull; cattle give none; the shear is a tick a head.</summary>
     [Fact]
     public void ASheepGivesAFleeceAndCattleNone()

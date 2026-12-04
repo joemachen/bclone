@@ -336,7 +336,22 @@ public sealed partial class SimWorld
 
         if (cost == 0)
         {
-            string why = credit == 0
+            // ⭐ A barn's ask is named when the boat carried its kind and the post could not pay (W10, D1044): the line said
+            // "nobody had asked for anything it carried" while Joe's barn had asked for 38 sheep — the ask was there, the pay not.
+            string? asked = null;
+            for (int kind = 0; kind < cargoHead.Length && asked is null; kind++)
+            {
+                if (cargoHead[kind] > 0 && RoomAskedFor(kind) > 0 && AskOfAnimals(n, kind) is > 0)
+                {
+                    asked = Config.Animals[kind].Plural;
+                }
+            }
+
+            string why = asked is not null
+                ? (credit == 0
+                    ? $"the barns asked for {asked}, but the post held nothing {name} wants, and a boat is paid only from what is left there to sell"
+                    : $"the barns asked for {asked}, but what was left at the post to sell would not pay for one")
+                : credit == 0
                 ? $"the post held nothing {name} wants"
                 : "nobody had asked for anything it carried";
             Narrate($"The boat from {name} called and found nothing to trade — {why}. {Clock.SeasonAndYear()}.");

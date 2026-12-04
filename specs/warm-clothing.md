@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEPS 1–5 BUILT (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — on `slice/w10-warm-clothing`, waiting on Joe's word to merge.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -126,7 +126,10 @@ break-off line); *cold winters* are contentment's (six or more cold days, `moral
 
 - **By boat, as cattle do (D61 stands).** The barn is learned with the trading post once the town hall stands (D588): Year 30–60
   in the milestone map; **past Year 65 in all twelve of his hall saves**. The first sheep land on the first boat **that carries
-  sheep** after a barn asks — the hills' boat, every two or three years.
+  sheep** after a barn asks — the hills' boat, ~~every two or three years~~ **every four to six** (D1044: a boat every two or three
+  years, from one of the two river neighbours at random, and only the hills keep sheep). ⚠️ **And only if the post holds goods
+  for sale the hills want** (D595: a boat is paid from what is left there to sell) — with the barn's ask alone, none of his
+  twelve saves got a sheep in six years (D1044).
 - **⭐ The barn asks, not the post (call 2).** A barn with a kind picked and **its fence standing** asks the boats to fill its
   pasture: each boat brings up to the pasture's room in that kind, as far as the post's credit (what the village has left there
   to sell) pays. The ask is the card's own row (*Ask the boats for sheep: on / off*), **on by default once the fence stands** —
@@ -251,8 +254,10 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 3. ✅ **Built (D1041).** Shearing and the fleece; mutton.
 4. ✅ **Built (D1042).** The wool coat: the row, warmth, who wears it, the fetch, the chill; the tailor's second recipe and its unlock.
 5. ✅ **Built (D1043).** Hidden until; the cards' and the log's words; the stand-in pictures (§8) and the probe's line.
-6. 📏 Measured with the real code on his saves (`ZzWool`'s arms, a *real* arm: his fenced barns set to sheep), and a labelled
-   save for his play with sheep landed and a winter coming.
+6. ✅ **Built (D1044).** 📏 Measured with the real code on his saves (`tools/harness/ZzWoolReal.cs`: his fenced barns set to
+   sheep, with and without goods put for sale at the post) — sheep in 0 of 12 on the ask alone, 4 of 12 with goods for sale.
+   Two fixes from it: the herdsman carries his barn's own buffer (the fleeces sat in the barn), and the boat says why it brought
+   none the barns asked for. The labelled save `w10-sheep-ashbourne` (Year 69, 14 sheep, two grown in wool).
 
 ## 8. ⭐ What the art lane will draw (D774)
 
@@ -271,7 +276,7 @@ No new building and no new build-bar card: the barn keeps sheep. What the view k
    1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads.
 4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
    `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
-   ⏳ **Stand-ins:** `GoodsPalette` wool `#a89c84` (oatmeal), the wool coat `#46557e` (woad) — both pass `check.py`; the icons
+   ✅ **Wool `#b5ab98`, Joe's pick (A398, in D1044; the stand-in was `#a89c84`).** ⏳ **Stand-in:** the wool coat `#46557e` (woad) — both pass `check.py`; the icons
    `goods/wool` and `goods/wool-coats` are on the probe's `ArtAwaited` list (each keeps its chip until painted).
 5. **The wool coat** — `Goods.WoolCoat` (21) on the person: `Villager.CoatGood` (leather `Goods.Clothing`, or `Goods.WoolCoat`)
    with `CoatDays > 0`. ✅ `PersonKeyOf` takes the coat's kind: **`FigureKey.Wool`** (true only with `Coat`). Against
@@ -285,7 +290,8 @@ No new building and no new build-bar card: the barn keeps sheep. What the view k
 7. **No moment face** — the first sheep are the boat's own line in the log.
 
 **A save to mock on:** none holds sheep yet. His `hollowmere-honey-harrow-82` (Year 85, 70 people) has a fenced 76-tile pasture
-standing empty — the frame a flock of 38 would fill. A labelled save with sheep landed comes with §7 step 6.
+standing empty — the frame a flock of 38 would fill. ✅ **With sheep (D1044): `w10-sheep-ashbourne`** — Ashbourne, Day 1 Fall
+Year 69, 14 sheep on the pasture, 3 wool coats in store, two grown villagers in wool.
 
 ## 9. ✅ Joe's calls — in plain words, each with a recommendation — ALL AS RECOMMENDED (D1038, *"All as recommended"*)
 
