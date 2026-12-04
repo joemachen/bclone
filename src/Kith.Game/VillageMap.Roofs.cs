@@ -226,7 +226,23 @@ public partial class VillageMap
         Vector2 doorAt = door is Door d ? RoofRounded(new Vector2(d.Tile.X, d.Tile.Y)) : at;
         ulong frame = Engine.GetProcessFrames();
         ForgetGoneRoofs(frame);
-        RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, worn == Condition.Ruin, door, doorAt, seed, yard), homeYard);
+
+        // ⭐ A385: a building a fire touched (`fire-art.md`) — its light on the ground and its char under the roof, the roof drawn
+        // over them as it falls in (A386), none once it has. A roof ablaze stands whole: it is closed as a ruin is, but it has not
+        // fallen in, and its edges must not read as one's.
+        FireNow? fire = FireOnTheBuildingAt(at);
+        if (fire is FireNow under)
+        {
+            DrawTheFireUnderTheRoof(under, centre, wide, deep, facing);
+            if (under.Look.Roof <= 0f)
+            {
+                DrawTheFireOverTheRoof(under, centre, wide, deep, facing);
+                return true;
+            }
+        }
+
+        bool fallenIn = worn == Condition.Ruin && fire is not { Site.Mark.Scorched: false };
+        RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard), homeYard);
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
         {
@@ -236,7 +252,12 @@ public partial class VillageMap
 
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
         DrawTheGlow(roof.Yard, held, alpha);
-        DrawRoofRuns(held, alpha);
+        DrawRoofRuns(held, alpha * (fire?.Look.Roof ?? 1f));
+        DrawWhatItWas(held, alpha * (fire?.Look.Roof ?? 1f));
+        if (fire is FireNow over)
+        {
+            DrawTheFireOverTheRoof(over, centre, wide, deep, facing);
+        }
 
         // ⭐ A355: a cemetery's snow, as the land has it — its snowed yard, laid once with the roof, drawn at the snow lying now.
         DrawTheSnowedYard(held, alpha);
@@ -276,6 +297,11 @@ public partial class VillageMap
         public required List<RoofRun> Runs { get; init; }
 
         public ulong LastSeen { get; set; }
+
+        /// <summary>⭐ A388: the look it had where it stands, drawn over it fading out from <see cref="WasSince"/> (game ticks); let go once faded.</summary>
+        public RoofCache? Was { get; set; }
+
+        public double WasSince { get; set; }
 
         /// <summary>Its chimneys' flues, in the view's tiles (A139): where its smoke rises from.</summary>
         public Vector2[] Flues { get; init; } = Array.Empty<Vector2>();
@@ -348,6 +374,14 @@ public partial class VillageMap
             Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces), Steam = held?.Steam ?? 0f,
             Hub = HubOf(pieces), SailsAt = held?.SailsAt ?? 0f, SailSpeed = held?.SailSpeed ?? 0f,
         };
+        if (held is not null)
+        {
+            // ⭐ A388: its old look kept, to fade out over the new (`VillageMap.BuildingFade.cs`).
+            laid.Was = held;
+            laid.WasSince = FadeNow;
+            KeepFewLooks(laid);
+        }
+
         _roofCache[signature.At] = laid;
         KeepTheStep(signature, pieces);
         return laid;
@@ -1140,7 +1174,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold();
 
     private string ThePaintedRoofsHold()
     {

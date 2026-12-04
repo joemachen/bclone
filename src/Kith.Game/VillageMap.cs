@@ -4307,7 +4307,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(library);
             Color paint = Weathered(LibraryColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i))
+            if (!DrawPaintedBuilding(RoofOf(library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4352,7 +4352,7 @@ public partial class VillageMap : Control
         float size = Mathf.Max(9f, _pixelsPerTile * 0.95f);
         // ⭐ Through the footprint like every other building (D325).
         // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-        if (!DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound, _world.DoorOf(hall), 0))
+        if (!DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound, _world.DoorOf(hall), 0, RaisedFadeIn(hall, hall.RaisedAtTick)))
         {
             DrawFootprint(
                 centre,
@@ -4381,7 +4381,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(well);
             Color paint = Weathered(WellColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(BuildingKind.Well), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i))
+            if (!DrawPaintedBuilding(RoofOf(BuildingKind.Well), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4500,7 +4500,7 @@ public partial class VillageMap : Control
             {
                 storeYard = storeYard with { Piles = PileSizesOf(building.Store, world.GoodsCatalog.Count) };
             }
-            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, yard: storeYard))
+            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard))
             {
                 DrawFootprint(
                     centre,
@@ -5098,6 +5098,10 @@ public partial class VillageMap : Control
         _outlinesTracedAtWalls = zones.WallGeneration;
         _outlinesTracedAtStanding = _world.StandingGeneration;
         _outlinesTracedAtDry = DryState;
+        // ⭐ A387: the fields' looks begin again — the old dry edges kept, to fade out (`VillageMap.FieldFade.cs`).
+        var witheredWas = new List<Vector2[]>(_witheredEdges);
+        var blightedWas = new List<Vector2[]>(_blightedEdges);
+        BeginTheFieldsLooks();
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
@@ -5426,7 +5430,11 @@ public partial class VillageMap : Control
                 }
 
                 // ⭐ W8's dry year, cut from this same fill (A373, `drought-art.md §3`).
-                KeepTheDryYear(field, traced);
+                var dryOf = new Dictionary<Vector2I, string>();
+                KeepTheDryYear(field, traced, dryOf);
+
+                // ⭐ A387: each cell's look noted, and the cells whose look changed cut as they were, to fade out.
+                NoteTheFieldsLooks(field, traced, dryOf);
 
                 // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4).
                 foreach (Vector2[] loop in loops)
@@ -5464,6 +5472,8 @@ public partial class VillageMap : Control
                 }
             }
         }
+
+        FinishTheFieldsLooks(witheredWas, blightedWas);
 
         void KeepTraced(Vector2[] traced, Terrain stage, byte crop)
         {
@@ -7970,10 +7980,12 @@ public partial class VillageMap : Control
 
         foreach (Workplace workplace in world.Workplaces)
         {
-            if (workplace.Construction is not null)
+            // A385: nor a rebuild while the fire still burns on it — faded in as it goes out (A386).
+            float left = workplace.Construction is null ? 0f : TheFireLeavesTheSite(workplace);
+            if (left > 0f)
             {
                 (Vector2 centre, float wide, float deep, ushort facing, Color _, Color edge) = SiteShapeOf(world, workplace);
-                sites.Add((FootprintQuad(centre, wide, deep, facing), edge));
+                sites.Add((FootprintQuad(centre, wide, deep, facing), edge with { A = edge.A * left }));
             }
         }
 
@@ -8076,13 +8088,23 @@ public partial class VillageMap : Control
             // buildings with labour buys, and it is the one you can actually see.
             if (workplace.Construction is { } site)
             {
+                // ⭐ A385: a rebuild after a fire is not drawn while the fire burns on it — there is only the fire to see — and
+                // fades in as it goes out (A386).
+                float left = TheFireLeavesTheSite(workplace);
+                if (left <= 0f)
+                {
+                    continue;
+                }
+
                 (centre, float wide, float deep, ushort facing, Color colourOfWork, Color edgeOfWork) = SiteShapeOf(world, workplace);
+                colourOfWork.A *= left;
+                edgeOfWork.A *= left;
 
                 // Every material plus the work (D213); a demolition drains — one rule, the card's picture asks it too (A262).
                 float shown = SiteShown(site);
 
                 DrawColoredPolygon(
-                    FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f });
+                    FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f * left });
 
                 // ⭐ Filled from the building's own bottom edge rather than the screen's, so a
                 // turned site fills ALONG itself instead of being sliced by a horizontal band that
@@ -8091,7 +8113,7 @@ public partial class VillageMap : Control
                 {
                     DrawColoredPolygon(
                         FootprintQuad(centre, wide, deep, facing, 1f - shown, 1f),
-                        colourOfWork with { A = 0.55f });
+                        colourOfWork with { A = 0.55f * left });
                 }
 
                 Vector2[] outline = FootprintQuad(centre, wide, deep, facing);
@@ -8100,8 +8122,13 @@ public partial class VillageMap : Control
                     DrawLine(outline[edge], outline[(edge + 1) % 4], AtNight(edgeOfWork), 2f);
                 }
 
-                // ⭐ A site takes the door of what it raises (`doors.md §4.1`), drawn in the site's own edge (§12.2).
-                DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                // ⭐ A site takes the door of what it raises (`doors.md §4.1`), drawn in the site's own edge (§12.2) — but not over
+                // a burnt building's char (A385): its walls' own break is its doorway until the walls are raised again.
+                if (!(site.AfterAFire && PaintsBuildings))
+                {
+                    DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                }
+
                 continue;
             }
 
@@ -8120,7 +8147,7 @@ public partial class VillageMap : Control
             YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
-            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, yard: workYard, burning: FireLitAt(world, workplace)))
+            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace)))
             {
                 DrawFootprint(
                     centre,
@@ -8692,7 +8719,8 @@ public partial class VillageMap : Control
             float deep = row.ExtentHeight * share;
             ushort facing = household.HomeFacing.Raw;
             Condition worn = world.ConditionOf(household);
-            float alpha = occupied ? 1f : 0.25f;
+            // ⭐ A388: an emptied house fades to its quarter, and a house finished fades in (`VillageMap.BuildingFade.cs`).
+            float alpha = HomeShown(household.Id, occupied ? 1f : 0.25f) * RaisedFadeIn(household, household.HomeRaisedAtTick);
             Color weathered = Weathered(DwellingColourOf(kind), worn);
 
             // A house whose family has died still stands, and reads as abandoned. One that has fallen in has a broken
@@ -9190,18 +9218,18 @@ public partial class VillageMap : Control
     internal static readonly Color CarcassFill = new("#5a2a22");
 
     /// <summary>
-    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`), stand-ins until the art lane paints them (§8): a small flame on every hearth at
-    /// risk in a dry spring and summer; a building burning, the day it burns; charred, until raised again; sooted, where a well
-    /// saved it. Walks the risk index and the year's marks only — nothing while there are none.
+    /// ⭐ W8's fire (D1021, `fire-and-blight.md §5.3`) on the heaps' layer, over the canopy: the seal on every hearth at risk in a
+    /// dry spring and summer (A385, `fire-art.md` call 4). The fire itself — burning, burnt, scorched — is painted in the roof
+    /// pass, in each building's own place (`VillageMap.Fire.cs`); with the watercolour off, D1021's tile stand-ins draw it here as
+    /// they always did. Walks the risk index and the year's marks only — nothing while there are none.
     /// </summary>
     private void DrawTheFire()
     {
         SimWorld world = _world!;
-        foreach (GridPos site in world.HearthsAtRisk)
+        DrawTheFireSeals(world.HearthsAtRisk);
+        if (PaintsBuildings)
         {
-            Rect2 r = TileRect(site);
-            Vector2 top = r.Position + (r.Size * new Vector2(0.80f, 0.02f));
-            DrawColoredPolygon(new[] { top, top + (r.Size * new Vector2(0.14f, 0.34f)), top + (r.Size * new Vector2(-0.14f, 0.34f)) }, FireRisk);
+            return;
         }
 
         foreach (FireMark mark in world.FireMarks)

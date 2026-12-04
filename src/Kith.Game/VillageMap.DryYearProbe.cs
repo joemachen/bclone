@@ -135,13 +135,30 @@ public partial class VillageMap
         }
 
         // (c) The season's share.
-        (float season, float want)[] shares = { (0f, 0f), (0.5f, ParchedInSpring * 0.5f), (1.5f, 1f), (2.5f, 0f), (3.5f, 0f), (4.5f, ParchedInSpring * 0.5f) };
+        // ⭐ A387: on the calendar itself (`SeasonRawAt`), none through spring's first two thirds, creeping to ParchedInSpring by its
+        // end, on up to whole over summer's first sixth — no step at the summer turn, where 0.6 → 1 had been a cut.
+        (float season, float want)[] shares =
+        {
+            (0f, 0f), (0.5f, 0f), (5f / 6f, ParchedInSpring * 0.5f), (0.9999f, ParchedInSpring), (1f, ParchedInSpring),
+            (1f + (1f / 12f), (1f + ParchedInSpring) / 2f), (1.5f, 1f), (2.5f, 0f), (3.5f, 0f), (4f + (5f / 6f), ParchedInSpring * 0.5f),
+        };
         foreach ((float s, float w) in shares)
         {
-            if (Math.Abs(ParchedShare(s) - w) > 1e-4f)
+            if (Math.Abs(ParchedShare(s) - w) > 1e-3f)
             {
-                faults.Add($"at season {s} the parched share is {ParchedShare(s):F2}, want {w:F2}");
+                faults.Add($"at season {s:F4} the parched share is {ParchedShare(s):F3}, want {w:F3}");
             }
+        }
+
+        float parchedStep = 0f;
+        for (int i = 1; i < 2000; i++)
+        {
+            parchedStep = Math.Max(parchedStep, Math.Abs(ParchedShare(i * 0.001f) - ParchedShare((i - 1) * 0.001f)));
+        }
+
+        if (parchedStep > 0.005f)
+        {
+            faults.Add($"the parched share moves {parchedStep:F4} in a thousandth of a season through spring and summer (want ≤ 0.005: no step)");
         }
 
         // (d) No dry year and no blight, nothing kept.
@@ -164,7 +181,7 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count} crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in through spring, whole in summer, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
+            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count} crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in late in spring and on up to whole early in summer with no step, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
             : $"[widths] dry year art: ⛔ {string.Join("; ", faults)}";
     }
 

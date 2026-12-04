@@ -83,6 +83,11 @@ public partial class VillageMap
         public required List<RoofRun> Runs { get; init; }
 
         public ulong LastSeen { get; set; }
+
+        /// <summary>⭐ A388: the look it had, drawn over it fading out (a stone deck raised over a wooden one).</summary>
+        public BridgeCache? Was { get; set; }
+
+        public double WasSince { get; set; }
     }
 
     /// <summary>
@@ -130,7 +135,10 @@ public partial class VillageMap
         ForgetGoneBridges(world, frame);
         BridgeCache held = CachedBridge(BridgeSignatureOf(bridge, worn), at => IsWaterInView(world, at));
         held.LastSeen = frame;
-        DrawBridgeRuns(held, held.Signature.Stone ? BridgeDeckOf(true) : BridgeDeckOf(false));
+        // ⭐ A388: a bridge finished fades in; one raised again where it stood crossfades from its old deck.
+        float alpha = RaisedFadeIn(bridge, bridge.RaisedAtTick);
+        DrawBridgeRuns(held, held.Signature.Stone ? BridgeDeckOf(true) : BridgeDeckOf(false), alpha);
+        DrawWhatTheBridgeWas(held, alpha);
         return true;
     }
 
@@ -149,6 +157,12 @@ public partial class VillageMap
 
         BridgeLayings++;
         var laid = new BridgeCache { Signature = signature, Runs = RoofRuns(BridgeDrawing(signature, isWater), _pixelsPerTile) };
+        if (held is not null)
+        {
+            laid.Was = held;
+            laid.WasSince = FadeNow;
+        }
+
         _bridgeCache[signature.Near] = laid;
         return laid;
     }
@@ -191,7 +205,7 @@ public partial class VillageMap
     }
 
     /// <summary>Draw a bridge's runs through the frame's one transform, its deck in its painting; its lines laid again if the zoom has moved.</summary>
-    private void DrawBridgeRuns(BridgeCache bridge, CanvasTexture? deck)
+    private void DrawBridgeRuns(BridgeCache bridge, CanvasTexture? deck, float alpha = 1f)
     {
         Transform2D toScreen = TileToScreen();
         Rid canvas = GetCanvasItem();
@@ -211,11 +225,11 @@ public partial class VillageMap
             if (run.Material is not null)
             {
                 float lift = 1f / RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, 1f), deck?.GetRid() ?? default);
+                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, alpha), deck?.GetRid() ?? default);
             }
             else
             {
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, Colors.White);
+                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, Colors.White with { A = alpha });
             }
         }
     }
