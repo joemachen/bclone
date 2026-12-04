@@ -65,7 +65,7 @@ public partial class VillageMap
         or VillagerState.Sowing or VillagerState.Reaping or VillagerState.Fishing or VillagerState.Hunting
         or VillagerState.Forging or VillagerState.DrawingWater or VillagerState.Quarrying or VillagerState.Mining
         or VillagerState.Tending or VillagerState.WorkingABatch or VillagerState.CuttingHay
-        or VillagerState.FeedingTheHerd or VillagerState.Culling
+        or VillagerState.FeedingTheHerd or VillagerState.Culling or VillagerState.Shearing
         or VillagerState.StockingTheMarket or VillagerState.StockingThePost or VillagerState.ClearingAStore
         or VillagerState.ClearingABuffer
 

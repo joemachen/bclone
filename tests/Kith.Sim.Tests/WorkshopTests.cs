@@ -663,7 +663,8 @@ public sealed class WorkshopTests
         Assert.Equal((int)Goods.Handcart + 1, (int)Goods.Barley); // the handcart was the last good until barley (D825)
         Assert.Equal((int)Goods.Barley + 1, (int)Goods.Ale); // and barley until ale (D836)
         Assert.Equal((int)Goods.Ale + 2, (int)Goods.Remedy); // and ale until herbs and remedy (D957)
-        Assert.Equal((int)Goods.Remedy, world.GoodsCatalog.Count - 1);
+        Assert.Equal((int)Goods.Remedy + 1, (int)Goods.Wool); // and remedy until wool (D1041)
+        Assert.Equal((int)Goods.Wool, world.GoodsCatalog.Count - 1);
         Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
         Assert.Equal(0, world.InStores(Goods.Handcart));
         Assert.All(world.Workplaces, w => Assert.Equal(Goods.Handcart, w.MakeGood));

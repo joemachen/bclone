@@ -1951,6 +1951,13 @@ public sealed record SimConfig
     public int CullTicks { get; init; } = 8;
 
     /// <summary>
+    /// Ticks to shear one head at the barn (W10, `warm-clothing.md §5.8`) — <b>1</b>: a flock one herdsman keeps (16) is four days
+    /// of a summer.
+    /// </summary>
+    [JsonPropertyName("shear_ticks")]
+    public int ShearTicks { get; init; } = 1;
+
+    /// <summary>
     /// Logs a trading post takes to raise (D590) — measured at D594 (`trade.md §8.4`): every hall-era village holds its
     /// logs at the limit, 200, so the post costs at most a sixth of them.
     /// </summary>
@@ -2051,6 +2058,7 @@ public sealed record SimConfig
             Id = 1, Name = "sheep", Plural = "sheep",
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
             MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
+            FleecePerHead = 1, FleeceOnCull = 1,
         },
     };
 
@@ -2078,6 +2086,9 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Logs, 100), new MaterialCost(World.Goods.Stone, 100),
                 new MaterialCost(World.Goods.Iron, 100), new MaterialCost(World.Goods.Tools, 12),
                 new MaterialCost(World.Goods.IronTools, 12), new MaterialCost(World.Goods.Leather, 100),
+
+                // ⭐ Wool off their flock (W10, call 9) — half a starting limit of 50, D594's size.
+                new MaterialCost(World.Goods.Wool, 25),
             },
             MakesAnimals = 6,
 
@@ -4374,6 +4385,18 @@ public sealed record SimConfig
             TradeWorth = 3,
             SourceName = "the herbalist's hut",
             StoredBy = new[] { StoreKind.Hut },
+        },
+
+        // ⭐ WOOL (W10, `warm-clothing.md §5.3`): a sheep's fleece — a material in the warehouse, as leather is. Worth 2 (§5.7):
+        // three make a wool coat worth clothing's 8, as two leather at 3 make a leather one.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Wool,
+            Category = World.GoodCategory.Materials,
+            Name = "wool",
+            TradeWorth = 2,
+            SourceName = "the barn",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
         },
     };
 
@@ -7832,7 +7855,7 @@ public sealed record SimConfig
             ("logs_per_handcart", LogsPerHandcart), ("make_ticks", MakeTicks), ("makes_per_stint", MakesPerStint),
             ("workshop_capacity", WorkshopCapacity),
             ("hay_per_tile", HayPerTile), ("hay_feed_ahead_days", HayFeedAheadDays), ("hay_feed_ticks", HayFeedTicks),
-            ("cull_ticks", CullTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
+            ("cull_ticks", CullTicks), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),
@@ -7950,7 +7973,7 @@ public sealed record SimConfig
 
             // ⛔ A head that grazes no ground, eats nothing or is born of nothing divides by zero or never ends (D592).
             if (animal.PastureTilesPerHead < 1 || animal.HayPerHeadPerWinterDay < 1 || animal.HeadDaysPerBirth < 1
-                || animal.MeatPerHead < 0 || animal.LeatherPerHead < 0)
+                || animal.MeatPerHead < 0 || animal.LeatherPerHead < 0 || animal.FleecePerHead < 0 || animal.FleeceOnCull < 0)
             {
                 throw new SimConfigException(
                     $"animals[{i}] (id {animal.Id}) needs pasture_tiles_per_head, hay_per_head_per_winter_day and "

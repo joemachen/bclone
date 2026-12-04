@@ -331,7 +331,7 @@ public sealed class SaveLoadTests : IDisposable
             "ShownTheTechTree", "_saidThereIsNowhereFor", "_saidKnowledgeIsAtRisk", "_saidSiteIsWaiting",
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
-            "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "CoatsEverSewn",
+            "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
             "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
@@ -441,7 +441,7 @@ public sealed class SaveLoadTests : IDisposable
             "GatheringRadius", "Mode", "ForgeGood", "MakeGood", "Grows", "WorkerIds", "Construction", "Store", "FieldSixteenthsSown",
             "FieldHandsAtAutumn", "FieldTilesLearned", "FieldWalkWhenLearned", "FieldClearedAtTick",
             "FieldProbedThisYear", "FieldProbeFailed", "StaffingOverride", "QueueRank", "RaisedAtTick", "RepairedAtTick", "Closed",
-            "HerdHead", "HerdGrowth", "HayPutOut", "HayCutThisYear", "HerdKind", "NotAskingTheBoats", "FencedTiles", "FenceGate", "FenceStands", "HandcartUses",
+            "HerdHead", "HerdGrowth", "HayPutOut", "HayCutThisYear", "HerdKind", "NotAskingTheBoats", "ShornThisYear", "FencedTiles", "FenceGate", "FenceStands", "HandcartUses",
             "EveningsThisSeason",
 
             // The building a workplace stands in when it is not its trade's own — a marketer's stall (W14, D854): `raised_as`,

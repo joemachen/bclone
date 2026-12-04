@@ -16,7 +16,7 @@ namespace Kith.Sim.Systems;
 /// <para>
 /// Each state is one errand, walked and then worked, as the farmer's <c>Reaping</c> is: <c>CuttingHay</c> at a pasture
 /// tile, <c>FetchingHay</c> at the barn, <c>FeedingTheHerd</c> out on the pasture — outdoors, where D53's cold counts —
-/// and <c>Culling</c> at the barn.
+/// and <c>Culling</c> at the barn — and since W10 <c>Shearing</c> there, a head at a time, in summer.
 /// </para>
 /// </remarks>
 public sealed partial class BehaviorSystem
@@ -30,6 +30,15 @@ public sealed partial class BehaviorSystem
             villager.WorkNote = string.Empty;
             villager.State = VillagerState.Culling;
             Travel(world, villager, barn.Position, VillagerState.Culling);
+            return true;
+        }
+
+        // ⭐ Summer's first work at a sheep barn (W10, §5.3): the shearing, before the hay — as the cull comes first.
+        if (world.ShearIsOwed(barn))
+        {
+            villager.WorkNote = string.Empty;
+            villager.State = VillagerState.Shearing;
+            Travel(world, villager, barn.Position, VillagerState.Shearing);
             return true;
         }
 
@@ -75,6 +84,11 @@ public sealed partial class BehaviorSystem
             case VillagerState.Culling:
                 villager.State = VillagerState.Culling;
                 villager.ActionTicksRemaining = world.BeginWork(villager, JobKind.Herdsman, world.Config.CullTicks);
+                return true;
+
+            case VillagerState.Shearing:
+                villager.State = VillagerState.Shearing;
+                villager.ActionTicksRemaining = world.BeginWork(villager, JobKind.Herdsman, world.Config.ShearTicks);
                 return true;
 
             case VillagerState.FetchingHay:
@@ -158,6 +172,16 @@ public sealed partial class BehaviorSystem
                 Decide(world, villager);
                 return true;
 
+            // A head shorn, then the day asked again — the next head if the flock is still owed and nothing comes first.
+            case VillagerState.Shearing:
+                if (WorkplaceOf(world, villager) is Workplace flock)
+                {
+                    world.ShearAHead(flock);
+                }
+
+                Decide(world, villager);
+                return true;
+
             default:
                 return false;
         }
@@ -165,5 +189,5 @@ public sealed partial class BehaviorSystem
 
     private static bool IsHerding(VillagerState state) =>
         state is VillagerState.CuttingHay or VillagerState.FetchingHay or VillagerState.FeedingTheHerd
-            or VillagerState.Culling;
+            or VillagerState.Culling or VillagerState.Shearing;
 }

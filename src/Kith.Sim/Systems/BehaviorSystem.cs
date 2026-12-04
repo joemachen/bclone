@@ -183,6 +183,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FetchingHay => "fetching hay from the barn",
         VillagerState.FeedingTheHerd => "feeding the herd",
         VillagerState.Culling => "culling a beast",
+        VillagerState.Shearing => "shearing the flock",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -725,6 +726,7 @@ public sealed partial class BehaviorSystem : ISimSystem
 
             case VillagerState.FetchingHay:
             case VillagerState.Culling:
+            case VillagerState.Shearing:
                 if (WorkplaceOf(world, villager) is not Workplace herdBarn)
                 {
                     GoHome(world, villager);

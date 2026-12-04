@@ -367,7 +367,12 @@ public sealed partial class SimWorld
 
             if (left[g] > 0)
             {
-                stock.Held[g] -= post.Put(goods, left[g]);
+                int landed = post.Put(goods, left[g]);
+                stock.Held[g] -= landed;
+                if (goods == Goods.Wool)
+                {
+                    HeldWool(landed); // W10: wool off a boat counts toward the wool coat as a fleece shorn does
+                }
             }
         }
 

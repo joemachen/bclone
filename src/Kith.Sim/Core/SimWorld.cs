@@ -12539,6 +12539,22 @@ public sealed partial class SimWorld : IObstacles
     /// golden, whose posed lodge and herd make leather (`phase-5-golden.md §11`) — proved to move for this alone.</remarks>
     public int LeatherEverHeld { get; internal set; }
 
+    /// <summary>
+    /// Wool the village has ever taken in — shorn, off a cull, or left by a boat (W10, `warm-clothing.md §5.5`). The tailor sews
+    /// wool coats from the day it reaches <c>wool_coat_unlock_wool</c>, and wool shows in the lists from its first fleece (§5.6).
+    /// </summary>
+    /// <remarks>⛔ State, and hashed sparsely (0xA5): it decides what the tailor may sew, as <see cref="LeatherEverHeld"/>.</remarks>
+    public int WoolEverHeld { get; internal set; }
+
+    /// <summary>Wool has come in — <paramref name="amount"/> fleeces shorn, off a cull, or off a boat (W10).</summary>
+    internal void HeldWool(int amount)
+    {
+        if (amount > 0)
+        {
+            WoolEverHeld += amount;
+        }
+    }
+
     /// <summary>Coats ever sewn at a tailor's shop — a statistic, not hashed, as <see cref="FlourEverGround"/>.</summary>
     public int CoatsEverSewn { get; internal set; }
 
@@ -15955,6 +15971,7 @@ public sealed partial class SimWorld : IObstacles
             ["iron_tools_ever_forged"] = IronToolsEverForged,
             ["wheat_ever_reaped"] = WheatEverReaped,
             ["leather_ever_held"] = LeatherEverHeld,
+            ["wool_ever_held"] = WoolEverHeld != 0 ? WoolEverHeld : null,
             ["coats_ever_sewn"] = CoatsEverSewn,
             ["handcarts_ever_made"] = HandcartsEverMade,
             ["workshop_learned"] = WorkshopLearned,
@@ -16258,6 +16275,7 @@ public sealed partial class SimWorld : IObstacles
         IronToolsEverForged = save.Int("iron_tools_ever_forged");
         WheatEverReaped = save.Int("wheat_ever_reaped");
         LeatherEverHeld = save.Int("leather_ever_held");
+        WoolEverHeld = save.HasValue("wool_ever_held") ? save.Int("wool_ever_held") : 0;
         CoatsEverSewn = save.Int("coats_ever_sewn");
         HandcartsEverMade = save.Int("handcarts_ever_made");
         WorkshopLearned = save.Bool("workshop_learned");

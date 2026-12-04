@@ -989,4 +989,10 @@ public enum Goods
     /// carried to each fevered patient tended. Not food. <b>Appended at 19.</b>
     /// </summary>
     Remedy = 19,
+
+    /// <summary>
+    /// ⭐ Wool (W10, `warm-clothing.md §5.3`) — a sheep's fleece, shorn each summer at the barn and off a culled sheep, carried to a
+    /// warehouse as the cull's leather is. The fleece <b>is</b> the wool: no weaver, no cloth (call 7). Not food. <b>Appended at 20.</b>
+    /// </summary>
+    Wool = 20,
 }

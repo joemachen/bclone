@@ -776,6 +776,12 @@ public sealed class Workplace
     public bool NotAskingTheBoats { get; set; }
 
     /// <summary>
+    /// Head shorn this year (W10, `warm-clothing.md §5.3`) — <see cref="HayCutThisYear"/>'s shape: a cursor, back to none at the
+    /// year's turn, never a memory per head. The view draws that many of the flock shorn (§8).
+    /// </summary>
+    public int ShornThisYear { get; set; }
+
+    /// <summary>
     /// The trips left in the building's handcart — <b>0 for no cart</b> (`handcart.md §13.2`; Joe, 2026-11-05: <i>"one more
     /// owner of the same good"</i>). Only a standing market or trading post ever owns one (<see cref="IsACartOwner"/>); every
     /// other workplace stays at nought for ever.
@@ -990,6 +996,7 @@ public sealed class Workplace
         // W10: only when a barn's kind is picked, so a save of a barn never picked reads as one from before there was a pick.
         ["herd_kind"] = HerdKind,
         ["not_asking_the_boats"] = NotAskingTheBoats ? true : null,
+        ["shorn_this_year"] = ShornThisYear != 0 ? ShornThisYear : null,
         ["handcart_uses"] = HandcartUses,
 
         // W14 (D852): only when the workplace stands in a building that is not its trade's own — a marketer's stall.
@@ -1039,6 +1046,7 @@ public sealed class Workplace
             HayCutThisYear = save.Int("hay_cut_this_year"),
             HerdKind = save.HasValue("herd_kind") ? save.NullableInt("herd_kind") : null,
             NotAskingTheBoats = save.HasValue("not_asking_the_boats") && save.Bool("not_asking_the_boats"),
+            ShornThisYear = save.HasValue("shorn_this_year") ? save.Int("shorn_this_year") : 0,
             HandcartUses = save.Int("handcart_uses"),
             RaisedAs = save.HasValue("raised_as") ? save.NullableEnum<BuildingKind>("raised_as") : null,
 

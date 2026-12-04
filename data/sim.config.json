@@ -1310,6 +1310,8 @@
   "hay_feed_ahead_days": 5,
   "hay_feed_ticks": 3,
   "cull_ticks": 8,
+  // W10 (warm-clothing.md §5.3): a head shorn in a tick — a herdsman's flock of 16 in four summer days.
+  "shear_ticks": 1,
   "trading_post_logs": 30,
   "trading_post_stone": 24,
   "trading_post_work_ticks": 40,
@@ -2373,6 +2375,9 @@
     // second hut.
     "herbs": 20,
     "remedy": 10,
+    // W10 (warm-clothing.md §5.8): wool at D697's 50 -- the stock limits show it only once
+    // the village's first sheep land or a boat brings wool (§5.6).
+    "wool": 50,
     // ⭐ D711 -- HAY 2,000 (Joe, 2026-11-07: "Hay at 2,000"). Unlimited until now
     // (D590). NOT 50 like the other unlocked goods: a met hay row stops the cutting
     // (D139), and one full barn's winter is 1,728 -- 2 herdsmen x 8 head x 108 hay a

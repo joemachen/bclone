@@ -480,6 +480,9 @@ public enum VillagerState
     /// with them as <see cref="CarryingHerbs"/>. Appended.
     /// </summary>
     StockingTheBeds,
+
+    /// <summary>⭐ A herdsman shearing the flock at the barn, a head at a time, in summer (W10, `warm-clothing.md §5.3`). Appended.</summary>
+    Shearing,
 }
 
 /// <summary>

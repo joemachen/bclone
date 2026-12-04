@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEPS 1–2 BUILT (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); 🔨 BUILDING, §7's ORDER — STEPS 1–3 BUILT (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -212,7 +212,9 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 - **No golden should move**: none keeps a herd past what it does today, none holds wool, and leather's coat row is unchanged.
   If one moves, it is a bug until it is explained. *(Amended at build, D1040: a golden whose region wakes moves for the hills'
   flock, a new fact hashed — proved by ablation, the old value back with the hills' `MakesHerds` empty. The cattle cargo's salt
-  is frozen at 20, so the wool good added in step 3 moves no cattle cargo.)*
+  is frozen at 20, so the wool good added in step 3 moves no cattle cargo. And at D1041: wool's starting limit (50) is hashed in every
+  shipped village, as herbs' and ale's were (D697, D957) — the Phase Five, beds and fifty-year goldens moved for it, each proved by
+  ablation.)*
 - Once a day, never per tick (`TendTheHerds`'s beat); the shearing cursor is a counter, never a per-tile or per-head memory.
 
 ### 5.10 What it must not do
@@ -246,7 +248,7 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 
 1. ✅ **Built (D1039).** The kind on the barn: `HerdKind`, every `Animals[0]` reader made the barn's kind's; sheep row; nothing moves for cattle.
 2. ✅ **Built (D1040).** The boats per kind and the barn's ask.
-3. Shearing and the fleece; mutton.
+3. ✅ **Built (D1041).** Shearing and the fleece; mutton.
 4. The wool coat: the row, warmth, who wears it, the fetch, the chill; the tailor's second recipe and its unlock.
 5. Hidden until; the cards' and the log's words; the stand-in pictures (§8) and the probe's line.
 6. 📏 Measured with the real code on his saves (`ZzWool`'s arms, a *real* arm: his fenced barns set to sheep), and a labelled

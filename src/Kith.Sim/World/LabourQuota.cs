@@ -1975,6 +1975,8 @@ public readonly record struct LabourQuota
             int want = world.CullIsOwed(barn) ? 1 : 0;
             if (!foodComesFirst)
             {
+                // W10: a flock owed its shearing wants a pair of hands through the summer (not while food comes first).
+                want = Math.Max(want, world.ShearIsOwed(barn) ? 1 : 0);
                 if (world.Clock.IsWinter)
                 {
                     bool hayToFeed = barn.HayPutOut > 0 || (world.BarnStoreOf(barn)?.Store[Goods.Hay] ?? 0) > 0;

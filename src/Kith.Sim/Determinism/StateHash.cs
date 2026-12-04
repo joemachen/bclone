@@ -572,6 +572,13 @@ public static class StateHash
                 hash = MixByte(hash, 0xA3);
             }
 
+            // The flock shorn this year (W10) — sparse under its own tag.
+            if (workplace.ShornThisYear != 0)
+            {
+                hash = MixByte(hash, 0xA4);
+                hash = MixUInt32(hash, (uint)workplace.ShornThisYear);
+            }
+
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.
             if (workplace.FencedTiles.Count > 0)
             {
@@ -890,6 +897,13 @@ public static class StateHash
         {
             hash = MixByte(hash, 0x3B);
             hash = MixUInt32(hash, (uint)world.LeatherEverHeld);
+        }
+
+        // Wool ever held (W10) — sparse under its own tag: a village that never saw a fleece mixes nothing.
+        if (world.WoolEverHeld != 0)
+        {
+            hash = MixByte(hash, 0xA5);
+            hash = MixUInt32(hash, (uint)world.WoolEverHeld);
         }
 
         // Whether the tech-tree map has been introduced (D440) — sparse: a village that never

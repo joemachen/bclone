@@ -257,6 +257,36 @@ public sealed partial class SimWorld
         return barn.HerdHead > PastureFor(barn);
     }
 
+    /// <summary>
+    /// ⭐ Whether a barn's flock is owed its shearing (W10, `warm-clothing.md §5.3`): summer, a kind that gives a fleece, and fewer
+    /// head shorn this year than stand — a lamb born after the shearing began is shorn too, while summer lasts.
+    /// </summary>
+    public bool ShearIsOwed(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return Clock.Season == Season.Summer && barn.HerdHead > barn.ShornThisYear
+            && AnimalOf(barn) is { FleecePerHead: > 0 };
+    }
+
+    /// <summary>A head shorn at the barn (W10): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
+    internal bool ShearAHead(Workplace barn)
+    {
+        if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal)
+        {
+            return false;
+        }
+
+        barn.ShornThisYear++;
+        barn.Store.Add(Goods.Wool, animal.FleecePerHead);
+        HeldWool(animal.FleecePerHead);
+        if (barn.ShornThisYear == barn.HerdHead)
+        {
+            Narrate($"The {animal.Plural} at {barn.Name} are shorn — {barn.ShornThisYear} fleeces this summer. {Clock.SeasonAndYear()}.");
+        }
+
+        return true;
+    }
+
     /// <summary>A day's grazing, feeding, growth and starvation for every herd — on the day's first tick only.</summary>
     internal void TendTheHerds()
     {
@@ -279,6 +309,16 @@ public sealed partial class SimWorld
             if (newYear)
             {
                 barn.HayCutThisYear = 0;
+                barn.ShornThisYear = 0;
+            }
+
+            // ⭐ The summer gone with the flock unshorn (W10, §5.3): that year's fleeces are lost, and said — no beast dies of it.
+            if (Clock.Season == Season.Fall && Clock.DayOfSeason == 1 && barn.HerdHead > barn.ShornThisYear
+                && AnimalOf(barn) is { FleecePerHead: > 0 } flock)
+            {
+                Narrate(barn.ShornThisYear == 0
+                    ? $"Nobody sheared the {flock.Plural} at {barn.Name} this summer — no wool from them this year. {Clock.SeasonAndYear()}."
+                    : $"{barn.HerdHead - barn.ShornThisYear} of the {flock.Plural} at {barn.Name} went unshorn this summer. {Clock.SeasonAndYear()}.");
             }
 
             if (barn.HerdHead <= 0 || AnimalOf(barn) is not AnimalRow animal)
@@ -392,6 +432,12 @@ public sealed partial class SimWorld
         barn.Store.Add(Goods.Meat, animal.MeatPerHead);
         barn.Store.Add(Goods.Leather, animal.LeatherPerHead);
         HeldLeather(animal.LeatherPerHead);
+        if (animal.FleeceOnCull > 0)
+        {
+            barn.Store.Add(Goods.Wool, animal.FleeceOnCull);
+            HeldWool(animal.FleeceOnCull);
+        }
+
         RecordFoodProduced(Goods.Meat, animal.MeatPerHead);
         return true;
     }

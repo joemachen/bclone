@@ -78,6 +78,9 @@ public sealed class StartingStockLimitsTests
             // wanting 7 (D952).
             [Goods.Herbs] = 20,
             [Goods.Remedy] = 10,
+
+            // ⭐ Wool at D697's 50 (W10, `warm-clothing.md §5.8`) — shown only once the first sheep land (§5.6).
+            [Goods.Wool] = 50,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

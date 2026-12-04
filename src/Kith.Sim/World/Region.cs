@@ -70,6 +70,17 @@ public sealed record AnimalRow
     public int LeatherPerHead { get; init; } = 10;
 
     /// <summary>
+    /// Fleeces one head gives at its summer's shearing (W10, `warm-clothing.md §5.3`) — <b>0 for a kind nobody shears</b>
+    /// (cattle); a sheep's 1.
+    /// </summary>
+    [JsonPropertyName("fleece_per_head")]
+    public int FleecePerHead { get; init; }
+
+    /// <summary>Fleeces off one culled head (W10) — a sheep's 1, as a cow's hide is its leather.</summary>
+    [JsonPropertyName("fleece_on_cull")]
+    public int FleeceOnCull { get; init; }
+
+    /// <summary>
     /// A live head's worth in barter (D595, `trade.md §4.3`) — the goods' <c>trade_worth</c> scale. ⚠️ Provisional and
     /// Joe's to tune: a third of what its carcass gives (900 meat at 1, 10 leather at 3), so a hall-era village's spare
     /// buys its first beasts in one visit.

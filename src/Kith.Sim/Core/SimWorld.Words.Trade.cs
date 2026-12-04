@@ -47,6 +47,20 @@ public sealed partial class SimWorld
         }
 
         string grazing = $"{head} grazing {tiles} tiles (room for {room}) — hay for {days} winter days of {Config.DaysPerSeason}";
+
+        // ⭐ The shearing (W10, §5.3): owed, then the summer's fleeces said; a summer gone unshorn said until the year turns.
+        if (ShearIsOwed(barn))
+        {
+            return barn.WorkerIds.Count == 0
+                ? grazing + $"; {barn.ShornThisYear} of {barn.HerdHead} shorn — nobody is shearing the flock; a barn needs a herdsman."
+                : grazing + $"; the herdsman is shearing — {barn.ShornThisYear} of {barn.HerdHead} shorn.";
+        }
+
+        if (Clock.Season == Season.Fall && AnimalOf(barn) is { FleecePerHead: > 0 } && barn.ShornThisYear == 0)
+        {
+            grazing += "; nobody sheared the flock this summer";
+        }
+
         if (HayHeldFor(barn) >= WinterHayWanted(barn))
         {
             return grazing + "; the winter's hay is in.";

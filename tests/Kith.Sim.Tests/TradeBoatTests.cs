@@ -439,4 +439,26 @@ public sealed class TradeBoatTests
         Assert.Equal(withABarn, StateHash.Compute(world));
         Assert.NotEqual(none, withABarn);
     }
+
+    /// <summary>
+    /// W10 (`warm-clothing.md §5.7`): wool a boat leaves counts toward the wool coat as a fleece shorn does — so a village with no
+    /// flock can learn the wool coat from the hills.
+    /// </summary>
+    [Fact]
+    public void WoolOffABoatCountsAsWoolHeld()
+    {
+        (SimLoop loop, _, StoreBuilding post) = APostAwake();
+        SimWorld world = loop.World;
+        world.TradeKeep.Set(Goods.Firewood, 0);
+        world.TradeBuy.Set(Goods.Wool, 6);
+        Assert.Equal(200, post.Put(Goods.Firewood, 200));
+        world.NeighbourStocks[0].Held[(int)Goods.Wool] = 25;
+        int before = world.WoolEverHeld;
+        ABoatDocksNext(world);
+
+        loop.StepOnce();
+
+        Assert.Equal(6, post.Store[Goods.Wool]);
+        Assert.Equal(before + 6, world.WoolEverHeld);
+    }
 }
