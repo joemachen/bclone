@@ -1,9 +1,11 @@
 # Spec: Phase 7's content — every backlogged food, building, trade and good given a home, or cut
 
-> Status: **📝 WRITTEN (D1032, 2026-12-04) on `slice/phase7-content` — docs only, nothing built; ⏸️ FIVE CALLS JOE'S (§9).**
-> Claimed D1031, which records his three answers to the coordinator (*"go, european, faith in"*). Until he answers §9 the
-> homes below are recommendations: the packs, their order and the cuts are not his yet. Every cut gets its §7 entry when he
-> confirms it.
+> Status: **📝 WRITTEN (D1032, 2026-12-04) on `slice/phase7-content` — docs only, nothing built. ✅ JOE'S FIVE CALLS ALL AS
+> RECOMMENDED (D1033, *"All as recommended"*): faith is 7B and eases grief only; the 93 cuts stand; the packs in the order
+> 7A → 7H, all seven in v1; the garden's vegetables are forage, peas and beans one row; far goods after v1. Every home in §8
+> is his.** ⏸️ The merge into `main` at his word. Claimed D1031, which records his three answers to the coordinator (*"go,
+> european, faith in"*).
+> *(Read "⏸️ FIVE CALLS JOE'S (§9) … Until he answers §9 the homes below are recommendations" until D1033.)*
 >
 > Neighbours: `systems-complete.md` (the cut line, D789: A systems = Phase 6, B content = Phase 7, C wishlist breadth = after
 > v1 — this spec sorts kind B and C row by row), `morale.md` and `tavern.md §6` (contentment and its one comfort, the shape
@@ -566,7 +568,9 @@ In the export's order. ✅ names what it is in the game; ⛔ is §7; *After v1* 
 
 *(Counted off §8's tables by script, not by hand.)*
 
-## 9. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 9. ✅ Joe's calls — in plain words, each with a recommendation
+
+> ✅ **All five answered as recommended (D1033, 2026-12-04, *"All as recommended"*).** *(Heading read "⏸️" until D1033.)*
 
 1. **Faith — what the chapel does, and when it comes.** What you would see: a chapel with a priest; people within its reach go
    to a service, and someone grieving a death in the family has that worry taken off — their card says *"the services at the
