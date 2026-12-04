@@ -360,8 +360,8 @@ boat carried sheep (every four to six years).
    three). No cattle, wool or wool coats for the lowlands: those stay the hills' (call 9 unchanged).
 3. **Bought by hand at the post — the order per kind.** The post's standing order for beasts becomes one per kind: today's
    `TradeBuyHead` stays cattle's (its save key `trade_buy_head` and its hash unchanged, so Phase Five's posed order still
-   reads); **`TradeBuyHeadOf(kind)` / `SetTradeBuyHead(head, kind)`** for the rest, saved as `trade_buy_head_<id>` and hashed
-   sparsely (only when set). *Buy up to N sheep* fills the barns **picked for sheep**, up to their pastures' room, as far as
+   reads); **`TradeBuyHeadOf(kind)` / `SetTradeBuyHead(head, kind)`** for the rest, saved as `trade_buy_heads_after_cattle` — `[kind, head]` pairs, absent with none (D1048) — and
+   hashed sparsely (only when set). *Buy up to N sheep* fills the barns **picked for sheep**, up to their pastures' room, as far as
    the post's credit pays (D595 unchanged). ⛔ Refused with no barn picked for sheep that has a pasture — *"No barn keeps
    sheep — pick sheep on a barn's card, with its pasture painted, and a boat can bring them."*
 4. **The barn's ask goes.** `Workplace.NotAskingTheBoats`, `AsksTheBoats`, `SetAskTheBoats`, `RoomAskedFor` and the card's
@@ -373,8 +373,9 @@ boat carried sheep (every four to six years).
      today's cattle row's shape. The boat line already says what the boat in view carries (*"It carries … and 5 sheep"*).
    - **The boat's arrival line** (the passing banner's log line) says when it carries sheep: *"… to the trading post, with
      sheep aboard."*
-   - **The barn card:** the ask row becomes a pointer while a barn keeps sheep with room and no sheep order is set:
-     *"Sheep come by boat, now and then — set an order at the trading post."*
+   - **The barn card:** the ask row goes, and the card's status line is the pointer (`SayTheHerd`, D1048): an empty barn
+     with no order says *"No sheep yet — … sheep come by boat, now and then — set an order for them at the trading post"*;
+     with one, *"… the post's order asks for up to N, and the next boat from … with sheep brings them …"*.
    - **The boat's words when it buys none** (D1044's line) name **the post's order**, not the barns: *"the post's order asked
      for sheep, but …"*.
 6. **What it must not do.** No sheep bought unordered; no cattle cargo moved (cattle at 100 skip the roll); no beast landed in
@@ -394,6 +395,6 @@ boat carried sheep (every four to six years).
 ### 11.3 Build order (one step a commit)
 
 1. ✅ **Built (D1047).** The chance and the lowlands' flock (`boat_chance_percent`, the roll in `CargoOf`); goldens proven by ablation.
-2. The order per kind; the barn's ask taken out (save, hash, words).
+2. ✅ **Built (D1048).** The order per kind; the barn's ask taken out (save, hash, words).
 3. The view: the post's rows, the barn card's pointer, the arrival line; the probe.
 4. Measured again on his saves (an *order* arm in `ZzWoolReal`), the labelled save, the docs.

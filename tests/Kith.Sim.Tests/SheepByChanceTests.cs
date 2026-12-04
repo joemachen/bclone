@@ -80,7 +80,7 @@ public sealed class SheepByChanceTests
 
     /// <summary>
     /// ⛔ Cattle ride every boat from the hills, as before the chance (their row's 100 skips the roll) — the cargo
-    /// formula of <c>BarnAskTests.TheCattleCargoIsSaltedAsItAlwaysWas</c>, every visit.
+    /// formula of <c>SheepOrderTests.TheCattleCargoIsSaltedAsItAlwaysWas</c>, every visit.
     /// </summary>
     [Fact]
     public void CattleRideEveryBoatFromTheHills()

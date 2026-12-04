@@ -77,8 +77,8 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ An empty barn's sentence (W10, `warm-clothing.md §5.1`–§5.2): what it waits on, in the order the player meets it —
-    /// the pick, the post, the fence, the ask, the boat that carries the kind.
+    /// ⭐ An empty barn's sentence (W10, `warm-clothing.md §5.1`; D1046, §11.1 5): what it waits on, in the order the player
+    /// meets it — the pick, the post, the post's order, the boat that may carry the kind. It is the card's pointer to the post.
     /// </summary>
     private string SayTheEmptyBarn(Workplace barn, string plural, int tiles, int room)
     {
@@ -86,22 +86,12 @@ public sealed partial class SimWorld
         if (barn.HerdKind is null)
         {
             string kinds = string.Join(" or ", Config.Animals.Select(a => a.Plural));
-            return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}) and it asks the boats for them.";
+            return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}), and order them at the trading post.";
         }
 
         if (!APostStands)
         {
             return $"No {plural} yet — {pasture}; {plural} come by trade, from a trading post on the river.";
-        }
-
-        if (!barn.FenceStands)
-        {
-            return $"No {plural} yet — {pasture}; fence the pasture, and the barn asks the boats for {plural}.";
-        }
-
-        if (barn.NotAskingTheBoats)
-        {
-            return $"No {plural} yet — {pasture}; the barn is not asking the boats for any.";
         }
 
         int kind = barn.HerdKind.Value;
@@ -114,18 +104,19 @@ public sealed partial class SimWorld
             }
         }
 
-        return from.Count == 0
-            ? $"No {plural} yet — {pasture}; no neighbour the boats come from keeps {plural}."
-            : $"No {plural} yet — {pasture}; the next boat from {string.Join(" or ", from)} with {plural} brings them, as far as "
-              + "what is for sale at the post pays.";
+        return from.Count == 0 ? $"No {plural} yet — {pasture}; no neighbour the boats come from keeps {plural}."
+            : TradeBuyHeadOf(kind) is int order
+            ? $"No {plural} yet — {pasture}; the post's order asks for up to {order}, and the next boat from "
+              + $"{string.Join(" or ", from)} with {plural} brings them, as far as what is for sale at the post pays."
+            : $"No {plural} yet — {pasture}; {plural} come by boat, now and then — set an order for them at the trading post.";
     }
 
-    /// <summary>Whether any barn is asking the boats for beasts (W10) — the post's sentence counts it as buying.</summary>
-    private bool AnyBarnAsks()
+    /// <summary>Whether the post orders beasts of any kind (D595; D1046 per kind) — the post's sentence counts it as buying.</summary>
+    private bool AnyHeadOrdered()
     {
-        for (int i = 0; i < Workplaces.Count; i++)
+        for (int kind = 0; kind < Config.Animals.Count; kind++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman } barn && AsksTheBoats(barn))
+            if (TradeBuyHeadOf(kind) is not null)
             {
                 return true;
             }
@@ -366,7 +357,7 @@ public sealed partial class SimWorld
     public string SayWhatThePostWillDo()
     {
         bool selling = TradeKeep.AnySet;
-        bool buying = TradeBuy.AnySet || TradeBuyHead is not null || AnyBarnAsks();
+        bool buying = TradeBuy.AnySet || AnyHeadOrdered();
         return (selling, buying) switch
         {
             (true, false) => "Nothing will be sold — a boat pays in goods, not coin. Set what to buy, and the boat takes "

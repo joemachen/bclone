@@ -566,12 +566,6 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)herdKind);
             }
 
-            // The barn's ask switched off (W10) — on is the default, so only off mixes a byte.
-            if (workplace.NotAskingTheBoats)
-            {
-                hash = MixByte(hash, 0xA3);
-            }
-
             // The flock shorn this year (W10) — sparse under its own tag.
             if (workplace.ShornThisYear != 0)
             {
@@ -1330,6 +1324,17 @@ public static class StateHash
         {
             hash = MixByte(hash, 0x79);
             hash = MixUInt32(hash, (uint)head);
+        }
+
+        // The post's orders for the kinds after cattle (D1046) — sparse, each under the same tag with its kind after the head.
+        for (int kind = 1; kind < world.Config.Animals.Count; kind++)
+        {
+            if (world.TradeBuyHeadOf(kind) is int kindHead)
+            {
+                hash = MixByte(hash, 0x79);
+                hash = MixUInt32(hash, (uint)kindHead);
+                hash = MixUInt32(hash, (uint)kind);
+            }
         }
 
         // When the region woke (D594) — sparse: a village that never built a post mixes nothing.

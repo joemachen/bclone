@@ -10,13 +10,13 @@ using Xunit;
 namespace Kith.Sim.Tests;
 
 /// <summary>
-/// ⭐ W10 step 2 (`specs/warm-clothing.md §5.2`, §7): <b>the boats per kind, and the barn asks for its own</b>. The hills keep
-/// sheep beside their cattle; a barn with its kind picked, its fence up and room on its pasture asks the boats — on by
-/// default, switched off on its card — and each boat brings up to that room in that kind, as far as what is for sale at
-/// the post pays. The post's order for cattle stays as it was, a cap across the cattle herds (<c>TradeBoatTests</c>).
-/// D1037 found why it matters: every one of Joe's hall villages has a fenced, empty barn, because the order was on the post.
+/// ⭐ Sheep are bought <b>by hand at the post</b> (Joe, D1046: <i>"There should be a probability that they are available for
+/// purchase from a trade boat"</i>; `specs/warm-clothing.md §11.1` 3–4). The post's order for beasts is one per kind —
+/// <i>buy up to N sheep</i> fills the barns picked for sheep, up to their pastures' room, as far as what is for sale at the
+/// post pays. No order, no sheep: the barn's own ask (W10's call 2, D1040) is gone. Was <c>BarnAskTests</c> (D1040–D1044).
+/// The chance a boat carries any is <c>SheepByChanceTests</c>'.
 /// </summary>
-public sealed class BarnAskTests
+public sealed class SheepOrderTests
 {
     private const int Sheep = 1;
 
@@ -33,19 +33,18 @@ public sealed class BarnAskTests
         return (loop, loop.World.PostStoreOf(post)!, log);
     }
 
-    /// <summary>A barn of <paramref name="kind"/> on <paramref name="tiles"/> of pasture, its fence posed standing (FenceTests own the fence).</summary>
-    private static Workplace AFencedBarn(SimWorld world, int tiles, int? kind)
+    /// <summary>A barn of <paramref name="kind"/> on <paramref name="tiles"/> of pasture.</summary>
+    private static Workplace ABarn(SimWorld world, int tiles, int? kind)
     {
         Workplace barn = HerdTests.RaiseABarn(world);
         HerdTests.GivePasture(world, barn, tiles);
         Assert.True(world.SetHerdKind(barn, kind).Allowed);
-        barn.FenceStands = true;
         return barn;
     }
 
     /// <summary>
     /// A boat docks next — on the first visit from here whose roll carries sheep (D1046: half the boats do), so these tests
-    /// keep reading the ask, not the chance (<c>SheepByChanceTests</c> owns the chance).
+    /// read the order, not the chance.
     /// </summary>
     private static void ABoatDocksNext(SimWorld world, int neighbour = 0)
     {
@@ -102,20 +101,21 @@ public sealed class BarnAskTests
     }
 
     // ---------------------------------------------------------------
-    //  The ask
+    //  The order
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ A fenced sheep barn asks with nobody touching the post's order, and the boat from the hills leaves sheep up to its
-    /// pasture's room or what it carries — paid from the firewood for sale — and says so.
+    /// ⭐ An order for sheep at the post fills a sheep barn: the boat leaves sheep up to the order, the pasture's room or what
+    /// it carries — paid from the firewood for sale — and says so.
     /// </summary>
     [Fact]
-    public void AFencedSheepBarnIsFilledByTheBoatWithNoOrderAtThePost()
+    public void ASheepOrderFillsTheSheepBarn()
     {
         (SimLoop loop, StoreBuilding post, InMemoryLogSink log) = APostAwake();
         SimWorld world = loop.World;
-        Workplace barn = AFencedBarn(world, 40, Sheep);
-        Assert.True(world.AsksTheBoats(barn));
+        Workplace barn = ABarn(world, 40, Sheep);
+        Assert.True(world.SetTradeBuyHead(20, Sheep).Allowed);
+        Assert.Equal(20, world.TradeBuyHeadOf(Sheep));
         Assert.Null(world.TradeBuyHead);
         FirewoodForSale(world, post, 800);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
@@ -131,21 +131,40 @@ public sealed class BarnAskTests
         Assert.Equal(landed, barn.HerdHead);
         Assert.Equal(40 - landed, world.NeighbourStocks[0].HeadOf(Sheep));
         Assert.Contains(log.Entries, e => e.Message.Contains($"{landed} sheep", StringComparison.Ordinal));
-        Assert.Equal(landed < 20, world.AsksTheBoats(barn));
+    }
+
+    /// <summary>The order is a cap across the sheep herds: with 2 kept and an order for 5, the boat leaves 3.</summary>
+    [Fact]
+    public void TheOrderIsACapAcrossTheFlocks()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = ABarn(world, 40, Sheep);
+        barn.HerdHead = 2;
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
+        FirewoodForSale(world, post, 800);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+
+        loop.StepOnce();
+
+        Assert.Equal(5, barn.HerdHead);
     }
 
     /// <summary>
-    /// ⭐ The boat says why the barn got none (D1044): Joe's Hollowmere asked for 38 sheep and its log said <i>"nobody had asked
-    /// for anything it carried"</i>. Nothing for sale: the ask and where the pay comes from; too little: that it would not pay.
+    /// ⭐ The boat says why the barn got none (D1044, re-pointed at the post by D1046): Joe's Hollowmere asked for 38 sheep and
+    /// its log said <i>"nobody had asked for anything it carried"</i>. Nothing for sale: the order and where the pay comes
+    /// from; too little: that it would not pay.
     /// </summary>
     [Theory]
-    [InlineData(0, "the barns asked for sheep, but the post held nothing")]
-    [InlineData(3, "the barns asked for sheep, but what was left at the post to sell would not pay for one")]
+    [InlineData(0, "the post's order asked for sheep, but the post held nothing")]
+    [InlineData(3, "the post's order asked for sheep, but what was left at the post to sell would not pay for one")]
     public void ABoatThatBringsNoSheepSaysWhyTheBarnGotNone(int firewood, string said)
     {
         (SimLoop loop, StoreBuilding post, InMemoryLogSink log) = APostAwake();
         SimWorld world = loop.World;
-        Workplace barn = AFencedBarn(world, 40, Sheep);
+        Workplace barn = ABarn(world, 40, Sheep);
+        Assert.True(world.SetTradeBuyHead(20, Sheep).Allowed);
         if (firewood > 0)
         {
             FirewoodForSale(world, post, firewood);
@@ -163,30 +182,24 @@ public sealed class BarnAskTests
     }
 
     /// <summary>
-    /// ⭐ Nothing unasked (calls 2 and 3): a barn never picked, one whose fence is not up, and one switched off get no beast; a
-    /// cattle barn asking gets no sheep; the boat's flock is untouched.
+    /// ⭐ Nothing unordered (D1046): a fenced sheep pasture with no order gets no sheep, and an order for cattle buys none;
+    /// the boat's flock is untouched.
     /// </summary>
     [Theory]
-    [InlineData("unpicked")]
-    [InlineData("unfenced")]
-    [InlineData("off")]
-    [InlineData("cattle")]
-    public void ABarnThatDoesNotAskForSheepGetsNone(string why)
+    [InlineData("no order")]
+    [InlineData("a cattle order")]
+    public void NoSheepWithoutASheepOrder(string why)
     {
         (SimLoop loop, StoreBuilding post, _) = APostAwake();
         SimWorld world = loop.World;
-        Workplace barn = AFencedBarn(world, 40, why switch { "unpicked" => null, "cattle" => 0, _ => Sheep });
-        if (why == "unfenced")
+        Workplace barn = ABarn(world, 40, Sheep);
+        barn.FenceStands = true;
+        Workplace cattle = ABarn(world, 40, 0);
+        if (why == "a cattle order")
         {
-            barn.FenceStands = false;
+            Assert.True(world.SetTradeBuyHead(20).Allowed);
         }
 
-        if (why == "off")
-        {
-            Assert.True(world.SetAskTheBoats(barn, false).Allowed);
-        }
-
-        Assert.Equal(why == "cattle", world.AsksTheBoats(barn));
         FirewoodForSale(world, post, 800);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
         world.NeighbourStocks[0].Animals = 0;                 // no cattle aboard either
@@ -195,23 +208,23 @@ public sealed class BarnAskTests
         loop.StepOnce();
 
         Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, cattle.HerdHead);
         Assert.Equal(40, world.NeighbourStocks[0].HeadOf(Sheep));
     }
 
     /// <summary>
-    /// Sheep land only in sheep barns, and every sheep bought lands: a cattle barn asking beside them (first in id order, with
-    /// room) takes none, and its room is never counted as room for sheep.
+    /// Sheep land only in sheep barns, and every sheep bought lands: a cattle barn with room beside them (first in id order)
+    /// takes none, and its room is never counted as room for sheep.
     /// </summary>
     [Fact]
     public void SheepLandOnlyInSheepBarnsAndNoneAreLost()
     {
         (SimLoop loop, StoreBuilding post, _) = APostAwake();
         SimWorld world = loop.World;
-        Workplace cattle = AFencedBarn(world, 40, 0);
-        Workplace sheep = AFencedBarn(world, 10, Sheep);
+        Workplace cattle = ABarn(world, 40, 0);
+        Workplace sheep = ABarn(world, 10, Sheep);
         Assert.True(cattle.Id < sheep.Id);
-        Assert.True(world.AsksTheBoats(cattle) && world.AsksTheBoats(sheep));
-        Assert.Equal(5, world.RoomAskedFor(Sheep));
+        Assert.True(world.SetTradeBuyHead(30, Sheep).Allowed);
         FirewoodForSale(world, post, 800);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
         world.NeighbourStocks[0].Animals = 0;
@@ -225,21 +238,26 @@ public sealed class BarnAskTests
     }
 
     /// <summary>
-    /// A barn asks only while its pasture has room: a full one asks for nothing, and one over its room (a cull owed) takes
-    /// nothing off another barn's asked room.
+    /// ⛔ The order is refused with no barn picked for sheep — the refusal names the barn's card — and allowed once one is.
+    /// Cattle's refusal is as it always was. Null clears either, always.
     /// </summary>
     [Fact]
-    public void ABarnAsksOnlyWhileItsPastureHasRoom()
+    public void ASheepOrderIsRefusedWithNoSheepBarn()
     {
         SimWorld world = APostAwake().Loop.World;
-        Workplace over = AFencedBarn(world, 10, Sheep);
-        Workplace room = AFencedBarn(world, 10, Sheep);
-        over.HerdHead = world.PastureFor(over) + 2;
-        Assert.False(world.AsksTheBoats(over));
-        Assert.Equal(5, world.RoomAskedFor(Sheep));
-        room.HerdHead = world.PastureFor(room);
-        Assert.False(world.AsksTheBoats(room));
-        Assert.Equal(0, world.RoomAskedFor(Sheep));
+        PlacementVerdict none = world.SetTradeBuyHead(5, Sheep);
+        Assert.False(none.Allowed);
+        Assert.Contains("pick sheep on a barn's card", none.Reason, StringComparison.Ordinal);
+        Assert.Contains("pasture", world.SetTradeBuyHead(5).Reason, StringComparison.Ordinal);
+
+        Workplace cattle = ABarn(world, 40, 0);
+        Assert.True(world.SetTradeBuyHead(5).Allowed);
+        Assert.False(world.SetTradeBuyHead(5, Sheep).Allowed);
+        Assert.True(world.SetHerdKind(cattle, Sheep).Allowed);
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
+        Assert.True(world.SetTradeBuyHead(null, Sheep).Allowed);
+        Assert.Null(world.TradeBuyHeadOf(Sheep));
+        Assert.False(world.SetTradeBuyHead(5, 9).Allowed);
     }
 
     /// <summary>
@@ -251,7 +269,8 @@ public sealed class BarnAskTests
     {
         (SimLoop loop, StoreBuilding post, _) = APostAwake();
         SimWorld world = loop.World;
-        Workplace barn = AFencedBarn(world, 40, Sheep);
+        Workplace barn = ABarn(world, 40, Sheep);
+        Assert.True(world.SetTradeBuyHead(20, Sheep).Allowed);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
         post.Put(Goods.Firewood, 800);                         // at the post, but not for sale
         ABoatDocksNext(world);
@@ -271,7 +290,7 @@ public sealed class BarnAskTests
 
     /// <summary>
     /// ⛔ The cattle a boat carries are salted as they were when beasts first sailed (20, the goods' count then) — so a good
-    /// added since, as W10's wool is, moves no cattle cargo; sheep salt apart from every good.
+    /// added since, as W10's wool is, moves no cattle cargo; sheep salt apart from every good, on the boats their roll gives.
     /// </summary>
     [Fact]
     public void TheCattleCargoIsSaltedAsItAlwaysWas()
@@ -295,26 +314,31 @@ public sealed class BarnAskTests
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// The ask off is a fact, hashed and saved only when off; the hills' flock is hashed and saved; a save from before
-    /// sheep, read where the region is awake, finds the hills keeping their flock at its size.
+    /// The sheep order is a fact, hashed and saved only when set, apart from cattle's; the hills' flock is hashed and saved; a
+    /// save from before sheep finds the river neighbours keeping their flocks at their size; ⭐ a save from W10's barn ask
+    /// (<c>not_asking_the_boats</c>, D1040–D1045) loads, the key read by nobody.
     /// </summary>
     [Fact]
-    public void TheAskAndTheFlocksAreHashedAndSaved()
+    public void TheSheepOrderAndTheFlocksAreHashedAndSaved()
     {
         (SimLoop loop, _, _) = APostAwake();
         SimWorld world = loop.World;
-        Workplace barn = AFencedBarn(world, 40, Sheep);
-        ulong on = StateHash.Compute(world);
-        Assert.True(world.SetAskTheBoats(barn, false).Allowed);
-        ulong off = StateHash.Compute(world);
-        Assert.NotEqual(on, off);
+        ABarn(world, 40, Sheep);
+        ulong none = StateHash.Compute(world);
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
+        ulong ordered = StateHash.Compute(world);
+        Assert.NotEqual(none, ordered);
+        Assert.True(world.SetTradeBuyHead(0, Sheep).Allowed);
+        Assert.NotEqual(ordered, StateHash.Compute(world));   // none and nought are different orders
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 3);
         ulong fewer = StateHash.Compute(world);
-        Assert.NotEqual(off, fewer);
+        Assert.NotEqual(ordered, fewer);
 
         JsonObject document = SaveGame.Capture(loop, "test", "now", "test");
         SimLoop loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), world.Config, null);
-        Assert.True(loaded.World.Workplaces.Single(w => w.Id == barn.Id).NotAskingTheBoats);
+        Assert.Equal(5, loaded.World.TradeBuyHeadOf(Sheep));
+        Assert.Null(loaded.World.TradeBuyHead);
         Assert.Equal(3, loaded.World.NeighbourStocks[0].HeadOf(Sheep));
         Assert.Equal(fewer, StateHash.Compute(loaded.World));
 
@@ -324,13 +348,20 @@ public sealed class BarnAskTests
             Assert.True(n!.AsObject().Remove("herds"));
         }
 
+        foreach (JsonNode? w in old["world"]!["workplaces"]!.AsArray())
+        {
+            w!.AsObject()["not_asking_the_boats"] = true;      // W10's ask, switched off, as a save of D1040–D1045 holds it
+        }
+
+        Assert.True(old["world"]!.AsObject().Remove("trade_buy_heads_after_cattle"));
         SimLoop fromBefore = SaveGame.Load(old, world.Config, null);
         Assert.Equal(8, fromBefore.World.NeighbourStocks[0].HeadOf(Sheep));
         Assert.Equal(8, fromBefore.World.NeighbourStocks[1].HeadOf(Sheep)); // the lowlands' flock since D1046, at its size
         Assert.Equal(0, fromBefore.World.NeighbourStocks[2].HeadOf(Sheep));
+        Assert.Null(fromBefore.World.TradeBuyHeadOf(Sheep));
 
-        Assert.True(world.SetAskTheBoats(barn, true).Allowed);
+        Assert.True(world.SetTradeBuyHead(null, Sheep).Allowed);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 8);
-        Assert.Equal(on, StateHash.Compute(world));
+        Assert.Equal(none, StateHash.Compute(world));
     }
 }

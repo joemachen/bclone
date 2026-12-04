@@ -16045,6 +16045,7 @@ public sealed partial class SimWorld : IObstacles
                 : null,
             ["boats_ever_came"] = BoatsEverCame,
             ["trade_buy_head"] = TradeBuyHead,
+            ["trade_buy_heads_after_cattle"] = TheOrdersAfterCattle(),
             ["neighbours"] = new JsonArray(NeighbourStocks
                 .Select(n => (JsonNode)new JsonObject
                 {
@@ -16350,6 +16351,7 @@ public sealed partial class SimWorld : IObstacles
 
         BoatsEverCame = save.Int("boats_ever_came");
         TradeBuyHead = save.NullableInt("trade_buy_head");
+        ReadTheOrdersAfterCattle(save);
         List<SaveReader> neighbours = save.Objects("neighbours").ToList();
         if (neighbours.Count != NeighbourStocks.Count)
         {

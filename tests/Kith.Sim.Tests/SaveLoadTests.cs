@@ -335,6 +335,8 @@ public sealed class SaveLoadTests : IDisposable
             "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
+            // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
+            "_buyHeadAfterCattle",
             // W4 (D905): the dead before it are gone — `burials_from`, written in every save (`CemeteryTests`).
             "BurialsFromTick", "AFreeCemeteryIsOwed",
             // W6 piece 2: the village's first illness — herbalism learned (`FeverTests.TheFeverFieldsAreSaved`).
@@ -441,7 +443,7 @@ public sealed class SaveLoadTests : IDisposable
             "GatheringRadius", "Mode", "ForgeGood", "MakeGood", "Grows", "WorkerIds", "Construction", "Store", "FieldSixteenthsSown",
             "FieldHandsAtAutumn", "FieldTilesLearned", "FieldWalkWhenLearned", "FieldClearedAtTick",
             "FieldProbedThisYear", "FieldProbeFailed", "StaffingOverride", "QueueRank", "RaisedAtTick", "RepairedAtTick", "Closed",
-            "HerdHead", "HerdGrowth", "HayPutOut", "HayCutThisYear", "HerdKind", "NotAskingTheBoats", "ShornThisYear", "FencedTiles", "FenceGate", "FenceStands", "HandcartUses",
+            "HerdHead", "HerdGrowth", "HayPutOut", "HayCutThisYear", "HerdKind", "ShornThisYear", "FencedTiles", "FenceGate", "FenceStands", "HandcartUses",
             "EveningsThisSeason",
 
             // The building a workplace stands in when it is not its trade's own — a marketer's stall (W14, D854): `raised_as`,

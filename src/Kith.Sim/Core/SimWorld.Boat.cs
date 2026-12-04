@@ -1,3 +1,5 @@
+using System.Text.Json.Nodes;
+using Kith.Sim.Persistence;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -33,6 +35,68 @@ public sealed partial class SimWorld
     /// null with no order. Hashed sparsely, saved.
     /// </summary>
     public int? TradeBuyHead { get; internal set; }
+
+    /// <summary>
+    /// ⭐ The post's orders for the kinds after cattle (Joe, D1046: sheep are bought <b>by hand at the post</b>,
+    /// `warm-clothing.md §11.1` 3), by animal id — index 0 unused, cattle's being <see cref="TradeBuyHead"/>, whose save key
+    /// and hash stay as they were. Null for none. Saved as <c>trade_buy_head_&lt;id&gt;</c>, hashed only when set.
+    /// </summary>
+    private int?[] _buyHeadAfterCattle = Array.Empty<int?>();
+
+    /// <summary>The post's order for <paramref name="kind"/>, <i>buy up to M head</i> — null with none (D1046).</summary>
+    public int? TradeBuyHeadOf(int kind) =>
+        kind == 0 ? TradeBuyHead : kind > 0 && kind < _buyHeadAfterCattle.Length ? _buyHeadAfterCattle[kind] : null;
+
+    /// <summary>Puts an order in place, cattle's where it always was — set only through a player input or a load.</summary>
+    private void PutTheOrder(int kind, int? head)
+    {
+        if (kind == 0)
+        {
+            TradeBuyHead = head;
+            return;
+        }
+
+        if (_buyHeadAfterCattle.Length < Config.Animals.Count)
+        {
+            Array.Resize(ref _buyHeadAfterCattle, Config.Animals.Count);
+        }
+
+        _buyHeadAfterCattle[kind] = head;
+    }
+
+    /// <summary>The orders after cattle as <c>[kind, head]</c> pairs for the save — null with none, so a save reads as before D1046.</summary>
+    private JsonArray? TheOrdersAfterCattle()
+    {
+        JsonArray? pairs = null;
+        for (int kind = 1; kind < _buyHeadAfterCattle.Length; kind++)
+        {
+            if (_buyHeadAfterCattle[kind] is int head)
+            {
+                (pairs ??= new JsonArray()).Add(new JsonArray(kind, head));
+            }
+        }
+
+        return pairs;
+    }
+
+    /// <summary>Reads the orders after cattle back (D1046) — none in a save from before; ⛔ a kind the run has not is refused.</summary>
+    private void ReadTheOrdersAfterCattle(SaveReader save)
+    {
+        if (!save.HasValue("trade_buy_heads_after_cattle"))
+        {
+            return;
+        }
+
+        foreach ((int kind, int head) in save.Pairs("trade_buy_heads_after_cattle"))
+        {
+            if (kind <= 0 || kind >= Config.Animals.Count)
+            {
+                throw new SaveFormatException($"{save.Path}.trade_buy_heads_after_cattle: an order for animal {kind}, which this run does not have after cattle.");
+            }
+
+            PutTheOrder(kind, head);
+        }
+    }
 
     /// <summary>Ticks a boat sails on the map each way — in from its edge, and out past the post.</summary>
     public ulong BoatSailTicks => (ulong)(Config.TradeBoatSailDays * Config.TicksPerDay);
@@ -90,11 +154,17 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// Set the post's order for animals (a player input). ⛔ Refused while the village has no pasture to put a beast on —
-    /// and the refusal says so (`trade.md §4.6`). Null clears it, always.
+    /// Set the post's order for animals of <paramref name="kind"/> (a player input; cattle by default). ⛔ Refused while no
+    /// barn of that kind has a pasture to put a beast on — and the refusal says so (`trade.md §4.6`; D1046 names the barn's
+    /// card for a kind after cattle, which a barn must be picked for). Null clears it, always.
     /// </summary>
-    public PlacementVerdict SetTradeBuyHead(int? head)
+    public PlacementVerdict SetTradeBuyHead(int? head, int kind = 0)
     {
+        if (kind < 0 || kind >= Config.Animals.Count)
+        {
+            return PlacementVerdict.No("No such beast is kept anywhere.");
+        }
+
         if (head is int wanted)
         {
             if (wanted < 0)
@@ -102,14 +172,16 @@ public sealed partial class SimWorld
                 return PlacementVerdict.No("A number of beasts cannot be less than none.");
             }
 
-            if (PastureHeadRoom() + HeadKept() == 0)
+            if (PastureHeadRoom(kind) + HeadKept(kind) == 0)
             {
-                return PlacementVerdict.No(
-                    "There is nowhere to put a beast — paint a pasture round a barn first, and a boat can bring cattle.");
+                string plural = Config.Animals[kind].Plural;
+                return PlacementVerdict.No(kind == 0
+                    ? "There is nowhere to put a beast — paint a pasture round a barn first, and a boat can bring cattle."
+                    : $"No barn keeps {plural} — pick {plural} on a barn's card, with its pasture painted, and a boat can bring them.");
             }
         }
 
-        TradeBuyHead = head;
+        PutTheOrder(kind, head);
         return PlacementVerdict.Fine;
     }
 
@@ -322,20 +394,18 @@ public sealed partial class SimWorld
             }
         }
 
-        // ⭐ Beasts, kind by kind (W10): cattle by the post's order where one is set — a cap across the cattle herds, as
-        // before — and every kind by the barns that ask (`warm-clothing.md §5.2`), each up to its pasture's room; all of it as
-        // far as what is left of the credit pays, and never a beast the boat does not carry.
+        // ⭐ Beasts, kind by kind, by the post's order for each (D595; Joe, D1046: bought by hand at the post) — a cap across
+        // the herds of that kind, up to their pastures' room, as far as what is left of the credit pays, and never a beast the
+        // boat does not carry. No order, no beast.
         var beasts = new int[cargoHead.Length];
-        var byTheOrder = new bool[cargoHead.Length];
         for (int kind = 0; kind < beasts.Length; kind++)
         {
-            if (AskOfAnimals(n, kind) is not int beastAsk || beastAsk <= 0)
+            if (TradeBuyHeadOf(kind) is not int order || AskOfAnimals(n, kind) is not int beastAsk || beastAsk <= 0)
             {
                 continue;
             }
 
-            byTheOrder[kind] = kind == 0 && TradeBuyHead is not null;
-            int wanted = byTheOrder[kind] ? Math.Min(TradeBuyHead!.Value - HeadKept(), PastureHeadRoom()) : RoomAskedFor(kind);
+            int wanted = Math.Min(order - HeadKept(kind), PastureHeadRoom(kind));
             int bought = Math.Min(wanted, cargoHead[kind]);
             bought = (int)Math.Min(bought, (credit - cost) / beastAsk);
             beasts[kind] = Math.Max(0, bought);
@@ -344,12 +414,14 @@ public sealed partial class SimWorld
 
         if (cost == 0)
         {
-            // ⭐ A barn's ask is named when the boat carried its kind and the post could not pay (W10, D1044): the line said
-            // "nobody had asked for anything it carried" while Joe's barn had asked for 38 sheep — the ask was there, the pay not.
+            // ⭐ The post's order is named when the boat carried its kind and the post could not pay (W10, D1044; D1046 moved the
+            // ask from the barns to the post): the line said "nobody had asked for anything it carried" while Joe's barn had asked
+            // for 38 sheep — the ask was there, the pay not.
             string? asked = null;
             for (int kind = 0; kind < cargoHead.Length && asked is null; kind++)
             {
-                if (cargoHead[kind] > 0 && RoomAskedFor(kind) > 0 && AskOfAnimals(n, kind) is > 0)
+                if (cargoHead[kind] > 0 && TradeBuyHeadOf(kind) is int order && Math.Min(order - HeadKept(kind), PastureHeadRoom(kind)) > 0
+                    && AskOfAnimals(n, kind) is > 0)
                 {
                     asked = Config.Animals[kind].Plural;
                 }
@@ -357,8 +429,8 @@ public sealed partial class SimWorld
 
             string why = asked is not null
                 ? (credit == 0
-                    ? $"the barns asked for {asked}, but the post held nothing {name} wants, and a boat is paid only from what is left there to sell"
-                    : $"the barns asked for {asked}, but what was left at the post to sell would not pay for one")
+                    ? $"the post's order asked for {asked}, but the post held nothing {name} wants, and a boat is paid only from what is left there to sell"
+                    : $"the post's order asked for {asked}, but what was left at the post to sell would not pay for one")
                 : credit == 0
                 ? $"the post held nothing {name} wants"
                 : "nobody had asked for anything it carried";
@@ -402,7 +474,7 @@ public sealed partial class SimWorld
         for (int kind = 0; kind < beasts.Length; kind++)
         {
             stock.SetHeadOf(kind, stock.HeadOf(kind) - beasts[kind]);
-            LandTheBeasts(kind, beasts[kind], askingOnly: !byTheOrder[kind]);
+            LandTheBeasts(kind, beasts[kind]);
         }
 
         Narrate($"The boat from {name} took {Listed(took)} and left {Listed(left, beasts)}. {Clock.SeasonAndYear()}.");
@@ -410,14 +482,13 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// Bought beasts of <paramref name="kind"/> to the herds of that kind with room, barn by barn in id order — never past what
-    /// a pasture holds. By the post's order, every cattle barn; by the barns' own ask, only the barns asking.
+    /// a pasture holds.
     /// </summary>
-    private void LandTheBeasts(int kind, int beasts, bool askingOnly)
+    private void LandTheBeasts(int kind, int beasts)
     {
         for (int i = 0; i < Workplaces.Count && beasts > 0; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && (barn.HerdKind ?? 0) == kind
-                && (!askingOnly || AsksTheBoats(barn)))
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && Keeps(barn, kind))
             {
                 int landed = Math.Min(beasts, Math.Max(0, PastureFor(barn) - barn.HerdHead));
                 barn.HerdHead += landed;
@@ -426,31 +497,16 @@ public sealed partial class SimWorld
         }
     }
 
-    /// <summary>Whether a barn keeps cattle — the only kind the post's order buys (W10: the barn asks for its own).</summary>
-    private static bool KeepsCattle(Workplace barn) => (barn.HerdKind ?? 0) == 0;
+    /// <summary>Whether a barn keeps <paramref name="kind"/> — a barn never picked keeps cattle, as every herd before W10.</summary>
+    private static bool Keeps(Workplace barn, int kind) => (barn.HerdKind ?? 0) == kind;
 
-    /// <summary>The room the barns asking for <paramref name="kind"/> have left on their pastures (W10).</summary>
-    public int RoomAskedFor(int kind)
-    {
-        int room = 0;
-        for (int i = 0; i < Workplaces.Count; i++)
-        {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman } barn && barn.HerdKind == kind && AsksTheBoats(barn))
-            {
-                room += PastureFor(barn) - barn.HerdHead;
-            }
-        }
-
-        return room;
-    }
-
-    /// <summary>Head the village's standing herds hold.</summary>
-    private int HeadKept()
+    /// <summary>Head of <paramref name="kind"/> the village's standing herds hold.</summary>
+    private int HeadKept(int kind)
     {
         int head = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } barn && KeepsCattle(barn))
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } barn && Keeps(barn, kind))
             {
                 head += barn.HerdHead;
             }
@@ -459,13 +515,13 @@ public sealed partial class SimWorld
         return head;
     }
 
-    /// <summary>Head the village's open barns' pastures could still take.</summary>
-    private int PastureHeadRoom()
+    /// <summary>Head of <paramref name="kind"/> the village's open barns' pastures could still take.</summary>
+    private int PastureHeadRoom(int kind)
     {
         int room = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && KeepsCattle(barn))
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && Keeps(barn, kind))
             {
                 room += Math.Max(0, PastureFor(barn) - barn.HerdHead);
             }
