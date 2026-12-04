@@ -43,7 +43,17 @@ public sealed class BarnAskTests
         return barn;
     }
 
-    private static void ABoatDocksNext(SimWorld world, int neighbour = 0) =>
+    /// <summary>
+    /// A boat docks next — on the first visit from here whose roll carries sheep (D1046: half the boats do), so these tests
+    /// keep reading the ask, not the chance (<c>SheepByChanceTests</c> owns the chance).
+    /// </summary>
+    private static void ABoatDocksNext(SimWorld world, int neighbour = 0)
+    {
+        while (NameHash.BoatRoll(world.Seed, world.BoatsEverCame, 3 + Sheep, 99) >= world.Config.Animals[Sheep].BoatChancePercent)
+        {
+            world.BoatsEverCame++;
+        }
+
         world.Boat = new TradeBoat
         {
             NeighbourId = neighbour,
@@ -51,6 +61,7 @@ public sealed class BarnAskTests
             DocksAtTick = world.Tick,
             LeavesAtTick = world.Tick + world.BoatDockTicks,
         };
+    }
 
     private static void FirewoodForSale(SimWorld world, StoreBuilding post, int units)
     {
@@ -62,16 +73,19 @@ public sealed class BarnAskTests
     //  The region
     // ---------------------------------------------------------------
 
-    /// <summary>The hills keep 8 sheep from the season the region wakes (call 9); nobody else keeps any, and only they ask a price.</summary>
+    /// <summary>
+    /// The hills keep 8 sheep from the season the region wakes (call 9), and the lowlands as many since D1046; the grazing
+    /// country keeps none and asks no price.
+    /// </summary>
     [Fact]
     public void TheHillsKeepSheepFromTheDayTheRegionWakes()
     {
         SimWorld world = APostAwake().Loop.World;
         Assert.Equal(8, world.NeighbourStocks[0].HeadOf(Sheep));
-        Assert.Equal(0, world.NeighbourStocks[1].HeadOf(Sheep));
+        Assert.Equal(8, world.NeighbourStocks[1].HeadOf(Sheep));
         Assert.Equal(0, world.NeighbourStocks[2].HeadOf(Sheep));
         Assert.NotNull(world.AskOfAnimals(0, Sheep));
-        Assert.Null(world.AskOfAnimals(1, Sheep));
+        Assert.Null(world.AskOfAnimals(2, Sheep));
         Assert.Contains("sheep", world.SayTheRegionInBrief()[0], StringComparison.Ordinal);
     }
 
@@ -271,7 +285,8 @@ public sealed class BarnAskTests
             world.BoatsEverCame = visit;
             (_, int[] head) = world.CargoOf(world.Boat!);
             Assert.Equal(400 * NameHash.CargoShare(world.Seed, visit, 20, 25, 75) / 100, head[0]);
-            Assert.Equal(400 * NameHash.CargoShare(world.Seed, visit, 1001, 25, 75) / 100, head[Sheep]);
+            bool carries = NameHash.BoatRoll(world.Seed, visit, 3 + Sheep, 99) < world.Config.Animals[Sheep].BoatChancePercent;
+            Assert.Equal(carries ? 400 * NameHash.CargoShare(world.Seed, visit, 1001, 25, 75) / 100 : 0, head[Sheep]);
         }
     }
 
@@ -311,7 +326,8 @@ public sealed class BarnAskTests
 
         SimLoop fromBefore = SaveGame.Load(old, world.Config, null);
         Assert.Equal(8, fromBefore.World.NeighbourStocks[0].HeadOf(Sheep));
-        Assert.Equal(0, fromBefore.World.NeighbourStocks[1].HeadOf(Sheep));
+        Assert.Equal(8, fromBefore.World.NeighbourStocks[1].HeadOf(Sheep)); // the lowlands' flock since D1046, at its size
+        Assert.Equal(0, fromBefore.World.NeighbourStocks[2].HeadOf(Sheep));
 
         Assert.True(world.SetAskTheBoats(barn, true).Allowed);
         world.NeighbourStocks[0].SetHeadOf(Sheep, 8);

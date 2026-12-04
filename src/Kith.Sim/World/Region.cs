@@ -87,6 +87,15 @@ public sealed record AnimalRow
     /// </summary>
     [JsonPropertyName("trade_worth")]
     public int TradeWorth { get; init; } = 300;
+
+    /// <summary>
+    /// The chance, in percent, that a boat from a neighbour keeping this kind carries any (Joe, D1046: <i>"There should be a
+    /// probability that they are available for purchase from a trade boat"</i> — half the boats, `warm-clothing.md §11`).
+    /// Rolled per visit and kind from the seed in <c>SimWorld.CargoOf</c>, never hashed. ⚠️ <b>100 skips the roll</b>, so
+    /// cattle's cargo is exactly what it was before the chance.
+    /// </summary>
+    [JsonPropertyName("boat_chance_percent")]
+    public int BoatChancePercent { get; init; } = 100;
 }
 
 /// <summary>

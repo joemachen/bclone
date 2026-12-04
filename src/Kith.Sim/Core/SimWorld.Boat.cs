@@ -189,6 +189,14 @@ public sealed partial class SimWorld
         var head = new int[Config.Animals.Count];
         for (int kind = 0; kind < head.Length; kind++)
         {
+            // ⭐ A kind rides only on the boats its chance gives it (Joe, D1046) — rolled per visit and kind; 100 skips the
+            // roll, so cattle's cargo is untouched. Attempt 3 + kind keeps clear of the boat's own rolls (0–2).
+            int chance = Config.Animals[kind].BoatChancePercent;
+            if (chance < 100 && NameHash.BoatRoll(Seed, BoatsEverCame, 3 + kind, 99) >= chance)
+            {
+                continue;
+            }
+
             head[kind] = stock.HeadOf(kind) * NameHash.CargoShare(Seed, BoatsEverCame, kind == 0 ? CattleCargoSalt : 1000 + kind, 25, 75) / 100;
         }
 

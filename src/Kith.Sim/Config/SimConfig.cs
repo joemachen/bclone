@@ -2073,6 +2073,9 @@ public sealed record SimConfig
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
             MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
             FleecePerHead = 1, FleeceOnCull = 1,
+
+            // ⭐ Half the boats carry sheep (Joe, D1046, `warm-clothing.md §11`): a find, not a delivery.
+            BoatChancePercent = 50,
         },
     };
 
@@ -2137,6 +2140,10 @@ public sealed record SimConfig
                 // ⭐ Ale (W3, D834 call 6), brewed from their barley — half its starting limit of 50 (D594's size).
                 new MaterialCost(World.Goods.Ale, 25),
             },
+
+            // ⭐ The lowlands keep a flock as the hills do (Joe, D1046: sheep by chance on any trade boat, `warm-clothing.md
+            // §11`), so a boat from either end of the river may carry some. No cattle, wool or wool coats: those stay the hills'.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Logs, 100), new MaterialCost(World.Goods.Stone, 100),
@@ -8016,6 +8023,13 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"animals[{i}] (id {animal.Id}) needs pasture_tiles_per_head, hay_per_head_per_winter_day and "
                     + "head_days_per_birth of at least one, and no negative meat or leather.");
+            }
+
+            // ⛔ A chance is a percent (D1046).
+            if (animal.BoatChancePercent is < 0 or > 100)
+            {
+                throw new SimConfigException(
+                    $"animals[{i}] (id {animal.Id}) has boat_chance_percent {animal.BoatChancePercent}; it must be 0 to 100.");
             }
         }
 
