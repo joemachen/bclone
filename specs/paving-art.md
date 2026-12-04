@@ -1,6 +1,6 @@
 # Spec: Paving's pictures — gravel and cobble (W9, art lane)
 
-> **Status: ✅ BUILT (A391, 2026-12-03) and ⭐ MERGED INTO `main` at Joe's word (A392, *"Merge"*), ⬆️ pushed at his word (A393); as built in §6. 🎨 **The heap and the string redrawn at his two finds (A394, §6.1), on `art`, unmerged — ⏸️ his eyes.** *(Read "…, not pushed" until A393; "BUILT ON `art`, UNMERGED" until A392; "✍️ MOCKED (A335 …), nothing built" until A391.)* ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
+> **Status: ✅ BUILT (A391, 2026-12-03) and ⭐ MERGED INTO `main` at Joe's word (A392, *"Merge"*), ⬆️ pushed at his word (A393); as built in §6. 🎨 **The heap and the string redrawn at his two finds (A394, §6.1) and ⭐ merged into `main` at his word (A395, *"Merge"*), not pushed.** *(Read "…, on `art`, unmerged — ⏸️ his eyes" for A394 until A395.)* *(Read "…, not pushed" until A393; "BUILT ON `art`, UNMERGED" until A392; "✍️ MOCKED (A335 …), nothing built" until A391.)* ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
 > the coordinator, asked what the art lane should mock ahead while the herbalist's poses wait on `slice/w6-fever`). W9's
 > mechanic is **not specced or built** (`systems-complete.md` W9; `DESIGN.md §2.6`): everything here is the look, made ahead,
 > with the seams the systems lane will need set out as **its** calls (§3), not decided. Art lane. Neighbours:
@@ -135,7 +135,7 @@ code is the mock's shader (`shader_patch.py`, `age_patch.py` as tuned) with the 
   the stakes and the heap, summer, winter and far out; and the ageing on a labelled copy, `paving-ageing` (the wear under the
   road set low by hand — `make_aged.py`), in his saves.
 
-### 6.1 The heap and the string redrawn (A394, on `art`, unmerged — ⏸️ his eyes)
+### 6.1 The heap and the string redrawn (A394; ⭐ merged into `main` at his word, A395)
 
 Joe, on `paving-hollowmere` with the gravel half laid (to the systems session, sent on at his *"Yes, send them"*): *"what is that
 circle that has gravel? that doesnt look like a path"* and *"what is the weird zebra pattern that is showing up on the path
