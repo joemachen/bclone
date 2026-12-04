@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`).** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — 🔨 BEING BUILT ON `slice/w10-sheep-at-the-post`.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -130,7 +130,7 @@ break-off line); *cold winters* are contentment's (six or more cold days, `moral
   years, from one of the two river neighbours at random, and only the hills keep sheep). ⚠️ **And only if the post holds goods
   for sale the hills want** (D595: a boat is paid from what is left there to sell) — with the barn's ask alone, none of his
   twelve saves got a sheep in six years (D1044).
-- **⭐ The barn asks, not the post (call 2).** A barn with a kind picked and **its fence standing** asks the boats to fill its
+- ~~**⭐ The barn asks, not the post (call 2).**~~ **⛔ Superseded by §11 (D1046, Joe: sheep are bought by hand at the post).** A barn with a kind picked and **its fence standing** asks the boats to fill its
   pasture: each boat brings up to the pasture's room in that kind, as far as the post's credit (what the village has left there
   to sell) pays. The ask is the card's own row (*Ask the boats for sheep: on / off*), **on by default once the fence stands** —
   a fenced, empty pasture is the player saying what they want. ⚠️ The post's *"buy up to M head"* stays as it is, a cap across
@@ -337,3 +337,63 @@ Year 69, 14 sheep on the pasture, 3 wool coats in store, two grown villagers in 
 | Weaver (profession) | none — the tailor (call 7) |
 | Weaving | none — the tailor's sewing (call 7) |
 | Warm clothing: Phase 6 or later | W10, this spec (D789 call 3) |
+
+## 11. ⭐ Joe's call after the measure — sheep by chance, bought at the post (D1046)
+
+**His words** (typed in the W10 session, 2026-12-04, to *"should setting the barn to sheep alone be enough to bring them?"*):
+*"No. There should be a probability that they are available for purchase from a trade boat"* — and, to the two questions that
+said it back: **by hand at the post** and **half the boats**.
+
+**Why it came up (D1044):** with the barn's ask alone (§5.2, call 2), none of his twelve fenced-barn saves got a sheep in six
+years — the boat is paid only from goods left for sale at the post, his posts held none the hills want, and only the hills'
+boat carried sheep (every four to six years).
+
+### 11.1 The design
+
+1. **A chance on every boat.** An animal row gains **`boat_chance_percent`** (`AnimalRow.BoatChancePercent`): the chance a boat
+   from a neighbour that keeps the kind carries some. **Sheep 50; cattle 100** (every boat from the hills, as today — Joe spoke
+   of sheep only, and cattle's cargo must not move). Rolled per visit and kind, a pure function of the seed
+   (`NameHash.BoatRoll(seed, visit, 3 + kind, 99) < chance`), inside `CargoOf` — derived, never hashed. A boat that rolls
+   no sheep carries none, whatever its neighbour holds.
+2. **Either river neighbour.** The lowlands (downriver) keep a flock as the hills do (`MakesHerds`: sheep 8), so a boat
+   from either end of the river may carry sheep — about every **four to six years** at half the boats (a boat every two or
+   three). No cattle, wool or wool coats for the lowlands: those stay the hills' (call 9 unchanged).
+3. **Bought by hand at the post — the order per kind.** The post's standing order for beasts becomes one per kind: today's
+   `TradeBuyHead` stays cattle's (its save key `trade_buy_head` and its hash unchanged, so Phase Five's posed order still
+   reads); **`TradeBuyHeadOf(kind)` / `SetTradeBuyHead(head, kind)`** for the rest, saved as `trade_buy_head_<id>` and hashed
+   sparsely (only when set). *Buy up to N sheep* fills the barns **picked for sheep**, up to their pastures' room, as far as
+   the post's credit pays (D595 unchanged). ⛔ Refused with no barn picked for sheep that has a pasture — *"No barn keeps
+   sheep — pick sheep on a barn's card, with its pasture painted, and a boat can bring them."*
+4. **The barn's ask goes.** `Workplace.NotAskingTheBoats`, `AsksTheBoats`, `SetAskTheBoats`, `RoomAskedFor` and the card's
+   *Ask the boats* row are taken out; an old save's `not_asking_the_boats` is ignored on load. Cattle come back to the post's
+   order alone, as before W10. ⚠️ **An old save's fenced sheep barn stops buying** until he sets the order — said in the
+   D-entry and to Joe.
+5. **What he sees.**
+   - **The post's window:** a row per kind — *cattle: buy up to N head*, *sheep: buy up to N head* — each a check and a number,
+     today's cattle row's shape. The boat line already says what the boat in view carries (*"It carries … and 5 sheep"*).
+   - **The boat's arrival line** (the passing banner's log line) says when it carries sheep: *"… to the trading post, with
+     sheep aboard."*
+   - **The barn card:** the ask row becomes a pointer while a barn keeps sheep with room and no sheep order is set:
+     *"Sheep come by boat, now and then — set an order at the trading post."*
+   - **The boat's words when it buys none** (D1044's line) name **the post's order**, not the barns: *"the post's order asked
+     for sheep, but …"*.
+6. **What it must not do.** No sheep bought unordered; no cattle cargo moved (cattle at 100 skip the roll); no beast landed in
+   a barn of another kind; nothing per tick (the roll is read where the cargo is).
+
+### 11.2 Tests (each red-checked, reds counted)
+
+- Over many visits from a sheep-keeping neighbour, about half the boats carry sheep (between 35 and 65 of 100), and the same
+  seed gives the same boats; a 0 chance carries none, 100 every one.
+- Cattle's cargo is unchanged by the roll (the Phase Five golden moves only by the lowlands' flock, proven by ablation).
+- A sheep order buys sheep into sheep barns up to their room and the credit; no order buys none even with an empty fenced sheep
+  pasture; a cattle order never lands sheep, a sheep order never cattle.
+- The order is refused with no sheep barn, and the refusal names the barn card.
+- The sheep order saves and loads; an old save carrying `not_asking_the_boats` loads.
+- The boat's no-trade line names the post's order (D1044's theory, re-pointed).
+
+### 11.3 Build order (one step a commit)
+
+1. The chance and the lowlands' flock (`boat_chance_percent`, the roll in `CargoOf`); goldens proven by ablation.
+2. The order per kind; the barn's ask taken out (save, hash, words).
+3. The view: the post's rows, the barn card's pointer, the arrival line; the probe.
+4. Measured again on his saves (an *order* arm in `ZzWoolReal`), the labelled save, the docs.
