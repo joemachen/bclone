@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — 🔨 BEING BUILT ON `slice/w10-sheep-at-the-post`.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, WAITING ON HIS WORD TO MERGE.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -397,4 +397,16 @@ boat carried sheep (every four to six years).
 1. ✅ **Built (D1047).** The chance and the lowlands' flock (`boat_chance_percent`, the roll in `CargoOf`); goldens proven by ablation.
 2. ✅ **Built (D1048).** The order per kind; the barn's ask taken out (save, hash, words).
 3. ✅ **Built (D1049).** The view: the post's rows, the barn card's pointer, the arrival line; the probe.
-4. Measured again on his saves (an *order* arm in `ZzWoolReal`), the labelled save, the docs.
+4. ✅ **Built (D1050).** Measured again on his saves (`ZzWoolReal`'s *click* is now the pick and the order): sheep in **8 of 12**
+   in six years on his act alone (9 of 12 with goods put up for sale), against 0 of 12 on the barn's ask (D1044); no child in
+   wool. The labelled save `w10-sheep-by-boat` (his Hollowmere, a boat from the lowlands with sheep aboard just in view, no
+   order set). ⚠️ **A boat is in view two game-days — about nine seconds at 1× — before it ties up, and the order is read
+   only then** (D595): §11.4.
+
+### 11.4 ⏸️ Joe's call, open — when the order is read (D1050)
+
+A boat comes into view two days before it ties up (`trade_boat_sail_days` 2; a day is 4 ticks, about five seconds at 1×), stays
+ten, and settles the orders **the tick it ties up** (D595). So *"buy when you see sheep aboard"* works only paused, or with the
+order set beforehand (it stands until changed — one setting buys from every boat that carries sheep).
+**(A, recommended)** An order set while a boat is tied up buys from it too, any day of its ten. **(B)** Leave it: the order
+stands, set it ahead.
