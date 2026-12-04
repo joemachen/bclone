@@ -1135,6 +1135,7 @@ public partial class VillageMap
         material.SetShaderParameter("hill_lip_width_share", watercolour.HillLipWidthShare);
         material.SetShaderParameter("ripple_repeat_cells", RippleRepeatCells);
         HandThePathLookOver(material, watercolour);
+        HandTheRoadLookOver(material, watercolour);
         HandTheSnowLookOver(material, watercolour);
 
         // The clock's period: the grid drifts RippleRepeatCells cells in it, and a whole number of lives fit it, so the wrap
@@ -3308,7 +3309,7 @@ public partial class VillageMap
         ShowTrees(true);
         var on = SitesThroughTheCanopy();
         // A free building waiting on its ground comes through as a site does (D726), so it is counted with them.
-        int sites = world.Workplaces.Count(w => w.Construction is not null) + world.BuildingsWaiting.Count;
+        int sites = world.Workplaces.Count(w => w.Construction is not null && !IsAPaintedRoadSite(w)) + world.BuildingsWaiting.Count;
 
         // ⛔ Named from the spec, not read off SiteShapeOf (trap 17): the site's footprint 0.8 of its extent each way, centred
         // on its place, in the clearing's orange (D350) while its trees stand.

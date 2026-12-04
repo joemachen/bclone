@@ -106,10 +106,13 @@ public partial class VillageMap
             : _world!.CanPaintPaving(tile, _road!.Value);
 
     // ---------------------------------------------------------------
-    //  The stand-in picture
+    //  The flat map's roads (the watercolour tick off)
     // ---------------------------------------------------------------
 
-    /// <summary>⚠️ A STAND-IN until the art lane paints the roads (`paving-art.md`): flat stone and pegged string.</summary>
+    /// <summary>
+    /// The flat map's road, with the watercolour tick off: flat stone and pegged string, as W9 first drew it. With the tick on
+    /// the roads are painted into the ground instead (A391, <c>VillageMap.PaintedRoads.cs</c>).
+    /// </summary>
     private static readonly Color GravelStandIn = new(0.66f, 0.61f, 0.52f, 0.92f);
 
     private static readonly Color CobbleStandIn = new(0.52f, 0.53f, 0.56f, 0.95f);
@@ -132,6 +135,13 @@ public partial class VillageMap
     /// </summary>
     private void DrawPaving()
     {
+        // ⭐ With the watercolour on, the roads are painted into the ground with the paths they were laid on (A391).
+        if (PathsArePainted)
+        {
+            HandThePavingOver();
+            return;
+        }
+
         PathWear paths = _world!.Paths;
         if (!ReferenceEquals(paths, _pavingOf) || paths.Generation != _pavingCollectedAt.Laid
             || paths.StakesGeneration != _pavingCollectedAt.Staked)

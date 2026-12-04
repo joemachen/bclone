@@ -181,6 +181,77 @@ uniform vec4 path_trail = vec4(0.55, 0.5, 0.75, 0.75);
 uniform vec3 path_trail_feet = vec3(0.55, 1.45, 0.22);
 // The paths' fade (art piece (a), `path-crossfade.md`): the old network's field blended to the new one's.
 #include "res://shaders/path_fade.gdshaderinc"
+// ⭐ The roads (A391, `specs/paving-art.md`, Joe: "All as recommended", A337): gravel a fine pale grit, cobbles to the edge,
+// a clean join, a stretch being paved staked out with string and pegs and a heap of stone, an unused road ageing. Laid where
+// the path is painted, at the width it wore to. pave_map is a texel a tile (VillageMap.PavingField): R gravel laid, G cobble
+// laid, B staked, A how far the road has aged (the wear faded under the stone) — linear, so a grade's edge is the tile's edge
+// at a half. pave_map_from is what showed before the last change, pave_fade how far toward pave_map (a tile laid fades in).
+uniform bool pave_on = false;
+uniform sampler2D pave_map : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D pave_map_from : hint_default_black, filter_linear, repeat_disable;
+uniform float pave_fade = 1.0;
+// The stones fade to their average between these px a tile, so nothing shimmers far out.
+uniform vec2 pave_detail_px = vec2(16.0, 34.0);
+// x the grit's grain, y a cobble's cell, in tiles.
+uniform vec2 pave_cells = vec2(0.022, 0.072);
+uniform vec3 pave_gravel_srgb = vec3(0.765, 0.735, 0.665);
+uniform vec3 pave_cobble_srgb = vec3(0.60, 0.585, 0.56);
+uniform vec3 pave_cobble_warm_srgb = vec3(0.69, 0.62, 0.53);
+uniform vec3 pave_cobble_far_srgb = vec3(0.56, 0.53, 0.49);
+uniform vec3 pave_joint_srgb = vec3(0.36, 0.32, 0.27);
+uniform vec3 pave_string_srgb = vec3(0.95, 0.91, 0.80);
+uniform vec3 pave_peg_srgb = vec3(0.30, 0.21, 0.14);
+uniform vec3 pave_moss_srgb = vec3(0.47, 0.53, 0.31);
+// Winter on cobbles: x how much of the untrodden snow lies in the joints, y how much the stones clear beyond a track.
+uniform vec2 pave_snow = vec2(0.9, 0.55);
+// The heaps of stone at the works (S3: a stretch's site, its delivered stone less what is laid): xy where (the ground's
+// corner coordinates), z the radius in tiles, w 0 cobble stones, 1 gravel.
+uniform vec4 pave_heaps[16];
+uniform int pave_heap_count = 0;
+
+// The nearest and second-nearest of a jittered lattice's points, cells `cell` tiles across.
+void pave_voronoi(vec2 p, float cell, uint salt, out vec2 centre, out ivec2 id, out float d1, out float d2) {
+    vec2 q = p / cell;
+    vec2 base = floor(q);
+    d1 = 1e9;
+    d2 = 1e9;
+    centre = vec2(0.0);
+    id = ivec2(0);
+    for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+            ivec2 c = ivec2(base) + ivec2(i, j);
+            vec2 at = (vec2(c) + 0.15 + 0.7 * vec2(at_rand(c, salt), at_rand(c, salt + 1u))) * cell;
+            float d = length(p - at);
+            if (d < d1) {
+                d2 = d1;
+                d1 = d;
+                centre = at;
+                id = c;
+            } else if (d < d2) {
+                d2 = d;
+            }
+        }
+    }
+}
+
+// A stone's colour: grey, warm or cool by the stone, round in the light from the upper left; the joint between, dark.
+vec3 pave_stone(vec2 p, vec2 centre, ivec2 id, float d1, float d2, float cell, vec3 grey, vec3 warm, float joint_w, float aa,
+        uint salt, out float stone) {
+    float r1 = at_rand(id, salt + 5u);
+    float r2 = at_rand(id, salt + 6u);
+    vec3 base = mix(grey, warm, r1) * (0.86 + 0.24 * r2);
+    float lit = 1.0 + 0.36 * dot((p - centre) / cell, vec2(-0.707, -0.707));
+    stone = smoothstep(joint_w - aa, joint_w + aa, d2 - d1);
+    // a darker crescent toward the joint on the stone's lower right
+    float rim = smoothstep(0.0, joint_w * 3.0, d2 - d1);
+    return mix(pave_joint_srgb, base * lit * mix(0.88, 1.0, rim), stone);
+}
+
+// The road layers at a point of the ground: the last change faded in.
+vec4 pave_at(vec2 corner_at) {
+    vec2 uv = corner_at / ground_map_tiles;
+    return mix(textureLod(pave_map_from, uv, 0.0), textureLod(pave_map, uv, 0.0), pave_fade);
+}
 // ⭐ The snow lying from its snowfalls (A76, `specs/snowfall.md`): snow_amount is now how much has fallen, not the
 // calendar's ramp. A frost first (snow_dust: whole by x, strength y + z where its gentle unevenness is fullest), then drifts
 // whose threshold is read off the land (snow_drift: x a unit of the crest, y the light's tilt, z the year's patch noise,
@@ -699,6 +770,10 @@ void fragment() {
         float path_s = 1.0;
         float path_inside = 0.0;
         float path_packed = 0.0;
+        float pave_cob_here = 0.0;
+        float pave_stone_here = 0.0;
+        float pave_heap_here = 0.0;
+        vec3 ground_before_path = colour;
         if (paths_on) {
             vec3 pf = path_field_faded(corner / ground_map_tiles, tile);
             path_s = mix(path_field_range.x, path_field_range.y, pf.r);
@@ -731,6 +806,121 @@ void fragment() {
                 vec3 trodden = mix(colour, path_halo_srgb, path_trail.x);
                 vec3 trail = mix(trodden, path_worn_srgb * (1.0 + path_mottle.x * (mottle - 0.5)), path_trail.w * flecks);
                 colour = mix(colour, mix(trail, dirt, path_packed), path_inside * mix(1.0, 0.95, path_packed));
+
+                if (pave_on) {
+                    vec4 pv = pave_at(corner);
+                    if (max(max(pv.r, pv.g), pv.b) > 0.004) {
+                        float detail = smoothstep(pave_detail_px.x, pave_detail_px.y, px_per_tile);
+                        // The join (call 3 A, clean): at the tile's edge, wandering a little. Gravel runs on under the cobbles,
+                        // so where the two meet there is no dirt between.
+                        float wander = 0.12 * (at_value_noise(tile / 0.3, 160u) - 0.5);
+                        float g_laid = smoothstep(0.47, 0.53, (pv.r > 0.02 ? pv.r + pv.g : pv.r) + wander);
+
+                        // GRAVEL (call 1 A): a fine pale grit — grains, a darker rim, a little spilled over the edge.
+                        ivec2 gi = ivec2(floor(tile / pave_cells.x));
+                        float gr = at_rand(gi, 170u);
+                        float gr2 = at_rand(gi, 171u);
+                        float grain = gr < 0.2 ? mix(1.0, 0.82, detail)
+                            : gr > 0.86 ? mix(1.0, 1.09, detail) : 1.0 + 0.06 * (gr2 - 0.5) * detail;
+                        vec3 gravel = pave_gravel_srgb * grain * (1.0 + 0.16 * (mottle - 0.5));
+                        gravel *= 1.0 - 0.12 * smoothstep(-0.05, -0.005, path_s);
+                        float spill = path_s > 0.0 && path_s < 0.06 && gr < 0.42 * (1.0 - path_s / 0.06) ? 1.0 : 0.0;
+
+                        // COBBLE (call 2 A): to the edge, the pen down each side. A stone is laid whole, by where its middle is.
+                        vec2 cc; ivec2 cid; float d1; float d2;
+                        pave_voronoi(tile, pave_cells.y, 161u, cc, cid, d1, d2);
+                        float c_laid = step(0.5, pave_at(cc + 0.5 * ground_map_tiles).g);
+                        float stone;
+                        vec3 cobble = pave_stone(tile, cc, cid, d1, d2, pave_cells.y, pave_cobble_srgb, pave_cobble_warm_srgb,
+                            0.0075, aa * 0.5, 163u, stone);
+                        // far out, the stones fade to the cobbles' average, so they never shimmer
+                        cobble = mix(pave_cobble_far_srgb * (1.0 + 0.1 * (mottle - 0.5)), cobble * (1.0 + 0.1 * (mottle - 0.5)), detail);
+                        stone = mix(0.8, stone, detail);
+
+                        // BEING PAVED (call 4 A): the stakes not yet laid — the ground raked level for the stone, a pale string
+                        // down each side just inside the edge, pegs on it. Staked cobbles over laid gravel keep the gravel.
+                        float planned = smoothstep(0.45, 0.55, pv.b) * (1.0 - c_laid);
+                        if (planned > 0.0) {
+                            float e = 0.125;
+                            vec2 grad = vec2(textureLod(path_map, (corner + vec2(e, 0.0)) / ground_map_tiles, 0.0).r
+                                - textureLod(path_map, (corner - vec2(e, 0.0)) / ground_map_tiles, 0.0).r,
+                                textureLod(path_map, (corner + vec2(0.0, e)) / ground_map_tiles, 0.0).r
+                                - textureLod(path_map, (corner - vec2(0.0, e)) / ground_map_tiles, 0.0).r);
+                            vec2 n = length(grad) > 1e-5 ? normalize(grad) : vec2(1.0, 0.0);
+                            float along = dot(tile, vec2(-n.y, n.x));
+                            float line_s = path_s + 0.05;
+                            float string_px = abs(line_s) * px_per_tile;
+                            float dash = step(0.3, fract(along * 4.0));
+                            float cord = (1.0 - smoothstep(0.6, 1.3, string_px)) * dash;
+                            float peg_at = (fract(along * 2.0 + 0.5) - 0.5) * 0.5;
+                            float peg = 1.0 - smoothstep(0.034, 0.046, max(abs(peg_at), abs(line_s)));
+                            colour = mix(colour, mix(path_worn_srgb, path_packed_srgb, 0.5) * (1.0 + 0.08 * (mottle - 0.5)),
+                                0.5 * path_inside * planned * (1.0 - g_laid));
+                            colour = mix(colour, pave_string_srgb, 0.9 * cord * planned * on_land);
+                            colour = mix(colour, pave_peg_srgb, 0.95 * peg * planned * on_land);
+                        }
+
+                        // AN UNUSED ROAD AGES (call 6 A): grass in the joints, then moss on some stones and the grit greening
+                        // in patches, the edges softened — at its oldest still plainly a road, half in the turf.
+                        float a = pv.a;
+                        if (a > 0.004) {
+                            vec3 green = ground_before_path * (1.0 + 0.08 * (mottle - 0.5));
+                            float creep = smoothstep(-0.035 * a - 0.01, 0.0, path_s + 0.04 * a * (at_value_noise(tile / 0.25, 190u) - 0.5));
+                            float lost = step(at_rand(cid, 191u), 0.16 * a * a);
+                            vec3 aged = mix(cobble, mix(green, pave_moss_srgb, 0.3), (1.0 - stone) * 0.8 * smoothstep(0.0, 1.0, a));
+                            aged = mix(aged, mix(aged, pave_moss_srgb, 0.4), step(at_rand(cid, 192u), 0.4 * a) * stone);
+                            cobble = mix(aged, green, max(lost, creep * 0.7 * a));
+                            float patchy = smoothstep(0.78 - 0.4 * a, 0.98 - 0.35 * a,
+                                at_value_noise(tile / 0.3, 193u) * 0.7 + at_value_noise(tile / 0.09, 194u) * 0.3);
+                            gravel = mix(gravel, mix(green, pave_moss_srgb, 0.2),
+                                clamp(max(patchy, creep * 0.7) * (0.2 + 0.55 * a), 0.0, 1.0) * smoothstep(0.0, 0.15, a));
+                        }
+                        colour = mix(colour, gravel, (g_laid * path_inside + spill * g_laid * 0.85 * detail) * (1.0 - c_laid * path_inside));
+                        colour = mix(colour, cobble, c_laid * path_inside);
+                        pave_cob_here = c_laid * path_inside;
+                        pave_stone_here = stone;
+                        path_packed = max(path_packed, max(g_laid, c_laid));
+                    }
+                }
+            }
+        }
+
+        // ⭐ The heaps of stone at the paving's works (A391, call 4 A): cobble stones heaped, or a cone of grit; its shadow.
+        if (paths_on && pave_on) {
+            for (int h = 0; h < pave_heap_count; h++) {
+                vec4 heap = pave_heaps[h];
+                float hd = length(corner - heap.xy) / heap.z;
+                if (hd >= 2.2) {
+                    continue;
+                }
+
+                float haa = 0.6 / max(px_per_tile, 1e-3);
+                float sd = length(corner - heap.xy - vec2(0.05, 0.06)) / heap.z;
+                colour *= 1.0 - 0.22 * (1.0 - smoothstep(0.85, 1.05, sd)) * step(1.0, hd + 0.02);
+                if (heap.w < 0.5) {
+                    vec2 hc; ivec2 hid; float h1; float h2;
+                    pave_voronoi(corner, 0.06, 180u, hc, hid, h1, h2);
+                    float hcd = length(hc - heap.xy) / heap.z;
+                    float in_heap = step(hcd, 0.9 + 0.2 * at_rand(hid, 181u));
+                    float stray = step(hcd, 1.9) * step(at_rand(hid, 182u), 0.2 * (1.9 - hcd)) * step(0.9, hcd);
+                    float hs;
+                    vec3 hst = pave_stone(corner, hc, hid, h1, h2, 0.06, pave_cobble_srgb, pave_cobble_warm_srgb, 0.006, haa * 0.5, 183u, hs);
+                    float mound = 1.0 + 0.3 * dot((corner - heap.xy) / heap.z, vec2(-0.707, -0.707)) * in_heap;
+                    float show = max(in_heap, stray * smoothstep(0.003, 0.012, h2 - h1));
+                    colour = mix(colour, hst * mound, show * (in_heap > 0.5 ? 1.0 : hs));
+                    pave_heap_here = max(pave_heap_here, in_heap);
+                } else {
+                    ivec2 gi2 = ivec2(floor(corner / pave_cells.x));
+                    float g = at_rand(gi2, 184u);
+                    // a low cone of grit, its edge ragged where it slumped, darker at its foot
+                    float ragged = 0.32 * (at_value_noise(corner / 0.07, 185u) - 0.5) + 0.12 * (at_value_noise(corner / 0.025, 186u) - 0.5);
+                    float edge = 1.0 - smoothstep(0.8, 0.98, hd - ragged);
+                    vec3 gh = pave_gravel_srgb * 0.94 * (g < 0.24 ? 0.78 : g > 0.84 ? 1.1 : 1.0)
+                        * (1.0 + 0.2 * dot((corner - heap.xy) / heap.z, vec2(-0.707, -0.707)))
+                        * mix(0.86, 1.0, smoothstep(0.95, 0.55, hd));
+                    colour = mix(colour, gh, edge);
+                    pave_heap_here = max(pave_heap_here, edge);
+                }
             }
         }
 
@@ -792,7 +982,13 @@ void fragment() {
                 smoothstep(-snow_land.z, snow_land.z, edge_at), snow_land.w);
             float cover = max(frost, drift) * terrain_snow_off_water(kinds.a);
             // Trodden (A72): the snow lies thinner on a track, so the network still reads in winter.
+            float cover_untrodden = cover;
             cover *= 1.0 - path_snow_clear * path_inside;
+            // ⭐ Cobbles in winter (A391, call 2): snow in the joints, the stones showing.
+            cover = mix(cover, cover_untrodden * pave_snow.x, pave_cob_here * (1.0 - pave_stone_here));
+            cover *= 1.0 - pave_snow.y * pave_cob_here * pave_stone_here;
+            // A heap of stone at the works shows through, the snow only dusting it.
+            cover *= 1.0 - 0.6 * pave_heap_here;
             // The pool just outside the drift's painted edge (A77), on the ground's side; none where the field is too flat to
             // have an edge.
             if (snow_relief.z > 0.0 && above_px > 1e-4) {
