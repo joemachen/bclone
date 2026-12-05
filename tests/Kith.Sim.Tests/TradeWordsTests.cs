@@ -18,8 +18,9 @@ public sealed class TradeWordsTests
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ The barn says what it lacks, in order: no pasture, then no beasts (and where they come from), then the herd with
-    /// its hay counted in winter days and why it is short.
+    /// ⭐ The barn says what it lacks, in order: no pasture, then no beasts — what it keeps (W10's pick), where they come
+    /// from, the fence, the ask, the boat that carries them — then the herd with its hay counted in winter days and why it
+    /// is short.
     /// </summary>
     [Fact]
     public void TheBarnSaysWhatItLacksAndWhy()
@@ -30,10 +31,21 @@ public sealed class TradeWordsTests
 
         HerdTests.GivePasture(world, barn, 40);
         Assert.Equal(
+            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle or sheep), and order them at the trading post.",
+            world.SayTheHerd(barn));
+        Assert.True(world.SetHerdKind(barn, 0).Allowed);
+        Assert.Equal(
             "No cattle yet — 40 tiles of pasture for 8; cattle come by trade, from a trading post on the river.",
             world.SayTheHerd(barn));
         TradeTests.RaiseAPost(world);
-        Assert.Contains("set the trading post to buy some", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.Contains("cattle come by boat, now and then — set an order for them at the trading post", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetTradeBuyHead(6).Allowed);       // D1046: the barn points at the post's order, which buys
+        Assert.Contains($"the post's order asks for up to 6, and the next boat from {world.NeighbourName(0)} with cattle brings them", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetTradeBuyHead(null).Allowed);
+        Assert.True(world.SetHerdKind(barn, 1).Allowed);
+        Assert.StartsWith("No sheep yet — 40 tiles of pasture for 20;", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.Contains("sheep come by boat, now and then — set an order for them at the trading post", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetHerdKind(barn, 0).Allowed);
 
         barn.HerdHead = 4;
         world.BarnStoreOf(barn)!.Store.Receive(Goods.Hay, 240);
@@ -73,10 +85,12 @@ public sealed class TradeWordsTests
     {
         SimWorld world = AVillage().World;
         Assert.True(SimWorld.KeepsWorkGround(JobKind.Herdsman));
+        Workplace barn = HerdTests.RaiseABarn(world);
+        AnimalRow cattle = world.AnimalOf(barn)!;
         Assert.Equal(
-            VillageEconomy.HeadOneHerdsmanKeeps(world.Config) * world.Config.Animals[0].PastureTilesPerHead,
-            world.TilesOneWorkerKeeps(JobKind.Herdsman));
-        Assert.Equal(40, world.TilesOneWorkerKeeps(JobKind.Herdsman));
+            VillageEconomy.HeadOneHerdsmanKeeps(world.Config, cattle) * cattle.PastureTilesPerHead,
+            world.TilesOneWorkerKeeps(barn));
+        Assert.Equal(40, world.TilesOneWorkerKeeps(barn));
     }
 
     /// <summary>

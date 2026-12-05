@@ -21,11 +21,57 @@ namespace Kith.Sim.Core;
 /// </remarks>
 public sealed partial class SimWorld
 {
-    /// <summary>How many head a barn's pasture holds: its painted tiles over the tiles a head grazes.</summary>
+    /// <summary>
+    /// ⭐ The kind of animal a barn keeps (W10, `warm-clothing.md §5.1`): its pick, and cattle for a barn never picked —
+    /// every herd before W10. <b>Every herd number is read off this row</b>, so a third kind (7F) is a row, not a system.
+    /// Null only when the config has no animals at all.
+    /// </summary>
+    public AnimalRow? AnimalOf(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        int id = barn.HerdKind ?? 0;
+        return id >= 0 && id < Config.Animals.Count ? Config.Animals[id] : null;
+    }
+
+    /// <summary>
+    /// Pick the kind a barn keeps (W10, a player input on the barn's card). ⛔ Refused while it holds head of another kind
+    /// — a barn keeps one kind, and a second kind wants a second barn (`warm-clothing.md` call 3). Null unpicks an empty
+    /// barn. A change clears the growth toward the next head, which was the old kind's.
+    /// </summary>
+    public PlacementVerdict SetHerdKind(Workplace barn, int? kind)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        if (barn.Kind != JobKind.Herdsman)
+        {
+            return PlacementVerdict.No("Only a barn keeps a herd.");
+        }
+
+        if (kind is int wanted && (wanted < 0 || wanted >= Config.Animals.Count))
+        {
+            return PlacementVerdict.No("The village knows no such animal.");
+        }
+
+        if ((kind ?? 0) != (barn.HerdKind ?? 0) && barn.HerdHead > 0 && AnimalOf(barn) is AnimalRow keeps)
+        {
+            return PlacementVerdict.No(
+                $"{barn.Name} keeps {keeps.Plural} — a barn keeps one kind, so it can change only once its herd is gone. "
+                + "Raise a second barn for another.");
+        }
+
+        if (barn.HerdKind != kind)
+        {
+            barn.HerdKind = kind;
+            barn.HerdGrowth = 0;
+        }
+
+        return PlacementVerdict.Fine;
+    }
+
+    /// <summary>How many head a barn's pasture holds: its painted tiles over the tiles a head of its kind grazes.</summary>
     public int PastureFor(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        return Config.Animals.Count == 0 ? 0 : Zones.WorkGroundTiles(barn.Id) / Config.Animals[0].PastureTilesPerHead;
+        return AnimalOf(barn) is AnimalRow animal ? Zones.WorkGroundTiles(barn.Id) / animal.PastureTilesPerHead : 0;
     }
 
     /// <summary>The store a barn keeps its hay in — the barn's own building, on its own tile.</summary>
@@ -37,7 +83,7 @@ public sealed partial class SimWorld
 
     /// <summary>The hay a barn should hold by winter: its pasture's full herd's winter, with the larder's margin.</summary>
     public int WinterHayWanted(Workplace barn) =>
-        PastureFor(barn) * VillageEconomy.HayOneHeadEatsAWinter(Config);
+        AnimalOf(barn) is AnimalRow animal ? PastureFor(barn) * VillageEconomy.HayOneHeadEatsAWinter(Config, animal) : 0;
 
     /// <summary>The hay a barn holds — in its store and already put out on the pasture.</summary>
     public int HayHeldFor(Workplace barn)
@@ -170,12 +216,12 @@ public sealed partial class SimWorld
         ArgumentNullException.ThrowIfNull(barn);
         bool feedingTime = Clock.IsWinter
             || (Clock.Season == Season.Fall && Clock.DayOfSeason > Config.DaysPerSeason - Config.HayFeedAheadDays);
-        if (!feedingTime || barn.HerdHead <= 0 || Config.Animals.Count == 0 || !AnyPastureToFeedOn(barn))
+        if (!feedingTime || barn.HerdHead <= 0 || AnimalOf(barn) is not AnimalRow animal || !AnyPastureToFeedOn(barn))
         {
             return false;
         }
 
-        int ahead = barn.HerdHead * Config.Animals[0].HayPerHeadPerWinterDay * Config.HayFeedAheadDays;
+        int ahead = barn.HerdHead * animal.HayPerHeadPerWinterDay * Config.HayFeedAheadDays;
         return barn.HayPutOut < ahead && (BarnStoreOf(barn)?.Store[Goods.Hay] ?? 0) > 0;
     }
 
@@ -186,6 +232,36 @@ public sealed partial class SimWorld
         return barn.HerdHead > PastureFor(barn);
     }
 
+    /// <summary>
+    /// ⭐ Whether a barn's flock is owed its shearing (W10, `warm-clothing.md §5.3`): summer, a kind that gives a fleece, and fewer
+    /// head shorn this year than stand — a lamb born after the shearing began is shorn too, while summer lasts.
+    /// </summary>
+    public bool ShearIsOwed(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return Clock.Season == Season.Summer && barn.HerdHead > barn.ShornThisYear
+            && AnimalOf(barn) is { FleecePerHead: > 0 };
+    }
+
+    /// <summary>A head shorn at the barn (W10): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
+    internal bool ShearAHead(Workplace barn)
+    {
+        if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal)
+        {
+            return false;
+        }
+
+        barn.ShornThisYear++;
+        barn.Store.Add(Goods.Wool, animal.FleecePerHead);
+        HeldWool(animal.FleecePerHead);
+        if (barn.ShornThisYear == barn.HerdHead)
+        {
+            Narrate($"The {animal.Plural} at {barn.Name} are shorn — {barn.ShornThisYear} fleeces this summer. {Clock.SeasonAndYear()}.");
+        }
+
+        return true;
+    }
+
     /// <summary>A day's grazing, feeding, growth and starvation for every herd — on the day's first tick only.</summary>
     internal void TendTheHerds()
     {
@@ -194,7 +270,6 @@ public sealed partial class SimWorld
             return;
         }
 
-        AnimalRow animal = Config.Animals[0];
         bool winter = Clock.IsWinter;
         bool newYear = Clock.Season == Season.Spring && Clock.DayOfSeason == 1;
         for (int i = 0; i < Workplaces.Count; i++)
@@ -209,9 +284,19 @@ public sealed partial class SimWorld
             if (newYear)
             {
                 barn.HayCutThisYear = 0;
+                barn.ShornThisYear = 0;
             }
 
-            if (barn.HerdHead <= 0)
+            // ⭐ The summer gone with the flock unshorn (W10, §5.3): that year's fleeces are lost, and said — no beast dies of it.
+            if (Clock.Season == Season.Fall && Clock.DayOfSeason == 1 && barn.HerdHead > barn.ShornThisYear
+                && AnimalOf(barn) is { FleecePerHead: > 0 } flock)
+            {
+                Narrate(barn.ShornThisYear == 0
+                    ? $"Nobody sheared the {flock.Plural} at {barn.Name} this summer — no wool from them this year. {Clock.SeasonAndYear()}."
+                    : $"{barn.HerdHead - barn.ShornThisYear} of the {flock.Plural} at {barn.Name} went unshorn this summer. {Clock.SeasonAndYear()}.");
+            }
+
+            if (barn.HerdHead <= 0 || AnimalOf(barn) is not AnimalRow animal)
             {
                 continue;
             }
@@ -313,16 +398,21 @@ public sealed partial class SimWorld
     /// </summary>
     internal bool CullABeast(Workplace barn)
     {
-        if (!CullIsOwed(barn) || Config.Animals.Count == 0)
+        if (!CullIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal)
         {
             return false;
         }
 
-        AnimalRow animal = Config.Animals[0];
         barn.HerdHead--;
         barn.Store.Add(Goods.Meat, animal.MeatPerHead);
         barn.Store.Add(Goods.Leather, animal.LeatherPerHead);
         HeldLeather(animal.LeatherPerHead);
+        if (animal.FleeceOnCull > 0)
+        {
+            barn.Store.Add(Goods.Wool, animal.FleeceOnCull);
+            HeldWool(animal.FleeceOnCull);
+        }
+
         RecordFoodProduced(Goods.Meat, animal.MeatPerHead);
         return true;
     }

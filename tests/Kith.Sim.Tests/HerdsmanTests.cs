@@ -58,8 +58,9 @@ public sealed class HerdsmanTests
     {
         (SimLoop loop, Workplace barn) = AHerd();
         var config = loop.World.Config;
-        Assert.Equal(8, VillageEconomy.HeadOneHerdsmanKeeps(config));
-        int winter = VillageEconomy.HayOneHeadEatsAWinter(config);
+        AnimalRow cattle = config.Animals[0];
+        Assert.Equal(8, VillageEconomy.HeadOneHerdsmanKeeps(config, cattle));
+        int winter = VillageEconomy.HayOneHeadEatsAWinter(config, cattle);
         Assert.Equal(config.Animals[0].HayPerHeadPerWinterDay * config.DaysPerSeason * config.WinterBufferPercent / 100, winter);
         Assert.Equal(config.BarnCapacity * 8 * winter, VillageEconomy.BarnHayRoom(config));
         Assert.Equal(VillageEconomy.BarnHayRoom(config), loop.World.BarnStoreOf(barn)!.Store.Capacity);

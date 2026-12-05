@@ -13,7 +13,7 @@ public sealed partial class SimWorld
     public int? HayDaysFor(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        int perDay = Config.Animals.Count == 0 ? 0 : barn.HerdHead * Config.Animals[0].HayPerHeadPerWinterDay;
+        int perDay = barn.HerdHead * (AnimalOf(barn)?.HayPerHeadPerWinterDay ?? 0);
         return perDay == 0 ? null : HayHeldFor(barn) / perDay;
     }
 
@@ -23,7 +23,7 @@ public sealed partial class SimWorld
     public string SayTheHerd(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        string plural = Config.Animals.Count == 0 ? "beasts" : Config.Animals[0].Plural;
+        string plural = AnimalOf(barn)?.Plural ?? "beasts";
         int tiles = Zones.WorkGroundTiles(barn.Id);
         int room = PastureFor(barn);
         if (tiles == 0)
@@ -33,9 +33,7 @@ public sealed partial class SimWorld
 
         if (barn.HerdHead == 0)
         {
-            return APostStands
-                ? $"No {plural} yet — {tiles} tiles of pasture for {room}; set the trading post to buy some, and a boat brings them."
-                : $"No {plural} yet — {tiles} tiles of pasture for {room}; {plural} come by trade, from a trading post on the river.";
+            return SayTheEmptyBarn(barn, plural, tiles, room);
         }
 
         int days = HayDaysFor(barn) ?? 0;
@@ -49,6 +47,20 @@ public sealed partial class SimWorld
         }
 
         string grazing = $"{head} grazing {tiles} tiles (room for {room}) — hay for {days} winter days of {Config.DaysPerSeason}";
+
+        // ⭐ The shearing (W10, §5.3): owed, then the summer's fleeces said; a summer gone unshorn said until the year turns.
+        if (ShearIsOwed(barn))
+        {
+            return barn.WorkerIds.Count == 0
+                ? grazing + $"; {barn.ShornThisYear} of {barn.HerdHead} shorn — nobody is shearing the flock; a barn needs a herdsman."
+                : grazing + $"; the herdsman is shearing — {barn.ShornThisYear} of {barn.HerdHead} shorn.";
+        }
+
+        if (Clock.Season == Season.Fall && AnimalOf(barn) is { FleecePerHead: > 0 } && barn.ShornThisYear == 0)
+        {
+            grazing += "; nobody sheared the flock this summer";
+        }
+
         if (HayHeldFor(barn) >= WinterHayWanted(barn))
         {
             return grazing + "; the winter's hay is in.";
@@ -62,6 +74,55 @@ public sealed partial class SimWorld
         return HayIsShort(barn)
             ? grazing + "; the herdsman is cutting the pasture."
             : grazing + "; the pasture has been cut over this year.";
+    }
+
+    /// <summary>
+    /// ⭐ An empty barn's sentence (W10, `warm-clothing.md §5.1`; D1046, §11.1 5): what it waits on, in the order the player
+    /// meets it — the pick, the post, the post's order, the boat that may carry the kind. It is the card's pointer to the post.
+    /// </summary>
+    private string SayTheEmptyBarn(Workplace barn, string plural, int tiles, int room)
+    {
+        string pasture = $"{tiles} tiles of pasture for {room}";
+        if (barn.HerdKind is null)
+        {
+            string kinds = string.Join(" or ", Config.Animals.Select(a => a.Plural));
+            return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}), and order them at the trading post.";
+        }
+
+        if (!APostStands)
+        {
+            return $"No {plural} yet — {pasture}; {plural} come by trade, from a trading post on the river.";
+        }
+
+        int kind = barn.HerdKind.Value;
+        var from = new List<string>();
+        for (int n = 0; n < Config.Neighbours.Count; n++)
+        {
+            if (Config.Neighbours[n].HeadMadeOf(kind) > 0 && Config.Neighbours[n].Direction != NeighbourDirection.Overland)
+            {
+                from.Add(NeighbourName(n));
+            }
+        }
+
+        return from.Count == 0 ? $"No {plural} yet — {pasture}; no neighbour the boats come from keeps {plural}."
+            : TradeBuyHeadOf(kind) is int order
+            ? $"No {plural} yet — {pasture}; the post's order asks for up to {order}, and the next boat from "
+              + $"{string.Join(" or ", from)} with {plural} brings them, as far as what is for sale at the post pays."
+            : $"No {plural} yet — {pasture}; {plural} come by boat, now and then — set an order for them at the trading post.";
+    }
+
+    /// <summary>Whether the post orders beasts of any kind (D595; D1046 per kind) — the post's sentence counts it as buying.</summary>
+    private bool AnyHeadOrdered()
+    {
+        for (int kind = 0; kind < Config.Animals.Count; kind++)
+        {
+            if (TradeBuyHeadOf(kind) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -143,6 +204,8 @@ public sealed partial class SimWorld
             return said;
         }
 
+        bool woolKnown = WoolIsKnown(); // once a call, not once a good: a walk of the workplaces
+
         for (int n = 0; n < Config.Neighbours.Count; n++)
         {
             NeighbourRow row = Config.Neighbours[n];
@@ -153,17 +216,30 @@ public sealed partial class SimWorld
             var enough = new List<string>();
             foreach (MaterialCost made in row.Makes)
             {
-                (stock.Held[(int)made.Goods] >= made.Amount ? plenty : low).Add(GoodsCatalog.NameOf(made.Goods));
+                if (!woolKnown && WaitsOnTheFirstSheep(made.Goods))
+                {
+                    continue; // W10, call 8: the hills' wool and wool coats are nowhere until the first sheep
+                }
+
+                (stock.Held[(int)made.Goods] >= made.Amount ? plenty : low).Add(GoodsCatalog.ShownNameOf(made.Goods));
             }
 
-            if (row.MakesAnimals > 0 && Config.Animals.Count > 0)
+            for (int kind = 0; kind < Config.Animals.Count; kind++)
             {
-                (stock.Animals >= row.MakesAnimals ? plenty : low).Add(Config.Animals[0].Plural);
+                if (row.HeadMadeOf(kind) is int size and > 0)
+                {
+                    (stock.HeadOf(kind) >= size ? plenty : low).Add(Config.Animals[kind].Plural);
+                }
             }
 
             foreach (MaterialCost wanted in row.Wants)
             {
-                (stock.Held[(int)wanted.Goods] < wanted.Amount ? shortOf : enough).Add(GoodsCatalog.NameOf(wanted.Goods));
+                if (!woolKnown && WaitsOnTheFirstSheep(wanted.Goods))
+                {
+                    continue;
+                }
+
+                (stock.Held[(int)wanted.Goods] < wanted.Amount ? shortOf : enough).Add(GoodsCatalog.ShownNameOf(wanted.Goods));
             }
 
             var words = new List<string>
@@ -231,17 +307,23 @@ public sealed partial class SimWorld
         }
 
         var lines = new List<string>();
+        bool woolKnown = WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int n = 0; n < Config.Neighbours.Count; n++)
         {
             NeighbourRow row = Config.Neighbours[n];
             NeighbourStock stock = NeighbourStocks[n];
-            var plenty = row.Makes.Where(m => stock.Held[(int)m.Goods] >= m.Amount).Select(m => GoodsCatalog.NameOf(m.Goods)).ToList();
-            if (row.MakesAnimals > 0 && Config.Animals.Count > 0 && stock.Animals >= row.MakesAnimals)
+            var plenty = row.Makes.Where(m => stock.Held[(int)m.Goods] >= m.Amount && (woolKnown || !WaitsOnTheFirstSheep(m.Goods)))
+                .Select(m => GoodsCatalog.ShownNameOf(m.Goods)).ToList();
+            for (int kind = 0; kind < Config.Animals.Count; kind++)
             {
-                plenty.Add(Config.Animals[0].Plural);
+                if (row.HeadMadeOf(kind) is int size and > 0 && stock.HeadOf(kind) >= size)
+                {
+                    plenty.Add(Config.Animals[kind].Plural);
+                }
             }
 
-            var shortOf = row.Wants.Where(w => stock.Held[(int)w.Goods] < w.Amount).Select(w => GoodsCatalog.NameOf(w.Goods)).ToList();
+            var shortOf = row.Wants.Where(w => stock.Held[(int)w.Goods] < w.Amount && (woolKnown || !WaitsOnTheFirstSheep(w.Goods)))
+                .Select(w => GoodsCatalog.ShownNameOf(w.Goods)).ToList();
             string where = row.Direction switch
             {
                 NeighbourDirection.Upriver => "up the river",
@@ -275,7 +357,7 @@ public sealed partial class SimWorld
     public string SayWhatThePostWillDo()
     {
         bool selling = TradeKeep.AnySet;
-        bool buying = TradeBuy.AnySet || TradeBuyHead is not null;
+        bool buying = TradeBuy.AnySet || AnyHeadOrdered();
         return (selling, buying) switch
         {
             (true, false) => "Nothing will be sold — a boat pays in goods, not coin. Set what to buy, and the boat takes "

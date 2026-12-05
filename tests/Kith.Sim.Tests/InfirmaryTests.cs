@@ -543,7 +543,7 @@ public sealed class InfirmaryTests
         Assert.Equal(BedsGoldenHash, on.Hash);
     }
 
-    private const ulong BedsGoldenHash = 17613773263084639082UL; // 13604188575185157881 until fever from outside and the founders' chest (D990) — ablated (`founders_remedies` 0 and `fever_arrives_people` 0 in the data) it gives this one back exactly; 9150096849919902749 until the split (Joe's call 11, D987): the infirmary's herbalist no longer gathers, makes or visits homes — a change of behaviour, re-taken
+    private const ulong BedsGoldenHash = 17512832392024590585UL; // 4958772063338663744 until the wool coat's starting limit (W10 step 4, D1042: 50, hashed) — ablated (the one line out of the data) it gives this one back exactly; 17613773263084639082 until wool's starting limit (W10 step 3, D1041: 50, hashed) — ablated (the one line out of the data) it gives this one back exactly; 13604188575185157881 until fever from outside and the founders' chest (D990) — ablated (`founders_remedies` 0 and `fever_arrives_people` 0 in the data) it gives this one back exactly; 9150096849919902749 until the split (Joe's call 11, D987): the infirmary's herbalist no longer gathers, makes or visits homes — a change of behaviour, re-taken
 
     /// <summary>The shipped config's fever, a stocked infirmary (or none) beside the founding, three fevers given in a second winter, twenty days.</summary>
     private static (ulong Hash, int Beds, int Tended) TheBedsGoldensVillage(bool infirmary)

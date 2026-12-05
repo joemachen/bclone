@@ -58,11 +58,12 @@ internal enum FigureHold
 /// that swings, 1 is the tool raised and 2 the stroke.
 /// </param>
 /// <param name="Dye">The cloak's dye, the household's (A143, <see cref="PersonPainter.CloakDyes"/>).</param>
+/// <param name="Wool">The coat is a wool coat (W10) — ⏳ a stand-in: longer, and no fur collar, until the art lane draws it.</param>
 /// <param name="Paper">Bringing paper home from the library (A246): a few blank sheets in the hand.</param>
 /// <param name="Posy">On the way to a grave or standing at it (A356): a little posy of primrose, dog-rose and daisy in the hand.</param>
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
-    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false);
+    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false);
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -303,7 +304,7 @@ internal static class PersonPainter
         internal Length Length;
         internal Rgb? Apron, Hood;
         internal float K = 1f, HeadK = 1f, Stoop, Sway;
-        internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper;
+        internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper, Wool;
 
         /// <summary>A356: the posy in the hand, the head bowed at a grave, and a clod of earth on the spade.</summary>
         internal bool Posy, Bowed, Clod;
@@ -426,6 +427,7 @@ internal static class PersonPainter
             RodLine = f.Beat < RodBack;
             RodShown = f.Beat != NetThrow;
             CoatOn = f.Coat;
+            Wool = f.Coat && f.Wool;
             Cloak = CloakOf(f.Dye);
             CartOn = f.Cart;
             Cold = f.Cold;
@@ -745,6 +747,9 @@ internal static class PersonPainter
         return top;
     }
 
+    /// <summary>⏳ W10 stand-in: how much lower a wool coat's hem hangs than the leather cloak's — nought for leather.</summary>
+    private static float WoolDrop(Who w) => w.Wool ? 0.08f : 0f;
+
     private static void CoatBack(Canvas c, Who w, FigurePose pose)
     {
         if (!w.CoatOn)
@@ -752,13 +757,14 @@ internal static class PersonPainter
             return;
         }
 
+        float h = WoolDrop(w); // ⏳ W10 stand-in: a wool coat hangs lower
         if (pose == FigurePose.Side)
         {
-            c.Poly(new[] { (-0.02f, -0.76f), (0.06f, -0.76f), (0.02f, -0.26f), (-0.22f, -0.22f), (-0.17f, -0.58f) }, w.Cloak.Shade(0.85f));
+            c.Poly(new[] { (-0.02f, -0.76f), (0.06f, -0.76f), (0.02f, -0.26f + h), (-0.22f, -0.22f + h), (-0.17f, -0.58f) }, w.Cloak.Shade(0.85f));
         }
         else
         {
-            c.Poly(new[] { (-0.18f, -0.76f), (0.18f, -0.76f), (0.25f, -0.22f), (-0.25f, -0.22f) }, pose == FigurePose.Front ? w.Cloak.Shade(0.85f) : w.Cloak);
+            c.Poly(new[] { (-0.18f, -0.76f), (0.18f, -0.76f), (0.25f, -0.22f + h), (-0.25f, -0.22f + h) }, pose == FigurePose.Front ? w.Cloak.Shade(0.85f) : w.Cloak);
         }
     }
 
@@ -769,21 +775,23 @@ internal static class PersonPainter
             return;
         }
 
+        float h = WoolDrop(w);
+        Rgb collar = w.Wool ? w.Cloak.Shade(0.7f) : Fur; // ⏳ W10 stand-in: wool has no fur collar, a band of its own cloth
         if (pose == FigurePose.Front)
         {
-            c.Poly(new[] { (-0.19f, top - 0.01f), (-0.04f, top - 0.01f), (-0.08f, -0.23f), (-0.25f, -0.23f) }, w.Cloak);
-            c.Poly(new[] { (0.04f, top - 0.01f), (0.19f, top - 0.01f), (0.25f, -0.23f), (0.08f, -0.23f) }, w.Cloak);
-            c.Poly(new[] { (-0.18f, top - 0.04f), (0.18f, top - 0.04f), (0.14f, top + 0.07f), (-0.14f, top + 0.07f) }, Fur);
+            c.Poly(new[] { (-0.19f, top - 0.01f), (-0.04f, top - 0.01f), (-0.08f, -0.23f + h), (-0.25f, -0.23f + h) }, w.Cloak);
+            c.Poly(new[] { (0.04f, top - 0.01f), (0.19f, top - 0.01f), (0.25f, -0.23f + h), (0.08f, -0.23f + h) }, w.Cloak);
+            c.Poly(new[] { (-0.18f, top - 0.04f), (0.18f, top - 0.04f), (0.14f, top + 0.07f), (-0.14f, top + 0.07f) }, collar);
         }
         else if (pose == FigurePose.Back)
         {
-            c.Poly(new[] { (-0.19f, top - 0.01f), (0.19f, top - 0.01f), (0.25f, -0.22f), (-0.25f, -0.22f) }, w.Cloak);
-            c.Poly(new[] { (-0.17f, top - 0.04f), (0.17f, top - 0.04f), (0.15f, top + 0.04f), (-0.15f, top + 0.04f) }, Fur);
+            c.Poly(new[] { (-0.19f, top - 0.01f), (0.19f, top - 0.01f), (0.25f, -0.22f + h), (-0.25f, -0.22f + h) }, w.Cloak);
+            c.Poly(new[] { (-0.17f, top - 0.04f), (0.17f, top - 0.04f), (0.15f, top + 0.04f), (-0.15f, top + 0.04f) }, collar);
         }
         else
         {
-            c.Poly(new[] { (-0.13f, top - 0.01f), (0.08f, top - 0.01f), (0.04f, -0.27f), (-0.22f, -0.23f) }, w.Cloak);
-            c.Poly(new[] { (-0.13f, top - 0.04f), (0.09f, top - 0.04f), (0.07f, top + 0.05f), (-0.12f, top + 0.05f) }, Fur);
+            c.Poly(new[] { (-0.13f, top - 0.01f), (0.08f, top - 0.01f), (0.04f, -0.27f + h), (-0.22f, -0.23f + h) }, w.Cloak);
+            c.Poly(new[] { (-0.13f, top - 0.04f), (0.09f, top - 0.04f), (0.07f, top + 0.05f), (-0.12f, top + 0.05f) }, collar);
         }
 
         if (c.Detail)

@@ -3932,7 +3932,22 @@ public sealed partial class SimWorld : IObstacles
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace shop = Workplaces[i];
-            if (shop.IsSite || BatchFor(shop.Kind) is not Batch batch || batch.Input != goods)
+            if (shop.IsSite || Batches.For(shop.Kind) is not BatchRow row)
+            {
+                continue;
+            }
+
+            // ⭐ THE WARMER COAT'S CLOTH (W10, `warm-clothing.md §5.5`): short while the grown want those coats and no store in the
+            // shop's reach holds a batch — asked of the recipe, not of the coat the shop sews just now, or the fleeces in the barn's
+            // buffer would never reach a store for the shop to choose them.
+            if (SewnCoatBatch(row) is Batch sewn && sewn.Input == goods)
+            {
+                return held >= sewn.InputPerBatch && CoatWantsBeside(sewn.Output).Grown > InStores(sewn.Output)
+                    && StoreHoldingABatchOf(shop.Tile, sewn) is null;
+            }
+
+            // The trade's own recipe — never the choice between coats, a count over the villagers this is asked too often for.
+            if (BatchFrom(row, choose: false) is not Batch batch || batch.Input != goods)
             {
                 continue;
             }
@@ -4370,6 +4385,13 @@ public sealed partial class SimWorld : IObstacles
             return known(BuildingKind.Smithy) || (goods == Goods.Tools && Config.CartTools > 0);
         }
 
+        // ⭐ WOOL AND THE WOOL COAT WAIT ON THE FIRST SHEEP (W10, call 8; W6's lesson, D990): nowhere — no store's row, no limit,
+        // no list — until a flock is kept, a fleece has been held, or a boat has brought either.
+        if (WaitsOnTheFirstSheep(goods))
+        {
+            return WoolIsKnown();
+        }
+
         // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
         // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
         // the herbalist's herbs as well as the remedy.
@@ -4380,7 +4402,9 @@ public sealed partial class SimWorld : IObstacles
                 return known(gatheredAt);
             }
 
-            if (BatchFor(row.Trade) is Batch batch && batch.Output == goods
+            // The row's own recipe (W10): the tailor's coat choice is not what a village knows of — wool and the wool coat are
+            // hidden by their own rule.
+            if (BatchFrom(row, choose: false) is Batch batch && batch.Output == goods
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
                 return known(maker);
@@ -4606,13 +4630,18 @@ public sealed partial class SimWorld : IObstacles
     /// <see cref="Batch"/> has one input) — as the smith reads its tool's <c>forged_from</c> (D446). With one product in
     /// the game every workshop's is the handcart, and the batch is asked of the trade, not the building.
     /// </summary>
-    private Batch? BatchFrom(BatchRow row)
+    /// <remarks>
+    /// ⭐ A row whose output is a coat chooses between its own coat and the warmer one it has learned (W10, <see cref="TheCoatToSew"/>)
+    /// — unless <paramref name="choose"/> is false, which asks for the row's own recipe without the count over the villagers.
+    /// </remarks>
+    private Batch? BatchFrom(BatchRow row, bool choose = true)
     {
         if (!row.FromTheProduct)
         {
-            return new Batch(
+            var own = new Batch(
                 row.Trade, row.Input, row.InputPerBatch, row.Output, row.OutputPerBatch,
                 row.Firing, row.Ticks, row.PerStint, row.Verb, Worded(row.OneOf, row.Output));
+            return choose && SewnCoatBatch(row) is Batch sewn ? TheCoatToSew(row.Trade, own, sewn) : own;
         }
 
         Goods made = Workplace.DefaultMakeGood;
@@ -4723,11 +4752,12 @@ public sealed partial class SimWorld : IObstacles
         // ⭐ THE TAILOR, WITH NO LIMIT OF THE PLAYER'S, SEWS TOWARD WHAT THE SHELVES SHOULD HOLD (`clothing.md §3.5`, D659):
         // a coat for every adult without one and a year's wear beside them — the derived default under the ceiling
         // (D62), the mill's rule for flour one good over. A set limit is the ceiling, read above.
+        // W10: every coat counts toward it, of either kind — the want is the village's, not the cloth's.
         if ((stop & BatchStop.EveryoneClothed) != 0 && StockLimits.For(batch.Output) is null
-            && HeldAgainstItsLimit(batch.Output) >= LabourQuota.ClothingWanted(this))
+            && CoatsHeld() >= LabourQuota.ClothingWanted(this))
         {
             return $"{nothing} — every adult has a coat, and the shelves hold a year's wear "
-                + $"({HeldAgainstItsLimit(batch.Output)} stored).";
+                + $"({CoatsHeld()} stored).";
         }
 
         // ⭐ THE CARPENTER, WITH NO LIMIT OF THE PLAYER'S, MAKES ONE A HOUSEHOLD AND A SPARE (`workshop-and-the-carpenter.md
@@ -6444,7 +6474,24 @@ public sealed partial class SimWorld : IObstacles
     public int WorkGroundAllowanceFor(Workplace workplace)
     {
         ArgumentNullException.ThrowIfNull(workplace);
-        return workplace.WorkerIds.Count * TilesOneWorkerKeeps(workplace.Kind);
+        return workplace.WorkerIds.Count * TilesOneWorkerKeeps(workplace);
+    }
+
+    /// <summary>
+    /// The ground one worker keeps at this workplace — <see cref="TilesOneWorkerKeeps(JobKind)"/>, except a barn's, which is
+    /// its own kind's (W10): the pasture of the herd one herdsman's hay feeds — eight cattle at five tiles, sixteen sheep at two.
+    /// </summary>
+    public int TilesOneWorkerKeeps(Workplace workplace)
+    {
+        ArgumentNullException.ThrowIfNull(workplace);
+        if (workplace.Kind != JobKind.Herdsman)
+        {
+            return TilesOneWorkerKeeps(workplace.Kind);
+        }
+
+        return AnimalOf(workplace) is AnimalRow animal
+            ? VillageEconomy.HeadOneHerdsmanKeeps(Config, animal) * animal.PastureTilesPerHead
+            : 0;
     }
 
     /// <summary>
@@ -6474,10 +6521,11 @@ public sealed partial class SimWorld : IObstacles
         JobKind.Farmer => VillageEconomy.FieldTilesOneFarmerKeeps(Config),
 
         // ⭐ A herd GRAZES its pasture; the herdsman cuts the winter's hay off part of it (D593). So the ground one
-        // herdsman keeps is the pasture of the herd his hay feeds — eight head at five tiles (D597; D596 priced it as a
-        // farm's thirteen, which is what he cuts, and told Joe 89 of 102 tiles would go untended).
-        JobKind.Herdsman => VillageEconomy.HeadOneHerdsmanKeeps(Config)
-            * (Config.Animals.Count == 0 ? 1 : Config.Animals[0].PastureTilesPerHead),
+        // herdsman keeps is the pasture of the herd his hay feeds (D597; D596 priced it as a farm's thirteen, which is
+        // what he cuts, and told Joe 89 of 102 tiles would go untended) — and since W10 that is the barn's own kind's.
+        // ⛔ Asked of the trade it has no answer: pass the barn.
+        JobKind.Herdsman => throw new ArgumentException(
+            "A barn's ground is its kind's (W10): ask TilesOneWorkerKeeps(Workplace) with the barn.", nameof(kind)),
 
         // A face never empties, so a quarrier needs a few to stand at, not a wood to tend (D434).
         JobKind.Quarrier => Config.QuarryTilesPerWorker,
@@ -6576,7 +6624,7 @@ public sealed partial class SimWorld : IObstacles
         // A barn's pasture is said in head, and in the herdsman's trade (D597 — it said "put another forester on").
         if (workplace.Kind == JobKind.Herdsman)
         {
-            int perHead = Config.Animals.Count == 0 ? 1 : Config.Animals[0].PastureTilesPerHead;
+            int perHead = AnimalOf(workplace)?.PastureTilesPerHead ?? 1;
             return hands == 0
                 ? $"{name}'s pasture has room for {tiles / perHead} head and no herdsman, so no hay will be cut for them. "
                   + "Put a herdsman on, or paint less."
@@ -6596,7 +6644,7 @@ public sealed partial class SimWorld : IObstacles
         return hands == 0
             ? $"{name} has {tiles} tiles and nobody working it, so none of it will be kept. "
               + $"Put a forester on, or paint less — one pair of hands keeps "
-              + $"{TilesOneWorkerKeeps(workplace.Kind)}."
+              + $"{TilesOneWorkerKeeps(workplace)}."
             : $"{name} has {tiles} tiles and {Hands(hands)} to keep them — enough for "
               + $"{allowance}. The other {tiles - allowance} will go untended — put another "
               + "forester on, or paint less.";
@@ -12521,6 +12569,22 @@ public sealed partial class SimWorld : IObstacles
     /// golden, whose posed lodge and herd make leather (`phase-5-golden.md §11`) — proved to move for this alone.</remarks>
     public int LeatherEverHeld { get; internal set; }
 
+    /// <summary>
+    /// Wool the village has ever taken in — shorn, off a cull, or left by a boat (W10, `warm-clothing.md §5.5`). The tailor sews
+    /// wool coats from the day it reaches <c>wool_coat_unlock_wool</c>, and wool shows in the lists from its first fleece (§5.6).
+    /// </summary>
+    /// <remarks>⛔ State, and hashed sparsely (0xA5): it decides what the tailor may sew, as <see cref="LeatherEverHeld"/>.</remarks>
+    public int WoolEverHeld { get; internal set; }
+
+    /// <summary>Wool has come in — <paramref name="amount"/> fleeces shorn, off a cull, or off a boat (W10).</summary>
+    internal void HeldWool(int amount)
+    {
+        if (amount > 0)
+        {
+            WoolEverHeld += amount;
+        }
+    }
+
     /// <summary>Coats ever sewn at a tailor's shop — a statistic, not hashed, as <see cref="FlourEverGround"/>.</summary>
     public int CoatsEverSewn { get; internal set; }
 
@@ -12809,7 +12873,7 @@ public sealed partial class SimWorld : IObstacles
         StockLimits = new StockLimits(GoodsCatalog.Count);
         TradeKeep = new StockLimits(GoodsCatalog.Count);
         TradeBuy = new StockLimits(GoodsCatalog.Count);
-        NeighbourStocks = config.Neighbours.Select(_ => new NeighbourStock(GoodsCatalog.Count)).ToArray();
+        NeighbourStocks = config.Neighbours.Select(_ => new NeighbourStock(GoodsCatalog.Count, config.Animals.Count)).ToArray();
         _onTheGround = new int[GoodsCatalog.Count];
 
         // ⭐ THE PLAYER'S STARTING LIMITS, HELD BY THE SIM FROM THE FIRST TICK (D409). They lived
@@ -15937,6 +16001,7 @@ public sealed partial class SimWorld : IObstacles
             ["iron_tools_ever_forged"] = IronToolsEverForged,
             ["wheat_ever_reaped"] = WheatEverReaped,
             ["leather_ever_held"] = LeatherEverHeld,
+            ["wool_ever_held"] = WoolEverHeld != 0 ? WoolEverHeld : null,
             ["coats_ever_sewn"] = CoatsEverSewn,
             ["handcarts_ever_made"] = HandcartsEverMade,
             ["workshop_learned"] = WorkshopLearned,
@@ -15976,12 +16041,21 @@ public sealed partial class SimWorld : IObstacles
                     ["appears_at"] = SaveWriter.Hex(boat.AppearsAtTick),
                     ["docks_at"] = SaveWriter.Hex(boat.DocksAtTick),
                     ["leaves_at"] = SaveWriter.Hex(boat.LeavesAtTick),
+                    ["head_left_aboard"] = boat.HeadLeftAboard is int[] aboard ? new JsonArray(aboard.Select(h => (JsonNode)h).ToArray()) : null,
                 }
                 : null,
             ["boats_ever_came"] = BoatsEverCame,
             ["trade_buy_head"] = TradeBuyHead,
+            ["trade_buy_heads_after_cattle"] = TheOrdersAfterCattle(),
             ["neighbours"] = new JsonArray(NeighbourStocks
-                .Select(n => (JsonNode)new JsonObject { ["held"] = SaveWriter.Ints(n.Held), ["animals"] = n.Animals })
+                .Select(n => (JsonNode)new JsonObject
+                {
+                    ["held"] = SaveWriter.Ints(n.Held),
+                    ["animals"] = n.Animals,
+
+                    // W10: the herds after cattle, always — its absence is how a load knows a save from before sheep.
+                    ["herds"] = SaveWriter.Ints(n.Herds),
+                })
                 .ToArray()),
         };
     }
@@ -16233,6 +16307,7 @@ public sealed partial class SimWorld : IObstacles
         IronToolsEverForged = save.Int("iron_tools_ever_forged");
         WheatEverReaped = save.Int("wheat_ever_reaped");
         LeatherEverHeld = save.Int("leather_ever_held");
+        WoolEverHeld = save.HasValue("wool_ever_held") ? save.Int("wool_ever_held") : 0;
         CoatsEverSewn = save.Int("coats_ever_sewn");
         HandcartsEverMade = save.Int("handcarts_ever_made");
         WorkshopLearned = save.Bool("workshop_learned");
@@ -16272,11 +16347,13 @@ public sealed partial class SimWorld : IObstacles
                 AppearsAtTick = boat.ULong("appears_at"),
                 DocksAtTick = boat.ULong("docks_at"),
                 LeavesAtTick = boat.ULong("leaves_at"),
+                HeadLeftAboard = boat.HasValue("head_left_aboard") ? boat.Ints("head_left_aboard").ToArray() : null,
             };
         }
 
         BoatsEverCame = save.Int("boats_ever_came");
         TradeBuyHead = save.NullableInt("trade_buy_head");
+        ReadTheOrdersAfterCattle(save);
         List<SaveReader> neighbours = save.Objects("neighbours").ToList();
         if (neighbours.Count != NeighbourStocks.Count)
         {
@@ -16297,6 +16374,23 @@ public sealed partial class SimWorld : IObstacles
 
             held.CopyTo(NeighbourStocks[i].Held);
             NeighbourStocks[i].Animals = neighbours[i].Int("animals");
+
+            // ⭐ W10: a save from before sheep holds none of the herds after cattle. Where the region is awake each neighbour
+            // keeps them at its size — the hills have always kept their flock — so his old villages can ask for sheep at once.
+            NeighbourStock stock = NeighbourStocks[i];
+            List<int> herds = neighbours[i].HasValue("herds") ? neighbours[i].Ints("herds") : new List<int>();
+            if (herds.Count > stock.Herds.Length)
+            {
+                throw new SaveFormatException(
+                    $"Neighbour {i} in the save keeps {herds.Count} kinds of herd after cattle and today's data has {stock.Herds.Length}.");
+            }
+
+            for (int kind = 1; kind <= stock.Herds.Length; kind++)
+            {
+                stock.SetHeadOf(kind, kind - 1 < herds.Count
+                    ? herds[kind - 1]
+                    : neighbours[i].HasValue("herds") || RegionAwakeSince == 0UL ? 0 : Config.Neighbours[i].HeadMadeOf(kind));
+            }
         }
 
         // The bridges came in after anything that might have asked: the deck index is rebuilt on the next ask.

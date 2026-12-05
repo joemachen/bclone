@@ -144,7 +144,7 @@ public partial class Main
                 "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
                 true,
                 orders,
-                4));
+                Enumerable.Range(0, w.Heads.Count).Select(kind => (int?)(4 + kind)).ToArray()));
             ForceUpdateTransform();
 
             // ⭐ Every name shows, in words — its text is its good's, and it keeps the width a name needs.
@@ -161,7 +161,8 @@ public partial class Main
                 : stone.Selected != BuyUpTo ? $"stone reads {stone.Selected}"
                 : !w.Region.Visible || w.Region.Text.Split('\n').Length != 3 ? "the region's three lines do not show at the top (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
-                : !w.HeadOn.ButtonPressed ? "the order for beasts is not shown"
+                : w.Heads.Count != world.Config.Animals.Count || w.Heads.Any(h => !h.On.ButtonPressed || !h.On.IsVisibleInTree())
+                    ? "an order for beasts is not shown, one a kind (D1046)"
                 : wants.X > Size.X - (2f * Edge) ? $"the window wants {wants.X:F0} of a {Size.X:F0} game"
                 : wants.Y > PostWindowTallest ? $"the window is {wants.Y:F0} tall, past {PostWindowTallest:F0} — too long again ({string.Join(", ", w.Panel.GetChild(0).GetChildren().OfType<Control>().Select(k => $"{k.GetClass()} {k.GetCombinedMinimumSize().Y:F0}"))})"
                 : null;
@@ -186,21 +187,31 @@ public partial class Main
             string sendSaid = w.Verdict.Text;
             bool hadNoPasture = world.SetTradeBuyHead(1).Allowed is false;
             world.SetTradeBuyHead(null);
-            w.HeadOn.EmitSignal(BaseButton.SignalName.Toggled, true);
+            w.Heads[0].On.EmitSignal(BaseButton.SignalName.Toggled, true);
             string headSaid = w.Verdict.Text;
             if (!hadNoPasture)
             {
                 world.SetTradeBuyHead(null);
             }
 
+            // ⭐ The sheep's row (D1046) acts on the sheep's order, and with no barn picked for sheep says to pick one.
+            bool hadNoFold = world.SetTradeBuyHead(1, 1).Allowed is false;
+            world.SetTradeBuyHead(null, 1);
+            w.Heads[1].On.EmitSignal(BaseButton.SignalName.Toggled, true);
+            string sheepSaid = w.Verdict.Text;
+            bool sheepOrdered = world.TradeBuyHeadOf(1) is not null;
+            world.SetTradeBuyHead(null, 1);
+
             string? driven = !sold ? "choosing sell above did not set the keep"
                 : !bought ? "choosing buy up to did not swap the keep for a buy"
                 : !cleared ? "choosing — left an order"
                 : world.BoatIsDocked || sendSaid != "No boat is tied up at the post." ? $"Send the boat on with no boat said \"{sendSaid}\""
                 : hadNoPasture && !headSaid.Contains("pasture", System.StringComparison.Ordinal) ? $"beasts with no pasture said \"{headSaid}\""
+                : hadNoFold && (sheepOrdered || !sheepSaid.Contains("barn's card", System.StringComparison.Ordinal)) ? $"sheep with no sheep barn said \"{sheepSaid}\""
+                : !hadNoFold && !sheepOrdered ? "the sheep's row did not set the sheep's order"
                 : null;
             return driven is null
-                ? $"[widths] post: ✅ the window in two columns, {orders.Length} goods each named in words, {wants.X:F0} × {wants.Y:F0} inside the game's {Size.X:F0} × {Size.Y:F0}; its orders read back; a good's dropdown sells, buys and clears it, never both; Send the boat on with no boat says why; beasts with no pasture are refused with the reason"
+                ? $"[widths] post: ✅ the window in two columns, {orders.Length} goods each named in words, {wants.X:F0} × {wants.Y:F0} inside the game's {Size.X:F0} × {Size.Y:F0}; its orders read back; a good's dropdown sells, buys and clears it, never both; Send the boat on with no boat says why; beasts with no pasture are refused with the reason; a buy row a kind, the sheep's refused with no sheep barn and the barn's card named"
                 : $"[widths] post: ❌ {driven}";
         }
         finally

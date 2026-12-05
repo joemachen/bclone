@@ -1272,6 +1272,20 @@ public sealed record SimConfig
     [JsonPropertyName("leather_per_coat")]
     public int LeatherPerCoat { get; init; } = 2; // 5 until D666: too weak for ten adults on one lodge (Joe).
 
+    /// <summary>
+    /// Fleeces one wool coat takes at the tailor's shop (W10, `warm-clothing.md §5.8`) — <b>3</b>: one herdsman's flock (16) sews five
+    /// coats a year, which clothes sixteen grown villagers at three winters a coat (Joe's bar, D666).
+    /// </summary>
+    [JsonPropertyName("wool_per_coat")]
+    public int WoolPerCoat { get; init; } = 3;
+
+    /// <summary>
+    /// The wool the village must have held before the tailor sews wool (W10, §5.5) — <b>3</b>, a coat's worth: the first shearing.
+    /// <c>tailor_unlock_leather</c>'s shape.
+    /// </summary>
+    [JsonPropertyName("wool_coat_unlock_wool")]
+    public int WoolCoatUnlockWool { get; init; } = 3;
+
     /// <summary>Ticks one coat takes to sew (D659) — between a bake's 4 and a hunt's 15. ⏳ C4.</summary>
     [JsonPropertyName("sew_ticks")]
     public int SewTicks { get; init; } = 10;
@@ -1951,6 +1965,13 @@ public sealed record SimConfig
     public int CullTicks { get; init; } = 8;
 
     /// <summary>
+    /// Ticks to shear one head at the barn (W10, `warm-clothing.md §5.8`) — <b>1</b>: a flock one herdsman keeps (16) is four days
+    /// of a summer.
+    /// </summary>
+    [JsonPropertyName("shear_ticks")]
+    public int ShearTicks { get; init; } = 1;
+
+    /// <summary>
     /// Logs a trading post takes to raise (D590) — measured at D594 (`trade.md §8.4`): every hall-era village holds its
     /// logs at the limit, 200, so the post costs at most a sixth of them.
     /// </summary>
@@ -2042,6 +2063,20 @@ public sealed record SimConfig
     public IReadOnlyList<AnimalRow> Animals { get; init; } = new[]
     {
         new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle" },
+
+        // ⭐ Sheep (W10, `warm-clothing.md §5.8`): Joe's own numbers — 2 tiles a small ruminant, 1 feed a winter day,
+        // a 45-day gestation of one or two lambs and 60 days to grow (about twice a cow's rate); a third of a cow's meat
+        // and worth, and no hide. A barn keeps one kind (`Workplace.HerdKind`).
+        new AnimalRow
+        {
+            Id = 1, Name = "sheep", Plural = "sheep",
+            PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
+            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
+            FleecePerHead = 1, FleeceOnCull = 1,
+
+            // ⭐ Half the boats carry sheep (Joe, D1046, `warm-clothing.md §11`): a find, not a delivery.
+            BoatChancePercent = 50,
+        },
     };
 
     /// <summary>
@@ -2068,8 +2103,18 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Logs, 100), new MaterialCost(World.Goods.Stone, 100),
                 new MaterialCost(World.Goods.Iron, 100), new MaterialCost(World.Goods.Tools, 12),
                 new MaterialCost(World.Goods.IronTools, 12), new MaterialCost(World.Goods.Leather, 100),
+
+                // ⭐ Wool off their flock (W10, call 9) — half a starting limit of 50, D594's size.
+                new MaterialCost(World.Goods.Wool, 25),
+
+                // ⭐ And wool coats (W10, call 9): a boat can bring them before a flock is kept, as leather coats ride today.
+                new MaterialCost(World.Goods.WoolCoat, 25),
             },
             MakesAnimals = 6,
+
+            // ⭐ The hills keep sheep beside their cattle (W10, `warm-clothing.md §5.7`, call 9): 8 — a flock one herdsman
+            // keeps is 16, so a boat's share (a quarter to three quarters) starts a flock without filling a pasture.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Wheat, 500), new MaterialCost(World.Goods.Barley, 500), new MaterialCost(World.Goods.Flour, 100),
@@ -2095,6 +2140,10 @@ public sealed record SimConfig
                 // ⭐ Ale (W3, D834 call 6), brewed from their barley — half its starting limit of 50 (D594's size).
                 new MaterialCost(World.Goods.Ale, 25),
             },
+
+            // ⭐ The lowlands keep a flock as the hills do (Joe, D1046: sheep by chance on any trade boat, `warm-clothing.md
+            // §11`), so a boat from either end of the river may carry some. No cattle, wool or wool coats: those stay the hills'.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Logs, 100), new MaterialCost(World.Goods.Stone, 100),
@@ -4286,6 +4335,8 @@ public sealed record SimConfig
             // household's shop (D372): a coat is fetched by the one who wears it, as a tool is.
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             CoatWinters = CoatWinters,
+            CoatName = "leather coat",
+            ShownAs = "leather coats", // W10, call 10: beside the wool coats; the row's name, and every save, stay "clothing"
         },
 
         // ⭐ THE HANDCART (D678, `workshop-and-the-carpenter.md §5`): logs made into a cart at the workshop. In Slice W a
@@ -4360,6 +4411,36 @@ public sealed record SimConfig
             TradeWorth = 3,
             SourceName = "the herbalist's hut",
             StoredBy = new[] { StoreKind.Hut },
+        },
+
+        // ⭐ WOOL (W10, `warm-clothing.md §5.3`): a sheep's fleece — a material in the warehouse, as leather is. Worth 2 (§5.7):
+        // three make a wool coat worth clothing's 8, as two leather at 3 make a leather one.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Wool,
+            Category = World.GoodCategory.Materials,
+            Name = "wool",
+            TradeWorth = 2,
+            SourceName = "the barn",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+        },
+
+        // ⭐ THE WOOL COAT (W10, `warm-clothing.md §5.5`, calls 5–7): sewn by the tailor from three fleeces once the village has held
+        // a coat's worth of wool; leather's three winters and clothing's worth; kept where clothing is. It keeps the cold out, and it
+        // is cut for a grown body.
+        new GoodRow
+        {
+            Id = (int)World.Goods.WoolCoat,
+            Category = World.GoodCategory.Materials,
+            Name = "wool coats",
+            TradeWorth = 8,
+            SourceName = "the tailor's shop",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            CoatWinters = CoatWinters,
+            CoatWarmth = World.GoodRow.KeepsTheColdOut,
+            WornFromAge = AdultAge,
+            CoatName = "wool coat",
+            SewnFrom = Recipe(new MaterialCost(World.Goods.Wool, WoolPerCoat)),
         },
     };
 
@@ -7814,11 +7895,12 @@ public sealed record SimConfig
             ("bread_per_bake", BreadPerBake), ("bake_ticks", BakeTicks), ("bakes_per_stint", BakesPerStint),
             ("mill_capacity", MillCapacity), ("bakery_capacity", BakeryCapacity),
             ("leather_per_coat", LeatherPerCoat), ("sew_ticks", SewTicks), ("sews_per_stint", SewsPerStint),
+            ("wool_per_coat", WoolPerCoat), ("wool_coat_unlock_wool", WoolCoatUnlockWool),
             ("tailor_shop_capacity", TailorShopCapacity),
             ("logs_per_handcart", LogsPerHandcart), ("make_ticks", MakeTicks), ("makes_per_stint", MakesPerStint),
             ("workshop_capacity", WorkshopCapacity),
             ("hay_per_tile", HayPerTile), ("hay_feed_ahead_days", HayFeedAheadDays), ("hay_feed_ticks", HayFeedTicks),
-            ("cull_ticks", CullTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
+            ("cull_ticks", CullTicks), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),
@@ -7923,6 +8005,12 @@ public sealed record SimConfig
                 throw new SimConfigException($"animals[{i}] repeats id {animal.Id}.");
             }
 
+            // ⛔ A barn keeps its kind by id and reads the row at that place (W10, `Workplace.HerdKind`): ids in order from 0.
+            if (animal.Id != i)
+            {
+                throw new SimConfigException($"animals[{i}] has id {animal.Id}: animals are numbered in order from 0.");
+            }
+
             if (string.IsNullOrWhiteSpace(animal.Name) || string.IsNullOrWhiteSpace(animal.Plural))
             {
                 throw new SimConfigException($"animals[{i}] (id {animal.Id}) needs a name and a plural.");
@@ -7930,11 +8018,18 @@ public sealed record SimConfig
 
             // ⛔ A head that grazes no ground, eats nothing or is born of nothing divides by zero or never ends (D592).
             if (animal.PastureTilesPerHead < 1 || animal.HayPerHeadPerWinterDay < 1 || animal.HeadDaysPerBirth < 1
-                || animal.MeatPerHead < 0 || animal.LeatherPerHead < 0)
+                || animal.MeatPerHead < 0 || animal.LeatherPerHead < 0 || animal.FleecePerHead < 0 || animal.FleeceOnCull < 0)
             {
                 throw new SimConfigException(
                     $"animals[{i}] (id {animal.Id}) needs pasture_tiles_per_head, hay_per_head_per_winter_day and "
                     + "head_days_per_birth of at least one, and no negative meat or leather.");
+            }
+
+            // ⛔ A chance is a percent (D1046).
+            if (animal.BoatChancePercent is < 0 or > 100)
+            {
+                throw new SimConfigException(
+                    $"animals[{i}] (id {animal.Id}) has boat_chance_percent {animal.BoatChancePercent}; it must be 0 to 100.");
             }
         }
 
@@ -7956,6 +8051,18 @@ public sealed record SimConfig
             if (neighbour.MakesAnimals < 0)
             {
                 throw new SimConfigException($"neighbours[{i}] (id {neighbour.Id}) makes {neighbour.MakesAnimals} animals.");
+            }
+
+            // ⛔ W10: a herd after cattle names an animal the run has (cattle are makes_animals), once, with head to keep.
+            var herdKinds = new HashSet<int>();
+            foreach (HerdSize herd in neighbour.MakesHerds)
+            {
+                if (herd.Animal < 1 || herd.Animal >= Animals.Count || herd.Head < 1 || !herdKinds.Add(herd.Animal))
+                {
+                    throw new SimConfigException(
+                        $"neighbours[{i}] (id {neighbour.Id}) makes_herds {herd.Head} of animal {herd.Animal}: the animal must be "
+                        + "one after cattle the run has (cattle are makes_animals), once, and the head at least one.");
+                }
             }
 
             foreach ((string list, IReadOnlyList<MaterialCost> rows) in new[] { ("makes", neighbour.Makes), ("wants", neighbour.Wants) })
@@ -8210,6 +8317,33 @@ public sealed record SimConfig
             {
                 throw new SimConfigException(
                     $"goods[{i}] ('{good.Name}') has coat_winters {good.CoatWinters}; a coat lasts zero or more winters.");
+            }
+
+            // ⭐ A coat's warmth, its age and its cloth (W10, `warm-clothing.md §5.5`): a coat is at least a roof you wear, is worn
+            // from an age, and a sewn_from names goods the catalogue has, more than nothing of each — on a coat only.
+            if (good.IsCoat && (good.CoatWarmth < 1 || good.WornFromAge is < 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has coat_warmth {good.CoatWarmth} and worn_from_age {good.WornFromAge}; a coat is "
+                    + "at least 1 warm and worn from an age of nought or more.");
+            }
+
+            if (good.SewnFrom.Count > 0 && !good.IsCoat)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a sewn_from recipe but no coat_winters. Only a coat is sewn; give it winters, "
+                    + "or take the recipe away.");
+            }
+
+            for (int k = 0; k < good.SewnFrom.Count; k++)
+            {
+                int input = (int)good.SewnFrom[k].Goods;
+                if (GoodsCatalog.All(row => row.Id != input) || good.SewnFrom[k].Amount <= 0)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') is sewn from {good.SewnFrom[k].Amount} of good {input}; every input is a good "
+                        + "the catalogue has, and more than nothing of it.");
+                }
             }
 
             if (good.ForgedFrom.Count > 0 && !good.IsTool)
