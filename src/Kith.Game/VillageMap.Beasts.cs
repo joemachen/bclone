@@ -1,4 +1,6 @@
 using Godot;
+using Kith.Sim.Core;
+using Kith.Sim.World;
 
 namespace Kith.Game;
 
@@ -220,16 +222,167 @@ public partial class VillageMap
     internal const int FleecesLyingBehind = 3;
 
     /// <summary>
-    /// Pure: whether head <paramref name="beast"/>'s fleece lies on the grass beside it — one of the last
-    /// <see cref="FleecesLyingBehind"/> shorn of <paramref name="shorn"/>, while the flock of <paramref name="head"/> is still being
-    /// shorn. ⏳ Today's count cannot say <i>when</i> a head was shorn, so the fleeces go when the flock is done (the barn's yard keeps
-    /// the wool, A401); Joe's A398 <i>"a fleece on the grass for a day"</i> waits on the systems lane's per-head count.
+    /// Pure (A409): the last <paramref name="n"/> heads shorn — the highest shearing keys behind the barn's frontier (<c>ShearKey</c>,
+    /// <c>ShearFrontier</c>, D1059), latest first. Their fleeces lie on the grass beside them while the flock is still being shorn.
+    /// ⏳ Joe's A398 <i>"a fleece on the grass for a day"</i> still waits on a per-head shorn time; the barn's yard keeps the wool (A401).
     /// </summary>
-    internal static bool FleeceLies(int beast, int shorn, int head) => shorn < head && beast < shorn && beast >= shorn - FleecesLyingBehind;
+    internal static List<int> LastShornOf(IReadOnlyList<long> keys, long frontier, int n)
+    {
+        var shorn = new List<int>();
+        for (int head = 0; head < keys.Count; head++)
+        {
+            if (keys[head] < frontier)
+            {
+                shorn.Add(head);
+            }
+        }
 
-    // ⏸️ `UnderTheShears` and `DrawAFleeceOnTheGrass` (A404) went at the merge of D1062, unused while the shearing a sheep at a
-    // time is paused (see `DrawTheHerds`): they took heads in the flock's numbering. Bring them back from
-    // `git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`, keyed on `SimWorld.IsShorn` and the shearer's `WhereToShear`.
+        shorn.Sort((x, y) => keys[y].CompareTo(keys[x]));
+        return shorn.Count > n ? shorn.GetRange(0, n) : shorn;
+    }
+
+    /// <summary>
+    /// A barn's flock as the herdsman works it (A409): the last few shorn, the unshorn heads waiting at each shearing spot in the
+    /// shearing's order, and the head grazing each home tile. ⭐ Kept, and rebuilt only when the frontier, the head, the zones or the
+    /// buildings change (CLAUDE.md: nothing derivable rebuilt per frame) — the strips' keys ask the zone map for every head.
+    /// </summary>
+    private sealed record FlockAtWork(long Frontier, int Head, int Edits, int Buildings, List<int> LastShorn,
+        Dictionary<GridPos, List<int>> ShearAt, Dictionary<GridPos, int> TendAt);
+
+    private readonly Dictionary<int, FlockAtWork> _flocksAtWork = new();
+
+    private FlockAtWork FlockOf(SimWorld world, Workplace barn)
+    {
+        if (_flocksAtWork.TryGetValue(barn.Id, out FlockAtWork? kept) && kept.Frontier == barn.ShearFrontier && kept.Head == barn.HerdHead
+            && kept.Edits == world.Zones.Edits && kept.Buildings == world.BuildingGeneration)
+        {
+            return kept;
+        }
+
+        var keys = new long[barn.HerdHead];
+        var shearAt = new Dictionary<GridPos, List<int>>();
+        var tendAt = new Dictionary<GridPos, int>();
+        for (int head = 0; head < barn.HerdHead; head++)
+        {
+            keys[head] = world.ShearKey(barn, head);
+            if (keys[head] >= barn.ShearFrontier && world.WhereToShear(barn, head) is GridPos spot)
+            {
+                if (!shearAt.TryGetValue(spot, out List<int>? waiting))
+                {
+                    shearAt[spot] = waiting = new List<int>();
+                }
+
+                waiting.Add(head);
+            }
+
+            if (world.WhereToTend(barn, head) is GridPos home)
+            {
+                tendAt.TryAdd(home, head);
+            }
+        }
+
+        foreach (List<int> waiting in shearAt.Values)
+        {
+            waiting.Sort((x, y) => keys[x].CompareTo(keys[y]));
+        }
+
+        var flock = new FlockAtWork(barn.ShearFrontier, barn.HerdHead, world.Zones.Edits, world.BuildingGeneration,
+            LastShornOf(keys, barn.ShearFrontier, FleecesLyingBehind), shearAt, tendAt);
+        _flocksAtWork[barn.Id] = flock;
+        return flock;
+    }
+
+    /// <summary>
+    /// The beast a herdsman has in hand (A409, the seam `warm-clothing.md §12.5`): shearing, the next unshorn head shorn from his spot
+    /// — the second of two hands on one spot the one after it; tending, the head grazing the tile he walked out to. Null when none.
+    /// </summary>
+    private int? BeastAtHand(SimWorld world, Workplace barn, Villager v)
+    {
+        FlockAtWork flock = FlockOf(world, barn);
+        var spot = new GridPos(v.ErrandX, v.ErrandY);
+        if (v.State == VillagerState.TendingTheHerd)
+        {
+            return flock.TendAt.TryGetValue(spot, out int tended) ? tended : null;
+        }
+
+        if (!flock.ShearAt.TryGetValue(spot, out List<int>? waiting))
+        {
+            return null;
+        }
+
+        int before = 0;
+        foreach (int id in barn.WorkerIds)
+        {
+            if (id == v.Id)
+            {
+                break;
+            }
+
+            if (world.FindVillager(id) is { State: VillagerState.Shearing, ActionTicksRemaining: > 0 } other && other.ErrandX == v.ErrandX
+                && other.ErrandY == v.ErrandY)
+            {
+                before++;
+            }
+        }
+
+        return before < waiting.Count ? waiting[before] : null;
+    }
+
+    /// <summary>
+    /// ⭐ The heads under the shears at a barn this frame, each with how far it is shorn (A404, re-keyed A409): each of the barn's
+    /// herdsmen in <c>Shearing</c> with his countdown running has the beast at his spot (<see cref="BeastAtHand"/>). Empty unless the sim
+    /// says the flock is owed its shearing (summer, a fleeced kind, heads unshorn).
+    /// </summary>
+    private List<(int Beast, float Done)> UnderTheShears(SimWorld world, Workplace barn)
+    {
+        var under = new List<(int, float)>();
+        if (!world.ShearIsOwed(barn))
+        {
+            return under;
+        }
+
+        foreach (int id in barn.WorkerIds)
+        {
+            if (world.FindVillager(id) is { State: VillagerState.Shearing, ActionTicksRemaining: > 0 } shearer
+                && BeastAtHand(world, barn, shearer) is int head)
+            {
+                int length = world.WorkTicksFor(shearer, JobKind.Herdsman, world.Config.ShearTicks);
+                under.Add((head, ShornSoFar(length, shearer.ActionTicksRemaining, _alpha)));
+            }
+        }
+
+        return under;
+    }
+
+    /// <summary>The last shorn whose fleeces lie on the grass (A409): none once the flock is done, or with nobody at the barn.</summary>
+    private List<int> FleecesOnTheGrass(SimWorld world, Workplace barn) =>
+        barn.WorkerIds.Count > 0 && world.ShearIsOwed(barn) ? FlockOf(world, barn).LastShorn : new List<int>();
+
+    private static readonly Color FleeceLaidOut = new("#f1ece0");
+
+    /// <summary>
+    /// A fleece come off in one piece and opened out on the grass, <paramref name="grown"/> of the way off (it grows as the sheep beside
+    /// it slims): a curled mat in the fleece's white, its light on top, edged in ink as the sheep are.
+    /// </summary>
+    private void DrawAFleeceOnTheGrass(Vector2 at, float grown)
+    {
+        float u = _pixelsPerTile;
+        float size = Mathf.Max(0.3f, grown);
+        float rx = 0.15f * u * size, ry = 0.08f * u * size;
+        var mat = new Vector2[24];
+        for (int i = 0; i < mat.Length; i++)
+        {
+            float a = Mathf.Tau * i / mat.Length;
+            float bump = 1f + (0.12f * Mathf.Abs(Mathf.Sin(a * 6f)));
+            mat[i] = at + new Vector2(rx * bump * Mathf.Cos(a), ry * bump * Mathf.Sin(a));
+        }
+
+        float shown = Mathf.Clamp(grown * 1.5f, 0f, 1f);
+        DrawColoredPolygon(Ellipse(at + new Vector2(u * 0.012f, u * 0.018f), rx * 1.05f, ry * 1.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shown)));
+        DrawColoredPolygon(mat, AtNight(FleeceLaidOut) with { A = shown });
+        DrawColoredPolygon(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
+        DrawPolyline(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f), true);
+    }
 
     /// <summary>Where a head's fleece lies, in tiles: beside where it stood at the day's start, to the side its seed gives — so the fleece
     /// stays put while the sheep grazes on.</summary>

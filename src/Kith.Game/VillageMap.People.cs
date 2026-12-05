@@ -66,6 +66,8 @@ public partial class VillageMap
         or VillagerState.Forging or VillagerState.DrawingWater or VillagerState.Quarrying or VillagerState.Mining
         or VillagerState.Tending or VillagerState.WorkingABatch or VillagerState.CuttingHay
         or VillagerState.FeedingTheHerd or VillagerState.Culling or VillagerState.Shearing
+        // ⭐ Tending the herd (A409, Joe's H1; the sim's walk-out, D1060): the crook out, beside the beast.
+        or VillagerState.TendingTheHerd
         or VillagerState.StockingTheMarket or VillagerState.StockingThePost or VillagerState.ClearingAStore
         or VillagerState.ClearingABuffer
 
@@ -186,6 +188,56 @@ public partial class VillageMap
             ? feet - new Vector2(0f, PersonPixels * PersonPainter.HeightOf(villager.LifeStage) * PersonPointUp)
             : null;
 
+    /// <summary>How far to the beast's left the herdsman stands, in tiles (A409): his working hand over its back.</summary>
+    internal const float ShepherdBeside = 0.30f;
+
+    /// <summary>The share of a work's first tick in which the herdsman comes the rest of the way to his beast (A409).</summary>
+    internal const float ShepherdComesIn = 0.2f;
+
+    /// <summary>The herdsmen drawn standing at their beast this frame — asked once in the first pass, read in the second.</summary>
+    private readonly HashSet<int> _shepherdsStanding = new();
+
+    /// <summary>
+    /// ⭐ Pure (A409): how far the herdsman has come from the glide to his place beside the beast, 0 to 1 and eased. The glide spends a
+    /// work's first tick walking him in, and a shearing is one tick (<c>shear_ticks</c> 1): he comes the rest of the way in the first
+    /// <see cref="ShepherdComesIn"/> of it and stands for the rest — or the sheep is shorn while he is drawn walking up to it (A407).
+    /// </summary>
+    internal static float ComesIn(int remaining, int length, double alpha)
+    {
+        float come = remaining >= Math.Max(1, length) ? Mathf.Clamp((float)alpha / ShepherdComesIn, 0f, 1f) : 1f;
+        return come * come * (3f - (2f * come));
+    }
+
+    /// <summary>
+    /// ⭐ Where the herdsman is drawn at a beast (A409, Joe's H1 and H2): shearing or tending, his countdown running, a little to the
+    /// beast's left where it is drawn — come from the glide by <see cref="ComesIn"/>; <paramref name="standing"/> once he is there.
+    /// Null for anyone else, and while he walks: the ordinary glide. The beast is the barn's shearing index's (<c>ShearingAt</c>).
+    /// </summary>
+    private Vector2? ShepherdPointOf(SimWorld world, Villager v, out bool standing)
+    {
+        standing = false;
+        if (!v.Alive || v.State is not (VillagerState.Shearing or VillagerState.TendingTheHerd) || v.ActionTicksRemaining <= 0
+            || world.FindWorkplace(v.WorkplaceId) is not { Kind: JobKind.Herdsman } barn || BeastAtHand(world, barn, v) is not int head)
+        {
+            return null;
+        }
+
+        List<Vector2> spots = HerdSpots(barn, world.Tick + _alpha);
+        if (head >= spots.Count)
+        {
+            return null;
+        }
+
+        int length = v.State == VillagerState.Shearing
+            ? world.WorkTicksFor(v, JobKind.Herdsman, world.Config.ShearTicks)
+            : world.Config.HerdTendTicks;
+        float come = ComesIn(v.ActionTicksRemaining, length, _alpha);
+        Vector2 feet = ToScreen(spots[head] + new Vector2(-ShepherdBeside, 0.04f));
+        Vector2 beside = feet - new Vector2(0f, PersonPixels * PersonPainter.HeightOf(v.LifeStage) * PersonPointUp);
+        standing = come >= 1f;
+        return DrawnCentre(v).Lerp(beside, come);
+    }
+
     /// <summary>An adult's height on screen at this zoom.</summary>
     private float PersonPixels => Mathf.Max(PersonMinPixels, _pixelsPerTile * PersonTiles);
 
@@ -263,6 +315,7 @@ public partial class VillageMap
 
         ForgetUnseenPeople(frame);
         _peopleThisFrame.Clear();
+        _shepherdsStanding.Clear();
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager villager = world.Villagers[i];
@@ -277,7 +330,13 @@ public partial class VillageMap
                 continue;
             }
 
-            Vector2 point = CemeteryPointOf(world, villager) ?? DrawnCentre(villager);
+            Vector2? shepherd = ShepherdPointOf(world, villager, out bool standing);
+            if (standing)
+            {
+                _shepherdsStanding.Add(villager.Id);
+            }
+
+            Vector2 point = CemeteryPointOf(world, villager) ?? shepherd ?? DrawnCentre(villager);
             _peopleThisFrame.Add((point.Y, villager, point));
         }
 
@@ -311,6 +370,13 @@ public partial class VillageMap
                 ? WalkInPlaceOf(villager.Id, live, out _) ?? live
                 : WalkOutPlaceOf(villager.Id, out shown) ?? live;
             (float walked, Vector2 heading) = WalkedTo(villager.Id, villager.LifeStage, road);
+
+            // ⭐ The herdsman at his beast (A409) stands and works, whatever the glide still has of his walk.
+            if (villager.Alive && _shepherdsStanding.Contains(villager.Id))
+            {
+                heading = Vector2.Zero;
+            }
+
             FigureKey still = PersonKeyOf(villager, world, heading);
 
             // ⭐ A mourner turned to the stone they stand at (A356, call 10 B); anyone else standing still faces us.

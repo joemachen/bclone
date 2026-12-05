@@ -47,6 +47,8 @@ public partial class VillageMap
         (JobKind.Farmer, VillagerState.Reaping or VillagerState.Tending) => new Phrase(2.4f, 4, 1, 2, 0f, 0f),
         (JobKind.Hunter, VillagerState.Hunting) => new Phrase(1.1f, 2, 1, 2, 2.2f, 1f),
         (JobKind.Herdsman, VillagerState.CuttingHay or VillagerState.FeedingTheHerd) => new Phrase(2.4f, 4, PersonPainter.HayLift, PersonPainter.HayPitch, 0f, 0f),
+        // ⭐ The shearing (A409, Joe's H2): quick snips — the blades opened at the fleece and closed along it.
+        (JobKind.Herdsman, VillagerState.Shearing) => new Phrase(0.5f, 6, PersonPainter.ShearOpen, PersonPainter.ShearSnip, 0f, 0f),
         _ => null,
     };
 
