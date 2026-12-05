@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*).** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*).** ⏸️ **SHEARING AT THE FOLD (A411, §13): JOE'S PICK; HIS CALLS F1, F2; NOTHING BUILT.** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -583,3 +583,52 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
    0 gives both hashes back exactly). The labelled save `w10-shear-in-the-field`, in his load list *Ashbourne — Spring, Year 70 · w10-shear-in-the-field*: his
    Ashbourne two days before summer, two herdsmen, 29 sheep — he watches the shearing go across the pasture in strips, then the
    tending until winter.
+
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ⏸️ HIS CALLS F1, F2; NOTHING BUILT
+
+### 13.1 Why
+Playing A409 and A410 on `w10-shear-in-the-field`: *"they seem to teleport around the field"*, then *"now its the reverse
+problem, the sheep are sucked to the herdsman like a magnet"*; his question: *"would a different approach be easier? the sheep
+are herded into a line and then shorn? or something more "realistic" to what herdspeople actually do?"* — and on the
+recommendation, *"Yes, the fold"*.
+
+**The cause, measured (A410):** two answers to *where is this sheep*. The sim sends the herdsman to `WhereToShear` — the middle
+row of a three-row strip (D1059) — and the view draws each head up to `GrazeTiles` (0.9) from its `HerdHomeTile`, so the man and
+his sheep are up to ~2 tiles apart. Moving him across the gap is a dash (A409: 30–102 px in one frame); moving the sheep is a
+slide (A410). No easing fixes a gap; one place for both does.
+
+**What herdspeople did:** the flock was gathered into a fold of hurdles on shearing day; the shearer stood at it, took one sheep
+at a time, shore it stooped over it, and let it go back to the grass.
+
+### 13.2 The design (as recommended; F1 and F2 are his)
+- **The fold** (F1 A): hurdles put up on the barn's pasture, on the tile nearest the barn, while the flock is owed its shearing
+  (`ShearIsOwed`), taken down when it is done. Nothing to place or pay for; seen only in a shearing summer.
+- **The flock** (F2 A): every unshorn head is drawn in and around the fold, packed; the shorn graze free as today. View only —
+  the sim tracks no beast (D592, D596); `IsShorn` already says which.
+- **The herdsman** stands at the fold's gate and does not walk between heads; two hands stand side by side. H2 as built (A409):
+  stooped, the shears in two beats.
+- **Each head** walks out of the fold to him — legs going, facing him, a step or two, at a sheep's pace — slims under the shears
+  (A404's look, `SnipsFrom` once he has it), and walks off to graze. Its fleece is laid by the fold; the last three shorn lie
+  there (`LastShornOf`).
+- **Tending (H1)** keeps the field: he walks out to a beast on its own tile (D1060). Its gap is smaller (≤ 0.9 tile); that
+  beast's drift eases still while he stands at it. Rare in play today (the systems lane's measure).
+
+### 13.3 The seam — the systems lane (D-numbers, its own slice)
+- `WhereToShear(barn, head)` → the fold's tile, one per barn (the pasture tile nearest the barn's door), for every head; the
+  shearing's order by the frontier as now, the strips (D1059) retired. No walking between heads: the summer's shearing goes
+  faster than the strips' 32 by day 20 on his Ashbourne — measured, not assumed.
+- The fold's tile is a read the view can ask (`ShearingFold(barn)`), so both draw from one answer.
+- Goldens: the shear walk changes, so the posed shearing golden moves — proven by ablation, as D1061's was.
+
+### 13.4 The art lane (A-numbers, after the slice is in `main`)
+- The hurdles (a small wattle pen, its gate toward the barn), drawn while `ShearIsOwed`.
+- The gathered flock's places in and round the fold; the walk in and out with the sheep's own walk and facing — ⛔ never a
+  slide (A410's magnet).
+- Kept from A409: `Tool.Shears`, the beats, the stoop, the slimming, the fleeces. Dropped: A410's steering and pull
+  (`ShepherdOn`'s stride pace stays only if he still walks in to the fold).
+
+### 13.5 ⏸️ Joe's calls — in plain words
+- **F1 — the fold.** **A (recommended):** the herdsman puts hurdles up by the barn each shearing summer and takes them down
+  after — nothing for you to build. **B:** a sheepfold you place on the pasture, like a building.
+- **F2 — the flock.** **A (recommended):** all the unshorn sheep wait in the fold, crowded, and go back out shorn one at a time
+  — the field empties into the fold and fills again. **B:** a few at a time are driven in, the rest graze until called.
