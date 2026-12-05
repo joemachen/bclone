@@ -346,8 +346,10 @@ public partial class VillageMap
             if (world.FindVillager(id) is { State: VillagerState.Shearing, ActionTicksRemaining: > 0 } shearer
                 && BeastAtHand(world, barn, shearer) is int head)
             {
+                // ⭐ The shears start when he has stopped at it (A410): the first tick's walk-in is not shearing.
                 int length = world.WorkTicksFor(shearer, JobKind.Herdsman, world.Config.ShearTicks);
-                under.Add((head, ShornSoFar(length, shearer.ActionTicksRemaining, _alpha)));
+                double at = shearer.ActionTicksRemaining >= length ? SnipsFrom(_alpha) : _alpha;
+                under.Add((head, ShornSoFar(length, shearer.ActionTicksRemaining, at)));
             }
         }
 

@@ -8889,6 +8889,10 @@ public partial class VillageMap : Control
             return;
         }
 
+        // ⭐ A beast at a herdsman goes where he is drawn (A410), so the glide's tick bookkeeping is done before the herds, not only
+        // before the people — or on a tick's first frame the beast reads last tick's and jumps. Done once a tick wherever it is asked.
+        AdvanceInterpolation(_world);
+
         float radius = Mathf.Max(2.5f, _pixelsPerTile * 0.17f);
         double season = _world.Tick + _alpha;
         for (int i = 0; i < _world.Workplaces.Count; i++)
@@ -8926,9 +8930,22 @@ public partial class VillageMap : Control
                 }
             }
 
+            // ⭐ The beast a herdsman is at comes to his right hand and goes back to its grazing after (A410).
+            List<(int Head, Vector2 Beside, float Come)> called = next is not null ? CalledToTheHerdsman(_world, barn) : new();
             for (int b = 0; b < spots.Count; b++)
             {
-                Vector2 at = ToScreen(spots[b]);
+                Vector2 here = spots[b];
+                float come = 0f;
+                foreach ((int head, Vector2 beside, float pull) in called)
+                {
+                    if (head == b && pull > come)
+                    {
+                        come = pull;
+                        here = spots[b].Lerp(beside, pull);
+                    }
+                }
+
+                Vector2 at = ToScreen(here);
                 if (sheep)
                 {
                     // ⭐ W10 (A400, `warm-clothing.md §8` items 1, 2): Joe's sheep, side-on as the cows are — in summer the shorn ones as
@@ -10214,6 +10231,8 @@ public partial class VillageMap : Control
             return;
         }
 
+        NoteTheShepherds(world);
+
         // A walk whose last nomad is in is forgotten here, once a tick, with the rest of the bookkeeping (D573) — and a
         // leaver who has reached the edge (5b).
         PruneTheFinishedWalkIns();
@@ -10410,6 +10429,13 @@ public partial class VillageMap : Control
             : snapped ? known.FanCurrent
             : FanDrawn(known.FanPrevious, known.FanCurrent, (float)_alpha);
 
+        // ⭐ A herdsman at a beast (A410) slows to a stop on his stride, stands, and walks on — from where the glide starts to where it ends.
+        if (seen && ShepherdAt(villager, snapped ? current + known.FanCurrent : previous + known.FanPrevious, current + known.FanCurrent)
+            is (Vector2 at, _))
+        {
+            return at;
+        }
+
         return drawTile + fan;
     }
 
@@ -10567,6 +10593,7 @@ public partial class VillageMap : Control
         foreach (int id in gone)
         {
             _tiles.Remove(id);
+            _shepherdStops.Remove(id);
         }
     }
 }

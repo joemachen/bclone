@@ -3,14 +3,14 @@ using Kith.Sim.World;
 
 namespace Kith.Game;
 
-/// <remarks>The probe's <c>shearing:</c> line (A404, Joe's A403 picks; re-keyed and the herdsman's poses, A409; `warm-clothing.md §8`).</remarks>
+/// <remarks>The probe's <c>shearing:</c> line (A404, Joe's A403 picks; re-keyed and the herdsman's poses, A409; his path, A410; `warm-clothing.md §8`).</remarks>
 public partial class VillageMap
 {
     /// <summary>
     /// ⭐ The shearing, a sheep at a time: a head under the shears goes from fleeced at its countdown's start to shorn at its end,
     /// never backwards, and eased; the look between is the sheep's at 0 and the shorn sheep's at 1; the last three shorn behind the frontier keep their fleece on
-    /// the grass, latest first (A409). The herdsman (A409, Joe's A408 yes): he comes to his beast in the first fifth of his work's first
-    /// tick and stands after; tending is at work, the crook out; shearing snips in two beats painted apart. Expectations from the pick,
+    /// the grass, latest first (A409). The herdsman (A409, Joe's A408 yes; A410): walked in, stood and walked on, he
+    /// never jumps nor goes faster than about twice a walk, the beast comes to him, and the sheep slims only once he stands; tending is at work, the crook out; shearing snips in two beats painted apart. Expectations from the pick,
     /// not read back from the code's own numbers.
     /// </summary>
     /// <remarks>⚠️ Nothing is drawn headless (D340): how the slimming and the fleece look are the renders'.</remarks>
@@ -71,11 +71,56 @@ public partial class VillageMap
                 faults.Add($"the last shorn behind 80 read {string.Join(",", LastShornOf(keys, 80, 3))} (want 4,0,3)");
             }
 
-            // The herdsman comes in (A409): none of the way at the tick's start, all of it by a fifth, eased; stood from the second tick on.
-            if (ComesIn(1, 1, 0.0) > 0.001f || ComesIn(1, 1, ShepherdComesIn) < 0.999f || ComesIn(1, 1, 0.05) >= 0.25f
-                || ComesIn(3, 4, 0.0) < 0.999f || ComesIn(4, 4, 0.5) < 0.999f)
+            // The herdsman's path (A410, Joe: "they seem to teleport around the field"): a tick's walk, the walk in to his beast, the
+            // tick he leaves, a walk on — sampled finely, no step more than 2.1 times the walk's, so no jump and no dash, and every tick
+            // starts and ends where the glide does. He stands once stopped and until he goes; the beast comes to him and goes back; the
+            // shears wait until he is there.
+            var (a0, b0, c0, d0, e0) = (new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(2f, 0.3f), new Vector2(3f, 0.3f), new Vector2(4f, 0f));
+            var path = new List<Vector2>();
+            const int Samples = 200;
+            for (int tick = 0; tick < 4; tick++)
             {
-                faults.Add($"the herdsman comes in {ComesIn(1, 1, 0.0):0.00} / {ComesIn(1, 1, 0.05):0.00} / {ComesIn(1, 1, ShepherdComesIn):0.00} of the way (want 0 / under 0.25 / 1)");
+                for (int k = 0; k < Samples; k++)
+                {
+                    float t = k / (float)Samples;
+                    path.Add(tick switch
+                    {
+                        0 => a0.Lerp(b0, t),
+                        1 => ShepherdOn(b0, c0, false, true, t)?.At ?? new Vector2(99f, 99f),
+                        2 => ShepherdOn(c0, d0, true, false, t)?.At ?? new Vector2(99f, 99f),
+                        _ => d0.Lerp(e0, t),
+                    });
+                }
+            }
+
+            path.Add(e0);
+            float fastest = 0f;
+            for (int k = 1; k < path.Count; k++)
+            {
+                fastest = Mathf.Max(fastest, path[k].DistanceTo(path[k - 1]) * Samples);
+            }
+
+            if (fastest > 2.1f * c0.DistanceTo(d0))
+            {
+                faults.Add($"the herdsman moves {fastest / c0.DistanceTo(d0):0.00} times his walk at the fastest on his way to and from a sheep (want 2.1 at most: no jump, no dash)");
+            }
+
+            if (ShepherdOn(a0, b0, false, true, ShepherdArrives + 0.05f) is not { Standing: true } || ShepherdOn(a0, b0, false, true, 0.4f) is not { Standing: false }
+                || ShepherdOn(b0, c0, true, false, 0.2f) is not { Standing: true } || ShepherdOn(b0, c0, true, false, 0.6f) is not { Standing: false }
+                || ShepherdOn(b0, b0, true, true, 0.5f) is not { Standing: true } || ShepherdOn(a0, b0, false, false, 0.5f) is not null)
+            {
+                faults.Add("the herdsman does not stand at his sheep once stopped, until he goes");
+            }
+
+            if (SheepComes(false, true, false, 0f) > 0.001f || SheepComes(false, true, false, 1f) < 0.999f || SheepComes(true, false, false, 0f) < 0.999f
+                || SheepComes(true, false, false, 1f) > 0.001f || SheepComes(true, true, true, 0.5f) < 0.999f)
+            {
+                faults.Add("the beast does not come to the herdsman from its grazing and go back after");
+            }
+
+            if (SnipsFrom(ShepherdArrives - 0.05) > 0.0 || SnipsFrom(1.0) < 0.999 || SnipsFrom(0.85) <= SnipsFrom(0.8))
+            {
+                faults.Add($"the shears do not wait for him: {SnipsFrom(ShepherdArrives - 0.05):0.00} shorn before he stops, {SnipsFrom(1.0):0.00} at the tick's end (want 0, 1)");
             }
 
             // H1: tending is at work, the crook out. H2: the shearing snips in its own two beats, and they are painted apart.
@@ -113,7 +158,7 @@ public partial class VillageMap
             }
 
             return faults.Count == 0
-                ? "[widths] shearing: ✅ a head under the shears slims 0 to 1 over its countdown, eased and never backwards (one tick and three); the look between the sheep and the shorn sheep; fleeces by the last three shorn behind the frontier, latest first; beside the sheep; the herdsman comes in by a fifth of the tick, eased; tending at work with the crook; the shears in two beats, painted"
+                ? "[widths] shearing: ✅ a head under the shears slims 0 to 1 over its countdown, eased and never backwards (one tick and three); the look between the sheep and the shorn sheep; fleeces by the last three shorn behind the frontier, latest first; beside the sheep; the herdsman walks in, stands and walks on with no jump and no dash, the beast comes to him and goes back, the shears once he stands; tending at work with the crook; the shears in two beats, painted"
                 : $"[widths] shearing: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
