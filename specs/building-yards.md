@@ -27,6 +27,7 @@ the look to match, and said **"Yes, build it"** to the pen-and-wash pass.
 | a made handcart at the warehouse | one is on its shelf | `Store[Handcart]` |
 | baskets of goods at the market | it holds anything | `Store.Held` |
 | the hay rick at the barn | the barn holds hay | `Store[Hay]` |
+| shorn fleeces laid out at the barn, one a level (W10, A400) | its herd holds wool (the shearing's buffer, until carried away) | the barn store's and its herd workplace's `Store[Wool]` |
 | a home's woodpile (its length) | the household holds firewood | `Household.Stockpile.Firewood` |
 | a home's larder by the back door (barrels, sacks) | it holds food | the household's edible goods |
 | the founders' cart's sacks and basket (§3.4) | it holds food | its `Store`, the edible goods |

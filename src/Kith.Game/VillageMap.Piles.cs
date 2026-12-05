@@ -249,7 +249,21 @@ public partial class VillageMap
                 break;
             }
 
-            case Goods.Clothing:
+            case Goods.Wool:
+                // ⭐ W10 (A400, Joe's A398 look A): fleeces rolled skin side in, fat lumpy bundles heaped — a cloud's edge, the light
+                // on top, a curl or two in pen. The sheep's own cream on the ground; wool's raw grey is the strip's (GoodsPalette).
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 311) - 0.5f) * 0.9f);
+                    k.Thing("fleece", Blob(p, 0.085f, 0.06f, a, s, 0.30f, 16), Washed(RolledFleece), 0.8f);
+                    k.Fill("fleece shade", Oval(Tn(p, 0.01f, 0.022f, a), 0.06f, 0.025f, a, 10), new Color("#a89c84") with { A = 0.35f });
+                    k.Fill("fleece light", Oval(Tn(p, -0.02f, -0.018f, a), 0.04f, 0.02f, a, 10), new Color("#fffdf6") with { A = 0.6f });
+                    k.Strokes("fleece curl", new List<Vector2> { Tn(p, -0.04f, 0f, a), Tn(p, -0.02f, -0.012f, a), Tn(p, 0.015f, 0.008f, a), Tn(p, 0.035f, -0.006f, a) }, Ink with { A = 0.3f });
+                });
+                break;
+
+            // The wool coats folded and tied as the leather ones are, in their own colour (W10, A400).
+            case Goods.Clothing or Goods.WoolCoat:
                 Grid(at, hx, hy, count, 0.19f, seed, (p, s) =>
                 {
                     // A bundle of cloth folded and tied: the folds in pen, a cord across.
@@ -287,6 +301,9 @@ public partial class VillageMap
                 break;
         }
     }
+
+    /// <summary>A rolled fleece's cream on the ground (W10, A400 — the look Joe picked on A397's sheet).</summary>
+    private static readonly Color RolledFleece = new("#ece5d3");
 
     /// <summary>How many things a pile of a size is (§5): 1, 2, 3, 5, 7, 9.</summary>
     internal static int PileCount(int level) => level switch { <= 0 => 0, 1 => 1, 2 => 2, 3 => 3, 4 => 5, 5 => 7, _ => 9 };
