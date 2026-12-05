@@ -400,14 +400,13 @@ public partial class Main
         w.GridScroll.CustomMinimumSize = new Vector2(0, Mathf.Min(w.Grid.GetCombinedMinimumSize().Y, PostGridTallest));
     }
 
-    /// <summary>What a boat on the river carries, in words — its cargo, derived (`SimWorld.CargoOf`).</summary>
+    /// <summary>
+    /// What a boat on the river carries, in words (`SimWorld.CargoOf`): sailing in, its cargo; tied up, what the docking sale
+    /// and any buying since left aboard (D1051, D1054).
+    /// </summary>
     private static string WhatTheBoatCarries(SimWorld world, TradeBoat boat)
     {
         (int[] goods, int[] head) = world.CargoOf(boat);
-        if (world.BoatIsDocked && boat.HeadLeftAboard is int[] aboard)
-        {
-            head = aboard; // D1051: tied up, it carries what the docking sale left, not a fresh roll
-        }
         var parts = new List<string>();
         bool woolKnown = world.WoolIsKnown(); // W10, call 8: the hills' wool and wool coats wait on the first sheep
         for (int g = 0; g < goods.Length; g++)

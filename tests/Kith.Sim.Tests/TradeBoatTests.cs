@@ -1,6 +1,8 @@
+using System.Text.Json.Nodes;
 using Kith.Sim.Core;
 using Kith.Sim.Determinism;
 using Kith.Sim.Logging;
+using Kith.Sim.Persistence;
 using Kith.Sim.World;
 using Xunit;
 using Xunit.Abstractions;
@@ -460,5 +462,93 @@ public sealed class TradeBoatTests
 
         Assert.Equal(6, post.Store[Goods.Wool]);
         Assert.Equal(before + 6, world.WoolEverHeld);
+    }
+
+    // ---------------------------------------------------------------
+    //  What it carries while tied up (D1054 — Joe: "cargo bug then W11")
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⛔ <b>What a tied-up boat carries is the cargo it tied up with</b>, every tick until it leaves — not the next boat's. Until
+    /// D1054 <see cref="SimWorld.CargoOf"/> rolled from <c>BoatsEverCame</c>, counted the tick it ties up, so the post's window
+    /// named the next visit's cargo on the neighbour's stock after the sale.
+    /// </summary>
+    [Fact]
+    public void WhatTheBoatCarriesHoldsFromTheTickItTiesUpToTheTickItLeaves()
+    {
+        (SimLoop loop, _, _) = APostAwake();
+        SimWorld world = loop.World;
+        ABoatDocksNext(world);
+        TradeBoat boat = world.Boat!;
+        (int[] goods, int[] head) = world.CargoOf(boat);
+        Assert.True(goods.Sum() > 0, "the pose's premise: the boat carries goods");
+
+        loop.StepOnce();
+
+        Assert.True(world.BoatIsDocked);
+        while (world.Tick <= boat.LeavesAtTick)
+        {
+            (int[] nowGoods, int[] nowHead) = world.CargoOf(world.Boat!);
+            Assert.Equal(goods, nowGoods);
+            Assert.Equal(head, nowHead);
+            loop.StepOnce();
+        }
+    }
+
+    /// <summary>What the docking sale left at the post is no longer aboard; every other good is as it came.</summary>
+    [Fact]
+    public void WhatTheDockingSaleLeftIsNoLongerAboard()
+    {
+        (SimLoop loop, _, StoreBuilding post) = APostAwake();
+        SimWorld world = loop.World;
+        world.TradeKeep.Set(Goods.Firewood, 0);
+        world.TradeBuy.Set(Goods.Stone, 20);
+        Assert.Equal(200, post.Put(Goods.Firewood, 200));
+        ABoatDocksNext(world);
+        int[] goods = world.CargoOf(world.Boat!).Goods;
+
+        loop.StepOnce();
+
+        int left = post.Store[Goods.Stone];
+        Assert.True(left > 0, "the pose's premise: the boat left stone");
+        int[] aboard = world.CargoOf(world.Boat!).Goods;
+        for (int g = 0; g < goods.Length; g++)
+        {
+            Assert.Equal(g == (int)Goods.Stone ? goods[g] - left : goods[g], aboard[g]);
+        }
+    }
+
+    /// <summary>
+    /// The goods left aboard are a fact: hashed while set, saved and loaded. A tied-up boat from a save before D1054 rolls its
+    /// own visit again — the visit counted at docking, so one back — never the next boat's.
+    /// </summary>
+    [Fact]
+    public void TheGoodsLeftAboardAreHashedAndSaved()
+    {
+        (SimLoop loop, _, _) = APostAwake();
+        SimWorld world = loop.World;
+        ABoatDocksNext(world);
+        int[] goods = world.CargoOf(world.Boat!).Goods;
+        int g = Array.FindIndex(goods, n => n > 0);
+        loop.StepOnce();
+        int[] aboard = world.Boat!.GoodsLeftAboard!;
+        Assert.Equal(goods, aboard);
+
+        ulong before = StateHash.Compute(world);
+        aboard[g] -= 1;
+        Assert.NotEqual(before, StateHash.Compute(world));
+        aboard[g] += 1;
+        Assert.Equal(before, StateHash.Compute(world));
+
+        JsonObject document = SaveGame.Capture(loop, "test", "now", "test");
+        SimLoop loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), world.Config, null);
+        Assert.Equal(goods, loaded.World.Boat!.GoodsLeftAboard);
+        Assert.Equal(before, StateHash.Compute(loaded.World));
+
+        JsonObject old = JsonNode.Parse(SaveFile.TextOf(document))!.AsObject();
+        Assert.True(old["world"]!["boat"]!.AsObject().Remove("goods_left_aboard"));
+        SimWorld fromBefore = SaveGame.Load(old, world.Config, null).World;
+        Assert.Null(fromBefore.Boat!.GoodsLeftAboard);
+        Assert.Equal(goods, fromBefore.CargoOf(fromBefore.Boat!).Goods);
     }
 }

@@ -190,6 +190,11 @@ asked the same day; those answers are in the last column.
     neighbour gained; what came it lost. ⚠️ **With no buy order the boat takes nothing** — a *keep N* alone sells nothing,
     because there is no coin to be paid in. **Joe's to overrule** if he meant the boat to take the surplus regardless.
   - What came lands **at the post with no keep order**, so the merchant carries it home (D594).
+  - ✅ **Tied up, the cargo is what is left aboard (D1054).** From the tick it ties up, `CargoOf` is what the boat
+    remembers — `TradeBoat.GoodsLeftAboard` and `HeadLeftAboard` (D1051): what it carried less what the docking sale landed,
+    and less any beasts bought since. Saved (`goods_left_aboard`), hashed while set. ⚠️ Until D1054 it re-rolled the cargo
+    after docking from `BoatsEverCame`, already counted for this visit, on the neighbour's stock after the sale — the post's
+    window named **the next boat's** cargo for all ten days. A boat from a save before D1054 rolls its own visit again.
 - **Told** (call 6): what went and what came is the docking log line: *"The boat from Ashford took 60 firewood and left
   20 stone and two oxen."* ✅ As built (the settle guard's pose): *"The boat from … took 23 firewood and left 20 stone."*, then the season and year.
 - **The post's window** (call 6): the standing orders, the boat in dock and what it carries, when the next boat is due

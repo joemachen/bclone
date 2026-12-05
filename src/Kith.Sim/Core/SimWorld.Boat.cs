@@ -249,13 +249,29 @@ public sealed partial class SimWorld
     public (int[] Goods, int[] Head) CargoOf(TradeBoat boat)
     {
         ArgumentNullException.ThrowIfNull(boat);
+        if (Tick <= boat.DocksAtTick)
+        {
+            return RollTheCargo(boat, BoatsEverCame);
+        }
+
+        // ⭐ Tied up (D1054): what is left aboard, as the boat remembers it — the roll's visit was counted at docking, so
+        // re-rolling here names the next boat's cargo. A boat from a save before D1054 (or D1051) rolls its own visit again.
+        (int[] goods, int[] head) = boat.GoodsLeftAboard is null || boat.HeadLeftAboard is null
+            ? RollTheCargo(boat, Math.Max(0, BoatsEverCame - 1))
+            : (Array.Empty<int>(), Array.Empty<int>());
+        return ((int[]?)boat.GoodsLeftAboard?.Clone() ?? goods, (int[]?)boat.HeadLeftAboard?.Clone() ?? head);
+    }
+
+    /// <summary>A visit's cargo by the seed (D595, D1046): a share of what its neighbour holds, a good and a kind at a time.</summary>
+    private (int[] Goods, int[] Head) RollTheCargo(TradeBoat boat, int visit)
+    {
         NeighbourRow row = Config.Neighbours[boat.NeighbourId];
         NeighbourStock stock = NeighbourStocks[boat.NeighbourId];
         var goods = new int[stock.Held.Length];
         foreach (MaterialCost made in row.Makes)
         {
             int g = (int)made.Goods;
-            goods[g] = stock.Held[g] * NameHash.CargoShare(Seed, BoatsEverCame, g, 25, 75) / 100;
+            goods[g] = stock.Held[g] * NameHash.CargoShare(Seed, visit, g, 25, 75) / 100;
         }
 
         var head = new int[Config.Animals.Count];
@@ -264,12 +280,12 @@ public sealed partial class SimWorld
             // ⭐ A kind rides only on the boats its chance gives it (Joe, D1046) — rolled per visit and kind; 100 skips the
             // roll, so cattle's cargo is untouched. Attempt 3 + kind keeps clear of the boat's own rolls (0–2).
             int chance = Config.Animals[kind].BoatChancePercent;
-            if (chance < 100 && NameHash.BoatRoll(Seed, BoatsEverCame, 3 + kind, 99) >= chance)
+            if (chance < 100 && NameHash.BoatRoll(Seed, visit, 3 + kind, 99) >= chance)
             {
                 continue;
             }
 
-            head[kind] = stock.HeadOf(kind) * NameHash.CargoShare(Seed, BoatsEverCame, kind == 0 ? CattleCargoSalt : 1000 + kind, 25, 75) / 100;
+            head[kind] = stock.HeadOf(kind) * NameHash.CargoShare(Seed, visit, kind == 0 ? CattleCargoSalt : 1000 + kind, 25, 75) / 100;
         }
 
         return (goods, head);
@@ -336,9 +352,9 @@ public sealed partial class SimWorld
         if (Tick == boat.DocksAtTick)
         {
             // Settled before it is counted, so the cargo is the one the post's window showed while it sailed in.
-            if (SettleTheOrders(boat, name) is int[] aboard)
+            if (SettleTheOrders(boat, name) is { } aboard)
             {
-                Boat = boat with { HeadLeftAboard = aboard };
+                Boat = boat with { GoodsLeftAboard = aboard.Goods, HeadLeftAboard = aboard.Head };
             }
 
             BoatsEverCame++;
@@ -356,8 +372,10 @@ public sealed partial class SimWorld
     }
 
     /// <summary>The day it docks: the orders settled at the day's rate, every unit conserved, and said in one line.</summary>
-    /// <returns>The beasts left aboard (D1051) — null where no post stands, so nothing more is sold.</returns>
-    private int[]? SettleTheOrders(TradeBoat boat, string name)
+    /// <returns>
+    /// The goods (D1054) and beasts (D1051) left aboard — null where no post stands, so nothing more is sold.
+    /// </returns>
+    private (int[] Goods, int[] Head)? SettleTheOrders(TradeBoat boat, string name)
     {
         if (TheOpenPost() is not StoreBuilding post)
         {
@@ -436,7 +454,7 @@ public sealed partial class SimWorld
                 ? $"the post held nothing {name} wants"
                 : "nobody had asked for anything it carried";
             Narrate($"The boat from {name} called and found nothing to trade — {why}. {Clock.SeasonAndYear()}.");
-            return cargoHead;
+            return (cargo, cargoHead);
         }
 
         // The boat takes just enough to cover what it left, good by good; what is not needed stays at the post.
@@ -453,6 +471,7 @@ public sealed partial class SimWorld
         }
 
         NeighbourStock stock = NeighbourStocks[n];
+        var goodsAboard = (int[])cargo.Clone();
         for (int g = 0; g < slots; g++)
         {
             var goods = (Goods)g;
@@ -465,6 +484,7 @@ public sealed partial class SimWorld
             {
                 int landed = post.Put(goods, left[g]);
                 stock.Held[g] -= landed;
+                goodsAboard[g] = Math.Max(0, goodsAboard[g] - landed);
                 if (goods == Goods.Wool)
                 {
                     HeldWool(landed); // W10: wool off a boat counts toward the wool coat as a fleece shorn does
@@ -485,7 +505,7 @@ public sealed partial class SimWorld
             aboard[kind] = Math.Max(0, cargoHead[kind] - beasts[kind]);
         }
 
-        return aboard;
+        return (goodsAboard, aboard);
     }
 
     /// <summary>The first standing, open trading post's store — where the boat trades — or null.</summary>

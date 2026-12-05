@@ -16042,6 +16042,7 @@ public sealed partial class SimWorld : IObstacles
                     ["docks_at"] = SaveWriter.Hex(boat.DocksAtTick),
                     ["leaves_at"] = SaveWriter.Hex(boat.LeavesAtTick),
                     ["head_left_aboard"] = boat.HeadLeftAboard is int[] aboard ? new JsonArray(aboard.Select(h => (JsonNode)h).ToArray()) : null,
+                    ["goods_left_aboard"] = boat.GoodsLeftAboard is int[] goodsAboard ? new JsonArray(goodsAboard.Select(n => (JsonNode)n).ToArray()) : null,
                 }
                 : null,
             ["boats_ever_came"] = BoatsEverCame,
@@ -16348,6 +16349,7 @@ public sealed partial class SimWorld : IObstacles
                 DocksAtTick = boat.ULong("docks_at"),
                 LeavesAtTick = boat.ULong("leaves_at"),
                 HeadLeftAboard = boat.HasValue("head_left_aboard") ? boat.Ints("head_left_aboard").ToArray() : null,
+                GoodsLeftAboard = boat.HasValue("goods_left_aboard") ? boat.Ints("goods_left_aboard").ToArray() : null,
             };
         }
 
