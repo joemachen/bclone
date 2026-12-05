@@ -371,6 +371,8 @@ public sealed class SaveLoadTests : IDisposable
             "_freeGroundTodayWalls", "_freeGroundTodayPieces",
             // Every building's door (D621): worked out from the footprint and what stands round it, a loaded village works them out again.
             "_doors", "_doorsStanding", "_doorsWalls", "DoorsWorkedOut",
+            // Each barn's fold (D1064): the pasture tile nearest it, worked out again on load and whenever the ground it reads moves.
+            "_folds", "_foldsZones", "_foldsStanding", "_foldsWalls", "_foldsTerrain", "FoldsWorkedOut",
             // The doors in use and their doorsteps (D622), and the trial houses' share of the standing counter it keys on.
             "_doorsInUse", "_doorsInUseStanding", "_doorsInUseWalls", "_trialBumps",
             // The village's piece of today's free ground (D623), cut from the sweep above and rebuilt with it.

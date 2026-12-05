@@ -8906,7 +8906,7 @@ public partial class VillageMap : Control
             // ⏸️ The shearing a sheep at a time (A403/A404: the head under the shears slimming, its fleece onto the grass) is PAUSED since
             // D1062, Joe's call at the merge (*"Merge, pause the slimming"*): it took heads in the flock's numbering, and since D1059 the
             // sim shears across the pasture in strips, so a sheep would slim on one side of the field while the herdsman sheared one on
-            // the other. The art lane re-keys it on the sim's per-head read (`SimWorld.IsShorn`, `WhereToShear`) and brings it back
+            // the other. The art lane re-keys it on the sim's per-head read (`SimWorld.IsShorn`, and the fold every head is shorn at since D1064, `SimWorld.ShearingFold`) and brings it back
             // (`git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`); until then a head turns shorn the moment its shearer finishes.
             for (int b = 0; b < spots.Count; b++)
             {
