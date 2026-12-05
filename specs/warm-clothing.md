@@ -167,7 +167,8 @@ A sheep culled above the pasture's room gives **meat** (`meat_per_head` **300**,
   in a drawer wears no faster than one on a back, `clothing.md §3.3`).
 - **The tailor sews the warmest coat a store in reach has a batch for, for whoever is short of one**: wool while grown villagers
   want wool coats and three fleeces lie in reach; leather for the children and whenever wool is short. **No weaver, no cloth,
-  no player switch** — the card says which and why (*"sewing wool coats"* / *"sewing leather coats — no wool in reach"*).
+  no player switch** — the card says which and why (*"sewing wool coats"* / *"sewing leather coats — no wool in reach"*). ⛔ **Overturned (D1057, §12.2): the shop sews the coat its
+  card is set to — leather by default, wool when picked; no Auto. Built D1058.**
 - **Learned with the first fleece.** The shop sews wool the day the village has first held a coat's worth (`WoolEverHeld` ≥ 3,
   `LeatherEverHeld`'s shape). The shop itself is still learned at 50 leather — every one of his hall villages is past 700.
 - The warning sentence (D691) names the coat: *"… after 13 days in the cold, leather coat and all, …"*; a wool-coated grown
@@ -520,7 +521,12 @@ he goes home.
 
 ### 12.6 Build order (one step a commit) — after his answers
 
-1. The tailor's pick: `SewsCoat`, the choice, save and hash, the card's dropdown and its sentence; the probe.
+1. ✅ **Built (D1058).** The tailor's pick: `Workplace.SewsCoat` (null = leather; saved `sews_coat`, hashed under 0xF5 only when
+   set), `SimWorld.SetSewsCoat` / `CoatSewnAt` / `CoatsSewnAt` / `BatchAt(hut)` (every reader that knows the hut asks the hut's
+   batch, so two shops sew two coats); a shop on wool waits on no wool in reach, its limit, or every grown villager with one or
+   one on the shelf; W10's own choice (`ChooseTheCoat`) taken out. The card's *Sews:* dropdown (shown once wool coats are
+   learned) and the status clause (*"sewing wool coats"*, and the children's line when no shop sews leather); the probe checks
+   the dropdown's items fit the card.
 2. `HerdHomeTile` in the sim, the view reading it (nothing moves); shearing on the pasture.
 3. Tending.
 4. 📏 Measured on copies of his saves (the summer's shearing time, hay still in, nobody starved); a labelled save for his play.

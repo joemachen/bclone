@@ -533,6 +533,19 @@ public sealed class Workplace
     public const Goods DefaultMakeGood = Goods.Handcart;
 
     /// <summary>
+    /// ⭐ Which coat a tailor's shop sews — the player's pick on its card, <b>its row's own coat (leather) unless they say otherwise</b>
+    /// (Joe, D1057: *"no auto."*, *"Yes, leather default"*; `warm-clothing.md §12.2`). Null is the row's own coat. Ignored by every
+    /// other workplace.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ForgeGood"/>'s shape: set through <c>SimWorld.SetSewsCoat</c>, which refuses a coat the shop's row cannot sew and
+    /// the wool coat before the village has learned it. <b>The shop never switches coat on its own</b> — set to wool with no wool in
+    /// reach, it waits and says so. Hashed and saved only when set (<c>sews_coat</c>), so every shop in a save from before it, and
+    /// every shop nobody touched, sews leather — his old Ashbourne's shop too, which sewed wool by itself before D1057.
+    /// </remarks>
+    public Goods? SewsCoat { get; set; }
+
+    /// <summary>
     /// ⭐ What a farm sows — a crop row's id, the player's choice on its card, <b>wheat unless they say otherwise</b> (W7,
     /// `barley.md §4`; Joe, call 3, D823: one crop a farm, from the next spring). Ignored by every other workplace.
     /// </summary>
@@ -962,6 +975,7 @@ public sealed class Workplace
 
         // Only off its default (W7), so a save of a village that never touched it reads as one from before it existed.
         ["grows"] = Grows == DefaultGrows ? null : Grows,
+        ["sews_coat"] = SewsCoat is Goods coat ? SaveWriter.Good(coat) : null,
         ["workers"] = SaveWriter.Ints(WorkerIds),
         ["construction"] = Construction?.ToSave(),
         ["store"] = Store.ToSave(),
@@ -1016,6 +1030,7 @@ public sealed class Workplace
             ForgeGood = save.Good("forge_good"),
             MakeGood = save.Good("make_good"),
             Grows = save.NullableInt("grows") ?? DefaultGrows,
+            SewsCoat = save.HasValue("sews_coat") ? save.Good("sews_coat") : null,
             Construction = site is null ? null : ConstructionSite.FromSave(site),
             Store = Stockpile.FromSave(save.Object("store")),
             FieldSixteenthsSown = save.Int("field_sixteenths_sown"),

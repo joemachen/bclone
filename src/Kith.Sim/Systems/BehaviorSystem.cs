@@ -3508,7 +3508,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             }
 
             villager.WorkNote = string.Empty;
-            world.SetBatchOf(villager, job.Kind);
+            world.SetBatchOf(villager, job.Kind, job);
             if (villager.Tile == job.Tile)
             {
                 BeginBatches(world, villager);
@@ -6418,7 +6418,7 @@ public sealed partial class BehaviorSystem : ISimSystem
     {
         JobKind trade = villager.BatchTrade
             ?? throw new InvalidOperationException($"{villager.Name} began a batch with no batch trade set.");
-        Batch batch = world.BatchFor(trade)
+        Batch batch = (WorkplaceOf(world, villager) is Workplace hut && hut.Kind == trade ? world.BatchAt(hut) : world.BatchFor(trade))
             ?? throw new InvalidOperationException($"{villager.Name} began a batch for {trade}, which has no batch.");
         villager.BatchesThisStint = 0;
         villager.State = VillagerState.WorkingABatch;
@@ -8547,7 +8547,7 @@ public sealed partial class BehaviorSystem : ISimSystem
     private static void FinishABatch(SimWorld world, Villager villager)
     {
         if (WorkplaceOf(world, villager) is not Workplace hut
-            || world.BatchFor(hut.Kind) is not Batch batch
+            || world.BatchAt(hut) is not Batch batch
             || world.WhyTheBatchWaits(hut) is not null)
         {
             villager.BatchesThisStint = 0;

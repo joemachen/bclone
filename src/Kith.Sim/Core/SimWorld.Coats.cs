@@ -1,10 +1,11 @@
+using Kith.Sim.Logging;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
 
 /// <summary>
 /// ⭐ Two coats (W10, `specs/warm-clothing.md §5.5`): the leather coat, a roof you wear, from five; the wool coat, which keeps the
-/// cold out, cut for a grown body. The tailor sews the warmest a store in reach has a batch for, for whoever is short of one.
+/// cold out, cut for a grown body. The tailor sews the coat its card is set to (D1057) — leather unless the player picks wool.
 /// </summary>
 /// <remarks>
 /// ⚠️ <b>Nothing here runs before the village has held a coat's worth of wool</b> (<see cref="WoolCoatsLearned"/>): until then the
@@ -101,79 +102,121 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ THE COAT TO SEW (W10, `warm-clothing.md §5.5`): <b>leather while the children are short of it</b> and a store in reach has
-    /// the hides; else <b>the warm coat while the grown want it</b>, its limit is not met, and a store in reach has its cloth; else
-    /// leather. No player switch — the card says which and why.
+    /// ⭐ THE COAT A SHOP SEWS IS ITS PICK (Joe, D1057, `warm-clothing.md §12.2`; it replaced W10's own choice, call 7): the warmer
+    /// coat when the shop is set to it and the village has learned it, else the row's own (leather). <b>Never switched by the shop</b>
+    /// — set to wool with no wool in reach, it waits and says so (<see cref="WhyTheBatchWaits"/>).
     /// </summary>
-    private Batch TheCoatToSew(JobKind trade, Batch own, Batch sewn) => ChooseTheCoat(trade, own, sewn).Batch;
+    private Batch CoatBatchAt(Workplace shop, BatchRow row, Batch own) =>
+        shop.SewsCoat is Goods coat && coat != own.Output && SewnCoatBatch(row) is Batch sewn && sewn.Output == coat ? sewn : own;
 
-    /// <summary>Why the tailor sews the coat it sews (W10) — what <see cref="SayWhichCoat"/> puts in words.</summary>
-    private enum CoatReason
+    /// <summary>
+    /// The coats a shop can be set to on its card (D1057) — its row's own and the warmer one, once the village has learned it; empty
+    /// before (call 8: nothing of wool shows), and for any workplace that does not sew coats.
+    /// </summary>
+    public IReadOnlyList<Goods> CoatsSewnAt(Workplace shop)
     {
-        NoShop,
-        ChildrenShort,
-        Warm,
-        WarmLimitMet,
-        NobodyWantsWarm,
-        NoClothInReach,
+        ArgumentNullException.ThrowIfNull(shop);
+        return Batches.For(shop.Kind) is BatchRow row && SewnCoatBatch(row) is Batch sewn
+            ? new[] { row.Output, sewn.Output }
+            : Array.Empty<Goods>();
     }
 
-    /// <summary><see cref="TheCoatToSew"/> and its reason — one copy of the choice, so the card and the work cannot disagree.</summary>
-    private (Batch Batch, CoatReason Why) ChooseTheCoat(JobKind trade, Batch own, Batch sewn)
+    /// <summary>The coat a shop is set to sew — its pick, or its row's own (D1057). Null for a workplace that sews no coat.</summary>
+    public Goods? CoatSewnAt(Workplace shop)
     {
-        Workplace? shop = null;
-        for (int i = 0; i < Workplaces.Count && shop is null; i++)
-        {
-            if (Workplaces[i] is { IsSite: false } hut && hut.Kind == trade)
-            {
-                shop = hut;
-            }
-        }
-
-        if (shop is null)
-        {
-            return (own, CoatReason.NoShop);
-        }
-
-        (int young, int grown) = CoatWantsBeside(sewn.Output);
-        if (young > InStores(own.Output) && StoreHoldingABatchOf(shop.Tile, own) is not null)
-        {
-            return (own, CoatReason.ChildrenShort);
-        }
-
-        return grown <= InStores(sewn.Output) ? (own, CoatReason.NobodyWantsWarm)
-            : LimitIsMet(sewn.Output) ? (own, CoatReason.WarmLimitMet)
-            : StoreHoldingABatchOf(shop.Tile, sewn) is null ? (own, CoatReason.NoClothInReach)
-            : (sewn, CoatReason.Warm);
+        ArgumentNullException.ThrowIfNull(shop);
+        return Batches.For(shop.Kind) is BatchRow row && GoodsCatalog[row.Output].IsCoat ? shop.SewsCoat ?? row.Output : null;
     }
 
     /// <summary>
-    /// ⭐ THE TAILOR'S CARD SAYS WHICH COAT AND WHY (W10, `warm-clothing.md §5.5`, call 7) — <i>"sewing wool coats — the grown want
-    /// them, and wool is in reach"</i>, <i>"sewing leather coats — no wool in reach"</i>. Null before the village has learned the
+    /// Set which coat a tailor's shop sews (D1057, a player input on its card). ⛔ Refused for a workplace that sews no coat, and for
+    /// a coat its row cannot sew — the wool coat before the village has held a coat's worth of wool.
+    /// </summary>
+    public PlacementVerdict SetSewsCoat(Workplace shop, Goods coat)
+    {
+        ArgumentNullException.ThrowIfNull(shop);
+        if (Batches.For(shop.Kind) is not BatchRow row || (int)row.Output < 0 || (int)row.Output >= GoodsCatalog.Count
+            || !GoodsCatalog[row.Output].IsCoat)
+        {
+            return PlacementVerdict.No($"{shop.Name} sews no coats.");
+        }
+
+        if (coat != row.Output && (SewnCoatBatch(row) is not Batch sewn || sewn.Output != coat))
+        {
+            return (int)coat >= 0 && (int)coat < GoodsCatalog.Count && GoodsCatalog[coat].IsCoat
+                ? PlacementVerdict.No(
+                    $"{shop.Name} cannot sew {GoodsCatalog.ShownNameOf(coat)} yet — the village has not held a coat's worth of its cloth.")
+                : PlacementVerdict.No($"{shop.Name} sews coats, and only coats.");
+        }
+
+        Goods? set = coat == row.Output ? null : coat;
+        if (shop.SewsCoat != set)
+        {
+            shop.SewsCoat = set;
+            if (Logs(LogLevel.Info))
+            {
+                Log(LogLevel.Info, "labour", $"{shop.Name} is set to sew {GoodsCatalog.ShownNameOf(coat)} — {Clock}.");
+            }
+        }
+
+        return PlacementVerdict.Fine;
+    }
+
+    /// <summary>
+    /// ⭐ Why a shop set to the warmer coat has no work beyond its stuff and its limit (D1057): every grown villager has one or one on
+    /// the shelf. A count over the villagers, read where the work is decided — the old choice's count, in the same place.
+    /// </summary>
+    private string? NobodyWantsTheWarmCoat(Batch batch)
+    {
+        if (Batches.For(batch.Trade) is not BatchRow row || batch.Output == row.Output || !GoodsCatalog[batch.Output].IsCoat)
+        {
+            return null;
+        }
+
+        return CoatWantsBeside(batch.Output).Grown <= InStores(batch.Output)
+            ? $"Nothing to {batch.Verb} — every grown villager has a {CoatNameOf(batch.Output)} or one on the shelf"
+                + $" ({InStores(batch.Output)} stored)."
+            : null;
+    }
+
+    /// <summary>Whether any standing shop of the trade is set to this coat.</summary>
+    private bool AShopSews(JobKind trade, Goods coat)
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { IsSite: false } shop && shop.Kind == trade && CoatSewnAt(shop) == coat)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// ⭐ THE TAILOR'S CARD SAYS WHICH COAT (W10; D1057) — *"sewing wool coats"*, *"sewing leather coats"* — and, at a shop on wool,
+    /// when the children are short of leather and no shop sews it (`warm-clothing.md §12.2`). Null before the village has learned the
     /// warmer coat (call 8: nothing of it shows), and for any workplace that does not sew coats.
     /// </summary>
     public string? SayWhichCoat(Workplace shop)
     {
         ArgumentNullException.ThrowIfNull(shop);
         if (shop.IsSite || Batches.For(shop.Kind) is not BatchRow row || SewnCoatBatch(row) is not Batch sewn
-            || BatchFrom(row, choose: false) is not Batch own)
+            || CoatSewnAt(shop) is not Goods sews)
         {
             return null;
         }
 
-        (_, CoatReason why) = ChooseTheCoat(row.Trade, own, sewn);
-        string leather = GoodsCatalog.ShownNameOf(own.Output);
-        string warm = GoodsCatalog.ShownNameOf(sewn.Output);
-        string cloth = GoodsCatalog.NameOf(sewn.Input);
-        return why switch
+        string leather = GoodsCatalog.ShownNameOf(row.Output);
+        if (sews == row.Output)
         {
-            CoatReason.Warm => $"sewing {warm} — the grown want them, and {cloth} is in reach",
-            CoatReason.ChildrenShort => $"sewing {leather} — the children are short of them (a {CoatNameOf(sewn.Output)} is cut for the grown)",
-            CoatReason.WarmLimitMet => $"sewing {leather} — you asked the village to keep {StockLimits.For(sewn.Output)} {warm}",
-            CoatReason.NobodyWantsWarm => $"sewing {leather} — every grown villager has a {CoatNameOf(sewn.Output)} or one on the shelf",
-            CoatReason.NoClothInReach => $"sewing {leather} — no {cloth} in reach",
-            _ => null,
-        };
+            return $"sewing {leather}";
+        }
+
+        string warm = GoodsCatalog.ShownNameOf(sewn.Output);
+        return CoatWantsBeside(sewn.Output).Young > InStores(row.Output) && !AShopSews(row.Trade, row.Output)
+            ? $"sewing {warm} — the children are short of {leather} and no shop sews them; set one to {leather}"
+            : $"sewing {warm}";
     }
 
     /// <summary>

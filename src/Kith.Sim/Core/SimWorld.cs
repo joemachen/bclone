@@ -3932,22 +3932,14 @@ public sealed partial class SimWorld : IObstacles
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace shop = Workplaces[i];
-            if (shop.IsSite || Batches.For(shop.Kind) is not BatchRow row)
+            if (shop.IsSite || Batches.For(shop.Kind) is null)
             {
                 continue;
             }
 
-            // ⭐ THE WARMER COAT'S CLOTH (W10, `warm-clothing.md §5.5`): short while the grown want those coats and no store in the
-            // shop's reach holds a batch — asked of the recipe, not of the coat the shop sews just now, or the fleeces in the barn's
-            // buffer would never reach a store for the shop to choose them.
-            if (SewnCoatBatch(row) is Batch sewn && sewn.Input == goods)
-            {
-                return held >= sewn.InputPerBatch && CoatWantsBeside(sewn.Output).Grown > InStores(sewn.Output)
-                    && StoreHoldingABatchOf(shop.Tile, sewn) is null;
-            }
-
-            // The trade's own recipe — never the choice between coats, a count over the villagers this is asked too often for.
-            if (BatchFrom(row, choose: false) is not Batch batch || batch.Input != goods)
+            // The shop's own batch — a tailor's shop's the coat its card is set to (D1057), so the fleeces in a barn's buffer go to a
+            // store for a shop set to wool, and to none for a village whose shops all sew leather.
+            if (BatchAt(shop) is not Batch batch || batch.Input != goods)
             {
                 continue;
             }
@@ -4625,14 +4617,29 @@ public sealed partial class SimWorld : IObstacles
     public Batch? BatchFor(JobKind trade) => Batches.For(trade) is BatchRow row ? BatchFrom(row) : null;
 
     /// <summary>
+    /// ⭐ One hut's batch (D1057): <see cref="BatchFor"/>, but a tailor's shop sews the coat ITS card is set to, so two shops can
+    /// sew two coats. Every reader that knows the hut — the walk, the stint, the waits, the card — asks this.
+    /// </summary>
+    public Batch? BatchAt(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        if (Batches.For(hut.Kind) is not BatchRow row)
+        {
+            return null;
+        }
+
+        return row.FromTheProduct || BatchFrom(row, choose: false) is not Batch own ? BatchFrom(row) : CoatBatchAt(hut, row, own);
+    }
+
+    /// <summary>
     /// A row's batch. ⭐ A row whose recipe is the product's (the carpenter, D678, `workshop-and-the-carpenter.md §4.3`)
     /// reads what the trade's first standing hut is set to make, and that good's <c>made_from</c> — one line today (the
     /// <see cref="Batch"/> has one input) — as the smith reads its tool's <c>forged_from</c> (D446). With one product in
     /// the game every workshop's is the handcart, and the batch is asked of the trade, not the building.
     /// </summary>
     /// <remarks>
-    /// ⭐ A row whose output is a coat chooses between its own coat and the warmer one it has learned (W10, <see cref="TheCoatToSew"/>)
-    /// — unless <paramref name="choose"/> is false, which asks for the row's own recipe without the count over the villagers.
+    /// ⭐ A row whose output is a coat reads the coat its trade's first standing shop is set to (D1057, <see cref="BatchAt"/> for a
+    /// given shop) — unless <paramref name="choose"/> is false, which asks for the row's own recipe.
     /// </remarks>
     private Batch? BatchFrom(BatchRow row, bool choose = true)
     {
@@ -4641,7 +4648,18 @@ public sealed partial class SimWorld : IObstacles
             var own = new Batch(
                 row.Trade, row.Input, row.InputPerBatch, row.Output, row.OutputPerBatch,
                 row.Firing, row.Ticks, row.PerStint, row.Verb, Worded(row.OneOf, row.Output));
-            return choose && SewnCoatBatch(row) is Batch sewn ? TheCoatToSew(row.Trade, own, sewn) : own;
+            if (choose)
+            {
+                for (int i = 0; i < Workplaces.Count; i++)
+                {
+                    if (Workplaces[i] is { IsSite: false } shop && shop.Kind == row.Trade)
+                    {
+                        return CoatBatchAt(shop, row, own);
+                    }
+                }
+            }
+
+            return own;
         }
 
         Goods made = Workplace.DefaultMakeGood;
@@ -4668,15 +4686,15 @@ public sealed partial class SimWorld : IObstacles
     /// A batch trade's words for the card and the log, its product put in (W1) — what <see cref="Villager.BatchWords"/>
     /// holds. The product is the trade's batch's output: the first standing workshop's, or the row's.
     /// </summary>
-    internal BatchWords WordsFor(JobKind trade)
+    internal BatchWords WordsFor(JobKind trade, Workplace? hut = null)
     {
         BatchRow row = Batches.For(trade) ?? throw new ArgumentOutOfRangeException(nameof(trade), trade, "not a batch trade");
-        Goods made = BatchFor(trade)?.Output ?? row.Output;
+        Goods made = (hut is null ? BatchFor(trade) : BatchAt(hut))?.Output ?? row.Output;
         return new BatchWords(Worded(row.WalkTo, made), Worded(row.Working, made), row.StintWord, Worded(row.FirstBatch, made));
     }
 
     /// <summary>Put a villager on a batch trade — whose batch it is and its words, together (W1, D792).</summary>
-    internal void SetBatchOf(Villager villager, JobKind trade) => villager.SetBatch(trade, WordsFor(trade));
+    internal void SetBatchOf(Villager villager, JobKind trade, Workplace? hut = null) => villager.SetBatch(trade, WordsFor(trade, hut));
 
     /// <summary>
     /// A batch row's words with its good put in: <c>{products}</c> the good's name, <c>{product}</c> one of it — so the
@@ -4710,7 +4728,7 @@ public sealed partial class SimWorld : IObstacles
     public string? WhyTheBatchWaits(Workplace at)
     {
         ArgumentNullException.ThrowIfNull(at);
-        if (BatchFor(at.Kind) is not Batch batch)
+        if (BatchAt(at) is not Batch batch)
         {
             return null;
         }
@@ -4720,6 +4738,12 @@ public sealed partial class SimWorld : IObstacles
         {
             return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)} "
                 + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output)} stored.";
+        }
+
+        // ⭐ A shop set to the warmer coat (D1057) stops when every grown villager has one, or one on the shelf.
+        if (NobodyWantsTheWarmCoat(batch) is string nobody)
+        {
+            return nobody;
         }
 
         // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs on the hut's own shelf, never a store's.
