@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: ⏸️ QUESTIONS TO JOE (D1056, 2026-12-05), DOCS ONLY — NOTHING BUILT, NO TRADE CODE UNTIL HE ANSWERS.** Written on
+> **Status: ✅ HIS ANSWERS IN — Q1–Q7 ALL AS RECOMMENDED (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. DOCS ONLY — NOTHING BUILT; THE BUILD IS ITS OWN SLICE AFTER `slice/w10-play-notes` MERGES.** *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -44,7 +44,10 @@ In the header of every tab: the post's workers (*0 of 6* and a spinner), a locat
 - **Orders:** the beasts' order, one pair a kind — *cattle: buy up to N*, *sheep: buy up to N* (D1049).
 - **The header:** the post's staffing row is on its card (*0 of 1*, the merchant).
 
-## 3. ⏸️ Joe's questions — in plain words, each with a recommendation
+## 3. ✅ Joe's questions — in plain words, each with a recommendation — Q1–Q7 AS RECOMMENDED (D1057)
+
+⭐ **What his answers reverse, said plainly:** `trade.md §3.1` call 3 and §4.8 (*standing orders only, no per-visit screen*) —
+standing orders stay, and a hand trade with a tied-up boat joins them; the boat's clock (every 2–3 years) is kept.
 
 **Q1 — The Trade tab: trade by hand with a tied-up boat?**
 - **(A, recommended) Both.** The standing orders stay and still settle the day a boat ties up, so a village whose player is

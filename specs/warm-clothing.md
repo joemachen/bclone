@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; ⏸️ HIS W10 PLAY NOTES (D1056, §12): FOUR CALLS HIS — THE TAILOR'S *Sews:* DROPDOWN (OVERTURNS CALL 7), A FULL PASTURE (ANSWERED, KEEP IT), SHEARING WHERE EACH SHEEP GRAZES, THE HERDSMAN TENDING — ON `slice/w10-play-notes`, NOTHING BUILT.** *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING.** *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -426,7 +426,7 @@ stands, set it ahead.
   line while tied up still rolls the next visit's cargo (`CargoOf` reads `BoatsEverCame`, already counted at docking) — older
   than W10, not touched here; HANDOFF names it.
 
-## 12. ⏸️ Joe's W10 play notes (2026-12-05, D1056) — the tailor's pick, a full pasture, the herdsman among the flock
+## 12. ✅ Joe's W10 play notes (2026-12-05, D1056; his calls D1057) — the tailor's pick, a full pasture, the herdsman among the flock
 
 **His words** (typed in the coordinator's session, 2026-12-05): *"tailor needs to use wool to make clothes / clothing type
 drop-down for tailor building / wool, leather"*; *"what happens to the sheep "born" after a barn's ground's volume limit is met?
@@ -444,6 +444,14 @@ choose it: the only place the choice is said is a clause at the end of the card'
 while somebody is at work there.
 
 ### 12.2 Note 1 — the tailor's *Sews:* dropdown (call 11)
+
+✅ **Joe's call (D1057), typed in the session:** *"if tailor gets an auto, then smithy needs an auto and any other production
+building with different tiers of output needs an auto"* — told that only the tailor and the smithy have tiers today, and asked
+what each should start on: *"no auto."* Said back (two items, every shop starts on leather, old saves included, so his
+Ashbourne's shop sews leather until he switches it; the smithy untouched): *"Yes, leather default"*. He agreed the two rules
+below as written. **So: (B), no Auto — Leather coats · Wool coats, leather by default.** The (A) text below is kept as it was asked.
+⚠️ **A rule for later:** Auto was refused for consistency's sake, not on its merits — a future building with tiers of output gets
+the same plain pick, no Auto, unless he says otherwise.
 
 ⚠️ **This overturns call 7** (D1038, *"no player switch — the card says which and why"*). Said back to him before building.
 
@@ -477,6 +485,7 @@ while somebody is at work there.
   33471).
 - **Recommended: keep it.** It is what makes a flock a meat source, it is Banished's rule, and the cull is said where it happens.
   **(B)** would be a pasture that stops lambing at its room — no mutton at all from a full flock.
+- ✅ **Joe (D1057): *"Call 12 keep as is"*.** Nothing changes.
 
 ### 12.4 Note 3 — the herdsman among the flock (calls 13, 14)
 
@@ -497,6 +506,7 @@ he goes home.
   lost), the herdsman walks out to a beast of his herd and tends it, `herd_tend_ticks` (4, a day), spring to autumn, cattle and
   sheep alike — *"tending the sheep at barn 1"*. `VillagerState.TendingTheHerd`, appended. It makes nothing and changes nothing
   of the herd's: the field reads as kept. Winter is already his on the pasture, putting the hay out. **(B)** no tending.
+- ✅ **Joe (D1057): *"Call 13 agree"*, *"Call 14 agree"*** — both (A).
 
 ### 12.5 ⭐ What the art lane reads (the seam, with A401's branch)
 
