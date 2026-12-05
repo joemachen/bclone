@@ -8904,14 +8904,25 @@ public partial class VillageMap : Control
             List<Vector2> spots = HerdSpots(barn, season);
             bool sheep = _world.AnimalOf(barn) is { FleecePerHead: > 0 };
             bool summer = _world.Clock.Season == Season.Summer;
-            List<Vector2>? next = PaintsPeople && !sheep ? HerdSpots(barn, season + 1.0) : null;
+            List<Vector2>? next = PaintsPeople ? HerdSpots(barn, season + 1.0) : null;
             for (int b = 0; b < spots.Count; b++)
             {
                 Vector2 at = ToScreen(spots[b]);
                 if (sheep)
                 {
-                    // ⏳ W10 stand-in (`warm-clothing.md §8` items 1, 2): a fleece, a dark face — and in summer, the shorn first.
-                    DrawASheep(at, radius, shorn: summer && b < barn.ShornThisYear);
+                    // ⭐ W10 (A400, `warm-clothing.md §8` items 1, 2): Joe's sheep, side-on as the cows are — in summer the first
+                    // `ShornThisYear` of them shorn. With the watercolour tick off, the round fleece the discs' view draws.
+                    bool shorn = summer && b < barn.ShornThisYear;
+                    if (next is not null && b < next.Count)
+                    {
+                        uint fleeceSeed = Scramble(barn.Id + HerdSalt, b);
+                        float walk = spots[b].DistanceTo(next[b]);
+                        DrawTheLook(at, LookOf(fleeced: true, shorn)!, FacingOf(spots[b], next[b], fleeceSeed), Grazes(walk),
+                            (float)(season * 0.35) + ((fleeceSeed % 100) / 100f), fleeceSeed);
+                        continue;
+                    }
+
+                    DrawASheep(at, radius, shorn);
                     continue;
                 }
 
@@ -8933,8 +8944,8 @@ public partial class VillageMap : Control
     private static readonly Color Fleece = new("#ece6d6"), ShornFleece = new("#d8c4b0"), SheepFace = new("#2e2620");
 
     /// <summary>
-    /// ⏳ A sheep, until the art lane draws one (W10, `warm-clothing.md §8`): a round fleece wider than a cow's circle, a dark face
-    /// to one side — and shorn, a smaller, pinker body. Read at play zoom against the cattle's pale circles and their side-on cows.
+    /// A sheep with the watercolour tick off (W10, the systems lane's D1043; the side-on sheep is <see cref="DrawTheLook"/>, A400): a
+    /// round fleece wider than a cow's circle, a dark face to one side — and shorn, a smaller, pinker body. Beside the cattle's discs.
     /// </summary>
     private void DrawASheep(Vector2 at, float radius, bool shorn)
     {

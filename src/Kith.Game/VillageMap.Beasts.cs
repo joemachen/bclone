@@ -90,6 +90,109 @@ public partial class VillageMap
         }
     }
 
+    /// <summary>
+    /// ⭐ A beast's look as a row (W10, A400): the shape a kind is drawn in, so a second kind — and 7F's pig and goat — is a row,
+    /// not a new painter. The cow keeps A298's own painter above (unchanged to the byte); a fleeced kind is drawn from a row.
+    /// </summary>
+    /// <param name="Len">Body length in tiles.</param>
+    /// <param name="LegH">Leg height in tiles.</param>
+    /// <param name="Rx">Body half-length, a share of <paramref name="Len"/>.</param>
+    /// <param name="Ry">Body half-height, a share of <paramref name="Len"/>.</param>
+    /// <param name="Hide">The body's colour.</param>
+    /// <param name="Fleece">The body's edge in curls: 0 smooth; over 0.1 a fleece (shade under, light on top); under, a shorn stubble.</param>
+    /// <param name="Face">The head's and ears' colour.</param>
+    /// <param name="Legs">The legs' colour.</param>
+    /// <param name="HeadRx">The head's half-width in tiles.</param>
+    /// <param name="HeadRy">The head's half-height in tiles.</param>
+    /// <param name="NeckW">The neck's width in tiles.</param>
+    /// <param name="HeadUp">How far the head stands above the shoulder, in tiles (negative is up).</param>
+    /// <param name="Tail">The tail's length, a share of the body's half-height.</param>
+    /// <param name="LegW">The legs' pen, a share of the outline's.</param>
+    internal sealed record BeastLook(
+        float Len, float LegH, float Rx, float Ry, Color Hide, float Fleece, Color Face, Color Legs,
+        float HeadRx, float HeadRy, float NeckW, float HeadUp, float Tail, float LegW);
+
+    /// <summary>
+    /// ⭐ Joe's sheep (A398, look A at strength 1): a white fleece in curls, a black face and legs — smaller and rounder than the
+    /// cow, so the two read apart mixed on one pasture, in snow (the fleece edged in ink against the white) and at night.
+    /// </summary>
+    internal static readonly BeastLook Sheep = new(0.40f, 0.075f, 0.34f, 0.24f, new Color("#f1ece0"), 0.16f, new Color("#2e2620"),
+        new Color("#2e2620"), 0.05f, 0.04f, 0.05f, -0.02f, 0.25f, 1.1f);
+
+    /// <summary>A sheep shorn (A398): the fleece gone — slimmer, a pale pink-buff body, a stubble of a few strokes.</summary>
+    internal static readonly BeastLook ShornSheep = Sheep with { Rx = Sheep.Rx * 0.88f, Ry = Sheep.Ry * 0.72f, Fleece = 0.04f, Hide = new Color("#e8d8c6") };
+
+    /// <summary>Pure: the look a barn's kind is drawn in — a fleeced kind a sheep (shorn or not); <c>null</c> for the cow's own painter.</summary>
+    internal static BeastLook? LookOf(bool fleeced, bool shorn) => !fleeced ? null : shorn ? ShornSheep : Sheep;
+
+    /// <summary>
+    /// One beast from its look, at <paramref name="feet"/> (screen), side-on — facing, grazing and step as <see cref="DrawTheBeast"/>'s.
+    /// Drawn live, as the cows are: a few more polygons than a cow (the curled edge and the fleece's light and shade).
+    /// </summary>
+    private void DrawTheLook(Vector2 feet, BeastLook look, float facing, bool grazing, float step, uint seed)
+    {
+        float u = _pixelsPerTile;
+        float len = look.Len * u;
+        float legH = look.LegH * u;
+        float rx = len * look.Rx, ry = len * look.Ry;
+        var body = feet + new Vector2(0f, -legH - (ry * 0.85f));
+        Color hide = AtNight(look.Hide), ink = AtNight(BeastInk with { A = 0.75f });
+        float line = Mathf.Max(1f, u * 0.025f);
+
+        DrawColoredPolygon(Ellipse(feet + new Vector2(0f, u * 0.01f), rx * 1.05f, u * 0.035f, 12), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f)));
+
+        float swing = grazing ? 0f : Mathf.Sin(step * Mathf.Tau) * 0.03f * u;
+        foreach ((float x, float s) in new[] { (-0.55f, 1f), (-0.35f, -1f), (0.40f, 1f), (0.60f, -1f) })
+        {
+            Vector2 top = body + new Vector2(x * rx * facing, ry * 0.5f);
+            DrawLine(top, top + new Vector2(swing * s * facing, legH + (ry * 0.4f)), AtNight(look.Legs), line * look.LegW, true);
+        }
+
+        // The body: smooth, or an edge in curls (a fleece, or a shorn stubble).
+        int n = look.Fleece > 0f ? 28 : 16;
+        var torso = new Vector2[n];
+        for (int i = 0; i < n; i++)
+        {
+            float a = Mathf.Tau * i / n;
+            float bump = look.Fleece > 0f ? 1f + (look.Fleece * Mathf.Abs(Mathf.Sin((a * 7f) + (seed % 7)))) - (look.Fleece * 0.5f) : 1f;
+            torso[i] = body + new Vector2(rx * bump * Mathf.Cos(a), ry * bump * Mathf.Sin(a));
+        }
+
+        DrawColoredPolygon(torso, hide);
+        if (look.Fleece > 0.1f)
+        {
+            // the fleece's shade underneath and its light on top (the valley's light is from the upper left)
+            DrawColoredPolygon(Ellipse(body + new Vector2(0f, ry * 0.45f), rx * 0.82f, ry * 0.42f, 14), AtNight(look.Hide.Darkened(0.12f)));
+            DrawColoredPolygon(Ellipse(body + new Vector2(-rx * 0.18f, -ry * 0.35f), rx * 0.5f, ry * 0.3f, 12), AtNight(look.Hide.Lightened(0.12f)));
+        }
+        else if (look.Fleece > 0f)
+        {
+            // shorn: the stubble's few short strokes
+            for (int c = 0; c < 4; c++)
+            {
+                Vector2 p = body + new Vector2(((c * 0.29f) - 0.45f) * rx, -ry * 0.1f);
+                DrawLine(p, p + new Vector2(u * 0.012f, -u * 0.008f), ink with { A = 0.35f }, line * 0.6f, true);
+            }
+        }
+
+        DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
+
+        Vector2 rump = body + new Vector2(-rx * facing, -ry * 0.2f);
+        DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line, true);
+
+        Vector2 shoulder = body + new Vector2(rx * 0.85f * facing, -ry * 0.2f);
+        Vector2 head = grazing
+            ? feet + new Vector2((rx + (0.05f * u)) * facing, -0.025f * u)
+            : shoulder + new Vector2(0.07f * u * facing, look.HeadUp * u);
+        Color face = AtNight(look.Face);
+        DrawLine(shoulder, head, look.Fleece > 0.1f ? face : hide, look.NeckW * u, true);
+        Vector2 ear = head + new Vector2(-0.02f * u * facing, -look.HeadRy * u * 0.6f);
+        DrawLine(ear, ear + new Vector2(-0.035f * u * facing, -0.01f * u), face, line * 1.6f, true);
+        Vector2[] skull = Ellipse(head + new Vector2(0.01f * u * facing, 0f), look.HeadRx * u, look.HeadRy * u, 10);
+        DrawColoredPolygon(skull, face);
+        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+    }
+
     private static Vector2[] Ellipse(Vector2 c, float rx, float ry, int n)
     {
         var points = new Vector2[n];

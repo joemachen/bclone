@@ -45,6 +45,8 @@ public partial class VillageMap
                 ("the market's baskets", RoofOf(StoreKind.Market)!.Value, 1.6f, 1.6f, "basket goods", full with { Stock = 0 }),
                 ("the trading post's goods", RoofOf(StoreKind.TradingPost)!.Value, 1.6f, 0.8f, "goods", full with { Stock = 0 }),
                 ("the barn's hay", RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, "hay rick", full with { Stock = 0 }),
+                // W10 (A400): a sheep barn's shorn fleeces, laid out while its herd's buffer holds wool.
+                ("the barn's fleeces", RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, "fleece", full with { Stock2 = 0 }),
                 ("the founders' cart's food", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "wagon food", full with { Stock = 0 }),
                 ("the founders' cart's tools", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "wagon tools", full with { Stock2 = 0 }),
                 ("the founders' cart's basket of food", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "basket goods", full with { Stock = 0 }),
@@ -272,7 +274,7 @@ public partial class VillageMap
                 (YardKind.Fisher, StockRead.Fish, StockRead.None, false), (YardKind.Hunter, StockRead.Meat, StockRead.Leather, false),
                 (YardKind.Farmhouse, StockRead.Wheat, StockRead.None, false), (YardKind.Granary, StockRead.Edible, StockRead.None, false),
                 (YardKind.Warehouse, StockRead.HeldLessCarts, StockRead.Handcarts, false), (YardKind.Market, StockRead.Held, StockRead.None, false),
-                (YardKind.TradingPost, StockRead.Held, StockRead.None, false), (YardKind.Barn, StockRead.Hay, StockRead.None, false),
+                (YardKind.TradingPost, StockRead.Held, StockRead.None, false), (YardKind.Barn, StockRead.Hay, StockRead.Wool, false),
                 (YardKind.FoundersCart, StockRead.Edible, StockRead.Tools, false),
                 (YardKind.Woodcutter, StockRead.None, StockRead.None, true), (YardKind.Builder, StockRead.None, StockRead.None, true),
                 (YardKind.Forager, StockRead.None, StockRead.None, true), (YardKind.Smith, StockRead.None, StockRead.None, true),

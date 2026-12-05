@@ -268,21 +268,21 @@ No new building and no new build-bar card: the barn keeps sheep. What the view k
    herds read apart at his play zooms, in summer, snow and at night. **Where each stands is the systems'** (`VillageMap.HerdSpots`,
    unchanged); the view asks the barn's kind: `Workplace.HerdKind` → `Config.Animals[kind].Name` (*"cattle"*, *"sheep"*). A third
    kind (7F) must be a third look, not a redesign. ⏳ **Stand-in (D1043):** `VillageMap.DrawASheep` — a round fleece of five
-   circles and a dark face, drawn where `DrawTheHerds` finds `AnimalOf(barn).FleecePerHead > 0`; cattle are unchanged.
+   circles and a dark face, drawn where `DrawTheHerds` finds `AnimalOf(barn).FleecePerHead > 0`; cattle are unchanged. ✅ **Built (A401, on `art`):** Joe's sheep A side-on, as the cows are (`VillageMap.Beasts.cs` `DrawTheLook` from a `BeastLook` row — 7F's pig and goat are rows); `DrawASheep` stays as the look with the watercolour tick off.
 2. **Shorn and fleeced** — `Workplace.ShornThisYear` counts the flock shorn this year (the first that many of `HerdSpots`' order,
    from the shearing through the summer; by autumn they are fleeced again). Draw a shorn sheep only if it reads at play zoom.
-   ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`).
+   ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`). ✅ **Built (A401):** shorn, slimmer, pale pink-buff with a stubble (`ShornSheep`).
 3. **Shearing** — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
-   1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads.
+   1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads. ✅ **Built (A401):** the fleeces laid out in the barn's yard while its herd's buffer holds wool, one a level (`VillageMap.Yards.cs` `Fleeces`; the barn on the map is its store, so the yard asks `HerdOfBarn`, an index rebuilt on `BuildingGeneration`); no pose (Joe, A398).
 4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
    `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
    ✅ **Wool `#b5ab98`, Joe's pick (A398, in D1044; the stand-in was `#a89c84`).** ⏳ **Stand-in:** the wool coat `#46557e` (woad) — both pass `check.py`; the icons
-   `goods/wool` and `goods/wool-coats` are on the probe's `ArtAwaited` list (each keeps its chip until painted).
+   `goods/wool` and `goods/wool-coats` are on the probe's `ArtAwaited` list (each keeps its chip until painted). ✅ **Built (A401):** both icons painted by the icon script (the fleece; coat B) and off `ArtAwaited`; wool's pile is rolled fleeces (`VillageMap.Piles.cs`), the wool coats folded and tied as the leather ones. The wool coat's woad is still unpicked.
 5. **The wool coat** — `Goods.WoolCoat` (21) on the person: `Villager.CoatGood` (leather `Goods.Clothing`, or `Goods.WoolCoat`)
    with `CoatDays > 0`. ✅ `PersonKeyOf` takes the coat's kind: **`FigureKey.Wool`** (true only with `Coat`). Against
    today's leather cloak (`PersonPainter`, the pale fur collar) and a coatless villager, in winter, at his play zooms. **Children of
    five to eleven wear leather; only grown villagers wear wool** (call 6). Its icon for the goods lists. ⏳ **Stand-in:**
-   `PersonPainter` hangs a wool coat 0.08 lower (`WoolDrop`) and gives it a collar of its own cloth, not the fur.
+   `PersonPainter` hangs a wool coat 0.08 lower (`WoolDrop`) and gives it a collar of its own cloth, not the fur. ✅ **Built (A401):** Joe's look B — undyed oatmeal `#b5aa94`, a rolled collar of its own cloth, a knitted cap in the household's dye (`PersonPainter` `WoolCloth`, `WoolCap`); the drop is gone.
 6. **The barn card's pick** — *Keep: cattle · sheep*: a small picture of each (the animal rows), and the card's ask row.
    ✅ Built as words (D1043, `Main.Cards.cs` `WriteTheHerdRows`): a toggle button an animal row's plural, the kept one pressed,
    the others locked while a herd stands; *The boats: Ask the boats for sheep: ON / off* and, while on, why it asks nothing. A

@@ -141,6 +141,9 @@ public partial class VillageMap
 
         /// <summary>The herbalist's remedies on the hut's own shelf (W6 piece 2) — the jars by the door, two a level.</summary>
         Remedy,
+
+        /// <summary>A sheep barn's shorn fleeces, in its buffer until carried away (W10, A400) — laid out by the barn, one a level.</summary>
+        Wool,
     }
 
     /// <summary>
@@ -155,7 +158,8 @@ public partial class VillageMap
         YardKind.Granary => (StockRead.Edible, StockRead.None, false),
         YardKind.Warehouse => (StockRead.HeldLessCarts, StockRead.Handcarts, false),
         YardKind.Market or YardKind.TradingPost => (StockRead.Held, StockRead.None, false),
-        YardKind.Barn => (StockRead.Hay, StockRead.None, false),
+        // ⭐ W10 (A400, Joe's A398: *"the fleece on the grass"*): a sheep barn's fleeces lie by it from the shearing until carried away.
+        YardKind.Barn => (StockRead.Hay, StockRead.Wool, false),
 
         // ⭐ The tavern keeps its ale in its own store (A199, §3.2): casks by the door, by level.
         YardKind.Tavern => (StockRead.Ale, StockRead.None, false),
@@ -184,6 +188,7 @@ public partial class VillageMap
         StockRead.Tools => store[Goods.Tools],
         StockRead.Ale => store[Goods.Ale],
         StockRead.Remedy => store[Goods.Remedy],
+        StockRead.Wool => store[Goods.Wool],
         _ => 0,
     };
 
@@ -212,7 +217,46 @@ public partial class VillageMap
     {
         (StockRead stock, StockRead stock2, _) = StockReadOf(yard);
         IReadOnlyList<Goods> edible = _world!.GoodsCatalog.EdibleGoods;
-        return new YardState(Stock: YardLevel(Read(building.Store, stock, edible)), Stock2: YardLevel(Read(building.Store, stock2, edible)));
+        int second = Read(building.Store, stock2, edible);
+
+        // ⭐ W10 (A400): the barn on the map is its store (the hay), and the shorn fleeces wait in its herd's buffer on the same
+        // ground until carried away — so a barn's yard reads both.
+        if (stock2 == StockRead.Wool && HerdOfBarn(building) is Workplace herd)
+        {
+            second += Read(herd.Store, stock2, edible);
+        }
+
+        return new YardState(Stock: YardLevel(Read(building.Store, stock, edible)), Stock2: YardLevel(second));
+    }
+
+    private readonly Dictionary<int, Workplace> _barnHerds = new();
+    private int _barnHerdsGeneration = -1, _barnHerdsCount = -1;
+    private SimWorld? _barnHerdsWorld;
+
+    /// <summary>
+    /// The herd workplace on a barn store's ground (W10, A400), from an index the view keeps by store id — rebuilt only when
+    /// <see cref="SimWorld.BuildingGeneration"/>, the count of workplaces or the world itself (a load) moves (CLAUDE.md: never rebuilt per frame).
+    /// </summary>
+    private Workplace? HerdOfBarn(StoreBuilding barn)
+    {
+        SimWorld world = _world!;
+        if (_barnHerdsWorld != world || _barnHerdsGeneration != world.BuildingGeneration || _barnHerdsCount != world.Workplaces.Count)
+        {
+            _barnHerds.Clear();
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                if (world.Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } herd && world.BarnStoreOf(herd) is StoreBuilding store)
+                {
+                    _barnHerds[store.Id] = herd;
+                }
+            }
+
+            _barnHerdsGeneration = world.BuildingGeneration;
+            _barnHerdsCount = world.Workplaces.Count;
+            _barnHerdsWorld = world;
+        }
+
+        return _barnHerds.GetValueOrDefault(barn.Id);
     }
 
     /// <summary>A household's yard state (§2, §4): its firewood, its food, and the plot's edits.</summary>
@@ -1160,6 +1204,24 @@ public partial class VillageMap
         }
     }
 
+    private static readonly Color FleeceLaid = new("#f1ece0");
+
+    /// <summary>
+    /// ⭐ Shorn fleeces laid out on the grass (W10, A400 — Joe's A398 pick): opened-out mats with a curled edge, the light on top,
+    /// in the sheep's own white; <paramref name="count"/> of them, one a stock level.
+    /// </summary>
+    private static void Fleeces(YardKit k, Vector2 at, float turn, int count, int seed)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 c = Tn(at, ((i % 2) * 0.26f) - 0.13f, ((i / 2) * 0.18f) - 0.09f, turn);
+            float lie = turn + ((Hash01(seed, i, 91) - 0.5f) * 0.8f);
+            k.Shade("fleece shadow", Oval(c + new Vector2(0.015f, 0.02f), 0.13f, 0.08f, lie, 12), 0.3f);
+            k.Thing("fleece", Blob(c, 0.125f, 0.078f, lie, seed + i, 0.22f), FleeceLaid, 0.75f);
+            k.Fill("fleece", Oval(Tn(c, -0.03f, -0.018f, lie), 0.06f, 0.034f, lie, 10), FleeceLaid.Lightened(0.12f));
+        }
+    }
+
     private static void Basket(YardKit k, Vector2 at, Color? fill, int seed)
     {
         k.Thing("basket", Oval(at, 0.085f, 0.085f, 0f, 12), Wicker, 0.8f);
@@ -1652,6 +1714,11 @@ public partial class VillageMap
                 }
 
                 Trough(k, l.P(0.55f, 0f), t + (Mathf.Pi / 2f));
+                if (s.Stock2 > 0)
+                {
+                    Fleeces(k, l.P(0.05f, -0.45f), t, s.Stock2, seed);
+                }
+
                 break;
 
             case YardKind.Library:
