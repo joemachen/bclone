@@ -11327,6 +11327,21 @@ recorded (`specs/grass-look.md`, D632–D633); the game's ground is flat parchme
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
+> - **⛔ TRAP (D1060): AN IDLE FILLER THAT DECIDES AGAIN EVERY FEW TICKS WINS EVERY ERRAND THAT COMES BEFORE THE JOB.** The
+>   herdsman's tending was first built where he went home to wait, beast after beast: on Joe's Ashbourne the two hands then
+>   sheared **19 of 32** (32 without), because the one always deciding again took his household's fetches — which run ahead of
+>   any job — 102 of the summer's 238 hand-ticks. Nothing in the herd's code had changed. A look-only filler goes behind a rest
+>   spell (D511's tend-walk-rest), and is measured against itself switched off (`herd_tend_ticks` 0) on his saves.
+> - **⛔ TRAP (D1059): A PICTURE'S ORDER BECOMES A ROUTE THE DAY SOMEBODY HAS TO WALK IT.** The view drew the first
+>   `ShornThisYear` of the flock shorn — a scatter, harmless as a picture. Shearing each sheep where it grazes in that order sent
+>   the herdsman about five tiles a sheep, and his Ashbourne lost 9 of 32 fleeces to the walking with every test green. When a
+>   drawn order turns into a walk, measure the walk on his saves first; the fix here was the order (strips), not the speed.
+> - **⛔ TRAP (D1059): A SHARED CURSOR RE-ASKED MID-WALK SENDS TWO HANDS TO ONE PLACE.** Each shearer counted the *other* as
+>   already on the next sheep; re-asked on a broken-off walk, both landed on one sheep and left the one before it. Keep the
+>   target in the errand (`ErrandX/Y`) and walk back to it, as the hay's and the market's legs do.
+> - **⛔ TRAP (D1059): A COMMIT THAT RUNS ITS OWN TESTS AND NOT THE SUITE CAN SHIP A RED.** D1058 added `Workplace.SewsCoat`,
+>   saved and hashed, and `SaveLoadTests.EveryFieldIsSavedOrNamed` was red on its commit — it lists every field of a saved
+>   class by name. Adding a field to a saved class: run `SaveLoadTests` with the feature's own tests.
 > - **⛔ TRAP (D1051): A ROLL KEYED ON A COUNTER IS A DIFFERENT ROLL ONCE THE COUNTER MOVES.** `CargoOf(boat)` rolls from
 >   `BoatsEverCame`, which is counted the tick the boat ties up — so asking it *after* docking what the boat carries answers for
 >   the next boat. A sale on any day after the first needed the boat to **remember** what was left (`HeadLeftAboard`), not to

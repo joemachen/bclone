@@ -379,6 +379,13 @@ public sealed partial class SimWorld
 
     private bool WorkGroundOwnerIs(GridPos tile, Workplace barn) => Zones.WorkGroundOwner(tile) == barn.Id;
 
+    /// <summary>Where a herdsman tends head <paramref name="head"/> (D1060): its own tile — null when it cannot be worked.</summary>
+    public GridPos? WhereToTend(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return HerdHomeTile(barn, head) is GridPos tile && IsWorkablePasture(tile) ? tile : null;
+    }
+
     /// <summary>
     /// ⭐ Whether a barn's flock is owed its shearing (W10, `warm-clothing.md §5.3`): summer, a kind that gives a fleece, and a head
     /// still past the frontier (D1059) — a lamb born ahead of the shearing is shorn too, while summer lasts; one born behind it is not.

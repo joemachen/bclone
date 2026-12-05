@@ -184,6 +184,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FeedingTheHerd => "feeding the herd",
         VillagerState.Culling => "culling a beast",
         VillagerState.Shearing => "shearing the flock",
+        VillagerState.TendingTheHerd => "tending the herd",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -721,6 +722,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             // The herdsman's errands (D593): out to a pasture tile, or to the barn.
             case VillagerState.CuttingHay:
             case VillagerState.FeedingTheHerd:
+            case VillagerState.TendingTheHerd:
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
                 return;
 
@@ -2832,6 +2834,12 @@ public sealed partial class BehaviorSystem : ISimSystem
                 return;
             }
 
+            // ⭐ And a herdsman's rest at home, spring to autumn, is where his herd's tending is (D1060, the farm's shape).
+            if (TryTendTheHerdAfterARest(world, villager))
+            {
+                return;
+            }
+
             // ⭐ The family at the grave (W4, `cemetery.md §6.3`) — asked before the tavern, once a burial.
             if (TryVisitTheGrave(world, villager))
             {
@@ -4145,6 +4153,12 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         // ⭐ And a summer farmhand at the steading tends instead, as a spell ends (D511).
         if (TryTend(world, villager))
+        {
+            return;
+        }
+
+        // ⭐ And a herdsman at home walks out to his herd, as a spell ends (D1060).
+        if (TryTendTheHerdAfterARest(world, villager))
         {
             return;
         }

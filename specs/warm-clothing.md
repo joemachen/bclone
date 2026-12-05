@@ -504,7 +504,9 @@ he goes home.
   there (`shear_ticks`), and the count rises by one while he stands at that sheep. Then the next. The cull stays at the barn
   (§1.3: husbandry at the barn, nothing depicted). **Cost:** the walks between sheep — measured on his saves at build. **(B)** keep
   shearing at the barn; the art lane's transition alone.
-- **Call 14 (A, recommended) — he tends the herd when its work is done.** Where he would otherwise go home to wait (no cull,
+- **Call 14 (A, recommended) — he tends the herd when its work is done.** *(⛔ As built (D1060), not in place of going home but
+  after it: home to wait as before, and as the rest spell at home ends, out to a beast for a day, then home again — the
+  farmer's tend-walk-rest (D511). Straight from the herd's branch cost his Ashbourne 13 fleeces; §12.6 step 3.)* Where he would otherwise go home to wait (no cull,
   shearing, feeding, hay or barn buffer, and no ground to tidy or harvest to help with — those still come first, so no work is
   lost), the herdsman walks out to a beast of his herd and tends it, `herd_tend_ticks` (4, a day), spring to autumn, cattle and
   sheep alike — *"tending the sheep at barn 1"*. `VillagerState.TendingTheHerd`, appended. It makes nothing and changes nothing
@@ -528,7 +530,10 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
   it); the view's `_alpha` carries a fade across the tick. When it ends the next head in the order turns `IsShorn`. The head
   under his hands is the nearest not-yet-shorn head whose `WhereToShear` is his spot. ⚠️ With two at it, the one on the later
   sheep may finish first: the earlier sheep turns shorn a few ticks before its shearer is done — a head, a few ticks.
-- **Tending:** a villager in `VillagerState.TendingTheHerd` stands at the tended head's home tile (`ErrandX`, `ErrandY`).
+- **Tending (D1060):** a villager in `VillagerState.TendingTheHerd` (appended) is bound for, then stands at, the tended head's
+  home tile (`ErrandX`, `ErrandY` = `SimWorld.WhereToTend(barn, n)`), for `ActionTicksRemaining` (`herd_tend_ticks` 4, a day).
+  No pose yet: `VillageMap.People.AtWork` does not list it, so the figure stands as one walking — the art lane's to pose (a
+  crook, a hand on a fleece), or not.
 - A fleece on the grass where one came off (his A398 pick) can key on the shearing ending at that tile — the view's to draw.
 
 ### 12.6 Build order (one step a commit) — after his answers
@@ -557,5 +562,18 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
    first third; and **a lamb born behind the shearing gives no fleece that year** — on a growing flock 2–3 fewer (25 of 28, 15
    of 17); a full flock, whose lambs past room are culled, loses none. The herdsman is out among the flock for all of it, which
    is what Joe's note asked.
-3. Tending.
+3. ✅ **Built (D1060).** Tending: `VillagerState.TendingTheHerd` (appended), `herd_tend_ticks` 4 (data; 0 switches it off),
+   `SimWorld.WhereToTend`. ⭐ **The farmer's shape, not the first build's:** the first build sent him out from the herd's own
+   branch, beast after beast, where he had gone home to wait — and on his Ashbourne the two hands sheared **19 of 32** (32
+   without): always deciding again, a herdsman was the one in his household free every few ticks, and took its fetches, which
+   come before any job — 102 of the summer's 238 hand-ticks. **As built**, he goes home to wait as before, and as a rest spell
+   at home ends (where the farmer's tend is offered, D511) he walks out to a beast — picked by `HerdScatter` of his id and the
+   tick (a plain sum fell in step with his walk-and-rest and sent him to one beast all summer) — stands a day, and goes home
+   to rest again. Spring to autumn, cattle and sheep; never in winter (and a tend under way when winter turns is given up on
+   arriving). The look only: nothing made, grown or learned (`SkillSystem.OutOnTheWork` false). Measured on copies of his
+   five saves (summer and autumn, 480 hand-ticks a two-hand barn): tending **48, 134, 118** hand-ticks on three barns, under 2 %
+   on his Ashbourne's (busy with culls, its fleeces and hay); Hollowmere's one hand none (its hay took the whole summer).
+   Against tending off: shearing the same (Ashbourne 32 by day 21; 20 off), hay in at autumn the same, head at spring the
+   same; villagers at spring 83 on Ashbourne against 85 off (the others the same) — the harness counts the living only, so whether
+   that is two births fewer or two deaths more on a run that had diverged is not known; ⚠️ a played autumn is the check.
 4. 📏 Measured on copies of his saves (the summer's shearing time, hay still in, nobody starved); a labelled save for his play.

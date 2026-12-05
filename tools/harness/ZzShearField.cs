@@ -10,6 +10,9 @@ namespace Kith.Sim.Tests;
 // any commit (D420). `warm-clothing.md §12.6` step 2: the shearing out where each sheep grazes costs the walk — on COPIES of Joe's
 // saves with sheep, does the hay still come in and the flock still winter? Run the same file on the tree before (8a4d2d59) and after.
 //
+// Label — ZZ_SRC (a COPY of a save) and ZZ_DST: stepped to two days before the next summer, with sheep standing, and written to
+// ZZ_DST — so on loading he watches the herdsmen walk out and shear across the pasture, and tend the flock once it is done.
+//
 // ZZ_SAVES: a `;`-list of save files (copies). Each is stepped to the next summer's first day, then through summer, autumn and
 // winter to the next spring. One ZZS line a sheep barn: hands, head at summer, the day the flock was shorn (0 = not), the hay in
 // the barn's store at autumn's first day and at spring's, head at spring, sheep starved (log lines), villagers lost.
@@ -22,6 +25,38 @@ public sealed class ZzShearField
 
     public static IEnumerable<object[]> Saves() =>
         (Environment.GetEnvironmentVariable("ZZ_SAVES") ?? "none").Split(';').Select(f => new object[] { f });
+
+    [Fact]
+    public void Label()
+    {
+        if (Environment.GetEnvironmentVariable("ZZ_SRC") is not string src || Environment.GetEnvironmentVariable("ZZ_DST") is not string dst) { return; }
+        SaveOpened opened = SaveFile.Open(src, ShippedConfig.Load());
+        SimLoop loop = opened.Loop ?? throw new InvalidOperationException($"refused: {opened.Refusal} / {opened.Detail}");
+        SimWorld w = loop.World;
+        int guard = 0;
+        while (!(w.Clock.Season == Season.Spring && w.Clock.DayOfSeason == w.Config.DaysPerSeason - 1 && w.Tick % (ulong)w.Config.TicksPerDay == 0UL)
+            && guard++ < w.Config.TicksPerYear * 2)
+        {
+            loop.StepOnce();
+        }
+
+        var doc = SaveGame.Capture(loop, opened.Header!.Build, DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture), opened.Header.ShareCode);
+        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+        SaveFile.Write(dst, doc);
+        _o.WriteLine($"ZZL wrote {dst}: {w.Name} {w.Clock}");
+        foreach (Workplace barn in w.Workplaces.Where(x => x.Kind == JobKind.Herdsman && !x.IsSite))
+        {
+            _o.WriteLine($"ZZL {barn.Name}: hands {barn.WorkerIds.Count}; {w.SayTheHerd(barn)}");
+        }
+
+        foreach (Workplace shop in w.Workplaces.Where(x => x.Kind == JobKind.Tailor && !x.IsSite))
+        {
+            _o.WriteLine($"ZZL {shop.Name}: sews {(shop.SewsCoat is Goods c ? w.GoodsCatalog.NameOf(c) : "leather (default)")}; {w.SayWhichCoat(shop) ?? "(says nothing)"}; can pick {w.CoatsSewnAt(shop).Count}");
+        }
+
+        SaveOpened back = SaveFile.Open(dst, ShippedConfig.Load());
+        _o.WriteLine($"ZZL reopened: {(back.Loop is null ? "REFUSED " + back.Refusal : back.Loop.World.Name + " " + back.Loop.World.Clock)}");
+    }
 
     [Theory]
     [MemberData(nameof(Saves))]
