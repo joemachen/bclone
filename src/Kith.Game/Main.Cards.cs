@@ -197,6 +197,14 @@ public partial class Main
         /// <summary>The Makes: dropdown's items, in order — every good with a `made_from` (D678); one today, the handcart.</summary>
         public List<Goods> MakeGoods { get; } = new();
 
+        /// <summary>A tailor's <i>Sews:</i> row (D1057, `warm-clothing.md §12.2`): leather coats · wool coats, once wool is learned.</summary>
+        public VBoxContainer? SewsRow { get; set; }
+        public Label? SewsLabel { get; set; }
+        public OptionButton? Sews { get; set; }
+
+        /// <summary>The Sews: dropdown's items, in order — the tailor's own coat, then every coat sewn from a cloth.</summary>
+        public List<Goods> SewsGoods { get; } = new();
+
         /// <summary>A farm's <i>Grows:</i> row (W7, `barley.md §4`): the crop dropdown and the line saying when a change lands.</summary>
         public VBoxContainer? GrowsRow { get; set; }
         public Label? GrowsLabel { get; set; }
@@ -1132,6 +1140,14 @@ public partial class Main
                 c.Make.ItemSelected += index => Act(card, () => SetSelectedMakeGood((int)index));
                 makeControls.AddChild(c.Make);
 
+                // ⭐ Which coat a tailor's shop sews (Joe, D1057: *"no auto."*, leather by default; `warm-clothing.md §12.2`) — the
+                // Forges: dropdown's shape again, shown only once the village has learned the wool coat (call 8).
+                c.SewsLabel = Muted("Sews:");
+                (c.SewsRow, HFlowContainer sewsControls) = InspectorRow(body, c.SewsLabel);
+                c.Sews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                c.Sews.ItemSelected += index => Act(card, () => SetSelectedSewsCoat((int)index));
+                sewsControls.AddChild(c.Sews);
+
                 // ⭐ What a farm sows (W7, `barley.md §4`; Joe, call 3, D823) — the Makes: dropdown's shape a third time,
                 // every crop row, a crop not yet learned greyed with its sentence; the note under it says when a change lands.
                 c.GrowsLabel = Muted("Grows:");
@@ -1347,6 +1363,12 @@ public partial class Main
                     FillMake(world, c, place);
                 }
 
+                c.SewsRow!.Visible = built && world.CoatsSewnAt(place).Count > 1;
+                if (c.SewsRow.Visible)
+                {
+                    FillSews(world, c, place);
+                }
+
                 c.GrowsRow!.Visible = built && place.Kind == JobKind.Farmer;
                 if (c.GrowsRow.Visible)
                 {
@@ -1503,6 +1525,35 @@ public partial class Main
                 : null;
         string? dry = world.DryYearLineFor(farm) ?? world.BlightLineFor(farm); // never both: call 6 (D1016)
         return sows is null ? dry : dry is null ? sows : $"{sows}\n{dry}";
+    }
+
+    /// <summary>The tailor's dropdown (D1057): leather coats, then wool coats; the coat this shop is set to selected.</summary>
+    private static void FillSews(SimWorld world, CardControls c, Workplace shop)
+    {
+        AddSewsItems(world, c);
+        int selected = world.CoatSewnAt(shop) is Goods sews ? c.SewsGoods.IndexOf(sews) : -1;
+        if (c.Sews!.Selected != selected)
+        {
+            c.Sews.Select(selected);
+        }
+    }
+
+    /// <summary>The Sews: dropdown's items, once: the coats least warm first, so the leather (the default) leads — every coat row.</summary>
+    private static void AddSewsItems(SimWorld world, CardControls c)
+    {
+        if (c.SewsGoods.Count == 0)
+        {
+            IReadOnlyList<Goods> coats = world.GoodsCatalog.CoatsBestFirst;
+            for (int i = coats.Count - 1; i >= 0; i--)
+            {
+                c.Sews!.AddItem(Capitalise(world.GoodsCatalog.ShownNameOf(coats[i])));
+                c.Sews.SetItemTooltip(c.Sews.ItemCount - 1,
+                    world.GoodsCatalog[coats[i]].SewnFrom is { Count: > 0 } cloth
+                        ? $"{Capitalise(world.GoodsCatalog.ShownNameOf(coats[i]))}: {cloth[0].Amount} {world.GoodsCatalog.NameOf(cloth[0].Goods)} each, for the grown. The shop sews only these, and waits when it has none to hand."
+                        : $"{Capitalise(world.GoodsCatalog.ShownNameOf(coats[i]))}: for everyone from five — the children's only coat.");
+                c.SewsGoods.Add(coats[i]);
+            }
+        }
     }
 
     /// <summary>The dropdown's items, once: every good row with a `made_from`, in row order, so the handcart (the default) leads.</summary>
@@ -5356,6 +5407,29 @@ public partial class Main
                     if (wide > inner)
                     {
                         faults.Add($"the smithy's dropdown item '{c.Forge.GetItemText(i)}' needs {wide:F0} of the card's {inner:F0}");
+                    }
+                }
+            }
+
+            // ⭐ The tailor's Sews: dropdown (D1057), the smithy's check again — every coat, two today, each inside the card.
+            if (c.SewsRow is not null)
+            {
+                c.SewsRow.Visible = true;
+                AddSewsItems(world, c);
+                int coats = world.GoodsCatalog.CoatsBestFirst.Count;
+                if (c.Sews!.ItemCount != coats || coats < 2 || c.SewsGoods[0] != Goods.Clothing)
+                {
+                    faults.Add($"the tailor's dropdown offers {c.Sews.ItemCount} coats of {coats}, leading with {(c.SewsGoods.Count > 0 ? c.SewsGoods[0] : "nothing")}");
+                }
+
+                float inner = CardWidth - card.Panel.GetThemeStylebox("panel").GetMinimumSize().X;
+                for (int i = 0; i < c.Sews.ItemCount; i++)
+                {
+                    float wide = c.Sews.GetThemeFont("font").GetStringSize(c.Sews.GetItemText(i), HorizontalAlignment.Left, -1, c.Sews.GetThemeFontSize("font_size")).X
+                        + c.Sews.GetThemeIcon("arrow").GetWidth() + 24f;
+                    if (wide > inner)
+                    {
+                        faults.Add($"the tailor's dropdown item '{c.Sews.GetItemText(i)}' needs {wide:F0} of the card's {inner:F0}");
                     }
                 }
             }

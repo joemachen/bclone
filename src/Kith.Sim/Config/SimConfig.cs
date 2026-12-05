@@ -1972,6 +1972,13 @@ public sealed record SimConfig
     public int ShearTicks { get; init; } = 1;
 
     /// <summary>
+    /// Ticks a herdsman stands tending a beast of his herd when its work is done (D1060, `warm-clothing.md §12.4` call 14) — <b>4</b>,
+    /// a day, a farmer's <c>tend_ticks</c>. The look only; <b>0</b> switches it off.
+    /// </summary>
+    [JsonPropertyName("herd_tend_ticks")]
+    public int HerdTendTicks { get; init; } = 4;
+
+    /// <summary>
     /// Logs a trading post takes to raise (D590) — measured at D594 (`trade.md §8.4`): every hall-era village holds its
     /// logs at the limit, 200, so the post costs at most a sixth of them.
     /// </summary>
@@ -7790,6 +7797,11 @@ public sealed record SimConfig
         if (TendTicks < 0)
         {
             throw new SimConfigException($"tend_ticks cannot be negative (got {TendTicks}); zero switches tending off.");
+        }
+
+        if (HerdTendTicks < 0)
+        {
+            throw new SimConfigException($"herd_tend_ticks cannot be negative (got {HerdTendTicks}); zero switches the herd's tending off.");
         }
 
         if (FounderAge < 0)

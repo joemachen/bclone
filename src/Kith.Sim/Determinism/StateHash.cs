@@ -502,6 +502,14 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)workplace.Grows);
             }
 
+            // ⭐ Which coat a tailor's shop sews (D1057, `warm-clothing.md §12.2`) — the farm's rule: sparse, a shop on its row's own
+            // coat (leather) mixes nothing, so every golden holds; its own tag.
+            if (workplace.SewsCoat is Goods sews)
+            {
+                hash = MixUInt32(hash, 0xF5u);
+                hash = MixUInt32(hash, (uint)sews);
+            }
+
             // The building's handcart and the trips left in it (`handcart.md §13.2`) — it decides whether a worker walks for
             // one and how deep the counter's load is. Sparse under its own tag, so a village whose trades own no cart hashes
             // as it did before they could.
@@ -571,6 +579,13 @@ public static class StateHash
             {
                 hash = MixByte(hash, 0xA4);
                 hash = MixUInt32(hash, (uint)workplace.ShornThisYear);
+            }
+
+            // How far across the pasture the shearing has got (D1059) — sparse under its own tag.
+            if (workplace.ShearFrontier != 0)
+            {
+                hash = MixByte(hash, 0xA6);
+                hash = MixUInt64(hash, unchecked((ulong)workplace.ShearFrontier));
             }
 
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.

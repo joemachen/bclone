@@ -1315,8 +1315,12 @@
   "hay_feed_ahead_days": 5,
   "hay_feed_ticks": 3,
   "cull_ticks": 8,
-  // W10 (warm-clothing.md §5.3): a head shorn in a tick — a herdsman's flock of 16 in four summer days.
+  // W10 (warm-clothing.md §5.3): a head shorn in a tick — out where each sheep grazes since D1059, the walk
+  // between them the cost (a full flock of 32, two hands, by the summer's 20th day on his Ashbourne).
   "shear_ticks": 1,
+  // D1060 (warm-clothing.md §12.4, call 14): a day a herdsman stands tending a beast when the herd's work is
+  // done, spring to autumn — the look only, as the farmer's tend_ticks. 0 switches it off.
+  "herd_tend_ticks": 4,
   "trading_post_logs": 30,
   "trading_post_stone": 24,
   "trading_post_work_ticks": 40,

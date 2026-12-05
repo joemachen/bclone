@@ -406,6 +406,9 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.Culling => true,
         VillagerState.Shearing => true,
 
+        // The herd's tending is the look only (D1060), as the farmer's (D511): no trade grows from it.
+        VillagerState.TendingTheHerd => false,
+
         // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
         VillagerState.WalkingToTheHerbs => true,
         VillagerState.GatheringHerbs => true,

@@ -184,6 +184,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FeedingTheHerd => "feeding the herd",
         VillagerState.Culling => "culling a beast",
         VillagerState.Shearing => "shearing the flock",
+        VillagerState.TendingTheHerd => "tending the herd",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -721,12 +722,18 @@ public sealed partial class BehaviorSystem : ISimSystem
             // The herdsman's errands (D593): out to a pasture tile, or to the barn.
             case VillagerState.CuttingHay:
             case VillagerState.FeedingTheHerd:
+            case VillagerState.TendingTheHerd:
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
+                return;
+
+            // The shearing is out where the sheep grazes (D1059): to the sheep they set off for, as the hay's tile. Asked again, the
+            // head would move under them — two hands each counting the other land on one sheep and leave the one before it.
+            case VillagerState.Shearing:
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
                 return;
 
             case VillagerState.FetchingHay:
             case VillagerState.Culling:
-            case VillagerState.Shearing:
                 if (WorkplaceOf(world, villager) is not Workplace herdBarn)
                 {
                     GoHome(world, villager);
@@ -2827,6 +2834,12 @@ public sealed partial class BehaviorSystem : ISimSystem
                 return;
             }
 
+            // ⭐ And a herdsman's rest at home, spring to autumn, is where his herd's tending is (D1060, the farm's shape).
+            if (TryTendTheHerdAfterARest(world, villager))
+            {
+                return;
+            }
+
             // ⭐ The family at the grave (W4, `cemetery.md §6.3`) — asked before the tavern, once a burial.
             if (TryVisitTheGrave(world, villager))
             {
@@ -3508,7 +3521,7 @@ public sealed partial class BehaviorSystem : ISimSystem
             }
 
             villager.WorkNote = string.Empty;
-            world.SetBatchOf(villager, job.Kind);
+            world.SetBatchOf(villager, job.Kind, job);
             if (villager.Tile == job.Tile)
             {
                 BeginBatches(world, villager);
@@ -4140,6 +4153,12 @@ public sealed partial class BehaviorSystem : ISimSystem
 
         // ⭐ And a summer farmhand at the steading tends instead, as a spell ends (D511).
         if (TryTend(world, villager))
+        {
+            return;
+        }
+
+        // ⭐ And a herdsman at home walks out to his herd, as a spell ends (D1060).
+        if (TryTendTheHerdAfterARest(world, villager))
         {
             return;
         }
@@ -6418,7 +6437,7 @@ public sealed partial class BehaviorSystem : ISimSystem
     {
         JobKind trade = villager.BatchTrade
             ?? throw new InvalidOperationException($"{villager.Name} began a batch with no batch trade set.");
-        Batch batch = world.BatchFor(trade)
+        Batch batch = (WorkplaceOf(world, villager) is Workplace hut && hut.Kind == trade ? world.BatchAt(hut) : world.BatchFor(trade))
             ?? throw new InvalidOperationException($"{villager.Name} began a batch for {trade}, which has no batch.");
         villager.BatchesThisStint = 0;
         villager.State = VillagerState.WorkingABatch;
@@ -8547,7 +8566,7 @@ public sealed partial class BehaviorSystem : ISimSystem
     private static void FinishABatch(SimWorld world, Villager villager)
     {
         if (WorkplaceOf(world, villager) is not Workplace hut
-            || world.BatchFor(hut.Kind) is not Batch batch
+            || world.BatchAt(hut) is not Batch batch
             || world.WhyTheBatchWaits(hut) is not null)
         {
             villager.BatchesThisStint = 0;

@@ -446,6 +446,10 @@ public sealed class SaveLoadTests : IDisposable
             "HerdHead", "HerdGrowth", "HayPutOut", "HayCutThisYear", "HerdKind", "ShornThisYear", "FencedTiles", "FenceGate", "FenceStands", "HandcartUses",
             "EveningsThisSeason",
 
+            // The tailor's pick (D1058, `sews_coat`) and how far across the pasture the shearing has got (D1059, `shear_frontier`) —
+            // each written only when set (`WoolCoatTests.TheShopsPickIsHashedAndSavedSparsely`, `ShearingTests.TheShearingIsHashedAndSaved`).
+            "SewsCoat", "ShearFrontier",
+
             // The building a workplace stands in when it is not its trade's own — a marketer's stall (W14, D854): `raised_as`,
             // written only when set (`MarketStandTests.AStallIsSavedAsAStall`).
             "RaisedAs",
