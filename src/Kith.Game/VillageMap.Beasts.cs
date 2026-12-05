@@ -1,3 +1,5 @@
+using Kith.Sim.Core;
+using Kith.Sim.World;
 using Godot;
 
 namespace Kith.Game;
@@ -192,6 +194,97 @@ public partial class VillageMap
         DrawColoredPolygon(skull, face);
         DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
     }
+
+    /// <summary>
+    /// ⭐ THE SHEARING, A SHEEP AT A TIME (Joe's A403 pick over A402's mocks; his play note: <i>"the sheep in the field magically become
+    /// shorn. that shearing needs a transition too - it is too abrupt"</i>). Pure: a look between two — the body's size, its curl and
+    /// its hide; the rest is the first's.
+    /// </summary>
+    internal static BeastLook Between(BeastLook a, BeastLook b, float t) => a with
+    {
+        Rx = Mathf.Lerp(a.Rx, b.Rx, t), Ry = Mathf.Lerp(a.Ry, b.Ry, t), Fleece = Mathf.Lerp(a.Fleece, b.Fleece, t), Hide = a.Hide.Lerp(b.Hide, t),
+    };
+
+    /// <summary>
+    /// Pure: how far a head under the shears is shorn, 0 to 1 and eased — the shearer's countdown (<paramref name="length"/> ticks, as
+    /// <c>WorkTicksFor</c> gives it; <paramref name="remaining"/> left) and <paramref name="alpha"/> of the tick between, as the
+    /// woodcutter's split and the grave's filling read theirs. When the countdown ends the sim counts the head (<c>ShearAHead</c>) and
+    /// it is drawn shorn from then on, so the slimming meets the count and nothing snaps.
+    /// </summary>
+    internal static float ShornSoFar(int length, int remaining, double alpha)
+    {
+        int whole = Math.Max(1, length);
+        float done = Mathf.Clamp((whole - Math.Clamp(remaining, 0, whole) + (float)alpha) / whole, 0f, 1f);
+        return done * done * (3f - (2f * done));
+    }
+
+    /// <summary>How many of the last shorn keep their fleece on the grass while the shearing goes on (A403).</summary>
+    internal const int FleecesLyingBehind = 3;
+
+    /// <summary>
+    /// Pure: whether head <paramref name="beast"/>'s fleece lies on the grass beside it — one of the last
+    /// <see cref="FleecesLyingBehind"/> shorn of <paramref name="shorn"/>, while the flock of <paramref name="head"/> is still being
+    /// shorn. ⏳ Today's count cannot say <i>when</i> a head was shorn, so the fleeces go when the flock is done (the barn's yard keeps
+    /// the wool, A401); Joe's A398 <i>"a fleece on the grass for a day"</i> waits on the systems lane's per-head count.
+    /// </summary>
+    internal static bool FleeceLies(int beast, int shorn, int head) => shorn < head && beast < shorn && beast >= shorn - FleecesLyingBehind;
+
+    /// <summary>
+    /// The heads under the shears at a barn this frame, each with how far it is shorn: the barn's herdsmen in <c>Shearing</c> with their
+    /// countdown running take the next unshorn heads in turn. Empty unless the sim says the flock is owed its shearing (summer, a
+    /// fleeced kind, heads unshorn) — so outside those days of summer nothing is looked up; inside them, a barn's few workers by id.
+    /// </summary>
+    private List<(int Beast, float Done)> UnderTheShears(Workplace barn)
+    {
+        var under = new List<(int, float)>();
+        if (_world is not SimWorld world || !world.ShearIsOwed(barn))
+        {
+            return under;
+        }
+
+        foreach (int id in barn.WorkerIds)
+        {
+            if (world.FindVillager(id) is { State: VillagerState.Shearing, ActionTicksRemaining: > 0 } shearer
+                && barn.ShornThisYear + under.Count < barn.HerdHead)
+            {
+                int length = world.WorkTicksFor(shearer, JobKind.Herdsman, world.Config.ShearTicks);
+                under.Add((barn.ShornThisYear + under.Count, ShornSoFar(length, shearer.ActionTicksRemaining, _alpha)));
+            }
+        }
+
+        return under;
+    }
+
+    private static readonly Color FleeceLaidOut = new("#f1ece0");
+
+    /// <summary>
+    /// A fleece come off in one piece and opened out on the grass, <paramref name="grown"/> of the way off (it grows as the sheep beside
+    /// it slims): a curled mat in the fleece's white, its light on top, edged in ink as the sheep are.
+    /// </summary>
+    private void DrawAFleeceOnTheGrass(Vector2 at, float grown)
+    {
+        float u = _pixelsPerTile;
+        float size = Mathf.Max(0.3f, grown);
+        float rx = 0.15f * u * size, ry = 0.08f * u * size;
+        var mat = new Vector2[24];
+        for (int i = 0; i < mat.Length; i++)
+        {
+            float a = Mathf.Tau * i / mat.Length;
+            float bump = 1f + (0.12f * Mathf.Abs(Mathf.Sin(a * 6f)));
+            mat[i] = at + new Vector2(rx * bump * Mathf.Cos(a), ry * bump * Mathf.Sin(a));
+        }
+
+        float shown = Mathf.Clamp(grown * 1.5f, 0f, 1f);
+        DrawColoredPolygon(Ellipse(at + new Vector2(u * 0.012f, u * 0.018f), rx * 1.05f, ry * 1.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shown)));
+        DrawColoredPolygon(mat, AtNight(FleeceLaidOut) with { A = shown });
+        DrawColoredPolygon(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
+        DrawPolyline(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f), true);
+    }
+
+    /// <summary>Where a head's fleece lies, in tiles: beside where it stood at the day's start, to the side its seed gives — so the fleece
+    /// stays put while the sheep grazes on.</summary>
+    internal static Vector2 WhereTheFleeceLies(Vector2 stoodAtDawn, uint seed) =>
+        stoodAtDawn + new Vector2((seed & 1) == 0 ? -0.2f : 0.2f, 0.06f);
 
     private static Vector2[] Ellipse(Vector2 c, float rx, float ry, int n)
     {

@@ -676,6 +676,7 @@ public partial class Main : Control
         GD.Print(_map.TheCemeteryHolds());
         GD.Print(_map.ThePaintedPeopleHold());
         GD.Print(_map.TheBuildingYardsHold());
+        GD.Print(_map.TheShearingHolds());
         GD.Print(_map.TheRiverDrawnHolds());
         GD.Print(TheRiverKeepsTheGamesSpeed());
         SaveTheValleyBake();
