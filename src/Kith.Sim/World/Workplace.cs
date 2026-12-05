@@ -788,6 +788,14 @@ public sealed class Workplace
     public int ShornThisYear { get; set; }
 
     /// <summary>
+    /// How far across the pasture the shearing has got this year (D1059) — one cursor a barn, back to none at the year's turn, never a
+    /// memory per head: every head whose <c>SimWorld.ShearKey</c> is below it is shorn. Across the pasture in strips, so the next
+    /// sheep is a step or none from the last; a lamb born behind it is never shorn that year, and no sheep the view has drawn shorn
+    /// is drawn fleeced again.
+    /// </summary>
+    public long ShearFrontier { get; set; }
+
+    /// <summary>
     /// The trips left in the building's handcart — <b>0 for no cart</b> (`handcart.md §13.2`; Joe, 2026-11-05: <i>"one more
     /// owner of the same good"</i>). Only a standing market or trading post ever owns one (<see cref="IsACartOwner"/>); every
     /// other workplace stays at nought for ever.
@@ -1003,6 +1011,7 @@ public sealed class Workplace
         // W10: only when a barn's kind is picked, so a save of a barn never picked reads as one from before there was a pick.
         ["herd_kind"] = HerdKind,
         ["shorn_this_year"] = ShornThisYear != 0 ? ShornThisYear : null,
+        ["shear_frontier"] = ShearFrontier != 0 ? SaveWriter.Hex(ShearFrontier) : null,
         ["handcart_uses"] = HandcartUses,
 
         // W14 (D852): only when the workplace stands in a building that is not its trade's own — a marketer's stall.
@@ -1054,6 +1063,7 @@ public sealed class Workplace
             HerdKind = save.HasValue("herd_kind") ? save.NullableInt("herd_kind") : null,
             // ⚠️ "not_asking_the_boats" (W10's barn ask, D1040–D1045) is read by nobody since D1046: the post's order buys.
             ShornThisYear = save.HasValue("shorn_this_year") ? save.Int("shorn_this_year") : 0,
+            ShearFrontier = save.HasValue("shear_frontier") ? save.Long("shear_frontier") : 0,
             HandcartUses = save.Int("handcart_uses"),
             RaisedAs = save.HasValue("raised_as") ? save.NullableEnum<BuildingKind>("raised_as") : null,
 

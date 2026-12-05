@@ -724,9 +724,14 @@ public sealed partial class BehaviorSystem : ISimSystem
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
                 return;
 
+            // The shearing is out where the sheep grazes (D1059): to the sheep they set off for, as the hay's tile. Asked again, the
+            // head would move under them — two hands each counting the other land on one sheep and leave the one before it.
+            case VillagerState.Shearing:
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
+                return;
+
             case VillagerState.FetchingHay:
             case VillagerState.Culling:
-            case VillagerState.Shearing:
                 if (WorkplaceOf(world, villager) is not Workplace herdBarn)
                 {
                     GoHome(world, villager);

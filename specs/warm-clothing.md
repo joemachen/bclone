@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING.** *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); STEPS 3–4 NOT YET.** *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -142,7 +142,7 @@ break-off line); *cold winters* are contentment's (six or more cold days, `moral
 
 - **Summer's first work at a sheep barn** (before the hay, as the cull comes first): while fewer head are shorn this year than
   stand (`Workplace.ShornThisYear`, a cursor reset at the year's turn, `HayCutThisYear`'s shape), a herdsman walks to the barn
-  and shears (`VillagerState.Shearing`, appended), `shear_ticks` a head: **one fleece a head** into the barn's buffer, carried
+  *(⛔ to the sheep, where it grazes, since D1059 — §12.6 step 2)* and shears (`VillagerState.Shearing`, appended), `shear_ticks` a head: **one fleece a head** into the barn's buffer, carried
   to a warehouse as the cull's leather is (D664's rules A–D reach wool unchanged).
 - **A summer with nobody seated shears nothing** — that year's fleeces are lost, said on the card (*"nobody sheared the flock
   this summer"*). No beast dies of it.
@@ -208,7 +208,8 @@ Provisional until built and measured with the real code (§7 step 6); every one 
 
 ### 5.9 Determinism, the hash, saves, goldens
 
-- **New state, all sparse** (D291's rule): `Workplace.HerdKind` (mixed only when not *unset*), `ShornThisYear`, `AskTheBoats`;
+- **New state, all sparse** (D291's rule): `Workplace.HerdKind` (mixed only when not *unset*), `ShornThisYear`, `AskTheBoats`
+  (and since D1059 `ShearFrontier`, under 0xA6, saved `shear_frontier`; D1058's `SewsCoat`, under 0xF5, saved `sews_coat`);
   `Villager.CoatGood` (only when not leather); `WoolEverHeld`; a neighbour's head **of kinds after cattle** under a new tag (cattle
   stay `NeighbourStock.Animals`, mixed as today). New goods `Wool` = 20, `WoolCoat` = 21, appended; sparse in every store.
 - **Saves read tolerantly** (`HasValue`): no format bump; **his old saves open and play on** — his fenced Hollowmere barn offers
@@ -270,10 +271,11 @@ No new building and no new build-bar card: the barn keeps sheep. What the view k
    unchanged); the view asks the barn's kind: `Workplace.HerdKind` → `Config.Animals[kind].Name` (*"cattle"*, *"sheep"*). A third
    kind (7F) must be a third look, not a redesign. ⏳ **Stand-in (D1043):** `VillageMap.DrawASheep` — a round fleece of five
    circles and a dark face, drawn where `DrawTheHerds` finds `AnimalOf(barn).FleecePerHead > 0`; cattle are unchanged.
-2. **Shorn and fleeced** — `Workplace.ShornThisYear` counts the flock shorn this year (the first that many of `HerdSpots`' order,
+2. **Shorn and fleeced** *(⛔ since D1059 the view asks `SimWorld.IsShorn(barn, head)` — shorn across the pasture in strips, not
+   the first that many; §12.5)* — `Workplace.ShornThisYear` counts the flock shorn this year (the first that many of `HerdSpots`' order,
    from the shearing through the summer; by autumn they are fleeced again). Draw a shorn sheep only if it reads at play zoom.
    ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`).
-3. **Shearing** — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
+3. **Shearing** *(⛔ out on the pasture since D1059, §12.5)* — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
    1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads.
 4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
    `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
@@ -511,11 +513,21 @@ he goes home.
 
 ### 12.5 ⭐ What the art lane reads (the seam, with A401's branch)
 
-- **Where head *n* stands:** `SimWorld.HerdHomeTile(barn, n)`; the drift round it stays the view's (`HerdSpots`).
-- **The head being shorn:** head `barn.ShornThisYear`, while a villager working that barn is in `VillagerState.Shearing` —
-  standing at `HerdHomeTile(barn, barn.ShornThisYear)`. The shearing lasts `ActionTicksRemaining` ticks (`shear_ticks`, mastery may
-  shorten it); the view's `_alpha` carries a fade across the tick. When it ends `ShornThisYear` rises by one — the per-head count the
-  view already reads (`ShornThisYear` heads drawn shorn).
+*(As proposed (D1056), the head being shorn was head `ShornThisYear` and the view drew the first `ShornThisYear` shorn. ⛔ As
+built (D1059), below: the flock's own numbering sent him anywhere on the pasture for the next sheep — measured, §12.6 step 2.)*
+
+- **Where head *n* stands:** `SimWorld.HerdHomeTile(barn, n)`; the drift round it stays the view's (`HerdSpots`). Unchanged on
+  screen — the view's scatter (`SimWorld.HerdScatter`, salt `HerdScatterSalt`) moved into the sim as the one copy, pinned by
+  `ShearingTests.TheHerdsScatterIsTheViewsUnchanged`.
+- **Which heads are drawn shorn:** `SimWorld.IsShorn(barn, n)` — per head, in summer. Once true it stays true until the year turns
+  (`ShearingTests.NoShornSheepIsDrawnFleecedAgain`), so a transition keyed on it only ever runs fleeced → shorn. A lamb born behind
+  the shearing is drawn shorn from birth (it is never sheared that year). `ShornThisYear` is still the count of fleeces.
+- **Where the herdsman shears:** a villager of that barn in `VillagerState.Shearing` is bound for `ErrandX`, `ErrandY` —
+  `SimWorld.WhereToShear(barn, n)`, the sheep's own tile or **a step from it** (in a strip of three rows he stands on the middle
+  row, beside the sheep above and below). He is shearing while `ActionTicksRemaining > 0` there (`shear_ticks`, mastery may shorten
+  it); the view's `_alpha` carries a fade across the tick. When it ends the next head in the order turns `IsShorn`. The head
+  under his hands is the nearest not-yet-shorn head whose `WhereToShear` is his spot. ⚠️ With two at it, the one on the later
+  sheep may finish first: the earlier sheep turns shorn a few ticks before its shearer is done — a head, a few ticks.
 - **Tending:** a villager in `VillagerState.TendingTheHerd` stands at the tended head's home tile (`ErrandX`, `ErrandY`).
 - A fleece on the grass where one came off (his A398 pick) can key on the shearing ending at that tile — the view's to draw.
 
@@ -527,6 +539,23 @@ he goes home.
    one on the shelf; W10's own choice (`ChooseTheCoat`) taken out. The card's *Sews:* dropdown (shown once wool coats are
    learned) and the status clause (*"sewing wool coats"*, and the children's line when no shop sews leather); the probe checks
    the dropdown's items fit the card.
-2. `HerdHomeTile` in the sim, the view reading it (nothing moves); shearing on the pasture.
+2. ✅ **Built (D1059).** `HerdHomeTile` in the sim, the view reading it (nothing moves); **shearing on the pasture, across it in
+   strips.** The herdsman walks out to each sheep (`GoToShear`; the spot is his errand, so a broken-off walk goes back to it,
+   never re-asked: re-asked, two hands each counting the other landed on one sheep). The order is `SimWorld.ShearKey` — strips
+   of three map rows, each strip the other way from the last, down the strip and up the next column, then the head's number —
+   and the barn keeps one cursor, `Workplace.ShearFrontier` (every head keyed below it is shorn; reset at the year's turn;
+   saved, hashed sparse). Two hands take two sheep (`HeadToShear` skips the heads the barn's other shearers hold).
+   **Measured** (`tools/harness/ZzShearField.cs`, the real code on copies of his five saves with sheep, a summer and a winter,
+   against the tree before at `8a4d2d59`): **in the flock's own numbering**, his Ashbourne (`ashbourne-larch-heath-28`, 29 head
+   at summer, full at 32, two hands) sheared **23 of 32** by the summer's end (32 at the barn) — every hand's summer spent
+   walking, about five tiles a sheep; **in single rows**, 30 of 32; **in strips of three**, 32 by day 30; **standing on the
+   strip's middle row** (built), **32 by day 20**. The others: `w10-sheep-ashbourne` 25 shorn, done day 22 (28, day 10 at the
+   barn — three lambs born behind the shearing); `w10-art-shearing` 17, day 13 (17, day 9); `w10-art-shearing-a404` 15, day 18
+   (17, day 11); Hollowmere's 3, day 12 (day 7). Hay in at autumn: three saves the same, Ashbourne 1653 (1728), Hollowmere's
+   one hand 270 (324); every flock wintered with hay to spare (538–997 left at spring, 588–1035 before) and the same head at
+   spring; no villager lost. **Two costs, both small:** shearing takes the summer's first half or two thirds where it took its
+   first third; and **a lamb born behind the shearing gives no fleece that year** — on a growing flock 2–3 fewer (25 of 28, 15
+   of 17); a full flock, whose lambs past room are culled, loses none. The herdsman is out among the flock for all of it, which
+   is what Joe's note asked.
 3. Tending.
 4. 📏 Measured on copies of his saves (the summer's shearing time, hay still in, nobody starved); a labelled save for his play.

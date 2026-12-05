@@ -8820,9 +8820,6 @@ public partial class VillageMap : Control
     /// <summary>Its outline — the barn's own red-brown.</summary>
     private static readonly Color CattleEdge = new("#5a3424");
 
-    /// <summary>Salts a herd's scatter apart from the trees' and the game's (D596).</summary>
-    private const int HerdSalt = 0x4E7D;
-
     /// <summary>How far a beast strays from the pasture tile it belongs to, in tiles — less than the woods' game.</summary>
     private const float GrazeTiles = 0.9f;
 
@@ -8854,7 +8851,7 @@ public partial class VillageMap : Control
 
         for (int beast = 0; beast < head; beast++)
         {
-            uint seed = Scramble(barnId + HerdSalt, beast);
+            uint seed = SimWorld.HerdScatter(barnId, beast); // ⭐ the sim's one copy since D1059: the herdsman shears it here
             GridPos tile = pastureTile((int)(seed % (uint)pastureTiles));
             var home = new Vector2(tile.X, tile.Y);
             double drift = (season * 0.009) + ((seed % 628) / 100.0);
@@ -8910,15 +8907,16 @@ public partial class VillageMap : Control
                 Vector2 at = ToScreen(spots[b]);
                 if (sheep)
                 {
-                    // ⏳ W10 stand-in (`warm-clothing.md §8` items 1, 2): a fleece, a dark face — and in summer, the shorn first.
-                    DrawASheep(at, radius, shorn: summer && b < barn.ShornThisYear);
+                    // ⏳ W10 stand-in (`warm-clothing.md §8` items 1, 2): a fleece, a dark face — and in summer, the shorn ones (the sim
+                    // says which: shorn across the pasture in strips, D1059).
+                    DrawASheep(at, radius, shorn: summer && _world.IsShorn(barn, b));
                     continue;
                 }
 
                 if (next is not null && b < next.Count)
                 {
                     // ⭐ A cow, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it stands is unchanged.
-                    uint seed = Scramble(barn.Id + HerdSalt, b);
+                    uint seed = SimWorld.HerdScatter(barn.Id, b);
                     float pace = spots[b].DistanceTo(next[b]);
                     DrawTheBeast(at, false, FacingOf(spots[b], next[b], seed), Grazes(pace), (float)(season * 0.35) + ((seed % 100) / 100f), seed);
                     continue;

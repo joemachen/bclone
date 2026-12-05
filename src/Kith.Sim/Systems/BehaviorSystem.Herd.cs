@@ -16,7 +16,7 @@ namespace Kith.Sim.Systems;
 /// <para>
 /// Each state is one errand, walked and then worked, as the farmer's <c>Reaping</c> is: <c>CuttingHay</c> at a pasture
 /// tile, <c>FetchingHay</c> at the barn, <c>FeedingTheHerd</c> out on the pasture — outdoors, where D53's cold counts —
-/// and <c>Culling</c> at the barn — and since W10 <c>Shearing</c> there, a head at a time, in summer.
+/// and <c>Culling</c> at the barn — and since W10 <c>Shearing</c>, a head at a time, in summer: out where each sheep grazes since D1059.
 /// </para>
 /// </remarks>
 public sealed partial class BehaviorSystem
@@ -33,12 +33,14 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
-        // ⭐ Summer's first work at a sheep barn (W10, §5.3): the shearing, before the hay — as the cull comes first.
-        if (world.ShearIsOwed(barn))
+        // ⭐ Summer's first work at a sheep barn (W10, §5.3): the shearing, before the hay — as the cull comes first. ⭐ AND WHERE THE
+        // SHEEP GRAZES (D1059, Joe: *"i havent seen any workers in the sheep field"*): out to the next head's own tile, the one the
+        // view draws shorn next, so he is seen among the flock and the fleeces come off one sheep at a time.
+        if (world.HeadToShear(barn, villager) is int head)
         {
             villager.WorkNote = string.Empty;
             villager.State = VillagerState.Shearing;
-            Travel(world, villager, barn.Position, VillagerState.Shearing);
+            GoToShear(world, villager, barn, head);
             return true;
         }
 
@@ -77,6 +79,18 @@ public sealed partial class BehaviorSystem
                     ? $"The herd at {barn.Name} has its hay out."
                     : $"The hay for {barn.Name}'s winter is in.";
         return false;
+    }
+
+    /// <summary>
+    /// To the sheep to shear, where it grazes — or the barn, where its tile cannot be worked (D1059). The spot is the errand, so a
+    /// broken-off walk goes back to it.
+    /// </summary>
+    private static void GoToShear(SimWorld world, Villager villager, Workplace barn, int head)
+    {
+        GridPos spot = world.WhereToShear(barn, head) ?? barn.Tile;
+        villager.ErrandX = spot.X;
+        villager.ErrandY = spot.Y;
+        Travel(world, villager, spot, VillagerState.Shearing);
     }
 
     /// <summary>On arriving for a herdsman's errand: begin the work there, or take the armful.</summary>
@@ -183,6 +197,8 @@ public sealed partial class BehaviorSystem
 
             // A head shorn, then the day asked again — the next head if the flock is still owed and nothing comes first.
             case VillagerState.Shearing:
+                villager.ErrandX = 0;
+                villager.ErrandY = 0;
                 if (WorkplaceOf(world, villager) is Workplace flock)
                 {
                     world.ShearAHead(flock);

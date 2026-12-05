@@ -581,6 +581,13 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)workplace.ShornThisYear);
             }
 
+            // How far across the pasture the shearing has got (D1059) — sparse under its own tag.
+            if (workplace.ShearFrontier != 0)
+            {
+                hash = MixByte(hash, 0xA6);
+                hash = MixUInt64(hash, unchecked((ulong)workplace.ShearFrontier));
+            }
+
             // A pasture's fence (D598) — the fact, never the walls it raises (D335); sparse, so no other workplace mixes a byte.
             if (workplace.FencedTiles.Count > 0)
             {
