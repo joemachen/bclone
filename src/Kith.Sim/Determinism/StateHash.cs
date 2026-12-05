@@ -1321,6 +1321,16 @@ public static class StateHash
                     hash = MixUInt32(hash, (uint)aboard[kind]);
                 }
             }
+
+            // The goods left aboard (D1054) — only while set, a count a good.
+            if (boat.GoodsLeftAboard is int[] goodsAboard)
+            {
+                hash = MixByte(hash, 0x7C);
+                for (int g = 0; g < goodsAboard.Length; g++)
+                {
+                    hash = MixUInt32(hash, (uint)goodsAboard[g]);
+                }
+            }
         }
 
         if (world.BoatsEverCame != 0)

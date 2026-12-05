@@ -269,4 +269,11 @@ public sealed record TradeBoat
     /// before it ties up, and for a boat loaded from a save before D1051 (which then sells nothing more). Saved; hashed while set.
     /// </summary>
     public int[]? HeadLeftAboard { get; init; }
+
+    /// <summary>
+    /// The goods still aboard once it has tied up (D1054, Joe: <i>"cargo bug then W11"</i>) — what it carried less what the
+    /// docking sale landed at the post, a count a good. Set with <see cref="HeadLeftAboard"/>, null as it is; saved, hashed while
+    /// set. Until D1054 the post's window re-rolled the cargo after docking and named the next boat's.
+    /// </summary>
+    public int[]? GoodsLeftAboard { get; init; }
 }
