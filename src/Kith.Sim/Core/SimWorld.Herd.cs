@@ -232,34 +232,201 @@ public sealed partial class SimWorld
         return barn.HerdHead > PastureFor(barn);
     }
 
+    /// <summary>Salts a herd's scatter apart from the trees' and the game's — the view's number since D596, the sim's since D1059.</summary>
+    public const int HerdScatterSalt = 0x4E7D;
+
     /// <summary>
-    /// ⭐ Whether a barn's flock is owed its shearing (W10, `warm-clothing.md §5.3`): summer, a kind that gives a fleece, and fewer
-    /// head shorn this year than stand — a lamb born after the shearing began is shorn too, while summer lasts.
+    /// ⭐ THE ONE COPY OF WHERE HEAD <paramref name="head"/> OF A BARN STANDS (D1059, `warm-clothing.md §12.4` call 13) — a scramble of
+    /// the barn and the head's number, the view's since D596 (<c>VillageMap.HerdSpots</c>) and moved here unchanged so the herdsman can
+    /// walk to the very sheep the view draws. Pure integer arithmetic of two ids: nothing kept, nothing hashed.
+    /// </summary>
+    public static uint HerdScatter(int barnId, int head)
+    {
+        unchecked
+        {
+            uint h = (uint)(((barnId + HerdScatterSalt) * 73856093) ^ (head * 19349663));
+            h ^= h >> 13;
+            h *= 0x85EBCA6Bu;
+            h ^= h >> 16;
+            return h;
+        }
+    }
+
+    /// <summary>
+    /// The pasture tile head <paramref name="head"/> of a barn's herd grazes around (D1059) — null with no pasture. The view drifts the
+    /// beast round it; the herdsman shears and tends it there. A read of the barn's own tile list (the zone map's index), never a walk.
+    /// </summary>
+    public GridPos? HerdHomeTile(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        IReadOnlyList<int> owned = Zones.WorkGroundOf(barn.Id);
+        return owned.Count == 0 ? null : Zones.PositionOf(owned[(int)(HerdScatter(barn.Id, head) % (uint)owned.Count)]);
+    }
+
+    /// <summary>The shearing's strips are this many map rows deep; the herdsman stands on the middle one (D1059).</summary>
+    private const int ShearStrip = 3;
+
+    /// <summary>
+    /// ⭐ A head's place in the shearing's order (D1059): <b>across the pasture in strips</b> three map rows deep, each strip the other
+    /// way from the last, down one column and up the next, then by the head's number — so the next sheep is a step or none from the
+    /// last. Shorn in the flock's own numbering, the next was anywhere on the pasture: on his Ashbourne (32 head, two hands) only 23
+    /// were shorn by the summer's end, every hand's summer spent walking (32 by day 20 in strips). With no pasture, by number alone.
+    /// </summary>
+    public long ShearKey(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        if (HerdHomeTile(barn, head) is not GridPos at)
+        {
+            return head;
+        }
+
+        long row = at.Y - Config.MapMinY;
+        long strip = row / ShearStrip;
+        long across = (strip & 1) == 0 ? at.X - Config.MapMinX : Config.MapWidth - 1 - (at.X - Config.MapMinX);
+        long down = (across & 1) == 0 ? row % ShearStrip : ShearStrip - 1 - (row % ShearStrip);
+        return (strip << 40) | (across << 20) | (down << 16) | (uint)(head & 0xFFFF);
+    }
+
+    /// <summary>
+    /// ⭐ Whether the view draws a head shorn (D1059, the art lane's seam): behind the shearing's frontier. A sheep once drawn shorn
+    /// stays shorn all summer — a lamb born behind the frontier is drawn shorn and never sheared that year.
+    /// </summary>
+    public bool IsShorn(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return ShearKey(barn, head) < barn.ShearFrontier;
+    }
+
+    /// <summary>The <paramref name="n"/>th head (from 0) at or past the frontier, in the shearing's order — null when there are fewer.</summary>
+    private int? NthUnshorn(Workplace barn, int n)
+    {
+        long floor = barn.ShearFrontier;
+        int? found = null;
+        for (int k = 0; k <= n; k++)
+        {
+            found = null;
+            long best = long.MaxValue;
+            for (int head = 0; head < barn.HerdHead; head++)
+            {
+                long key = ShearKey(barn, head);
+                if (key >= floor && key < best)
+                {
+                    best = key;
+                    found = head;
+                }
+            }
+
+            if (found is null)
+            {
+                return null;
+            }
+
+            floor = best + 1;
+        }
+
+        return found;
+    }
+
+    /// <summary>Whether a head is still to shear this year — past the frontier, and fewer shorn than stand (a save from before D1059).</summary>
+    private bool AHeadIsUnshorn(Workplace barn) => barn.HerdHead > barn.ShornThisYear && NthUnshorn(barn, 0) is not null;
+
+    /// <summary>
+    /// ⭐ The head a herdsman shears next (D1059, call 13): the next in the shearing's order that no other hand of the barn is already
+    /// shearing — so two herdsmen take two sheep, never one. Null when every head left is someone's already, or none is owed.
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ With two at it, the one on the later head may finish first: the frontier passes the earlier sheep while it is still being
+    /// shorn — a few ticks, a head, and the fleeces right. The per-head memory that would close it is what §5.9 refuses.
+    /// </remarks>
+    public int? HeadToShear(Workplace barn, Villager shearer)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        ArgumentNullException.ThrowIfNull(shearer);
+        if (!ShearIsOwed(barn))
+        {
+            return null;
+        }
+
+        int others = 0;
+        for (int i = 0; i < barn.WorkerIds.Count; i++)
+        {
+            if (barn.WorkerIds[i] != shearer.Id && FindVillager(barn.WorkerIds[i]) is { State: VillagerState.Shearing })
+            {
+                others++;
+            }
+        }
+
+        return NthUnshorn(barn, others);
+    }
+
+    /// <summary>
+    /// ⭐ Where a head is shorn (D1059, call 13): <b>where it grazes</b> — its home tile, the one the view draws it round, or a step from
+    /// it: on its strip's middle row, where the herdsman shears the sheep above and below without moving, when that tile is the barn's
+    /// workable pasture too. Null when the head's own tile cannot be worked (built over, or out of reach): then at the barn, as before.
+    /// </summary>
+    public GridPos? WhereToShear(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        if (HerdHomeTile(barn, head) is not GridPos tile || !IsWorkablePasture(tile))
+        {
+            return null;
+        }
+
+        int row = tile.Y - Config.MapMinY;
+        var middle = new GridPos(tile.X, tile.Y - (row % ShearStrip) + (ShearStrip / 2));
+        return middle != tile && WorkGroundOwnerIs(middle, barn) && IsWorkablePasture(middle) ? middle : tile;
+    }
+
+    private bool WorkGroundOwnerIs(GridPos tile, Workplace barn) => Zones.WorkGroundOwner(tile) == barn.Id;
+
+    /// <summary>Where a herdsman tends head <paramref name="head"/> (D1060): its own tile — null when it cannot be worked.</summary>
+    public GridPos? WhereToTend(Workplace barn, int head)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return HerdHomeTile(barn, head) is GridPos tile && IsWorkablePasture(tile) ? tile : null;
+    }
+
+    /// <summary>
+    /// ⭐ Whether a barn's flock is owed its shearing (W10, `warm-clothing.md §5.3`): summer, a kind that gives a fleece, and a head
+    /// still past the frontier (D1059) — a lamb born ahead of the shearing is shorn too, while summer lasts; one born behind it is not.
     /// </summary>
     public bool ShearIsOwed(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        return Clock.Season == Season.Summer && barn.HerdHead > barn.ShornThisYear
-            && AnimalOf(barn) is { FleecePerHead: > 0 };
+        return Clock.Season == Season.Summer && AnimalOf(barn) is { FleecePerHead: > 0 } && AHeadIsUnshorn(barn);
     }
 
-    /// <summary>A head shorn at the barn (W10): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
+    /// <summary>A head shorn where it grazes (W10; D1059): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
     internal bool ShearAHead(Workplace barn)
     {
-        if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal)
+        if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal || NthUnshorn(barn, 0) is not int next)
         {
             return false;
         }
 
+        // The next in the order, whichever hand finished: two at it, the later may finish first (HeadToShear's remark).
+        barn.ShearFrontier = ShearKey(barn, next) + 1;
         barn.ShornThisYear++;
         barn.Store.Add(Goods.Wool, animal.FleecePerHead);
         HeldWool(animal.FleecePerHead);
-        if (barn.ShornThisYear == barn.HerdHead)
+        if (!AHeadIsUnshorn(barn))
         {
             Narrate($"The {animal.Plural} at {barn.Name} are shorn — {barn.ShornThisYear} fleeces this summer. {Clock.SeasonAndYear()}.");
         }
 
         return true;
+    }
+
+    /// <summary>The head past the frontier — unshorn this year, lambs born behind it apart; no more than stand unshorn by the count.</summary>
+    private int UnshornHead(Workplace barn)
+    {
+        int unshorn = 0;
+        for (int head = 0; head < barn.HerdHead; head++)
+        {
+            unshorn += ShearKey(barn, head) >= barn.ShearFrontier ? 1 : 0;
+        }
+
+        return Math.Min(unshorn, barn.HerdHead - barn.ShornThisYear);
     }
 
     /// <summary>A day's grazing, feeding, growth and starvation for every herd — on the day's first tick only.</summary>
@@ -285,15 +452,16 @@ public sealed partial class SimWorld
             {
                 barn.HayCutThisYear = 0;
                 barn.ShornThisYear = 0;
+                barn.ShearFrontier = 0;
             }
 
             // ⭐ The summer gone with the flock unshorn (W10, §5.3): that year's fleeces are lost, and said — no beast dies of it.
-            if (Clock.Season == Season.Fall && Clock.DayOfSeason == 1 && barn.HerdHead > barn.ShornThisYear
-                && AnimalOf(barn) is { FleecePerHead: > 0 } flock)
+            if (Clock.Season == Season.Fall && Clock.DayOfSeason == 1 && AnimalOf(barn) is { FleecePerHead: > 0 } flock
+                && AHeadIsUnshorn(barn))
             {
                 Narrate(barn.ShornThisYear == 0
                     ? $"Nobody sheared the {flock.Plural} at {barn.Name} this summer — no wool from them this year. {Clock.SeasonAndYear()}."
-                    : $"{barn.HerdHead - barn.ShornThisYear} of the {flock.Plural} at {barn.Name} went unshorn this summer. {Clock.SeasonAndYear()}.");
+                    : $"{UnshornHead(barn)} of the {flock.Plural} at {barn.Name} went unshorn this summer. {Clock.SeasonAndYear()}.");
             }
 
             if (barn.HerdHead <= 0 || AnimalOf(barn) is not AnimalRow animal)

@@ -6267,6 +6267,20 @@ public partial class Main : Control
         RefreshInspector(_loop.World);
     }
 
+    /// <summary>Set which coat the selected tailor's shop sews, from its card's dropdown (D1057, `warm-clothing.md §12.2`).</summary>
+    private void SetSelectedSewsCoat(int index)
+    {
+        if (SelectedWorkplace() is not { IsSite: false } shop
+            || _selectedCard?.Controls.SewsGoods is not { } goods
+            || index < 0 || index >= goods.Count)
+        {
+            return;
+        }
+
+        Warn(_loop.World.SetSewsCoat(shop, goods[index]));
+        RefreshInspector(_loop.World);
+    }
+
     /// <summary>Set what the selected workshop makes, from its card's dropdown (D678, `workshop-and-the-carpenter.md §4.3`) — the forge's twin.</summary>
     private void SetSelectedMakeGood(int index)
     {

@@ -481,8 +481,17 @@ public enum VillagerState
     /// </summary>
     StockingTheBeds,
 
-    /// <summary>⭐ A herdsman shearing the flock at the barn, a head at a time, in summer (W10, `warm-clothing.md §5.3`). Appended.</summary>
+    /// <summary>
+    /// ⭐ A herdsman shearing the flock, a head at a time, in summer (W10, `warm-clothing.md §5.3`) — out where each sheep grazes
+    /// since D1059. Appended.
+    /// </summary>
     Shearing,
+
+    /// <summary>
+    /// ⭐ A herdsman tending a beast of his herd where it grazes, spring to autumn, when the herd's work is done (D1060, Joe's call 14,
+    /// `warm-clothing.md §12.4`): the look only, as a farmer's tending (D511) — nothing made, grown or learned. Appended.
+    /// </summary>
+    TendingTheHerd,
 }
 
 /// <summary>
