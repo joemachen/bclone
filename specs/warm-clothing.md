@@ -583,3 +583,52 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
    0 gives both hashes back exactly). The labelled save `w10-shear-in-the-field`, in his load list *Ashbourne — Spring, Year 70 · w10-shear-in-the-field*: his
    Ashbourne two days before summer, two herdsmen, 29 sheep — he watches the shearing go across the pasture in strips, then the
    tending until winter.
+
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); NOTHING BUILT
+
+### 13.1 Why
+Playing A409 and A410 on `w10-shear-in-the-field`: *"they seem to teleport around the field"*, then *"now its the reverse
+problem, the sheep are sucked to the herdsman like a magnet"*; his question: *"would a different approach be easier? the sheep
+are herded into a line and then shorn? or something more "realistic" to what herdspeople actually do?"* — and on the
+recommendation, *"Yes, the fold"*.
+
+**The cause, measured (A410):** two answers to *where is this sheep*. The sim sends the herdsman to `WhereToShear` — the middle
+row of a three-row strip (D1059) — and the view draws each head up to `GrazeTiles` (0.9) from its `HerdHomeTile`, so the man and
+his sheep are up to ~2 tiles apart. Moving him across the gap is a dash (A409: 30–102 px in one frame); moving the sheep is a
+slide (A410). No easing fixes a gap; one place for both does.
+
+**What herdspeople did:** the flock was gathered into a fold of hurdles on shearing day; the shearer stood at it, took one sheep
+at a time, shore it stooped over it, and let it go back to the grass.
+
+### 13.2 The design (as recommended; F1 and F2 are his)
+- **The fold** (F1 A): hurdles put up on the barn's pasture, on the tile nearest the barn, while the flock is owed its shearing
+  (`ShearIsOwed`), taken down when it is done. Nothing to place or pay for; seen only in a shearing summer.
+- **The flock** (F2 A): every unshorn head is drawn in and around the fold, packed; the shorn graze free as today. View only —
+  the sim tracks no beast (D592, D596); `IsShorn` already says which.
+- **The herdsman** stands at the fold's gate and does not walk between heads; two hands stand side by side. H2 as built (A409):
+  stooped, the shears in two beats.
+- **Each head** walks out of the fold to him — legs going, facing him, a step or two, at a sheep's pace — slims under the shears
+  (A404's look, `SnipsFrom` once he has it), and walks off to graze. Its fleece is laid by the fold; the last three shorn lie
+  there (`LastShornOf`).
+- **Tending (H1)** keeps the field: he walks out to a beast on its own tile (D1060). Its gap is smaller (≤ 0.9 tile); that
+  beast's drift eases still while he stands at it. Rare in play today (the systems lane's measure).
+
+### 13.3 The seam — the systems lane (D-numbers, its own slice)
+- `WhereToShear(barn, head)` → the fold's tile, one per barn (the pasture tile nearest the barn's door), for every head; the
+  shearing's order by the frontier as now, the strips (D1059) retired. No walking between heads: the summer's shearing goes
+  faster than the strips' 32 by day 20 on his Ashbourne — measured, not assumed.
+- The fold's tile is a read the view can ask (`ShearingFold(barn)`), so both draw from one answer.
+- Goldens: the shear walk changes, so the posed shearing golden moves — proven by ablation, as D1061's was.
+
+### 13.4 The art lane (A-numbers, after the slice is in `main`)
+- The hurdles (a small wattle pen, its gate toward the barn), drawn while `ShearIsOwed`.
+- The gathered flock's places in and round the fold; the walk in and out with the sheep's own walk and facing — ⛔ never a
+  slide (A410's magnet).
+- Kept from A409: `Tool.Shears`, the beats, the stoop, the slimming, the fleeces. Dropped: A410's steering and pull
+  (`ShepherdOn`'s stride pace stays only if he still walks in to the fold).
+
+### 13.5 ✅ Joe's calls — in plain words — BOTH A (A412, 2026-12-05, *"Yes, both A"*, typed in the art session)
+- **F1 — the fold.** **A (recommended):** the herdsman puts hurdles up by the barn each shearing summer and takes them down
+  after — nothing for you to build. **B:** a sheepfold you place on the pasture, like a building.
+- **F2 — the flock.** **A (recommended):** all the unshorn sheep wait in the fold, crowded, and go back out shorn one at a time
+  — the field empties into the fold and fills again. **B:** a few at a time are driven in, the rest graze until called.
