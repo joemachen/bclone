@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*); ✅ §13.3, SHEARING AT THE FOLD — THE SYSTEMS HALF, BUILT ON `slice/shear-at-the-fold` (D1063–D1064), UNMERGED; §13.4 THE ART LANE'S.** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*); ✅ §13.3, SHEARING AT THE FOLD — THE SYSTEMS HALF, BUILT ON `slice/shear-at-the-fold` (D1063–D1064), UNMERGED; §13.4 THE ART LANE'S; ✅ §12.7, JOE'S TENDING PICK — THE HERDSMAN STAYS OUT WITH THE FLOCK (D1065), ON THE SAME SLICE.** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -584,6 +584,50 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
    0 gives both hashes back exactly). The labelled save `w10-shear-in-the-field`, in his load list *Ashbourne — Spring, Year 70 · w10-shear-in-the-field*: his
    Ashbourne two days before summer, two herdsmen, 29 sheep — he watches the shearing go across the pasture in strips, then the
    tending until winter.
+
+### 12.7 ✅ Joe's tending pick — staying out with the flock (D1065, 2026-12-05)
+
+His pick, in the coordinator's session, from the three options measured after D1061 (tending fired **0** times in a year on the save
+he played): *"stay out with the flock"*; in this session, *"ideally they stay out with the flock, but id like your recommendation
+against the data"*; on the measures and the recommendation below, *"Yes, switch it on"*.
+
+**The design (`herd_stays_out`, true in the data; false is D1060's shape):**
+- With the herd's work done (no cull, no shearing, no hay to cut or feed, no buffer to carry), spring to autumn, the herdsman goes
+  **beast to beast** — a `herd_tend_ticks` day at each, where it grazes (`WhereToTend`) — instead of walking home. The herd's work
+  is asked first every time a tend ends, so a cull or the shearing takes him off it at once.
+- **After a haul, back to the flock**, not home, spring to autumn — on his Ashbourne the walk home from the far store after each
+  haul was most of the herdsmen's autumn, and no tend is offered on it.
+- **His household's ordinary errands are kept off him while he is out** (a tend just ended: no fetch planned for him). Eating, the
+  cold and an emergency restock of a house about to run dry are asked before any of this, wherever he stands (`ActOne`).
+- He rests where he stands, as every worker does (`Rhythm`) — not a walk home to sleep. (The reading put to Joe first said "home to
+  sleep"; that was wrong, and said so before his yes.)
+- Winter is the hay's: no tend is set out on; one already standing at a beast when winter turns finishes its day.
+- In a shearing summer he is at the fold (§13.3) until the flock is shorn, then out with them.
+
+**📏 Measured on copies of his saves** (one year each, the herd barn's two hands, hand-ticks spring to autumn of ~718; the scratch
+harness `ZzTendStates` and `tools/harness/ZzShearField.cs`), off → on:
+
+| Save | Tending | Fleeces | Hay left at spring |
+|---|---|---|---|
+| Ashbourne (`ashbourne-larch-heath-28`) | 47 → **85** | 30 → 30 | 744 → 809 |
+| `w10-art-shearing` | 25 → **188** | 17 → 17 | 940 → 1043 |
+| `w10-sheep-ashbourne` | 99 → **135** | 26 → 26 | 790 → 694 |
+| the A404 copy | 47 → 38 | 15 → 15 | 849 → 985 |
+| Hollowmere (one hand) | 0 → 0 (hay takes his seasons) | 3 → 3 | 592 → 592 |
+
+Nobody died or left on any save, no herd went short. ⚠️ One run a save, and the sim diverges after any change: the A404 copy's run
+went another way (more culling, a spring of fetches). ⚠️ The herdsman's own fetches did not fall overall — he still takes the
+household's errands at home and at the stores — so "kept off him while he is out" protects the tending, not the household's walk.
+**Why it is modest on his Ashbourne:** its herdsmen's autumn is hauling the barn's meat, hides and wool to a store far from the
+barn, and culling; a store near the barn would show far more of the flock. The first measure, without the haul's return, gave
+Ashbourne only 47 → 57.
+
+**Tests** (`HerdTendingTests`, each red-checked, D326 — 5 mutants, **11 reds and one aborted run**): `AHerdsmanStaysOutWithTheFlock`,
+`HisHouseholdsErrandsAreNotHisWhileHeIsOut`, `AfterAHaulTheHerdsmanGoesBackToTheFlock`; `NobodyTendsTheHerdInWinter` widened to let a
+tend under way finish its day; D1060's two pinned to `herd_stays_out` false. Mutants: no staying out 2; the errands not kept off 3;
+the haul's return flipped to winter 3; the data false 3; ⛔ the winter check dropped — **the test host aborts on a stack overflow**
+(set out, arrive at once, winter: decide, set out…): the winter check is load-bearing, not the look only. The posed Phase 5 golden
+moved and is **proven by ablation** (`herd_stays_out` false gives both hashes back exactly).
 
 ## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), UNMERGED; §13.4 THE ART LANE'S, AFTER IT
 

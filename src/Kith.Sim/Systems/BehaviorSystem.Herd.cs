@@ -96,7 +96,31 @@ public sealed partial class BehaviorSystem
     /// <returns>Whether he set out.</returns>
     private static bool TryTendTheHerdAfterARest(SimWorld world, Villager villager)
     {
-        if (world.Config.HerdTendTicks <= 0 || world.Clock.IsWinter || villager.State != VillagerState.Resting || !villager.CanWork
+        return villager.State == VillagerState.Resting && TrySetOutToTend(world, villager);
+    }
+
+    /// <summary>
+    /// ⭐ STAYING OUT WITH THE FLOCK (D1065, Joe: <i>"stay out with the flock"</i>; <c>herd_stays_out</c>): with nothing owed his herd,
+    /// spring to autumn, a herdsman goes on to another beast where it grazes instead of walking home — so he is seen among his herd
+    /// whenever its work is done, not only as a rare rest at home ends (D1060 measured none in a year on the save Joe played).
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>His household's ordinary errands are kept off him while he is out</b> (<see cref="IsOutWithTheFlock"/>): D1060's first
+    /// build, deciding again every few ticks, took his household's fetches and sheared 19 of 32. Eating, the cold and a house about to
+    /// run dry still reach him wherever he stands — they are asked before any of this (<c>ActOne</c>).
+    /// </remarks>
+    /// <returns>Whether he went on to a beast.</returns>
+    private static bool TryStayOutWithTheFlock(SimWorld world, Villager villager) =>
+        world.Config.HerdStaysOut && TrySetOutToTend(world, villager);
+
+    /// <summary>Whether a herdsman has just stood a day with a beast, with <c>herd_stays_out</c> on — so the errands are not his.</summary>
+    private static bool IsOutWithTheFlock(SimWorld world, Villager villager) =>
+        world.Config.HerdStaysOut && villager.State == VillagerState.TendingTheHerd;
+
+    /// <summary>Out to a beast of his herd where it grazes, to stand a day with it — spring to autumn, empty-handed, a herd to tend.</summary>
+    private static bool TrySetOutToTend(SimWorld world, Villager villager)
+    {
+        if (world.Config.HerdTendTicks <= 0 || world.Clock.IsWinter || !villager.CanWork
             || villager.IsCarrying || WorkplaceOf(world, villager) is not { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn)
         {
             return false;

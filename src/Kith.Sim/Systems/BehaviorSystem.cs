@@ -3349,7 +3349,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         //
         // It is also where D32's inequality actually lives: a household far from the
         // granary, or with nobody spare to send, eats worse than one beside it.
-        StoreBuilding? errand = villager.CanWork ? PlanFetch(world, villager) : null;
+        // ⭐ Not a herdsman out with his flock (D1065): the household's ordinary errands are the others' while he is (`IsOutWithTheFlock`).
+        StoreBuilding? errand = villager.CanWork && !IsOutWithTheFlock(world, villager) ? PlanFetch(world, villager) : null;
         if (errand is not null)
         {
             // ⭐ AND THE HOUSEHOLD'S HANDCART GOES WITH THEM, FROM THE DOORSTEP (`handcart.md §4`, Slice H) — the one
@@ -3954,7 +3955,8 @@ public sealed partial class BehaviorSystem : ISimSystem
                 return;
             }
 
-            if (!TryTidyGround(world, villager) && !TryHelpWithHarvest(world, villager))
+            // ⭐ Then out with the flock rather than home (D1065, `herd_stays_out`), spring to autumn.
+            if (!TryTidyGround(world, villager) && !TryHelpWithHarvest(world, villager) && !TryStayOutWithTheFlock(world, villager))
             {
                 GoHome(world, villager);
             }
@@ -5973,9 +5975,12 @@ public sealed partial class BehaviorSystem : ISimSystem
                 return;
             }
 
-            // And a herdsman with the winter's hay still to cut goes back out to the pasture (D593).
+            // And a herdsman with the winter's hay still to cut goes back out to the pasture (D593) — ⭐ or, staying out with the
+            // flock (D1065, `herd_stays_out`), back to his herd spring to autumn rather than home: on Joe's Ashbourne the walk home
+            // from the far store after each haul was most of the herdsmen's autumn, and no tend is offered on it.
             if (WorkplaceOf(world, villager) is { Kind: JobKind.Herdsman } pastured
-                && world.NextPastureToCut(pastured) is not null)
+                && (world.NextPastureToCut(pastured) is not null
+                    || (world.Config.HerdStaysOut && !world.Clock.IsWinter && pastured is { IsSite: false, HerdHead: > 0 })))
             {
                 Decide(world, villager);
                 return;

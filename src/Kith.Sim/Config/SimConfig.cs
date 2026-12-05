@@ -1979,6 +1979,15 @@ public sealed record SimConfig
     public int HerdTendTicks { get; init; } = 4;
 
     /// <summary>
+    /// ⭐ Whether a herdsman with nothing owed his herd stays out with it, spring to autumn (D1065, Joe: <i>"stay out with the
+    /// flock"</i>) — beast to beast on the pasture, a <c>herd_tend_ticks</c> day with each, rather than walking home to wait; his
+    /// household's ordinary errands kept off him while he is out (the emergency restock still reaches him). <b>False</b> (the
+    /// code's default, D1060's shape): he tends only as a rest at home ends. Needs <c>herd_tend_ticks</c> above 0.
+    /// </summary>
+    [JsonPropertyName("herd_stays_out")]
+    public bool HerdStaysOut { get; init; }
+
+    /// <summary>
     /// Logs a trading post takes to raise (D590) — measured at D594 (`trade.md §8.4`): every hall-era village holds its
     /// logs at the limit, 200, so the post costs at most a sixth of them.
     /// </summary>
