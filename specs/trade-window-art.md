@@ -1,7 +1,8 @@
 # Spec: The trading post's window — its look, mocked three ways
 
-> **Status: ✍️ MOCKED ON `art` (A416, 2026-12-06; T3 corrected A417) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT; THE ART LANE BUILDS NO
-> CODE HERE.** Asked by the coordinator from Joe's *"Mock the trade window"* (typed in the coordinator's session, 2026-12-06).
+> **Status: ✅ JOE'S CALLS IN — ALL FIVE AS RECOMMENDED (A418, 2026-12-06, typed in the art session); THE BEASTS' PICTURES PAINTED ON
+> `art` (A418, `textures/ui/icons/beasts/`). THE WINDOW ITSELF IS THE SYSTEMS LANE'S TO BUILD, TO §3's ANSWERS.** *(Read "✍️ MOCKED … ⏸️ JOE'S
+> PICK BY EYE" until A418.)* Asked by the coordinator from Joe's *"Mock the trade window"* (typed in the coordinator's session, 2026-12-06).
 > The window's code (`Main.PostWindow.cs`, `Main.cs`, the cards) and the hand trade are the **systems lane's**, its slice after
 > `trade-window.md` (Q1–Q7 as recommended, D1057); it builds the window to whichever look he picks here.
 >
@@ -55,7 +56,11 @@ it."*); **Trade** lit only when it covers; **Send the boat on** (= Banished's *D
 **Why A:** it is what he asked for — Banished's structure — and the Trade tab is a comparison, which columns do best; it
 keeps every tab within the window's limits (§4 F2) with the fewest scrolls; and B's best part, the verdict in words, is in it.
 
-## 3. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 3. ✅ Joe's calls — all five as recommended (A418)
+
+His words, typed in the art session: *"Go with version A / Rename tabs Keep · Trade · Buy in · Beasts, / whole-number prices - but it looks like this was not a real issue / A tick beside the keep number / include beast pictures"*. So: **T1 A, the ledger; T2 Keep · Trade · Buy in · Beasts; T3 (A), the
+sim's own whole numbers** (firewood 100, barley 104, a sheep about 10,000 — no sim change, as A417 found); **T4 a tick beside
+the keep number; T5 a cow and a sheep painted** (§5). The calls as put to him:
 
 **T1 — Which look?** ⭐ **A, the ledger**; B, the merchant's book; C, the stall. (Mixing is fine: e.g. A with B's tab names.)
 
@@ -101,3 +106,10 @@ optional.
 The systems lane builds the window to it (its own slice). The art lane's part, only if picked: the beasts' pictures (T5),
 the tab icons if he wants others (the mocks use the warehouse, the merchant's scales, the handcart and the barn), and a look
 over the built window on his screen before it merges.
+
+**✅ The beasts' pictures, painted (A418):** `textures/ui/icons/beasts/cattle.png` and `sheep.png` — the icon pipeline's woodcut
+(`p3_icons.jsx`, a new set `beasts`, ink line, flat colour, the shade side hatched), side-on, facing left:
+the cow cream `#e6dcc4` with `#7a5034` patches, light horns and dark hooves; the sheep a white fleece `#f1ece0` in curls
+with a black face and legs `#2e2620`. 80 × 80 masters, 20 logical, mipmapped. ⭐ **For the systems lane:** a tile finds its
+picture by the animal's name — `UiIcons.Find("beasts", animal.Name)` (`cattle`, `sheep`); a later kind gets its picture the same
+way, and the probe's `ui icons:` line asks for one for every kind in the data.
