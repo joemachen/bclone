@@ -8873,12 +8873,22 @@ public partial class VillageMap : Control
         return spots;
     }
 
-    /// <summary>A real barn's herd, asked of the sim's index of its tiles.</summary>
+    /// <summary>
+    /// ⭐ Pure: how many of a barn's <paramref name="head"/> are drawn on its pasture — never more than it holds (D1066, Joe's play
+    /// note: <i>"sheep are randomly blinking out of and back into the game"</i>). A full pasture's lamb is born to be culled (D593)
+    /// and the herdsman takes it within a day or few; drawn, it popped onto the grass and off again at one spot — six times in nine
+    /// days of his Ashbourne's summer. It waits in the barn for the cull instead, and the last head is always the one that goes, so
+    /// the drawn flock stands still.
+    /// </summary>
+    internal static int HeadOnThePasture(int head, int pasture) => Math.Max(0, Math.Min(head, pasture));
+
+    /// <summary>A real barn's herd, asked of the sim's index of its tiles — as many as its pasture holds (D1066).</summary>
     private List<Vector2> HerdSpots(Workplace barn, double season)
     {
         IReadOnlyList<int> owned = _world!.Zones.WorkGroundOf(barn.Id);
         ZoneMap zones = _world.Zones;
-        return HerdSpots(barn.Id, barn.HerdHead, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season);
+        int drawn = HeadOnThePasture(barn.HerdHead, _world.PastureFor(barn));
+        return HerdSpots(barn.Id, drawn, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season);
     }
 
     /// <summary>The herds on their pastures — a circle a head, live (they move every frame, and there are a few dozen).</summary>

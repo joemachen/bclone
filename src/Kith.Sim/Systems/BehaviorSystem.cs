@@ -3350,7 +3350,10 @@ public sealed partial class BehaviorSystem : ISimSystem
         // It is also where D32's inequality actually lives: a household far from the
         // granary, or with nobody spare to send, eats worse than one beside it.
         // ⭐ Not a herdsman out with his flock (D1065): the household's ordinary errands are the others' while he is (`IsOutWithTheFlock`).
-        StoreBuilding? errand = villager.CanWork && !IsOutWithTheFlock(world, villager) ? PlanFetch(world, villager) : null;
+        // ⭐ Nor one the shearing is about to want, or wants (D1066, `KeptForTheShearing`).
+        StoreBuilding? errand = villager.CanWork && !IsOutWithTheFlock(world, villager) && !KeptForTheShearing(world, villager)
+            ? PlanFetch(world, villager)
+            : null;
         if (errand is not null)
         {
             // ⭐ AND THE HOUSEHOLD'S HANDCART GOES WITH THEM, FROM THE DOORSTEP (`handcart.md §4`, Slice H) — the one

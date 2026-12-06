@@ -264,15 +264,19 @@ public sealed class HerdTendingTests
         for (int t = 0; t < 2 * world.Config.TicksPerSeason; t++)
         {
             var before = barn.WorkerIds.ToDictionary(id => id, id => world.FindVillager(id)!.State);
+            var beast = barn.WorkerIds.ToDictionary(id => id, id => (world.FindVillager(id)!.ErrandX, world.FindVillager(id)!.ErrandY));
             loop.StepOnce();
             HayIn(world, barn);
             foreach (int id in barn.WorkerIds)
             {
-                VillagerState now = world.FindVillager(id)!.State;
-                if (before.GetValueOrDefault(id) == VillagerState.TendingTheHerd && now != VillagerState.TendingTheHerd)
+                // A tend ends in something else or in the next beast's (D1066: a beast he cannot reach is passed for the next, so
+                // he goes beast to beast more) — each a moment the errand line is asked.
+                Villager v = world.FindVillager(id)!;
+                if (before.GetValueOrDefault(id) == VillagerState.TendingTheHerd
+                    && (v.State != VillagerState.TendingTheHerd || (v.ErrandX, v.ErrandY) != beast.GetValueOrDefault(id)))
                 {
                     tends++;
-                    fetched += now == VillagerState.FetchingFromStore ? 1 : 0;
+                    fetched += v.State == VillagerState.FetchingFromStore ? 1 : 0;
                 }
             }
         }
@@ -314,6 +318,76 @@ public sealed class HerdTendingTests
 
         Assert.True(hauls >= 3, $"only {hauls} hauls ended to try it");
         Assert.Equal(0, home);
+    }
+
+    /// <summary>
+    /// ⛔ The shearing keeps him from his household's errands (D1066, Joe: <i>"Build both"</i>; <c>shear_errand_hold_days</c>): on his
+    /// Ashbourne's second summer both herdsmen set off in spring's last days for a store across the valley, and the flock waited for
+    /// them until summer's day 22 — 21 of 33 shorn. From that many days before summer until the flock is shorn, no hand of a
+    /// fleeced flock starts a household fetch; with the hold off, the same days in the same village start some.
+    /// </summary>
+    [Fact]
+    public void TheShearingKeepsHimFromHisHouseholdsErrands()
+    {
+        int free = ErrandsNearTheShearing(ShippedConfig.Established() with { ShearErrandHoldDays = 0 }, out _);
+        int held = ErrandsNearTheShearing(ShippedConfig.Established(), out int shornBy);
+        Assert.True(free > 0, $"with the hold off nobody started an errand in the days it covers ({free}): the test proves nothing");
+        Assert.Equal(0, held);
+        Assert.True(shornBy > 0, "the flock was not shorn by summer's end");
+        Assert.Equal(10, ShippedConfig.Load().ShearErrandHoldDays);
+        Assert.Throws<SimConfigException>(() => (ShippedConfig.Established() with { ShearErrandHoldDays = -1 }).Validate());
+    }
+
+    /// <summary>
+    /// The household fetches the barn's hands start from the shipped hold's first day (spring's last ten) until the flock is shorn,
+    /// in summer — the house's food cut to nine twentieths each morning, so a fetch is always wanted; <paramref name="shornBy"/> the summer's day
+    /// the flock was shorn (0, not by summer's end).
+    /// </summary>
+    private static int ErrandsNearTheShearing(SimConfig config, out int shornBy)
+    {
+        (SimLoop loop, Workplace barn) = AKeptFlock(Season.Spring, config);
+        SimWorld world = loop.World;
+        int from = world.Config.DaysPerSeason - ShippedConfig.Load().ShearErrandHoldDays;
+        while (world.Clock.DayOfSeason <= from)
+        {
+            loop.StepOnce();
+            HayIn(world, barn);
+        }
+
+        int started = 0;
+        shornBy = 0;
+        while (world.Clock.Season != Season.Fall && shornBy == 0)
+        {
+            if (world.Tick % (ulong)world.Config.TicksPerDay == 0UL)
+            {
+                foreach (int id in barn.WorkerIds)
+                {
+                    // Nine twentieths of the house's food kept: under the ordinary fetch's half (`fetch_below_share_percent`), over the
+                    // emergency's floor, which still reaches him (`TryEmergencyRestock`).
+                    Household house = world.HouseKeptBy(world.FindVillager(id)!);
+                    int keep = world.TargetFoodFor(house) * 9 / 20;
+                    foreach (Goods food in Enum.GetValues<Goods>().Where(g => world.GoodsCatalog.Edible(g)))
+                    {
+                        house.Stockpile.TryTake(food, Math.Min(house.Stockpile[food], Math.Max(0, world.FoodIn(house.Stockpile) - keep)));
+                    }
+                }
+            }
+
+            var before = barn.WorkerIds.ToDictionary(id => id, id => world.FindVillager(id)!.State);
+            loop.StepOnce();
+            HayIn(world, barn);
+            foreach (int id in barn.WorkerIds)
+            {
+                // Not the tick the last head was shorn: an errand then is his again.
+                started += before.GetValueOrDefault(id) != VillagerState.FetchingFromStore
+                    && world.FindVillager(id)!.State == VillagerState.FetchingFromStore
+                    && (world.Clock.Season == Season.Spring || world.ShearIsOwed(barn)) ? 1 : 0;
+            }
+
+            shornBy = world.Clock.Season == Season.Summer && !world.ShearIsOwed(barn) ? world.Clock.DayOfSeason : 0;
+        }
+
+        return started;
     }
 
     private static void BarnEmpty(SimWorld world, Workplace barn)

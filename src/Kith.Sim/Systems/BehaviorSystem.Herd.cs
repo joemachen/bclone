@@ -117,6 +117,31 @@ public sealed partial class BehaviorSystem
     private static bool IsOutWithTheFlock(SimWorld world, Villager villager) =>
         world.Config.HerdStaysOut && villager.State == VillagerState.TendingTheHerd;
 
+    /// <summary>
+    /// ⭐ KEPT FOR THE SHEARING (D1066, Joe: <i>"Build both"</i>; <c>shear_errand_hold_days</c>): a herdsman of a fleeced flock takes
+    /// no household errand from that many days before summer until the flock is shorn. On his Ashbourne's second summer both hands
+    /// set off in spring's last days for a store across the valley — two trips back to back for one — and the shearing waited for
+    /// them until summer's day 22: 21 of 33 shorn.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Only a new errand is refused</b>: one under way (<c>FetchingFromStore</c> re-plans in <c>ActOne</c>) goes on, and an
+    /// armful bound home goes home. The household's others fetch instead (<c>PlanFetch</c>'s spare hand first), and the hunger
+    /// emergency (<c>TryEmergencyRestock</c>) is asked before any of this, so a herdsman living alone still eats.
+    /// </remarks>
+    private static bool KeptForTheShearing(SimWorld world, Villager villager)
+    {
+        int days = world.Config.ShearErrandHoldDays;
+        if (days <= 0 || WorkplaceOf(world, villager) is not { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn
+            || world.AnimalOf(barn) is not { FleecePerHead: > 0 })
+        {
+            return false;
+        }
+
+        SimClock clock = world.Clock;
+        return world.ShearIsOwed(barn)
+            || (clock.Season == Season.Spring && clock.DayOfSeason > world.Config.DaysPerSeason - days);
+    }
+
     /// <summary>Out to a beast of his herd where it grazes, to stand a day with it — spring to autumn, empty-handed, a herd to tend.</summary>
     private static bool TrySetOutToTend(SimWorld world, Villager villager)
     {
@@ -127,9 +152,16 @@ public sealed partial class BehaviorSystem
         }
 
         // A beast of the herd by the hand and the tick, scattered — the same every run, another each time. (A plain sum of the two
-        // fell in step with his walk-and-rest and sent him to one beast all summer.)
-        int head = (int)(SimWorld.HerdScatter(villager.Id, unchecked((int)world.Tick)) % (uint)barn.HerdHead);
-        if (world.WhereToTend(barn, head) is not GridPos beast)
+        // fell in step with his walk-and-rest and sent him to one beast all summer.) ⭐ One standing where he cannot work (a few of
+        // a flock do), the next in the flock's numbering (D1066): he gave up and walked home, a sixth of the time on the tests' barn.
+        int first = (int)(SimWorld.HerdScatter(villager.Id, unchecked((int)world.Tick)) % (uint)barn.HerdHead);
+        GridPos? found = null;
+        for (int k = 0; k < barn.HerdHead && found is null; k++)
+        {
+            found = world.WhereToTend(barn, (first + k) % barn.HerdHead);
+        }
+
+        if (found is not GridPos beast)
         {
             return false;
         }

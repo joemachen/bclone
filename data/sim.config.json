@@ -1325,6 +1325,11 @@
   // the herdsman goes beast to beast — and back to the flock after a haul — rather than home; the household's
   // ordinary errands kept off him while he is out. false: he tends only as a rest at home ends (D1060).
   "herd_stays_out": true,
+  // D1066 (Joe: "Build both"): from this many days before summer until his flock is shorn, a herdsman of a fleeced
+  // flock takes no household errand — on his Ashbourne a fetch across the valley in spring's last days held the
+  // shearing to summer's day 22. About one such round trip. The others in the house fetch; hunger still reaches him.
+  // 0 switches it off.
+  "shear_errand_hold_days": 10,
   "trading_post_logs": 30,
   "trading_post_stone": 24,
   "trading_post_work_ticks": 40,

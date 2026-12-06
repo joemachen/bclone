@@ -85,6 +85,21 @@ public partial class Main
             faults.Add("a barn with no pasture drew beasts");
         }
 
+        // ⭐ D1066: a full pasture's lamb, born to be culled, waits in the barn — the flock drawn is the pasture's, and the rest of it
+        // stands where it stood.
+        int full = VillageMap.HeadOnThePasture(9, 8), under = VillageMap.HeadOnThePasture(5, 8);
+        List<Vector2> eight = VillageMap.HerdSpots(7, 8, i => pasture[i], pasture.Count, owned.Contains, 1000.0);
+        List<Vector2> nine = VillageMap.HerdSpots(7, 9, i => pasture[i], pasture.Count, owned.Contains, 1000.0);
+        if (full != 8 || under != 5 || VillageMap.HeadOnThePasture(3, 0) != 0)
+        {
+            faults.Add($"nine on room for eight draw {full}, five draw {under} (want 8 and 5)");
+        }
+
+        if (!nine.Take(8).SequenceEqual(eight))
+        {
+            faults.Add("a ninth head moved the other eight");
+        }
+
         // The barn's card, posed through its writer on the first workplace's card.
         string sentence = "5 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; the herdsman is cutting the pasture.";
         if (WithAPosedCard(card =>
@@ -102,7 +117,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] herd: ✅ the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
+            ? $"[widths] herd: ✅ the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; nine on room for eight drawn eight, the cull's lamb in the barn; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
             : $"[widths] herd: ❌ {string.Join("; ", faults)}";
     }
 
