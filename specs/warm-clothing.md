@@ -683,7 +683,7 @@ flock check (no test has a cattle barn in spring's last days). The view's 2 guar
 The posed Phase 5 golden moved with the next-beast pick and is **proven by ablation** (that pick out gives both hashes back exactly;
 the hold and the drawn count move nothing there — its herd is cattle, and the view is not hashed).
 
-## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); ✅ §13.4 BUILT ON `art` (A413), UNMERGED — ⏸️ JOE'S PLAY
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); ✅ §13.4 BUILT ON `art` (A413), ⭐ PLAYED AND MERGED INTO `main` AT JOE'S WORD (A414, *"merge"*, `2934467d`; NOT PUSHED)
 
 *(Read "NOTHING BUILT" until D1064. This section was brought from `art` unchanged at D1063; only the heading and §13.3's "as built" are the systems lane's.)*
 
