@@ -1,7 +1,7 @@
 # Spec: The trading post's window — its look, mocked three ways
 
 > **Status: ✅ JOE'S CALLS IN — ALL FIVE AS RECOMMENDED (A418, 2026-12-06, typed in the art session); THE BEASTS' PICTURES PAINTED ON
-> `art` (A418, `textures/ui/icons/beasts/`). THE WINDOW ITSELF IS THE SYSTEMS LANE'S TO BUILD, TO §3's ANSWERS.** *(Read "✍️ MOCKED … ⏸️ JOE'S
+> `art` (A418, `textures/ui/icons/beasts/`). THE WINDOW BUILT BY THE SYSTEMS LANE (D1074–D1082); THE PICTURES MERGED INTO `main` (A420).** *(Read "✍️ MOCKED … ⏸️ JOE'S
 > PICK BY EYE" until A418.)* Asked by the coordinator from Joe's *"Mock the trade window"* (typed in the coordinator's session, 2026-12-06).
 > The window's code (`Main.PostWindow.cs`, `Main.cs`, the cards) and the hand trade are the **systems lane's**, its slice after
 > `trade-window.md` (Q1–Q7 as recommended, D1057); it builds the window to whichever look he picks here.
@@ -116,7 +116,7 @@ way, and the probe's `ui icons:` line asks for one for every kind in the data.
 
 **✅ Seen in the built window (A419):** `main` merged into `art` (the ledger, D1074–D1082); the window's Beasts tab already asks
 for `beasts/<plural>` (`Main.PostWindow.cs`, *cattle*, *sheep* — the same as the names) and shows the cow and the sheep in
-place of the barn, photographed on his `w10-sheep-by-boat` at 2560 × 1440 (`D:\Projects\brushes\trade-window\out6\`). On
-`main` the tab shows the barn until `art` merges. ⚠️ **Found there, for the systems lane:** at 2560 × 1440 the window opens
+place of the barn, photographed on his `w10-sheep-by-boat` at 2560 × 1440 (`D:\Projects\brushes\trade-window\out6\`). ⭐ Merged into
+`main` at his *"Merge"* (A420, `d8467edc`); the barn is gone from `main` too. ⚠️ **Found there, for the systems lane:** at 2560 × 1440 the window opens
 at x ≈ 693 of 1,441 logical and is ≈ 868 wide, so its right ≈ 120 run off the screen — the header's region words and the
 end of the Keep tab's neighbour lines; the mocks were 760.
