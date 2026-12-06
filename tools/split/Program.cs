@@ -37,6 +37,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        Console.OutputEncoding = Encoding.UTF8;
         try
         {
             return args.Length == 0 ? Usage() : args[0] switch
