@@ -94,6 +94,13 @@ public partial class Main
             Check("tools", mark.ToString(), 80);
         }
 
+        // ⭐ The beasts' pictures (A418, `trade-window-art.md` T5; Joe: "include beast pictures"): every kind of animal by its
+        // name, for the trading post's Beasts tab.
+        foreach (AnimalRow animal in world.Config.Animals)
+        {
+            Check("beasts", animal.Name, 80);
+        }
+
         Check("moments", nameof(MomentMark.Nomads), 104);
         Check("moments", nameof(MomentMark.Bridge), 104);
         Check("moments", nameof(MomentMark.PlainDiet), 104);
