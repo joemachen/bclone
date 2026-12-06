@@ -1,7 +1,7 @@
 # Spec: Warm clothing — W10: sheep, shearing, wool and the wool coat
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1037, 2026-12-04) ON `slice/w10-warm-clothing` (claimed D1036, cut from `main` at
-> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*).** ⏸️ **SHEARING AT THE FOLD (A411, §13): JOE'S PICK; ✅ HIS CALLS F1 A, F2 A (A412, *"Yes, both A"*); NOTHING BUILT — THE SYSTEMS SLICE FIRST (§13.3), THEN THE ART (§13.4).** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
+> `6bd5c7a7`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1038, 2026-12-04, *"All as recommended"*, typed in this session); ✅ BUILT, ALL SIX STEPS OF §7 (D1039: the barn's kind, the sheep row; D1040: the boats per kind, the barn's ask; D1041: shearing, wool, mutton; D1042: the wool coat and the tailor's second recipe; D1043: hidden until the first sheep, the cards' words, the stand-ins, the probe's line; D1044: measured on his saves, the herdsman carries his barn's buffer, the boat says why, a labelled save) — ⭐ MERGED INTO `main` AT JOE'S WORD (D1045, *"Merge W10"*, `525dd2e8`); ⭐ HIS CALL AFTER THE MEASURE (D1046, §11): SHEEP BY CHANCE ON ANY BOAT, BOUGHT AT THE POST — ✅ BUILT, ALL FOUR STEPS OF §11.3 (D1047–D1050), ON `slice/w10-sheep-at-the-post`, AND THE TIED-UP SALE (D1051); MERGED INTO `main` AT HIS WORD (D1052, `309d7225`); PUSHED (D1053).; HIS W10 PLAY NOTES (D1056, §12) ON `slice/w10-play-notes`: ✅ HIS FOUR CALLS (D1057) — THE TAILOR'S *Sews:* DROPDOWN, LEATHER · WOOL, NO AUTO, LEATHER BY DEFAULT (OVERTURNS CALL 7); A FULL PASTURE KEPT AS IT IS; SHEARING WHERE EACH SHEEP GRAZES; THE HERDSMAN TENDING — ✅ STEP 1 BUILT (D1058, the tailor's pick); ✅ STEP 2 BUILT (D1059, shearing out where each sheep grazes, across the pasture in strips, §12.6); ✅ STEP 3 BUILT (D1060, the herdsman tends his herd between rests); ✅ STEP 4 (D1061: checked, its one golden proven by ablation, a labelled save) — ⭐ MERGED INTO `main` AT HIS WORD (D1062, *"Played it, merge"*; NOT PUSHED); A404's sheep at a time paused until the art lane re-keys it on `IsShorn` (*"Merge, pause the slimming"*); ✅ §13.3, SHEARING AT THE FOLD — THE SYSTEMS HALF, BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` AT HIS WORD WITH §12.7 AND §12.8 (D1067, 2026-12-05, *"Played it, merge"*, `5b3486bf`; NOT PUSHED); §13.4 THE ART LANE'S; ✅ §12.7, JOE'S TENDING PICK — THE HERDSMAN STAYS OUT WITH THE FLOCK (D1065), ON THE SAME SLICE; ✅ §12.8, HIS PLAY OF THE FOLD — THE FULL PASTURE'S LAMB NO LONGER BLINKS, AND THE SHEARING'S HANDS KEPT FROM HOUSEHOLD ERRANDS (D1066), ON THE SAME SLICE.** *(Read "STEPS 3–4 NOT YET" until D1061.)* *(Read "⏸️ … FOUR CALLS HIS … NOTHING BUILT" until D1057.)* *(Read "⏸️ JOE'S CALLS (§9) OPEN — NOTHING BUILT" until D1038.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzWool.cs` (§4), run on copies of his saves (`cp -rp`).
 >
 > Neighbours: `systems-complete.md §5.1` (W10's row), DESIGN §4 Phase 6 (*Warm clothing*), `clothing.md` (the leather coat, D659–
@@ -490,6 +490,8 @@ the same plain pick, no Auto, unless he says otherwise.
 - **Recommended: keep it.** It is what makes a flock a meat source, it is Banished's rule, and the cull is said where it happens.
   **(B)** would be a pasture that stops lambing at its room — no mutton at all from a full flock.
 - ✅ **Joe (D1057): *"Call 12 keep as is"*.** Nothing changes.
+- *(Drawn since D1066, §12.8: the lamb born past the room waits in the barn for its cull — the pasture shows the flock it holds.
+  The rule above is unchanged.)*
 
 ### 12.4 Note 3 — the herdsman among the flock (calls 13, 14)
 
@@ -531,6 +533,7 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
   it); the view's `_alpha` carries a fade across the tick. When it ends the next head in the order turns `IsShorn`. The head
   under his hands is the nearest not-yet-shorn head whose `WhereToShear` is his spot. ⚠️ With two at it, the one on the later
   sheep may finish first: the earlier sheep turns shorn a few ticks before its shearer is done — a head, a few ticks.
+  *(Superseded at the fold, D1064, §13.3: `WhereToShear` is deleted; every head is shorn at `ShearingFold(barn)`.)*
 - **Tending (D1060):** a villager in `VillagerState.TendingTheHerd` (appended) is bound for, then stands at, the tended head's
   home tile (`ErrandX`, `ErrandY` = `SimWorld.WhereToTend(barn, n)`), for `ActionTicksRemaining` (`herd_tend_ticks` 4, a day).
   No pose yet: `VillageMap.People.AtWork` does not list it, so the figure stands as one walking — the art lane's to pose (a
@@ -584,7 +587,105 @@ built (D1059), below: the flock's own numbering sent him anywhere on the pasture
    Ashbourne two days before summer, two herdsmen, 29 sheep — he watches the shearing go across the pasture in strips, then the
    tending until winter.
 
-## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); NOTHING BUILT
+### 12.7 ✅ Joe's tending pick — staying out with the flock (D1065, 2026-12-05)
+
+His pick, in the coordinator's session, from the three options measured after D1061 (tending fired **0** times in a year on the save
+he played): *"stay out with the flock"*; in this session, *"ideally they stay out with the flock, but id like your recommendation
+against the data"*; on the measures and the recommendation below, *"Yes, switch it on"*.
+
+**The design (`herd_stays_out`, true in the data; false is D1060's shape):**
+- With the herd's work done (no cull, no shearing, no hay to cut or feed, no buffer to carry), spring to autumn, the herdsman goes
+  **beast to beast** — a `herd_tend_ticks` day at each, where it grazes (`WhereToTend`) — instead of walking home. The herd's work
+  is asked first every time a tend ends, so a cull or the shearing takes him off it at once.
+- **After a haul, back to the flock**, not home, spring to autumn — on his Ashbourne the walk home from the far store after each
+  haul was most of the herdsmen's autumn, and no tend is offered on it.
+- **His household's ordinary errands are kept off him while he is out** (a tend just ended: no fetch planned for him). Eating, the
+  cold and an emergency restock of a house about to run dry are asked before any of this, wherever he stands (`ActOne`).
+- He rests where he stands, as every worker does (`Rhythm`) — not a walk home to sleep. (The reading put to Joe first said "home to
+  sleep"; that was wrong, and said so before his yes.)
+- Winter is the hay's: no tend is set out on; one already standing at a beast when winter turns finishes its day.
+- In a shearing summer he is at the fold (§13.3) until the flock is shorn, then out with them.
+
+**📏 Measured on copies of his saves** (one year each, the herd barn's two hands, hand-ticks spring to autumn of ~718; the scratch
+harness `ZzTendStates` and `tools/harness/ZzShearField.cs`), off → on:
+
+| Save | Tending | Fleeces | Hay left at spring |
+|---|---|---|---|
+| Ashbourne (`ashbourne-larch-heath-28`) | 47 → **85** | 30 → 30 | 744 → 809 |
+| `w10-art-shearing` | 25 → **188** | 17 → 17 | 940 → 1043 |
+| `w10-sheep-ashbourne` | 99 → **135** | 26 → 26 | 790 → 694 |
+| the A404 copy | 47 → 38 | 15 → 15 | 849 → 985 |
+| Hollowmere (one hand) | 0 → 0 (hay takes his seasons) | 3 → 3 | 592 → 592 |
+
+Nobody died or left on any save, no herd went short. ⚠️ One run a save, and the sim diverges after any change: the A404 copy's run
+went another way (more culling, a spring of fetches). ⚠️ The herdsman's own fetches did not fall overall — he still takes the
+household's errands at home and at the stores — so "kept off him while he is out" protects the tending, not the household's walk.
+**Why it is modest on his Ashbourne:** its herdsmen's autumn is hauling the barn's meat, hides and wool to a store far from the
+barn, and culling; a store near the barn would show far more of the flock. The first measure, without the haul's return, gave
+Ashbourne only 47 → 57.
+
+**Tests** (`HerdTendingTests`, each red-checked, D326 — 5 mutants, **11 reds and one aborted run**): `AHerdsmanStaysOutWithTheFlock`,
+`HisHouseholdsErrandsAreNotHisWhileHeIsOut`, `AfterAHaulTheHerdsmanGoesBackToTheFlock`; `NobodyTendsTheHerdInWinter` widened to let a
+tend under way finish its day; D1060's two pinned to `herd_stays_out` false. Mutants: no staying out 2; the errands not kept off 3;
+the haul's return flipped to winter 3; the data false 3; ⛔ the winter check dropped — **the test host aborts on a stack overflow**
+(set out, arrive at once, winter: decide, set out…): the winter check is load-bearing, not the look only. The posed Phase 5 golden
+moved and is **proven by ablation** (`herd_stays_out` false gives both hashes back exactly).
+
+### 12.8 ✅ Joe's play of the fold — the blinking lamb and the late shearing (D1066, 2026-12-05)
+
+His note, after playing `w10-shear-at-the-fold` into a second year: *"i dont think its working properly. sheep are randomly
+blinking out of and back into the game during shearing, they dont otherwise move."* Read off his saves
+(`ashbourne-larch-heath-28`, the quicksave and three autosaves), tick by tick, before anything was built. On the two answers put
+to him in plain words: *"Build both"*.
+
+**1 · The blinking was the full pasture's lamb (§12.3), drawn.** At 32 on room for 32, a lamb is born and the herdsman culls it
+within a day or few — head 32 → 33 → 32, six times in nine days of his second summer, always the same head (the 33rd) at the
+same spot. The sim was steady: across the shearing no shorn head turned back and the count changed only at a birth or a cull.
+**Built (the view only):** `VillageMap.HeadOnThePasture(head, pasture)` — a barn draws at most the head its pasture holds; the lamb
+owed to the cull waits in the barn. The cull always takes the last head, so the drawn flock stands still. The probe's `herd:` line
+checks it (nine on room for eight draw eight; a ninth head moves none of the other eight).
+**"They don't otherwise move"** is the herd's old wander (D596: under a hundredth of a tile a tick, the head down grazing) — not
+changed. The flock walking in to the fold is §13.4, the art lane's.
+
+**2 · The shearing waited three weeks for a household errand.** In his second summer (Year 71) nothing was shorn until summer's
+day 22, and 21 of 33 by autumn: both herdsmen had set off in spring's last days for a store across the valley (about 30 tiles
+from their house, a dozen days or more a round trip at a tile a tick with the day's rests), one of them twice back to back. The
+first summer went well only because they were free.
+**Built:** `shear_errand_hold_days` (10 in the data; 0, the code's default, switches it off; a negative refused) — from that many
+days before summer until the flock is shorn, a herdsman of a fleeced flock starts no household fetch
+(`BehaviorSystem.KeptForTheShearing`, asked on the errand line beside D1065's `IsOutWithTheFlock`). A fetch already under way goes
+on; the household's others fetch instead (the spare hand first, as ever); the hunger emergency (`TryEmergencyRestock`) is asked
+before any of this, so a herdsman living alone still eats.
+**And a D1065 bug on the way (found by this commit's tests):** a tend picked a beast standing where he cannot work (3 of 18 on the
+tests' barn), gave up and walked home. It now goes on to the next head in the flock's numbering.
+
+**📏 Measured** (`tools/harness/ZzShearField.cs` on copies of his saves; the hold 0 → 10):
+
+| Save | Shorn by summer's day | Fleeces | Hay at spring |
+|---|---|---|---|
+| his played Year 71 (`ashbourne-larch-heath-28/autosave-2`) | not shorn → **18** | 21 → **32** | 677 → 706 |
+| `w10-sheep-ashbourne` | 22 → **8** | 26 → 23 (its lambs born during a long shearing were shorn too; the whole flock both ways) | 694 → 659 |
+| his first-year Ashbourne, `w10-shear-at-the-fold`, `w10-art-shearing`, the A404 copy, Hollowmere | unchanged | unchanged | unchanged |
+
+Nobody died or left because of it (his Year 71 loses the same three villagers either way). ⚠️ **Day 18, not day 8**, on his Year 71:
+one herdsman's fetch began *before* the hold's ten days and ran eleven days into summer, and at a full pasture the cull (two days,
+`cull_ticks` 8) comes before the shearing about every four days (§12.3, *"keep as is"*) — the lone shearer was culling on about five of
+the days he sheared. Neither is this commit's to change; both are said here.
+
+**Tests** (`HerdTendingTests.TheShearingKeepsHimFromHisHouseholdsErrands`: the same village from the hold's first day to the flock
+shorn, the hands' houses held at nine twentieths of their food — under the ordinary fetch's half, over the emergency's fifth; hold
+off, fetches start in those days and the flock is never shorn; hold on, none). D1065's `HisHouseholdsErrandsAreNotHisWhileHeIsOut`
+now counts a tend ending in the next beast's too — going on to the next beast, he leaves the flock less. **Red-checked** (D326):
+8 sim mutants, **15 reds** (the hold never on 2; the spring days dropped 3; the shearing's days dropped 2; the validation 1; the
+next-beast pick dropped 2; the errand line ignoring it 2); ⚠️ **two score zero and are kept, the zeros written down** — a hold of 0
+that still held through the shearing (the hold-off run still found a spring fetch to count, so the test stays green), and the fleeced-
+flock check (no test has a cattle barn in spring's last days). The view's 2 guards, red-checked through the probe: 1 each.
+The posed Phase 5 golden moved with the next-beast pick and is **proven by ablation** (that pick out gives both hashes back exactly;
+the hold and the drawn count move nothing there — its herd is cattle, and the view is not hashed).
+
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); §13.4 THE ART LANE'S, NOW
+
+*(Read "NOTHING BUILT" until D1064. This section was brought from `art` unchanged at D1063; only the heading and §13.3's "as built" are the systems lane's.)*
 
 ### 13.1 Why
 Playing A409 and A410 on `w10-shear-in-the-field`: *"they seem to teleport around the field"*, then *"now its the reverse
@@ -619,6 +720,47 @@ at a time, shore it stooped over it, and let it go back to the grass.
   faster than the strips' 32 by day 20 on his Ashbourne — measured, not assumed.
 - The fold's tile is a read the view can ask (`ShearingFold(barn)`), so both draw from one answer.
 - Goldens: the shear walk changes, so the posed shearing golden moves — proven by ablation, as D1061's was.
+
+**✅ As built (D1064, on `slice/shear-at-the-fold`):**
+- **`SimWorld.ShearingFold(barn)`** — the barn's own workable pasture tile nearest the barn, by the walk's ruler from its middle: the
+  very tile the winter's hay goes out on (`WhereTheHayGoesOut`, D623). The barn has no door (D624), so "nearest the barn's door" is
+  read as nearest the barn. Null with no workable pasture: then he shears at the barn's tile, as before D1059. ⛔ **Remembered per
+  barn, never worked out per frame**: forgotten when the paint, the buildings, the walls or the ground move (`Zones.Edits`,
+  `StandingGeneration`, `Zones.WallGeneration`, the terrain counter) — derived, never hashed, never saved. The view may ask it every frame.
+- **`WhereToShear` is deleted**, not kept as a wrapper: every head's spot is the fold, and a caller still keyed per head (A409's
+  re-key on `art`) fails to compile at the merge rather than drawing the wrong place.
+- ⭐ **The order is kept, not retired — a reading of "the shearing's order by the frontier as now"**: `ShearKey`'s strips and
+  `ShearFrontier` are unchanged; what is retired is the strips' *walk* (the middle row). At the fold the order saves no step; it is
+  which sheep leaves the fold next, and the shorn go back to the grass strip by strip. Kept because the frontier is saved in those
+  keys: a save made mid-summer goes on shearing the same sheep, and `IsShorn` means what it meant. Renumbering by head would be one
+  function and a save note, if Joe or the art lane wants it.
+- **The herdsman** walks to the fold once; after each head he re-decides, and the fold being where he stands, arrives the same tick.
+- **Tests** (`ShearingTests`, each red-checked, D326 — 6 mutants, **7 reds**): `TheHerdsmanShearsTheFlockAtTheFold` (every hand
+  bound for the fold, every tick of shearing at it — 1 red: shearing at each sheep's own tile); `TheFoldIsThePastureTileNearestTheBarn`
+  (the hay's tile, and the next nearest once that tile leaves the pasture — 1 red: the paint dropped from the cache's keys);
+  `TheFoldIsWorkedOutOncePerChangeNotPerAsk` (100 asks, one working-out; then one more each for a building, the paint, the ground
+  and a wall — 5 reds: each of the four keys dropped, and no cache). Replaced: D1059's `TheHerdsmanShearsEachSheepWhereItGrazes`
+  and `TheShearingGoesAcrossThePastureInStrips`.
+- **📏 Measured on copies of his saves** (`tools/harness/ZzShearField.cs`; the day the flock was last owed, fleeces that summer):
+
+  | Save | Strips (D1059/D1060) | Fold (D1064) |
+  |---|---|---|
+  | Ashbourne (`ashbourne-larch-heath-28`, 29 head, two hands) | 32 by day 20–21 | **30 by day 10** |
+  | `w10-sheep-ashbourne` (23 head) | 26 by day 22 | 26 by day 16 |
+  | `w10-art-shearing` (14 head) | 17 by day 13 | 17 by day 10 |
+  | `w10-art-shearing-a404` (14 head) | 15 by day 18 | 15 by day 15 |
+  | Hollowmere (3 head, one hand) | 3 by day 12 | 3 by day 8 |
+
+  The hay left at spring, strips → fold: Ashbourne 760 → 744, `w10-sheep-ashbourne` 774 → 790, `w10-art-shearing` 997 → 940,
+  the A404 copy 1011 → 849, Hollowmere 538 → 592 — no herd went short (the same head at spring on every save), nobody died or left. ⚠️ **Ashbourne's 30 against 32 is lambs, not
+  lost fleeces:** a lamb born behind the frontier is drawn shorn and never sheared that year (§12.5), and shearing done ten days
+  sooner leaves fewer lambs born while it lasts — two that summer. The herdsman's summer at the fold: shearing 57 hand-ticks of 240
+  on Ashbourne (109 in strips, its walks included), and with the shearing over sooner, tending shows (47 hand-ticks).
+- **Goldens: none moved** (466 before and after, `git diff`). No posed golden holds a flock being sheared — the Phase 5 village's
+  herd is cattle — so the expected move does not happen and there is nothing to ablate.
+- **What Joe sees on this slice alone:** the herdsman walks to the pasture's edge by the barn and stands there through the shearing,
+  while the sheep, grazing where they always did, turn shorn one at a time across the field. The hurdles, the gathered flock and the
+  walk in and out are §13.4 — this slice is the place they will be drawn at.
 
 ### 13.4 The art lane (A-numbers, after the slice is in `main`)
 - The hurdles (a small wattle pen, its gate toward the barn), drawn while `ShearIsOwed`.

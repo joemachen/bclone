@@ -265,8 +265,9 @@ public partial class VillageMap
         for (int head = 0; head < barn.HerdHead; head++)
         {
             keys[head] = world.ShearKey(barn, head);
-            if (keys[head] >= barn.ShearFrontier && world.WhereToShear(barn, head) is GridPos spot)
+            if (keys[head] >= barn.ShearFrontier)
             {
+                GridPos spot = world.ShearingFold(barn) ?? barn.Tile;
                 if (!shearAt.TryGetValue(spot, out List<int>? waiting))
                 {
                     shearAt[spot] = waiting = new List<int>();

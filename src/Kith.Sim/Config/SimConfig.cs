@@ -1979,6 +1979,25 @@ public sealed record SimConfig
     public int HerdTendTicks { get; init; } = 4;
 
     /// <summary>
+    /// ⭐ Whether a herdsman with nothing owed his herd stays out with it, spring to autumn (D1065, Joe: <i>"stay out with the
+    /// flock"</i>) — beast to beast on the pasture, a <c>herd_tend_ticks</c> day with each, rather than walking home to wait; his
+    /// household's ordinary errands kept off him while he is out (the emergency restock still reaches him). <b>False</b> (the
+    /// code's default, D1060's shape): he tends only as a rest at home ends. Needs <c>herd_tend_ticks</c> above 0.
+    /// </summary>
+    [JsonPropertyName("herd_stays_out")]
+    public bool HerdStaysOut { get; init; }
+
+    /// <summary>
+    /// ⭐ Days before summer from which a herdsman of a fleeced flock takes no household errand, until the flock is shorn (D1066,
+    /// Joe: <i>"Build both"</i>). On his Ashbourne's second summer both herdsmen set off in spring's last days for a store across the
+    /// valley, and the shearing waited for them until summer's day 22 — 21 of 33 shorn. The days are one such round trip. The
+    /// household's others fetch instead, and the hunger emergency still reaches him. <b>0</b> (the code's default) switches the hold
+    /// off; a negative is refused.
+    /// </summary>
+    [JsonPropertyName("shear_errand_hold_days")]
+    public int ShearErrandHoldDays { get; init; }
+
+    /// <summary>
     /// Logs a trading post takes to raise (D590) — measured at D594 (`trade.md §8.4`): every hall-era village holds its
     /// logs at the limit, 200, so the post costs at most a sixth of them.
     /// </summary>
@@ -7802,6 +7821,11 @@ public sealed record SimConfig
         if (HerdTendTicks < 0)
         {
             throw new SimConfigException($"herd_tend_ticks cannot be negative (got {HerdTendTicks}); zero switches the herd's tending off.");
+        }
+
+        if (ShearErrandHoldDays < 0)
+        {
+            throw new SimConfigException($"shear_errand_hold_days cannot be negative (got {ShearErrandHoldDays}); zero switches the hold off.");
         }
 
         if (FounderAge < 0)
