@@ -115,15 +115,28 @@ public partial class Main
     {
         PostWindow w = EnsureThePostsWindow();
         w.PostId = postId;
-        if (!w.Panel.Visible)
-        {
-            w.Panel.Position = new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f);
-        }
-
+        bool opens = !w.Panel.Visible;
         w.Panel.Visible = true;
         RaiseToTheFront(w.Panel);
         RefreshThePostsWindow(_loop.World);
+
+        // ⚠️ Placed after the refresh, so its width is the one its words take.
+        if (opens)
+        {
+            w.Panel.Position = WhereThePostsWindowOpens(Size);
+        }
     }
+
+    /// <summary>
+    /// Where the window opens in a game this size: beside the left column and the card, moved in until all of it, as tall as
+    /// any tab may stand, is inside the game with a margin to spare (D1083). ⛔ It opened beside the card whatever its width,
+    /// and on Joe's 2,560 × 1,440 screen — 1,441 wide to the game — 868 wide at 693 ran 120 past the right edge, the region's
+    /// words, the ✕ and the ends of Keep's lines cut. The mocks were 760 wide.
+    /// </summary>
+    private Vector2 WhereThePostsWindowOpens(Vector2 game) => WhollyOnScreen(
+        new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
+        new Vector2(_postWindow!.Panel.GetCombinedMinimumSize().X + Edge, PostWindowTallest + Edge),
+        game);
 
     /// <summary>Build the window once — the head, the four tabs, every good a row on the tabs that list goods.</summary>
     private PostWindow EnsureThePostsWindow()

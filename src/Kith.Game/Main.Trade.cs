@@ -130,6 +130,26 @@ public partial class Main
     /// ticked, Buy in's number buys and 0 clears, <i>Trade</i> and <i>Send the boat on</i> with no boat say why, and an order
     /// for beasts with no pasture is refused with the reason.
     /// </summary>
+    /// <summary>
+    /// The window, this size, opens whole with a margin in this game, in Joe's (2,560 × 1,440 is 1,441 × 810 to the game)
+    /// and in 1,280 × 720 — and on a wide screen where it wants to be, beside the card (D1083); null when it does.
+    /// </summary>
+    private string? TheWindowOpensWhole(Vector2 wants)
+    {
+        Vector2 wide = new(2560f, 1440f);
+        foreach (Vector2 game in new[] { Size, new Vector2(1441f, 810f), new Vector2(1280f, 720f), wide })
+        {
+            Vector2 at = WhereThePostsWindowOpens(game);
+            if (at.X < 0f || at.Y < 0f || at.X + wants.X > game.X - Edge + 0.5f || at.Y + wants.Y > game.Y - Edge + 0.5f)
+            {
+                return $"opens at {at.X:F0}, {at.Y:F0}, {wants.X:F0} × {wants.Y:F0}: past the edge of a {game.X:F0} × {game.Y:F0} game";
+            }
+        }
+
+        Vector2 beside = new(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f);
+        return WhereThePostsWindowOpens(wide).IsEqualApprox(beside) ? null : "does not open beside the card where there is room";
+    }
+
     private string ThePostsWindowWorks()
     {
         SimWorld world = _loop.World;
@@ -226,7 +246,7 @@ public partial class Main
                 string? tab = w.Pages.Where((p, i) => p.Visible != (i == t)).Any() ? "does not show its page alone"
                     : wants.X > Size.X - (2f * Edge) ? $"wants {wants.X:F0} of a {Size.X:F0} game"
                     : wants.Y > PostWindowTallest ? $"is {wants.Y:F0} tall, past {PostWindowTallest:F0} ({string.Join(", ", w.Pages[t].GetChildren().OfType<Control>().Select(k => $"{k.GetClass()} {k.GetCombinedMinimumSize().Y:F0}"))})"
-                    : null;
+                    : TheWindowOpensWhole(wants);
                 if (tab is not null)
                 {
                     return $"[widths] post: ❌ the {w.Tabs[t].Text} tab {tab}";
@@ -286,7 +306,7 @@ public partial class Main
                 : !hadNoFold && !sheepOrdered ? "the sheep's tile did not set the sheep's order"
                 : null;
             return driven is null
-                ? $"[widths] post: ✅ the ledger's four tabs, each its page alone and inside the game ({string.Join(", ", sizes)}; game {Size.X:F0} × {Size.Y:F0}, tallest {PostWindowTallest:F0}); {orders.Length} goods named in words on Keep and Buy in; its orders read back; the trade's words short and covering, Trade lit only when the give covers; Keep's tick sells, unsells and keeps its number; a good bought cannot be ticked; Buy in's 0 clears; Trade and Send the boat on with no boat say why; beasts with no pasture are refused with the reason; the sheep's refused with no sheep barn and the barn's card named"
+                ? $"[widths] post: ✅ the ledger's four tabs, each its page alone and inside the game ({string.Join(", ", sizes)}; game {Size.X:F0} × {Size.Y:F0}, tallest {PostWindowTallest:F0}), opening whole in it, in 1,441 × 810 and in 1,280 × 720, and beside the card on a wide screen (D1083); {orders.Length} goods named in words on Keep and Buy in; its orders read back; the trade's words short and covering, Trade lit only when the give covers; Keep's tick sells, unsells and keeps its number; a good bought cannot be ticked; Buy in's 0 clears; Trade and Send the boat on with no boat say why; beasts with no pasture are refused with the reason; the sheep's refused with no sheep barn and the barn's card named"
                 : $"[widths] post: ❌ {driven}";
         }
         finally

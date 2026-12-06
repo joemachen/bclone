@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: ✅ SLICE 2 MERGED INTO `main` (D1081, `7ce63aba`) AND PUSHED (D1082).** *(Read "🔨 SLICE 2 ON `slice/trade-window`" until D1081:)* **✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
+> **Status: ✅ SLICE 2 MERGED INTO `main` (D1081, `7ce63aba`) AND PUSHED (D1082). 🔨 IT OPENS WHOLE ON SCREEN ON `slice/post-window-fits` (D1083).** *(Read "🔨 SLICE 2 ON `slice/trade-window`" until D1081:)* **✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -185,7 +185,7 @@ drives it (`Main.Trade.cs`).
 (`IdleNote`; the mock's *Work* is the card's status: the sim has no switch that closes a workplace, and none is added here),
 ⌖ to centre the map on the post, *The region*, *Card*, ✕. Four tabs, a word each: **Keep · Trade · Buy in · Beasts** (T2);
 the window opens on Keep. Under the tabs, on every one, the last order's refusal or warning. **860 wide** (1070 with D664's
-three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past eight rows (D662).
+three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past eight rows (D662). ⭐ **It opens beside the card where there is room, moved in until all of it — its measured width, 560 tall, a margin each way — is inside the game (D1083):** on Joe's 1,441-wide game the 868-wide window had run 120 past the right edge.
 
 **6.2 Keep** (Q4 A, T4). Two columns of every known good: the good, **a tick**, its **Sell above** number, *Village*, *At
 post*. Under them the post's store, *"The post holds N of M."*, then today's region lines and the post's sentence (they
