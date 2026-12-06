@@ -8917,62 +8917,32 @@ public partial class VillageMap : Control
             bool summer = _world.Clock.Season == Season.Summer;
             List<Vector2>? next = PaintsPeople ? HerdSpots(barn, season + 1.0) : null;
 
-            // ⭐ The shearing, a sheep at a time (A404; re-keyed A409 on the sim's strips, D1059 — paused at D1062 until then): the head at
-            // each shearer's spot slims as his countdown runs, its fleece coming off beside it onto the grass, where the last few shorn
-            // keep theirs while the flock is being shorn.
-            List<(int Beast, float Done)>? under = sheep && next is not null ? UnderTheShears(_world, barn) : null;
-            List<int> lying = under is not null ? FleecesOnTheGrass(_world, barn) : new List<int>();
-            if (under is not null && (under.Count > 0 || lying.Count > 0))
+            // ⭐ Shearing at the fold (A413, `warm-clothing.md §13.4`): while a fleeced flock is owed its shearing, the hurdles, the
+            // queue, the walk out to the herdsman's hand and back to the grass — and the sheep let go walking back after.
+            if (sheep && next is not null && DrawTheFold(barn, spots, next, season))
             {
-                List<Vector2> dawn = HerdSpots(barn, _world.Tick - (_world.Tick % (ulong)_world.Config.TicksPerDay));
-                for (int b = 0; b < dawn.Count; b++)
-                {
-                    float grown = lying.Contains(b) ? 1f : 0f;
-                    foreach ((int beast, float done) in under)
-                    {
-                        grown = beast == b ? done : grown;
-                    }
-
-                    if (grown > 0.05f)
-                    {
-                        DrawAFleeceOnTheGrass(ToScreen(WhereTheFleeceLies(dawn[b], SimWorld.HerdScatter(barn.Id, b))), grown);
-                    }
-                }
+                continue;
             }
 
-            // ⭐ The beast a herdsman is at comes to his right hand and goes back to its grazing after (A410).
-            List<(int Head, Vector2 Beside, float Come)> called = next is not null ? CalledToTheHerdsman(_world, barn) : new();
+            // H1: a beast being tended turns to the herdsman (A413; A410's pull to his hand is gone — Joe's "magnet").
+            var held = next is not null ? AtTheHands(_world, barn) : null;
             for (int b = 0; b < spots.Count; b++)
             {
-                Vector2 here = spots[b];
-                float come = 0f;
-                foreach ((int head, Vector2 beside, float pull) in called)
-                {
-                    if (head == b && pull > come)
-                    {
-                        come = pull;
-                        here = spots[b].Lerp(beside, pull);
-                    }
-                }
-
-                Vector2 at = ToScreen(here);
+                Vector2 at = ToScreen(spots[b]);
+                float? turned = held is not null && held.TryGetValue(b, out var tender) && !tender.Shearing
+                    ? (DrawnTile(tender.Herdsman).X >= spots[b].X ? 1f : -1f)
+                    : null;
                 if (sheep)
                 {
                     // ⭐ W10 (A400, `warm-clothing.md §8` items 1, 2): Joe's sheep, side-on as the cows are — in summer the shorn ones as
-                    // the sim says (shorn across the pasture in strips, D1059), the ones under the shears slimming (A404, A409). With the
+                    // the sim says (`IsShorn`; shorn at the fold since D1064, drawn there by `DrawTheFold` while it is up, A413). With the
                     // watercolour tick off, the round fleece the discs' view draws.
                     bool shorn = summer && _world.IsShorn(barn, b);
                     if (next is not null && b < next.Count)
                     {
                         uint fleeceSeed = SimWorld.HerdScatter(barn.Id, b);
                         float walk = spots[b].DistanceTo(next[b]);
-                        BeastLook look = LookOf(fleeced: true, shorn)!;
-                        foreach ((int beast, float done) in under!)
-                        {
-                            look = beast == b ? Between(Sheep, ShornSheep, done) : look;
-                        }
-
-                        DrawTheLook(at, look, FacingOf(spots[b], next[b], fleeceSeed), Grazes(walk),
+                        DrawTheLook(at, LookOf(fleeced: true, shorn)!, turned ?? FacingOf(spots[b], next[b], fleeceSeed), Grazes(walk),
                             (float)(season * 0.35) + ((fleeceSeed % 100) / 100f), fleeceSeed);
                         continue;
                     }
@@ -8986,7 +8956,7 @@ public partial class VillageMap : Control
                     // ⭐ A cow, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it stands is unchanged.
                     uint seed = SimWorld.HerdScatter(barn.Id, b);
                     float pace = spots[b].DistanceTo(next[b]);
-                    DrawTheBeast(at, false, FacingOf(spots[b], next[b], seed), Grazes(pace), (float)(season * 0.35) + ((seed % 100) / 100f), seed);
+                    DrawTheBeast(at, false, turned ?? FacingOf(spots[b], next[b], seed), Grazes(pace), (float)(season * 0.35) + ((seed % 100) / 100f), seed);
                     continue;
                 }
 
@@ -10242,6 +10212,7 @@ public partial class VillageMap : Control
         }
 
         NoteTheShepherds(world);
+        NoteTheFolds(world);
 
         // A walk whose last nomad is in is forgotten here, once a tick, with the rest of the bookkeeping (D573) — and a
         // leaver who has reached the edge (5b).

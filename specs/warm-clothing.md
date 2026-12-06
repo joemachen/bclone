@@ -683,7 +683,7 @@ flock check (no test has a cattle barn in spring's last days). The view's 2 guar
 The posed Phase 5 golden moved with the next-beast pick and is **proven by ablation** (that pick out gives both hashes back exactly;
 the hold and the drawn count move nothing there — its herd is cattle, and the view is not hashed).
 
-## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); §13.4 THE ART LANE'S, NOW
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); ✅ §13.4 BUILT ON `art` (A413), UNMERGED — ⏸️ JOE'S PLAY
 
 *(Read "NOTHING BUILT" until D1064. This section was brought from `art` unchanged at D1063; only the heading and §13.3's "as built" are the systems lane's.)*
 
@@ -768,6 +768,28 @@ at a time, shore it stooped over it, and let it go back to the grass.
   slide (A410's magnet).
 - Kept from A409: `Tool.Shears`, the beats, the stoop, the slimming, the fleeces. Dropped: A410's steering and pull
   (`ShepherdOn`'s stride pace stays only if he still walks in to the fold).
+
+**✅ As built (A413, on `art`, after `main` was merged in — `VillageMap.Fold.cs`):**
+- **The hurdles** stand while the flock is owed its shearing **and has a hand** (`FoldIsUp`; with nobody at the barn it grazes on,
+  ungathered) — a wattle pen on the fold tile's far side from the barn, sized for the pasture's room (D1066) so it keeps one size all
+  summer, its gate at the corner by the herdsman's hand and one hurdle swung open toward him. They come down when the last sheep let go
+  is back at its grazing. ⚠️ **Placed from his drawn feet, not the fold tile's middle**: a person stands up from below their map point
+  (`PersonPointUp`), and the first render had him and the sheep at his hand inside the pen's first row.
+- **The flock** walks in from its grazing when the hurdles go up (1.5 tiles a tick); a save loaded mid-shearing finds it gathered.
+  Inside, the unshorn wait **in the shearing's order** (`ShearKey`): the next at the gate, the queue a snake through the pen, so each
+  sheep shorn moves the rest up **one cell**, the step running back through the queue as in a crowd. Only drawn heads
+  (`HeadOnThePasture`) are queued.
+- **Each sheep** walks out of the gate to his hand on the curve he slows to a stop by (A410's `ShepherdComes`), is shorn there (A404's
+  slimming, `SnipsFrom` once it stands), faces him, and when the sim counts it shorn walks back to its grazing at a tile a tick, legs
+  going. Its fleece is laid past it, away from the pen; the last three shorn lie there.
+- **The pen on his left:** when the barn is to the fold's right the pen is on his left, and the sheep comes to his **left** hand —
+  the probe found it walking round him otherwise (0.71 tiles from the gate).
+- **Tending (H1):** A410's pull to his hand is gone (Joe's *"magnet"*); the beast he tends stays where it grazes and turns to him.
+- **Kept:** A409's poses, the beats, the slimming, the fleeces; A410's `ShepherdOn` (he walks in to the fold once and stands).
+  **Gone:** A410's `CalledToTheHerdsman`, `SheepComes`, and the fleeces on the open grass (`WhereTheFleeceLies`).
+- **Checked:** the probe's `shearing:` line — the pen for a barn on each side and pastures of 1 to 32 head, and one sheep's summer
+  sampled 200 times a tick (in, up the queue, out to him, back) with no jump, nothing over 2 tiles a tick and never a slide;
+  red-checked (A413's §7 entry). Rendered on his `w10-shear-in-the-field`, and every fold sheep's drawn point logged per frame.
 
 ### 13.5 ✅ Joe's calls — in plain words — BOTH A (A412, 2026-12-05, *"Yes, both A"*, typed in the art session)
 - **F1 — the fold.** **A (recommended):** the herdsman puts hurdles up by the barn each shearing summer and takes them down

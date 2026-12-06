@@ -210,7 +210,7 @@ public partial class VillageMap
     /// ⭐ Pure (A410): how far along the tick's stride the herdsman is on the tick he comes to his beast, 0 to 1 — at a walk's pace at
     /// the start, slowing to a stop at <see cref="ShepherdArrives"/>, still after. ⛔ A409 took him off his path to stand beside the
     /// sheep where it is drawn, a tile from the sim's place for him as often as not: a dash there, and a jump back onto the glide when
-    /// the work ended — Joe saw him teleport. He keeps his own path now, and the sheep comes to him (<see cref="SheepComes"/>).
+    /// the work ended — Joe saw him teleport. He keeps his own path now; at the fold (A413) the sheep walks out to him (<see cref="OutToHim"/>).
     /// </summary>
     internal static float ShepherdComes(float alpha)
     {
@@ -229,7 +229,7 @@ public partial class VillageMap
     /// <paramref name="end"/>, and whether he stands — or null for the ordinary glide. Coming to his beast (<paramref name="now"/>), he
     /// slows to a stop by <see cref="ShepherdComes"/>; leaving it (<paramref name="before"/>), he stands the first of the tick and
     /// walks off by the same curve turned round, at a walk's pace by its end; from one beast to the next, eased. Only the pace along the
-    /// stride changes: every tick starts and ends where the glide does.
+    /// stride changes: every tick starts and ends where the glide does. At the fold (A413) he walks in once and stands there.
     /// </summary>
     internal static (Vector2 At, bool Standing)? ShepherdOn(Vector2 start, Vector2 end, bool before, bool now, float alpha)
     {
@@ -251,13 +251,6 @@ public partial class VillageMap
         float eased = Mathf.Clamp(alpha, 0f, 1f);
         return (start.Lerp(end, eased * eased * (3f - (2f * eased))), start.DistanceSquaredTo(end) < 1e-6f);
     }
-
-    /// <summary>
-    /// ⭐ Pure (A410): how far a beast has come from its grazing to the herdsman, 0 to 1 — over his coming in as he comes
-    /// (<paramref name="now"/>), back to the grass as he leaves (<paramref name="before"/>), and all the way while the same work goes on.
-    /// </summary>
-    internal static float SheepComes(bool before, bool now, bool same, float alpha) =>
-        same ? 1f : Mathf.Max(now ? ShepherdComes(alpha) : 0f, before ? ShepherdComes(1f - alpha) : 0f);
 
     /// <summary>
     /// ⭐ Pure (A410): the share of a shearing's first tick the shears have had — none until the herdsman has stopped
@@ -308,38 +301,6 @@ public partial class VillageMap
         _shepherdStops.TryGetValue(v.Id, out (AtBeast? Before, AtBeast? Now) beast)
             ? ShepherdOn(start, end, beast.Before is not null, beast.Now is not null, (float)_alpha)
             : null;
-
-    /// <summary>
-    /// The barn's beasts called to a herdsman this frame (A410): each head, where it stands at his right hand (in tiles), and how far
-    /// it has come (<see cref="SheepComes"/>). Asked of the few herdsmen at a beast, so cheap; the places move every frame with him.
-    /// </summary>
-    private List<(int Head, Vector2 Beside, float Come)> CalledToTheHerdsman(SimWorld world, Workplace barn)
-    {
-        var called = new List<(int, Vector2, float)>();
-        foreach ((int id, (AtBeast? before, AtBeast? now)) in _shepherdStops)
-        {
-            if (world.FindVillager(id) is not { Alive: true } herdsman)
-            {
-                continue;
-            }
-
-            // His feet are below the point he is drawn at; the beast stands at their right.
-            var feet = new Vector2(0f, PersonPixels * PersonPainter.HeightOf(herdsman.LifeStage) * PersonPointUp / _pixelsPerTile);
-            Vector2 beside = DrawnTile(herdsman) + feet + new Vector2(ShepherdBeside, -0.04f);
-            bool same = before == now;
-            if (now is { } n && n.Barn == barn.Id)
-            {
-                called.Add((n.Head, beside, SheepComes(false, true, same, (float)_alpha)));
-            }
-
-            if (before is { } b && b.Barn == barn.Id && !same)
-            {
-                called.Add((b.Head, beside, SheepComes(true, false, false, (float)_alpha)));
-            }
-        }
-
-        return called;
-    }
 
     /// <summary>An adult's height on screen at this zoom.</summary>
     private float PersonPixels => Mathf.Max(PersonMinPixels, _pixelsPerTile * PersonTiles);

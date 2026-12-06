@@ -246,7 +246,7 @@ public partial class VillageMap
     /// shearing's order, and the head grazing each home tile. ⭐ Kept, and rebuilt only when the frontier, the head, the zones or the
     /// buildings change (CLAUDE.md: nothing derivable rebuilt per frame) — the strips' keys ask the zone map for every head.
     /// </summary>
-    private sealed record FlockAtWork(long Frontier, int Head, int Edits, int Buildings, List<int> LastShorn,
+    private sealed record FlockAtWork(long Frontier, int Head, int Edits, int Buildings, long[] Keys, List<int> LastShorn,
         Dictionary<GridPos, List<int>> ShearAt, Dictionary<GridPos, int> TendAt);
 
     private readonly Dictionary<int, FlockAtWork> _flocksAtWork = new();
@@ -287,7 +287,7 @@ public partial class VillageMap
             waiting.Sort((x, y) => keys[x].CompareTo(keys[y]));
         }
 
-        var flock = new FlockAtWork(barn.ShearFrontier, barn.HerdHead, world.Zones.Edits, world.BuildingGeneration,
+        var flock = new FlockAtWork(barn.ShearFrontier, barn.HerdHead, world.Zones.Edits, world.BuildingGeneration, keys,
             LastShornOf(keys, barn.ShearFrontier, FleecesLyingBehind), shearAt, tendAt);
         _flocksAtWork[barn.Id] = flock;
         return flock;
@@ -386,11 +386,6 @@ public partial class VillageMap
         DrawColoredPolygon(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
         DrawPolyline(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f), true);
     }
-
-    /// <summary>Where a head's fleece lies, in tiles: beside where it stood at the day's start, to the side its seed gives — so the fleece
-    /// stays put while the sheep grazes on.</summary>
-    internal static Vector2 WhereTheFleeceLies(Vector2 stoodAtDawn, uint seed) =>
-        stoodAtDawn + new Vector2((seed & 1) == 0 ? -0.2f : 0.2f, 0.06f);
 
     private static Vector2[] Ellipse(Vector2 c, float rx, float ry, int n)
     {
