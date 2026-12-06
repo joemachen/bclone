@@ -147,6 +147,12 @@ leave what is aboard and the neighbour's stock, and land at the post (wool count
 **5.3 Saved and hashed** — nothing new: the post's store, what is left aboard and the neighbour's stock are all saved and
 hashed already. No golden moves (no existing path changes).
 
+**5.5 ✅ The post fills evenly (D1078, Joe's *"Yes, all three"*, relayed).** The art lane's mock, on a copy of
+`w10-sheep-by-boat` with Willowdale's boat tied up, found the post full — 797 of its 800 meat — with eight goods sold: the
+merchant carried down the *first* good in id order above its keep, and meat's surplus never ran out. Now he carries the
+good **the post holds least of** (the first in id order among equals; `SimWorld.GoodToSell`), so the Trade tab has every
+good the village sells to offer. ⚠️ Trading goldens may move — each proved.
+
 **5.4 ✅ A correction to Q3 — Joe's call (A), D1077.** Q3's recommendation said *"Rates move only at the season's turn, so the numbers hold
 while a boat is in."* **That was wrong.** A rate is the good's worth times how short the neighbour is of it, and every trade
 changes what the neighbour holds — the docking's settle already did. So a second hand trade the same visit sees the rates the
