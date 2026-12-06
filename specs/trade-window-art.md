@@ -1,6 +1,6 @@
 # Spec: The trading post's window — its look, mocked three ways
 
-> **Status: ✍️ MOCKED ON `art` (A416, 2026-12-06) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT; THE ART LANE BUILDS NO
+> **Status: ✍️ MOCKED ON `art` (A416, 2026-12-06; T3 corrected A417) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT; THE ART LANE BUILDS NO
 > CODE HERE.** Asked by the coordinator from Joe's *"Mock the trade window"* (typed in the coordinator's session, 2026-12-06).
 > The window's code (`Main.PostWindow.cs`, `Main.cs`, the cards) and the hand trade are the **systems lane's**, its slice after
 > `trade-window.md` (Q1–Q7 as recommended, D1057); it builds the window to whichever look he picks here.
@@ -63,11 +63,14 @@ keeps every tab within the window's limits (§4 F2) with the fewest scrolls; and
 holds only the beasts. ⭐ **Say what is there: Keep · Trade · Buy in · Beasts.** Or keep Banished's: Inventory · Trade ·
 Purchase · Orders.
 
-**T3 — Prices in whole numbers?** On this boat barley costs **1.04** each and the boat's total reads **366.08** — the sim
-works out a neighbour's prices in hundredths (a good's worth × how short the neighbour is). Rounded on screen only, the rows
-would stop adding up to the total. ⭐ **(A) Whole numbers** — the systems lane rounds each price to a whole number when the
-season turns (when rates change today), so every row × count adds up to what the total says. **(B)** Show the hundredths, as
-the mocks do. ⚠️ (A) is a change to the sim's rates — the systems lane's to build, and it may move a trading golden.
+**T3 — Prices: the sim's own whole numbers, or a good's base worth?** *(Corrected, A417: the first wording called (A) a
+change to the sim's rates. It is not — the sim's prices are whole numbers already.)* The sim prices a good in **hundredths of
+its base worth**: barley's base worth is 1, Willowdale is 4 % short of it, so it asks **104** (`SimWorld.AskOf` =
+`trade_worth` × 100 × how short, ÷ 100); a sheep (worth 100) asks about **10,000**. The mocks divided by 100 to show *1.04* and a
+total of *366.08* — that was the mock, not the sim. ⭐ **(A) Show the sim's own numbers** — firewood 100, barley 104, a sheep
+10,000: whole, and every row × count adds up exactly to the total. No sim change; nothing moves. **(B) A good's base worth** —
+barley 1.04, as the mocks show it: smaller numbers, but hundredths on screen. (Rounding (B) to whole numbers would leave the
+rows not adding up to the total, so it is not offered.)
 
 **T4 — "Not for sale" is not "keep 0".** Today a good with no keep order is never sold; *keep 0* sells every one. Banished's
 *Desired* has only the number. ⭐ **A tick beside the number** (A and C draw it): unticked, never sold; ticked, the number is
@@ -91,7 +94,7 @@ optional.
   stand at 0 there. A's *Inventory* makes it plain at a glance; whether one good should be able to fill the post is a
   systems question. Also: an order to **buy up to 500 hay** that no boat brings (today's window says so only in a tooltip;
   A's *Purchase* shows it in red with a line).
-- **F4 — Nothing new for the sim** beyond what `trade-window.md` already builds (the hand trade, Q1) — except T3's (A).
+- **F4 — Nothing new for the sim** beyond what `trade-window.md` already builds (the hand trade, Q1). *(Until A417 this said "except T3's (A)" — wrongly: neither T3 answer changes the sim.)*
 
 ## 5. After his pick
 
