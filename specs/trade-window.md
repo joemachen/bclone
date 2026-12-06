@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: 🔨 SLICE 2 ON `slice/trade-window` — ✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); THE WINDOW'S DRAWING WAITS ON JOE'S PICK OF THE ART LANE'S MOCK (`specs/trade-window-art.md`). ⏸️ §5.4, A CORRECTION TO Q3, IS HIS TO CALL.** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
+> **Status: 🔨 SLICE 2 ON `slice/trade-window` — ✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); THE WINDOW'S DRAWING WAITS ON JOE'S PICK OF THE ART LANE'S MOCK (`specs/trade-window-art.md`). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -147,10 +147,15 @@ leave what is aboard and the neighbour's stock, and land at the post (wool count
 **5.3 Saved and hashed** — nothing new: the post's store, what is left aboard and the neighbour's stock are all saved and
 hashed already. No golden moves (no existing path changes).
 
-**5.4 ⏸️ For Joe — a correction to Q3.** Q3's recommendation said *"Rates move only at the season's turn, so the numbers hold
+**5.4 ✅ A correction to Q3 — Joe's call (A), D1077.** Q3's recommendation said *"Rates move only at the season's turn, so the numbers hold
 while a boat is in."* **That was wrong.** A rate is the good's worth times how short the neighbour is of it, and every trade
 changes what the neighbour holds — the docking's settle already did. So a second hand trade the same visit sees the rates the
 first one left: sell Willowdale 60 firewood and it is less short of firewood, and offers less for the next. The build reads the
 rates once a trade, before anything moves (the docking's rule). ⏸️ **His call:** *(A)* leave it so — the rates answer what he
 trades, and the tooltip says why; or *(B)* hold the visit's rates fixed from the docking to its leaving — a new saved fact on
 the boat.
+
+✅ **(A), at Joe's word** (*"Yes, all three"*, typed in the coordinator's session 2026-12-06, to *"Take the meat fix, the
+hay warning and moving prices (A) as recommended?"*; D1077): the rates move within a visit — a second hand trade sees the
+rates the first left — and the Trade tab's tooltip says why (the window's, when it is drawn). Nothing to build: it is
+what `TradeByHand` does. No new saved fact.
