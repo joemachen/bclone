@@ -84,6 +84,7 @@
 - A heredoc eats `\n` and backslashes: write edit scripts to a file, run `python -X utf8 -I`, count every anchor; Windows paths as raw strings (D538, D577, D632, A267, A277).
 - `open('w')` truncates before it rejects; Python's text mode rewrites line endings — `newline=''` (D686, D692).
 - A doc script's placeholder is a token no doc contains, filled in the new text only (A163).
+- A script that changes tracked files to try something retries its restore and confirms it with `git diff --quiet`: Windows refused one write back of `DESIGN.md` and left the test in the tree (D1075).
 
 **The art lane**
 - Shoot anything that moves in Godot's movie mode, a fixed step a frame (A130); the game autosaves into the copy you render from (A139).
