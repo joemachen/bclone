@@ -1211,7 +1211,6 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 **Systems now:** nothing claimed. The sim split merged at his word (D1088, `195ae676`), not pushed; ⏸️ his word on DESIGN §3's
 wording. W11, the caravan, is next.
 
-
 **Art now:** `art` in `.claude/worktrees/art`, level with `main` at A415; its queue is the 🎨 items in HANDOFF's ⏸️ list.
 
 ## 7. Decisions Log
