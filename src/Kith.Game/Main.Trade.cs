@@ -122,11 +122,13 @@ public partial class Main
     }
 
     /// <summary>
-    /// <c>post:</c> — the post's window (D597) posed at its fullest: two columns, <b>every good's name showing in words</b>
-    /// (Joe: <i>"the colors … dont tell me anything. they need text labels"</i> — D596's rows clipped every name to nothing,
-    /// and this line measured only widths, so it passed), the window inside the game's, its orders read back; then its
-    /// real controls against the real world: a good's dropdown sells, buys and clears it (never both at once), <i>Send the
-    /// boat on</i> with no boat docked says why, and an order for beasts with no pasture is refused with the reason.
+    /// <c>post:</c> — the post's window (D597; the ledger's four tabs since D1080) posed at its fullest: <b>every good's name
+    /// showing in words</b> on Keep and Buy in (Joe: <i>"the colors … dont tell me anything. they need text labels"</i> —
+    /// D596's rows clipped every name to nothing, and this line measured only widths, so it passed), <b>each tab</b> inside the
+    /// game's width and the 560 Joe accepted, its orders read back, the trade's words; then its real controls against the real
+    /// world: the tabs show one page each, Keep's tick sells and unsells and keeps its number (T4), a good bought cannot be
+    /// ticked, Buy in's number buys and 0 clears, <i>Trade</i> and <i>Send the boat on</i> with no boat say why, and an order
+    /// for beasts with no pasture is refused with the reason.
     /// </summary>
     private string ThePostsWindowWorks()
     {
@@ -136,68 +138,123 @@ public partial class Main
         w.Panel.Visible = true;
         try
         {
-            var orders = new OrderFacts[w.Orders.Count];
+            var orders = new OrderFacts[w.Keep.Count];
             for (int i = 0; i < orders.Length; i++)
             {
-                Goods goods = w.Orders[i].Goods;
+                Goods goods = w.Keep[i].Goods;
                 orders[i] = new OrderFacts(
                     true,
                     123_456,
+                    12_345,
                     goods == Goods.Firewood ? 400 : null,
                     goods == Goods.Stone ? 50 : null,
-                    goods == Goods.Stone ? "No boat brings stone — the order waits for carts." : string.Empty);
+                    goods == Goods.Stone,
+                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it — the order waits for carts." : string.Empty);
             }
 
             WriteThePostsWindow(w, new PostFacts(
                 new string('P', SimWorld.NameLengthLimit),
+                new StaffFacts(1, 2, "Nobody is at the post: no merchant has the job."),
                 string.Join(
                     '\n',
                     "Ashbourne, up the river — plenty of logs, stone, iron, stone tools, iron tools, leather and cattle; short of wheat, flour, bread, fish and firewood.",
                     "Millbrook, down the river — plenty of forage, fish, wheat, flour, bread and firewood; short of logs, stone, iron, leather and meat.",
                     "Thornfield, overland, no road yet — plenty of meat, leather, hay, iron tools and cattle; short of firewood, bread, wheat and stone."),
                 "The merchant carries what is above each keep down to the post; the next boat takes enough of it to pay for what you asked.",
+                "The post holds 1,234 of 2,000.",
                 "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
                 true,
+                "Ashford",
+                new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) },
+                new[] { new HandTradeRow(Goods.Firewood, 500, 100) },
                 orders,
-                Enumerable.Range(0, w.Heads.Count).Select(kind => (int?)(4 + kind)).ToArray()));
+                Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray()));
             ForceUpdateTransform();
 
             // ⭐ Every name shows, in words — its text is its good's, and it keeps the width a name needs.
-            var nameless = w.Orders
+            var nameless = w.Keep.Select(k => (k.Goods, k.Name)).Concat(w.Buy.Select(b => (b.Goods, b.Name)))
                 .Where(o => !o.Name.Visible || o.Name.Text != GoodsName(world, o.Goods) || o.Name.GetCombinedMinimumSize().X < PostNameWidth - 1f)
                 .Select(o => GoodsName(world, o.Goods))
                 .ToList();
-            (Goods _, HBoxContainer _, Label _, Label _, OptionButton fire, SpinBox fireAmount) = w.Orders[(int)Goods.Firewood];
-            (Goods _, HBoxContainer _, Label _, Label _, OptionButton stone, SpinBox _) = w.Orders[(int)Goods.Stone];
-            Vector2 wants = w.Panel.GetCombinedMinimumSize();
-            string? posed = nameless.Count > 0 ? $"{nameless.Count} goods show no name ({string.Join(", ", nameless.Take(3))})"
-                : w.Orders.Count(o => o.Row.Visible) != orders.Length ? "not every good's row shows"
-                : fire.Selected != SellAbove || (int)fireAmount.Value != 400 ? $"firewood reads {fire.Selected} at {fireAmount.Value}"
-                : stone.Selected != BuyUpTo ? $"stone reads {stone.Selected}"
-                : !w.Region.Visible || w.Region.Text.Split('\n').Length != 3 ? "the region's three lines do not show at the top (D607)"
+            KeepLine fire = w.Keep[(int)Goods.Firewood], stone = w.Keep[(int)Goods.Stone];
+            BuyLine stoneBuy = w.Buy[(int)Goods.Stone];
+            string? posed = nameless.Count > 0 ? $"{nameless.Count} names do not show ({string.Join(", ", nameless.Take(3))})"
+                : w.Keep.Count(k => k.Row.Visible) != orders.Length || w.Buy.Count(b => b.Row.Visible) != orders.Length ? "not every good's row shows"
+                : !fire.Sells.ButtonPressed || (int)fire.Keep.Value != 400 ? $"firewood's keep reads {fire.Sells.ButtonPressed} at {fire.Keep.Value}"
+                : stone.Sells.ButtonPressed || !stone.Sells.Disabled ? "stone, bought, can be ticked to sell"
+                : (int)stoneBuy.UpTo.Value != 50 || !stoneBuy.Waits.Visible || stoneBuy.Waits.TooltipText != orders[(int)Goods.Stone].Waits ? "stone's order does not say it waits for carts (D1079)"
+                : w.Region.Text.Split('\n').Length != 3 ? "the region's three lines are not on Keep (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
-                : w.Heads.Count != world.Config.Animals.Count || w.Heads.Any(h => !h.On.ButtonPressed || !h.On.IsVisibleInTree())
+                : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
+                : w.Take.Count(l => l.Row.Visible) != 2 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and the post's one"
+                : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"
+                : w.Heads.Count != world.Config.Animals.Count || w.Heads.Any(h => !h.On.ButtonPressed || h.Kept.Text != "7 head kept")
                     ? "an order for beasts is not shown, one a kind (D1046)"
-                : wants.X > Size.X - (2f * Edge) ? $"the window wants {wants.X:F0} of a {Size.X:F0} game"
-                : wants.Y > PostWindowTallest ? $"the window is {wants.Y:F0} tall, past {PostWindowTallest:F0} — too long again ({string.Join(", ", w.Panel.GetChild(0).GetChildren().OfType<Control>().Select(k => $"{k.GetClass()} {k.GetCombinedMinimumSize().Y:F0}"))})"
                 : null;
             if (posed is not null)
             {
                 return $"[widths] post: ❌ {posed}";
             }
 
-            // ⭐ The real controls against the real world.
-            fireAmount.SetValueNoSignal(300);
-            fire.Select(SellAbove);
-            fire.EmitSignal(OptionButton.SignalName.ItemSelected, (long)SellAbove);
-            bool sold = world.TradeKeep.For(Goods.Firewood) == 300 && world.TradeBuy.For(Goods.Firewood) is null;
-            fire.Select(BuyUpTo);
-            fire.EmitSignal(OptionButton.SignalName.ItemSelected, (long)BuyUpTo);
-            bool bought = world.TradeKeep.For(Goods.Firewood) is null && world.TradeBuy.For(Goods.Firewood) == 300;
-            fire.Select(NoOrder);
-            fire.EmitSignal(OptionButton.SignalName.ItemSelected, (long)NoOrder);
-            bool cleared = world.TradeKeep.For(Goods.Firewood) is null && world.TradeBuy.For(Goods.Firewood) is null;
+            // ⭐ The trade's words: short of the take, red and unlit; covering it, lit, and the neighbour named.
+            TradeLine iron = w.Take.First(l => l.Goods == Goods.Iron), wood = w.Give.First(l => l.Goods == Goods.Firewood);
+            iron.Pick.Value = 2;
+            wood.Pick.Value = 5;
+            bool shortLit = !w.TradeNow.Disabled;
+            string shortSaid = w.TradeSays.Text;
+            wood.Pick.Value = 6;
+            string coverSaid = w.TradeSays.Text;
+            string? traded = shortLit ? "Trade is lit when the give falls short"
+                : !shortSaid.Contains("would not", System.StringComparison.Ordinal) ? $"short, the trade says \"{shortSaid}\""
+                : w.TradeNow.Disabled ? "Trade is unlit when the give covers the take"
+                : coverSaid != "6 firewood for 2 iron: worth 600 for 600. Ashford would take it." ? $"covering, the trade says \"{coverSaid}\""
+                : null;
+            iron.Pick.Value = 0;
+            wood.Pick.Value = 0;
+            if (traded is not null)
+            {
+                return $"[widths] post: ❌ {traded}";
+            }
 
+            // ⭐ Each tab inside the game, and no taller than 560 (D597).
+            var sizes = new List<string>();
+            for (int t = 0; t < w.Tabs.Count; t++)
+            {
+                w.Tabs[t].EmitSignal(BaseButton.SignalName.Pressed);
+                ForceUpdateTransform();
+                Vector2 wants = w.Panel.GetCombinedMinimumSize();
+                string? tab = w.Pages.Where((p, i) => p.Visible != (i == t)).Any() ? "does not show its page alone"
+                    : wants.X > Size.X - (2f * Edge) ? $"wants {wants.X:F0} of a {Size.X:F0} game"
+                    : wants.Y > PostWindowTallest ? $"is {wants.Y:F0} tall, past {PostWindowTallest:F0} ({string.Join(", ", w.Pages[t].GetChildren().OfType<Control>().Select(k => $"{k.GetClass()} {k.GetCombinedMinimumSize().Y:F0}"))})"
+                    : null;
+                if (tab is not null)
+                {
+                    return $"[widths] post: ❌ the {w.Tabs[t].Text} tab {tab}";
+                }
+
+                sizes.Add($"{w.Tabs[t].Text} {wants.X:F0} × {wants.Y:F0}");
+            }
+
+            w.Tabs[KeepTab].EmitSignal(BaseButton.SignalName.Pressed);
+
+            // ⭐ The real controls against the real world.
+            KeepLine liveFire = w.Keep[(int)Goods.Firewood];
+            liveFire.Keep.SetValueNoSignal(300);
+            liveFire.Sells.EmitSignal(BaseButton.SignalName.Toggled, true);
+            bool sold = world.TradeKeep.For(Goods.Firewood) == 300;
+            liveFire.Sells.EmitSignal(BaseButton.SignalName.Toggled, false);
+            bool unsold = world.TradeKeep.For(Goods.Firewood) is null && (int)liveFire.Keep.Value == 300;
+            BuyLine liveBuy = w.Buy[(int)Goods.Firewood];
+            liveBuy.UpTo.Value = 200;
+            bool bought = world.TradeBuy.For(Goods.Firewood) == 200;
+            liveFire.Sells.EmitSignal(BaseButton.SignalName.Toggled, true);
+            string bothSaid = w.Verdict.Text;
+            bool both = world.TradeKeep.For(Goods.Firewood) is not null;
+            liveBuy.UpTo.Value = 0;
+            bool cleared = world.TradeBuy.For(Goods.Firewood) is null && world.TradeKeep.For(Goods.Firewood) is null;
+
+            w.TradeNow.EmitSignal(BaseButton.SignalName.Pressed);
+            string tradeSaid = w.Verdict.Text;
             w.SendOn.EmitSignal(BaseButton.SignalName.Pressed);
             string sendSaid = w.Verdict.Text;
             bool hadNoPasture = world.SetTradeBuyHead(1).Allowed is false;
@@ -209,7 +266,7 @@ public partial class Main
                 world.SetTradeBuyHead(null);
             }
 
-            // ⭐ The sheep's row (D1046) acts on the sheep's order, and with no barn picked for sheep says to pick one.
+            // ⭐ The sheep's tile (D1046) acts on the sheep's order, and with no barn picked for sheep says to pick one.
             bool hadNoFold = world.SetTradeBuyHead(1, 1).Allowed is false;
             world.SetTradeBuyHead(null, 1);
             w.Heads[1].On.EmitSignal(BaseButton.SignalName.Toggled, true);
@@ -217,20 +274,24 @@ public partial class Main
             bool sheepOrdered = world.TradeBuyHeadOf(1) is not null;
             world.SetTradeBuyHead(null, 1);
 
-            string? driven = !sold ? "choosing sell above did not set the keep"
-                : !bought ? "choosing buy up to did not swap the keep for a buy"
-                : !cleared ? "choosing — left an order"
-                : world.BoatIsDocked || sendSaid != "No boat is tied up at the post." ? $"Send the boat on with no boat said \"{sendSaid}\""
+            string? driven = !sold ? "ticking firewood did not set its keep"
+                : !unsold ? "unticking firewood did not clear its keep, or lost its number (T4)"
+                : !bought ? "Buy in's number did not set the buy"
+                : both || !bothSaid.Contains("bought or sold", System.StringComparison.Ordinal) ? $"a good bought was ticked to sell: \"{bothSaid}\""
+                : !cleared ? "Buy in's 0 left an order"
+                : world.BoatIsDocked || tradeSaid != "No boat is tied up at the post." ? $"Trade with no boat said \"{tradeSaid}\""
+                : sendSaid != "No boat is tied up at the post." ? $"Send the boat on with no boat said \"{sendSaid}\""
                 : hadNoPasture && !headSaid.Contains("pasture", System.StringComparison.Ordinal) ? $"beasts with no pasture said \"{headSaid}\""
                 : hadNoFold && (sheepOrdered || !sheepSaid.Contains("barn's card", System.StringComparison.Ordinal)) ? $"sheep with no sheep barn said \"{sheepSaid}\""
-                : !hadNoFold && !sheepOrdered ? "the sheep's row did not set the sheep's order"
+                : !hadNoFold && !sheepOrdered ? "the sheep's tile did not set the sheep's order"
                 : null;
             return driven is null
-                ? $"[widths] post: ✅ the window in two columns, {orders.Length} goods each named in words, {wants.X:F0} × {wants.Y:F0} inside the game's {Size.X:F0} × {Size.Y:F0}; its orders read back; a good's dropdown sells, buys and clears it, never both; Send the boat on with no boat says why; beasts with no pasture are refused with the reason; a buy row a kind, the sheep's refused with no sheep barn and the barn's card named"
+                ? $"[widths] post: ✅ the ledger's four tabs, each its page alone and inside the game ({string.Join(", ", sizes)}; game {Size.X:F0} × {Size.Y:F0}, tallest {PostWindowTallest:F0}); {orders.Length} goods named in words on Keep and Buy in; its orders read back; the trade's words short and covering, Trade lit only when the give covers; Keep's tick sells, unsells and keeps its number; a good bought cannot be ticked; Buy in's 0 clears; Trade and Send the boat on with no boat say why; beasts with no pasture are refused with the reason; the sheep's refused with no sheep barn and the barn's card named"
                 : $"[widths] post: ❌ {driven}";
         }
         finally
         {
+            w.Tabs[KeepTab].EmitSignal(BaseButton.SignalName.Pressed);
             w.Panel.Visible = wasOpen;
         }
     }

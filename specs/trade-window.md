@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: 🔨 SLICE 2 ON `slice/trade-window` — ✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); THE WINDOW'S DRAWING WAITS ON JOE'S PICK OF THE ART LANE'S MOCK (`specs/trade-window-art.md`). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
+> **Status: 🔨 SLICE 2 ON `slice/trade-window` — ✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -171,3 +171,47 @@ the boat.
 hay warning and moving prices (A) as recommended?"*; D1077): the rates move within a visit — a second hand trade sees the
 rates the first left — and the Trade tab's tooltip says why (the window's, when it is drawn). Nothing to build: it is
 what `TradeByHand` does. No new saved fact.
+
+## 6. ✅ Slice 2, the window — A, the ledger (Joe's pick; specced and built D1080, on `slice/trade-window`)
+
+**His words**, typed in the art session 2026-12-06 17:06, relayed by the coordinator: *"Go with version A Rename tabs Keep ·
+Trade · Buy in · Beasts, whole-number prices - but it looks like this was not a real issue A tick beside the keep number
+include beast pictures"* — T1–T5 of `specs/trade-window-art.md` (on `art`, A416–A418), mock A at
+`D:\Projects\brushes\trade-window\out5\a0.png`–`a3.png`. Built in `Main.PostWindow.cs`; the probe's `post:` line poses and
+drives it (`Main.Trade.cs`).
+
+**6.1 The frame (every tab).** The head: a grip, the post's name, its merchants' **− N of M +** (the card's own, Q7 —
+`SetStaffing`, as `ChangeStaffingOf`), the card's word on it — **works** or **stands idle**, its reason in the tooltip
+(`IdleNote`; the mock's *Work* is the card's status: the sim has no switch that closes a workplace, and none is added here),
+⌖ to centre the map on the post, *The region*, *Card*, ✕. Four tabs, a word each: **Keep · Trade · Buy in · Beasts** (T2);
+the window opens on Keep. Under the tabs, on every one, the last order's refusal or warning. **860 wide** (1070 with D664's
+three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past eight rows (D662).
+
+**6.2 Keep** (Q4 A, T4). Two columns of every known good: the good, **a tick**, its **Sell above** number, *Village*, *At
+post*. Under them the post's store, *"The post holds N of M."*, then today's region lines and the post's sentence (they
+moved here from the window's head; *The region* stays a button in it). ⭐ **T4 — the tick is today's keep order:** unticked,
+the good has no keep order and is never sold (`SetTradeKeep(goods, null)`); ticked, the number is what the village keeps
+and the rest is sold (`SetTradeKeep(goods, N)`) — **0 still sells all**. No new sim state: the number shown while the tick
+is off is the window's own memory for the session (the last one set, else 0), so ticking it again sells above what it
+said. A good the post is set to buy cannot be ticked — its tick is disabled and its row faint (bought or sold, not both;
+the sim refuses it too, in today's words).
+
+**6.3 Trade** (§5). The boat's line (`SayWhenTheBoatIsDue`, and what it carries) and **Send the boat on**. Two tables side by
+side — the boat's *Aboard · Good · Worth · Take* and the post's *At post · Good · Worth · Give* (`WhatTheBoatTrades`) — each
+a total under it; **Worth in the sim's own whole numbers** (T3 A). Under them, the trade in words — *"6 firewood for 2 iron:
+worth 600 for 600. Ashford would take it."*, green; short of the take, *"… would not — give N more worth."*, in the
+stopped colour — and **Trade**, lit only when the give covers the take (`TradeByHand` decides; the words say beforehand what
+it will). The picks clear when a trade goes through. The tab's tooltip says the rates move within a visit (§5.4 A). With
+no boat tied up the tables are empty and the words say there is nothing aboard. ⚠️ **The mock's Trade tab lists a sheep
+aboard; §5.1 keeps beasts on the Beasts tab** (one way to buy a beast — an order set while the boat is tied up buys at
+once, D1051). Drawn per §5.1; flagged to Joe.
+
+**6.4 Buy in** (Q5 A). Three columns of every known good, a number a good — **0 is never** (it clears the order) — and
+*Held*. A good no boat brings is faint; when its order is set, a **⚠** on its row carries **`NoBoatBrings`'s words** as its
+tooltip, and the words stand in full at the tab's foot (D1079, Joe's *"(a), keep today's wording for now"* — a sentence of
+~110 characters does not fit a row in three columns). A good the village sells (*Keep* ticked) is faint and its number
+locked: bought or sold, not both.
+
+**6.5 Beasts** (Q6 A, T5). A tile a kind: its picture — **the art lane's cow and sheep** (`textures/ui/icons/beasts/`, on
+`art`), and until that merges the barn's — its name, *buy up to N* (the tick and the number, `SetTradeBuyHead`), *"N head
+kept"* (`SimWorld.HeadKept`, made public for it — read-only) and how often a boat carries them (`BoatChancePercent`).
