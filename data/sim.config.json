@@ -1315,12 +1315,21 @@
   "hay_feed_ahead_days": 5,
   "hay_feed_ticks": 3,
   "cull_ticks": 8,
-  // W10 (warm-clothing.md §5.3): a head shorn in a tick — out where each sheep grazes since D1059, the walk
-  // between them the cost (a full flock of 32, two hands, by the summer's 20th day on his Ashbourne).
+  // W10 (warm-clothing.md §5.3): a head shorn in a tick — out where each sheep grazes from D1059, at the fold
+  // by the barn since D1064 (a full flock of 30, two hands, by the summer's 10th day on his Ashbourne; 20 in strips).
   "shear_ticks": 1,
   // D1060 (warm-clothing.md §12.4, call 14): a day a herdsman stands tending a beast when the herd's work is
   // done, spring to autumn — the look only, as the farmer's tend_ticks. 0 switches it off.
   "herd_tend_ticks": 4,
+  // D1065 (Joe: "stay out with the flock"; "Yes, switch it on"): with the herd's work done, spring to autumn,
+  // the herdsman goes beast to beast — and back to the flock after a haul — rather than home; the household's
+  // ordinary errands kept off him while he is out. false: he tends only as a rest at home ends (D1060).
+  "herd_stays_out": true,
+  // D1066 (Joe: "Build both"): from this many days before summer until his flock is shorn, a herdsman of a fleeced
+  // flock takes no household errand — on his Ashbourne a fetch across the valley in spring's last days held the
+  // shearing to summer's day 22. About one such round trip. The others in the house fetch; hunger still reaches him.
+  // 0 switches it off.
+  "shear_errand_hold_days": 10,
   "trading_post_logs": 30,
   "trading_post_stone": 24,
   "trading_post_work_ticks": 40,

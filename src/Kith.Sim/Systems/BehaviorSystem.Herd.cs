@@ -16,7 +16,7 @@ namespace Kith.Sim.Systems;
 /// <para>
 /// Each state is one errand, walked and then worked, as the farmer's <c>Reaping</c> is: <c>CuttingHay</c> at a pasture
 /// tile, <c>FetchingHay</c> at the barn, <c>FeedingTheHerd</c> out on the pasture — outdoors, where D53's cold counts —
-/// and <c>Culling</c> at the barn — and since W10 <c>Shearing</c>, a head at a time, in summer: out where each sheep grazes since D1059.
+/// and <c>Culling</c> at the barn — and since W10 <c>Shearing</c>, a head at a time, in summer: at the fold since D1064.
 /// </para>
 /// </remarks>
 public sealed partial class BehaviorSystem
@@ -33,14 +33,14 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
-        // ⭐ Summer's first work at a sheep barn (W10, §5.3): the shearing, before the hay — as the cull comes first. ⭐ AND WHERE THE
-        // SHEEP GRAZES (D1059, Joe: *"i havent seen any workers in the sheep field"*): out to the next head's own tile, the one the
-        // view draws shorn next, so he is seen among the flock and the fleeces come off one sheep at a time.
-        if (world.HeadToShear(barn, villager) is int head)
+        // ⭐ Summer's first work at a sheep barn (W10, §5.3): the shearing, before the hay — as the cull comes first. Out on the
+        // pasture (D1059, Joe: *"i havent seen any workers in the sheep field"*), ⭐ AT THE FOLD since D1064 (Joe: *"Yes, the fold"*):
+        // he stands at its gate and the next head in the order comes to him — no walk between sheep, one place for him and it.
+        if (world.HeadToShear(barn, villager) is not null)
         {
             villager.WorkNote = string.Empty;
             villager.State = VillagerState.Shearing;
-            GoToShear(world, villager, barn, head);
+            GoToShear(world, villager, barn);
             return true;
         }
 
@@ -96,16 +96,72 @@ public sealed partial class BehaviorSystem
     /// <returns>Whether he set out.</returns>
     private static bool TryTendTheHerdAfterARest(SimWorld world, Villager villager)
     {
-        if (world.Config.HerdTendTicks <= 0 || world.Clock.IsWinter || villager.State != VillagerState.Resting || !villager.CanWork
+        return villager.State == VillagerState.Resting && TrySetOutToTend(world, villager);
+    }
+
+    /// <summary>
+    /// ⭐ STAYING OUT WITH THE FLOCK (D1065, Joe: <i>"stay out with the flock"</i>; <c>herd_stays_out</c>): with nothing owed his herd,
+    /// spring to autumn, a herdsman goes on to another beast where it grazes instead of walking home — so he is seen among his herd
+    /// whenever its work is done, not only as a rare rest at home ends (D1060 measured none in a year on the save Joe played).
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>His household's ordinary errands are kept off him while he is out</b> (<see cref="IsOutWithTheFlock"/>): D1060's first
+    /// build, deciding again every few ticks, took his household's fetches and sheared 19 of 32. Eating, the cold and a house about to
+    /// run dry still reach him wherever he stands — they are asked before any of this (<c>ActOne</c>).
+    /// </remarks>
+    /// <returns>Whether he went on to a beast.</returns>
+    private static bool TryStayOutWithTheFlock(SimWorld world, Villager villager) =>
+        world.Config.HerdStaysOut && TrySetOutToTend(world, villager);
+
+    /// <summary>Whether a herdsman has just stood a day with a beast, with <c>herd_stays_out</c> on — so the errands are not his.</summary>
+    private static bool IsOutWithTheFlock(SimWorld world, Villager villager) =>
+        world.Config.HerdStaysOut && villager.State == VillagerState.TendingTheHerd;
+
+    /// <summary>
+    /// ⭐ KEPT FOR THE SHEARING (D1066, Joe: <i>"Build both"</i>; <c>shear_errand_hold_days</c>): a herdsman of a fleeced flock takes
+    /// no household errand from that many days before summer until the flock is shorn. On his Ashbourne's second summer both hands
+    /// set off in spring's last days for a store across the valley — two trips back to back for one — and the shearing waited for
+    /// them until summer's day 22: 21 of 33 shorn.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Only a new errand is refused</b>: one under way (<c>FetchingFromStore</c> re-plans in <c>ActOne</c>) goes on, and an
+    /// armful bound home goes home. The household's others fetch instead (<c>PlanFetch</c>'s spare hand first), and the hunger
+    /// emergency (<c>TryEmergencyRestock</c>) is asked before any of this, so a herdsman living alone still eats.
+    /// </remarks>
+    private static bool KeptForTheShearing(SimWorld world, Villager villager)
+    {
+        int days = world.Config.ShearErrandHoldDays;
+        if (days <= 0 || WorkplaceOf(world, villager) is not { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn
+            || world.AnimalOf(barn) is not { FleecePerHead: > 0 })
+        {
+            return false;
+        }
+
+        SimClock clock = world.Clock;
+        return world.ShearIsOwed(barn)
+            || (clock.Season == Season.Spring && clock.DayOfSeason > world.Config.DaysPerSeason - days);
+    }
+
+    /// <summary>Out to a beast of his herd where it grazes, to stand a day with it — spring to autumn, empty-handed, a herd to tend.</summary>
+    private static bool TrySetOutToTend(SimWorld world, Villager villager)
+    {
+        if (world.Config.HerdTendTicks <= 0 || world.Clock.IsWinter || !villager.CanWork
             || villager.IsCarrying || WorkplaceOf(world, villager) is not { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn)
         {
             return false;
         }
 
         // A beast of the herd by the hand and the tick, scattered — the same every run, another each time. (A plain sum of the two
-        // fell in step with his walk-and-rest and sent him to one beast all summer.)
-        int head = (int)(SimWorld.HerdScatter(villager.Id, unchecked((int)world.Tick)) % (uint)barn.HerdHead);
-        if (world.WhereToTend(barn, head) is not GridPos beast)
+        // fell in step with his walk-and-rest and sent him to one beast all summer.) ⭐ One standing where he cannot work (a few of
+        // a flock do), the next in the flock's numbering (D1066): he gave up and walked home, a sixth of the time on the tests' barn.
+        int first = (int)(SimWorld.HerdScatter(villager.Id, unchecked((int)world.Tick)) % (uint)barn.HerdHead);
+        GridPos? found = null;
+        for (int k = 0; k < barn.HerdHead && found is null; k++)
+        {
+            found = world.WhereToTend(barn, (first + k) % barn.HerdHead);
+        }
+
+        if (found is not GridPos beast)
         {
             return false;
         }
@@ -119,12 +175,12 @@ public sealed partial class BehaviorSystem
     }
 
     /// <summary>
-    /// To the sheep to shear, where it grazes — or the barn, where its tile cannot be worked (D1059). The spot is the errand, so a
-    /// broken-off walk goes back to it.
+    /// To the fold to shear the next head (D1064) — or the barn, with no workable pasture. The spot is the errand, so a broken-off
+    /// walk goes back to it; already there, he arrives at once and the next sheep is under his hands.
     /// </summary>
-    private static void GoToShear(SimWorld world, Villager villager, Workplace barn, int head)
+    private static void GoToShear(SimWorld world, Villager villager, Workplace barn)
     {
-        GridPos spot = world.WhereToShear(barn, head) ?? barn.Tile;
+        GridPos spot = world.ShearingFold(barn) ?? barn.Tile;
         villager.ErrandX = spot.X;
         villager.ErrandY = spot.Y;
         Travel(world, villager, spot, VillagerState.Shearing);

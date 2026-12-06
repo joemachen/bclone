@@ -82,98 +82,102 @@ public sealed class ShearingTests
         Assert.Equal(scatter, SimWorld.HerdScatter(barnId, head));
 
     /// <summary>
-    /// ⭐ THE HERDSMAN SHEARS EACH SHEEP WHERE IT GRAZES (D1059, Joe: *"i havent seen any workers in the sheep field … the sheep in the
-    /// field magically become shorn"*; `warm-clothing.md §12.4` call 13): every shearing is done standing on the home tile of the head
-    /// the count names next — the one the view draws shorn next — and the flock is shorn across the pasture, not at the barn.
+    /// ⭐ THE HERDSMAN SHEARS THE FLOCK AT THE FOLD (D1064, `warm-clothing.md §13`, Joe: *"Yes, the fold"*; his calls F1 A, F2 A): every
+    /// tick of shearing, by either hand, is done standing at <see cref="SimWorld.ShearingFold"/> — one place for every head, so he never
+    /// walks between sheep and the view never has two answers to where the sheep is. From D1059 to D1064 he walked to a strip's middle
+    /// row by each sheep's own tile, and the view drew the sheep up to two tiles from him (A409's dash, A410's magnet).
     /// </summary>
     [Fact]
-    public void TheHerdsmanShearsEachSheepWhereItGrazes()
+    public void TheHerdsmanShearsTheFlockAtTheFold()
     {
         (SimLoop loop, Workplace barn, _) = AFlock(10, herdsman: true);
         SimWorld world = loop.World;
         StepToTheStartOf(loop, Season.Spring);
         barn.HerdHead = 10;
         StepToTheStartOf(loop, Season.Summer);
+        GridPos fold = Assert.IsType<GridPos>(world.ShearingFold(barn));
 
-        var tiles = new HashSet<GridPos>();
-        var last = new Dictionary<int, GridPos>();
-        int shearings = 0, steps = 0;
-        int both = 0;
+        int shearings = 0;
+        var hands = new HashSet<int>();
         for (int t = 0; t < world.Config.TicksPerSeason && world.ShearIsOwed(barn); t++)
         {
             loop.StepOnce();
-
-            // Two hands take two sheep, never one (HeadToShear): bound for one spot only where two sheep are shorn from it.
-            var bound = barn.WorkerIds.Select(id => world.FindVillager(id)!).Where(v => v.State == VillagerState.Shearing)
-                .Select(v => new GridPos(v.ErrandX, v.ErrandY)).ToList();
-            both += bound.Count > 1 ? 1 : 0;
-            foreach (GridPos spot in bound.GroupBy(g => g).Where(g => g.Count() > 1).Select(g => g.Key))
+            var bound = barn.WorkerIds.Select(id => world.FindVillager(id)!).Where(v => v.State == VillagerState.Shearing).ToList();
+            foreach (Villager v in bound)
             {
-                Assert.True(spot == barn.Tile || Enumerable.Range(0, barn.HerdHead).Count(head => world.WhereToShear(barn, head) == spot) > 1,
-                    $"two hands bound for one sheep at {spot} on tick {t}");
-            }
-
-            foreach (Villager v in world.Villagers)
-            {
-                if (v.Alive && v.State == VillagerState.Shearing && v.ActionTicksRemaining > 0 && barn.WorkerIds.Contains(v.Id))
+                Assert.Equal(fold, new GridPos(v.ErrandX, v.ErrandY));
+                if (v.ActionTicksRemaining > 0)
                 {
-                    // At a sheep — on its tile or a step from it, where it grazes; where its tile cannot be worked (built over, out of
-                    // reach), at the barn, as before.
-                    bool atASheep = false;
-                    for (int head = 0; head < barn.HerdHead; head++)
-                    {
-                        if (world.WhereToShear(barn, head) == v.Tile && world.HerdHomeTile(barn, head) is GridPos grazes)
-                        {
-                            atASheep = true;
-                            Assert.True(Math.Max(Math.Abs(grazes.X - v.Tile.X), Math.Abs(grazes.Y - v.Tile.Y)) <= 1,
-                                $"shearing head {head} at {v.Tile}, more than a step from {grazes}");
-                        }
-                    }
-
-                    Assert.True(atASheep || v.Tile == barn.Tile, $"shearing at {v.Tile}, at no sheep's tile");
-                    if (atASheep)
-                    {
-                        tiles.Add(v.Tile);
-                        shearings++;
-                        if (last.TryGetValue(v.Id, out GridPos was))
-                        {
-                            steps += Math.Max(Math.Abs(was.X - v.Tile.X), Math.Abs(was.Y - v.Tile.Y));
-                        }
-
-                        last[v.Id] = v.Tile;
-                    }
+                    Assert.True(v.Tile == fold, $"shearing at {v.Tile} on tick {t}, not at the fold {fold}");
+                    shearings++;
+                    hands.Add(v.Id);
                 }
             }
         }
 
         Assert.False(world.ShearIsOwed(barn), $"{barn.ShornThisYear} of {barn.HerdHead} shorn by the summer's end");
-        Assert.True(shearings >= 6, $"only {shearings} shearing ticks were seen out at a sheep");
-        Assert.True(tiles.Count >= 4, $"the flock was shorn on only {tiles.Count} tiles");
-        Assert.True(steps <= 3 * barn.ShornThisYear, $"{steps} steps for {barn.ShornThisYear} sheep");
-        Assert.True(both > 0, "the two hands never sheared together");
+        Assert.True(shearings >= barn.ShornThisYear,
+            $"only {shearings} shearing ticks for {barn.ShornThisYear} sheep, by {hands.Count} hands of {barn.WorkerIds.Count}");
     }
 
     /// <summary>
-    /// ⭐ THE SHEARING GOES ACROSS THE PASTURE IN STRIPS (D1059): over a full flock, the herdsman's way from each sheep to the next in
-    /// the shearing's order is about a step — standing on a strip's middle row, the sheep beside him need none. In the flock's own
-    /// numbering the next was anywhere on the pasture: on his Ashbourne (32 head, two hands) 23 were shorn by the summer's end.
+    /// ⭐ The fold is the barn's own pasture tile nearest the barn (D1064, §13.2) — the hay's winter spot, the one answer the view draws
+    /// the hurdles at; and it is not a stale answer: take that tile out of the pasture and the fold is the next nearest.
     /// </summary>
     [Fact]
-    public void TheShearingGoesAcrossThePastureInStrips()
+    public void TheFoldIsThePastureTileNearestTheBarn()
     {
-        (SimLoop loop, Workplace barn, _) = AFlock(0, herdsman: false);
+        (SimLoop loop, Workplace barn, _) = AFlock(10, herdsman: false);
         SimWorld world = loop.World;
-        barn.HerdHead = world.PastureFor(barn);
-        var spots = Enumerable.Range(0, barn.HerdHead).OrderBy(head => world.ShearKey(barn, head))
-            .Select(head => world.WhereToShear(barn, head)).OfType<GridPos>().ToList();
-        int steps = 0;
-        for (int i = 1; i < spots.Count; i++)
+        GridPos fold = Assert.IsType<GridPos>(world.ShearingFold(barn));
+        Assert.Equal(world.WhereTheHayGoesOut(barn), fold);
+        int Nearest() => world.Zones.WorkGroundOf(barn.Id).Select(i => world.Zones.PositionOf(i)).Where(at => !world.StandsOn(at))
+            .Min(at => barn.Tile.ManhattanDistanceTo(at));
+        Assert.Equal(Nearest(), barn.Tile.ManhattanDistanceTo(fold));
+
+        Assert.True(world.EraseWorkGround(barn, fold));
+        GridPos moved = Assert.IsType<GridPos>(world.ShearingFold(barn));
+        Assert.NotEqual(fold, moved);
+        Assert.Equal(world.WhereTheHayGoesOut(barn), moved);
+        Assert.Equal(Nearest(), barn.Tile.ManhattanDistanceTo(moved));
+    }
+
+    /// <summary>
+    /// ⛔ The fold is worked out once per change, not per ask (CLAUDE.md): the view asks it every frame of a summer. A hundred asks
+    /// work it out once; the paint, the buildings, the walls or the ground moving works it out again — once.
+    /// </summary>
+    [Fact]
+    public void TheFoldIsWorkedOutOncePerChangeNotPerAsk()
+    {
+        (SimLoop loop, Workplace barn, _) = AFlock(10, herdsman: false);
+        SimWorld world = loop.World;
+        int before = world.FoldsWorkedOut;
+        for (int i = 0; i < 100; i++)
         {
-            steps += Math.Max(Math.Abs(spots[i].X - spots[i - 1].X), Math.Abs(spots[i].Y - spots[i - 1].Y));
+            world.ShearingFold(barn);
         }
 
-        Assert.True(spots.Count >= barn.HerdHead / 2, $"only {spots.Count} of {barn.HerdHead} head can be shorn where they graze");
-        Assert.True(steps <= spots.Count, $"{steps} steps for {spots.Count} sheep — the shearing wanders the pasture");
+        Assert.Equal(before + 1, world.FoldsWorkedOut);
+        world.StandingChanged();
+        world.ShearingFold(barn);
+        world.ShearingFold(barn);
+        Assert.Equal(before + 2, world.FoldsWorkedOut);
+        Assert.True(world.EraseWorkGround(barn, world.Zones.PositionOf(world.Zones.WorkGroundOf(barn.Id)[^1])));
+        world.ShearingFold(barn);
+        world.ShearingFold(barn);
+        Assert.Equal(before + 3, world.FoldsWorkedOut);
+
+        // The ground and the walls, far from the pasture: the answer is the same, but it is worked out again — once.
+        GridPos away = Enumerable.Range(1, 40).Select(d => new GridPos(barn.Tile.X + d, barn.Tile.Y + 25))
+            .First(at => world.Map.Contains(at) && world.Map.TerrainAt(at) == Terrain.Grass && world.Zones.WorkGroundOwner(at) == 0);
+        Assert.True(world.SetTerrain(away, Terrain.Forest));
+        world.ShearingFold(barn);
+        world.ShearingFold(barn);
+        Assert.Equal(before + 4, world.FoldsWorkedOut);
+        world.Zones.Wall(away, new GridPos(away.X + 1, away.Y), up: true);
+        world.ShearingFold(barn);
+        world.ShearingFold(barn);
+        Assert.Equal(before + 5, world.FoldsWorkedOut);
     }
 
     /// <summary>
@@ -263,7 +267,8 @@ public sealed class ShearingTests
     /// <summary>
     /// ⭐ A herdsman shears the whole flock in the summer's first half, before the hay — every fleece reaches a store or the
     /// ground, none conjured: the wool ever held equals the head. (By day 10 at the barn; by day 12 out where each sheep grazes,
-    /// D1059 — the walks between them, measured, and the bound is the summer's half.)
+    /// D1059 — the walks between them, measured, and the bound is the summer's half. At the fold since D1064: no walk between heads,
+    /// and on his saves the shearing ends 3–11 days sooner than in strips — the bound stays the half, as a floor, not a measure.)
     /// </summary>
     [Fact]
     public void AHerdsmanShearsTheFlockEarlyInSummer()

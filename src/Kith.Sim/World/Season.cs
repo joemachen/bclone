@@ -483,7 +483,7 @@ public enum VillagerState
 
     /// <summary>
     /// ⭐ A herdsman shearing the flock, a head at a time, in summer (W10, `warm-clothing.md §5.3`) — out where each sheep grazes
-    /// since D1059. Appended.
+    /// from D1059, at the fold since D1064 (`SimWorld.ShearingFold`). Appended.
     /// </summary>
     Shearing,
 

@@ -229,7 +229,7 @@ public partial class VillageMap
 
     // ⏸️ `UnderTheShears` and `DrawAFleeceOnTheGrass` (A404) went at the merge of D1062, unused while the shearing a sheep at a
     // time is paused (see `DrawTheHerds`): they took heads in the flock's numbering. Bring them back from
-    // `git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`, keyed on `SimWorld.IsShorn` and the shearer's `WhereToShear`.
+    // `git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`, keyed on `SimWorld.IsShorn` and the fold, `SimWorld.ShearingFold` (D1064; `WhereToShear` is gone).
 
     /// <summary>Where a head's fleece lies, in tiles: beside where it stood at the day's start, to the side its seed gives — so the fleece
     /// stays put while the sheep grazes on.</summary>

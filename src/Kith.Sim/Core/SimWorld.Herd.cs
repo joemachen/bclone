@@ -263,7 +263,7 @@ public sealed partial class SimWorld
         return owned.Count == 0 ? null : Zones.PositionOf(owned[(int)(HerdScatter(barn.Id, head) % (uint)owned.Count)]);
     }
 
-    /// <summary>The shearing's strips are this many map rows deep; the herdsman stands on the middle one (D1059).</summary>
+    /// <summary>The shearing's strips are this many map rows deep (D1059) — the order the flock is shorn in, at the fold since D1064.</summary>
     private const int ShearStrip = 3;
 
     /// <summary>
@@ -272,6 +272,11 @@ public sealed partial class SimWorld
     /// last. Shorn in the flock's own numbering, the next was anywhere on the pasture: on his Ashbourne (32 head, two hands) only 23
     /// were shorn by the summer's end, every hand's summer spent walking (32 by day 20 in strips). With no pasture, by number alone.
     /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Kept at the fold (D1064)</b>: every head is shorn at <see cref="ShearingFold"/> now, so the order no longer saves a step —
+    /// it is which sheep leaves the fold next, and the shorn go back to the grass strip by strip. Kept rather than renumbered because
+    /// <see cref="Workplace.ShearFrontier"/> is saved in these keys: a save made mid-summer goes on shearing the same sheep.
+    /// </remarks>
     public long ShearKey(Workplace barn, int head)
     {
         ArgumentNullException.ThrowIfNull(barn);
@@ -359,25 +364,63 @@ public sealed partial class SimWorld
         return NthUnshorn(barn, others);
     }
 
+    /// <summary>The folds asked since the counters last moved, by barn. Derived, never hashed, never saved (D335).</summary>
+    private Dictionary<int, GridPos?>? _folds;
+
+    private int _foldsZones = -1;
+    private int _foldsStanding = -1;
+    private int _foldsWalls = -1;
+    private int _foldsTerrain = -1;
+
     /// <summary>
-    /// ⭐ Where a head is shorn (D1059, call 13): <b>where it grazes</b> — its home tile, the one the view draws it round, or a step from
-    /// it: on its strip's middle row, where the herdsman shears the sheep above and below without moving, when that tile is the barn's
-    /// workable pasture too. Null when the head's own tile cannot be worked (built over, or out of reach): then at the barn, as before.
+    /// How many folds have been worked out rather than remembered — what <c>TheFoldIsWorkedOutOncePerChangeNotPerAsk</c> reads;
+    /// nothing in the sim does.
     /// </summary>
-    public GridPos? WhereToShear(Workplace barn, int head)
+    internal int FoldsWorkedOut { get; private set; }
+
+    /// <summary>
+    /// ⭐ THE FOLD (D1064, `warm-clothing.md §13`, Joe: <i>"Yes, the fold"</i>; his calls F1 A, F2 A): where a barn's flock is shorn —
+    /// <b>every head, by every hand</b>. The hurdles go up on the barn's own pasture tile nearest the barn (the barn has no door,
+    /// D624), the very tile the winter's hay goes out on (<see cref="WhereTheHayGoesOut"/>), and the herdsman stands at it while the
+    /// unshorn come to him. Null with no workable pasture: then he shears at the barn, as before. ⭐ <b>The one answer to "where is
+    /// the fold"</b>: the sim sends him here and the view draws the hurdles and the gathered flock here.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// ⛔ <b>Not where each sheep grazes</b> (D1059, retired): the sim sent him to a strip's middle row while the view drew the sheep
+    /// up to 0.9 of a tile from its own — two answers to <i>where is this sheep</i>, up to two tiles apart, which no easing could
+    /// hide: he dashed to it (A409) or it slid to him (A410, <i>"sucked to the herdsman like a magnet"</i>).
+    /// </para>
+    /// <para>
+    /// ⛔ <b>Never worked out per frame or per tick</b> (CLAUDE.md): remembered per barn until the paint, the buildings, the walls
+    /// or the ground move — the counters <see cref="IsWorkablePasture"/> reads through. The view asks it every frame of a summer.
+    /// </para>
+    /// </remarks>
+    public GridPos? ShearingFold(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        if (HerdHomeTile(barn, head) is not GridPos tile || !IsWorkablePasture(tile))
+        if (_folds is null
+            || _foldsZones != Zones.Edits
+            || _foldsStanding != StandingGeneration
+            || _foldsWalls != Zones.WallGeneration
+            || _foldsTerrain != _terrainGeneration)
         {
-            return null;
+            _folds = new Dictionary<int, GridPos?>();
+            _foldsZones = Zones.Edits;
+            _foldsStanding = StandingGeneration;
+            _foldsWalls = Zones.WallGeneration;
+            _foldsTerrain = _terrainGeneration;
         }
 
-        int row = tile.Y - Config.MapMinY;
-        var middle = new GridPos(tile.X, tile.Y - (row % ShearStrip) + (ShearStrip / 2));
-        return middle != tile && WorkGroundOwnerIs(middle, barn) && IsWorkablePasture(middle) ? middle : tile;
-    }
+        if (!_folds.TryGetValue(barn.Id, out GridPos? fold))
+        {
+            fold = WhereTheHayGoesOut(barn);
+            _folds[barn.Id] = fold;
+            FoldsWorkedOut++;
+        }
 
-    private bool WorkGroundOwnerIs(GridPos tile, Workplace barn) => Zones.WorkGroundOwner(tile) == barn.Id;
+        return fold;
+    }
 
     /// <summary>Where a herdsman tends head <paramref name="head"/> (D1060): its own tile — null when it cannot be worked.</summary>
     public GridPos? WhereToTend(Workplace barn, int head)
@@ -396,7 +439,7 @@ public sealed partial class SimWorld
         return Clock.Season == Season.Summer && AnimalOf(barn) is { FleecePerHead: > 0 } && AHeadIsUnshorn(barn);
     }
 
-    /// <summary>A head shorn where it grazes (W10; D1059): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
+    /// <summary>A head shorn at the fold (W10; D1064): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
     internal bool ShearAHead(Workplace barn)
     {
         if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal || NthUnshorn(barn, 0) is not int next)

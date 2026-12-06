@@ -8873,12 +8873,22 @@ public partial class VillageMap : Control
         return spots;
     }
 
-    /// <summary>A real barn's herd, asked of the sim's index of its tiles.</summary>
+    /// <summary>
+    /// ⭐ Pure: how many of a barn's <paramref name="head"/> are drawn on its pasture — never more than it holds (D1066, Joe's play
+    /// note: <i>"sheep are randomly blinking out of and back into the game"</i>). A full pasture's lamb is born to be culled (D593)
+    /// and the herdsman takes it within a day or few; drawn, it popped onto the grass and off again at one spot — six times in nine
+    /// days of his Ashbourne's summer. It waits in the barn for the cull instead, and the last head is always the one that goes, so
+    /// the drawn flock stands still.
+    /// </summary>
+    internal static int HeadOnThePasture(int head, int pasture) => Math.Max(0, Math.Min(head, pasture));
+
+    /// <summary>A real barn's herd, asked of the sim's index of its tiles — as many as its pasture holds (D1066).</summary>
     private List<Vector2> HerdSpots(Workplace barn, double season)
     {
         IReadOnlyList<int> owned = _world!.Zones.WorkGroundOf(barn.Id);
         ZoneMap zones = _world.Zones;
-        return HerdSpots(barn.Id, barn.HerdHead, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season);
+        int drawn = HeadOnThePasture(barn.HerdHead, _world.PastureFor(barn));
+        return HerdSpots(barn.Id, drawn, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season);
     }
 
     /// <summary>The herds on their pastures — a circle a head, live (they move every frame, and there are a few dozen).</summary>
@@ -8906,7 +8916,7 @@ public partial class VillageMap : Control
             // ⏸️ The shearing a sheep at a time (A403/A404: the head under the shears slimming, its fleece onto the grass) is PAUSED since
             // D1062, Joe's call at the merge (*"Merge, pause the slimming"*): it took heads in the flock's numbering, and since D1059 the
             // sim shears across the pasture in strips, so a sheep would slim on one side of the field while the herdsman sheared one on
-            // the other. The art lane re-keys it on the sim's per-head read (`SimWorld.IsShorn`, `WhereToShear`) and brings it back
+            // the other. The art lane re-keys it on the sim's per-head read (`SimWorld.IsShorn`, and the fold every head is shorn at since D1064, `SimWorld.ShearingFold`) and brings it back
             // (`git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`); until then a head turns shorn the moment its shearer finishes.
             for (int b = 0; b < spots.Count; b++)
             {
