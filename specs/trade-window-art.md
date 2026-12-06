@@ -117,6 +117,6 @@ way, and the probe's `ui icons:` line asks for one for every kind in the data.
 **✅ Seen in the built window (A419):** `main` merged into `art` (the ledger, D1074–D1082); the window's Beasts tab already asks
 for `beasts/<plural>` (`Main.PostWindow.cs`, *cattle*, *sheep* — the same as the names) and shows the cow and the sheep in
 place of the barn, photographed on his `w10-sheep-by-boat` at 2560 × 1440 (`D:\Projects\brushes\trade-window\out6\`). ⭐ Merged into
-`main` at his *"Merge"* (A420, `d8467edc`); the barn is gone from `main` too. ⚠️ **Found there, for the systems lane:** at 2560 × 1440 the window opens
+`main` at his *"Merge"* (A420, `d8467edc`); ⬆️ pushed at his *"Push main"* (A421); the barn is gone from `main` too. ⚠️ **Found there, for the systems lane:** at 2560 × 1440 the window opens
 at x ≈ 693 of 1,441 logical and is ≈ 868 wide, so its right ≈ 120 run off the screen — the header's region words and the
 end of the Keep tab's neighbour lines; the mocks were 760.
