@@ -66,6 +66,8 @@ public partial class VillageMap
         or VillagerState.Forging or VillagerState.DrawingWater or VillagerState.Quarrying or VillagerState.Mining
         or VillagerState.Tending or VillagerState.WorkingABatch or VillagerState.CuttingHay
         or VillagerState.FeedingTheHerd or VillagerState.Culling or VillagerState.Shearing
+        // ⭐ Tending the herd (A409, Joe's H1; the sim's walk-out, D1060): the crook out, beside the beast.
+        or VillagerState.TendingTheHerd
         or VillagerState.StockingTheMarket or VillagerState.StockingThePost or VillagerState.ClearingAStore
         or VillagerState.ClearingABuffer
 
@@ -184,6 +186,120 @@ public partial class VillageMap
     private Vector2? CemeteryPointOf(SimWorld world, Villager villager) =>
         villager.Alive && StoodByTheCemetery(villager.State) && CemeteryStandOf(world, villager) is (Vector2 feet, _)
             ? feet - new Vector2(0f, PersonPixels * PersonPainter.HeightOf(villager.LifeStage) * PersonPointUp)
+            : null;
+
+    /// <summary>How far to the herdsman's right his beast stands, in tiles (A409): his working hand over its back.</summary>
+    internal const float ShepherdBeside = 0.30f;
+
+    /// <summary>
+    /// The share of a work's first tick by which the herdsman has come to a stop (A410): he walks the tick's stride over this much of
+    /// it, slowing, and stands for the rest — and the first of the next, before he walks on.
+    /// </summary>
+    internal const float ShepherdArrives = 0.7f;
+
+    /// <summary>A herdsman's beast at hand (A410): the barn and the head.</summary>
+    internal readonly record struct AtBeast(int Barn, int Head);
+
+    /// <summary>
+    /// Each herdsman's beast at hand (A410), the tick before and this one. ⭐ Noted once a tick with the glide's own bookkeeping
+    /// (<see cref="NoteTheShepherds"/>), never per frame.
+    /// </summary>
+    private readonly Dictionary<int, (AtBeast? Before, AtBeast? Now)> _shepherdStops = new();
+
+    /// <summary>
+    /// ⭐ Pure (A410): how far along the tick's stride the herdsman is on the tick he comes to his beast, 0 to 1 — at a walk's pace at
+    /// the start, slowing to a stop at <see cref="ShepherdArrives"/>, still after. ⛔ A409 took him off his path to stand beside the
+    /// sheep where it is drawn, a tile from the sim's place for him as often as not: a dash there, and a jump back onto the glide when
+    /// the work ended — Joe saw him teleport. He keeps his own path now; at the fold (A413) the sheep walks out to him (<see cref="OutToHim"/>).
+    /// </summary>
+    internal static float ShepherdComes(float alpha)
+    {
+        const float T = ShepherdArrives;
+        if (alpha >= T)
+        {
+            return 1f;
+        }
+
+        float s = Mathf.Max(alpha, 0f) / T;
+        return (T * s) + ((3f - (2f * T)) * s * s) + ((T - 2f) * s * s * s);
+    }
+
+    /// <summary>
+    /// ⭐ Pure (A410): where a herdsman at a beast is drawn along the glide's stride from <paramref name="start"/> to
+    /// <paramref name="end"/>, and whether he stands — or null for the ordinary glide. Coming to his beast (<paramref name="now"/>), he
+    /// slows to a stop by <see cref="ShepherdComes"/>; leaving it (<paramref name="before"/>), he stands the first of the tick and
+    /// walks off by the same curve turned round, at a walk's pace by its end; from one beast to the next, eased. Only the pace along the
+    /// stride changes: every tick starts and ends where the glide does. At the fold (A413) he walks in once and stands there.
+    /// </summary>
+    internal static (Vector2 At, bool Standing)? ShepherdOn(Vector2 start, Vector2 end, bool before, bool now, float alpha)
+    {
+        if (!before && !now)
+        {
+            return null;
+        }
+
+        if (!before)
+        {
+            return (start.Lerp(end, ShepherdComes(alpha)), alpha >= ShepherdArrives);
+        }
+
+        if (!now)
+        {
+            return (start.Lerp(end, 1f - ShepherdComes(1f - alpha)), alpha <= 1f - ShepherdArrives);
+        }
+
+        float eased = Mathf.Clamp(alpha, 0f, 1f);
+        return (start.Lerp(end, eased * eased * (3f - (2f * eased))), start.DistanceSquaredTo(end) < 1e-6f);
+    }
+
+    /// <summary>
+    /// ⭐ Pure (A410): the share of a shearing's first tick the shears have had — none until the herdsman has stopped
+    /// (<see cref="ShepherdArrives"/>), all of it by the tick's end, so the sheep slims while he stands at it.
+    /// </summary>
+    internal static double SnipsFrom(double alpha) => Math.Clamp((alpha - ShepherdArrives) / (1.0 - ShepherdArrives), 0.0, 1.0);
+
+    /// <summary>Notes each herdsman's beast at hand (A410), once a tick: shearing or tending, his countdown running.</summary>
+    private void NoteTheShepherds(SimWorld world)
+    {
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager v = world.Villagers[i];
+            _shepherdStops.TryGetValue(v.Id, out (AtBeast? Before, AtBeast? Now) was);
+            AtBeast? now = BeastOf(world, v, was.Now);
+            if (!v.Alive || (was.Now is null && now is null))
+            {
+                _shepherdStops.Remove(v.Id);
+                continue;
+            }
+
+            _shepherdStops[v.Id] = (was.Now, now);
+        }
+    }
+
+    /// <summary>A herdsman's beast at hand (A410): kept while the same work goes on, asked afresh when one begins.</summary>
+    private AtBeast? BeastOf(SimWorld world, Villager v, AtBeast? held)
+    {
+        if (!v.Alive || v.State is not (VillagerState.Shearing or VillagerState.TendingTheHerd) || v.ActionTicksRemaining <= 0
+            || world.FindWorkplace(v.WorkplaceId) is not { Kind: JobKind.Herdsman } barn)
+        {
+            return null;
+        }
+
+        int length = v.State == VillagerState.Shearing
+            ? world.WorkTicksFor(v, JobKind.Herdsman, world.Config.ShearTicks)
+            : world.Config.HerdTendTicks;
+        if (held is not null && v.ActionTicksRemaining < length)
+        {
+            return held;
+        }
+
+        return BeastAtHand(world, barn, v) is int head ? new AtBeast(barn.Id, head) : null;
+    }
+
+    /// <summary>The herdsman's drawn place at a beast this frame (A410), in tiles — or null for the ordinary glide.</summary>
+    private (Vector2 At, bool Standing)? ShepherdAt(Villager v, Vector2 start, Vector2 end) =>
+        _shepherdStops.TryGetValue(v.Id, out (AtBeast? Before, AtBeast? Now) beast)
+            ? ShepherdOn(start, end, beast.Before is not null, beast.Now is not null, (float)_alpha)
             : null;
 
     /// <summary>An adult's height on screen at this zoom.</summary>
@@ -311,6 +427,13 @@ public partial class VillageMap
                 ? WalkInPlaceOf(villager.Id, live, out _) ?? live
                 : WalkOutPlaceOf(villager.Id, out shown) ?? live;
             (float walked, Vector2 heading) = WalkedTo(villager.Id, villager.LifeStage, road);
+
+            // ⭐ The herdsman stopped at his beast (A409, A410) stands and works from the moment he is still.
+            if (villager.Alive && ShepherdAt(villager, live, live) is { Standing: true })
+            {
+                heading = Vector2.Zero;
+            }
+
             FigureKey still = PersonKeyOf(villager, world, heading);
 
             // ⭐ A mourner turned to the stone they stand at (A356, call 10 B); anyone else standing still faces us.

@@ -8899,6 +8899,10 @@ public partial class VillageMap : Control
             return;
         }
 
+        // ⭐ A beast at a herdsman goes where he is drawn (A410), so the glide's tick bookkeeping is done before the herds, not only
+        // before the people — or on a tick's first frame the beast reads last tick's and jumps. Done once a tick wherever it is asked.
+        AdvanceInterpolation(_world);
+
         float radius = Mathf.Max(2.5f, _pixelsPerTile * 0.17f);
         double season = _world.Tick + _alpha;
         for (int i = 0; i < _world.Workplaces.Count; i++)
@@ -8913,25 +8917,32 @@ public partial class VillageMap : Control
             bool summer = _world.Clock.Season == Season.Summer;
             List<Vector2>? next = PaintsPeople ? HerdSpots(barn, season + 1.0) : null;
 
-            // ⏸️ The shearing a sheep at a time (A403/A404: the head under the shears slimming, its fleece onto the grass) is PAUSED since
-            // D1062, Joe's call at the merge (*"Merge, pause the slimming"*): it took heads in the flock's numbering, and since D1059 the
-            // sim shears across the pasture in strips, so a sheep would slim on one side of the field while the herdsman sheared one on
-            // the other. The art lane re-keys it on the sim's per-head read (`SimWorld.IsShorn`, and the fold every head is shorn at since D1064, `SimWorld.ShearingFold`) and brings it back
-            // (`git show 048f3c42:src/Kith.Game/VillageMap.Beasts.cs`); until then a head turns shorn the moment its shearer finishes.
+            // ⭐ Shearing at the fold (A413, `warm-clothing.md §13.4`): while a fleeced flock is owed its shearing, the hurdles, the
+            // queue, the walk out to the herdsman's hand and back to the grass — and the sheep let go walking back after.
+            if (sheep && next is not null && DrawTheFold(barn, spots, next, season))
+            {
+                continue;
+            }
+
+            // H1: a beast being tended turns to the herdsman (A413; A410's pull to his hand is gone — Joe's "magnet").
+            var held = next is not null ? AtTheHands(_world, barn) : null;
             for (int b = 0; b < spots.Count; b++)
             {
                 Vector2 at = ToScreen(spots[b]);
+                float? turned = held is not null && held.TryGetValue(b, out var tender) && !tender.Shearing
+                    ? (DrawnTile(tender.Herdsman).X >= spots[b].X ? 1f : -1f)
+                    : null;
                 if (sheep)
                 {
                     // ⭐ W10 (A400, `warm-clothing.md §8` items 1, 2): Joe's sheep, side-on as the cows are — in summer the shorn ones as
-                    // the sim says (shorn across the pasture in strips, D1059). With the watercolour tick off, the round fleece the discs'
-                    // view draws.
+                    // the sim says (`IsShorn`; shorn at the fold since D1064, drawn there by `DrawTheFold` while it is up, A413). With the
+                    // watercolour tick off, the round fleece the discs' view draws.
                     bool shorn = summer && _world.IsShorn(barn, b);
                     if (next is not null && b < next.Count)
                     {
                         uint fleeceSeed = SimWorld.HerdScatter(barn.Id, b);
                         float walk = spots[b].DistanceTo(next[b]);
-                        DrawTheLook(at, LookOf(fleeced: true, shorn)!, FacingOf(spots[b], next[b], fleeceSeed), Grazes(walk),
+                        DrawTheLook(at, LookOf(fleeced: true, shorn)!, turned ?? FacingOf(spots[b], next[b], fleeceSeed), Grazes(walk),
                             (float)(season * 0.35) + ((fleeceSeed % 100) / 100f), fleeceSeed);
                         continue;
                     }
@@ -8945,7 +8956,7 @@ public partial class VillageMap : Control
                     // ⭐ A cow, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it stands is unchanged.
                     uint seed = SimWorld.HerdScatter(barn.Id, b);
                     float pace = spots[b].DistanceTo(next[b]);
-                    DrawTheBeast(at, false, FacingOf(spots[b], next[b], seed), Grazes(pace), (float)(season * 0.35) + ((seed % 100) / 100f), seed);
+                    DrawTheBeast(at, false, turned ?? FacingOf(spots[b], next[b], seed), Grazes(pace), (float)(season * 0.35) + ((seed % 100) / 100f), seed);
                     continue;
                 }
 
@@ -10200,6 +10211,9 @@ public partial class VillageMap : Control
             return;
         }
 
+        NoteTheShepherds(world);
+        NoteTheFolds(world);
+
         // A walk whose last nomad is in is forgotten here, once a tick, with the rest of the bookkeeping (D573) — and a
         // leaver who has reached the edge (5b).
         PruneTheFinishedWalkIns();
@@ -10396,6 +10410,13 @@ public partial class VillageMap : Control
             : snapped ? known.FanCurrent
             : FanDrawn(known.FanPrevious, known.FanCurrent, (float)_alpha);
 
+        // ⭐ A herdsman at a beast (A410) slows to a stop on his stride, stands, and walks on — from where the glide starts to where it ends.
+        if (seen && ShepherdAt(villager, snapped ? current + known.FanCurrent : previous + known.FanPrevious, current + known.FanCurrent)
+            is (Vector2 at, _))
+        {
+            return at;
+        }
+
         return drawTile + fan;
     }
 
@@ -10553,6 +10574,7 @@ public partial class VillageMap : Control
         foreach (int id in gone)
         {
             _tiles.Remove(id);
+            _shepherdStops.Remove(id);
         }
     }
 }

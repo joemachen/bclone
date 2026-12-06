@@ -209,6 +209,9 @@ internal static class PersonPainter
 
         /// <summary>The groundskeeper's rake (A356): a long haft, a wooden head with iron teeth — swapped in for the spade to tend.</summary>
         Rake,
+
+        /// <summary>The herdsman's hand shears (A409, Joe's H2): a spring bow and two blades — swapped in for the crook to shear.</summary>
+        Shears,
     }
 
     private enum Length
@@ -310,7 +313,7 @@ internal static class PersonPainter
         internal Rgb Dyed;
 
         /// <summary>A356: the posy in the hand, the head bowed at a grave, and a clod of earth on the spade.</summary>
-        internal bool Posy, Bowed, Clod;
+        internal bool Posy, Bowed, Clod, ShearsOpen;
 
         /// <summary>Something held still in the free hand while walking — paper (A246) or a posy (A356).</summary>
         internal bool InHand => Paper || Posy;
@@ -400,6 +403,18 @@ internal static class PersonPainter
             if (Tool == Tool.Crook && f.Beat is HayLift or HayPitch)
             {
                 Tool = Tool.Fork;
+            }
+
+            // ⭐ The herdsman shearing (A409, Joe's H2, `warm-clothing.md §8` item 3): the shears in the crook's place, bent over the
+            // sheep at his side.
+            if (Tool == Tool.Crook && f.Beat is ShearOpen or ShearSnip)
+            {
+                Tool = Tool.Shears;
+                ShearsOpen = f.Beat == ShearOpen;
+                if (f.Hold == FigureHold.Tool && !f.Walking)
+                {
+                    Stoop = ShearStoop;
+                }
             }
 
             // The forester's axe for felling, in the spade's place (A296).
@@ -1248,6 +1263,15 @@ internal static class PersonPainter
                 c.Poly(new[] { (-0.04f, -0.66f), (0.13f, -0.68f), (0.14f, -0.53f), (-0.03f, -0.51f) }, Rgb.Hex("#8e2e2a"));
                 c.Poly(new[] { (-0.02f, -0.65f), (0.12f, -0.67f), (0.125f, -0.64f), (-0.015f, -0.62f) }, Linen, ink: false);
                 break;
+            case Tool.Shears:
+            {
+                // the spring bow in the fist, the two blades out toward the fleece — apart, or closed on the snip
+                float gape = w.ShearsOpen ? 0.045f : 0.006f;
+                c.Arc(x - 0.012f, y, 0.026f, 90f, 270f, Iron, 0.014f);
+                c.Stroke((x, y - 0.012f), (x + 0.14f, y + 0.03f - gape), Blade, 0.022f);
+                c.Stroke((x, y + 0.012f), (x + 0.14f, y + 0.03f + gape), Blade, 0.022f);
+                break;
+            }
             case Tool.Sickle:
                 c.Limb((x, y + 0.03f), (x + 0.015f, y - 0.09f), 0.03f, Wood);
                 c.Arc(x + 0.085f, y - 0.10f, 0.07f, 180f, 330f, Blade, 0.024f);
@@ -1654,6 +1678,9 @@ internal static class PersonPainter
         (Tool.Basket, SowToss) => (0.05f, -0.12f, 0f),
         (Tool.Fork, HayLift) => (0f, -0.12f, 14f),
         (Tool.Fork, HayPitch) => (0f, 0.05f, -22f),
+        // ⭐ The shears (A409): reached down to the fleece at his side and opened, then the snip drawn along it.
+        (Tool.Shears, ShearOpen) => (0.03f, 0.17f, 0f),
+        (Tool.Shears, ShearSnip) => (0.07f, 0.19f, 0f),
         // ⭐ The herbalist's cut (A345, §6.2 A): reached forward and down to the stems, then the cut drawn back — the hand within an
         // arm's length of the leaned shoulder (A348: A345's hand dropped to the knee and stretched the arm to twice its length).
         (Tool.Sickle, 1) => (0.10f, 0.06f, 60f),
@@ -1692,8 +1719,14 @@ internal static class PersonPainter
     /// </summary>
     internal const int DigDrive = 21, DigLift = 22, DigToss = 23, FillTip = 24, RakeReach = 25, RakePull = 26;
 
+    /// <summary>The herdsman shearing (A409): the shears opened at the fleece, and the snip.</summary>
+    internal const int ShearOpen = 27, ShearSnip = 28;
+
+    /// <summary>How far the herdsman bends over the sheep (A409): deeper than the herbalist's cut — a sheep's back is lower than herbs' stems.</summary>
+    internal const float ShearStoop = 0.13f;
+
     /// <summary>The highest beat any person is painted in.</summary>
-    internal const int MostBeats = RakePull;
+    internal const int MostBeats = ShearSnip;
 
     /// <summary>Pure (A356): how far the groundskeeper bends into a beat of the dig, the fill or the rake; 0 for any other beat.</summary>
     internal static float DigStoop(int beat) => beat switch

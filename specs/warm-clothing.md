@@ -277,7 +277,7 @@ No new building and no new build-bar card: the barn keeps sheep. What the view k
    from the shearing through the summer; by autumn they are fleeced again). Draw a shorn sheep only if it reads at play zoom.
    ⏳ **Stand-in:** in summer, the first `ShornThisYear` of them smaller and pinker (`ShornFleece`). ✅ **Built (A401):** shorn, slimmer, pale pink-buff with a stubble (`ShornSheep`). ✅ **A sheep at a time (A404, Joe's A403 pick on his play note *"too abrupt"*):** the heads under the shears — the next unshorn, one a herdsman in `Shearing` with his countdown running — slim from fleeced to shorn over that countdown (`ShornSoFar`: `WorkTicksFor` and alpha, eased; ~1.3 s at 1×), so the slimming meets `ShearAHead`'s count and nothing snaps; their fleece comes off onto the grass beside them, and the last three shorn keep theirs while the flock is being shorn and a herdsman works the barn (`FleeceLies`, `WhereTheFleeceLies`: beside where the sheep stood at the day's start, so it stays put). ⏳ A fleece on the grass *for a day* (A398) waits on a per-head shorn time from the sim. The shearer is looked up only while `ShearIsOwed` — the barn's few workers by id.
 3. **Shearing** *(⛔ out on the pasture since D1059, §12.5)* — `VillagerState.Shearing`: the herdsman at the barn (where the cull happens today), *"shearing the sheep at barn
-   1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads. ✅ **Built (A401):** the fleeces laid out in the barn's yard while its herd's buffer holds wool, one a level (`VillageMap.Yards.cs` `Fleeces`; the barn on the map is its store, so the yard asks `HerdOfBarn`, an index rebuilt on `BuildingGeneration`); no pose (Joe, A398). ⏸️ **A pose picked (A403): stooped with shears while shearing, the crook while tending** — built only against the systems lane's herdsman walking out to the flock; today he shears at the barn, and a figure in the field would be a second him.
+   1"*. A pose, or a fleece pile at the barn's door while the buffer holds wool — whichever reads. ✅ **Built (A401):** the fleeces laid out in the barn's yard while its herd's buffer holds wool, one a level (`VillageMap.Yards.cs` `Fleeces`; the barn on the map is its store, so the yard asks `HerdOfBarn`, an index rebuilt on `BuildingGeneration`); no pose (Joe, A398). ⏸️ **A pose picked (A403): stooped with shears while shearing, the crook while tending** — built only against the systems lane's herdsman walking out to the flock; today he shears at the barn, and a figure in the field would be a second him. 🔨 **Mocked (A407)** against `slice/w10-play-notes` in a scratch copy: both read; H2 needs the view to bring him the last of his walk early in the shearing's one tick, or he is drawn walking for all of it. ✅ **Joe: *"Yes, as shown"* (A408).** ✅ **Built on `art` (A409), unmerged:** H2 `Tool.Shears` on two beats (`ShearOpen`, `ShearSnip`), stooped `ShearStoop`, snipping in a 0.5 s phrase; H1 `TendingTheHerd` at work, the crook out; the beast at hand (`BeastAtHand`, from the barn's kept `FlockAtWork`) at his right hand, `ShepherdBeside`. ⭐ **His path (A410, Joe: *"they seem to teleport around the field"*):** he keeps the glide's stride and only its pace changes — slowing to a stop by `ShepherdArrives` (0.7) of the work's first tick (`ShepherdComes`), standing, and walking off by the same curve turned round (`ShepherdOn`); the beast comes from its grazing to him and goes back (`SheepComes`); the shears start once he stands (`SnipsFrom`). Noted once a tick (`NoteTheShepherds`). A409's `ComesIn` (him taken to the sheep, then dropped back) is gone. A404's slimming and fleeces on the grass back, keyed on the shearer's `WhereToShear` spot and the last three behind `ShearFrontier` (`LastShornOf`). The probe's `shearing:` line checks all of it.
 4. **Wool** — `Goods.Wool` (20): its pile in the yard and the warehouse (`goods-on-the-ground.md`, `stock-piles.md`), its colour in
    `GoodsPalette` (D637's three-band rule, `tools/legibility/check.py`), its icon for the stock limits and the strip.
    ✅ **Wool `#b5ab98`, Joe's pick (A398, in D1044; the stand-in was `#a89c84`).** ⏳ **Stand-in:** the wool coat `#46557e` (woad) — both pass `check.py`; the icons
@@ -683,7 +683,7 @@ flock check (no test has a cattle barn in spring's last days). The view's 2 guar
 The posed Phase 5 golden moved with the next-beast pick and is **proven by ablation** (that pick out gives both hashes back exactly;
 the hold and the drawn count move nothing there — its herd is cattle, and the view is not hashed).
 
-## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); §13.4 THE ART LANE'S, NOW
+## 13. ⏸️ Joe's pick (A411, 2026-12-05): shearing at the fold — ✅ HIS CALLS F1 A, F2 A (A412); ✅ §13.3 BUILT ON `slice/shear-at-the-fold` (D1063–D1064), ⭐ MERGED INTO `main` (D1067); ✅ §13.4 BUILT ON `art` (A413), UNMERGED — ⏸️ JOE'S PLAY
 
 *(Read "NOTHING BUILT" until D1064. This section was brought from `art` unchanged at D1063; only the heading and §13.3's "as built" are the systems lane's.)*
 
@@ -768,6 +768,28 @@ at a time, shore it stooped over it, and let it go back to the grass.
   slide (A410's magnet).
 - Kept from A409: `Tool.Shears`, the beats, the stoop, the slimming, the fleeces. Dropped: A410's steering and pull
   (`ShepherdOn`'s stride pace stays only if he still walks in to the fold).
+
+**✅ As built (A413, on `art`, after `main` was merged in — `VillageMap.Fold.cs`):**
+- **The hurdles** stand while the flock is owed its shearing **and has a hand** (`FoldIsUp`; with nobody at the barn it grazes on,
+  ungathered) — a wattle pen on the fold tile's far side from the barn, sized for the pasture's room (D1066) so it keeps one size all
+  summer, its gate at the corner by the herdsman's hand and one hurdle swung open toward him. They come down when the last sheep let go
+  is back at its grazing. ⚠️ **Placed from his drawn feet, not the fold tile's middle**: a person stands up from below their map point
+  (`PersonPointUp`), and the first render had him and the sheep at his hand inside the pen's first row.
+- **The flock** walks in from its grazing when the hurdles go up (1.5 tiles a tick); a save loaded mid-shearing finds it gathered.
+  Inside, the unshorn wait **in the shearing's order** (`ShearKey`): the next at the gate, the queue a snake through the pen, so each
+  sheep shorn moves the rest up **one cell**, the step running back through the queue as in a crowd. Only drawn heads
+  (`HeadOnThePasture`) are queued.
+- **Each sheep** walks out of the gate to his hand on the curve he slows to a stop by (A410's `ShepherdComes`), is shorn there (A404's
+  slimming, `SnipsFrom` once it stands), faces him, and when the sim counts it shorn walks back to its grazing at a tile a tick, legs
+  going. Its fleece is laid past it, away from the pen; the last three shorn lie there.
+- **The pen on his left:** when the barn is to the fold's right the pen is on his left, and the sheep comes to his **left** hand —
+  the probe found it walking round him otherwise (0.71 tiles from the gate).
+- **Tending (H1):** A410's pull to his hand is gone (Joe's *"magnet"*); the beast he tends stays where it grazes and turns to him.
+- **Kept:** A409's poses, the beats, the slimming, the fleeces; A410's `ShepherdOn` (he walks in to the fold once and stands).
+  **Gone:** A410's `CalledToTheHerdsman`, `SheepComes`, and the fleeces on the open grass (`WhereTheFleeceLies`).
+- **Checked:** the probe's `shearing:` line — the pen for a barn on each side and pastures of 1 to 32 head, and one sheep's summer
+  sampled 200 times a tick (in, up the queue, out to him, back) with no jump, nothing over 2 tiles a tick and never a slide;
+  red-checked (A413's §7 entry). Rendered on his `w10-shear-in-the-field`, and every fold sheep's drawn point logged per frame.
 
 ### 13.5 ✅ Joe's calls — in plain words — BOTH A (A412, 2026-12-05, *"Yes, both A"*, typed in the art session)
 - **F1 — the fold.** **A (recommended):** the herdsman puts hurdles up by the barn each shearing summer and takes them down
