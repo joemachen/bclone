@@ -1209,7 +1209,9 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071).
 
 **Systems now:** 🔨 the trade window opening whole on screen, on `slice/post-window-fits` (D1083, cut from `main` at
-`500a5143`) — built and checked; waits on his look and his word to merge. W11, the caravan, after it.
+`500a5143`) — built and checked; `main` merged in at `bcdc69c7` (the beasts' pictures, A420), the view build, the probe
+(210 ✅, `ui icons:` 111) and the goldens green again on it, the suite still skipped. Waits on his look and his word to
+merge. W11, the caravan, after it.
 
 **Art now:** `art` in `.claude/worktrees/art`, level with `main` at A415; its queue is the 🎨 items in HANDOFF's ⏸️ list.
 
