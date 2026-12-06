@@ -1,6 +1,9 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Status: ✍️ MOCKED (A422, 2026-12-06) — ⏸️ JOE'S PICKS BY EYE (§3). NOTHING BUILT.** Asked by the coordinator from
+> **Status: ✅ JOE'S CALLS IN — ALL FOUR AS RECOMMENDED (A423, 2026-12-06, *"All as recommended"*, typed in the art
+> session): C1 the covered wagon, its tilt rolled back at the hall; the oxen unhitched and grazing there; R2 the cart track;
+> paved as any path. NOTHING BUILT — the pictures wait on W11's systems spec and its answers to §4.** *(Read "✍️ MOCKED
+> (A422) — ⏸️ JOE'S PICKS BY EYE (§3)" until A423.)* Asked by the coordinator from
 > Joe's *"Window photos, then W11"* (typed in the coordinator's session, 2026-12-06): the overland neighbour's wagon and team,
 > from the map's edge to the hall, and the cart road beside dirt, gravel and cobble — pictures only, in brushes, no game code;
 > each sheet labels which parts the systems rules decide. His picks go into the systems spec's look section once W11 is
@@ -65,7 +68,13 @@ Sheets: `D:\Projects\brushes\w11\w11_caravan.jpg`, `w11_road.jpg`; every frame i
 - **Paved** — R2's last stretch cobbled and gravelled by the village with the paving that exists; the stone covers the
   ruts, as it should. The village's own dirt, gravel and cobble beside its houses for scale; all three in winter.
 
-## 3. Joe's calls — ⏸️ his by eye
+## 3. Joe's calls — ✅ all four as recommended (A423, *"All as recommended"*)
+
+⭐ **What follows from them:** the caravan is C1 — a covered wagon with two oxen and a carter on the road, its tilt rolled
+back at the hall so the load shows while it stands, the oxen out of the pole and grazing; the road is R2, a cart track
+wider than a path with two ruts and a grass crown, which the village may pave like any path. ⚠️ **R2 rests on S4**: the
+view cannot tell a cart's tile from a walker's, so W11's systems spec must give it a mark the view reads. Until then
+nothing is built; the art lane paints these once the systems half is in `main`.
 
 | # | Call | Options | ⭐ Recommended |
 |---|---|---|---|
