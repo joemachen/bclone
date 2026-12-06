@@ -9,9 +9,12 @@ Reads DESIGN.md and HANDOFF.md as they stood before the move (`git show BASE:...
   * HANDOFF.md's lines are each in exactly one place — kept in HANDOFF.md or moved to docs/traps-archive.md under a marker
     naming them — and the pieces put back together are the old file, hash for hash.
 
-It holds for the archive's own commit. Later commits add to the live sections (and roll entries out of §7), so run it
-against that commit: `python -X utf8 -I tools/docs/prove_archive.py [--at <rev>]` (default: the files on disk).
-Exit 0 and "PROVEN" on success; any fault names itself and exits 1.
+§7 is checked as it stands — on disk, or `--at <rev>`: later entries are named as written since, and an entry rolled out of
+the live §7 must land in its archive file in that file's order (D1070, D1073). ⚠️ HANDOFF.md's live part (the ⏸️ list, the
+art section) changes after the move, so its half always reads HANDOFF.md as it stood at the archive's own commit,
+`ARCHIVED_AT`; `docs/traps-archive.md` is read as it stands (on disk or `--at`), and must never change (D1075).
+`python -X utf8 -I tools/docs/prove_archive.py [--at <rev>]`. Exit 0 and "PROVEN" on success; any fault names itself and
+exits 1.
 """
 import hashlib
 import os
@@ -20,6 +23,7 @@ import subprocess
 import sys
 
 BASE = '813b622d'
+ARCHIVED_AT = '9d4a9310'                                        # the archive's own commit (D1069)
 ENTRY = re.compile(r'^- \*\*([DA])(\d+)\b', re.M)
 MARK = re.compile(r'^<!-- HANDOFF\.md at (\w+), lines (\d+)–(\d+), verbatim -->\n', re.M)
 KEPT = [(10835, 10854), (11053, 11083), (11328, 11329), (11451, 12648)]   # HANDOFF lines left live (1-based, inclusive)
@@ -148,7 +152,7 @@ check(rebuilt == old7[rule_end:], 'the places put back in §7\'s order are not t
 oldh = git_show(BASE, 'HANDOFF.md')
 H = oldh.split('\n')
 N = len(H) - 1
-curh = new('HANDOFF.md')
+curh = git_show(ARCHIVED_AT, 'HANDOFF.md')                       # its live part moves on; the move is proved where it was made
 traps = new('docs/traps-archive.md')
 pieces = {}
 marks = list(MARK.finditer(traps))
@@ -182,7 +186,7 @@ for place, es in places.items():
     print(f'  {place}: {len(es)} entries, {es[0][0]}…{es[-1][0]}' if es else f'  {place}: empty')
 if written_since:
     print(f'  written since the base, not part of the proof: {", ".join(written_since)}')
-print(f'HANDOFF: {N:,} lines, sha {sha(oldh)}; {len(marks)} pieces moved '
+print(f'HANDOFF (as at {ARCHIVED_AT}): {N:,} lines, sha {sha(oldh)}; {len(marks)} pieces moved '
       f'({sum(b - a + 1 for (a, b), (h, _) in pieces.items() if h == "moved"):,} lines), {len(KEPT)} kept '
       f'({sum(b - a + 1 for a, b in KEPT):,} lines); put back sha {sha(rebuilt_h)}.')
 if faults:

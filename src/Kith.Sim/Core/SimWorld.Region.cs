@@ -67,20 +67,27 @@ public sealed partial class SimWorld
         return null;
     }
 
-    /// <summary>The first good the village holds above its keep order with room for it at the post — what goes down to sell.</summary>
+    /// <summary>
+    /// What goes down to sell: of the goods the village holds above its keep order with room for them at the post, <b>the one
+    /// the post holds least of</b> (the first in id order among equals), so the post fills evenly (Joe, D1078: <i>"Yes, all
+    /// three"</i>). Until D1078 it was the first such good in id order, and one big surplus of an early good — meat — filled
+    /// all 800 of the post's room, so nothing else the village sold ever reached it (the art lane's mock, on a copy of
+    /// <c>w10-sheep-by-boat</c>: 797 of 800 meat, eight goods sold).
+    /// </summary>
     public Goods? GoodToSell(StoreBuilding post)
     {
         ArgumentNullException.ThrowIfNull(post);
+        Goods? least = null;
         for (int g = 0; g < post.Store.Slots; g++)
         {
             var goods = (Goods)g;
-            if (AboveTheKeep(goods) > 0 && post.RoomFor(goods) > 0)
+            if (AboveTheKeep(goods) > 0 && post.RoomFor(goods) > 0 && (least is not Goods held || post.Store[goods] < post.Store[held]))
             {
-                return goods;
+                least = goods;
             }
         }
 
-        return null;
+        return least;
     }
 
     /// <summary>
