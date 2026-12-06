@@ -3,7 +3,7 @@
 A ground-up, generational village-builder / survival sim — a spiritual successor to *Banished*. You grow a town across generations against a world that pushes back. No combat, no traditional win condition. The game is watching a lineage survive.
 
 **Design & process docs (read these first):**
-- [`DESIGN.md`](./DESIGN.md) — vision, pillars, architecture, build order, progress tracker *(the what)*. §6 is where the project actually is; §7 is why it got there.
+- [`DESIGN.md`](./DESIGN.md) — vision, pillars, architecture, build order, progress tracker *(the what)*. §6 is where the project actually is; §7 is why it got there — its newest entries, with every earlier one in [`docs/decisions/`](./docs/decisions/) (D1069).
 - [`CLAUDE.md`](./CLAUDE.md) — working agreement for AI-assisted development *(the how)*
 - [`METHODOLOGY.md`](./METHODOLOGY.md) — phasing, specs, testing/QA, logging, versioning, CI *(the standards)*
 - [`specs/`](./specs) — one spec per system, written before the code

@@ -6,12 +6,14 @@ You are helping build a ground-up, generational village-builder / survival sim (
 1. **Read `DESIGN.md` §0–§5 in full at the start of every session** — what this is, the
    Non-Negotiables, the pillars, the architecture, the build order, the open decisions. That is
    the design, and it is short enough to actually read.
-   - **Then §6 (Progress Tracker)** for where the project is, and **the most recent ~20 entries
-     of §7 (Decisions Log)** for how it got there lately.
-   - **⚠️ §7 is 150+ entries of append-only history and is meant to be *searched*, not read front
-     to back** (D159 — the old instruction said "in full", and the doc outgrew it months ago).
-     When you touch a system, grep §7 for it: the reasoning behind almost every number in this
-     game is in there, and re-deriving it from scratch is how a decision gets quietly reversed.
+   - **Then §6 (Progress Tracker)** for where the project is — one line an item — and **§7 (Decisions Log)**, the
+     newest entries, ten a lane, for how it got there lately.
+   - **⚠️ The log's history is in `docs/decisions/`, verbatim — 1,478 entries when D1069 moved it out of a DESIGN.md
+     grown to 3.6 MB — and is meant to be *searched*, not read front to back** (D159 — the old instruction said "in
+     full", and the doc outgrew it months ago). When you touch a system, grep the log for it —
+     `grep -rn "D737" DESIGN.md docs/decisions`: the reasoning behind almost every number in this game is in there,
+     and re-deriving it from scratch is how a decision gets quietly reversed. **"§7" anywhere means the live section
+     and that folder together.**
 2. **Read `METHODOLOGY.md`** — it governs phasing, spec-first work, testing/QA, error logging, versioning, and CI. Follow it.
 3. **`§4` is the live roadmap and `§6` is the live status.** If they disagree, that is a bug in
    the docs — say so. They disagreed for six weeks before D159 noticed.
@@ -29,7 +31,7 @@ decisions were numbered D700. These rules exist so that cannot happen again.
 |---|---|---|
 | **Where** | the main checkout, `D:\Projects\bclone` | the standing worktree `.claude/worktrees/art` — never a new one |
 | **Branch** | one `slice/<thing>` at a time, cut from `main` | `art`, forever |
-| **Numbers** | `Dnnn` in DESIGN §7 | `Annn` in DESIGN §7 (A1–A11 are the terrain shader) |
+| **Numbers** | `Dnnn` in DESIGN §7, archived in `docs/decisions/` | `Annn` in DESIGN §7, archived in `docs/decisions/` (A1–A11 are the terrain shader) |
 | **Files** | everything except the art lane's | only the table in HANDOFF's 🅿️ ART section |
 | **Merges** | `--no-ff` into `main` at Joe's word, then the branch is deleted | `--no-ff` into `main` when Joe approves a piece, then `git merge main` into `art` at once |
 
@@ -126,8 +128,8 @@ green (D329), and nothing but the clock reported it. If it moves a lot, find out
 committing.
 
 ## Update protocol (do this — it's load-bearing)
-- After each meaningful chunk of work, **update DESIGN.md §6 (Progress Tracker)**: move items between Done / In progress / Next up, and update the Current phase.
-- When you resolve an Open Decision (§5) or make a significant architectural choice, **append a one-line entry to DESIGN.md §7 (Decisions Log)** with the rationale, so future sessions inherit the reasoning.
+- After each meaningful chunk of work, **update DESIGN.md §6 (Progress Tracker)**: the item's one line — its state and its D range — and the current phase. No banners: the story is its §7 entry's (D1069; the banners §6 held until then are in `docs/progress-archive.md`).
+- When you resolve an Open Decision (§5) or make a significant architectural choice, **append a one-line entry to DESIGN.md §7 (Decisions Log)** with the rationale, so future sessions inherit the reasoning — where §7's head says your lane writes, rolling your lane's oldest live entry into `docs/decisions/` as it says (D1069).
 - If you discover a new pillar-level idea or a design tension, add it to DESIGN.md rather than only mentioning it in chat — chat is ephemeral, the doc is not.
 - **⛔ DOCS MOVE IN THE SAME COMMIT AS THE CODE.** If a mechanic, a data structure or a JSON schema
   changes, `specs/`, `DESIGN.md` and `data/` change with it — not in a follow-up. **And a spec's
@@ -135,12 +137,15 @@ committing.
   systems that had shipped, one of them for the slice merged that morning. *A spec that lies about
   its own status is worse than no spec, because it is read at the moment a session is orienting.*
 - **⛔ LOG DEBT AND TRAPS IN `HANDOFF.md` BEFORE FINISHING.** *(Upper case — that is the tracked name; Windows
-  forgives `handoff.md`, a Linux cloud session does not.)* ⚠️ **But its trap list is NOT a to-do
-  list and must never be "resolved" or rewritten.** Each entry is a lesson a session paid for;
-  clearing them drops that knowledge silently, which happened on 2026-08-22 and cost an hour and
-  three quarters. **Edit the file, carry the traps forward, add one for what this session learned.**
-  The list that *is* actionable is the separate **⏸️ OPEN, AND JOE'S TO CALL** section — and it is
-  his, not yours.
+  forgives `handoff.md`, a Linux cloud session does not.)* ⭐ **Amended at Joe's word (D1069, 2026-12-05): asked
+  *"May the HANDOFF trap list move verbatim to an archive, with a short digest left in its place?"*, he answered
+  *"Yes, archive the traps"*.** The full trap list — every trap a session paid for, word for word — is in
+  `docs/traps-archive.md`; `HANDOFF.md` keeps **a digest of the traps that still bite, one line each with its
+  number**. ⚠️ **Neither is a to-do list, and neither may be "resolved" or rewritten.** Each entry is a lesson a
+  session paid for; clearing them drops that knowledge silently, which happened on 2026-08-22 and cost an hour and
+  three quarters. **Add a digest line, under your lane, for what this session learned; its full account goes in
+  your §7 entry.** A digest line is never reworded or removed but at Joe's word. The list that *is* actionable is the
+  separate **⏸️ OPEN, AND JOE'S TO CALL** section — and it is his, not yours.
 
 ## Before large moves
 - **The stack is settled** (D1): C# (.NET 8) + Godot 4, with the sim in a Godot-free class library. Anything that would couple `Kith.Sim` to the engine is a design change, not a detail — raise it.
