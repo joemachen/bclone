@@ -394,9 +394,49 @@ public sealed class StoreBuilding
     /// this store HOLD this kind of thing?" for fetching, and a full pile still holds its firewood.
     /// </para>
     /// </remarks>
-    public int RoomFor(Goods goods)
+    public int RoomFor(Goods goods) => RoomAsIf(goods, null);
+
+    /// <summary>
+    /// Whether every unit of <paramref name="adding"/> would go in once <paramref name="removing"/> has left — a count a good
+    /// on each side — asked of <see cref="RoomFor"/>'s own rule, good by good in id order, as <see cref="Put"/> would land them.
+    /// Nothing moves. The hand trade asks it before it moves anything (`specs/trade-window.md §5.2` 7, D1076).
+    /// </summary>
+    public bool WouldHoldAll(int[] removing, int[] adding)
     {
-        int free = Store.FreeSpace;
+        ArgumentNullException.ThrowIfNull(removing);
+        ArgumentNullException.ThrowIfNull(adding);
+        var change = new int[Store.Slots];
+        for (int g = 0; g < change.Length; g++)
+        {
+            change[g] = -removing[g];
+        }
+
+        for (int g = 0; g < change.Length; g++)
+        {
+            if (adding[g] > 0)
+            {
+                if (RoomAsIf((Goods)g, change) < adding[g])
+                {
+                    return false;
+                }
+
+                change[g] += adding[g];
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary><see cref="RoomFor(Goods)"/> as if each good's count were moved by <paramref name="change"/> (null: as it is).</summary>
+    private int RoomAsIf(Goods goods, int[]? change)
+    {
+        int moved = 0;
+        for (int g = 0; change is not null && g < change.Length; g++)
+        {
+            moved += change[g];
+        }
+
+        int free = change is null ? Store.FreeSpace : Math.Max(0, Store.Capacity - (Store.Held + moved));
 
         // ⭐⭐ A MARKET'S ROOM FOR A GOOD IS ITS LIMIT'S (D612, Joe's call: the per-good limits replace the half-for-food
         // rule at a market). They cannot add up past the building (`MostItMayKeep`), so they ARE its split — and asked here,
@@ -404,7 +444,7 @@ public sealed class StoreBuilding
         // whole 8,000 with forage, which is the D361 failure the half rule stood in for.
         if (Kind == StoreKind.Market)
         {
-            int under = KeepsUpTo(goods) - Store[goods];
+            int under = KeepsUpTo(goods) - (Store[goods] + (change?[(int)goods] ?? 0));
             return under <= 0 ? 0 : (under < free ? under : free);
         }
 
@@ -418,13 +458,14 @@ public sealed class StoreBuilding
         for (int id = 0; id < Catalog.Count; id++)
         {
             // ⭐ Food's side includes a good kept with food (ale, D838): it never makes a granary a mixed store.
+            int held = Store[(Goods)id] + (change is not null && id < change.Length ? change[id] : 0);
             if (Catalog.FoodSideOfTheRoof(id))
             {
-                foodHeld += Store[(Goods)id];
+                foodHeld += held;
             }
             else
             {
-                othersHeld += Store[(Goods)id];
+                othersHeld += held;
             }
         }
 

@@ -155,14 +155,16 @@ public sealed partial class SimWorld
         }
 
         TradeBuy.Set(goods, upTo);
-        if (upTo is null || ABoatCanBring(goods))
-        {
-            return PlacementVerdict.Fine;
-        }
-
-        return PlacementVerdict.Yes(
-            $"No neighbour on the river makes {GoodsCatalog.NameOf(goods)}, so no boat will bring it — the order waits for carts.");
+        return upTo is not null && NoBoatBrings(goods) is string why ? PlacementVerdict.Yes(why) : PlacementVerdict.Fine;
     }
+
+    /// <summary>
+    /// Why no boat will bring a good — no neighbour on the river makes it — or null when one may. ⭐ One copy of the words (Joe,
+    /// D1079: <i>"(a), keep today's wording for now"</i>): the warning when its order is set, and the order's Purchase row.
+    /// </summary>
+    public string? NoBoatBrings(Goods goods) => ABoatCanBring(goods)
+        ? null
+        : $"No neighbour on the river makes {GoodsCatalog.NameOf(goods)}, so no boat will bring it — the order waits for carts.";
 
     /// <summary>Whether a neighbour on the river makes this good — so a boat may carry it.</summary>
     public bool ABoatCanBring(Goods goods)

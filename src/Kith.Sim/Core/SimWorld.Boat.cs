@@ -637,7 +637,7 @@ public sealed partial class SimWorld
     private static bool Keeps(Workplace barn, int kind) => (barn.HerdKind ?? 0) == kind;
 
     /// <summary>Head of <paramref name="kind"/> the village's standing herds hold.</summary>
-    private int HeadKept(int kind)
+    public int HeadKept(int kind)
     {
         int head = 0;
         for (int i = 0; i < Workplaces.Count; i++)

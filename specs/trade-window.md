@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: ✅ HIS ANSWERS IN — Q1–Q7 ALL AS RECOMMENDED (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. DOCS ONLY — NOTHING BUILT; THE BUILD IS ITS OWN SLICE AFTER `slice/w10-play-notes` MERGES.** *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
+> **Status: ✅ SLICE 2 MERGED INTO `main` (D1081, `7ce63aba`) AND PUSHED (D1082).** *(Read "🔨 SLICE 2 ON `slice/trade-window`" until D1081:)* **✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -112,3 +112,106 @@ lane's once the tabs exist — the systems lane builds it in words first, the wa
 3. Measured on copies of his saves; a labelled save with a boat tied up.
 
 Nothing of the caravan (W11): it rides on this window and waits behind it.
+
+## 5. ✅ Slice 2, the sim half — the hand trade (specced D1074, built D1076, on `slice/trade-window`)
+
+The coordinator, 2026-12-06: the art lane mocks the window's look for Joe to pick by eye (`specs/trade-window-art.md`, his words
+*"Mock the trade window"*); **the window's drawing in `Main.*` waits for his pick**, and the half that needs no picture is built
+first. Under Q1–Q7 as answered that half is small: *Keep* (Q4) is today's *keep N*, Purchase (Q5) today's *buy up to M*, Orders
+(Q6) the beasts' order a kind, the header (Q7) the card's staffing row — all built. What is new is **Q1's hand trade**.
+
+**5.1 What the Trade tab reads — `WhatTheBoatTrades()`**, null unless a boat is tied up at an open post:
+- **Aboard** — each good left aboard (`GoodsLeftAboard`) that the neighbour asks a price for: the units, and its **ask** in worth.
+- **For sale** — each good at the post that the village sells (*Keep* set) and the neighbour wants: the units there, and its
+  **offer** in worth.
+- Beasts are not rows here: they are bought on the Orders tab, where an order set while the boat is tied up already buys from
+  it at once (D1051). One way to buy a beast, not two.
+
+**5.2 `TradeByHand(give, take)`** — a player input, units a good on each side. ⛔ **Refused, saying why**, when:
+1. no boat is tied up, or no post is open;
+2. nothing is taken (a gift is not a trade), or a count is below none;
+3. a good taken is not aboard in that number, or the neighbour asks nothing for it;
+4. a good given is not at the post in that number, is not one the village sells (no *Keep* set), or the neighbour does not want it;
+5. more is given than the boat's hold (`trade_boat_hold`) takes in one trade;
+6. **what is given is worth less than what is taken** — each side at the day's rates, read once before anything moves (Q3 A:
+   *Trade* lights only when the give covers the take);
+7. what is taken would not fit at the post, counting the room the given goods leave — asked of the post's own rule ahead of
+   time (`StoreBuilding.WouldHoldAll`: `RoomFor`, good by good in id order, as `Put` lands them), so nothing moves unless
+   all of it lands.
+
+Otherwise every unit moves at once and is conserved: the given goods leave the post into the neighbour's stock; the taken goods
+leave what is aboard and the neighbour's stock, and land at the post (wool counted toward the wool coat, as off the docking).
+**Worth given beyond the take is the boat's** — the verdict says so, as Banished's does not. One log line, the docking's shape:
+*"The village traded by hand with the boat from Willowdale: gave 60 firewood and took 20 stone."*
+
+**5.3 Saved and hashed** — nothing new: the post's store, what is left aboard and the neighbour's stock are all saved and
+hashed already. No golden moves (no existing path changes).
+
+**5.5 ✅ The post fills evenly (D1078, Joe's *"Yes, all three"*, relayed).** The art lane's mock, on a copy of
+`w10-sheep-by-boat` with Willowdale's boat tied up, found the post full — 797 of its 800 meat — with eight goods sold: the
+merchant carried down the *first* good in id order above its keep, and meat's surplus never ran out. Now he carries the
+good **the post holds least of** (the first in id order among equals; `SimWorld.GoodToSell`), so the Trade tab has every
+good the village sells to offer. ⚠️ Trading goldens may move — each proved.
+
+**5.6 ✅ A good no boat brings — one copy of the words (D1079, Joe: *"(a), keep today's wording for now"*).** The order's
+warning was already built: *"No neighbour on the river makes hay, so no boat will bring it — the order waits for carts."*
+(only the overland neighbour makes hay, and its trade waits for carts, W11). `SimWorld.NoBoatBrings(goods)` is now that
+sentence's one copy — the warning when the order is set, and the order's row in the window (until D1079 the window
+wrote its own, shorter).
+
+**5.4 ✅ A correction to Q3 — Joe's call (A), D1077.** Q3's recommendation said *"Rates move only at the season's turn, so the numbers hold
+while a boat is in."* **That was wrong.** A rate is the good's worth times how short the neighbour is of it, and every trade
+changes what the neighbour holds — the docking's settle already did. So a second hand trade the same visit sees the rates the
+first one left: sell Willowdale 60 firewood and it is less short of firewood, and offers less for the next. The build reads the
+rates once a trade, before anything moves (the docking's rule). ⏸️ **His call:** *(A)* leave it so — the rates answer what he
+trades, and the tooltip says why; or *(B)* hold the visit's rates fixed from the docking to its leaving — a new saved fact on
+the boat.
+
+✅ **(A), at Joe's word** (*"Yes, all three"*, typed in the coordinator's session 2026-12-06, to *"Take the meat fix, the
+hay warning and moving prices (A) as recommended?"*; D1077): the rates move within a visit — a second hand trade sees the
+rates the first left — and the Trade tab's tooltip says why (the window's, when it is drawn). Nothing to build: it is
+what `TradeByHand` does. No new saved fact.
+
+## 6. ✅ Slice 2, the window — A, the ledger (Joe's pick; specced and built D1080, on `slice/trade-window`)
+
+**His words**, typed in the art session 2026-12-06 17:06, relayed by the coordinator: *"Go with version A Rename tabs Keep ·
+Trade · Buy in · Beasts, whole-number prices - but it looks like this was not a real issue A tick beside the keep number
+include beast pictures"* — T1–T5 of `specs/trade-window-art.md` (on `art`, A416–A418), mock A at
+`D:\Projects\brushes\trade-window\out5\a0.png`–`a3.png`. Built in `Main.PostWindow.cs`; the probe's `post:` line poses and
+drives it (`Main.Trade.cs`).
+
+**6.1 The frame (every tab).** The head: a grip, the post's name, its merchants' **− N of M +** (the card's own, Q7 —
+`SetStaffing`, as `ChangeStaffingOf`), the card's word on it — **works** or **stands idle**, its reason in the tooltip
+(`IdleNote`; the mock's *Work* is the card's status: the sim has no switch that closes a workplace, and none is added here),
+⌖ to centre the map on the post, *The region*, *Card*, ✕. Four tabs, a word each: **Keep · Trade · Buy in · Beasts** (T2);
+the window opens on Keep. Under the tabs, on every one, the last order's refusal or warning. **860 wide** (1070 with D664's
+three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past eight rows (D662).
+
+**6.2 Keep** (Q4 A, T4). Two columns of every known good: the good, **a tick**, its **Sell above** number, *Village*, *At
+post*. Under them the post's store, *"The post holds N of M."*, then today's region lines and the post's sentence (they
+moved here from the window's head; *The region* stays a button in it). ⭐ **T4 — the tick is today's keep order:** unticked,
+the good has no keep order and is never sold (`SetTradeKeep(goods, null)`); ticked, the number is what the village keeps
+and the rest is sold (`SetTradeKeep(goods, N)`) — **0 still sells all**. No new sim state: the number shown while the tick
+is off is the window's own memory for the session (the last one set, else 0), so ticking it again sells above what it
+said. A good the post is set to buy cannot be ticked — its tick is disabled and its row faint (bought or sold, not both;
+the sim refuses it too, in today's words).
+
+**6.3 Trade** (§5). The boat's line (`SayWhenTheBoatIsDue`, and what it carries) and **Send the boat on**. Two tables side by
+side — the boat's *Aboard · Good · Worth · Take* and the post's *At post · Good · Worth · Give* (`WhatTheBoatTrades`) — each
+a total under it; **Worth in the sim's own whole numbers** (T3 A). Under them, the trade in words — *"6 firewood for 2 iron:
+worth 600 for 600. Ashford would take it."*, green; short of the take, *"… would not — give N more worth."*, in the
+stopped colour — and **Trade**, lit only when the give covers the take (`TradeByHand` decides; the words say beforehand what
+it will). The picks clear when a trade goes through. The tab's tooltip says the rates move within a visit (§5.4 A). With
+no boat tied up the tables are empty and the words say there is nothing aboard. ⚠️ **The mock's Trade tab lists a sheep
+aboard; §5.1 keeps beasts on the Beasts tab** (one way to buy a beast — an order set while the boat is tied up buys at
+once, D1051). Drawn per §5.1; flagged to Joe.
+
+**6.4 Buy in** (Q5 A). Three columns of every known good, a number a good — **0 is never** (it clears the order) — and
+*Held*. A good no boat brings is faint; when its order is set, a **⚠** on its row carries **`NoBoatBrings`'s words** as its
+tooltip, and the words stand in full at the tab's foot (D1079, Joe's *"(a), keep today's wording for now"* — a sentence of
+~110 characters does not fit a row in three columns). A good the village sells (*Keep* ticked) is faint and its number
+locked: bought or sold, not both.
+
+**6.5 Beasts** (Q6 A, T5). A tile a kind: its picture — **the art lane's cow and sheep** (`textures/ui/icons/beasts/`, on
+`art`), and until that merges the barn's — its name, *buy up to N* (the tick and the number, `SetTradeBuyHead`), *"N head
+kept"* (`SimWorld.HeadKept`, made public for it — read-only) and how often a boat carries them (`BoatChancePercent`).
