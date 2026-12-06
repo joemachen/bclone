@@ -153,6 +153,12 @@ merchant carried down the *first* good in id order above its keep, and meat's su
 good **the post holds least of** (the first in id order among equals; `SimWorld.GoodToSell`), so the Trade tab has every
 good the village sells to offer. ⚠️ Trading goldens may move — each proved.
 
+**5.6 ✅ A good no boat brings — one copy of the words (D1079, Joe: *"(a), keep today's wording for now"*).** The order's
+warning was already built: *"No neighbour on the river makes hay, so no boat will bring it — the order waits for carts."*
+(only the overland neighbour makes hay, and its trade waits for carts, W11). `SimWorld.NoBoatBrings(goods)` is now that
+sentence's one copy — the warning when the order is set, and the order's row in the window (until D1079 the window
+wrote its own, shorter).
+
 **5.4 ✅ A correction to Q3 — Joe's call (A), D1077.** Q3's recommendation said *"Rates move only at the season's turn, so the numbers hold
 while a boat is in."* **That was wrong.** A rate is the good's worth times how short the neighbour is of it, and every trade
 changes what the neighbour holds — the docking's settle already did. So a second hand trade the same visit sees the rates the

@@ -332,7 +332,7 @@ public partial class Main
                 world.InStores(goods),
                 keep,
                 buy,
-                buy is not null && !world.ABoatCanBring(goods) ? $"No boat brings {GoodsName(world, goods)} — the order waits for carts." : string.Empty);
+                buy is not null && world.NoBoatBrings(goods) is string why ? why : string.Empty); // one copy of the words (D1079)
         }
 
         string due = world.SayWhenTheBoatIsDue();

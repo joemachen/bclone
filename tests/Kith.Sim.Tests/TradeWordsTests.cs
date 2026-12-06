@@ -187,6 +187,20 @@ public sealed class TradeWordsTests
     }
 
     /// <summary>
+    /// ⭐ One copy of the words (Joe, D1079: <i>"(a), keep today's wording for now"</i>): the Purchase row's sentence for a good
+    /// no boat brings is the very warning its order gave — today's wording, word for word — and none for a good a boat may bring.
+    /// </summary>
+    [Fact]
+    public void ThePurchaseRowSaysWhatTheOrderWarned()
+    {
+        SimWorld world = AVillage().World;
+        Assert.Equal("No neighbour on the river makes hay, so no boat will bring it — the order waits for carts.", world.NoBoatBrings(Goods.Hay));
+        Assert.Equal(world.NoBoatBrings(Goods.Hay), world.SetTradeBuy(Goods.Hay, 500).Warning);
+        Assert.Null(world.NoBoatBrings(Goods.Stone));
+        Assert.Equal(string.Empty, world.SetTradeBuy(Goods.Hay, null).Warning);
+    }
+
+    /// <summary>
     /// ⭐ The post says what its orders will do (Joe, D596) — above all that a keep order alone sells nothing, and to set
     /// what to buy.
     /// </summary>
