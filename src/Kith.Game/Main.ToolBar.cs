@@ -451,11 +451,14 @@ public partial class Main
         bool rightAtTheFounding = hidden.Contains("Knowledge") && hidden.Contains("Other")
             && shown.Contains("Works") && shown.Contains("Food") && shown.Contains("Civic")
             && CategoryOf(BuildingKind.Well, known: true) == BuildCategory.Civic
+            && CategoryOf(BuildingKind.GravelRoad, known: true) == BuildCategory.Works
+            && CategoryOf(BuildingKind.CobbledRoad, known: true) == BuildCategory.Works
+            && FirstBuildingIn(BuildCategory.Works) == BuildingKind.BuilderHut
             && FirstBuildingIn(BuildCategory.Homes) == BuildingKind.Home && FirstBuildingIn(BuildCategory.Civic) == BuildingKind.TownHall;
         string pictures = $"Homes wears the {FirstBuildingIn(BuildCategory.Homes)}'s picture, Civic the {FirstBuildingIn(BuildCategory.Civic)}'s";
         GD.Print(rightAtTheFounding
-            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic; {pictures}"
-            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic), Homes the cabin's picture and Civic the hall's");
+            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic, the roads in Works; {pictures}"
+            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}, the roads in {CategoryOf(BuildingKind.GravelRoad, known: true)} and {CategoryOf(BuildingKind.CobbledRoad, known: true)}, Works wears the {FirstBuildingIn(BuildCategory.Works)}'s; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic, the roads in Works, D1098), Works the builder's hut's picture, Homes the cabin's picture and Civic the hall's");
 
         using PosedEarned posed = PoseEveryCategoryEarned();
         var faults = new List<string>();

@@ -8962,6 +8962,10 @@ public partial class Main : Control
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.
             BuildingKind.Bridge or BuildingKind.StoneBridge => BuildCategory.Works,
 
+            // ⭐ And the roads beside them (D1098, Joe: *"put gravel and cobbled roads in works please"*): they sat alone on Other,
+            // the shelf for what this switch does not know, so Other is a modder's shelf again and the builder's work is in one place.
+            BuildingKind.GravelRoad or BuildingKind.CobbledRoad => BuildCategory.Works,
+
             // The mill and the bakery beside the farm they turn the wheat of (D522).
             // The barn with them (D596): a herd is meat, kept on its pasture as a field is.
             BuildingKind.GathererHut or BuildingKind.Farmhouse
