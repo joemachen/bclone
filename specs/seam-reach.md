@@ -1,7 +1,7 @@
 # Spec: A quarry or a mine stands near its seam
 
 **Decision:** D539 (Joe, 2026-10-09), D540 (his calls; built), D541 (4 → 2 tiles), D561 (painting: the whole seam it
-stands by). **Status:** ✅ **placement within 2 tiles built, played and merged (D540, D541, D545); ✅ D561 — a quarry or a
+stands by). **Status:** ⭐ **§8.8 (D1095): a seam is held only by the building that works it — built on `slice/play-notes-1206`, not merged.** ✅ **placement within 2 tiles built, played and merged (D540, D541, D545); ✅ D561 — a quarry or a
 mine paints the whole seam it stands by) — built, played and merged (D562).** ✅ **§8 (D613): claimed, not painted — a quarry or a mine takes the
 whole seam it stands by when it is finished, drawn round with a palisade; the brush goes. SPECCED AND BUILT (D613), PLAYED AND MERGED (D615).** `SeamReachTests` (8)
 green and red-checked: D540's 7 mutants / 12 reds, D561's 4 mutants / 7 reds, no zeros left. No golden moved. ⭐ **D701 (2026-11-07,
@@ -246,6 +246,22 @@ whole seam it stands by** — his own D561 reach, where today the brush may pain
 9. Save → load → hash with a claimed seam; a year after loading matches a village that never stopped.
 10. Probe `quarry claim:` — the palisade drawn round a posed claimed seam, closed, within half a tile of its tiles,
     faint for a site.
+
+### 8.8 ⭐ A seam is held only by the building that works it (D1095, Joe 2026-12-06)
+
+> *"how does a rock seam belong to a forest hut?? rock seams should only belong to quarries, no?"* — a quarry refused with *"The rock
+> there is forester's hut 1's — a quarry needs a seam of its own."*
+
+- **Held means worked.** `HolderOfTheSeam` counts a tile's owner only when that tile is its **face** (`IsFace`: rock held by a quarry,
+  iron by a mine). Any other ground on a seam bars nothing. Until D1095 any painted ground did — 11 of Joe's villages had a forester's
+  hut on 1–6 rock tiles, each barring its whole seam.
+- **A forester's brush goes round a seam**, as a field's and a pasture's do (D491): `CanPaintWorkGround` refuses a seam to every
+  workplace with no face — *"Not on a seam — clear it first."*
+- **A quarry or a mine takes what another held without working it.** `MayClaim` lets such a tile through, and `ClaimTheSeam` lets it go
+  from its old owner before painting it (logged, `work`: *"quarry 2 took the rock at (x, y) from forester's hut 1's ground."*). So an
+  older save heals at the next quarry raised there; nothing changes at load.
+- Guards: `SeamClaimTests.AForestersBrushGoesRoundASeam`, `ARockTileAForesterHoldsBarsNoQuarry`; `ASeamIsNeverShared` (§8.6) keeps a
+  seam a quarry holds barred to a second. 4 mutants, 4 red.
 
 ### 8.7 Joe's to overrule, settled without asking
 
