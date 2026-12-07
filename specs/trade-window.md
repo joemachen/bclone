@@ -1,6 +1,6 @@
 # Spec: The trading post's window, in Banished's four tabs — Joe's questions first
 
-> **Status: ✅ SLICE 2 MERGED INTO `main` (D1081, `7ce63aba`) AND PUSHED (D1082). ✅ IT OPENS WHOLE ON SCREEN (D1083), MERGED (D1084, `acda44d8`).** *(Read "🔨 SLICE 2 ON `slice/trade-window`" until D1081:)* **✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
+> **Status: ✅ SLICE 2 MERGED INTO `main` (D1081, `7ce63aba`) AND PUSHED (D1082). ✅ IT OPENS WHOLE ON SCREEN (D1083), MERGED (D1084, `acda44d8`). 🔧 ITS TWO FAULTS FIXED ON `slice/post-window-faults` (D1091), NOT MERGED: lists show whole rows; the Trade tab says plainly when no boat is tied up.** *(Read "🔨 SLICE 2 ON `slice/trade-window`" until D1081:)* **✅ THE SIM HALF BUILT AND CHECKED (D1076: §5, the hand trade — `WhatTheBoatTrades`, `TradeByHand`, `StoreBuilding.WouldHoldAll`; `HandTradeTests`); ✅ THE WINDOW DRAWN TO HIS PICK, THE LEDGER (D1080: §6 — four tabs Keep · Trade · Buy in · Beasts; the probe's `post:` line). ✅ §5.4: (A), THE RATES MOVE WITHIN A VISIT (D1077).** *(Read "✅ HIS ANSWERS IN … DOCS ONLY — NOTHING BUILT" until D1074.)* His answers: Q1–Q7 all as recommended (D1057, 2026-12-05, typed in the session: *"q1: agree … Q7: agree"*); Q8 was a note, not a call. *(Read "⏸️ QUESTIONS TO JOE … NO TRADE CODE UNTIL HE ANSWERS" until D1057.)* Written on
 > `slice/w10-play-notes` beside W10's play notes; the build is its own slice after that one merges (one systems branch at a
 > time). Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 >
@@ -185,7 +185,7 @@ drives it (`Main.Trade.cs`).
 (`IdleNote`; the mock's *Work* is the card's status: the sim has no switch that closes a workplace, and none is added here),
 ⌖ to centre the map on the post, *The region*, *Card*, ✕. Four tabs, a word each: **Keep · Trade · Buy in · Beasts** (T2);
 the window opens on Keep. Under the tabs, on every one, the last order's refusal or warning. **860 wide** (1070 with D664's
-three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past eight rows (D662). ⭐ **It opens beside the card where there is room, moved in until all of it — its measured width, 560 tall, a margin each way — is inside the game (D1083):** on Joe's 1,441-wide game the 868-wide window had run 120 past the right edge.
+three columns of dropdowns); the tallest any tab stands stays **560** (D597); a list scrolls past **seven whole rows of goods**, its column heads besides (D662; whole rows since D1091 — a 256-pixel cap showed six and half a seventh, cut through its number box). ⭐ **It opens beside the card where there is room, moved in until all of it — its measured width, 560 tall, a margin each way — is inside the game (D1083):** on Joe's 1,441-wide game the 868-wide window had run 120 past the right edge.
 
 **6.2 Keep** (Q4 A, T4). Two columns of every known good: the good, **a tick**, its **Sell above** number, *Village*, *At
 post*. Under them the post's store, *"The post holds N of M."*, then today's region lines and the post's sentence (they
@@ -202,7 +202,10 @@ a total under it; **Worth in the sim's own whole numbers** (T3 A). Under them, t
 worth 600 for 600. Ashford would take it."*, green; short of the take, *"… would not — give N more worth."*, in the
 stopped colour — and **Trade**, lit only when the give covers the take (`TradeByHand` decides; the words say beforehand what
 it will). The picks clear when a trade goes through. The tab's tooltip says the rates move within a visit (§5.4 A). With
-no boat tied up the tables are empty and the words say there is nothing aboard. ⚠️ **The mock's Trade tab lists a sheep
+no boat tied up the tables and their totals are hidden, and the words say why (D1091): the boat on the river, *"The boat is
+not tied up yet — trade when it is."*; none, *"No boat is tied up at the post — trade when one is."* (until D1091 the
+empty tables showed under *"Nothing aboard to trade for."*, beneath a line listing what was aboard). Tied up with nothing
+left aboard, *"Nothing aboard to trade for."* ⚠️ **The mock's Trade tab lists a sheep
 aboard; §5.1 keeps beasts on the Beasts tab** (one way to buy a beast — an order set while the boat is tied up buys at
 once, D1051). Drawn per §5.1; flagged to Joe.
 

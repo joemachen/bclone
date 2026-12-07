@@ -84,6 +84,15 @@ public partial class Main
         public required Label TradeSays { get; init; }
         public required Label TakeTotal { get; init; }
         public required Label GiveTotal { get; init; }
+
+        /// <summary>The two tables and their totals — shown only while a boat is tied up (D1091).</summary>
+        public required Control Sides { get; init; }
+
+        /// <summary>A boat is tied up at the post — the only time there is anything to trade (`WhatTheBoatTrades`).</summary>
+        public bool Docked { get; set; }
+
+        /// <summary>A boat is on the river, coming to the post and not tied up yet (`SayWhenTheBoatIsDue`'s own test).</summary>
+        public bool BoatComing { get; set; }
         public List<TradeLine> Take { get; } = new();
         public List<TradeLine> Give { get; } = new();
 
@@ -98,12 +107,15 @@ public partial class Main
         // ---- Beasts ----
         public List<BeastTile> Heads { get; } = new();
 
-        /// <summary>Every list that scrolls past eight rows (D662), sized to its own rows until then.</summary>
-        public List<ScrollContainer> Lists { get; } = new();
+        /// <summary>Every list that scrolls past <see cref="PostListRows"/> rows (D662), sized to its own rows until then.</summary>
+        public List<PostList> Lists { get; } = new();
 
         /// <summary>The post the window was opened from — its name in the title, and the window closes if it goes.</summary>
         public int PostId { get; set; }
     }
+
+    /// <summary>A list that scrolls, and how many rows of column heads stand above its goods inside it (they scroll with it).</summary>
+    private sealed record PostList(ScrollContainer Scroll, int HeadRows);
 
     private PostWindow? _postWindow;
 
@@ -310,11 +322,12 @@ public partial class Main
             TradeSays = tradeSays,
             TakeTotal = takeTotal,
             GiveTotal = giveTotal,
+            Sides = sides,
             BuyGrid = buyGrid,
             BuyWaits = buyWaits,
         };
 
-        w.Lists.AddRange(new[] { keepScroll, takeScroll, giveScroll, buyScroll });
+        w.Lists.AddRange(new[] { new PostList(keepScroll, 1), new PostList(takeScroll, 0), new PostList(giveScroll, 0), new PostList(buyScroll, 1) });
         string[] tabNames = { "Keep", "Trade", "Buy in", "Beasts" };
         string[] tabTips =
         {
@@ -498,7 +511,7 @@ public partial class Main
         return row;
     }
 
-    /// <summary>A list that scrolls past <see cref="PostListTallest"/> (D662) — its own height until then.</summary>
+    /// <summary>A list that scrolls past <see cref="PostListRows"/> rows (D662) — its own height until then.</summary>
     private static ScrollContainer ScrollingList(Control list)
     {
         var scroll = new ScrollContainer
@@ -535,8 +548,19 @@ public partial class Main
     /// </summary>
     private const float PostWindowTallest = 560f;
 
-    /// <summary>Rows of a list before it scrolls (D662): eight on Keep's two columns, as the ledger's mock drew them.</summary>
-    private const float PostListTallest = 256f;
+    /// <summary>
+    /// Rows of goods a list shows before it scrolls (D662), its column heads besides — <b>whole rows</b> (D1091). ⛔ Until
+    /// D1091 the limit was 256 pixels, and a list cut there showed six rows and half a seventh, sliced through its number
+    /// box: on Keep and Buy in it looked clipped rather than scrolled (the art lane's photo of the window on Joe's screen).
+    /// Seven whole rows stand where the six and a half did, and the tallest tab stays inside 560 (the probe's <c>post:</c>).
+    /// </summary>
+    private const int PostListRows = 7;
+
+    /// <summary>The trade's words while the boat is on the river, coming and not tied up yet (D1091).</summary>
+    private const string TheBoatIsNotTiedUpYet = "The boat is not tied up yet — trade when it is.";
+
+    /// <summary>The trade's words with no boat at the post or on its way to it (D1091).</summary>
+    private const string NoBoatIsTiedUp = "No boat is tied up at the post — trade when one is.";
 
     private const float PostTitleWidth = 120f;
     private const float PostNameWidth = 84f;
@@ -605,11 +629,15 @@ public partial class Main
         bool any = w.Take.Any(l => l.Row.Visible);
         bool covers = taken > 0 && given >= taken;
         w.TradeNow.Disabled = !covers;
-        w.TradeSays.Text = !any ? "Nothing aboard to trade for."
+
+        // ⛔ Until D1091, with the boat still on the river, this said "Nothing aboard to trade for." under the boat's line
+        // listing what was aboard, over empty tables worth 0: false on its face. Nothing can be traded until it is tied up.
+        w.TradeSays.Text = !w.Docked ? (w.BoatComing ? TheBoatIsNotTiedUpYet : NoBoatIsTiedUp)
+            : !any ? "Nothing aboard to trade for."
             : taken == 0 ? "Pick what to take from the boat, and what to give for it."
             : $"{Listed(w.Give)} for {Listed(w.Take)}: worth {given:N0} for {taken:N0}. "
                 + (covers ? $"{w.Neighbour} would take it." : $"{w.Neighbour} would not — give {taken - given:N0} more worth.");
-        UiLook.Tint(w.TradeSays, !any || taken == 0 ? UiLook.Text : covers ? UiLook.Working : UiLook.Stopped);
+        UiLook.Tint(w.TradeSays, !w.Docked || !any || taken == 0 ? UiLook.Text : covers ? UiLook.Working : UiLook.Stopped);
 
         static long Worth(List<TradeLine> lines) => lines.Where(l => l.Row.Visible).Sum(l => (long)l.Each * (long)l.Pick.Value);
 
@@ -638,6 +666,7 @@ public partial class Main
         string PostFill,
         string BoatLine,
         bool Docked,
+        bool BoatComing,
         string Neighbour,
         IReadOnlyList<HandTradeRow> Aboard,
         IReadOnlyList<HandTradeRow> ForSale,
@@ -694,6 +723,7 @@ public partial class Main
             store is null ? string.Empty : $"The post holds {store.Store.Held:N0} of {store.Store.Capacity:N0}.",
             boatLine,
             world.BoatIsDocked,
+            world.Boat is TradeBoat coming && !world.BoatIsDocked && world.Tick >= coming.AppearsAtTick && world.Tick <= coming.DocksAtTick,
             world.Boat is TradeBoat tied ? world.NeighbourName(tied.NeighbourId) : string.Empty,
             trades?.Aboard ?? System.Array.Empty<HandTradeRow>(),
             trades?.ForSale ?? System.Array.Empty<HandTradeRow>(),
@@ -743,6 +773,9 @@ public partial class Main
         w.SendOn.Disabled = !f.Docked;
         w.SendOn.TooltipText = f.Docked ? "The boat leaves on the next tick." : "No boat is tied up at the post.";
         w.Neighbour = f.Neighbour;
+        w.Docked = f.Docked;
+        w.BoatComing = f.BoatComing;
+        w.Sides.Visible = f.Docked; // no empty heads and no "worth 0" with nothing tied up to trade with (D1091)
         FillSide(w.Take, f.Aboard);
         FillSide(w.Give, f.ForSale);
         SayTheTrade(w);
@@ -789,11 +822,11 @@ public partial class Main
             tile.Kept.Text = $"{b.Kept} head kept";
         }
 
-        // The lists take their own height up to eight rows (D662): no blank band while few goods are known, and no growth
-        // past the window's limit once every good is.
-        foreach (ScrollContainer scroll in w.Lists)
+        // The lists take their own height up to seven rows of goods (D662): no blank band while few goods are known, and no
+        // growth past the window's limit once every good is — and whole rows, never part of one (D1091).
+        foreach (PostList list in w.Lists)
         {
-            scroll.CustomMinimumSize = new Vector2(0, Mathf.Min(scroll.GetChild<Control>(0).GetCombinedMinimumSize().Y, PostListTallest));
+            list.Scroll.CustomMinimumSize = new Vector2(0, WholeRowsTall(list.Scroll.GetChild<Control>(0), list.HeadRows + PostListRows));
         }
 
         static void FillSide(List<TradeLine> lines, IReadOnlyList<HandTradeRow> rows)
@@ -814,6 +847,26 @@ public partial class Main
                 line.Pick.MaxValue = listed.Units;
             }
         }
+    }
+
+    /// <summary>
+    /// How tall a list's first <paramref name="rows"/> rows stand — whole rows, each as tall as its tallest cell, with the
+    /// list's own gap between them (a grid's <c>v_separation</c>, a column's <c>separation</c>); all of it when it has fewer.
+    /// Measured from the rows' own minimum sizes, as the containers lay them out, so it holds whatever the fonts make a row.
+    /// </summary>
+    private static float WholeRowsTall(Control list, int rows)
+    {
+        int columns = list is GridContainer grid ? Mathf.Max(1, grid.Columns) : 1;
+        float gap = list is GridContainer ? list.GetThemeConstant("v_separation") : list.GetThemeConstant("separation");
+        List<Control> shown = list.GetChildren().OfType<Control>().Where(c => c.Visible).ToList();
+        float tall = 0f;
+        for (int row = 0; row < rows && row * columns < shown.Count; row++)
+        {
+            float rowTall = shown.Skip(row * columns).Take(columns).Max(c => c.GetCombinedMinimumSize().Y);
+            tall += (row > 0 ? gap : 0f) + rowTall;
+        }
+
+        return tall;
     }
 
     /// <summary>

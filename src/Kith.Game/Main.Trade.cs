@@ -150,6 +150,23 @@ public partial class Main
         return WhereThePostsWindowOpens(wide).IsEqualApprox(beside) ? null : "does not open beside the card where there is room";
     }
 
+    /// <summary>
+    /// A list stands <paramref name="rows"/> whole rows of goods tall and its heads, never part of a row (D1091) — null when it
+    /// does. Counted from one goods row's height and the list's gap, not from the window's own sum: the window cut Keep and Buy
+    /// in at 256 pixels, six rows and half a seventh, sliced through the number boxes (the art lane's photo, Joe's screen).
+    /// </summary>
+    private static string? PartRow(PostList list, Control goodsRow, int rows)
+    {
+        var inner = list.Scroll.GetChild<Control>(0);
+        float gap = inner is GridContainer ? inner.GetThemeConstant("v_separation") : inner.GetThemeConstant("separation");
+        float heads = list.HeadRows > 0 ? inner.GetChild<Control>(0).GetCombinedMinimumSize().Y + gap : 0f;
+        float pitch = goodsRow.GetCombinedMinimumSize().Y + gap;
+        float tall = list.Scroll.CustomMinimumSize.Y;
+        float shown = (tall - heads + gap) / pitch;
+        return Mathf.Abs(shown - rows) < 0.01f ? null
+            : $"a list stands {tall:F0} tall: {shown:F2} rows of goods {pitch - gap:F0} tall, not {rows} whole ones";
+    }
+
     private string ThePostsWindowWorks()
     {
         SimWorld world = _loop.World;
@@ -172,7 +189,7 @@ public partial class Main
                     goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it — the order waits for carts." : string.Empty);
             }
 
-            WriteThePostsWindow(w, new PostFacts(
+            PostFacts Posed(bool docked, bool coming) => new(
                 new string('P', SimWorld.NameLengthLimit),
                 new StaffFacts(1, 2, "Nobody is at the post: no merchant has the job."),
                 string.Join(
@@ -182,13 +199,16 @@ public partial class Main
                     "Thornfield, overland, no road yet — plenty of meat, leather, hay, iron tools and cattle; short of firewood, bread, wheat and stone."),
                 "The merchant carries what is above each keep down to the post; the next boat takes enough of it to pay for what you asked.",
                 "The post holds 1,234 of 2,000.",
-                "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
-                true,
+                docked ? "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle."
+                    : "A boat from Ashford is on the river, coming to the post. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
+                docked,
+                coming,
                 "Ashford",
-                new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) },
-                new[] { new HandTradeRow(Goods.Firewood, 500, 100) },
+                docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100) } : System.Array.Empty<HandTradeRow>(),
                 orders,
-                Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray()));
+                Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray());
+            WriteThePostsWindow(w, Posed(true, false));
             ForceUpdateTransform();
 
             // ⭐ Every name shows, in words — its text is its good's, and it keeps the width a name needs.
@@ -198,6 +218,8 @@ public partial class Main
                 .ToList();
             KeepLine fire = w.Keep[(int)Goods.Firewood], stone = w.Keep[(int)Goods.Stone];
             BuyLine stoneBuy = w.Buy[(int)Goods.Stone];
+            string? rowsCut = PartRow(w.Lists[0], w.Keep[0].Row, PostListRows) ?? PartRow(w.Lists[3], w.Buy[0].Row, PostListRows)
+                ?? PartRow(w.Lists[1], w.Take.First(l => l.Row.Visible).Row, 2) ?? PartRow(w.Lists[2], w.Give.First(l => l.Row.Visible).Row, 1);
             string? posed = nameless.Count > 0 ? $"{nameless.Count} names do not show ({string.Join(", ", nameless.Take(3))})"
                 : w.Keep.Count(k => k.Row.Visible) != orders.Length || w.Buy.Count(b => b.Row.Visible) != orders.Length ? "not every good's row shows"
                 : !fire.Sells.ButtonPressed || (int)fire.Keep.Value != 400 ? $"firewood's keep reads {fire.Sells.ButtonPressed} at {fire.Keep.Value}"
@@ -207,6 +229,8 @@ public partial class Main
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
                 : w.Take.Count(l => l.Row.Visible) != 2 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and the post's one"
+                : !w.Sides.Visible ? "the trade's tables are hidden with a boat docked"
+                : rowsCut is not null ? rowsCut
                 : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"
                 : w.Heads.Count != world.Config.Animals.Count || w.Heads.Any(h => !h.On.ButtonPressed || h.Kept.Text != "7 head kept")
                     ? "an order for beasts is not shown, one a kind (D1046)"
@@ -253,6 +277,27 @@ public partial class Main
                 }
 
                 sizes.Add($"{w.Tabs[t].Text} {wants.X:F0} × {wants.Y:F0}");
+            }
+
+            // ⭐ The boat on the river, and no boat (D1091): the trade says plainly it waits for one tied up, and the empty tables
+            // and their "worth 0" totals are not shown. ⛔ It said "Nothing aboard to trade for." under a line listing the cargo.
+            WriteThePostsWindow(w, Posed(false, true));
+            string comingSaid = w.TradeSays.Text;
+            bool comingTables = w.Sides.Visible, comingLit = !w.TradeNow.Disabled;
+            WriteThePostsWindow(w, Posed(false, false));
+            string noneSaid = w.TradeSays.Text;
+            bool noneTables = w.Sides.Visible;
+            WriteThePostsWindow(w, Posed(true, false));
+            string? untied = comingSaid != TheBoatIsNotTiedUpYet ? $"with the boat on the river the trade says \"{comingSaid}\""
+                : comingTables ? "with the boat on the river the trade's empty tables show"
+                : comingLit ? "Trade is lit with the boat on the river"
+                : noneSaid != NoBoatIsTiedUp ? $"with no boat the trade says \"{noneSaid}\""
+                : noneTables ? "with no boat the trade's empty tables show"
+                : !w.Sides.Visible ? "the trade's tables stay hidden once a boat ties up"
+                : null;
+            if (untied is not null)
+            {
+                return $"[widths] post: ❌ {untied}";
             }
 
             w.Tabs[KeepTab].EmitSignal(BaseButton.SignalName.Pressed);
@@ -306,7 +351,7 @@ public partial class Main
                 : !hadNoFold && !sheepOrdered ? "the sheep's tile did not set the sheep's order"
                 : null;
             return driven is null
-                ? $"[widths] post: ✅ the ledger's four tabs, each its page alone and inside the game ({string.Join(", ", sizes)}; game {Size.X:F0} × {Size.Y:F0}, tallest {PostWindowTallest:F0}), opening whole in it, in 1,441 × 810 and in 1,280 × 720, and beside the card on a wide screen (D1083); {orders.Length} goods named in words on Keep and Buy in; its orders read back; the trade's words short and covering, Trade lit only when the give covers; Keep's tick sells, unsells and keeps its number; a good bought cannot be ticked; Buy in's 0 clears; Trade and Send the boat on with no boat say why; beasts with no pasture are refused with the reason; the sheep's refused with no sheep barn and the barn's card named"
+                ? $"[widths] post: ✅ the ledger's four tabs, each its page alone and inside the game ({string.Join(", ", sizes)}; game {Size.X:F0} × {Size.Y:F0}, tallest {PostWindowTallest:F0}), opening whole in it, in 1,441 × 810 and in 1,280 × 720, and beside the card on a wide screen (D1083); {orders.Length} goods named in words on Keep and Buy in; its orders read back; the trade's words short and covering, Trade lit only when the give covers; Keep and Buy in show {PostListRows} whole rows of goods and the trade's lists theirs, never part of one (D1091); with the boat on the river or none, the trade says so and its empty tables are hidden (D1091); Keep's tick sells, unsells and keeps its number; a good bought cannot be ticked; Buy in's 0 clears; Trade and Send the boat on with no boat say why; beasts with no pasture are refused with the reason; the sheep's refused with no sheep barn and the barn's card named"
                 : $"[widths] post: ❌ {driven}";
         }
         finally
