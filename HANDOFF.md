@@ -74,6 +74,7 @@
 - A villager's state is not what they are doing on screen, and their map point is not their feet (A132, A413).
 - A window opened at a fixed spot and not docked is never clamped on screen: place it with `WhollyOnScreen` at its measured width (D1083).
 - A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows (D1091).
+- A card filled every tick is a first frame every frame: refill on a change of words, never the tick, and lay a new flow row out before measuring (D1097).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
