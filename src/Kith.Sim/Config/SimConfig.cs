@@ -3733,9 +3733,13 @@ public sealed record SimConfig
     [JsonPropertyName("drought_withers_percent")]
     public int DroughtWithersPercent { get; init; } = 50;
 
-    /// <summary>A ripe tile within this many tiles of a standing well, centre to centre, is watered — <b>6</b> (call 4).</summary>
+    /// <summary>
+    /// A ripe tile within this many tiles of a standing well, centre to centre, is watered — <b>12</b>, the homes' own reach
+    /// (Joe, D1099: <i>"the well should cover a radius of 12 tiles, same as homes"</i>; 6 from call 4 until then). A fire asks
+    /// the same number.
+    /// </summary>
     [JsonPropertyName("drought_well_reach_tiles")]
-    public int DroughtWellReachTiles { get; init; } = 6;
+    public int DroughtWellReachTiles { get; init; } = 12;
 
     /// <summary>…or within this many of the river, tile to tile — <b>2</b> (call 4).</summary>
     [JsonPropertyName("drought_river_reach_tiles")]

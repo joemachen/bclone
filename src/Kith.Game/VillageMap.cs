@@ -8542,7 +8542,7 @@ public partial class VillageMap : Control
 
     /// <summary>
     /// ⭐ The rings the well-coverage tick draws (D1022): one at every standing well, its reach drought's
-    /// (<c>drought_well_reach_tiles</c>, the same 6 tiles a fire asks about) — <b>and none while the tick is off</b>, in a dry
+    /// (<c>drought_well_reach_tiles</c>, the same 12 tiles a fire asks about, 6 until D1099) — <b>and none while the tick is off</b>, in a dry
     /// year as in any other. A list, so the probe counts what the drawing draws.
     /// </summary>
     internal List<(Vector2 Centre, float Radius)> WellRings()

@@ -13,7 +13,7 @@ namespace Kith.Sim.Tests;
 /// <summary>
 /// ⭐ W8 piece 1, drought (`specs/drought.md`; Joe's ten calls, D1010: <i>"All as recommended"</i>). A dry year touches the fields
 /// only; it is foretold at Spring's first day (Winter's with a living graduate); at the ripening half the ripe tiles out of reach of
-/// water wither; a well within six tiles, or the river within two, saves them; none comes — and nothing shows — until the fields
+/// water wither; a well within twelve tiles (six until D1099), or the river within two, saves them; none comes — and nothing shows — until the fields
 /// have ripened three autumns; then 6–10 years apart, by hash, never two running.
 /// </summary>
 public sealed class DroughtTests
@@ -39,7 +39,7 @@ public sealed class DroughtTests
     public void ShippedDataTurnsItOnAndTheFixtureLeavesItOff()
     {
         SimConfig shipped = ShippedConfig.Load();
-        Assert.Equal((3, 3, 6, 4, 50, 6, 2), (shipped.DroughtAfterHarvests, shipped.DroughtFirstWithinYears, shipped.DroughtYearsBetweenFloor,
+        Assert.Equal((3, 3, 6, 4, 50, 12, 2), (shipped.DroughtAfterHarvests, shipped.DroughtFirstWithinYears, shipped.DroughtYearsBetweenFloor,
             shipped.DroughtYearsBetweenSpread, shipped.DroughtWithersPercent, shipped.DroughtWellReachTiles, shipped.DroughtRiverReachTiles));
         Assert.Equal(0, VillageFixtures.Village.DroughtAfterHarvests);
     }

@@ -1,5 +1,6 @@
 # Spec: Drought — W8, piece 1 (then fire and blight, piece 2)
 
+> ⭐ **§5.3a (D1099, 2026-12-07): the well's reach 6 → 12, the homes' own, at Joe's word — on `slice/play-notes-1206`, not merged.**
 > **Status: 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
 > `cc7541f6`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1010, 2026-11-30, *"All as recommended"*, typed in this session);
 > ✅ BUILT (D1011): steps 1–4 — the gate and the year, the warning, the ripening, the view's stand-ins — and 📏 step 5, measured
@@ -141,21 +142,44 @@ first dry year 4–6 years after the load (three ripenings, then 1–3 years) an
 - **A dry autumn teaches the farm nothing** (the held crop's rule, D1004): `LearnFromTheAutumn` returns early in a dry year
   (`ADryAutumn`) — its withered tiles left the field early and would read as a field brought in with time to spare, so the farm
   would sow *more* for the drought.
-- **Watered:** within **6 tiles** of a standing well, centre to centre (`drought_well_reach_tiles`), or within **2 tiles** of
+- **Watered:** within **12 tiles** of a standing well (6 until D1099, §5.3a), centre to centre (`drought_well_reach_tiles`), or within **2 tiles** of
   the river (`drought_river_reach_tiles`). A well raised any time before the ripening counts. Derived, never stored.
 
 ### 5.3 The answer
 
-**A well in the field.** The same building, the same price; placing one shows its 6-tile ring over the fields while a dry
+**A well in the field.** The same building, the same price; placing one shows its ring (12 tiles since D1099) over the fields while a dry
 year is foretold or under way. No new building, no new trade, no water carried (call 4).
 ⚠️ **Since D1022 the ring is the player's alone** (Joe: *"it should be off by default and only the user should toggle it
 on"*): Settings' *On the map* tick **show well coverage**, off by default, rings every standing well in any year; the game
 never draws it by itself, a dry year included.
 
+### 5.3a ⭐ The well's reach is the homes' — 12 tiles (D1099)
+
+Joe, 2026-12-06 (note 6 of his play notes): *"the well should cover a radius of 12 tiles, same as homes"*. Said back with what it
+does (D1094) and confirmed, 2026-12-07 (*"i agree on all of your other recommendations"*, read back to him and *"correct read"*).
+`drought_well_reach_tiles` **6 → 12**, in the data and the code's default together, so a well waters the homes, keeps the fields
+whole in a dry year and puts out a fire over **one ring**. The river's **2** is unchanged — his note named the well only.
+
+Measured before it was typed (D1094, `tools/harness/ZzWellReach.cs`, the real `IsWatered` and fire reach on his 63 villages):
+
+| | at 6 | at 12 |
+|---|---|---|
+| ripe field tiles kept whole in a dry year (37 farmed villages) | 674 of 4,053 (17 %) | 1,248 (31 %) |
+| buildings that keep a fire, with a well near enough to put it out | 504 of 1,333 (38 %) | 914 (69 %) |
+| Fernhollow (his newest): fields / buildings | 4 of 76 / 24 of 29 | 57 of 76 / 29 of 29 |
+
+A dry year still costs a village whose fields lie far from its wells; it costs one that built its wells among them almost nothing.
+Everything that says the number reads the config — the warning sentence (§5.4), the fire's lines, the field's words
+(`fire-and-blight.md §12`), the ring (`VillageMap.DryYear`), the fade — so the 12 is said wherever the 6 was. ⭐ **The Well's card**
+says all three on its one line once dry years can come: *"Within 12 tiles: homes draw water here, and in a dry year fields ripen
+whole and a fire is put out"* (both numbers when a modder parts `home_well_reach_tiles` from this one; the homes' alone while
+`drought_after_harvests` is 0). ⚠️ The measured tables of §4 and D1008 stay as measured, at 6.
+
 ### 5.4 ⭐ Foretold — the warning sentence (gate item 6)
 
 - **At Spring's first day of a dry year** a moment and its log line: *"The snows were thin and the springs are low — the old
-  ones say this summer will be dry. A field within six tiles of a well will ripen whole; the rest will wither in patches."*
+  ones say this summer will be dry. A field within 12 tiles of a well will ripen whole; the rest will wither in patches."* (six
+  until D1099: the number is the config's)
 - **A season sooner with a living graduate** (D753 B(ii), call 7): at **Winter's** first day, *"Wren, who learned to read the
   year at school, says the summer coming will be dry …"* — a winter to cut the stone.
 - **Said again where it is acted on:** the farm's card, while a dry year is foretold or under way — *"A dry year: 54 of this
@@ -186,7 +210,7 @@ running; come unforetold; move a flow field; draw an `Rng` value.
 1. No dry year before the third harvest; the gate latches and is saved.
 2. The year is the hash's: the same seed gives the same years; never two running; the spacing within 6–10.
 3. The warning comes at Spring's first day, at Winter's with a living graduate, and never without the year following it.
-4. At the ripening, a tile within 6 of a well / 2 of the river never withers; an unwatered tile withers on its hash, about
+4. At the ripening, a tile within the well's reach (12; 6 until D1099) / 2 of the river never withers; an unwatered tile withers on its hash, about
    half; a withered tile yields nothing and goes back to `Field` at Winter's turn, its crop kept.
 5. A withered tile teaches the farm nothing.
 6. Save → load → hash equal, through a foretold year and through a withered autumn; an old save loads.
