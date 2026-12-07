@@ -64,6 +64,7 @@
 - A shape rebuilt per stroke is rebuilt per frame while the mouse is held (D760; CLAUDE.md's per-tick rule).
 - `SimWorld` and `BehaviorSystem` live in 84 partial files by system: find a member by grep, never by the file a spec names; prove a move with `tools/split` (D1086–D1087).
 - Painted ground is not a claim: a seam is held only by the building that works it — ask `IsFace`, never the owner alone (D1095).
+- A sentence about a tile that the sim's state can change belongs to the sim: the view's terrain arms were blind to blight (D1096).
 
 **The view**
 - A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).

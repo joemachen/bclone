@@ -5,7 +5,7 @@
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
 > 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his
 > saves, nobody dies of it; ✅ PLAYED, his two finds done (D1022); ⭐ MERGED INTO `main` AT HIS WORD (D1023, 2026-12-02,
-> *"Merge"*, `d812d5d9`); ⬆️ PUSHED AT HIS WORD (D1024, *"Push"*). W8 IS DONE.** *(Read "▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`)" until D1023.)* *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
+> *"Merge"*, `d812d5d9`); ⬆️ PUSHED AT HIS WORD (D1024, *"Push"*). W8 IS DONE.** ✅ **§12 (D1096): What's here on a spoiled field — built on `slice/play-notes-1206`, not merged.** *(Read "▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`)" until D1023.)* *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
 > (`blight-millbrook`); B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED" until D1018.)* *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
 > CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
@@ -445,3 +445,22 @@ D913, stays on the ideas list.)*
   Day 18 of Fall, nobody dies. In `fire-hollowmere-well` a well stands beside the smithy (raised the game's own way, nothing else
   touched): one hearth flamed, and the same day the smithy is **scorched, put out**, mended six days on. ⚠️ **No new game** — his
   saves open as they are; a village meets its first fire in its first dry summer with a builder at work.
+
+## 12. ✅ What's here on a spoiled field (D1096, Joe 2026-12-06)
+
+> *"the whats here window should say what's happening with spoiled crops"* — over a blackened tile in a blight year, What's here read
+> *"Ploughed field, bare. It will be sown in spring."*
+
+The field's sentence is the sim's, `SimWorld.SayTheField` (`SimWorld.FieldWords.cs`), read by `DescribeBareGround` for ploughed, sown and
+ripe ground. It reads the state §10 and drought keep — never a list of its own:
+- a tile in `BlightedTiles`: *"Blighted — the wheat here blackened in the field at the harvest and gave nothing. The frost will clear it,
+  and it will be sown again in spring."*
+- a tile in `WitheredTiles` (drought): *"Withered — the wheat here dried in the field in the dry year and gave nothing. The frost will
+  clear it, and it will be sown again in spring. A field within 6 tiles of a well ripens whole in a dry year."* (the reach the config's);
+- in spring and summer, a sown tile of the crop a told blight strikes: *"… But blight is in the wheat: it will blacken at the harvest."*
+  (*"about half of it, where the fields are rested in turn"* where rotation is known);
+- in spring and summer of a dry year, a field tile out of a well's and the river's reach: *"… A dry year, and this ground is not within
+  6 tiles of a well or by the river: what grows here may wither before the harvest."*
+- otherwise as before, a sown or ripe field naming its crop: *"A sown field of barley. It will stand ripe in autumn."*
+
+Guards: `FieldWordsTests` (3); the probe's `blight:` line reads What's here on a posed blackened tile. 6 mutants, 6 red.

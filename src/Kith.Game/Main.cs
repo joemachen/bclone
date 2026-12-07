@@ -4452,6 +4452,7 @@ public partial class Main : Control
         SimWorld world = _loop.World;
         var faults = new List<string>();
         (int next, int told, int crop) was = (world.NextBlightYear, world.BlightToldFor, world.BlightCrop);
+        string blightedSaid = string.Empty;
         Refresh();
         if (_dryYearLabel.Visible)
         {
@@ -4478,6 +4479,31 @@ public partial class Main : Control
                     faults.Add($"with a blight posed for Year {year} the chip's icon shows {_dryYearIcon.Visible} ({_dryYearIcon.Texture?.ResourcePath ?? "no picture"}), the dot {_dryYearDot.Visible}");
                 }
             }
+
+            // ⭐ What's here on a blackened tile says the blight took it (D1094, Joe: "the whats here window should say what's
+            // happening with spoiled crops") — the sim's own sentence, not the bare field's.
+            GridPos tile = world.Map.FoundingSite;
+            Terrain ground = world.Map.TerrainAt(tile);
+            byte cropWas = world.Map.CropAt(tile);
+            try
+            {
+                world.SetTerrain(tile, Terrain.Field);
+                world.Map.SetCrop(tile, (byte)Workplace.DefaultGrows);
+                world.BlightedTiles.Add(tile);
+                var lines = new List<string>();
+                DescribeBareGround(world, tile, lines);
+                blightedSaid = lines.Count > 0 ? lines[0] : string.Empty;
+                if (!blightedSaid.StartsWith("Blighted", StringComparison.Ordinal) || blightedSaid != world.SayTheField(tile))
+                {
+                    faults.Add($"What's here on a blackened tile reads \"{blightedSaid}\"");
+                }
+            }
+            finally
+            {
+                world.BlightedTiles.Remove(tile);
+                world.SetTerrain(tile, ground);
+                world.Map.SetCrop(tile, cropWas);
+            }
         }
         finally
         {
@@ -4491,7 +4517,7 @@ public partial class Main : Control
         }
 
         return !world.BlightOn ? "[widths] blight: ⛔ blight is off in the data the game loads"
-            : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way — its dot and the black ear with the words — hidden again"
+            : faults.Count == 0 ? $"[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way — its dot and the black ear with the words — hidden again; What's here on a blackened tile: \"{blightedSaid}\""
             : $"[widths] blight: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -4644,9 +4670,9 @@ public partial class Main : Control
             Terrain.IronDeposit =>
                 $"An iron seam. Each tile gives {world.GoodsCatalog.YieldPerTileOf(Goods.Iron)} "
                 + "iron when dug, by whoever is spare, and then it is ground.",
-            Terrain.Field => "Ploughed field, bare. It will be sown in spring.",
-            Terrain.Sown => "A sown field. It will stand ripe in autumn.",
-            Terrain.Ripe => "A ripe field, ready to reap. Winter will take what is left standing.",
+            // ⭐ The field's own sentence is the sim's (D1094, Joe: *"the whats here window should say what's happening with
+            // spoiled crops"*): blackened by blight, withered in a dry year, or what this year's will do to what stands.
+            Terrain.Field or Terrain.Sown or Terrain.Ripe => world.SayTheField(tile) ?? "A field.",
             _ => "Open ground.",
         };
 
