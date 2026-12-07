@@ -4,6 +4,7 @@
 D313 (2026-09-06, the empty-village banner does not stop the game *because nomads may come back*), D353 (Phase 6 names
 them), D465/D558 (2026-10-03/11, surnames by hash; the one-surname village *left for the nomads*), D554–D556 (building
 condition — the hard prerequisite, built), D563 (2026-10-11, Joe's four calls), D564 (this spec and its measurement).
+**⏸️ Open (D1094, 2026-12-06):** §4.3b — Joe's *"walk to the center and wave … until the player acknowledges"*: why they hurry today, the design, three calls his; nothing of it built.
 **Status:** ✅ **built — all three commits on `slice/nomads` (D565 the band, D566 the longhouse, D567 re-founding),
 sim and view. ✅ **All six of Joe's notes built and played; MERGED AND PUSHED (D584, 2026-10-16).** 🔨 **§4.3a's moment
 moved to the slow-down (D732, 2026-11-12) — BUILT, MERGED INTO `main` AT JOE'S WORD (D733).** *(The
@@ -317,6 +318,54 @@ walked in behind a panel.
   nobody, Go on lets them walk and keeps 1× until they are in, then the speed comes back); `arrived:` learns the live
   door (a real `Refresh` shows a posed arrival moment and holds the walk; the `Refresh` after Go on lets it go).
 - **Red-check (D326):** 7 mutants, 6 red: the old hold put back (`arrival:` and `arrived:`); the walk clock ignoring the hold (`arrival:`); `Refresh` never setting it (`arrived:`); only a pause holding (both); the hold set before the moment shows (`arrived:`); Go on letting the speed up mid-walk (`arrival:`). ⚠️ **The zero, kept:** the river held under a moment too (`Paused` set from the same flag). No probe line looks at the river while a moment is open.
+
+#### 4.3b ⏸️ Joe's note of 2026-12-06 — a walk at their own pace, and a wave until he greets them (D1094; ⏸️ three calls his)
+
+> *"the nomads seem to speed up/run to the village center once they get close to it - review that. i want them to walk to the
+> center and wave at the camera or something until the player acknowledges their arrival."*
+
+**Why they hurry — read off the code (`VillageMap.WalkIn.cs`), not guessed.** The sim does not walk a band in at all: at the knock
+it puts every one of them **at the camp** (§4.3), and from the next tick they live there — they take jobs, eat, walk to work. The
+walk Joe watches is the view's (§4.3a) drawn over the top: the sim's route from the cheapest edge, squeezed into
+**`WalkInSeconds` = 8 seconds of real time whatever its length** (a 60-tile route at 1× is about ten times a villager's walk), and
+over its **last 15 % (`WalkInBlendShare`) the dot bends from the route to wherever the sim has them now** — which, by the time the
+moment is read and *Go on* pressed (the village runs at 1× behind a moment, not paused — D732), can be across the village at a
+job. That last bend is the sprint he saw. Nothing in the sim is fast; the picture is a timed slide over a walk that never happened.
+
+**What he asks for, as a design.** A view-only walk cannot do it: to walk at their own pace and then stand and wave until greeted,
+the band has to *be* on the road and *be* waiting, in the sim, while the village goes on round them. So:
+
+1. **The knock as today** — the families are made, a house is marked in the paint at once (§4.4), the moment is told.
+2. **They walk in** — each from the valley's edge (`EdgeNearest`, the one cost field, §4.3a) along the sim's own route, at the
+   ordinary pace, a real walk the clock pays for. Nobody takes a job on the road; they eat from what they carried.
+3. **They wait at the camp, waving** — a villager state the view can read (below), until the player greets them; then they settle
+   into the village's life exactly as today (jobs, the roofless rule, the marked house).
+4. **The view** draws the walk as it draws every walk (no timed slide, no bend), the chevron over each head as now, and — while
+   they wait — the wave.
+
+**⏸️ His three calls, each with a recommendation:**
+- **N1 — How he greets them.** ⭐ **(A) Either: click one of them on the map, or press *Welcome them* on the arrival line** (a
+  passing line in the village log and a chip on the strip, *Nomads at the cart*, like the dry year's). (B) Only the line.
+  (C) Only a click on them.
+- **N2 — If he doesn't.** ⭐ **(A) They wait until the season turns, then settle on their own**, the log saying so — *"The Hales
+  gave up waiting to be greeted and set about making a home."* The game never punishes stepping away (§0.1), and an unattended
+  village (the harness, every golden) needs a way for a band to settle. (B) They wait for ever (then an unattended run never
+  settles anyone, and a player who missed the chip has a family standing at the cart for years). (C) They leave after a season
+  (a family lost for not clicking — the anxiety mechanic §0.1 refuses).
+- **N3 — Whether the game pauses or slows.** ⭐ **(A) Neither.** The walk takes the village's own time now, so at 10× it is a few
+  seconds and at 1× long enough to watch; the line and the chip say they are coming. Today's drop to 1× (D573) and the held
+  moment (D732) go. (B) Keep the drop to 1× until they reach the camp.
+
+**What it moves.** The sim, so the goldens: every golden run settles a band in Year 8–12 (D572) and would settle it a walk and a
+season later (with N2 A). Saves: two fields on a villager (the walk's route index, and *waiting to be greeted*), optional on read.
+Built once he answers, in this slice, test first; the harness's `ZzNomads` measures the delay before a number is typed.
+
+**🎨 The art seam (the art lane's, not drawn here).** The view reads two things, both off the villager, never a timer of its own:
+- `Villager.Arriving` — on the road in from the edge (drawn walking, the chevron over the head as today);
+- `Villager.AwaitingWelcome` — standing at the camp until greeted: **the wave**, an arm raised high with a slow side-to-side,
+  facing the viewer (`FigurePose.Front`). `PersonPainter`'s `FigureHold` gets one value, **`Wave`**, beside `Talk` (one palm raised)
+  and `Mourn` (A356); until it is painted the waiting nomad is drawn with `Talk`, the nearest gesture there is, the chevron
+  bobbing, so the seam can ship before the picture.
 
 ### 4.4 Settling — roofless, and then what the village already does
 
