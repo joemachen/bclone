@@ -256,7 +256,7 @@ public partial class VillageMap
                 faults.Add($"the cache: the same person {(ReferenceEquals(firstHeld, secondHeld) ? "kept" : "painted again")}, {_personBakes - bakesBefore} paintings (want kept, 1), mipmapped and drawn with mipmaps");
             }
 
-            string moving = ThePeopleMoveHold() + "\n" + TheDoorsAndTheSmokeHold() + "\n" + TheBrewerAndKeeperHold() + "\n" + ThePaperInHandHolds() + "\n" + TheFishingHolds() + "\n" + TheFaceWorkHolds() + "\n" + TheWoodcutterHolds() + "\n" + TheForesterHolds() + "\n" + TheOutdoorWorkHolds() + "\n" + TheAnimalsHold() + "\n" + TheTreeSwayHolds() + "\n" + TheGroundFadeHolds() + "\n" + TheRoadsHold();
+            string moving = ThePeopleMoveHold() + "\n" + TheDoorsAndTheSmokeHold() + "\n" + TheBrewerAndKeeperHold() + "\n" + ThePaperInHandHolds() + "\n" + TheFishingHolds() + "\n" + TheFaceWorkHolds() + "\n" + TheWoodcutterHolds() + "\n" + TheForesterHolds() + "\n" + TheOutdoorWorkHolds() + "\n" + TheAnimalsHold() + "\n" + TheTreeSwayHolds() + "\n" + TheGroundFadeHolds() + "\n" + TheRoadsHold() + "\n" + TheBandsWaveHolds();
             return faults.Count == 0
                 ? $"[widths] painted villagers: ✅ painted only with the tick; cloaks in seven dyes by household, in founding order, none on the coatless (A143); resting at home, at school and teaching indoors and not drawn, resting in the open before the first house on the map (a founder asked); toward, away, from the side and mirrored for the left, at work facing us with the tool out and walking with it between the work, cold hugging, a load in the arms or on the shoulder, idle talking, an elder's stick, no tool for a child; every trade and the labourer painted in four poses 110 × 100 with the feet at (54.4, 84.48), {bakeMs:F1} ms a painting; the same key the same bytes and another person different; a child 0.62 of an adult; walking left {mirrored:P0} the mirror of walking right; {alike.Count} of 171 trade pairs alike by the gown ({string.Join(", ", alike)}); painted once and kept, mipmapped\n{moving}"
                 : $"[widths] painted villagers: ⛔ {string.Join("; ", faults)}\n{moving}";
@@ -552,6 +552,122 @@ public partial class VillageMap
         catch (System.Exception e)
         {
             return $"[widths] people moving: ⛔ threw {e.GetType().Name}: {e.Message}";
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The probe's <c>the band's wave:</c> line (A425, `nomad-wave-art.md §4`). The band's figure waves only while the band waits;
+    /// the three poses are three pictures on the talker's canvas with the hand over the head; the swing is seen at the closest zoom;
+    /// the beats go out, upright, in, upright, each person at a point of their own, and far out one pose.
+    /// </summary>
+    private static string TheBandsWaveHolds()
+    {
+        try
+        {
+            var faults = new List<string>();
+
+            // Who waves: the band's figure standing while the band waits — nobody else, and not on the road.
+            foreach ((string who, FigureHold hold, bool band, bool waiting, FigureHold want) in new[]
+            {
+                ("the band waiting, standing", FigureHold.Talk, true, true, FigureHold.Wave),
+                ("the band on the road, standing", FigureHold.Talk, true, false, FigureHold.Talk),
+                ("the band waiting, still walking in", FigureHold.None, true, true, FigureHold.None),
+                ("a villager idle while a band waits", FigureHold.Talk, false, true, FigureHold.Talk),
+            })
+            {
+                if (WaitingBandHold(hold, band, waiting) != want)
+                {
+                    faults.Add($"{who} holds {WaitingBandHold(hold, band, waiting)} (want {want})");
+                }
+            }
+
+            // Three pictures, on the talker's canvas, and none of them the talker's.
+            var wave = new FigureKey(61, LifeStage.Adult, null, FigurePose.Front, false, FigureHold.Wave, false, false, null, false, false, false);
+            PaintedFigure talk = PersonPainter.Paint(wave with { Hold = FigureHold.Talk });
+            PaintedFigure[] beats = { PersonPainter.Paint(wave), PersonPainter.Paint(wave with { Beat = 1 }), PersonPainter.Paint(wave with { Beat = 2 }) };
+            var same = new List<string>();
+            for (int i = 0; i < 3; i++)
+            {
+                if (beats[i].Width != talk.Width || beats[i].Height != talk.Height)
+                {
+                    faults.Add($"beat {i} painted {beats[i].Width} × {beats[i].Height} (want the talker's {talk.Width} × {talk.Height})");
+                }
+                else if (beats[i].Rgba.AsSpan().SequenceEqual(talk.Rgba))
+                {
+                    same.Add($"beat {i} and the talker");
+                }
+
+                for (int j = i + 1; j < 3; j++)
+                {
+                    if (beats[i].Rgba.AsSpan().SequenceEqual(beats[j].Rgba))
+                    {
+                        same.Add($"beats {i} and {j}");
+                    }
+                }
+            }
+
+            if (same.Count > 0)
+            {
+                faults.Add($"the same picture for {string.Join(", ", same)} (want three poses, none the talker's)");
+            }
+
+            // The hand over the head: at the waving hand's own spot, paint in each beat and none in the talker.
+            const float unit = PersonPainter.BakeHeight;
+            var low = new List<string>();
+            for (int i = 0; i < 3; i++)
+            {
+                (float hx, float hy) = PersonPainter.WaveHand(i);
+                int x = (int)(beats[i].FeetX + (hx * unit)), y = (int)(beats[i].FeetY + (hy * unit));
+                byte here = beats[i].Rgba[(((y * beats[i].Width) + x) * 4) + 3], inTalk = talk.Rgba[(((y * talk.Width) + x) * 4) + 3];
+                if (here < 128 || inTalk != 0)
+                {
+                    low.Add($"beat {i}: alpha {here}, the talker's {inTalk}");
+                }
+            }
+
+            if (low.Count > 0)
+            {
+                faults.Add($"no hand over the head ({string.Join("; ", low)}; want 128 or more, and 0)");
+            }
+
+            // Seen at the closest zoom (34.6 px tall): out to in changes at least as much as a step toward us must (40, A131).
+            int swing = VisibleChange(beats[0], beats[2], 0.72f * 48f);
+            if (swing < 40)
+            {
+                faults.Add($"out to in changes {swing} px at the closest zoom (want 40 or more)");
+            }
+
+            // The beats: out, upright, in, upright; a person's own start; far out, one pose.
+            int[] order = { WaveBeatAt(0.1f), WaveBeatAt(0.3f), WaveBeatAt(0.6f), WaveBeatAt(0.8f) };
+            if (!order.SequenceEqual(new[] { 0, 1, 2, 1 }))
+            {
+                faults.Add($"a wave goes {string.Join(", ", order)} (want 0, 1, 2, 1)");
+            }
+
+            int apart = 0, farPoses = 0;
+            for (int k = 0; k < 40; k++)
+            {
+                double t = k * 0.1;
+                if (MotionOf(wave, false, 0f, t, true).Beat != MotionOf(wave with { Id = 62 }, false, 0f, t, true).Beat)
+                {
+                    apart++;
+                }
+
+                farPoses += MotionOf(wave, false, 0f, t, false).Beat;
+            }
+
+            if (apart == 0 || farPoses != 0)
+            {
+                faults.Add($"two of the band in a different pose {apart} of 40 moments, far out beats summing {farPoses} (want some, 0)");
+            }
+
+            return faults.Count == 0
+                ? $"[widths] the band's wave: ✅ the band's figure waves while the band waits, not on the road, not walking in, and nobody else; three poses on the talker's canvas, none the talker's, the hand over the head in each; out to in {swing} px at the closest zoom; out, upright, in, upright, each at their own point, far out one pose"
+                : $"[widths] the band's wave: ⛔ {string.Join("; ", faults)}";
+        }
+        catch (System.Exception e)
+        {
+            return $"[widths] the band's wave: ⛔ threw {e.GetType().Name}: {e.Message}";
         }
     }
 

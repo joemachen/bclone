@@ -152,6 +152,13 @@ public partial class VillageMap
     }
 
     /// <summary>
+    /// ⭐ Pure (A425, `nomad-wave-art.md`; `nomads.md §4.3c`'s seam): the band's figures, standing facing us while the band waits to
+    /// be greeted, wave where anyone idle talks. On the road, or once greeted and settled, their hold is everyone's.
+    /// </summary>
+    internal static FigureHold WaitingBandHold(FigureHold hold, bool ofTheBand, bool waiting) =>
+        ofTheBand && waiting && hold == FigureHold.Talk ? FigureHold.Wave : hold;
+
+    /// <summary>
     /// ⭐ Pure: whether the figure has the library's paper in hand (A246, <c>library-paper-art.md</c>) — from the library's door
     /// to their own, where the letter is written. Not while inside taking it: the paper is theirs in the sim as they reach the
     /// door, and they must not be seen walking in with it.
@@ -443,6 +450,7 @@ public partial class VillageMap
             }
 
             FigureKey still = PersonKeyOf(villager, world, heading);
+            still = still with { Hold = WaitingBandHold(still.Hold, IsOfTheBand(villager.Id), world.BandWaiting) };
 
             // ⭐ A mourner turned to the stone they stand at (A356, call 10 B); anyone else standing still faces us.
             if (villager.Alive && still.Hold == FigureHold.Mourn && CemeteryStandOf(world, villager) is (Vector2 standing, Vector2 stone))

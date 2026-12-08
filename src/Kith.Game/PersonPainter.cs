@@ -33,6 +33,12 @@ internal enum FigureHold
     /// and turned to the stone by the map.
     /// </summary>
     Mourn,
+
+    /// <summary>
+    /// ⭐ The band waiting to be greeted (A425, `nomad-wave-art.md`; Joe's pick W1): one arm raised high over the head, the hand
+    /// open, swung slowly out, upright and in — facing us. The other arm at the side.
+    /// </summary>
+    Wave,
 }
 
 /// <summary>
@@ -1117,6 +1123,18 @@ internal static class PersonPainter
                 }
 
                 return (0f, -0.6f);
+            case FigureHold.Wave when pose == FigurePose.Front:
+            {
+                // ⭐ A425: the left arm at the side; the right raised high, the elbow out at the shoulder, the open hand over the head
+                // and swung — out (beat 0), upright (1), in (2).
+                c.Limb(Shoulder(-1f, top, lean), (-0.185f, -0.45f), aw, sl);
+                c.Ell(-0.185f, -0.45f, 0.032f, 0.032f, w.Skin);
+                (float X, float Y) palm = WaveHand(beat);
+                c.Limb(Shoulder(1f, top, lean), WaveElbow, aw, sl);
+                c.Limb(WaveElbow, (palm.X, palm.Y + 0.035f), aw, sl);
+                c.Ell(palm.X, palm.Y, 0.038f, 0.05f, w.Skin);
+                return palm;
+            }
             case FigureHold.Talk when pose == FigurePose.Front:
             {
                 // the palm raised (beat 0, A93's) or lowered to the chest (beat 1): speaking, then a pause
@@ -1772,6 +1790,20 @@ internal static class PersonPainter
 
     /// <summary>Where the clasped hands are at a grave (A356), facing us and from the side.</summary>
     internal static readonly (float X, float Y) MournHands = (0f, -0.47f), MournHandsSide = (0.08f, -0.47f);
+
+    /// <summary>The waving arm's elbow (A425): out from the shoulder, a little above it.</summary>
+    internal static readonly (float X, float Y) WaveElbow = (0.28f, -0.80f);
+
+    /// <summary>
+    /// Pure (A425): where the waving hand is in a beat — out (0), upright over the head (1), in (2). Above the head in each: the
+    /// top of an adult's head is about −0.95.
+    /// </summary>
+    internal static (float X, float Y) WaveHand(int beat) => beat switch
+    {
+        0 => (0.33f, -1.03f),
+        2 => (0.17f, -1.05f),
+        _ => (0.25f, -1.09f),
+    };
 
     /// <summary>How far a bowed head drops (A356).</summary>
     internal const float BowDrop = 0.03f;

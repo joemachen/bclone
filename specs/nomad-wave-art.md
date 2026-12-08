@@ -1,6 +1,6 @@
 # Spec: the band's wave — nomads waiting to be greeted, mocked
 
-> **Status: ✍️ MOCKED (A424, 2026-12-07) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT.** Asked by the coordinator from Joe's
+> **Status: ✅ BUILT ON `art` (A425, 2026-12-07) — JOE'S PICK W1, AND HIS OK FOR THE FOUR VIEW FILES (*"W1, files OK"*, typed in the art session, to *"Build W1 (one arm, waved slowly) and OK the four view files?"*). ⏸️ HIS PLAY, THEN THE MERGE AT HIS WORD.** *(Read "✍️ MOCKED (A424) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT." until A425.)* Asked by the coordinator from Joe's
 > note of 2026-12-06 (*"i want them to walk to the center and wave at the camera or something until the player acknowledges
 > their arrival"*). The systems half is built and in `main` (D1101, `nomads.md §4.3c`): the band walks in at its own pace and
 > stands in a row at the camp, facing us, until he greets them. Today they stand in the talking pose, one palm raised, as a
@@ -51,7 +51,11 @@ What none of them changes: a paused game stops them mid-wave, as it stops everyo
   pose paints a different picture, seen at the closest zoom), and the comment in `VillageMap.BandComing.cs` that calls the
   talk pose a stand-in — with `nomads.md §4.3c`'s seam line marked built. ⭐ Yes. `PersonPainter.cs` is the lane's own.
 
-## 4. When built
+## 4. As built (A425)
+
+`FigureHold.Wave` in `PersonPainter` — the left arm at the side, the right raised with the elbow at `WaveElbow` and the open hand at `WaveHand(beat)`: out (0.33, −1.03), upright (0.25, −1.09), in (0.17, −1.05), each over the head. `VillageMap.WaitingBandHold` swaps `Talk` for `Wave` for the band's figure while the band waits, where the people are drawn. `MotionOf` gives the beats: out, upright, in, upright over `WaveSeconds` (1.6), from a point of the person's own. The probe's line `the band's wave:` holds the list below.
+
+As planned:
 
 - `FigureHold.Wave` in `PersonPainter`, the picked look; the swap where the band is drawn; the beats in `MotionOf`.
 - The probe's `people:` line: the wave's poses paint different pictures on the same canvas, and the change is seen at the
