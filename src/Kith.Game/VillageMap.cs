@@ -1839,6 +1839,14 @@ public partial class VillageMap : Control
                 return;
             }
 
+            // ⭐ The wandering carter (W11, D1106): a click on him or his wagon greets him and opens his wares.
+            if (CarterAt(click.Position))
+            {
+                CarterClicked?.Invoke();
+                AcceptEvent();
+                return;
+            }
+
             // Somebody standing there is what you meant; the ground is the fallback.
             if (VillagerAt(click.Position) is Villager person)
             {
@@ -3608,6 +3616,9 @@ public partial class VillageMap : Control
         // The households' handcarts, parked beside their doors (Slice H) — a chip in the heaps' geometry, over the
         // houses and under the people, as the heaps are.
         DrawParkedCarts();
+
+        // ⭐ The wandering carter's wagon (W11, D1106): over the houses, under the people, as the parked carts are.
+        DrawTheCarter();
 
         // Over the buildings so it is not hidden by one, under the people so it never
         // hides them — the same rule the rest of this method follows.
