@@ -499,6 +499,10 @@
     word, and W14 takes `main`.**
     ✅ **His *"Yes, merge it"* — MERGED INTO `main` (A194, `07e4205`), pushed at his *"Push main"* (A195). ▶️ W14 takes `main` and imports once. The
     map's painted stall is the art lane's next half, after W14 is in `main`.**
+    🔨 **The map's painted stall being built on `art` (A428, 2026-12-08, Joe's *"Yes, the stall"*).** ✍️ **Mocked (A428,
+    `specs/market-stall-art.md`) on a copy of his Ashbourne; sheets `D:\Projects\brushes\stall\stall_close.jpg`, `stall_close_empty.jpg`,
+    `stall_play.jpg`. ⏸️ His two calls: M1 which look (⭐ S1 a striped lean-to over a counter; S2 a timber booth; S3 a plain canopy), M2 his OK
+    for `VillageMap.cs`, `VillageMap.Roofs.cs`, `VillageMap.YardsProbe.cs` and a new `VillageMap.StallProbe.cs` (⭐ yes). Nothing built.**
   - 🎨 **ART LANE — W14'S MARKET STALL** (asked 2026-11-22 by the W14 systems session; ✅ **Joe's calls 4 and 5 answered as recommended**
     (D852): **2×1, and it is built** — ready to paint; the systems slice draws a stand-in until the painting is in): the stall, 2×1
     recommended, in the market's family but plainly smaller (an awning and a counter, not a hall), and its build-bar icon beside
