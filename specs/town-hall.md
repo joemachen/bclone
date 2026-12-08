@@ -84,6 +84,10 @@ triggers nomads"* is amended, not retired).
 > are gone and the shipped config's are not. Guarded by
 > `TownHallTests.TheShippedVillageIsGivenItsHallLateAndIntoAVillageThatGrew`, **as properties
 > rather than as the number** — one seed is not a trend (D200), so the floor is year 25.
+> ⚠️ **Since D1101 that floor is on the mean of eight seeds** (12345 and 1–7): when nomads began to
+> walk in, one season's difference in a band's arrival took seed 12345 from year 51 to year 24 —
+> its founders dead of fever or gone in grief — while the eight-seed mean stood at **37.4 with the
+> walk-in off and on**. One seed's year was inside the floor's drift already (seed 6, 24, walk-in off).
 
 `founder_age` is 20 and `lifespan_years_base` is 67 ± 12, so **the ordinary case is year 35–59** —
 comfortably after the library (≈ year 15 via literacy) and well into the mid-game gap D161 names.

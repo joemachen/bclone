@@ -361,3 +361,6 @@ against a number from an older commit.
 - `ZzSeamHolders.cs` — D1094's read of Joe's saves for *"how does a rock seam belong to a forest hut??"*: every save under
   `ZZ_SAVES` (a copy), every workplace but a quarry or a mine holding painted ground on a seam, and how many tiles. Reads, never
   steps. Copy in, `-c Release --filter ZzSeamHolders`, delete.
+- `ZzNomadSave.cs` — D1101's labelled save for Joe: opens `ZZ_FROM` (a copy of his save) on today's data, steps it until a band
+  knocks (at most 15 years) and writes `ZZ_TO` with his own view section, so he loads a band on the road. Copy in,
+  `-c Release --filter ZzNomadSave`, delete.

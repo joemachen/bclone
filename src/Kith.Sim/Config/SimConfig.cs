@@ -2434,6 +2434,17 @@ public sealed record SimConfig
     public int NomadsFoodEach { get; init; } = 20;
 
     /// <summary>
+    /// ⭐ A band walks in and waits to be greeted (`nomads.md §4.3b`, D1101; Joe, 2026-12-06: <i>"i want them to walk to the center
+    /// and wave at the camera or something until the player acknowledges their arrival"</i>). On: at the knock a band sets out from
+    /// the valley's edge the one cost field reaches the camp from most cheaply, at a villager's own pace (one tick a tile of plain
+    /// ground); it stands at the camp until it is greeted (<c>SimWorld.WelcomeTheBand</c>) or the season turns, and then settles as
+    /// before. Off: it settles the tick it knocks (D572). <b>Off in code, on in the shipped data</b> (D955's rule), so the fixtures'
+    /// villages and their tests keep D572's knock.
+    /// </summary>
+    [JsonPropertyName("nomads_walk_in")]
+    public bool NomadsWalkIn { get; init; }
+
+    /// <summary>
     /// Where the Nomads switch starts for a new village (`nomads.md §4.1a`, D570; Joe, D568: <i>"enable/disable the
     /// nomad feature altogether"</i>; D572: the switch is the permission — on, a band settles the tick it comes) — set
     /// by the new-game screen's <i>Nomads</i> row. The village's own switch is <c>SimWorld.NomadsEnabled</c>, saved and

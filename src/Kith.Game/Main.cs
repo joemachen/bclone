@@ -572,6 +572,7 @@ public partial class Main : Control
         GD.Print(TheCardKeepsItsHeight());
         GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheDryYearIsOnTheStrip());
+        GD.Print(TheBandWalksInAndWaits());
         GD.Print(TheBlightIsOnTheStrip());
         GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
@@ -3691,6 +3692,7 @@ public partial class Main : Control
         _clockLabel.Text = world.Clock.ToString();
         _householdsLabel.Text = $"·  {LivingHouseholds(world)} households";
         ShowTheSeason(world.Clock.Season);
+        ShowTheBandComing(world);
         if (_nomadsTick.ButtonPressed != world.NomadsEnabled)
         {
             _nomadsTick.SetPressedNoSignal(world.NomadsEnabled);
@@ -5248,6 +5250,9 @@ public partial class Main : Control
         _map.WhatsHereAsked += OnWhatsHereAsked;
         _map.HeapClicked += OnHeapClicked;
         _map.VillagerClicked += OnVillagerClicked;
+
+        // ⭐ A click on one of the band greets them (D1101, call N1) — the strip's chip does the same.
+        _map.BandClicked += WelcomeTheBand;
         AddChild(_map);
 
         AddTheFrameCounter();
@@ -5622,8 +5627,48 @@ public partial class Main : Control
         };
         _nomadsTick.AddThemeFontSizeOverride("font_size", 12);
         _nomadsTick.Toggled += on => _loop.World.NomadsEnabled = on;
-        group.AddChild(_nomadsTick);
+
+        // ⭐ THE BAND COMING (D1101, `nomads.md §4.3b`, call N1): from the knock until they are greeted, the chip beside the switch
+        // says where they are and greets them when pressed — as a click on any of them on the map does.
+        _welcomeTheBand = new Button { Visible = false, FocusMode = Control.FocusModeEnum.None };
+        _welcomeTheBand.AddThemeFontSizeOverride("font_size", 12);
+        _welcomeTheBand.Pressed += WelcomeTheBand;
+        group.AddChild(_welcomeTheBand);
         return group;
+    }
+
+    private Button _welcomeTheBand = null!;
+
+    /// <summary>The player greets the band — from the chip or from a click on one of them (D1101).</summary>
+    private void WelcomeTheBand()
+    {
+        if (_loop.World.WelcomeTheBand())
+        {
+            ShowTheBandComing(_loop.World);
+        }
+    }
+
+    /// <summary>
+    /// The chip while a band is coming and not yet greeted (D1101): on the road, then at the camp. Its words are set only when they
+    /// change — a refresh that writes the same text still relays the strip out.
+    /// </summary>
+    private void ShowTheBandComing(SimWorld world)
+    {
+        bool shows = world.BandComing is { Welcomed: false };
+        string text = !shows ? string.Empty
+            : world.BandWaiting ? $"Nomads wait {world.WhereTheBandCamps} — welcome them" : "Nomads on the road — welcome them";
+        if (_welcomeTheBand.Text != text)
+        {
+            _welcomeTheBand.Text = text;
+            _welcomeTheBand.TooltipText = !shows ? string.Empty
+                : $"{world.BandComing!.Band.FamilyNames}, {world.BandComing.Band.People} souls, come to make a home here. Welcome them "
+                    + "here or by clicking one of them on the map; if nobody does, they settle on their own when the season turns.";
+        }
+
+        if (_welcomeTheBand.Visible != shows)
+        {
+            _welcomeTheBand.Visible = shows;
+        }
     }
 
     /// <summary>

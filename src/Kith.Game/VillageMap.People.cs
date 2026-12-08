@@ -397,6 +397,14 @@ public partial class VillageMap
             _peopleThisFrame.Add((point.Y, villager, point));
         }
 
+        // ⭐ And the band walking in or waiting to be greeted (D1101) — not in the roster yet, so asked of the band.
+        foreach (Villager member in BandFigures)
+        {
+            stillAlive.Add(member.Id);
+            Vector2 point = ToScreen(_bandTiles[member.Id]);
+            _peopleThisFrame.Add((point.Y, member, point));
+        }
+
         // ⭐ And whoever is walking out (5b) — gone from the sim, so asked of the walk, never the roster.
         if (_walkOuts.Count > 0)
         {
@@ -421,7 +429,7 @@ public partial class VillageMap
             // ⭐ The motion (A130): the pose this frame, and how the picture is moved — the step paid for by the distance
             // the drawn point has walked (where it is drawn: the glide, or the road a nomad walks in on).
             // A leaver (5b) walks their road out and fades at its end, `shown` of them left.
-            Vector2 live = DrawnTile(villager);
+            Vector2 live = _bandTiles.TryGetValue(villager.Id, out Vector2 onTheRoad) ? onTheRoad : DrawnTile(villager);
             float shown = 1f;
             Vector2 road = villager.Alive
                 ? WalkInPlaceOf(villager.Id, live, out _) ?? live
@@ -588,6 +596,10 @@ public partial class VillageMap
             if (WalkInProgressOf(villager.Id) is float walking)
             {
                 DrawTheArrivalMark(overHead, r, walking);
+            }
+            else if (IsOfTheBand(villager.Id))
+            {
+                DrawTheBandsMark(world, overHead, r);
             }
 
             // ⭐ A321: ill out of doors (walking home, or in bed with no roof) — Joe's sick face over the head. Anyone drawn is out.

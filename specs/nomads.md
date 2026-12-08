@@ -4,7 +4,7 @@
 D313 (2026-09-06, the empty-village banner does not stop the game *because nomads may come back*), D353 (Phase 6 names
 them), D465/D558 (2026-10-03/11, surnames by hash; the one-surname village *left for the nomads*), D554–D556 (building
 condition — the hard prerequisite, built), D563 (2026-10-11, Joe's four calls), D564 (this spec and its measurement).
-**⏸️ Open (D1094, 2026-12-06):** §4.3b — Joe's *"walk to the center and wave … until the player acknowledges"*: why they hurry today, the design, three calls his; nothing of it built.
+**✅ §4.3b BUILT (D1101, 2026-12-07) on `slice/play-notes-1206`, not merged** — Joe's *"walk to the center and wave … until the player acknowledges"*: his three calls as recommended (*"i agree on all of your other recommendations"*, read back, *"correct read"*); `nomads_walk_in`, on in the data. As built: §4.3c. *(Read "⏸️ Open (D1094) … nothing of it built" until D1101.)*
 **Status:** ✅ **built — all three commits on `slice/nomads` (D565 the band, D566 the longhouse, D567 re-founding),
 sim and view. ✅ **All six of Joe's notes built and played; MERGED AND PUSHED (D584, 2026-10-16).** 🔨 **§4.3a's moment
 moved to the slow-down (D732, 2026-11-12) — BUILT, MERGED INTO `main` AT JOE'S WORD (D733).** *(The
@@ -319,7 +319,7 @@ walked in behind a panel.
   door (a real `Refresh` shows a posed arrival moment and holds the walk; the `Refresh` after Go on lets it go).
 - **Red-check (D326):** 7 mutants, 6 red: the old hold put back (`arrival:` and `arrived:`); the walk clock ignoring the hold (`arrival:`); `Refresh` never setting it (`arrived:`); only a pause holding (both); the hold set before the moment shows (`arrived:`); Go on letting the speed up mid-walk (`arrival:`). ⚠️ **The zero, kept:** the river held under a moment too (`Paused` set from the same flag). No probe line looks at the river while a moment is open.
 
-#### 4.3b ⏸️ Joe's note of 2026-12-06 — a walk at their own pace, and a wave until he greets them (D1094; ⏸️ three calls his)
+#### 4.3b ✅ Joe's note of 2026-12-06 — a walk at their own pace, and a wave until he greets them (D1094; his calls D1101, built §4.3c)
 
 > *"the nomads seem to speed up/run to the village center once they get close to it - review that. i want them to walk to the
 > center and wave at the camera or something until the player acknowledges their arrival."*
@@ -366,6 +366,46 @@ Built once he answers, in this slice, test first; the harness's `ZzNomads` measu
   facing the viewer (`FigurePose.Front`). `PersonPainter`'s `FigureHold` gets one value, **`Wave`**, beside `Talk` (one palm raised)
   and `Mourn` (A356); until it is painted the waiting nomad is drawn with `Talk`, the nearest gesture there is, the chevron
   bobbing, so the seam can ship before the picture.
+
+#### 4.3c ✅ As built (D1101) — the band on the road, at the camp, and greeted
+
+Joe's three calls, each as recommended (2026-12-07): **N1 (A)** a click on any of them, or the strip's chip; **N2 (A)** ungreeted,
+they settle on their own when the season turns; **N3 (A)** nothing pauses and nothing slows.
+
+**The sim — a band kept, not villagers on a road** (the design above named two villager fields; built otherwise, and simpler). At
+the knock, with `nomads_walk_in` on (**off in code, on in the shipped data**, D955's rule — so the fixtures and `NomadTests` keep
+D572's knock), the band is derived as before and kept, `SimWorld.BandComing` (`BandOnTheRoad`): who they are, the tick they set out,
+the tick they are in (the knock plus the route's cost at a villager's pace — `TravelCost.RouteFrom(edge, camp)`, each tile's
+`CostToEnter` over `BaseTileCost`, a tile of plain ground a tick), the edge they set out from (`SimWorld.EdgeNearest`, moved from
+the view so both walks are one rule), the camp, and whether they have been greeted. They are **not in the roster** until they settle
+— nobody takes a job on the road or eats from the stores, and the village's count is the village's. The log says they are coming
+(*"The Hales, 4 souls, are coming up the valley to make a home here. They will make camp by the cart and wait to be greeted."*) and,
+on the tick they are in, *"… have come by the cart and stand waiting to be greeted."* They settle — `Settle` as before, at the camp,
+the moment as before (it stops: D232) — on the first tick they are in and greeted (`WelcomeTheBand`, which only marks it: the
+roster changes inside a tick), or ungreeted at the next season's turn (*"Nobody came to greet the Hales, and they have set about
+making a home by the cart."*), or at once if nobody is left alive. The next knock's year is set at the knock; no band knocks while
+one is coming. Saved (`band_coming`, only while there is one) and hashed (tag `0x6F`, sparse).
+
+**The view.** `VillageMap.BandComing.cs` draws them where the sim has them: along the sim's route from their edge, the leader at the
+sim's pace (the tick and the frame's interpolation, never a timer of its own), the rest `BandFileGapTiles` behind one another,
+then each to their own place in a row across the camp, facing us. They are drawn by the people's own pass as figures made for them
+with the ids and households `Settle` will give them, so nobody changes face as they join. The chevron is over each head, bobbing
+while they wait. A click on any of them greets the band; so does the chip beside the strip's *nomads may come* tick — *"Nomads on
+the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* — gone once they are greeted. D573's timed walk never
+plays for them (`Villager.WalkedIn`, the view's only, neither saved nor hashed); re-foundings and kin walk in as before. With the
+band greeted on the road, they settle the tick they are in.
+
+**🎨 The seam, as built** (the art lane's, not drawn here): the waiting band is `SimWorld.BandWaiting`, each of them a figure of the
+band's (`VillageMap.BandFigures`) standing with `FigureHold.Talk` — one palm raised — until `PersonPainter` gets **`FigureHold.Wave`**
+(an arm raised high, a slow side-to-side, facing the viewer). The swap is one line in `PersonKeyOf`'s hold: the band's figure, idle,
+not moving, front — `Wave` where it says `Talk`.
+
+**Guards:** `NomadWalkInTests` (9) — on in the data and off in the code; on the road and not in the roster at the knock, nothing
+stopping; the walk is the route's cost from the cheapest edge; in at the camp, waiting, and a greeting settles them the next tick;
+greeted on the road, they settle as they come in; ungreeted, at the season's turn; no second knock while one is coming; the band
+survives a save and goes on as if never saved; it is hashed. The probe's `nomads:` line. `SaveLoadTests.Fields` names the band's
+fields. **Goldens:** the four shipped-config runs that see a band (D1101) — proven by ablation, `nomads_walk_in` false gives each
+back exactly.
 
 ### 4.4 Settling — roofless, and then what the village already does
 

@@ -1831,6 +1831,14 @@ public partial class VillageMap : Control
         // because the player has one place they look to find out about a thing.
         if (click.ButtonIndex == MouseButton.Left)
         {
+            // ⭐ One of the band waiting to be greeted (D1101, call N1): a click on any of them greets them all.
+            if (BandMemberAt(click.Position))
+            {
+                BandClicked?.Invoke();
+                AcceptEvent();
+                return;
+            }
+
             // Somebody standing there is what you meant; the ground is the fallback.
             if (VillagerAt(click.Position) is Villager person)
             {
@@ -9980,6 +9988,9 @@ public partial class VillageMap : Control
         // would disagree by a tile.
         AdvanceInterpolation(world);
 
+        // ⭐ The band walking in or waiting to be greeted (D1101): placed once a frame, before anybody is drawn or clicked.
+        PlaceTheBand(world);
+
         // ⭐ W4 (D912): the dead who wait for a grave, under a cloth, beneath the living who walk past.
         DrawTheWaitingDead(world);
 
@@ -10050,6 +10061,14 @@ public partial class VillageMap : Control
             {
                 DrawThePail(centre, radius, full);
             }
+        }
+
+        // ⭐ The band walking in or waiting to be greeted (D1101): a dot each, the chevron over it.
+        foreach (Villager member in BandFigures)
+        {
+            Vector2 centre = ToScreen(_bandTiles[member.Id]);
+            DrawCircle(centre, VillagerRadius, AtNight(member.LifeStage == LifeStage.Child ? ChildColour : AdultColour));
+            DrawTheBandsMark(world, centre, VillagerRadius);
         }
 
         // ⭐ And whoever is walking out (5b): gone from the sim, on the road to the edge, fading there, the chevron above.
