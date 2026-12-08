@@ -1,7 +1,7 @@
 # Spec: The wandering carter and his cart road — W11
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
-> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6) — ⏸️ HIS PLAY OF A LABELLED SAVE AND THE MERGE AT HIS WORD.** *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
+> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6); ✅ HIS PLAY'S TWO FINDS FIXED IN THE VIEW (D1107: the ruts drawn, the drive smoothed) — ⏸️ HIS REPLAY OF THE LABELLED SAVE AND THE MERGE AT HIS WORD.** *(Read "⏸️ HIS PLAY OF A LABELLED SAVE" until D1107.)* *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
 > overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
 > bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
@@ -270,7 +270,7 @@ The look is A423's (C1, K2, R2, K4). The seams (`caravan-art.md §4`), answered:
 | S1 the edge | a different side in each visit; out by any side (§5.4) — `SimWorld.CarterVisit` holds both routes |
 | S2 the woods | his carters fell what stands on the route; the wood stays off his track (§5.4) |
 | S3 how many, how often, where, how long | one cart; once in a blue moon or called, never twice in 8 years; at the post, else the hall, else the camp; until greeted, then 5 days |
-| S4 made by wheels | `PathWear.WheeledAt(tile)` / `WheeledAt(index)` — R2's mark |
+| S4 made by wheels | `PathWear.WheeledAt(tile)` / `WheeledAt(index)` — R2's mark; drawn until R2 as the systems lane's stand-in (D1107, below) |
 | S5 fading | the ruts gone when the tile is no longer packed (~3½ years unwalked); the path under them as any path |
 | S6 walking on it | a packed path from the next re-pricing |
 | S7 the neighbour's colour | none — he is nobody's; the stripe is the art lane's |
@@ -278,6 +278,8 @@ The look is A423's (C1, K2, R2, K4). The seams (`caravan-art.md §4`), answered:
 **New for the art lane:** **the carter himself** — one person, ageless, seen once a generation (a face worth painting); **his wares
 laid out** at the wagon's tail while he stands (three: a pair of beasts, a sack of seed, a bundle — a book or tools — for a
 technique); and **his banner's picture**. The stand-in is the systems lane's and is replaced.
+
+⭐ **Two stand-ins from Joe's play (D1107; his: *"there were no cart tracks and tobin walked in "staircase" fashion"*).** **The ruts** (`VillageMap.Ruts.cs`): two dark wheel lines, a fifth of a tile either side of the track's middle, along every wheeled tile — each tile's lines laid along the main axis of the wheeled tiles within two of it and through the mean of those beside it, so a four-connected staircase draws as one straight track; laid as he reaches each tile, gone when the sim lifts the mark. Until D1107 the view drew nothing for them, and the trodden ground under them shows only at the next season's sweep — a whole visit passed unmarked. **The drive** (`VillageMap.Carter.cs`): his road smoothed by `SmoothedPath` as the band's walk is (D573), the wagon's heading read across the points either side, and tiles the sim reaches in one tick spread across it — until D1107 he was drawn tile centre to tile centre, a quarter turn a tile on a diagonal. Both view only: nothing in the sim, the hash or the save moves. R2 replaces the first; C1 keeps the second's pose.
 
 ## 9. ✅ Joe's calls — answered (D1104); ✅ the say-back — his yes, with the historian (D1105)
 

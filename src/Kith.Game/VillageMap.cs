@@ -4999,6 +4999,9 @@ public partial class VillageMap : Control
 
         // ⭐ And the roads over them (W9) — stone laid on the worn ground, and the stakes still waiting for it.
         DrawPaving();
+
+        // ⭐ And the carter's ruts over both (W11, D1107) — his wheels' marks, a stand-in until the art lane's R2.
+        DrawTheRuts();
         _trailsNow = Since(started);
 
         // ⚠️ The field is cached by the zone trace, so the trace runs before the field draws (D352).

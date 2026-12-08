@@ -33,8 +33,16 @@ public partial class VillageMap
 
     /// <summary>
     /// Where the carter's wagon is this frame, in the view's tile space, and which way it faces — null while he is off the map.
-    /// Between the last tile he reached and the next, by the frame's share of the ticks between them.
+    /// Along his road smoothed as the band's walk is (<see cref="SmoothedPath"/>), by the frame's share of the ticks between two
+    /// of its points.
     /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Joe's "staircase" (D1107): his road is the one field's four-connected route, and until D1107 the wagon was drawn
+    /// tile centre to tile centre along it</b> — a diagonal drive was a zigzag of right-angle turns, the wagon swinging a quarter
+    /// turn a tile. The band's walk-in had been smoothed since D573; the carter now takes the same smoothing, a heading read across
+    /// two points so a staircase faces its diagonal, and the ticks of tiles reached together spread across the tick they share.
+    /// Worked out once a road (<see cref="ShapeTheCartersRoad"/>), never a frame.
+    /// </remarks>
     internal (Vector2 At, Vector2 Heading)? WhereTheCarterIs(SimWorld world)
     {
         if (world.Carter is not CarterVisit visit || visit.Route.Count == 0)
@@ -42,29 +50,107 @@ public partial class VillageMap
             return null;
         }
 
-        int count = visit.Route.Count;
-        if (visit.Reached >= count)
+        ShapeTheCartersRoad(visit);
+        return CarterPoseOn(_carterPath, _carterTimes, world.Tick + _alpha, visit.Reached);
+    }
+
+    /// <summary>The road the smoothed points were worked out for — a new road (setting out, a load) is a new list.</summary>
+    private List<GridPos>? _carterPathOf;
+
+    private List<ulong>? _carterTimesOf;
+
+    /// <summary>His road as smoothed points in tile space, and the tick each is reached, tiles reached together spread out.</summary>
+    private Vector2[] _carterPath = System.Array.Empty<Vector2>();
+
+    private double[] _carterTimes = System.Array.Empty<double>();
+
+    /// <summary>The probe's door: the points his road is drawn along now.</summary>
+    internal Vector2[] CartersRoadAsDrawn(SimWorld world)
+    {
+        if (world.Carter is CarterVisit visit)
         {
-            // At the end of the road he is on — standing at his stand, or (leaving) at the edge about to go.
-            Vector2 last = Centre(visit.Route[^1]);
-            Vector2 before = count > 1 ? Centre(visit.Route[^2]) : last - new Vector2(0f, 1f);
-            return (last, (last - before).LengthSquared() > 0f ? (last - before).Normalized() : new Vector2(0f, 1f));
+            ShapeTheCartersRoad(visit);
         }
 
-        double now = world.Tick + _alpha;
-        int next = Mathf.Clamp(visit.Reached, 1, count - 1);
-        while (next < count - 1 && visit.ReachedAt[next] <= now)
+        return _carterPath;
+    }
+
+    /// <summary>Shapes his road once, when he takes a new one — never a frame.</summary>
+    private void ShapeTheCartersRoad(CarterVisit visit)
+    {
+        if (ReferenceEquals(visit.Route, _carterPathOf) && ReferenceEquals(visit.ReachedAt, _carterTimesOf))
+        {
+            return;
+        }
+
+        _carterPathOf = visit.Route;
+        _carterTimesOf = visit.ReachedAt;
+        _carterPath = SmoothedPath(visit.Route);
+        _carterTimes = SpreadTheTicks(visit.ReachedAt);
+    }
+
+    /// <summary>
+    /// The tick each tile is reached, as a number the frame can lerp by: a run of tiles the sim reaches in one tick (a worn path
+    /// is cheap to cross) spread evenly across the ticks since the tile before, so the wagon rolls through them rather than
+    /// jumping. Never later than the sim's own tick for the tile. Pure, so the probe can pose it.
+    /// </summary>
+    internal static double[] SpreadTheTicks(IReadOnlyList<ulong> reachedAt)
+    {
+        var times = new double[reachedAt.Count];
+        int i = 0;
+        while (i < reachedAt.Count)
+        {
+            int end = i;
+            while (end + 1 < reachedAt.Count && reachedAt[end + 1] == reachedAt[i])
+            {
+                end++;
+            }
+
+            double before = i > 0 ? reachedAt[i - 1] : reachedAt[i];
+            for (int k = i; k <= end; k++)
+            {
+                times[k] = i == 0 ? reachedAt[k] : before + ((reachedAt[i] - before) * (k - i + 1) / (end - i + 1));
+            }
+
+            i = end + 1;
+        }
+
+        return times;
+    }
+
+    /// <summary>
+    /// Where on a smoothed road a wagon is at <paramref name="now"/>, and its heading — the heading read across the points either
+    /// side (<c>path[i + 1] − path[i − 1]</c>), lerped between the two points it is between, so a four-connected staircase faces
+    /// its diagonal instead of swinging a quarter turn a tile. <paramref name="reached"/> is how many tiles the sim has him past.
+    /// Pure, so the probe can pose it.
+    /// </summary>
+    internal static (Vector2 At, Vector2 Heading) CarterPoseOn(Vector2[] path, double[] times, double now, int reached)
+    {
+        int count = path.Length;
+        if (count == 1)
+        {
+            return (path[0], new Vector2(0f, 1f));
+        }
+
+        if (reached >= count)
+        {
+            // At the end of the road he is on — standing at his stand, or (leaving) at the edge about to go.
+            return (path[^1], Facing(Chord(count - 1)));
+        }
+
+        int next = Mathf.Clamp(reached, 1, count - 1);
+        while (next < count - 1 && times[next] <= now)
         {
             next++;
         }
 
-        Vector2 from = Centre(visit.Route[next - 1]), to = Centre(visit.Route[count == 1 ? 0 : next]);
-        double a = visit.ReachedAt[next - 1], b = visit.ReachedAt[count == 1 ? 0 : next];
+        double a = times[next - 1], b = times[next];
         float share = b > a ? (float)Mathf.Clamp((now - a) / (b - a), 0.0, 1.0) : 1f;
-        Vector2 heading = (to - from).LengthSquared() > 0f ? (to - from).Normalized() : new Vector2(0f, 1f);
-        return (from.Lerp(to, share), heading);
+        return (path[next - 1].Lerp(path[next], share), Facing(Chord(next - 1).Lerp(Chord(next), share)));
 
-        static Vector2 Centre(GridPos tile) => new(tile.X, tile.Y);
+        Vector2 Chord(int i) => path[Mathf.Min(i + 1, count - 1)] - path[Mathf.Max(i - 1, 0)];
+
+        static Vector2 Facing(Vector2 v) => v.LengthSquared() > 1e-8f ? v.Normalized() : new Vector2(0f, 1f);
     }
 
     /// <summary>The wagon, the oxen, the pole and the carter — in the boat's flat way, a stand-in (§8).</summary>

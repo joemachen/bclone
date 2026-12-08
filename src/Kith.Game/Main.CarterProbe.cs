@@ -27,6 +27,14 @@ public partial class Main
             faults.Add("the chip shows with no carter");
         }
 
+        faults.AddRange(ADiagonalDriveIsOneLine());
+        faults.AddRange(HisLiveRoadIsSmoothed(world));
+        _map.CountTheRutsNow();
+        if (_map.RutsDrawn != world.Paths.WheeledTiles)
+        {
+            faults.Add($"the map draws {_map.RutsDrawn} rutted tiles where the sim has {world.Paths.WheeledTiles}");
+        }
+
         GridPos stand = world.BandCamp.ToTile();
         GridPos edge = world.EdgeNearest(stand) ?? stand;
         var route = new List<GridPos> { edge };
@@ -126,7 +134,110 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal and its ruts run straight; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ Joe's "staircase" (D1107): a road that steps right, down, right, down — the one field's four-connected route on a
+    /// diagonal — drawn as one line. Along its middle the wagon never strays a quarter tile off the diagonal nor turns more than
+    /// 10° between frames a quarter tick apart, and faces within 10° of it; each rutted tile's lines run within 10° of it through a
+    /// point within a quarter tile of it; tiles the sim reaches in one tick roll by in order, not in a jump.
+    /// </summary>
+    /// <summary>
+    /// The road the map draws him along is the smoothed one: posed on a staircase (a straight road smoothed is itself, so it could
+    /// not tell — D1107's red-check), every inner point lies within a quarter tile of the diagonal, where the tile centres stray a third.
+    /// </summary>
+    private List<string> HisLiveRoadIsSmoothed(SimWorld world)
+    {
+        CarterVisit? was = world.Carter;
+        List<GridPos> stairs = Stairs();
+        try
+        {
+            world.Carter = new CarterVisit
+            {
+                Call = CarterCall.BlueMoon,
+                CalledFor = -1,
+                InSide = 0,
+                Stand = stairs[^1],
+                OnAt = world.Tick,
+                Route = stairs,
+                ReachedAt = stairs.Select((_, i) => world.Tick + (ulong)(i * 2)).ToList(),
+                Reached = 1,
+            };
+            Vector2[] drawn = _map.CartersRoadAsDrawn(world);
+            float worst = drawn.Skip(1).Take(drawn.Length - 2).Max(v => OffTheLine(v));
+            return worst > 0.25f ? new List<string> { $"his road is drawn {worst:0.00} of a tile off a diagonal — tile centre to tile centre" } : new List<string>();
+        }
+        finally
+        {
+            world.Carter = was;
+        }
+    }
+
+    /// <summary>A road that steps right, down, right, down — the one field's four-connected route on a diagonal, y = x − ½.</summary>
+    private static List<GridPos> Stairs()
+    {
+        var stairs = new List<GridPos>();
+        for (int k = 0; k < 24; k++)
+        {
+            stairs.Add(new GridPos((k + 1) / 2, k / 2));
+        }
+
+        return stairs;
+    }
+
+    /// <summary>How far a point is from the stairs' diagonal, y = x − ½.</summary>
+    private static float OffTheLine(Vector2 v) => Mathf.Abs(v.Y - v.X + 0.5f) / Mathf.Sqrt2;
+
+    private static List<string> ADiagonalDriveIsOneLine()
+    {
+        var faults = new List<string>();
+        List<GridPos> stairs = Stairs();
+        static float OffTheDiagonal(Vector2 way) => Mathf.RadToDeg(Mathf.Acos(Mathf.Min(1f, Mathf.Abs(way.Normalized().Dot(new Vector2(1f, 1f).Normalized())))));
+
+        Vector2[] path = VillageMap.SmoothedPath(stairs);
+        double[] times = VillageMap.SpreadTheTicks(stairs.Select((_, i) => (ulong)(i * 2)).ToList());
+        float worstOff = 0f, worstTurn = 0f, worstFacing = 0f;
+        Vector2? was = null;
+        for (double now = 8.0; now <= (stairs.Count - 5) * 2.0; now += 0.25)
+        {
+            (Vector2 at, Vector2 heading) = VillageMap.CarterPoseOn(path, times, now, (int)(now / 2.0) + 1);
+            worstOff = Mathf.Max(worstOff, OffTheLine(at));
+            worstFacing = Mathf.Max(worstFacing, OffTheDiagonal(heading));
+            if (was is Vector2 before)
+            {
+                worstTurn = Mathf.Max(worstTurn, Mathf.Abs(Mathf.RadToDeg(before.AngleTo(heading))));
+            }
+
+            was = heading;
+        }
+
+        if (worstOff > 0.25f || worstTurn > 10f || worstFacing > 10f)
+        {
+            faults.Add($"a diagonal drive strays {worstOff:0.00} of a tile, turns {worstTurn:0}° in a quarter tick and faces {worstFacing:0}° off its diagonal");
+        }
+
+        var wheeled = new HashSet<GridPos>(stairs);
+        float rutOff = 0f, rutTurn = 0f;
+        for (int k = 3; k < stairs.Count - 3; k++)
+        {
+            (Vector2 centre, Vector2 along) = VillageMap.RutAt(stairs[k], wheeled.Contains);
+            rutOff = Mathf.Max(rutOff, OffTheLine(centre));
+            rutTurn = Mathf.Max(rutTurn, OffTheDiagonal(along));
+        }
+
+        if (rutOff > 0.25f || rutTurn > 10f)
+        {
+            faults.Add($"a diagonal track's ruts stray {rutOff:0.00} of a tile and run {rutTurn:0}° off its diagonal");
+        }
+
+        double[] spread = VillageMap.SpreadTheTicks(new List<ulong> { 10, 12, 12, 12, 14 });
+        if (!(spread[0] < spread[1] && spread[1] < spread[2] && spread[2] < spread[3] && spread[3] == 12.0 && spread[4] == 14.0))
+        {
+            faults.Add($"three tiles reached in one tick are spread as {string.Join(", ", spread.Select(t => t.ToString("0.00")))}");
+        }
+
+        return faults;
     }
 }
