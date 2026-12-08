@@ -49,6 +49,7 @@ public sealed class PathWear
         _priceClass = new byte[_width * _height];
         _paved = new byte[_width * _height];
         _staked = new byte[_width * _height];
+        _wheeled = new byte[_width * _height];
     }
 
     /// <summary>Every tile's wear, in map order — the state, hashed and drawn.</summary>
@@ -180,6 +181,14 @@ public sealed class PathWear
             if (price > 0)
             {
                 paths++;
+            }
+
+            // ⭐ W11 (`caravan.md §5.4`): the ruts go at the sweep that finds the tile no longer packed — about three and a half
+            // years unwalked — so every visit of the carter's lays a fresh track. The path under them fades as any path.
+            if (price < 2 && _wheeled[i] != 0)
+            {
+                _wheeled[i] = 0;
+                WheeledTiles--;
             }
         }
 
@@ -503,6 +512,43 @@ public sealed class PathWear
     public GridPos PositionOf(int index) => new((index % _width) + _minX, (index / _width) + _minY);
 
     // ---------------------------------------------------------------
+    //  The carter's ruts (W11, `specs/caravan.md §5.4`, D1106) — the art lane's seam S4
+    // ---------------------------------------------------------------
+
+    /// <summary>Which tiles his cart has marked as made by wheels: 1, else 0. State: hashed (sparse) and saved (only when used).</summary>
+    private readonly byte[] _wheeled;
+
+    /// <summary>How many tiles carry the ruts. Derived — kept where a tile is marked or the mark lifted — never hashed.</summary>
+    public int WheeledTiles { get; private set; }
+
+    /// <summary>Whether the carter's wheels marked this tile — 0 off the map.</summary>
+    public bool WheeledAt(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        return index >= 0 && _wheeled[index] != 0;
+    }
+
+    /// <summary>Whether the carter's wheels marked this tile, by map-order index — the view's read (S4).</summary>
+    public bool WheeledAt(int index) => _wheeled[index] != 0;
+
+    /// <summary>
+    /// ⭐ His cart reaches a tile (§5.4): the ruts are marked. Only his cart marks a tile — the village's handcarts wear ordinary
+    /// paths. The mark is lifted by <see cref="Decay"/> once the tile is no longer packed.
+    /// </summary>
+    public void Wheel(GridPos tile)
+    {
+        int index = IndexOf(tile);
+        if (index < 0 || _wheeled[index] != 0)
+        {
+            return;
+        }
+
+        _wheeled[index] = 1;
+        WheeledTiles++;
+        Generation++;
+    }
+
+    // ---------------------------------------------------------------
     //  Save and load (`specs/save-load.md §5.2`)
     // ---------------------------------------------------------------
     //
@@ -515,6 +561,13 @@ public sealed class PathWear
     {
         JsonObject paths = Wear();
         WritePavingInto(paths);
+
+        // ⭐ The ruts' key, written only while any tile carries them (W11) — a valley he never crossed saves as it did.
+        if (WheeledTiles > 0)
+        {
+            paths["wheeled"] = SaveWriter.Bytes(_wheeled);
+        }
+
         return paths;
     }
 
@@ -552,6 +605,16 @@ public sealed class PathWear
         PathTiles = save.Int("path_tiles");
         RoutesGeneration = save.Int("routes_generation");
         _routesDirty = save.Bool("routes_dirty");
+        if (save.HasValue("wheeled"))
+        {
+            save.BytesInto("wheeled", _wheeled);
+            WheeledTiles = 0;
+            for (int i = 0; i < _wheeled.Length; i++)
+            {
+                WheeledTiles += _wheeled[i] != 0 ? 1 : 0;
+            }
+        }
+
         if (!save.HasValue("paved"))
         {
             return;

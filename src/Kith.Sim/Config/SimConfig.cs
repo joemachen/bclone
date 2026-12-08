@@ -2444,6 +2444,69 @@ public sealed record SimConfig
     [JsonPropertyName("nomads_walk_in")]
     public bool NomadsWalkIn { get; init; }
 
+    // ---------------------------------------------------------------
+    //  The wandering carter (W11, `specs/caravan.md`, D1104–D1105)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ The wandering carter comes (W11, `caravan.md §5`, D1104): one ageless man who drives in once in a blue moon, or when word of
+    /// what the village has done reaches the road, cuts his track, stands at the post until greeted, lays out three wares the
+    /// village may take one of, and drives on. <b>Off in code, on in the shipped data</b> (D955's rule): the fixtures' villages,
+    /// and every golden that runs them, never see him.
+    /// </summary>
+    [JsonPropertyName("carter_comes")]
+    public bool CarterComes { get; init; }
+
+    /// <summary>His name — the same in every seed (Joe, D1105: <i>"a consistent name across all seeds"</i>), typed here once.</summary>
+    [JsonPropertyName("carter_name")]
+    public string CarterName { get; init; } = "Tobin";
+
+    /// <summary>The fewest years from the founding, or his last visit, to a blue moon (§5.2).</summary>
+    [JsonPropertyName("carter_blue_moon_floor")]
+    public int CarterBlueMoonFloor { get; init; } = 15;
+
+    /// <summary>The blue moon's spread past its floor, by the seed: 15 + 0..10 — once a generation, near enough.</summary>
+    [JsonPropertyName("carter_blue_moon_spread")]
+    public int CarterBlueMoonSpread { get; init; } = 10;
+
+    /// <summary>Never twice within this many years, whatever calls him (§5.2): a call heard sooner waits.</summary>
+    [JsonPropertyName("carter_years_between")]
+    public int CarterYearsBetween { get; init; } = 8;
+
+    /// <summary>Summers of wheat alone, barley unknown, before word of it reaches him (§5.2).</summary>
+    [JsonPropertyName("carter_one_crop_summers")]
+    public int CarterOneCropSummers { get; init; } = 6;
+
+    /// <summary>Days he stays after he is greeted, then leaves (§5.6).</summary>
+    [JsonPropertyName("carter_stays_days")]
+    public int CarterStaysDays { get; init; } = 5;
+
+    /// <summary>
+    /// ⭐ His wares (§5.5), each with its price on the goods' <c>trade_worth</c> scale. The beasts' price is two head's worth (a
+    /// cow 300, a sheep 100); barley seed's and a technique's were measured against what his villages hold (D1106: about 130 of
+    /// what he takes at Year 15, 420 at Year 20, 2,300 from Year 25) — seed within a young village's reach, a technique by
+    /// Year 20, a pair of cattle from about Year 25.
+    /// </summary>
+    [JsonPropertyName("carter_wares")]
+    public IReadOnlyList<CarterWareRow> CarterWares { get; init; } = new[]
+    {
+        new CarterWareRow { Id = "cattle", Kind = CarterWareKind.Beasts, Animal = 0, Head = 2, Worth = 600 },
+        new CarterWareRow { Id = "sheep", Kind = CarterWareKind.Beasts, Animal = 1, Head = 2, Worth = 200 },
+        new CarterWareRow { Id = "barley", Kind = CarterWareKind.Barley, Worth = 100 },
+        new CarterWareRow { Id = "technique", Kind = CarterWareKind.Technique, Worth = 250 },
+    };
+
+    /// <summary>
+    /// What he takes in payment, in the order he takes it (§5.5: <i>"made goods first"</i> — what he pays best for). Never food
+    /// the village lives on raw, nor fuel, timber or stone.
+    /// </summary>
+    [JsonPropertyName("carter_takes")]
+    public IReadOnlyList<Goods> CarterTakes { get; init; } = new[]
+    {
+        Goods.Ale, Goods.WoolCoat, Goods.Clothing, Goods.IronTools, Goods.Tools, Goods.Handcart, Goods.Remedy, Goods.Bread,
+        Goods.Leather, Goods.Wool, Goods.Iron, Goods.Flour,
+    };
+
     /// <summary>
     /// Where the Nomads switch starts for a new village (`nomads.md §4.1a`, D570; Joe, D568: <i>"enable/disable the
     /// nomad feature altogether"</i>; D572: the switch is the permission — on, a band settles the tick it comes) — set
@@ -7855,6 +7918,7 @@ public sealed record SimConfig
         ValidateJobs();
         ValidateBuildings();
         ValidateTheRegion();
+        ValidateTheCarter();
         TechTree.Validate(TechNodeRows, TechTrunkRows);
         foreach (TechNodeRow node in TechNodeRows)
         {
@@ -8047,6 +8111,46 @@ public sealed record SimConfig
     /// <summary>
     /// The animals and the neighbours (D590): ids unique, names given, goods the catalogue has, amounts that count.
     /// </summary>
+    /// <summary>The carter's numbers and rows (W11): a clock that could not turn, a ware that could not be paid or given, refused.</summary>
+    private void ValidateTheCarter()
+    {
+        if (string.IsNullOrWhiteSpace(CarterName))
+        {
+            throw new SimConfigException("carter_name needs a name.");
+        }
+
+        if (CarterBlueMoonFloor < 1 || CarterBlueMoonSpread < 0 || CarterYearsBetween < 1 || CarterOneCropSummers < 1
+            || CarterStaysDays < 1)
+        {
+            throw new SimConfigException(
+                "carter_blue_moon_floor, carter_years_between, carter_one_crop_summers and carter_stays_days must be at least 1, "
+                + "and carter_blue_moon_spread not negative.");
+        }
+
+        for (int i = 0; i < CarterWares.Count; i++)
+        {
+            CarterWareRow ware = CarterWares[i];
+            if (string.IsNullOrWhiteSpace(ware.Id) || ware.Worth < 1)
+            {
+                throw new SimConfigException($"carter_wares[{i}] needs an id and a worth of at least 1.");
+            }
+
+            if (ware.Kind == CarterWareKind.Beasts && (ware.Head < 1 || ware.Animal < 0 || ware.Animal >= Animals.Count))
+            {
+                throw new SimConfigException(
+                    $"carter_wares[{i}] (\"{ware.Id}\") brings beasts: it needs an animal in animals and at least one head.");
+            }
+        }
+
+        for (int i = 0; i < CarterTakes.Count; i++)
+        {
+            if (!Enum.IsDefined(CarterTakes[i]))
+            {
+                throw new SimConfigException($"carter_takes[{i}] is not a good ({(int)CarterTakes[i]}).");
+            }
+        }
+    }
+
     private void ValidateTheRegion()
     {
         var animalIds = new HashSet<int>();

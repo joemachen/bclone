@@ -171,6 +171,12 @@ internal sealed class RegrowthSystem : ISimSystem
             return false;
         }
 
+        // ⭐ Nor the carter's track while the ruts are on it (W11, `caravan.md §5.4`): the wood comes back once they fade.
+        if (world.Paths.WheeledAt(tile))
+        {
+            return false;
+        }
+
         // ⚠️ PAINTED GROUND STILL GROWS, AND THIS LINE USED TO SAY THE OPPOSITE. Skipping
         // harvest-painted tiles was right while paint came off the moment a tile was cleared:
         // paint meant "clear this soon", and growing trees on it would have been an argument

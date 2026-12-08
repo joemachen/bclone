@@ -1528,6 +1528,24 @@
   // or the season turns. Off: they settle the day they come (D572).
   "nomads_walk_in": true,
   //
+  // ⭐ THE WANDERING CARTER (W11, specs/caravan.md, D1104-D1105). Joe: "he comes
+  // once in a blue moon or when certain conditions are met. and he brings
+  // something that only he can bring ... it should feel like a bit of an event".
+  // One ageless man, the same name in every seed ("a consistent name across all
+  // seeds") - change it here. He comes 15-25 years after the founding or his last
+  // visit, or when a tavern stands, when wheat has grown alone for 6 summers with
+  // barley unknown, or when a technique is lost - never twice in 8 years. He
+  // stands at the post until greeted, lays out three wares, and stays 5 days.
+  // His wares and what he takes in payment are carter_wares and carter_takes
+  // (rows in SimConfig.cs; override them here).
+  "carter_comes": false,
+  "carter_name": "Tobin",
+  "carter_blue_moon_floor": 15,
+  "carter_blue_moon_spread": 10,
+  "carter_years_between": 8,
+  "carter_one_crop_summers": 6,
+  "carter_stays_days": 5,
+  //
   // Where the Nomads switch starts for a new village (D570; Joe: "enable/disable
   // the nomad feature altogether"). The new-game screen's Nomads row sets it; in
   // play the "nomads" tick on the villagers bar is the village's own, saved and
