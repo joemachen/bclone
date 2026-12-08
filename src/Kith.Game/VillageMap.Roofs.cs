@@ -21,6 +21,9 @@ internal enum RoofForm
 {
     Roof,
     Market,
+
+    /// <summary>A market stall (W14; A429): one striped lean-to over a counter, in the market's family.</summary>
+    Stall,
     Yard,
     Mill,
     Well,
@@ -146,8 +149,18 @@ public partial class VillageMap
         BuildingKind.GreatLibrary => new(RoofForm.Cloister, RoofMaterial.Slate, Lift: 1.4f, Yard: YardKind.Library),
         BuildingKind.TownHall => new(RoofForm.Roof, RoofMaterial.StoneSlab, Turret: true, Lift: 1.5f, Yard: YardKind.TownHall),
         BuildingKind.Well => new(RoofForm.Well, RoofMaterial.StoneSlab, Yard: YardKind.Well),
+
+        // ⭐ The market stall (W14; A429, Joe's S1): a store of the market's kind, but a stall of its own — reads the market's yard.
+        BuildingKind.MarketStall => new(RoofForm.Stall, RoofMaterial.Shingle, Yard: YardKind.Market),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
+
+    /// <summary>
+    /// A store's look by what it was raised as (A429): a store built as a market stall is drawn as a stall, not as the full market
+    /// its kind would give it; every other store by its kind.
+    /// </summary>
+    internal static RoofLook? StoreLookOf(StoreKind kind, BuildingKind? raisedAs) =>
+        raisedAs == BuildingKind.MarketStall ? RoofOf(BuildingKind.MarketStall) : RoofOf(kind);
 
     /// <summary>A store; the founders' cart is not a building and is not painted (null).</summary>
     internal static RoofLook? RoofOf(StoreKind kind) => kind switch
@@ -713,6 +726,9 @@ public partial class VillageMap
                 Market(pieces, frame, hw, hd, colour, fallenIn);
                 YardUnder(pieces, frame, look.Yard, layout, yard, seed);
                 break;
+            case RoofForm.Stall:
+                Stall(pieces, frame, hw, hd, colour, fallenIn, yard.Stock, seed, doorIn.Out);
+                break;
             case RoofForm.Yard:
                 Yard(pieces, frame, hw, hd, colour, fallenIn);
                 PilesOnTheYard(new YardKit(pieces, frame), hw, hd, yard.Piles, seed);
@@ -1055,6 +1071,88 @@ public partial class VillageMap
         float ghd = way.Y != 0f ? across : along;
         Shadow(pieces, frame, ghw, ghd, gate, 0.6f);
         RoofFaces(pieces, frame, ghw, ghd, gate, wash.Lightened(0.1f), look.Material, false, fallenIn, "gatehouse", seed + 4);
+    }
+
+    /// <summary>
+    /// ⭐ A market stall (W14; A429, Joe's S1 of three mocked, `market-stall-art.md §2`): the market's ground at the stall's size;
+    /// the market's striped awning as one lean-to over the back, a scalloped hem along its front and a post at each front corner;
+    /// a plank counter on the long side nearest the door, the stall's goods laid on it by its stock — two baskets, then two
+    /// bolts of cloth, then a basket of greens, then one of grain; a bare counter when it holds nothing.
+    /// </summary>
+    private static void Stall(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn, byte stock, int seed, Vector2 doorOut)
+    {
+        // u along the long side, v across it, + toward the front: the long side nearest the door.
+        bool alongX = hw >= hd;
+        float lng = alongX ? hw : hd;
+        float sht = alongX ? hd : hw;
+        float f = (alongX ? doorOut.Y : doorOut.X) < -0.5f ? -1f : 1f;
+        Vector2 P(float u, float v) => alongX ? new Vector2(u, v * f) : new Vector2(v * f, u);
+        Vector2[] Rect(float u0, float u1, float v0, float v1) => new[] { P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1) };
+        var k = new YardKit(pieces, frame);
+
+        // The market's own ground, at the stall's size.
+        Vector2[] ground = frame.Box(Vector2.Zero, hw, hd);
+        pieces.Add(new RoofPiece(RoofPieceKind.Fill, "ground", ground, MarketEarth.Lerp(colour, 0.4f) with { A = colour.A * 0.9f }));
+        pieces.Add(new RoofPiece(RoofPieceKind.Line, "ground", ground, Ink with { A = 0.55f }, Width: 1.5f, Closed: true, Dashed: fallenIn));
+        Color cream = colour.Lerp(AwningCream, 0.45f);
+        float s = lng / 0.8f;
+
+        // The awning over the back, its shadow, and the counter in front, drawn under it.
+        float u = lng - 0.08f;
+        float back = -sht + 0.04f;
+        float front = 0.06f;
+        Shadow(pieces, frame, alongX ? u : (front - back) / 2f, alongX ? (front - back) / 2f : u, P(0f, (back + front) / 2f), 0.8f);
+        Vector2[] top = Rect(-0.64f * s, 0.64f * s, front + 0.07f, front + 0.25f);
+        k.Shade("counter shadow", top, 0.35f);
+        k.Thing("counter", top, TimberLight, 0.9f);
+        k.Line("counter", P(-0.64f * s, front + 0.16f), P(0.64f * s, front + 0.16f), TimberDark with { A = 0.5f });
+
+        // One face, lit as the market's front faces are; the stripes in the kind's colour every 0.13 tile, as the market's.
+        float light = FaceLight(frame.Turn(P(0, 1)));
+        k.Fill("awning", Rect(-u, u, back, front), (cream * light) with { A = 1f });
+        for (float x = -u; x < u; x += 0.13f)
+        {
+            float to = Mathf.Min(u, x + (0.13f * 0.62f));
+            k.Fill("awning stripe", Rect(x, to, back, front), (colour * light) with { A = 1f });
+        }
+
+        // The hem: a scallop under each stripe, hanging past the front edge.
+        for (float x = -u; x < u - 0.02f; x += 0.13f)
+        {
+            float c = Mathf.Min(u, x + (0.13f * 0.62f));
+            k.Thing("hem", Oval(P((x + c) / 2f, front), 0.042f, 0.042f, 0f, 10), (colour * light * 0.92f) with { A = 1f }, 0.6f);
+        }
+
+        k.Line("awning", P(-u, front), P(u, front), Ink with { A = 0.7f }, 1.5f);
+        k.Outline("awning", Rect(-u, u, back, front), 1f, 1.5f);
+        foreach (float cu in new[] { -u, u })
+        {
+            k.Fill("pole", Oval(P(cu, front), 0.03f, 0.03f, 0f, 8), YardPost);
+        }
+
+        // The goods on the counter, by the stall's stock (the market's yard's read, `building-yards.md §2`).
+        float v = front + 0.16f;
+        if (stock > 0)
+        {
+            Basket(k, P(-0.44f * s, v), new Color("#a3283a"), seed);
+            Basket(k, P(-0.25f * s, v), Straw, seed + 1);
+        }
+
+        if (stock > 1)
+        {
+            k.Thing("cloth", Box(P(0.0f, v), alongX ? 0.16f : 0.11f, alongX ? 0.11f : 0.16f, 0f), Linen[1], 0.8f);
+            k.Thing("cloth", Box(P(0.05f, v + 0.01f), alongX ? 0.12f : 0.09f, alongX ? 0.09f : 0.12f, 0f), Linen[2], 0.8f);
+        }
+
+        if (stock > 2)
+        {
+            Basket(k, P(0.26f * s, v), new Color("#7f9a3e"), seed + 2);
+        }
+
+        if (stock > 3)
+        {
+            Basket(k, P(0.44f * s, v), new Color("#d4b25a"), seed + 3);
+        }
     }
 
     private static void Market(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn)

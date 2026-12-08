@@ -1,6 +1,7 @@
-# Spec: the market stall on the map — mocked
+# Spec: the market stall on the map
 
-> **Status: ✍️ MOCKED ON `art` (A428, 2026-12-08) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT.** The art lane's second half of
+> **Status: ✅ BUILT ON `art` (A429, 2026-12-08) — Joe's S1, the striped lean-to (§3, his *"approved"*). ⏸️ NOT MERGED: `main`
+> waits for his word.** Mocked three ways first (A428). The art lane's second half of
 > W14's request (`market-stand.md §8`): the stall's build-bar icon is in (A193–A195); this is its painted look on the map. Today,
 > with the watercolour on, a stall is drawn as the full market's painting squeezed onto its 2 × 1 — three little awnings on a
 > strip of ground. It should be a small stall: an awning over a counter, in the market's family, plainly smaller than a hall.
@@ -47,7 +48,7 @@ two baskets, then two bolts of cloth, then a basket of greens, then one of grain
 What none of them changes: the store's stock bars (D419, his rule that every store shows what it holds) are drawn over every
 store by `DrawStores` and still sit across the stall's awning, as they sit across the market's; the full-store ring; the door.
 
-## 3. His calls
+## 3. His calls — ✅ answered (A429, 2026-12-08, his *"approved"*, typed in the coordinator's session and relayed): S1, and the four files
 
 - **M1 — which look.** ⭐ **S1**, the striped lean-to: an awning over a counter in the market's stripes, plainly one stall of
   the market's kind. S2 reads as a hut; S3 drops the stripes that tie it to the market.
@@ -57,11 +58,20 @@ store by `DrawStores` and still sit across the stall's awning, as they sit acros
   line: the stall's probe line rides on `building yards:`'s return, as the tavern's does); a new
   `VillageMap.StallProbe.cs` (the probe's check). ⭐ Yes.
 
-## 4. Planned, once he picks
+## 4. Built (A429)
 
-- `RoofForm.Stall` and the picked drawing in `VillageMap.Roofs.cs`; `RoofOf(BuildingKind.MarketStall)` the stall's look with
-  the market's yard read; `DrawStores` asking it for a store built as a stall.
-- **The probe's line `market stall:`** — the stall's look is its own, not the market's; a store raised as a stall is drawn
-  with it and the market is not; its pieces stay on its ground at four turns; its counter is on the door's side; its goods
-  follow its stock, none at 0, more at each level; its awning in the market's colour. Red-checked with mutants, the reds
-  counted (D326).
+- **`VillageMap.Roofs.cs`:** `RoofForm.Stall`; `RoofOf(BuildingKind.MarketStall)` is `Stall`, reading the market's yard (its
+  stock); `StoreLookOf(StoreKind, BuildingKind?)` — a store raised as a market stall gets the stall's look, every other store
+  its kind's; `Stall(...)` the S1 drawing, as mocked (§2), beside `Market(...)`. The counter's shade is its own part,
+  `counter shadow`.
+- **`VillageMap.cs`:** `DrawStores` asks `StoreLookOf(building.Kind, world.BuildingKindOf(building))` — `BuildingKindOf` is
+  the store's `RaisedAs`, a field read, nothing rebuilt per frame.
+- **The probe's line is `painted stall:`** (`VillageMap.StallProbe.cs`, riding on `building yards:`'s return after the
+  herbalist's hut's). ⚠️ Not `market stall:` as planned: that name is the systems lane's line already (W14's
+  `TheMarketStallWaitsForTheLongWalk`, in `Main.cs`), and two lines of one name read as one. It checks: the stall's row is
+  `Stall` reading the market's yard; `StoreLookOf` gives a store raised as a stall the stall's look and the market, an
+  unraised market and the granary their own; one awning, five or more stripes, five or more scallops, two posts and one
+  counter, none of the market's three awnings; the awning's cream and stripes are colours the market draws with; the goods
+  by stock 0–4 are 0, 2, 4, 5, 6 things; the counter on the long side nearest the door and the awning behind it, at four
+  doors, long across and long down; every piece but the shadows on its ground at four turns, long across and long down.
+- **Red-checked (D326):** 8 of 9 mutants red, each on the line it aimed at — the stall's row the market's; a raised stall asked by its kind; the counter on the back; the cloth at stock 1; the stripes cream; the counter off its ground; no hem; the market's three drawn too. ⚠️ **One scores zero and is kept, the zero written down:** `DrawStores` put back to asking by the store's kind stays green — the probe draws the look, not a live village's stores, so it cannot see which look `DrawStores` asks for; the eye in play is that check. Every file restored, checked by hash; rebuilt clean (`mutants_a429.py`).
