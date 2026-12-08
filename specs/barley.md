@@ -2,7 +2,7 @@
 
 > Status: **⭐ MERGED INTO `main` AT JOE'S WORD (D830, 2026-11-21, *"Merge it"*, `c720171`), NOT PUSHED; ✅ BUILT (D825–D827),
 > ✅ PLAYED AND APPROVED (D828, *"they work as expected and delivered the expected outcomes"*) — §11 is what was built.
-> *(Read "⏸️ The merge at his word" at D828–D829.)* ⏸️ his to tune in play: `barley_unlock_forage` (5,000, measured §11.2); ✅ the art lane's barley
+> *(Read "⏸️ The merge at his word" at D828–D829.)* ⭐ `barley_unlock_forage` tuned in play: **8,000** (D1100, §11.6 — 5,000 until then, measured §11.2) on `slice/play-notes-1206`, not merged; ✅ the art lane's barley
 > icon and paintings are in `main` (A162–A164) — the probe 0 ⛔.** History: 📝 specced (D822);
 > ✅ calls 2–5 as recommended (D823, *"I like all as recommended"*); ✅ call 1, barley found wild by a forager (D824,
 > *"Yes, the forager's find"*, §9.1). *(Read "🔨 the build (§10), the gate's number measured before it is typed" at D824,
@@ -285,6 +285,22 @@ Barley made every save before it refuse (*"a different list of goods"*); Joe: *"
 a save's per-good lists may be shorter than the data's — the new good held nowhere, its limit the starting 2,000, let into
 a filtered store. A loaded old village past 5,000 forage learns barley at its next gather: *"… gathered 6087 from the
 wild …"* on his Stonebridge in Spring, Year 7, opened in winter.
+
+### 11.6 ⭐ Tuned: 8,000 (D1100)
+
+Joe, 2026-12-06 (note 5 of his play notes): barley *"should unlock a few years later"*. Measured on the real gate (D1094,
+`tools/harness/ZzBarley.cs` on copies of his saves and the twenty valleys), the year the village learns barley:
+
+| `barley_unlock_forage` | the valleys (median, p10–p90) | his villages (about, range) |
+|---|---|---|
+| 5,000 (as shipped) | Year 5 (5–7) | Year 7 (5.8–8.0) |
+| **8,000** | **Year 8 (8–11)** | **Year 8.7 (8.0–11.5)** |
+| 10,000 | Year 10 (9–13) | Year 10.7 (9.7–14.4) |
+
+Recommended 8,000 — two to three years later, still well before the mill (Years 44 and 69 in his saves) — and his yes,
+2026-12-07 (*"i agree on all of your other recommendations"*, read back, *"correct read"*). In the data and the code's default
+together. ⚠️ Blight strikes only a village that knows barley (`fire-and-blight.md`), so it comes later with it. A village
+already past the latch keeps barley; a loaded save between 5,000 and 8,000 that had not yet learned it waits for 8,000.
 
 ### 11.3 Proved by
 

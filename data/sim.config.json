@@ -1052,8 +1052,11 @@
   // set to sow it. Measured before it was typed (D825, tools/harness/ZzBarley.cs):
   // his played villages gather 700-900 a year once a gatherer's hut stands and
   // reach 5,000 around Year 6-8; the harness's played openings at Year 5. Well
-  // before the mill. Joe's to tune in play.
-  "barley_unlock_forage": 5000,
+  // before the mill. Joe's to tune in play - and tuned (Joe, 2026-12-06,
+  // D1100: barley "should unlock a few years later"; 8,000 his yes to the
+  // measured choice, D1094): his villages reach 8,000 around Year 8-9 (5,000
+  // around Year 7), the harness's openings at Year 8 (5,000 at Year 5).
+  "barley_unlock_forage": 8000,
   // A grind and a bake: the woodcutter's day, four to a stint. STARTING VALUES,
   // sized so one miller and one baker keep up with one farm (~2,000 wheat a
   // year); the post-build arm confirms them (food-chain.md 8, step 3).

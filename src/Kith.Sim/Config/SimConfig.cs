@@ -1641,10 +1641,12 @@ public sealed record SimConfig
     /// <remarks>
     /// Counted where the gather is (<c>SimWorld.FoodEverProducedOf(Produce)</c> — only a forager's load writes it), so a
     /// save from before barley carries its count. Measured (D825, `tools/harness/ZzBarley.cs`): his played villages reach
-    /// 5,000 around Year 6–8, the harness's played openings at Year 5 — well before the mill. ⚠️ Joe's to tune in play.
+    /// 5,000 around Year 6–8, the harness's played openings at Year 5 — well before the mill. ⭐ <b>8,000</b> since D1100
+    /// (Joe, 2026-12-06: barley <i>"should unlock a few years later"</i>; D1094 measured his villages at ~Year 8–9 for it, the
+    /// harness's openings at Year 8).
     /// </remarks>
     [JsonPropertyName("barley_unlock_forage")]
-    public int BarleyUnlockForage { get; init; } = 5000;
+    public int BarleyUnlockForage { get; init; } = 8000;
 
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>

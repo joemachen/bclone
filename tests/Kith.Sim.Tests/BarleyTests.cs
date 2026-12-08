@@ -568,7 +568,7 @@ public sealed class BarleyTests
     public void TheShippedNumbersAreAsCalled()
     {
         SimConfig shipped = ShippedConfig.Load();
-        Assert.Equal(5000, shipped.BarleyUnlockForage);
+        Assert.Equal(8000, shipped.BarleyUnlockForage); // 5,000 until D1100
         Assert.Equal(2000, shipped.StartingStockLimits["barley"]);
         Assert.Equal(3, shipped.Neighbours.Count);
         foreach (NeighbourRow neighbour in shipped.Neighbours)

@@ -500,5 +500,5 @@ public sealed class HealthTests
         Assert.NotEqual(RunDownGolden, StateHash.Compute(off.World));
     }
 
-    private const ulong RunDownGolden = 14704821933836161333UL;
+    private const ulong RunDownGolden = 200904583576753403UL; // 14704821933836161333 until barley waited for 8,000 forage (D1100, Joe: barley "should unlock a few years later"): this six-year forage village learned barley at Year 5 and no longer does — ⭐ PROVEN BY ABLATION: with `barley_unlock_forage` 5,000 in the data and the default it gives back exactly the value before.
 }
