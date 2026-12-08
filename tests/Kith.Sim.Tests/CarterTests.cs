@@ -67,10 +67,11 @@ public sealed class CarterTests
     }
 
     [Fact]
-    public void ItIsOffInTheCodeAndHisNameIsTobin()
+    public void ItIsOffInTheCodeOnInTheDataAndHisNameIsTobin()
     {
         Assert.False(new SimConfig().CarterComes);
         Assert.False(VillageFixtures.Village.CarterComes);
+        Assert.True(ShippedConfig.Load().CarterComes);
         Assert.Equal("Tobin", new SimConfig().CarterName);
         Assert.Equal("Tobin", ShippedConfig.Load().CarterName);
     }

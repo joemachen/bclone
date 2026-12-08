@@ -11,8 +11,8 @@ namespace Kith.Sim.Core;
 /// <remarks>
 /// <para>
 /// <b>A clock by hash, never a draw</b> (the knock's shape, D344): the year (two or three after the last boat went), the
-/// day (so the whole visit falls in spring to autumn) and the neighbour (either end of the river — the overland one's
-/// caravan waits for carts) are <see cref="NameHash.BoatRoll"/> of the seed and the visit count. The same seed brings the
+/// day (so the whole visit falls in spring to autumn) and the neighbour (either end of the river — the overland one has
+/// no trader of its own, `caravan.md §5.7`) are <see cref="NameHash.BoatRoll"/> of the seed and the visit count. The same seed brings the
 /// same boats, and no stream moves.
 /// </para>
 /// <para>

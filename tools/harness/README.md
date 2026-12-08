@@ -364,3 +364,12 @@ against a number from an older commit.
 - `ZzNomadSave.cs` — D1101's labelled save for Joe: opens `ZZ_FROM` (a copy of his save) on today's data, steps it until a band
   knocks (at most 15 years) and writes `ZZ_TO` with his own view section, so he loads a band on the road. Copy in,
   `-c Release --filter ZzNomadSave`, delete.
+- `ZzCaravan.cs` — D1103's W11 measurement: on the newest save of each folder under `ZZ_SAVES` (a copy) whose hall stands, the
+  cheapest edge to the hall's doorstep, the route's length, cost and days, and what it crosses (trees, fields, paths). Reads, never
+  steps; one `ZZC` line a save. Copy in, `-c Release --filter ZzCaravan`, delete.
+- `ZzCarterPrice.cs` — D1106's price measurement (`caravan.md §5.5`): every save under `ZZ_SAVES` (a copy) from Year 10 to 40,
+  the worth of what the carter would take, in his order. Reads, never steps; one `ZZP` line a save. Copy in,
+  `-c Release --filter ZzCarterPrice`, delete.
+- `ZzCarterSave.cs` — D1106's labelled save for Joe: opens `ZZ_FROM` (a copy of his save) on today's data, steps it until the
+  carter's cart is on the map (at most 25 years) and writes `ZZ_TO` with his own view section; one `ZZT` line with the call, the
+  road, the stand and the three wares at their prices. Copy in, `-c Release --filter ZzCarterSave`, delete.

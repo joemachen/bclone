@@ -1538,7 +1538,7 @@
   // stands at the post until greeted, lays out three wares, and stays 5 days.
   // His wares and what he takes in payment are carter_wares and carter_takes
   // (rows in SimConfig.cs; override them here).
-  "carter_comes": false,
+  "carter_comes": true,
   "carter_name": "Tobin",
   "carter_blue_moon_floor": 15,
   "carter_blue_moon_spread": 10,

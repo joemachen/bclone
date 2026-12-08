@@ -186,7 +186,7 @@ public partial class Main
                     goods == Goods.Firewood ? 400 : null,
                     goods == Goods.Stone ? 50 : null,
                     goods == Goods.Stone,
-                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it — the order waits for carts." : string.Empty);
+                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it." : string.Empty);
             }
 
             PostFacts Posed(bool docked, bool coming) => new(
@@ -224,7 +224,7 @@ public partial class Main
                 : w.Keep.Count(k => k.Row.Visible) != orders.Length || w.Buy.Count(b => b.Row.Visible) != orders.Length ? "not every good's row shows"
                 : !fire.Sells.ButtonPressed || (int)fire.Keep.Value != 400 ? $"firewood's keep reads {fire.Sells.ButtonPressed} at {fire.Keep.Value}"
                 : stone.Sells.ButtonPressed || !stone.Sells.Disabled ? "stone, bought, can be ticked to sell"
-                : (int)stoneBuy.UpTo.Value != 50 || !stoneBuy.Waits.Visible || stoneBuy.Waits.TooltipText != orders[(int)Goods.Stone].Waits ? "stone's order does not say it waits for carts (D1079)"
+                : (int)stoneBuy.UpTo.Value != 50 || !stoneBuy.Waits.Visible || stoneBuy.Waits.TooltipText != orders[(int)Goods.Stone].Waits ? "stone's order does not say no boat brings it (D1079, D1106)"
                 : w.Region.Text.Split('\n').Length != 3 ? "the region's three lines are not on Keep (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""

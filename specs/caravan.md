@@ -1,7 +1,7 @@
 # Spec: The wandering carter and his cart road — W11
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
-> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); 🔨 BEING BUILT.** W11 was *"the
+> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6) — ⏸️ HIS PLAY OF A LABELLED SAVE AND THE MERGE AT HIS WORD.** *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
 > overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
 > bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
@@ -149,7 +149,7 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   - **knowledge was lost** — a technique's last knower died → that technique, which he remembers.
 - ⭐ **Never twice within 8 years**, whatever calls him: a call that comes sooner is kept, and he comes when the 8 years are up.
 - **The day:** spring to autumn, so the drive in, the wait and the drive out are done before winter (the boat's rule). **Never on
-  the map while a boat is** — a visit that would meet one comes the next year on the same day.
+  the map while a boat is** — a visit that would meet one comes the next year on the same day. *(As built, D1106: the next free day of that spring or summer, else the next year's — and the same for a call heard after his day.)*
 - **Nothing on offer, nothing to come for:** a blue-moon visit with no ware the village can use (§5.5) does not happen; the clock
   rolls on.
 - ⚠️ **Not a condition, said so:** *pasture painted and no beasts* (put to him in passing) cannot happen before the town hall — the

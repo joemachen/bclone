@@ -14,7 +14,7 @@ public enum NeighbourDirection
     /// <summary>Down the river: its boat comes up from the edge the river leaves by.</summary>
     Downriver = 1,
 
-    /// <summary>Overland: its caravan waits for carts (`trade.md §4.7`, tier 2).</summary>
+    /// <summary>Overland: no trader of its own comes from it — only the wandering carter's road passes through (`caravan.md §5.7`).</summary>
     Overland = 2,
 }
 
