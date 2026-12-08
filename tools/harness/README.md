@@ -354,3 +354,13 @@ against a number from an older commit.
 - `ZzBlightSave.cs` — D1017's play-save maker: `ZZ_SRC` (a copy of a save) stepped to the last days of an autumn, its first two
   farms set to wheat and barley, a blight due next year and not yet told, written to `ZZ_DST`; then proved on the build — read
   back, the warning at Winter's first day, the cards, and what blackened and stood at the next ripening. Copy in, run, delete.
+- `ZzWellReach.cs` — D1094's measurement for Joe's well reach 6 → 12: the newest save of each folder under `ZZ_SAVES` (a copy),
+  read at each reach in `ZZ_REACHES` (6,12), never stepped — the field tiles a dry year leaves whole (`IsWatered`) and the
+  buildings a fire finds water near (`WhatCouldBurn` / `WaterNear`, by reflection). One ZZR line a save a reach. Copy in,
+  `-c Release --filter ZzWellReach`, delete.
+- `ZzSeamHolders.cs` — D1094's read of Joe's saves for *"how does a rock seam belong to a forest hut??"*: every save under
+  `ZZ_SAVES` (a copy), every workplace but a quarry or a mine holding painted ground on a seam, and how many tiles. Reads, never
+  steps. Copy in, `-c Release --filter ZzSeamHolders`, delete.
+- `ZzNomadSave.cs` — D1101's labelled save for Joe: opens `ZZ_FROM` (a copy of his save) on today's data, steps it until a band
+  knocks (at most 15 years) and writes `ZZ_TO` with his own view section, so he loads a band on the road. Copy in,
+  `-c Release --filter ZzNomadSave`, delete.

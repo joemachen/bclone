@@ -1641,10 +1641,12 @@ public sealed record SimConfig
     /// <remarks>
     /// Counted where the gather is (<c>SimWorld.FoodEverProducedOf(Produce)</c> — only a forager's load writes it), so a
     /// save from before barley carries its count. Measured (D825, `tools/harness/ZzBarley.cs`): his played villages reach
-    /// 5,000 around Year 6–8, the harness's played openings at Year 5 — well before the mill. ⚠️ Joe's to tune in play.
+    /// 5,000 around Year 6–8, the harness's played openings at Year 5 — well before the mill. ⭐ <b>8,000</b> since D1100
+    /// (Joe, 2026-12-06: barley <i>"should unlock a few years later"</i>; D1094 measured his villages at ~Year 8–9 for it, the
+    /// harness's openings at Year 8).
     /// </remarks>
     [JsonPropertyName("barley_unlock_forage")]
-    public int BarleyUnlockForage { get; init; } = 5000;
+    public int BarleyUnlockForage { get; init; } = 8000;
 
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>
@@ -2430,6 +2432,17 @@ public sealed record SimConfig
     /// <summary>Food each nomad carries into the family's larder on settling — a few days' worth.</summary>
     [JsonPropertyName("nomads_food_each")]
     public int NomadsFoodEach { get; init; } = 20;
+
+    /// <summary>
+    /// ⭐ A band walks in and waits to be greeted (`nomads.md §4.3b`, D1101; Joe, 2026-12-06: <i>"i want them to walk to the center
+    /// and wave at the camera or something until the player acknowledges their arrival"</i>). On: at the knock a band sets out from
+    /// the valley's edge the one cost field reaches the camp from most cheaply, at a villager's own pace (one tick a tile of plain
+    /// ground); it stands at the camp until it is greeted (<c>SimWorld.WelcomeTheBand</c>) or the season turns, and then settles as
+    /// before. Off: it settles the tick it knocks (D572). <b>Off in code, on in the shipped data</b> (D955's rule), so the fixtures'
+    /// villages and their tests keep D572's knock.
+    /// </summary>
+    [JsonPropertyName("nomads_walk_in")]
+    public bool NomadsWalkIn { get; init; }
 
     /// <summary>
     /// Where the Nomads switch starts for a new village (`nomads.md §4.1a`, D570; Joe, D568: <i>"enable/disable the
@@ -3733,9 +3746,13 @@ public sealed record SimConfig
     [JsonPropertyName("drought_withers_percent")]
     public int DroughtWithersPercent { get; init; } = 50;
 
-    /// <summary>A ripe tile within this many tiles of a standing well, centre to centre, is watered — <b>6</b> (call 4).</summary>
+    /// <summary>
+    /// A ripe tile within this many tiles of a standing well, centre to centre, is watered — <b>12</b>, the homes' own reach
+    /// (Joe, D1099: <i>"the well should cover a radius of 12 tiles, same as homes"</i>; 6 from call 4 until then). A fire asks
+    /// the same number.
+    /// </summary>
     [JsonPropertyName("drought_well_reach_tiles")]
-    public int DroughtWellReachTiles { get; init; } = 6;
+    public int DroughtWellReachTiles { get; init; } = 12;
 
     /// <summary>…or within this many of the river, tile to tile — <b>2</b> (call 4).</summary>
     [JsonPropertyName("drought_river_reach_tiles")]

@@ -248,6 +248,59 @@ public sealed class SeamClaimTests
         Assert.Null(world.OverstretchedNote(quarry));
     }
 
+    // ---- D1094: a seam is a quarry's or a mine's — never a forester's -------------------------
+
+    /// <summary>
+    /// A forester's brush goes round a seam, as a field's does (D1094, Joe: <i>"rock seams should only belong to quarries,
+    /// no?"</i>) — and the grass beside it still takes the paint.
+    /// </summary>
+    [Fact]
+    public void AForestersBrushGoesRoundASeam()
+    {
+        SimWorld world = AValley().World;
+        GridPos site = AnOpenSite(world, 6);
+        ClearAround(world, site, 6);
+        Workplace hut = Raise(world, BuildingKind.ForesterHut, site);
+        var rock = new GridPos(site.X + 3, site.Y + 3);
+        Lay(world, Terrain.Rock, rock);
+
+        PlacementVerdict onRock = world.CanPaintWorkGround(hut, rock);
+        PlacementVerdict onGrass = world.CanPaintWorkGround(hut, new GridPos(site.X - 3, site.Y + 3));
+        _output.WriteLine($"on rock: \"{onRock.Reason}\"; on grass: {onGrass.Allowed}");
+
+        Assert.False(onRock.Allowed);
+        Assert.Equal("Not on a seam — clear it first.", onRock.Reason);
+        Assert.True(onGrass.Allowed, onGrass.Reason);
+    }
+
+    /// <summary>
+    /// A rock tile a forester's hut holds — painted before its brush went round seams, as 11 of Joe's villages hold one to six —
+    /// bars no quarry: one beside it is allowed, and raised it takes the whole seam, the forester's tile with it (D1094).
+    /// </summary>
+    [Fact]
+    public void ARockTileAForesterHoldsBarsNoQuarry()
+    {
+        SimWorld world = AValley().World;
+        GridPos site = AnOpenSite(world, 8);
+        ClearAround(world, site, 8);
+        Workplace hut = Raise(world, BuildingKind.ForesterHut, new GridPos(site.X - 5, site.Y));
+        var seam = new[] { new GridPos(site.X, site.Y - 1), new GridPos(site.X, site.Y - 2), new GridPos(site.X + 1, site.Y - 3) };
+        Lay(world, Terrain.Rock, seam);
+
+        // As his older saves hold it: the forester's ground on the seam's far tile, laid past the brush that now refuses it.
+        world.Zones.SetWorkGround(seam[2], hut.Id);
+        Assert.Equal(hut.Id, world.Zones.WorkGroundOwner(seam[2]));
+
+        PlacementVerdict verdict = world.CanBuildAt(BuildingKind.Quarry, world.AnchorOn(BuildingKind.Quarry, site));
+        _output.WriteLine($"a quarry beside the forester's rock: {verdict.Allowed} \"{verdict.Reason}\"");
+        Assert.True(verdict.Allowed, verdict.Reason);
+        Assert.Equal(seam.ToHashSet(), world.SeamToClaim(BuildingKind.Quarry, site).ToHashSet());
+
+        Workplace quarry = Raise(world, BuildingKind.Quarry, site);
+        Assert.Equal(seam.ToHashSet(), Held(world, quarry));
+        Assert.DoesNotContain(seam[2], Held(world, hut));
+    }
+
     // ---- §8.6 guard 9 -----------------------------------------------------------------------
 
     /// <summary>A claimed seam survives a save and a load — the hash, and the ground tile for tile.</summary>

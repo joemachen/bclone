@@ -72,6 +72,31 @@ public sealed class NomadFamily
 /// before bands existed.
 /// </para>
 /// </remarks>
+/// <summary>
+/// ⭐ A band on the road in, and then at the camp waiting to be greeted (`nomads.md §4.3b`, D1101): who they are, fixed at the
+/// knock, and the ticks of their walk. Saved and hashed; gone into the roster when they settle.
+/// </summary>
+public sealed class BandOnTheRoad
+{
+    /// <summary>Who came — derived at the knock, as D572's band was, and kept until they settle.</summary>
+    public required NomadBand Band { get; init; }
+
+    /// <summary>The tick they knocked and set out from <see cref="Edge"/>.</summary>
+    public required ulong KnockedAt { get; init; }
+
+    /// <summary>The tick they reach <see cref="Camp"/> — the knock plus the route's cost at a villager's pace.</summary>
+    public required ulong InAt { get; init; }
+
+    /// <summary>The edge tile they set out from (the camp itself on an island).</summary>
+    public required GridPos Edge { get; init; }
+
+    /// <summary>The camp's tile at the knock, where they wait.</summary>
+    public required GridPos Camp { get; init; }
+
+    /// <summary>Whether the player has greeted them — they settle on the first tick they are both greeted and in.</summary>
+    public bool Welcomed { get; set; }
+}
+
 public sealed class NomadBand
 {
     public List<NomadFamily> Families { get; } = new();

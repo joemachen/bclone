@@ -27,7 +27,10 @@ public enum CardRule
     /// <summary>○ The homes a library lends paper to (<c>library_reach_tiles</c>).</summary>
     Lends,
 
-    /// <summary>○ The homes that draw water at a well (<c>home_well_reach_tiles</c>).</summary>
+    /// <summary>
+    /// ○ The homes that draw water at a well (<c>home_well_reach_tiles</c>) — and, where dry years come, the fields it keeps whole
+    /// and the fires it puts out (<c>drought_well_reach_tiles</c>, D1099).
+    /// </summary>
     Water,
 }
 

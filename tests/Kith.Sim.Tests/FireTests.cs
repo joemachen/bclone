@@ -478,7 +478,7 @@ public sealed class FireTests
         Assert.Null(world.FireLineAt(site));
         ToADrySpring(loop);
         Assert.True(world.FireAtRisk(site));
-        Assert.StartsWith("No well within six tiles", world.FireLineAt(site), StringComparison.Ordinal);
+        Assert.StartsWith("No well within 12 tiles", world.FireLineAt(site), StringComparison.Ordinal);
 
         // Once this year's fire has come — wherever it came — nothing is shown at risk (D1021: the after-the-fire guard read an
         // empty map either way, the only other hearth being by the river, and the red-check scored it zero).

@@ -78,8 +78,10 @@ def entries_of(text):
 old = git_show(BASE, 'DESIGN.md')
 cur = new('DESIGN.md')
 i6, i7 = old.index('\n## 6. Progress Tracker\n') + 1, old.index('\n## 7. Decisions Log\n') + 1
-check(cur.startswith(old[:i6]), 'DESIGN.md §0–§5 changed')
-check(cur[i6:].startswith('## 6. Progress Tracker\n'), 'DESIGN.md §6 heading missing')
+# §0–§5 were not the archive's to move, and the archive left them as they were. A design edit made since (D1089, §3 at
+# Joe's word) is not the archive's either: it is said, not faulted — `git log -p DESIGN.md` tells it.
+s05_same = cur.startswith(old[:i6])
+check(cur.count('\n## 6. Progress Tracker\n') == 1, 'DESIGN.md §6 heading missing')
 
 s6_body = old[i6 + len('## 6. Progress Tracker\n'):i7]
 progress = new('docs/progress-archive.md')
@@ -178,7 +180,8 @@ counts = defaultdict(int)
 for k, _ in old_entries:
     counts[k[0]] += 1
 print(f'base {BASE}; new {"@ " + AT if AT else "the files on disk"}')
-print(f'DESIGN §0–§5: {i6:,} bytes, unchanged.')
+print(f'DESIGN §0–§5: {i6:,} bytes, unchanged.' if s05_same else
+      f'DESIGN §0–§5: {i6:,} bytes at the base; changed since by a design edit, which the archive does not judge.')
 print(f'DESIGN §6: {len(s6_body.splitlines()):,} lines, sha {sha(s6_body)} -> docs/progress-archive.md, same sha.')
 print(f'DESIGN §7: {len(old_entries):,} entries ({counts["D"]:,} D, {counts["A"]:,} A), sha {sha(old7[rule_end:])}; '
       f'found {moved_total:,} in {len(places)} places, put back sha {sha(rebuilt)}.')

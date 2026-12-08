@@ -31,6 +31,9 @@ public partial class Main
     /// </summary>
     private (BuildingKind Kind, bool Held, ulong Tick, string Broken)? _infoShows;
 
+    /// <summary>What the info card says now, as one string — it is filled again only when this changes (D1094).</summary>
+    private string? _infoSays;
+
     /// <summary>What the held check last asked — the kind, the point, the facing, the tick — and what it found.</summary>
     private (BuildingKind Kind, Point Where, Angle Facing, ulong Tick)? _heldAsked;
 
@@ -155,6 +158,7 @@ public partial class Main
         if (shows is not (BuildingKind kind, bool held))
         {
             _infoShows = null;
+            _infoSays = null;
             return;
         }
 
@@ -162,8 +166,18 @@ public partial class Main
         string broken = held ? AskTheHeldRules(kind) : string.Empty;
         if (_infoShows != (kind, held, world.Tick, broken))
         {
+            // ⭐ ASKED EACH TICK, FILLED ONLY WHEN IT SAYS SOMETHING ELSE (D1094). Every tick rebuilt the card from new labels, and
+            // a new card's first frame stood short (below) — at 10× that was nearly every frame, so the words jumped and the
+            // last line hung under the parchment (Joe: "the menu panel copy still jumps around"). A tick still asks (a gift spent
+            // changes the cost); only a change of words refills.
             _infoShows = (kind, held, world.Tick, broken);
-            FillTheInfoCard(world.BuildCardOf(kind), held ? _heldBroken : new Dictionary<CardRule, string>());
+            BuildCard card = world.BuildCardOf(kind);
+            string says = WhatTheCardSays(card, held ? _heldBroken : null);
+            if (says != _infoSays)
+            {
+                _infoSays = says;
+                FillTheInfoCard(card, held ? _heldBroken : new Dictionary<CardRule, string>());
+            }
         }
 
         Rect2 at = InfoCardRect(Size.X, Size.Y);
@@ -262,6 +276,13 @@ public partial class Main
 
         _infoBody.AddChild(cost);
 
+        // ⭐ LAID OUT NOW, AT ITS WIDTH (D1094). A flow container's minimum height is the one its last sort found, and a new one
+        // has never been sorted: the cost row stood 0 tall until the frame's end, so the card was placed a row too short and
+        // its last line hung below the parchment for that frame (screenshot 5, the well's "round it."). The flyout's row, D973.
+        cost.Size = new Vector2(inside, 0f);
+        cost.Notification((int)Container.NotificationSortChildren);
+        cost.UpdateMinimumSize();
+
         // The rules: ◆ hard, ○ soft; a broken one ✕ in rubric, with the sim's own refusal under it.
         if (card.Rules.Count > 0)
         {
@@ -309,6 +330,14 @@ public partial class Main
             return label;
         }
     }
+
+    /// <summary>Everything the info card shows, as one string — the name, the cost, the rules and what broke, the sentence.</summary>
+    private static string WhatTheCardSays(BuildCard card, Dictionary<CardRule, string>? broken) =>
+        string.Join('\u001f', card.Name, card.Gift, card.CostEach ?? string.Empty,
+            string.Join(',', card.Cost.Select(c => $"{(int)c.Goods}:{c.Amount}")),
+            string.Join(',', card.Rules.Select(r => $"{r.Rule}:{r.Hard}:{r.Text}")),
+            broken is null ? string.Empty : string.Join(',', broken.OrderBy(b => b.Key).Select(b => $"{b.Key}:{b.Value}")),
+            card.Description);
 
     private const string RuleMeta = "kith_card_rule";
     private const string RefusalMeta = "kith_card_refusal";
@@ -510,6 +539,8 @@ public partial class Main
             faults.Add($"the fishing hut's card does not say its hard rule: \"{said}\"");
         }
 
+        string whole = EveryCardHoldsItsWords(world, faults);
+
         // Neither hovered nor held: gone.
         fishing.EmitSignal(Control.SignalName.MouseExited);
         PlaceTheToolBar();
@@ -548,7 +579,96 @@ public partial class Main
             faults.Add($"the info card: gone with neither {goneWithNeither}, kept while held {heldKeeps}, gone when put down {goneWhenPutDown}");
         }
 
-        return $"the info card {InfoCardWidth:F0} wide ({card.Size.Y / _uiScale:F0} tall for the fishing hut, the flyout {fly.Size.Y / _uiScale:F0}) beside the flyout on the bar, shown on hover, kept while held, gone with neither; held over dry ground: \"{redSaid}\"";
+        return $"the info card {InfoCardWidth:F0} wide ({card.Size.Y / _uiScale:F0} tall for the fishing hut, the flyout {fly.Size.Y / _uiScale:F0}) beside the flyout on the bar, shown on hover, kept while held, gone with neither; held over dry ground: \"{redSaid}\"; {whole}";
+    }
+
+    /// <summary>
+    /// ⭐ D1094 (Joe: <i>"the menu panel copy still jumps around"</i>, the well's last line under the parchment) — for every card on
+    /// the bar, hovered as the pointer does: the card placed in its first frame stands as tall as it does once every container in
+    /// it has been laid out (what the frame's end does), and every line of every label fits inside it; then a tick passing with
+    /// the same words refills nothing (the labels are the same nodes).
+    /// </summary>
+    private string EveryCardHoldsItsWords(SimWorld world, List<string> faults)
+    {
+        int asked = 0, tallest = 0;
+        string tallestName = string.Empty;
+        foreach (BuildCategory category in System.Enum.GetValues<BuildCategory>())
+        {
+            ToggleTheFlyout(BuildTab.Build, category);
+            PlaceTheToolBar();
+            LayOutTheFlyoutRow();
+            foreach (BuildCardButton shown in CardsShownInTheFlyout().ToList())
+            {
+                shown.EmitSignal(Control.SignalName.MouseEntered);
+                PlaceTheToolBar();
+                float first = InfoCardRect(Size.X, Size.Y).Size.Y / _uiScale;
+                SettleTheInfoCard();
+                float settled = _infoCard.GetCombinedMinimumSize().Y;
+                string name = world.BuildingsCatalog.NameOf(shown.Kind);
+                asked++;
+                if (settled > tallest)
+                {
+                    (tallest, tallestName) = ((int)settled, name);
+                }
+
+                if (!Mathf.IsEqualApprox(first, settled))
+                {
+                    faults.Add($"the {name}'s card stands {first:F0} in its first frame and {settled:F0} laid out");
+                }
+
+                foreach (Label label in _infoBody.FindChildren("*", "Label", owned: false).OfType<Label>())
+                {
+                    if (label.GetVisibleLineCount() < label.GetLineCount())
+                    {
+                        faults.Add($"the {name}'s card shows {label.GetVisibleLineCount()} of {label.GetLineCount()} lines of \"{label.Text}\"");
+                    }
+                }
+
+                shown.EmitSignal(Control.SignalName.MouseExited);
+            }
+        }
+
+        // A tick passes with the words the same: the card is not filled again.
+        ToggleTheFlyout(BuildTab.Build, BuildCategory.Civic);
+        PlaceTheToolBar();
+        BuildCardButton? well = CardFor(BuildingKind.Well);
+        bool kept = false;
+        if (well is not null)
+        {
+            well.EmitSignal(Control.SignalName.MouseEntered);
+            PlaceTheToolBar();
+            Node? before = _infoBody.GetChildCount() > 0 ? _infoBody.GetChild(0) : null;
+            if (_infoShows is (BuildingKind k, bool h, ulong t, string b))
+            {
+                _infoShows = (k, h, t + 1, b);
+            }
+
+            PlaceTheToolBar();
+            kept = before is not null && _infoBody.GetChildCount() > 0 && _infoBody.GetChild(0) == before;
+            if (!kept)
+            {
+                faults.Add("a tick with the same words filled the card again");
+            }
+
+            well.EmitSignal(Control.SignalName.MouseExited);
+        }
+
+        ToggleTheFlyout(BuildTab.Build, BuildCategory.Food);
+        PlaceTheToolBar();
+        return $"{asked} cards whole in their first frame (the tallest the {tallestName}'s, {tallest}), a tick with the same words kept the card {kept}";
+    }
+
+    /// <summary>Lay the info card out as the frame's end would — every container sorted, deepest first — for the probe to compare.</summary>
+    private void SettleTheInfoCard()
+    {
+        var containers = _infoCard.FindChildren("*", "Container", owned: false).OfType<Container>().Reverse().ToList();
+        foreach (Container container in containers)
+        {
+            container.Notification((int)Container.NotificationSortChildren);
+            container.UpdateMinimumSize();
+        }
+
+        _infoCard.ResetSize();
     }
 
     /// <summary>Clear, reachable ground beside the founding where a fishing hut is refused for its water — the probe's pose.</summary>

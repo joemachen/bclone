@@ -1,0 +1,451 @@
+using Kith.Sim.Logging;
+using Kith.Sim.World;
+
+namespace Kith.Sim.Core;
+
+public sealed partial class SimWorld
+{
+    /// <summary>The name of the building a trade works at — "quarry", "iron mine".</summary>
+    private string BuildingNameFor(JobKind kind) =>
+        JobsCatalog.WorksAt(kind) is BuildingKind building
+            ? BuildingsCatalog.NameOf(building)
+            : JobsCatalog.NameOf(kind);
+
+    /// <summary>A trade's building with its article — "a quarry", "an iron mine".</summary>
+    private string ABuildingFor(JobKind kind)
+    {
+        string name = BuildingNameFor(kind);
+        return ("aeiou".Contains(name[0], StringComparison.Ordinal) ? "an " : "a ") + name;
+    }
+
+    /// <summary>Why the player may not mark this building yet — or null when they may (`quarry.md §3.3`).</summary>
+    /// <remarks>
+    /// <b>One rule in the sim, read by the view's build bar and by <see cref="Mark(BuildingKind, Point, Angle)"/></b>,
+    /// so the button and the placement cannot disagree. The quarry waits on stone dug by hand
+    /// (D434). ⚠️ The library and the town hall are still gated in the view (`Main.EarnedYet`) —
+    /// moving them here is their own change, not this one's.
+    /// </remarks>
+    public string? WhyNotYet(BuildingKind kind) => kind switch
+    {
+        BuildingKind.Quarry when StoneEverDug < Config.QuarryUnlockStone =>
+            $"Nobody knows how to cut a quarry yet — the village has dug {StoneEverDug} of the "
+            + $"{Config.QuarryUnlockStone} stone by hand it takes to learn.",
+
+        // ⭐ THE SMITHY IS A GIFT AFTER 50 IRON DUG (Joe, D395; `tools-and-the-smith.md §9.1`).
+        BuildingKind.Smithy when IronEverDug < Config.SmithyUnlockIron =>
+            $"The smith's craft has not come to the village yet — it has dug {IronEverDug} of the "
+            + $"{Config.SmithyUnlockIron} iron by hand it takes.",
+
+        // ⭐ THE MINE WAITS ON THE SMITH'S FIRST IRON TOOL (Joe, D449; `iron-mine.md §3.4`).
+        // ⭐ THE MILL AND THE BAKERY ARE LEARNED TOGETHER, ON REAPED WHEAT (Joe, D523: *"the mill and bakery
+        // should unlock together. it doesnt make sense to mill something … and then unlock the bakery"*).
+        // ⭐ THE BREWERY AND THE TAVERN ARE LEARNED WITH BARLEY, AT THE FORAGER'S FIND (W3, Joe's call 2A, D834) — the latch,
+        // never the counter, as the workshop's: it is what is hashed.
+        // ⭐ THE GREAT LIBRARY IS LEARNED WHEN THE VILLAGE KNOWS EVERY TECHNIQUE THERE IS (W5, D922) — the latch, never the count.
+        BuildingKind.GreatLibrary when !GreatLibraryLearned =>
+            $"The great library waits until the village knows every technique there is — it knows {TechniquesKnown()} of "
+            + $"{TechniquesCatalog.Count}.",
+
+        BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
+            "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
+            + $"({FoodEverProducedOf(Goods.Produce)} of the {Config.BarleyUnlockForage} gathered).",
+
+        BuildingKind.Mill or BuildingKind.Bakery when WheatEverReaped < Config.MillUnlockWheat =>
+            $"Nobody here mills or bakes yet — the village has reaped {WheatEverReaped} of the "
+            + $"{Config.MillUnlockWheat} wheat it takes to learn.",
+
+        // ⭐ THE TAILOR'S SHOP IS LEARNED AT FIFTY LEATHER HANDLED (Joe, D659; `clothing.md §3.6`), the smithy's shape.
+        BuildingKind.TailorShop when LeatherEverHeld < Config.TailorUnlockLeather =>
+            $"Nobody here sews yet — the village has handled {LeatherEverHeld} of the "
+            + $"{Config.TailorUnlockLeather} leather it takes to learn.",
+
+        // ⭐ THE WORKSHOP IS LEARNED BY FELLING WOOD (Joe, D675–D676; `workshop-and-the-carpenter.md §4.1a`). ⚠️ The gate
+        // reads the FLAG, set where the counter crosses (`Felled`), never the counter — the flag is what is hashed; the
+        // sentence reads the counter and the knob so the player can see how far.
+        // ⭐ THE SCHOOL IS LEARNED ONCE A LIBRARY STANDS (Joe, D754 call 1; `school-and-education.md §11.3`). The flag is
+        // the gate, set where a library is raised; no library-in-catchment rule (`tech-tree.md §7e`, withdrawn).
+        BuildingKind.School when !SchoolLearned =>
+            "Nobody here teaches yet — a school comes once the village has a library.",
+
+        // ⭐ THE MARKET STALL IS LEARNED BY THE LONG WALK (W14, `market-stand.md §5.4`, D839, D852) — the latch, never the count.
+        BuildingKind.MarketStall when !MarketStallLearned => WhyNoStallYet(),
+
+        BuildingKind.Workshop when !WorkshopLearned =>
+            $"Nobody here builds carts yet — the village has felled {LogsEverFelled} of the "
+            + $"{Config.WorkshopUnlockLogs} logs it takes to learn.",
+
+        BuildingKind.Mine when IronToolsEverForged < Config.MineUnlockIronTools =>
+            "Nobody knows how to sink a mine yet — the smith has not worked iron. Set a smithy to "
+            + $"forge iron tools ({IronToolsEverForged} of {Config.MineUnlockIronTools} forged).",
+
+        // ⭐ TRADE AND THE HERD WAIT FOR THE TOWN HALL (Joe, D587 call 1: *"once the Town Hall is built"*; D590). The
+        // hall raised, not owed: a village that has not placed it is not yet a recognised settlement.
+        BuildingKind.Barn or BuildingKind.TradingPost when TownHall is null =>
+            "Strangers do not trade with a homestead — the village needs its town hall standing first.",
+
+        // ⭐ THE HOUSES (`house-tiers.md §4.4`, D721): the family tree, both rungs — read off the latches, never the counters.
+        BuildingKind.Cottage or BuildingKind.Manor => WhyNoHouseYet(kind),
+
+        // ⭐ THE CEMETERIES (W4, `cemetery.md §5.1`; D395, Joe's): learned at the village's first death — a leaver is not one.
+        _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,
+
+        // ⭐ THE HERBALIST'S HUT IS LEARNED AT THE FIRST ILLNESS (W6 piece 2, `health.md §6.3`; Joe's call 5).
+        BuildingKind.HerbalistsHut when FirstIllnessTick is null => FoundersHealerId != 0 ? TheChestWillDo : NobodyHasBeenIllYet,
+
+        // ⭐ THE INFIRMARY IS LEARNED AT THE FIRST OUTBREAK (W6 piece 3, `health.md §7.2`; Joe's call 2, D983).
+        BuildingKind.Infirmary when FirstOutbreakTick is null => NoOutbreakYet,
+
+        // ⭐ THE ROADS (W9, `paving.md §4.5`; Joe, A336): gravel while a quarry stands, cobbles while a master builder lives.
+        BuildingKind.GravelRoad or BuildingKind.CobbledRoad => WhyNoRoadYet(kind),
+
+        // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
+        _ => WhyNoBridgeYet(kind),
+    };
+
+    /// <summary>
+    /// Whether the village has been shown the tech-tree map — set by the first building it learns
+    /// by doing with its hands (Joe, D440; `tech-tree-map.md §3.5`). Hashed sparsely.
+    /// </summary>
+    public bool ShownTheTechTree { get; internal set; }
+
+    /// <summary>
+    /// ⭐ A building learned by doing stops the village (D442) — and the first such moment introduces
+    /// the tech-tree map (D440). The library and the town hall raise their own moments and never
+    /// come through here, so they never introduce it (Joe).
+    /// </summary>
+    private void LearnedByDoing(string title, string body, MomentMark mark = MomentMark.None)
+    {
+        if (!ShownTheTechTree)
+        {
+            ShownTheTechTree = true;
+            // The player's word is Lore (D815, Joe's play note 6); the flag and the code keep "tech tree".
+            body += " It is the first thing this village has learned by doing — Lore shows what "
+                + "else it may, and what each will take.";
+        }
+
+        RaiseMoment(title, body, marks: mark == MomentMark.None ? null : new[] { mark });
+    }
+
+    /// <summary>Whether the player may mark this building — see <see cref="WhyNotYet"/>.</summary>
+    public bool IsUnlocked(BuildingKind kind) => WhyNotYet(kind) is null;
+
+    /// <summary>
+    /// Whether the village knows this good exists — what the view may list in a store, the stock
+    /// limits and the bar (`professions.md §3.0`, D502, Joe: <i>"iron tools are unlocked later, and
+    /// shouldn't be storable … yet"</i>).
+    /// </summary>
+    /// <remarks>
+    /// A forged good is unknown until the smithy is, because nothing else makes it — except the tool
+    /// the founders' cart carries, which the village holds from the first day. Read off the goods
+    /// rows and <see cref="IsUnlocked"/>, so a modded forged good hides with no line here. ⭐ And a
+    /// good only a mill or an oven makes — flour, bread — is unknown until that building is (D522).
+    /// </remarks>
+    public bool KnowsOf(Goods goods) => KnowsOf(goods, IsUnlocked);
+
+    /// <summary>
+    /// <see cref="KnowsOf(Goods)"/> with the gates given — the view passes the flags its build bar
+    /// latched from <see cref="IsUnlocked"/>, so the bar and its lists cannot disagree.
+    /// </summary>
+    /// <remarks>
+    /// <paramref name="cropKnown"/> answers for a crop's good the way <paramref name="known"/> does for a building's — the
+    /// view passes its own latched flag, so its lists cannot disagree with it; null asks the sim (<see cref="WhyCannotGrow"/>).
+    /// </remarks>
+    public bool KnowsOf(Goods goods, Func<BuildingKind, bool> known, Func<int, bool>? cropKnown = null)
+    {
+        ArgumentNullException.ThrowIfNull(known);
+        if ((int)goods < 0 || (int)goods >= GoodsCatalog.Count)
+        {
+            return true;
+        }
+
+        if (GoodsCatalog[goods].ForgedFrom.Count > 0)
+        {
+            return known(BuildingKind.Smithy) || (goods == Goods.Tools && Config.CartTools > 0);
+        }
+
+        // ⭐ WOOL AND THE WOOL COAT WAIT ON THE FIRST SHEEP (W10, call 8; W6's lesson, D990): nowhere — no store's row, no limit,
+        // no list — until a flock is kept, a fleece has been held, or a boat has brought either.
+        if (WaitsOnTheFirstSheep(goods))
+        {
+            return WoolIsKnown();
+        }
+
+        // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
+        // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
+        // the herbalist's herbs as well as the remedy.
+        foreach (BatchRow row in Batches.Rows)
+        {
+            if (row.KeptAtTheHut && row.Input == goods && JobsCatalog.WorksAt(row.Trade) is BuildingKind gatheredAt)
+            {
+                return known(gatheredAt);
+            }
+
+            // The row's own recipe (W10): the tailor's coat choice is not what a village knows of — wool and the wool coat are
+            // hidden by their own rule.
+            if (BatchFrom(row, choose: false) is Batch batch && batch.Output == goods
+                && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
+            {
+                return known(maker);
+            }
+        }
+
+        // ⭐ A good only a barn keeps waits on the barn (D590): hay, which nothing else may hold. By its row, so a
+        // modder's silage stored by barns alone waits too.
+        if (GoodsCatalog[goods].StoredBy is [StoreKind.Barn])
+        {
+            return known(BuildingKind.Barn);
+        }
+
+        // ⭐ A good only a crop yields waits on the crop (W7, D825): barley is unknown until a forager finds it, so no store,
+        // limit or market sets room aside for it first — its 1,000 at every market would have taken an eighth of the room
+        // from the founding. Asked of the rows: known once any crop that yields it may be sown; a good no crop yields is not
+        // a crop's to hide.
+        bool aCropYieldsIt = false;
+        for (int id = 1; id < Crops.Count; id++)
+        {
+            if (Crops[id] is CropRow crop && crop.Yields == goods)
+            {
+                aCropYieldsIt = true;
+                if (cropKnown?.Invoke(id) ?? WhyCannotGrow(id) is null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return !aCropYieldsIt;
+    }
+
+    /// <summary>Handcarts ever made at a workshop — a statistic, not hashed, as <see cref="CoatsEverSewn"/> (D678).</summary>
+    public int HandcartsEverMade { get; internal set; }
+
+    /// <summary>
+    /// Whether the village has learned the workshop (D678, `workshop-and-the-carpenter.md §4.1a`) — set in
+    /// <see cref="Felled"/> when <see cref="LogsEverFelled"/> crosses <c>workshop_unlock_logs</c>; what
+    /// <see cref="WhyNotYet"/> reads for the workshop.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>State, and hashed sparsely</b> (a tag byte when true, <see cref="ShownTheTechTree"/>'s shape): it decides what
+    /// the player may build. The counter beside it stays a statistic — the flag is set from it where it moves, and the
+    /// flag is the state (D676). Saved as <c>workshop_learned</c>. Joe's call (D675): *"a larger number than anything else
+    /// we currently have in-game"* — 2,500 (D676), then 1,500 once he had played it (D682: *"it took me too long"*).
+    /// </remarks>
+    public bool WorkshopLearned { get; internal set; }
+
+    /// <summary>
+    /// ⭐ Whether the village has learned barley — <b>a forager's find</b> (W7, Joe, D824: *"Yes, the forager's find"*;
+    /// `barley.md §9.1`): set where the forage count crosses <c>barley_unlock_forage</c> (<see cref="Foraged"/>), read by
+    /// <see cref="WhyCannotGrow"/> and the <c>barley</c> node in Lore.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>State, hashed sparsely</b> (a tag byte when true) — <see cref="WorkshopLearned"/>'s shape exactly (D676): it
+    /// decides what a farm may sow. The count beneath it is <see cref="FoodEverProducedOf"/> for produce, a statistic
+    /// that every save already carries — so a save from before barley learns it at its next gather if it is past the gate.
+    /// Saved as <c>barley_learned</c>; a save without the key reads false.
+    /// </remarks>
+    public bool BarleyLearned { get; internal set; }
+
+    /// <summary>
+    /// A forager has brought <paramref name="amount"/> forage home — counted in the food ledger, and barley learned when
+    /// the produce ever gathered crosses <c>barley_unlock_forage</c> (D824): a stop like the workshop's, no gift.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>The one door a forager's load comes through</b>, and the latch is set here and only here — checked where the
+    /// counter moves, never per tick (CLAUDE.md's rule).
+    /// </remarks>
+    internal void Foraged(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        RecordFoodProduced(Goods.Produce, amount);
+        int gathered = FoodEverProducedOf(Goods.Produce);
+        if (!BarleyLearned && gathered >= Config.BarleyUnlockForage)
+        {
+            BarleyLearned = true;
+
+            // The crop the find unlocks is the node's (data), so the moment names what the data says was found.
+            string found = CropFoundWild() ?? "barley";
+            LearnedByDoing(
+                $"A forager found wild {found}",
+                $"The village's foragers have gathered {gathered} from the wild, and one of them has come home with an armful "
+                + $"of wild {found}. {WhatTheFindMeansHere(found)} {Clock.SeasonAndYear()}.");
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The find's sentence, by what the village has (Joe, 2026-11-21: <i>"if the player has not already built a farm …
+    /// reference that … now you can build a farm, plant barley … if the player already has a farm built … the villagers are
+    /// excited for you to plant it at a farm"</i>). A farm marked but not yet raised counts as one: the player has chosen
+    /// where the fields go, and "build a farm" would tell them to do what they have done.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>And the brewing clause (W3, `tavern.md §5.5`, D834)</b> — Joe's D826 words, <i>"plant barley, and brew beer"</i> —
+    /// said only when the brewery is learned with the find (his call 2A), read off the brewery's gate, so the moment never
+    /// promises a building the village cannot yet place (legibility, §1.1: no moment sends the player looking for a building that is not there).
+    /// </remarks>
+    private string WhatTheFindMeansHere(string found)
+    {
+        string brew = IsUnlocked(BuildingKind.Brewery)
+            ? $" And {found} brews: build a brewery to make ale of it, and a tavern to drink it in."
+            : string.Empty;
+
+        Workplace? only = null;
+        int farms = 0;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i].Kind == JobKind.Farmer)
+            {
+                farms++;
+                only ??= Workplaces[i];
+            }
+        }
+
+        if (farms == 0)
+        {
+            return $"The villagers are excited: build a farm, and it can sow {found} as well as wheat — choose it on the "
+                + $"farm's card, and it goes in the ground the next spring.{brew}";
+        }
+
+        string where = farms == 1 ? only!.Name : "the village's farms";
+        return $"The villagers are excited to see it sown at {where} — choose {found} on a farm's card, and it goes in the "
+            + $"ground the next spring.{brew}";
+    }
+
+    /// <summary>The name of the crop the forager's find unlocks — the first <c>ForageGathered</c> node's — or null.</summary>
+    private string? CropFoundWild()
+    {
+        IReadOnlyList<TechNodeRow> nodes = Config.TechNodeRows;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            if (nodes[i].Condition == TechCondition.ForageGathered && nodes[i].UnlocksCrop is int crop && Crops[crop] is CropRow row)
+            {
+                return row.Name;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Why a farm may not be set to sow this crop — or null when it may (W7, `barley.md §4`). One sentence, read by the
+    /// card and by <see cref="SetGrows"/>.
+    /// </summary>
+    public string? WhyCannotGrow(int cropId)
+    {
+        if (Crops[cropId] is not CropRow crop)
+        {
+            return "A farm grows only a crop the village knows of.";
+        }
+
+        // ⭐ A CROP A NODE UNLOCKS WAITS FOR THE NODE (W7, `barley.md §9.1`) — barley's is a forager's find (D824), and the
+        // sentence reads the counter and the knob so the player can see how far. Data, not a name: a modder's oats behind a
+        // node of their own wait the same way, and a crop no node names is sown from the founding, as wheat is.
+        IReadOnlyList<TechNodeRow> nodes = Config.TechNodeRows;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            if (nodes[i].UnlocksCrop != cropId || TechTree.StateOf(this, nodes[i]).State == TechState.Known)
+            {
+                continue;
+            }
+
+            return nodes[i].Condition == TechCondition.ForageGathered
+                ? $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
+                  + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far)."
+                : $"Nobody here has sown {crop.Name} yet — Lore shows what it will take ({nodes[i].Name}).";
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ Set what a farm sows from its next sowing (W7, `barley.md §4`; Joe, call 3, D823) — the workshop's
+    /// <see cref="SetMakeGood"/> a third time. Refuses a building that is not a farm and a crop the village cannot sow.
+    /// </summary>
+    public PlacementVerdict SetGrows(Workplace farm, int cropId)
+    {
+        ArgumentNullException.ThrowIfNull(farm);
+
+        if (farm.Kind != JobKind.Farmer)
+        {
+            return PlacementVerdict.No($"{farm.Name} is not a farm; nothing is sown there.");
+        }
+
+        if (WhyCannotGrow(cropId) is string why)
+        {
+            return PlacementVerdict.No(why);
+        }
+
+        if (farm.Grows != cropId)
+        {
+            farm.Grows = cropId;
+            if (Logs(LogLevel.Info))
+            {
+                Log(LogLevel.Info, "labour", $"{farm.Name} is set to sow {Crops[cropId]!.Name} from its next spring — {Clock}.");
+            }
+        }
+
+        return PlacementVerdict.Fine;
+    }
+
+    /// <summary>The good a farm's choice of crop yields (W7) — what its limit is read against, and its sentences name.</summary>
+    public Goods GoodGrownAt(Workplace farm)
+    {
+        ArgumentNullException.ThrowIfNull(farm);
+        return Crops.GoodOf((byte)farm.Grows);
+    }
+
+    /// <summary>
+    /// Whether the village has learned the school (D754, `school-and-education.md §11.3` call 1) — <b>a latch, set where a
+    /// library is raised</b> (<see cref="LearnTheSchool"/>) and kept if the library later comes down: what was learned is
+    /// not unlearned by a building. Saved as <c>school_learned</c>; hashed only when set.
+    /// </summary>
+    public bool SchoolLearned { get; internal set; }
+
+    /// <summary>A library stands: the school is learned, said once (D754).</summary>
+    internal void LearnTheSchool()
+    {
+        if (SchoolLearned)
+        {
+            return;
+        }
+
+        SchoolLearned = true;
+        Narrate(
+            "With a library standing, somebody thinks to teach the young. Build a school, and each teacher there takes "
+            + $"{Config.SchoolPlacesPerTeacher} of the village's {Config.SchoolStartingAge}- to {Config.SchoolLeavingAge - 1}-year-olds "
+            + $"for the years before they work. {Clock.SeasonAndYear()}.",
+            LogCategory.Discovery);
+    }
+
+    /// <summary>
+    /// <paramref name="amount"/> logs have come off a tree — counted at the stump (D382), and the workshop learned when
+    /// the count crosses <c>workshop_unlock_logs</c> (D678): a stop like the quarry's, paid for, no gift.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Checked where the counter moves, never per tick</b> (CLAUDE.md's rule), and <b>the flag is set here and only
+    /// here</b>, so a village loaded under a lowered knob learns at its next fell rather than at load — said in
+    /// `workshop-and-the-carpenter.md §4.1a`. Both fell paths come through here: the forester's stint
+    /// (`BehaviorSystem`) and the brush's clearing (<c>TakeFromTheGround</c>).
+    /// </remarks>
+    internal void Felled(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        LogsEverFelled += amount;
+        if (!WorkshopLearned && LogsEverFelled >= Config.WorkshopUnlockLogs)
+        {
+            WorkshopLearned = true;
+            LearnedByDoing(
+                "The village learned the wheelwright's trade",
+                $"The village has felled {LogsEverFelled} logs, and somebody has worked out how to true a wheel and hang "
+                + "a bed on it. Build a workshop, and a carpenter there makes a household's handcart from the village's "
+                + $"logs. {Clock.SeasonAndYear()}.");
+        }
+    }
+}

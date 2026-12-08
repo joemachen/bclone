@@ -1,6 +1,6 @@
 # Spec: The build cards — the paintings on the bar, and the card beside the flyout (systems lane)
 
-> **Status: ✅ BUILT, PLAYED AND MERGED INTO `main` at Joe's word (D974, *"approved. merge."*); claimed D970, built D971, his 32 sentences D972, his play note fixed D973. Pushed at his word (D975, *"Push main"*).** *(Read "unplayed, unmerged" until D974, "Not pushed" until D975.)* Joe: *"write the cards
+> **Status: ✅ §3.4 (D1097): the card holds its words and stands still — built on `slice/play-notes-1206`, not merged. ✅ BUILT, PLAYED AND MERGED INTO `main` at Joe's word (D974, *"approved. merge."*); claimed D970, built D971, his 32 sentences D972, his play note fixed D973. Pushed at his word (D975, *"Push main"*).** *(Read "unplayed, unmerged" until D974, "Not pushed" until D975.)* Joe: *"write the cards
 > in as the next systems slice once the fever slice merges"*. The design is his pick in `build-cards-art.md §1` (version **A**,
 > *"A, docked beside"*); this is the wiring. The cards, the info card, the held check, the `description` field and the probe
 > line are in; `BuildCardTests` 15 green. ✅ **Every one of the 37 has its sentence**: the five Food ones his from the mock
@@ -106,6 +106,16 @@ D966's lesson: *put a sentence a player reads in the sim where a guard can read 
   below, expanded to the painting's box): every place that lights, tints, renames, hides or marks that button keeps working.
 - **The held check is recomputed only when what it asks changes** — the kind, the point where it would stand, or the facing
   (CLAUDE.md's rule) — and only while a building is in hand.
+
+### 3.4 ✅ The card holds its words and stands still (D1097, Joe 2026-12-06: *"the menu panel copy still jumps around"*)
+
+- **The cost row is laid out when the card is filled**, at the card's inside width — a new flow container's minimum height is 0 until
+  its first sort (D973's trap, on the flyout's row), so the card was placed a row short and its last line hung under the parchment for
+  that frame (his well: *"round it."*).
+- **Asked each tick, filled only when it says something else** — `WhatTheCardSays` (the name, the gift, the cost, the rules and what
+  broke, the sentence) against the last; the tick refilled it from new labels, so at speed nearly every frame was a first frame.
+- The probe's `build cards:` line hovers every card on the bar and asks each card's first frame against its laid-out height, and every
+  label for every line; then a tick with the same words keeps the same labels. 2 mutants, 2 red.
 
 ## 4. Edge cases and failure modes
 - **A long name** (*Woodcutter's hut*, *Small cemetery ★*): stepped down to fit; the probe fails a name that does not fit at the

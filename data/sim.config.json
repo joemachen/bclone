@@ -1052,8 +1052,11 @@
   // set to sow it. Measured before it was typed (D825, tools/harness/ZzBarley.cs):
   // his played villages gather 700-900 a year once a gatherer's hut stands and
   // reach 5,000 around Year 6-8; the harness's played openings at Year 5. Well
-  // before the mill. Joe's to tune in play.
-  "barley_unlock_forage": 5000,
+  // before the mill. Joe's to tune in play - and tuned (Joe, 2026-12-06,
+  // D1100: barley "should unlock a few years later"; 8,000 his yes to the
+  // measured choice, D1094): his villages reach 8,000 around Year 8-9 (5,000
+  // around Year 7), the harness's openings at Year 8 (5,000 at Year 5).
+  "barley_unlock_forage": 8000,
   // A grind and a bake: the woodcutter's day, four to a stint. STARTING VALUES,
   // sized so one miller and one baker keep up with one farm (~2,000 wheat a
   // year); the post-build arm confirms them (food-chain.md 8, step 3).
@@ -1518,6 +1521,13 @@
   // few days' worth, so a yes in spring is not a famine the same week.
   "nomads_food_each": 20,
   //
+  // A band walks in and waits to be greeted (nomads.md 4.3b, D1101; Joe,
+  // 2026-12-06: "i want them to walk to the center and wave at the camera or
+  // something until the player acknowledges their arrival"). On: from the
+  // valley's edge at a villager's pace, then standing at the camp until greeted
+  // or the season turns. Off: they settle the day they come (D572).
+  "nomads_walk_in": true,
+  //
   // Where the Nomads switch starts for a new village (D570; Joe: "enable/disable
   // the nomad feature altogether"). The new-game screen's Nomads row sets it; in
   // play the "nomads" tick on the villagers bar is the village's own, saved and
@@ -1865,7 +1875,11 @@
   // recommended"). A dry year withers the fields only: at the ripening, half
   // (drought_withers_percent) of the ripe tiles out of reach of water wither
   // brown and give nothing; within drought_well_reach_tiles of a standing well
-  // or drought_river_reach_tiles of the river a field ripens whole. Foretold at
+  // or drought_river_reach_tiles of the river a field ripens whole. The well's
+  // reach is 12, the homes' own (Joe, 2026-12-06, D1099: "the well should cover
+  // a radius of 12 tiles, same as homes"); it was 6 (D1010) - in his villages
+  // that kept 17 % of the fields whole and 38 % of the buildings safe from fire,
+  // 12 keeps 31 % and 69 % (D1094). The river's 2 is unchanged. Foretold at
   // Spring's first day, at Winter's with a living graduate. None until the
   // village's fields have ripened drought_after_harvests autumns (W6's lesson:
   // nothing hard, and nothing shown, at the start); the first 1 to
@@ -1878,7 +1892,7 @@
   "drought_years_between_floor": 6,
   "drought_years_between_spread": 4,
   "drought_withers_percent": 50,
-  "drought_well_reach_tiles": 6,
+  "drought_well_reach_tiles": 12,
   "drought_river_reach_tiles": 2,
   // BLIGHT (W8 piece 2, build A, specs/fire-and-blight.md 5.1; Joe's twelve
   // calls, D1016: "All as recommended"): none - and nothing of it shown -

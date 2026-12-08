@@ -83,9 +83,17 @@ public sealed partial class SimWorld
             rules.Add(new(CardRule.Lends, false, $"Lends paper to homes within {Config.LibraryReachTiles} tiles' walk"));
         }
 
+        // ⭐ The well's three jobs on its one line (D1099, Joe: "the well should cover a radius of 12 tiles, same as homes"): the
+        // homes' water, and — once dry years can come at all — the fields it keeps whole and the fires it puts out. One number
+        // when the two reaches agree, as they ship; both when a modder parts them.
         if (row.DrawsWater)
         {
-            rules.Add(new(CardRule.Water, false, $"Homes within {Config.HomeWellReachTiles} tiles draw water here"));
+            int homes = Config.HomeWellReachTiles, dry = Config.DroughtWellReachTiles;
+            rules.Add(new(CardRule.Water, false, Config.DroughtAfterHarvests <= 0
+                ? $"Homes within {homes} tiles draw water here"
+                : homes == dry
+                    ? $"Within {homes} tiles: homes draw water here, and in a dry year fields ripen whole and a fire is put out"
+                    : $"Homes within {homes} tiles draw water here; in a dry year, fields within {dry} ripen whole and a fire is put out"));
         }
 
         return rules;

@@ -143,7 +143,8 @@ public partial class VillageMap
         for (int i = 0; i < villagers.Count; i++)
         {
             Villager villager = villagers[i];
-            if (villager.Alive && villager.ArrivedAtTick != 0UL
+            // ⭐ Not a band the sim walked in (D1101): their walk was drawn as it happened, and D573's slide would replay it.
+            if (villager.Alive && villager.ArrivedAtTick != 0UL && !villager.WalkedIn
                 && villager.ArrivedAtTick >= since && villager.ArrivedAtTick < now)
             {
                 ids.Add(villager.Id);
@@ -160,43 +161,8 @@ public partial class VillageMap
     /// reaches it at all (an island). Ties go to the first in a fixed sweep: the top row, the bottom row, then the two
     /// sides. One field, the one to <paramref name="camp"/>: a trip costs the same both ways.
     /// </summary>
-    internal static GridPos? EdgeNearest(SimWorld world, GridPos camp)
-    {
-        GeneratedMap map = world.Map;
-        int maxX = map.MinX + map.Width - 1;
-        int maxY = map.MinY + map.Height - 1;
-        GridPos? best = null;
-        int cheapest = TravelCostField.Unreachable;
-
-        for (int x = map.MinX; x <= maxX; x++)
-        {
-            Consider(new GridPos(x, map.MinY));
-            Consider(new GridPos(x, maxY));
-        }
-
-        for (int y = map.MinY + 1; y < maxY; y++)
-        {
-            Consider(new GridPos(map.MinX, y));
-            Consider(new GridPos(maxX, y));
-        }
-
-        return best;
-
-        void Consider(GridPos edge)
-        {
-            if (!TerrainRules.IsPassable(map.TerrainAt(edge)))
-            {
-                return;
-            }
-
-            int cost = world.TravelCost.Cost(edge, camp);
-            if (cost != TravelCostField.Unreachable && cost < cheapest)
-            {
-                cheapest = cost;
-                best = edge;
-            }
-        }
-    }
+    /// <remarks>The sim's own since D1101 (<see cref="SimWorld.EdgeNearest"/>): a band the sim walks sets out from it.</remarks>
+    internal static GridPos? EdgeNearest(SimWorld world, GridPos camp) => world.EdgeNearest(camp);
 
     /// <summary>
     /// Where an arrival walks in to (D868): kin come by letter to their household's door (`library-borrowing.md §5.3`), everybody

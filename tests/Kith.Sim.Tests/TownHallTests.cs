@@ -462,50 +462,68 @@ public sealed class TownHallTests
     /// and pinning year 58 would turn every unrelated pacing change into a failure here. The floor
     /// is set well below the measurement on purpose.
     /// </para>
+    /// <para>
+    /// <b>⭐ EIGHT SEEDS SINCE D1101, BECAUSE ONE WENT UNDER THE FLOOR ON DRIFT.</b> When nomads began
+    /// to walk in (D1101), the band that knocks in spring of year 12 came to stay at summer's turn
+    /// instead — a season later — and on seed 12345 that one season re-rolled a fever, two founders
+    /// died and two more left in grief with their dead unburied: the hall was owed in year 24, not
+    /// 51. Measured over eight seeds, walk-in off and on: <b>37.4 on average both ways</b> (off 51,
+    /// 37, 28, 27, 35, 41, 24, 56; on 24, 39, 38, 23, 40, 46, 33, 56) — and seed 6 sat at 24 with the
+    /// walk-in off. The floor was inside ordinary drift for a single seed already; the guard now
+    /// reads the mean of the eight, which is what it said it was for.
+    /// </para>
     /// </remarks>
     [Fact]
     public void TheShippedVillageIsGivenItsHallLateAndIntoAVillageThatGrew()
     {
-        SimConfig config = ShippedConfig.Established();
-        SimLoop loop = Loop(config, new InMemoryLogSink());
-        SimWorld world = loop.World;
+        // ⭐ EIGHT VALLEYS, NOT ONE (D1101). The seed the game ships with, and seven more beside it.
+        ulong[] seeds = { 12345UL, 1UL, 2UL, 3UL, 4UL, 5UL, 6UL, 7UL };
+        var found = new (int Literacy, int Hall, int Alive)[seeds.Length];
 
-        int literacyYear = 0;
-        int hallYear = 0;
-
-        for (int year = 1; year <= 120 && hallYear == 0; year++)
+        Parallel.For(0, seeds.Length, s =>
         {
-            loop.Step(config.TicksPerYear);
+            SimConfig config = ShippedConfig.Established() with { Seed = seeds[s] };
+            SimLoop loop = Loop(config, new InMemoryLogSink());
+            SimWorld world = loop.World;
 
-            if (literacyYear == 0 && world.HasLiteracy)
+            int literacyYear = 0;
+            int hallYear = 0;
+
+            for (int year = 1; year <= 120 && hallYear == 0; year++)
             {
-                literacyYear = year;
+                loop.Step(config.TicksPerYear);
+
+                if (literacyYear == 0 && world.HasLiteracy)
+                {
+                    literacyYear = year;
+                }
+
+                if (world.SaidTheFoundersAreGone)
+                {
+                    hallYear = year;
+                }
             }
 
-            if (world.SaidTheFoundersAreGone)
-            {
-                hallYear = year;
-            }
+            found[s] = (literacyYear, hallYear, world.Population);
+        });
+
+        for (int s = 0; s < seeds.Length; s++)
+        {
+            _output.WriteLine($"shipped, seed {seeds[s]}: literacy in year {found[s].Literacy}, "
+                + $"hall owed in year {found[s].Hall}, {found[s].Alive} alive");
+            Assert.True(found[s].Hall > 0, $"Seed {seeds[s]} was never given a hall in 120 years.");
         }
 
-        int alive = 0;
-        for (int i = 0; i < world.Villagers.Count; i++)
-        {
-            if (world.Villagers[i].Alive)
-            {
-                alive++;
-            }
-        }
-
-        _output.WriteLine($"shipped: literacy in year {literacyYear}, hall owed in year {hallYear}, "
-            + $"{alive} alive");
-
-        Assert.True(hallYear > 0, "The shipped village was never given a hall in 120 years.");
+        double meanHall = found.Average(f => f.Hall);
+        double meanAlive = found.Average(f => f.Alive);
+        _output.WriteLine($"shipped, eight seeds: hall owed in year {meanHall:0.0} on average, {meanAlive:0.0} alive");
 
         // ⛔ LATE, NOT EARLY. D227's lesson about the library — *"you just stabilised, now build a
-        // library?"* — is the whole reason this floor is here. Measured at 58; asserted at 25, so
-        // the guard catches a pacing collapse rather than ordinary drift.
-        Assert.True(hallYear > 25, $"The hall arrived in year {hallYear}, which is too early.");
+        // library?"* — is the whole reason this floor is here. Measured at 58 on one seed; asserted
+        // at 25, so the guard catches a pacing collapse rather than ordinary drift. ⚠️ ON THE MEAN
+        // OF EIGHT SEEDS SINCE D1101: one seed is not a trend (D200), and one season's difference in
+        // when a band arrives moved seed 12345 from year 51 to year 24 (see the remarks).
+        Assert.True(meanHall > 25, $"The hall arrived in year {meanHall:0.0} on average, which is too early.");
 
         // ⭐ AND INTO A VILLAGE, NOT A CAMP. *"The village outgrowing its founders"* is the
         // catalyst (D251) — a handful of survivors has not outgrown anybody.
@@ -514,14 +532,16 @@ public sealed class TownHallTests
         // 4 by then (Joe: *"let longer walks be the price of fences"*), so "into a village that grew"
         // is no longer true of this seed and is written down here rather than posed away. The
         // guard's subject is the hall's timing — late, and after literacy — and that held (year 58
-        // on both); this asks only that there is still a village to give it to.
-        Assert.True(alive >= config.StartingPopulation, $"Only {alive} alive when the hall arrived; that is not a village.");
+        // on both); this asks only that there is still a village to give it to. On the mean of the
+        // eight since D1101, as the floor above is.
+        Assert.True(
+            meanAlive >= ShippedConfig.Established().StartingPopulation,
+            $"Only {meanAlive:0.0} alive on average when the hall arrived; that is not a village.");
 
         // ⚠️ RECORDED RATHER THAN ASSERTED: this village never learns to write, because nobody
         // places its granary. Not a bug — an unattended valley has no player — but it is why the
         // literacy-ordering claim cannot be made here, and it is why literacy had better not be a
-        // prerequisite. See this method's remarks.
-        _ = literacyYear;
+        // prerequisite. See this method's remarks. The literacy year is in the output line.
     }
 
     /// <summary>⛔ Nothing may be built on top of the hall.</summary>

@@ -1,4 +1,6 @@
+using System.Text.Json.Nodes;
 using Kith.Sim.Logging;
+using Kith.Sim.Persistence;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -21,6 +23,12 @@ namespace Kith.Sim.Core;
 /// moment is (`Moment.cs`). Nothing waits, nothing is stored: a band is derived at the knock and gone into the
 /// roster by the end of it.
 /// </para>
+/// <para>
+/// <b>⭐ Unless they walk in (D1101, <c>nomads_walk_in</c>, on in the shipped data):</b> Joe, 2026-12-06 — <em>"i want them to walk
+/// to the center and wave at the camera or something until the player acknowledges their arrival"</em>. Then the band is kept,
+/// <see cref="BandComing"/>, from the knock until it settles: walking in from the cheapest edge at a villager's pace, then standing
+/// at the camp until greeted (<see cref="WelcomeTheBand"/>) or the season turns. It is saved and hashed while it is kept.
+/// </para>
 /// </remarks>
 public sealed partial class SimWorld
 {
@@ -42,6 +50,79 @@ public sealed partial class SimWorld
     /// <see cref="FirstKnockYear"/>, derived — so a village nobody has knocked on hashes as it did). Hashed sparsely, saved.
     /// </summary>
     public int NextKnockYear { get; internal set; }
+
+    /// <summary>
+    /// ⭐ The band walking in, or standing at the camp waiting to be greeted (D1101, <c>nomads_walk_in</c>); null while none is.
+    /// Saved and hashed. Set by the knock; public so the view's probe can pose one and take it back (the dry year's way).
+    /// </summary>
+    public BandOnTheRoad? BandComing { get; set; }
+
+    /// <summary>Whether a band stands at the camp now, in and not yet settled — what the view draws waving.</summary>
+    public bool BandWaiting => BandComing is BandOnTheRoad band && Tick >= band.InAt;
+
+    /// <summary>
+    /// ⭐ The player greets the band (D1101, call N1: a click on one of them, or the strip's chip). They settle on the first tick
+    /// they are both greeted and in — so a band greeted on the road settles as it reaches the camp. Returns whether there was a
+    /// band not yet greeted. Settled inside the tick, never here, so the roster changes where every other arrival does.
+    /// </summary>
+    public bool WelcomeTheBand()
+    {
+        if (BandComing is not BandOnTheRoad band || band.Welcomed)
+        {
+            return false;
+        }
+
+        band.Welcomed = true;
+        if (Logs(LogLevel.Info))
+        {
+            Log(LogLevel.Info, "nomads", $"The player greeted {band.Band.FamilyNames} ({(Tick >= band.InAt ? "at the camp" : "on the road")}).");
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The tile on the valley's edge that the one cost field reaches most cheaply from <paramref name="camp"/> — where a band sets
+    /// out from (D1101), and where the view walks a re-founding or a household leaving (D573, 5b). Null when no edge tile reaches it
+    /// (an island). Ties go to the first in a fixed sweep: the top row, the bottom row, then the two sides. Moved here from the view
+    /// (D1101) — the sim's walk and the view's are one rule.
+    /// </summary>
+    public GridPos? EdgeNearest(GridPos camp)
+    {
+        int maxX = Map.MinX + Map.Width - 1;
+        int maxY = Map.MinY + Map.Height - 1;
+        GridPos? best = null;
+        int cheapest = TravelCostField.Unreachable;
+
+        for (int x = Map.MinX; x <= maxX; x++)
+        {
+            Consider(new GridPos(x, Map.MinY));
+            Consider(new GridPos(x, maxY));
+        }
+
+        for (int y = Map.MinY + 1; y < maxY; y++)
+        {
+            Consider(new GridPos(Map.MinX, y));
+            Consider(new GridPos(maxX, y));
+        }
+
+        return best;
+
+        void Consider(GridPos edge)
+        {
+            if (!TerrainRules.IsPassable(Map.TerrainAt(edge)))
+            {
+                return;
+            }
+
+            int cost = TravelCost.Cost(edge, camp);
+            if (cost != TravelCostField.Unreachable && cost < cheapest)
+            {
+                cheapest = cost;
+                best = edge;
+            }
+        }
+    }
 
     /// <summary>Where a band camps — the cart while it stands, else the founding site's centre.</summary>
     public Point BandCamp => TheCart?.Position ?? Point.CentreOf(Map.FoundingSite);
@@ -76,6 +157,12 @@ public sealed partial class SimWorld
     /// </summary>
     internal void KnockIfItIsTime()
     {
+        WalkTheBandIn();
+        if (BandComing is not null)
+        {
+            return;
+        }
+
         if (Config.NomadsFirstYearFloor <= 0 || !NomadsEnabled || Tick == 0UL
             || Tick % (ulong)Config.TicksPerYear != 0UL || Population == 0)
         {
@@ -99,7 +186,7 @@ public sealed partial class SimWorld
     /// the roofless queue sites their houses, or they sleep in the open. Returns whether their coming taught the
     /// village to bridge water — said in the nomads' moment, not a second one (D576).
     /// </summary>
-    private bool Settle(NomadBand band)
+    private bool Settle(NomadBand band, bool walkedIn)
     {
         bool knewHowToBridge = IsUnlocked(BuildingKind.Bridge);
         int nextVillager = NextVillagerId();
@@ -149,6 +236,7 @@ public sealed partial class SimWorld
                     LifeStage = person.Adult ? LifeStage.Adult : LifeStage.Child,
                     Founder = false,
                     ArrivedAtTick = Tick,
+                    WalkedIn = walkedIn,
                 };
 
                 if (person.TradeSkillId != 0)
@@ -248,15 +336,93 @@ public sealed partial class SimWorld
             band.Families.Add(family);
         }
 
-        // ⭐ THE SWITCH IS THE PERMISSION (Joe, D572): they settle the tick they come, and the next knock's year is set
-        // from this one. The moment stops (D232: at 4× an arrival that adds people must not slide past unread) and
-        // carries no verbs (Moment.cs) — there is nothing to decide, only something to know.
+        // ⭐ THEY WALK IN AND WAIT TO BE GREETED (D1101, `nomads_walk_in`): the next knock's year is set from this one, as before,
+        // and they settle when greeted or when the season turns (`WalkTheBandIn`).
+        if (Config.NomadsWalkIn)
+        {
+            NextKnockYear = NextKnockYearAfter(Clock.Year, BandsEverKnocked);
+            SetTheBandWalking(band);
+            return;
+        }
+
+        SettleAndTell(band, walkedIn: false);
+    }
+
+    /// <summary>
+    /// ⭐ At the knock (D1101): the band sets out from the cheapest edge along the sim's own route — never a second travel
+    /// system — and reaches the camp after the route's cost at a villager's pace (a tile of plain ground a tick, the cost field's
+    /// <see cref="TravelCostField.BaseTileCost"/>). The log says they are coming; nothing stops (call N3: neither pause nor slow).
+    /// </summary>
+    private void SetTheBandWalking(NomadBand band)
+    {
+        GridPos camp = BandCamp.ToTile();
+        GridPos edge = EdgeNearest(camp) ?? camp;
+        int cost = 0;
+        if (edge != camp)
+        {
+            List<GridPos> route = TravelCost.RouteFrom(edge, camp);
+            for (int i = 0; i < route.Count; i++)
+            {
+                cost += TravelCost.CostToEnter(route[i]);
+            }
+        }
+
+        int ticks = (cost + TravelCostField.BaseTileCost - 1) / TravelCostField.BaseTileCost;
+        BandComing = new BandOnTheRoad { Band = band, KnockedAt = Tick, InAt = Tick + (ulong)ticks, Edge = edge, Camp = camp };
+        Narrate(
+            $"{Titled(band.FamilyNames)}, {band.People} souls, are coming up the valley to make a home here. They will make camp "
+            + $"{WhereTheBandCamps} and wait to be greeted. {Clock.SeasonAndYear()}.",
+            LogCategory.Life);
+    }
+
+    /// <summary>
+    /// ⭐ Each tick (D1101): a band in at the camp says so once; it settles on the first tick it is in and greeted — or, ungreeted,
+    /// at the next season's turn (call N2: the game never punishes stepping away, and an unattended village must take them in),
+    /// or at once if nobody is left alive to greet them.
+    /// </summary>
+    private void WalkTheBandIn()
+    {
+        if (BandComing is not BandOnTheRoad band || Tick < band.InAt)
+        {
+            return;
+        }
+
+        bool seasonTurned = Tick > band.InAt && Tick % (ulong)Config.TicksPerSeason == 0UL;
+        if (!band.Welcomed && !seasonTurned && Population > 0)
+        {
+            if (Tick == band.InAt)
+            {
+                Narrate($"{Titled(band.Band.FamilyNames)} have come {WhereTheBandCamps} and stand waiting to be greeted.", LogCategory.Life);
+            }
+
+            return;
+        }
+
+        BandComing = null;
+        if (!band.Welcomed && Population > 0)
+        {
+            Narrate($"Nobody came to greet {band.Band.FamilyNames}, and they have set about making a home {WhereTheBandCamps}.", LogCategory.Life);
+        }
+
+        SettleAndTell(band.Band, walkedIn: true);
+    }
+
+    /// <summary>
+    /// The band settles and the moment says so — D572's knock, and since D1101 the end of a band's walk in. The moment stops
+    /// (D232: at 4× an arrival that adds people must not slide past unread) and carries no verbs (Moment.cs) — there is nothing
+    /// to decide, only something to know.
+    /// </summary>
+    private void SettleAndTell(NomadBand band, bool walkedIn)
+    {
         string where = WhereTheBandCamps;
-        bool learnedToBridge = Settle(band);
+        bool learnedToBridge = Settle(band, walkedIn);
 
         // A band can carry the village past a house's number too (`house-tiers.md §4.4`, D721) — said here, one popup (D576).
         (string Said, MomentMark Mark)? learnedHouses = WhatTheBandTaughtOfHouses();
-        NextKnockYear = NextKnockYearAfter(Clock.Year, BandsEverKnocked);
+        if (!walkedIn)
+        {
+            NextKnockYear = NextKnockYearAfter(Clock.Year, BandsEverKnocked);
+        }
 
         // ⭐ TWO SHORT PARAGRAPHS, NOT A WALL (Joe, D577, from a screenshot: *"too verbose … 1-2 sentences only"*): who
         // came and where they sleep; then, only when their coming taught it, the bridge — credited to their road.
@@ -279,6 +445,62 @@ public sealed partial class SimWorld
         }
 
         RaiseMoment($"Nomads have settled {where}", body, stops: true, LogCategory.Discovery, marks);
+    }
+
+    /// <summary>The band on the road, as the save keeps it (D1101): its ticks, its two tiles, the greeting and who they are.</summary>
+    private static JsonObject BandToSave(BandOnTheRoad band) => new()
+    {
+        ["knocked_at"] = SaveWriter.Hex(band.KnockedAt),
+        ["in_at"] = SaveWriter.Hex(band.InAt),
+        ["edge"] = SaveWriter.GridPos(band.Edge),
+        ["camp"] = SaveWriter.GridPos(band.Camp),
+        ["welcomed"] = band.Welcomed,
+        ["families"] = new JsonArray(band.Band.Families.Select(f => (JsonNode)new JsonObject
+        {
+            ["surname"] = f.Surname,
+            ["people"] = new JsonArray(f.People.Select(p => (JsonNode)new JsonObject
+            {
+                ["name"] = p.Name,
+                ["age"] = p.AgeYears,
+                ["adult"] = p.Adult,
+                ["lifespan"] = p.LifespanYears,
+                ["rhythm"] = p.Rhythm,
+                ["trade"] = p.TradeSkillId,
+            }).ToArray()),
+        }).ToArray()),
+    };
+
+    private static BandOnTheRoad BandFromSave(SaveReader save)
+    {
+        var band = new NomadBand();
+        foreach (SaveReader f in save.Objects("families"))
+        {
+            var family = new NomadFamily { Surname = f.String("surname") };
+            foreach (SaveReader p in f.Objects("people"))
+            {
+                family.People.Add(new NomadPerson
+                {
+                    Name = p.String("name"),
+                    AgeYears = p.Int("age"),
+                    Adult = p.Bool("adult"),
+                    LifespanYears = p.Int("lifespan"),
+                    Rhythm = p.Int("rhythm"),
+                    TradeSkillId = p.Int("trade"),
+                });
+            }
+
+            band.Families.Add(family);
+        }
+
+        return new BandOnTheRoad
+        {
+            Band = band,
+            KnockedAt = save.ULong("knocked_at"),
+            InAt = save.ULong("in_at"),
+            Edge = save.GridPos("edge"),
+            Camp = save.GridPos("camp"),
+            Welcomed = save.Bool("welcomed"),
+        };
     }
 
     /// <summary>The bridge, when a band's coming is what teaches it (D576) — said as theirs (Joe, D577).</summary>

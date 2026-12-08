@@ -133,6 +133,15 @@ public sealed class BuildCardTests
         Assert.Equal("Lends paper to homes within 13 tiles' walk", Soft(world, BuildingKind.GreatLibrary, CardRule.Lends));
         Assert.Equal("Homes within 9 tiles draw water here", Soft(world, BuildingKind.Well, CardRule.Water));
 
+        // ⭐ The well's three jobs (D1099): once dry years can come, the fields and the fires on the same line — one number when
+        // the two reaches agree, as they ship, both when they part.
+        SimWorld dry = World(config with { DroughtAfterHarvests = 3, HomeWellReachTiles = 12, DroughtWellReachTiles = 12 });
+        Assert.Equal("Within 12 tiles: homes draw water here, and in a dry year fields ripen whole and a fire is put out",
+            Soft(dry, BuildingKind.Well, CardRule.Water));
+        SimWorld parted = World(config with { DroughtAfterHarvests = 3, DroughtWellReachTiles = 5 });
+        Assert.Equal("Homes within 9 tiles draw water here; in a dry year, fields within 5 ripen whole and a fire is put out",
+            Soft(parted, BuildingKind.Well, CardRule.Water));
+
         // And a building with no reach has no soft line.
         Assert.DoesNotContain(world.BuildCardOf(BuildingKind.Farmhouse).Rules, r => !r.Hard);
         Assert.DoesNotContain(world.BuildCardOf(BuildingKind.Granary).Rules, r => !r.Hard);
