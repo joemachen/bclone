@@ -572,6 +572,7 @@ public partial class Main : Control
         GD.Print(TheCardKeepsItsHeight());
         GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheDryYearIsOnTheStrip());
+        GD.Print(TheBandWalksInAndWaits());
         GD.Print(TheBlightIsOnTheStrip());
         GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
@@ -3691,6 +3692,7 @@ public partial class Main : Control
         _clockLabel.Text = world.Clock.ToString();
         _householdsLabel.Text = $"·  {LivingHouseholds(world)} households";
         ShowTheSeason(world.Clock.Season);
+        ShowTheBandComing(world);
         if (_nomadsTick.ButtonPressed != world.NomadsEnabled)
         {
             _nomadsTick.SetPressedNoSignal(world.NomadsEnabled);
@@ -4452,6 +4454,7 @@ public partial class Main : Control
         SimWorld world = _loop.World;
         var faults = new List<string>();
         (int next, int told, int crop) was = (world.NextBlightYear, world.BlightToldFor, world.BlightCrop);
+        string blightedSaid = string.Empty;
         Refresh();
         if (_dryYearLabel.Visible)
         {
@@ -4478,6 +4481,31 @@ public partial class Main : Control
                     faults.Add($"with a blight posed for Year {year} the chip's icon shows {_dryYearIcon.Visible} ({_dryYearIcon.Texture?.ResourcePath ?? "no picture"}), the dot {_dryYearDot.Visible}");
                 }
             }
+
+            // ⭐ What's here on a blackened tile says the blight took it (D1094, Joe: "the whats here window should say what's
+            // happening with spoiled crops") — the sim's own sentence, not the bare field's.
+            GridPos tile = world.Map.FoundingSite;
+            Terrain ground = world.Map.TerrainAt(tile);
+            byte cropWas = world.Map.CropAt(tile);
+            try
+            {
+                world.SetTerrain(tile, Terrain.Field);
+                world.Map.SetCrop(tile, (byte)Workplace.DefaultGrows);
+                world.BlightedTiles.Add(tile);
+                var lines = new List<string>();
+                DescribeBareGround(world, tile, lines);
+                blightedSaid = lines.Count > 0 ? lines[0] : string.Empty;
+                if (!blightedSaid.StartsWith("Blighted", StringComparison.Ordinal) || blightedSaid != world.SayTheField(tile))
+                {
+                    faults.Add($"What's here on a blackened tile reads \"{blightedSaid}\"");
+                }
+            }
+            finally
+            {
+                world.BlightedTiles.Remove(tile);
+                world.SetTerrain(tile, ground);
+                world.Map.SetCrop(tile, cropWas);
+            }
         }
         finally
         {
@@ -4491,7 +4519,7 @@ public partial class Main : Control
         }
 
         return !world.BlightOn ? "[widths] blight: ⛔ blight is off in the data the game loads"
-            : faults.Count == 0 ? "[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way — its dot and the black ear with the words — hidden again"
+            : faults.Count == 0 ? $"[widths] blight: ✅ the year's chip hidden before the gate, \"Blight coming\" foretold, \"A blight year\" under way — its dot and the black ear with the words — hidden again; What's here on a blackened tile: \"{blightedSaid}\""
             : $"[widths] blight: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -4644,9 +4672,9 @@ public partial class Main : Control
             Terrain.IronDeposit =>
                 $"An iron seam. Each tile gives {world.GoodsCatalog.YieldPerTileOf(Goods.Iron)} "
                 + "iron when dug, by whoever is spare, and then it is ground.",
-            Terrain.Field => "Ploughed field, bare. It will be sown in spring.",
-            Terrain.Sown => "A sown field. It will stand ripe in autumn.",
-            Terrain.Ripe => "A ripe field, ready to reap. Winter will take what is left standing.",
+            // ⭐ The field's own sentence is the sim's (D1094, Joe: *"the whats here window should say what's happening with
+            // spoiled crops"*): blackened by blight, withered in a dry year, or what this year's will do to what stands.
+            Terrain.Field or Terrain.Sown or Terrain.Ripe => world.SayTheField(tile) ?? "A field.",
             _ => "Open ground.",
         };
 
@@ -5222,6 +5250,9 @@ public partial class Main : Control
         _map.WhatsHereAsked += OnWhatsHereAsked;
         _map.HeapClicked += OnHeapClicked;
         _map.VillagerClicked += OnVillagerClicked;
+
+        // ⭐ A click on one of the band greets them (D1101, call N1) — the strip's chip does the same.
+        _map.BandClicked += WelcomeTheBand;
         AddChild(_map);
 
         AddTheFrameCounter();
@@ -5596,8 +5627,48 @@ public partial class Main : Control
         };
         _nomadsTick.AddThemeFontSizeOverride("font_size", 12);
         _nomadsTick.Toggled += on => _loop.World.NomadsEnabled = on;
-        group.AddChild(_nomadsTick);
+
+        // ⭐ THE BAND COMING (D1101, `nomads.md §4.3b`, call N1): from the knock until they are greeted, the chip beside the switch
+        // says where they are and greets them when pressed — as a click on any of them on the map does.
+        _welcomeTheBand = new Button { Visible = false, FocusMode = Control.FocusModeEnum.None };
+        _welcomeTheBand.AddThemeFontSizeOverride("font_size", 12);
+        _welcomeTheBand.Pressed += WelcomeTheBand;
+        group.AddChild(_welcomeTheBand);
         return group;
+    }
+
+    private Button _welcomeTheBand = null!;
+
+    /// <summary>The player greets the band — from the chip or from a click on one of them (D1101).</summary>
+    private void WelcomeTheBand()
+    {
+        if (_loop.World.WelcomeTheBand())
+        {
+            ShowTheBandComing(_loop.World);
+        }
+    }
+
+    /// <summary>
+    /// The chip while a band is coming and not yet greeted (D1101): on the road, then at the camp. Its words are set only when they
+    /// change — a refresh that writes the same text still relays the strip out.
+    /// </summary>
+    private void ShowTheBandComing(SimWorld world)
+    {
+        bool shows = world.BandComing is { Welcomed: false };
+        string text = !shows ? string.Empty
+            : world.BandWaiting ? $"Nomads wait {world.WhereTheBandCamps} — welcome them" : "Nomads on the road — welcome them";
+        if (_welcomeTheBand.Text != text)
+        {
+            _welcomeTheBand.Text = text;
+            _welcomeTheBand.TooltipText = !shows ? string.Empty
+                : $"{world.BandComing!.Band.FamilyNames}, {world.BandComing.Band.People} souls, come to make a home here. Welcome them "
+                    + "here or by clicking one of them on the map; if nobody does, they settle on their own when the season turns.";
+        }
+
+        if (_welcomeTheBand.Visible != shows)
+        {
+            _welcomeTheBand.Visible = shows;
+        }
     }
 
     /// <summary>
@@ -8935,6 +9006,10 @@ public partial class Main : Control
 
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.
             BuildingKind.Bridge or BuildingKind.StoneBridge => BuildCategory.Works,
+
+            // ⭐ And the roads beside them (D1098, Joe: *"put gravel and cobbled roads in works please"*): they sat alone on Other,
+            // the shelf for what this switch does not know, so Other is a modder's shelf again and the builder's work is in one place.
+            BuildingKind.GravelRoad or BuildingKind.CobbledRoad => BuildCategory.Works,
 
             // The mill and the bakery beside the farm they turn the wheat of (D522).
             // The barn with them (D596): a herd is meat, kept on its pasture as a field is.

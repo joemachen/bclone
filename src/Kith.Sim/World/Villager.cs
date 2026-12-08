@@ -311,6 +311,13 @@ public sealed class Villager
     public ulong ArrivedAtTick { get; init; }
 
     /// <summary>
+    /// ⭐ Whether they walked in as a band the sim walked (D1101, <c>nomads_walk_in</c>): the walk was drawn as it happened, so
+    /// the view's timed walk-in (D573) never plays for them. <b>View's only: neither saved nor hashed</b> — a load never replays
+    /// a walk-in, so a loaded villager's false asks nothing.
+    /// </summary>
+    public bool WalkedIn { get; init; }
+
+    /// <summary>
     /// Which generation in the valley this villager is (`house-tiers.md §4.4`, D718): <b>1</b> for a founder, a re-founder
     /// and a grown nomad — new to the valley however old — and for a child born here <b>one more than the elder of its two
     /// parents</b>. The family tree the house tiers are learned on (Joe: <i>"I love the family tree unlock idea!"</i>).

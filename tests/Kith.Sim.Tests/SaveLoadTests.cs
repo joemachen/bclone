@@ -333,7 +333,7 @@ public sealed class SaveLoadTests : IDisposable
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
             "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
-            "Bridges", "BridgeCrossings", "BandsEverKnocked", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
+            "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
             "_buyHeadAfterCattle",
@@ -428,6 +428,13 @@ public sealed class SaveLoadTests : IDisposable
             "FeverDay", "FeverYear", "TendedBy", "TendingWhom", "BedAt",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
+        // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).
+        (typeof(BandOnTheRoad), Kept.Saved, new[] { "Band", "KnockedAt", "InAt", "Edge", "Camp", "Welcomed" }),
+        (typeof(NomadBand), Kept.Saved, new[] { "Families" }),
+        (typeof(NomadFamily), Kept.Saved, new[] { "Surname", "People" }),
+        (typeof(NomadPerson), Kept.Saved, new[] { "Name", "AgeYears", "Adult", "LifespanYears", "Rhythm", "TradeSkillId" }),
+        // ⭐ The view's only (D1101): whether a band the sim walked in is skipped by the timed walk-in — a load never replays one.
+        (typeof(Villager), Kept.Cache, new[] { "WalkedIn" }),
 
         // A batch hand's words (W1, D792): derived from their trade's row, put back after the workplaces load.
         (typeof(Villager), Kept.Rebuilt, new[] { "BatchWords" }),

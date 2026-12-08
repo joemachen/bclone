@@ -1,3 +1,4 @@
+using Kith.Sim.Logging;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -218,12 +219,14 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// A tile a quarry or a mine may take as its claim (D613) — the rules painted ground already keeps
-    /// (`CanPaintWorkGround`): its face, walkable to from the village, nobody else's ground, nobody's yard.
+    /// (`CanPaintWorkGround`): its face, walkable to from the village, nobody's yard, and nobody else's ground — ⭐ but ground
+    /// held by a building that does not work this face is no one's to keep from it (D1094): a forester's hut whose ground was
+    /// painted over rock before its brush went round seams gives those tiles up to the quarry raised beside them.
     /// </summary>
     private bool MayClaim(Terrain face, GridPos tile, int claimant, GridPos village) =>
         Map.TerrainAt(tile) == face
         && TravelCost.CanReach(village, tile)
-        && Zones.WorkGroundOwner(tile) is var owner && (owner == 0 || owner == claimant)
+        && Zones.WorkGroundOwner(tile) is var owner && (owner == 0 || owner == claimant || !IsFace(tile))
         && WhoseYard(tile) is null;
 
     /// <summary>
@@ -244,14 +247,21 @@ public sealed partial class SimWorld
             : $"Works no seam — none of the {FaceWord(face)} it stands by is its own to work.";
     }
 
-    /// <summary>The building other than <paramref name="claimant"/> that holds any tile of this seam, or null — a seam is never shared (D613).</summary>
+    /// <summary>
+    /// The building other than <paramref name="claimant"/> that holds any tile of this seam, or null — a seam is never shared (D613).
+    /// ⭐ <b>Only a building that works the seam holds it</b> — a quarry its rock, a mine its iron (D1094; the face, as
+    /// <see cref="IsFace"/> asks it). Joe, 2026-12-06, refused a quarry with <i>"The rock there is forester's hut 1's"</i>: <i>"how
+    /// does a rock seam belong to a forest hut?? rock seams should only belong to quarries, no?"</i> Until then any painted
+    /// ground counted, and a forester's brush took rock — his saves held 1–6 such tiles in 11 villages, each barring a seam.
+    /// </summary>
     internal Workplace? HolderOfTheSeam(int patch, int claimant = 0)
     {
         IReadOnlyList<int> seam = SeamTilesOf(patch);
         for (int i = 0; i < seam.Count; i++)
         {
-            int owner = Zones.WorkGroundOwner(Zones.PositionOf(seam[i]));
-            if (owner != 0 && owner != claimant && FindWorkplace(owner) is Workplace holder)
+            GridPos tile = Zones.PositionOf(seam[i]);
+            int owner = Zones.WorkGroundOwner(tile);
+            if (owner != 0 && owner != claimant && IsFace(tile) && FindWorkplace(owner) is Workplace holder)
             {
                 return holder;
             }
@@ -277,6 +287,18 @@ public sealed partial class SimWorld
         IReadOnlyList<GridPos> seam = SeamToClaim(kind, workplace.Footprint.CoveredTiles(), workplace.Id);
         for (int i = 0; i < seam.Count; i++)
         {
+            // ⭐ A tile another building held without working it (D1094: a forester's, painted before its brush went round
+            // seams) is let go first — `MayClaim` let the claim through it — so the brush's own door takes it.
+            int owner = Zones.WorkGroundOwner(seam[i]);
+            if (owner != 0 && owner != workplace.Id && FindWorkplace(owner) is Workplace other)
+            {
+                Zones.SetWorkGround(seam[i], 0);
+                if (Logs(LogLevel.Info))
+                {
+                    Log(LogLevel.Info, "work", $"{workplace.Name} took the {FaceWord(Map.TerrainAt(seam[i]))} at {seam[i]} from {other.Name}'s ground.");
+                }
+            }
+
             claimed += PaintWorkGround(workplace, seam[i]).Allowed ? 1 : 0;
         }
 

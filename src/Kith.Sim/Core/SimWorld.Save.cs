@@ -175,6 +175,9 @@ public sealed partial class SimWorld
             ["bands_ever_knocked"] = BandsEverKnocked,
             ["crop_stands_until_day"] = CropStandsUntilDay,
             ["next_knock_year"] = NextKnockYear,
+
+            // ⭐ The band walking in or waiting to be greeted (D1101) — only while there is one, so every save before reads as none.
+            ["band_coming"] = BandComing is BandOnTheRoad coming ? BandToSave(coming) : null,
             ["refoundings"] = Refoundings,
             ["nomads_enabled"] = NomadsEnabled,
             ["letters_enabled"] = LettersEnabled ? null : false,
@@ -479,6 +482,7 @@ public sealed partial class SimWorld
         BandsEverKnocked = save.Int("bands_ever_knocked");
         CropStandsUntilDay = save.Has("crop_stands_until_day") ? save.Int("crop_stands_until_day") : 0; // W5; older saves 0
         NextKnockYear = save.Int("next_knock_year");
+        BandComing = save.NullableObject("band_coming") is SaveReader coming ? BandFromSave(coming) : null;
         Refoundings = save.HasValue("refoundings") ? save.Int("refoundings") : 0;
         NomadsEnabled = save.Bool("nomads_enabled");
         LettersEnabled = !save.HasValue("letters_enabled") || save.Bool("letters_enabled");

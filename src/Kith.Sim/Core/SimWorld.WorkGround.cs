@@ -294,7 +294,9 @@ public sealed partial class SimWorld
         // ⛔ A FIELD IS NEVER PAINTED ON A SEAM (Joe, B4, D491): the stroke goes round it. Trees are
         // the laborers' to clear (`AfterGivingGround`); stone and iron are dug or destroyed first,
         // and the cleared ground is grass the brush then takes.
-        if (workplace.Kind is JobKind.Farmer or JobKind.Herdsman && TerrainRules.IsSeam(Map.TerrainAt(tile)))
+        // ⛔ NOR A FORESTER'S WOOD (D1094, Joe: *"rock seams should only belong to quarries, no?"*) — nor any ground but a
+        // quarry's or a mine's, whose face it is (asked above): a seam is a quarry's or a mine's, or nobody's.
+        if (FaceOf(workplace) is null && TerrainRules.IsSeam(Map.TerrainAt(tile)))
         {
             return PlacementVerdict.No("Not on a seam — clear it first.");
         }

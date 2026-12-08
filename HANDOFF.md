@@ -63,6 +63,10 @@
 - One non-food good in a granary's `StoredBy` halves every granary's food room (D838).
 - A shape rebuilt per stroke is rebuilt per frame while the mouse is held (D760; CLAUDE.md's per-tick rule).
 - `SimWorld` and `BehaviorSystem` live in 84 partial files by system: find a member by grep, never by the file a spec names; prove a move with `tools/split` (D1086–D1087).
+- Painted ground is not a claim: a seam is held only by the building that works it — ask `IsFace`, never the owner alone (D1095).
+- A sentence about a tile that the sim's state can change belongs to the sim: the view's terrain arms were blind to blight (D1096).
+- A guard that steps less time than its event takes cannot fail: pose the timing, then red-check it (D1101).
+- A one-seed pacing floor goes red on drift: before moving a floor, measure several seeds with the change off and on (D1101).
 
 **The view**
 - A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).
@@ -72,6 +76,7 @@
 - A villager's state is not what they are doing on screen, and their map point is not their feet (A132, A413).
 - A window opened at a fixed spot and not docked is never clamped on screen: place it with `WhollyOnScreen` at its measured width (D1083).
 - A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows (D1091).
+- A card filled every tick is a first frame every frame: refill on a change of words, never the tick, and lay a new flow row out before measuring (D1097).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -98,6 +103,7 @@
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
+- ⏸️ **JOE'S PLAY NOTES OF 2026-12-06 — EIGHT (typed in the coordinator's session; *"notes, then w11"*) — ✅ ALL BUILT on `slice/play-notes-1206` (D1094–D1101, cut from `main` at `4d8f9f08`); ⏸️ HIS PLAY, THEN THE MERGE AT HIS WORD.** (1) the build card holds its words and stands still (D1097); (2) a seam is held only by the quarry or mine that works it (D1095); (7) What's here says a field blighted or withered (D1096); his calls, 2026-12-07 (*"put gravel and cobbled roads in works please. i agree on all of your other recommendations"*, read back, *"correct read"*): (3) the roads under Works (D1098); (6) the well's dry-year reach 12 (D1099); (5) barley at 8,000 forage (D1100); (4) the band walks in at the sim's pace and waits at the camp to be greeted — the chip or a click; ungreeted, it settles at the season's turn (D1101, `nomads.md §4.3c`). (8) answered in the session. His saves to try: `notes-1206-blight`, `notes-1206-forester-rock`, `notes-1206-nomads`. 🎨 The wave is the art lane's, later (`FigureHold.Wave` — the seam as built in `nomads.md §4.3c`; `Talk` stands in).
 - ✅ **MERGED (D1092, 2026-12-06, *"Merge it"*, `d35eabfb`); pushed (D1093, *"Push main"*).** ⏸️ **THE TRADE WINDOW'S TWO FAULTS (the art lane's photo pass on his screen, relayed by the coordinator; Joe: *"window faults, then W11, both in new sessions"*) — 🔨 being built on `slice/post-window-faults` (D1091, cut from `main` at `db10f802`).** (1) Keep and Buy in showed six rows and half a seventh, cut through its number box: the lists now show seven whole rows. (2) With the boat still on the river, Trade said *"Nothing aboard to trade for."* under a line listing the cargo, over empty tables worth 0: it now says *"The boat is not tied up yet — trade when it is."* and hides the tables. ⏸️ **His look (`.\run.bat`, *w10-sheep-by-boat* — the boat is on the river when it loads and ties up two days later) and the merge, at his word.** Then W11 in a new session. A note, no fix asked: the window opens over the village log's lower half on his screen.
 - ✅ **MERGED (D1088, 2026-12-06, *"Merge it"*, `195ae676`); ⬆️ pushed at his word (D1090, *"Push main"*). `SimConfig` not split (his *"go with your recommendation"*). ✅ DESIGN §3 reworded (D1089, *"§3 yes"*).** ⏸️ **THE SIM SPLIT (the coordinator's brief, from Joe's *"sim split first in a new systems session"*) — 🔨 being built on `slice/sim-split` (D1086, cut from `main` at `7ac3d809`).** A pure move: `SimWorld.cs` (16,568 lines) and `BehaviorSystem.cs` (8,686) into per-system partial files, nothing renamed, nothing retyped. ✅ The proof built and red-checked (`tools/split/`). ✅ **His yes to the file list: *"Yes, as listed"*.** ✅ **Done and proven (D1087):** 46 moves, one commit each, `SimWorld.cs` 16,568 → 1,351 lines, `BehaviorSystem.cs` 8,686 → 979; the same 1,425 members, the four checks green, no golden moved. ⏸️ **His merge**; and, both optional, his word on DESIGN §3's wording and on splitting `SimConfig` (D1086).
 - ✅ **MERGED (D1084, 2026-12-06, *"Merge it"*, `acda44d8`); pushed (D1085, *"Push main"*).** ⏸️ **THE TRADE WINDOW RAN OFF THE RIGHT EDGE OF HIS SCREEN (the art lane's find, relayed by the coordinator) — 🔨 being built on `slice/post-window-fits` (D1083, cut from `main` at `500a5143`). ✅ Built and checked: it opens beside the card where there is room, moved in where there is not.** ⏸️ **His look (`.\run.bat`, *w10-sheep-by-boat*, the post's window) and the merge, at his word.** The region's window, whole on his screen, can still run off a game under about 1,270 wide.

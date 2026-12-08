@@ -5,7 +5,7 @@
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
 > 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his
 > saves, nobody dies of it; ✅ PLAYED, his two finds done (D1022); ⭐ MERGED INTO `main` AT HIS WORD (D1023, 2026-12-02,
-> *"Merge"*, `d812d5d9`); ⬆️ PUSHED AT HIS WORD (D1024, *"Push"*). W8 IS DONE.** *(Read "▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`)" until D1023.)* *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
+> *"Merge"*, `d812d5d9`); ⬆️ PUSHED AT HIS WORD (D1024, *"Push"*). W8 IS DONE.** ✅ **§12 (D1096): What's here on a spoiled field — built on `slice/play-notes-1206`, not merged.** ⭐ **The well's reach 6 → 12 (D1099, `drought.md §5.3a`) — the same slice, not merged.** *(Read "▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`)" until D1023.)* *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
 > (`blight-millbrook`); B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED" until D1018.)* *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
 > CALLS JOE'S (§9); NOTHING BUILT" until D1016.)* Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`. The
 > instrument is `tools/harness/ZzFire.cs` (§4), run on copies of his saves.
@@ -176,12 +176,13 @@ merged before the next.
    before drought's gate, and **never in a village with no builder at work**. Nothing of fire shows before the first dry year.
 2. **Where it starts, and the well** (call 8): **one fire each dry year**, on a hashed day of summer, at a hashed building that
    **keeps a fire** — a wooden home, the smithy, the bakery, the brewery, the tavern, the school. **If a standing well lies within
-   6 tiles of it** (drought's ring, the same `IsWatered` reach and the same number), the neighbours put it out: the building is
+   12 tiles of it** (6 until D1099; drought's ring, the same `IsWatered` reach and the same number), the neighbours put it out: the building is
    **scorched** — worn, a repair raised, nothing inside lost. **If not, it burns down.**
 3. **⭐ Foretold** — the dry year's spring warning gains a sentence: *"… and the thatch is dry as tinder. A hearth with no well
-   within six tiles could burn this summer."* Through a dry spring and summer every building that keeps a fire and has no well in
-   reach is **marked on the map** and its card says *"No well within six tiles — in this dry summer a spark here would burn it
-   down."*; placing a well shows its 6-tile ring over the buildings as well as the fields. At the fire, a moment: *"Fire at the
+   within 12 tiles could burn this summer."* Through a dry spring and summer every building that keeps a fire and has no well in
+   reach is **marked on the map** and its card says *"No well within 12 tiles — in this dry summer a spark here would burn it
+   down."*; placing a well shows its 12-tile ring over the buildings as well as the fields (six and 6 until D1099,
+   `drought.md §5.3a` — the words read the config). At the fire, a moment: *"Fire at the
    Brookfield smithy! It burned to the ground, and the warehouse against its wall caught too. The builders will raise them
    again."* / *"Sparks caught the thatch of the bakery, but the well was near and the neighbours put it out."*
 4. **What burns, and what spreads** (call 9): a building that burns down is **fallen in at once** (closed, as a ruin), **what was
@@ -385,7 +386,7 @@ D913, stays on the ideas list.)*
 - **When** (call 7): `FireAtTheHour`, from `ClockSystem` each tick with anybody alive — a dry year's summer, on its hashed day,
   once; **no builder at work** (a builder's hut standing, open, with a worker — `ABuilderAtWork`, asked once a tick) **and the
   summer passes with none**.
-- **The well** (call 8): a standing well within drought's 6 tiles (or the river within 2 — drought's own `IsWatered`) of any tile
+- **The well** (call 8): a standing well within drought's 12 tiles (6 until D1099, `drought.md §5.3a`; or the river within 2 — drought's own `IsWatered`) of any tile
   of the hearth — **put out**: a repair raised at the repair price, nothing inside lost, a sooted mark, the moment *"Fire put
   out"*. Otherwise **burnt down** (call 9): closed by the flag a ruin uses (`HomeClosed`, `Closed`), everything inside emptied,
   workers released, a repair already on it retired, and **raised again at full price ahead of all other mending**
@@ -400,11 +401,11 @@ D913, stays on the ideas list.)*
   (*"The Forester household are back under their own roof."*).
 - **The library** (call 12): a burnt library loses every record, named in the moment.
 - **Foretold**: the dry year's warning (both — the graduate's at the frost and the thaw's) gains *"And the thatch is dry as
-  tinder: a hearth with no well within six tiles could burn this summer."* while a builder is at work. Through a dry spring and
+  tinder: a hearth with no well within six tiles could burn this summer."* (12, the config's, since D1099) while a builder is at work. Through a dry spring and
   summer until the fire, `HearthsAtRisk` / `FireAtRisk(site)` and `FireCouldReach(site)` — a hearth with no well near, and a
   building touching one with none near itself.
 - **The view's stand-ins** (the art lane's to paint, §8): the cards' line in the wear line's place, amber (`FireLineAt`, and the
-  household card's `FireLineFor`) — *"No well within six tiles — in this dry summer a spark here would burn it down."*, *"It
+  household card's `FireLineFor`) — *"No well within six tiles — in this dry summer a spark here would burn it down."* (12 since D1099), *"It
   stands touching a hearth with no well near — in this dry summer a fire there would take it too."* (a library's: *"…would take
   its records too."*), *"Burnt down in the fire — the builders will raise it again before any other mending."*, *"Scorched by a
   fire the neighbours put out — the builders will mend it."*, *"Burnt out of their house — taken in by the Bramble household
@@ -445,3 +446,22 @@ D913, stays on the ideas list.)*
   Day 18 of Fall, nobody dies. In `fire-hollowmere-well` a well stands beside the smithy (raised the game's own way, nothing else
   touched): one hearth flamed, and the same day the smithy is **scorched, put out**, mended six days on. ⚠️ **No new game** — his
   saves open as they are; a village meets its first fire in its first dry summer with a builder at work.
+
+## 12. ✅ What's here on a spoiled field (D1096, Joe 2026-12-06)
+
+> *"the whats here window should say what's happening with spoiled crops"* — over a blackened tile in a blight year, What's here read
+> *"Ploughed field, bare. It will be sown in spring."*
+
+The field's sentence is the sim's, `SimWorld.SayTheField` (`SimWorld.FieldWords.cs`), read by `DescribeBareGround` for ploughed, sown and
+ripe ground. It reads the state §10 and drought keep — never a list of its own:
+- a tile in `BlightedTiles`: *"Blighted — the wheat here blackened in the field at the harvest and gave nothing. The frost will clear it,
+  and it will be sown again in spring."*
+- a tile in `WitheredTiles` (drought): *"Withered — the wheat here dried in the field in the dry year and gave nothing. The frost will
+  clear it, and it will be sown again in spring. A field within 12 tiles of a well ripens whole in a dry year."* (the reach the config's);
+- in spring and summer, a sown tile of the crop a told blight strikes: *"… But blight is in the wheat: it will blacken at the harvest."*
+  (*"about half of it, where the fields are rested in turn"* where rotation is known);
+- in spring and summer of a dry year, a field tile out of a well's and the river's reach: *"… A dry year, and this ground is not within
+  12 tiles of a well or by the river: what grows here may wither before the harvest."*
+- otherwise as before, a sown or ripe field naming its crop: *"A sown field of barley. It will stand ripe in autumn."*
+
+Guards: `FieldWordsTests` (3); the probe's `blight:` line reads What's here on a posed blackened tile. 6 mutants, 6 red.

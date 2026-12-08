@@ -1257,12 +1257,40 @@ public static class StateHash
         // ---- The nomads (`nomads.md §6`, D565) ----
         // The count and the next knock's year decide when the next band comes, so they are state; sparse, under
         // a tag, so a village nobody has ever knocked on hashes as it did. The band itself is not state: it is
-        // derived at the knock and settled the same tick (D572), and the villagers it became are hashed as villagers.
+        // derived at the knock and settled the same tick (D572), and the villagers it became are hashed as villagers — unless it
+        // walks in (D1101), when it is kept until it settles and hashed below.
         if (world.BandsEverKnocked != 0 || world.NextKnockYear != 0)
         {
             hash = MixByte(hash, 0x6E);
             hash = MixUInt32(hash, (uint)world.BandsEverKnocked);
             hash = MixUInt32(hash, (uint)world.NextKnockYear);
+        }
+
+        // ⭐ The band walking in or waiting to be greeted (D1101) — state while it is kept: who they are becomes villagers, and the
+        // ticks, the camp and the greeting decide when. Sparse, under its own tag: a village with no band coming hashes as before.
+        if (world.BandComing is BandOnTheRoad coming)
+        {
+            hash = MixByte(hash, 0x6F);
+            hash = MixUInt64(hash, coming.KnockedAt);
+            hash = MixUInt64(hash, coming.InAt);
+            hash = MixUInt32(hash, (uint)coming.Edge.X);
+            hash = MixUInt32(hash, (uint)coming.Edge.Y);
+            hash = MixUInt32(hash, (uint)coming.Camp.X);
+            hash = MixUInt32(hash, (uint)coming.Camp.Y);
+            hash = MixByte(hash, coming.Welcomed ? (byte)1 : (byte)0);
+            foreach (NomadFamily family in coming.Band.Families)
+            {
+                hash = MixGivenName(hash, family.Surname);
+                foreach (NomadPerson person in family.People)
+                {
+                    hash = MixGivenName(hash, person.Name);
+                    hash = MixUInt32(hash, (uint)person.AgeYears);
+                    hash = MixByte(hash, person.Adult ? (byte)1 : (byte)0);
+                    hash = MixUInt32(hash, (uint)person.LifespanYears);
+                    hash = MixUInt32(hash, (uint)person.Rhythm);
+                    hash = MixUInt32(hash, (uint)person.TradeSkillId);
+                }
+            }
         }
 
         // The day the frost takes a crop standing into winter (W5, `skills-for-every-trade.md §5`) — the reap reads it. Sparse.

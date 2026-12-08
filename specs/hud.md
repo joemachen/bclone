@@ -103,7 +103,7 @@ One `slip-long` sheet, one row (`hud_at_rest.png`). Its order, left to right:
 4. **People:** *4 villagers · 2 households*; *children*, *students* and *elders* only when there are any; *adults* only when
    another kind is shown (alone it restates *villagers*); then the unhoused count exactly as D568/D571 (faint until there is
    nowhere left to build, then ink with the tooltip).
-5. **The nomads switch** (D572), at the strip's right end: the seal and *nomads may come*, words in ink, the seal lapis (§10).
+5. **The nomads switch** (D572), at the strip's right end: the seal and *nomads may come*, words in ink, the seal lapis (§10). ⭐ Beside it, while a band is coming and not yet greeted (D1101, `nomads.md §4.3c`), **the band's chip** — *"Nomads on the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* — which greets them when pressed, as a click on any of them does; hidden otherwise.
 
 The strip's goods and headcounts come and go, so its width moves. ⛔ **The strip never runs under the minimap**: `bars:`
 poses every good and every headcount at `+12,345` (as today) and the strip must end left of the right column at 1280
@@ -413,7 +413,8 @@ Cut from `main` after `slice/library-borrowing` merges. The art lane's files (§
 Joe, typed in the infirmary's session: *"teh building description box size and text seem to jump up and down quite a bit … it jumps almost nonstop"*; *"sometimes the top bar height changes. lock it in at the tallest height for now - we are going to revisit the design later, but its annoying at the moment"*; *"on the bottom build menu: -move "paint land" into the "homes" menu -add "menu" as a button in place of "Paint Land" and that becomes a flyout for the bottom left text menu (center, people, professions, buildings, stores, etc.) - that frees up more screen space. And reorder it like this, with an added divider: Works Food Resources Storage & Trade Knowledge Civic Homes | Move Remove Harvest | Menu"*
 
 - **The bar** (§8.1): **Works, Food, Resources, Storage & trade, Knowledge, Civic, Homes** (and *Other*, shown only when
-  something in it is earned, as before) **| Move, Remove ▴, Harvest ▴ | Menu ▴**. Paint land is in **Homes' flyout**, beside the
+  something in it is earned, as before — ⭐ since D1098 nothing the game ships: the gravel and cobbled roads went to **Works**,
+  beside the bridges, at Joe's word, *"put gravel and cobbled roads in works please"*; Other is the shelf for a modder's buildings) **| Move, Remove ▴, Harvest ▴ | Menu ▴**. Paint land is in **Homes' flyout**, beside the
   well (in Civic since A376) and *Build homes as*; it is no longer lifted onto the bar. The *Esc* button stands beside the bar while a tool is in hand,
   as before (§8.4).
 - **Menu ▴** opens **the windows' words** — Centre, People, Professions, Buildings, Stores, Build queue, Lore, Log, Valley,
