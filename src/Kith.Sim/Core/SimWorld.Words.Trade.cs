@@ -273,7 +273,7 @@ public sealed partial class SimWorld
 
             bool ordered = TradeKeep.AnySet && TradeBuy.AnySet;
             words.Add(row.Direction == NeighbourDirection.Overland
-                ? "No road reaches it yet — its trade waits for carts."
+                ? "No trader of its own comes to the village — only the wandering carter's road passes through it." // W11, §5.7
                 : !ordered
                     ? "Set what the village sells and what it buys at the post, and its rates are said here."
                     : rates.Count == 0
@@ -330,7 +330,7 @@ public sealed partial class SimWorld
             {
                 NeighbourDirection.Upriver => "up the river",
                 NeighbourDirection.Downriver => "down the river",
-                _ => "overland, no road yet",
+                _ => "overland, no trader of its own",
             };
             var parts = new List<string>();
             if (plenty.Count > 0)

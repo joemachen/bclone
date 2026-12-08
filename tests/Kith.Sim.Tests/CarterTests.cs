@@ -75,6 +75,20 @@ public sealed class CarterTests
         Assert.Equal("Tobin", ShippedConfig.Load().CarterName);
     }
 
+    /// <summary>§5.7: no trader of carts comes now, so coats and handcarts ride the river — a boat from upriver may bring them.</summary>
+    [Fact]
+    public void CoatsAndHandcartsComeByTheRiverNow()
+    {
+        foreach (SimConfig config in new[] { new SimConfig(), ShippedConfig.Load() })
+        {
+            SimWorld world = SimFactory.CreatePhase0(config, new InMemoryLogSink()).World;
+            Assert.Null(world.NoBoatBrings(Goods.Clothing));
+            Assert.Null(world.NoBoatBrings(Goods.Handcart));
+            NeighbourRow overland = config.Neighbours.Single(n => n.Direction == NeighbourDirection.Overland);
+            Assert.DoesNotContain(overland.Makes, m => m.Goods is Goods.Clothing or Goods.Handcart);
+        }
+    }
+
     [Fact]
     public void TheBlueMoonIsFifteenToTwentyFiveYearsOnByTheSeed()
     {

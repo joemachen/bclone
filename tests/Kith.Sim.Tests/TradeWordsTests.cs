@@ -264,7 +264,8 @@ public sealed class TradeWordsTests
         int overland = Enumerable.Range(0, world.Config.Neighbours.Count).FirstOrDefault(n => world.Config.Neighbours[n].Direction == NeighbourDirection.Overland, -1);
         if (overland >= 0)
         {
-            Assert.EndsWith("its trade waits for carts.", world.SayTheRegion()[overland].Words, StringComparison.Ordinal);
+            Assert.EndsWith("No trader of its own comes to the village — only the wandering carter's road passes through it.",
+                world.SayTheRegion()[overland].Words, StringComparison.Ordinal);
         }
     }
 }

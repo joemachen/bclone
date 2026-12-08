@@ -2137,6 +2137,12 @@ public sealed record SimConfig
 
                 // ⭐ And wool coats (W10, call 9): a boat can bring them before a flock is kept, as leather coats ride today.
                 new MaterialCost(World.Goods.WoolCoat, 25),
+
+                // ⭐ Leather coats and handcarts (W11, `caravan.md §5.7`, D1104 — Joe's *"yes"* to the knock-on): they were the
+                // overland town's, "by cart only", and no trader of carts comes now — the carter is no trader of orders. The hills
+                // do not want them, so a boat from upriver carries them: half of Joe's "50 clothes" (D62), and a hamlet's carts.
+                new MaterialCost(World.Goods.Clothing, 25),
+                new MaterialCost(World.Goods.Handcart, 10),
             },
             MakesAnimals = 6,
 
@@ -2180,7 +2186,7 @@ public sealed record SimConfig
             },
         },
 
-        // Overland: the grazing country — meat, hides, hay and cattle; its caravan waits for carts (tier 2).
+        // Overland: the grazing country — meat, hides, hay and cattle. No trader of its own comes (W11, `caravan.md §5.7`).
         new NeighbourRow
         {
             Id = 2,
@@ -2190,14 +2196,9 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Meat, 125), new MaterialCost(World.Goods.Leather, 100),
                 new MaterialCost(World.Goods.Hay, 400), new MaterialCost(World.Goods.IronTools, 12),
 
-                // The coats sewn from its hides (D660, `clothing.md §3.4`): half of Joe's "50 clothes" (D62), the
-                // size rule for a good that ships with no limit. By cart only (tier 2), so no boat brings one yet.
-                new MaterialCost(World.Goods.Clothing, 25),
-
-                // And the carts its carters drive (D678, `workshop-and-the-carpenter.md §5`): Joe's standing rule is that
-                // the three make every good the game has (D587 call 5), so the cartwright country makes handcarts — a
-                // hamlet's worth, one a household. By cart only (tier 2), so no boat brings one yet either.
-                new MaterialCost(World.Goods.Handcart, 10),
+                // Its coats (D660) and its handcarts (D678) went up the river in W11 (`caravan.md §5.7`): no trader comes from
+                // here — the carter's road passes through it — so a good only it made could never reach the village. Joe's
+                // standing rule holds: the three still make every good the game has (D587 call 5).
             },
             MakesAnimals = 6,
             Wants = new[]
