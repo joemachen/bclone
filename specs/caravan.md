@@ -1,7 +1,7 @@
 # Spec: The wandering carter and his cart road — W11
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
-> (claimed D1102, cut from `main` at `82c05891`) — ⏸️ THE SAY-BACK OF §9 AWAITS HIS YES; NOTHING BUILT.** W11 was *"the
+> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); 🔨 BEING BUILT.** W11 was *"the
 > overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
 > bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
@@ -106,18 +106,37 @@ best — so it is not offered (§5.4).
 *Not measured, and why:* his played villages are three; the fresh valleys are bare of a village's clearing, so their tree
 counts are a ceiling. What his wares are worth to a village at Years 15–30 (his prices, §5.5) is measured on the build.
 
-## 5. The design — his answers (§0), the say-back of §9 awaiting his yes
+## 5. The design — his answers (§0), the say-back of §9, his yes and the historian (D1105)
 
 ### 5.1 Who he is
 
 - **One carter for the whole game, ageless** (*"he lives through all generations"*; *"a bit of folk tale … the one constant who
-  remembers everyone"*). A name by the seed from the name lists (the nomads' way), kept for the run. He never ages, never dies, is
+  remembers everyone"*). ⭐ **The same name in every seed** (*"i think he should have a consistent name across all seeds"*, D1105): **Tobin**, typed once in the data (`carter_name`), so it is changed in one place. He never ages, never dies, is
   never in the roster: not a villager, a visitor.
 - **He is remembered, and he remembers** — kept as state: how many times he has come, and each visit's line (the year, the ware
   taken and by whom). The first visit's words call him *a stranger with a cart*; every later one *old* *<name>*, and say when he last
   came and what he left (*"Old Tobin's cart is on the north road again — the first time since the spring Bram Hale bought barley
   seed off him, nineteen years ago."*). His personality (*"eventually"*) grows from this record; W11 builds the record and these
   plain lines, nothing more.
+
+### 5.1a The historian (D1105)
+
+His words: *"BUild it with your details plus this: The game keeps a record of every visit: the year, what he sold and who to. On later visits he's "old Tobin" (or whatever his name is) and recalls the last time. That record is where his personality can grow later. He should also remember the population, what had just been built at his last arrival "i was here before that 3rd library was built..." or "last time i was here, this place only had near 20 villagers" "the bridge was still under construction" "Steve was the village elder back then.... '78 was it?" ... he's the unofficial historian"*.
+
+- **What he takes down, each visit, the tick he reaches his stand** — the record, state, saved and hashed sparsely (a fact of the run, not derived from anything else):
+  - **the year**;
+  - **the souls living**;
+  - **the village elder** — the oldest living villager, kept **by name** (the elder may be long dead when he recalls them);
+  - **what stands** — a count of each kind of building standing;
+  - **what was going up** — each kind with a site under construction;
+  - and, when the village takes a ware, **what he sold and to whom** (by name).
+- **What he recalls, on a later visit** — in his arrival's words and at the head of his wares, from the last visit's record, only what is true now, up to three lines, picked by hash, always beginning *"Last time I came through …"*:
+  - **the souls**, rounded to the nearest five — *"this place only had near 20 souls"* (or *"… near 40 souls. Fewer now."* when the village has shrunk);
+  - **a kind standing in greater number now** — *"I was here before your third library went up"* (the ordinal of the one after the count then; a first one: *"… before you had a mill at all"*);
+  - **a site going up then that stands now** — *"the bridge was still going up"*;
+  - **the elder then**, with the year — *"Steve Hale was the village elder back then … year 78, was it?"*;
+  - **what he sold and to whom** — *"I sold Bram Hale barley seed, that time."*
+- **Not in W11:** recalling visits before the last, opinions, a book of them in a window. The whole record is kept so they can come (§5.8).
 
 ### 5.2 When he comes — once in a blue moon, or when word reaches the road
 
@@ -229,6 +248,7 @@ him (an unsettled family leaving with him, a skilled traveller staying — put t
 6. **Saves and the hash:** round-trip mid-drive, waiting, and after; a save from before W11 loads and hears its calls afresh.
 7. **The determinism test** green; moved goldens proven by ablation.
 8. **The probe:** a posed carter on his road and at the post; the wares window whole; the wheels mark read.
+9. **The historian:** the record taken at his stand, the sale added when a ware is taken; a later visit recalls what is true now and nothing else (a kind no more numerous than then is not recalled; an elder kept by name though dead); the name read from the data in every seed.
 
 ## 7. Build order (one step a commit) — after his yes
 
@@ -259,7 +279,7 @@ The look is A423's (C1, K2, R2, K4). The seams (`caravan-art.md §4`), answered:
 laid out** at the wagon's tail while he stands (three: a pair of beasts, a sack of seed, a bundle — a book or tools — for a
 technique); and **his banner's picture**. The stand-in is the systems lane's and is replaced.
 
-## 9. ✅ Joe's calls — answered (D1104); ⏸️ the say-back awaits his yes
+## 9. ✅ Joe's calls — answered (D1104); ✅ the say-back — his yes, with the historian (D1105)
 
 | # | D1103's call | his answer | so |
 |---|---|---|---|
@@ -277,6 +297,8 @@ beasts with the barn before the hall; barley seed; a technique taught to the tra
 through him in Phase 7; **paid from the stores, made goods first**; **the game stops when he comes, he waits until greeted, then 5
 days**; the ruts gone in about **three and a half years**; the overland town kept, its traders none. And one correction: *pasture
 and no beasts* cannot call him before the hall, so it is off the list (§5.2).
+
+**✅ His yes (D1105), typed in this session:** *"BUild it with your details plus this: The game keeps a record of every visit: the year, what he sold and who to. On later visits he's "old Tobin" (or whatever his name is) and recalls the last time. That record is where his personality can grow later. He should also remember the population, what had just been built at his last arrival "i was here before that 3rd library was built..." or "last time i was here, this place only had near 20 villagers" "the bridge was still under construction" "Steve was the village elder back then.... '78 was it?" ... he's the unofficial historian"* — so §5.1a; and, mid-build, *"i think he should have a consistent name across all seeds"* — so **Tobin** in every seed, one key in the data (§5.1).
 
 ## 10. D1103's design, kept for its reasoning
 
