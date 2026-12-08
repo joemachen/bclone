@@ -1209,9 +1209,9 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ Joe's play notes of 2026-12-06, all built on `slice/play-notes-1206` (D1094–D1101) — the build card, the
+**Systems now:** ✅ Joe's play notes of 2026-12-06, merged into `main` at his word (D1094–D1101) — the build card, the
 forester's rock, What's here on spoiled fields, the roads under Works, the well's reach 12, barley at 8,000, the band that walks in
-and waits to be greeted; ⏸️ his play, then the merge at his word. W11, the caravan, after it, in its own session.
+and waits to be greeted. Next: W11, the caravan, in its own session.
 
 **Art now:** `art` in `.claude/worktrees/art`, level with `main` at A415; its queue is the 🎨 items in HANDOFF's ⏸️ list.
 
