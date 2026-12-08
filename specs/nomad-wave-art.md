@@ -1,6 +1,6 @@
 # Spec: the band's wave — nomads waiting to be greeted, mocked
 
-> **Status: ✅ BUILT ON `art` (A425, 2026-12-07) — JOE'S PICK W1, AND HIS OK FOR THE FOUR VIEW FILES (*"W1, files OK"*, typed in the art session, to *"Build W1 (one arm, waved slowly) and OK the four view files?"*). ⏸️ HIS PLAY, THEN THE MERGE AT HIS WORD.** *(Read "✍️ MOCKED (A424) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT." until A425.)* Asked by the coordinator from Joe's
+> **Status: ⭐ MERGED INTO `main` AT HIS WORD (A426, *"Played it now, merge"*, `f22b7f6a`); not pushed.** *(Read the line below as it stood until A426.)* **✅ BUILT ON `art` (A425, 2026-12-07) — JOE'S PICK W1, AND HIS OK FOR THE FOUR VIEW FILES (*"W1, files OK"*, typed in the art session, to *"Build W1 (one arm, waved slowly) and OK the four view files?"*). ⏸️ HIS PLAY, THEN THE MERGE AT HIS WORD.** *(Read "✍️ MOCKED (A424) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT." until A425.)* Asked by the coordinator from Joe's
 > note of 2026-12-06 (*"i want them to walk to the center and wave at the camera or something until the player acknowledges
 > their arrival"*). The systems half is built and in `main` (D1101, `nomads.md §4.3c`): the band walks in at its own pace and
 > stands in a row at the camp, facing us, until he greets them. Today they stand in the talking pose, one palm raised, as a
