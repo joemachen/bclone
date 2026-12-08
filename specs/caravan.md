@@ -1,46 +1,67 @@
-# Spec: The overland caravan and the cart road — W11
+# Spec: The wandering carter and his cart road — W11
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1103, 2026-12-07) ON `slice/w11-caravan` (claimed D1102, cut from `main` at
-> `82c05891`); ⏸️ SIX CALLS JOE'S (§9), EACH WITH A RECOMMENDATION — NOTHING BUILT.** Spec first (`METHODOLOGY.md §2`); the
-> instrument is `tools/harness/ZzCaravan.cs` (§4), run on copies of his saves and on fresh valleys.
+> **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
+> (claimed D1102, cut from `main` at `82c05891`) — ⏸️ THE SAY-BACK OF §9 AWAITS HIS YES; NOTHING BUILT.** W11 was *"the
+> overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
+> ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
+> bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
+> reasoning.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzCaravan.cs` (§4).
 >
-> Neighbours: `trade.md` (the region, the boat, the post, standing orders — §4.7 is this item as first designed, D587 call 8),
-> `trade-window.md` (the post's window and the hand trade, D1057), `systems-complete.md §5.1` (W11's row, in at his call 4,
-> D789), `caravan-art.md` on `art` (the look, A422–A423 — **not merged into `main`; read with `git show art:specs/caravan-art.md`**),
-> `desire-paths.md` and `PathWear` (the one wear field), `paving.md` (W9's stone), `handcart.md §7` (a cart's pass makes a
-> path), `nomads.md §4.3c` (D1101: a walk at the sim's pace along the sim's own route, from `EdgeNearest`), `RegrowthSystem`
-> (the wood creeping back).
+> Neighbours: `trade.md` (the region, the boat, the post — §4.7 is this item as first designed, D587 call 8),
+> `systems-complete.md §5.1` (W11's row, in at his call 4, D789), `caravan-art.md` on `art` (the look, A422–A423 — **not merged
+> into `main`; read with `git show art:specs/caravan-art.md`**), `nomads.md §4.3c` (D1101: a walk at the sim's pace, waiting to be
+> greeted), `tech-tree.md` and `skills-for-every-trade.md` (the techniques), `barley.md` (the latch), `livestock.md` (the barn),
+> `tavern.md`, `PathWear` and `paving.md` (the one wear field, the stone), `RegrowthSystem` (the wood creeping back),
+> `phase7-content.md` (the species his wares will carry later).
 
 ## 0. Joe's words
 
-- D586 (`trade.md §3.1`, the unlock): *"once carts exist (the workshop + carpenter + hammer slice), another wheeled caravan
-  type-trader should show up from off-map, and connect a major cart path from off-map leading to the town hall."*
-- D587 call 8: *"carts will eventually automatically create pathways as they are used (like 100% immediate heatmap pathing vs.
-  whatever the villagers have) so one pass in a direction by a cart makes a path. so the trading cart drives in from off screen
-  and makes a path as it goes."* Asked when it speeds walking: **drawn at once, faster at the next re-pricing** (D358's rule).
-- D789 call 4: the caravan **in**, as W11 — *"All as recommended"*.
-- A423, the look, all four as recommended: **C1** a covered wagon, two oxen, a carter, its tilt rolled back at the hall so the
-  load shows; **K2** the oxen out of the pole and grazing while it stands; **R2** a cart track — wider than a path, two wheel
-  ruts and a grass crown; **K4** the village may pave it like any path.
+- D586 (`trade.md §3.1`): *"another wheeled caravan type-trader should show up from off-map, and connect a major cart path from
+  off-map leading to the town hall."* D587 call 8: *"one pass in a direction by a cart makes a path. so the trading cart drives in
+  from off screen and makes a path as it goes."* D789 call 4: in, as W11.
+- A423, the look, all four as recommended: **C1** a covered wagon, two oxen, a carter, its tilt rolled back while it stands so the
+  load shows; **K2** the oxen out of the pole and grazing; **R2** a cart track — two wheel ruts and a grass crown; **K4** paved like
+  any path.
+- **2026-12-07, on D1103's six calls** (typed in this session): *"1. it drives on to the post 2. your recommendation 3. your
+  recommendation 4. i feel like its going to be too much trade at that rate for both the boat and the cart. how can we
+  differentiate them so they provide unique value? … 5. i think it should always come and go from a different direction, so it is
+  travelling around from town to town, not that it is from one town in particular. it can go back the same way it came or it can go
+  in a completely new direction, but the cart wheel path track would fade before the next time the cart came 'round - and
+  eventually we're going to need to give that cart guy some personality - he lives through all generations. he has to be a bit
+  more rare and special."*
+- Then, on the options put to him: *"The idea for the wandering cart guy is that he comes once in a blue moon or when certain
+  conditions are met. and he brings something that only he can bring. special advantages or exotic beasts and seeds. i dont know
+  what "once in a blue moon" means or what "certain conditions" should be met - just that it should feel like a bit of an event
+  for the player when this fella arrives with his special wares from off the map"* — and of *"a bit of folk tale … the one constant
+  who remembers everyone"*, quoting it back as his pick.
+- Then: *"yes to all three, carter is right"* — to: the readings of 1, 2, 3 and 5; the carter as put (his wares, a blue moon and
+  word reaching the road, three wares and one to take); coats and handcarts onto the river towns.
 
 ## 1. Goal
 
-The third neighbour, the overland one, has been in the region since D590 with nothing to carry its goods: its coats and
-handcarts are *"by cart only"* and a buy order for them says *"the order waits for carts"*. W11 sends its caravan: a wagon that
-drives in from the map's edge to the town hall now and then, trades by the same standing orders as a boat, and **lays a cart
-road behind it on its first pass** — one road, the same every visit, that the village can walk and pave.
+Once or twice a generation a cart comes up the valley that no boat could bring: **one man, ageless, who has been on the roads
+longer than anyone can remember**, with a few wares nobody else carries — beasts long before the town hall, seed ahead of its
+time, a technique the village has not worked out (or has lost). The game stops for him; he waits by the post until he is greeted;
+he lays out three wares and the village may take one, paid in its own goods; he leaves by another road. **The wheels of his cart
+cut a track behind him**, through the woods if it must, that fades before he comes round again. **The boat stays the village's
+trade; the carter is its event.**
 
 ## 2. Pillars, and what would break them
 
-- **§2.4 living region** — the last of its three neighbours given its traders. ⛔ Not a vending machine: the caravan carries
-  what its neighbour has plenty of, at its rates, by the seed (`trade.md §4.3`).
-- **§2.6 desire paths** — ⛔ **one cost field.** The caravan drives the route the one field gives, and its road is wear in the
-  one wear field. No second travel-cost system for wheels (CLAUDE.md, §3) — so *"keep to open ground"* by a cart-only price
-  for trees is refused (§5.3).
-- **§1.1 legible** — the road on the map is where the wagon went; the log says what it cut, what it took and what it left.
-- **§1.2 meditative** — nothing to attend to; an unattended village's orders settle as a boat's do. Nothing stops for it.
-- **Determinism** — a clock by hash, never a draw (D344); the route is kept as state from the moment it is taken; nothing
-  stepped per tick that can be derived.
+- **§1.1 legible** — every visit traces to a cause the player can read: *"word of the tavern reached the roads"*, or the long years
+  since he last came. Every ware says what it does and what it costs before it is taken.
+- **§1.2 meditative, §0.1 no anxiety** — he waits until greeted, however long; stepping away never costs a visit. A visit is a
+  gift, never a test.
+- **§1.4 people** — a named person, the one who remembers everyone; his visits are kept (who he sold what to), the seam his
+  personality will grow from (§5.8).
+- **§2.7 knowledge** — ⚠️ *"a technique is not a node the player picks"* (`Technique.cs`, the refused research menu). A technique
+  bought from a man who knows it is not research: it is **knowledge carried in by a person**, the pillar's own mechanism, and it
+  lands in a person (a knower) — so it can be lost again like any other.
+- **§2.6 one cost field** — his road is the one field's route and wear in the one wear field; nothing prices the ground for wheels
+  alone. A tree on his route is felled, never routed round (§5.4).
+- **Determinism** — his years, sides and wares by hash of the seed and his visit count, never a draw (D344); his route kept as
+  state from the tick it is taken.
+- **The boat is unchanged** (*"too much trade"*): he trades no standing orders and no bulk.
 
 ## 3. What is already true (read off the code, `main` at `82c05891`)
 
@@ -80,170 +101,186 @@ median 8, p10 0, p90 18**.
 
 **Choosing the edge for fewest trees** (every edge tile within 125 % of the cheapest cost, his saves): Hollowmere 18 → 12–14
 trees for 2–3 more tiles; Ashbourne 12 → 5 for 7 more. **It does not keep the wagon out of the woods** — it halves them at
-best — so it is not offered (§5.3).
+best — so it is not offered (§5.4).
 
 *Not measured, and why:* his played villages are three; the fresh valleys are bare of a village's clearing, so their tree
-counts are a ceiling. The full economy's effect (what the caravan buys and sells over decades) is measured on the build, with
-the goldens it moves (§6.4).
+counts are a ceiling. What his wares are worth to a village at Years 15–30 (his prices, §5.5) is measured on the build.
 
-## 5. The design — as recommended (each choice that is his is a call in §9)
+## 5. The design — his answers (§0), the say-back of §9 awaiting his yes
 
-### 5.1 When it comes (call 4)
+### 5.1 Who he is
 
-- **Once the region is awake and carts are known** (`trade.md §4.7`): a trading post has stood (the region woke) and the
-  village has learned the workshop. Measured, every village of his with a hall knew the workshop long before (§4) — so in play
-  the caravan's clock starts with the boat's.
-- ⭐ **Its own clock, the boat's shape**: always the next caravan once it may come; the year `caravan_gap_years_floor` (2) plus
-  0–`caravan_gap_years_spread` (1) after the last one went; the day in spring to autumn so the visit — the drive in, the stand,
-  the drive out, priced at the edge's cost when it is set — ends before winter; all by `NameHash` of the seed and the caravan's
-  own visit count (a salt of its own), never a draw. The first comes 2–3 years after it may.
-- ⭐ **One trader at the post at a time.** A visit whose days would find the other trader (a boat, or the caravan) on the map
-  comes a year later on the same day. Rare (two clocks of 2–3 years) and legible, and it keeps one *"the trader at the post"*
-  for the orders, the window and the hand trade.
-- A save from before W11 with a post standing schedules its first caravan at the next season turn — 2–3 years on.
+- **One carter for the whole game, ageless** (*"he lives through all generations"*; *"a bit of folk tale … the one constant who
+  remembers everyone"*). A name by the seed from the name lists (the nomads' way), kept for the run. He never ages, never dies, is
+  never in the roster: not a villager, a visitor.
+- **He is remembered, and he remembers** — kept as state: how many times he has come, and each visit's line (the year, the ware
+  taken and by whom). The first visit's words call him *a stranger with a cart*; every later one *old* *<name>*, and say when he last
+  came and what he left (*"Old Tobin's cart is on the north road again — the first time since the spring Bram Hale bought barley
+  seed off him, nineteen years ago."*). His personality (*"eventually"*) grows from this record; W11 builds the record and these
+  plain lines, nothing more.
 
-### 5.2 The road it takes (call 5)
+### 5.2 When he comes — once in a blue moon, or when word reaches the road
 
-- ⭐ **Its edge is chosen at its first visit and kept** (saved, hashed): the edge tile the one field reaches the hall's doorstep
-  from most cheaply (`EdgeNearest`, the band's rule). Every visit after comes from the same edge, so it is **one road** that
-  wears deeper, not a new one each time. Chosen again only if it can no longer reach the hall (a bridge taken down to an island).
-- **Each visit's route** is the one field's route from that edge to where it stands, taken the tick it comes onto the map and
-  **kept as state** until it has gone (saved, hashed — a later re-pricing cannot be replayed onto it). Once its road is a path,
-  the field prices it cheaper, so later visits keep to it: the road reinforces itself, as §2.6 says a path does.
-- **Where it stands:** the town hall's doorstep (his *"leading to the town hall"*); with no hall standing, the trading post's.
-- **Its pace:** a tile of plain ground a tick, the cost field's, as the band's (D1101) — about 11 days across a valley each way.
-  It leaves back along the same road, off the same edge.
+- ⭐ **Once in a blue moon:** a year by hash, **15 to 25 years** after the founding or after his last visit. Roughly once a
+  generation.
+- ⭐ **When word reaches the road** — things the village does, **each able to call him once in a run**, and each bringing the ware
+  that answers it (it is always among the three, §5.5):
+  - **a tavern stands** — *"a bed and a beer on the road"*: his first visit, often (`tavern.md`, W3);
+  - **the fields have grown one crop for years** — wheat alone for 6 summers while barley is unknown → barley seed;
+  - **knowledge was lost** — a technique's last knower died → that technique, which he remembers.
+- ⭐ **Never twice within 8 years**, whatever calls him: a call that comes sooner is kept, and he comes when the 8 years are up.
+- **The day:** spring to autumn, so the drive in, the wait and the drive out are done before winter (the boat's rule). **Never on
+  the map while a boat is** — a visit that would meet one comes the next year on the same day.
+- **Nothing on offer, nothing to come for:** a blue-moon visit with no ware the village can use (§5.5) does not happen; the clock
+  rolls on.
+- ⚠️ **Not a condition, said so:** *pasture painted and no beasts* (put to him in passing) cannot happen before the town hall — the
+  barn waits for the hall — so it is not on the list; beasts come among his blue-moon and tavern wares instead.
 
-### 5.3 The woods (call 2)
+### 5.3 Where he stands
 
-The one field's route crosses a median of 8 trees and up to 18 (§4); a wagon and a road drawn under the canopy are hidden
-(the art lane's finding, `caravan-art.md §1`).
+- **The trading post** (his call 1, *"it drives on to the post"*); with no post standing — most visits will come long before the
+  hall — **the town hall's doorstep**; with neither, **by the founders' cart, where bands camp** (`BandCamp`).
 
-- ⭐ **The carters cut their way.** A tree or a sapling standing on a tile the wagon reaches is felled as it passes (the timber
-  goes on with them — the village gains none and loses no stock), said once a visit in the log (*"The caravan from Highmoor cut
-  9 trees to make its road through the wood."*). **And the wood does not creep back over a cart road while it is one** — the
-  paved road's rule (`CanGrowHere`), for the same reason: a road the village had to re-cut would be a chore, not a road.
-- Refused, not offered: **round the woods by a cart-only price for trees** — a second travel-cost system (§2). **Choosing the
-  edge for fewest trees** — measured, it halves the trees at best (§4).
+### 5.4 His road
 
-### 5.4 The road it leaves (calls 3 and 6)
+- ⭐ **In by one side, out by another** (his call 5): each visit picks the side he comes in by — never the one he came in by last
+  time — and the side he leaves by, which may be the same as he came in by or any other, both by hash. On a side, the edge tile the
+  one field reaches his stand from most cheaply (`EdgeNearest`'s rule, on one side). He is going from town to town, not coming
+  from one.
+- **The route** each way is the one field's, taken the tick he sets off on it and **kept as state** (saved, hashed) until he is off
+  the map. His pace is a tile of plain ground a tick (D1101's) — about 11 days across a valley (§4).
+- ⭐ **The carters cut their way** (his call 2): a tree or a sapling on a tile his cart reaches is felled as he passes (the timber
+  goes with him — nothing gained, nothing lost from the stores), said once a drive (*"… cut 9 trees to make his way through the
+  wood."*). The wood does not creep back onto his track while it is one.
+- **One pass makes a path** (D587 call 8): each tile reached is trodden to the wear ceiling and **marked as made by wheels** — a
+  byte a tile in `PathWear`, state, saved, hashed sparsely; ⭐ **only his cart marks it** (his call 3) — the village's handcarts go
+  on wearing ordinary paths.
+- ⭐ **It fades before he is back** (his call 5): the wheels mark is lifted at the sweep that finds the tile **no longer packed** —
+  about **three and a half years** unwalked (wear 130 falling 4 a season under packed's 100 less 24 of grace). Under it the path
+  fades as any path (about eight years to grass, less where nobody walks it); where the village walks it, it stays the village's
+  path, without the ruts. With 8 years at least between visits, every visit lays a fresh track.
+- **Paving** (K4): the village may pave any of it; the stone covers the ruts.
 
-- **One pass makes a path, at once** (D587 call 8): each tile the wagon reaches is trodden to the wear ceiling
-  (`path_wear_ceiling`, past packed) — as heavy as a path gets. It is a packed path for every walker from the next re-pricing
-  (the season's sweep, D358), never a re-price per pass. Nothing else about walking it is new (`caravan-art.md` S6).
-- ⭐ **The tile is marked as made by wheels** — a byte a tile beside the wear and the stone in `PathWear`, set as the wagon
-  reaches it: state, saved, hashed sparsely. **This is the seam R2 needs** (`caravan-art.md` S4): the view reads it to draw the
-  cart track (two ruts, a grass crown) where it would draw a path; until the art lane paints R2 the road draws as an ordinary
-  packed path.
-- ⭐ **Only the caravan marks it** (call 3). The village's own handcarts go on wearing ordinary paths (`handcart.md §7`), so
-  ruts mean *the road from away*, not every barrow's lane.
-- ⭐ **It fades as any path does** (call 6): the wear decays each season; the mark is lifted at the sweep that finds the tile
-  fallen back to grass. Visited every 2–3 years it never fades (unwalked, a tile at the ceiling stays packed about three and a
-  half years — wear 130 falling 4 a season under packed's 100 less the 24 of grace — and a path about eight, to under 6); a village whose post comes down watches its road grow back over in about eight years —
-  the wood too, once the mark is gone.
-- **Paving it** (his K4): any path may be paved, so this one may; the stone covers the ruts (the view draws the stone first, as
-  it does over wear). The mark stays under the stone, so a road lifted again is a cart track.
+### 5.5 His wares
 
-### 5.5 The visit and the trade (call 1)
+- ⭐ **Three laid out; the village may take one** — the ware his call answers first (§5.2), the rest by hash from what the village
+  can use; fewer when fewer can. **Rows in the data**, so a modder adds one, and so Phase 7's new species arrive through him first
+  (*"exotic beasts and seeds"* — `phase7-content.md` 7C–7F hang their first seed and beast on him).
+- **What W11 ships — each from a system already built:**
+  1. **A pair of cattle** or **a pair of sheep**, with **the know-how to keep them**: the barn learned before the town hall, and the
+     pair given to the first barn with room. Not offered once the village keeps that kind.
+  2. **Barley seed**: barley learned at once (`BarleyLearned`'s latch). Not offered once known.
+  3. **A technique** the village does not know — or has lost — **taught to the most skilled living worker of its trade**, who then
+     knows it as a master who worked it out would (`KnowledgeState.Known`: lost again when the last knower dies). Not offered for a
+     trade nobody works.
+- **His price:** each ware's worth on the goods' `trade_worth` scale (a pair of cattle two head's, 600), paid **from the stores,
+  made goods first** (ale, bread, coats, tools — what he pays best for), said in full on the ware before it is taken (*"for 40
+  ale, 60 bread and 20 iron tools"*). A ware the stores cannot pay for is shown, greyed, with what is short. ⚠️ The worths of
+  barley seed and a technique are measured before typed (what a village holds at Years 15–30 in his saves and the harness).
 
-- **Told:** a passing banner and its log line when it comes onto the map (*"A caravan from Highmoor is coming over the hills to
-  the town hall, with meat, hay and two oxen aboard."* — the boat's sentence and its *aboard by chance*), nothing stops; a log
-  line when it stands at the hall, when it leaves, and the cut trees once.
-- ⭐ **It trades through the trading post, as a boat does.** The day it reaches the hall the standing orders settle against the
-  post's store at its neighbour's rates — `SettleTheOrders`, the barter as built (`trade.md §4.5`): goods at the post with a
-  keep order are the credit, buy orders are met from its cargo — and what it brings lands at the post for the merchant to carry
-  home; bought beasts go to the herds as a boat's do. **The hand trade** works while it stands, as with a tied-up boat; **Send
-  it on** too. Its hold is `caravan_hold` (400, the boat's).
-- **Its cargo** is the boat's roll (`CargoOf`: a share of what its neighbour has plenty of, by the seed and its visit count) —
-  so coats, handcarts, hay and cattle can come at last. `NoBoatBrings` becomes *"… no boat will bring it — only the caravan
-  from Highmoor, overland."* and the region panel says the overland neighbour comes by road.
-- Nothing is lost if there is no post: it says it came and found nobody to trade with (the boat's line), and leaves.
+### 5.6 The visit — an event
 
-### 5.6 The switch, the hash, saves, goldens
+- **He comes onto the map: the game stops** (a moment, as the nomads' settling) with a banner of his own — *"A stranger's cart is on
+  the north road"*, or *"Old Tobin's cart …"* — and the cause: *"Word of the tavern at Ashbourne has reached the roads."*
+- **He drives in**, cutting his track, and **stands at the post** (§5.3), the oxen out of the pole, **waiting to be greeted** — a
+  click on him or a chip, the band's way (D1101) — **however long**. Nothing else stops; no other visit comes while he waits.
+- **Greeted, he lays out his wares** (a window: the three, what each does, its price, what the stores hold). The village takes one
+  or none. **He stays 5 days, then leaves** by his road out, and the log keeps the visit (*"Old Tobin left by the west road. He sold
+  Mabel Hale the secret of good hay."*).
 
-- **`caravan_comes`: off in the code, on in the shipped data** (D955's rule, as `nomads_walk_in`, D1101) — so the fixtures and
-  every test built on the code's defaults keep today's region.
-- **New state, all saved; hashed sparsely so a village with no caravan hashes as it did:** the caravan (neighbour, edge, where it
-  stands, its ticks, its route and each tile's tick, what is left aboard), the kept edge, the caravans ever come, the wheels mark.
-  The save format moves only by optional keys (a save from before reads as it was).
-- ⚠️ **Goldens:** any golden that runs a shipped village to a standing post will move — the caravan trades, treads and fells.
-  Each moved hash **proven by ablation** (the switch off: the old value passes) before it is retyped, as D1099–D1101 did.
+### 5.7 The overland town and the boats (*"yes"* to the knock-on)
 
-### 5.7 What it must not do
+- **Coats and handcarts move onto a river town's row** (the one that does not want them), so the boats can bring them; the order's
+  warning *"… the order waits for carts"* goes. **The overland town keeps its row and its stock** — the hill country the carter
+  passes through — and the region panel says no trader of its own comes, its goods reaching the village by the river towns.
+  ⚠️ This moves the boats' cargo rolls in any golden with a post (§5.9).
 
-- ⛔ No second travel cost; no re-price per pass; no per-tick walk over the map (the route is a list of ~40 tiles, read only
-  while it drives).
-- ⛔ No road site, no stockpile, no new building. ⛔ No coin.
-- ⛔ Never cut a building, a field's crop, a stone or a bridge — only a tree or a sapling standing on the route (the route never
-  crosses a building; a field is crossed as a walker crosses it).
+### 5.8 Kept for his personality (the seam, not built)
+
+His record (§5.1) is the seam. Not in W11: dialogue, opinions of the village, rates that warm with friendship, people riding with
+him (an unsettled family leaving with him, a skilled traveller staying — put to Joe as *"later"* and left there).
+
+### 5.9 The switch, the hash, saves, goldens
+
+- **`carter_comes`: off in the code, on in the shipped data** (D955's rule, `nomads_walk_in`'s).
+- **New state, saved, hashed sparsely** (a village he never visits hashes as before): the carter (name, visits, his record), the
+  visit under way (its cause, sides, routes and each tile's tick, the three wares, greeted, taken), the calls heard and spent, the
+  next blue-moon year, the wheels mark. Optional save keys only.
+- ⚠️ **Goldens:** a golden that runs a shipped village long enough for him to come, or to a post (the boats' new cargo, §5.7), moves
+  — each proven by ablation (the switch off / the old rows: the old value passes) before it is retyped, as D1099–D1101 did.
+
+### 5.10 What it must not do
+
+- ⛔ No standing orders, no bulk, no coin. ⛔ No second travel cost; no re-price per pass; no per-tick walk over the map.
+- ⛔ Never cut a building, a crop, a stone or a bridge — only a tree or a sapling on his route.
+- ⛔ Never punish absence: he waits; a visit missed cannot happen.
 
 ## 6. Tests (TDD, each red-checked, D326)
 
-1. **The clock:** none before the region wakes or before the workshop is known; then always the next; the same seed brings the
-   same caravans; never on the map while a boat is (and the reverse: a boat a year later).
-2. **The road:** the edge kept across visits; the route taken at the appear tick and kept through a re-pricing; each tile trodden
-   to the ceiling and marked as the wagon reaches it, not before; the mark lifted at the sweep that finds grass; only the
-   caravan marks (a handcart's pass does not).
-3. **The woods:** a tree on the route felled as it is reached, nowhere else; the wood never creeps onto a marked tile; it does
-   once the mark is gone.
-4. **The trade:** the orders settle the day it stands, every unit conserved; the hand trade and *Send it on* act on it; with no
-   post it trades nothing.
-5. **Saves and the hash:** round-trip mid-drive and while it stands; a save from before W11 loads and schedules one; the hash
-   unchanged for a village that never had a caravan.
-6. **Words:** the banner, the lines, `NoBoatBrings`, the region panel, the post's window *(when it is due)*.
-7. **The determinism test** green throughout; the goldens that move proven by ablation (§5.6).
-8. **The probe:** a posed caravan — drawn on the road at the right tile mid-drive, at the hall while it stands; the wheels mark
-   read by the view.
+1. **The clock:** the blue moon 15–25 years on, by the seed; each call heard once, and kept until the 8 years are up; never with a
+   boat; no visit with nothing to offer.
+2. **The road:** the in-side never last visit's; routes kept through a re-pricing; each tile trodden and marked as reached, not
+   before; only his cart marks; the mark lifted when the tile is no longer packed; the wood kept off a marked tile, back once it is
+   gone; a tree on the route felled, nowhere else.
+3. **The wares:** the called-for ware among the three; nothing offered the village already has; each ware's effect (the barn and the
+   pair, the latch, the knower); the price taken from the stores, made goods first, every unit conserved; refused when short.
+4. **The visit:** stops on coming; waits ungreeted for ever; greeted, the wares; 5 days, then out by his road; the record kept.
+5. **The boats:** coats and handcarts on a river row; `NoBoatBrings` no longer says carts; the guard that the three make every good.
+6. **Saves and the hash:** round-trip mid-drive, waiting, and after; a save from before W11 loads and hears its calls afresh.
+7. **The determinism test** green; moved goldens proven by ablation.
+8. **The probe:** a posed carter on his road and at the post; the wares window whole; the wheels mark read.
 
-## 7. Build order (one step a commit) — after his answers
+## 7. Build order (one step a commit) — after his yes
 
-1. The state and the clock (`caravan_comes` and its numbers; the record; the schedule; one trader at a time) — no golden moves
-   (the switch is off in code).
-2. The drive: the route kept, the tread, the mark, the trees, the regrowth rule, the fade.
-3. The trade: settling, the hand trade, *Send it on*, the words.
-4. The view: the post's window and the Trade tab for the caravan; a stand-in drawing on the road and at the hall (two of the
-   game's cattle walking a handcart, a carter at their heads — the art mock's own painters, until the art lane's C1); the probe.
-5. The switch on in the shipped data; the goldens it moves, each proven by ablation; the four checks.
-6. A labelled save of his with a caravan on its way.
+1. The carter and his clock — the record, the blue moon, the calls, the 8 years, never with a boat (switch off in code).
+2. His road — the sides, the routes kept, the tread and the mark, the trees, regrowth, the fade.
+3. His wares — the rows, the three, the price, the three effects; the visit (stop, wait, greet, take, leave) and its words.
+4. The boats' new goods (§5.7).
+5. The view — his wares window, the chip, a stand-in drawing on the road and at the post (two of the game's cattle at a handcart's
+   pole, a carter at their heads — the art mock's own painters, until the art lane's C1); the probe.
+6. The switch on in the data; the moved goldens, each proven by ablation; the four checks.
+7. A labelled save of Joe's with the carter on his way.
 
 ## 8. ⭐ What the art lane will draw (D774)
 
-Its look is decided (A423); its seams are these (`caravan-art.md §4`, answered):
+The look is A423's (C1, K2, R2, K4). The seams (`caravan-art.md §4`), answered:
 
 | seam | answered by |
 |---|---|
-| S1 the edge | one edge, kept from the first visit (§5.2); the view reads `SimWorld.Caravan.Edge` |
-| S2 the woods | the carters fell what stands on the route, and the wood stays off a cart road (§5.3) — the road is open ground |
-| S3 how many, how often, where, how long | one wagon; every 2–3 years, spring to autumn, never with a boat; at the hall's doorstep (the post's with no hall); `caravan_stand_days` (10) |
-| S4 made by wheels | `PathWear.WheeledAt(tile)` / `WheeledAt(index)` — the R2 track's mark (§5.4) |
-| S5 fading | as any path; the mark lifted when the tile is grass again (§5.4) |
-| S6 walking on it | a packed path from the next re-pricing — unchanged |
-| S7 the neighbour's colour | no colour in the sim; the stripe is the art lane's choice |
+| S1 the edge | a different side in each visit; out by any side (§5.4) — `SimWorld.CarterVisit` holds both routes |
+| S2 the woods | his carters fell what stands on the route; the wood stays off his track (§5.4) |
+| S3 how many, how often, where, how long | one cart; once in a blue moon or called, never twice in 8 years; at the post, else the hall, else the camp; until greeted, then 5 days |
+| S4 made by wheels | `PathWear.WheeledAt(tile)` / `WheeledAt(index)` — R2's mark |
+| S5 fading | the ruts gone when the tile is no longer packed (~3½ years unwalked); the path under them as any path |
+| S6 walking on it | a packed path from the next re-pricing |
+| S7 the neighbour's colour | none — he is nobody's; the stripe is the art lane's |
 
-**Where the wagon is:** the route and each tile's tick are sim state (`Caravan.Route`, `Caravan.RouteTicks`), so the view places
-the wagon between two tiles from the tick — in, standing (unhitched: K2), out. The stand-in (§7 step 4) is the systems lane's
-and is replaced by the art lane's C1; the R2 track and its paving are the art lane's files (`PaintedPaths`, the terrain
-shader).
+**New for the art lane:** **the carter himself** — one person, ageless, seen once a generation (a face worth painting); **his wares
+laid out** at the wagon's tail while he stands (three: a pair of beasts, a sack of seed, a bundle — a book or tools — for a
+technique); and **his banner's picture**. The stand-in is the systems lane's and is replaced.
 
-## 9. ⏸️ Joe's calls — in plain words, each with a recommendation
+## 9. ✅ Joe's calls — answered (D1104); ⏸️ the say-back awaits his yes
 
-1. **Where it trades.** The wagon stands at the town hall, as you asked — but the village's goods for sale sit at the trading
-   post on the river. ⭐ **Recommended: it trades through the post, as a boat does** — your standing orders settle the day it
-   reaches the hall, what it brings is set down at the post for the merchant to carry home, and the Trade tab and *Send it on*
-   work while it stands. *(Or: it drives on from the hall to the post and stands there instead — the goods and the wagon in one
-   place, but the road ends at the river, not the hall.)*
-2. **The woods.** Its road from the edge to the hall goes through about 8 trees in a typical valley (up to 18). ⭐
-   **Recommended: the carters cut their way** — those trees are felled as the wagon passes (the timber goes with them), and the
-   wood does not grow back over the road while it is a road, as with a paved one. You'd see a clear lane through the wood.
-   *(Or: it drives under the trees as they stand, and the road is mostly hidden in the wood.)*
-3. **Ruts from the village's own handcarts?** ⭐ **Recommended: no — only the caravan's road gets the cart track's ruts.** The
-   village's carts keep wearing ordinary paths, so the ruts mean *the road from away*. *(Or: every handcart route rutted too.)*
-4. **How often, and with the boat.** ⭐ **Recommended: its own clock, every 2–3 years like the boat, spring to autumn, never on
-   the map while a boat is** (whichever would come second waits a year), staying 10 days, driving in at a walking pace (about 11
-   days across the valley). *(Or: the boat and the caravan share one clock — one trader every 2–3 years, so boats come about a
-   third less often.)*
-5. **The same road every time.** ⭐ **Recommended: it picks its edge on its first visit — the one nearest the hall — and keeps
-   it**, so it is one road that deepens and is worth paving. *(Or: it picks the nearest edge afresh each visit, so a moved hall
-   or a new bridge can send it a new way.)*
-6. **If it stops coming.** ⭐ **Recommended: the road fades like any path** — kept fresh while the caravan comes every 2–3 years,
-   grown back over in about eight years if it stops. *(Or: once made, a cart road never fades.)*
+| # | D1103's call | his answer | so |
+|---|---|---|---|
+| 1 | where it trades | *"it drives on to the post"* | he stands at the post (§5.3) — with no post, the hall, else the camp |
+| 2 | the woods | as recommended | the carters cut their way (§5.4) |
+| 3 | ruts from handcarts | as recommended | only his cart (§5.4) |
+| 4 | the clock with the boat | *"too much trade … differentiate them"* | the boat unchanged; he is no trader of orders — an event (§1, §5) |
+| 5 | the same road | *"always come and go from a different direction … fade before the next time … he lives through all generations … more rare and special"* | a different side in each visit (§5.4); one ageless carter (§5.1); the track gone before he is back |
+| 6 | fading | settled by 5 | §5.4 |
+| — | his shape | *"once in a blue moon or when certain conditions are met … something that only he can bring … exotic beasts and seeds … an event"*; *"yes to all three, carter is right"* | §5.2, §5.5, §5.6; coats and handcarts to the boats (§5.7) |
+
+**The say-back awaiting his yes — the details filled in to his shape, each his to overrule:** the blue moon **15–25 years**; the
+three calls (**tavern, one crop for 6 summers, a technique lost**) and **never twice in 8 years**; W11's three wares (**a pair of
+beasts with the barn before the hall; barley seed; a technique taught to the trade's best**) with the exotic species to come
+through him in Phase 7; **paid from the stores, made goods first**; **the game stops when he comes, he waits until greeted, then 5
+days**; the ruts gone in about **three and a half years**; the overland town kept, its traders none. And one correction: *pasture
+and no beasts* cannot call him before the hall, so it is off the list (§5.2).
+
+## 10. D1103's design, kept for its reasoning
+
+D1103 specced the caravan as the overland neighbour's second trader: its own 2–3-year clock, standing orders through the post, one
+edge kept for a road that deepens, fading as any path. Joe's answer to call 4 — *"too much trade at that rate for both the boat and
+the cart"* — is why it is not this design. What survives: the measurement (§4), one pass making a path, the wheels mark, the trees
+cut and kept off, the refusal of a cart-only price for trees.
