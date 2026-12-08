@@ -395,7 +395,7 @@ the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* �
 plays for them (`Villager.WalkedIn`, the view's only, neither saved nor hashed); re-foundings and kin walk in as before. With the
 band greeted on the road, they settle the tick they are in.
 
-**🎨 The seam, as built** (the art lane's, not drawn here): the waiting band is `SimWorld.BandWaiting`, each of them a figure of the
+**🎨 The seam, as built** (the art lane's — ✅ **the wave painted and in, A425, Joe's pick W1**, `nomad-wave-art.md`; `VillageMap.WaitingBandHold` is the swap, so read the stand-in below as history): the waiting band is `SimWorld.BandWaiting`, each of them a figure of the
 band's (`VillageMap.BandFigures`) standing with `FigureHold.Talk` — one palm raised — until `PersonPainter` gets **`FigureHold.Wave`**
 (an arm raised high, a slow side-to-side, facing the viewer). The swap is one line in `PersonKeyOf`'s hold: the band's figure, idle,
 not moving, front — `Wave` where it says `Talk`.

@@ -29,6 +29,9 @@ public partial class VillageMap
     private const float StepRise = 0.022f, LoadedRise = 1.45f, FarTilt = 1.3f, SwayDegrees = 1f;
     private const float TalkSeconds = 2.4f, SwaySeconds = 4.8f, LeanSeconds = 3.2f, ShiverHz = 2.5f, ShiverShake = 0.012f;
 
+    /// <summary>One wave of the band's (A425): out, upright, in, upright — a quarter of it each.</summary>
+    internal const float WaveSeconds = 1.6f;
+
     /// <summary>The people's clock (seconds): the game's speed, capped at <see cref="PeoplePaceAtMost"/>; still while paused (Joe's call 3).</summary>
     private double _peopleClock;
 
@@ -187,6 +190,12 @@ public partial class VillageMap
         }
         else
         {
+            // ⭐ The band's wave (A425): out, upright, in and back, each at a point of their own, so the row ripples (D28).
+            if (key.Hold == FigureHold.Wave && poses)
+            {
+                beat = WaveBeatAt(Phase(WaveSeconds, "wave"));
+            }
+
             if (key.Hold == FigureHold.Talk && poses)
             {
                 beat = Phase(TalkSeconds, "talk") < 0.6f ? 0 : 1;
@@ -202,6 +211,14 @@ public partial class VillageMap
 
         return new PersonMotion(beat, dx, dy, turn, squash);
     }
+
+    /// <summary>Pure (A425): the wave's pose a share of the way through one wave — out (0), upright (1), in (2), upright.</summary>
+    internal static int WaveBeatAt(float phase) => ((int)(phase * 4f) & 3) switch
+    {
+        0 => 0,
+        2 => 2,
+        _ => 1,
+    };
 
     /// <summary>The shadow under every person, painted once (<see cref="PersonPainter.PaintShadow"/>).</summary>
     private PersonCache? _personShadow;

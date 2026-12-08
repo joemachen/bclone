@@ -1,0 +1,104 @@
+# Spec: W11's look — the overland caravan and the cart road, mocked
+
+> **Status: ✅ JOE'S CALLS IN — ALL FOUR AS RECOMMENDED (A423, 2026-12-06, *"All as recommended"*, typed in the art
+> session): C1 the covered wagon, its tilt rolled back at the hall; the oxen unhitched and grazing there; R2 the cart track;
+> paved as any path. NOTHING BUILT — the pictures wait on W11's systems spec and its answers to §4.** *(Read "✍️ MOCKED
+> (A422) — ⏸️ JOE'S PICKS BY EYE (§3)" until A423.)* Asked by the coordinator from
+> Joe's *"Window photos, then W11"* (typed in the coordinator's session, 2026-12-06): the overland neighbour's wagon and team,
+> from the map's edge to the hall, and the cart road beside dirt, gravel and cobble — pictures only, in brushes, no game code;
+> each sheet labels which parts the systems rules decide. His picks go into the systems spec's look section once W11 is
+> specced; the rules themselves (§4) are the systems lane's.
+>
+> Neighbours: `trade.md §4.7` (tier 2 — carts, the caravan and the cart path; call 8), `handcart.md` (the village's own cart),
+> `paving.md` (gravel and cobble), `painted-paths.md` (how a worn path is drawn), `bushes-and-animals.md` (the cattle).
+
+## 0. His words, and what this is
+
+The caravan is his (`trade.md §3`, call 8): *"carts will eventually automatically create pathways as they are used … one pass
+in a direction by a cart makes a path. so the trading cart drives in from off screen and makes a path as it goes."* And
+earlier: *"another wheeled caravan type-trader should show up from off-map, and connect a major cart path from off-map leading
+to the town hall."* `trade.md §4.7` turns that into rules — the caravan drives in from off the map on the boat's clock, to the
+town hall, and its pass lays a path from the edge to the hall, drawn at once and faster at the next spring re-pricing (D358).
+None of it is built. This spec is only the **look**: what the wagon, its team and its road could be, in the game's own brushes.
+
+## 1. How the mocks were made
+
+In the game itself, not drawn: a scratch copy of `art` (`D:\Projects\brushes\w11\game`, never committed) with one scratch
+file, `VillageMap.MockW11.cs`, and three small patches (`patch_game.py`, `patch_game2.py`), on a copy of his
+`w10-sheep-by-boat`, paused, the watercolour on, the panels hidden, 1600 × 1000 at the closest zoom (about 60 px a tile).
+
+- **The road** is laid in the real sim layer — `world.Paths.Tread` to a packed path's wear along a route, then
+  `Paths.Decay(0)` to classify it — so the game's own path brush draws it (R1). R2, the cart track, is a scratch change to
+  `PaintedPaths` (a cart tile's half-width 0.25, flagged in the field's blue byte) and to `valley_terrain.gdshader` (two
+  wheel ruts at 0.58 of the half-width, a grass crown down the middle). Paving is the real `Paths.Pave`: the last 10 tiles
+  cobbled, 24 more gravelled.
+- **The route** is hand-drawn round the woods: in from the east edge at (59, −8), west along the open meadow, down past the
+  mill to the hall's doorstep (10, −4) — 70 tiles. The sim's own route over the cost field (`TravelCost.RouteFrom`, 54 tiles
+  from the same edge) runs under the woods' canopy, which hides wagon and road alike; so does the west edge's. **That is a
+  finding for the rules (§4, S2), not a look.**
+- **The wagon and team** are painted by the game's own painters: two oxen are `BeastLook`s (the cattle's body, a dun hide,
+  horns), drawn walking by `DrawTheLook`; the carter is the person painter's merchant walking; the wagon is new paint
+  (spoked wheels, a plank bed, a pole, a linen tilt on hoops or the load). The handcarts are the village's own
+  (`handcart.md`), pushed by the neighbour's carters.
+- ⚠️ **Both fades run on game ticks** — the path field (`PathFadeAt`) and the road field (`RoadFadeAt`) — so a paused
+  game shows no new path or stone until it runs. The scratch copy snaps them. Not a bug: in play the clock runs.
+
+Sheets: `D:\Projects\brushes\w11\w11_caravan.jpg`, `w11_road.jpg`; every frame in `D:\Projects\brushes\w11\final\`.
+
+## 2. The mocks
+
+### 2.1 The caravan (`w11_caravan.jpg`)
+
+- **C1, the covered wagon** — a linen tilt on hoops with a red stripe, two oxen, the carter walking at their heads. Reads
+  as *travelling trader* at a glance; the load is hidden.
+- **C2, the open wagon** — the load shows: hay, casks, hides, sacks. Legible (what the neighbour brings is seen), but reads
+  as a farm cart as much as a trader.
+- **C3, the handcarts** — three of the neighbour's carters, each with a handcart, no beasts. Small beside a wagon; reads
+  as a peddlers' file rather than *a caravan*.
+- **At the hall** — the wagon standing: the tilt rolled back to the hoops so the load shows, the oxen out of the pole and
+  grazing beside it, the carter at the tail.
+- Winter (C1 on the snowed road) and pulled back (the whole road from the east edge toward the hall).
+
+### 2.2 The cart road (`w11_road.jpg`)
+
+- **R1, a villagers' path** — the cart's pass worn to an ordinary packed path: what call 8 and today's rules give. No new
+  rule; it looks like every other path in the village.
+- **R2, a cart track** — wider (half-width 0.25 against a path's), two wheel ruts, a grass crown down the middle. Reads as a
+  road somebody drives, not one somebody walks.
+- **Paved** — R2's last stretch cobbled and gravelled by the village with the paving that exists; the stone covers the
+  ruts, as it should. The village's own dirt, gravel and cobble beside its houses for scale; all three in winter.
+
+## 3. Joe's calls — ✅ all four as recommended (A423, *"All as recommended"*)
+
+⭐ **What follows from them:** the caravan is C1 — a covered wagon with two oxen and a carter on the road, its tilt rolled
+back at the hall so the load shows while it stands, the oxen out of the pole and grazing; the road is R2, a cart track
+wider than a path with two ruts and a grass crown, which the village may pave like any path. ⚠️ **R2 rests on S4**: the
+view cannot tell a cart's tile from a walker's, so W11's systems spec must give it a mark the view reads. Until then
+nothing is built; the art lane paints these once the systems half is in `main`.
+
+| # | Call | Options | ⭐ Recommended |
+|---|---|---|---|
+| K1 | The caravan's look | C1 covered · C2 open · C3 handcarts | **C1 on the road, its tilt rolled back at the hall** so the load shows while it trades — a traveller from far off, and what it brings seen where it matters |
+| K2 | Standing at the hall | the oxen left in the pole · unhitched and grazing beside it | **Unhitched and grazing** — it says *staying a while*; hitched again when it leaves |
+| K3 | The road's look | R1 a villagers' path · R2 a cart track | **R2** — his *"major cart path"*; it reads apart from the village's own paths. ⚠️ It needs the sim to say a tile was made by wheels (S4); R1 needs nothing |
+| K4 | Paving the cart road | as any path · never | **As any path** — the paving that exists covers it (the frames show it) |
+
+## 4. What the systems rules decide — the seams, not the art lane's
+
+- **S1 The edge.** The overland neighbour has no map edge today (neighbours carry a direction in words only). Which edge
+  it enters by, and whether that is the same every visit.
+- **S2 The route through woods.** The one cost field's route from either side edge runs under the woods' canopy; a wagon
+  and its road drawn there are hidden. Whether a cart road keeps to open ground (a cost for trees), cuts through, or the
+  caravan clears its trees.
+- **S3 How many, how often, where it stands and how long.** On the boat's clock (`trade.md §4.7`). One wagon or several;
+  the hall's doorstep, beside the post, or the market; how many days.
+- **S4 Whether a cart's tile is anything but a path.** Call 8 makes it a path. R2 needs a mark the view can read — a grade
+  of its own or a wheels flag on the tile — so the view can draw it wider; the view cannot tell on its own.
+- **S5 Whether it fades.** A path fades unwalked; the caravan renews its road each visit. Whether it fades between visits
+  as a path does, or keeps.
+- **S6 Walking on it.** Drawn at once, faster at the next spring re-pricing (D358) — unchanged by the look picked.
+- **S7 The neighbour's colour.** Neighbours have no colour; C1's red stripe is a placeholder for one if the rules give it.
+
+## 5. Not in this spec
+
+The wagon's icon, a card for the caravan, the sounds, the boat. The village's own ox cart (Phase 8, D789).

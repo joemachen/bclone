@@ -19,8 +19,8 @@ namespace Kith.Game;
 /// </para>
 /// <para>
 /// They are drawn as people by the people's own pass — figures the view makes for them, with the ids and the cloaks they will be
-/// given when they settle, so nobody changes face as they join. Standing at the camp they face us with a hand raised
-/// (<see cref="FigureHold.Talk"/>, the stand-in until the art lane paints <c>FigureHold.Wave</c>, §4.3b's seam) and the chevron
+/// given when they settle, so nobody changes face as they join. Standing at the camp they face us and wave
+/// (<see cref="FigureHold.Wave"/>, A425 — Joe's pick W1, <c>nomad-wave-art.md</c>; <see cref="WaitingBandHold"/>) and the chevron
 /// bobs over each head; a click on any of them greets the band (<see cref="BandClicked"/>, call N1).
 /// </para>
 /// <para>
@@ -190,7 +190,7 @@ public partial class VillageMap
     /// <summary>The probe's door: whether a click at <paramref name="screen"/> would greet the band.</summary>
     internal bool ClickWouldGreet(Vector2 screen) => BandMemberAt(screen);
 
-    /// <summary>The chevron over one of the band — bobbing while they stand waiting (A seam: the wave is the art lane's, §4.3b).</summary>
+    /// <summary>The chevron over one of the band — bobbing while they stand waiting, as they wave (A425).</summary>
     private void DrawTheBandsMark(SimWorld world, Vector2 overHead, float radius)
     {
         float bob = world.BandWaiting ? Mathf.Sin((float)_peopleClock * 4f) * radius * 0.5f : 0f;
