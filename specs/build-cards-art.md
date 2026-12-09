@@ -1,7 +1,7 @@
 # Spec: The build cards' paintings — one small painting per building (art lane)
 
 > **Now (A433, 2026-12-08): every card on the bar painted — 40 of 40 by the probe — the roads' two (R1) built on `art`, §5;
-> ⏸️ their merge waits for Joe's word.** *(The status below is A341's.)*
+> ⭐ merged into `main` at his *"Merge"* (A434, `92b359b2`), not pushed.** *(The status below is A341's.)*
 >
 > **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. 🔀 **Merged into `main` at his word (A343, *"Merge"*, `ac478f0a`) and pushed (A344).**
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences
@@ -102,7 +102,7 @@
 
 - **Built:** R1's two paintings, `gravel-road.png` and `cobbled-road.png` in `textures/ui/cards/` (264 × 336, RGB as the 37, their
   `.import` with mipmaps on). The probe's `build cards:` line reads 40 cards, 40 painted, none on the wash (38 and 2 before).
-  ⏸️ Merging into `main` waits for his word.
+  ⭐ Merged into `main` at his *"Merge"* (A434).
 
 - **What was missing:** W9 put the gravel road and the cobbled road on the bar under Works (D1025, D1097), after the 37 were
   painted (A341), so their cards show the fallback — the icon on plain paper — beside five painted Works cards. Found by the

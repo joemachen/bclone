@@ -1,7 +1,7 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
 > **Now (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
-> stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⏸️ The merge waits for his word.** *(The status below is A423's.)*
+> stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), not pushed.** *(The status below is A423's.)*
 >
 > **Status: ✅ JOE'S CALLS IN — ALL FOUR AS RECOMMENDED (A423, 2026-12-06, *"All as recommended"*, typed in the art
 > session): C1 the covered wagon, its tilt rolled back at the hall; the oxen unhitched and grazing there; R2 the cart track;
@@ -159,4 +159,4 @@ if he picks it, adds `PaintedPaths.cs` and `ValleyTexture.cs` (and the lane's ow
 - **The probe's `carter:` line** (`Main.CarterProbe.cs`) grows four checks: driving, hitched with the oxen ahead of the wagon and Tobin
   ahead of them; facing the way he drives and keeping his side up or down the map; at his stand, unhitched with the oxen ahead and
   Tobin at the tail; leaving, hitched again.
-- ⏸️ Merging into `main` waits for his word.
+- ⭐ Merged into `main` at his *"Merge"* (A434).
