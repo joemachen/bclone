@@ -9152,6 +9152,7 @@ public partial class VillageMap : Control
         {
             RefreshTheScenery(_world);
             DrawTheSceneryChunks(minX, maxX, minY, maxY, berries: true);
+            DrawTheDepartingBushes(); // ⭐ a bush whose wood is felled fades (A433)
         }
 
         if (!_showGame)

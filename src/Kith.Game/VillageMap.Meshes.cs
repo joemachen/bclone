@@ -241,6 +241,7 @@ public partial class VillageMap
         {
             _sceneryOf = map;
             ForgetTheTreeMotion();
+            ForgetTheDepartures();
             _chunksAcross = (map.Width + ChunkTiles - 1) / ChunkTiles;
             _chunksDown = (map.Height + ChunkTiles - 1) / ChunkTiles;
             _scenery = new SceneryChunk[_chunksAcross * _chunksDown];
@@ -279,6 +280,7 @@ public partial class VillageMap
 
                     Terrain was = _sceneryShadow[i];
                     _sceneryShadow[i] = tiles[i];
+                    NoteTheDeparture(map, i, was, tiles[i], berryRadius); // ⭐ what left fades (A433, `scenery-fade.md`)
                     dirty[ChunkOf(i % map.Width, i / map.Width)] = true;
 
                     // ⭐ The trees' motion (A197, `tree-motion.md §6`): the change handed on, before the chunk re-meshes, so a

@@ -1,5 +1,8 @@
 # Spec: The build cards' paintings — one small painting per building (art lane)
 
+> **Now (A433, 2026-12-08): every card on the bar painted — 40 of 40 by the probe — the roads' two (R1) built on `art`, §5;
+> ⏸️ their merge waits for Joe's word.** *(The status below is A341's.)*
+>
 > **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. 🔀 **Merged into `main` at his word (A343, *"Merge"*, `ac478f0a`) and pushed (A344).**
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences
 >   approved as drafted (*"the paintings and sentences are fine as drafted"*).
@@ -94,3 +97,29 @@
   - the held rule check against the cursor's tile (`CanBuildAt`'s refusal is already the sentence it shows).
 - **A probe line**, when the cards are wired: every bar building has its card or falls back; each file is 264 × 336 and
   imports. It comes with the wiring, as the icons' did (A102).
+
+## 5. The roads' cards — ✅ R1 BUILT ON `art` (A433, 2026-12-08, Joe: *"Yes, all four"*); MOCKED THREE WAYS AT A432
+
+- **Built:** R1's two paintings, `gravel-road.png` and `cobbled-road.png` in `textures/ui/cards/` (264 × 336, RGB as the 37, their
+  `.import` with mipmaps on). The probe's `build cards:` line reads 40 cards, 40 painted, none on the wash (38 and 2 before).
+  ⏸️ Merging into `main` waits for his word.
+
+- **What was missing:** W9 put the gravel road and the cobbled road on the bar under Works (D1025, D1097), after the 37 were
+  painted (A341), so their cards show the fallback — the icon on plain paper — beside five painted Works cards. Found by the
+  art lane's open list (A427's notes), asked for by Joe through the coordinator.
+- **Made as the 37 were:** the same Photoshop-by-script pipeline and the icons' woodcut over brushgen washes — a scratch copy of
+  `cards.jsx` with six new scenes (`D:\Projects\brushes\road-cards\roads.jsx`, `paint.ps1`; PSDs in `paint\psd\`). Shown in the
+  game on a copy of his Ashbourne (`ashbourne-larch-heath-28`, autosave of 2026-12-08), each way's two paintings dropped into a
+  scratch copy of `art` and the Works flyout captured (`render.gd`, `ways.sh`, `compose.py`).
+- **Sheet:** `D:\Projects\brushes\road-cards\road_cards.jpg` — the flyout today and with each way; the six paintings at full
+  size; each at the smallest real size (37 px) beside the stone bridge and the workshop.
+
+| Way | What it shows | For | Against |
+|---|---|---|---|
+| **R1 — the road away** ⭐ | the icon grown up: the road running from the card's foot to the hills in perspective, verges and a few trees; a heap of grit with a shovel (gravel), a stack of setts with a rammer (cobbled) | reads as *road* at 37 px, as the icon does; a scene with sky like the other 37 | the two differ by their surface and prop only — but that is what differs in the game |
+| R2 — the lane across | the road passing a cottage, seen low, the same props in front | most *village* | at 37 px the cottage leads, and it reads as a house card |
+| R3 — from above | the road as the map paints it: pale grit or grey setts, inked each side, across the grass | ties the card to the map's look | the only card of 39 with no sky and no elevation; at a glance the cobbles read as a brick wall |
+
+- **The call, his:** which way, R1 recommended. Nothing outside the lane's table: two PNGs in `textures/ui/cards/` with their
+  `.import` (mipmaps on, as the 37), named after the rows (`gravel-road.png`, `cobbled-road.png`). The card code already reads them;
+  the probe's `build cards:` line counts two fewer *on the wash*.

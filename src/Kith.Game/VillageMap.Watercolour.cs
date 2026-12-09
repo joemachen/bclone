@@ -356,6 +356,8 @@ public partial class VillageMap
         {
             DrawTheNodeChunks(minX, maxX, minY, maxY, over, toAlpha);
         }
+
+        DrawTheDepartingRocks(under, over != under ? over : null, toAlpha); // ⭐ a seam mined out fades (A433)
     }
 
     private void DrawTheNodeChunks(int minX, int maxX, int minY, int maxY, CanvasTexture atlasOf, float alpha)

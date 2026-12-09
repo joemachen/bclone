@@ -79,12 +79,33 @@ public partial class Main
                 }
             }
 
+            // ⭐ The art lane's picture (A433): driving, hitched — the oxen and Tobin ahead of the wagon, the way it faces.
+            if (_map.PoseTobin(world) is not VillageMap.TobinsPose driving || driving.Unhitched || Math.Abs(driving.Facing) != 1f
+                || (driving.NearOx.X - driving.Wagon.X) * driving.Facing <= 0f || (driving.Tobin.X - driving.NearOx.X) * driving.Facing <= 0f)
+            {
+                faults.Add($"driving, his turnout is posed {_map.PoseTobin(world)} (want hitched, the oxen ahead of the wagon and Tobin ahead of them)");
+            }
+
+            if (VillageMap.TobinFacesAfter(1f, new Vector2(-0.9f, 0.4f)) != -1f || VillageMap.TobinFacesAfter(-1f, new Vector2(0.05f, 1f)) != -1f
+                || VillageMap.TobinFacesAfter(-1f, new Vector2(0.6f, -0.8f)) != 1f)
+            {
+                faults.Add("he does not face the way he drives, left or right, keeping his side on a drive straight up or down");
+            }
+
             visit.Reached = route.Count;
             visit.Arrived = true;
             Refresh();
             if (_map.WhereTheCarterIs(world) is not (Vector2 there, _) || there.DistanceTo(new Vector2(stand.X, stand.Y)) > 0.01f)
             {
                 faults.Add($"at his stand he is drawn at {_map.WhereTheCarterIs(world)?.At}, not at {stand}");
+            }
+
+            // K2 at his stand: the oxen out of the pole and grazing ahead of the wagon, Tobin at its tail.
+            if (_map.PoseTobin(world) is not VillageMap.TobinsPose standing || !standing.Unhitched
+                || (standing.NearOx.X - standing.Wagon.X) * standing.Facing <= 0f || (standing.FarOx.X - standing.Wagon.X) * standing.Facing <= 0f
+                || (standing.Tobin.X - standing.Wagon.X) * standing.Facing >= 0f)
+            {
+                faults.Add($"at his stand his turnout is posed {_map.PoseTobin(world)} (want unhitched, the oxen ahead, Tobin at the tail)");
             }
 
             if (!_greetTheCarter.Visible || !_greetTheCarter.Text.EndsWith("greet him", StringComparison.Ordinal))
@@ -115,6 +136,14 @@ public partial class Main
                     faults.Add($"greeted, the chip says \"{_greetTheCarter.Text}\"");
                 }
             }
+
+            // Leaving: yoked again.
+            visit.Leaving = true;
+            Refresh();
+            if (_map.PoseTobin(world) is not VillageMap.TobinsPose leaving || leaving.Unhitched)
+            {
+                faults.Add($"leaving, his turnout is posed {_map.PoseTobin(world)} (want hitched)");
+            }
         }
         finally
         {
@@ -128,7 +157,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; at his stand, drawn there with the chip up, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 
