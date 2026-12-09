@@ -6516,11 +6516,14 @@ public partial class VillageMap : Control
         // his track fades in behind him rather than waiting for the season's turn, and the network is never rebuilt a tile a tick.
         int day = (int)(world.Tick / (ulong)Math.Max(1, world.Config.TicksPerDay));
         bool wheelsMoved = paths.WheeledTiles != _trailsWheeledAt && day != _trailsWheeledDay;
-        if (ReferenceEquals(paths, _trailsOf) && paths.Generation == _trailsCollectedAt && world.Zones.WallGeneration == _trailsWallsAt
-            && !wheelsMoved)
+        bool sameGround = ReferenceEquals(paths, _trailsOf) && paths.Generation == _trailsCollectedAt && world.Zones.WallGeneration == _trailsWallsAt;
+        if (sameGround && !wheelsMoved)
         {
             return;
         }
+
+        // ⭐ Only his wheels moved: the painted paths fade the new stretch in over a day, not the season's fade (D1109).
+        _pathFadeByWheels = sameGround;
 
         _trailsWheeledAt = paths.WheeledTiles;
         _trailsWheeledDay = day;

@@ -99,6 +99,7 @@ public partial class VillageMap
 
             _pathFieldWas = was;
             _pathFadeStart = now;
+            _pathFadeShort = _pathFadeByWheels;
             PathFades++;
         }
         else
@@ -143,6 +144,19 @@ public partial class VillageMap
     private byte[]? _pathFieldWas;
     private PathWear? _pathsWorld;
     private double _pathFadeStart = double.NegativeInfinity;
+
+    /// <summary>
+    /// Whether the last collection was the carter's wheels alone (W11, D1109), and whether the running fade began from one.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ Joe, of D1108's replay: <i>"now no tracks show"</i>. While he drives the trails are re-collected once a day, and each new
+    /// field restarted the look's 60-tick fade from what was on screen — a stretch got a fifteenth of the way in a day, and a
+    /// distance field shows nothing until most of the way, so his track trailed him by weeks. A fade his wheels began runs a day
+    /// (<see cref="PathFadeTicksFor"/>), so each day's stretch is in before the next is laid.
+    /// </remarks>
+    private bool _pathFadeByWheels;
+
+    private bool _pathFadeShort;
     private float _pathFadeHanded = 1f;
 
     /// <summary>How many fades have started, and how many of them began mid-fade (the "from" field baked) — for the probe.</summary>
@@ -156,9 +170,12 @@ public partial class VillageMap
     /// </summary>
     private float PathFadeAt(double now)
     {
-        float ticks = ValleyWatercolourLook.Current.PathFadeTicks;
+        float ticks = PathFadeTicksFor(ValleyWatercolourLook.Current.PathFadeTicks, _pathFadeShort, _world?.Config.TicksPerDay ?? 1);
         return ticks <= 0f ? 1f : (float)Math.Clamp((now - _pathFadeStart) / ticks, 0.0, 1.0);
     }
+
+    /// <summary>How long a fade runs, in ticks: the look's, or at most a day when the carter's wheels began it (D1109). Pure.</summary>
+    internal static float PathFadeTicksFor(float look, bool byWheels, int ticksPerDay) => byWheels ? Math.Min(look, ticksPerDay) : look;
 
     /// <summary>The fade to both layers — a uniform from the game clock, each draw while it runs (as the season is).</summary>
     private void HandThePathFadeOver()

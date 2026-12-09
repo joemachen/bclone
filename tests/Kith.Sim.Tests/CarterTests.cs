@@ -405,6 +405,22 @@ public sealed class CarterTests
         Assert.Equal(row.Head, world.CarterOwes(row.Animal));
     }
 
+    /// <summary>
+    /// ⭐ A mark moves no <see cref="PathWear.Generation"/> (D1109): that counter tells the view the wear was re-applied, and the
+    /// view re-collected the whole trail network on it — a tile a tick while he drove, each restarting the paths' 60-tick fade, so
+    /// Joe's replay showed no track at all. The view reads <see cref="PathWear.WheeledTiles"/> for the ruts instead.
+    /// </summary>
+    [Fact]
+    public void AMarkMovesTheWheeledCountAndNotTheWearsGeneration()
+    {
+        SimWorld world = SimFactory.CreatePhase0(VillageFixtures.Village, new InMemoryLogSink()).World;
+        GridPos tile = world.Paths.PositionOf(world.Map.Width + 3);
+        int generation = world.Paths.Generation;
+        world.Paths.Wheel(tile);
+        Assert.Equal(1, world.Paths.WheeledTiles);
+        Assert.Equal(generation, world.Paths.Generation);
+    }
+
     [Fact]
     public void TheRutsLiftWhenTheTileIsNoLongerPackedAndNotBefore()
     {

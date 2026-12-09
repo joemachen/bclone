@@ -534,6 +534,9 @@ public sealed class PathWear
     /// <summary>
     /// ⭐ His cart reaches a tile (§5.4): the ruts are marked. Only his cart marks a tile — the village's handcarts wear ordinary
     /// paths. The mark is lifted by <see cref="Decay"/> once the tile is no longer packed.
+    /// ⛔ <b>It moves no <see cref="Generation"/></b> (D1109): that counter is the view's word that the wear was re-applied, and the
+    /// trails re-collect the whole network on it — a mark a tile re-collected it a tile a tick and restarted the paths' 60-tick fade
+    /// each time, so Joe's replay showed no track at all. The view reads <see cref="WheeledTiles"/> instead.
     /// </summary>
     public void Wheel(GridPos tile)
     {
@@ -545,7 +548,6 @@ public sealed class PathWear
 
         _wheeled[index] = 1;
         WheeledTiles++;
-        Generation++;
     }
 
     // ---------------------------------------------------------------

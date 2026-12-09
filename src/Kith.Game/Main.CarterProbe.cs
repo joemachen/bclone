@@ -128,7 +128,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -217,6 +217,12 @@ public partial class Main
             || VillageMap.TrailGradeOf(0, 0, wheeled: false) != 0 || VillageMap.TrailGradeOf(0, 1, wheeled: false) != 1)
         {
             faults.Add("ground his wheels marked is not drawn as a packed path");
+        }
+
+        // ⭐ And it fades in over a day, not the season's 60 ticks, so it is in before the next day's stretch (D1109).
+        if (VillageMap.PathFadeTicksFor(60f, byWheels: true, 4) != 4f || VillageMap.PathFadeTicksFor(60f, byWheels: false, 4) != 60f)
+        {
+            faults.Add("a stretch of his track fades in over the season's fade, not a day");
         }
 
         double[] spread = VillageMap.SpreadTheTicks(new List<ulong> { 10, 12, 12, 12, 14 });
