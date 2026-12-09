@@ -1,7 +1,9 @@
 # Spec: The two gifts — the fountain and the Shining Rock — W12
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1113) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — ⏸️ SIX CALLS
-> JOE'S (§9), NOTHING BUILT.** Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzShiningRock.cs` (§4).
+> **Status: 📏📝 MEASURED AND SPECCED (D1113), THEN RE-SHAPED AT JOE'S WORD INTO THE SECOND TIER OF UNLOCKS (D1114) ON
+> `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — ⏸️ THE SAY-BACK AND THREE NUMBERS HIS (§9), NOTHING BUILT.**
+> *(Read "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
+> `tools/harness/ZzShiningRock.cs` (§4) and `tools/harness/ZzGifts.cs` (§4.2).
 >
 > Neighbours: `systems-complete.md` (W12's row; his call 7, D789), `town-hall.md §4–§5` (the one gift mechanism; the collections,
 > which grant nothing), `tools-and-the-smith.md §9.1` (the smithy gift, iron dug by hand), `iron-mine.md` (the mine's face),
@@ -17,8 +19,10 @@
   collections, with no effect on the economy; the fountain is in (W12); the bell tower stays parked."* W12 comes before W13
   *"so the collections list them"*.
 
-Nothing else has ever been said about either. **What earns the fountain, and whether it does anything but stand there and be come
-home to, has never been decided** — those are §9's first calls.
+- **2026-12-08, on D1113's six calls** (typed in this session): *"i like everything, but want to see if we can come up with more
+  innovative and novel triggers for the fountain and shining rock unlock. and the benefits of each gift. these should be when
+  multiple conditions are met, as a 2nd tier of unlocks (we'll add more of them later, but we'll start with these two)"* — then
+  *"Yes, the picks"* to F-A, R-A, the midsummer gathering and word on the roads (§9).
 
 ## 1. Goal
 
@@ -26,18 +30,24 @@ Two buildings the village is **given**, not bought, in the shape every gift alre
 the great library): something the village did is noticed, the game stops and says so, the materials are free, the player chooses
 the spot, the builders still raise it, and there is exactly one.
 
-- **The fountain** is the village's middle. Once it stands, **Home** (and the bar's *Centre* word) brings the view back to it rather
-  than to the middle of the homes.
-- **The Shining Rock** is a stone the miners strike while digging iron — a tribute, with a name on it (whoever struck it), that the
-  village sets up somewhere and keeps. It does nothing. It is listed.
+**And the first two of a second tier of unlocks** (his words, §0): gifts earned when **several things are true at once**, each
+shown as a checklist on Lore.
+
+- **The fountain** is the village's middle, given when the village has **found one** — the hall, the market and the tavern close
+  together, and a town of fifty with water at every door. It is a well, it holds a **midsummer gathering** once a year, and
+  **Home** brings the view back to it.
+- **The Shining Rock** is a stone a **master miner** strikes, once the village has dug its iron and raised its hall — a tribute to
+  Banished's makers with the finder's name on it. **Word of it travels**: the carter comes to see it, and bands come more often.
 
 ## 2. Pillars, and what would break them
 
 - **§1.1 legible** — each gift says what earned it, in the moment and on its Lore node, with how far the village has got.
 - **§1.4 people** — the Shining Rock is found by **a person**: the miner whose dig turned it up is named in the moment, on its card
   and in the record W13's collections will read. A monument with nobody's name on it is a spreadsheet's trophy.
-- **§2.7 / `town-hall.md §5`** — ⛔ **the collections grant nothing**, and the Rock is the purest case: no seat, no store, no water,
-  no contentment, no unlock. Nothing in the sim reads it but its own card and the record.
+- **§2.7 / `town-hall.md §5`** — ⛔ **the collections grant nothing**: what each gift does, it does as a standing building, never
+  as a listed entry. *(Read "and the Rock is the purest case: no seat, no store, no water, no contentment, no unlock" until D1114.)*
+- **§2.1 knowledge in a person** — the Rock waits for a master miner: twenty years at the face, the skill pillar's own measure.
+- **Contentment never touches work** (`morale.md §3.3`) — midsummer is a comfort earned by a walk, never a speed.
 - **§1.2 meditative** — a gift waits for ever; placing it is never urgent (the library's rule).
 - **Determinism** — both gifts are latches set where a counter crosses (the workshop's shape, D678); the latch is hashed, the
   counter beside it is a statistic unless the gate reads it.
@@ -98,112 +108,215 @@ lying on the ground is missed). Over his villages:
 no save of his has reached 100. His town halls stand from about year 40 to 70.
 
 **Where the two would land on the milestone map** (`DESIGN.md §4`): the town hall at 30–60, the fountain at 50 people around
-40–65, the Shining Rock at 500 iron around 45–65, the great library about 89.
+40–65, the Shining Rock at 500 iron around 45–65, the great library about 89. *(D1113's one-condition design; his tier-2 picks land later — §4.2.)*
 
-## 5. The design — recommended, for his calls (§9)
+### 4.2 The tier-2 conditions — `tools/harness/ZzGifts.cs` (D1114)
 
-### 5.1 The fountain
+The same 395 saves, read (`ZZG`); the newest save of each folder with a mine stepped ten years on (`ZZP`); and the walk from each
+lived-in home to the town hall in every save with a hall (a one-off reading, not kept).
 
-- **Earned by the village's size** (call 1): the first time the village has held `fountain_unlock_population` people at once
-  (`MostEverAlive`, the bridge's and the cottage's reading). *"The village has grown into a town — {n} people — and it wants a
-  middle. They have gathered stone for a fountain; put it wherever you like, and it will cost you nothing."* A stop, the gifts'
-  moment.
-- **Given in the gifts' shape** — the materials free, the work owed, the spot the player's, one ever (a singleton, refused with the
-  town hall's sentence's kin). Demolished, it is not given again; moved, it is the same fountain.
-- **It is a well** (call 2): a `DrawsWater` row, so households within reach fetch water there and a dry year's fields within its
-  ring are watered, exactly as at a well; it wears and is mended as a well is. *It does what a fountain is for.*
-- **Home recentres on it** (call 6): once it stands, **Home** and *Centre* centre the view on the fountain at the zoom the player
-  has; before it stands, Home frames the homes as today. A moved fountain moves home with it.
-- 2 × 2, stone and a little wood; its card says when it was raised.
+**The town square** — the walk between the town hall, the nearest market and the nearest tavern:
 
-### 5.2 The Shining Rock
+| Village | hall–market | hall–tavern | market–tavern | widest |
+|---|---|---|---|---|
+| Ashbourne (y69–71) | 8 | 7 | 10 | **10** |
+| Hollowmere (y89–95) | 19 | 30 | 19 | **30** |
+| Hollowmere (y62–85), Ravenscar, Oakhaven… | hall or tavern missing | | | — |
 
-- **Found by mining ore** (call 3): the first dig that takes the village's **iron ever dug — by hand and at the mine** — to
-  `shining_rock_iron`. A new tally, `IronEverMined`, counts both (the hand count `IronEverDug` stays the smithy's); the latch
-  `ShiningRockFound` is set where it crosses, and is what is hashed.
-- **Struck by somebody**: the hand whose dig crossed it. *"Corin Wright, digging at the iron mine, struck a stone that is not iron —
-  it shines like nothing in the valley. The village has dug {n} iron since it came here. They will set it up wherever you like,
-  and it will cost you nothing."* Stops the game. The finder's id, the tick, and the count are kept (§5.3).
-- **Placed by the player** (call 4), in the gifts' shape: free, a little work (raising a stone), one ever. 1 × 1.
-- **Does nothing** — no row flag beyond `Monument`: no seat, store, shelf, water, warmth or contentment; nothing reads it but its
-  card (*"The Shining Rock. Struck by Corin Wright at the iron mine, spring of year 64."*) and the record.
-- **On Lore** (call 5): fogged until found — a node with no name, *"Something in the iron."*, then named once struck.
+Only Ashbourne has all three close together; Hollowmere's tavern stands 30 tiles from its hall. Market and tavern alone sit 5–19
+tiles apart in his villages. **12 tiles** (the tavern's own reach) passes Ashbourne and asks Hollowmere for a tavern nearer its hall.
 
-### 5.3 The record (for W13's collections)
+**Water for every home** — homes with a well in reach, out of all lived-in homes: small villages are usually all served
+(7/7, 9/9, 12/12 around years 27–36) — ⚠️ **so a box for it alone would tick in the first years and mean nothing**; big ones
+almost never are: Ashbourne **29–30 of 34–35**, Hollowmere 26 of 29, 21 of 24, 17 of 20. A town of fifty all within a well's
+reach is a real piece of planning: Ashbourne needs a well or two for its outlying five.
 
-Hashed and saved: `FountainLearnedTick`, `ShiningRockFoundTick`, `ShiningRockFinderId`, `ShiningRockFoundAtIron`; each gift's
-raised tick is on its building. W13 lists them; W12 shows them on the two cards and in the village log.
+**A master miner** — ⛔ **none in any of his saves, up to year 104.** The best is Ravenscar's at 88% of mastery (years 43–53,
+then the miner died and the best fell to 52%); Ashbourne's two at 69% (year 69). Stepped ten years on:
+- **A miner who works gains 5–6% of mastery a year** (Hollowmere 5 → 58% in nine years; Millbrook 5 → 54%; Oakhaven 5 → 53%) —
+  about **18 years from the first dig**, the "twenty years on the task" mastery was built to mean (D174).
+- **A miner at an idle mine gains nothing**: Ashbourne's two stood at 69% for eight years (the stores held the iron row; the mine
+  idled), then moved again when iron was drawn down; Millbrook's stood at 18% for ten years with nobody at the face.
+- So a master miner comes **around years 85–110** in his villages as he plays them, and only where the mine keeps working — later
+  than the great library (about 89). Raising the iron row in Stores keeps the face worked and the miner learning.
 
-### 5.4 What it must not do
+**How far homes are from the town hall** (the fountain will stand near it):
 
-- Neither gift is `Civic` (the town hall's flag) — the hall's gift would cover them and `Raising` would file them as the hall.
-- The Rock moves no number the economy reads. The fountain moves only what any well would.
-- No golden moves until a posed village earns a gift; the new tally is a statistic, unhashed, as `LogsEverFelled` beside the
-  workshop's latch (D678).
+| Village | homes | within 12 | within 16 | within 20 | within 25 | farthest |
+|---|---|---|---|---|---|---|
+| Ashbourne y71 | 34 | 8 | 15 | 19 | 25 | 60 |
+| Hollowmere y69 | 16 | 1 | 5 | 12 | 15 | 30 |
+| Hollowmere y85 | 20 | 3 | 5 | 9 | 12 | 32 |
+| Hollowmere y94 | 29 | 3 | 4 | 7 | 13 | 41 |
 
-## 6. Tests (TDD, each red-checked, D326) — as recommended; rewritten if a call changes
+⚠️ **A tile is about a tick and a day four ticks** (HANDOFF's digest): a home 20 tiles out walks ~5 days there and ~5 back. *The
+gathering's cost is the walk, and the walk is the distance* — the reach (§5.3) is what bounds it.
 
-1. A posed village that reaches `fountain_unlock_population` alive at once learns the fountain, is owed it, and stops (one moment);
-   one short of it does not.
-2. The fountain owed: marked, its materials are free and the work is owed; a second is refused; the owed flag is spent by the first.
-3. A raised fountain is a well: a household within reach fetches water there; a dry year waters the fields within its ring.
-4. Every iron dug — a seam cleared by hand and a mine's dig — adds to `IronEverMined`; the hand count `IronEverDug` moves only for
-   the hand (the smithy's gift unchanged).
-5. The dig that takes `IronEverMined` to `shining_rock_iron` sets `ShiningRockFound`, names its digger in the moment and the
-   record, and owes the Rock; the dig before it does not.
-6. The Rock raised: nothing reads it — a posed village with the Rock and one without, stepped a year, hash alike but for the Rock
-   itself (the anti-effect guard).
-7. Neither gift is `Civic`; the town hall's gift covers neither; a hall owed and a fountain owed are two gifts.
-8. Saves: every new field round-trips (`SaveLoadTests.EveryFieldIsSavedOrNamed` with them, D1059); an old save past 50 people
-   learns the fountain on load; an old save's `IronEverMined` is seeded from what it can show (§5.5).
-9. Lore: the fountain's node reads the most ever alive against the knob; the Rock's node is fogged until found, then named.
-10. The determinism test, and the goldens: none moves (no golden village reaches 50 people or 500 iron) — proven by the grep.
+## 5. The design — his picks (D1114): F-A, R-A, the midsummer gathering, word on the roads
+
+### 5.0 The second tier — a gift earned by several things at once
+
+- **A tier-2 gift has a checklist** — two or three boxes, each a sentence the player can read with a count where there is one.
+  ⭐ **A box ticks the first time it holds and never unticks** — nothing slips back, so nothing must be kept up (§1.2, §0.1's no
+  anxiety). The gift comes the tick the last box ticks. A box that would tick trivially in a small village is written as one
+  box with its size in it (*"a town of 50, every home with water"*), never two (§4.2).
+- **Lore gets a band of its own, *Gifts*,** where each tier-2 card lists its boxes, ticked or with how far (*"50 people — 43
+  now"*, *"5 homes have no well in reach"*). Later tier-2 gifts are more cards there: `TechNodeRow` gains `All`, a list of
+  conditions (a tier-1 node keeps its one `Condition`); the condition kinds stay an enum.
+- **State:** a bit a box on the world (`GiftTicks`, one int a gift), set where the box is noticed, hashed sparsely and saved; the
+  gift's latch (`FountainLearned`, `ShiningRockFound`) beside it.
+- **When a box is asked:** once a season, in `CivicSystem` (the town hall gift's watcher) — the square is three `TravelCost`
+  reads, the water box one `NearestWell` a home — except the Rock's last box, which is a moment, asked at the dig. Nothing is
+  rebuilt per tick (CLAUDE.md's rule).
+
+### 5.1 The fountain — "the village finds its middle" (F-A)
+
+**Two boxes:**
+1. **The town square** — the town hall, a market and a tavern each within **12 tiles' walk** of the other two (the one cost
+   field; the nearest of each kind; `fountain_square_tiles`). The card says the widest of the three walks now.
+2. **A town, and water for every home** — at one season's turn, **50 people alive** (`fountain_town_people`) **and every lived-in
+   home with a well in reach** (`NearestWell`, the water errand's own answer). The card names how many homes are short.
+
+The moment: *"The hall, the market and the tavern stand within a short walk of each other, and fifty people live here with water
+at every door. The village has found its middle. They have cut stone for a fountain — put it at the heart of the square, or
+wherever you like, and it will cost you nothing."*
+
+**What it does:**
+- **It is a well** — a `DrawsWater` row: households in reach fetch there; a dry year's ring is watered; it wears and is mended.
+- ⭐ **The midsummer gathering** (§5.3).
+- **Home and *Centre* centre the view on it** once it stands; before, they frame the homes as today.
+
+2 × 2; stone and a little wood; the gifts' shape — free materials, the work owed, the player's spot, one ever; demolished, not
+given again; moved freely.
+
+### 5.2 The Shining Rock — "the master's eye" (R-A)
+
+**Three boxes:**
+1. **500 iron out of the ground** — by hand and at the mine (`IronEverMined`, a new tally; `IronEverDug` stays the smithy's).
+2. **The town hall stands.**
+3. **A master miner's dig** — once the first two are ticked, **the first dig by a master miner** (a living miner whose mining is
+   mastered) strikes the Rock. *"Only a miner who knows the iron can see the stone that isn't."* Until then the card says where
+   the village's best miner stands and, when the mine is idle, why: *"Hal Wright is 69% of the way to master — the mine stands
+   idle while the stores hold the iron row."*
+
+The moment names the master: *"Hal Wright, master miner, has struck a stone in the iron mine that is not iron. It shines like
+nothing in the valley. The village will raise it wherever you like, and it will cost you nothing."*
+
+**What it does — word on the roads:**
+- **Tobin hears of it** — a new call, `CarterCall.ShiningRock`, heard the season the Rock is raised; he comes as to any call
+  (never twice in eight years; a call heard sooner waits), and his greeting names it.
+- **Bands come more often while it stands** — the nomads' gap floor falls from the hall's 4 years
+  (`nomads_hall_years_between_floor`) to **3** (`nomads_rock_years_between_floor`), said on a band's arrival (*"word of the
+  Shining Rock brought them up the valley"*) and on the Rock's card.
+- **The finder's name is cut into it** — on its card, in the log at the strike and the raising, and in the record W13's
+  collections read.
+- ⛔ Nothing else: no seat, store, water, warmth, work or yield.
+
+1 × 1; a little stone and work; one ever, the gifts' shape.
+
+### 5.3 The midsummer gathering
+
+- **When:** the **midsummer days**, the middle ten of summer (days 11–20; `midsummer_first_day`, `midsummer_days`), every year a
+  fountain stands.
+- **Who:** every adult (contentment is an adult's, D802) whose home is within **`midsummer_reach_tiles`** of the fountain
+  (⏸️ his call, §9: **20** recommended), not ill, not yet been this midsummer, at the end of a stint of work — the tavern's offer,
+  made where they would turn for home. Children walk with a parent who goes (drawn, no comfort).
+- **What:** they walk to the fountain and stand about it **a day** (`midsummer_stay_ticks` 4), then go home as from work. A new
+  state, `AtTheGathering`; the crowd round the basin is the village, gathered.
+- **What it costs:** the walk there and back and a day there, once a year — for a home 20 tiles out, about **eleven days** of a
+  person's 120-day year; for a home by the square, a day and a half. Said on the fountain's card.
+- **What it gives:** a comfort, `MidsummerAtTheFountain`, for **a year** (the four season reads after it; `at` 1, `eases` 1), on
+  the person's card: *"easier for midsummer at the fountain"*. The tavern's rule: it takes off only a cause held, never banks,
+  never makes anyone more than content.
+- **A home beyond reach** does not go, and the card says so (*"lives too far from the fountain for midsummer"*) — living near the
+  square is the answer.
+
+### 5.4 The record (for W13's collections)
+
+Saved and hashed: each gift's ticks and its latch's tick; the Rock's finder, tick, iron count and tile; each gift's raised tick
+on its building. W12 shows them on the cards and in the village log; W13 lists them.
+
+### 5.5 Old saves
+
+Every box is checked when a save opens, against what it holds. `IronEverMined` is seeded from what the save can show (the larger
+of the hand count and the stores plus four for every iron tool forged, §4). A save whose fountain boxes hold gets the fountain at
+once; the Rock still waits for a master's dig.
+
+### 5.6 What it must not do
+
+- Neither gift is `Civic` (the town hall's flag).
+- **The collections still grant nothing** (`town-hall.md §5`): the benefits are the buildings', not the list's.
+- Contentment never touches work (`morale.md §3.3`): midsummer is a comfort and a walk, nothing more.
+- No golden moves until a posed village earns a gift; the tally is a statistic, the ticks and latches are state.
+
+## 6. Tests (TDD, each red-checked, D326)
+
+1. **Tier 2:** a box ticks the first time it holds and stays ticked when it stops; the gift comes the tick the last box ticks and
+   not before; a gift's boxes are saved and hashed.
+2. **The square:** hall, market and tavern within 12 tiles tick it; a tavern at 13 does not.
+3. **A town with water:** 50 alive with one home out of a well's reach does not tick; the well raised, it does; 49 alive does not.
+4. **The fountain gift:** owed at the last box, free materials, work owed, one ever, the moment raised once; a raised fountain is a
+   well (a home in reach fetches there; a dry year's ring watered).
+5. **Home's target:** the sim's answer to *where is the middle* is the fountain once it stands (a reader the view calls).
+6. **Midsummer:** in the days, an adult in reach at a stint's end goes, stands a day, goes home, holds the comfort four reads;
+   one beyond reach does not go and the card says why; outside the days nobody goes; a child goes only with a parent.
+7. **The iron tally:** a seam cleared by hand and a mine's dig both add to `IronEverMined`; `IronEverDug` moves only by hand.
+8. **The Rock:** with 500 iron and the hall, a journeyman's dig strikes nothing and a master's dig strikes it, named; without the
+   hall, a master's dig strikes nothing; the card's sentence when the mine is idle.
+9. **Word on the roads:** the Rock raised hears `CarterCall.ShiningRock`; the nomads' floor is 3 while it stands, 4 after it is
+   demolished.
+10. **Saves and old saves** (`SaveLoadTests` with them, D1059): every field round-trips; an old save is checked on load; its tally
+    seeded.
+11. **Lore:** the *Gifts* band lists both, each box ticked or with how far.
+12. **The determinism test; no golden moves** (no golden village earns a gift) — the grep before and after.
 
 ## 7. Build order (one step a commit) — after his yes
 
-1. The rows and the knobs (`BuildingKind.Fountain` 42, `ShiningRock` 43, appended — the modded tests' ids grepped first, D836),
-   `Monument` on the row, the two knobs in `data/sim.config.json`; nothing learns them yet.
-2. The fountain: the latch at the most ever alive, the gift, the moment, the well it is; tests 1–3, 7.
-3. The Rock: `IronEverMined`, the latch at the dig, the finder, the gift, the monument; tests 4–6.
-4. Saves and old saves; tests 8. Lore's two nodes; test 9.
-5. The view: the two build buttons with their ★, the cards' sentences, Home and *Centre* to the fountain, stand-in drawings (§8);
+1. Tier 2 itself: `TechNodeRow.All`, `GiftTicks`, the season's ask in `CivicSystem`, saves and hash; tests 1, 10 (part).
+2. The rows and knobs: `BuildingKind.Fountain` 42 and `ShiningRock` 43 appended (the modded tests' ids grepped first, D836),
+   `Monument` on the row, the knobs in `data/sim.config.json`.
+3. The fountain: its two boxes, the gift, the moment, the well, Home's target; tests 2–5.
+4. Midsummer: the state, the errand, the comfort, the card's sentences; test 6.
+5. The Rock: `IronEverMined`, its boxes, the strike, the gift, the record; tests 7–8.
+6. Word on the roads: the carter's call, the nomads' floor; test 9. Old saves; test 10. Lore's band; test 11.
+7. The view: the build buttons with their ★, the cards, Home and *Centre*, the *Gifts* band, the gathering drawn, stand-ins (§8);
    a probe line (`gifts:`).
-6. The labelled save for Joe (§9), the docs, the four checks.
+8. Joe's labelled save (Ashbourne, stepped to the fountain), the docs, the four checks.
 
 ## 8. ⭐ What the art lane will draw (D774)
 
-Stand-ins ship with the slice, drawn as the map already draws their kin (D1108's trap): the fountain as a well's stone ring at
-2 × 2 with water in it, the Rock as a seam's grey stone with a pale highlight. The art lane's list:
+Stand-ins ship with the slice, drawn as the map already draws their kin (D1108): the fountain as a well's stone ring at 2 × 2
+with water in it, the Rock as a seam's grey stone with a pale highlight, the gathering as villagers standing (the talk pose).
 
 | Piece | Where it shows | Note |
 |---|---|---|
-| **The fountain on the map** | 2 × 2, the village's middle | stone basin and water, a building of the well's family; the dry-year and worn states a well has |
+| **The fountain on the map** | 2 × 2, the village's middle | a stone basin and water, of the well's family; the dry-year and worn states a well has |
 | **The Shining Rock on the map** | 1 × 1 | a standing stone that catches the light; it must read as *not iron* beside a seam |
+| **The midsummer gathering** | villagers about the basin | a new pose or two for `AtTheGathering`; garlands or ribbons on the fountain in the midsummer days |
 | **Two card pictures** | `ui/cards/fountain.png`, `ui/cards/shining-rock.png` | the build card's portrait |
 | **Two build icons and their owed marks** | `ui/icons/buildings/fountain(-owed).png`, `shining-rock(-owed).png` | the Civic row's ★ |
-| **Two moment pictures** | `ui/icons/moments/fountain.png`, `shining-rock.png` | the stop when each is given |
-| **The Rock's fogged Lore card** | the tech map | only if call 5 keeps it hidden |
+| **Three moment pictures** | `ui/icons/moments/fountain.png`, `shining-rock.png`, `midsummer.png` | the stops |
+| **The *Gifts* band on Lore** | the tech map | a card frame for a checklist |
 
-No villager state is new (the fountain's drawers are the well's).
+## 9. ✅ Joe's picks (D1114) — ⏸️ the say-back and three numbers his
 
-## 9. ⏸️ Joe's calls — six, each with a recommendation
+**His picks, typed in this session:** *"i like everything, but want to see if we can come up with more innovative and novel
+triggers for the fountain and shining rock unlock. and the benefits of each gift. these should be when multiple conditions are
+met, as a 2nd tier of unlocks (we'll add more of them later, but we'll start with these two)"* — then, to F-A, R-A, the midsummer
+gathering and word on the roads: *"Yes, the picks"*. D1113's calls 2, 4 and 6 (a well; placed by the player; old saves checked)
+stand under his *"i like everything"*; calls 1 and 3 are replaced by F-A and R-A, call 5 by the *Gifts* band.
 
-1. **What earns the fountain?** ⭐ **When the village first has 50 people alive at once** — *"the village has grown into a town and
-   wants a middle"*. In his saves that is around years 40–65, beside the town hall. *Others: when the town hall is raised (two gifts
-   arriving close together); or 40 people (around years 34–43).*
-2. **Does the fountain give water?** ⭐ **Yes — it works as a well**: families near it fetch water there, and in a dry year it waters
-   the fields around it as a well does. *Or: an ornament only, and Home is all it does.*
-3. **How much ore finds the Shining Rock?** ⭐ **500 iron, counting what the mine digs as well as what is dug by hand** — around
-   years 45–65 in his villages; raising the iron row in Stores brings it sooner. *Others: 400 (around years 30–40, close behind the
-   first mine); 700 (past year 90 in most of his villages). Hand-dug iron alone would never reach it — digging by hand stops once a
-   mine is sunk.*
-4. **Where does the Rock go?** ⭐ **The player places it, like every gift** — free, a little work to raise it, anywhere. *Or: it
-   stands by itself beside the mine or seam where it was struck, with no choice.*
-5. **Does Lore show the Rock before it is found?** ⭐ **Hidden until found** — a fogged card, *"Something in the iron."*, named once
-   struck: a tribute should be a surprise. *Or: shown like every other node, with its count.*
-6. **Old saves.** ⭐ **Both are checked when a save opens**: a village already past 50 people is given the fountain at once; the
-   iron count is taken from what the save can show (iron held, and four for every iron tool forged), and the Rock is struck at the
-   next iron dug. *Or: old saves start the count at zero.*
+**⏸️ Three numbers the measurement (§4.2) makes his:**
+1. **The master miner.** None of his villages has one by year 104; a working miner takes ~18 years, and an idle mine stops him. ⭐
+   **Keep the master** — the Rock lands around years 85–110, a late gift like the great library, and the card says what stalls
+   it. *Or: a journeyman (halfway) — around years 45–75.*
+2. **Midsummer's reach.** ⭐ **20 tiles** — 19 of Ashbourne's 34 homes, the farthest about eleven days' time a year. *Or: 12 (8
+   homes, the tavern's reach); 25 (25 homes, about two weeks for the farthest).*
+3. **Water for every home.** ⭐ **Every home**, named on the card — Ashbourne needs a well or two for its outlying five. *Or: nine
+   homes in ten.*
 
-**Not calls (the gifts' shape, unless he says otherwise):** materials free and the work owed, one of each ever, demolished not
-given again, moved freely; Home frames the homes until the fountain stands; the Rock does nothing and moves no number.
+## 10. D1113's design, kept for its reasoning
+
+D1113 recommended one condition each — the fountain at 50 people, the Rock at 500 iron — and the Rock with no effect, as D789's
+call 7 had it. His picks (D1114) made both tier-2 gifts with benefits; **D789 call 7's *"no effect on the economy"* is reversed for
+the Rock at his word** — its effects are on the roads (the carter, the bands), not on any yield.
