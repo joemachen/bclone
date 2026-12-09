@@ -509,7 +509,7 @@
     ✅ **His *"Yes, merge it"* — MERGED INTO `main` (A194, `07e4205`), pushed at his *"Push main"* (A195). ▶️ W14 takes `main` and imports once. The
     map's painted stall is the art lane's next half, after W14 is in `main`.**
     ✅ **The map's painted stall BUILT on `art` (A429, 2026-12-08) — his S1, the striped lean-to, at his *"approved"* — and ⭐ MERGED INTO
-    `main` at his *"merge"* (A430, `5bb98107`). Not pushed.** ✍️ **Mocked (A428,
+    `main` at his *"merge"* (A430, `5bb98107`); ⬆️ pushed at his *"Push main"* (A431). Done.** ✍️ **Mocked (A428,
     `specs/market-stall-art.md`) on a copy of his Ashbourne; sheets `D:\Projects\brushes\stall\stall_close.jpg`, `stall_close_empty.jpg`,
     `stall_play.jpg`. His two calls answered (A429): M1 S1; M2 yes to `VillageMap.cs`, `VillageMap.Roofs.cs`, `VillageMap.YardsProbe.cs` and
     a new `VillageMap.StallProbe.cs`.**
