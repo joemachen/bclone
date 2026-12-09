@@ -4511,7 +4511,7 @@ public partial class VillageMap : Control
             colour = Weathered(colour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): its stock read from its own store, in levels.
-            RoofLook? storeLook = RoofOf(building.Kind);
+            RoofLook? storeLook = StoreLookOf(building.Kind, world.BuildingKindOf(building));
             YardState storeYard = PaintsBuildings && storeLook is RoofLook sl ? YardStateOf(building, sl.Yard) : default;
             // ⭐ A stockpile's goods are piles on its yard (A159, `stock-piles.md §6`), laid again only when a size moves.
             bool piled = PaintsBuildings && building.Kind == StoreKind.Pile;

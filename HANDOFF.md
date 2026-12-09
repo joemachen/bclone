@@ -107,6 +107,7 @@
 - A mesh handed to `CanvasItemAddMesh` must outlive the draw (A261).
 - A new probe line in the art lane rides on an existing line's return; a missing line is a crash, never a pass (A159).
 - The band is *waiting* the tick its leader is in; the rest file in for a few ticks more — film or check after (A424).
+- A probe line's name may be the other lane's already: grep the probe's output for it before naming yours (A429).
 - The main checkout may hold an open slice at an art merge: never switch it — with `main` an ancestor of `art`, `git commit-tree art^{tree} -p main -p art`, then `git update-ref refs/heads/main <new> <old>` (A420).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
@@ -507,6 +508,11 @@
     word, and W14 takes `main`.**
     ✅ **His *"Yes, merge it"* — MERGED INTO `main` (A194, `07e4205`), pushed at his *"Push main"* (A195). ▶️ W14 takes `main` and imports once. The
     map's painted stall is the art lane's next half, after W14 is in `main`.**
+    ✅ **The map's painted stall BUILT on `art` (A429, 2026-12-08) — his S1, the striped lean-to, at his *"approved"*. ⏸️ His eye in play
+    (a stall in any village, the watercolour on), then a merge at his word. Not merged, not pushed.** ✍️ **Mocked (A428,
+    `specs/market-stall-art.md`) on a copy of his Ashbourne; sheets `D:\Projects\brushes\stall\stall_close.jpg`, `stall_close_empty.jpg`,
+    `stall_play.jpg`. His two calls answered (A429): M1 S1; M2 yes to `VillageMap.cs`, `VillageMap.Roofs.cs`, `VillageMap.YardsProbe.cs` and
+    a new `VillageMap.StallProbe.cs`.**
   - 🎨 **ART LANE — W14'S MARKET STALL** (asked 2026-11-22 by the W14 systems session; ✅ **Joe's calls 4 and 5 answered as recommended**
     (D852): **2×1, and it is built** — ready to paint; the systems slice draws a stand-in until the painting is in): the stall, 2×1
     recommended, in the market's family but plainly smaller (an awning and a counter, not a hall), and its build-bar icon beside
