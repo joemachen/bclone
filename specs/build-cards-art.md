@@ -1,7 +1,7 @@
 # Spec: The build cards' paintings — one small painting per building (art lane)
 
 > **Now (A433, 2026-12-08): every card on the bar painted — 40 of 40 by the probe — the roads' two (R1) built on `art`, §5;
-> ⭐ merged into `main` at his *"Merge"* (A434, `92b359b2`), not pushed.** *(The status below is A341's.)*
+> ⭐ merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A341's.)*
 >
 > **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. 🔀 **Merged into `main` at his word (A343, *"Merge"*, `ac478f0a`) and pushed (A344).**
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences

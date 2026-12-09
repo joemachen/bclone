@@ -1,7 +1,7 @@
 # Spec: stones mined out and berry bushes cleared — fading, not vanishing (art lane)
 
 > **Status: ✅ F1 BUILT ON `art` (A433, 2026-12-08, Joe: *"Yes, all four"* — F1 and his OK for the files in §3); mocked three ways at
-> A432. ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), not pushed.** Art lane, branch `art`. The
+> A432. ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** Art lane, branch `art`. The
 > piece `field-fade.md §5` left: *"A deposit mined out, and berries going when a wood is cleared … the stones and bushes pop.
 > Fading them needs a second, departing mesh per chunk."* Asked by Joe through the coordinator, second of three (the road cards,
 > this, Tobin's wagon). View only: no sim, data or test file changes; nothing saved or hashed; no golden moves.
