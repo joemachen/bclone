@@ -1,6 +1,7 @@
 # Spec: stones mined out and berry bushes cleared — fading, not vanishing (art lane)
 
-> **Status: ✍️ MOCKED THREE WAYS (A432, 2026-12-08) — ⏸️ JOE'S PICK BY EYE (§3). NOTHING BUILT.** Art lane, branch `art`. The
+> **Status: ✅ F1 BUILT ON `art` (A433, 2026-12-08, Joe: *"Yes, all four"* — F1 and his OK for the files in §3); mocked three ways at
+> A432. ⏸️ Merging into `main` waits for his word.** Art lane, branch `art`. The
 > piece `field-fade.md §5` left: *"A deposit mined out, and berries going when a wood is cleared … the stones and bushes pop.
 > Fading them needs a second, departing mesh per chunk."* Asked by Joe through the coordinator, second of three (the road cards,
 > this, Tobin's wagon). View only: no sim, data or test file changes; nothing saved or hashed; no golden moves.
@@ -44,7 +45,7 @@ Sheets and clips in `D:\Projects\brushes\fades\`: `fades_sheet.jpg` (stills a fi
   not: a seam tile is mined out in one tick, so rocks leaving one by one would be the view inventing a pace — and at a quarry's
   real speed the tiles overlap and it reads as flicker.
 
-## 3. His call
+## 3. His call — ✅ answered (A433): F1, and the files below
 
 - **Which way — F1 ⭐, F2 or F3.**
 - **His OK for the view files outside the lane's table, by name** (all view only):
@@ -62,3 +63,19 @@ Sheets and clips in `D:\Projects\brushes\fades\`: `fades_sheet.jpg` (stills a fi
   §5` left trees off for the same reason).
 - **A face being worked** draws one rock fewer (A60) the moment a quarry takes it; that step is the quarry's mark, not a departure.
 - **A tile that comes back** mid-fade (a sapling where a bush was) is drawn new at once; the old one finishes fading over it.
+
+## 5. Built (A433)
+
+- **`VillageMap.SceneryFade.cs`.** `RefreshTheScenery`'s diff hands each changed tile to `NoteTheDeparture` (what it was, what it is,
+  the berries' radius), before the faces are re-read, so a worked face leaves as a worked face. A seam kind with a band turning to one
+  without (`_paintedNodes` on) lays the tile's rocks into a small `ArrayMesh` with the chunk's own painter, `PaintedNodes`; a wood
+  tile felled where the woods' hash puts a bush lays it with `BerryPatch`. **Built once, at the change**; each frame draws it with
+  `SceneryShownAfter` — `1 − GroundFadeAfter`, the ground's own eased 2.25 ticks on `_world.Tick + _alpha` — as its alpha: the rocks
+  over the chunks with the season's atlas (and the next one over it at the turn's share), the bushes over the berries' chunks.
+- **Meshes kept, never freed.** A mesh handed to the canvas must outlive the frame that drew it, so a finished departure's mesh goes
+  to a free stack and the next departure reuses it. A fresh map (a load, a founding) forgets every departure, as the ground's fade snaps.
+- **Kept only where it can be drawn:** with a window, or the probe's switch — a headless run keeps nothing, as the trees' motion.
+- **The probe's `scenery fade:` line** (`VillageMap.SceneryFadeProbe.cs`, after `ground fade:`): the curve (whole, half at half, gone
+  at 2.25); a seam mined out keeps one departure of the chunk's own vertices (12) and a felled bush one (432); a wood with no bush,
+  the inked look's rocks and a headless run keep none; a tile come back leaves the old fading; let go at the end and not before, its
+  mesh reused (none made); a fresh map snaps.

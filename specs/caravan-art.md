@@ -1,5 +1,8 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
+> **Now (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
+> stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⏸️ The merge waits for his word.** *(The status below is A423's.)*
+>
 > **Status: ✅ JOE'S CALLS IN — ALL FOUR AS RECOMMENDED (A423, 2026-12-06, *"All as recommended"*, typed in the art
 > session): C1 the covered wagon, its tilt rolled back at the hall; the oxen unhitched and grazing there; R2 the cart track;
 > paved as any path. NOTHING BUILT — the pictures wait on W11's systems spec and its answers to §4.** *(Read "✍️ MOCKED
@@ -103,7 +106,7 @@ nothing is built; the art lane paints these once the systems half is in `main`.
 
 The wagon's icon, a card for the caravan, the sounds, the boat. The village's own ox cart (Phase 8, D789).
 
-## 6. ✍️ On the real Tobin — MOCKED (A432, 2026-12-08), ⏸️ JOE'S TWO CALLS (§6.3). NOTHING BUILT
+## 6. ✅ On the real Tobin — C1 AND K2 BUILT ON `art` (A433, 2026-12-08, Joe: *"Yes, all four"* — K5 yes, K6 T1); MOCKED AT A432
 
 W11 is built and in `main` (D1102–D1111, `specs/caravan.md`): one ageless carter, Tobin, on the sim's own road, standing **at the
 trading post** (his move from the hall, D1104), drawn by a systems stand-in (`VillageMap.Carter.cs`: flat shapes in the boat's way)
@@ -138,3 +141,22 @@ Tobin was well on the map, then filmed at 1× at 60 px a tile; then on until he 
 (its pose, click and probe doors kept); a new `VillageMap.Wagon.cs` — the wagon, oxen and yoke painters (A422's, tidied), beside
 `VillageMap.Beasts.cs`'s `BeastLook`; `Main.CarterProbe.cs` — the probe's carter line grows a check of the painted pieces. T2,
 if he picks it, adds `PaintedPaths.cs` and `ValleyTexture.cs` (and the lane's own `shaders/`).
+
+### 6.4 Built (A433)
+
+- **His answers:** K5 yes — C1 and K2 built now; K6 T1 — his track stays D1108's packed lane (R2's ruts in the ground stay a piece of
+  their own, his to ask for).
+- **`VillageMap.Wagon.cs` (new).** `PoseTobin` poses the turnout where `WhereTheCarterIs` has him — the one place the drawing, a click
+  and the probe read: hitched while he drives (setting out, coming in, leaving), the near and far ox ahead of the wagon and Tobin at
+  their heads; unhitched at his stand (`Arrived` and not `Leaving`), the oxen grazing ahead of the wagon, one each way, and Tobin at the
+  tail. He faces the way he drives, left or right (`TobinFacesAfter`: a heading leaning more than 0.2 either way sets the side, a drive
+  straight up or down the map keeps it). The painters are A422's, tidied: the wagon (bed, planks, tilt on hoops with the red stripe,
+  spoked wheels turning by the tick; at the stand the tilt rolled to the front over the load and the pole grounded), the oxen by the
+  pastures' `DrawTheLook` with horns and a yoke, Tobin a merchant's figure from the people's cache. The chevron bobs over him while he
+  waits to be greeted.
+- **`VillageMap.Carter.cs`:** the stand-in's drawing, colours and `Oval` gone; a click and `PoseTheCarter` read `PoseTobin` (the
+  wagon's bed and Tobin's figure, as drawn). The road's shaping and pose are unchanged.
+- **The probe's `carter:` line** (`Main.CarterProbe.cs`) grows four checks: driving, hitched with the oxen ahead of the wagon and Tobin
+  ahead of them; facing the way he drives and keeping his side up or down the map; at his stand, unhitched with the oxen ahead and
+  Tobin at the tail; leaving, hitched again.
+- ⏸️ Merging into `main` waits for his word.
