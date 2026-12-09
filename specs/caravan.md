@@ -1,15 +1,15 @@
 # Spec: The wandering carter and his cart road — W11
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
-> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6); ✅ HIS PLAY'S TWO FINDS FIXED IN THE VIEW (D1107: the drive smoothed; D1108–D1109: his track painted as a path, and seen to show) — ⏸️ HIS REPLAY OF THE LABELLED SAVE AND THE MERGE AT HIS WORD.** *(Read "⏸️ HIS PLAY OF A LABELLED SAVE" until D1107.)* *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
+> (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6); ✅ HIS PLAY'S TWO FINDS FIXED IN THE VIEW (D1107: the drive smoothed; D1108–D1109: his track painted as a path, and seen to show) — ⭐ MERGED INTO `main` AT HIS WORD (D1110, *"Looks right, merge"*, `928da10a`).** *(Read "⏸️ HIS REPLAY OF THE LABELLED SAVE AND THE MERGE AT HIS WORD" until D1110.)* *(Read "⏸️ HIS PLAY OF A LABELLED SAVE" until D1107.)* *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
 > overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
 > bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
 > reasoning.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzCaravan.cs` (§4).
 >
 > Neighbours: `trade.md` (the region, the boat, the post — §4.7 is this item as first designed, D587 call 8),
-> `systems-complete.md §5.1` (W11's row, in at his call 4, D789), `caravan-art.md` on `art` (the look, A422–A423 — **not merged
-> into `main`; read with `git show art:specs/caravan-art.md`**), `nomads.md §4.3c` (D1101: a walk at the sim's pace, waiting to be
+> `systems-complete.md §5.1` (W11's row, in at his call 4, D789), `caravan-art.md` on `art` (the look, A422–A423 — in `main` since the band's wave
+> merged, `f22b7f6a`; *read "not merged into `main`" until D1110*), `nomads.md §4.3c` (D1101: a walk at the sim's pace, waiting to be
 > greeted), `tech-tree.md` and `skills-for-every-trade.md` (the techniques), `barley.md` (the latch), `livestock.md` (the barn),
 > `tavern.md`, `PathWear` and `paving.md` (the one wear field, the stone), `RegrowthSystem` (the wood creeping back),
 > `phase7-content.md` (the species his wares will carry later).
