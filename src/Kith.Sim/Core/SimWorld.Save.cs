@@ -178,6 +178,9 @@ public sealed partial class SimWorld
 
             // ⭐ The band walking in or waiting to be greeted (D1101) — only while there is one, so every save before reads as none.
             ["band_coming"] = BandComing is BandOnTheRoad coming ? BandToSave(coming) : null,
+
+            // ⭐ W11's carter (`caravan.md §5.9`): written only once he has left a trace — a village he never touched saves as it did.
+            ["carter"] = CarterHasHistory ? CarterToSave() : null,
             ["refoundings"] = Refoundings,
             ["nomads_enabled"] = NomadsEnabled,
             ["letters_enabled"] = LettersEnabled ? null : false,
@@ -483,6 +486,10 @@ public sealed partial class SimWorld
         CropStandsUntilDay = save.Has("crop_stands_until_day") ? save.Int("crop_stands_until_day") : 0; // W5; older saves 0
         NextKnockYear = save.Int("next_knock_year");
         BandComing = save.NullableObject("band_coming") is SaveReader coming ? BandFromSave(coming) : null;
+        if (save.NullableObject("carter") is SaveReader carter)
+        {
+            CarterFromSave(carter);
+        }
         Refoundings = save.HasValue("refoundings") ? save.Int("refoundings") : 0;
         NomadsEnabled = save.Bool("nomads_enabled");
         LettersEnabled = !save.HasValue("letters_enabled") || save.Bool("letters_enabled");

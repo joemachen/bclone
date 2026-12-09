@@ -81,7 +81,7 @@ public sealed class TradeBoatTests
     /// ⭐ <b>Every two or three years, never in winter, from both ends of the river</b> (Joe, D587 calls 3 and 6): two
     /// hundred visits in turn, each scheduled from the last one's going — the gap in years is 2 or 3, the whole visit
     /// (sailing in, docked, sailing on) falls in spring to autumn of one year, both river neighbours send boats, and the
-    /// overland one never does (its caravan waits for carts).
+    /// overland one never does (it has no trader of its own, W11).
     /// </summary>
     [Fact]
     public void BoatsComeEveryTwoOrThreeYearsFromBothEndsAndNeverInWinter()

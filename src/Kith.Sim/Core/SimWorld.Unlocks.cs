@@ -80,7 +80,8 @@ public sealed partial class SimWorld
 
         // ⭐ TRADE AND THE HERD WAIT FOR THE TOWN HALL (Joe, D587 call 1: *"once the Town Hall is built"*; D590). The
         // hall raised, not owed: a village that has not placed it is not yet a recognised settlement.
-        BuildingKind.Barn or BuildingKind.TradingPost when TownHall is null =>
+        // ⭐ W11 (`caravan.md §5.5`): a village that bought beasts of the carter learned to keep them — its barn waits for no hall.
+        BuildingKind.Barn or BuildingKind.TradingPost when TownHall is null && !(kind == BuildingKind.Barn && CarterTaughtTheBarn) =>
             "Strangers do not trade with a homestead — the village needs its town hall standing first.",
 
         // ⭐ THE HOUSES (`house-tiers.md §4.4`, D721): the family tree, both rungs — read off the latches, never the counters.

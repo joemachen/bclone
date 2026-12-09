@@ -174,7 +174,7 @@ public sealed class TradeWordsTests
         Assert.Null(world.TradeKeep.For(Goods.Stone));
     }
 
-    /// <summary>A buy order no boat can fill is set, with a warning that says why (the overland caravan waits for carts).</summary>
+    /// <summary>A buy order no boat can fill is set, with a warning that says why (no boat brings it, and no carts come for an order — W11).</summary>
     [Fact]
     public void AnOrderNoBoatCanFillIsWarned()
     {
@@ -194,7 +194,7 @@ public sealed class TradeWordsTests
     public void ThePurchaseRowSaysWhatTheOrderWarned()
     {
         SimWorld world = AVillage().World;
-        Assert.Equal("No neighbour on the river makes hay, so no boat will bring it — the order waits for carts.", world.NoBoatBrings(Goods.Hay));
+        Assert.Equal("No neighbour on the river makes hay, so no boat will bring it.", world.NoBoatBrings(Goods.Hay));
         Assert.Equal(world.NoBoatBrings(Goods.Hay), world.SetTradeBuy(Goods.Hay, 500).Warning);
         Assert.Null(world.NoBoatBrings(Goods.Stone));
         Assert.Equal(string.Empty, world.SetTradeBuy(Goods.Hay, null).Warning);
@@ -221,7 +221,7 @@ public sealed class TradeWordsTests
     /// <summary>
     /// ⭐ The region panel's words (commit 7, `trade.md §4.2`): nothing while the region sleeps; woken, a paragraph a
     /// neighbour — which way it lies, plenty of what it makes and short of what it wants — and with the village's orders
-    /// set, the rate for each in words with its reason; the overland neighbour waits for carts.
+    /// set, the rate for each in words with its reason; the overland neighbour has no trader of its own (W11).
     /// </summary>
     [Fact]
     public void TheRegionSaysEachNeighbourAndItsRates()
@@ -264,7 +264,8 @@ public sealed class TradeWordsTests
         int overland = Enumerable.Range(0, world.Config.Neighbours.Count).FirstOrDefault(n => world.Config.Neighbours[n].Direction == NeighbourDirection.Overland, -1);
         if (overland >= 0)
         {
-            Assert.EndsWith("its trade waits for carts.", world.SayTheRegion()[overland].Words, StringComparison.Ordinal);
+            Assert.EndsWith("No trader of its own comes to the village — only the wandering carter's road passes through it.",
+                world.SayTheRegion()[overland].Words, StringComparison.Ordinal);
         }
     }
 }

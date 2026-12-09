@@ -98,6 +98,7 @@ public sealed partial class SimWorld
         }
 
         return progress.Mastered
+            || CarterTaughtThem(technique.Id, villager.Id) // ⭐ W11: the carter taught them (`caravan.md §5.5`)
             || (!technique.Recordable
                 && Config.TechniqueCarriedAfterYears > 0
                 && progress.BesideAMaster >= Config.TechniqueCarriedAfterYears * Config.TicksPerYear);

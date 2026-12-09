@@ -83,7 +83,8 @@ public sealed class KnowledgeSystem : ISimSystem
             }
 
             Villager? knower = FirstLivingMasterOf(world, technique.Skill)
-                ?? (technique.Recordable ? null : FirstLivingCarrierOf(world, technique));
+                ?? (technique.Recordable ? null : FirstLivingCarrierOf(world, technique))
+                ?? world.LivingTaughtKnowerOf(id); // ⭐ W11: whom the carter taught knows it as a master would (`caravan.md §5.5`)
 
             // ⭐⭐ DISCOVERY IS AN EVENT; PERSISTENCE IS A SCAN — and they ask different questions
             // (Joe, 2026-08-26, from play). A technique the village has never had is worked out by
@@ -202,6 +203,9 @@ public sealed class KnowledgeSystem : ISimSystem
             // was learned rather than looked up now, because by this tick they are dead and no
             // longer in any list the scan can reach.
             world.Narrate(Said(technique.LostLine, world.LastKnowerOf(id)), LogCategory.Discovery);
+
+            // ⭐ W11 (`caravan.md §5.2`): word that the village lost it reaches the road — a call the carter answers once.
+            world.HearTheCarterCall(CarterCall.KnowledgeLost, id);
         }
 
         world.NoticeIfEveryTechniqueIsKnown();
