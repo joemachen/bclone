@@ -4999,9 +4999,6 @@ public partial class VillageMap : Control
 
         // ⭐ And the roads over them (W9) — stone laid on the worn ground, and the stakes still waiting for it.
         DrawPaving();
-
-        // ⭐ And the carter's ruts over both (W11, D1107) — his wheels' marks, a stand-in until the art lane's R2.
-        DrawTheRuts();
         _trailsNow = Since(started);
 
         // ⚠️ The field is cached by the zone trace, so the trace runs before the field draws (D352).
@@ -6486,6 +6483,14 @@ public partial class VillageMap : Control
         return ((h >> 40) / (float)(1UL << 24) * 2f) - 1f;
     }
 
+    /// <summary>
+    /// A tile's trail grade from what the sim says of it: a laid road (W9) or ground the carter's wheels have marked (W11, D1108) is
+    /// a packed lane, else the class the routes price. ⭐ His track is drawn as the village's own paths are, from the day his wheels
+    /// pass — Joe, of D1107's dark rut lines: <i>"it looks so... ugly"</i>; his pick, the painted path, until the art lane's R2.
+    /// Pure, so the probe can pose it.
+    /// </summary>
+    internal static byte TrailGradeOf(byte paved, byte priceClass, bool wheeled) => paved != 0 || wheeled ? (byte)2 : priceClass;
+
     /// <summary>The trail grade the last collection gave a tile: 0 grass, 1 worn, 2 packed.</summary>
     private byte TrailGradeAt(GridPos tile)
     {
@@ -6507,10 +6512,18 @@ public partial class VillageMap : Control
     {
         // ⭐ And when a fence goes up or comes down (D605): the network reads the walls now.
         PathWear paths = world.Paths;
-        if (ReferenceEquals(paths, _trailsOf) && paths.Generation == _trailsCollectedAt && world.Zones.WallGeneration == _trailsWallsAt)
+        // ⭐ And when the carter's wheels have marked new ground (W11, D1108) — at most once an in-game day while he drives, so
+        // his track fades in behind him rather than waiting for the season's turn, and the network is never rebuilt a tile a tick.
+        int day = (int)(world.Tick / (ulong)Math.Max(1, world.Config.TicksPerDay));
+        bool wheelsMoved = paths.WheeledTiles != _trailsWheeledAt && day != _trailsWheeledDay;
+        if (ReferenceEquals(paths, _trailsOf) && paths.Generation == _trailsCollectedAt && world.Zones.WallGeneration == _trailsWallsAt
+            && !wheelsMoved)
         {
             return;
         }
+
+        _trailsWheeledAt = paths.WheeledTiles;
+        _trailsWheeledDay = day;
 
         _trailsOf = paths;
         _trailsCollectedAt = paths.Generation;
@@ -6531,7 +6544,7 @@ public partial class VillageMap : Control
         // ⭐ A laid road is a packed lane to the network (W9): the lanes run on through it however its wear has faded beneath.
         for (int i = 0; i < wear.Count; i++)
         {
-            byte grade = paths.PavedGradeAt(i) != 0 ? (byte)2 : paths.PriceClassAt(i);
+            byte grade = TrailGradeOf(paths.PavedGradeAt(i), paths.PriceClassAt(i), paths.WheeledAt(i));
             _trailGrade[i] = grade;
             if (grade > 0)
             {
@@ -6648,6 +6661,11 @@ public partial class VillageMap : Control
 
     /// <summary>The walls' generation the trails were last read at (D605) — a fence going up redraws the lanes.</summary>
     private int _trailsWallsAt = -1;
+
+    /// <summary>How many tiles were wheeled at the last collection, and the in-game day it was made (W11, D1108).</summary>
+    private int _trailsWheeledAt = -1;
+
+    private int _trailsWheeledDay = -1;
 
     /// <summary>
     /// How trodden every tile is — <b>the wear overlay</b> (D358).

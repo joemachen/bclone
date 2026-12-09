@@ -29,12 +29,6 @@ public partial class Main
 
         faults.AddRange(ADiagonalDriveIsOneLine());
         faults.AddRange(HisLiveRoadIsSmoothed(world));
-        _map.CountTheRutsNow();
-        if (_map.RutsDrawn != world.Paths.WheeledTiles)
-        {
-            faults.Add($"the map draws {_map.RutsDrawn} rutted tiles where the sim has {world.Paths.WheeledTiles}");
-        }
-
         GridPos stand = world.BandCamp.ToTile();
         GridPos edge = world.EdgeNearest(stand) ?? stand;
         var route = new List<GridPos> { edge };
@@ -134,15 +128,15 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal and its ruts run straight; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path; set out at the edge; a click on him or his wagon greets, far off not; at his stand, drawn there with the chip up; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
     /// ⭐ Joe's "staircase" (D1107): a road that steps right, down, right, down — the one field's four-connected route on a
     /// diagonal — drawn as one line. Along its middle the wagon never strays a quarter tile off the diagonal nor turns more than
-    /// 10° between frames a quarter tick apart, and faces within 10° of it; each rutted tile's lines run within 10° of it through a
-    /// point within a quarter tile of it; tiles the sim reaches in one tick roll by in order, not in a jump.
+    /// 10° between frames a quarter tick apart, and faces within 10° of it; tiles the sim reaches in one tick roll by in order, not
+    /// in a jump; and ground his wheels have marked is a packed path (D1108), on grass or worn ground alike.
     /// </summary>
     /// <summary>
     /// The road the map draws him along is the smoothed one: posed on a staircase (a straight road smoothed is itself, so it could
@@ -218,18 +212,11 @@ public partial class Main
             faults.Add($"a diagonal drive strays {worstOff:0.00} of a tile, turns {worstTurn:0}° in a quarter tick and faces {worstFacing:0}° off its diagonal");
         }
 
-        var wheeled = new HashSet<GridPos>(stairs);
-        float rutOff = 0f, rutTurn = 0f;
-        for (int k = 3; k < stairs.Count - 3; k++)
+        // ⭐ His track is a packed lane of the village's paths from the day his wheels pass (D1108), on grass or worn ground alike.
+        if (VillageMap.TrailGradeOf(0, 0, wheeled: true) != 2 || VillageMap.TrailGradeOf(0, 1, wheeled: true) != 2
+            || VillageMap.TrailGradeOf(0, 0, wheeled: false) != 0 || VillageMap.TrailGradeOf(0, 1, wheeled: false) != 1)
         {
-            (Vector2 centre, Vector2 along) = VillageMap.RutAt(stairs[k], wheeled.Contains);
-            rutOff = Mathf.Max(rutOff, OffTheLine(centre));
-            rutTurn = Mathf.Max(rutTurn, OffTheDiagonal(along));
-        }
-
-        if (rutOff > 0.25f || rutTurn > 10f)
-        {
-            faults.Add($"a diagonal track's ruts stray {rutOff:0.00} of a tile and run {rutTurn:0}° off its diagonal");
+            faults.Add("ground his wheels marked is not drawn as a packed path");
         }
 
         double[] spread = VillageMap.SpreadTheTicks(new List<ulong> { 10, 12, 12, 12, 14 });
