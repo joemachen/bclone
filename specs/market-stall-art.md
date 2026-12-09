@@ -1,7 +1,7 @@
 # Spec: the market stall on the map
 
-> **Status: ✅ BUILT ON `art` (A429, 2026-12-08) — Joe's S1, the striped lean-to (§3, his *"approved"*). ⏸️ NOT MERGED: `main`
-> waits for his word.** Mocked three ways first (A428). The art lane's second half of
+> **Status: ✅ BUILT ON `art` (A429, 2026-12-08) — Joe's S1, the striped lean-to (§3, his *"approved"*) — and ⭐ MERGED INTO `main`
+> at his *"merge"* (A430, `5bb98107`). Not pushed.** Mocked three ways first (A428). The art lane's second half of
 > W14's request (`market-stand.md §8`): the stall's build-bar icon is in (A193–A195); this is its painted look on the map. Today,
 > with the watercolour on, a stall is drawn as the full market's painting squeezed onto its 2 × 1 — three little awnings on a
 > strip of ground. It should be a small stall: an awning over a counter, in the market's family, plainly smaller than a hall.
