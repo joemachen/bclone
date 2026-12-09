@@ -81,6 +81,9 @@ public static class NameHash
     /// <summary>W8's fire (D1021): which summer day, and which hearth.</summary>
     public const int FireSalt = 20;
 
+    /// <summary>W11's carter (D1106): his blue moon, his day, his sides, his wares and what he recalls.</summary>
+    public const int CarterSalt = 21;
+
     /// <summary>
     /// splitmix64's finaliser folded over the seed, the id, the salt and the attempt in turn —
     /// <c>SplitMix64.Fold</c>, well spread even for adjacent ids.

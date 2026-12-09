@@ -869,6 +869,20 @@ public static class StateHash
             }
         }
 
+        // ⭐ W11's ruts (`caravan.md §5.9`): the carter's track, index by index, sparse under its tag — a valley he never crossed
+        // mixes nothing. Regrowth reads it, so it is a fact.
+        if (world.Paths.WheeledTiles > 0)
+        {
+            hash = MixByte(hash, 0xC6);
+            for (int i = 0; i < world.Paths.Tiles.Count; i++)
+            {
+                if (world.Paths.WheeledAt(i))
+                {
+                    hash = MixUInt32(hash, (uint)i);
+                }
+            }
+        }
+
         // ---- What the village has dug by hand (`quarry.md §3.2`, D434) ----
         // The quarry's unlock and the smithy gift read these, so they are state. Sparsely, under a
         // tag each, so a village that never dug hashes as it did and stone cannot read as iron.
@@ -1440,6 +1454,83 @@ public static class StateHash
                     hash = MixUInt32(hash, (uint)stock.Herds[k]);
                 }
             }
+        }
+
+        hash = MixTheCarter(hash, world);
+        return hash;
+    }
+
+    /// <summary>
+    /// ⭐ W11's carter (`caravan.md §5.9`): the calls, the counts, his record — the historian's notebook is a fact of the run — and
+    /// the visit under way. Sparse under its tags: a village he never touched mixes nothing.
+    /// </summary>
+    private static ulong MixTheCarter(ulong hash, SimWorld world)
+    {
+        if (!world.CarterHasHistory)
+        {
+            return hash;
+        }
+
+        hash = MixByte(hash, 0xC7);
+        hash = MixUInt32(hash, (uint)world.CarterCallsHeard);
+        hash = MixUInt32(hash, (uint)world.CarterCallsSpent);
+        hash = MixUInt32(hash, (uint)world.CarterLostTechnique);
+        hash = MixUInt32(hash, (uint)world.CarterOneCropSummers);
+        hash = MixUInt32(hash, (uint)world.CarterClockFrom);
+        hash = MixByte(hash, world.CarterTaughtTheBarn ? (byte)1 : (byte)0);
+        for (int i = 0; i < world.CarterOwedHead.Count; i++)
+        {
+            hash = MixUInt32(hash, (uint)world.CarterOwedHead[i]);
+        }
+
+        for (int i = 0; i < world.CarterTaught.Count; i++)
+        {
+            hash = MixUInt32(MixUInt32(hash, (uint)world.CarterTaught[i].Technique), (uint)world.CarterTaught[i].Villager);
+        }
+
+        for (int i = 0; i < world.CarterRecord.Count; i++)
+        {
+            CarterMemory m = world.CarterRecord[i];
+            hash = MixUInt32(hash, (uint)m.Year);
+            hash = MixByte(hash, (byte)m.Call);
+            hash = MixByte(hash, (byte)m.InSide);
+            hash = MixUInt32(hash, (uint)m.Souls);
+            hash = MixGivenName(hash, m.Elder ?? string.Empty);
+            for (int k = 0; k < m.Standing.Length; k++)
+            {
+                hash = MixUInt32(MixUInt32(hash, (uint)m.Standing[k]), (uint)m.GoingUp[k]);
+            }
+
+            hash = MixUInt32(hash, (uint)(m.Sold?.Row ?? -1));
+            hash = MixUInt32(hash, (uint)(m.Sold?.Technique ?? -1));
+            hash = MixGivenName(hash, m.SoldTo ?? string.Empty);
+        }
+
+        if (world.Carter is CarterVisit v)
+        {
+            hash = MixByte(hash, 0xC8);
+            hash = MixByte(hash, (byte)v.Call);
+            hash = MixUInt32(hash, (uint)v.CalledFor);
+            hash = MixByte(hash, (byte)v.InSide);
+            hash = MixUInt32(hash, (uint)v.OutSide);
+            hash = MixUInt32(MixUInt32(hash, (uint)v.Stand.X), (uint)v.Stand.Y);
+            hash = MixUInt64(hash, v.OnAt);
+            for (int i = 0; i < v.Route.Count; i++)
+            {
+                hash = MixUInt32(MixUInt32(hash, (uint)v.Route[i].X), (uint)v.Route[i].Y);
+                hash = MixUInt64(hash, v.ReachedAt[i]);
+            }
+
+            hash = MixUInt32(hash, (uint)v.Reached);
+            hash = MixByte(hash, (byte)((v.Leaving ? 1 : 0) | (v.Arrived ? 2 : 0) | (v.Greeted ? 4 : 0)));
+            hash = MixUInt32(hash, (uint)v.Felled);
+            hash = MixUInt64(hash, v.GreetedAt);
+            for (int i = 0; i < v.Wares.Count; i++)
+            {
+                hash = MixUInt32(MixUInt32(hash, (uint)v.Wares[i].Row), (uint)v.Wares[i].Technique);
+            }
+
+            hash = MixUInt32(hash, (uint)v.Taken);
         }
 
         return hash;

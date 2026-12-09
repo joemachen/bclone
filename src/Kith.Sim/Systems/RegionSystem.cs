@@ -16,5 +16,6 @@ public sealed class RegionSystem : ISimSystem
         ArgumentNullException.ThrowIfNull(world);
         world.TendTheRegion();
         world.SailTheBoat();
+        world.TendTheCarter();
     }
 }

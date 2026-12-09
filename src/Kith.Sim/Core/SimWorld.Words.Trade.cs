@@ -144,7 +144,7 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// Set how much of a good the post buys up to (a player input; null clears it). ⛔ Refused on a good the village sells;
-    /// warned on a good no boat brings (only a river neighbour's boat calls — the overland caravan waits for carts).
+    /// warned on a good no boat brings (only a river neighbour's boat calls — the overland town has no trader of its own, W11's `caravan.md §5.7`).
     /// </summary>
     public PlacementVerdict SetTradeBuy(Goods goods, int? upTo)
     {
@@ -160,11 +160,12 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// Why no boat will bring a good — no neighbour on the river makes it — or null when one may. ⭐ One copy of the words (Joe,
-    /// D1079: <i>"(a), keep today's wording for now"</i>): the warning when its order is set, and the order's Purchase row.
+    /// D1079: <i>"(a), keep today's wording for now"</i>): the warning when its order is set, and the order's Purchase row. Its
+    /// "… the order waits for carts" went with W11 (D1106, `caravan.md §5.7`, his yes D1105): no carts come for an order now.
     /// </summary>
     public string? NoBoatBrings(Goods goods) => ABoatCanBring(goods)
         ? null
-        : $"No neighbour on the river makes {GoodsCatalog.NameOf(goods)}, so no boat will bring it — the order waits for carts.";
+        : $"No neighbour on the river makes {GoodsCatalog.NameOf(goods)}, so no boat will bring it.";
 
     /// <summary>Whether a neighbour on the river makes this good — so a boat may carry it.</summary>
     public bool ABoatCanBring(Goods goods)
@@ -273,7 +274,7 @@ public sealed partial class SimWorld
 
             bool ordered = TradeKeep.AnySet && TradeBuy.AnySet;
             words.Add(row.Direction == NeighbourDirection.Overland
-                ? "No road reaches it yet — its trade waits for carts."
+                ? "No trader of its own comes to the village — only the wandering carter's road passes through it." // W11, §5.7
                 : !ordered
                     ? "Set what the village sells and what it buys at the post, and its rates are said here."
                     : rates.Count == 0
@@ -330,7 +331,7 @@ public sealed partial class SimWorld
             {
                 NeighbourDirection.Upriver => "up the river",
                 NeighbourDirection.Downriver => "down the river",
-                _ => "overland, no road yet",
+                _ => "overland, no trader of its own",
             };
             var parts = new List<string>();
             if (plenty.Count > 0)

@@ -214,6 +214,8 @@ asked the same day; those answers are in the last column.
 
 ### 4.7 Tier 2 — carts, the caravan and the cart path
 
+> ⭐ **W11 (D1102–): specced on its own in `specs/caravan.md`** — the rules below as first designed, read there against the code and the art lane's look (A423).
+
 - ⛔ **Blocked on carts**, which need the workshop + carpenter + hammer slice (D553 call 6), unbuilt. The handcart and the
   workshop are sketched in `handcart.md` (D670): the cart a household's good, the workshop a new building; nothing built.
 - ⭐ **A cart makes its path as it drives** (call 8: *"one pass in a direction by a cart makes a path"*). A cart's step

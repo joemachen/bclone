@@ -433,6 +433,19 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(NomadBand), Kept.Saved, new[] { "Families" }),
         (typeof(NomadFamily), Kept.Saved, new[] { "Surname", "People" }),
         (typeof(NomadPerson), Kept.Saved, new[] { "Name", "AgeYears", "Adult", "LifespanYears", "Rhythm", "TradeSkillId" }),
+        // ⭐ The wandering carter (W11, D1106): his visit under way, his record and the calls, saved under `carter` only once he has a
+        // history (`CarterTests.ASaveMidDriveAndWaitingComesBackWhole`).
+        (typeof(SimWorld), Kept.Saved, new[]
+        {
+            "Carter", "CarterRecord", "CarterCallsHeard", "CarterCallsSpent", "CarterLostTechnique", "CarterOneCropSummers",
+            "CarterClockFrom", "CarterTaught", "CarterTaughtTheBarn", "_carterOwed",
+        }),
+        (typeof(CarterVisit), Kept.Saved, new[]
+        {
+            "Call", "CalledFor", "InSide", "OutSide", "Stand", "OnAt", "Route", "ReachedAt", "Reached", "Leaving", "Felled", "Arrived",
+            "Greeted", "GreetedAt", "Wares", "Taken",
+        }),
+        (typeof(CarterMemory), Kept.Saved, new[] { "Year", "Call", "InSide", "Souls", "Elder", "Standing", "GoingUp", "Sold", "SoldTo" }),
         // ⭐ The view's only (D1101): whether a band the sim walked in is skipped by the timed walk-in — a load never replays one.
         (typeof(Villager), Kept.Cache, new[] { "WalkedIn" }),
 
@@ -520,6 +533,10 @@ public sealed class SaveLoadTests : IDisposable
         // W9: counted again from the saved layers on load — derived, kept where a tile is laid or staked, never saved.
         (typeof(PathWear), Kept.Rebuilt, new[] { "PavedTiles", "StakedTiles", "UnclaimedStakes" }),
         (typeof(PathWear), Kept.Cache, new[] { "StakesGeneration" }),
+        // W11 (D1106, `caravan.md §5.4`): the tiles the carter's wheels marked, saved under `wheeled` while any is; their count
+        // counted again from the layer on load.
+        (typeof(PathWear), Kept.Saved, new[] { "_wheeled" }),
+        (typeof(PathWear), Kept.Rebuilt, new[] { "WheeledTiles" }),
         (typeof(TravelCostField), Kept.Saved, new[] { "_anythingWorn", "_entryCost" }),
         (typeof(TravelCostField), Kept.Rebuilt, new[]
         {

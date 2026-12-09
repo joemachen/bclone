@@ -573,6 +573,7 @@ public partial class Main : Control
         GD.Print(ACarcassIsNamedWhereItLies());
         GD.Print(TheDryYearIsOnTheStrip());
         GD.Print(TheBandWalksInAndWaits());
+        GD.Print(TheCarterDrivesInAndLaysOutHisWares());
         GD.Print(TheBlightIsOnTheStrip());
         GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
@@ -3693,6 +3694,7 @@ public partial class Main : Control
         _householdsLabel.Text = $"·  {LivingHouseholds(world)} households";
         ShowTheSeason(world.Clock.Season);
         ShowTheBandComing(world);
+        ShowTheCarter(world);
         if (_nomadsTick.ButtonPressed != world.NomadsEnabled)
         {
             _nomadsTick.SetPressedNoSignal(world.NomadsEnabled);
@@ -5253,6 +5255,7 @@ public partial class Main : Control
 
         // ⭐ A click on one of the band greets them (D1101, call N1) — the strip's chip does the same.
         _map.BandClicked += WelcomeTheBand;
+        _map.CarterClicked += GreetTheCarter;
         AddChild(_map);
 
         AddTheFrameCounter();
@@ -5634,6 +5637,9 @@ public partial class Main : Control
         _welcomeTheBand.AddThemeFontSizeOverride("font_size", 12);
         _welcomeTheBand.Pressed += WelcomeTheBand;
         group.AddChild(_welcomeTheBand);
+
+        // ⭐ The wandering carter's chip (W11, D1106): while he waits to be greeted, then while his wares are laid out.
+        group.AddChild(BuildTheCartersChip());
         return group;
     }
 
