@@ -102,3 +102,39 @@ nothing is built; the art lane paints these once the systems half is in `main`.
 ## 5. Not in this spec
 
 The wagon's icon, a card for the caravan, the sounds, the boat. The village's own ox cart (Phase 8, D789).
+
+## 6. ✍️ On the real Tobin — MOCKED (A432, 2026-12-08), ⏸️ JOE'S TWO CALLS (§6.3). NOTHING BUILT
+
+W11 is built and in `main` (D1102–D1111, `specs/caravan.md`): one ageless carter, Tobin, on the sim's own road, standing **at the
+trading post** (his move from the hall, D1104), drawn by a systems stand-in (`VillageMap.Carter.cs`: flat shapes in the boat's way)
+that the art lane replaces (`caravan.md §8`). His track is already painted: D1108, at his pick after he called D1107's dark rut
+lines *"so... ugly"*, makes ground his wheels marked **a packed lane of the village's own paths** — and he merged it (*"Looks
+right, merge"*, D1110). So K1 and K2 carry over unchanged; **K3 (R2, the ruts) needs asking again**.
+
+### 6.1 How the mock was made
+
+A scratch copy of `art` (`D:\Projects\brushes\tobin\game`, never committed): A422's own painters (`VillageMap.MockW11.cs`'s wagon,
+oxen, yoke and carter) in one scratch file, `VillageMap.MockTobin.cs`, drawn at the stand-in's own pose (`WhereTheCarterIs`: the
+road smoothed, the heading) with a switch, and a second switch for ruts. On a copy of his `w11-tobin-coming`, run at 5× until
+Tobin was well on the map, then filmed at 1× at 60 px a tile; then on until he stood at the post (`render.gd`, `run.sh`).
+
+### 6.2 What it shows (`D:\Projects\brushes\tobin\tobin_sheet.jpg`)
+
+- **Today's stand-in** beside **C1 on his road** (the covered wagon, two oxen at the yoke, Tobin walking at their heads, facing
+  the way he drives — left or right, as every figure on the map is drawn) and **K2 at the post** (the tilt rolled back over the
+  load, the oxen out of the pole grazing beside it, Tobin at the tail, the greeting chevron over him while he waits).
+- **His track three ways:** T1 today's packed lane (D1108); T2 A422's R2 for reference — ruts and a grass crown painted *into the
+  ground* by the terrain shader, wider than a path; T3 ruts drawn over the map along his road — which read as rails again, over
+  the tree crowns, as D1107's did. T3 is shown only to say why it is not offered.
+
+### 6.3 His calls
+
+| # | Call | Options | ⭐ Recommended |
+|---|---|---|---|
+| K5 | Build C1 and K2 on Tobin now | yes · not yet | **Yes** — his own picks (A423), unchanged; only the stand at the post is new, and the post is where he stands |
+| K6 | His track | T1 keep the packed lane (D1108) · T2 R2 in the ground | **T1** — he approved it in play, and it is the village's own look. T2 is a bigger piece of its own: a wheels flag into the path field and the terrain shader, as A422 mocked it — his to ask for later |
+
+**Files outside the lane's table, for his OK by name** (view only): `VillageMap.Carter.cs` — the stand-in's drawing replaced
+(its pose, click and probe doors kept); a new `VillageMap.Wagon.cs` — the wagon, oxen and yoke painters (A422's, tidied), beside
+`VillageMap.Beasts.cs`'s `BeastLook`; `Main.CarterProbe.cs` — the probe's carter line grows a check of the painted pieces. T2,
+if he picks it, adds `PaintedPaths.cs` and `ValleyTexture.cs` (and the lane's own `shaders/`).
