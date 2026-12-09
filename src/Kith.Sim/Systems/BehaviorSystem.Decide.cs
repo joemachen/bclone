@@ -972,6 +972,12 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ The midsummer gathering, as a spell begins at home (W12, `specs/gifts.md §5.3`) — once a year, first.
+        if (TryGoToMidsummer(world, villager))
+        {
+            return;
+        }
+
         // ⭐ The family at the grave, as a spell begins at home (W4, `cemetery.md §6.3`) — before the tavern.
         if (TryVisitTheGrave(world, villager))
         {

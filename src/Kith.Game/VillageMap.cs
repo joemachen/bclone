@@ -709,6 +709,16 @@ public partial class VillageMap : Control
         const float marginTiles = 5f;
         Vector2 span = (max - min) + (Vector2.One * marginTiles * 2f);
 
+        // ⭐ THE VILLAGE'S MIDDLE ONCE IT HAS ONE (W12, `gifts.md §5.1`): Home centres on the fountain, zoomed out far enough
+        // that every home the box above framed is still on screen.
+        if (_world.TheFountain is Well fountain)
+        {
+            var middle = new Vector2(fountain.Tile.X, fountain.Tile.Y);
+            Vector2 reach = homes == 0 ? Vector2.Zero : (max - middle).Max(middle - min);
+            _centreTile = middle;
+            span = (reach * 2f) + (Vector2.One * marginTiles * 2f);
+        }
+
         // Fit BOTH axes — whichever is tighter wins. The panel is much wider than it
         // is tall, so for anything but the founding village that will be the height.
         SetZoom(Mathf.Min(Size.X / span.X, Size.Y / span.Y));
@@ -3600,6 +3610,7 @@ public partial class VillageMap : Control
         DrawLibraries();
         DrawTheTownHall();
         DrawWells();
+        DrawMonuments();
         DrawHomes();
 
         // ⚠️ Over the buildings, because a heap beside a full warehouse is the whole point:
@@ -4400,7 +4411,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(well);
             Color paint = Weathered(WellColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(BuildingKind.Well), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))
+            if (!DrawPaintedBuilding(RoofOf(well.Kind), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4414,6 +4425,25 @@ public partial class VillageMap : Control
             }
         }
     }
+
+    /// <summary>
+    /// ⭐ The Shining Rock (W12) — a stand-in until the art lane's: a grey stone, its footprint, with a bright fleck of the
+    /// ore in it. It never wears, so it is drawn sound.
+    /// </summary>
+    private void DrawMonuments()
+    {
+        SimWorld world = _world!;
+        for (int i = 0; i < world.Monuments.Count; i++)
+        {
+            Monument monument = world.Monuments[i];
+            Vector2 centre = ToScreen(monument.Position);
+            DrawFootprint(centre, monument.ExtentWidth * 0.75f, monument.ExtentHeight * 0.75f, monument.Facing.Raw, StoneTone with { A = 0.95f }, Ink);
+            DrawCircle(centre, Mathf.Max(2f, _pixelsPerTile * 0.14f), RockGlint);
+        }
+    }
+
+    /// <summary>The Shining Rock's fleck of ore (W12) — a stand-in's colour, the art lane's to replace.</summary>
+    internal static readonly Color RockGlint = new("#e8d27a");
 
     /// <summary>How wide a bridge's deck is drawn, in tiles — a lane, not a road.</summary>
     internal const float BridgeWidth = 0.7f;
@@ -9853,6 +9883,11 @@ public partial class VillageMap : Control
         if (world.WellCovering(tile) is Well well)
         {
             return BoxOf(ToScreen(well.Position), well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw);
+        }
+
+        if (world.MonumentCovering(tile) is Monument monument)
+        {
+            return BoxOf(ToScreen(monument.Position), monument.ExtentWidth * 0.75f, monument.ExtentHeight * 0.75f, monument.Facing.Raw);
         }
 
         return null;

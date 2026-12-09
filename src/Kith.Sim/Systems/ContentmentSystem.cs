@@ -182,6 +182,10 @@ public sealed class ContentmentSystem : ISimSystem
                     bool held = row.Comfort switch
                     {
                         ContentmentComfort.TavernEvening => villager.TavernEveningsThisSeason >= row.At,
+
+                        // ⭐ A year from the day they stood there (W12, §5.3): one gathering, so `at` of 1 is the only one that holds.
+                        ContentmentComfort.MidsummerAtTheFountain => row.At <= 1 && villager.LastMidsummerDay > 0
+                            && world.Today - villager.LastMidsummerDay < 4 * config.DaysPerSeason,
                         _ => false,
                     };
 

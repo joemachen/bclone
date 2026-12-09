@@ -1133,6 +1133,25 @@
   "tavern_sit_ticks": 2,
   "tavern_stock": 20,
 
+  // THE SECOND TIER OF UNLOCKS (specs/gifts.md, D1114-D1115; Joe: "Yes, the picks",
+  // then "Yes, as recommended"). Each gift is a checklist, a box ticking the first
+  // time it holds and never unticking. The fountain: the hall, a market and a tavern
+  // each within fountain_square_tiles of the other two (the tavern's 12; only
+  // Ashbourne of his villages has it), and fountain_town_people alive with every
+  // lived-in home's water in reach at one season's turn. It is a well, and in the
+  // middle third of summer every adult whose home is within midsummer_reach_tiles
+  // of it walks there from a rest at home and stands a day (midsummer_stay_ticks) -
+  // a comfort for a year. 20 reaches 19 of Ashbourne's 34 homes; the farthest pay
+  // about eleven days a year in the walk. The Shining Rock: shining_rock_iron out of
+  // the ground by hand and at the mine, the town hall standing, then the first dig
+  // by a master miner strikes it. The materials of either are a placeholder: the
+  // first is a gift.
+  "fountain_square_tiles": 12,
+  "fountain_town_people": 50,
+  "midsummer_reach_tiles": 20,
+  "midsummer_stay_ticks": 4,
+  "shining_rock_iron": 500,
+
   // THE LIBRARY'S BORROWING (specs/library-borrowing.md, D864-D865; Joe: "All five
   // calls as recommended"). An adult whose home is within library_reach_tiles of an
   // open library (the tavern's 12, the walk in the one cost field) walks there from
@@ -1512,6 +1531,8 @@
   "nomads_first_year_spread": 4,
   "nomads_years_between_floor": 6,
   "nomads_hall_years_between_floor": 4,
+  // W12: while the Shining Rock stands, word of it brings bands at this shorter floor.
+  "nomads_rock_years_between_floor": 3,
   "nomads_years_between_spread": 4,
   "nomads_share_divisor": 4,
   "nomads_band_min": 2,
@@ -1793,6 +1814,7 @@
   // at all with nothing held. A village with no tavern reads exactly as W2.
   "contentment_comforts": [
     { "comfort": "TavernEvening", "at": 1, "eases": 1 },
+    { "comfort": "MidsummerAtTheFountain", "at": 1, "eases": 1 },
   ],
   "contentment_unsettled_at": 2,
   "contentment_birth_interval_percent": 200,

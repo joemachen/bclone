@@ -2410,6 +2410,13 @@ public sealed record SimConfig
     [JsonPropertyName("nomads_hall_years_between_floor")]
     public int NomadsHallYearsBetweenFloor { get; init; } = 4;
 
+    /// <summary>
+    /// ⭐ The fewest years between bands while a monument stands — word of the Shining Rock on the roads (W12, `specs/gifts.md
+    /// §5.2`) — <b>3</b>. Never longer than the floor it shortens.
+    /// </summary>
+    [JsonPropertyName("nomads_rock_years_between_floor")]
+    public int NomadsRockYearsBetweenFloor { get; init; } = 3;
+
     /// <summary>Years a seed may add between bands.</summary>
     [JsonPropertyName("nomads_years_between_spread")]
     public int NomadsYearsBetweenSpread { get; init; } = 4;
@@ -3575,6 +3582,9 @@ public sealed record SimConfig
     public IReadOnlyList<ContentmentComfortRow> ContentmentComforts { get; init; } = new[]
     {
         new ContentmentComfortRow { Comfort = ContentmentComfort.TavernEvening, At = 1, Eases = 1 },
+
+        // ⭐ W12 (`specs/gifts.md §5.3`): a midsummer at the fountain eases one cause for a year.
+        new ContentmentComfortRow { Comfort = ContentmentComfort.MidsummerAtTheFountain, At = 1, Eases = 1 },
     };
 
     /// <summary>
@@ -5424,6 +5434,41 @@ public sealed record SimConfig
             DrawsWater = true,
         },
 
+        // ⭐⭐ THE FOUNTAIN (W12, `specs/gifts.md §5.1`, D1114; Joe: *"a 2nd tier of unlocks"*) — given when the village finds its
+        // middle: the hall, a market and a tavern close together, and a town of fifty with water at every door. A well first
+        // (it draws water, wears, is mended), and where the village gathers at midsummer; `Home` centres on it. One, ever.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Fountain,
+            Name = "fountain",
+            Description = "Households nearby draw their water here, and every midsummer the families close by gather round it for a day.",
+            Materials = new[]
+            {
+                new MaterialCost(World.Goods.Logs, FountainLogs),
+                new MaterialCost(World.Goods.Stone, FountainStone),
+            },
+            WorkTicks = FountainWorkTicks,
+            DrawsWater = true,
+            Midsummer = true,
+            Singleton = true,
+            ExtentWidth = 2,
+            ExtentHeight = 2,
+        },
+
+        // ⭐⭐ THE SHINING ROCK (W12, §5.2) — struck by a master miner once 500 iron is out of the ground and the hall stands; a
+        // tribute to Banished's makers with the finder's name on it. Nobody works, lives or stores anything there; word of it
+        // brings the carter and the bands. One, ever, and never given twice.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.ShiningRock,
+            Name = "Shining Rock",
+            Description = "A stone that is not iron, cut with the name of the miner who found it, whose word brings the carter and the bands more often.",
+            Materials = new[] { new MaterialCost(World.Goods.Stone, ShiningRockStone) },
+            WorkTicks = ShiningRockWorkTicks,
+            Monument = true,
+            Singleton = true,
+        },
+
         // ⭐ THE BRIDGES (D40, D546, `specs/bridges.md`) — a deck over the water, one tile wide, priced
         // per tile of span. Wood first, learned by village size; stone set over it, learned by crossings.
         new BuildingRow
@@ -6176,6 +6221,59 @@ public sealed record SimConfig
     /// given one pays this.</summary>
     [JsonPropertyName("great_library_work_ticks")]
     public int GreatLibraryWorkTicks { get; init; } = 110;
+
+    /// <summary>Logs a fountain takes — ⚠️ a placeholder: the first is a gift (W12), so only a second, after one is pulled down, pays it.</summary>
+    [JsonPropertyName("fountain_logs")]
+    public int FountainLogs { get; init; } = 10;
+
+    /// <summary>Stone a fountain takes — a placeholder, as its logs.</summary>
+    [JsonPropertyName("fountain_stone")]
+    public int FountainStone { get; init; } = 40;
+
+    /// <summary>Ticks of work a fountain takes — the gift covers the materials, never the work.</summary>
+    [JsonPropertyName("fountain_work_ticks")]
+    public int FountainWorkTicks { get; init; } = 60;
+
+    /// <summary>Stone the Shining Rock takes — a placeholder: it is a gift, once.</summary>
+    [JsonPropertyName("shining_rock_stone")]
+    public int ShiningRockStone { get; init; } = 10;
+
+    /// <summary>Ticks of work raising the Shining Rock takes.</summary>
+    [JsonPropertyName("shining_rock_work_ticks")]
+    public int ShiningRockWorkTicks { get; init; } = 30;
+
+    /// <summary>
+    /// ⭐ The fountain's square (W12, `specs/gifts.md §5.1`): the hall, a market and a tavern each within this many tiles' walk of
+    /// the other two — <b>12</b>, the tavern's own reach. Measured: only Ashbourne of his villages has it (widest walk 10).
+    /// </summary>
+    [JsonPropertyName("fountain_square_tiles")]
+    public int FountainSquareTiles { get; init; } = 12;
+
+    /// <summary>The fountain's town (§5.1): this many alive at a season's turn, with every lived-in home's water in reach — <b>50</b>.</summary>
+    [JsonPropertyName("fountain_town_people")]
+    public int FountainTownPeople { get; init; } = 50;
+
+    /// <summary>The Rock's iron (§5.2): out of the ground by hand and at the mine — <b>500</b>, around years 45–65 measured.</summary>
+    [JsonPropertyName("shining_rock_iron")]
+    public int ShiningRockIron { get; init; } = 500;
+
+    /// <summary>
+    /// ⭐ Whether a day of summer is a midsummer day (W12, §5.3): <b>the middle third of summer</b> — days 11–20 of thirty. Derived
+    /// from the season's length rather than numbered, so it stays the middle of summer whatever <c>days_per_season</c> says.
+    /// </summary>
+    public bool IsMidsummerDay(int dayOfSeason) =>
+        dayOfSeason > DaysPerSeason / 3 && dayOfSeason <= DaysPerSeason - (DaysPerSeason / 3);
+
+    /// <summary>
+    /// How far from the fountain a home may be and still go to midsummer, in tiles (§5.3; Joe's number, D1115: <i>"Yes, as
+    /// recommended"</i>) — <b>20</b>, 19 of Ashbourne's 34 homes; the farthest pay about eleven days of the year in the walk.
+    /// </summary>
+    [JsonPropertyName("midsummer_reach_tiles")]
+    public int MidsummerReachTiles { get; init; } = 20;
+
+    /// <summary>How long they stand round the fountain (§5.3) — <b>4</b> ticks, a day.</summary>
+    [JsonPropertyName("midsummer_stay_ticks")]
+    public int MidsummerStayTicks { get; init; } = 4;
 
     /// <summary>
     /// How many techniques one library can hold records of.
@@ -8036,6 +8134,11 @@ public sealed record SimConfig
             ("library_reach_tiles", LibraryReachTiles), ("letter_every_days", LetterEveryDays),
             ("library_sit_ticks", LibrarySitTicks), ("letters_answered_within", LettersAnsweredWithin),
             ("letters_generation_years", LettersGenerationYears),
+            ("fountain_work_ticks", FountainWorkTicks), ("shining_rock_work_ticks", ShiningRockWorkTicks),
+            ("fountain_square_tiles", FountainSquareTiles), ("fountain_town_people", FountainTownPeople),
+            ("shining_rock_iron", ShiningRockIron),
+            ("midsummer_reach_tiles", MidsummerReachTiles), ("midsummer_stay_ticks", MidsummerStayTicks),
+            ("nomads_rock_years_between_floor", NomadsRockYearsBetweenFloor),
         })
         {
             if (value < 1)
@@ -8845,9 +8948,18 @@ public sealed record SimConfig
                     + "above zero) bears a family's name, and the name must say where the family's goes — {family}.");
             }
 
+            // ⭐ THE FOUNTAIN IS A WELL FIRST (W12, `specs/gifts.md §5.1`): a gathering place nobody draws water at is not one.
+            if (row.Midsummer && !row.DrawsWater)
+            {
+                throw new SimConfigException(
+                    $"buildings[{i}] (id {row.Id}, {row.Name}) holds the midsummer gathering and draws no water — the fountain is a "
+                    + "well first. Give it draws_water.");
+            }
+
             // ⭐ AND SPANNING WATER IS A SEVENTH (D546) — the bridge, refused the same way, a fourth time.
             if (row.Stores is null && !anybodyWorksThere && row.HouseCapacity <= 0
-                && row.Shelves <= 0 && !row.Civic && !row.DrawsWater && !row.SpansWater && !row.EnclosesPasture && row.Paves == 0)
+                && row.Shelves <= 0 && !row.Civic && !row.DrawsWater && !row.SpansWater && !row.EnclosesPasture && row.Paves == 0
+                && !row.Monument)
             {
                 throw new SimConfigException(
                     $"buildings[{i}] (id {row.Id}, {row.Name}) stores nothing, employs nobody, "

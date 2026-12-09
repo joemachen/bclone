@@ -37,6 +37,9 @@ public partial class Main
         // ✅ W8's fire (D1021) came off here at A385: its moment's face painted (`fire-art.md` call 5).
 
         // ✅ W10's wool and wool coat (D1043) came off here at A400: painted as Joe picked them (A398) — the fleece, and coat B.
+
+        // ⏳ W12's two gifts (D1115, `gifts.md §8`): the fountain's and the Shining Rock's cards, each with its owed version.
+        "buildings/fountain", "buildings/shining-rock",
     };
 
     private string TheIconsArePainted()

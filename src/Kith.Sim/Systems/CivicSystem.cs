@@ -53,6 +53,10 @@ public sealed class CivicSystem : ISimSystem
 
         // ⭐ AND A DEAD VALLEY RE-FOUNDED (D567): with nobody alive, four nomads walk in a hashed few years on.
         world.RefoundIfTheValleyHasWaited();
+
+        // ⭐ AND THE SECOND TIER (W12, `specs/gifts.md §5.0`): each gift's boxes asked at a season's turn, after this tick's
+        // deaths — the fountain given when its last ticks; the Rock's waiting on a master's dig.
+        world.NoticeTheGiftsAtTheTurn();
     }
 
     /// <summary>

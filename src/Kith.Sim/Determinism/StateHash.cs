@@ -800,6 +800,38 @@ public static class StateHash
             hash = MixByte(hash, 0x6C);
         }
 
+        // ⭐ The tier-2 gifts (W12, `specs/gifts.md §5`): each box ticked, each latch and each gift owed — sparse, under tags of
+        // their own, so a village that has ticked nothing hashes as it did. `IronEverMined` is a statistic and is not mixed.
+        if (world.FountainTicks != 0)
+        {
+            hash = MixUInt32(MixByte(hash, 0xB0), (uint)world.FountainTicks);
+        }
+
+        if (world.FountainLearned)
+        {
+            hash = MixByte(hash, 0xB1);
+        }
+
+        if (world.AFreeFountainIsOwed)
+        {
+            hash = MixByte(hash, 0xB2);
+        }
+
+        if (world.ShiningRockTicks != 0)
+        {
+            hash = MixUInt32(MixByte(hash, 0xB3), (uint)world.ShiningRockTicks);
+        }
+
+        if (world.ShiningRockFound)
+        {
+            hash = MixUInt64(MixUInt32(MixByte(hash, 0xB4), (uint)(world.ShiningRockFinderId ?? -1)), world.ShiningRockFoundAtTick);
+        }
+
+        if (world.AFreeShiningRockIsOwed)
+        {
+            hash = MixByte(hash, 0xB6);
+        }
+
         // W4 (D905): the dead before this tick are gone — sparse, so a new village (0) hashes as it did before W4.
         if (world.BurialsFromTick != 0)
         {
@@ -1114,6 +1146,22 @@ public static class StateHash
             {
                 hash = MixByte(hash, 0x64);
             }
+        }
+
+        // ---- The monuments (W12) ---- where one stands is sim state (it is walked round, and word of it travels). Sparse.
+        if (world.Monuments.Count > 0)
+        {
+            hash = MixUInt32(MixByte(hash, 0xB7), (uint)world.Monuments.Count);
+        }
+
+        for (int i = 0; i < world.Monuments.Count; i++)
+        {
+            Monument monument = world.Monuments[i];
+            hash = MixFixed(hash, monument.Position.X);
+            hash = MixFixed(hash, monument.Position.Y);
+            hash = MixAngle(hash, monument.Facing);
+            hash = MixUInt32(hash, (uint)monument.Kind);
+            hash = MixUInt64(hash, monument.RaisedAtTick);
         }
 
         // ---- 0x67 was the longhouses (D566; retired D571) ---- the block was sparse (the count mixed only when
@@ -1496,9 +1544,14 @@ public static class StateHash
             hash = MixByte(hash, (byte)m.InSide);
             hash = MixUInt32(hash, (uint)m.Souls);
             hash = MixGivenName(hash, m.Elder ?? string.Empty);
+            // ⚠️ SPARSE, BY KIND (D1115): the arrays are as long as `BuildingKind`, so mixing every slot moved every golden the carter
+            // had visited the day W12 appended two kinds — with nothing in the village changed. Only a kind he counted is mixed.
             for (int k = 0; k < m.Standing.Length; k++)
             {
-                hash = MixUInt32(MixUInt32(hash, (uint)m.Standing[k]), (uint)m.GoingUp[k]);
+                if (m.Standing[k] != 0 || m.GoingUp[k] != 0)
+                {
+                    hash = MixUInt32(MixUInt32(MixUInt32(hash, (uint)k), (uint)m.Standing[k]), (uint)m.GoingUp[k]);
+                }
             }
 
             hash = MixUInt32(hash, (uint)(m.Sold?.Row ?? -1));
@@ -1920,6 +1973,7 @@ public static class StateHash
         hash = MixSparse(hash, 41u, villager.TendedBy);
         hash = MixSparse(hash, 42u, villager.TendingWhom);
         hash = MixSparse(hash, 43u, villager.BedAt);
+        hash = MixSparse(hash, 44u, villager.LastMidsummerDay); // W12: the midsummer gathering
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

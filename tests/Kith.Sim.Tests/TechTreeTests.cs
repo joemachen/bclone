@@ -229,7 +229,7 @@ public sealed class TechTreeTests
             new[] { "gathering", "gathering", "gathering" },
             new[] { Of("town-hall"), Of("market-stall"), Of("cemetery") });
         Assert.Equal(
-            new[] { "Ground", "Woods", "Herd", "Fire and materials", "Keeping", "Building and ground works", "Bodies", "Knowing", "Cloth and hide", "Gathering-in" },
+            new[] { "Ground", "Woods", "Herd", "Fire and materials", "Keeping", "Building and ground works", "Bodies", "Knowing", "Cloth and hide", "Gathering-in", "Gifts" },
             TechTree.DefaultTrunks().Select(t => t.Name));
     }
 

@@ -313,6 +313,24 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE MIDSUMMER GATHERING (W12, `specs/gifts.md §5.3`): a day round the fountain, if it still stands open; then home.
+        if (onArrival == VillagerState.AtTheGathering)
+        {
+            Well? fountain = world.WellCovering(new GridPos(villager.ErrandX, villager.ErrandY));
+            villager.ErrandX = 0;
+            villager.ErrandY = 0;
+            if (fountain is not { Closed: false })
+            {
+                GoHome(world, villager);
+                return;
+            }
+
+            villager.LastMidsummerDay = world.Today;
+            villager.State = VillagerState.AtTheGathering;
+            villager.ActionTicksRemaining = world.Config.MidsummerStayTicks;
+            return;
+        }
+
         // ⭐ THE FAMILY AT THE GRAVE (W4 step 5): a day standing there, if the cemetery still stands; then home.
         if (onArrival == VillagerState.AtTheGrave)
         {

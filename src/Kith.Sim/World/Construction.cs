@@ -491,6 +491,18 @@ public enum BuildingKind
     /// knowledge in a person). <b>Appended at 41.</b>
     /// </summary>
     CobbledRoad = 41,
+
+    /// <summary>
+    /// ⭐ The fountain (W12, `specs/gifts.md §5.1`, D1114) — a tier-2 gift, given when the village finds its middle: a well (it
+    /// draws water), where the midsummer gathering stands, and where <c>Home</c> brings the view. <b>Appended at 42.</b>
+    /// </summary>
+    Fountain = 42,
+
+    /// <summary>
+    /// ⭐ The Shining Rock (W12, §5.2) — a tier-2 gift struck by a master miner once 500 iron is out of the ground and the hall
+    /// stands; a monument with the finder's name on it, and word of it travels. <b>Appended at 43.</b>
+    /// </summary>
+    ShiningRock = 43,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

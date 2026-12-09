@@ -148,6 +148,12 @@ public sealed partial class SimWorld
     public int NextKnockYearAfter(int fromYear, int bandsSoFar)
     {
         int floor = TownHall is null ? Config.NomadsYearsBetweenFloor : Config.NomadsHallYearsBetweenFloor;
+
+        // ⭐ Word on the roads (W12, `specs/gifts.md §5.2`): while a monument stands, bands come at the Rock's shorter floor.
+        if (AMonumentStands)
+        {
+            floor = Math.Min(floor, Config.NomadsRockYearsBetweenFloor);
+        }
         return fromYear + Math.Max(1, floor) + NameHash.KnockOffset(Seed, bandsSoFar, Config.NomadsYearsBetweenSpread);
     }
 
@@ -428,6 +434,7 @@ public sealed partial class SimWorld
         // came and where they sleep; then, only when their coming taught it, the bridge — credited to their road.
         // The food a head went with the wall; the bar carries it.
         string body = $"{Titled(band.FamilyNames)}, {band.People} souls, have come up the valley to make a home here. "
+            + (AMonumentStands ? $"Word of the {Monuments[0].Name} brought them. " : string.Empty) // W12: word on the roads
             + $"Until a house is raised for them in the painted land, they sleep in the open {where}. {Clock.SeasonAndYear()}.";
         var marks = new List<MomentMark> { MomentMark.Nomads };
         if (learnedToBridge)

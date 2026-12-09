@@ -351,6 +351,13 @@ public partial class Main
             Row(CardKind.Well, i, well.Name, catalogue.NameOf(well.Kind), world.ConditionOf(well), well.Tile);
         }
 
+        // ⭐ The Shining Rock (W12): a monument does not wear, so it is always sound.
+        for (int i = 0; i < world.Monuments.Count; i++)
+        {
+            Monument monument = world.Monuments[i];
+            Row(CardKind.Monument, i, monument.Name, catalogue.NameOf(monument.Kind), Condition.Sound, monument.Tile);
+        }
+
         for (int i = 0; i < world.Bridges.Count; i++)
         {
             Bridge bridge = world.Bridges[i];

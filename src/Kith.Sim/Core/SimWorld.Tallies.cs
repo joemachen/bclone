@@ -39,6 +39,13 @@ public sealed partial class SimWorld
     /// <remarks>Hashed sparsely, for <see cref="StoneEverDug"/>'s reason.</remarks>
     public int IronEverDug { get; internal set; }
 
+    /// <summary>
+    /// ⭐ Iron ever out of the ground, by hand and at the mine — what the Shining Rock's first box counts (W12, `specs/gifts.md
+    /// §5.2`). A statistic, not hashed: the box it ticks is the state (<see cref="ShiningRockTicks"/>), the workshop's shape
+    /// (D678). An older save is seeded from what it shows (§5.5).
+    /// </summary>
+    public int IronEverMined { get; internal set; }
+
     /// <summary>Tools ever forged at a smithy — counted at the anvil (D391). A statistic, not hashed.</summary>
     public int ToolsEverForged { get; internal set; }
 

@@ -1,8 +1,9 @@
 # Spec: The two gifts — the fountain and the Shining Rock — W12
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1113), THEN RE-SHAPED AT JOE'S WORD INTO THE SECOND TIER OF UNLOCKS (D1114) ON
-> `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — ⏸️ THE SAY-BACK AND THREE NUMBERS HIS (§9), NOTHING BUILT.**
-> *(Read "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
+> **Status: ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
+> (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
+> SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
+> (§9), NOTHING BUILT" until D1115; "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
 > `tools/harness/ZzShiningRock.cs` (§4) and `tools/harness/ZzGifts.cs` (§4.2).
 >
 > Neighbours: `systems-complete.md` (W12's row; his call 7, D789), `town-hall.md §4–§5` (the one gift mechanism; the collections,
@@ -217,10 +218,13 @@ nothing in the valley. The village will raise it wherever you like, and it will 
 ### 5.3 The midsummer gathering
 
 - **When:** the **midsummer days**, the middle ten of summer (days 11–20; `midsummer_first_day`, `midsummer_days`), every year a
-  fountain stands.
+  fountain stands. *(As built, D1115: the middle third of summer, derived from `days_per_season` — days 11–20 of thirty, 6–10 of
+  fifteen — so no knob can fall outside a shorter season; `SimConfig.IsMidsummerDay`.)*
 - **Who:** every adult (contentment is an adult's, D802) whose home is within **`midsummer_reach_tiles`** of the fountain
   (⏸️ his call, §9: **20** recommended), not ill, not yet been this midsummer, at the end of a stint of work — the tavern's offer,
-  made where they would turn for home. Children walk with a parent who goes (drawn, no comfort).
+  made where they would turn for home. Children walk with a parent who goes (drawn, no comfort). *(As built, D1115: children stay
+  home — no child errand exists to follow a parent with; the crowd is the adults. Asked where a rest at home begins, as the grave
+  visit and the tavern are.)*
 - **What:** they walk to the fountain and stand about it **a day** (`midsummer_stay_ticks` 4), then go home as from work. A new
   state, `AtTheGathering`; the crowd round the basin is the village, gathered.
 - **What it costs:** the walk there and back and a day there, once a year — for a home 20 tiles out, about **eleven days** of a
@@ -234,11 +238,14 @@ nothing in the valley. The village will raise it wherever you like, and it will 
 ### 5.4 The record (for W13's collections)
 
 Saved and hashed: each gift's ticks and its latch's tick; the Rock's finder, tick, iron count and tile; each gift's raised tick
-on its building. W12 shows them on the cards and in the village log; W13 lists them.
+on its building. W12 shows them on the cards and in the village log; W13 lists them. *(As built, D1115: the Rock's finder and the
+tick he struck it — the count is `IronEverMined` and the tile is the Rock's own, so neither is kept twice; each gift's raised tick
+is on its well or monument.)*
 
 ### 5.5 Old saves
 
-Every box is checked when a save opens, against what it holds. `IronEverMined` is seeded from what the save can show (the larger
+Every box is checked when a save opens, against what it holds. *(As built, D1115: at the next season's turn after it opens, by the
+same ask every village gets — a season at most, and no second path to keep in step.)* `IronEverMined` is seeded from what the save can show (the larger
 of the hand count and the stores plus four for every iron tool forged, §4). A save whose fountain boxes hold gets the fountain at
 once; the Rock still waits for a master's dig.
 
@@ -247,7 +254,9 @@ once; the Rock still waits for a master's dig.
 - Neither gift is `Civic` (the town hall's flag).
 - **The collections still grant nothing** (`town-hall.md §5`): the benefits are the buildings', not the list's.
 - Contentment never touches work (`morale.md §3.3`): midsummer is a comfort and a walk, nothing more.
-- No golden moves until a posed village earns a gift; the tally is a statistic, the ticks and latches are state.
+- No golden moves until a posed village earns a gift; the tally is a statistic, the ticks and latches are state. *(Wrong on
+  both counts, D1115: a box is state, so the Phase Five village's posed hall ticks the Rock's hall box and moves its golden; and
+  two appended kinds lengthened the carter's record, moving two more with nothing changed — §11.)*
 
 ## 6. Tests (TDD, each red-checked, D326)
 
@@ -268,7 +277,8 @@ once; the Rock still waits for a master's dig.
 10. **Saves and old saves** (`SaveLoadTests` with them, D1059): every field round-trips; an old save is checked on load; its tally
     seeded.
 11. **Lore:** the *Gifts* band lists both, each box ticked or with how far.
-12. **The determinism test; no golden moves** (no golden village earns a gift) — the grep before and after.
+12. **The determinism test; no golden moves** (no golden village earns a gift) — the grep before and after. *(Three moved, each
+    proven by ablation — §11.)*
 
 ## 7. Build order (one step a commit) — after his yes
 
@@ -298,7 +308,10 @@ with water in it, the Rock as a seam's grey stone with a pale highlight, the gat
 | **Three moment pictures** | `ui/icons/moments/fountain.png`, `shining-rock.png`, `midsummer.png` | the stops |
 | **The *Gifts* band on Lore** | the tech map | a card frame for a checklist |
 
-## 9. ✅ Joe's picks (D1114) — ⏸️ the say-back and three numbers his
+## 9. ✅ Joe's picks (D1114) and his three numbers (D1115) — *"Yes, as recommended"*
+
+*(Read "— ⏸️ the say-back and three numbers his" until D1115.)* **His answer to the say-back, typed in this session: *"Yes, as
+recommended"*** — the master miner kept, midsummer's reach 20 tiles, every home with water.
 
 **His picks, typed in this session:** *"i like everything, but want to see if we can come up with more innovative and novel
 triggers for the fountain and shining rock unlock. and the benefits of each gift. these should be when multiple conditions are
@@ -314,6 +327,47 @@ stand under his *"i like everything"*; calls 1 and 3 are replaced by F-A and R-A
    homes, the tavern's reach); 25 (25 homes, about two weeks for the farthest).*
 3. **Water for every home.** ⭐ **Every home**, named on the card — Ashbourne needs a well or two for its outlying five. *Or: nine
    homes in ten.*
+
+## 11. ✅ As built (D1115)
+
+**Where it differs from §5** (each a build-time call, his to overrule):
+- **Old saves are checked at the next season's turn**, by the ask every village gets, not on load (§5.5) — a season at most.
+- **Children do not walk to midsummer** (§5.3): no child errand exists to follow a parent with; the crowd is the adults.
+- **The midsummer days are the middle third of summer**, derived from the season's length (`SimConfig.IsMidsummerDay`: 11–20 of
+  thirty), not two knobs — two knobs could fall outside the default 15-day season and failed its validation.
+- **The Rock's record is its finder and the tick he struck it** (§5.4); the count is `IronEverMined`, the tile the Rock's own.
+- **The Rock is a `Monument`** (`World/Monument.cs`, `SimWorld.Monuments`): a row that does nothing is refused at load, so the
+  row carries `monument` and the world files it beside the wells — it does not wear, has no seat, and pulled down is gone (not
+  given again).
+- **Lore's band shows each checklist on one line** (*"Square: done · Water: 43 of 50 people, 2 homes dry"*): the Rock's three
+  full sentences wanted 185 of the band's 96. The sentences are `TechTree.BoxOf`'s, for a card or a tooltip later.
+
+**What it is, in the code:** `SimWorld.Gifts.cs` (the boxes, asked in `CivicSystem` at a season's turn; the strike, asked at a
+miner's dig in `BehaviorSystem.Complete.cs` and by hand in `SimWorld.Clearing.cs`), the rows and knobs in `SimConfig` and
+`data/sim.config.json`, `TryGoToMidsummer` in `BehaviorSystem.Civic.cs` (offered where a rest at home begins, first), the comfort
+in `ContentmentSystem`, `CarterCall.ShiningRock`, the nomads' floor in `NextKnockYearAfter`, `TechNodeRow.All` and the *Gifts*
+trunk. The view: the two Civic cards with their ★ (`RefreshATierTwoButton`), the fountain's card (who keeps midsummer) and the
+Rock's (`ShowMonument`), Home and *Centre* on the fountain (zoomed to keep every home), Lore's band, stand-ins (the fountain the
+well's painted look at 2 × 2; the Rock a grey stone with a fleck of ore; two glyphs), `ArtAwaited` naming the four icons.
+
+**Goldens — three moved, each proven by ablation:** `StockLimitTests` (shipped) and `SkillTests` (shipped) moved only because
+the carter's record keeps a count per `BuildingKind` in arrays as long as the enum, and two appended kinds lengthened them — with
+the dense mix cut to the 42 kinds before W12, both give back exactly their old values. The record is now mixed **sparsely, by
+kind**, so the next appended kind moves nothing (`AKindAppendedDoesNotMoveTheCartersRecord`). The Phase Five village moved for
+that and because its posed hall ticks the Rock's hall box at a season's turn (iron 216 of 500, no fountain box) — with both
+ablated, both its hashes come back exactly. The determinism test green throughout.
+
+**Guards red-checked (D326), 10 reds over 9 mutants:** a box unticking (2), any miner striking (2), midsummer twice (1), a child
+going (1 — ⚠️ **0 at first**: the founding has no child, so the guard refused nobody until `LibraryBorrowingTests.AChildIn`
+posed one), the Rock's floor (1), the comfort's year (1 — ⚠️ a first mutant, `LastMidsummerDay >= 0`, scored **0**: at year one
+`Today` is within a year of day 0 either way; the window mutant goes red), the old save's seed (1), the record by kind (1).
+
+**For Joe** (in his saves folder, made on a copy of `ashbourne-larch-heath-28`, by `tools/harness/ZzGiftSaves.cs`): *Ashbourne — Fall, Year 71 · w12-fountain-coming*, *Ashbourne — Summer, Year 72 · w12-midsummer* and *Ashbourne — Fall, Year 71 · w12-the-rock*.
+The first has **two wells posed** beside his five dry homes and stops two days before Winter's turn, where the fountain is given
+(the square is 10 tiles; 81 alive). The second has the fountain raised at the square's middle and stops two days before
+midsummer (21 households within 20 tiles; in a windowed run up to 20 were on their way at once and 6 stood about the basin at once). The
+third has his best miner, Ulreach, **posed a master** (26% in the save, his mine idle) and the iron row raised in Stores; the
+boxes tick at the turn and he strikes the Rock about 33 days on.
 
 ## 10. D1113's design, kept for its reasoning
 

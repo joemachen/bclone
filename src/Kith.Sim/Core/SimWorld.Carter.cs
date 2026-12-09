@@ -180,6 +180,12 @@ public sealed partial class SimWorld
             HearTheCarterCall(CarterCall.Tavern);
         }
 
+        // ⭐ Word on the roads (W12, `specs/gifts.md §5.2`): the season a monument stands, he hears of it.
+        if (AMonumentStands)
+        {
+            HearTheCarterCall(CarterCall.ShiningRock);
+        }
+
         if (Clock.Season == Season.Summer && farm && !BarleyLearned && (CarterCallsSpent & (1 << (int)CarterCall.OneCrop)) == 0)
         {
             CarterOneCropSummers++;
@@ -196,7 +202,7 @@ public sealed partial class SimWorld
     private void Come()
     {
         CarterCall call = CarterCall.BlueMoon;
-        for (int c = 1; c <= 3; c++)
+        for (int c = 1; c <= (int)CarterCall.ShiningRock; c++)
         {
             if ((CarterCallsHeard & (1 << c)) != 0)
             {
@@ -278,6 +284,9 @@ public sealed partial class SimWorld
         CarterCall.KnowledgeLost =>
             $"Word has reached the roads that {Name} has lost {TechniquesCatalog[technique]?.Name.ToLowerInvariant() ?? "something it knew"}, "
             + "and he remembers how it was done.",
+        CarterCall.ShiningRock => ShiningRockRow() is BuildingRow rock
+            ? $"Word of the {rock.Name} at {Name} has reached the roads, and he has come to see it for himself."
+            : "Word of a stone that shines has reached the roads, and he has come to see it for himself.",
         _ => "Nobody sent for him; he is passing through, as he does once in a blue moon.",
     };
 
@@ -507,6 +516,11 @@ public sealed partial class SimWorld
         for (int i = 0; i < Wells.Count; i++)
         {
             standing[(int)Wells[i].Kind]++;
+        }
+
+        for (int i = 0; i < Monuments.Count; i++)
+        {
+            standing[(int)Monuments[i].Kind]++;
         }
 
         for (int i = 0; i < Bridges.Count; i++)

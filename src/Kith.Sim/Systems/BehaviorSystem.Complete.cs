@@ -651,6 +651,12 @@ public sealed partial class BehaviorSystem
                 villager.Carried.Receive(good, cut);
                 villager.DigsThisStint++;
 
+                // ⭐ The Rock's count, and its strike (W12, `specs/gifts.md §5.2`): a master miner's dig, the boxes ticked.
+                if (trade == JobKind.Miner && good == Goods.Iron && cut > 0)
+                {
+                    world.NoteIronDug(cut, villager);
+                }
+
                 if (world.Logs(LogLevel.Debug))
                 {
                     world.Log(LogLevel.Debug, "behavior",
@@ -781,6 +787,11 @@ public sealed partial class BehaviorSystem
 
             // The day at the grave stood (W4 step 5): home, as an evening at the tavern ends.
             case VillagerState.AtTheGrave:
+                GoHome(world, villager);
+                return;
+
+            // ⭐ The day at the midsummer gathering stood (W12, `specs/gifts.md §5.3`): home, the ordinary way.
+            case VillagerState.AtTheGathering:
                 GoHome(world, villager);
                 return;
 

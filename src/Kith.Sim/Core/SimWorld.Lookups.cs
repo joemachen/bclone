@@ -55,6 +55,11 @@ public sealed partial class SimWorld
             return well.Kind;
         }
 
+        if (MonumentCovering(tile) is Monument monument)
+        {
+            return monument.Kind;
+        }
+
         if (StandingWorkplaceCovering(tile) is Workplace workplace)
         {
             return BuildingKindOf(workplace);
@@ -135,6 +140,11 @@ public sealed partial class SimWorld
             return well.Position;
         }
 
+        if (MonumentCovering(tile) is Monument monument)
+        {
+            return monument.Position;
+        }
+
         return HouseholdAt(tile)?.HomePosition;
     }
 
@@ -160,6 +170,11 @@ public sealed partial class SimWorld
         if (WellCovering(tile) is Well well)
         {
             return well.Name;
+        }
+
+        if (MonumentCovering(tile) is Monument monument)
+        {
+            return monument.Name;
         }
 
         if (StandingWorkplaceCovering(tile) is Workplace workplace)
@@ -295,6 +310,20 @@ public sealed partial class SimWorld
         }
 
         return best;
+    }
+
+    /// <summary>The monument standing on a tile, or null (W12).</summary>
+    public Monument? MonumentCovering(GridPos tile)
+    {
+        for (int i = 0; i < Monuments.Count; i++)
+        {
+            if (Monuments[i].Footprint.Covers(tile))
+            {
+                return Monuments[i];
+            }
+        }
+
+        return null;
     }
 
     /// <summary>The well standing on a tile, or null (D427).</summary>

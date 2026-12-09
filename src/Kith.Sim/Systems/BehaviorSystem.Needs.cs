@@ -50,6 +50,12 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            // ⭐ The midsummer gathering (W12, `specs/gifts.md §5.3`) — once a year, before the grave and the tavern.
+            if (TryGoToMidsummer(world, villager))
+            {
+                return;
+            }
+
             // ⭐ The family at the grave (W4, `cemetery.md §6.3`) — asked before the tavern, once a burial.
             if (TryVisitTheGrave(world, villager))
             {

@@ -77,6 +77,23 @@ public sealed partial class SimWorld
                 + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
         }
 
+        // ⭐ AND THE TIER-2 GIFTS' (W12, `specs/gifts.md §5`): the fountain's and the Shining Rock's, asked of the row.
+        if (TheFountainGiftCovers(kind) || TheShiningRockGiftCovers(kind))
+        {
+            if (TheFountainGiftCovers(kind))
+            {
+                AFreeFountainIsOwed = false;
+            }
+            else
+            {
+                AFreeShiningRockIsOwed = false;
+            }
+
+            recipe = new BuildingRecipe(recipe.WorkTicks);
+            Narrate($"The stone for the {BuildingsCatalog[kind]!.Name} was gathered by the village. "
+                + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
+        }
+
         // ⭐ AND THE GREAT LIBRARY'S (W5, D922): asked of the row, as the library's is.
         if (TheGreatLibraryGiftCovers(kind))
         {

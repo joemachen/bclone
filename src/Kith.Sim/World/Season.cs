@@ -492,6 +492,15 @@ public enum VillagerState
     /// `warm-clothing.md §12.4`): the look only, as a farmer's tending (D511) — nothing made, grown or learned. Appended.
     /// </summary>
     TendingTheHerd,
+
+    /// <summary>
+    /// ⭐ Walking to the fountain for the midsummer gathering (W12, `specs/gifts.md §5.3`) — offered where a rest at home would begin,
+    /// the grave visit's shape. Appended.
+    /// </summary>
+    WalkingToTheFountain,
+
+    /// <summary>⭐ At the midsummer gathering — <c>midsummer_stay_ticks</c> round the fountain with the village, then home (§5.3).</summary>
+    AtTheGathering,
 }
 
 /// <summary>
