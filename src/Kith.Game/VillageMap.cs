@@ -4439,8 +4439,8 @@ public partial class VillageMap : Control
     }
 
     /// <summary>
-    /// ⭐ The Shining Rock (W12) — a stand-in until the art lane's: a grey stone, its footprint, with a bright fleck of the
-    /// ore in it. It never wears, so it is drawn sound.
+    /// ⭐ The Shining Rock (W12) — painted with the watercolour on (A439, <see cref="DrawPaintedRock"/>); off, the stand-in: a grey
+    /// stone, its footprint, with a bright fleck of the ore in it. It never wears, so it is drawn sound.
     /// </summary>
     private void DrawMonuments()
     {
@@ -4449,6 +4449,11 @@ public partial class VillageMap : Control
         {
             Monument monument = world.Monuments[i];
             Vector2 centre = ToScreen(monument.Position);
+            if (DrawPaintedRock(monument, centre))
+            {
+                continue;
+            }
+
             DrawFootprint(centre, monument.ExtentWidth * 0.75f, monument.ExtentHeight * 0.75f, monument.Facing.Raw, StoneTone with { A = 0.95f }, Ink);
             DrawCircle(centre, Mathf.Max(2f, _pixelsPerTile * 0.14f), RockGlint);
         }

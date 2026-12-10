@@ -163,7 +163,7 @@ mine, bakery, trading post · 1×1 forager's hut, forester's hut, fishing hut, w
 ### 5.3 Planned, not in the sim
 
 💭 Cemetery (D35 — graves that grow), chapel/church, tavern, school, root cellar, smokehouse, tannery, kiln, mason's
-yard and the rest of T1/T2 (`buildings-plan.md §4`); **the Shining Rock** gift (`DESIGN.md §5`, no look described);
+yard and the rest of T1/T2 (`buildings-plan.md §4`); **the Shining Rock** gift *(✅ in the sim since D1115; painted on `art` at A439, `gifts.md §8`)*;
 `TECH-EXAMPLE.md`'s 33 with no sim row (sawmill, brick kiln, dairy, brewery, smelter, glassworks, cathedral, the dock
 and the rest). Each will need world art, a glyph and its own construction/ruin states.
 
@@ -200,7 +200,7 @@ and the rest). Each will need world art, a glyph and its own construction/ruin s
 | **Heaps / goods on the ground** | Square chips in the goods colour, ink edge, side by side beside a building (`VillageMap.cs:7526–7631`) | Per good; **amount** (no size variant today) — ✅ piles in `main` with the watercolour on (the good as itself on a wash of its colour, six sizes, above the trees; today's chip below 7 px), `stock-piles.md` (A159–A160) | B1, B4 | 🟨 |
 | **Store stock** | A crate per good, height = fill, snapped to a quarter turn (D417–D423) | Goods arriving and leaving (B14) | B14, B4 | 🟨 played (D418) |
 | Boulders and ore lumps | Discs `#cdc6b8` / `#5c3424`, 2–4 a tile; a worked face has one fewer, cut to 0.6 (`Meshes.cs:471–498`) | Unworked / worked | B6 | 🟨 ⭐ **A62 approved;** 🔨 **A60 built (✍️ A59, `painted-deposits.md`)** — painted rocks from an atlas, a band a kind named in `looks/node_sprites.tres`, worked drawings, winter snow; for Joe's eyes |
-| **Trading boat** | 6-point hull `#7a5636`, triangle sail `#efe6d2` (`VillageMap.Boat.cs:13–15`, `:68–88`) | Arriving / docked / leaving (built) | B4 | 🟨 |
+| **Trading boat** | 6-point hull `#7a5636`, triangle sail `#efe6d2` (`VillageMap.Boat.cs`) — ✅ **painted with the watercolour on (A439, `trade.md §4.4`):** a covered barge kin to Tobin's wagon, a wake, rocking, lying alongside the bank tied up with its tilt rolled back (`VillageMap.BoatPainted.cs`, `textures/buildings/boat/`) | Arriving / docked / leaving (built) | B4 | 🔨 A439, for Joe's eyes |
 | Fishing boats | ⬜ | — | — | ⬜ |
 | Overland caravan, cart road | ⬜ | — | blocked on carts (`trade.md §4.7`) | 💭 |
 | Smoke, fire, chimney | ✅ **merged (A139, A140, `indoors-and-smoke.md`)** — watercolour puffs from painted chimneys while firewood burns: homes and the school in winter, the forge, the oven | Forge glow, oven light | B11 | ✅ |
