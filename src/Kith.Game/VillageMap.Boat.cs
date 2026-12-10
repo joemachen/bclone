@@ -64,7 +64,7 @@ public partial class VillageMap
         return _boatRoute;
     }
 
-    /// <summary>The boat, if one is on the water: a hull and a sail, turned the way it sails.</summary>
+    /// <summary>The boat, if one is on the water: painted (A439), or the stand-in's hull and sail, turned the way it sails.</summary>
     private void DrawTheBoat()
     {
         SimWorld world = _world!;
@@ -76,6 +76,12 @@ public partial class VillageMap
         bool fromUpriver = world.Config.Neighbours[boat.NeighbourId].Direction == NeighbourDirection.Upriver;
         (bool shown, Vector2 at, Vector2 heading) = route.Where(world.Tick + _alpha, boat.AppearsAtTick, boat.DocksAtTick, boat.LeavesAtTick, world.BoatSailTicks, fromUpriver);
         if (!shown)
+        {
+            return;
+        }
+
+        // ⭐ Painted with the watercolour on (A439, VillageMap.BoatPainted.cs); the stand-in otherwise, as it always was.
+        if (DrawPaintedBoat(world, boat, route, fromUpriver, at, heading))
         {
             return;
         }

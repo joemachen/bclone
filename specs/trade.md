@@ -151,6 +151,13 @@ asked the same day; those answers are in the last column.
   leaves — and its place on the water between them is **derived** from the ticks and the river's course (nothing is
   stepped per tick). The view draws it sailing the river from its edge to the post, and on past the post off the far
   edge when it leaves.
+  - ✅ **Painted (A439, art lane; Joe's B2):** with the watercolour on, a covered barge — oak planking, a pole and a sweep,
+    a linen tilt on hoops with Tobin's red stripe — drawn by `VillageMap.BoatPainted.cs` at four-fifths of its painting
+    (`textures/buildings/boat/`), a soft wake behind it and a little rocking on the people's clock. Where it is stays
+    `BoatRoute.Where`'s; over the last 15% of its sail in the view eases it to its berth — along the river's course at the
+    mooring, 1.3 tiles off the post's middle, so it lies beside the bank (the stand-in nosed into the post) — and out the
+    same way. Tied up, the tilt is rolled back over the stern to show the cargo. The stand-in hull and sail
+    (`BoatShape`) with the watercolour off.
 - **It is told** (call 6): a passing banner and a log line when it comes into view; a log line when it leaves.
 - **It docks long enough to be noticed** (call 6), a number Joe finds in play: `trade_boat_dock_days` in
   `data/sim.config.json`. It settles the standing orders the day it docks.

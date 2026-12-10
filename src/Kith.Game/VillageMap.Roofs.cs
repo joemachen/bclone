@@ -1275,7 +1275,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold();
 
     private string ThePaintedRoofsHold()
     {
