@@ -209,6 +209,9 @@ public sealed partial class SimWorld
                 }
                 : null,
             ["boats_ever_came"] = BoatsEverCame,
+
+            // ⭐ W13's records (`town-hall.md §12.7`): statistics, saved and not hashed; a save without them is from before.
+            ["records"] = RecordsToSave(),
             ["trade_buy_head"] = TradeBuyHead,
             ["trade_buy_heads_after_cattle"] = TheOrdersAfterCattle(),
             ["neighbours"] = new JsonArray(NeighbourStocks
@@ -598,6 +601,9 @@ public sealed partial class SimWorld
         // W4: who lies unburied, who lies where, and who is being carried — derived from the villagers, read above.
         RebuildTheUnburied();
         RebuildTheGraves();
+
+        // ⭐ W13's records — last, because a save from before them is filled in from everything read above (§12.7).
+        ReadTheRecords(save.NullableObject("records"));
     }
 
     /// <summary>

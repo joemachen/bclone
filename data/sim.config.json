@@ -28,6 +28,9 @@
   // — `leave_home_age` (18) and `fertility_min_age` (18) gate those separately.
   "adult_age": 12,
   "leave_home_age": 18,
+  // ⭐ W13 (`town-hall.md §12.6`): the town hall's food chart takes a sample every this many days — what came in, what
+  // was eaten, what the stores hold. A statistic the sim never reads: change it and no village plays differently.
+  "records_sample_days": 10,
   // ⭐ 7 -> 5 (Joe, D153). The house is what limits how many children a couple can have, and
   // at seven it almost never bound: measured, it refused only 1-3% of household-years while
   // the granary gate refused 42-70%. Five makes it a real lever and is the size the future

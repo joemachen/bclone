@@ -1,0 +1,445 @@
+using System.Text.Json.Nodes;
+using Kith.Sim.Persistence;
+using Kith.Sim.World;
+
+namespace Kith.Sim.Core;
+
+/// <summary>When a trade had its first master, and who (W13, `town-hall.md §12.4`).</summary>
+/// <param name="VillagerId">The master.</param>
+/// <param name="Tick">When the records noticed it; <see cref="SimWorld.BeforeTheRecords"/> on a save older than them.</param>
+public readonly record struct FirstMaster(int VillagerId, ulong Tick);
+
+/// <summary>When a technique was first worked out here, and by whom (W13, `town-hall.md §12.4`).</summary>
+/// <param name="FinderId">Who held it first — <see cref="SimWorld.LastKnowerIds"/> on the day it was noticed.</param>
+/// <param name="Tick">When the records noticed it; <see cref="SimWorld.BeforeTheRecords"/> on a save older than them.</param>
+public readonly record struct FirstKnown(int FinderId, ulong Tick);
+
+/// <summary>
+/// One of the charts' food samples (W13, `town-hall.md §12.6`): what came into the village and what was eaten since the
+/// sample before, and what the stores held on the day.
+/// </summary>
+public readonly record struct FoodSample(ulong Tick, int BroughtIn, int Eaten, int Held);
+
+/// <summary>A point on the people chart: the living on a day, and how many of them were children.</summary>
+public readonly record struct PeopleSample(ulong Tick, int Alive, int Children);
+
+/// <summary>One year of the people chart's marks: who was born, died, came and left in it.</summary>
+public readonly record struct PeopleYear(int Year, int Born, int Died, int Came, int Left);
+
+public sealed partial class SimWorld
+{
+    // ---------------------------------------------------------------
+    //  The hall's records (W13, `specs/town-hall.md §12`)
+    // ---------------------------------------------------------------
+    //
+    // ⭐⭐ STATISTICS, NOT STATE — the shape of `FoodEverProduced` and `LogsEverFelled`. Nothing in the sim reads any of
+    // this: it is what the town hall's Records window shows, kept from the founding (Joe's call 4, D1122) so the hall,
+    // which comes at Year 49–58 in his play, opens on the whole story. **So it is saved and NOT hashed, and no golden
+    // moves** (§12.7) — a village that kept these and one that did not are the same village. ⛔ The day the sim reads
+    // one of these, it must be hashed in the same commit.
+    //
+    // ⭐ NOTICED ONCE A DAY, NOT HOOKED INTO EVERY DOOR. A building can arrive five ways (finished, free, a store, a
+    // bridge, a house), mastery is set in three places and a technique in two; a daily look at what stands, who has
+    // mastered and what is known catches every one of them without a sixth door to forget. A day is a quarter of what
+    // the records ever show (a year), and a building that stood less than a day is not one anybody raised. Food has
+    // one door already (`RecordFoodProduced`), so it is noted there, to the tick.
+
+    /// <summary>A first noted on a save older than the records: true, but nobody wrote down when (§12.7).</summary>
+    public const ulong BeforeTheRecords = ulong.MaxValue;
+
+    private readonly Dictionary<BuildingKind, ulong> _firstRaised = new();
+    private readonly Dictionary<int, FirstMaster> _firstMasters = new();
+    private readonly Dictionary<int, FirstKnown> _firstKnown = new();
+    private readonly Dictionary<Goods, ulong> _firstBroughtIn = new();
+    private readonly Dictionary<int, ulong> _firstKept = new();
+    private readonly List<FoodSample> _foodSamples = new();
+
+    /// <summary>The lifetime counters at the last food sample, so the next one is what came since (§12.6).</summary>
+    private int _sampledIn;
+
+    private int _sampledEaten;
+
+    /// <summary>When the records began: the founding, or the tick an older save was first loaded (§12.6).</summary>
+    public ulong RecordsKeptSinceTick { get; private set; }
+
+    /// <summary>The charts' food samples, oldest first, one every <see cref="Config.SimConfig.RecordsSampleDays"/>.</summary>
+    public IReadOnlyList<FoodSample> FoodSamples => _foodSamples;
+
+    /// <summary>When the first building of this kind stood here; null if none ever has.</summary>
+    public ulong? FirstRaisedAtTick(BuildingKind kind) => _firstRaised.TryGetValue(kind, out ulong t) ? t : null;
+
+    /// <summary>A trade's first master here (by skill id); null if it has never had one.</summary>
+    public FirstMaster? FirstMasterOf(int skillId) => _firstMasters.TryGetValue(skillId, out FirstMaster m) ? m : null;
+
+    /// <summary>When a technique was first worked out here, and by whom; null if never. A lost one keeps its entry.</summary>
+    public FirstKnown? FirstKnownOf(int techniqueId) => _firstKnown.TryGetValue(techniqueId, out FirstKnown k) ? k : null;
+
+    /// <summary>When this food first came into the village from its source; null if never.</summary>
+    public ulong? FirstBroughtInAtTick(Goods goods) => _firstBroughtIn.TryGetValue(goods, out ulong t) ? t : null;
+
+    /// <summary>When a barn first held a head of this animal (by animal row id); null if never.</summary>
+    public ulong? FirstKeptAtTick(int animal) => _firstKept.TryGetValue(animal, out ulong t) ? t : null;
+
+    /// <summary>A food's first unit, noted at the one door food comes into being through (<see cref="RecordFoodProduced"/>).</summary>
+    private void NoteFirstBroughtIn(Goods goods) => _firstBroughtIn.TryAdd(goods, Tick);
+
+    /// <summary>
+    /// The records' day (CivicSystem, after this tick's deaths): note every first that has happened since yesterday, and
+    /// every <see cref="Config.SimConfig.RecordsSampleDays"/> days take the food sample.
+    /// </summary>
+    internal void KeepTheRecords()
+    {
+        int day = Math.Max(1, Config.TicksPerDay);
+        if (Tick % (ulong)day != 0UL)
+        {
+            return;
+        }
+
+        NoteWhatStands();
+        NoteTheMasters(aliveOnly: true, at: Tick);
+        NoteWhatIsKnown(Tick);
+        NoteTheHerds(Tick);
+
+        ulong every = (ulong)(day * Math.Max(1, Config.RecordsSampleDays));
+        if (Tick % every == 0UL)
+        {
+            TakeTheFoodSample();
+        }
+    }
+
+    private void TakeTheFoodSample()
+    {
+        int broughtIn = FoodEverProduced + FoodEverBroughtIn;
+        _foodSamples.Add(new FoodSample(Tick, broughtIn - _sampledIn, FoodEverEaten - _sampledEaten, FoodTheVillageHolds()));
+        _sampledIn = broughtIn;
+        _sampledEaten = FoodEverEaten;
+    }
+
+    /// <summary>Every kind of building standing, at the tick it was raised — earlier than any noted, it wins.</summary>
+    private void NoteWhatStands()
+    {
+        for (int i = 0; i < Households.Count; i++)
+        {
+            if (Households[i].HasHome)
+            {
+                NoteRaised(Households[i].HomeKind, Households[i].HomeRaisedAtTick);
+            }
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (!Workplaces[i].IsSite && BuildingKindOf(Workplaces[i]) is BuildingKind kind)
+            {
+                NoteRaised(kind, Workplaces[i].RaisedAtTick);
+            }
+        }
+
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            if (StoreBuildings[i].RaisedAs is BuildingKind kind)
+            {
+                NoteRaised(kind, StoreBuildings[i].RaisedAtTick);
+            }
+        }
+
+        for (int i = 0; i < Libraries.Count; i++) { NoteRaised(Libraries[i].Kind, Libraries[i].RaisedAtTick); }
+        for (int i = 0; i < Wells.Count; i++) { NoteRaised(Wells[i].Kind, Wells[i].RaisedAtTick); }
+        for (int i = 0; i < Bridges.Count; i++) { NoteRaised(Bridges[i].Kind, Bridges[i].RaisedAtTick); }
+        for (int i = 0; i < Monuments.Count; i++) { NoteRaised(Monuments[i].Kind, Monuments[i].RaisedAtTick); }
+        if (TownHall is TownHall hall)
+        {
+            NoteRaised(BuildingKind.TownHall, hall.RaisedAtTick);
+        }
+    }
+
+    private void NoteRaised(BuildingKind kind, ulong at)
+    {
+        if (!_firstRaised.TryGetValue(kind, out ulong noted) || at < noted)
+        {
+            _firstRaised[kind] = at;
+        }
+    }
+
+    /// <summary>The first master of every trade not yet noted — in the villagers' order, so the same run names the same one.</summary>
+    private void NoteTheMasters(bool aliveOnly, ulong at)
+    {
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (aliveOnly && !v.Alive)
+            {
+                continue;
+            }
+
+            for (int s = 0; s < v.Skills.Count; s++)
+            {
+                if (v.Skills[s].Mastered)
+                {
+                    _firstMasters.TryAdd(v.Skills[s].SkillId, new FirstMaster(v.Id, at));
+                }
+            }
+        }
+    }
+
+    private void NoteWhatIsKnown(ulong at)
+    {
+        for (int id = 0; id < KnowledgeStates.Length; id++)
+        {
+            if (KnowledgeStates[id] != KnowledgeState.Unknown)
+            {
+                _firstKnown.TryAdd(id, new FirstKnown(LastKnowerIds[id], at));
+            }
+        }
+    }
+
+    private void NoteTheHerds(ulong at)
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, HerdHead: > 0 } barn)
+            {
+                _firstKept.TryAdd(barn.HerdKind ?? 0, at);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A save from before the records (§12.7): fill in what the village plainly has — the buildings standing at the
+    /// ticks they were raised, and every master, technique, food and herd as met <see cref="BeforeTheRecords"/> — and
+    /// start the food chart from here.
+    /// </summary>
+    private void BeginTheRecordsOnAnOlderSave()
+    {
+        RecordsKeptSinceTick = Tick;
+        NoteWhatStands();
+
+        // ⭐ AND WHAT WHAT STANDS PROVES STOOD (seen in his Ashbourne, D1123): every village's first house is a Home — the
+        // cottage is learned later and a house is rebuilt up its tiers (D721) — and a stone bridge is a wooden one set in stone
+        // (D546). A village of cottages and a stone bridge showed a blank for both.
+        if (Households.Exists(h => h.HasHome))
+        {
+            _firstRaised.TryAdd(BuildingKind.Home, BeforeTheRecords);
+        }
+
+        if (_firstRaised.ContainsKey(BuildingKind.StoneBridge))
+        {
+            _firstRaised.TryAdd(BuildingKind.Bridge, BeforeTheRecords);
+        }
+
+        // The masters, the dead too, oldest first: the likeliest first master is the one born earliest.
+        var byBirth = new List<Villager>(Villagers);
+        byBirth.Sort(static (a, b) => a.BirthTick != b.BirthTick ? a.BirthTick.CompareTo(b.BirthTick) : a.Id.CompareTo(b.Id));
+        foreach (Villager v in byBirth)
+        {
+            for (int s = 0; s < v.Skills.Count; s++)
+            {
+                if (v.Skills[s].Mastered)
+                {
+                    _firstMasters.TryAdd(v.Skills[s].SkillId, new FirstMaster(v.Id, BeforeTheRecords));
+                }
+            }
+        }
+
+        // A technique known now, or one lost (unknown, with a last knower on record).
+        for (int id = 0; id < KnowledgeStates.Length; id++)
+        {
+            if (KnowledgeStates[id] != KnowledgeState.Unknown || LastKnowerIds[id] != 0)
+            {
+                _firstKnown.TryAdd(id, new FirstKnown(LastKnowerIds[id], BeforeTheRecords));
+            }
+        }
+
+        foreach ((Goods goods, int amount) in _foodEverProducedOf)
+        {
+            if (amount > 0)
+            {
+                _firstBroughtIn.TryAdd(goods, BeforeTheRecords);
+            }
+        }
+
+        NoteTheHerds(BeforeTheRecords);
+        _sampledIn = FoodEverProduced + FoodEverBroughtIn;
+        _sampledEaten = FoodEverEaten;
+    }
+
+    /// <summary>The records as a save holds them (§12.7). A tick that is <see cref="BeforeTheRecords"/> is written as -1.</summary>
+    private JsonObject RecordsToSave()
+    {
+        static int At(ulong tick) => tick == BeforeTheRecords ? -1 : checked((int)tick);
+        var samples = new List<int>(_foodSamples.Count * 4);
+        foreach (FoodSample f in _foodSamples)
+        {
+            samples.Add(At(f.Tick));
+            samples.Add(f.BroughtIn);
+            samples.Add(f.Eaten);
+            samples.Add(f.Held);
+        }
+
+        return new JsonObject
+        {
+            ["since"] = SaveWriter.Hex(RecordsKeptSinceTick),
+            ["raised"] = new JsonArray(_firstRaised.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray((int)p.Key, At(p.Value))).ToArray()),
+            ["masters"] = new JsonArray(_firstMasters.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, p.Value.VillagerId, At(p.Value.Tick))).ToArray()),
+            ["known"] = new JsonArray(_firstKnown.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, p.Value.FinderId, At(p.Value.Tick))).ToArray()),
+            ["brought_in"] = new JsonArray(_firstBroughtIn.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray((int)p.Key, At(p.Value))).ToArray()),
+            ["kept"] = new JsonArray(_firstKept.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, At(p.Value))).ToArray()),
+            ["food_count"] = _foodSamples.Count,
+            ["food"] = SaveWriter.PackedInts(samples),
+            ["sampled_in"] = _sampledIn,
+            ["sampled_eaten"] = _sampledEaten,
+        };
+    }
+
+    /// <summary>The records back from a save — or, from a save older than them, begun from what it holds (§12.7).</summary>
+    private void ReadTheRecords(SaveReader? records)
+    {
+        if (records is null)
+        {
+            BeginTheRecordsOnAnOlderSave();
+            return;
+        }
+
+        static ulong At(int tick) => tick < 0 ? BeforeTheRecords : (ulong)tick;
+        RecordsKeptSinceTick = records.ULong("since");
+        foreach (int[] row in Rows(records, "raised", 2))
+        {
+            _firstRaised[(BuildingKind)row[0]] = At(row[1]);
+        }
+
+        foreach (int[] row in Rows(records, "masters", 3))
+        {
+            _firstMasters[row[0]] = new FirstMaster(row[1], At(row[2]));
+        }
+
+        foreach (int[] row in Rows(records, "known", 3))
+        {
+            _firstKnown[row[0]] = new FirstKnown(row[1], At(row[2]));
+        }
+
+        foreach (int[] row in Rows(records, "brought_in", 2))
+        {
+            _firstBroughtIn[(Goods)row[0]] = At(row[1]);
+        }
+
+        foreach (int[] row in Rows(records, "kept", 2))
+        {
+            _firstKept[row[0]] = At(row[1]);
+        }
+
+        var samples = new int[records.Int("food_count") * 4];
+        records.IntsInto("food", samples);
+        for (int i = 0; i < samples.Length; i += 4)
+        {
+            _foodSamples.Add(new FoodSample(At(samples[i]), samples[i + 1], samples[i + 2], samples[i + 3]));
+        }
+
+        _sampledIn = records.Int("sampled_in");
+        _sampledEaten = records.Int("sampled_eaten");
+    }
+
+    private static IEnumerable<int[]> Rows(SaveReader save, string key, int width)
+    {
+        JsonArray array = save.Array(key);
+        for (int i = 0; i < array.Count; i++)
+        {
+            if (array[i] is not JsonArray row || row.Count != width)
+            {
+                throw new SaveFormatException($"{save.Path}.{key}[{i}]: not {width} numbers.");
+            }
+
+            var values = new int[width];
+            for (int c = 0; c < width; c++)
+            {
+                values[c] = row[c]!.GetValue<int>();
+            }
+
+            yield return values;
+        }
+    }
+
+    // ---------------------------------------------------------------
+    //  The people chart — worked out from the villagers, kept nowhere (§12.6)
+    // ---------------------------------------------------------------
+
+    /// <summary>The tick a villager joined the village — the founding, the day a nomad settled, or their birth.</summary>
+    private static ulong JoinedAtTick(Villager v) =>
+        v.ArrivedAtTick != 0UL ? v.ArrivedAtTick : v.Founder || v.BirthTick < 0 ? 0UL : (ulong)v.BirthTick;
+
+    /// <summary>
+    /// The living, and the children among them, every <paramref name="stepDays"/> days from the founding to today —
+    /// worked out from each villager's joining, birth and going (<see cref="MostEverAlive"/>'s reading), so it reaches
+    /// back to the founding on any save and is kept nowhere. ⚠️ Asked when the chart is opened or the village changes,
+    /// never a frame at a time (CLAUDE.md).
+    /// </summary>
+    public List<PeopleSample> PeopleHistory(int stepDays)
+    {
+        ulong step = (ulong)(Math.Max(1, Config.TicksPerDay) * Math.Max(1, stepDays));
+        long childTicks = (long)Config.AdultAge * Config.TicksPerYear;
+        var samples = new List<PeopleSample>((int)(Tick / step) + 2);
+        for (ulong at = 0UL; ; at += step)
+        {
+            ulong t = Math.Min(at, Tick);
+            int alive = 0, children = 0;
+            for (int i = 0; i < Villagers.Count; i++)
+            {
+                Villager v = Villagers[i];
+                if (JoinedAtTick(v) > t || (v.GoneAtTick is ulong gone && gone <= t))
+                {
+                    continue;
+                }
+
+                alive++;
+                if ((long)t - v.BirthTick < childTicks)
+                {
+                    children++;
+                }
+            }
+
+            samples.Add(new PeopleSample(t, alive, children));
+            if (t == Tick)
+            {
+                return samples;
+            }
+        }
+    }
+
+    /// <summary>Each year from the founding to this one: who was born here, died, came up the valley and left.</summary>
+    public List<PeopleYear> PeopleByYear()
+    {
+        int tpy = Math.Max(1, Config.TicksPerYear);
+        int years = (int)(Tick / (ulong)tpy) + 1;
+        var born = new int[years];
+        var died = new int[years];
+        var came = new int[years];
+        var left = new int[years];
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (!v.Founder)
+            {
+                int joined = (int)(JoinedAtTick(v) / (ulong)tpy);
+                if (joined < years)
+                {
+                    (v.ArrivedAtTick != 0UL ? came : born)[joined]++;
+                }
+            }
+
+            if (v.DiedAtTick is ulong d && (int)(d / (ulong)tpy) < years)
+            {
+                died[(int)(d / (ulong)tpy)]++;
+            }
+            else if (v.LeftAtTick is ulong l && (int)(l / (ulong)tpy) < years)
+            {
+                left[(int)(l / (ulong)tpy)]++;
+            }
+        }
+
+        var list = new List<PeopleYear>(years);
+        for (int y = 0; y < years; y++)
+        {
+            list.Add(new PeopleYear(y + 1, born[y], died[y], came[y], left[y]));
+        }
+
+        return list;
+    }
+}

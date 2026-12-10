@@ -7018,6 +7018,14 @@ public sealed record SimConfig
     public int AdultAge { get; init; } = 15;
 
     /// <summary>
+    /// How often, in days, the town hall's records sample the food chart (W13, `town-hall.md §12.6`): what came in and
+    /// what was eaten since the last sample, and what the stores hold. Ten is three a season, a dozen a year. A
+    /// statistic the sim never reads — a modder may change it freely and no village plays differently.
+    /// </summary>
+    [JsonPropertyName("records_sample_days")]
+    public int RecordsSampleDays { get; init; } = 10;
+
+    /// <summary>
     /// Age up to which the villager works at full strength. After this, vigour
     /// declines linearly toward <see cref="VigourMinPercent"/> at death.
     /// </summary>
@@ -7146,6 +7154,11 @@ public sealed record SimConfig
         if (DaysPerSeason <= 0)
         {
             throw new SimConfigException($"days_per_season must be greater than zero (got {DaysPerSeason}).");
+        }
+
+        if (RecordsSampleDays <= 0)
+        {
+            throw new SimConfigException($"records_sample_days must be greater than zero (got {RecordsSampleDays}).");
         }
 
         if (HungerMax <= 0)

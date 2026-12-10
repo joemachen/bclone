@@ -347,6 +347,7 @@ public sealed class TileFindersAgreeTests
 
         // The hall is the singleton, and it is the cheapest of the five to raise: no materials.
         GridPos hall = SomewhereAHallFits(world);
+        world.SaidTheFoundersAreGone = true; // a pose: the hall waits on the founders (W13, `town-hall.md §12.7`)
         Assert.True(world.Mark(BuildingKind.TownHall, hall).Allowed);
         FinishTheSiteAt(world, hall);
         Assert.NotNull(world.TownHall);

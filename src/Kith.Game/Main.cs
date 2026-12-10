@@ -754,6 +754,7 @@ public partial class Main : Control
         GD.Print(TheHerdGrazesItsPasture());
         GD.Print(ThePostsWindowWorks());
         GD.Print(TheRegionIsSaid());
+        GD.Print(TheRecordsAreKept());
         GD.Print(_map.TheBoatSailsTheRiver());
         GD.Print(TheFenceIsDrawnAndItsButtonFollowsIt());
 
@@ -5802,94 +5803,6 @@ public partial class Main : Control
     /// <summary>Room for "1,269,000" at <see cref="RowSize"/>.</summary>
     private const float AmountWidth = 64f;
 
-    /// <summary>The goods that do not exist yet, behind a fold of their own.</summary>
-    private static VBoxContainer BuildGoodsRoadmap()
-    {
-        VBoxContainer inside = Foldaway(
-            $"Not here yet — {NotYetInTheValley.Length} more, and why", out VBoxContainer fold);
-
-        var table = new GridContainer { Columns = 3 };
-        table.AddThemeConstantOverride("h_separation", 10);
-        table.AddThemeConstantOverride("v_separation", 2);
-        inside.AddChild(table);
-
-        foreach ((string name, string reason) in NotYetInTheValley)
-        {
-            table.AddChild(Chip(UiLook.Empty));
-            table.AddChild(Muted(name));
-
-            Label why = Muted(reason);
-            why.HorizontalAlignment = HorizontalAlignment.Right;
-            why.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            why.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            table.AddChild(why);
-        }
-
-        return fold;
-    }
-
-    /// <summary>
-    /// A section that is rolled up until asked for. <b>A fold inside a fold, on purpose.</b>
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// D113 argued against exactly this — <em>"folding inside a fold is two clicks to reach the
-    /// number you opened the panel for"</em> — and that argument still holds for every number
-    /// in these panels. <b>It does not hold for the roadmap rows</b>, which are the one thing
-    /// here that is not a number you came for: <em>Coal — no mine to dig it</em> is consulted
-    /// once and then known.
-    /// </para>
-    /// <para>
-    /// <b>And they were most of the reason the columns overflowed</b> (Joe: <em>"when all
-    /// panels are open, the bottom panels go off screen"</em>) — nineteen rows between the two
-    /// panels, none of which changes from one century to the next. Folded, the roadmap costs
-    /// one line and still says how much is behind it, which is the part that must not be
-    /// hidden: a fold that does not announce its contents is just a missing feature.
-    /// </para>
-    /// </remarks>
-    private static VBoxContainer Foldaway(string caption, out VBoxContainer fold)
-    {
-        fold = new VBoxContainer();
-        fold.AddThemeConstantOverride("separation", 2);
-
-        var inside = new VBoxContainer { Visible = false };
-        inside.AddThemeConstantOverride("separation", 2);
-
-        var toggle = new Button
-        {
-            Text = $"▸ {caption}",
-            Flat = true,
-            Alignment = HorizontalAlignment.Left,
-            ToggleMode = true,
-        };
-
-        toggle.AddThemeFontSizeOverride("font_size", 12);
-        UiLook.Tint(toggle, UiLook.Dim);
-
-        VBoxContainer opening = inside;
-        toggle.Toggled += open =>
-        {
-            opening.Visible = open;
-            toggle.Text = open ? $"▾ {caption}" : $"▸ {caption}";
-        };
-
-        fold.AddChild(toggle);
-        fold.AddChild(inside);
-        return inside;
-    }
-
-    /// <summary>
-    /// The rows that are a roadmap rather than a readout. <b>Delete a row when it ships.</b>
-    /// </summary>
-    private static readonly (string Name, string Reason)[] NotYetInTheValley =
-    {
-        ("Coal", "no mine to dig it"),
-        ("Cloth", "waiting on livestock"),
-        ("Ale", "no brewer, no barley"),
-        ("Medicine", "no physician"),
-        ("Health", "illness is not modelled"),
-    };
-
     /// <summary>A small square of colour standing in for an icon.</summary>
     private static ColorRect Chip(Color colour) => new()
     {
@@ -8137,16 +8050,17 @@ public partial class Main : Control
         // are the two things you need to reproduce and explain a run: the seed says which world,
         // the log says what happened in it — and the build, which is the third (METHODOLOGY §5):
         // a bug report quoting a seed and a log is worth much less if nobody can say which build
-        // produced them. The tick joined them here when it left the villagers bar. And the
-        // roadmap of goods that do not exist yet, which is consulted once and then known —
-        // which is why neither belongs on a bar the player reads every minute.
+        // produced them. The tick joined them here when it left the villagers bar — which is why it
+        // does not belong on a bar the player reads every minute.
         body.AddChild(Muted("About this run"));
         _seedLabel = Wrapped(Muted(TheRunLine(_loop.World)));
         body.AddChild(_seedLabel);
         body.AddChild(Wrapped(Muted(_settingsPath is null
             ? "settings: not read or written (the probe)"
             : $"settings: {_settingsPath}")));
-        body.AddChild(BuildGoodsRoadmap());
+
+        // ⭐ The roadmap of goods not here yet went with W13 (`town-hall.md §12.7`): ale, medicine, health and cloth had all
+        // shipped (W3, W6, W10), and coal was ruled out of a medieval valley (D1031) — every row it held was untrue.
     }
 
     /// <summary>Build, seed, tick, config and log — the line a bug report quotes.</summary>

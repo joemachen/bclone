@@ -1,6 +1,6 @@
 # Spec / Catalog: Knowledge-Based Tech Tree
 
-> Status: **BUILT AND MERGED TO `main` — slices 1 and 2 of Phase 4 (D225, D226). §8's knowledge screen is the part that is NOT built.** · Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.7`
+> Status: **BUILT AND MERGED TO `main` — slices 1 and 2 of Phase 4 (D225, D226). §8's knowledge screen is the part that is NOT built.** *(Read so until D1123.)* ✅ **§8's knowledge screen BUILT with W13 (D1123): the town hall's Records window, its Knowledge tab (`town-hall.md §12.5`, §12.11) — a block a technique rather than six columns.** · Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.7`
 >
 > **⚠️⚠️ CORRECTED AGAIN 2026-08-28, AND THE SECOND TIME IS THE EMBARRASSING ONE.** This header said
 > **"design settled, unbuilt"** for four days after the library shipped — while the paragraph

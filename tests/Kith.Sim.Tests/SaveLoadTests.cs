@@ -327,6 +327,8 @@ public sealed class SaveLoadTests : IDisposable
             "FoodEverProduced", "FoodEverBroughtIn", "_foodEverProducedOf", "FoodEverEaten", "AFreeLibraryIsOwed", "AFreeSmithyIsOwed", "GreatLibraryLearned", "AFreeGreatLibraryIsOwed",
             "Monuments", "FountainTicks", "FountainLearned", "AFreeFountainIsOwed", "ShiningRockTicks", "ShiningRockFound",
             "AFreeShiningRockIsOwed", "ShiningRockFinderId", "ShiningRockFoundAtTick", "IronEverMined", // W12
+            "_firstRaised", "_firstMasters", "_firstKnown", "_firstBroughtIn", "_firstKept", "_foodSamples", "_sampledIn",
+            "_sampledEaten", "RecordsKeptSinceTick", // W13's records (`town-hall.md §12.7`)
             "AFirstPathHasWorn", "ATownHallIsOwed", "SaidTheFoundersAreGone", "KnowledgeStates", "LastKnowerIds",
             "Villagers", "Households", "TravelCost", "Map", "Zones", "Paths", "StockLimits", "JobLimits",
             "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "Carcasses", "CarcassesLeftThisSeason", "_waitingOnTheGround",
