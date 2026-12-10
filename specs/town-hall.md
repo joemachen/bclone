@@ -5,7 +5,9 @@
 > ✅ **PLAYED AND SIGNED OFF BY JOE (2026-08-29): the moment fired at Year 58, the hall was placed
 > and built, and the founders' panel reads right — *"looks good!"* — with a 111-year run standing
 > in for the 200-year check.**
-> ⏸️ **Slices 2–4 (founders tab, collections, knowledge, charts) are not started.**
+> ⏸️ **Slices 2–4 (founders tab, collections, knowledge, charts) are not started.** *(Read so until D1121.)*
+> 📏📝 **W13 — slices 2–4 measured and specced (D1121, §12 below), on `slice/w13-hall-tabs`; ⏸️ four calls Joe's
+> (§12.9); nothing built.**
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
@@ -304,3 +306,164 @@ people.
   cannot make yet. **The shipped number is a placeholder and is marked as one.**
 - **Does the hall employ anybody?** Slice 1 says no. A clerk/keeper is the kind of trade that
   arrives with record decay, not before it (the library's keeper is deferred on the same grounds).
+
+---
+
+## 12. W13 — the tabs, specced (D1121, 2026-12-10; `systems-complete.md` W13)
+
+> Slices 2–4 as one W piece, the last of Phase 6's W1–W13 (*"last, by D776: it lists everything"*). **⏸️ Four calls
+> Joe's (§12.9); nothing built until he answers.** The order inside the window is §8's defence against the spreadsheet:
+> **the founders first**, then what the village has met, then what it knows, then the charts.
+
+### 12.1 Measured first — what exists, and his villages
+
+**In the code (2026-12-10, `main` at `0bf7aa04`):**
+- The hall's card names the founders (name, age, winters) and offers **View records**, which today only writes a
+  sentence to the log (`Main.Cards.cs`, `OpenTheRecords`). The windows column already has a *Records* word, shown
+  while the hall stands. Nothing else of slices 2–4 exists.
+- **No "who knows what" anywhere in the view.** Lore (D976–D980) is the map of *what may be unlocked and what it takes*
+  — building and crop unlocks (`TechNodeRow`), not the knowledge system's techniques. `TechniquesCarriedBy`,
+  `IsOnlyCarrierOf` and `KnowledgeAtRiskNote` have no caller in the view; the at-risk warning reaches the player only
+  as a log line.
+- **No sampled history of any kind** — no census, no time series. The food ledger keeps this year and last
+  (`FoodProducedThisYear`, hashed: it decides births) and lifetime totals (`FoodEverProduced`, `FoodEverEaten`,
+  `FoodEverBroughtIn` — *statistics, not state*: saved, not hashed). The village log is not saved.
+- **The dead are kept** (`world.Villagers`): birth and arrival ticks, death or leaving tick, cause, age, winters,
+  grave, every skill's years. **So a population history can be worked out from the people themselves** — back to the
+  founding, for any save, with nothing new kept. Food's history cannot: it has to be sampled from now on.
+- **Missing, for the collections:** when each building kind was first raised (a demolished one leaves nothing), who
+  was a trade's first master and when (no mastery tick is kept), when a crop or beast was first met.
+
+**On his saves** (`tools/harness/ZzHallRecords.cs`, a copy of all 239 folders; 169 villages open on this build, the
+rest older formats): **three villages have a hall — Ashbourne (raised Year 58), Hollowmere *honey-harrow* (Year 49)
+and Hollowmere *rook-hare* (Year 53)**; three more lost every founder in Year 1–2 with one survivor, the hall owed and
+unplaced (§3.1's unlucky founding, as accepted). Every founder in the three died of old age, at 60–78. At their newest
+saves:
+
+| | Ashbourne y72 | Hollowmere y91 | Hollowmere y69 (rook-hare) |
+|---|---|---|---|
+| Alive / ever lived here / dead / left | 90 / 125 / 26 / 9 | 77 / 93 / 16 / 0 | 56 / 67 / 11 / 0 |
+| Techniques: of 12, known / written / lost | 1 / 8 / 0 *(one save at y69: 8 written, **1 lost**)* | 0 / 4 / 0 | 0 / 4 / 0 |
+| Masters alive / ever; trades ever mastered | 25 / 40; 16 of 21 | 11 / 20; 9 of 21 | 7 / 15; 7 of 21 |
+| Kinds of building standing (+ stores) | 25 + 14 | 20 + 10 | 19 + 11 |
+| Food ever brought in / eaten | 477,384 / 451,548 | 359,468 / 335,955 | 261,497 / 241,476 |
+
+**What it says for the design:** the knowledge roster is **twelve rows** today — one screen, no paging. The
+collections run to **~25 building kinds, ~20 trades' masters, a dozen techniques, two crops, two herds, four gifts**:
+a window of shelves, not a database. A lost technique is rare but real (Ashbourne lost one between saves), so *we
+knew this once* will be seen. A hall arrives at Year 49–58 in his play, **so a chart that began at the hall would be
+empty for the years that matter** — the records are kept from the founding (§12.6).
+
+### 12.2 The window
+
+One **Records** window, opened by **View records** on the hall's card and by *Records* in the windows column — only
+while the hall stands (it gates the screen, never the tree: `tech-tree.md §7f`). Four tabs along its head, in this
+order: **Founders · Collections · Knowledge · Charts**. Built as the post's ledger is (toggle buttons in a group, a
+page each, `WhollyOnScreen` at its measured width, D1083; its place remembered by title, D815). Fits 1280 × 800 at
+the 80 % floor (D978); the probe measures it. ⛔ Nothing in it is clicked to make anything happen — it is read.
+
+### 12.3 Founders (slice 2)
+
+The four, permanently, one block each: **name; the trade they gave most years to** (the skill with the most years,
+*"forty-one years a farmer"* — the trade at death is not kept and need not be); **years lived here; age; how they
+died and the year** (*"died of old age in Year 46, at 67"*); **where they lie** (the grave, if the cemetery holds
+them). Then one line for the village they left: *"Since them: 121 born or come here; 90 alive."* — the people, not a
+figure. The card's founders list stays as it is.
+
+### 12.4 Collections (slice 2) — memory, never machinery
+
+Five shelves, each entry with **the year it was first met** and, where the village knows it, **who**:
+
+| Shelf | An entry | First met |
+|---|---|---|
+| **Buildings** | every kind of building ever raised | the year the first one stood |
+| **Fields and beasts** | every crop sown, herd kept, fish caught, game hunted | the first sowing, herd, catch or kill |
+| **Techniques** | every technique ever worked out — **one since lost stays, marked *"we knew this once — it went with Mabel"*** | the year it was worked out, and by whom |
+| **Masters** | the first master of each trade | *"Hattie Green, the first master forager, Year 31"* |
+| **Gifts** | the library, the hall, the fountain, the Shining Rock (and the second tier's later gifts) | the year given, and the finder for the Rock |
+
+⛔ **An entry grants nothing** (§5, `tech-tree.md §7f.1`, `skills-catalog.md §5.4`) — written a fourth time here.
+What the village has *not* met yet is call 2 (§12.9).
+
+### 12.5 Knowledge (slice 3 — Phase 4's slice 3)
+
+`tech-tree.md §8`'s roster, one row per technique: **name and trade · state** (*worked out*, *written down*, *lost*)
+· **who carries it** (names and ages) · **the best of them** (most years in the trade) · **written?** (which library,
+or *"cannot be written down"* for a tacit one) · **at risk** — the warning when one living soul carries an unwritten
+technique, or only the old do: *"Mabel, 68, is the only one who knows crop rotation, and it is not written down."*
+The at-risk line keeps narrating in the log from day one, hall or no hall (§8's exception, unchanged). How a
+technique nobody has worked out yet shows is call 2.
+
+### 12.6 Charts (slice 4)
+
+Two charts, each with **1 · 5 · 10 · 20 years · the whole run** above it (D161's list, Joe's lookbacks):
+- **People** — the living, as adults, children and the old, with a mark for each year's births and deaths. **Worked
+  out from the villagers** (arrival, birth, death and leaving ticks), so it reaches back to the founding on every save,
+  his old ones included, and keeps nothing new. Worked out when the tab opens and when the village changes — never
+  per frame (CLAUDE.md's rule).
+- **Food** — brought in, eaten, and in the stores. **Sampled**: every 10 days the sim appends what came in and what
+  was eaten since the last sample (from the lifetime counters) and what the stores hold. Kept from the founding in a
+  new game; **on a save made before this build, from the day it is loaded** — the chart says so: *"Not kept before
+  Year 72."*
+
+### 12.7 Data model — nothing the village plays by changes
+
+Every new field is **a statistic, not state** — the shape of `FoodEverProduced` and `LogsEverFelled`: nothing in the
+sim reads it, so **it is saved and not hashed, and no golden moves** (*this replaces `systems-complete.md`'s "charts
+add a sampled history that is hashed — every golden moves once": measured, the history needs no hash*). Each is named
+in `SaveLoadTests.Fields`; each is read with `HasValue`, so **the save format stays 13 and his saves keep loading**.
+- `FirstRaisedAtTick` per building kind — set where a building is raised; on loading an older save, filled from what
+  stands (its `RaisedAtTick`), and a kind seen only that way reads *"before the records were kept"* if nothing better.
+- `FirstMasters` — per skill, the villager and the tick, set where `Mastered` is first set; on an older save, filled
+  from the masters alive and dead, with no year.
+- `FirstMetAtTick` for crops, herds, fish and game — set at the first sowing, herd, catch or kill; filled likewise.
+- `TechniqueFirstKnownAtTick` and its finder — set in `KnowledgeSystem` where a technique is worked out (a lost one is
+  `Unknown` with a `LastKnowerIds` entry, which exists already).
+- `FoodSamples` — three integers every 10 days (in, eaten, held): about 36 a year, ~7,000 over a 200-year run.
+- The hall's gate moves into the sim (`systems-complete.md §4.2`): `WhyNotYet` refuses a town hall until the founders
+  are gone, so the sim no longer depends on the view's build bar (`Main.EarnedYet`). No unattended run ever marks
+  one early, so no golden moves.
+- **Housekeeping, the player reads it:** Settings' *"Not here yet"* list (`Main.BuildGoodsRoadmap`) still says ale,
+  medicine and health are missing — all shipped. Made true.
+
+### 12.8 Tests, and done
+
+- **Founders:** the tab's words for a posed village (four founders, two buried, one cause each) — the writer takes
+  the world, so the probe and a test can pose it (the region window's shape).
+- **Collections:** a building raised sets its kind's first year once and never again; a demolished kind stays on the
+  shelf; a lost technique stays, marked; the first master is the first, not the best; an older save fills in.
+- **Knowledge:** carriers, best knower, written-where and the at-risk sentence for a posed village; a tacit technique
+  says it cannot be written.
+- **Charts:** the people series from a posed history (births, deaths, a band arriving, one leaving) matches a
+  hand-count; a food sample every 10 days; the samples sum to the lifetime counters' rise.
+- **Nothing the village plays by moves:** the goldens grep before and after — none changes; a guard that the new
+  fields are absent from the hash (removing them changes no hash).
+- **Save:** `EveryFieldIsSavedOrNamed`, `EverySavedFieldComesBackAsItWas`; one of his saves loads and fills in.
+- **The window:** a `records:` probe line — the four tabs posed full on a big village, fitted at 1280 × 800.
+- **Red-check every new guard, and count the reds** (D326).
+- **Done:** the four checks green; labelled saves for his play (his three hall villages); his play; the merge at his
+  word.
+
+### 12.9 ⏸️ His calls
+
+1. **One Records window with four tabs** (Founders · Collections · Knowledge · Charts), opened from the hall's card
+   and the windows column. ⭐ *Recommended.* (Or four windows of their own.)
+2. **What the village hasn't met yet.** ⭐ *Recommended: shown as faded blanks* — a building never raised as a grey
+   *"?"* on its shelf, a technique not worked out as its name, faded, with what it takes (*"needs a master farmer"*) —
+   the collector's pull Joe asked for (*"in a collectors' sort of way"*), and Lore's *not yet seen* look. (Or only
+   what has been met, with a count of how many there are.)
+3. **The charts: People and Food**, as §12.6, with the lookbacks. ⭐ *Recommended*, more charts (firewood, spare
+   hands — D250) later if he wants them.
+4. **Kept from the founding** — the records start at the founding, before any hall, so the hall opens on the whole
+   story; on his older saves the food chart starts at the load. ⭐ *Recommended.* (Or kept only once the hall stands.)
+
+**Built in three pieces on the slice** — Founders and Collections, then Knowledge, then Charts — each committed with
+its guards; one play of all three at the end.
+
+### 12.10 The art lane's list (D774)
+
+Asked of the art lane, not drawn here: **the Records window's four tab marks** (founders, collections, knowledge,
+charts); **the shelves' look** — an entry as a small plate with its icon (buildings and goods have painted icons
+already; techniques, masters and gifts need marks), and **the blank "?" plate** if call 2 is taken; **the charts'
+ink** — lines and fills in the map's own inks on the window's paper; **a lost technique's mark**. Until they come,
+stand-ins in the window's own idiom (D1108).
