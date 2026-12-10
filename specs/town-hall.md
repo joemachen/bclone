@@ -10,6 +10,7 @@
 > recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
 > ✅ **W13 — SLICES 2–4 BUILT (D1123, §12.11): the Records window — Founders · Collections · Knowledge · Charts — on
 > `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ✅ merged into `main` and pushed at his word (D1125, *"merge and push"*, `b8e72877`).** *(Read "⏸️ his play and his word to merge" until D1125.)* *(Read "🔨 building" until D1123.)*
+> 🔨 **§12.12 — who was old, kept from now on (his call, D1126): specced on `slice/old-and-saplings`, not built.**
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
@@ -518,3 +519,32 @@ stand-ins in the window's own idiom (D1108).
   and coal was ruled out of the valley (D1031): every row was untrue. `specs/art-inventory.md`'s row for its chips is
   the art lane's to strike.
 - Built as one piece rather than three (§12.9): the readers and the window came together, and each tab's guards with it.
+
+### 12.12 ⭐ Who was old — kept from now on (D1126) — Joe's call
+
+**His words** (2026-12-10, typed in the coordinator's session, answering §12.11's one difference): *"yes record who was old"*.
+Said back in this session and his yes: *"Yes, build both"*.
+
+**Who is old:** the game's own answer, never a second one — a villager whose `LifeStage` is `Elder`, which `AgeingSystem` sets
+from **frailty** (vigour at or below `FrailThreshold`), not from age: the card's *Elder*. It is decided each year and kept on
+the living only, so a past year's old cannot be worked out — it has to be noted as it happens.
+
+**Kept:** `OldSamples` — `(Tick, Old)`, the count of the living old, **taken with the food sample** (the same tick, every
+`records_sample_days`), so the two charts' points fall on the same days. Saved under the `records` key as `old_since`,
+`old_count` and `old` (packed); **a statistic, never hashed** — §12.7's rule: nothing in the sim reads it, the save format
+stays 13 and no golden moves. `HowOftenTheRecordsAreKeptChangesNothingAboutTheVillage` already plays a village sampling every
+day beside one sampling every ten, so it covers these samples too.
+
+**Older saves:** `OldKeptSinceTick` is the tick the count began — the founding in a new game; **the load** in a save made before
+this build, whether it has W13's records (no `old_since` in them) or none. So on his W13 saves the food chart runs from the
+founding and the old line from today: the two need their own *since*.
+
+**The chart:** `PeopleSample` gains `Old` — the sample on that tick, **today's living old** for the last point, and **−1**
+where nothing was kept. The People chart draws a third line, **old**, only over the points it has; its sentence reads
+*"52 living, 14 of them children, 6 old."*; and under it, as the food chart's: *"Who was old was not kept before Year 72 —
+this village is older than that record."* while `OldKeptSinceTick` is after the founding.
+
+**Tests (red-checked, D326):** in `HallRecordsTests` — the old counted at each sample (an elder posed), the chart's `Old` equal
+to the sample on its tick and to the living old today; a W13 save (records with no `old`) and a save from before the records
+both begin the count at the load, with −1 before it; the round trip keeps the samples and the *since*; `SaveLoadTests.Fields`
+names the two new fields. The probe's `records:` line poses the old and asks for three lines.
