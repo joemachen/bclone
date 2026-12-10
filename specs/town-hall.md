@@ -6,8 +6,8 @@
 > and built, and the founders' panel reads right — *"looks good!"* — with a 111-year run standing
 > in for the 200-year check.**
 > ⏸️ **Slices 2–4 (founders tab, collections, knowledge, charts) are not started.** *(Read so until D1121.)*
-> 📏📝 **W13 — slices 2–4 measured and specced (D1121, §12 below), on `slice/w13-hall-tabs`; ⏸️ four calls Joe's
-> (§12.9); nothing built.**
+> 📏📝 **W13 — slices 2–4 measured and specced (D1121, §12 below), on `slice/w13-hall-tabs`; ✅ his four calls as
+> recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
@@ -444,7 +444,7 @@ in `SaveLoadTests.Fields`; each is read with `HasValue`, so **the save format st
 - **Done:** the four checks green; labelled saves for his play (his three hall villages); his play; the merge at his
   word.
 
-### 12.9 ⏸️ His calls
+### 12.9 ✅ His calls — all as recommended (D1122, *"All as recommended"*)
 
 1. **One Records window with four tabs** (Founders · Collections · Knowledge · Charts), opened from the hall's card
    and the windows column. ⭐ *Recommended.* (Or four windows of their own.)
