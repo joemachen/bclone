@@ -715,6 +715,88 @@ public sealed class ForesterHutTests
     }
 
     /// <summary>
+    /// ⛔ A forester never plants on the fountain's square (D1116) — found on his Ashbourne: the fountain was raised on a forester's
+    /// ground, and saplings went in on its paving and in its basin. The square is on the hut's ground, with one free tile beyond it:
+    /// the free tile is planted, no tile of the square is, and the hut has no ground left to plant.
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ Under any other building a forester still plants (owned[0] in <see cref="RockAndSaplingsAreNotGroundToPlant"/> is a
+    /// founding building's tile): refusing that moves two goldens, so it is Joe's to call.
+    /// </remarks>
+    [Fact]
+    public void AForesterNeverPlantsOnTheFountainsSquare()
+    {
+        SimLoop loop = Loop(Config);
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world, ClearGroundNear(world));
+        world.FountainLearned = true;
+        GridPos? at = null;
+        for (int r = 3; r <= 8 && at is null; r++)
+        {
+            for (int dy = -r; dy <= r && at is null; dy++)
+            {
+                for (int dx = -r; dx <= r && at is null; dx++)
+                {
+                    var tile = new GridPos(hut.Tile.X + dx, hut.Tile.Y + dy);
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && world.CanBuildAt(BuildingKind.Fountain, tile).Allowed
+                        && world.FootprintOf(BuildingKind.Fountain, tile).CoveredTiles().All(t => world.Map.TerrainAt(t) == Terrain.Grass
+                            && world.CanPaintWorkGround(hut, t).Allowed))
+                    {
+                        at = tile;
+                    }
+                }
+            }
+        }
+
+        Assert.True(at is not null, "No bare ground by the hut for the fountain's square.");
+        List<GridPos> square = world.FootprintOf(BuildingKind.Fountain, at!.Value).CoveredTiles();
+        foreach (GridPos t in square)
+        {
+            Assert.True(world.PaintWorkGround(hut, t).Allowed);
+        }
+
+        Assert.True(world.Mark(BuildingKind.Fountain, at.Value).Allowed);
+        Workplace site = world.Workplaces.Last(w => w.IsSite && w.Construction!.Kind == BuildingKind.Fountain);
+        BuildFixtures.StockTheSite(site);
+        for (int i = 0; i <= site.Construction!.Recipe.WorkTicks; i++)
+        {
+            site.Construction.Work();
+        }
+
+        world.Complete(site);
+        Assert.NotNull(world.TheFountain);
+        GridPos? free = null;
+        for (int r = 1; r <= 3 && free is null; r++)
+        {
+            foreach (GridPos t in new[] { new GridPos(hut.Tile.X - r, hut.Tile.Y), new GridPos(hut.Tile.X, hut.Tile.Y - r), new GridPos(hut.Tile.X + r, hut.Tile.Y), new GridPos(hut.Tile.X, hut.Tile.Y + r) })
+            {
+                if (free is null && world.Map.Contains(t) && world.Map.TerrainAt(t) == Terrain.Grass && !world.SomethingStandsAt(t)
+                    && world.PaintWorkGround(hut, t).Allowed)
+                {
+                    free = t;
+                }
+            }
+        }
+
+        Assert.True(free is not null, "No free bare tile for the hut.");
+        Assert.All(square, t => Assert.False(world.Plant(t), $"A sapling went in on the fountain's square at {t}."));
+        KeepAForesterAt(world, hut);
+
+        for (int tick = 0; tick < Config.TicksPerSeason && world.Map.TerrainAt(free!.Value) == Terrain.Grass; tick++)
+        {
+            loop.StepOnce();
+        }
+
+        _output.WriteLine($"fountain at {at}, free ground at {free}: {world.Map.TerrainAt(free!.Value)} by {world.Clock}");
+        Assert.All(square, t => Assert.Equal(Terrain.Grass, world.Map.TerrainAt(t)));
+        Assert.Equal(Terrain.Sapling, world.Map.TerrainAt(free.Value));
+
+        // The square's grass is no ground to plant: with the free tile planted, the hut has none, and wants no planter.
+        Assert.False(world.HasGroundToPlant(hut), "The fountain's square was counted as ground to plant.");
+        Assert.Null(world.NextGroundToWork(hut, hut.Tile));
+    }
+
+    /// <summary>
     /// Step to the start of the next season, one tick at a time, counting the hut's grass that became a <i>young</i>
     /// sapling — a forester's, never the sweep's (D220) — and the last thing its forester and its card said.
     /// </summary>

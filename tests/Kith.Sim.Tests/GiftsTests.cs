@@ -44,7 +44,7 @@ public sealed class GiftsTests
         Assert.False(rock.Civic || rock.DrawsWater, "rock civic or water");
         Assert.True(rock.Seats is null or 0, "rock seats");
 
-        var dry = config.BuildingRows.Select(b => b.Midsummer ? b with { DrawsWater = false } : b).ToList();
+        var dry = config.BuildingRows.Select(b => b.Midsummer ? b with { DrawsWater = false, WalkableBorder = 0 } : b).ToList();
         SimConfigException blew = Assert.Throws<SimConfigException>(() => (config with { Buildings = dry }).Validate());
         Assert.Contains("well first", blew.Message, StringComparison.Ordinal);
     }
@@ -333,7 +333,9 @@ public sealed class GiftsTests
 
         var went = new Dictionary<int, int>();
         var was = new Dictionary<int, VillagerState>();
-        bool aChildWent = false, outOfDays = false, stood = false;
+        var stoodAt = new HashSet<Point>();
+        bool aChildWent = false, outOfDays = false, stood = false, onTheBasin = false, drewOnTheBasin = false;
+        int drew = 0;
         for (int tick = 0; tick < 3 * world.Config.TicksPerSeason; tick++)
         {
             loop.StepOnce();
@@ -353,6 +355,20 @@ public sealed class GiftsTests
                 was[v.Id] = v.State;
 
                 stood |= v.State == VillagerState.AtTheGathering;
+                if (v.State == VillagerState.AtTheGathering)
+                {
+                    // ⭐ Round it, not on it (D1116): on the paved ring, each where their own turn puts them.
+                    stoodAt.Add(v.Position);
+                    onTheBasin |= !world.OnAWellsRing(v.Tile);
+                }
+
+                // ⭐ And water is drawn from the rim, not the middle of the basin (the fountain is the only well here).
+                if (v.State == VillagerState.DrawingWater)
+                {
+                    drew++;
+                    drewOnTheBasin |= !world.OnAWellsRing(v.Tile);
+                }
+
                 if (v.LastMidsummerDay > 0 && went.GetValueOrDefault(v.Id) != v.LastMidsummerDay)
                 {
                     Assert.False(went.ContainsKey(v.Id), $"{v.Name} went to midsummer twice.");
@@ -368,6 +384,56 @@ public sealed class GiftsTests
         Assert.False(aChildWent, "A child went to midsummer.");
         Assert.Equal(0, child.LastMidsummerDay);
         Assert.False(outOfDays, "Somebody gathered outside the midsummer days.");
+        Assert.False(onTheBasin, "Somebody stood at midsummer off the fountain's paved ring.");
+        Assert.True(went.Count < 2 || stoodAt.Count > 1, $"{went.Count} gathered and all stood on one spot.");
+        Assert.True(drew > 0, "Nobody drew water at the fountain.");
+        Assert.False(drewOnTheBasin, "Somebody drew water standing off the fountain's paved ring.");
+    }
+
+    /// <summary>
+    /// ⭐⭐ The fountain's square (D1116; Joe, from play: <i>"they should gather around it … a walkable border"</i>): a 2×2 basin
+    /// nobody walks through, on a ring a tile wide that is open ground to a walker and taken ground to a builder — and the whole
+    /// of it is the fountain to a click.
+    /// </summary>
+    [Fact]
+    public void TheFountainsRingIsWalkedAndBuiltOnByNothing()
+    {
+        SimWorld world = SimWorld.Create(Config);
+        world.FountainLearned = true;
+        Raise(world, BuildingKind.Fountain);
+        Well fountain = Assert.IsType<Well>(world.TheFountain);
+        List<GridPos> basin = fountain.Basin.CoveredTiles();
+        List<GridPos> ring = fountain.Footprint.CoveredTiles().Where(t => !basin.Contains(t)).ToList();
+        Assert.Equal(4, basin.Count);
+        Assert.Equal(12, ring.Count);
+
+        Assert.All(basin, t => Assert.True(world.StandsOn(t), $"The basin at {t} can be walked through."));
+        Assert.All(basin, t => Assert.False(world.OnAWellsRing(t)));
+        Assert.All(ring, t => Assert.False(world.StandsOn(t), $"The ring at {t} is an obstacle."));
+        Assert.All(ring, t => Assert.True(world.OnAWellsRing(t)));
+        Assert.All(ring, t => Assert.True(world.SomethingStandsAt(t), $"The ring at {t} is free to build, site or pave on."));
+        Assert.All(ring, t => Assert.Same(fountain, world.WellCovering(t)));
+        Assert.All(ring, t => Assert.False(world.CanBuildAt(BuildingKind.Well, t).Allowed, $"A well could be built on the ring at {t}."));
+        Assert.Equal(basin.OrderBy(t => t.Y).ThenBy(t => t.X), world.FootprintCovering(fountain.Tile).OrderBy(t => t.Y).ThenBy(t => t.X));
+
+        // Everybody's place at it is on the ring; a plain well's is its middle, as it always was.
+        Assert.All(world.Villagers, v => Assert.True(world.OnAWellsRing(world.PlaceAt(fountain, v).ToTile())));
+        Assert.True(world.Villagers.Select(v => world.PlaceAt(fountain, v)).Distinct().Count() > 1);
+        Raise(world, BuildingKind.Well);
+        Well well = world.Wells.Single(w => w.Kind == BuildingKind.Well);
+        Assert.Equal(well.Position, world.PlaceAt(well, world.Villagers[0]));
+        Assert.Equal(well.Footprint.CoveredTiles(), well.Basin.CoveredTiles());
+    }
+
+    /// <summary>⛔ A border is a well's, and must leave a basin — refused at load otherwise.</summary>
+    [Theory]
+    [InlineData(BuildingKind.Fountain, 2)]
+    [InlineData(BuildingKind.Fountain, -1)]
+    [InlineData(BuildingKind.Market, 1)]
+    public void ABorderIsAWellsAndLeavesABasin(BuildingKind kind, int border)
+    {
+        var rows = Config.BuildingRows.Select(b => b.Id == (int)kind ? b with { WalkableBorder = border } : b).ToList();
+        Assert.Throws<SimConfigException>(() => (Config with { Buildings = rows }).Validate());
     }
 
     /// <summary>⛔ A home beyond the reach does not go, and nobody gathers at all with the reach at nought.</summary>

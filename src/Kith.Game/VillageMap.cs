@@ -4409,6 +4409,13 @@ public partial class VillageMap : Control
             Well well = world.Wells[i];
             Vector2 centre = ToScreen(well.Position);
             Condition worn = world.ConditionOf(well);
+            // ⭐ The fountain on its square (D1116) — drawn, not painted, until the art lane's picture.
+            if (well.Border > 0)
+            {
+                DrawFountain(well, centre, worn);
+                continue;
+            }
+
             Color paint = Weathered(WellColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             if (!DrawPaintedBuilding(RoofOf(well.Kind), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))

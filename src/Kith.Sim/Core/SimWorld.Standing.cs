@@ -284,7 +284,9 @@ public sealed partial class SimWorld
         int tiles = Map.Width * Map.Height;
         _standing ??= new bool[tiles];
         _standingOwner ??= new int[tiles];
+        _plaza ??= new bool[tiles];
         System.Array.Clear(_standing);
+        System.Array.Clear(_plaza);
         _standingFootprints.Clear();
 
         foreach ((Footprint shape, GridPos _) in StandingShapes())
@@ -303,8 +305,66 @@ public sealed partial class SimWorld
             }
         }
 
+        // ⭐ A WELL'S WALKABLE RING IS NOT AN OBSTACLE (D1116; Joe, from play: *"they should gather around it"*). Its whole
+        // footprint was filed above, as every building's is; its ring comes off again here — free to walk and to stand on — and
+        // its basin is the shape its own field opens. Nothing may be built on the ring (`OnAWellsRing`, asked with the bridge's
+        // ends in `SomethingStandsAt`); `SomethingOverlaps` asks the whole footprint, so no building's rectangle reaches it.
+        for (int w = 0; w < Wells.Count; w++)
+        {
+            if (Wells[w].Border <= 0)
+            {
+                continue;
+            }
+
+            List<GridPos> basin = Wells[w].Basin.CoveredTiles();
+            List<GridPos> whole = Wells[w].Footprint.CoveredTiles();
+            int basinOwner = -1;
+            for (int i = 0; i < basin.Count; i++)
+            {
+                int index = IndexOfTile(basin[i]);
+                if (index >= 0 && _standing[index])
+                {
+                    basinOwner = _standingOwner[index];
+                    break;
+                }
+            }
+
+            for (int i = 0; i < whole.Count; i++)
+            {
+                int index = IndexOfTile(whole[i]);
+                if (index >= 0 && !basin.Contains(whole[i]) && _standing[index] && _standingOwner[index] == basinOwner)
+                {
+                    _standing[index] = false;
+                    _plaza[index] = true;
+                }
+            }
+
+            if (basinOwner >= 0)
+            {
+                _standingFootprints[basinOwner] = basin.ToArray();
+            }
+        }
+
         _standingBuiltAt = StandingGeneration;
     }
+
+    /// <summary>
+    /// ⭐ Whether this tile is a well's walkable ring (D1116) — the fountain's paved square: walked and stood on like open ground,
+    /// built, sited and placed on by nothing.
+    /// </summary>
+    public bool OnAWellsRing(GridPos tile)
+    {
+        RebuildTheStandingIndexIfStale();
+        int index = IndexOfTile(tile);
+        return index >= 0 && _plaza![index];
+    }
+
+    /// <summary>
+    /// ⭐ Whether this tile is any part of a bordered well — the fountain's ring or its basin (D1116): the square kept clear of
+    /// saplings. Its ring is open ground to a walker and its basin is filed as a building; both are its square.
+    /// </summary>
+    public bool OnABorderedWell(GridPos tile) =>
+        OnAWellsRing(tile) || (StandsOn(tile) && WellCovering(tile) is { Border: > 0 });
 
     /// <summary>
     /// ⛔⛔ Every standing building's rectangle and the tile it is filed under —

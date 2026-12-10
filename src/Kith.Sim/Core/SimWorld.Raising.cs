@@ -707,6 +707,7 @@ public sealed partial class SimWorld
                 Facing = facing,
                 ExtentWidth = row.ExtentWidth,
                 ExtentHeight = row.ExtentHeight,
+                Border = row.WalkableBorder,
             });
 
             Narrate($"{Capitalised(name)} stands. The households near it will walk there for "

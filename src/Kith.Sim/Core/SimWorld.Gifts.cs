@@ -252,6 +252,42 @@ public sealed partial class SimWorld
         return cost != TravelCostField.Unreachable && cost / TravelCostField.BaseTileCost <= Config.MidsummerReachTiles ? fountain : null;
     }
 
+    /// <summary>A golden angle, as <see cref="Angle"/>'s raw: 65,536 × (1 − 1/φ), rounded — turns that never line up.</summary>
+    private const int GoldenAngleRaw = 25033;
+
+    /// <summary>
+    /// ⭐ Where somebody stands at a well (D1116; Joe, from play: *"its a little weird that they center on the fountain. they should
+    /// gather around it"*) — its middle for a well with no border, as it always was; on the fountain's paved ring, spread round the
+    /// basin by who they are: a golden angle's turn a villager, two steps deep, so a crowd stands round it rather than on one
+    /// spot. Never on the basin, never off the square; the middle only if no turn finds open paving.
+    /// </summary>
+    public Point PlaceAt(Well well, Villager villager)
+    {
+        ArgumentNullException.ThrowIfNull(well);
+        ArgumentNullException.ThrowIfNull(villager);
+        if (well.Border <= 0)
+        {
+            return well.Position;
+        }
+
+        Footprint basin = well.Basin;
+        Fixed half = Fixed.FromRatio(System.Math.Min(basin.Width, basin.Height), 2);
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            int k = villager.Id + (attempt * 3);
+            Fixed depth = (k & 1) == 0 ? Fixed.FromRatio(2 * well.Border, 5) : Fixed.FromRatio(3 * well.Border, 4);
+            Angle turn = Angle.FromRaw(unchecked((ushort)(k * GoldenAngleRaw)));
+            Point spot = well.Position + new Point(half + depth, Fixed.Zero).RotatedBy(turn);
+            GridPos tile = spot.ToTile();
+            if (OnAWellsRing(tile) && well.Footprint.Covers(tile) && IsWalkable(tile))
+            {
+                return spot;
+            }
+        }
+
+        return well.Position;
+    }
+
     /// <summary>How many lived-in homes have no well in reach (§5.1's second box) — the water errand's own answer.</summary>
     public int HomesWithoutWater()
     {

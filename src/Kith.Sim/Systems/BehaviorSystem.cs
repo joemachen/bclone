@@ -537,7 +537,7 @@ public sealed partial class BehaviorSystem : ISimSystem
                     return;
                 }
 
-                Travel(world, villager, toTheWell.Position, VillagerState.DrawingWater);
+                Travel(world, villager, world.PlaceAt(toTheWell, villager), VillagerState.DrawingWater);
                 return;
 
             case VillagerState.WalkingToTheRiver:
@@ -599,7 +599,7 @@ public sealed partial class BehaviorSystem : ISimSystem
                     return;
                 }
 
-                Travel(world, villager, fountain.Position, VillagerState.AtTheGathering);
+                Travel(world, villager, world.PlaceAt(fountain, villager), VillagerState.AtTheGathering);
                 return;
             }
 

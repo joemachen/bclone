@@ -2,7 +2,9 @@
 
 > **Status: ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
 > (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
-> SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
+> SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. ⭐ **D1116, from his play: the fountain on a
+> paved square — a 2×2 basin in a 4×4 footprint whose ring is walked and stood on — the midsummer crowd round it, and a premium
+> stand-in (§12).** *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
 > (§9), NOTHING BUILT" until D1115; "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
 > `tools/harness/ZzShiningRock.cs` (§4) and `tools/harness/ZzGifts.cs` (§4.2).
 >
@@ -187,7 +189,7 @@ wherever you like, and it will cost you nothing."*
 - ⭐ **The midsummer gathering** (§5.3).
 - **Home and *Centre* centre the view on it** once it stands; before, they frame the homes as today.
 
-2 × 2; stone and a little wood; the gifts' shape — free materials, the work owed, the player's spot, one ever; demolished, not
+2 × 2 *(4 × 4 since D1116: a 2 × 2 basin on a paved ring a tile wide, §12)*; stone and a little wood; the gifts' shape — free materials, the work owed, the player's spot, one ever; demolished, not
 given again; moved freely.
 
 ### 5.2 The Shining Rock — "the master's eye" (R-A)
@@ -296,11 +298,11 @@ once; the Rock still waits for a master's dig.
 ## 8. ⭐ What the art lane will draw (D774)
 
 Stand-ins ship with the slice, drawn as the map already draws their kin (D1108): the fountain as a well's stone ring at 2 × 2
-with water in it, the Rock as a seam's grey stone with a pale highlight, the gathering as villagers standing (the talk pose).
+with water in it *(since D1116 its own drawing on its square, §12)*, the Rock as a seam's grey stone with a pale highlight, the gathering as villagers standing (the talk pose).
 
 | Piece | Where it shows | Note |
 |---|---|---|
-| **The fountain on the map** | 2 × 2, the village's middle | a stone basin and water, of the well's family; the dry-year and worn states a well has |
+| **The fountain on the map** | 4 × 4 (D1116): a 2 × 2 basin on a paved square, the village's middle | a stone basin and water on its square of setts, as `VillageMap.Fountain.cs` draws it (§12) — the dry-year and worn states a well has, the midsummer garlands |
 | **The Shining Rock on the map** | 1 × 1 | a standing stone that catches the light; it must read as *not iron* beside a seam |
 | **The midsummer gathering** | villagers about the basin | a new pose or two for `AtTheGathering`; garlands or ribbons on the fountain in the midsummer days |
 | **Two card pictures** | `ui/cards/fountain.png`, `ui/cards/shining-rock.png` | the build card's portrait |
@@ -348,7 +350,7 @@ miner's dig in `BehaviorSystem.Complete.cs` and by hand in `SimWorld.Clearing.cs
 in `ContentmentSystem`, `CarterCall.ShiningRock`, the nomads' floor in `NextKnockYearAfter`, `TechNodeRow.All` and the *Gifts*
 trunk. The view: the two Civic cards with their ★ (`RefreshATierTwoButton`), the fountain's card (who keeps midsummer) and the
 Rock's (`ShowMonument`), Home and *Centre* on the fountain (zoomed to keep every home), Lore's band, stand-ins (the fountain the
-well's painted look at 2 × 2; the Rock a grey stone with a fleck of ore; two glyphs), `ArtAwaited` naming the four icons.
+well's painted look at 2 × 2 — *its own drawing on a 4 × 4 square since D1116, §12*; the Rock a grey stone with a fleck of ore; two glyphs), `ArtAwaited` naming the four icons.
 
 **Goldens — three moved, each proven by ablation:** `StockLimitTests` (shipped) and `SkillTests` (shipped) moved only because
 the carter's record keeps a count per `BuildingKind` in arrays as long as the enum, and two appended kinds lengthened them — with
@@ -368,6 +370,39 @@ The first has **two wells posed** beside his five dry homes and stops two days b
 midsummer (21 households within 20 tiles; in a windowed run up to 20 were on their way at once and 6 stood about the basin at once). The
 third has his best miner, Ulreach, **posed a master** (26% in the save, his mine idle) and the iron row raised in Stores; the
 boxes tick at the turn and he strikes the Rock about 33 days on.
+
+## 12. ⭐ The fountain's square (D1116) — Joe, from play
+
+**His words:** *"for midsummer, its a little weird that they center on the fountain. they should gather around it - we may need to make the fountain "space" bigger than the building footprint to allow for a walkable border - lets make it look nice and fancy - a premium fountain gift (as per medieval standards). otherwise fountain and shining rock look good"*
+
+**What changed:**
+- **The fountain is 4 × 4: a 2 × 2 basin on a paved ring a tile wide** — a new row column, `walkable_border` (1 for the fountain;
+  validated to a well's row, and to leave a basin). The ring is the fountain's ground — a click on it is the fountain, nothing may
+  be built, sited, paved or planted there (`OnAWellsRing`, asked in `SomethingStandsAt` with a bridge's ends, D546) — but **not
+  an obstacle**: the occupancy index files the basin alone (`Well.Basin`), so the ring is walked across and stood on.
+- **The midsummer crowd stands round it** (`SimWorld.PlaceAt`): each adult on the ring, a golden angle's turn a villager at one of
+  two depths, so nobody stands on the basin and no two pick one spot. On his Ashbourne up to ten stood at once and all 26 who set
+  out arrived. **Water is drawn from the rim the same way** — the walk to a plain well still ends at its middle, as ever.
+- **No forester plants on the fountain's square** (`OnABorderedWell`, asked by `Plant`, `HasGroundToPlant` and the planting
+  chooser). Found here: a forester's ground the fountain was raised on was planted on its paving and in its basin. ⚠️ **Not the
+  fountain's alone, and left so:** a forester's work ground can be painted under any building, and he plants there unseen, the
+  saplings growing into trees under the roof. Refusing that everywhere moved two goldens (`SkillTests` shipped and Phase Five) —
+  ⭐ proven: with it off, both come back exactly — so it is Joe's to call (HANDOFF ⏸️), not this change's.
+- **The stand-in** (`VillageMap.Fountain.cs`, drawn, not painted): a dressed kerb round setts laid in rings about the basin, a
+  clipped yew in a stone planter at each corner, an eight-sided basin with a moulded rim and carved points, a column carrying a
+  smaller bowl that spills at four lips, a gilded knop; in the midsummer days green garlands with flowers hung round the rim. Worn
+  dulls it; fallen in, the basin is dry and the jets still. 🎨 The art lane's picture replaces it (§8).
+
+**⚠️ A fountain raised before D1116 keeps its 2 × 2** (a well's extent is saved with it) and has no ring — only possible on this
+slice, never on `main`; his newest Ashbourne autosave, played before it, holds one. **The three labelled saves are made again.**
+
+**Checks:** the suite 2850 / 0 / 5 (D1115: 2845; the five new — the ring, the border's three refusals, the forester on the square) in 24m43s, against 18m01s — ⚠️ Joe was converting a video on the machine at the time; the same subset ran 142s and 244s on unchanged code; the view builds clean; the probe green (bar height 110, tile centres ✅, new game ✅, no ⛔, `done.`);
+the goldens grep — no number differs from the commit before. **Guards red-checked (D326), 16 reds over 11 mutants and one pair:**
+the ring left an obstacle (2), the ring free to build (1), everybody at the middle (2), one spot for all (2), the border unvalidated
+(3), planting on the square (1), the basin left out of the square (1), the seat count counting it (1), the chooser sending a
+forester to it (1 — ⚠️ **0 at first**: the free tile was nearer and the test ended before the chooser reached the square; an
+assertion that it then offers nothing added), the water walk re-planned to the middle (1). ⚠️ **The departure's water walk alone
+scores 0** and is written down: the walk re-plans its end through `PlaceAt` at the next step; with both broken it goes red.
 
 ## 10. D1113's design, kept for its reasoning
 

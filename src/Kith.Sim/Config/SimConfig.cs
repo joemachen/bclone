@@ -5451,8 +5451,10 @@ public sealed record SimConfig
             DrawsWater = true,
             Midsummer = true,
             Singleton = true,
-            ExtentWidth = 2,
-            ExtentHeight = 2,
+            // ⭐ A 2×2 basin on a paved square a tile wide all round (D1116, Joe from play: *"they should gather around it"*).
+            ExtentWidth = 4,
+            ExtentHeight = 4,
+            WalkableBorder = 1,
         },
 
         // ⭐⭐ THE SHINING ROCK (W12, §5.2) — struck by a master miner once 500 iron is out of the ground and the hall stands; a
@@ -8946,6 +8948,15 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"buildings[{i}] (id {row.Id}, {row.Name}) has house_name \"{named}\", but only a dwelling (house_capacity "
                     + "above zero) bears a family's name, and the name must say where the family's goes — {family}.");
+            }
+
+            // ⭐ A WALKABLE BORDER (D1116) is a well's: the occupancy index reads it of wells alone, and it must leave a basin.
+            if (row.WalkableBorder < 0 || (row.WalkableBorder > 0
+                && (!row.DrawsWater || 2 * row.WalkableBorder >= System.Math.Min(row.ExtentWidth, row.ExtentHeight))))
+            {
+                throw new SimConfigException(
+                    $"buildings[{i}] (id {row.Id}, {row.Name}) has walkable_border {row.WalkableBorder}: a border is a well's (draws_water) "
+                    + $"and must leave ground in the middle — under half of its {row.ExtentWidth}×{row.ExtentHeight}.");
             }
 
             // ⭐ THE FOUNTAIN IS A WELL FIRST (W12, `specs/gifts.md §5.1`): a gathering place nobody draws water at is not one.

@@ -157,7 +157,22 @@ public sealed class ZzGiftSaves
                     }
 
                     var tile = new GridPos(near.X + dx, near.Y + dy);
-                    if (!w.CanBuildAt(kind, tile).Allowed || !w.Mark(kind, tile).Allowed)
+                    if (!w.CanBuildAt(kind, tile).Allowed)
+                    {
+                        continue;
+                    }
+
+                    // ⚠️ The pose skips the builders' clearing, so it is done here (D1116): left wooded, the fountain's square kept its
+                    // trees on the paving and their canopy hid half the crowd.
+                    foreach (GridPos ground in w.FootprintOf(kind, tile).CoveredTiles())
+                    {
+                        if (w.Map.TerrainAt(ground) is Terrain.Forest or Terrain.Sapling)
+                        {
+                            w.SetTerrain(ground, Terrain.Grass);
+                        }
+                    }
+
+                    if (!w.Mark(kind, tile).Allowed)
                     {
                         continue;
                     }

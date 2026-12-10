@@ -754,6 +754,7 @@ public sealed partial class SimWorld
         // free?"); the index is those same shapes, rebuilt when one of them changes.
         // ⭐ AND A BRIDGE'S ENDS AND DECK (D546): not an obstacle to a walker, but nothing else may be
         // built, sited or placed on them — a house on an abutment would close the crossing it stands on.
-        return StandsOn(position) || BridgeLandsOn(position);
+        // ⭐ AND A WELL'S WALKABLE RING (D1116): the fountain's paved square, walked and stood on, built on by nothing.
+        return StandsOn(position) || BridgeLandsOn(position) || OnAWellsRing(position);
     }
 }

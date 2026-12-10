@@ -489,7 +489,7 @@ public sealed partial class BehaviorSystem
             villager.ErrandX = well.Tile.X;
             villager.ErrandY = well.Tile.Y;
             villager.State = VillagerState.WalkingToTheWell;
-            Travel(world, villager, well.Position, VillagerState.DrawingWater);
+            Travel(world, villager, world.PlaceAt(well, villager), VillagerState.DrawingWater);
             return "the well";
         }
 

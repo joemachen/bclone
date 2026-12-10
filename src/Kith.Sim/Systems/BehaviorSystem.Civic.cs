@@ -145,7 +145,7 @@ public sealed partial class BehaviorSystem
         villager.ErrandX = fountain.Tile.X;
         villager.ErrandY = fountain.Tile.Y;
         villager.State = VillagerState.WalkingToTheFountain;
-        Travel(world, villager, fountain.Position, VillagerState.AtTheGathering);
+        Travel(world, villager, world.PlaceAt(fountain, villager), VillagerState.AtTheGathering);
         return true;
     }
 
