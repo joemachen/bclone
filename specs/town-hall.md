@@ -9,7 +9,7 @@
 > 📏📝 **W13 — slices 2–4 measured and specced (D1121, §12 below), on `slice/w13-hall-tabs`; ✅ his four calls as
 > recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
 > ✅ **W13 — SLICES 2–4 BUILT (D1123, §12.11): the Records window — Founders · Collections · Knowledge · Charts — on
-> `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ⏸️ his play and his word to merge.** *(Read "🔨 building" until D1123.)*
+> `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ✅ merged into `main` and pushed at his word (D1125, *"merge and push"*, `b8e72877`).** *(Read "⏸️ his play and his word to merge" until D1125.)* *(Read "🔨 building" until D1123.)*
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
