@@ -657,6 +657,12 @@ public sealed class Villager
     public ulong? LastGraveVisitTick { get; set; }
 
     /// <summary>
+    /// ⭐ The day they last stood at the midsummer gathering (W12, `specs/gifts.md §5.3`), or 0 for never — the comfort is held for
+    /// a year from it, and nobody goes twice in one midsummer. Saved when set (`last_midsummer`), hashed sparsely.
+    /// </summary>
+    public int LastMidsummerDay { get; set; }
+
+    /// <summary>
     /// ⭐ W6 (`health.md §5.2`): what they ate this season, in units, a slot a food group (<see cref="FoodGroups.Slot"/>) —
     /// read and cleared at the season's turn. Saved when anything is in it (`ate_this_season`); hashed sparsely.
     /// </summary>
@@ -1145,6 +1151,8 @@ public sealed class Villager
             VillagerState.Culling => $"culling a beast the pasture at {where} cannot hold",
             VillagerState.Shearing => $"shearing the sheep at {where}",
             VillagerState.TendingTheHerd => $"tending the herd at {where}",
+            VillagerState.WalkingToTheFountain => "walking to the fountain for midsummer",
+            VillagerState.AtTheGathering => "at the midsummer gathering round the fountain",
             VillagerState.CollectingForThePost => "collecting goods the village sells",
             VillagerState.StockingThePost => CartForTheWorks && !IsCarrying ? "pushing the post's handcart back" : $"carrying goods down to {where} to sell",
             VillagerState.FetchingFromThePost => $"bringing home what a boat left at {where}",
@@ -1228,6 +1236,7 @@ public sealed class Villager
             ["grave_place"] = GraveAt == 0 ? null : GravePlace,
             ["carrying_the_dead"] = CarryingTheDead == 0 ? null : CarryingTheDead,
             ["last_grave_visit"] = LastGraveVisitTick is null ? null : SaveWriter.Hex(LastGraveVisitTick),
+            ["last_midsummer"] = LastMidsummerDay != 0 ? LastMidsummerDay : null,
             // W6's (`health.md §8`) — optional keys, so a save from before reads everybody well.
             ["ate_this_season"] = System.Array.Exists(AteThisSeason, static x => x != 0) ? SaveWriter.Ints(AteThisSeason) : null,
             ["meals_this_season"] = MealsThisSeason != 0 ? MealsThisSeason : null,
@@ -1320,6 +1329,7 @@ public sealed class Villager
             GravePlace = save.HasValue("grave_place") ? save.Int("grave_place") : 0,
             CarryingTheDead = save.HasValue("carrying_the_dead") ? save.Int("carrying_the_dead") : 0,
             LastGraveVisitTick = save.HasValue("last_grave_visit") ? save.NullableULong("last_grave_visit") : null,
+            LastMidsummerDay = save.HasValue("last_midsummer") ? save.Int("last_midsummer") : 0,
             AteThisSeason = AteFrom(save),
             MealsThisSeason = save.HasValue("meals_this_season") ? save.Int("meals_this_season") : 0,
             PlainSeasons = save.HasValue("plain_seasons") ? save.Int("plain_seasons") : 0,

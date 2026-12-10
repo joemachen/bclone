@@ -85,6 +85,30 @@ public enum TechCondition
     /// the techniques known now of the catalogue's.
     /// </summary>
     EveryTechniqueKnown,
+
+    /// <summary>
+    /// ⭐ A TIER-2 GIFT: the village finds its middle (W12, `specs/gifts.md §5.1`) — known on <see cref="SimWorld.FountainLearned"/>,
+    /// the latch set when the last of its boxes (<see cref="TechNodeRow.All"/>) ticks.
+    /// </summary>
+    VillageFindsItsMiddle,
+
+    /// <summary>⭐ A TIER-2 GIFT: the master's eye (§5.2) — known on <see cref="SimWorld.ShiningRockFound"/>, set at a master miner's dig.</summary>
+    MastersEye,
+
+    /// <summary>A box: the hall, a market and a tavern within <c>fountain_square_tiles</c> of each other (§5.1).</summary>
+    TownSquare,
+
+    /// <summary>A box: <c>fountain_town_people</c> alive with every lived-in home's water in reach, at once (§5.1).</summary>
+    TownWithWater,
+
+    /// <summary>A box: <c>shining_rock_iron</c> out of the ground, by hand and at the mine (§5.2).</summary>
+    IronMined,
+
+    /// <summary>A box: the town hall stands (§5.2).</summary>
+    HallStands,
+
+    /// <summary>A box, and a moment rather than a count: a master miner's dig once the others are ticked (§5.2).</summary>
+    MasterMinerDig,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -140,6 +164,14 @@ public sealed record TechNodeRow
     /// </summary>
     [JsonPropertyName("trunk")]
     public string? Trunk { get; init; }
+
+    /// <summary>
+    /// ⭐ A tier-2 node's checklist (W12, `specs/gifts.md §5.0`) — the boxes, each a <see cref="TechCondition"/>, that must all have
+    /// held, each ticking the first time it does and never unticking. Empty for a tier-1 node, which waits on its one
+    /// <see cref="Condition"/>. <see cref="TechTree.BoxOf"/> reads each.
+    /// </summary>
+    [JsonPropertyName("all")]
+    public IReadOnlyList<TechCondition> All { get; init; } = Array.Empty<TechCondition>();
 }
 
 /// <summary>One trunk of the tree (`tech-tree.md §9`) — one lane of Lore (`lore-panel.md`). The list's order is the lanes'.</summary>
@@ -184,6 +216,9 @@ public static class TechTree
         new TechTrunkRow { Id = "knowing", Name = "Knowing" },
         new TechTrunkRow { Id = "cloth", Name = "Cloth and hide" },
         new TechTrunkRow { Id = "gathering", Name = "Gathering-in" },
+
+        // ⭐ The second tier (W12, `specs/gifts.md §5.0`): gifts earned by several things at once, each a checklist.
+        new TechTrunkRow { Id = "gifts", Name = "Gifts" },
     };
 
     /// <summary>The trunk a node sits in: its own, or its first parent's (`lore-panel.md`).</summary>
@@ -350,6 +385,21 @@ public static class TechTree
             Id = "cemetery", Trunk = "gathering", Name = "The cemetery", Unlocks = BuildingKind.CemeterySmall, Condition = TechCondition.SomebodyDied,
             Says = "Learned at the village's first death: somewhere its dead can lie, and somebody to keep it.",
         },
+        new TechNodeRow
+        {
+            // ⭐ W12 (`specs/gifts.md §5.1`, Joe's pick F-A, D1114) — the second tier: a checklist, each box ticked once.
+            Id = "fountain", Trunk = "gifts", Name = "The fountain", Unlocks = BuildingKind.Fountain,
+            Condition = TechCondition.VillageFindsItsMiddle, All = new[] { TechCondition.TownSquare, TechCondition.TownWithWater },
+            Says = "When the hall, a market and a tavern stand close together and a town lives with water at every door, the village has found its middle.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ W12 (§5.2, Joe's pick R-A, D1114).
+            Id = "shining-rock", Trunk = "gifts", Name = "The Shining Rock", Unlocks = BuildingKind.ShiningRock,
+            Condition = TechCondition.MastersEye,
+            All = new[] { TechCondition.IronMined, TechCondition.HallStands, TechCondition.MasterMinerDig },
+            Says = "Dig the iron, raise the hall, and a master miner may see a stone in the mine that is not iron.",
+        },
     };
 
     /// <summary>A node's state, and its progress against what it takes (`tech-tree-map.md §3.2–§3.3`).</summary>
@@ -370,6 +420,8 @@ public static class TechTree
             TechCondition.ForageGathered => world.BarleyLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
+            TechCondition.VillageFindsItsMiddle => world.FountainLearned,
+            TechCondition.MastersEye => world.ShiningRockFound,
             _ => of > 0 && progress >= of,
         };
 
@@ -421,6 +473,13 @@ public static class TechTree
                 return (world.FoodEverProducedOf(Goods.Produce), world.Config.BarleyUnlockForage);
             case TechCondition.EveryTechniqueKnown:
                 return (world.TechniquesKnown(), world.TechniquesCatalog.Count);
+            case TechCondition.VillageFindsItsMiddle:
+                return (Ticked(world.FountainTicks), 2);
+            case TechCondition.MastersEye:
+                return (Ticked(world.ShiningRockTicks) + (world.ShiningRockFound ? 1 : 0), 3);
+            case TechCondition.TownSquare or TechCondition.TownWithWater or TechCondition.IronMined or TechCondition.HallStands
+                or TechCondition.MasterMinerDig:
+                return (BoxOf(world, condition).Ticked ? 1 : 0, 1);
             case TechCondition.SomebodyDied:
                 return (Math.Min(world.DeathsEver, 1), 1);
             case TechCondition.LongWalk:
@@ -464,6 +523,65 @@ public static class TechTree
                 return (gone, founders);
             default:
                 return (0, 0);
+        }
+    }
+
+    private static int Ticked(int boxes) => System.Numerics.BitOperations.PopCount((uint)boxes);
+
+    /// <summary>
+    /// ⭐ One box of a tier-2 checklist (W12, `specs/gifts.md §5.0`): whether it has ticked, and what the card says of it — done,
+    /// or how far (<i>"43 of 50 people; 5 homes have no well in reach"</i>). Read from the sim's own state and knobs, never a copy.
+    /// </summary>
+    public static (bool Ticked, string Says) BoxOf(SimWorld world, TechCondition box)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        SimConfig config = world.Config;
+        switch (box)
+        {
+            case TechCondition.TownSquare:
+            {
+                bool ticked = (world.FountainTicks & SimWorld.TheSquareBox) != 0;
+                string reach = $"the hall, a market and a tavern within {config.FountainSquareTiles} tiles of each other";
+                return ticked
+                    ? (true, $"A town square: {reach}.")
+                    : (false, world.TheSquaresWidestWalk() is int widest
+                        ? $"A town square: {reach} — the widest walk between them is {widest} tiles now."
+                        : $"A town square: {reach} — the village has not yet a hall, a market and a tavern.");
+            }
+
+            case TechCondition.TownWithWater:
+            {
+                bool ticked = (world.FountainTicks & SimWorld.ATownWithWaterBox) != 0;
+                string want = $"A town with water: {config.FountainTownPeople} people, and every home with a well in reach";
+                if (ticked)
+                {
+                    return (true, want + ".");
+                }
+
+                int dry = world.HomesWithoutWater();
+                return (false, $"{want} — {world.Population} people now"
+                    + (dry == 0 ? ", and every home has water." : $", and {dry} {(dry == 1 ? "home has" : "homes have")} no well in reach."));
+            }
+
+            case TechCondition.IronMined:
+            {
+                bool ticked = (world.ShiningRockTicks & SimWorld.TheIronBox) != 0;
+                return (ticked, $"{config.ShiningRockIron} iron out of the ground, by hand and at the mine"
+                    + (ticked ? "." : $" — {Math.Min(world.IronEverMined, config.ShiningRockIron)} so far."));
+            }
+
+            case TechCondition.HallStands:
+            {
+                bool ticked = (world.ShiningRockTicks & SimWorld.TheHallBox) != 0;
+                return (ticked, ticked ? "The town hall stands." : "The town hall stands — not yet.");
+            }
+
+            case TechCondition.MasterMinerDig:
+                return (world.ShiningRockFound, $"A master miner's eye: {world.WhereTheMastersEyeStands()}");
+
+            default:
+                (int progress, int of) = ProgressOf(world, box);
+                return (of > 0 && progress >= of, string.Empty);
         }
     }
 

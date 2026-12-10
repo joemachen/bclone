@@ -78,6 +78,10 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.TownHall => VillageMap.CivicTone,
         BuildingKind.Well => VillageMap.WellTone,
 
+        // ⭐ The tier-2 gifts (W12): the fountain a well's water, the Rock its stone.
+        BuildingKind.Fountain => VillageMap.WaterTone,
+        BuildingKind.ShiningRock => VillageMap.StoneTone,
+
         // The workplaces, from the trade that works them.
         BuildingKind.BuilderHut => TradeGlyph.ColourOf(JobKind.Builder),
         BuildingKind.GathererHut => TradeGlyph.ColourOf(JobKind.Forager),
@@ -357,6 +361,28 @@ public sealed partial class BuildingGlyph : Control
                 DrawRect(new Rect2(s * 0.69f, s * 0.28f, s * 0.07f, s * 0.34f), ink);
                 DrawRect(new Rect2(s * 0.14f, s * 0.60f, s * 0.72f, s * 0.28f), ink);
                 DrawRect(new Rect2(s * 0.26f, s * 0.64f, s * 0.48f, s * 0.10f), Paint(VillageMap.WaterTone));
+                break;
+
+            // ⭐ The fountain (W12): a stone basin, water in it, and a jet rising from the middle.
+            case BuildingKind.Fountain:
+                DrawRect(new Rect2(s * 0.10f, s * 0.62f, s * 0.80f, s * 0.26f), ink);
+                DrawRect(new Rect2(s * 0.18f, s * 0.66f, s * 0.64f, s * 0.10f), Paint(VillageMap.WaterTone));
+                DrawRect(new Rect2(s * 0.44f, s * 0.24f, s * 0.12f, s * 0.40f), ink);
+                DrawRect(new Rect2(s * 0.34f, s * 0.12f, s * 0.32f, s * 0.12f), Paint(VillageMap.WaterTone));
+                break;
+
+            // ⭐ The Shining Rock (W12): a standing stone with a fleck of ore bright in it.
+            case BuildingKind.ShiningRock:
+                DrawColoredPolygon(
+                    new[]
+                    {
+                        new Vector2(s * 0.30f, s * 0.90f),
+                        new Vector2(s * 0.22f, s * 0.30f),
+                        new Vector2(s * 0.48f, s * 0.08f),
+                        new Vector2(s * 0.74f, s * 0.26f),
+                        new Vector2(s * 0.72f, s * 0.90f),
+                    }, ink);
+                DrawRect(new Rect2(s * 0.44f, s * 0.40f, s * 0.12f, s * 0.12f), Paint(VillageMap.RockGlint));
                 break;
 
             // A barn (D596): the long roof, the wide doors, and a bale of hay at its side.

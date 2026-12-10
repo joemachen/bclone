@@ -41,7 +41,8 @@ public sealed class WellTests
         Assert.Null(well.Stores);
         Assert.Equal(0, well.Shelves);
         Assert.False(well.Civic);
-        Assert.Single(Config.BuildingRows, r => r.DrawsWater);
+        // The well is the one plain well; the fountain (W12) draws water too, as a well first.
+        Assert.Single(Config.BuildingRows, r => r.DrawsWater && !r.Midsummer);
 
         // The shipped catalogue validates with it in.
         Config.Validate();

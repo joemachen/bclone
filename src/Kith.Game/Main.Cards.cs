@@ -46,6 +46,9 @@ public partial class Main
 
         /// <summary>A bridge (D546) — its Id is its index in <see cref="SimWorld.Bridges"/>, as a well's is.</summary>
         Bridge,
+
+        /// <summary>A monument (W12) — the Shining Rock; its Id is its index in <see cref="SimWorld.Monuments"/>.</summary>
+        Monument,
     }
 
     private readonly record struct CardSubject(CardKind Kind, int Id);
@@ -377,12 +380,20 @@ public partial class Main
                 _selectedTile = BridgeOf(subject)?.Near.ToTile();
                 _selectedVillagerId = 0;
                 break;
+            case CardKind.Monument:
+                _selectedTile = MonumentOf(subject)?.Tile;
+                _selectedVillagerId = 0;
+                break;
         }
     }
 
     /// <summary>The bridge a card is about — by index, the well's rule and its caveat (D546).</summary>
     private Bridge? BridgeOf(CardSubject card) =>
         card.Id >= 0 && card.Id < _loop.World.Bridges.Count ? _loop.World.Bridges[card.Id] : null;
+
+    /// <summary>The monument a card is about — by index, the well's rule (W12).</summary>
+    private Monument? MonumentOf(CardSubject card) =>
+        card.Id >= 0 && card.Id < _loop.World.Monuments.Count ? _loop.World.Monuments[card.Id] : null;
 
     /// <summary>The well a card is about — by index, the library's rule (D396) and its caveat.</summary>
     private Well? WellOf(CardSubject card) =>
@@ -959,6 +970,7 @@ public partial class Main
             CardKind.TownHall => world.TownHall is TownHall hall && ShowTownHall(world, card, hall),
             CardKind.Well => WellOf(card.Subject) is Well well && ShowWell(world, card, well),
             CardKind.Bridge => BridgeOf(card.Subject) is Bridge bridge && ShowBridge(world, card, bridge),
+            CardKind.Monument => MonumentOf(card.Subject) is Monument monument && ShowMonument(world, card, monument),
             _ => false,
         };
 
@@ -2976,6 +2988,9 @@ public partial class Main
     private readonly Dictionary<Well, int> _drawingAt = new();
     private ulong _drawingAtTick = ulong.MaxValue;
 
+    /// <summary>How many households keep midsummer at the fountain (W12), counted with <see cref="_drawingAt"/>.</summary>
+    private int _gatheringAtTheFountain;
+
     /// <summary>The well card (D427): who walks here for water, and how often they have.</summary>
     private bool ShowWell(SimWorld world, Card card, Well well)
     {
@@ -2990,12 +3005,56 @@ public partial class Main
                     _drawingAt[theirs] = _drawingAt.GetValueOrDefault(theirs) + 1;
                 }
             }
+
+            _gatheringAtTheFountain = 0;
+            for (int i = 0; i < world.Households.Count; i++)
+            {
+                if (world.LivingMembersOf(world.Households[i]) > 0 && world.FountainWithinMidsummerReachOf(world.Households[i]) is not null)
+                {
+                    _gatheringAtTheFountain++;
+                }
+            }
         }
 
         WriteWellCard(card, well.Name, _drawingAt.GetValueOrDefault(well), well.Draws,
             world.Config.HomeWellReachTiles, well.ExtentWidth, well.ExtentHeight, well.Facing.Raw);
+
+        // ⭐ The fountain is a well first (W12, `gifts.md §5.1`) and the village's middle: its card says who keeps midsummer here.
+        if (well == world.TheFountain)
+        {
+            int households = _gatheringAtTheFountain;
+            Status(card, working: true, households == 0
+                ? $"The village's middle. No home is within {world.Config.MidsummerReachTiles} tiles to keep midsummer here."
+                : $"The village's middle. At midsummer {households} {(households == 1 ? "household" : "households")} within {world.Config.MidsummerReachTiles} tiles gather here.");
+            Number(card, 2, $"{households}", "at midsummer");
+        }
         card.Portrait.Paint(_map, well.Position);
         Wear(card, world.WearOf(well), world.Config);
+        return true;
+    }
+
+    /// <summary>
+    /// ⭐ The Shining Rock's card (W12, `gifts.md §5.2`): who struck it and when, and what its word brings — the bands down
+    /// the road sooner, the carter told. It does not wear, so it has no wear line.
+    /// </summary>
+    private bool ShowMonument(SimWorld world, Card card, Monument monument)
+    {
+        Title(card, Titled(monument.Name), renamable: false);
+        card.Numbers.Visible = true;
+        card.Storage.Visible = false;
+        card.WorkersRow.Visible = false;
+        card.PeopleScroll.Visible = false;
+
+        string finder = world.ShiningRockFinderId is int id && world.FindVillager(id) is Villager v ? v.Name : "a master miner";
+        string when = SimClock.FromTick(world.ShiningRockFoundAtTick, world.Config).ToString();
+        Status(card, working: true,
+            $"Struck by {finder} at the face, {when}. Word of it travels the roads: bands come every {world.Config.NomadsRockYearsBetweenFloor} years or more while it stands.");
+        int years = (int)((world.Tick - monument.RaisedAtTick) / (ulong)(world.Config.TicksPerSeason * 4));
+        Number(card, 0, $"{years}", years == 1 ? "year standing" : "years standing");
+        Number(card, 1, $"{world.Config.NomadsRockYearsBetweenFloor}", "years between bands, at least");
+        Number(card, 2, $"{world.IronEverMined:N0}", "iron out of the ground");
+        card.Portrait.Show(VillageMap.StoneTone, monument.ExtentWidth * 0.7f, monument.ExtentHeight * 0.7f, monument.Facing.Raw, null);
+        card.Portrait.Paint(_map, monument.Position);
         return true;
     }
 

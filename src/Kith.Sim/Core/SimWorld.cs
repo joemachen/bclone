@@ -1157,6 +1157,9 @@ public sealed partial class SimWorld : IObstacles
     private bool[]? _standing;
     private int[]? _standingOwner;
     private readonly List<GridPos[]> _standingFootprints = new();
+
+    /// <summary>A well's walkable ring, by map-order index (D1116) — kept with the occupancy index, never hashed.</summary>
+    private bool[]? _plaza;
     private int _standingBuiltAt = -1;
 
     /// <summary>The free ground as it is, swept once per standing and wall generation (a derived index, never hashed).</summary>

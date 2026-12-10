@@ -80,6 +80,12 @@ public enum ContentmentComfort
 {
     /// <summary>At least <see cref="ContentmentComfortRow.At"/> evenings at the tavern in the season (1).</summary>
     TavernEvening = 0,
+
+    /// <summary>
+    /// ⭐ Midsummer at the fountain (W12, `specs/gifts.md §5.3`): at least <see cref="ContentmentComfortRow.At"/> gatherings (1) in
+    /// the last year — held for the four season reads after it. Appended.
+    /// </summary>
+    MidsummerAtTheFountain = 1,
 }
 
 /// <summary>

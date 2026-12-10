@@ -599,6 +599,7 @@ public sealed partial class SimWorld
             // The smithy gift's count (`tools-and-the-smith.md §9.1`).
             bool hadTheSmith = IsUnlocked(BuildingKind.Smithy);
             IronEverDug += amount;
+            NoteIronDug(amount, atTheMine: null); // the Rock's count (W12): out of the ground, by hand
             if (!hadTheSmith && IsUnlocked(BuildingKind.Smithy))
             {
                 // ⭐ A GIFT, IN THE LIBRARY'S SHAPE (D395, D444): the materials free, the work owed,

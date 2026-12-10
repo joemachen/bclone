@@ -111,6 +111,45 @@ public sealed partial class BehaviorSystem
     }
 
     /// <summary>
+    /// ⭐ THE MIDSUMMER GATHERING (W12, `specs/gifts.md §5.3`; Joe's pick, D1114): offered where a rest at home would begin, first of
+    /// the evening's errands — in the midsummer days, a working-age adult at their door, empty-handed, whose home is within
+    /// <c>midsummer_reach_tiles</c> of an open fountain and who has not stood there this midsummer. They walk there, stand a day,
+    /// and go home; the comfort is held a year. The walk is the cost, and the reach bounds it.
+    /// </summary>
+    private static bool TryGoToMidsummer(SimWorld world, Villager villager)
+    {
+        if (!villager.CanWork || villager.IsCarrying || villager.State == VillagerState.Left || villager.SickDays > 0)
+        {
+            return false;
+        }
+
+        SimClock clock = world.Clock;
+        if (clock.Season != Season.Summer || !world.Config.IsMidsummerDay(clock.DayOfSeason))
+        {
+            return false;
+        }
+
+        if (villager.LastMidsummerDay > 0 && world.Today - villager.LastMidsummerDay < world.Config.DaysPerSeason)
+        {
+            return false;
+        }
+
+        Household household = world.HouseholdOf(villager);
+        if (!household.HasHome || villager.Tile != world.HomePlaceOf(villager)
+            || world.FountainWithinMidsummerReachOf(household) is not Well fountain)
+        {
+            return false;
+        }
+
+        villager.ActionTicksRemaining = 0;
+        villager.ErrandX = fountain.Tile.X;
+        villager.ErrandY = fountain.Tile.Y;
+        villager.State = VillagerState.WalkingToTheFountain;
+        Travel(world, villager, world.PlaceAt(fountain, villager), VillagerState.AtTheGathering);
+        return true;
+    }
+
+    /// <summary>
     /// ⭐ THE FAMILY AT THE GRAVE (W4, `cemetery.md §6.3`; Joe's call 4 a): offered where a rest at home would begin, before the
     /// tavern — an adult at their door, empty-handed, with one of their own (the household, or the partner) buried in the last
     /// <c>grave_visit_days</c> whose grave they have not stood at. Once a burial. <b>It changes no number</b>: there to be seen.

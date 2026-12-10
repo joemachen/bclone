@@ -19,6 +19,9 @@ public enum CarterCall
 
     /// <summary>A technique's last knower died — he remembers it.</summary>
     KnowledgeLost = 3,
+
+    /// <summary>⭐ A monument stands — word of the Shining Rock, and he comes to see it (W12, `specs/gifts.md §5.2`). Appended.</summary>
+    ShiningRock = 4,
 }
 
 /// <summary>What a ware of his does when the village takes it (§5.5) — each from a system already built.</summary>

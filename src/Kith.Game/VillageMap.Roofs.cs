@@ -150,6 +150,9 @@ public partial class VillageMap
         BuildingKind.TownHall => new(RoofForm.Roof, RoofMaterial.StoneSlab, Turret: true, Lift: 1.5f, Yard: YardKind.TownHall),
         BuildingKind.Well => new(RoofForm.Well, RoofMaterial.StoneSlab, Yard: YardKind.Well),
 
+        // ⭐ The fountain (W12) — the well's look at its own 2×2, a stand-in until the art lane's.
+        BuildingKind.Fountain => new(RoofForm.Well, RoofMaterial.StoneSlab, Yard: YardKind.Well),
+
         // ⭐ The market stall (W14; A429, Joe's S1): a store of the market's kind, but a stall of its own — reads the market's yard.
         BuildingKind.MarketStall => new(RoofForm.Stall, RoofMaterial.Shingle, Yard: YardKind.Market),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),

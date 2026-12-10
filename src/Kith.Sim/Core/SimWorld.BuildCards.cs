@@ -101,7 +101,14 @@ public sealed partial class SimWorld
 
     /// <summary>Whether a gift owed covers this building — the five predicates <c>Mark</c> spends them by.</summary>
     private bool AGiftCovers(BuildingKind kind) => TheLibraryGiftCovers(kind) || TheGreatLibraryGiftCovers(kind)
-        || TheSmithyGiftCovers(kind) || TheCemeteryGiftCovers(kind) || TheTownHallGiftCovers(kind);
+        || TheSmithyGiftCovers(kind) || TheCemeteryGiftCovers(kind) || TheTownHallGiftCovers(kind)
+        || TheFountainGiftCovers(kind) || TheShiningRockGiftCovers(kind);
+
+    /// <summary>The fountain's (W12, `specs/gifts.md §5.1`): asked of the row, as the great library's is.</summary>
+    internal bool TheFountainGiftCovers(BuildingKind kind) => AFreeFountainIsOwed && BuildingsCatalog[kind]?.Midsummer == true;
+
+    /// <summary>The Shining Rock's (W12, §5.2): a monument's row.</summary>
+    internal bool TheShiningRockGiftCovers(BuildingKind kind) => AFreeShiningRockIsOwed && BuildingsCatalog[kind]?.Monument == true;
 
     /// <summary>The first library's gift (D204): asked of the row, so a modder's library is the gift too.</summary>
     private bool TheLibraryGiftCovers(BuildingKind kind) =>

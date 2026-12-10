@@ -1,3 +1,4 @@
+using Kith.Sim.Config;
 using Kith.Sim.Core;
 using Kith.Sim.World;
 using Godot;
@@ -408,6 +409,9 @@ public partial class TechTreeView : Control
                 : node.UnlocksCrop is not null ? "Known — a farm's card can sow it."
                 : "Known.") + with,
             _ when node.Condition == TechCondition.NotYet => "Nobody in this valley knows how yet.",
+
+            // ⭐ A tier-2 gift's checklist (W12, `gifts.md §5.5`): every box its own line, each saying how far, ticked once for good.
+            _ when node.All.Count > 0 => Checklist(node) + with,
             _ => (node.Condition is TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree
                 ? FamilyTreeHowFar(TechTree.FamilyTreeOf(_world, node.Condition))
                 : HowFar(node.Condition, chip.Progress, chip.Of)) + "." + with,
@@ -535,6 +539,36 @@ public partial class TechTreeView : Control
         }
 
         return card;
+    }
+
+    /// <summary>
+    /// A checklist's boxes on one line (W12, `gifts.md §5.5`): each box's short name and how far, or <i>done</i> — the band is
+    /// 96 tall, and the Rock's three full sentences wanted 185 (the probe's first run).
+    /// </summary>
+    private string Checklist(TechNodeRow node)
+    {
+        SimWorld world = _world!;
+        SimConfig config = world.Config;
+        var boxes = new List<string>(node.All.Count);
+        foreach (TechCondition box in node.All)
+        {
+            bool ticked = TechTree.BoxOf(world, box).Ticked;
+            int dry = box == TechCondition.TownWithWater ? world.HomesWithoutWater() : 0;
+            boxes.Add(box switch
+            {
+                TechCondition.TownSquare => "Square: " + (ticked ? "done"
+                    : world.TheSquaresWidestWalk() is int widest ? $"{widest} tiles apart, {config.FountainSquareTiles} wanted"
+                    : "no hall, market and tavern yet"),
+                TechCondition.TownWithWater => "Water: " + (ticked ? "done"
+                    : $"{world.Population} of {config.FountainTownPeople} people, " + (dry == 0 ? "every home watered" : $"{dry} {(dry == 1 ? "home" : "homes")} dry")),
+                TechCondition.IronMined => "Iron: " + (ticked ? "done" : $"{Math.Min(world.IronEverMined, config.ShiningRockIron)} of {config.ShiningRockIron}"),
+                TechCondition.HallStands => "Hall: " + (ticked ? "done" : "not yet"),
+                TechCondition.MasterMinerDig => "A master's dig: " + (ticked ? "done" : "not yet"),
+                _ => ticked ? "done" : "not yet",
+            });
+        }
+
+        return string.Join(" · ", boxes);
     }
 
     /// <summary>The gate's number in words.</summary>

@@ -2319,6 +2319,12 @@ public partial class Main : Control
     private Button? _libraryButton;
     private Button? _greatLibraryButton;
     private bool _greatLibraryKnown;
+
+    // ⭐ The tier-2 gifts (W12, `specs/gifts.md §5`): shown once earned, starred while owed — the great library's three rules.
+    private Button? _fountainButton;
+    private bool _fountainKnown;
+    private Button? _shiningRockButton;
+    private bool _shiningRockKnown;
     private Button? _townHallButton;
     private Button? _quarryButton;
     private Button? _mineButton;
@@ -2690,6 +2696,31 @@ public partial class Main : Control
         _greatLibraryButton.Text = world.AFreeGreatLibraryIsOwed
             ? Titled(world.BuildingsCatalog.NameOf(BuildingKind.GreatLibrary)) + " ★"
             : Titled(world.BuildingsCatalog.NameOf(BuildingKind.GreatLibrary));
+    }
+
+    /// <summary>⭐ A tier-2 gift's button (W12): shown once its checklist is done, starred while its gift is owed.</summary>
+    private void RefreshATierTwoButton(SimWorld world, BuildingKind kind, bool owed, ref bool known, Button? button)
+    {
+        bool now = world.IsUnlocked(kind);
+        if (known != now)
+        {
+            known = now;
+            RefreshTheStrip();
+        }
+
+        if (button is null)
+        {
+            return;
+        }
+
+        if (owed || !button.HasMeta(NewMeta))
+        {
+            UiLook.Tint(button, owed ? UiLook.Owed : UiLook.Text);
+        }
+
+        UiIcons.MarkOwed(button, owed);
+        string name = Titled(world.BuildingsCatalog.NameOf(kind));
+        button.Text = owed ? name + " ★" : name;
     }
 
     private void RefreshTheSmithyButton(SimWorld world)
@@ -3586,6 +3617,8 @@ public partial class Main : Control
         RefreshTheQuarryButton(world);
         RefreshTheSmithyButton(world);
         RefreshTheGreatLibraryButton(world);
+        RefreshATierTwoButton(world, BuildingKind.Fountain, world.AFreeFountainIsOwed, ref _fountainKnown, _fountainButton);
+        RefreshATierTwoButton(world, BuildingKind.ShiningRock, world.AFreeShiningRockIsOwed, ref _shiningRockKnown, _shiningRockButton);
         RefreshTheCemeteryButtons(world);
         RefreshTheTree(world);
 
@@ -4202,6 +4235,10 @@ public partial class Main : Control
         else if (world.WellCovering(tile) is Well well)
         {
             OpenCard(new CardSubject(CardKind.Well, world.Wells.IndexOf(well)));
+        }
+        else if (world.MonumentCovering(tile) is Monument monument)
+        {
+            OpenCard(new CardSubject(CardKind.Monument, world.Monuments.IndexOf(monument)));
         }
         else if (world.BridgeAt(tile) is Bridge bridge)
         {
@@ -8729,6 +8766,14 @@ public partial class Main : Control
             {
                 _greatLibraryButton = button;
             }
+            else if (kind == BuildingKind.Fountain)
+            {
+                _fountainButton = button;
+            }
+            else if (kind == BuildingKind.ShiningRock)
+            {
+                _shiningRockButton = button;
+            }
             else if (kind == BuildingKind.TownHall)
             {
                 _townHallButton = button;
@@ -9065,6 +9110,9 @@ public partial class Main : Control
             // shown from the founding, the well alone in it until the hall, the tavern, the herbalist or a cemetery joins it.
             BuildingKind.Well => BuildCategory.Civic,
 
+            // ⭐ The tier-2 gifts with the hall (W12): the village's middle, and its monument.
+            BuildingKind.Fountain or BuildingKind.ShiningRock => BuildCategory.Civic,
+
             _ => BuildCategory.Other,
         };
 
@@ -9158,6 +9206,8 @@ public partial class Main : Control
 
         // ⛔ The great library's arm (W5) — without it `_ => true` offers it at the founding.
         BuildingKind.GreatLibrary => _greatLibraryKnown,
+        BuildingKind.Fountain => _fountainKnown,
+        BuildingKind.ShiningRock => _shiningRockKnown,
         BuildingKind.TownHall => _foundersGone,
 
         // ⭐ The sim's one gate (D434, `quarry.md §3.3`) — the same answer `Mark` gives, so the

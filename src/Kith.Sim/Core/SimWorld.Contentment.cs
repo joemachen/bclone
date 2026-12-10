@@ -62,6 +62,7 @@ public sealed partial class SimWorld
                 said.Add(row.Comfort switch
                 {
                     ContentmentComfort.TavernEvening => "the evenings at the tavern",
+                    ContentmentComfort.MidsummerAtTheFountain => "midsummer at the fountain",
                     _ => $"{row.Comfort}",
                 });
             }

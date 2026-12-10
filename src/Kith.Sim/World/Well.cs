@@ -38,11 +38,29 @@ public sealed class Well
 
     public int ExtentHeight { get; init; } = 1;
 
+    /// <summary>
+    /// ⭐ How wide its walkable ring is, in tiles (D1116) — its row's <c>walkable_border</c> when raised: the fountain's paved
+    /// square. 0 for every other well, whose whole footprint is the obstacle.
+    /// </summary>
+    public int Border { get; init; }
+
     public Footprint Footprint => new()
     {
         Origin = _position,
         Width = ExtentWidth,
         Height = ExtentHeight,
+        Facing = Facing,
+    };
+
+    /// <summary>
+    /// ⭐ The part of it that cannot be walked through (D1116) — the footprint less its <see cref="Border"/> all round, on the same
+    /// centre and facing: the fountain's basin. The whole footprint for a well with no border.
+    /// </summary>
+    public Footprint Basin => Border <= 0 ? Footprint : new()
+    {
+        Origin = _position,
+        Width = ExtentWidth - (2 * Border),
+        Height = ExtentHeight - (2 * Border),
         Facing = Facing,
     };
 
@@ -84,6 +102,7 @@ public sealed class Well
         ["facing"] = SaveWriter.Angle(Facing),
         ["width"] = ExtentWidth,
         ["height"] = ExtentHeight,
+        ["border"] = Border,
         ["name"] = Name,
         ["kind"] = SaveWriter.Enum(Kind),
         ["draws"] = Draws,
@@ -98,6 +117,7 @@ public sealed class Well
         Facing = save.Angle("facing"),
         ExtentWidth = save.Int("width"),
         ExtentHeight = save.Int("height"),
+        Border = save.HasValue("border") ? save.Int("border") : 0,
         Name = save.String("name"),
         Kind = save.Enum<BuildingKind>("kind"),
         Draws = save.Int("draws"),

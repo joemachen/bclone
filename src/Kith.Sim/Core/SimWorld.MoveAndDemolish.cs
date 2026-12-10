@@ -272,6 +272,14 @@ public sealed partial class SimWorld
             return true;
         }
 
+        if (MonumentCovering(from) is Monument monument)
+        {
+            monument.MoveTo(to, facing);
+            StandingChanged();
+            TravelCost.Forget();
+            return true;
+        }
+
         if (StandingWorkplaceCovering(from) is Workplace workplace)
         {
             workplace.MoveTo(to, facing);
@@ -492,6 +500,11 @@ public sealed partial class SimWorld
             return well.Facing;
         }
 
+        if (MonumentCovering(tile) is Monument monument)
+        {
+            return monument.Facing;
+        }
+
         return StoreAt(tile) is StoreBuilding store ? store.Facing : Angle.Zero;
     }
 
@@ -569,6 +582,16 @@ public sealed partial class SimWorld
         if (WellCovering(tile) is Well well)
         {
             Demolish(well);
+            return;
+        }
+
+        // ⛔ A monument pulled down is not given again (W12, `specs/gifts.md §5.2`): the Rock is found once.
+        if (MonumentCovering(tile) is Monument monument)
+        {
+            StandingChanged();
+            Monuments.Remove(monument);
+            Narrate($"{Capitalised(monument.Name)} was pulled down. It will not be found again. {Clock.SeasonAndYear()}.",
+                LogCategory.Building);
             return;
         }
 

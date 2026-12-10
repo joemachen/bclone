@@ -350,6 +350,31 @@ public sealed record BuildingRow
     public bool DrawsWater { get; init; }
 
     /// <summary>
+    /// ⭐ Where the village gathers at midsummer, and its middle (W12, `specs/gifts.md §5.1`, D1114) — the fountain. Validated to
+    /// draw water too: it is a well first. While one stands, <c>Home</c> centres on it and adults within
+    /// <c>midsummer_reach_tiles</c> walk to it in the midsummer days. Its first one is a gift (the fountain's checklist).
+    /// </summary>
+    [JsonPropertyName("midsummer")]
+    public bool Midsummer { get; init; }
+
+    /// <summary>
+    /// ⭐ A walkable border, in tiles (W12, D1116; Joe, from play: *"for midsummer, its a little weird that they center on the fountain. they should gather around it - we may need to make the fountain "space" bigger than the building footprint to allow for a walkable border"*) — the outer ring of the
+    /// footprint is the building's ground but no obstacle: people walk and stand on it, and nothing else may be built, sited or
+    /// placed there (a bridge's ends' rule, D546). The fountain's paved square: a 2×2 basin in a 4×4 footprint. 0 for every other
+    /// building; validated to a well's row, the one kind of building that reads it.
+    /// </summary>
+    [JsonPropertyName("walkable_border")]
+    public int WalkableBorder { get; init; }
+
+    /// <summary>
+    /// ⭐ A monument (W12, §5.2) — an eighth thing a building can be: it stands and is named, and nobody works, lives, stores or
+    /// draws water there. The Shining Rock. <b>Word of it travels</b>: while one stands the carter has a call to answer and bands
+    /// come every <c>nomads_rock_years_between_floor</c> years. Its first one is a gift (the Rock's checklist).
+    /// </summary>
+    [JsonPropertyName("monument")]
+    public bool Monument { get; init; }
+
+    /// <summary>
     /// Whether a fire can take this building (W8, `fire-and-blight.md §5.2` call 10) — a timber roof. <b>False for a stone house</b>
     /// (the cottage and the manor: the house tier's third payoff), and for what has no roof to burn. A modder's row that omits it
     /// never burns.

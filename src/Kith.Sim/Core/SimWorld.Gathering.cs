@@ -614,7 +614,8 @@ public sealed partial class SimWorld
         IReadOnlyList<int> owned = Zones.WorkGroundOf(workplace.Id);
         for (int t = 0; t < owned.Count; t++)
         {
-            if (IsGroundToPlant(Map.TerrainAt(Zones.PositionOf(owned[t]))))
+            GridPos at = Zones.PositionOf(owned[t]);
+            if (IsGroundToPlant(Map.TerrainAt(at)) && !OnABorderedWell(at))
             {
                 return true;
             }
@@ -677,6 +678,14 @@ public sealed partial class SimWorld
             // Planting needs bare ground, and rock or water is not bare ground — it is
             // ground nothing will ever grow on.
             if (!wantsTrees && !IsGroundToPlant(Map.TerrainAt(at)))
+            {
+                continue;
+            }
+
+            // ⛔ Nor the fountain's square (D1116): a forester's ground it was raised on was planted on its paving and in its basin.
+            // ⚠️ Under any other building he still plants, unseen, and the saplings grow into trees under the roof — refusing
+            // that moves two goldens, so it is Joe's to call (HANDOFF ⏸️), not this change's.
+            if (!wantsTrees && OnABorderedWell(at))
             {
                 continue;
             }

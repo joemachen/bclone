@@ -78,6 +78,16 @@ public sealed partial class SimWorld
         // every tile it would cover, moved or new: a building carried onto a yard is the same shape.
         List<GridPos> onTheGround = FootprintOf(kind, where, facing).CoveredTiles();
 
+        // ⛔ AND A FOUNTAIN'S SQUARE KEEPS A TILE OF OPEN GROUND FROM ANY YARD (D1117; Joe, of the fountain set down against the
+        // Bakers' yard: "it shouldn't be able to overlap with the home's fence"). A yard marked after it already keeps off —
+        // `BesideAWell` asks the whole footprint (D604) — so this is the same ring asked the other way round: the square was set
+        // down flush with a yard, the fence ran along its kerb and was drawn under it. Asked of the eight round every tile of the
+        // footprint; a plain well is left as it was (a well beside a fence is no overlap).
+        if (BuildingsCatalog[kind] is { WalkableBorder: > 0 } && YardBeside(onTheGround) is string besideYard)
+        {
+            return PlacementVerdict.No($"That is against {besideYard} yard — the square needs a tile of open ground round it.");
+        }
+
         // ⭐ A QUARRY AND A MINE STAND ON STEEP GROUND (D832; Joe: "yes, let quarries and mines stand on steep ground"). Seams
         // sit on the hills, so the ground in reach of one is steep, and his quarry beside his stone refused every tile. Decided
         // by the trade working a face — the same test the seam claim reads — never by a list of kinds.

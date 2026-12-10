@@ -184,6 +184,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.Culling => "culling a beast",
         VillagerState.Shearing => "shearing the flock",
         VillagerState.TendingTheHerd => "tending the herd",
+        VillagerState.WalkingToTheFountain => "walking to the fountain",
+        VillagerState.AtTheGathering => "at midsummer",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -535,7 +537,7 @@ public sealed partial class BehaviorSystem : ISimSystem
                     return;
                 }
 
-                Travel(world, villager, toTheWell.Position, VillagerState.DrawingWater);
+                Travel(world, villager, world.PlaceAt(toTheWell, villager), VillagerState.DrawingWater);
                 return;
 
             case VillagerState.WalkingToTheRiver:
@@ -583,6 +585,21 @@ public sealed partial class BehaviorSystem : ISimSystem
                 }
 
                 Travel(world, villager, grave.Position, VillagerState.AtTheGrave);
+                return;
+            }
+
+            case VillagerState.WalkingToTheFountain:
+            {
+                // To the fountain they set off for (W12), fixed at departure. Fallen in or gone on the way, and they turn for home.
+                if (world.WellCovering(new GridPos(villager.ErrandX, villager.ErrandY)) is not { Closed: false } fountain)
+                {
+                    villager.ErrandX = 0;
+                    villager.ErrandY = 0;
+                    GoHome(world, villager);
+                    return;
+                }
+
+                Travel(world, villager, world.PlaceAt(fountain, villager), VillagerState.AtTheGathering);
                 return;
             }
 

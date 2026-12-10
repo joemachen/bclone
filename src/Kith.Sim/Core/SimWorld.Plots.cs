@@ -267,6 +267,31 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
+    /// ⭐ Whose yard lies on one of the eight round these tiles and not on them (D1117) — the fountain's square keeps a tile of
+    /// open ground from every yard, as a yard keeps one from every well (<see cref="BesideAWell"/>). <c>null</c> when none.
+    /// </summary>
+    internal string? YardBeside(List<GridPos> tiles)
+    {
+        var covered = new HashSet<GridPos>(tiles);
+        for (int i = 0; i < tiles.Count; i++)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var round = new GridPos(tiles[i].X + dx, tiles[i].Y + dy);
+                    if (!covered.Contains(round) && Map.Contains(round) && WhoseYard(round) is string yard)
+                    {
+                        return yard;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Whether a tile is a well's or one of the eight round it — <b>a well keeps a ring of public ground</b> (Joe, D604:
     /// <i>"homes built on top of a well - that shouldnt happens"</i>; `organic-housing.md §3.5`).
     /// </summary>

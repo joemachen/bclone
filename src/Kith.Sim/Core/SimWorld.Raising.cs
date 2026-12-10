@@ -707,10 +707,38 @@ public sealed partial class SimWorld
                 Facing = facing,
                 ExtentWidth = row.ExtentWidth,
                 ExtentHeight = row.ExtentHeight,
+                Border = row.WalkableBorder,
             });
 
             Narrate($"{Capitalised(name)} stands. The households near it will walk there for "
                 + $"water. {Clock.SeasonAndYear()}.", LogCategory.Building);
+
+            // ⭐ The fountain (W12): the village's middle, and where it gathers at midsummer.
+            if (row.Midsummer)
+            {
+                Narrate($"Every midsummer, the families within {Config.MidsummerReachTiles} tiles of {name} will gather round it "
+                    + "for a day.", LogCategory.Discovery);
+            }
+        }
+
+        // ⭐ A monument is an eighth thing (W12, `specs/gifts.md §5.2`) — it stands and is named, and word of it travels.
+        if (row.Monument)
+        {
+            StandingChanged();
+            Monuments.Add(new Monument
+            {
+                Position = position,
+                Name = name,
+                Kind = kind,
+                RaisedAtTick = Tick,
+                Facing = facing,
+                ExtentWidth = row.ExtentWidth,
+                ExtentHeight = row.ExtentHeight,
+            });
+
+            string finder = ShiningRockFinderId is int id && FindVillager(id) is { } who ? $", {who.Name}'s name cut into it" : string.Empty;
+            Narrate($"{Capitalised(name)} stands{finder}. Word of it will travel the roads. {Clock.SeasonAndYear()}.",
+                LogCategory.Discovery);
         }
 
         if (BuildingsCatalog.EmployedBy(kind) is not JobKind trade)

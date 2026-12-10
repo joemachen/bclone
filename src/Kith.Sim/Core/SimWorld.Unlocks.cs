@@ -46,6 +46,15 @@ public sealed partial class SimWorld
             $"The great library waits until the village knows every technique there is — it knows {TechniquesKnown()} of "
             + $"{TechniquesCatalog.Count}.",
 
+        // ⭐ THE TIER-2 GIFTS (W12, `specs/gifts.md §5`) — the latch, never the boxes: a checklist, said on Lore and the card.
+        BuildingKind.Fountain when !FountainLearned =>
+            "The fountain waits until the village finds its middle — the hall, a market and a tavern close together, and a town "
+            + $"of {Config.FountainTownPeople} with water at every door.",
+
+        BuildingKind.ShiningRock when !ShiningRockFound =>
+            $"The Shining Rock waits to be found — {Config.ShiningRockIron} iron out of the ground, the town hall standing, and a "
+            + "master miner's eye.",
+
         BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
             "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
             + $"({FoodEverProducedOf(Goods.Produce)} of the {Config.BarleyUnlockForage} gathered).",

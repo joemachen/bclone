@@ -830,8 +830,11 @@ public sealed partial class SimWorld
         // ⭐ AND NOT IN FROZEN GROUND (D728, Joe: *"should a forester plant trees in the winter? seems weird"*). The
         // door every forester's sapling goes in by, so it is the guarantee: whatever sends a forester to bare ground —
         // a walk set out in autumn, a stint begun on its last day — no sapling goes in in winter.
+        // ⛔ AND NOT ON THE FOUNTAIN'S SQUARE (D1116): the forester's ground it was raised on was planted on its paving and in its
+        // basin. ⚠️ Under any other building a sapling still goes in, unseen — refusing that moves two goldens: Joe's call.
         if (!SeasonRules.IsPlanting(Clock.Season)
             || !IsGroundToPlant(Map.TerrainAt(tile))
+            || OnABorderedWell(tile)
             || !SetTerrain(tile, Terrain.Sapling))
         {
             return false;

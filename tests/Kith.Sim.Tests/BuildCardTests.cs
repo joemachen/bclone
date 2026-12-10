@@ -100,6 +100,8 @@ public sealed class BuildCardTests
             [BuildingKind.HunterLodge] = new[] { CardRule.Hunts },
             [BuildingKind.TownHall] = new[] { CardRule.OnlyOne },
             [BuildingKind.GreatLibrary] = new[] { CardRule.OnlyOne },
+            [BuildingKind.Fountain] = new[] { CardRule.OnlyOne },
+            [BuildingKind.ShiningRock] = new[] { CardRule.OnlyOne },
         };
 
         foreach (BuildingRow row in BarRows(config))
@@ -294,7 +296,7 @@ public sealed class BuildCardTests
         SimConfig config = ShippedConfig.Load();
         string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
         Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
-        Assert.Equal(40, BarRows(config).Count()); // 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
+        Assert.Equal(42, BarRows(config).Count()); // 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
     }
 
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>

@@ -82,6 +82,7 @@ public sealed partial class SimWorld
             ["libraries"] = All(Libraries, l => l.ToSave()),
             ["town_hall"] = TownHall?.ToSave(),
             ["wells"] = All(Wells, w => w.ToSave()),
+            ["monuments"] = Monuments.Count > 0 ? All(Monuments, m => m.ToSave()) : null,
             ["bridges"] = All(Bridges, b => b.ToSave()),
             ["ground_stacks"] = All(GroundStacks, g => g.ToSave()),
             ["carcasses"] = Carcasses.Count > 0 ? All(Carcasses, c => c.ToSave()) : null,
@@ -125,6 +126,14 @@ public sealed partial class SimWorld
             ["a_free_smithy_is_owed"] = AFreeSmithyIsOwed,
             ["great_library_learned"] = GreatLibraryLearned ? true : null,
             ["a_free_great_library_is_owed"] = AFreeGreatLibraryIsOwed ? true : null,
+            ["fountain_ticks"] = FountainTicks != 0 ? FountainTicks : null,
+            ["fountain_learned"] = FountainLearned ? true : null,
+            ["a_free_fountain_is_owed"] = AFreeFountainIsOwed ? true : null,
+            ["shining_rock_ticks"] = ShiningRockTicks != 0 ? ShiningRockTicks : null,
+            ["shining_rock_found"] = ShiningRockFound ? true : null,
+            ["a_free_shining_rock_is_owed"] = AFreeShiningRockIsOwed ? true : null,
+            ["shining_rock_finder"] = ShiningRockFinderId,
+            ["shining_rock_found_at"] = ShiningRockFoundAtTick != 0UL ? SaveWriter.Hex(ShiningRockFoundAtTick) : null,
             ["burials_from"] = SaveWriter.Hex(BurialsFromTick),
             ["a_free_cemetery_is_owed"] = AFreeCemeteryIsOwed,
             ["a_first_path_has_worn"] = AFirstPathHasWorn,
@@ -144,6 +153,7 @@ public sealed partial class SimWorld
             ["logs_ever_split"] = LogsEverSplit,
             ["stone_ever_dug"] = StoneEverDug,
             ["iron_ever_dug"] = IronEverDug,
+            ["iron_ever_mined"] = IronEverMined,
             ["tools_ever_forged"] = ToolsEverForged,
             ["iron_tools_ever_forged"] = IronToolsEverForged,
             ["wheat_ever_reaped"] = WheatEverReaped,
@@ -286,6 +296,14 @@ public sealed partial class SimWorld
             Wells.Add(Well.FromSave(well));
         }
 
+        if (save.HasValue("monuments"))
+        {
+            foreach (SaveReader monument in save.Objects("monuments"))
+            {
+                Monuments.Add(Monument.FromSave(monument));
+            }
+        }
+
 
         // ⭐ The deck index is derived from these and rebuilt on the next ask (D546) — never saved.
         foreach (SaveReader bridge in save.Objects("bridges"))
@@ -414,6 +432,16 @@ public sealed partial class SimWorld
         AFreeSmithyIsOwed = save.Bool("a_free_smithy_is_owed");
         GreatLibraryLearned = save.HasValue("great_library_learned") && save.Bool("great_library_learned");
         AFreeGreatLibraryIsOwed = save.HasValue("a_free_great_library_is_owed") && save.Bool("a_free_great_library_is_owed");
+
+        // ⭐ The tier-2 gifts (W12): an older save has none of these, and its boxes are asked at the next season's turn (§5.5).
+        FountainTicks = save.HasValue("fountain_ticks") ? save.Int("fountain_ticks") : 0;
+        FountainLearned = save.HasValue("fountain_learned") && save.Bool("fountain_learned");
+        AFreeFountainIsOwed = save.HasValue("a_free_fountain_is_owed") && save.Bool("a_free_fountain_is_owed");
+        ShiningRockTicks = save.HasValue("shining_rock_ticks") ? save.Int("shining_rock_ticks") : 0;
+        ShiningRockFound = save.HasValue("shining_rock_found") && save.Bool("shining_rock_found");
+        AFreeShiningRockIsOwed = save.HasValue("a_free_shining_rock_is_owed") && save.Bool("a_free_shining_rock_is_owed");
+        ShiningRockFinderId = save.HasValue("shining_rock_finder") ? save.Int("shining_rock_finder") : null;
+        ShiningRockFoundAtTick = save.HasValue("shining_rock_found_at") ? save.ULong("shining_rock_found_at") : 0UL;
         // W4 (D905): a save from before has no mark, and every death in it is before its own tick — those dead are gone.
         BurialsFromTick = save.HasValue("burials_from") ? save.ULong("burials_from") : Tick;
 
@@ -457,6 +485,7 @@ public sealed partial class SimWorld
         LogsEverSplit = save.Int("logs_ever_split");
         StoneEverDug = save.Int("stone_ever_dug");
         IronEverDug = save.Int("iron_ever_dug");
+        IronEverMined = save.HasValue("iron_ever_mined") ? save.Int("iron_ever_mined") : -1; // seeded below, once the stores are in
         ToolsEverForged = save.Int("tools_ever_forged");
         IronToolsEverForged = save.Int("iron_tools_ever_forged");
         WheatEverReaped = save.Int("wheat_ever_reaped");
@@ -551,6 +580,13 @@ public sealed partial class SimWorld
                     ? herds[kind - 1]
                     : neighbours[i].HasValue("herds") || RegionAwakeSince == 0UL ? 0 : Config.Neighbours[i].HeadMadeOf(kind));
             }
+        }
+
+        // ⭐ W12 (`specs/gifts.md §5.5`): a save from before the Rock's count is seeded from what it shows — the hand's count,
+        // or the iron in store and in every iron tool forged, whichever is more. The mine's iron was counted nowhere before.
+        if (IronEverMined < 0)
+        {
+            IronEverMined = Math.Max(IronEverDug, InStores(Goods.Iron) + (Config.IronPerTool * IronToolsEverForged));
         }
 
         // The bridges came in after anything that might have asked: the deck index is rebuilt on the next ask.

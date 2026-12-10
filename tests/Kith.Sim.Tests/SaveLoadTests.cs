@@ -325,6 +325,8 @@ public sealed class SaveLoadTests : IDisposable
             "Tick", "Rng", "Moments", "Libraries", "TownHall", "Wells", "FirstGranaryTick", "SaidTheyCanWrite",
             "FoodProducedThisYear", "FoodProducedLastYear", "FoodLedgerYears", "FoodEatenThisYear", "FoodEatenLastYear",
             "FoodEverProduced", "FoodEverBroughtIn", "_foodEverProducedOf", "FoodEverEaten", "AFreeLibraryIsOwed", "AFreeSmithyIsOwed", "GreatLibraryLearned", "AFreeGreatLibraryIsOwed",
+            "Monuments", "FountainTicks", "FountainLearned", "AFreeFountainIsOwed", "ShiningRockTicks", "ShiningRockFound",
+            "AFreeShiningRockIsOwed", "ShiningRockFinderId", "ShiningRockFoundAtTick", "IronEverMined", // W12
             "AFirstPathHasWorn", "ATownHallIsOwed", "SaidTheFoundersAreGone", "KnowledgeStates", "LastKnowerIds",
             "Villagers", "Households", "TravelCost", "Map", "Zones", "Paths", "StockLimits", "JobLimits",
             "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "Carcasses", "CarcassesLeftThisSeason", "_waitingOnTheGround",
@@ -368,6 +370,8 @@ public sealed class SaveLoadTests : IDisposable
             "_longestStride",
             "_terrainGeneration", "BuildingGeneration", "StandingGeneration", "_standing", "_standingOwner",
             "_standingFootprints", "_standingBuiltAt", "_freeGroundToday", "_freeGroundTodayGeneration",
+            // A well's walkable ring (D1116): kept with the occupancy index, rebuilt from the wells on the next ask.
+            "_plaza",
             "_freeGroundTodayWalls", "_freeGroundTodayPieces",
             // Every building's door (D621): worked out from the footprint and what stands round it, a loaded village works them out again.
             "_doors", "_doorsStanding", "_doorsWalls", "DoorsWorkedOut",
@@ -419,7 +423,7 @@ public sealed class SaveLoadTests : IDisposable
             "LastTavernDay", "TavernEveningsThisSeason", "ContentmentComforts", "CarryingPaper", "CameByLetterOf",
 
             // Laid to rest (W4) — `buried_at`, written only when set (`CemeteryTests.LaidToRestLeavesTheListAndIsSavedAndHashed`).
-            "BuriedAtTick", "GraveAt", "GravePlace", "CarryingTheDead", "LastGraveVisitTick",
+            "BuriedAtTick", "GraveAt", "GravePlace", "CarryingTheDead", "LastGraveVisitTick", "LastMidsummerDay",
 
             // Health (W6) — saved only when set, so a save from before reads everybody well (`HealthTests.TheHealthFieldsAreSaved`).
             "AteThisSeason", "MealsThisSeason", "PlainSeasons", "PlainOn", "SickDays",
@@ -558,7 +562,8 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(GroundStack), Kept.Saved, new[] { "Position", "Goods", "Amount" }),
         (typeof(Carcass), Kept.Saved, new[] { "Position", "Meat", "RotsAtTick" }),
         (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks" }),
-        (typeof(Well), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "Draws", "RaisedAtTick", "RepairedAtTick", "Closed" }),
+        (typeof(Well), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Border", "Name", "Kind", "Draws", "RaisedAtTick", "RepairedAtTick", "Closed" }),
+        (typeof(Monument), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "RaisedAtTick" }), // W12
         (typeof(Bridge), Kept.Saved, new[] { "Near", "Far", "Kind", "Name", "RaisedAtTick", "RepairedAtTick", "Crossings", "CrossingsThisYear", "Closed", "KeptOpenBecause" }),
         (typeof(Bridge), Kept.Cache, new[] { "_tiles" }),
         (typeof(TownHall), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "RaisedAtTick", "RepairedAtTick" }),
