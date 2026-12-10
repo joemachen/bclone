@@ -1,6 +1,6 @@
 # Spec: The two gifts — the fountain and the Shining Rock — W12
 
-> **Status: ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
+> **Status: ⭐ MERGED INTO `main` AT HIS WORD (D1118, `46f61743`; not pushed).** ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
 > (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
 > SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. ⭐ **D1116, from his play: the fountain on a
 > paved square — a 2×2 basin in a 4×4 footprint whose ring is walked and stood on — the midsummer crowd round it, and a premium
