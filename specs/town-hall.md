@@ -511,6 +511,9 @@ stand-ins in the window's own idiom (D1108).
   an older village *"Food was not kept before Year 73 — this village is older than its records."* The food charts are
   labelled with their own samples' span (*"Fall, Year 69 to Winter, Year 69"*), never the lookback's.
 - **The hall's card**: its third number is *"Year N · records from"* (*"none yet"* until now).
+  ⛔ **Its *View records* is never hidden by a refresh** (D1124, Joe: *"clicking 'view records' doesnt do anything"*):
+  the card's reset forgets the writer's offer and `SettleTheCardsButton` shows it only on a change — a button hidden and
+  shown between the press and the release loses the click (D947). The post's *Open the post's window* is the same button.
 - **Housekeeping:** Settings' *"Not here yet"* fold is gone — ale, medicine, health and cloth had shipped (W3, W6, W10)
   and coal was ruled out of the valley (D1031): every row was untrue. `specs/art-inventory.md`'s row for its chips is
   the art lane's to strike.
