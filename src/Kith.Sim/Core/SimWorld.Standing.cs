@@ -360,13 +360,6 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ Whether this tile is any part of a bordered well — the fountain's ring or its basin (D1116): the square kept clear of
-    /// saplings. Its ring is open ground to a walker and its basin is filed as a building; both are its square.
-    /// </summary>
-    public bool OnABorderedWell(GridPos tile) =>
-        OnAWellsRing(tile) || (StandsOn(tile) && WellCovering(tile) is { Border: > 0 });
-
-    /// <summary>
     /// ⛔⛔ Every standing building's rectangle and the tile it is filed under —
     /// <b>ONE list, because this file had grown three</b> (D341).
     /// </summary>

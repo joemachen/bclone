@@ -830,11 +830,13 @@ public sealed partial class SimWorld
         // ⭐ AND NOT IN FROZEN GROUND (D728, Joe: *"should a forester plant trees in the winter? seems weird"*). The
         // door every forester's sapling goes in by, so it is the guarantee: whatever sends a forester to bare ground —
         // a walk set out in autumn, a stint begun on its last day — no sapling goes in in winter.
-        // ⛔ AND NOT ON THE FOUNTAIN'S SQUARE (D1116): the forester's ground it was raised on was planted on its paving and in its
-        // basin. ⚠️ Under any other building a sapling still goes in, unseen — refusing that moves two goldens: Joe's call.
+        // ⛔ AND NOT WHERE ANYTHING STANDS (D1126, Joe: *"yes stop saplings from growing under buildings"*). A forester's ground
+        // can be painted under a building, and he planted there unseen — the saplings grew into trees under the roof. D1116
+        // refused the fountain's square alone; this is the question regrowth asks (`RegrowthSystem`): a building, a bridge's
+        // ends and deck, the fountain's ring.
         if (!SeasonRules.IsPlanting(Clock.Season)
             || !IsGroundToPlant(Map.TerrainAt(tile))
-            || OnABorderedWell(tile)
+            || SomethingStandsAt(tile)
             || !SetTerrain(tile, Terrain.Sapling))
         {
             return false;

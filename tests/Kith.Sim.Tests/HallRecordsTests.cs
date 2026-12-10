@@ -38,6 +38,7 @@ public sealed class HallRecordsTests
         Assert.NotEmpty(tens.World.FoodSamples);
         Assert.True(days.World.FoodSamples.Count > tens.World.FoodSamples.Count * 5,
             $"Sampling every day kept {days.World.FoodSamples.Count} samples to every ten days' {tens.World.FoodSamples.Count}.");
+        Assert.Equal(days.World.FoodSamples.Count, days.World.OldSamples.Count); // the old ride with the food (D1126), so this covers them
         Assert.Equal(StateHash.Compute(tens.World), StateHash.Compute(days.World));
     }
 
@@ -175,6 +176,84 @@ public sealed class HallRecordsTests
             JsonNode.Parse(SaveFile.TextOf(SaveGame.Capture(new SimLoop(older, SimFactory.CreatePhase0Systems()), "test", "2026-12-10 12:00", "test")))!.AsObject(), older.Config);
         Assert.Equal(SimWorld.BeforeTheRecords, again.World.FirstBroughtInAtTick(Goods.Produce));
         Assert.Equal(older.RecordsKeptSinceTick, again.World.RecordsKeptSinceTick);
+    }
+
+    /// <summary>
+    /// ⭐ Who was old (D1126, Joe: <i>"yes record who was old"</i>, `town-hall.md §12.12`): counted with every food sample, on its
+    /// tick — the frail, the card's <i>Elder</i>, which no past year can be worked out for — and read back by the people chart.
+    /// </summary>
+    [Fact]
+    public void TheOldAreCountedWithEveryFoodSample()
+    {
+        SimLoop loop = Played(480 + 1);
+        SimWorld world = loop.World;
+        Assert.Equal(0UL, world.OldKeptSinceTick);
+        Assert.Equal(world.FoodSamples.Select(f => f.Tick), world.OldSamples.Select(o => o.Tick));
+
+        // A founding this young has nobody old, so one founder is posed near the end of their years: the ageing marks them frail.
+        Villager elder = world.Villagers.First(v => v.Founder && v.Alive);
+        elder.AgeYears = elder.LifespanYears - 1;
+        int every = world.Config.TicksPerDay * world.Config.RecordsSampleDays;
+        loop.Step(every);
+        Assert.True(elder.Alive, "The posed elder died before the count: the test is blind.");
+        Assert.Equal(LifeStage.Elder, elder.LifeStage);
+        int living = world.Villagers.Count(v => v.Alive && v.LifeStage == LifeStage.Elder);
+        Assert.True(living >= 1);
+        Assert.Equal(living, world.OldSamples[^1].Old);
+        Assert.Equal(world.FoodSamples[^1].Tick, world.OldSamples[^1].Tick);
+
+        List<PeopleSample> people = world.PeopleHistory(world.Config.RecordsSampleDays);
+        foreach (OldSample o in world.OldSamples)
+        {
+            Assert.Equal(o.Old, people.Single(p => p.Tick == o.Tick).Old);
+        }
+
+        Assert.Equal(world.Tick, people[^1].Tick);
+        Assert.Equal(living, people[^1].Old);
+        Assert.Contains(people, p => p.Old == 0);
+    }
+
+    /// <summary>
+    /// A save from W13's build kept the records but not the old (D1126): its food chart runs from the founding, its old line from
+    /// the load — <b>−1</b> before it, never a guessed zero. A save from before the records begins both at the load; a save that
+    /// kept the count gives it back as it was.
+    /// </summary>
+    [Fact]
+    public void ASaveWithoutTheOldCountBeginsItAtTheLoad()
+    {
+        SimLoop loop = Played(480 * 2);
+        Villager elder = loop.World.Villagers.First(v => v.Founder && v.Alive);
+        elder.AgeYears = elder.LifespanYears - 1;
+        loop.Step(loop.World.Config.TicksPerDay * loop.World.Config.RecordsSampleDays);
+        Assert.Contains(loop.World.OldSamples, o => o.Old > 0);
+
+        static SimWorld Loaded(JsonObject document, SimConfig config) =>
+            SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), config).World;
+
+        JsonObject kept = SaveGame.Capture(loop, "test", "2026-12-10 12:00", "test");
+        SimWorld again = Loaded(kept, loop.World.Config);
+        Assert.Equal(loop.World.OldSamples, again.OldSamples);
+        Assert.Equal(0UL, again.OldKeptSinceTick);
+
+        JsonObject w13 = SaveGame.Capture(loop, "test", "2026-12-10 12:00", "test");
+        JsonObject records = w13["world"]!["records"]!.AsObject();
+        Assert.True(records.Remove("old_since") && records.Remove("old_count") && records.Remove("old"));
+        SimWorld fromW13 = Loaded(w13, loop.World.Config);
+        Assert.Equal(StateHash.Compute(loop.World), StateHash.Compute(fromW13));
+        Assert.Equal(0UL, fromW13.RecordsKeptSinceTick);
+        Assert.Equal(fromW13.Tick, fromW13.OldKeptSinceTick);
+        Assert.Empty(fromW13.OldSamples);
+        Assert.Equal(loop.World.FoodSamples, fromW13.FoodSamples);
+        List<PeopleSample> people = fromW13.PeopleHistory(fromW13.Config.RecordsSampleDays);
+        Assert.All(people.Take(people.Count - 1), p => Assert.Equal(-1, p.Old));
+        Assert.Equal(fromW13.Villagers.Count(v => v.Alive && v.LifeStage == LifeStage.Elder), people[^1].Old);
+        Assert.True(people[^1].Old > 0);
+
+        JsonObject older = SaveGame.Capture(loop, "test", "2026-12-10 12:00", "test");
+        Assert.True(older["world"]!.AsObject().Remove("records"));
+        SimWorld fromBefore = Loaded(older, loop.World.Config);
+        Assert.Equal(fromBefore.Tick, fromBefore.OldKeptSinceTick);
+        Assert.Empty(fromBefore.OldSamples);
     }
 
     /// <summary>

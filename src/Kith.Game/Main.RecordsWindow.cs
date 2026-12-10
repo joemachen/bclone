@@ -34,6 +34,7 @@ public partial class Main
         IReadOnlyList<PeopleYear> PeopleYears,
         IReadOnlyList<FoodSample> Food,
         ulong KeptSince,
+        ulong OldKeptSince,
         ulong Now,
         int TicksPerYear,
         int DaysPerSample);
@@ -135,6 +136,7 @@ public partial class Main
         world.PeopleByYear(),
         world.FoodSamples,
         world.RecordsKeptSinceTick,
+        world.OldKeptSinceTick,
         world.Tick,
         world.Config.TicksPerYear,
         world.Config.RecordsSampleDays);
@@ -465,13 +467,20 @@ public partial class Main
             {
                 new ChartLine("living", UiLook.Text, people.Select(p => (float)p.Alive).ToArray()),
                 new ChartLine("children", UiLook.Known, people.Select(p => (float)p.Children).ToArray()),
+
+                // ⭐ The old (D1126, Joe: "yes record who was old"): counted, not worked out — NaN where nobody counted, and the
+                // chart leaves that stretch undrawn rather than drawing a zero that never was.
+                new ChartLine("old", UiLook.Stamp, people.Select(p => p.Old < 0 ? float.NaN : p.Old).ToArray()),
             },
             years.Select(y => (float)(y.Born + y.Came)).ToArray(),
             years.Select(y => (float)(y.Died + y.Left)).ToArray());
         int born = years.Sum(y => y.Born), died = years.Sum(y => y.Died), came = years.Sum(y => y.Came), left = years.Sum(y => y.Left);
         PeopleSample now = facts.People.Count > 0 ? facts.People[^1] : default;
-        w.PeopleSays.Text = $"{now.Alive} living, {now.Children} of them children. {span}: {born} born, {came} came up the valley, "
-            + $"{died} died, {left} left. The marks under the line are each year's comings and goings.";
+        string old = now.Old >= 0 ? $", {now.Old} old" : string.Empty;
+        int oldFrom = (int)(facts.OldKeptSince / (ulong)Mathf.Max(1, facts.TicksPerYear)) + 1;
+        w.PeopleSays.Text = $"{now.Alive} living, {now.Children} of them children{old}. {span}: {born} born, {came} came up the valley, "
+            + $"{died} died, {left} left. The marks under the line are each year's comings and goings."
+            + (facts.OldKeptSince > 0 ? $"\nWho was old was not kept before Year {oldFrom} — this village is older than that record." : string.Empty);
 
         List<FoodSample> food = facts.Food.Where(f => f.Tick >= from && f.Tick != SimWorld.BeforeTheRecords).ToList();
         string foodSpan = food.Count == 0 ? span : TheSpan(food[0].Tick, food[^1].Tick, facts.TicksPerYear, facts.KeptSince > from);
@@ -523,11 +532,12 @@ public partial class Main
                     $"{longName}, 78, is the only one who knows crop rotation, and it is not written down."))
                 .ToList();
             const int perYear = 480, years = 80;
-            var people = Enumerable.Range(0, (years * 12) + 1).Select(i => new PeopleSample((ulong)(i * 40), 4 + (i % 120), i % 30)).ToList();
+            var people = Enumerable.Range(0, (years * 12) + 1)
+                .Select(i => new PeopleSample((ulong)(i * 40), 4 + (i % 120), i % 30, (ulong)(i * 40) < 75UL * perYear ? -1 : i % 20)).ToList();
             var peopleYears = Enumerable.Range(1, years).Select(y => new PeopleYear(y, y % 5, y % 3, y % 2, y % 7 == 0 ? 1 : 0)).ToList();
             var food = Enumerable.Range(0, years * 12).Select(i => new FoodSample((ulong)(i * 40), 300 + (i % 50), 280, 2_000 + (i % 400))).ToList();
             var facts = new RecordsFacts(new string('H', SimWorld.NameLengthLimit), founders, "Since them: 121 born or come here; 90 alive.",
-                shelves, knowledge, people, peopleYears, food, 72UL * perYear, (ulong)(years * perYear), perYear, 10);
+                shelves, knowledge, people, peopleYears, food, 72UL * perYear, 75UL * perYear, (ulong)(years * perYear), perYear, 10);
             WriteTheRecords(w, facts);
 
             var faults = new List<string>();
@@ -563,9 +573,16 @@ public partial class Main
                 faults.Add($"{headings} of 5 shelves headed, a blank {(blank ? "shows" : "does not show")}");
             }
 
-            if (w.People.Lines.Count != 2 || w.People.Lines[0].Values.Length < 2 || w.Flow.Lines.Count != 2 || w.Stores.Lines.Count != 1)
+            if (w.People.Lines.Count != 3 || w.People.Lines[0].Values.Length < 2 || w.Flow.Lines.Count != 2 || w.Stores.Lines.Count != 1)
             {
                 faults.Add("a chart holds no lines");
+            }
+
+            // ⭐ The old line (D1126): undrawn before its count began, drawn after, and the sentence under it saying when.
+            float[] oldLine = w.People.Lines.Count == 3 ? w.People.Lines[2].Values : Array.Empty<float>();
+            if (!oldLine.Any(float.IsNaN) || !oldLine.Any(v => !float.IsNaN(v)) || !w.PeopleSays.Text.Contains("not kept before Year 76", StringComparison.Ordinal))
+            {
+                faults.Add($"the old line is not kept from Year 76 (\"{w.PeopleSays.Text}\")");
             }
 
             if (!w.NotKeptBefore.Visible || !w.NotKeptBefore.Text.Contains("Year 73", StringComparison.Ordinal))
@@ -634,7 +651,10 @@ internal sealed partial class RecordsChart : Control
         {
             foreach (float v in line.Values)
             {
-                most = Mathf.Max(most, v);
+                if (!float.IsNaN(v))
+                {
+                    most = Mathf.Max(most, v);
+                }
             }
         }
 
@@ -647,15 +667,30 @@ internal sealed partial class RecordsChart : Control
             float[] values = _lines[l].Values;
             if (values.Length >= 2)
             {
-                var points = new Vector2[values.Length];
-                for (int i = 0; i < values.Length; i++)
+                // ⭐ A NaN is a day nobody counted (D1126, the old before their count began): the line is drawn in its counted
+                // runs only, so a village older than the record shows a gap, never a zero that never was.
+                var run = new List<Vector2>(values.Length);
+                for (int i = 0; i <= values.Length; i++)
                 {
-                    points[i] = new Vector2(left + (wide * i / (values.Length - 1)), floor - ((floor - top) * values[i] / most));
-                }
+                    if (i < values.Length && !float.IsNaN(values[i]))
+                    {
+                        run.Add(new Vector2(left + (wide * i / (values.Length - 1)), floor - ((floor - top) * values[i] / most)));
+                        continue;
+                    }
 
-                DrawPolyline(points, _lines[l].Ink, 1.5f, true);
+                    if (run.Count >= 2)
+                    {
+                        DrawPolyline(run.ToArray(), _lines[l].Ink, 1.5f, true);
+                    }
+                    else if (run.Count == 1)
+                    {
+                        DrawCircle(run[0], 2f, _lines[l].Ink);
+                    }
+
+                    run.Clear();
+                }
             }
-            else if (values.Length == 1)
+            else if (values.Length == 1 && !float.IsNaN(values[0]))
             {
                 DrawCircle(new Vector2(left + (wide / 2f), floor - ((floor - top) * values[0] / most)), 2f, _lines[l].Ink);
             }

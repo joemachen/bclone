@@ -1,6 +1,6 @@
 # Spec: The two gifts — the fountain and the Shining Rock — W12
 
-> **Status: ⭐ MERGED INTO `main` AT HIS WORD (D1118, `46f61743`); ⬆️ PUSHED (D1119).** 🔨 **§14, no sapling under any building (his call, D1126): specced on `slice/old-and-saplings`, not built.** ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
+> **Status: ⭐ MERGED INTO `main` AT HIS WORD (D1118, `46f61743`); ⬆️ PUSHED (D1119).** ✅ **§14, no sapling under any building (his call, D1126): built on `slice/old-and-saplings` (D1127); ⏸️ his play and the merge at his word.** *(Read "specced, not built" until D1127.)* ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
 > (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
 > SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. ⭐ **D1116, from his play: the fountain on a
 > paved square — a 2×2 basin in a 4×4 footprint whose ring is walked and stood on — the midsummer crowd round it, and a premium
@@ -447,6 +447,18 @@ the rule back to the fountain alone, both hashes come back exactly). Nothing els
 **Tests (red-checked, D326):** in `ForesterHutTests` — a forester's ground under a home: `Plant` refuses every covered tile,
 `HasGroundToPlant` is false when that is the hut's only grass, and the chooser never sends him there while open grass is
 offered; and a bridge's end the same. The fountain's square guards (§12) stay as they are.
+
+**✅ As built (D1127):** `Plant`, `HasGroundToPlant` and `NextGroundToWork` ask `SomethingStandsAt`; `OnABorderedWell` deleted.
+`AForesterNeverPlantsUnderABuilding` (14 bare tiles under the hut and the founders' buildings by it; one open tile, planted)
+and `AForesterNeverPlantsOnABridgesEnd` (its ends stand in the wood, so they are laid bare first). ⚠️ **Two older guards leaned
+on ground under a roof and were re-posed:** `RockAndSaplingsAreNotGroundToPlant` took `owned[0]`, a founding building's tile, as
+its bare tile (now the first owned tile nothing stands on), and `NoPlantingSeatsAreWantedInWinter`'s autumn seat was held open
+only by the grass under its own hut, which nobody could walk to — its open ground was planted out by autumn (now fresh ground is
+painted at autumn). **Goldens, as D1116 measured — and no third:** the shipped fifty-year village (`SkillTests`,
+12504825853321701948 → 5977848034155358008) and Phase Five (12830024350984046900 → 16918423107415108998; ignoring skills
+12994270772567710419 → 6475853733215985588) — ⭐ **proven by ablation:** with the refusal put back to the fountain's square
+alone, all three come back exactly. **Red-checks:** four mutants, 9 reds (Plant asking nothing 3, the seat count 2, the chooser
+2, Plant asking buildings only — bridges let through — 2).
 
 ## 10. D1113's design, kept for its reasoning
 

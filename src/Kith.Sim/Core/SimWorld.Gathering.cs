@@ -615,7 +615,7 @@ public sealed partial class SimWorld
         for (int t = 0; t < owned.Count; t++)
         {
             GridPos at = Zones.PositionOf(owned[t]);
-            if (IsGroundToPlant(Map.TerrainAt(at)) && !OnABorderedWell(at))
+            if (IsGroundToPlant(Map.TerrainAt(at)) && !SomethingStandsAt(at))
             {
                 return true;
             }
@@ -682,10 +682,9 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            // ⛔ Nor the fountain's square (D1116): a forester's ground it was raised on was planted on its paving and in its basin.
-            // ⚠️ Under any other building he still plants, unseen, and the saplings grow into trees under the roof — refusing
-            // that moves two goldens, so it is Joe's to call (HANDOFF ⏸️), not this change's.
-            if (!wantsTrees && OnABorderedWell(at))
+            // ⛔ Nor where anything stands (D1126, Joe's call): under a roof the saplings grew into trees nobody could see — the
+            // fountain's square (D1116) was the first place it showed.
+            if (!wantsTrees && SomethingStandsAt(at))
             {
                 continue;
             }

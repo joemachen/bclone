@@ -10,7 +10,7 @@
 > recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
 > ✅ **W13 — SLICES 2–4 BUILT (D1123, §12.11): the Records window — Founders · Collections · Knowledge · Charts — on
 > `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ✅ merged into `main` and pushed at his word (D1125, *"merge and push"*, `b8e72877`).** *(Read "⏸️ his play and his word to merge" until D1125.)* *(Read "🔨 building" until D1123.)*
-> 🔨 **§12.12 — who was old, kept from now on (his call, D1126): specced on `slice/old-and-saplings`, not built.**
+> ✅ **§12.12 — who was old, kept from now on (his call, D1126): built on `slice/old-and-saplings` (D1127); ⏸️ his play and the merge at his word.** *(Read "specced, not built" until D1127.)*
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
@@ -548,3 +548,14 @@ this village is older than that record."* while `OldKeptSinceTick` is after the 
 to the sample on its tick and to the living old today; a W13 save (records with no `old`) and a save from before the records
 both begin the count at the load, with −1 before it; the round trip keeps the samples and the *since*; `SaveLoadTests.Fields`
 names the two new fields. The probe's `records:` line poses the old and asks for three lines.
+
+**✅ As built (D1127):** `OldSample`, `SimWorld.OldSamples` and `OldKeptSinceTick` (`SimWorld.Records.cs`), taken beside
+`TakeTheFoodSample`; `PeopleSample.Old`; `TheOldAreCountedWithEveryFoodSample` and `ASaveWithoutTheOldCountBeginsItAtTheLoad`,
+and `HowOftenTheRecordsAreKeptChangesNothingAboutTheVillage` now also asks that the old rode with every food sample. **The view**
+(`Main.RecordsWindow.cs`): the third line *old* in the stamp's grey-blue (a stand-in ink, §12.10), a NaN where nobody counted —
+`RecordsChart` draws a line in its counted runs only, so a gap, never a zero that never was; the sentence *"… of them children, 6
+old."* and, on an older village, *"Who was old was not kept before Year N — this village is older than that record."* under
+it. **No golden moved; format 13.** **Red-checks:** seven sim mutants, 11 reds (never counted 2, no sample 3, a W13 save's count
+from the founding 1, an older save's 1, an uncounted day read as zero 1, the samples not saved 1, today read from the samples 2),
+the field names unnamed (1), and the probe with the old drawn as zero before its count (1; a first view mutant did not compile and
+is not counted).
