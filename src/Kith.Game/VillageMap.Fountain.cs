@@ -4,7 +4,8 @@ using Kith.Sim.World;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ The fountain on its paved square (W12, D1116) — a stand-in until the art lane's, drawn rather than painted.
+/// ⭐ The fountain on its paved square (W12, D1116) — drawn rather than painted: the map with the watercolour off. With it on, the art
+/// lane's painting (A436, `VillageMap.FountainPainted.cs`).
 /// </summary>
 /// <remarks>
 /// <para>
