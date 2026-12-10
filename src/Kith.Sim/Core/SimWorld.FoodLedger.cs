@@ -56,6 +56,7 @@ public sealed partial class SimWorld
             FoodProducedThisYear += amount;
             FoodEverProduced += amount;
             _foodEverProducedOf[goods] = FoodEverProducedOf(goods) + amount;
+            NoteFirstBroughtIn(goods);
         }
     }
 

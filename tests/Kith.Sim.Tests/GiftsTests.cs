@@ -669,6 +669,9 @@ public sealed class GiftsTests
     private static GridPos Raise(SimWorld world, BuildingKind kind, int from = 3)
     {
         GridPos at = Buildable(world, kind, from);
+
+        // A pose: the hall is raised for the founders once they are gone, and since W13 the sim's `WhyNotYet` says so too.
+        world.SaidTheFoundersAreGone |= kind == BuildingKind.TownHall;
         Assert.True(world.Mark(kind, at).Allowed, $"{kind} refused at {at}: {world.Mark(kind, at).Reason}");
         Finish(world, world.Workplaces.Last(w => w.IsSite && w.Construction!.Kind == kind));
         return at;

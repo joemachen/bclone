@@ -8,6 +8,8 @@
 > ⏸️ **Slices 2–4 (founders tab, collections, knowledge, charts) are not started.** *(Read so until D1121.)*
 > 📏📝 **W13 — slices 2–4 measured and specced (D1121, §12 below), on `slice/w13-hall-tabs`; ✅ his four calls as
 > recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
+> ✅ **W13 — SLICES 2–4 BUILT (D1123, §12.11): the Records window — Founders · Collections · Knowledge · Charts — on
+> `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ⏸️ his play and his word to merge.** *(Read "🔨 building" until D1123.)*
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
 >
@@ -467,3 +469,49 @@ charts); **the shelves' look** — an entry as a small plate with its icon (buil
 already; techniques, masters and gifts need marks), and **the blank "?" plate** if call 2 is taken; **the charts'
 ink** — lines and fills in the map's own inks on the window's paper; **a lost technique's mark**. Until they come,
 stand-ins in the window's own idiom (D1108).
+
+### 12.11 ✅ Built (D1123) — what it is, and where it differs from §12.2–§12.8
+
+**The sim** (`SimWorld.Records.cs`, `SimWorld.RecordsRead.cs`; `HallRecordsTests`, 11 guards; 12 mutants, 12 reds):
+- **The records' memory** — first raised a kind, a trade's first master, a technique's first knowing and its finder, a
+  food's first coming, a beast's first keeping, and a food sample every `records_sample_days` (10, in `data/`) — saved
+  under one `records` key, **never hashed**, format still 13, **no golden moved** (466 before and after). ⭐ The guard
+  that matters most: a village sampling every day and one every ten play to the same hash.
+- ⭐ **Noted once a day, not hooked into every door.** A building arrives five ways (finished, free, a store, a bridge, a
+  house), mastery is set in three places and a technique in two; one look a day at what stands, who has mastered and
+  what is known catches all of them with no sixth door to forget. Food has one door (`RecordFoodProduced`), so it is
+  noted there, to the tick. A day's look is ~200 buildings and ~2,000 skills — not a derived index rebuilt per tick.
+- **An older save** is filled in from what it holds — buildings at the ticks they stood, masters, techniques (the lost
+  ones too), foods and herds *"before the records"* — and the food chart begins at the load. ⭐ **What stands proves what
+  stood:** a home of any tier proves a Home (the cottage is learned later, and a house is rebuilt up its tiers), and a
+  stone bridge proves a wooden one — both were false blanks in a window on his Ashbourne.
+- **The people chart is worked out from the villagers** (`PeopleHistory`, `PeopleByYear`) and kept nowhere.
+  ⚠️ **It shows the living and the children, not "the old"** (§12.6 asked for all three): the old are by vigour, not
+  age (`AgeingSystem`), and a villager's vigour in a past year is kept nowhere — so the chart cannot say who was old in
+  Year 30 without keeping a fourth thing. Joe's to overrule.
+- **The town hall's gate is in `WhyNotYet` now** — *"The town hall is raised for the founders, once the last of them is
+  gone — 3 of them still live."* — so `Mark` refuses it as the bar does. ⚠️ A test that poses a hall in a young valley
+  sets `SaidTheFoundersAreGone` first (`GiftsTests.Raise`, `TileFindersAgreeTests`).
+
+**The view** (`Main.RecordsWindow.cs`; the probe's `records:`):
+- One window, four tabs, the post's ledger's shape; each page scrolls inside 440, so the window stands ≤ 560 (551 at its
+  fullest) and 784 wide. Written when it opens and once a game day while open — never a frame at a time.
+- **Founders** — a block each: name; *"41 years a woodcutter · 61 years here"*; *"died of old age in Year 62, at 78 · lies
+  in the cemetery"*; then *"Since them: …"*.
+- **Collections** — five shelves headed *"Buildings — 31 of 35"* (his Ashbourne); a met entry its name, year and who; a blank a grey *?*; a
+  technique not worked out its name faded, *"needs a master farmer"*; a lost one *"we knew this once — it went with …"*,
+  its name faint (the stand-in for the art lane's mark). The shelves leave out a pile, a fence and the roads (marks on
+  the ground, not buildings raised); the gifts — library, hall, fountain, Rock — are on their own shelf. **Fields and
+  beasts** is every food the village can bring in (gathered, sown, caught, hunted, baked) and every beast a barn keeps.
+- **Knowledge** — a block a technique rather than §8's six columns (six do not fit 760 with the carriers' names):
+  *"Crop rotation — farming · worked out"*, then *"Known by Mabel (68), Tom (40) · the best, Mabel · written: the
+  library"*, and the warning in the warning ink; a lost one *"We knew this once — it went with Silar Wright."* *"Only the old know …"* reads the living's life stage, which is kept.
+- **Charts** — *Looking back:* 1 year · 5 · 10 · 20 · the whole run (10 at first). People: the living and the children,
+  each year's comings above the floor and goings below. Food: in the stores; brought in and eaten every 10 days; and on
+  an older village *"Food was not kept before Year 73 — this village is older than its records."* The food charts are
+  labelled with their own samples' span (*"Fall, Year 69 to Winter, Year 69"*), never the lookback's.
+- **The hall's card**: its third number is *"Year N · records from"* (*"none yet"* until now).
+- **Housekeeping:** Settings' *"Not here yet"* fold is gone — ale, medicine, health and cloth had shipped (W3, W6, W10)
+  and coal was ruled out of the valley (D1031): every row was untrue. `specs/art-inventory.md`'s row for its chips is
+  the art lane's to strike.
+- Built as one piece rather than three (§12.9): the readers and the window came together, and each tab's guards with it.

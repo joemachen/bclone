@@ -873,6 +873,7 @@ public partial class Main
     {
         RefreshThePostsWindow(world);
         RefreshTheRegionWindow(world);
+        RefreshTheRecordsWindow(world);
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
             Card card = _cards[i];
@@ -2976,7 +2977,7 @@ public partial class Main
         }
 
         int raised = (int)(hall.RaisedAtTick / (ulong)world.Config.TicksPerYear) + 1;
-        WriteTownHallCard(card, hall.Name, founders, raised, hall.ExtentWidth, hall.ExtentHeight, hall.Facing.Raw);
+        WriteTownHallCard(card, hall.Name, founders, raised, SimClock.FromTick(world.RecordsKeptSinceTick, world.Config).Year, hall.ExtentWidth, hall.ExtentHeight, hall.Facing.Raw);
         card.Portrait.Paint(_map, hall.Position);
         Wear(card, world.WearOf(hall), world.Config);
         DoorLine(card, world.SayWhereTheDoorIs(world.DoorOf(hall)));
@@ -3177,7 +3178,7 @@ public partial class Main
     }
 
     /// <summary>The town hall card from plain facts — so the probe can pose one where none stands.</summary>
-    private void WriteTownHallCard(Card card, string name, IReadOnlyList<(string Name, string Life)> founders, int raisedInYear, int wide, int deep, ushort facing)
+    private void WriteTownHallCard(Card card, string name, IReadOnlyList<(string Name, string Life)> founders, int raisedInYear, int recordsFromYear, int wide, int deep, ushort facing)
     {
         Title(card, name, renamable: false);
         card.Numbers.Visible = true;
@@ -3192,7 +3193,8 @@ public partial class Main
 
         Number(card, 0, $"{founders.Count}", "founders");
         Number(card, 1, $"Year {raisedInYear}", "raised");
-        Number(card, 2, "none yet", "records");
+        // ⭐ W13: the records are kept from the founding — or, on a village older than them, from the day it was loaded (§12.6).
+        Number(card, 2, $"Year {recordsFromYear}", "records from");
 
         card.PeopleScroll.Visible = true;
         ClearThePeople(card);
@@ -3219,13 +3221,6 @@ public partial class Main
         card.Records.Text = "View records";
         card.Records.Visible = true;
     }
-
-    /// <summary>
-    /// <i>View records</i> — the hall's window is `town-hall.md` slices 2–4 and is not built;
-    /// pressing the button says so (D397).
-    /// </summary>
-    private void OpenTheRecords() =>
-        SayInTheLog("The village's records are not written up yet — the hall will hold its collections, its charts and what it knows.");
 
     private static void ClearThePeople(Card card)
     {
@@ -5575,7 +5570,7 @@ public partial class Main
             founders.Add((new string('F', SimWorld.NameLengthLimit), "73 · 71 winters"));
         }
 
-        WriteTownHallCard(posed, new string('H', SimWorld.NameLengthLimit), founders, 58, 3, 2, 0);
+        WriteTownHallCard(posed, new string('H', SimWorld.NameLengthLimit), founders, 58, 1, 3, 2, 0);
         ForceUpdateTransform();
         float hallWidth = posed.Panel.GetCombinedMinimumSize().X;
         if (hallWidth > CardWidth + 1f)

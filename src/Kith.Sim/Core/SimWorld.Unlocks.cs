@@ -22,8 +22,8 @@ public sealed partial class SimWorld
     /// <remarks>
     /// <b>One rule in the sim, read by the view's build bar and by <see cref="Mark(BuildingKind, Point, Angle)"/></b>,
     /// so the button and the placement cannot disagree. The quarry waits on stone dug by hand
-    /// (D434). ⚠️ The library and the town hall are still gated in the view (`Main.EarnedYet`) —
-    /// moving them here is their own change, not this one's.
+    /// (D434). ⚠️ The library is still gated in the view (`Main.EarnedYet`) — moving it here is its own change. The town
+    /// hall came here with W13 (`town-hall.md §12.7`), so <c>Mark</c> refuses it while a founder lives, as the bar does.
     /// </remarks>
     public string? WhyNotYet(BuildingKind kind) => kind switch
     {
@@ -90,6 +90,10 @@ public sealed partial class SimWorld
         // ⭐ TRADE AND THE HERD WAIT FOR THE TOWN HALL (Joe, D587 call 1: *"once the Town Hall is built"*; D590). The
         // hall raised, not owed: a village that has not placed it is not yet a recognised settlement.
         // ⭐ W11 (`caravan.md §5.5`): a village that bought beasts of the carter learned to keep them — its barn waits for no hall.
+        // ⭐ THE TOWN HALL IS RAISED FOR THE FOUNDERS, ONCE THE LAST OF THEM IS GONE (D252; W13, `town-hall.md §12.7`) — the
+        // latch the bar reads (`_foundersGone`), so the button and the placement cannot disagree.
+        BuildingKind.TownHall when !SaidTheFoundersAreGone => WhyNoHallYet(),
+
         BuildingKind.Barn or BuildingKind.TradingPost when TownHall is null && !(kind == BuildingKind.Barn && CarterTaughtTheBarn) =>
             "Strangers do not trade with a homestead — the village needs its town hall standing first.",
 
@@ -111,6 +115,14 @@ public sealed partial class SimWorld
         // ⭐ THE BRIDGES (D546): wood by the village's size, stone by the crossings walked.
         _ => WhyNoBridgeYet(kind),
     };
+
+    /// <summary>The hall's line while a founder lives (W13): how many of them still do.</summary>
+    private string WhyNoHallYet()
+    {
+        int living = Villagers.Count(v => v.Founder && v.Alive);
+        return "The town hall is raised for the founders, once the last of them is gone — "
+            + (living == 1 ? "one of them still lives." : $"{living} of them still live.");
+    }
 
     /// <summary>
     /// Whether the village has been shown the tech-tree map — set by the first building it learns
