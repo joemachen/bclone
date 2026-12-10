@@ -302,7 +302,7 @@ with water in it *(since D1116 its own drawing on its square, §12)*, the Rock a
 
 | Piece | Where it shows | Note |
 |---|---|---|
-| **The fountain on the map** | 4 × 4 (D1116): a 2 × 2 basin on a paved square, the village's middle | a stone basin and water on its square of setts, as `VillageMap.Fountain.cs` draws it (§12) — the dry-year and worn states a well has, the midsummer garlands |
+| **The fountain on the map** | 4 × 4 (D1116): a 2 × 2 basin on a paved square, the village's middle | a stone basin and water on its square of setts, as `VillageMap.Fountain.cs` draws it (§12) — the dry-year and worn states a well has, the midsummer garlands  ✅ **Painted (A436):** ten paintings in `textures/buildings/fountain/` drawn by `VillageMap.FountainPainted.cs` with the watercolour on — the setts in rings, the moulded coping, yews in planters, the upper bowl and gilded knop; the water moving (spills, rings, light) on the people's clock; worn dulled, fallen in dry, garlands at midsummer; the stand-in with the watercolour off |
 | **The Shining Rock on the map** | 1 × 1 | a standing stone that catches the light; it must read as *not iron* beside a seam |
 | **The midsummer gathering** | villagers about the basin | a new pose or two for `AtTheGathering`; garlands or ribbons on the fountain in the midsummer days |
 | **Two card pictures** | `ui/cards/fountain.png`, `ui/cards/shining-rock.png` | the build card's portrait |
@@ -391,7 +391,7 @@ boxes tick at the turn and he strikes the Rock about 33 days on.
 - **The stand-in** (`VillageMap.Fountain.cs`, drawn, not painted): a dressed kerb round setts laid in rings about the basin, a
   clipped yew in a stone planter at each corner, an eight-sided basin with a moulded rim and carved points, a column carrying a
   smaller bowl that spills at four lips, a gilded knop; in the midsummer days green garlands with flowers hung round the rim. Worn
-  dulls it; fallen in, the basin is dry and the jets still. 🎨 The art lane's picture replaces it (§8).
+  dulls it; fallen in, the basin is dry and the jets still. 🎨 The art lane's picture replaces it (§8). *(✅ A436: painted with the watercolour on, `VillageMap.FountainPainted.cs`; this drawing with it off.)*
 
 **⚠️ A fountain raised before D1116 keeps its 2 × 2** (a well's extent is saved with it) and has no ring — only possible on this
 slice, never on `main`; his newest Ashbourne autosave, played before it, holds one. **The three labelled saves are made again.**

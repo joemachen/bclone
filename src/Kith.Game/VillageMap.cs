@@ -4409,10 +4409,15 @@ public partial class VillageMap : Control
             Well well = world.Wells[i];
             Vector2 centre = ToScreen(well.Position);
             Condition worn = world.ConditionOf(well);
-            // ⭐ The fountain on its square (D1116) — drawn, not painted, until the art lane's picture.
+            // ⭐ The fountain on its square (D1116) — painted with the watercolour on (A436, `VillageMap.FountainPainted.cs`); the
+            // stand-in's drawing otherwise.
             if (well.Border > 0)
             {
-                DrawFountain(well, centre, worn);
+                if (!DrawPaintedFountain(well, centre, worn))
+                {
+                    DrawFountain(well, centre, worn);
+                }
+
                 continue;
             }
 
