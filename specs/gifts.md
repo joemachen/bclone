@@ -4,7 +4,7 @@
 > (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
 > SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. ⭐ **D1116, from his play: the fountain on a
 > paved square — a 2×2 basin in a 4×4 footprint whose ring is walked and stood on — the midsummer crowd round it, and a premium
-> stand-in (§12).** *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
+> stand-in (§12).** ⭐ **D1117: the square keeps a tile of open ground from every yard (§13).** *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
 > (§9), NOTHING BUILT" until D1115; "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
 > `tools/harness/ZzShiningRock.cs` (§4) and `tools/harness/ZzGifts.cs` (§4.2).
 >
@@ -403,6 +403,27 @@ the ring left an obstacle (2), the ring free to build (1), everybody at the midd
 forester to it (1 — ⚠️ **0 at first**: the free tile was nearer and the test ended before the chooser reached the square; an
 assertion that it then offers nothing added), the water walk re-planned to the middle (1). ⚠️ **The departure's water walk alone
 scores 0** and is written down: the walk re-plans its end through `PlaceAt` at the next step; with both broken it goes red.
+
+## 13. ⛔ The square keeps off every yard (D1117) — Joe, from play
+
+**His words**, of the square set down flush against the Bakers' yard on his Ashbourne (the labelled `w12-midsummer`, the
+fountain at (6, 6)), its fence running under the kerb: *"it shouldn't be able to overlap with the home's fence. please review and fix."*
+
+**Why it could:** placement refuses a building *on* a yard tile (D404) and nothing *beside* one. A yard marked after a well
+already keeps a tile off it — `BesideAWell` asks the well's whole footprint (D604), so the fountain's 4 × 4 is covered — but
+the fountain set down after the yard was asked nothing. The Bakers' bottom row was flush with the square's top-left ring tile.
+
+**The rule:** a building whose row has a `walkable_border` (the fountain) is refused where a yard lies on one of the eight round
+any tile of its footprint — *"That is against the Bakers' yard — the square needs a tile of open ground round it."*
+(`SimWorld.YardBeside`, asked in `CanBuildAt`, so a move is asked it too). **A plain well is left as it was:** a well beside a
+fence is no overlap, and D604's ring was always the yard's to keep. Guarded by `GiftsTests.TheFountainsSquareKeepsOffEveryYard`
+(every spot round the founders' yards: 18 refused for a yard beside, 13 allowed a tile apart, 33 plain wells beside a yard
+still allowed); red with the refusal off (1 red).
+
+**The labelled saves are made again:** the harness walks out from the square's middle to the nearest ground allowed, and the
+fountain stands at (7, 7) now, a row of grass between it and the Bakers' fence.
+
+**Checks:** the suite 2851 / 0 / 5 (D1116: 2850; the one new is the guard) in 24m48s, as D1116's 24m43s — Joe asked whether the machine was busy (his rule, 2026-12-09), not chased; the view builds clean, 0 warnings; the probe green (bar height 110, tile centres ✅, new game ✅, no ⛔, `done.`); the goldens grep: no number differs from `405a6861`.
 
 ## 10. D1113's design, kept for its reasoning
 

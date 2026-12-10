@@ -212,7 +212,8 @@ so the brush moved a fence for free. Now:
   (`SimWorld.BesideAWell`): the yard clips them (counted as `clipped` in the score, §3.3, so the
   chooser and the fence agree) and a house standing on one does not fit. Fences already built are not
   moved (the rule above); only houses marked from now on keep the ring. Guarded by
-  `OrganicHousingTests.NoYardIsFencedRoundAWell`.
+  `OrganicHousingTests.NoYardIsFencedRoundAWell`. ⭐ **Asked the other way round for the fountain (D1117, `gifts.md §13`):**
+  its square is refused where a yard lies on one of the eight round it — a plain well still is not.
 - **The fence is on the recipe.** `fence_logs_per_tile` (1) × yard tiles is added to the house's
   logs (`HomeRecipeWithFence`), hauled and worked by the builders like the rest; the site is named
   for it — *"a house and 4 tiles of fence"* — and the marking line prices it. The founders' fences

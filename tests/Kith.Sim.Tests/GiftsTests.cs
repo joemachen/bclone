@@ -425,6 +425,55 @@ public sealed class GiftsTests
         Assert.Equal(well.Footprint.CoveredTiles(), well.Basin.CoveredTiles());
     }
 
+    /// <summary>
+    /// ⛔ The fountain's square keeps a tile of open ground from every yard (D1117) — Joe, of the square set down flush with the
+    /// Bakers' yard, its fence run under the kerb: <i>"it shouldn't be able to overlap with the home's fence"</i>. Every spot
+    /// round the founders' yards is tried: one with a yard on the eight round its square is refused, saying so; one with a tile
+    /// of ground between them can be allowed; a plain well beside a yard still can, as before.
+    /// </summary>
+    [Fact]
+    public void TheFountainsSquareKeepsOffEveryYard()
+    {
+        SimWorld world = SimWorld.Create(Config);
+        world.FountainLearned = true;
+        var yards = new HashSet<GridPos>(world.Households.SelectMany(h => h.FencedTiles));
+        Assert.NotEmpty(yards);
+        int refused = 0, aTileApart = 0, wellsBeside = 0;
+        foreach (GridPos at in yards.SelectMany(y => Enumerable.Range(-7, 15).SelectMany(dy => Enumerable.Range(-7, 15).Select(dx => new GridPos(y.X + dx, y.Y + dy)))).Distinct())
+        {
+            if (!world.Map.Contains(at))
+            {
+                continue;
+            }
+
+            List<GridPos> square = world.FootprintOf(BuildingKind.Fountain, at).CoveredTiles();
+            int apart = yards.Min(y => square.Min(t => Math.Max(Math.Abs(t.X - y.X), Math.Abs(t.Y - y.Y))));
+            PlacementVerdict verdict = world.CanBuildAt(BuildingKind.Fountain, at);
+            if (apart == 1)
+            {
+                Assert.False(verdict.Allowed, $"The fountain at {at} was allowed against a yard.");
+                if (verdict.Reason.StartsWith("That is against", StringComparison.Ordinal))
+                {
+                    refused++;
+                }
+
+                if (world.CanBuildAt(BuildingKind.Well, at).Allowed)
+                {
+                    wellsBeside++;
+                }
+            }
+            else if (apart == 2 && verdict.Allowed)
+            {
+                aTileApart++;
+            }
+        }
+
+        _output.WriteLine($"refused against a yard {refused}, allowed a tile apart {aTileApart}, plain wells beside a yard {wellsBeside}");
+        Assert.True(refused > 0, "Nothing was refused for the yard beside it.");
+        Assert.True(aTileApart > 0, "A square a tile from a yard was refused too.");
+        Assert.True(wellsBeside > 0, "A plain well beside a yard is refused now.");
+    }
+
     /// <summary>⛔ A border is a well's, and must leave a basin — refused at load otherwise.</summary>
     [Theory]
     [InlineData(BuildingKind.Fountain, 2)]
