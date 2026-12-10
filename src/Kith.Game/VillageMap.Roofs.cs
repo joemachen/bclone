@@ -730,7 +730,7 @@ public partial class VillageMap
                 YardUnder(pieces, frame, look.Yard, layout, yard, seed);
                 break;
             case RoofForm.Stall:
-                Stall(pieces, frame, hw, hd, colour, fallenIn, yard.Stock, seed, doorIn.Out);
+                Stall(pieces, frame, hw, hd, colour, fallenIn, yard.Stock, seed, doorIn.Out, yard.Piles);
                 break;
             case RoofForm.Yard:
                 Yard(pieces, frame, hw, hd, colour, fallenIn);
@@ -1082,7 +1082,7 @@ public partial class VillageMap
     /// a plank counter on the long side nearest the door, the stall's goods laid on it by its stock — two baskets, then two
     /// bolts of cloth, then a basket of greens, then one of grain; a bare counter when it holds nothing.
     /// </summary>
-    private static void Stall(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn, byte stock, int seed, Vector2 doorOut)
+    private static void Stall(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn, byte stock, int seed, Vector2 doorOut, string? piles = null)
     {
         // u along the long side, v across it, + toward the front: the long side nearest the door.
         bool alongX = hw >= hd;
@@ -1135,6 +1135,20 @@ public partial class VillageMap
 
         // The goods on the counter, by the stall's stock (the market's yard's read, `building-yards.md §2`).
         float v = front + 0.16f;
+
+        // ⭐ A442: each good the stall holds as itself on its counter, the biggest four (`VillageMap.StoreGoods.cs`).
+        if (piles is not null)
+        {
+            List<(Goods Goods, byte Level)> held = YardGoodsOf(piles, MostCounterGoods);
+            List<(Vector2 At, float Hx, float Hy)> bays = CounterBays(held.Count, s, v, alongX, P);
+            for (int i = 0; i < held.Count; i++)
+            {
+                PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
+            }
+
+            return;
+        }
+
         if (stock > 0)
         {
             Basket(k, P(-0.44f * s, v), new Color("#a3283a"), seed);
@@ -1275,7 +1289,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold();
 
     private string ThePaintedRoofsHold()
     {

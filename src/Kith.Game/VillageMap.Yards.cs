@@ -1558,6 +1558,12 @@ public partial class VillageMap
                 break;
 
             case YardKind.Granary:
+                if (s.Piles is not null)
+                {
+                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
+                    break;
+                }
+
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 Planks(k, l.P(-0.1f, -0.55f), t, 0.42f, 0.18f);
                 if (s.Stock > 0)
@@ -1568,6 +1574,12 @@ public partial class VillageMap
                 break;
 
             case YardKind.Warehouse:
+                if (s.Piles is not null)
+                {
+                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
+                    break;
+                }
+
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 Planks(k, l.P(0f, -0.55f), t, 0.42f, 0.18f);
                 for (int i = 0; i < s.Stock; i++)
@@ -1584,6 +1596,12 @@ public partial class VillageMap
                 break;
 
             case YardKind.Market:
+                if (s.Piles is not null)
+                {
+                    GoodsInYard(k, l, s.Piles, seed, market: true); // A442: its goods as themselves
+                    break;
+                }
+
                 if (s.Stock > 0)
                 {
                     Basket(k, l.P(-0.8f, 0.1f), new Color("#a3283a"), seed);
@@ -1599,6 +1617,12 @@ public partial class VillageMap
                 break;
 
             case YardKind.TradingPost:
+                if (s.Piles is not null)
+                {
+                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
+                    break;
+                }
+
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 for (int i = 0; i < s.Stock; i++)
                 {
