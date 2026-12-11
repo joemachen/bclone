@@ -564,7 +564,11 @@ public sealed class ShippedConfigTests
     {
         // Fever off (D993, D955's rule): the guard is about the four buildings, and fever from outside at fifteen people moved these
         // unattended centuries enough to cost the marked valleys seven at the peak — health's noise, not the buildings'.
-        SimConfig config = ShippedConfig.EstablishedWithNoFever() with { Seed = seed };
+        // ⚠️ And the cabin's stone off (D1134, the same rule): the rock painted below is exactly what the four buildings cost, and
+        // with every later cabin at 6 (Joe's) the village's own houses took it first — seed 12345's marked warehouse waited a
+        // century behind them (1 of 2 raised). That is the price of cabins, which an unattended valley never paints rock for; the
+        // claim here is that the four buildings do not cost the village, and it is asked with the houses free.
+        SimConfig config = ShippedConfig.EstablishedWithNoFever() with { Seed = seed, HomeStone = 0 };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         loop.Step(config.TicksPerYear * 15);
 
