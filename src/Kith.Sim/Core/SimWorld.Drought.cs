@@ -267,6 +267,7 @@ public sealed partial class SimWorld
 
         if (NextDryYear == Clock.Year)
         {
+            NoteAHardYear(HardYearKind.Dry); // the chronicle's (`chronicle.md §5.3`)
             WitheredTiles.Clear();
             NextDryYear = Clock.Year + Config.DroughtYearsBetweenFloor
                 + (int)(NameHash.Mix(Seed, Clock.Year, NameHash.DrySalt, 1) % (ulong)(Config.DroughtYearsBetweenSpread + 1));

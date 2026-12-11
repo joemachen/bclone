@@ -448,6 +448,10 @@ public sealed class HouseholdSystem : ISimSystem
         a.PartnerId = b.Id;
         b.PartnerId = a.Id;
 
+        // The chronicle's "paired with Hal Cooper in Year 31" (`chronicle.md §5.3`) — a statistic, never hashed.
+        a.PairedAtTick = world.Tick;
+        b.PairedAtTick = world.Tick;
+
         // ⚠️ THE GOODS ARE ALREADY IN — `TakeDowry` moves them, because what a larder holds
         // may be meat or fish rather than `Goods.Produce`, and a dowry is a quantity of FOOD.
         // `SimWorld.MoveFood` uses `Receive`, so this is still goods changing hands rather
@@ -575,6 +579,9 @@ public sealed class HouseholdSystem : ISimSystem
             LifespanYears = lifespan,
             Rhythm = rhythm,
             Generation = Math.Max(mother.Generation, father.Generation) + 1,
+
+            // ⭐ And who they were (`chronicle.md §5.1`, call 1): the same couple, the lower id first — kept, never hashed.
+            ParentIds = (Math.Min(mother.Id, father.Id), Math.Max(mother.Id, father.Id)),
             Carried = world.NewStockpile(),
 
             // ⭐ And their hunger apart — see the founding path for why the action stagger alone
@@ -603,6 +610,7 @@ public sealed class HouseholdSystem : ISimSystem
         household.LastBirthYear = year;
         bool knewHowToBridge = world.IsUnlocked(BuildingKind.Bridge);
         world.Villagers.Add(child);
+        world.NoteTheChild(child);
 
         world.Narrate(
             $"{child.FullName} was born to the {household.Name} household — {world.Clock.SeasonAndYear()}. " +
