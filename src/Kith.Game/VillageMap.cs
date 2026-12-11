@@ -4560,6 +4560,11 @@ public partial class VillageMap : Control
             // ⭐ With its yard (A86, `building-yards.md`): its stock read from its own store, in levels.
             RoofLook? storeLook = StoreLookOf(building.Kind, world.BuildingKindOf(building));
             YardState storeYard = PaintsBuildings && storeLook is RoofLook sl ? YardStateOf(building, sl.Yard) : default;
+            if (PaintsBuildings && YardHoldsItsGoods(building.Kind))
+            {
+                // ⭐ A442: its goods as themselves in its yard, laid again only when a size moves (`VillageMap.StoreGoods.cs`).
+                storeYard = storeYard with { Piles = PileSizesOf(building.Store, world.GoodsCatalog.Count) ?? string.Empty };
+            }
             // ⭐ A stockpile's goods are piles on its yard (A159, `stock-piles.md §6`), laid again only when a size moves.
             bool piled = PaintsBuildings && building.Kind == StoreKind.Pile;
             if (piled)
@@ -4580,7 +4585,7 @@ public partial class VillageMap : Control
             }
 
             // Its bars, then, only for every other store (Joe: *"the bars stay on other buildings for now"*).
-            if (ShowsItsStock(building) && !piled)
+            if (ShowsItsStock(building) && !piled && !(PaintsBuildings && PaintsItsGoods(building.Kind)))
             {
                 foreach ((Goods goods, Vector2[] crate) in CratesIn(building, ShelfOf(world, building)))
                 {
@@ -4702,8 +4707,9 @@ public partial class VillageMap : Control
     /// here.
     /// </para>
     /// <para>
-    /// ⏳ <b>A placeholder for the art pass</b> (Joe, D419: *"when we get to visuals, i would like this
-    /// to manifest as visual goods being added to / removed from each building"*).
+    /// ✅ <b>Painted with the watercolour on (A442, Joe's S1)</b> — his D419 wish, *"when we get to visuals, i would like
+    /// this to manifest as visual goods being added to / removed from each building"*: a painted store shows its goods as
+    /// themselves in its yard (<c>VillageMap.StoreGoods.cs</c>) and these bars draw only with the watercolour off.
     /// </para>
     /// </remarks>
     private List<(Goods Goods, Vector2[] Quad)> CratesIn(
@@ -9361,11 +9367,19 @@ public partial class VillageMap : Control
 
     /// <summary>
     /// ⭐ What a hunt for the hide left in the woods (D1004, `store-limits-by-trade.md §4.2`): a dark mark in its tile's corner,
-    /// drawn with the heaps — over the painted canopy, because the waste is the point and the woods would hide it. A stand-in
-    /// until the art lane paints one.
+    /// drawn with the heaps — over the painted canopy, because the waste is the point and the woods would hide it. With the
+    /// watercolour on it is painted (A442, Joe's K1: the deer where it fell, rotting — <c>VillageMap.Carcass.cs</c>); this disc is
+    /// the watercolour-off look.
     /// </summary>
     private void DrawCarcasses()
     {
+        // ⭐ A442: painted with the watercolour on — the deer where it fell, rotting (`VillageMap.Carcass.cs`).
+        if (PaintsBuildings)
+        {
+            DrawPaintedCarcasses();
+            return;
+        }
+
         foreach (Carcass carcass in _world!.Carcasses)
         {
             Rect2 tile = TileRect(carcass.Position);
@@ -9376,7 +9390,7 @@ public partial class VillageMap : Control
         }
     }
 
-    /// <summary>The carcass's stand-in colour — old blood, not a good's colour (D1004).</summary>
+    /// <summary>The carcass's colour with the watercolour off — old blood, not a good's colour (D1004).</summary>
     internal static readonly Color CarcassFill = new("#5a2a22");
 
     /// <summary>

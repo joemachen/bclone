@@ -57,7 +57,8 @@ internal static class GoodsPalette
         // wheat, where the stand-in (0.81, 0.80, 0.62) sat 9 from the parchment, nearer than any good.
         Goods.Barley => new Color(0.796f, 0.733f, 0.486f),
 
-        // ⏳ Ale (W3): a stand-in amber until the art lane takes its colour from the painting, as barley's was (D829).
+        // ⭐ Ale (W3) the brewer's amber — Joe's pick with the seven W3 icons (A181–A183, D845, *"Yes, merge them"*): the ale icon
+        // is painted in it, and it sits 12.6 ΔE from bread, its nearest good. Not a stand-in (the note said so until A442).
         Goods.Ale => new Color("#9a5e14"),
 
         // ⭐ Herbs sage, the remedy plum (W6 piece 2; Joe's picks, A325).

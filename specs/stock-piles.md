@@ -1,6 +1,6 @@
 # Stock piles — the stockpile's goods, and goods on the ground, drawn as piles (A158, A159)
 
-> **Status: ✅ MERGED INTO `main` (A160, 2026-11-21) — built A159, played and approved: *"Looks good, merge it"*. Pushed (A161).** His five calls answered *"A, all as recommended"*
+> **Status: ✅ MERGED INTO `main` (A160, 2026-11-21) — built A159, played and approved: *"Looks good, merge it"*. Pushed (A161).** ⭐ **A442: the bars on every other store went too** — Joe's S1, *"Yes, K1 and S1"*: a granary's, warehouse's, market's and trading post's goods lie in its yard by these piles, the six biggest, a market stall's on its counter (`VillageMap.StoreGoods.cs`); *"the bars stay on other buildings for now"* below is the record. His five calls answered *"A, all as recommended"*
 > (§10). Specced and mocked A158. Art lane (CLAUDE.md *Two tracks*), piece (d) of his play notes (HANDOFF, *"JOE'S PLAY
 > NOTES, 2026-11-20 … SORTED BY LANE"*, his order A137), at his *"Start piles"*. View only: nothing in the sim, `data/` or
 > `tests/` changes. Mocks, rendered by the game itself from copies of his saves: `D:\Projects\brushes\piles\piles_mock.jpg`

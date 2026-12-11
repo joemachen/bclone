@@ -1,6 +1,6 @@
 # Inventory: every piece of art the game still needs
 
-> **Status: an audit, read off `main` at 880db1e (2026-10-30, D653); B1 resolved (D654).** Joe: *"Build an art asset inventory for Kith so I
+> **Status: an audit, read off `main` at 880db1e (2026-10-30, D653); B1 resolved (D654); ⭐ brought up to date at A442 (2026-12-10, read off `main` at `5d485809`): §0's answer rewritten, §16 every piece painted since A222, §17 what is still drawn in code with the watercolour on — the tables in §2–§12 keep their D653 reading with the rows later entries annotated.** Joe: *"Build an art asset inventory for Kith so I
 > know everything that still needs real art."* Not a spec and not a plan — it invents nothing and decides nothing, and
 > **it does not reopen the art.** ~~Everything here stays under HANDOFF's **🅿️ ART: PARKED** (D639) until Joe reopens it.~~ **Reopened in part (D699, 2026-11-06): a second lane, in its own worktree and systems first, works the view-only rows in files the systems lane does not open — the terrain shader in the lab (§3), the theme and font (§11), the app icon and splash (§12). The building, glyph, goods, tree and world-draw rows (§4–§10) wait for house tiers. The lane rule and the no-go table are HANDOFF's 🅿️ section.**
 > Companion to `content-inventory.md` (what the village *has*); this is what the village *looks like* and what stands in.
@@ -16,7 +16,9 @@
 
 ## 0. The one-paragraph answer
 
-**There is no art in the game.** Every world thing and every icon is a flat-colour polygon, disc or line drawn in code on
+**⭐ As of A442 (2026-12-10): with the watercolour on, nearly everything the player looks at is painted.** The ground is watercolour from painted textures with the land's height drawn on it; the trees, crops, deposits, paths, roads, bridges and river are painted; every finished building is its roof seen from above with a yard of its own things; the villagers, the animals and the carter are drawn in pen and wash and move; the night, the snow, the seasons and the fades are in; the title, the seal, the cards, the icons and the UI's chrome are painted (`ui-art.md`, `ui-assets.md`). **What is still drawn in code is §17** — a short list, most of it the watercolour-off stand-ins kept on purpose. **§16** is what was painted after A222, with its entries. The paragraph below is the answer as it stood at D653, kept so the distance travelled reads.
+
+*As read at D653 (2026-10-30), no longer true:* **There is no art in the game.** Every world thing and every icon is a flat-colour polygon, disc or line drawn in code on
 parchment with an ink edge; the ground is one CPU-baked texture of flat colours with value noise
 (`ValleyTexture.cs`). The image files in the repo are the grass masks and season atlas (`textures/grass/`), used only by
 the separate Grass Lab scene, and the reference JPGs under `art/`. **The one approved look is the grass**
@@ -198,7 +200,7 @@ and the rest). Each will need world art, a glyph and its own construction/ruin s
 | Item | Stands in now | Variants needed | Blocked by | State |
 |---|---|---|---|---|
 | **Heaps / goods on the ground** | Square chips in the goods colour, ink edge, side by side beside a building (`VillageMap.cs:7526–7631`) | Per good; **amount** (no size variant today) — ✅ piles in `main` with the watercolour on (the good as itself on a wash of its colour, six sizes, above the trees; today's chip below 7 px), `stock-piles.md` (A159–A160) | B1, B4 | 🟨 |
-| **Store stock** | A crate per good, height = fill, snapped to a quarter turn (D417–D423) | Goods arriving and leaving (B14) | B14, B4 | 🟨 played (D418) |
+| **Store stock** | A crate per good, height = fill, snapped to a quarter turn (D417–D423) — ✅ **with the watercolour on, each good as itself in the store's yard (A442, Joe's S1)** | Goods arriving and leaving (B14) | B14, B4 | ✅ A442 |
 | Boulders and ore lumps | Discs `#cdc6b8` / `#5c3424`, 2–4 a tile; a worked face has one fewer, cut to 0.6 (`Meshes.cs:471–498`) | Unworked / worked | B6 | 🟨 ⭐ **A62 approved;** 🔨 **A60 built (✍️ A59, `painted-deposits.md`)** — painted rocks from an atlas, a band a kind named in `looks/node_sprites.tres`, worked drawings, winter snow; for Joe's eyes |
 | **Trading boat** | 6-point hull `#7a5636`, triangle sail `#efe6d2` (`VillageMap.Boat.cs`) — ✅ **painted with the watercolour on (A439, `trade.md §4.4`):** a covered barge kin to Tobin's wagon, a wake, rocking, lying alongside the bank tied up with its tilt rolled back (`VillageMap.BoatPainted.cs`, `textures/buildings/boat/`) | Arriving / docked / leaving (built) | B4 | 🔨 A439, for Joe's eyes |
 | Fishing boats | ⬜ | — | — | ⬜ |
@@ -278,7 +280,7 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
   (D637–D639), `tools/legibility/check.py` at 0 failures. *Approved colour, not approved art.*
 - ✅ **Played and approved as placeholders, not as art:** the condition look (D560), store crates (D418), villager cards
   (D433), turned footprints (D652), the title backdrop.
-- Everything else is 🟨 or ⬜ above.
+- Everything else is 🟨 or ⬜ above. *(As at D653. ⭐ Since: everything §16 lists and the pieces before it each row names; what is left is §17, A442.)*
 
 ## 14. Cheap gaps found on the way (none fixed — this is read-only)
 
@@ -301,11 +303,73 @@ complete* review (D774, after water) will add more, upgrade tiers and tech unloc
 
 | # | Systems piece | Where it stands | Buildings | Goods / icons | Professions | Villager states and things on the map |
 |---|---|---|---|---|---|---|
-| 1 | **The school** | ✅ built and merged (D752–D769), played (D773) | **the school** — ⚠️ painted by the default (a shingle roof, no yard; `VillageMap.Roofs.cs` has no row for it); no bar glyph (`BuildingGlyph` *Unchosen*) | — | **the teacher** — ⚠️ no trade colour (A90 call 4) | `WalkingToSchool`, `AtSchool`, `Teaching` (indoors — A90 call 3); children in coats from five (D767) |
-| 2 | **Water as a household need** | 🔨 on `slice/water-need` (`water-need.md` §4; calls answered D776) | the well (exists) | none — water is the household's, not a good (call 1A) | — | **drawing water at the river bank** (new); **carrying water home** — a pail, or a yoke and two pails (new: the first thing carried that is not a good); the well's lane worn by the existing path wear |
-| 3 | **Morale** | specced, not started (`morale.md`; re-read against D207 first) | the levers, `tech-tree.md §9.10`: **a tavern and inn**, **a village chapel** (and the cemetery D35 gives a shape) | — | (tavern keeper, priest — not named) | **leaving the village** — the one new mechanism: a departure walked out, the arrival chevron's reverse (a bundle on the back?); ⛔ no morale bar or face (`morale.md §5`: sentences on the card only) |
-| 4 | **Beer** | waits on morale (`food-catalog.md §6`) | **a brewery** | **beer / ale** (today a blank roadmap chip, §10); barley if wheat is kept for bread | **a brewer** | carrying a cask (sheet 10's barrels); the tavern's stock |
-| 5 | **Health, diet first** | not specced (after §5's survival floor is re-derived) | **an infirmary**; an herb garden? | **medicine / herbs**; the diet's four food groups (grain, meat, fish, fruit/herbs) as marks on the card | **an herbalist** | **sick** — a state that must read on the map before it bites (§1.1, Phase 6's gate item 6); graves |
-| 6 | **Drought, then fire and blight** | not specced; each *telegraphed, legible on the map, answerable* (§0.1) | irrigation? a firebreak? | — | — | **dry ground** (B11) and the year's warning on the map; **a building on fire**, smoke, **burnt** (a ruin per kind, §5.1); **a blighted field** (§4); villagers carrying water to a fire? |
-| 7 | **The town hall's tabs and the knowledge screen** | `town-hall.md` slices 2–4; after the last content the *systems complete* review adds (D776) | — | **an icon for every crop, tree, fish, animal, technique, building and first master** (the collections, §10) | — | the founders' page, charts, the knowledge screen — **the UI piece's**, after the villagers |
-| 8 | **Warm clothing — sheep and wool** | Phase 6's now, unless Joe moves it out at the review (D776 on `slice/water-need`, not yet in `main`; was optional, D723) | a fold or shearing shed? (not decided) | **wool**; **the wool coat** | spinner / weaver? (not decided) | **sheep** — a second herd (§7), shorn and unshorn; **shearing**; **a wool coat** on the villager, apart from the leather coat's moss |
+| 1 | **The school** | ✅ built and merged (D752–D769), played (D773). **A442:** the roof painted with its stove's chimney, smoking in winter (A139); still no yard of its own (§17) | **the school** — ⚠️ painted by the default (a shingle roof, no yard; `VillageMap.Roofs.cs` has no row for it); no bar glyph (`BuildingGlyph` *Unchosen*) | — | **the teacher** — ⚠️ no trade colour (A90 call 4) | `WalkingToSchool`, `AtSchool`, `Teaching` (indoors — A90 call 3); children in coats from five (D767) |
+| 2 | **Water as a household need** | ✅ merged and pushed (D775–D783). **A442:** nothing of its own asked of the art lane beyond the well, painted by shape (A85) | the well (exists) | none — water is the household's, not a good (call 1A) | — | **drawing water at the river bank** (new); **carrying water home** — a pail, or a yoke and two pails (new: the first thing carried that is not a good); the well's lane worn by the existing path wear |
+| 3 | **Morale** | ✅ W2 contentment merged and pushed (D797–D811). **A442:** the tavern painted (A199–A204); no chapel in the sim yet | the levers, `tech-tree.md §9.10`: **a tavern and inn**, **a village chapel** (and the cemetery D35 gives a shape) | — | (tavern keeper, priest — not named) | **leaving the village** — the one new mechanism: a departure walked out, the arrival chevron's reverse (a bundle on the back?); ⛔ no morale bar or face (`morale.md §5`: sentences on the card only) |
+| 4 | **Beer** | ✅ W3 merged and pushed (D834–D850). **A442:** the brewery and the tavern painted, the cask carried (A199–A204, `tavern-and-brewery-art.md`, `tavern-figures-art.md`); ale's and the brewer's icons and colour `#9a5e14` Joe's (A181–A183), the colour's last stand-in note gone (A442) | **a brewery** | **beer / ale** (today a blank roadmap chip, §10); barley if wheat is kept for bread | **a brewer** | carrying a cask (sheet 10's barrels); the tavern's stock |
+| 5 | **Health, diet first** | ✅ W6 merged and pushed (D932–D997). **A442:** the herbalist's hut, herbs and remedy (A324–A327, `herbalist-art.md`), the herbalist's poses (A329–A349), sick on the map (A320–A322, `sickbed-art.md`), the amber pill and three faces (A309–A318), the infirmary (A362–A368, `infirmary-art.md`) | **an infirmary**; an herb garden? | **medicine / herbs**; the diet's four food groups (grain, meat, fish, fruit/herbs) as marks on the card | **an herbalist** | **sick** — a state that must read on the map before it bites (§1.1, Phase 6's gate item 6); graves |
+| 6 | **Drought, then fire and blight** | ✅ W8 merged and pushed (D1007–D1024). **A442:** all painted — the dry year (A373–A377, `drought-art.md`), blight (A378–A381, `blight-art.md`), fire, its two phases and the fades (A383–A389, `fire-art.md`) | irrigation? a firebreak? | — | — | **dry ground** (B11) and the year's warning on the map; **a building on fire**, smoke, **burnt** (a ruin per kind, §5.1); **a blighted field** (§4); villagers carrying water to a fire? |
+| 7 | **The town hall's tabs and the knowledge screen** | ✅ W13 merged and pushed (D1120–D1125). **A442:** the Records window draws in stand-in inks (`town-hall.md §12.10`) and Joe does not love its design (D1125) — the art lane's, not started (§17) | — | **an icon for every crop, tree, fish, animal, technique, building and first master** (the collections, §10) | — | the founders' page, charts, the knowledge screen — **the UI piece's**, after the villagers |
+| 8 | **Warm clothing — sheep and wool** | ✅ W10 merged and pushed (D1036–D1068). **A442:** sheep, shearing a sheep at a time and at the fold, wool and the oatmeal wool coat painted (A397–A414, `warm-clothing.md §13`) | a fold or shearing shed? (not decided) | **wool**; **the wool coat** | spinner / weaver? (not decided) | **sheep** — a second herd (§7), shorn and unshorn; **shearing**; **a wool coat** on the villager, apart from the leather coat's moss |
+
+## 16. ⭐ Painted since A222 (A442, 2026-12-10)
+
+Read off the A entries A223–A441 (`docs/decisions/A0200-A0299.md`, `A0300-A0399.md`, `A0400-A0499.md`, §7) and checked
+against `main` at `5d485809`. Every piece here was played and merged into `main` at Joe's word; its entry and spec hold the
+reasoning. With the watercolour off, each keeps the stand-in it replaced (on purpose: that is the tick's promise).
+
+| Piece | Entries | Spec |
+|---|---|---|
+| Kith's seal on the title, the app icon, the wax button (then taken off) | A223–A226, A241–A244 | `logo.md` |
+| The title's picture: the newest village, aged like a painting; *Continue* lifts the paint into the game | A228–A240 | `title-screen-art.md`, `title-snapshot.md` |
+| Paper in the library walker's hand | A245–A247 | `library-paper-art.md` |
+| The night view and lit houses; the newcomer's chevron pale by night | A249–A254 | `night-view.md` |
+| The gold seal on new items, then the new item's mark in red | A255–A258, A270–A273 | `gold-seal.md`, `new-mark-red.md` |
+| The building's picture on its window | A260–A263 | `building-portrait.md` |
+| The land's height as a map | A265–A268 | `topography.md` |
+| Fishing you can watch | A275–A278 | `fishing-animation.md` |
+| Varied work: the quarrier, miner, woodcutter, forester, forager, builder, farmer, hunter, herdsman | A280–A302 | `varied-work.md` |
+| Bushes and animals — the cattle and the woods' game side-on, the berry patches | A298, A302 | `bushes-and-animals.md` |
+| The trees in a gentle wind; the floor's fade under a changed tile | A299–A300, A302 | `tree-sway.md`, `ground-fade.md` |
+| The "Kith" wordmark lockup | A301–A302 | `logo.md §10` |
+| The cemetery: the ground, hedge, lychgate, graves, the dead under a cloth; then its seasons, snow, wear, icons, the groundskeeper and the mourners; the lychgate on the door's wall | A285–A288, A351–A360 | `cemetery-art.md`, `cemetery-leftovers-art.md` |
+| The great library round its garden court | A304–A307 | `great-library-art.md` |
+| W6: the amber pill and three faces, the two warnings' faces, sick on the map; the herbalist's hut, herbs, remedy and poses; the infirmary | A309–A349, A362–A368 | `sickbed-art.md`, `herbalist-art.md`, `infirmary-art.md` |
+| W9: gravel and cobbles, the stakes and the heap, the ageing, the five icons; his two finds redrawn | A334–A338, A391–A395 | `paving-art.md` |
+| The build cards — all 37; the roads' cards | A340–A343, A432–A434 | `build-cards-art.md` |
+| Fields at the river's edge and the bridge in the stream | A370–A372 | `painted-crops.md`, `painted-bridges.md` |
+| W8: the dry year, blight, fire in two phases; the fields' and buildings' fades; the well's circle | A373–A389 | `drought-art.md`, `blight-art.md`, `fire-art.md`, `field-fade.md` |
+| W10: sheep, the shearing a sheep at a time and at the fold, the herdsman's poses, wool and the wool coat | A397–A414 | `warm-clothing.md §13` |
+| The beasts' pictures in the trade window | A416–A420 | `trade-window-art.md` |
+| W11: Tobin the carter and his wagon; his track the packed lane (T1) | A422–A423, A432–A434 | `caravan-art.md` |
+| The nomad band's wave | A424–A426 | `nomad-wave-art.md` |
+| The market stall on the map | A428–A430 | `market-stall-art.md` |
+| Stones and bushes fading out | A432–A434 | `scenery-fade.md` |
+| W12: the fountain, its water moving; the Shining Rock; the two gifts' cards and icons | A436–A440 | `gifts.md §8`, `§12` |
+| The trading boat — a covered barge, alongside at the post | A439–A440 | `trade.md §4.4` |
+
+**`Main.UiIconsProbe.ArtAwaited` is empty** (checked at A442): its last two names, the fountain and the Shining Rock, came
+off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line.
+
+## 17. ⭐ Still drawn in code with the watercolour on (A442, 2026-12-10)
+
+Read off the view's code at `5d485809` (every *"stand-in"* and *"placeholder"* note in `src/Kith.Game`, checked against
+what the game draws). Not a to-do list: each is the art lane's when Joe queues it.
+
+| Thing | What draws it (until A442 for the first two) | Note |
+|---|---|---|
+| **The hunted animal's carcass** (D1004) | A dark disc `#5a2a22` in the tile's corner (`VillageMap.DrawCarcasses`) | ✅ **painted, A442 (Joe's K1):** the deer where it fell, rotting by the sim's days — crows, bones, a fade (`VillageMap.Carcass.cs`); the disc is the watercolour-off look |
+| **The store crates** (D419) | A coloured bar per good over the roof, as tall as its share (`VillageMap.CratesIn`) — granary, warehouse, market, trading post, barn | ✅ **painted, A442 (Joe's S1):** each good as itself in the yard (A159's piles, the six biggest), a market's in its aisle, a stall's on its counter, a barn's yard as it was (`VillageMap.StoreGoods.cs`); the bars are the watercolour-off look |
+| The Records window (W13) | Stand-in inks (`Main.RecordsWindow.cs`, `town-hall.md §12.10`) | Joe: *"i dont love the design, but we can visit that later"* (D1125) |
+| The school | A shingle roof with a chimney and no yard — the one workplace without a yard row (`VillageMap.Roofs.cs`) | §15 row 1 |
+| The sick in the infirmary | Their face drawn over the roof, not the patient's home (`VillageMap.SickMark.cs`) | "a stand-in until the art lane's beds through the roof" |
+| Tobin's track | The village's own painted path from the day his wheels pass (D1108) | Joe kept it (T1, A433); R2's ruts are the alternative |
+| Fishing boats | ⬜ nothing — not in the sim | §8 |
+| The minimap | Flat marks, three kinds (§14 item 4) | Not asked |
+| Overlays | Rings, the full-store halo, the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
+
+**Stale *"stand-in until the art lane's"* notes, for whoever next touches each file** (the art is in; the note is not true
+with the watercolour on, and is with it off): the fountain's row in `VillageMap.Roofs.cs` (painted A436), W8's three moments
+in `MomentGlyph.cs` (faces painted A373, A380, A385 — the glyph is the no-file fallback), the market stall in
+`BuildingGlyph.cs` (painted A429), the dead under a cloth in `VillageMap.Cemetery.cs` (A287), the Shining Rock's fleck colour
+in `VillageMap.cs` (painted A439). Ale's in `GoodsPalette.cs` is corrected at A442 (its colour was Joe's at A183).
