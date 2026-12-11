@@ -342,7 +342,10 @@ public sealed class ContentmentTests
     [Fact]
     public void TheWalksTilesRideWithItsNote()
     {
-        SimConfig config = ShippedConfig.Load() with { Seed = 200 };
+        // ⚠️ Seed 215 since D1134 (was 200): with the woodcutter's hut free, a building worked the day it stands and the founders'
+        // homes free, seed 200's valley lives but nobody's walk is ever long enough for a note at a season's turn — 0 notes, the
+        // guard vacuous. Swept 195–218 on that build: 0 to 52 notes a valley, five with none; 215 reads the most.
+        SimConfig config = ShippedConfig.Load() with { Seed = 215 };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         SimWorld world = loop.World;
         ColdStartTests.PlayTheOpening(world);

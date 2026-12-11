@@ -369,6 +369,8 @@ public sealed class SaveLoadTests : IDisposable
         {
             // W9: whether a master builder lives, asked of the people at most once a tick — derived, never a fact.
             "_masterBuilderAskedAt", "_masterBuilderThen",
+            // D1134: the newest raise, kept per StandingGeneration — restates the workplaces' saved RaisedAtTick, asked again after a load.
+            "_newestRaiseGeneration", "_newestRaiseAt",
             // The longest stride (D1029): worked out once from today's config and catalogue, the view's snap line.
             "_longestStride",
             "_terrainGeneration", "BuildingGeneration", "StandingGeneration", "_standing", "_standingOwner",
