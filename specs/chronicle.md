@@ -1,7 +1,7 @@
 # Spec: The chronicle — the game telling its story back
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ⏸️ FIVE CALLS
-> JOE'S (§9); NOTHING BUILT.** Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
+> ALL AS RECOMMENDED (D1132, *"All as recommended"*); NOTHING BUILT YET.** *(Read "⏸️ five calls Joe's" until D1132.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -323,7 +323,7 @@ drawn.
 - the bar (if built): cousins and an aunt or uncle with a niece or nephew refused, siblings still refused by the household rule, the next unrelated seeker taken, the waiting sentence; a village with only kin free waits, nobody dies
   of it.
 
-## 9. ⏸️ Joe's calls
+## 9. ✅ Joe's calls — all as recommended (D1132, *"All as recommended"*)
 
 Five, each with a recommendation; *"all as recommended"* or by number. Nothing is built until he answers.
 
