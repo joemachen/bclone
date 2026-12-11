@@ -1,6 +1,6 @@
 # The infirmary's pictures — its roof and yard, its beds, its icon and its card (A362)
 
-> **Status: 🎨 BUILT (A364, 2026-11-29) — Joe: *"All as recommended"* (§5) — 🔀 MERGED INTO `main` AT HIS WORD (A365, *"Merge"*, `f71a6523`), PUSHED AT HIS WORD (A366). 🔌 HOOKED UP ON `art` (A367, 2026-11-30, §6) after `slice/w6-infirmary` reached `main` (D996); ✅ MERGED INTO `main` AT HIS WORD (A368, 2026-11-30, `926610df`); ⬆️ PUSHED AT HIS WORD (A369). Nothing shows in play until `slice/w6-infirmary` is in `main` and the three hook-up lines of §3 are added.** Mocked A363; claimed A362. Art lane (CLAUDE.md *Two
+> **Status: 🎨 BUILT (A364, 2026-11-29) — Joe: *"All as recommended"* (§5) — 🔀 MERGED INTO `main` AT HIS WORD (A365, *"Merge"*, `f71a6523`), PUSHED AT HIS WORD (A366). 🔌 HOOKED UP ON `art` (A367, 2026-11-30, §6) after `slice/w6-infirmary` reached `main` (D996); ✅ MERGED INTO `main` AT HIS WORD (A368, 2026-11-30, `926610df`); ⬆️ PUSHED AT HIS WORD (A369). ✅ §7, A BED AT THE INFIRMARY IS A ROOF, BUILT ON `art` (A445, Joe's I0), ⭐ MERGED INTO `main` AT HIS WORD (A446, `0c36dd91`), ⬆️ PUSHED AT HIS WORD (A447). *(Read "⏸️ ITS MERGE AT HIS WORD" until A446.)* Nothing shows in play until `slice/w6-infirmary` is in `main` and the three hook-up lines of §3 are added.** Mocked A363; claimed A362. Art lane (CLAUDE.md *Two
 > tracks*), branch `art`. W6 piece 3's ask of the lane (`health.md §7.5`, §11; the brief
 > `D:\Projects\brushes\infirmary\art-brief.md`). ⚠️ **The infirmary's code is on `slice/w6-infirmary` (D981–D989), not in `main`**:
 > `BuildingKind.Infirmary`, `Workplace.RaisedAs`'s use for it, `SimWorld.InfirmaryBedOf`, `StockingTheBeds`. Mocks:
@@ -145,3 +145,20 @@ OK'd (call 5). The slice had already taken `buildings/infirmary` off `ArtAwaited
   has not. Their evidence is the render: the art worktree's own build on a copy of his Ravenscar of 2026-11-30 16:43 draws infirmary 188 as
   the ward, Garren's bed taken, no face over it, five jars on its shelf (its five remedies), and no idle ring
   (`D:/Projects/brushes/infirmary/out/art367_z0.png`, `_z-3.png`).
+
+## 7. A bed at the infirmary is a roof (A445, 2026-12-10)
+
+The coordinator's brief, from Joe's *"Do school and infirmary in a new session"*, took `art-inventory.md §17`'s row — *"the sick in the
+infirmary: their face drawn over the roof … a stand-in until the art lane's beds through the roof"* — as work still owed. **It was not:**
+§5–§6 above had built and hooked up the beds (A364, A367), and with the buildings painted the face over the infirmary is never drawn
+(`FaceOverTheInfirmary`). The row was copied at A442 from the comment on `_infirmariesSick` in `VillageMap.SickMark.cs`, which A367 left
+saying *stand-in*; the comment is corrected (its old words kept in italics) and so is the inventory.
+
+**What looking found instead — and Joe's I0 (*"Yes, S1 and I0"*):** a fevered villager with **no home of their own** can take a bed
+(`SimWorld.AnInfirmaryBedFor` measures from where they stand), and the view asked only whether the patient's *household* had a home
+(`ShownOnTheMap`, A321's `AsksForAHouse`). So such a patient was drawn twice — asleep in a ward's bed, and standing at its door with the
+sick face over their head — and so was the herbalist tending them (A345 asks for the patient's home). **Now a bed at an infirmary is a
+roof** (`UnderARoof(hasHome, inAnInfirmaryBed)`, `VillageMap.Indoors.cs`): both are inside it once at its door, and seen walking up to
+it, as anyone going home is. A homeless patient with no bed, lying where they sleep, is still seen, with the face over their head
+(A321). The optional refinement — each sleeper in their own hair and skin, a child smaller, an elder grey (P1) — was mocked and not
+picked: it barely reads at the game's closest zoom. Probe `school yard and the ward:` (its last four checks).

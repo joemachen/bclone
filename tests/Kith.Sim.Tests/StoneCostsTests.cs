@@ -117,9 +117,10 @@ public sealed class StoneCostsTests
     /// cannot raise its first hut — the cold start D214 measured, one tile over.
     /// </para>
     /// </remarks>
+    // ⚠️ THE WOODCUTTER'S HUT LEFT THIS LIST AT D1134: it costs no stone at all now (Joe, *"1&2"*, after his Thornfield
+    // froze for it), and `BuildersAndFirewoodTests.TheWoodcuttersHutAndTheCabinArePricedAsJoeSaid` holds its price.
     [Theory]
     [InlineData(BuildingKind.GathererHut)]
-    [InlineData(BuildingKind.WoodcutterHut)]
     [InlineData(BuildingKind.ForesterHut)]
     [InlineData(BuildingKind.Farmhouse)]
     public void AHutCostsLessStoneThanOneRockTileHolds(BuildingKind kind)
@@ -136,7 +137,7 @@ public sealed class StoneCostsTests
     }
 
     /// <summary>
-    /// ⛔ The bootstrap is free and a house is timber-only, and neither is a balance number.
+    /// ⛔ The bootstrap is free, and it is not a balance number.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -149,12 +150,17 @@ public sealed class StoneCostsTests
     /// stone price there is a growth gate on a resource an unattended valley never gathers, and
     /// `VillageEconomy` derives the timber budget with no stone term at all.
     /// </para>
+    /// <para>
+    /// ⛔ <b>OVERRULED BY JOE AT D1134</b> — <i>"All cabins 6 stone"</i>, chosen with that growth gate put to him and over
+    /// the alternative of the founders' two homes free. The paragraph above is kept as the reasoning he overruled; the house
+    /// left this guard (it was <c>TheBootstrapAndTheHousePayNoStone</c>), and
+    /// <c>BuildersAndFirewoodTests.TheWoodcuttersHutAndTheCabinArePricedAsJoeSaid</c> holds its 6.
+    /// </para>
     /// </remarks>
     [Theory]
-    [InlineData(BuildingKind.Home)]
     [InlineData(BuildingKind.Pile)]
     [InlineData(BuildingKind.BuilderHut)]
-    public void TheBootstrapAndTheHousePayNoStone(BuildingKind kind)
+    public void TheBootstrapPaysNoStone(BuildingKind kind)
     {
         BuildingRecipe recipe = BuildingRecipe.For(kind, VillageFixtures.Village);
         Assert.Equal(0, recipe.Of(Goods.Stone));

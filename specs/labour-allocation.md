@@ -1,6 +1,6 @@
 # Spec: Village Labour Allocation
 
-> Status: **✅ implemented.** Note the cadence in §8.1 is stale: it documents a yearly reshuffle, and the shipped value has been **three years** since D46. · Owner: Joe + Claude Code
+> Status: **✅ implemented.** Note the cadence in §8.1 is stale: it documents a yearly reshuffle, and the shipped value has been **three years** since D46. · ✅ **§4d, a building that stands is worked the same day (Joe's Thornfield, D1134), BUILT on `slice/builders-and-firewood`, unmerged** · Owner: Joe + Claude Code
 > Format per `METHODOLOGY.md §2`. Written *after* three failed improvised attempts (see §3) — that is the reason it exists.
 > **Updated after implementation.** Four things in the original draft turned out to be wrong when measured; each is marked **[revised]** below with what happened. The spec is a living document (`METHODOLOGY.md §2`), and the point of writing it first was to make these findings legible rather than to be right the first time.
 
@@ -117,6 +117,31 @@ When a quota shrinks (population falls, or a stand fills), release the **furthes
 **This is D238 finished rather than reversed.** D238 already ruled that *a met stock limit stops the job and leaves the trade* — because proficiency accrues per trade — and it was built only in `BehaviorSystem`. The quota went on cutting the seat, so `ShedSurplus` emptied the building anyway.
 
 ⛔ **The stop lives where the work happens, never on the roster.** Every capped trade already has its own gate — `BehaviorSystem` for the woodcutter (D139) and the forager (D238), `SimWorld.MayFell` for the forester (D146), `SimWorld.MaySow` for the farmer — so removing the roster-level override changes *who holds a job*, not *what gets made*. Red-checked: disabling the woodcutter's gate runs firewood to **489 against a limit of 40**, which is Joe's original report reproduced.
+
+### 4d. ⭐ A building that stands is worked the same day (D1134)
+
+**Joe, 2026-12-10 (*"1&2"*), after his Thornfield froze:** the builder's hut stood on Day 23 of spring and was first
+worked on Day 1 of summer; the woodcutter's hut stood on Day 23 of fall and was first worked on Day 1 of winter. Both
+waited on the slack pass (`labour_slack_ticks`, 15 days, D200), and the first firewood was split on Day 13 of winter,
+three days before the founders froze (`multi-material-construction.md §3.4`).
+
+✅ **The pass now runs off its cadence for a third reason.** A death's seat (D47) and the player's own numbers (D396)
+already ran it at once; a workplace that stood this tick or the last with nobody in it runs it too
+(`SimWorld.AWorkplaceJustStoodEmpty`, read by `LabourSystem`).
+
+- **Read from the state, D47's shape.** `Workplace.RaisedAtTick` is saved, so a village loaded between the raise and the
+  pass gets the same answer and the same hash (guarded).
+- **This tick or the last** because a building can stand in a system before the labour system's turn or after it. A
+  second pass for the same building finds nothing to do. Tick 0 is the founding's own, which the reshuffle staffs.
+- ⛔ **Not a scan per tick.** The newest raise is kept per `StandingGeneration`, the counter every raise moves, and the
+  workplaces are walked only on the tick or two after one. That index is never hashed (D335).
+- **It changes who takes the seat, never the rules for taking it:** the same quota, the same nearest-first pass (§4b).
+  A hut the village wants nobody in stays empty, as before.
+
+Measured (17 valleys, ten years, `ZzBuildersFirewood`): with the woodcutter's hut free and the rock painted at the
+founding, and the rock painted on Day 20 of summer, the median valley split its first firewood on tick **114** against **137** without it (Day 29 of spring against Day 35), and nothing else moved. Guarded by
+`BuildersAndFirewoodTests.ABuildingThatStandsIsWorkedTheSameDay` (red before: *"the hut stood at tick 133 and nobody
+works it at tick 135"*; the slack pass was at 180).
 
 ---
 

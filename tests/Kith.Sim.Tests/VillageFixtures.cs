@@ -45,6 +45,13 @@ public static class VillageFixtures
         // the nomads, the repairs — that measure everything but fever. Fever is answered only by a building the player
         // raises; its own guards (`FeverTests`) and the gate's golden pose it on, and the shipped file keeps it.
         FeverDays = 0,
+
+        // ⚠️ And NOT the shipped cabin's stone (D1134, Joe: "All cabins 6 stone"), for the same reason: a cabin's 6 stone is
+        // answered only by rock the player paints, and this village paints none, so from its first new couple on it would
+        // never roof anybody again and every long guard here — births, the nomads, the repairs, the plots, the wells —
+        // would be measuring a village that stopped growing in Year 1. The shipped price is posed where it is the subject:
+        // `BuildersAndFirewoodTests` and `ColdStartTests`, on the shipped config and the shipped opening.
+        HomeStone = 0,
                 // THE SHIPPED CALENDAR (D49), which this fixture did not have for four
                 // commits. D49 moved `data/sim.config.json` to thirty-day seasons and
                 // re-derived the economy around them; nothing moved the tests, so every

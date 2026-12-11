@@ -1,6 +1,6 @@
 # Building yards, and the buildings in pen and wash (A86)
 
-> **Status: ✅ MERGED INTO `main` AND PUSHED (A88, 2026-11-15; built on `art`, A86; the founders' cart §3.4, A87), PLAYED (A89: *"cart and yards look good"*).** On top of A85's roofs
+> **Status: ✅ MERGED INTO `main` AND PUSHED (A88, 2026-11-15; built on `art`, A86; the founders' cart §3.4, A87), PLAYED (A89: *"cart and yards look good"*). ✅ §3.5, THE SCHOOL'S PLAYGROUND, BUILT ON `art` (A445, Joe's S1), ⭐ MERGED INTO `main` AT HIS WORD (A446, `0c36dd91`), ⬆️ PUSHED AT HIS WORD (A447). *(Read "⏸️ ITS MERGE AT HIS WORD" until A446.)*** On top of A85's roofs
 > (`building-roofs.md`), behind the same watercolour tick; with it off the map is byte-identical to the build before. Art
 > lane (CLAUDE.md *Two tracks*). Nothing in the sim, `data/` or `tests/` changes.
 
@@ -33,6 +33,7 @@ the look to match, and said **"Yes, build it"** to the pen-and-wash pass.
 | the founders' cart's sacks and basket (§3.4) | it holds food | its `Store`, the edible goods |
 | the founders' cart's crates (§3.4) | it holds tools | `Store[Tools]` |
 | a cart parked at a home, the market, the trading post | they own one and nobody has it out | `HandcartUses`, as `DrawParkedCarts` reads it |
+| the school's stove wood stacked by its wall, its length by level (A445, §3.5) | the school holds firewood (its own pile, D764) | `Workplace.Store[Firewood]` |
 
 **Where the building keeps no stock** (the woodcutter's logs, the builder's planks and stone, the quarry's blocks, the
 mine's ore, the forager's full baskets, the smith's iron, the bakery's firewood, the tailor's cloth and wool), **the pile
@@ -61,6 +62,7 @@ trodden earth with the yard's things on it:
 | farmhouse (2 × 2) | 1.5 × 1.15 at the back, to one side | front strip and one side |
 | barn (3 × 2) | 2.0 × 1.55, on the door's side | the last tile's width |
 | library (2 × 2), town hall (3 × 2) | at the back | a paved walk / square at the front |
+| school (2 × 2) — A445, §3.5 | 1.6 × 0.96 at the back (0.6 of the depth) | the playground, a front strip |
 | market, stockpile, mill, well | as A85 | their things added round them |
 
 **3.1 The door stays on the building.** The sim's door (`doors.md §12.2`) is on one wall of the whole footprint; the roof
@@ -91,6 +93,18 @@ rim with their hubs out; the bed in the carts' own colour (`HandcartColour`, as 
 family), its boards drawn along it, side rails with iron straps; two shafts and a crossbar forward; the canvas over the
 back third, its folds in pen; a bucket at the back corner. **Its load follows §2:** sacks and an open basket while it
 holds food, crates while it holds tools — an emptied cart is its bare boards.
+
+**3.5 The school (A445, 2026-12-10).** Until A445 the school was the one workplace with no yard (`art-inventory.md §15` row 1):
+a square shingle roof over its whole ground. Three yards were mocked in the game on a copy of his Ashbourne (`ashbourne-larch-heath-28`,
+schools 57 and 253; `D:\Projects\brushes\school-sick\school_sick_sheet.jpg`) — **S1 the playground**, S2 a children's garden, S3
+a slate on an easel before benches — and Joe picked S1 (*"Yes, S1 and I0"*). In the library's layout, the roof at the back drawn
+0.6 of the depth (the library's 0.75, the granary's 0.68: the children want room), so it is a gable along the door's wall rather
+than the hip it was; in front, the earth well trodden, and on the roomier side of the door **hopscotch scratched in it** (one, one,
+two, one, two, one, the round home, a pebble in the third), **a hoop and its stick** out by the edge on the other, **a ball**
+between, and **the school bell** on two posts and a beam at the far end — dressing, always there (§2). **The stove's wood** is
+stock: the school burns firewood like a house since D764 and keeps it in its own store, so it is stacked by the wall at the
+roomy end, its length by level, and gone when the pile is (`StockRead.Firewood`). `VillageMap.School.cs`; the yard kind, its
+layout and its read in `VillageMap.Yards.cs`; the school's row in `VillageMap.Roofs.cs`. Probe `school yard and the ward:`.
 
 ## 4. Homes
 

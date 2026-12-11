@@ -2165,6 +2165,19 @@
   // village holds 24 either way, and a founding that never paints a seam simply
   // builds FEWER huts -- a pressure you can read and recover from, not a death.
   "hut_stone": 9,
+  // ⭐ BUT NOT THE WOODCUTTER'S (Joe, D1134: "1&2"). It is the village's only fire, the
+  // founders carry no stone (D215), and at 9 it waited on rock while the builders raised
+  // the houses: his Thornfield froze on Day 16 of its first winter, the hut standing since
+  // Day 23 of fall. `multi-material-construction.md §3.4`.
+  "woodcutter_hut_stone": 0,
+  // ⭐ AND A CABIN COSTS 6 (Joe, D1134: "All cabins 6 stone") -- one rock tile buys two.
+  // A growth gate on every house after the founders' own, and he chose it knowing so.
+  "home_stone": 6,
+  // ⭐ BUT NOT THE FOUNDERS' OWN TWO (Joe, D1134: "Founders' two homes free, every later
+  // cabin 6"). With every cabin at 6, a granary marked in the first spring took the
+  // opening's ~48 stone ahead of their roofs and they froze in 4 of 6 valleys -- D105's
+  // freeze, come back through a price.
+  "founders_homes_free": true,
   "gatherer_hut_stone": 9,
   "forester_hut_stone": 9,
   "farmhouse_stone": 9,

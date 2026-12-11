@@ -46,6 +46,9 @@ internal enum YardKind
 
     /// <summary>W6 piece 3's infirmary (A364, `infirmary-art.md`): the long ward, its sheets out and its roof off while anyone lies there.</summary>
     Infirmary,
+
+    /// <summary>The school (A445, §3.5): its playground in front — hopscotch, a hoop, the bell — and the stove's wood by the wall.</summary>
+    School,
 }
 
 /// <summary>
@@ -144,6 +147,9 @@ public partial class VillageMap
 
         /// <summary>A sheep barn's shorn fleeces, in its buffer until carried away (W10, A400) — laid out by the barn, one a level.</summary>
         Wool,
+
+        /// <summary>The school's stove's firewood, its own pile since D764 (A445) — stacked by the wall, its length by level.</summary>
+        Firewood,
     }
 
     /// <summary>
@@ -166,6 +172,9 @@ public partial class VillageMap
 
         // ⭐ The herbalist's remedies, kept at the hut (W6 piece 2, `health.md §6.2`): jars on the shelf by the door.
         YardKind.Herbalist => (StockRead.Remedy, StockRead.None, false),
+
+        // ⭐ The school's stove burns firewood like a house (D764) from its own pile (A445, §3.5): the wood by the wall, by level.
+        YardKind.School => (StockRead.Firewood, StockRead.None, false),
         YardKind.FoundersCart => (StockRead.Edible, StockRead.Tools, false),
         YardKind.Woodcutter or YardKind.Builder or YardKind.Forager or YardKind.Smith or YardKind.Quarry or YardKind.Mine
             or YardKind.Bakery or YardKind.Tailor or YardKind.Mill or YardKind.Brewery => (StockRead.None, StockRead.None, true),
@@ -189,6 +198,7 @@ public partial class VillageMap
         StockRead.Ale => store[Goods.Ale],
         StockRead.Remedy => store[Goods.Remedy],
         StockRead.Wool => store[Goods.Wool],
+        StockRead.Firewood => store[Goods.Firewood],
         _ => 0,
     };
 
@@ -412,7 +422,8 @@ public partial class VillageMap
                 return Make(longAxis * roofCentre, roofHalf, shortHalf, longAxis * (inner - (sx * yardLong)), longAxis, yardLong, fullShort);
             }
 
-            case YardKind.Granary or YardKind.Warehouse or YardKind.Library or YardKind.TownHall or YardKind.Farmhouse or YardKind.Tavern:
+            case YardKind.Granary or YardKind.Warehouse or YardKind.Library or YardKind.TownHall or YardKind.Farmhouse or YardKind.Tavern
+                or YardKind.School:
             {
                 // A strip on the door's side; the roof at the back. The strip runs across the door's way.
                 Vector2 way = DominantAxis(doorOut);
@@ -421,7 +432,7 @@ public partial class VillageMap
                 float fullDepth = wayIsX ? fw : fd;
                 float widthHalf = wayIsX ? hd : hw;
                 float fullWidth = wayIsX ? fd : fw;
-                float roofDepthHalf = depthHalf * (yard is YardKind.Library ? 0.75f : 0.68f);
+                float roofDepthHalf = depthHalf * (yard is YardKind.Library ? 0.75f : yard is YardKind.School ? SchoolRoofDepth : 0.68f);
                 float roofCentre = -(depthHalf - roofDepthHalf);
                 float roofWidthHalf = widthHalf * (yard == YardKind.Farmhouse ? 0.9f : 1f);
                 Vector2 across = new(-way.Y, way.X);
@@ -1772,6 +1783,10 @@ public partial class VillageMap
 
             case YardKind.Infirmary:
                 InfirmaryYard(k, l, s, seed);
+                break;
+
+            case YardKind.School:
+                SchoolYard(k, l, s, seed);
                 break;
 
             case YardKind.Well:

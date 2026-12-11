@@ -85,10 +85,12 @@ public partial class VillageMap
         VillagerState state = villager.State;
         // ⭐ A321: lying sick asks for the house too — before it, a person in bed at home was drawn standing at their door.
         // ⭐ A345: a herbalist at a bedside asks for the patient's house, not their own.
+        // ⭐ A445: a bed at an infirmary is a roof too — before it, a patient with no home of their own lay in the ward's bed and
+        // was drawn standing at its door with the sick face over their head, and so was the herbalist tending them.
         bool housed = HousedFor(state,
-            ownHome: AsksForAHouse(state) && world.HouseholdOf(villager).HasHome,
+            ownHome: AsksForAHouse(state) && UnderARoof(world.HouseholdOf(villager).HasHome, world.InfirmaryBedOf(villager) is not null),
             patientHome: state == VillagerState.TendingTheSick && world.FindVillager(villager.TendingWhom) is Villager patient
-                && world.HouseholdOf(patient).HasHome);
+                && UnderARoof(world.HouseholdOf(patient).HasHome, world.InfirmaryBedOf(patient) is not null));
         bool inside = GoesInByTheDoor(state) && world.DoorCovering(villager.Tile) is Door { Shut: false };
         bool arrived = !_tiles.TryGetValue(villager.Id, out var known)
             || AtTheDoorAlready(AtTheDoor(known.Previous, state), AtTheDoor(known.Current, state), (float)_alpha);
@@ -102,6 +104,12 @@ public partial class VillageMap
     /// </summary>
     internal static bool HousedFor(VillagerState state, bool ownHome, bool patientHome) =>
         state == VillagerState.TendingTheSick ? patientHome : AsksForAHouse(state) && ownHome;
+
+    /// <summary>
+    /// ⭐ Pure (A445): whether a person has a roof to be indoors under — their household's home, or a bed at an infirmary (the
+    /// sim's <c>InfirmaryBedOf</c>, which a patient with no home can hold: <c>AnInfirmaryBedFor</c> measures from where they stand).
+    /// </summary>
+    internal static bool UnderARoof(bool hasHome, bool inAnInfirmaryBed) => hasHome || inAnInfirmaryBed;
 
     /// <summary>Within this of the door (tiles), someone going in is in (call 4, <i>"instant"</i>): no slow last shuffle.</summary>
     internal const float InAtTheDoorTiles = 0.15f;
