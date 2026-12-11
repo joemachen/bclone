@@ -1,7 +1,8 @@
 # Spec: The chronicle — the game telling its story back
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
-> ALL AS RECOMMENDED (D1132, *"All as recommended"*); NOTHING BUILT YET.** *(Read "⏸️ five calls Joe's" until D1132.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A
+> (D1137, §3.6); NOTHING BUILT YET.** *(Read "⏸️ five calls Joe's" until D1132.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -17,6 +18,9 @@
 - **D865** (2026-11-23, addition 1): *"spec states whether kin are recorded as relatives in the family tree and whether they can marry
   into the host household"* — answered then: no parent links exist, so no bar; logged as a known gap.
 - **2026-12-10**, to the coordinator: *"start a session that writes the plan and brings me its choices before anything is built."*
+- **2026-12-10**, to the coordinator, after hearing of §3.2's tree around one person: *"i want to add in a village family tree - to the
+  town hall as a new tab"*. Then, in this session: calls 6–9 *"All as recommended"*; of three mocks, *"A, the house chart"*; *"but you're
+  going to need to pretty it up with some photoshop art, i suspect"*; the art *"After the tab stands"*, then *"actually, do it now"* (§3.6).
 
 **Not this** (both read in the log before writing): D395's parked *"chronicle jump"* (*"more complex than fun"*) was a jump through
 time, not a record; *"the family tree"* of D716–D723 is house tiers' **generation gate** (the cottage at a 3rd generation and 20 people,
@@ -154,7 +158,8 @@ saves it is blind until the children of today's young are grown (~40 years of pl
 
 ## 3. The shape — four things, one window
 
-D963's four pieces, each with what it needs. Recommended as **one Chronicle window** (§3.5), call 3.
+D963's four pieces, each with what it needs. Recommended as **one Chronicle window** (§3.5), call 3 — and, at Joe's word after the five
+calls, **the whole village as a fifth tab of the Records window** (§3.6, calls 6–9).
 
 ### 3.1 A life in a few lines — every villager, living or dead
 
@@ -179,8 +184,8 @@ person born before the records (§5.2) reads *"Born in Year 12 — before the va
 
 ### 3.2 The family tree — around one person, walked by clicking
 
-**Not a whole-valley chart.** At 1,000 people a whole tree is a spreadsheet and unreadable; Joe's *"browsable"* is a tree **around the
-person you are looking at**, three generations — their parents and their partner's, the couple, their children — with the grandparents
+**Not a whole-valley chart** — *that is §3.6's, which Joe asked for after; this stays the person's page's.* At 1,000 people a whole tree
+drawn open is a spreadsheet; Joe's *"browsable"* is a tree **around the person you are looking at**, three generations — their parents and their partner's, the couple, their children — with the grandparents
 named above, and **every name a click** that moves the tree to them:
 
 ```
@@ -232,7 +237,36 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   moment.
 - ⚠️ **The Records window (W13) stays the hall's** — the hall's monument to the founders and its collections. Joe *"doesn't love"* its
   design (D1125, his to revisit): the chronicle does not redesign it, and it does not fold it in. If he wants one window later, that is his
-  W13 revisit.
+  W13 revisit. **One amendment, his (D1137): it gains a fifth tab, *Family tree*** (§3.6) — the whole village, where the Chronicle's pages
+  are one person at a time.
+
+### 3.6 The village tree — the Records window's fifth tab (calls 6–9, D1137)
+
+Joe's *"a village family tree - to the town hall as a new tab"*: **the whole village as one house chart**, a fifth tab, *Family tree*,
+after Founders · Collections · Knowledge · Charts. It opens where the Records window opens — once the hall stands (Year 49–58); the
+Chronicle (§3.5) is the place from Year 1. **His look: mock A, *"the house chart"*** (`village-tree-mocks.html`, the coordinator's notes;
+his references 3 and 5 there, `tree-refs/`).
+
+- **Call 6 — what it shows when it opens.** Founders at the top, **a row a generation** (`Villager.Generation`, kept since D718). It is
+  grouped into **lines**: each founding couple, each band that walked in and each villager who came by letter starts a line of its own,
+  headed by a banner (*"The Cooper line · with the cart, Year 1"*). The living bright, the dead faded. Each line opens **two generations
+  deep**; a couple's knot is a click that folds or opens their children (*"+5 below"*). **A line with nobody left alive is folded to a bud
+  at the foot** (*"+12, nobody left"*). It scrolls inside the window (784 × 551); the window does not grow.
+- **Call 7 — where a couple is drawn.** A village family is not a tree — a couple has two sets of parents. **Each couple is drawn once,
+  under the older partner's parents** (the rule that already gives a household its surname, D467), or under the other's when the older's
+  were not recorded; the other partner's name is a link to a small *"→ with the Coopers"* stub under their own parents.
+- **Call 8 — a click.** A name opens **that person's page** (§3.1 + §3.2); the page has *"Find in the village tree"*, which opens this
+  tab centred on them.
+- **Call 9 — his older saves.** Parents are filled in only for the young still at home (§2.5), so on Ashbourne the grown generations'
+  parents are unknown: **every one still stands in their right generation row**, and a couple whose parents were not recorded is drawn as
+  a piece of its own, marked *"parents not recorded"* — never guessed into place. A new game's tree is whole from the founding.
+- **The sim's part is a reader**, not a drawing: `SimWorld.Chronicle*` gives the view the lines, each couple's place (the call-7 rule)
+  and the folded lines, from `ParentIds`, `PartnerId`, `Generation` and the children index (§5.1) — deterministic and tested (§8). The
+  view lays it out and draws it.
+- **The painted pieces are the art lane's and are done** (A448, on `art`, approved by Joe, not merged): ribbons for the living and the
+  dead, the couple's knot open and folded, a bark bough with sprigs, the line's banner, the bud — 13 files in `textures/ui/tree/`, woodcut
+  like the game's icons. Their sizes, nine-slice margins and how they are drawn (the line's colour on the ribbon's swallowtails; curved
+  boughs from the knot) are in `specs/family-tree-art.md` (on `art`) — **the systems lane builds the tab to that sheet.**
 
 ## 4. Non-negotiables — and what would break them
 
@@ -255,7 +289,7 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   what gets hashed (D676's shape), so a divergence in the links shows at the next pairing it changes. A guard asserts the gap, as the
   generation's does, so nobody "fixes" it unread.
 - **Derived, never hashed, rebuilt on load and kept where births happen** (CLAUDE.md, D335): a children-of index (id → children), for the
-  tree and the *"four children, two living"* clause.
+  trees (§3.2, §3.6) and the *"four children, two living"* clause.
 
 ### 5.2 The fill-in on load (call 1)
 
@@ -306,6 +340,8 @@ grandparent*. **What it must keep:**
 2. **The bar** (if call 2) — `FindPartner`'s condition and the card's sentence; its goldens proven by ablation.
 3. **The person's page** — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave picking).
 4. **The Chronicle window** — People and The valley, in the windows column; the empty-valley moment's link.
+5. **The village tree** (calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
+   `family-tree-art.md`, with A448's pieces (merged from `art` at Joe's word first). After 3, whose page its names open.
 
 **Not a Phase 6 gate item** — D963 placed it after W13 and before Phase 7's variety; the gate's walk can run beside it. **For the art lane
 (D774):** the window's head and icon, the tree's lines and a mark for the dead and for *not recorded*, the founders' mark — asked, not
@@ -320,6 +356,9 @@ drawn.
 - the children index after a load equals the one kept through births;
 - each page's sentence for a founder, a nomad, kin, a child born before the records, the gone, each cause of death (fever's included);
 - the history's years from a posed village (a hard winter, a band, a first master, a lost technique, the hall, the empty valley);
+- the village tree's reader (§3.6): a posed three-line village gives the lines (a founding couple, a band, kin by letter), each couple
+  once under the older partner's parents and a stub under the other's, the older's unrecorded parents passing it to the other's, a line
+  with nobody alive folded, and on a posed older save the paired generations as pieces marked *not recorded*, each in its own row;
 - the bar (if built): cousins and an aunt or uncle with a niece or nephew refused, siblings still refused by the household rule, the next unrelated seeker taken, the waiting sentence; a village with only kin free waits, nobody dies
   of it.
 
@@ -351,6 +390,19 @@ Five, each with a recommendation; *"all as recommended"* or by number. Nothing i
    was mastered (*"a master by 34"*), the sentence said at a death (*"froze to death on the walk back from the north woods"*, which today is
    lost at the next load), and the valley's hard years (*"Year 23 — a dry year"*: dry years, blights, fires; today only the next one is
    kept). **Recommended — all four.** *Or:* none, and the pages say less: no year, no age, no where.
+
+### The village tree — ✅ calls 6–9, all as recommended (D1137, *"All as recommended"*); the look, *"A, the house chart"*
+
+6. **What it shows when it opens:** founders at the top, a row a generation; a line for each founding couple, band and relative by letter;
+   the living bright, the dead faded; two generations open, a couple's knot folding their children; lines with nobody alive folded at the
+   foot. *Or:* everyone open, and scroll.
+7. **Where a couple is drawn:** once, under the older partner's parents (the surname rule), the other's name a link. *Or:* in both places.
+8. **A name's click:** that person's page, which has *"Find in the village tree"*. *Or:* the tree only re-centres.
+9. **His older saves:** everyone in their right row; families whose parents were not kept stand as their own pieces, *"parents not
+   recorded"*. *Or:* hidden until recorded.
+
+**The look:** of three mocks — A the house chart, B a painted tree with the founders at the root, C A on a 150-year run — **A**. Painted
+by the art lane (A448), in its direction B, woodcut.
 
 **What does not change, whichever he picks:** his saves all open (the save format stays 13); no village plays differently except for call 2's
 few cousin couples; no golden moves except where call 2 refuses a couple, and each of those is proven by taking the rule out. It is not on
