@@ -2,8 +2,9 @@
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
 > ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A
-> (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); PIECES 2–5 NOT
-> STARTED.** *(Read "⏸️ five calls Joe's" until D1132; "nothing built yet" until D1138.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); ✅ PIECE 2, THE
+> COUSIN BAR, BUILT ON `slice/cousin-bar` (D1141, §6 — `AreKin`, `KinBarTests`); PIECES 3–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
+> D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -320,7 +321,7 @@ the world keeps `ChronicleKeptSinceTick`, the load's tick on such a save):
   old hash back exactly, D804).
 - `SaveLoadTests.Fields` names every new field (D1059's trap: a new saved field runs `SaveLoadTests` with its own tests).
 
-## 6. Marriage between kin (call 2)
+## 6. Marriage between kin (call 2) — ✅ built (D1141)
 
 Today `HouseholdSystem.FindPartner` takes **the lowest-id unpaired grown villager of another household** and refuses only the seeker's own
 household. **That already bars siblings and the host family of kin by letter, completely** (§2.4) — D865's two cases cannot happen. What it
@@ -342,7 +343,11 @@ grandparent*. **What it must keep:**
    the readers that write each page's sentences — `LifeHeading`, `LifeOf` (§3.1), `TheValleysHistory` (§3.4), in `SimWorld.Chronicle.cs`.
    **No golden moves.** `ChronicleTests`, nine, red-checked. ⚠️ The history leaves out what came with the founding (tick 0's masters and
    buildings — the Founders tab tells them), and nothing reads the readers on screen until piece 3.
-2. **The bar** (if call 2) — `FindPartner`'s condition and the card's sentence; its goldens proven by ablation.
+2. ✅ **The bar** (D1141) — `SimWorld.AreKin` (a parent, a grandparent, or one's parent the other's grandparent shared; unrecorded is
+   nobody's kin) asked in `FindPartner` after the same-roof rule, which still keeps siblings apart; `SimWorld.PartnerNoteFor`, the card's
+   *"Waiting for a partner — everyone free to pair is kin."*, from the same `FindPartner` (one definition), kept by the view for the tick.
+   **One golden moved** (`SkillTests`' unshipped fifty years), proven by ablation. `KinBarTests`, four, red-checked. ⚠️ Siblings whose
+   grandparents are known share those too — the parent-shared clause is only seen where they are not (an older save's young).
 3. **The person's page** — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave picking).
 4. **The Chronicle window** — People and The valley, in the windows column; the empty-valley moment's link.
 5. **The village tree** (calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
