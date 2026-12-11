@@ -128,7 +128,9 @@ public sealed class LabourSystem : ISimSystem
         // state itself, so it is self-correcting and cannot drift. That matters more
         // than the loop costs: this project's recurring bug is code reading state from
         // where it used to live, and a bookkeeping flag is exactly that shape.
-        if (AnyVacancyLeftByTheDead(world))
+        // ⭐ NOR IS A BUILDING THAT HAS JUST STOOD (D1134): its seats are filled the tick it is up, not up to fifteen days
+        // later. Joe's Thornfield lost a week on each of its first two huts to the cadence, and its founders froze.
+        if (AnyVacancyLeftByTheDead(world) || world.AWorkplaceJustStoodEmpty())
         {
             LabourAllocator.TakeUpSlack(world);
             SayIfWorkIsGoingUndone(world);

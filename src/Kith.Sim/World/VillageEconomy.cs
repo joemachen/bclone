@@ -1511,7 +1511,11 @@ public static class VillageEconomy
         // quietly stopped meaning what it says. Small (three), and that is not the point:
         // METHODOLOGY §3's drift is exactly a number that stops matching its own sentence, and
         // D48, D49 and D50 were each one of those.
-        int toBuild = config.LogsPerHouse + config.HutLogs + config.HomeStone + config.HutStone;
+        // ⭐ AND SINCE D1134 THE OPENING'S HOUSE IS A FOUNDERS' HOME, FREE OF STONE (Joe: "Founders' two homes free, every
+        // later cabin 6"), and the woodcutter's hut pays its own price (`woodcutter_hut_stone`, 0) — so both stone terms
+        // read the rule that prices the opening's buildings, not the rows that price everyone else's.
+        int houseStone = config.FoundersHomesFree ? 0 : config.HomeStone;
+        int toBuild = config.LogsPerHouse + config.HutLogs + houseStone + config.WoodcutterHutStone;
         int firewood = config.StartingHouseholds * FirewoodStoreWantedPerHousehold(config);
 
         return toBuild + firewood;

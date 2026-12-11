@@ -2910,9 +2910,20 @@ public sealed record SimConfig
     [JsonPropertyName("market_stone")]
     public int MarketStone { get; init; } = 30;
 
-    /// <summary>Stone a woodcutter's hut takes to build.</summary>
+    /// <summary>Stone a hut takes to build — the tailor's shop's, and the woodcutter's until D1134.</summary>
     [JsonPropertyName("hut_stone")]
     public int HutStone { get; init; } = 9;
+
+    /// <summary>
+    /// Stone a woodcutter's hut takes to build — <b>none</b> (Joe, D1134: <i>"1&amp;2"</i>).
+    /// </summary>
+    /// <remarks>
+    /// The village's only fire. The founders carry no stone (D215), and at 9 it waited on rock the player had to know to
+    /// paint while the builders raised the houses (D213) — Joe's Thornfield froze on Day 16 of its first winter with the
+    /// hut standing since Day 23 of fall. Every other hut keeps its stone (`multi-material-construction.md §3.4`).
+    /// </remarks>
+    [JsonPropertyName("woodcutter_hut_stone")]
+    public int WoodcutterHutStone { get; init; }
 
     /// <summary>Stone a gatherer's hut takes to build.</summary>
     [JsonPropertyName("gatherer_hut_stone")]
@@ -2927,17 +2938,29 @@ public sealed record SimConfig
     public int FarmhouseStone { get; init; } = 9;
 
     /// <summary>
-    /// Stone a house takes to raise.
+    /// Stone a house — a cabin — takes to raise: <b>6</b>, every cabin but the founders' own (Joe, D1134: <i>"All cabins 6
+    /// stone"</i>, then <i>"Founders' two homes free, every later cabin 6."</i>).
     /// </summary>
     /// <remarks>
-    /// ⚠️ <b>The one to think hardest about before raising above zero.</b> A house is the only
-    /// building the <em>village</em> decides to put up — the player never places one (D42) — so
-    /// a stone price here is a growth gate rather than a purchase, and an unattended valley
-    /// paints no seam. `VillageEconomy` derives the timber budget against
-    /// <see cref="LogsPerHouse"/> and has no stone term at all.
+    /// ⚠️ <b>A growth gate, and Joe chose it knowing so.</b> A house is the only building the <em>village</em> decides to
+    /// put up (D42), so a stone price here waits on rock the player paints. He first chose it on every cabin; measured
+    /// (D1134), a granary marked in the first spring then took the opening's stone ahead of the founders' roofs and they froze
+    /// in 4 of 6 valleys — D105's freeze — so the founders' first homes pay none (<see cref="FoundersHomesFree"/>).
+    /// `VillageEconomy` derives the timber budget against <see cref="LogsPerHouse"/> and has no stone term.
     /// </remarks>
     [JsonPropertyName("home_stone")]
-    public int HomeStone { get; init; }
+    public int HomeStone { get; init; } = 6;
+
+    /// <summary>
+    /// Whether the founders' own cabins — the first home of each founding household — pay no stone (Joe, D1134:
+    /// <i>"Founders' two homes free, every later cabin 6."</i>).
+    /// </summary>
+    /// <remarks>
+    /// With every cabin at <see cref="HomeStone"/>, a granary marked in the first spring took the opening's stone ahead of the
+    /// founders' roofs and they froze in 4 of 6 valleys — D105's freeze come back through a price (`SimWorld.IsAFoundersFirstHome`).
+    /// </remarks>
+    [JsonPropertyName("founders_homes_free")]
+    public bool FoundersHomesFree { get; init; } = true;
 
     /// <summary>Logs a woodcutter's hut takes to build.</summary>
     [JsonPropertyName("hut_logs")]
@@ -5130,7 +5153,7 @@ public sealed record SimConfig
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HutLogs),
-                new MaterialCost(World.Goods.Stone, HutStone),
+                new MaterialCost(World.Goods.Stone, WoodcutterHutStone),
             },
             WorkTicks = HutWorkTicks,
             Seats = WoodcutterHutCapacity,

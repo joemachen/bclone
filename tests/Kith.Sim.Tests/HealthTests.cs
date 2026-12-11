@@ -500,5 +500,5 @@ public sealed class HealthTests
         Assert.NotEqual(RunDownGolden, StateHash.Compute(off.World));
     }
 
-    private const ulong RunDownGolden = 200904583576753403UL; // 14704821933836161333 until barley waited for 8,000 forage (D1100, Joe: barley "should unlock a few years later"): this six-year forage village learned barley at Year 5 and no longer does — ⭐ PROVEN BY ABLATION: with `barley_unlock_forage` 5,000 in the data and the default it gives back exactly the value before.
+    private const ulong RunDownGolden = 14051579425081168685UL; // 200904583576753403 until the woodcutter's hut paid no stone and a building that stands was worked the same day (D1134, Joe: *"1&2"*) — each alone moves it; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 14704821933836161333 until barley waited for 8,000 forage (D1100, Joe: barley "should unlock a few years later"): this six-year forage village learned barley at Year 5 and no longer does — ⭐ PROVEN BY ABLATION: with `barley_unlock_forage` 5,000 in the data and the default it gives back exactly the value before.
 }

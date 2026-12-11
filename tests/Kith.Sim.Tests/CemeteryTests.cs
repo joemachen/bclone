@@ -1409,5 +1409,5 @@ public sealed class CemeteryTests
     }
 
     /// <summary>Taken 2026-11-26 (D916), on its first run.</summary>
-    private const ulong BuryingGolden = 16671319007650085495UL; // 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns
+    private const ulong BuryingGolden = 11980062002388364499UL; // 16671319007650085495 until a building that stands was worked the same day (D1134, Joe: *"1&2"*): this village's seats filled the tick a hut stood, not at the slack pass — the woodcutter's hut's price alone leaves it as it was; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns
 }

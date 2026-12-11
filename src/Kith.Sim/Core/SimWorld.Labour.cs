@@ -6,6 +6,66 @@ namespace Kith.Sim.Core;
 public sealed partial class SimWorld
 {
     /// <summary>
+    /// ⭐ Whether a workplace stood up this tick or the last and nobody holds a seat in it yet (D1134, Joe: *"1&amp;2"*) — the
+    /// labour system's cue to fill it now rather than at the next slack pass, up to fifteen days off.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Joe's Thornfield (2026-12-10): the builder's hut stood on Day 23 of spring and was first worked on Day 1 of summer;
+    /// the woodcutter's hut stood on Day 23 of fall and was first worked on Day 1 of winter. The founders froze on Day 16 of
+    /// winter with the first firewood split on Day 13. A death's vacancy (D47) and the player's own numbers (D396) already
+    /// run the pass off its cadence; a building that has just stood is the third thing nobody should wait a season for.
+    /// </para>
+    /// <para>
+    /// <b>Detected from the state, D47's shape:</b> <see cref="Workplace.RaisedAtTick"/> is saved, so a village loaded
+    /// between the raise and the pass asks the same question and gets the same answer. Raised this tick or the last,
+    /// because a building can stand in a system before the labour system's turn (caught the same tick) or after it — the
+    /// builders' and the clearers' — (caught the next). Two passes for one building is harmless: the second finds nothing
+    /// to do. A building raised at tick 0 is the founding's, which the tick-0 reshuffle already staffs.
+    /// </para>
+    /// <para>
+    /// ⛔ <b>Not a scan per tick</b> (CLAUDE.md, Joe's 2026-09-10 rule): the newest raise is kept per
+    /// <see cref="StandingGeneration"/> — the counter every raise moves — and the workplaces are walked only on the tick or
+    /// two after one. Not hashed: it restates the workplaces' own ticks (D335).
+    /// </para>
+    /// </remarks>
+    internal bool AWorkplaceJustStoodEmpty()
+    {
+        if (_newestRaiseGeneration != StandingGeneration)
+        {
+            _newestRaiseGeneration = StandingGeneration;
+            _newestRaiseAt = 0;
+            for (int i = 0; i < Workplaces.Count; i++)
+            {
+                if (!Workplaces[i].IsSite && Workplaces[i].RaisedAtTick > _newestRaiseAt)
+                {
+                    _newestRaiseAt = Workplaces[i].RaisedAtTick;
+                }
+            }
+        }
+
+        if (_newestRaiseAt == 0 || _newestRaiseAt + 1 < Tick)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Workplace workplace = Workplaces[i];
+            if (!workplace.IsSite && workplace.RaisedAtTick > 0 && workplace.RaisedAtTick + 1 >= Tick
+                && workplace.WorkerIds.Count == 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private int _newestRaiseGeneration = -1;
+    private ulong _newestRaiseAt;
+
+    /// <summary>
     /// Set or clear how many people should be on a kind of work, and say what it will cost.
     /// </summary>
     /// <remarks>

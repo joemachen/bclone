@@ -235,6 +235,11 @@ public sealed partial class SimWorld
         // and price are today's to the letter, so a village that never chose marks exactly what it always did.
         BuildingKind dwelling = HomesBuiltAs;
         BuildingRecipe recipe = HomeRecipeWithFence(yardTiles, dwelling);
+        if (dwelling == BuildingKind.Home && IsAFoundersFirstHome(householdId))
+        {
+            recipe = new BuildingRecipe(recipe.WorkTicks, recipe.Materials.Where(m => m.Goods != Goods.Stone).ToArray());
+        }
+
         string house = dwelling == BuildingKind.Home ? "a house" : WithArticle(BuildingsCatalog.NameOf(dwelling));
         string name = yardTiles > 0 ? $"{house} and {yardTiles} tiles of fence" : house;
 
@@ -264,6 +269,34 @@ public sealed partial class SimWorld
             dwelling, HomeAnchorOn(site.Front, site.Facing), name, recipe, householdId,
             facing: site.Facing);
     }
+
+    /// <summary>
+    /// ⭐ Whether a cabin marked for this household is one of the founders' own — which pays no stone (D1134, Joe: <i>"Founders'
+    /// two homes free, every later cabin 6."</i>).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A founding household (ids 1 to <c>starting_households</c>, given at the founding and never again) that
+    /// has never stood in a home: the cold start's two houses, marked at tick 4. A founders' site abandoned and marked again is
+    /// still theirs and still free; a household formed later, or a founding one that has had a home and moves, pays.
+    /// </para>
+    /// <para>
+    /// <b>Why:</b> with every cabin at 6, a granary marked in the first spring took the opening's stone ahead of the founders'
+    /// roofs — four rock tiles are ~48 stone, and the granary 30, the forager's hut 9 and two cabins 12 are 51 — and the
+    /// founders froze in 4 of the 6 valleys that live in every arm, against none with the cabins free (D1134). That is D105's
+    /// freeze, Joe's own, come back through a price.
+    /// </para>
+    /// <para>
+    /// ⚠️ A founders' home the player pulls down (<c>PullDownWhatStandsAt</c> clears <see cref="Household.HomeRaisedAtTick"/>)
+    /// is free again when it is marked anew — it is still the founders' home. Read from the household's own saved fields, so a
+    /// loaded village answers the same.
+    /// </para>
+    /// </remarks>
+    private bool IsAFoundersFirstHome(int householdId) =>
+        Config.FoundersHomesFree
+        && householdId >= 1 && householdId <= Config.StartingHouseholds
+        && FindHousehold(householdId) is Household family
+        && family.HomePosition is null && family.HomeRaisedAtTick == 0;
 
     /// <summary>
     /// Every building waiting to be raised, in the order the village will get to them (D104).

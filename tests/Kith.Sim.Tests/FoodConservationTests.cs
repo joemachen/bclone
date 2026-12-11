@@ -71,8 +71,12 @@ public sealed class FoodConservationTests
     // BOTH arms with every source producing (D511: 16 alive; fish 22,479, meat 12,451, wheat 35,886).
     // ⚠️ D515: that race is this founding's, not a player's — the farm below is raised free at t0 and takes two hands
     // from spring of Year 1; a farm a player marks at t0 stands after sowing (`tools/harness/ZzFirstWinter.cs`).
+    // ⚠️ AND SEED 1 FOR SEED 2 SINCE D1134: the woodcutter's hut pays no stone and a building that stands is worked the
+    // same day, and the half moved again. Swept over the same seventeen: 12 alive at fifty with forage, fish, meat and wheat
+    // all producing (1 4 5 7 8 10 12 13 14 15 16 17); seed 2 died (2 3 6 9 11), no fish and no forage ever, its first three
+    // years the same as seed 14's — the divergence is later and is luck, not a door. Seed 1 lives with 24.
     [InlineData(14UL, true)]
-    [InlineData(2UL, true)]
+    [InlineData(1UL, true)]
     public void EveryUnitOfFoodIsProducedEatenOrHeldSomewhere(ulong seed, bool everySource)
     {
         SimConfig config = VillageFixtures.Village with { Seed = seed };

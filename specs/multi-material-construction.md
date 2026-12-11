@@ -1,7 +1,7 @@
 # Spec: Multi-material construction — a building can ask for more than one thing
 
 > Status: **✅ BUILT (D213 → D215, 2026-08-25), in four commits: the machinery as a provable
-> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
+> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** · ✅ **§3.4, the woodcutter's hut free of stone, every cabin after the founders' own 6 stone (Joe's Thornfield, 2026-12-10), BUILT (D1133–D1134) on `slice/builders-and-firewood`, unmerged** Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
 > (systemic pressure traceable to a player decision) · Format per `METHODOLOGY.md §2`.
 >
 > Neighbours: `content-inventory.md` **finding 2** (which scheduled this),
@@ -66,8 +66,8 @@ reachable for the first time.
 | Granary | 40 | **10** | The player marks it. A durable civic store — `buildings-plan.md` lists *"stone granary"* under the civic tier |
 | Warehouse | 30 | **8** | Same |
 | Market | 35 | **10** | Same |
-| Gatherer's / woodcutter's / forester's hut, farmhouse | 25 | **3** | Joe, D214: *"a nominal amount"*. One seam tile is 12 stone, so clearing a single rock buys four huts |
-| Home | 30 | **0** | ⛔⛔ The one building the **village** decides to raise (D42). A stone price here gates growth on a resource an unattended valley never gathers |
+| Gatherer's / woodcutter's / forester's hut, farmhouse | 25 | **3** | Joe, D214: *"a nominal amount"*. One seam tile is 12 stone, so clearing a single rock buys four huts *(9 since D439; ⚠️ **the woodcutter's 0 since D1134**, §3.4)* |
+| Home | 30 | **0** | ⛔⛔ The one building the **village** decides to raise (D42). A stone price here gates growth on a resource an unattended valley never gathers *(⚠️ **6 since D1134**, Joe's call with that gate put to him, §3.4)* |
 | Pile, builder's hut | 0 | 0 | Free, and must stay free (D96, D108) — the circle |
 | **The founders' cart** | — | **nothing** | ⛔ Joe, D215: *"only food and tools"* — see §3.2 |
 
@@ -153,6 +153,86 @@ reason** — *"nearest-first never gets to it"*.
 
 **Measured after:** a seam and trees both painted → **4 of 4 cleared, 42 stone, 119 firewood, and
 the village alive.**
+
+### 3.4 ⭐ Joe's Thornfield: the woodcutter's hut pays no stone, and every cabin after the founders' own pays 6 (D1133–D1134)
+
+**Joe, 2026-12-10, from a fresh valley:** *"the builders build the homes before they build the woodcutters hut and
+villagers die from the cold because there isnt firewood in time ... despite the woodcutters hut being #1 in the build
+queue. that doesnt make sense."*
+
+**What happened, read from his save and his game log** (`thornfield-rye-copse-22`, his folder untouched): the hut was
+first in the queue and was served first — its builder carried all 25 logs to it on Day 8 of summer. It also wanted **9
+stone, and nothing in the valley held any**: the founders carry none (D215) and the game said so once, on Day 1 of summer.
+§4's rule (D213) then sent the builder to what he *could* advance — the two houses, logs only. Stone first reached a
+store on Day 25 of summer, six ticks after he had fetched the second house's logs; he finished that house first (D453),
+then the hut on **Day 23 of fall**. It stood empty until the next labour pass (Day 1 of winter, `labour-allocation.md
+§4d`), and the first firewood was split on Day 13 of winter. Four of five froze on Days 16–17, two of them walking home
+with 43 firewood each.
+
+**⛔ §3.1's safety sentence was false for this one hut.** *"A founding that never paints a seam builds fewer huts — a
+legible, recoverable pressure rather than a death"* holds for every hut but the woodcutter's: it is the village's only
+fire, so without it the founders freeze in their first winter.
+
+**Joe's calls** (*"1&2, and make starter homes cost 5-10 stone each"*, then *"All cabins 6 stone"*, then — shown the
+granary below — *"Founders' two homes free, every later cabin 6."*):
+
+| Building | Logs | Stone | |
+|---|---|---|---|
+| Woodcutter's hut | 25 | **0** | `woodcutter_hut_stone`, split from `hut_stone` (which the tailor's shop keeps at 9) |
+| Home (the cabin) | 30 | **6** | `home_stone` — one rock tile buys two |
+| …the founders' own | 30 | **0** | `founders_homes_free`: the first home of each founding household (ids 1 to `starting_households`) that has never had one (`SimWorld.IsAFoundersFirstHome`). A founders' home the player pulls down is free again when marked anew — it is still theirs |
+
+and a building that stands is worked the same day (`labour-allocation.md §4d`). `VillageEconomy.PileCapacity` reads the
+woodcutter's price now, not `hut_stone`, and the founders' rule for its house (its sentence is *"a house and a woodcutter's
+hut"*, and that house is a founders').
+
+**⚠️ The cabin's price is a growth gate, and it was put to him before he chose:** a valley with no stone by winter has no
+roof. He first chose it for every cabin. **Built that way, D105's freeze came back** (`HousesAreBuiltTests`' granary guard,
+Joe's own old bug): the opening paints four rock tiles, ~48 stone, and a granary marked a month in (30), the forager's hut (9)
+and two cabins (12) want 51. On nine seeds, the founders froze in **4 of the 6 valleys that live in every arm** (three lost all
+four) with every cabin at 6, and in **none** with the cabins free. Put back to him, he chose the founders' two free.
+
+⚠️ **Later cabins still compete for stone, by design.** `ShippedConfigTests`' century paints exactly the rock its four
+marked buildings cost; with later cabins at 6 the houses took it first and seed 12345's second warehouse never stood. The
+guard is posed with cabins free (`home_stone` 0, D955's rule, like its fever) — an unattended valley paints no rock for
+houses; a player sees *"waiting for N stone and the village has none in store"* (§3.2) and paints more.
+
+**Measured before building** (`tools/harness/ZzBuildersFirewood.cs`, the shipped opening of `ColdStartTests`, seeds 1–16
+and 12345, ten years; the rock painted at the founding, on Day 20 of summer as in Thornfield, or never):
+
+| arm | hut stands (median tick) | first firewood before winter | lost in Year 1 | cold, Y1 | alive, Y10 |
+|---|---|---|---|---|---|
+| as shipped, rock at the founding | 131 | 15 / 17 | 3 | 12 | 135 |
+| as shipped, rock on Day 20 of summer | **288** | 14 / 17 | 3 | 12 | 135 |
+| as shipped, no rock | never (3 / 17 stand) | 3 / 17 | **13** | 63 | 15 |
+| hut free + same-day work, rock at the founding | **93** | 15 / 17 | 3 | 12 | 134 |
+| hut free + same-day work, rock on Day 20 of summer | 103 | 15 / 17 | 3 | 12 | 133 |
+| hut free + same-day work, no rock | 103 | 15 / 17 | **3** | 12 | 38 *(starved: no forager's hut)* |
+| **all three, every cabin 6 (his first call), rock at the founding** | 93 | 15 / 17 | **5** | 20 | 134 |
+| **all three, rock on Day 20 of summer** | 103 | 15 / 17 | 4 | 16 | 132 |
+| **all three, no rock** | 103 | 15 / 17 | **15** | 60 | 18 |
+| ✅ **as shipped since D1134 (the founders' two free), rock at the founding** | 93 | 15 / 17 | 3 | 12 | 134 |
+| ✅ **as shipped since D1134, rock on Day 20 of summer** | 103 | 15 / 17 | 3 | 12 | 133 |
+| ✅ **as shipped since D1134, no rock** | 103 | 15 / 17 | 3 | 12 | 38 |
+
+**As shipped, every line equals the cabins-free arm's** (re-measured on the built code, `final` in the harness): the founders'
+homes pay nothing, and no unattended valley here marked a later cabin inside ten years. The three valleys lost in every arm (seeds 3, 7, 8) are the harness's own — no tree felled, or no roof raised by an
+unattended opening (D515, *a harness is not a player*). **Where the rock is painted late, the median valley's hut stands on
+tick 103 against 288, and its first firewood is split on Day 29 of spring rather than Day 21 of fall** (tick 114 against 322). The cabin's price costs **two more valleys of 17** even with the
+rock painted at the founding — seed 13: the first tile's 12 stone went 9 to the forager's hut, every spare hand was then
+foraging, and the founders' first house stood at 3 of 6 stone into winter — and **twelve more** where no rock is ever
+painted. Over **fifty years** (rock at the founding) it is level: 99 alive against 90, 139 cold against 135, 2 of 70
+households roofless at the end.
+
+**Guards** (`BuildersAndFirewoodTests`): the prices, in the data and the defaults; the founders' two sites free of stone and
+the next couple's at 6; the hut standing in a valley that has dug no stone; Thornfield posed — the hut marked first, the rock
+painted on Day 20 of summer — standing before either house (before: 292 against 145); a building worked the tick after it
+stands; a village saved as its hut stood loading to the same hash. `StoneCostsTests` re-posed on Joe's call: the
+woodcutter's hut left *"costs less than a rock tile"* and the house left *"pays no stone"*. **Red-checked** (D326): the
+founders paying → 3 red (the prices, the founders' sites, the granary guard); the pass on its cadence → 2; the hut at 9 → 3.
+⚠️ The save/load guard goes red only because nobody holds the seat — its hash half has no mutant of its own (zero, written
+down). `VillageFixtures` sets `home_stone` 0: its unattended village paints no rock, so its houses would stop at the
+founders' and every long guard on it would measure a village that stopped growing.
 
 ---
 
