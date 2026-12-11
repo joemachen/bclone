@@ -193,7 +193,8 @@ public partial class VillageMap
         JobKind.Miller => new(RoofForm.Mill, RoofMaterial.Shingle, Yard: YardKind.Mill),
 
         // ⭐ The school's stove (D764) has a chimney now, so its winter fire shows (A139, Joe's call 2: "okay").
-        JobKind.Teacher => new(RoofForm.Roof, RoofMaterial.Shingle, Chimneys: 1),
+        // ⭐ A445: the school's playground in front (`building-yards.md §3.5`) — the one workplace without a yard until then.
+        JobKind.Teacher => new(RoofForm.Roof, RoofMaterial.Shingle, Chimneys: 1, Yard: YardKind.School),
 
         // ⭐ W3's brewery and tavern as real buildings (A199, `tavern-and-brewery-art.md §3`): the brewery shingle (the bakery
         // beside it is tile), its copper in its yard; the tavern a thatched hall, its sign and its ale out front.
@@ -1289,7 +1290,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold() + "\n" + TheSchoolYardAndTheWardHold();
 
     private string ThePaintedRoofsHold()
     {

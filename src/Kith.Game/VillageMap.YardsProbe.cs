@@ -285,6 +285,9 @@ public partial class VillageMap
                 // W3's (A199, `tavern-and-brewery-art.md §3`): the tavern keeps its ale; a brewery's batch keeps nothing.
                 (YardKind.Tavern, StockRead.Ale, StockRead.None, false), (YardKind.Brewery, StockRead.None, StockRead.None, true),
                 (YardKind.Herbalist, StockRead.Remedy, StockRead.None, false),
+
+                // A445 (§3.5): the school's stove's firewood, kept in its own pile since D764.
+                (YardKind.School, StockRead.Firewood, StockRead.None, false),
             };
             foreach (YardKind y in Enum.GetValues<YardKind>())
             {

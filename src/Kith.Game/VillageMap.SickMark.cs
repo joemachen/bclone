@@ -30,8 +30,10 @@ public partial class VillageMap
     private readonly Dictionary<int, bool> _homesSick = new();
 
     /// <summary>
-    /// ⭐ W6 piece 3 (`health.md §7.5`): each infirmary with somebody lying in its beds, and whether any of them is tended — the
-    /// face drawn over the infirmary, not the patient's home (a stand-in until the art lane's beds through the roof).
+    /// ⭐ W6 piece 3 (`health.md §7.5`): each infirmary with somebody lying in its beds, and whether any of them is tended — never
+    /// marked at the patient's home. With the buildings painted the ward's roof comes off over its beds (A364, A367); the face
+    /// over the infirmary is only the unpainted look (<see cref="FaceOverTheInfirmary"/>). <i>(Read "a stand-in until the art
+    /// lane's beds through the roof" until A445: the beds had been in since A367, and the stale note sent A442's inventory wrong.)</i>
     /// </summary>
     /// <remarks>⭐ A367: how many lie in its beds and how many of them are tended — the ward drawn open over them (A364).</remarks>
     private readonly Dictionary<int, (int Taken, int Tended)> _infirmariesSick = new();
