@@ -476,6 +476,7 @@ public sealed class SkillSystem : ISimSystem
         // place it is written, which is what makes "a founding master cannot discover anything"
         // true by construction rather than by a check somebody has to remember.
         progress.MasteredHere = true;
+        progress.MasteredAtTick = world.Tick; // the chronicle's "a master by 34" (`chronicle.md §5.3`)
 
         if (skill.MasteryLine.Length == 0)
         {

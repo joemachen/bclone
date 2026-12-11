@@ -2,7 +2,8 @@
 
 > **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
 > ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A
-> (D1137, §3.6); NOTHING BUILT YET.** *(Read "⏸️ five calls Joe's" until D1132.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); PIECES 2–5 NOT
+> STARTED.** *(Read "⏸️ five calls Joe's" until D1132; "nothing built yet" until D1138.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -281,7 +282,7 @@ his references 3 and 5 there, `tree-refs/`).
 
 ### 5.1 Parents, from now on (call 1)
 
-- `Villager.ParentIds` — two villager ids, **set once in `TryBirth`** from the couple it already finds, `init`-only in spirit (never
+- ✅ *(Built, D1138.)* `Villager.ParentIds` — two villager ids, **the lower first**, **set once in `TryBirth`** from the couple it already finds, `init`-only in spirit (never
   changed after); `(0, 0)` for a founder, a nomad, kin by letter, and anyone whose parents were not recorded. Saved as an optional
   `parents` key (absent = not recorded), so **the save format stays 13** and every save of his opens.
 - **⭐ Saved, not hashed — `Generation`'s footing** (D718, `HouseTierTests.TheGenerationIsSavedAndNotHashed`): a statistic. With the kin
@@ -293,21 +294,23 @@ his references 3 and 5 there, `tree-refs/`).
 
 ### 5.2 The fill-in on load (call 1)
 
-A save **without** the `parents` key on a villager runs §2.5's rule for that villager on load — the one couple on their household's list
+✅ *(Built, D1138 — `SimWorld.ParentsCertainOf`; whether a save is older is read from the world's `chronicle` key, not per
+villager, since a founder's absent `parents` means "none".)* A save **without** the `parents` key on a villager runs §2.5's rule for that villager on load — the one couple on their household's list
 alive, aged 18–40 and of their surname at their birth — and fills in **only when exactly one fits**; everybody else stays *not recorded*.
 It is a function of the saved state, so the same save loads the same way every time. ⚠️ It runs **only** for a villager the save did not
 give parents to: a save written by the new build carries its own, and is never re-guessed.
 
 ### 5.3 The four smaller facts (call 5)
 
-All **statistics — saved as optional keys, never hashed, no golden moves**, each kept from the build on (an older save reads *not kept*):
+✅ *(Built, D1138.)* All **statistics — saved as optional keys, never hashed, no golden moves**, each kept from the build on (an older save reads *not kept*;
+the world keeps `ChronicleKeptSinceTick`, the load's tick on such a save):
 
 | Fact | Kept as | Read by |
 |---|---|---|
 | when a couple paired | `Villager.PairedAtTick` (both partners), set in `MoveInTogether` | *"Paired with Hal Cooper in Year 31"* |
-| when a trade was mastered | `SkillProgress.MasteredAtTick`, set where `Mastered` is set (three places, `town-hall.md §12.11` — or noted daily with W13's records) | *"a master by 34"* |
+| when a trade was mastered | `SkillProgress.MasteredAtTick`, set with `MasteredHere` in `SkillSystem` — the one place a mastery happens *here*; the founding's and a re-founding's masters arrived holding it and read *"a master"*, no age | *"a master by 34"* |
 | the death's sentence | `Villager.Epitaph` — the line `MortalitySystem.Kill` already narrates, kept on the dead | the last clause of a life; the stone |
-| the valley's hard years | `HardYears` — `(year, kind)` for each dry year, blight year and fire, appended where each is decided | §3.4 |
+| the valley's hard years | `HardYears` — `(year, kind)` for each dry year (at its frost), blight year (its blackening) and fire that burnt something (one put out at a well is not), once a year a kind; saved under the world's `chronicle` key | §3.4 |
 
 ### 5.4 Goldens and the hash
 
@@ -335,8 +338,10 @@ grandparent*. **What it must keep:**
 
 ## 7. Slices — each its own commit or slice, played before merge
 
-1. **The sim's facts** — parents at birth, the fill-in on load, the children index; the four smaller facts if call 5; `TheStoneSays`' fever;
-   the readers that write each page's sentences (`SimWorld.Chronicle*.cs`, the Records' shape). **No golden moves.** Tests red-checked.
+1. ✅ **The sim's facts** (D1138) — parents at birth, the fill-in on load, the children index; the four smaller facts; `TheStoneSays`' fever;
+   the readers that write each page's sentences — `LifeHeading`, `LifeOf` (§3.1), `TheValleysHistory` (§3.4), in `SimWorld.Chronicle.cs`.
+   **No golden moves.** `ChronicleTests`, nine, red-checked. ⚠️ The history leaves out what came with the founding (tick 0's masters and
+   buildings — the Founders tab tells them), and nothing reads the readers on screen until piece 3.
 2. **The bar** (if call 2) — `FindPartner`'s condition and the card's sentence; its goldens proven by ablation.
 3. **The person's page** — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave picking).
 4. **The Chronicle window** — People and The valley, in the windows column; the empty-valley moment's link.

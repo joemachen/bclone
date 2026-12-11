@@ -357,8 +357,10 @@ public sealed class SaveLoadTests : IDisposable
             // W8 piece 2, build B (D1021): the year fire came, what it burnt or scorched until mended, and the families taken in
             // (`FireTests.ItsStateIsSavedAndHashed`).
             "FireDoneFor", "FireMarks", "TakenIn",
+            // The chronicle (D1138, `chronicle.md §5`): statistics, saved and not hashed (`ChronicleTests`).
+            "_hardYears", "ChronicleKeptSinceTick",
         }),
-        (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration" }),
+        (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration", "_childrenOf" }),
         (typeof(SimWorld), Kept.Data, new[]
         {
             "Config", "GoodsCatalog", "Crops", "JobsCatalog", "TechniquesCatalog", "BuildingsCatalog", "Logger",
@@ -435,6 +437,9 @@ public sealed class SaveLoadTests : IDisposable
 
             // Fever (W6 piece 2) — saved only when set (`FeverTests.TheFeverFieldsAreSaved`).
             "FeverDay", "FeverYear", "TendedBy", "TendingWhom", "BedAt",
+
+            // The chronicle (D1138) — saved only when set, never hashed (`ChronicleTests.TheChronicleIsSavedAndNotHashed`).
+            "ParentIds", "PairedAtTick", "Epitaph",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
         // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).
@@ -563,7 +568,7 @@ public sealed class SaveLoadTests : IDisposable
             "_routeCost", "_routeCostBuiltAt",
         }),
         (typeof(Stockpile), Kept.Saved, new[] { "_held", "_produced", "Capacity" }),
-        (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster" }), // beside_a_master written only when set (W5, D922)
+        (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster", "MasteredAtTick" }), // beside_a_master written only when set (W5, D922)
         (typeof(GroundStack), Kept.Saved, new[] { "Position", "Goods", "Amount" }),
         (typeof(Carcass), Kept.Saved, new[] { "Position", "Meat", "RotsAtTick" }),
         (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks" }),

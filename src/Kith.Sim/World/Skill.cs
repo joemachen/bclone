@@ -296,6 +296,12 @@ public sealed class SkillProgress
     /// </remarks>
     public int BesideAMaster { get; set; }
 
+    /// <summary>
+    /// When they mastered it here (`chronicle.md §5.3`, call 5) — set with <see cref="MasteredHere"/>; <b>0</b> for a master who
+    /// arrived holding it and a mastery before the chronicle kept it. ⛔ Saved, not hashed: a statistic for <i>"a master by 34"</i>.
+    /// </summary>
+    public ulong MasteredAtTick { get; set; }
+
     internal JsonObject ToSave()
     {
         var saved = new JsonObject
@@ -313,6 +319,12 @@ public sealed class SkillProgress
             saved["beside_a_master"] = BesideAMaster;
         }
 
+        // Sparse: a save from before the chronicle (D1138) has no key, and reads not kept.
+        if (MasteredAtTick != 0)
+        {
+            saved["mastered_at"] = SaveWriter.Hex(MasteredAtTick);
+        }
+
         return saved;
     }
 
@@ -324,5 +336,6 @@ public sealed class SkillProgress
         Mastered = save.Bool("mastered"),
         MasteredHere = save.Bool("mastered_here"),
         BesideAMaster = save.Has("beside_a_master") ? save.Int("beside_a_master") : 0,
+        MasteredAtTick = save.Has("mastered_at") ? save.ULong("mastered_at") : 0,
     };
 }

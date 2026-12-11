@@ -331,6 +331,30 @@ public sealed class Villager
     public int Generation { get; internal set; } = 1;
 
     /// <summary>
+    /// The two parents, by id, the lower first (`chronicle.md §5.1`, call 1) — set once at the birth from the couple the birth
+    /// gate found; <b>(0, 0)</b> for a founder, a nomad, kin by letter, and anyone whose parents were not recorded (born on a save
+    /// older than the chronicle, where the fill-in on load was not certain, §5.2).
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Saved, not hashed</b> — <see cref="Generation"/>'s footing: a statistic nothing in the sim reads yet.
+    /// <c>ChronicleTests.TheChronicleIsSavedAndNotHashed</c> asserts the gap so nobody "fixes" it unread.
+    /// </remarks>
+    public (int First, int Second) ParentIds { get; internal set; }
+
+    /// <summary>
+    /// When this villager paired (`chronicle.md §5.3`, call 5) — set on both partners in <c>HouseholdSystem.MoveInTogether</c>;
+    /// <b>0</b> for the unpaired, the founders' couples and a pairing before the chronicle kept it. Saved, not hashed.
+    /// </summary>
+    public ulong PairedAtTick { get; internal set; }
+
+    /// <summary>
+    /// The sentence said at their death (`chronicle.md §5.3`, call 5) — the line <c>MortalitySystem.Kill</c> narrates, kept on
+    /// the dead because the village log is not saved; empty for the living and for a death before the chronicle kept it.
+    /// Saved, not hashed.
+    /// </summary>
+    public string Epitaph { get; internal set; } = string.Empty;
+
+    /// <summary>
     /// Years lived — one more on each birthday, not at New Year (D468). Maintained where it changes
     /// (<c>ClockSystem</c>, on the tick a year since <see cref="BirthTick"/> completes), never
     /// recomputed per tick; derived from <see cref="BirthTick"/>, so not hashed (D335). It stops at
@@ -1209,6 +1233,10 @@ public sealed class Villager
             ["founder"] = Founder,
             ["arrived_at"] = SaveWriter.Hex(ArrivedAtTick),
             ["generation"] = Generation,
+            // The chronicle's (D1138) — optional keys, never hashed; a save without `parents` reads them not recorded.
+            ["parents"] = ParentIds.First != 0 ? SaveWriter.Ints(new[] { ParentIds.First, ParentIds.Second }) : null,
+            ["paired_at"] = PairedAtTick != 0 ? SaveWriter.Hex(PairedAtTick) : null,
+            ["epitaph"] = Epitaph.Length > 0 ? Epitaph : null,
             ["age_years"] = AgeYears,
             ["vigour"] = Vigour,
             ["vigour_stage"] = SaveWriter.Enum(Stage),
@@ -1304,6 +1332,9 @@ public sealed class Villager
             Founder = save.Bool("founder"),
             ArrivedAtTick = save.ULong("arrived_at"),
             Generation = save.Int("generation"),
+            ParentIds = ParentsFrom(save),
+            PairedAtTick = save.HasValue("paired_at") ? save.ULong("paired_at") : 0,
+            Epitaph = save.HasValue("epitaph") ? save.String("epitaph") : string.Empty,
             AgeYears = save.Int("age_years"),
             Vigour = save.Int("vigour"),
             Stage = save.Enum<VigourStage>("vigour_stage"),
@@ -1387,6 +1418,23 @@ public sealed class Villager
         }
 
         return villager;
+    }
+
+    /// <summary>The two parents from a save (`chronicle.md §5.1`) — (0, 0) when the key is absent: not recorded.</summary>
+    private static (int, int) ParentsFrom(SaveReader save)
+    {
+        if (!save.HasValue("parents"))
+        {
+            return (0, 0);
+        }
+
+        List<int> read = save.Ints("parents");
+        if (read.Count != 2)
+        {
+            throw new SaveDataException("two parents", $"{save.Path}.parents: {read.Count} ids where a villager has two.");
+        }
+
+        return (read[0], read[1]);
     }
 
     /// <summary>The season's plate by group from a save (W6) — empty for a save from before, or with nothing eaten.</summary>
