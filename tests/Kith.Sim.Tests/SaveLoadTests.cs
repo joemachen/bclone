@@ -329,6 +329,7 @@ public sealed class SaveLoadTests : IDisposable
             "AFreeShiningRockIsOwed", "ShiningRockFinderId", "ShiningRockFoundAtTick", "IronEverMined", // W12
             "_firstRaised", "_firstMasters", "_firstKnown", "_firstBroughtIn", "_firstKept", "_foodSamples", "_sampledIn",
             "_sampledEaten", "RecordsKeptSinceTick", // W13's records (`town-hall.md §12.7`)
+            "_oldSamples", "OldKeptSinceTick", // who was old, counted with the food (D1126, `town-hall.md §12.12`)
             "AFirstPathHasWorn", "ATownHallIsOwed", "SaidTheFoundersAreGone", "KnowledgeStates", "LastKnowerIds",
             "Villagers", "Households", "TravelCost", "Map", "Zones", "Paths", "StockLimits", "JobLimits",
             "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "Carcasses", "CarcassesLeftThisSeason", "_waitingOnTheGround",

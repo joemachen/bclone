@@ -533,7 +533,8 @@ public sealed class ForesterHutTests
         Assert.Equal(0, world.ForesterSeatsWithGroundToPlant());
         Assert.Null(world.NextGroundToWork(hut, hut.Tile));
 
-        GridPos bare = world.Zones.PositionOf(owned[0]);
+        // ⚠️ Not under a building (D1126): owned[0] was a founding building's tile, planted under until then.
+        GridPos bare = owned.Select(world.Zones.PositionOf).First(t => !world.SomethingStandsAt(t));
         Assert.True(world.SetTerrain(bare, Terrain.Grass));
 
         Assert.Equal(hut.Places, world.ForesterSeatsWithGroundToPlant());
@@ -686,6 +687,10 @@ public sealed class ForesterHutTests
         Assert.True(GiveGround(world, hut, 3, wooded: false) > 0, "No bare ground given.");
 
         FarmFixtures.StepToTheStartOf(loop, Season.Fall);
+
+        // ⚠️ Fresh ground at autumn (D1126): its first ground is planted out by now, and until D1126 the seat was held open only
+        // by the grass under its own roof, which nobody reached — and which is no ground to plant now.
+        Assert.True(GiveGround(world, hut, 5, wooded: false) > 0, "No bare ground left to give at autumn.");
         int inAutumn = world.ForesterSeatsWithGroundToPlant();
         FarmFixtures.StepToTheStartOf(loop, Season.Winter);
         int inWinter = world.ForesterSeatsWithGroundToPlant();
@@ -720,8 +725,8 @@ public sealed class ForesterHutTests
     /// the free tile is planted, no tile of the square is, and the hut has no ground left to plant.
     /// </summary>
     /// <remarks>
-    /// ⚠️ Under any other building a forester still plants (owned[0] in <see cref="RockAndSaplingsAreNotGroundToPlant"/> is a
-    /// founding building's tile): refusing that moves two goldens, so it is Joe's to call.
+    /// ⭐ Since D1126 no building is planted under (<see cref="AForesterNeverPlantsUnderABuilding"/>); this guard keeps the square's
+    /// ring, which is open ground to a walker, in that rule.
     /// </remarks>
     [Fact]
     public void AForesterNeverPlantsOnTheFountainsSquare()
@@ -794,6 +799,83 @@ public sealed class ForesterHutTests
         // The square's grass is no ground to plant: with the free tile planted, the hut has none, and wants no planter.
         Assert.False(world.HasGroundToPlant(hut), "The fountain's square was counted as ground to plant.");
         Assert.Null(world.NextGroundToWork(hut, hut.Tile));
+    }
+
+    /// <summary>
+    /// ⛔ No forester plants under any building (D1126, Joe: <i>"yes stop saplings from growing under buildings"</i>,
+    /// `gifts.md §14`). A forester's ground can be painted where a building stands — the hut's own tiles, a home's — and he
+    /// planted there unseen, the saplings growing into trees under the roof. Given only such ground, the hut has nothing to
+    /// plant; given one open tile beside it, that tile is planted and no covered one is.
+    /// </summary>
+    [Fact]
+    public void AForesterNeverPlantsUnderABuilding()
+    {
+        SimLoop loop = Loop(Config);
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world, ClearGroundNear(world));
+
+        var under = new List<GridPos>();
+        GridPos? free = null;
+        for (int dy = -6; dy <= 6; dy++)
+        {
+            for (int dx = -6; dx <= 6; dx++)
+            {
+                var at = new GridPos(hut.Tile.X + dx, hut.Tile.Y + dy);
+                if (!world.Map.Contains(at) || world.Map.TerrainAt(at) != Terrain.Grass || !world.CanPaintWorkGround(hut, at).Allowed)
+                {
+                    continue;
+                }
+
+                if (world.StandsOn(at))
+                {
+                    under.Add(at);
+                }
+                else if (free is null && !world.SomethingStandsAt(at) && Math.Abs(dx) + Math.Abs(dy) >= 2)
+                {
+                    free = at;
+                }
+            }
+        }
+
+        Assert.True(under.Count >= 2, $"Only {under.Count} bare tile(s) under a building by the hut: the test is blind.");
+        Assert.True(free is not null, "No open bare tile by the hut.");
+        foreach (GridPos t in under)
+        {
+            Assert.True(world.PaintWorkGround(hut, t).Allowed);
+        }
+
+        Assert.All(under, t => Assert.False(world.Plant(t), $"A sapling went in under a building at {t}."));
+        Assert.All(under, t => Assert.Equal(Terrain.Grass, world.Map.TerrainAt(t)));
+        Assert.False(world.HasGroundToPlant(hut), "Ground under a building was counted as ground to plant.");
+        Assert.Null(world.NextGroundToWork(hut, hut.Tile));
+
+        Assert.True(world.PaintWorkGround(hut, free!.Value).Allowed);
+        Assert.True(world.HasGroundToPlant(hut));
+        Assert.Equal(free.Value, world.NextGroundToWork(hut, hut.Tile));
+        KeepAForesterAt(world, hut);
+        for (int tick = 0; tick < Config.TicksPerSeason && world.Map.TerrainAt(free.Value) == Terrain.Grass; tick++)
+        {
+            loop.StepOnce();
+        }
+
+        _output.WriteLine($"{under.Count} tiles under a building, free ground at {free}: {world.Map.TerrainAt(free.Value)} by {world.Clock}");
+        Assert.Equal(Terrain.Sapling, world.Map.TerrainAt(free.Value));
+        Assert.All(under, t => Assert.Equal(Terrain.Grass, world.Map.TerrainAt(t)));
+        Assert.False(world.HasGroundToPlant(hut), "With the open tile planted, the ground under a building was left to plant.");
+    }
+
+    /// <summary>A bridge's ends are not planted either (D1126): <c>SomethingStandsAt</c> is the one question, as regrowth asks it.</summary>
+    [Fact]
+    public void AForesterNeverPlantsOnABridgesEnd()
+    {
+        SimWorld world = Loop(Config with { BridgeUnlockPopulation = 0 }).World;
+        Bridge bridge = BridgeTests.RaiseABridge(world, BridgeTests.ACrossing(world));
+
+        // Its ends stand in the wood here, so they are laid bare first: grass under a bridge's end is what a forester would plant.
+        List<GridPos> ends = bridge.Tiles().Where(t => world.BridgeLandsOn(t) && world.Map.TerrainAt(t) != Terrain.Water).ToList();
+        Assert.True(ends.Count > 0, "No land under the bridge's ends: the test is blind.");
+        Assert.All(ends, t => Assert.True(world.SetTerrain(t, Terrain.Grass)));
+        Assert.All(ends, t => Assert.False(world.Plant(t), $"A sapling went in on the bridge's end at {t}."));
     }
 
     /// <summary>

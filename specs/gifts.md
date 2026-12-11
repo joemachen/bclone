@@ -1,6 +1,6 @@
 # Spec: The two gifts — the fountain and the Shining Rock — W12
 
-> **Status: ⭐ MERGED INTO `main` AT HIS WORD (D1118, `46f61743`); ⬆️ PUSHED (D1119).** ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
+> **Status: ⭐ MERGED INTO `main` AT HIS WORD (D1118, `46f61743`); ⬆️ PUSHED (D1119).** ✅ **§14, no sapling under any building (his call, D1126): built on `slice/old-and-saplings` (D1127); ⏸️ his play and the merge at his word.** *(Read "specced, not built" until D1127.)* ✅ BUILT (D1115) ON `slice/w12-gifts` (claimed D1112, cut from `main` at `c482e15c`) — his yes to the say-back
 > (*"Yes, as recommended"*: the master miner, a reach of 20, every home); the four checks green; ⏸️ HIS PLAY OF THREE LABELLED
 > SAVES AND THE MERGE AT HIS WORD.** As built, and where it differs from §5, in §11. ⭐ **D1116, from his play: the fountain on a
 > paved square — a 2×2 basin in a 4×4 footprint whose ring is walked and stood on — the midsummer crowd round it, and a premium
@@ -424,6 +424,41 @@ still allowed); red with the refusal off (1 red).
 fountain stands at (7, 7) now, a row of grass between it and the Bakers' fence.
 
 **Checks:** the suite 2851 / 0 / 5 (D1116: 2850; the one new is the guard) in 24m48s, as D1116's 24m43s — Joe asked whether the machine was busy (his rule, 2026-12-09), not chased; the view builds clean, 0 warnings; the probe green (bar height 110, tile centres ✅, new game ✅, no ⛔, `done.`); the goldens grep: no number differs from `405a6861`.
+
+## 14. ⛔ No forester plants under any building (D1126) — Joe's call
+
+**His words** (2026-12-10, typed in the coordinator's session, answering the ⏸️ call §12 raised): *"yes stop saplings from
+growing under buildings"*. Said back in this session and his yes: *"Yes, build both"*.
+
+**The rule:** a forester plants on no tile where something stands — a building's footprint, a bridge's ends and deck, the
+fountain's ring and basin. `Plant`, `HasGroundToPlant` and the planting chooser (`NextGroundToWork`) ask
+`SomethingStandsAt`, **the question regrowth already asks** (`RegrowthSystem`), so neither door puts a sapling where a building
+stands. D1116's `OnABorderedWell` asked the same of the fountain alone; its only three callers are these, so it goes.
+
+**Unchanged:** a forester's ground may still be painted under a building (the paint is the player's; the tile is simply not
+ground to plant); **felling** is untouched — a tree already standing under a building in an older save is felled as ever, and
+no sapling follows it. A hut whose only bare ground is under buildings has *no ground to plant* (`HasGroundToPlant`), so its
+seat count and its note say so as they do for a hut whose ground is all wooded or rock.
+
+**What moves:** two goldens, as D1116 measured — the shipped fifty-year village (`SkillTests`) and Phase Five
+(`PhaseFiveGoldenTests`): their foresters had planted under a roof. Each is re-measured here and **proven by ablation** (with
+the rule back to the fountain alone, both hashes come back exactly). Nothing else in the village changes.
+
+**Tests (red-checked, D326):** in `ForesterHutTests` — a forester's ground under a home: `Plant` refuses every covered tile,
+`HasGroundToPlant` is false when that is the hut's only grass, and the chooser never sends him there while open grass is
+offered; and a bridge's end the same. The fountain's square guards (§12) stay as they are.
+
+**✅ As built (D1127):** `Plant`, `HasGroundToPlant` and `NextGroundToWork` ask `SomethingStandsAt`; `OnABorderedWell` deleted.
+`AForesterNeverPlantsUnderABuilding` (14 bare tiles under the hut and the founders' buildings by it; one open tile, planted)
+and `AForesterNeverPlantsOnABridgesEnd` (its ends stand in the wood, so they are laid bare first). ⚠️ **Two older guards leaned
+on ground under a roof and were re-posed:** `RockAndSaplingsAreNotGroundToPlant` took `owned[0]`, a founding building's tile, as
+its bare tile (now the first owned tile nothing stands on), and `NoPlantingSeatsAreWantedInWinter`'s autumn seat was held open
+only by the grass under its own hut, which nobody could walk to — its open ground was planted out by autumn (now fresh ground is
+painted at autumn). **Goldens, as D1116 measured — and no third:** the shipped fifty-year village (`SkillTests`,
+12504825853321701948 → 5977848034155358008) and Phase Five (12830024350984046900 → 16918423107415108998; ignoring skills
+12994270772567710419 → 6475853733215985588) — ⭐ **proven by ablation:** with the refusal put back to the fountain's square
+alone, all three come back exactly. **Red-checks:** four mutants, 9 reds (Plant asking nothing 3, the seat count 2, the chooser
+2, Plant asking buildings only — bridges let through — 2).
 
 ## 10. D1113's design, kept for its reasoning
 

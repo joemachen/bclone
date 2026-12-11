@@ -20,8 +20,18 @@ public readonly record struct FirstKnown(int FinderId, ulong Tick);
 /// </summary>
 public readonly record struct FoodSample(ulong Tick, int BroughtIn, int Eaten, int Held);
 
-/// <summary>A point on the people chart: the living on a day, and how many of them were children.</summary>
-public readonly record struct PeopleSample(ulong Tick, int Alive, int Children);
+/// <summary>
+/// A point on the people chart: the living on a day, how many of them were children, and how many were old — <b>−1</b> where
+/// nobody counted the old (before <see cref="SimWorld.OldKeptSinceTick"/>; D1126, `town-hall.md §12.12`).
+/// </summary>
+public readonly record struct PeopleSample(ulong Tick, int Alive, int Children, int Old);
+
+/// <summary>
+/// How many of the living were old on a day (D1126, `town-hall.md §12.12`) — taken with the food sample. Old is the game's own
+/// answer, the frail: <see cref="LifeStage.Elder"/>, set by <c>AgeingSystem</c> from vigour, not age — so a past year's old
+/// cannot be worked out afterwards, only counted as it happens.
+/// </summary>
+public readonly record struct OldSample(ulong Tick, int Old);
 
 /// <summary>One year of the people chart's marks: who was born, died, came and left in it.</summary>
 public readonly record struct PeopleYear(int Year, int Born, int Died, int Came, int Left);
@@ -53,6 +63,7 @@ public sealed partial class SimWorld
     private readonly Dictionary<Goods, ulong> _firstBroughtIn = new();
     private readonly Dictionary<int, ulong> _firstKept = new();
     private readonly List<FoodSample> _foodSamples = new();
+    private readonly List<OldSample> _oldSamples = new();
 
     /// <summary>The lifetime counters at the last food sample, so the next one is what came since (§12.6).</summary>
     private int _sampledIn;
@@ -64,6 +75,15 @@ public sealed partial class SimWorld
 
     /// <summary>The charts' food samples, oldest first, one every <see cref="Config.SimConfig.RecordsSampleDays"/>.</summary>
     public IReadOnlyList<FoodSample> FoodSamples => _foodSamples;
+
+    /// <summary>
+    /// When the old began to be counted (D1126): the founding, or the tick a save from before it was first loaded — which on a
+    /// save with W13's records is later than <see cref="RecordsKeptSinceTick"/>, so the two charts each say their own.
+    /// </summary>
+    public ulong OldKeptSinceTick { get; private set; }
+
+    /// <summary>The count of the living old, oldest first, taken with each food sample (D1126, `town-hall.md §12.12`).</summary>
+    public IReadOnlyList<OldSample> OldSamples => _oldSamples;
 
     /// <summary>When the first building of this kind stood here; null if none ever has.</summary>
     public ulong? FirstRaisedAtTick(BuildingKind kind) => _firstRaised.TryGetValue(kind, out ulong t) ? t : null;
@@ -104,7 +124,23 @@ public sealed partial class SimWorld
         if (Tick % every == 0UL)
         {
             TakeTheFoodSample();
+            _oldSamples.Add(new OldSample(Tick, TheLivingOld()));
         }
+    }
+
+    /// <summary>The living old today — the frail, <see cref="LifeStage.Elder"/> (D1126).</summary>
+    private int TheLivingOld()
+    {
+        int old = 0;
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            if (Villagers[i] is { Alive: true, LifeStage: LifeStage.Elder })
+            {
+                old++;
+            }
+        }
+
+        return old;
     }
 
     private void TakeTheFoodSample()
@@ -211,6 +247,7 @@ public sealed partial class SimWorld
     private void BeginTheRecordsOnAnOlderSave()
     {
         RecordsKeptSinceTick = Tick;
+        OldKeptSinceTick = Tick;
         NoteWhatStands();
 
         // ⭐ AND WHAT WHAT STANDS PROVES STOOD (seen in his Ashbourne, D1123): every village's first house is a Home — the
@@ -275,6 +312,13 @@ public sealed partial class SimWorld
             samples.Add(f.Held);
         }
 
+        var old = new List<int>(_oldSamples.Count * 2);
+        foreach (OldSample o in _oldSamples)
+        {
+            old.Add(At(o.Tick));
+            old.Add(o.Old);
+        }
+
         return new JsonObject
         {
             ["since"] = SaveWriter.Hex(RecordsKeptSinceTick),
@@ -287,6 +331,9 @@ public sealed partial class SimWorld
             ["food"] = SaveWriter.PackedInts(samples),
             ["sampled_in"] = _sampledIn,
             ["sampled_eaten"] = _sampledEaten,
+            ["old_since"] = SaveWriter.Hex(OldKeptSinceTick),
+            ["old_count"] = _oldSamples.Count,
+            ["old"] = SaveWriter.PackedInts(old),
         };
     }
 
@@ -335,6 +382,21 @@ public sealed partial class SimWorld
 
         _sampledIn = records.Int("sampled_in");
         _sampledEaten = records.Int("sampled_eaten");
+
+        // ⭐ W13's records kept no count of the old (D1126): on such a save it begins at the load, and the chart says so.
+        if (!records.HasValue("old_since"))
+        {
+            OldKeptSinceTick = Tick;
+            return;
+        }
+
+        OldKeptSinceTick = records.ULong("old_since");
+        var old = new int[records.Int("old_count") * 2];
+        records.IntsInto("old", old);
+        for (int i = 0; i < old.Length; i += 2)
+        {
+            _oldSamples.Add(new OldSample(At(old[i]), old[i + 1]));
+        }
     }
 
     private static IEnumerable<int[]> Rows(SaveReader save, string key, int width)
@@ -371,6 +433,10 @@ public sealed partial class SimWorld
     /// back to the founding on any save and is kept nowhere. ⚠️ Asked when the chart is opened or the village changes,
     /// never a frame at a time (CLAUDE.md).
     /// </summary>
+    /// <remarks>
+    /// ⭐ The old are the one count that is <b>kept</b>, not worked out (D1126): each point takes the old sample on its tick, today
+    /// the living old, and −1 where none was taken — before <see cref="OldKeptSinceTick"/>, or on a tick off the samples' step.
+    /// </remarks>
     public List<PeopleSample> PeopleHistory(int stepDays)
     {
         ulong step = (ulong)(Math.Max(1, Config.TicksPerDay) * Math.Max(1, stepDays));
@@ -395,12 +461,38 @@ public sealed partial class SimWorld
                 }
             }
 
-            samples.Add(new PeopleSample(t, alive, children));
+            samples.Add(new PeopleSample(t, alive, children, t == Tick ? TheLivingOld() : OldOn(t)));
             if (t == Tick)
             {
                 return samples;
             }
         }
+    }
+
+    /// <summary>The old sample taken on this tick, or −1 if none was (D1126). The samples are in tick order, so it is a halving search.</summary>
+    private int OldOn(ulong tick)
+    {
+        int lo = 0, hi = _oldSamples.Count - 1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) >>> 1;
+            ulong at = _oldSamples[mid].Tick;
+            if (at == tick)
+            {
+                return _oldSamples[mid].Old;
+            }
+
+            if (at < tick)
+            {
+                lo = mid + 1;
+            }
+            else
+            {
+                hi = mid - 1;
+            }
+        }
+
+        return -1;
     }
 
     /// <summary>Each year from the founding to this one: who was born here, died, came up the valley and left.</summary>
