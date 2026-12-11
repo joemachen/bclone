@@ -588,6 +588,7 @@ public sealed partial class SimWorld
             CauseOfDeath.OldAge => ", of old age",
             CauseOfDeath.Starvation => ", in a hungry year",
             CauseOfDeath.Cold => ", in the cold",
+            CauseOfDeath.Fever => ", of a fever", // the chronicle's (`chronicle.md §3.3`): it had no words, and read "Died in …."
             _ => string.Empty,
         };
         string beside = FindWorkplace(dead.GraveAt) is Workplace cemetery && BesideWhom(cemetery, dead, dead.GravePlace) is Villager kin

@@ -221,6 +221,7 @@ public sealed partial class SimWorld
         if (ABlightedAutumn)
         {
             BlackenTheStruckCrop();
+            NoteAHardYear(HardYearKind.Blight); // the chronicle's (`chronicle.md §5.3`)
         }
         else if (NextBlightYear == Clock.Year + 1 && BlightToldFor != NextBlightYear && !PutOffForADryYear()
             && TheGraduateWhoReadsTheYear() is Villager reader)

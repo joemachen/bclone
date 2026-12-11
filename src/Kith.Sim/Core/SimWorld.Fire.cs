@@ -394,6 +394,7 @@ public sealed partial class SimWorld
 
         var lost = new List<string>();
         BurnDown(start, all, lost);
+        NoteAHardYear(HardYearKind.Fire); // the chronicle's (`chronicle.md §5.3`) — a fire put out at a well is not one
         for (int i = 0; i < caught.Count; i++)
         {
             BurnDown(caught[i], all, lost);

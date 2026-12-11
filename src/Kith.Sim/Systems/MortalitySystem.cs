@@ -124,6 +124,7 @@ public sealed class MortalitySystem : ISimSystem
         };
 
         world.Narrate(epitaph, LogCategory.Death);
+        villager.Epitaph = epitaph; // kept on the dead: the log is not saved (`chronicle.md §5.3`)
 
         // W4 (`cemetery.md §5.1, §8`): the count, the first death's moment, and the wait for a grave — kept here, where a death
         // happens, and nowhere else. After the epitaph, so the log reads the death before the cemetery it asks for.

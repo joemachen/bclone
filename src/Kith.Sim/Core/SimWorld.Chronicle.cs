@@ -1,0 +1,502 @@
+using System.Text.Json.Nodes;
+using Kith.Sim.Persistence;
+using Kith.Sim.World;
+
+namespace Kith.Sim.Core;
+
+/// <summary>What made a year hard (`chronicle.md §5.3`): kept as it happens, for the valley's history.</summary>
+public enum HardYearKind
+{
+    /// <summary>A dry year — drought's withered fields (W8).</summary>
+    Dry,
+
+    /// <summary>A blight on the crop (W8 piece 2).</summary>
+    Blight,
+
+    /// <summary>A fire that burnt something down (W8 piece 2, build B) — one put out at a well is not a hard year.</summary>
+    Fire,
+}
+
+/// <summary>One hard year: which year, and what made it so.</summary>
+public readonly record struct HardYear(int Year, HardYearKind Kind);
+
+/// <summary>One line of the valley's history (`chronicle.md §3.4`): a year, and what happened in it.</summary>
+public sealed record HistoryLine(int Year, string Text);
+
+public sealed partial class SimWorld
+{
+    // ---------------------------------------------------------------
+    //  The chronicle (`specs/chronicle.md`, D1130–D1137)
+    // ---------------------------------------------------------------
+    //
+    // ⭐⭐ STATISTICS, NOT STATE — W13's records' footing (`SimWorld.Records.cs`). Each child's parents, when a couple paired,
+    // when a trade was mastered, the death's sentence and the hard years are kept so the game can tell a life and the valley
+    // back; nothing in the sim reads them yet. **So they are saved and NOT hashed, and no golden moves** (§5.4). ⛔ The day the
+    // sim reads one — the kin bar (call 2) will read the parents — what it decides is hashed (`PartnerId` is), and a guard
+    // asserts the gap (`ChronicleTests`).
+    //
+    // ⭐ THE CHILDREN-OF INDEX IS DERIVED: rebuilt on load from the parents, kept where a birth happens (CLAUDE.md, D335) —
+    // never hashed, never saved.
+
+    private readonly List<HardYear> _hardYears = new();
+    private readonly Dictionary<int, List<int>> _childrenOf = new();
+
+    /// <summary>The valley's hard years, in the order they came (§5.3).</summary>
+    public IReadOnlyList<HardYear> HardYears => _hardYears;
+
+    /// <summary>
+    /// When the chronicle began keeping: 0 in a game begun on this build; the load's tick on a save older than it (§5.2) —
+    /// before it, a couple's pairing year, a mastery's age and the hard years were not written down.
+    /// </summary>
+    public ulong ChronicleKeptSinceTick { get; private set; }
+
+    /// <summary>Each child of a villager, by id, eldest first — from the parents kept (§5.1). Empty when none are known.</summary>
+    public IReadOnlyList<int> ChildrenOf(int villagerId) =>
+        _childrenOf.TryGetValue(villagerId, out List<int>? children) ? children : Array.Empty<int>();
+
+    /// <summary>A child is born: kept in the children-of index, where the birth happens (§5.1).</summary>
+    internal void NoteTheChild(Villager child)
+    {
+        AddToTheChildren(child.ParentIds.First, child.Id);
+        AddToTheChildren(child.ParentIds.Second, child.Id);
+    }
+
+    private void AddToTheChildren(int parentId, int childId)
+    {
+        if (parentId == 0)
+        {
+            return;
+        }
+
+        if (!_childrenOf.TryGetValue(parentId, out List<int>? children))
+        {
+            children = new List<int>();
+            _childrenOf[parentId] = children;
+        }
+
+        children.Add(childId);
+    }
+
+    /// <summary>A hard year, noted where it is decided (§5.3) — once a year a kind.</summary>
+    internal void NoteAHardYear(HardYearKind kind)
+    {
+        var year = new HardYear(Clock.Year, kind);
+        if (!_hardYears.Contains(year))
+        {
+            _hardYears.Add(year);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    //  Save and load
+    // ---------------------------------------------------------------
+
+    private JsonObject ChronicleToSave()
+    {
+        var hard = new List<int>(_hardYears.Count * 2);
+        foreach (HardYear h in _hardYears)
+        {
+            hard.Add(h.Year);
+            hard.Add((int)h.Kind);
+        }
+
+        return new JsonObject
+        {
+            ["since"] = SaveWriter.Hex(ChronicleKeptSinceTick),
+            ["hard_count"] = _hardYears.Count,
+            ["hard"] = SaveWriter.PackedInts(hard),
+        };
+    }
+
+    /// <summary>
+    /// The chronicle back from a save; from a save older than it, the parents filled in where they are certain (§5.2) and the
+    /// keeping begun at the load. Then the children-of index, from the parents either way.
+    /// </summary>
+    private void ReadTheChronicle(SaveReader? chronicle)
+    {
+        if (chronicle is null)
+        {
+            ChronicleKeptSinceTick = Tick;
+            FillInTheParents();
+        }
+        else
+        {
+            ChronicleKeptSinceTick = chronicle.ULong("since");
+            var hard = new int[chronicle.Int("hard_count") * 2];
+            chronicle.IntsInto("hard", hard);
+            for (int i = 0; i < hard.Length; i += 2)
+            {
+                _hardYears.Add(new HardYear(hard[i], (HardYearKind)hard[i + 1]));
+            }
+        }
+
+        RebuildTheChildren();
+    }
+
+    private void RebuildTheChildren()
+    {
+        _childrenOf.Clear();
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            NoteTheChild(Villagers[i]);
+        }
+    }
+
+    /// <summary>
+    /// ⭐ THE FILL-IN, ON A SAVE OLDER THAN THE CHRONICLE (§2.5, §5.2) — certain, or nothing. Nobody leaves home but by pairing
+    /// (D1131), so a villager born here and never paired still stands on the list of the household they were born to; their
+    /// parents are <b>the one couple</b> on that list who were of their surname, of an age to have them (the fertile years)
+    /// and not gone when they were born. Where none or more than one fits, nothing is guessed. Measured on his two long saves
+    /// against the truth: 315 right, none wrong.
+    /// </summary>
+    private void FillInTheParents()
+    {
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (ParentsCertainOf(v) is (int a, int b))
+            {
+                v.ParentIds = (a, b);
+            }
+        }
+    }
+
+    /// <summary>The fill-in for one villager (§5.2): the one couple that fits, or null.</summary>
+    internal (int, int)? ParentsCertainOf(Villager v)
+    {
+        if (v.ParentIds.First != 0 || v.Founder || v.ArrivedAtTick != 0 || v.CameByLetterOf != 0 || v.BirthTick <= 0
+            || v.PartnerId != 0 || FindHousehold(v.HouseholdId) is not Household home)
+        {
+            return null;
+        }
+
+        (int, int)? found = null;
+        foreach (int xId in home.MemberIds)
+        {
+            if (xId == v.Id || FindVillager(xId) is not Villager x || x.PartnerId == 0 || x.PartnerId < x.Id
+                || FindVillager(x.PartnerId) is not Villager y || !home.MemberIds.Contains(y.Id)
+                || !CouldHaveHad(x, v) || !CouldHaveHad(y, v))
+            {
+                continue;
+            }
+
+            if (found is not null)
+            {
+                return null;
+            }
+
+            found = (x.Id, y.Id);
+        }
+
+        return found;
+    }
+
+    private bool CouldHaveHad(Villager parent, Villager child)
+    {
+        long age = (child.BirthTick - parent.BirthTick) / Config.TicksPerYear;
+        ulong gone = parent.GoneAtTick ?? ulong.MaxValue;
+        return parent.Surname == child.Surname && age >= Config.FertilityMinAge && age <= Config.FertilityMaxAge
+            && gone >= (ulong)child.BirthTick;
+    }
+
+    // ---------------------------------------------------------------
+    //  The readers (`chronicle.md §3.1`, §3.4) — worked out each time from what is kept, never kept as text
+    // ---------------------------------------------------------------
+
+    /// <summary>The head of a person's page — <i>"Anna Cooper · 58 · second generation in the valley"</i>.</summary>
+    public string LifeHeading(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        return $"{v.FullName} · {v.AgeYears} · {GenerationWords(v.Generation)} generation in the valley";
+    }
+
+    /// <summary>
+    /// ⭐ A life in a few lines (§3.1): born (when, to whom — or how they came), paired (with whom, when; children, living),
+    /// their trades (longest first; a master, by what age), and how it ended — each clause from a kept fact, and never what
+    /// the sim does not know.
+    /// </summary>
+    public List<string> LifeOf(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        var lines = new List<string> { HowTheyCame(v) };
+        if (Paired(v) is string paired)
+        {
+            lines.Add(paired);
+        }
+
+        if (Trades(v) is string trades)
+        {
+            lines.Add(trades);
+        }
+
+        lines.Add(HowItEnds(v));
+        return lines;
+    }
+
+    private string HowTheyCame(Villager v)
+    {
+        int ageAt(ulong tick) => (int)(((long)tick - v.BirthTick) / Config.TicksPerYear);
+        if (v.Founder && v.ArrivedAtTick == 0)
+        {
+            return $"Came with the cart in Year 1, at {ageAt(0)}.";
+        }
+
+        if (v.CameByLetterOf != 0)
+        {
+            string whose = FindHousehold(v.CameByLetterOf) is Household h ? $"the {h.Name} household" : "home";
+            return $"Came up the valley in {SeasonAndYearOf(v.ArrivedAtTick)}, at {ageAt(v.ArrivedAtTick)}, at a letter from {whose}.";
+        }
+
+        if (v.Founder)
+        {
+            return $"Came to the empty valley in {SeasonAndYearOf(v.ArrivedAtTick)}, at {ageAt(v.ArrivedAtTick)}.";
+        }
+
+        if (v.ArrivedAtTick != 0 && (long)v.ArrivedAtTick > v.BirthTick)
+        {
+            return $"Walked in with a band in {SeasonAndYearOf(v.ArrivedAtTick)}, at {ageAt(v.ArrivedAtTick)}.";
+        }
+
+        string born = $"Born in {SeasonAndYearOf((ulong)Math.Max(0L, v.BirthTick))}";
+        if (FindVillager(v.ParentIds.First) is not Villager a || FindVillager(v.ParentIds.Second) is not Villager b)
+        {
+            return $"{born} — before the valley kept its families.";
+        }
+
+        string to = a.Surname == b.Surname ? $"{a.Name} and {b.Name} {a.Surname}" : $"{a.FullName} and {b.FullName}";
+        return $"{born}, to {to}.";
+    }
+
+    private string? Paired(Villager v)
+    {
+        if (FindVillager(v.PartnerId) is not Villager partner)
+        {
+            return null;
+        }
+
+        string when = v.PairedAtTick != 0 ? $" in Year {SimClock.FromTick(v.PairedAtTick, Config).Year}" : string.Empty;
+        IReadOnlyList<int> children = ChildrenOf(v.Id);
+        if (children.Count == 0)
+        {
+            return $"Paired with {partner.FullName}{when}.";
+        }
+
+        int living = children.Count(id => FindVillager(id)?.Alive == true);
+        string count = children.Count == 1 ? "one child" : $"{NumberWord(children.Count)} children";
+        string alive = living == children.Count ? (children.Count == 1 ? "living" : "all living") : $"{NumberWord(living)} living";
+        return $"Paired with {partner.FullName}{when}; {count}, {alive}.";
+    }
+
+    private string? Trades(Villager v)
+    {
+        var held = v.Skills.Where(s => s.Ticks >= Config.TicksPerYear || s.Mastered).OrderByDescending(s => s.Ticks).ThenBy(s => s.SkillId).Take(3).ToList();
+        var parts = new List<string>();
+        foreach (SkillProgress s in held)
+        {
+            if (Config.SkillWithId(s.SkillId) is not SkillRow skill)
+            {
+                continue;
+            }
+
+            int years = s.Ticks / Config.TicksPerYear;
+            string span = years switch
+            {
+                0 => "Under a year",
+                1 => "A year",
+                _ => $"{Capitalised(NumberWord(years))} years",
+            };
+            string master = !s.Mastered
+                ? string.Empty
+                : s.MasteredAtTick != 0
+                    ? $", a master by {(int)(((long)s.MasteredAtTick - v.BirthTick) / Config.TicksPerYear)}"
+                    : ", a master";
+            parts.Add($"{(parts.Count == 0 ? span : span.ToLowerInvariant())} {skill.YearsPhrase}{master}");
+        }
+
+        for (int id = 0; id < TechniquesCatalog.Count; id++)
+        {
+            if (FirstKnownOf(id) is FirstKnown k && k.FinderId == v.Id && k.Tick != BeforeTheRecords)
+            {
+                parts.Add($"{(parts.Count == 0 ? "Worked" : "worked")} out {TechniquesCatalog[id].Name} in Year {SimClock.FromTick(k.Tick, Config).Year}");
+            }
+        }
+
+        return parts.Count == 0 ? null : string.Join("; ", parts) + ".";
+    }
+
+    private string HowItEnds(Villager v)
+    {
+        string winters = v.WintersSurvived == 1 ? "Survived one winter." : $"Survived {NumberWord(v.WintersSurvived)} winters.";
+        if (v.DiedAtTick is ulong died)
+        {
+            string how = v.CauseOfDeath switch
+            {
+                CauseOfDeath.OldAge => "of old age",
+                CauseOfDeath.Starvation => "in a hungry year",
+                CauseOfDeath.Cold => "in the cold",
+                CauseOfDeath.Fever => "of a fever",
+                _ => string.Empty,
+            };
+            string death = v.Epitaph.Length > 0 ? v.Epitaph : $"Died {how} in {SeasonAndYearOf(died)}, at {v.AgeYears}.";
+            string lies = FindWorkplace(v.GraveAt) is Workplace cemetery
+                ? (BesideWhom(cemetery, v, v.GravePlace) is Villager kin ? $" Lies beside {kin.Name} in the cemetery." : " Lies in the cemetery.")
+                : v.BuriedAtTick is null && died < BurialsFromTick ? " Lies where they fell, before there was a cemetery." : string.Empty;
+            return $"{(v.WintersSurvived > 0 ? winters + " " : string.Empty)}{death}{lies}";
+        }
+
+        if (v.LeftAtTick is ulong left)
+        {
+            return $"{winters} Left the valley in {SeasonAndYearOf(left)}.";
+        }
+
+        return winters;
+    }
+
+    /// <summary>
+    /// ⭐ The valley's history (§3.4): a year at a time, only the years something happened, each line a sentence from what is
+    /// kept — the villagers, W13's records and the hard years. Worked out each time it is asked, so it reads the same on every
+    /// load.
+    /// </summary>
+    public List<HistoryLine> TheValleysHistory()
+    {
+        var lines = new List<(int Year, int Order, string Text)>();
+        void Add(ulong tick, int order, string text) => lines.Add((SimClock.FromTick(tick, Config).Year, order, text));
+
+        // Who came: the cart, the bands (by the tick they came in), kin by letter, re-founders.
+        string[] founders = Villagers.Where(v => v.Founder && v.ArrivedAtTick == 0).Select(v => v.Name).ToArray();
+        if (founders.Length > 0)
+        {
+            lines.Add((1, 0, $"{ListOf(founders)} came with the cart."));
+        }
+
+        foreach (IGrouping<ulong, Villager> band in Villagers.Where(v => v.ArrivedAtTick != 0 && !v.Founder && v.CameByLetterOf == 0 && (long)v.ArrivedAtTick > v.BirthTick)
+                     .GroupBy(v => v.ArrivedAtTick).OrderBy(g => g.Key))
+        {
+            string[] names = band.Select(v => v.Surname).Distinct().Select(s => $"the {s}s").ToArray();
+            Add(band.Key, 1, $"{Capitalised(ListOf(names))} walked in, a band of {NumberWord(band.Count())}.");
+        }
+
+        foreach (Villager kin in Villagers.Where(v => v.CameByLetterOf != 0).OrderBy(v => v.ArrivedAtTick).ThenBy(v => v.Id))
+        {
+            Add(kin.ArrivedAtTick, 2, $"{kin.FullName} came up the valley at a letter.");
+        }
+
+        foreach (IGrouping<ulong, Villager> refounders in Villagers.Where(v => v.Founder && v.ArrivedAtTick != 0).GroupBy(v => v.ArrivedAtTick).OrderBy(g => g.Key))
+        {
+            Add(refounders.Key, 0, $"{ListOf(refounders.Select(v => v.Name).ToArray())} came to the empty valley.");
+        }
+
+        // The first of each generation born here.
+        foreach (IGrouping<int, Villager> generation in Villagers.Where(v => v.Generation >= 2 && v.BirthTick >= 0).GroupBy(v => v.Generation).OrderBy(g => g.Key))
+        {
+            Villager first = generation.OrderBy(v => v.BirthTick).ThenBy(v => v.Id).First();
+            Add((ulong)first.BirthTick, 3, $"{first.FullName} was born, the first of the {GenerationWords(generation.Key)} generation.");
+        }
+
+        // The hard years — the weather and the fire, and the deaths a year brought (two or more of one cause).
+        foreach (HardYear h in _hardYears)
+        {
+            lines.Add((h.Year, 4, h.Kind switch
+            {
+                HardYearKind.Dry => "A dry year.",
+                HardYearKind.Blight => "A blight on the crop.",
+                _ => "A fire in the village.",
+            }));
+        }
+
+        foreach (IGrouping<(int Year, CauseOfDeath Cause), Villager> deaths in Villagers
+                     .Where(v => v.DiedAtTick is not null && v.CauseOfDeath is CauseOfDeath.Cold or CauseOfDeath.Starvation or CauseOfDeath.Fever)
+                     .GroupBy(v => (SimClock.FromTick(v.DiedAtTick!.Value, Config).Year, v.CauseOfDeath)).OrderBy(g => g.Key.Year).ThenBy(g => g.Key.CauseOfDeath))
+        {
+            int n = deaths.Count();
+            if (n < 2)
+            {
+                continue;
+            }
+
+            string first = deaths.OrderBy(v => v.DiedAtTick).ThenBy(v => v.Id).First().FullName;
+            lines.Add((deaths.Key.Year, 5, deaths.Key.Cause switch
+            {
+                CauseOfDeath.Cold => $"A hard winter: {NumberWord(n)} froze, among them {first}.",
+                CauseOfDeath.Starvation => $"A hungry year: {NumberWord(n)} starved, among them {first}.",
+                _ => $"A fever: {NumberWord(n)} died of it, among them {first}.",
+            }));
+        }
+
+        // W13's records: the first masters, the techniques worked out, the buildings first raised — not what came with the
+        // founding (tick 0: the founders' masters and the cart's buildings, which the Founders tab already tells).
+        foreach (SkillRow skill in Config.Skills)
+        {
+            if (FirstMasterOf(skill.Id) is FirstMaster m && m.Tick != BeforeTheRecords && m.Tick != 0 && FindVillager(m.VillagerId) is Villager master)
+            {
+                Add(m.Tick, 6, $"{master.FullName} became the first master {TradeOf(skill.Id)}.");
+            }
+        }
+
+        for (int id = 0; id < TechniquesCatalog.Count; id++)
+        {
+            if (FirstKnownOf(id) is FirstKnown k && k.Tick != BeforeTheRecords)
+            {
+                string who = FindVillager(k.FinderId) is Villager finder ? finder.FullName : "The village";
+                Add(k.Tick, 7, $"{who} worked out {TechniquesCatalog[id].Name}.");
+            }
+        }
+
+        foreach (BuildingKind kind in Enum.GetValues<BuildingKind>())
+        {
+            if (BuildingsCatalog.Has((int)kind) && kind is not (BuildingKind.Pile or BuildingKind.PastureFence or BuildingKind.GravelRoad or BuildingKind.CobbledRoad)
+                && FirstRaisedAtTick(kind) is ulong at && at != BeforeTheRecords && at != 0)
+            {
+                Add(at, 8, $"The village raised its first {BuildingsCatalog.NameOf(kind)}.");
+            }
+        }
+
+        // The last of the founders, and the empty valley.
+        Villager[] cart = Villagers.Where(v => v.Founder && v.ArrivedAtTick == 0).ToArray();
+        if (cart.Length > 0 && cart.All(v => v.DiedAtTick is not null))
+        {
+            Villager last = cart.OrderBy(v => v.DiedAtTick).ThenBy(v => v.Id).Last();
+            Add(last.DiedAtTick!.Value, 9, $"The last of the founders, {last.FullName}, died at {last.AgeYears}.");
+        }
+
+        if (EmptiedAtTick is ulong emptied)
+        {
+            Add(emptied, 10, "The valley stood empty.");
+        }
+
+        return lines.OrderBy(l => l.Year).ThenBy(l => l.Order).Select(l => new HistoryLine(l.Year, l.Text)).ToList();
+    }
+
+    private string SeasonAndYearOf(ulong tick) => SimClock.FromTick(tick, Config).SeasonAndYear();
+
+    private static string GenerationWords(int generation)
+    {
+        string[] words = { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth" };
+        return generation >= 1 && generation <= words.Length ? words[generation - 1] : $"{generation}th";
+    }
+
+    private static string NumberWord(int n) => n switch
+    {
+        0 => "none",
+        1 => "one",
+        2 => "two",
+        3 => "three",
+        4 => "four",
+        5 => "five",
+        6 => "six",
+        7 => "seven",
+        8 => "eight",
+        9 => "nine",
+        10 => "ten",
+        11 => "eleven",
+        12 => "twelve",
+        _ => n.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    private static string ListOf(IReadOnlyList<string> names) => names.Count switch
+    {
+        0 => string.Empty,
+        1 => names[0],
+        _ => $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}",
+    };
+}
