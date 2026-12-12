@@ -1,8 +1,9 @@
 # Spec: A building's history — what it made, who worked it, what was first worked out there
 
-> **Status: 📝 SPECCED (D1168) ON `slice/willowdale-notes` — NOTHING BUILT.** Joe's Willowdale note 14, his word *"yes to The
-> feature idea"*, read as all three parts as recommended (the coordinator's notes, 2026-12-12). Its three pieces (§5) are slices of
-> their own after `slice/willowdale-notes`; none is claimed. Spec first (`METHODOLOGY.md §2`).
+> **Status: 📝 SPECCED (D1168); 🔨 PIECE 1 (what it made, who worked it) BEING BUILT ON `slice/building-history-1` (D1172) —
+> nothing of it built yet; pieces 2 and 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
+> all three parts as recommended (the coordinator's notes, 2026-12-12); piece 1 chosen on 2026-12-12 (*"building history and
+> tobin's oxen"*). Spec first (`METHODOLOGY.md §2`).
 >
 > Neighbours: `chronicle.md §3.7` (the person's page, D1146 — every link here opens it) and `§3.8` (the Chronicle window, D1150),
 > `town-hall.md §12` (the Records window and its `records.known`), `knowledge.md` (techniques, `KnowledgeStates`, `LastKnowerIds`),
