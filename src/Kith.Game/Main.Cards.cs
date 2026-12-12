@@ -3905,6 +3905,8 @@ public partial class Main
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) = (true, true, true, true, true, true, true, true);
         bool school = _schoolKnown;
         _schoolKnown = true;
+        bool barn = _barnKnown;
+        _barnKnown = true;
         bool barley = _barleyKnown;
         _barleyKnown = true;
         (bool brewery, bool tavern, bool cemetery, bool herbalist, bool infirmary) =
@@ -3922,6 +3924,7 @@ public partial class Main
 
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) = (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         _schoolKnown = school;
+        _barnKnown = barn;
         _barleyKnown = barley;
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         RefreshTheStrip();

@@ -1678,6 +1678,8 @@ public partial class Main : Control
             (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown);
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
         bool herbalist = _herbalistsHutKnown;
+        bool barn = _barnKnown;
+        _barnKnown = true;
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
@@ -1692,6 +1694,7 @@ public partial class Main : Control
             (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
         _herbalistsHutKnown = herbalist;
+        _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
         float foundingRows = _professionsTable.GetCombinedMinimumSize().Y;
@@ -2418,6 +2421,14 @@ public partial class Main : Control
     /// </summary>
     private bool _hallTradeKnown;
 
+    /// <summary>
+    /// True once the barn may be built (D1160): the town hall stands, or the wandering carter has sold the village beasts
+    /// (`CarterTaughtTheBarn`, D1106) — the sim's own <c>IsUnlocked(Barn)</c>, latched apart from the post's. ⛔ Read off the post's latch
+    /// until D1160, so a village that bought beasts from the carter before it had a hall was told it could build a barn and never shown
+    /// the button: Joe's Willowdale bought 2 cattle and 2 sheep, held owed for twenty years with nowhere to land (his note 9).
+    /// </summary>
+    private bool _barnKnown;
+
     /// <summary>Every button on the strip, with what decides whether it is showing.</summary>
     /// <remarks>
     /// ⭐ <b>Built once and shown or hidden, never rebuilt.</b> Tearing the strip down on every
@@ -3117,6 +3128,13 @@ public partial class Main : Control
         if (_hallTradeKnown != tradeKnown)
         {
             _hallTradeKnown = tradeKnown;
+            RefreshTheStrip();
+        }
+
+        bool barnKnown = world.IsUnlocked(BuildingKind.Barn);
+        if (_barnKnown != barnKnown)
+        {
+            _barnKnown = barnKnown;
             RefreshTheStrip();
         }
 
@@ -9250,8 +9268,9 @@ public partial class Main : Control
 
         // ⛔ THE BARN AND THE POST WAIT FOR THE TOWN HALL (D590) — without this arm the `_ => true` below lit a tab at
         // the founding for buildings nobody may place (the probe's `filters:` line caught it). Their buttons come in
-        // commit 6 of `trade.md §11`.
-        BuildingKind.Barn or BuildingKind.TradingPost => _hallTradeKnown,
+        // commit 6 of `trade.md §11`. ⛔ The barn on its own latch since D1160: the carter's beasts unlock it without a hall (D1106).
+        BuildingKind.TradingPost => _hallTradeKnown,
+        BuildingKind.Barn => _barnKnown,
         _ => true,
     };
 

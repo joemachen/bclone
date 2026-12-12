@@ -187,7 +187,8 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   (*"exotic beasts and seeds"* — `phase7-content.md` 7C–7F hang their first seed and beast on him).
 - **What W11 ships — each from a system already built:**
   1. **A pair of cattle** or **a pair of sheep**, with **the know-how to keep them**: the barn learned before the town hall, and the
-     pair given to the first barn with room. Not offered once the village keeps that kind.
+     pair given to the first barn with room. ⛔ The build bar offers the barn on the sim's `IsUnlocked(Barn)` itself since D1160 — it read
+     the trading post's latch until then, so the barn the carter taught was never on the bar (Joe's Willowdale, note 9). Not offered once the village keeps that kind.
   2. **Barley seed**: barley learned at once (`BarleyLearned`'s latch). Not offered once known.
   3. **A technique** the village does not know — or has lost — **taught to the most skilled living worker of its trade**, who then
      knows it as a master who worked it out would (`KnowledgeState.Known`: lost again when the last knower dies). Not offered for a
