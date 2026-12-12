@@ -207,6 +207,7 @@ public sealed partial class BehaviorSystem
         }
 
         villager.Carried.Receive(Goods.Herbs, herbs);
+        world.MadeAt(hut, Goods.Herbs, herbs);
         if (world.Logs(LogLevel.Debug))
         {
             world.Log(LogLevel.Debug, "behavior", $"{villager.Name} gathered {herbs} herbs for {hut.Name} — {world.Clock}.");

@@ -144,6 +144,22 @@ public partial class Main
 
         /// <summary>Whether this refresh's writer offers <see cref="Records"/> — set by the writer, shown by <see cref="SettleTheCardsButton"/>.</summary>
         public bool OffersRecords { get; set; }
+
+        /// <summary>
+        /// ⭐ A workplace's <i>History</i> fold (`building-history.md §4`, D1172): its toggle carries the one-line summary, the fold
+        /// what it made and its roll, longest first, each name opening the person's page.
+        /// </summary>
+        public required Button HistoryToggle { get; init; }
+        public required VBoxContainer History { get; init; }
+        public required Label HistoryMade { get; init; }
+        public required ScrollContainer HistoryScroll { get; init; }
+        public required VBoxContainer HistoryRoll { get; init; }
+
+        /// <summary>Whether this refresh's writer shows the History fold — set by the writer, shown once after (D947's rule).</summary>
+        public bool ShowsHistory { get; set; }
+
+        /// <summary>What the roll's rows were built from — rebuilt only when it changes, so a name's click is never lost to a refresh.</summary>
+        public string HistoryRollFor { get; set; } = string.Empty;
         public required Button SettingsToggle { get; init; }
         public required VBoxContainer Settings { get; init; }
         public CardKind? SettingsBuiltFor { get; set; }
@@ -290,6 +306,9 @@ public partial class Main
 
     /// <summary>How many people a home's list shows before it scrolls (Joe: *"a vertical scrollbar"*).</summary>
     private const int PeopleRowsShown = 4;
+
+    /// <summary>Whether the last History fold touched was left open — a new card opens its fold the same way (D1172).</summary>
+    private bool _historyOpen;
 
     private static Color LightWorking => UiLook.Working;
     private static Color LightStopped => UiLook.Stopped;
@@ -632,6 +651,36 @@ public partial class Main
         var records = new Button { Text = "View records", Visible = false };
         column.AddChild(records);
 
+        // ---- a workplace's History fold (`building-history.md §4`, D1172) ----
+        // Folded unless the player opens one: its toggle says the gist (*1,080 bread · 6 have worked here*), the fold the rest.
+        var historyToggle = new Button
+        {
+            Flat = true,
+            ToggleMode = true,
+            ButtonPressed = _historyOpen,
+            Visible = false,
+            Alignment = HorizontalAlignment.Left,
+            ClipText = true,
+            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        column.AddChild(historyToggle);
+        var history = new VBoxContainer { Visible = false };
+        history.AddThemeConstantOverride("separation", 4);
+        column.AddChild(history);
+        Label historyMade = Wrapped(Muted(string.Empty));
+        history.AddChild(historyMade);
+        var historyScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        var historyRoll = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        historyRoll.AddThemeConstantOverride("separation", 2);
+        historyScroll.AddChild(historyRoll);
+        history.AddChild(historyScroll);
+
         // ---- the Settings fold (D377, Joe: "why 2 panels for one structure?") ----
         // ⭐ OPEN by default since D396 (Joe's QA pass: *"card Settings open by default"*) — it was
         // folded so the five parts stayed what you read, and in play the fold was one more click
@@ -679,6 +728,11 @@ public partial class Main
             Portrait = portrait,
             Caption = caption,
             Records = records,
+            HistoryToggle = historyToggle,
+            History = history,
+            HistoryMade = historyMade,
+            HistoryScroll = historyScroll,
+            HistoryRoll = historyRoll,
             SettingsToggle = settingsToggle,
             Settings = settings,
         };
@@ -729,6 +783,11 @@ public partial class Main
         person.Work.Pressed += () => JumpFromThePerson(card, PersonJump.Work);
         fewer.Pressed += () => ChangeStaffingOf(card, -1);
         more.Pressed += () => ChangeStaffingOf(card, +1);
+        historyToggle.Toggled += open =>
+        {
+            _historyOpen = open;
+            RefreshCards(_loop.World);
+        };
         settingsToggle.Toggled += open =>
         {
             settings.Visible = open;
@@ -966,6 +1025,7 @@ public partial class Main
         // of click attempts"*). This reset runs on every refresh, and a button hidden and shown again between the press and
         // the release loses the click — so the row's visibility is set once, after the writers, and only when it changes.
         card.MovingFrom = null;
+        card.ShowsHistory = false;
         card.House.Visible = false;
         card.Cart.Visible = false;
         card.Water.Visible = false;
@@ -996,6 +1056,8 @@ public partial class Main
         }
 
         SettleTheCardsButton(card, shown);
+
+        SettleTheHistory(card, shown && card.ShowsHistory);
 
         // The move's row, set once per refresh and only when it changes (D947) — see the reset above.
         bool moving = shown && card.MovingFrom is not null;
@@ -1827,6 +1889,7 @@ public partial class Main
         if (!place.IsSite)
         {
             MovingLine(card, world, place.Tile);
+            WriteTheHistory(world, card, place);
         }
 
         if (place.Construction is { IsFinished: false } site)
@@ -3291,6 +3354,95 @@ public partial class Main
         card.OffersRecords = true;
     }
 
+    /// <summary>
+    /// ⭐ A workplace's history (`building-history.md §4`, D1172): the toggle's gist, and — when open — what it made and its roll,
+    /// the longest-serving first, every name a link to their page (drawn from the roll's id, never matched by spelling).
+    /// </summary>
+    private void WriteTheHistory(SimWorld world, Card card, Workplace place)
+    {
+        BuildingHistory history = world.TheHistoryOf(place);
+        card.ShowsHistory = true;
+        bool open = card.HistoryToggle.ButtonPressed;
+        card.HistoryToggle.Text = open ? "History ▾" : $"History — {history.Summary} ▸";
+        card.HistoryToggle.TooltipText = history.Made;
+        if (!open)
+        {
+            return;
+        }
+
+        card.HistoryMade.Text = history.Made + (history.Roll.Count > 0 ? " Worked by, longest first:" : string.Empty);
+        string rollFor = $"{place.Id}|" + string.Join(";", history.Roll.Select(r => $"{r.VillagerId},{r.Served},{r.HereNow},{r.Alive}"));
+        if (rollFor == card.HistoryRollFor)
+        {
+            return;
+        }
+
+        card.HistoryRollFor = rollFor;
+        while (card.HistoryRoll.GetChildCount() > 0)
+        {
+            Node child = card.HistoryRoll.GetChild(0);
+            card.HistoryRoll.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        foreach (RollLine line in history.Roll)
+        {
+            var row = new HBoxContainer();
+            var who = new Button
+            {
+                Text = line.Name,
+                Flat = true,
+                Alignment = HorizontalAlignment.Left,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ClipText = true,
+                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+                TooltipText = $"{line.Name} — {line.Since}. Click for their life.",
+                FocusMode = Control.FocusModeEnum.None,
+                MouseDefaultCursorShape = Control.CursorShape.PointingHand,
+            };
+            int id = line.VillagerId;
+            who.Pressed += () => OpenThePersonPage(id);
+            row.AddChild(who);
+            row.AddChild(Muted(line.Served + (line.HereNow ? " · now" : line.Alive ? string.Empty : " · died")));
+            card.HistoryRoll.AddChild(row);
+        }
+
+        card.HistoryScroll.CustomMinimumSize = new Vector2(0, RollWindowHeight(card, history.Roll.Count));
+    }
+
+    /// <summary>
+    /// The roll's window, four whole rows at most — measured off a row, never a label's line: a name is a button, taller than
+    /// a line of text, and the people list's <c>RowSize * 1.45</c> cut the mill's one row in half in Joe's Year-55 village (D1174).
+    /// </summary>
+    private float RollWindowHeight(Card card, int rows)
+    {
+        int shown = Mathf.Min(PeopleRowsShown, Mathf.Max(1, rows));
+        float rowHigh = card.HistoryRoll.GetChildCount() > 0 && card.HistoryRoll.GetChild(0) is Control row
+            ? row.GetCombinedMinimumSize().Y
+            : RowSize * 1.45f;
+        return (rowHigh * shown) + (card.HistoryRoll.GetThemeConstant("separation") * (shown - 1));
+    }
+
+    /// <summary>The History fold's visibility, set once per refresh and only when it changes (D947: a button hidden and shown again loses its click).</summary>
+    private static void SettleTheHistory(Card card, bool shown)
+    {
+        if (card.HistoryToggle.Visible != shown)
+        {
+            card.HistoryToggle.Visible = shown;
+        }
+
+        bool open = shown && card.HistoryToggle.ButtonPressed;
+        if (card.History.Visible != open)
+        {
+            card.History.Visible = open;
+        }
+
+        if (!shown)
+        {
+            card.HistoryRollFor = string.Empty;
+        }
+    }
+
     private static void ClearThePeople(Card card)
     {
         while (card.People.GetChildCount() > 0)
@@ -3945,6 +4097,152 @@ public partial class Main
                 + $"{string.Join(", ", unknownTrades.Select(world.JobsCatalog.NameOf))}) in the cart, the stock limits, the bar's more or the dropdown; "
                 + "all appear when learned, and go again when put back"
             : $"[widths] spoilers: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ Probe `history:` (`building-history.md §4`, D1172), twelve years in: a workplace's History fold — folded, the sim's gist;
+    /// opened, the sim's sentence and a row a name, longest first, within the card's width — and a name opens that person's page.
+    /// The workplace with the longest roll when one stands; the probe's unattended village has none by then, so otherwise the
+    /// history is posed on a copy of the village read back from a save (the barley line's way: the running village is never
+    /// touched) — its first workplace standing, with 1,080 bread made and two of the village's people on its roll (dead or alive: the probe's village has died by then, and the roll keeps the dead).
+    /// </summary>
+    private string TheCardKeepsTheBuildingsHistory()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        Workplace? place = world.Workplaces.Where(w => !w.IsSite)
+            .OrderByDescending(w => w.Roll.Count).ThenBy(w => w.Id).FirstOrDefault();
+        SimWorld subjectWorld = world;
+        Workplace? subject = place is { Roll.Count: > 0 } ? place : null;
+        string posedNote = string.Empty;
+        Workplace? marked = null;
+        if (subject is null)
+        {
+            place = world.Workplaces.Count > 0 ? world.Workplaces[0] : null;
+            GridPos founding = world.Map.FoundingSite;
+            for (int r = 3; r < 20 && place is null; r++)
+            {
+                for (int dx = -r; dx <= r && place is null; dx++)
+                {
+                    var tile = new GridPos(founding.X + dx, founding.Y + r);
+                    if (world.CanBuildAt(BuildingKind.BuilderHut, tile).Allowed && world.Mark(BuildingKind.BuilderHut, tile).Allowed)
+                    {
+                        marked = place = world.Workplaces.Find(w => w.Construction is { IsFinished: false } site && site.Kind == BuildingKind.BuilderHut);
+                    }
+                }
+            }
+
+            List<Villager> people = world.Villagers.Take(2).ToList(); // the village is dead by now: the roll keeps the dead (§2)
+            if (place is null || people.Count < 2)
+            {
+                return $"[widths] history: ⛔ no workplace to pose the history on and nowhere to mark one ({world.Workplaces.Count} workplaces), or fewer than two people for its roll ({people.Count} villagers)";
+            }
+
+            System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
+            foreach (System.Text.Json.Nodes.JsonNode? node in document["world"]!["workplaces"]!.AsArray())
+            {
+                if (node!["id"]!.GetValue<int>() == place.Id)
+                {
+                    node.AsObject().Remove("construction");
+                    int year = world.Config.TicksPerYear, season = world.Config.TicksPerSeason;
+                    node["made_ever"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonArray((int)Goods.Bread, 1080));
+                    node["roll"] = new System.Text.Json.Nodes.JsonArray(
+                        new System.Text.Json.Nodes.JsonArray(people[1].Id, 0, 2 * season),
+                        new System.Text.Json.Nodes.JsonArray(people[0].Id, 0, (11 * year) + season));
+                }
+            }
+
+            subjectWorld = Kith.Sim.Persistence.SaveGame.Load(
+                System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config, null).World;
+            subject = subjectWorld.FindWorkplace(place.Id);
+            posedNote = " (posed on a copy: the probe's village has no workplace standing)";
+            if (subject is null || subject.IsSite || subject.Roll.Count != 2)
+            {
+                return "[widths] history: ⛔ the posed copy did not read back the workplace's history";
+            }
+        }
+
+        bool wasOpen = _historyOpen;
+        _historyOpen = false;
+        BuildingHistory history = subjectWorld.TheHistoryOf(subject);
+        OpenCard(new CardSubject(CardKind.Workplace, place!.Id));
+        Card card = _selectedCard!;
+        bool posed = !ReferenceEquals(subjectWorld, world);
+        if (posed)
+        {
+            WriteTheHistory(subjectWorld, card, subject);
+            SettleTheHistory(card, true);
+        }
+
+        if (!card.HistoryToggle.Visible || card.HistoryToggle.Text != $"History — {history.Summary} ▸" || card.History.Visible)
+        {
+            faults.Add($"folded, the toggle reads \"{card.HistoryToggle.Text}\"{(card.HistoryToggle.Visible ? string.Empty : " (hidden)")}{(card.History.Visible ? ", the fold open" : string.Empty)}");
+        }
+
+        card.HistoryToggle.ButtonPressed = true; // emits Toggled, which refreshes
+        if (posed)
+        {
+            WriteTheHistory(subjectWorld, card, subject);
+            SettleTheHistory(card, true);
+        }
+
+        ForceUpdateTransform();
+        float wide = card.Panel.GetCombinedMinimumSize().X;
+        int rows = card.HistoryRoll.GetChildCount();
+        string firstName = rows > 0 && card.HistoryRoll.GetChild(0).GetChild(0) is Button first ? first.Text : "(none)";
+        if (!card.History.Visible || !card.HistoryMade.Text.StartsWith(history.Made, StringComparison.Ordinal))
+        {
+            faults.Add($"opened, the fold reads \"{card.HistoryMade.Text}\"{(card.History.Visible ? string.Empty : " (hidden)")}");
+        }
+
+        if (rows != history.Roll.Count || (rows > 0 && firstName != history.Roll[0].Name))
+        {
+            faults.Add($"{rows} rows for a roll of {history.Roll.Count}, the first \"{firstName}\"");
+        }
+
+        if (wide > CardWidth + 1f)
+        {
+            faults.Add($"the open fold widens the card to {wide:F0}");
+        }
+
+        if (rows > 0 && card.HistoryRoll.GetChild(0) is Control firstRow)
+        {
+            int shownRows = Mathf.Min(PeopleRowsShown, rows);
+            float need = firstRow.GetCombinedMinimumSize().Y * shownRows;
+            if (card.HistoryScroll.CustomMinimumSize.Y + 0.5f < need)
+            {
+                faults.Add($"the roll's window is {card.HistoryScroll.CustomMinimumSize.Y:F0} high for {shownRows} rows of {firstRow.GetCombinedMinimumSize().Y:F0}: it cuts them");
+            }
+        }
+
+        if (rows > 0 && card.HistoryRoll.GetChild(0).GetChild(0) is Button name)
+        {
+            name.EmitSignal(BaseButton.SignalName.Pressed);
+            if (_personPage is not { Panel.Visible: true } page || page.Showing != history.Roll[0].VillagerId)
+            {
+                faults.Add($"clicking {name.Text} did not open their page");
+            }
+
+            if (_personPage is not null)
+            {
+                _personPage.Panel.Visible = false;
+            }
+        }
+
+        card.HistoryToggle.ButtonPressed = false;
+        CloseCard(card);
+        _historyOpen = wasOpen;
+        if (marked is not null)
+        {
+            world.CancelConstruction(marked);
+        }
+
+        RefreshCards(world);
+
+        return faults.Count == 0
+            ? $"[widths] history: ✅ {subject.Name}'s card{posedNote} — folded, \"History — {history.Summary} ▸\"; opened, \"{history.Made}\" and "
+                + $"{rows} names, the longest-serving first ({firstName}, {(rows > 0 ? history.Roll[0].Served : "-")}), {wide:F0} wide; a name opens their page"
+            : $"[widths] history: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>

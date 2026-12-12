@@ -306,9 +306,10 @@ public sealed partial class SimWorld
         return NearestStoreAccepting(from, made, store => store.Kind != StoreKind.Market && store.HasRoomFor(made));
     }
 
-    /// <summary>A batch has come out of a mill or an oven — counted where it is made (D522); <paramref name="shelf"/> is where it went, for the first cart's line (D678).</summary>
-    internal void Batched(Goods made, int amount, StoreBuilding? shelf = null)
+    /// <summary>A batch has come out of a mill or an oven at <paramref name="at"/> — counted where it is made (D522), and in the hut's history (D1172); <paramref name="shelf"/> is where it went, for the first cart's line (D678).</summary>
+    internal void Batched(Workplace at, Goods made, int amount, StoreBuilding? shelf = null)
     {
+        MadeAt(at, made, amount); // the hut's history, beside the village's count (D1172)
         if (made == Goods.Flour)
         {
             FlourEverGround += amount;

@@ -80,6 +80,7 @@ public sealed partial class BehaviorSystem
                 // comes for, so a fishery feeds the village without its fisher ever walking home.
                 Workplace? at = WorkplaceOf(world, villager);
                 world.RecordFoodProduced(Goods.Fish, caught);
+                world.MadeAt(at, Goods.Fish, caught);
                 int intoTheHut = at is null ? 0 : at.Store.Add(Goods.Fish, caught);
                 int leftOver = caught - intoTheHut;
 
@@ -151,6 +152,7 @@ public sealed partial class BehaviorSystem
                 // pass a store, as it always did.
                 villager.Carried.Receive(Goods.Leather, hide);
                 world.HeldLeather(hide);
+                world.MadeAt(lodge, Goods.Leather, hide);
 
                 // ⭐ A HUNT FOR THE HIDE LEAVES THE MEAT WHERE IT FELL (D1004; Joe: *"they should still hunt for leather and
                 // discard the meat if the leather cap isn't reached"*). The meat row is met and the leather row is not — the
@@ -165,6 +167,7 @@ public sealed partial class BehaviorSystem
                 {
                     villager.Carried.Receive(Goods.Meat, meat);
                     world.RecordFoodProduced(Goods.Meat, meat);
+                    world.MadeAt(lodge, Goods.Meat, meat);
                 }
 
                 if (lodge is null)
@@ -231,6 +234,7 @@ public sealed partial class BehaviorSystem
                 // ⭐ The ledger and barley's find through one door (W7, D824): `Foraged` records the food and learns
                 // barley where the count crosses `barley_unlock_forage`.
                 world.Foraged(yield);
+                world.MadeAt(patch, Goods.Produce, yield);
                 villager.TotalGathers++;
                 villager.GathersThisSeason++;
 
@@ -306,6 +310,7 @@ public sealed partial class BehaviorSystem
                     }
 
                     (Goods felled, int fromTheTile) = world.Harvest(tile, villager);
+                    world.MadeAt(wood_, felled, fromTheTile);
                     if (fromTheTile > 0)
                     {
                         // Vigour scales what they carry home in one go — the same way it
@@ -344,6 +349,7 @@ public sealed partial class BehaviorSystem
                 // which is what makes them the village's rather than this family's.
                 villager.Carried.Receive(Goods.Logs, wood);
                 world.Felled(wood);
+                world.MadeAt(wood_, Goods.Logs, wood);
                 villager.State = VillagerState.HaulingToStore;
                 HaulOrSetDown(world, villager);
                 return;
@@ -424,6 +430,7 @@ public sealed partial class BehaviorSystem
                 villager.Carried.Receive(grain, crop < 1 ? 1 : crop);
                 world.RecordFoodProduced(grain, crop < 1 ? 1 : crop);
                 world.Reaped(grain, crop < 1 ? 1 : crop);
+                world.MadeAt(WorkplaceOf(world, villager), grain, crop < 1 ? 1 : crop);
 
                 if (WorkplaceOf(world, villager) is Workplace theirFarm)
                 {
@@ -565,6 +572,8 @@ public sealed partial class BehaviorSystem
                     firewood = 1;
                 }
 
+                world.MadeAt(WorkplaceOf(world, villager), Goods.Firewood, firewood);
+
                 // Straight into the warehouse beside them, rather than home with the
                 // woodcutter. Carrying the village's whole fuel supply back to one
                 // house is what froze the household next door (D29), and the daily
@@ -664,6 +673,7 @@ public sealed partial class BehaviorSystem
                 }
 
                 Workplace? face = WorkplaceOf(world, villager);
+                world.MadeAt(face, good, cut);
                 bool anotherFits = villager.Carried[good] + OneDig(world, villager, trade)
                     <= SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity);
                 if (face is not null
@@ -736,7 +746,7 @@ public sealed partial class BehaviorSystem
                     world.SetDown(villager.Tile, made, tools - racked);
                 }
 
-                world.Forged(made, tools);
+                world.Forged(smithy, made, tools);
 
                 if (world.Logs(LogLevel.Debug))
                 {
@@ -883,7 +893,7 @@ public sealed partial class BehaviorSystem
             }
 
             hut.Store.Receive(batch.Output, batch.OutputPerBatch);
-            world.Batched(batch.Output, batch.OutputPerBatch);
+            world.Batched(hut, batch.Output, batch.OutputPerBatch);
             villager.BatchesThisStint++;
             if (villager.BatchesThisStint < batch.PerStint && world.WhyTheBatchWaits(hut) is null)
             {
@@ -931,7 +941,7 @@ public sealed partial class BehaviorSystem
             world.SetDown(villager.Tile, batch.Output, made - shelved);
         }
 
-        world.Batched(batch.Output, made, shelved > 0 ? shelf : null);
+        world.Batched(hut, batch.Output, made, shelved > 0 ? shelf : null);
 
         if (world.Logs(LogLevel.Debug))
         {
