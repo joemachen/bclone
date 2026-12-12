@@ -230,6 +230,9 @@ public sealed class WorkshopTests
             store.Store.TakeAll(Goods.Logs);
         }
 
+        // Some logs on the ground, none in a store: with none anywhere the sentence says that instead (D1164, D1167).
+        Assert.Contains("the village holds no logs anywhere", world.WhyTheBatchWaits(workshop), StringComparison.Ordinal);
+        world.SetDown(world.Map.FoundingSite, Goods.Logs, world.Config.LogsPerHandcart * 4);
         string? waits = world.WhyTheBatchWaits(workshop);
         _output.WriteLine(waits);
         Assert.NotNull(waits);

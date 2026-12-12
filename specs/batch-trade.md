@@ -113,9 +113,11 @@ rather than the word *"handcarts"* — the same word while handcarts are the onl
 
 Joe's Willowdale note 13: his bakery, raised the winter before the village's first mill, said *"no flour within reach"*, which sent
 him looking at distances. `WhyTheBatchWaits` now asks first whether the village holds any of the input at all
-(`HeldAgainstItsLimit` — stores, ground, buffers, hands): with none, *"{nothing} — there is no flour in the village at all, and no
-mill stands to make it."*, *"… at all yet: the mill has made none."* once one stands, or, for an input no batch trade makes, *"…; it
-comes from {its source}."* The within-reach sentence is kept for an input the village holds somewhere out of the hut's reach. Words
+(`HeldAgainstItsLimit` — stores, ground, buffers, hands): with none, *"{nothing} — the village holds no flour anywhere, and no mill
+stands to make any. A bake takes 2 flour."*, *"… anywhere just now: the mill has none ready. …"* once one stands, or, for an input no
+batch trade makes, *"… the village holds no logs anywhere, until somebody brings some in from woodland. …"* (just *"… anywhere."* for
+a good with no source ground). *(Read "there is no flour in the village at all yet: the mill has made none" until D1167: the slice's
+windowed look found his Year-47 mill, 1,080 ground in its life, told it had made none; and "there is no logs" for a plural good.)* The within-reach sentence is kept for an input the village holds somewhere out of the hut's reach. Words
 only: nothing the sim does changes, no golden moves.
 
 ## 5. Determinism — what must not move

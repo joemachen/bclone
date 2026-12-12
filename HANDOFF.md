@@ -96,6 +96,7 @@
 - A probe click after a re-lay must find its target again: opening a knot widens its line and moves the knot (`chronicle`, D1154).
 - A click faked in a windowed capture reached the map by `GetViewport().PushInput(event, true)` with the position in the viewport's own units (`GetGlobalTransformWithCanvas()`); `Input.ParseInputEvent` at the control's global position, and `PushInput` without `true`, both missed it under the window's content scale (`chronicle`, D1146).
 - A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).
+- The golden classes are not the suite: a sentence change ran them green and broke two older tests elsewhere that posed the same state — a commit that changes words runs the classes that read them (D1167).
 - A slope's cost moves no golden here: the pinned villages walk only flat and gentle ground round the founding — measure a slope change on seeds and his save, not by watching the hashes (D1166).
 - A chip that acts on something on the map is pressed by the player who cannot find it there: it brings the camera first — Tobin and the bands were greeted unseen (D1165).
 - "Within reach" is a second question: ask whether the village holds any of it at all first, or the sentence sends him measuring distances to nothing — the bakery before the first mill (D1164).

@@ -209,7 +209,8 @@ public sealed partial class SimWorld
         // ground, in a buffer or in hand, the sentence says so, and where it comes from.
         if (StoreForTheBatch(at.Tile, batch) is null && HeldAgainstItsLimit(batch.Input) == 0)
         {
-            return $"{nothing} — {NoneOfItYet(batch.Input)}";
+            return $"{nothing} — {NoneOfItYet(batch.Input)} {char.ToUpperInvariant(batch.OneOf[0])}{batch.OneOf[1..]} takes "
+                + $"{batch.InputPerBatch} {GoodsCatalog.NameOf(batch.Input)}.";
         }
 
         if (StoreForTheBatch(at.Tile, batch) is null)
@@ -226,8 +227,10 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// The second half of <see cref="WhyTheBatchWaits"/>'s sentence when the village holds none of a good at all (D1164): made by a
-    /// batch trade, whether its building stands — <i>"there is no flour in the village at all, and no mill stands to make it."</i>;
-    /// otherwise where it comes from, the good's own words.
+    /// batch trade, whether its building stands — <i>"the village holds no flour anywhere, and no mill stands to make any."</i>, or
+    /// <i>"… anywhere just now: the mill has none ready."</i> (D1167: <i>"… yet: the mill has made none"</i> until his Year-47 mill, 1,080
+    /// ground in its life, said so); otherwise the ground it comes from, the good's own words. "Holds no" for every good: <i>"there is
+    /// no logs"</i> read wrong (D1167).
     /// </summary>
     private string NoneOfItYet(Goods goods)
     {
@@ -248,11 +251,14 @@ public sealed partial class SimWorld
             }
 
             return stands
-                ? $"there is no {name} in the village at all yet: the {where} has made none."
-                : $"there is no {name} in the village at all, and no {where} stands to make it.";
+                ? $"the village holds no {name} anywhere just now: the {where} has none ready."
+                : $"the village holds no {name} anywhere, and no {where} stands to make any.";
         }
 
-        return $"there is no {name} in the village at all; it comes from {GoodsCatalog.SourceNameOf(goods)}.";
+        string source = GoodsCatalog[goods].SourceName;
+        return source.Length == 0
+            ? $"the village holds no {name} anywhere."
+            : $"the village holds no {name} anywhere, until somebody brings some in from {source}.";
     }
 
     /// <summary>
