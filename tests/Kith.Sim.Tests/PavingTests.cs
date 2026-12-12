@@ -701,4 +701,31 @@ public sealed class PavingTests
         Assert.Throws<SimConfigException>(() => (shipped with { PathCobbleTileCost = 0 }).Validate());
         Assert.Throws<SimConfigException>(() => (shipped with { PavingTilesPerSite = 0 }).Validate());
     }
+
+    /// <summary>
+    /// ⭐ <i>What's here</i> names a road (D1162, Joe's Willowdale note 2: <i>"What's here ignores gravel"</i>): a laid tile says its
+    /// road — never the packed trail its wear beneath still counts — and a stake says what it will be and whether the builders have
+    /// it; bare worn ground says nothing here (its trail line is the view's, from the wear).
+    /// </summary>
+    [Fact]
+    public void WhatsHereNamesTheRoad()
+    {
+        SimWorld world = ALoop().World;
+        List<GridPos> lane = AWornLaneWithAQuarry(world, 4);
+        string gravel = world.BuildingsCatalog.NameOf(BuildingKind.GravelRoad);
+        string cobble = world.BuildingsCatalog.NameOf(BuildingKind.CobbledRoad);
+        Assert.Null(world.SayTheRoad(lane[0]));
+
+        world.Paths.Pave(lane[0], PathWear.Gravel);
+        world.Paths.Pave(lane[1], PathWear.Cobble);
+        world.Paths.Stake(lane[2], PathWear.Gravel);
+        Assert.StartsWith($"A {gravel}", world.SayTheRoad(lane[0]), StringComparison.Ordinal);
+        Assert.StartsWith($"A {cobble}", world.SayTheRoad(lane[1]), StringComparison.Ordinal);
+        Assert.DoesNotContain("packed", world.SayTheRoad(lane[0]), StringComparison.Ordinal);
+        Assert.Equal($"Staked out for a {gravel} — waiting for the builders.", world.SayTheRoad(lane[2]));
+
+        world.Paths.Stake(lane[0], PathWear.Cobble);
+        Assert.EndsWith($"Staked to be {cobble} over it — waiting for the builders.", world.SayTheRoad(lane[0]), StringComparison.Ordinal);
+        Assert.Null(world.SayTheRoad(lane[3]));
+    }
 }

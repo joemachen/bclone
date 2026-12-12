@@ -4825,7 +4825,16 @@ public partial class Main : Control
         // ⭐ AND WHETHER PEOPLE WALK HERE (D358). The trail on the map is a thing you compare; this
         // is a thing you read. Only where it is true:
         // "nobody walks here" on nine thousand tiles would be noise.
-        int wear = world.Paths.At(tile);
+        // ⭐ A road says it is one (D1162, Joe's Willowdale note 2): a laid tile is its road, not the trail its wear beneath still
+        // counts, so the trail lines below are left off it; a stake is said beside the trail it will cover.
+        string? road = world.SayTheRoad(tile);
+        bool laid = world.Paths.PavedAt(tile) != 0;
+        if (road is not null)
+        {
+            lines.Add(road);
+        }
+
+        int wear = laid ? 0 : world.Paths.At(tile);
         if (wear >= world.Config.PathPackedAt)
         {
             lines.Add("A packed trail — walked so often the earth is hard, and quick underfoot.");

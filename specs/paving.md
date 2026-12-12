@@ -155,6 +155,11 @@ paved hashes as it did.
   box is not drawn; its stakes and heap are its picture.
 - **The trail network** reads a laid tile as **packed** (`CollectTheTrailsIfTheyMoved`), so the painted lanes run on through
   a road however its wear has faded (`paving-art.md` S1's "at least packed").
+- ⭐ **What's here names the road (D1162, Joe's Willowdale note 2, *"what's here ignores gravel"*):** `SimWorld.SayTheRoad(tile)` —
+  *"A gravel road — the quarry's chippings, laid and rolled: …"*, *"A cobbled road — set stone, …"*, *"Staked out for a gravel road
+  — waiting for the builders."* (or *"the builders have it in hand"* once a builder has claimed it), and a stake over a laid road
+  after the road's own sentence. A laid tile's trail lines are left off: the wear beneath still counts (S6), but the tile is its
+  road. *(Until D1162 a gravel tile said "A packed trail", read from the wear alone.)*
 - **Probe:** `paving brush:` (the art lane's own `paving:` will be its shader's) — gravel and cobble shown exactly as the sim
   unlocks them; each card lights the brush with its sentence; *Take up road* on Removal; a cobbled tile and a stake posed are
   drawn (the generations moved) and gone again when taken away.
