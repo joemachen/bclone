@@ -1,5 +1,9 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
+> **Now (A452, 2026-12-12): TOBIN'S FEET AND HIS TURN BUILT on `art` (§7) — his feet and the oxen's step as the wagon rolls, and a
+> change of side a short turn of about half a second instead of the instant flip; ⏸️ his look at the GIFs and the merge at his word.**
+> *(The status below is A433's.)*
+>
 > **Now (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
 > stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A423's.)*
 >
@@ -160,3 +164,38 @@ if he picks it, adds `PaintedPaths.cs` and `ValleyTexture.cs` (and the lane's ow
   ahead of them; facing the way he drives and keeping his side up or down the map; at his stand, unhitched with the oxen ahead and
   Tobin at the tail; leaving, hitched again.
 - ⭐ Merged into `main` at his *"Merge"* (A434).
+
+## 7. ✅ His feet and his turn — BUILT ON `art` (A452, 2026-12-12, Joe's Willowdale notes 4 and C2)
+
+Joe, relayed by the coordinator: *"Tobin's facings: keep left and right only, but add a short turn instead of the instant flip - ill
+need to see a gif of it in action please."* And note 4: Tobin's feet did not move while the wagon drove.
+
+### 7.1 What is built (`VillageMap.Wagon.cs`, view-only, nothing hashed)
+
+- **His stride is a walk like the people's.** The wagon keeps a `Walk` (A130's record) a frame — where it was, how far it has rolled,
+  whether it rolls (`StepTobin`, from `_Process` beside the people's clock) — and Tobin is drawn through `MotionOf` on that distance:
+  his feet step as the wagon rolls and he stands a quarter-second after it stops (`StandAfterSeconds`). The oxen's step and the wheels'
+  turn are paid by the same distance (three steps a tile), so nothing slides.
+- **Two facings, and a turn between them.** The turnout is kept as an angle round — 0 facing right, π facing left — that swings to the
+  side `TobinFacesAfter` sets at half a turn in `TobinTurnSeconds` (0.55 s) of the people's clock (paused it holds; at speed it is no
+  quicker than the people's own pace). Square on it is exactly ±1, so a drive that does not turn looks as before.
+- **Mid-turn** the side-on pieces (wagon, oxen) are drawn squeezed to the cosine of the turn, never narrower than `TobinNarrowest`
+  (0.3), so the picture changes side narrow and never at full width; the team swings round the wagon on a flattened circle —
+  in front of it (toward us) when the turn starts driving down the map, behind it driving up — drawn in that order; Tobin shows his
+  front or back pose half-way round, his side pose otherwise. The pole is drawn from the wagon to the near ox's yoke wherever the
+  team is.
+- **What waits on Joe's eye:** the 0.55 s and the 0.3; the swing's depth (0.45 of a unit); the hitch at the stand still pops from
+  grazing to yoked (pre-existing, unchanged — a follow-up if he wants it eased).
+
+### 7.2 The probe (`carter:`, `Main.CarterProbe.cs` → `TobinsStrideAndTurnFaults`)
+
+Sixty frames of a straight drive at 0.03 tiles a frame: walking, his step changing six times or more; fifteen still frames: standing.
+Two turns from rest, heading (−1, 0.3) and (−1, −0.3): 24–40 frames at 60 a second (0.4–0.67 s), swinging round the front and the back
+respectively, the front and back poses half-way, and no frame's drawn width stepping more than 0.65 — a flip from +1 to −1 is 2.
+Red-checked 3 of 3 (A452).
+
+### 7.3 Filmed
+
+Windowed, `--fixed-fps 30`, on a copy of Joe's `w11-tobin-coming` save (Willowdale had no carter by Year 50: his blue moon falls 48–58),
+a temporary uncommitted hook (never in a commit): `D:\Projects\brushes\willowdale-notes\tobin_turn_close.gif` (the turn up close, zoom
+48), `tobin_stride_close.gif` (his feet driving), `tobin_turn_play.gif` (the turn at play distance, zoom 20).
