@@ -85,16 +85,37 @@ public partial class Main
             }
 
             // ⭐ The art lane's picture (A433): driving, hitched — the oxen and Tobin ahead of the wagon, the way it faces.
-            if (_map.PoseTobin(world) is not VillageMap.TobinsPose driving || driving.Unhitched || Math.Abs(driving.Facing) != 1f
-                || (driving.NearOx.X - driving.Wagon.X) * driving.Facing <= 0f || (driving.Tobin.X - driving.NearOx.X) * driving.Facing <= 0f)
+            // End-on (A459) — this road sets out up the map — the team ahead of the wagon toward us or beyond it, Tobin beside them.
+            if (_map.PoseTobin(world) is not VillageMap.TobinsPose driving || driving.Unhitched
+                || (Math.Abs(driving.Facing) == 1f
+                    ? (driving.NearOx.X - driving.Wagon.X) * driving.Facing <= 0f || (driving.Tobin.X - driving.NearOx.X) * driving.Facing <= 0f
+                    : driving.Facing != 0f || Math.Abs(driving.Swing) != 1f || (driving.NearOx.Y - driving.Wagon.Y) * driving.Swing <= 0f
+                      || driving.Tobin.X <= driving.NearOx.X))
             {
-                faults.Add($"driving, his turnout is posed {_map.PoseTobin(world)} (want hitched, the oxen ahead of the wagon and Tobin ahead of them)");
+                faults.Add($"driving, his turnout is posed {_map.PoseTobin(world)} (want hitched, the oxen ahead of the wagon and Tobin ahead of them, or end-on beside them)");
             }
 
-            if (VillageMap.TobinFacesAfter(1f, new Vector2(-0.9f, 0.4f)) != -1f || VillageMap.TobinFacesAfter(-1f, new Vector2(0.05f, 1f)) != -1f
-                || VillageMap.TobinFacesAfter(-1f, new Vector2(0.6f, -0.8f)) != 1f)
+            // ⭐ A459 (Joe: "B, front and back"): he faces the side a road leans to, end-on toward us or away on one running nearly
+            // straight down or up the map, and a road between the two keeps whichever he had, so it never flickers.
+            (float From, Vector2 Heading, float Want, string Says)[] aims =
             {
-                faults.Add("he does not face the way he drives, left or right, keeping his side on a drive straight up or down");
+                (VillageMap.TobinRight, new Vector2(-0.9f, 0.4f), VillageMap.TobinLeft, "side-on, a road leaning left"),
+                (VillageMap.TobinLeft, new Vector2(0.6f, -0.8f), VillageMap.TobinRight, "side-on, a road leaning right"),
+                (VillageMap.TobinRight, new Vector2(0.05f, 1f), VillageMap.TobinToward, "side-on, a road straight down the map"),
+                (VillageMap.TobinLeft, new Vector2(-0.3f, -0.95f), VillageMap.TobinAway, "side-on, a road nearly straight up it"),
+                (VillageMap.TobinRight, new Vector2(0.5f, 0.866f), VillageMap.TobinRight, "side-on, a road 30 degrees off straight down"),
+                (VillageMap.TobinToward, new Vector2(0.5f, 0.866f), VillageMap.TobinToward, "end-on, a road 30 degrees off straight down"),
+                (VillageMap.TobinToward, new Vector2(0.7071f, 0.7071f), VillageMap.TobinRight, "end-on, a road down at 45 degrees"),
+                (VillageMap.TobinToward, new Vector2(-0.8f, 0.6f), VillageMap.TobinLeft, "end-on, a road leaning well left"),
+                (VillageMap.TobinAway, new Vector2(0.1f, 1f), VillageMap.TobinToward, "end-on away, a road turned back down the map"),
+                (VillageMap.TobinToward, Vector2.Zero, VillageMap.TobinToward, "end-on, standing still"),
+            };
+            foreach ((float aimed, Vector2 heading, float want, string says) in aims)
+            {
+                if (VillageMap.TobinAimsAfter(aimed, heading) != want)
+                {
+                    faults.Add($"{says}: he aims {VillageMap.TobinAimsAfter(aimed, heading):F2} (want {want:F2})");
+                }
             }
 
             // ⭐ A452 (Joe's notes 4 and C2): his feet step as the wagon rolls, and a change of side is a short turn, not a flip.
@@ -115,7 +136,9 @@ public partial class Main
                 faults.Add($"at his stand he is drawn at {_map.WhereTheCarterIs(world)?.At}, not at {stand}");
             }
 
-            // K2 at his stand: the oxen out of the pole and grazing ahead of the wagon, Tobin at its tail.
+            // K2 at his stand: the oxen out of the pole and grazing ahead of the wagon, Tobin at its tail — side-on, turned back from
+            // end-on as he drew up (A459), a second of frames on.
+            _map.SettleTobin(world);
             if (_map.PoseTobin(world, later) is not VillageMap.TobinsPose standing || !standing.Unhitched
                 || (standing.NearOx.X - standing.Wagon.X) * standing.Facing <= 0f || (standing.FarOx.X - standing.Wagon.X) * standing.Facing <= 0f
                 || (standing.Tobin.X - standing.Wagon.X) * standing.Facing >= 0f)
@@ -213,7 +236,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; the oxen put to the pole over the day before he sets off and out of it over the day after he draws up, a walk and a turn, never a jump; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; the oxen put to the pole over the day before he sets off and out of it over the day after he draws up, a walk and a turn, never a jump; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives, end-on toward us or away on a road straight down or up the map (a road between keeping what he had); stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; end-on a quarter of that, side-on again at his stand, a U-turn round his side; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 
