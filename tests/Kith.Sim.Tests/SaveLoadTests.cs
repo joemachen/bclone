@@ -360,7 +360,7 @@ public sealed class SaveLoadTests : IDisposable
             // The chronicle (D1138, `chronicle.md §5`): statistics, saved and not hashed (`ChronicleTests`).
             "_hardYears", "ChronicleKeptSinceTick",
         }),
-        (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration", "_childrenOf" }),
+        (typeof(SimWorld), Kept.Rebuilt, new[] { "_onTheGround", "_unburied", "DeathsEver", "_graves", "_carried", "_recentBurials", "GraveGeneration", "_childrenOf", "_firstWorkedOutAt" }),
         (typeof(SimWorld), Kept.Data, new[]
         {
             "Config", "GoodsCatalog", "Crops", "JobsCatalog", "TechniquesCatalog", "BuildingsCatalog", "Logger",

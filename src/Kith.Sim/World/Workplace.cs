@@ -1018,6 +1018,18 @@ public sealed class Workplace
     }
 
     /// <summary>
+    /// The building burnt down (§2.2, D1178): what it made, who worked it and when that began to be kept go with it. `BurnDown`
+    /// closes the workplace and `Mend` reopens the same object, so without this the history would outlive the fire.
+    /// </summary>
+    internal void ForgetTheHistory()
+    {
+        _madeEver.Clear();
+        _roll.Clear();
+        _rollIndex = null;
+        KeptSince = null;
+    }
+
+    /// <summary>
     /// One tick of <paramref name="villagerId"/> holding a job here: their row, added the first tick it is asked, grows by
     /// one. ⛔ Only through <c>SimWorld.KeepTheRolls</c>.
     /// </summary>

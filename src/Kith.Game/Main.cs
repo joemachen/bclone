@@ -746,6 +746,7 @@ public partial class Main : Control
         GD.Print(TheCallOffHoldsStill());
         GD.Print(TheCardSaysWhereItsDoorIs());
         GD.Print(TheCardKeepsTheBuildingsHistory());
+        GD.Print(TheCardSaysWhereSomethingWasFirstWorkedOut());
         GD.Print(TheSettingsComeBackAsTheyWent());
         GD.Print(TheDialsHundredIsWhatSeventyFiveWas());
         GD.Print(TheVillageSavesAndLoads());

@@ -300,6 +300,32 @@ public sealed class BuildingHistoryTests
         Assert.Equal(world.FindVillager(baker)!.FullName, history.Roll[0].Name);
     }
 
+    /// <summary>
+    /// ⛔ A burnt workplace is not the building it was (§2.2, D1178): `BurnDown` closes it and `Mend` reopens the same object, so
+    /// its history would have outlived the fire — the counts, the roll and when it was kept go with what burned.
+    /// </summary>
+    [Fact]
+    public void ABurntWorkplaceLosesItsHistoryWithIt()
+    {
+        (SimLoop loop, Workplace bakery) = ABakeryAtWork();
+        SimWorld world = loop.World;
+        loop.Step(Config.TicksPerSeason);
+        Assert.NotEmpty(bakery.Roll);
+        Assert.True(bakery.MadeEverOf(Goods.Bread) > 0);
+        bakery.KeptSince = 5UL;
+        int baker = bakery.Roll[0].VillagerId;
+        Assert.NotNull(bakery.RowOf(baker)); // the roll's index built, so its clearing is tested too
+
+        BurnIt(world, bakery);
+
+        Assert.True(bakery.Closed, "the bakery did not burn down — a well was near it");
+        Assert.Empty(bakery.MadeEver);
+        Assert.Empty(bakery.Roll);
+        Assert.Null(bakery.KeptSince);
+        Assert.Null(bakery.RowOf(baker));
+        Assert.Equal("Nothing made here since it was raised.", world.TheHistoryOf(bakery).Made);
+    }
+
     // ---------------------------------------------------------------
     //  helpers
     // ---------------------------------------------------------------
@@ -314,6 +340,15 @@ public sealed class BuildingHistoryTests
         FoodChainTests.OnlyOneTradeWorks(world, JobKind.Baker);
         world.StoreBuildings.First(s => s.Kind == StoreKind.Warehouse).Store.Add(Goods.Flour, 400);
         return (loop, bakery);
+    }
+
+    /// <summary>A fire at a workplace with nothing to put it out: what stands on its tile, burnt to the ground.</summary>
+    internal static void BurnIt(SimWorld world, Workplace place)
+    {
+        world.Wells.Clear(); // no well near — a scorch is mended, not burnt (`fire-and-blight.md`)
+        world.StandingChanged();
+        place.Store.Receive(Goods.Logs, 5);
+        world.StartAFire(place.Tile);
     }
 
     private static ulong TicksOn(Workplace place)
@@ -333,7 +368,7 @@ public sealed class BuildingHistoryTests
         return SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), loop.World.Config);
     }
 
-    private static GridPos FreeTileNear(SimWorld world, BuildingKind kind)
+    internal static GridPos FreeTileNear(SimWorld world, BuildingKind kind)
     {
         GridPos site = world.Map.FoundingSite;
         for (int radius = 3; radius < 30; radius++)
