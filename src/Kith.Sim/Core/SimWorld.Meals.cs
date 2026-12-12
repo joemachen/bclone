@@ -35,7 +35,7 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// Take a meal's worth out of a pile, from whatever is edible — <b>a varied diet</b>
-    /// (<see cref="FoodToTake"/>): the best food first, and among foods worth the same, a share of each.
+    /// (<see cref="FoodToTake(Stockpile, int)"/>): the best food first, and among foods worth the same, a share of each.
     /// </summary>
     public bool TakeAMealFrom(Stockpile store, int cost) => TakeAMealFrom(store, cost, out _, out _);
 
@@ -63,7 +63,10 @@ public sealed partial class SimWorld
         }
 
         int owed = cost;
-        List<(Goods Good, int Amount)> plate = FoodToTake(store, cost);
+
+        // ⭐ The meal rule (D1185, `health.md §5.7`): with an eater named and health read, the group they have had least of this
+        // season first; otherwise D523's plate, unchanged.
+        List<(Goods Good, int Amount)> plate = eater is not null && VarietyIsAsked ? PlateFor(store, cost, eater) : FoodToTake(store, cost);
         for (int k = 0; k < plate.Count; k++)
         {
             (Goods good, int take) = plate[k];
@@ -120,7 +123,13 @@ public sealed partial class SimWorld
     /// (CLAUDE.md's rule is about derivable state, and it is not a zero-allocation rule).
     /// </para>
     /// </remarks>
-    public List<(Goods Good, int Amount)> FoodToTake(Stockpile from, int upTo)
+    public List<(Goods Good, int Amount)> FoodToTake(Stockpile from, int upTo) => FoodToTake(from, upTo, FoodGroup.None);
+
+    /// <summary>
+    /// <see cref="FoodToTake(Stockpile, int)"/> within one food group (D1185, `health.md §5.7`): the most filling of the group first,
+    /// D523's share between foods of one worth. <see cref="FoodGroup.None"/> is every food.
+    /// </summary>
+    public List<(Goods Good, int Amount)> FoodToTake(Stockpile from, int upTo, FoodGroup only)
     {
         ArgumentNullException.ThrowIfNull(from);
 
@@ -136,7 +145,7 @@ public sealed partial class SimWorld
             long held = 0;
             while (end < edible.Count && GoodsCatalog.NutritionOf(edible[end]) == worth)
             {
-                held += from[edible[end]];
+                held += Counted(edible[end]);
                 end++;
             }
 
@@ -149,7 +158,7 @@ public sealed partial class SimWorld
                 int given = 0;
                 for (int k = 0; k < count; k++)
                 {
-                    long exact = (long)take * from[edible[i + k]];
+                    long exact = (long)take * Counted(edible[i + k]);
                     shares[k] = (int)(exact / held);
                     remainders[k] = exact % held;
                     given += shares[k];
@@ -164,7 +173,7 @@ public sealed partial class SimWorld
                     {
                         if (remainders[k] > 0 && (best < 0
                             || remainders[k] > remainders[best]
-                            || (remainders[k] == remainders[best] && from[edible[i + k]] > from[edible[i + best]])))
+                            || (remainders[k] == remainders[best] && Counted(edible[i + k]) > Counted(edible[i + best]))))
                         {
                             best = k;
                         }
@@ -190,6 +199,9 @@ public sealed partial class SimWorld
         }
 
         return taken;
+
+        // Outside the group a food counts as none, so it is never taken (D1185).
+        int Counted(Goods good) => only == FoodGroup.None || GoodsCatalog.FoodGroupOf(good) == only ? from[good] : 0;
     }
 
     /// <summary>

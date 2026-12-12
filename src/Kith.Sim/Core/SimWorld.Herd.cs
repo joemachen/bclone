@@ -232,6 +232,25 @@ public sealed partial class SimWorld
         return barn.HerdHead > PastureFor(barn);
     }
 
+    /// <summary>
+    /// ⭐ Whether the barn's own buffer has room for what one cull gives — its meat, its leather, its fleece (D1184,
+    /// `food-reaches-the-table.md §3.4`). A full barn makes the cull wait: the beast above the pasture stays, the calves wait on it
+    /// (D593), and nothing is culled that has nowhere to go down.
+    /// </summary>
+    public bool RoomForTheCull(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return AnimalOf(barn) is AnimalRow animal
+            && barn.Store.FreeSpace >= animal.MeatPerHead + animal.LeatherPerHead + animal.FleeceOnCull;
+    }
+
+    /// <summary>Whether the barn's own buffer has room for one fleece (D1184, §3.4) — the shearing waits on it as the cull does.</summary>
+    public bool RoomForAFleece(Workplace barn)
+    {
+        ArgumentNullException.ThrowIfNull(barn);
+        return AnimalOf(barn) is AnimalRow animal && barn.Store.FreeSpace >= animal.FleecePerHead;
+    }
+
     /// <summary>Salts a herd's scatter apart from the trees' and the game's — the view's number since D596, the sim's since D1059.</summary>
     public const int HerdScatterSalt = 0x4E7D;
 
@@ -347,7 +366,7 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(barn);
         ArgumentNullException.ThrowIfNull(shearer);
-        if (!ShearIsOwed(barn))
+        if (!ShearIsOwed(barn) || !RoomForAFleece(barn))
         {
             return null;
         }
@@ -442,7 +461,7 @@ public sealed partial class SimWorld
     /// <summary>A head shorn at the fold (W10; D1064): its fleece into the barn's buffer, carried away as the cull's leather is.</summary>
     internal bool ShearAHead(Workplace barn)
     {
-        if (!ShearIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal || NthUnshorn(barn, 0) is not int next)
+        if (!ShearIsOwed(barn) || !RoomForAFleece(barn) || AnimalOf(barn) is not AnimalRow animal || NthUnshorn(barn, 0) is not int next)
         {
             return false;
         }
@@ -610,7 +629,7 @@ public sealed partial class SimWorld
     /// </summary>
     internal bool CullABeast(Workplace barn)
     {
-        if (!CullIsOwed(barn) || AnimalOf(barn) is not AnimalRow animal)
+        if (!CullIsOwed(barn) || !RoomForTheCull(barn) || AnimalOf(barn) is not AnimalRow animal)
         {
             return false;
         }

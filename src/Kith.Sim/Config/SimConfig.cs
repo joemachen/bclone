@@ -787,6 +787,19 @@ public sealed record SimConfig
     public int HunterLodgeStoreCap { get; init; } = 2700;
 
     /// <summary>
+    /// ⭐ How much the barn's own buffer holds — the cull's meat and leather and the fleeces (`food-reaches-the-table.md §3.1`, D1184):
+    /// the lodge's number, nine culls of sheep at 300 meat.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>It had none, and that was the stall.</b> A workplace's store was <see cref="int.MaxValue"/> unless its row said otherwise,
+    /// so the barn's buffer could never be <i>swollen</i> (half its room, D394) and none of D683's or D964's carrying ever reached it:
+    /// Joe's Willowdale held 21,600 meat there by Year 65 and Ashbourne 28,400 by Year 74, met the meat row by itself and stood the
+    /// hunters down. With room, a full barn makes the cull wait (§3.4) and a swollen one is carried like any other (§3.2–§3.3).
+    /// </remarks>
+    [JsonPropertyName("barn_store_cap")]
+    public int BarnStoreCap { get; init; } = 2700;
+
+    /// <summary>
     /// How far a lodge hunts, in tiles — <b>wider than a gathering ring</b>.
     /// </summary>
     /// <remarks>
@@ -1063,6 +1076,18 @@ public sealed record SimConfig
     /// </remarks>
     [JsonPropertyName("market_detour_ticks")]
     public int MarketDetourTicks { get; init; } = 4;
+
+    /// <summary>
+    /// ⭐ How many one-way ticks further a household short of a food group walks to a store that holds it, past its own shop
+    /// (`food-reaches-the-table.md §4.2`, `health.md §5.7`, D1185). Read only while health is.
+    /// </summary>
+    /// <remarks>
+    /// Joe's Willowdale: every household whose shop was granary 2 (set to fish) ate fish for years — the Dales four ticks from it,
+    /// the village's grain in granary 1 and market 1. ⚠️ Not a fence (D201): nobody is refused a walk; it says only how far a
+    /// household goes for variety rather than for food. 0 is its own shop or one no further. Joe: <i>"Measure 6–12, you pick"</i>.
+    /// </remarks>
+    [JsonPropertyName("food_variety_detour_ticks")]
+    public int FoodVarietyDetourTicks { get; init; } = 10;
 
     /// <summary>How many people work one farmhouse — <b>three</b> (Joe, D603; two before).</summary>
     /// <remarks><i>"some building staff default updates: each forester huts only need a max of 2 workers / each forager hut should have a max of 3 workers / each farmhouse should have a max of 3 workers"</i>.</remarks>
@@ -5758,6 +5783,10 @@ public sealed record SimConfig
 
             // ⭐ No stated room: the economy derives it from the herd its hands can keep (D593, `livestock.md §0.1`).
             StoreCapacity = null,
+
+            // ⭐ The herdsman's own buffer — the cull's meat, the leather, the fleeces — has room now (D1184,
+            // `food-reaches-the-table.md §3.1`); the hay store above is the barn's other half, and unchanged.
+            LocalStoreCap = BarnStoreCap,
             ExtentWidth = 3,
             ExtentHeight = 2,
         },
@@ -7884,6 +7913,11 @@ public sealed record SimConfig
                 $"(got {FetchBelowSharePercent}) - the ordinary fetch has to fire before the emergency one.");
         }
 
+        if (FoodVarietyDetourTicks < 0)
+        {
+            throw new SimConfigException($"food_variety_detour_ticks cannot be negative (got {FoodVarietyDetourTicks}); 0 is no further than the household's own shop.");
+        }
+
         if (MarketDetourTicks < 0)
         {
             throw new SimConfigException($"market_detour_ticks cannot be negative (got {MarketDetourTicks}); 0 is nearest-first.");
@@ -8843,6 +8877,29 @@ public sealed record SimConfig
     private void ValidateBuildings()
     {
         IReadOnlyList<BuildingRow> rows = BuildingRows;
+
+        // ⛔ A TRADE THAT PUTS FOOD IN ITS OWN BUFFER MUST GIVE IT ROOM (D1184, `food-reaches-the-table.md §3.1`). Without a number the
+        // buffer is endless, never swollen, and nobody but its own hands carries it — the barn held 21,600 meat that way. The
+        // hunter's catch, the fisher's, the farmer's reap and the herdsman's cull go into their building's own buffer.
+        for (int j = 0; j < JobsCatalog.Count; j++)
+        {
+            JobRow job = JobsCatalog[j];
+            if ((JobKind)job.Id is not (JobKind.Hunter or JobKind.Fisher or JobKind.Farmer or JobKind.Herdsman))
+            {
+                continue;
+            }
+
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (job.WorksAt is BuildingKind at && rows[i].Id == (int)at && rows[i].LocalStoreCap <= 0)
+                {
+                    throw new SimConfigException(
+                        $"buildings[{i}] (id {rows[i].Id}, {rows[i].Name}) is where {job.Plural} put their food down, but it states "
+                        + "no local_store_cap: a food buffer must have room, or it can never fill, is never carried, and the food "
+                        + "in it feeds nobody (D1184).");
+                }
+            }
+        }
         if (rows is null)
         {
             throw new SimConfigException("buildings must be a list, not null.");

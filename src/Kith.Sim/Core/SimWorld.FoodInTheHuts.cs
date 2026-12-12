@@ -13,12 +13,10 @@ namespace Kith.Sim.Core;
 /// </remarks>
 public sealed partial class SimWorld
 {
-    /// <summary>A standing hut whose buffer is food the village eats: a hunter's lodge, a fishing hut, a forager's hut.</summary>
-    public static bool IsAFoodHut(Workplace workplace)
-    {
-        ArgumentNullException.ThrowIfNull(workplace);
-        return !workplace.IsSite && workplace.Kind is JobKind.Hunter or JobKind.Fisher or JobKind.Forager;
-    }
+    // ⛔ `IsAFoodHut` — a hunter's lodge, a fishing hut, a forager's hut, by kind — is gone (D1184, `food-reaches-the-table.md §3.2`).
+    // A barn's buffer held 21,600 meat for years beside it, the fifth building kind (after D362, D665, D683, D964) to stall the same
+    // way, each fixed for its own kind. One rule now: any standing workplace whose buffer holds food at or above half its room
+    // (`BufferIsSwollen`, which is false for a site and for a buffer with no food).
 
     /// <summary>
     /// Whether the shelves hold less than <paramref name="perHead"/> food for every living villager (§3, §4). At nought it is
@@ -42,7 +40,7 @@ public sealed partial class SimWorld
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace hut = Workplaces[i];
-            if (IsAFoodHut(hut) && BufferIsSwollen(hut) && FoodIn(hut.Store) > most)
+            if (BufferIsSwollen(hut) && FoodIn(hut.Store) > most)
             {
                 most = FoodIn(hut.Store);
                 best = hut;
@@ -60,7 +58,7 @@ public sealed partial class SimWorld
     public string? FoodWaitingNote(Workplace hut)
     {
         ArgumentNullException.ThrowIfNull(hut);
-        if (!IsAFoodHut(hut) || !BufferIsSwollen(hut) || !TheShelvesAreThin(Config.HutWarningPerHead))
+        if (!BufferIsSwollen(hut) || !TheShelvesAreThin(Config.HutWarningPerHead))
         {
             return null;
         }

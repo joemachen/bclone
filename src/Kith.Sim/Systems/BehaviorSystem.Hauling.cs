@@ -445,6 +445,62 @@ public sealed partial class BehaviorSystem
     }
 
     /// <summary>
+    /// ⭐⭐ A LABORER CARRIES A SWOLLEN BUFFER NOBODY IS WALKING TO — ONE CLAIM A HUT (D1184, `food-reaches-the-table.md §3.3`).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// D370 kept every spare hand off every buffer (Joe: <i>"it should only be 1) the fisherman (when its full) and 2) the
+    /// marketer"</i>), because D362 had sent seven people to one cast with no claim on the hut. Joe's Willowdale paid for it at the
+    /// other end: 21,600 meat in barn 1, one herdsman carrying it after the herd's work (4 trips in 3 years), 27 laborers walking
+    /// forty ticks to the far woods for an armful of logs. His yes to the findings' fix 1 named this: a laborer carries a swollen
+    /// buffer nobody is clearing, one claim a hut — the claim is what D370 feared the lack of.
+    /// </para>
+    /// <para>
+    /// A laborer only — no job; a job-holder who declined their trade this tick was half of D370's crowd. The nearest swollen buffer
+    /// (<see cref="SimWorld.BufferIsSwollen"/>, every kind), worth clearing (an armful and storage with room), that nobody is walking
+    /// to (<see cref="SimWorld.SomebodyIsClearing"/> — the producer's, the marketer's or another laborer's claim). Arrival is
+    /// <c>TakeFromTheBuffer</c>, an armful to the nearest storage, as anyone's.
+    /// </para>
+    /// </remarks>
+    private static bool TryCarryASwollenBuffer(SimWorld world, Villager villager)
+    {
+        if (!villager.IsLaborer || villager.IsCarrying)
+        {
+            return false;
+        }
+
+        Workplace? nearest = null;
+        int best = int.MaxValue;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace hut = world.Workplaces[i];
+            if (!world.BufferIsSwollen(hut) || !world.BufferWorthClearing(hut) || world.SomebodyIsClearing(hut.Tile))
+            {
+                continue;
+            }
+
+            int cost = world.TravelCost.TicksBetween(villager.Tile, hut.Tile);
+            if (cost != TravelCostField.Unreachable && cost < best)
+            {
+                best = cost;
+                nearest = hut;
+            }
+        }
+
+        if (nearest is null)
+        {
+            return false;
+        }
+
+        villager.WorkNote = string.Empty;
+        villager.ErrandX = nearest.Tile.X;
+        villager.ErrandY = nearest.Tile.Y;
+        villager.State = VillagerState.ClearingABuffer;
+        Travel(world, villager, nearest.Position, VillagerState.ClearingABuffer);
+        return true;
+    }
+
+    /// <summary>
     /// ⭐⭐ THE ARMFUL IS THE GOOD THAT SENT THE CARRIER (D664, rule A): the one <see cref="SimWorld.GoodWorthClearing"/>
     /// names. A food fills the armful from every food held, as it always did (D362); a hide fills it with hides, and
     /// the meat scraps below an armful stay — a hide goes to a warehouse where meat goes to a granary, one kind of

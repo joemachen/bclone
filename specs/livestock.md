@@ -76,6 +76,12 @@ the barn's room derived."*
 - **The cull, as work:** a beast born to a full pasture waits; a herdsman walks to the barn and culls it
   (`cull_ticks`): 900 meat and 10 leather in the barn's buffer. ⚠️ **With nobody seated at the barn, the overgrazed extra
   starves instead** — a beast a grazing day, no yield (*nobody is keeping the herd*), the same sentence as hay short.
+  ⭐ **The cull waits on room (D1184, `food-reaches-the-table.md §3.4`):** the barn's buffer holds `barn_store_cap` (2,700 —
+  it had no room at all until then, and Joe's Willowdale barn held 21,600 meat at Year 65); a cull is taken only while the
+  buffer has room for all one beast gives, a shearing only for a fleece. Until then the beast waits, nothing is destroyed, the
+  herdsman does not walk to it, and the card says *"the cull waits: barn 1 is full, … food waiting to be carried to a
+  granary."* A swollen barn is carried by its herdsman (last, D1044), the marketers while the shelves are thin (D964) and one
+  laborer at a time (D1184).
 - **The quota:** herdsmen are asked for only where a herd stands — one in winter while there is a herd to feed; in the
   growing seasons, while hay is short, as many as the pasture's full herd needs (`head one herdsman keeps`), up to the
   barn's seats; at least one when a cull is owed. Cutting yields to *food first*, as every non-food trade does

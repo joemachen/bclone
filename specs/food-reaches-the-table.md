@@ -1,7 +1,8 @@
 # Food reaches the table — every food buffer drains, a household shops for what it lacks, and the words say why
 
-**Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** Spec first (this file), then
-the guards, then the code. Nothing here is built yet.
+**Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** ✅ §3, every food buffer
+drains (D1184); ✅ §4, the meal rule and its fetch (D1185) — both guarded in `FoodReachesTheTableTests` and red-checked. ⏳ §5, the
+wording ladder; §6's sweep and the after-measure; the four checks and a windowed look — not yet.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
@@ -53,9 +54,9 @@ the guards, then the code. Nothing here is built yet.
 
 ### 3.1 Every workplace that puts food in its own buffer has room
 
-- **`barn_store_cap` 2,700** — the barn's buffer, the lodge's number (`hunter_lodge_store_cap`, three hunts): nine culls of sheep
-  at 300 meat, or nine of cattle. Shared with the leather and the fleeces, as the lodge's room is with its hides. Swollen at 1,350
-  food.
+- **`barn_store_cap` 2,700** — the barn's buffer, the lodge's number (`hunter_lodge_store_cap`, three hunts): two culls of cattle
+  (900 meat and 10 leather each — the third waits on the carrying, §3.4), eight of sheep (300 meat and a fleece). Shared with the
+  leather and the fleeces, as the lodge's room is with its hides. Swollen at 1,350 food, so after a herd's second cull of cattle.
 - ⛔ **A row whose trade puts food in its own buffer must state its room** — the hunter's, the fisher's, the farmer's and the
   herdsman's (`SimConfig` validation, refused at load). A modder's fifth food trade cannot ship an endless buffer by leaving the
   number out.
@@ -84,8 +85,10 @@ the most that ever walk.
 
 The cull is owed only while the barn's buffer has room for what one beast gives (its meat, its leather, its fleece); the shearing
 likewise for a fleece. Until then the beast above the pasture stays — the herd holds at its pasture and one, the calves wait
-on it (D593), as they do while no herdsman is seated — and the barn's card says so: *"The cull waits — barn 1's buffer is full;
-it wants carrying to a granary."* ⛔ Never a cull that destroys the meat it cannot put down: the meat is the village's (§8, D30).
+on it (D593), as they do while no herdsman is seated — and the barn's card says so: *"9 head — the cull waits: barn 1 is
+full, 2,600 food waiting to be carried to a granary."* — and for the shearing *"…; the shearing waits — barn 1 is full and wants
+carrying to a store."* The herdsman does not walk to a cull with no room (`BehaviorSystem.Herd`); he carries his barn last, as
+D1044 has it. ⛔ Never a cull that destroys the meat it cannot put down: the meat is the village's (§8, D30).
 
 ### 3.5 The limit and the food count — unchanged, and why
 
@@ -183,8 +186,8 @@ seeds: no plain diet in any (three foods from the start), deaths all cold (the o
 
 1. This spec, the claim, the harness. *(D1183)*
 2. §3.1–§3.4: the barn's room, the validation, the load, the one swollen rule, the laborer's carry, the cull and the shearing on
-   room. Guards in `FoodReachesTheTableTests`.
-3. §4: short of a group, the detour, the evened fetch, the plate. Guards.
+   room. Guards in `FoodReachesTheTableTests`. ✅ *(D1184)*
+3. §4: short of a group, the detour, the evened fetch, the plate. Guards. ✅ *(D1185)*
 4. §5: the ladder, the card, the moments, the stood-down note. Guards.
 5. The sweep of `food_variety_detour_ticks` (6 / 8 / 10 / 12) on his saves and the harness; the number chosen and put to Joe.
 6. Measured after; the goldens moved, each proven by ablation; the four checks; a windowed look at a copy of his Willowdale.

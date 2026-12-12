@@ -88,6 +88,7 @@ public sealed class ZzFoodTable
         long samples = 0, plain = 0, rundown = 0, larderMeat = 0, inBuffers = 0, hunters = 0;
         int mostInOne = 0;
         long adultTicks = 0, fetching = 0, clearing = 0;
+        VillagerState lastState = VillagerState.Idle;
 
         for (int t = 0; t < config.TicksPerYear * years; t++)
         {
@@ -118,6 +119,15 @@ public sealed class ZzFoodTable
             }
 
             loop.StepOnce();
+            if (Environment.GetEnvironmentVariable("ZZ_TRACE") is string traced && world.Villagers.FirstOrDefault(x => x.FullName == traced) is Villager tv
+                && (tv.Alive || tv.DiedAtTick == world.Tick - 1) && (tv.State != lastState || t % 50 == 0))
+            {
+                lastState = tv.State;
+                Household? th = world.Households.FirstOrDefault(x => x.Id == tv.HouseholdId);
+                _o.WriteLine($"ZZT {world.Tick} {tv.State} at {tv.Tile} errand ({tv.ErrandX},{tv.ErrandY}) carried {world.FoodIn(tv.Carried)} "
+                    + $"larder {(th is null ? -1 : world.FoodIn(th.Stockpile))} hunger {tv.Hunger} note {tv.WorkNote}");
+            }
+
             foreach (Villager v in world.Villagers)
             {
                 if (!v.Alive || v.AgeYears < 14) { continue; }
@@ -130,6 +140,13 @@ public sealed class ZzFoodTable
         var died = world.Villagers.Where(v => !v.Alive && !dead0.Contains(v.Id) && v.State != VillagerState.Left).ToList();
         int left = world.Villagers.Count(v => v.State == VillagerState.Left && !dead0.Contains(v.Id));
         string barns = string.Join("/", world.Workplaces.Where(w => w.Kind == JobKind.Herdsman && !w.IsSite).Select(w => world.FoodIn(w.Store)));
+        foreach (Villager v in died.Where(v => v.CauseOfDeath == CauseOfDeath.Starvation))
+        {
+            Household? h = world.Households.FirstOrDefault(x => x.Id == v.HouseholdId);
+            _o.WriteLine($"ZZD {Label} {label} starved {v.FullName} age {v.AgeYears} tick {v.DiedAtTick} hh {v.HouseholdId} "
+                + $"home {h?.HomeTile} larderNow {(h is null ? -1 : world.FoodIn(h.Stockpile))} shelves {world.FoodInGranaries()} job {v.WorkplaceId}");
+        }
+
         double s = Math.Max(1, samples);
         double a = Math.Max(1, adultTicks);
         _o.WriteLine($"ZZF {Label} {label} Y{y0}+{years} alive {alive0}->{world.Population} plain {plain / s:F1} rundown {rundown / s:F1} "

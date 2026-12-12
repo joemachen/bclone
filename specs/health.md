@@ -209,6 +209,13 @@ choose: a share of every group first, the best within each (meal and fetch toget
 
 ### 5.7 ⭐ The meal rule meals will follow — kept, built later (Joe, D935: *"as long as we include the meal rule at some point"*)
 
+✅ **Built (D1185, `food-reaches-the-table.md §4`), on `slice/food-reaches-the-table`** — Joe's Willowdale, Year 65, where
+every household shopping at a granary set to fish ate fish for years. Both rules as written below, the plate in `TakeAMealFrom`
+(an eater named); and the fetch with it, as this section asked: a household short of a group (under `100 − health_plain_percent`
+of its larder) walks up to `food_variety_detour_ticks` further to a store that holds it, and its armful evens the larder. Read
+only while health is; with health off a village eats as before. The trigger written below (*"at the latest with the first food
+whose nutrition differs"*) was overtaken by his play.
+
 Once foods are worth different amounts and diet counts, a plate eats **what does the eater most good**, in two rules a card
 can say: **(1) the group they have had least of this season first; (2) within it, the most filling food first** (bread before
 wheat). *"Ate fish — she had had none this season."* ⛔ Never a hidden score weighing fullness against variety (§1.1). Meal and
