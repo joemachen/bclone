@@ -165,9 +165,14 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>One of the band under the pointer — by the body, as a villager is (<see cref="VillagerAt"/>).</summary>
+    /// <summary>One of the band under the pointer — by the body, as a villager is (<see cref="VillagerAt"/>) — or their bubble (A453).</summary>
     private bool BandMemberAt(Vector2 screen)
     {
+        if (_world is { } world && OnTheBubble(TheBandsBubble(world), screen))
+        {
+            return true;
+        }
+
         float reach = PersonReach + 4f;
         foreach (Vector2 tile in _bandTiles.Values)
         {
@@ -190,10 +195,15 @@ public partial class VillageMap
     /// <summary>The probe's door: whether a click at <paramref name="screen"/> would greet the band.</summary>
     internal bool ClickWouldGreet(Vector2 screen) => BandMemberAt(screen);
 
-    /// <summary>The chevron over one of the band — bobbing while they stand waiting, as they wave (A425).</summary>
+    /// <summary>
+    /// The chevron over one of the band while they walk in. Waiting at the camp they have one greeting bubble over the row instead
+    /// (A453, Joe's note 6: the chevrons bobbing over each head were too small to find — <see cref="DrawTheGreetingBubbles"/>).
+    /// </summary>
     private void DrawTheBandsMark(SimWorld world, Vector2 overHead, float radius)
     {
-        float bob = world.BandWaiting ? Mathf.Sin((float)_peopleClock * 4f) * radius * 0.5f : 0f;
-        DrawTheChevron(overHead - new Vector2(0f, bob), radius, 1f);
+        if (!world.BandWaiting)
+        {
+            DrawTheChevron(overHead, radius, 1f);
+        }
     }
 }

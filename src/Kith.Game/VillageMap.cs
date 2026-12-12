@@ -10186,6 +10186,9 @@ public partial class VillageMap : Control
             DrawTheBandsMark(world, centre, VillagerRadius);
         }
 
+        // ⭐ A453: the greeting bubble over Tobin or the band while they wait, as with the people painted.
+        DrawTheGreetingBubbles(world);
+
         // ⭐ And whoever is walking out (5b): gone from the sim, on the road to the edge, fading there, the chevron above.
         if (_walkOuts.Count > 0)
         {

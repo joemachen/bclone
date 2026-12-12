@@ -256,7 +256,7 @@ public partial class VillageMap
         return faults;
     }
 
-    /// <summary>Tobin's turnout, C1 on the road and K2 at his stand, with the chevron over him while he waits to be greeted.</summary>
+    /// <summary>Tobin's turnout, C1 on the road and K2 at his stand (the bubble over him while he waits: <see cref="DrawTheGreetingBubbles"/>).</summary>
     private void DrawTheCarter()
     {
         SimWorld world = _world!;
@@ -321,12 +321,7 @@ public partial class VillageMap
             DrawTobin(pose);
         }
 
-        if (world.CarterWaiting)
-        {
-            float r = Mathf.Max(2.5f, _pixelsPerTile * 0.16f);
-            float bob = Mathf.Sin((float)_peopleClock * 4f) * r * 0.5f;
-            DrawTheChevron(pose.Tobin - new Vector2(0f, PersonPixels + (r * 1.6f) + bob), r, 1f);
-        }
+        // While he waits to be greeted, the greeting bubble over his head (A453) — drawn over the people, with the band's.
     }
 
     /// <summary>An ox at the yoke, stepping; the far one a shade darker.</summary>

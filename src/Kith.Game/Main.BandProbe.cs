@@ -69,7 +69,33 @@ public partial class Main
                 {
                     faults.Add("a click far from them would greet them");
                 }
+
+                if (_map.TheBandsBubble(world) is Vector2 early)
+                {
+                    faults.Add($"the greeting bubble is up at {early} while they are still on the road");
+                }
             }
+
+            // ⭐ A453 (Joe's note 6): waiting at the camp, one greeting bubble over the row, a fixed size, and a click on it greets.
+            ulong inAt = world.Tick == 0UL ? 0UL : world.Tick - 1UL;
+            world.BandComing = new BandOnTheRoad { Band = band, KnockedAt = inAt >= 40UL ? inAt - 40UL : 0UL, InAt = inAt, Edge = edge, Camp = camp };
+            List<(int Id, Vector2 Tile, Vector2 Screen)> inCamp = _map.PoseTheBand(world);
+            if (!world.BandWaiting || _map.TheBandsBubble(world) is not Vector2 bubble)
+            {
+                faults.Add($"waiting at the camp ({world.BandWaiting}) there is no greeting bubble over them");
+            }
+            else
+            {
+                Vector2 top = bubble - new Vector2(0f, VillageMap.GreetingBubblePixels * 0.45f);
+                float above = inCamp.Min(d => d.Screen.Y) - bubble.Y;
+                if (!_map.ClickWouldGreet(top) || above < VillageMap.GreetingBubblePixels * 0.5f || Mathf.Abs(bubble.X - inCamp.Average(d => d.Screen.X)) > VillageMap.GreetingBubblePixels)
+                {
+                    faults.Add($"the bubble at {bubble}: a click on its top greets {_map.ClickWouldGreet(top)}; {above:F0} px over the row (want over their heads, over its middle)");
+                }
+            }
+
+            world.BandComing = new BandOnTheRoad { Band = band, KnockedAt = knocked, InAt = knocked + 40UL, Edge = edge, Camp = camp };
+            _map.PoseTheBand(world);
 
             // The walk itself, pure: a straight road of ten tiles, three of them.
             var path = Enumerable.Range(0, 11).Select(x => new Vector2(x, 0f)).ToArray();
@@ -110,7 +136,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] nomads: ✅ the chip hidden with no band, on the road with one; all three drawn at the edge with the ids they settle with; half way the leader ahead and the rest behind, in at their own places; a click on one greets, far off not; the chip greets and goes; the timed walk skips them"
+            ? "[widths] nomads: ✅ the chip hidden with no band, on the road with one; all three drawn at the edge with the ids they settle with; half way the leader ahead and the rest behind, in at their own places; a click on one greets, far off not; no greeting bubble on the road, one over the row waiting at the camp, and a click on it greets; the chip greets and goes; the timed walk skips them"
             : $"[widths] nomads: ⛔ {string.Join("; ", faults)}";
     }
 }

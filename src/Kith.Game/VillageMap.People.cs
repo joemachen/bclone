@@ -638,6 +638,9 @@ public partial class VillageMap
         // ⭐ A321: the sick face over each house somebody lies sick in — over the people, so nobody walking past hides it.
         DrawTheSickFacesOverHouses(world);
 
+        // ⭐ A453: the greeting bubble over Tobin or the band while they wait — over the people and the sick faces.
+        DrawTheGreetingBubbles(world);
+
         foreach (int id in _lastPersonKey.Keys.Where(id => !stillAlive.Contains(id)).ToList())
         {
             _lastPersonKey.Remove(id);

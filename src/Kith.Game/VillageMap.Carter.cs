@@ -147,7 +147,7 @@ public partial class VillageMap
         static Vector2 Facing(Vector2 v) => v.LengthSquared() > 1e-8f ? v.Normalized() : new Vector2(0f, 1f);
     }
 
-    /// <summary>Whether a click at <paramref name="screen"/> is on the carter or his wagon.</summary>
+    /// <summary>Whether a click at <paramref name="screen"/> is on the carter, his wagon or the bubble over him (A453).</summary>
     private bool CarterAt(Vector2 screen)
     {
         if (_world is null || PoseTheCarter(_world) is not (Vector2 wagon, Vector2 carter))
@@ -156,7 +156,8 @@ public partial class VillageMap
         }
 
         float reach = Mathf.Max(10f, _pixelsPerTile * 0.9f);
-        return wagon.DistanceSquaredTo(screen) < reach * reach || carter.DistanceSquaredTo(screen) < reach * reach;
+        return wagon.DistanceSquaredTo(screen) < reach * reach || carter.DistanceSquaredTo(screen) < reach * reach
+            || OnTheBubble(TobinsBubble(_world), screen);
     }
 
     /// <summary>
