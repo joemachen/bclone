@@ -33,7 +33,7 @@ public partial class Main
     internal enum Standing { Exposed, Lost, Secure, NotYet }
 
     /// <summary>One founder's card (art spec §2).</summary>
-    private sealed record FounderCard(string Name, string TradeJob, string Years, string Ended, string Trade, string? WorkedOut, string LiesAt, bool LiesNowhere, string Life);
+    private sealed record FounderCard(string Name, string TradeJob, string Years, string Ended, string Trade, string? WorkedOut, string LiesAt, bool LiesNowhere, string Life, int Id = 0);
 
     /// <summary>One row of the techniques table (art spec §4).</summary>
     private sealed record TechniqueLine(string TradeJob, string Craft, string Name, Standing Standing, string HeldBy, string HeldTip, string Written, bool Mend, string Says, string? LostNote);
@@ -72,6 +72,9 @@ public partial class Main
         public required VBoxContainer Shelves { get; init; }
         public required VBoxContainer Knowledge { get; init; }
         public required VBoxContainer Charts { get; init; }
+
+        /// <summary>A founder's card clicked: their page in the Chronicle (D1150).</summary>
+        public Action<int>? Open { get; init; }
 
         /// <summary>The shelves folded shut — the gifts at first (art spec §3).</summary>
         public HashSet<string> Folded { get; } = new() { "Gifts" };
@@ -251,7 +254,8 @@ public partial class Main
                 worked.Count == 0 ? null : string.Join(" and ", worked),
                 rec.LiesAt.Length > 0 ? rec.LiesAt : "living",
                 rec.LiesAt.Contains("no cemetery", StringComparison.Ordinal) || rec.LiesAt.Length == 0,
-                string.Join("\n", world.LifeOf(v))));
+                string.Join("\n", world.LifeOf(v)),
+                v.Id));
         }
 
         return cards;
@@ -495,7 +499,7 @@ public partial class Main
         var tabGroup = new ButtonGroup();
 
         VBoxContainer founders = Down(12), shelves = Down(8), knowledge = Down(4), charts = Down(6);
-        var w = new RecordsWindow { Panel = panel, Title = title, Founders = founders, Shelves = shelves, Knowledge = knowledge, Charts = charts };
+        var w = new RecordsWindow { Panel = panel, Title = title, Founders = founders, Shelves = shelves, Knowledge = knowledge, Charts = charts, Open = id => OpenThePersonPage(id) };
 
         string[] tabNames = { "Founders", "Collections", "Knowledge", "Charts" };
         string[] tabTips =
@@ -568,7 +572,7 @@ public partial class Main
     {
         w.Facts = facts;
         w.Title.Text = $"the records of {facts.Hall}";
-        WriteTheFounders(w.Founders, facts);
+        WriteTheFounders(w.Founders, facts, w.Open);
         WriteTheShelves(w, facts);
         WriteTheKnowledge(w.Knowledge, facts);
         WriteTheCharts(w, facts);
@@ -598,9 +602,9 @@ public partial class Main
     /// <summary>
     /// The Founders tab: a line for the village they left, a card a founder — the trade's icon in a ring, the name, the years, how
     /// it ended; the trade, what they worked out, where they lie — and a mark for everyone since. A card's tooltip is their life
-    /// (<c>LifeOf</c>, the Chronicle's piece 1) until the person's page comes (its piece 3).
+    /// (<c>LifeOf</c>, the Chronicle's piece 1), and a click opens their page (piece 4, D1150).
     /// </summary>
-    private static void WriteTheFounders(VBoxContainer page, RecordsFacts facts)
+    private static void WriteTheFounders(VBoxContainer page, RecordsFacts facts, Action<int>? open)
     {
         Emptied(page);
         page.AddChild(Sized(Body(facts.Since), 20));
@@ -631,6 +635,20 @@ public partial class Main
             PanelContainer card = OnAPlate(inside, 10f);
             card.CustomMinimumSize = new Vector2(wide, 0);
             card.TooltipText = f.Life;
+            if (f.Id != 0 && open is not null)
+            {
+                int id = f.Id;
+                card.TooltipText += "\n\nClick for their page in the Chronicle.";
+                card.MouseDefaultCursorShape = CursorShape.PointingHand;
+                card.GuiInput += e =>
+                {
+                    if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+                    {
+                        open(id);
+                    }
+                };
+            }
+
             cards.AddChild(card);
         }
 

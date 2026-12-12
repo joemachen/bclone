@@ -80,6 +80,9 @@ public partial class Main
         _treeButton.Pressed += ToggleTheTree;
 
         WindowWord("Log", _villageLogPanel, "The village's story, as it happens");
+
+        // ⭐ THE CHRONICLE, FROM YEAR 1 (`chronicle.md §3.5`, D1150) — never behind the town hall, which comes after two generations.
+        Word("Chronicle", "The valley's people and its story, told back", toggles: false).Pressed += () => OpenTheChronicle();
         WindowWord("Valley", _minimapPanel, "The whole valley, small — click to look there");
 
         // Settings is not a window (it lists itself out of nothing to switch off), but it is held while open.
@@ -272,7 +275,7 @@ public partial class Main
             wrong.Add("Professions should start unfolded");
         }
 
-        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Log", "Valley", "Settings", "Records" };
+        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Log", "Chronicle", "Valley", "Settings", "Records" };
         string[] words = _columnWords.Select(w => w.Word).ToArray();
         if (!words.SequenceEqual(order))
         {

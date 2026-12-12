@@ -10,8 +10,8 @@ namespace Kith.Game;
 /// their siblings and the founders they are descended from; every name a click that moves the page to that person, and ‹ back.
 /// </summary>
 /// <remarks>
-/// Reached from a villager's card (<i>Their life</i>), the cemetery card's names and a stone's click; the Chronicle window (piece 4) will
-/// be its home. Living villagers' pages read to today, so it is written again once a game day while open, and on every click.
+/// Reached from a villager's card (<i>Their life</i>), the cemetery card's names, a stone's click, the Chronicle window's People and a
+/// founder's card in Records (piece 4, D1150). Living villagers' pages read to today, so it is written again once a game day while open, and on every click.
 /// </remarks>
 public partial class Main
 {

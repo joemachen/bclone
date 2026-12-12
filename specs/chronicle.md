@@ -5,9 +5,10 @@
 > (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); ✅ PIECE 2, THE
 > COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); ✅ PIECE 3, THE PERSON'S PAGE, BUILT ON
 > `slice/chronicle-page` (D1146, §3.7 — `FamilyOf`, `PersonPageTests`, `PersonTree.cs`, `Main.PersonPage.cs`, `VillageMap.Stones.cs`) AND
-> MERGED INTO `main` (D1147); PIECES 4–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
+> MERGED INTO `main` (D1147); ✅ PIECE 4, THE CHRONICLE WINDOW, BUILT ON `slice/chronicle-window` (D1150, §3.8 — `TheFamilies`,
+> `ChronicleWindowTests`, `Main.Chronicle.cs`), NOT MERGED; PIECE 5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
 > D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143; "pieces 3–5 not
-> started" until D1146; "built on `slice/chronicle-page`, not merged" until D1147.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> started" until D1146; "built on `slice/chronicle-page`, not merged" until D1147; "pieces 4–5 not started" until D1150.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -270,6 +271,28 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   side's parents kept stands under 120 high; *Their life* opens a villager's page) and `stones:` (a turned yard of twenty places: each laid
   stone, a point just beside it and its mound answer with their own place, a free place and the hedge with nothing). The click itself through the map, on a copy of Joe's Ashbourne, opened Irholt Day's page — seen, not probed.
 
+### 3.8 ✅ The Chronicle window as built (D1150, piece 4)
+
+- **On the windows column from Year 1**, between *Log* and *Valley*: the word *Chronicle* opens a floating window 640 wide with two
+  tabs.
+- **People** — `SimWorld.TheFamilies()`: everyone who has lived in the valley, grouped by surname; the families with anyone living
+  first, then those with nobody left, each run by surname; inside a family the living, then the gone, each eldest first. A family is
+  its name and *"4 living · 7 gone"*, then its first names as links — the living with their age, the dead faded with *"† 63"*, one who
+  left *"…, left"*, each one's `LifeHeading` as its tooltip — and a name opens that person's page. **A name to find someone:** a box
+  that leaves only the names holding what is typed (any part of the full name, any case), and only the families with one. Laid when the
+  window opens and again only when somebody has come or gone (the roster's count or the living's changed) — a thousand names are not
+  laid again for nothing.
+- **The valley** — `TheValleysHistory()`, a row a line: the year once, its sentences beside it; *"Nothing the valley keeps has happened
+  yet."* before anything has. Written once a game day while shown.
+- **The two links piece 3 left:** a founder's card in the Records window opens their page (its tooltip, their life, says so); and any
+  passing banner shown while the valley is empty (`EmptiedAtTick` — the last one's banner, D313) offers *"Read the valley's history"*,
+  which opens the Chronicle on The valley.
+- **Probed:** `chronicle:` — the column's word opens it on People; every villager laid once, a family a box; laid again on a roster
+  change and not otherwise; a search leaves one family and only names holding the text, and clearing it brings everyone back; a name
+  opens their page; The valley a row a line; the window inside its width; a posed founder's card opens their page; the banner's link opens
+  The valley. ⚠️ **The link's showing only while the valley is empty is not probed** (the probe's village is alive) — it reads
+  `EmptiedAtTick`, the sim's own derived answer.
+
 ### 3.6 The village tree — the Records window's fifth tab (calls 6–9, D1137)
 
 Joe's *"a village family tree - to the town hall as a new tab"*: **the whole village as one house chart**, a fifth tab, *Family tree*,
@@ -378,7 +401,8 @@ grandparent*. **What it must keep:**
    grandparents are known share those too — the parent-shared clause is only seen where they are not (an older save's young).
 3. ✅ **The person's page** (D1146, §3.7) — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave
    picking). `SimWorld.FamilyOf`; `PersonPageTests`, two, red-checked; the probe's `person page:` and `stones:`. **No golden moves.**
-4. **The Chronicle window** — People and The valley, in the windows column; the empty-valley moment's link.
+4. ✅ **The Chronicle window** (D1150, §3.8) — People and The valley, in the windows column; the empty-valley moment's link; a founder's
+   card opens their page. `SimWorld.TheFamilies`; `ChronicleWindowTests`, one, red-checked; the probe's `chronicle:`. **No golden moves.**
 5. **The village tree** (calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
    `family-tree-art.md`, with A448's pieces (merged from `art` at Joe's word first). After 3, whose page its names open.
 
@@ -401,6 +425,9 @@ drawn.
 - the person's page (§3.7): a posed lineage gives each one's partner, parents and the partner's, grandparents as far up as kept, children
   and siblings eldest first by birth (one noted out of order), the grandchildren counted, and the founders behind them — never the person
   themself, none for an in-law whose parents founded nothing;
+- the Chronicle's families (§3.8): a posed valley gives every villager once, the families with anyone living first by surname, a family
+  with nobody left after them though it sorts first by name, and inside each the living then the gone, eldest first (one noted out of
+  order);
 - the bar (if built): cousins and an aunt or uncle with a niece or nephew refused, siblings still refused by the household rule, the next unrelated seeker taken, the waiting sentence; a village with only kin free waits, nobody dies
   of it.
 
