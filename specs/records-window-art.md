@@ -113,6 +113,9 @@ read as unkept, not as nothing.
 Not shown until the Chronicle builds it (call 6). **The tab row has room for a fifth**; the Chronicle's slice 5 builds its
 tab onto this layout (`chronicle.md §3.6`, `family-tree-art.md`).
 
+✅ **Built by the systems lane (D1154, `slice/chronicle-tree`):** *Family tree* is the fifth tab on this row — the whole village as
+one house chart in the page's room (876 × 476, scrolling both ways), drawn with A448's pieces (`chronicle.md §3.9`).
+
 ## 7. Inks
 
 All the window's own (`UiLook`): Text, Faint, Ghost, Known (green), Warned, Refused (red), Stamp, Empty. **No new

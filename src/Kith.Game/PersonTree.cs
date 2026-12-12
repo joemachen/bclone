@@ -25,7 +25,7 @@ public partial class PersonTree : Control
     private const float RibbonHeight = 36f, RibbonLeast = 124f, Caps = 14f, CoupleGap = 22f, RowApart = 100f, Margin = 16f;
     private const float Middle = 16.5f, KnotWide = 20f, KnotHigh = 14f, ChildGap = 14f, SidesApart = 48f, AboveNames = 22f, NotesOnly = 44f;
 
-    private static readonly Color Ink = new("#1e140c"), Words = new("#2a1c10"), DeadWords = new("#7a6c5a"), FadeTo = new("#b4aa98");
+    internal static readonly Color Ink = new("#1e140c"), Words = new("#2a1c10"), DeadWords = new("#7a6c5a"), FadeTo = new("#b4aa98");
 
     /// <summary>The family colours (`family-tree-art.md §3`'s), one a surname so two families on a page are told apart.</summary>
     private static readonly Color[] Lines =
@@ -33,8 +33,8 @@ public partial class PersonTree : Control
         new("#a33b2b"), new("#3b5a8a"), new("#4d6b3a"), new("#8a5a2b"), new("#7a4a7a"), new("#2f6f6f"), new("#6b6b1f"), new("#9a3f63"),
     };
 
-    private static Texture2D? _living, _livingEnds, _dead, _deadEnds, _knot, _bough;
-    private static Texture2D[]? _sprigs;
+    internal static Texture2D? _living, _livingEnds, _dead, _deadEnds, _knot, _bough;
+    internal static Texture2D[]? _sprigs;
 
     private readonly List<Ribbon> _ribbons = new();
     private readonly List<Vector2> _knots = new();
@@ -174,7 +174,7 @@ public partial class PersonTree : Control
         }
 
         CustomMinimumSize = new Vector2(right + Margin, bottom + Margin);
-        DrawTheBoughs(boughs);
+        LayTheBoughs(this, boughs, _sprigsAt);
         _layer = new Layer { MouseFilter = MouseFilterEnum.Ignore, Size = CustomMinimumSize, Drawn = DrawOver };
         AddChild(_layer);
 
@@ -279,8 +279,9 @@ public partial class PersonTree : Control
     /// <summary>
     /// The boughs (`family-tree-art.md §3`): from a knot (7 below its centre) straight down 23, then a curve to a ribbon's top — every
     /// one first as an ink line, then every one in bark, tapering, so boughs from one knot join clean; sprigs set along each.
+    /// One way for both trees — this page's and the village tree's (piece 5).
     /// </summary>
-    private void DrawTheBoughs(List<(Vector2 From, Vector2 To)> boughs)
+    internal static void LayTheBoughs(Node on, List<(Vector2 From, Vector2 To)> boughs, List<(Vector2 At, float Angle, int Sprig)> sprigs)
     {
         var paths = new List<Vector2[]>();
         foreach ((Vector2 from, Vector2 to) in boughs)
@@ -302,12 +303,12 @@ public partial class PersonTree : Control
         taper.AddPoint(new Vector2(1f, 3.4f / 5.4f));
         foreach (Vector2[] path in paths)
         {
-            AddChild(new Line2D { Points = path, Width = 5.4f + 1.6f, WidthCurve = taper, DefaultColor = Ink, JointMode = Line2D.LineJointMode.Round, BeginCapMode = Line2D.LineCapMode.Round });
+            on.AddChild(new Line2D { Points = path, Width = 5.4f + 1.6f, WidthCurve = taper, DefaultColor = Ink, JointMode = Line2D.LineJointMode.Round, BeginCapMode = Line2D.LineCapMode.Round });
         }
 
         foreach (Vector2[] path in paths)
         {
-            AddChild(new Line2D
+            on.AddChild(new Line2D
             {
                 Points = path,
                 Width = 5.4f,
@@ -317,12 +318,12 @@ public partial class PersonTree : Control
                 TextureRepeat = TextureRepeatEnum.Enabled,
                 JointMode = Line2D.LineJointMode.Round,
             });
-            SetTheSprigs(path);
+            SetTheSprigs(path, sprigs);
         }
     }
 
     /// <summary>One sprig every 26–40 px from 22 in, alternating sides, 50–70° off the bough — chosen by a hash of the bough, never at random.</summary>
-    private void SetTheSprigs(Vector2[] path)
+    private static void SetTheSprigs(Vector2[] path, List<(Vector2 At, float Angle, int Sprig)> sprigs)
     {
         int seed = (int)(path[0].X * 31f) ^ (int)(path[^1].X * 17f) ^ (int)(path[^1].Y * 7f);
         float along = 0f, next = 22f;
@@ -335,7 +336,7 @@ public partial class PersonTree : Control
             {
                 Vector2 at = a.Lerp(b, (next - along) / length);
                 float turn = Mathf.DegToRad(50f + (Hash(seed, n, 1) * 20f)) * side;
-                _sprigsAt.Add((at, (b - a).Angle() + turn, (int)(Hash(seed, n, 2) * 4f) % 4));
+                sprigs.Add((at, (b - a).Angle() + turn, (int)(Hash(seed, n, 2) * 4f) % 4));
                 next += 26f + (Hash(seed, n, 3) * 14f);
                 side = -side;
                 n++;
@@ -369,14 +370,7 @@ public partial class PersonTree : Control
     private void DrawOver(Control on)
     {
         Font font = GetThemeDefaultFont();
-        foreach ((Vector2 at, float angle, int sprig) in _sprigsAt)
-        {
-            // The stem starts at (2, 12) of its 14 × 14 and points up and right (−45°): turned so it points along the angle given.
-            on.DrawSetTransform(at, angle + (Mathf.Pi / 4f), Vector2.One);
-            on.DrawTextureRect(_sprigs![sprig], new Rect2(-2f, -12f, 14f, 14f), false);
-        }
-
-        on.DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+        DrawTheSprigs(on, _sprigsAt);
         foreach (Ribbon r in _ribbons)
         {
             bool alive = r.Who.Alive;
@@ -404,8 +398,20 @@ public partial class PersonTree : Control
         }
     }
 
+    /// <summary>The sprigs set along the boughs: each stem starts at (2, 12) of its 14 × 14 and points up and right (−45°), turned along its angle.</summary>
+    internal static void DrawTheSprigs(Control on, List<(Vector2 At, float Angle, int Sprig)> sprigs)
+    {
+        foreach ((Vector2 at, float angle, int sprig) in sprigs)
+        {
+            on.DrawSetTransform(at, angle + (Mathf.Pi / 4f), Vector2.One);
+            on.DrawTextureRect(_sprigs![sprig], new Rect2(-2f, -12f, 14f, 14f), false);
+        }
+
+        on.DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+    }
+
     /// <summary>A ribbon's nine-slice, along x only: 28 master pixels a cap (14 drawn), the middle stretched.</summary>
-    private static void Slice(Control on, Texture2D texture, Rect2 at, Color tint)
+    internal static void Slice(Control on, Texture2D texture, Rect2 at, Color tint)
     {
         Vector2 size = texture.GetSize();
         float cap = 28f;
@@ -421,7 +427,7 @@ public partial class PersonTree : Control
     private static string YearsOf(Villager v) => v.Alive ? $"{v.AgeYears}" : $"† {v.AgeYears}";
 
     /// <summary>A surname's colour — the same every run (a hash of its letters, not the runtime's string hash, which changes per process).</summary>
-    private static Color LineOf(string surname)
+    internal static Color LineOf(string surname)
     {
         uint h = 2166136261;
         foreach (char c in surname)
@@ -432,14 +438,14 @@ public partial class PersonTree : Control
         return Lines[h % (uint)Lines.Length];
     }
 
-    private static Font Bolder(Font font)
+    internal static Font Bolder(Font font)
     {
         var bold = new FontVariation { BaseFont = font };
         bold.VariationOpentype = new Godot.Collections.Dictionary { { TextServerManager.GetPrimaryInterface().NameToTag("wght"), 600 } };
         return bold;
     }
 
-    private static void LoadThePieces()
+    internal static void LoadThePieces()
     {
         if (_living is not null)
         {

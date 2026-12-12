@@ -153,7 +153,7 @@ public partial class Main
             w.Panel.Visible = false;
             OpenTheRecords();
             return !w.Panel.Visible ? "[widths] records: ❌ View records did not open the window"
-                : $"[widths] records: ✅ four tabs at their fullest, widest {widest:F0}, tallest {tallest:F0} (of {RecordsWindowTallest:F0}); four founders named; three shelves, met by their year, the blanks after, the gifts folded; the standing a count, the table sorted; three charts, round tops, the stretch before the records; View records opens it";
+                : $"[widths] records: ✅ {w.Tabs.Count} tabs at their fullest, widest {widest:F0}, tallest {tallest:F0} (of {RecordsWindowTallest:F0}); four founders named; three shelves, met by their year, the blanks after, the gifts folded; the standing a count, the table sorted; three charts, round tops, the stretch before the records; View records opens it";
         }
         finally
         {
