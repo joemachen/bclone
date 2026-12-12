@@ -339,6 +339,12 @@ internal static class ParchmentLook
             theme.SetColor("icon_normal_color", type, Colors.White);
         }
 
+        // A name that is a link (the person's page, D1146): in lapis — a word that goes somewhere — and ink under the pointer.
+        theme.SetColor("font_color", "LinkButton", Lapis);
+        theme.SetColor("font_hover_color", "LinkButton", Ink);
+        theme.SetColor("font_pressed_color", "LinkButton", Ink);
+        theme.SetColor("font_focus_color", "LinkButton", Lapis);
+
         // ---- the checkbox: an inked ring; a lapis wax seal when ticked (A102; lapis since hud.md §10, A216) ----
         Texture2D Box(string name) => SizedTexture.Of(Tex("controls/" + name + ".png"), 14, 14);
         foreach (string type in new[] { "CheckBox", "CheckButton" })

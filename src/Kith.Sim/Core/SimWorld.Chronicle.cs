@@ -24,6 +24,24 @@ public readonly record struct HardYear(int Year, HardYearKind Kind);
 /// <summary>One line of the valley's history (`chronicle.md §3.4`): a year, and what happened in it.</summary>
 public sealed record HistoryLine(int Year, string Text);
 
+/// <summary>A child on a person's page (§3.2): who, and how many children of their own the valley knows of.</summary>
+public readonly record struct ChildOnThePage(Villager Child, int Grandchildren);
+
+/// <summary>
+/// One person's family as their page draws it (`chronicle.md §3.2`, D1146): their parents and their partner's — empty where not
+/// recorded — the couple, their children eldest first, the person's grandparents named above, their siblings, and the founders they
+/// are descended from. Every one a villager, living or dead; the view lays it out.
+/// </summary>
+public sealed record FamilyOnThePage(
+    Villager Person,
+    Villager? Partner,
+    IReadOnlyList<Villager> Parents,
+    IReadOnlyList<Villager> PartnersParents,
+    IReadOnlyList<Villager> Grandparents,
+    IReadOnlyList<ChildOnThePage> Children,
+    IReadOnlyList<Villager> Siblings,
+    IReadOnlyList<Villager> Founders);
+
 public sealed partial class SimWorld
 {
     // ---------------------------------------------------------------
@@ -411,6 +429,92 @@ public sealed partial class SimWorld
         }
 
         return winters;
+    }
+
+    /// <summary>
+    /// ⭐ A person's family around them (§3.2, D1146) — three generations and the grandparents named, walked by clicking from one
+    /// page to the next, so worked out for one person when their page opens and never for the valley (a thousand people drawn open
+    /// is a spreadsheet; that is the village tree's, §3.6). It reads only what is kept: parents not recorded are simply absent,
+    /// never guessed (§1.1).
+    /// </summary>
+    public FamilyOnThePage FamilyOf(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        Villager? partner = v.PartnerId != 0 ? FindVillager(v.PartnerId) : null;
+        List<Villager> parents = ParentsOf(v);
+        var grandparents = new List<Villager>();
+        var siblings = new List<Villager>();
+        foreach (Villager parent in parents)
+        {
+            grandparents.AddRange(ParentsOf(parent));
+            foreach (int id in ChildrenOf(parent.Id))
+            {
+                if (id != v.Id && FindVillager(id) is Villager sibling && !siblings.Contains(sibling))
+                {
+                    siblings.Add(sibling);
+                }
+            }
+        }
+
+        siblings.Sort(static (a, b) => a.BirthTick != b.BirthTick ? a.BirthTick.CompareTo(b.BirthTick) : a.Id.CompareTo(b.Id));
+        var children = new List<ChildOnThePage>();
+        foreach (int id in ChildrenOf(v.Id))
+        {
+            if (FindVillager(id) is Villager child)
+            {
+                children.Add(new ChildOnThePage(child, ChildrenOf(child.Id).Count));
+            }
+        }
+
+        children.Sort(static (a, b) => a.Child.BirthTick != b.Child.BirthTick ? a.Child.BirthTick.CompareTo(b.Child.BirthTick) : a.Child.Id.CompareTo(b.Child.Id));
+
+        return new FamilyOnThePage(
+            v, partner, parents, partner is null ? Array.Empty<Villager>() : ParentsOf(partner), grandparents, children, siblings, FoundersBehind(v));
+    }
+
+    /// <summary>A villager's two parents, as kept — none where they were not recorded (§5.1).</summary>
+    private List<Villager> ParentsOf(Villager v)
+    {
+        var parents = new List<Villager>(2);
+        if (v.ParentIds.First != 0 && FindVillager(v.ParentIds.First) is Villager first)
+        {
+            parents.Add(first);
+        }
+
+        if (v.ParentIds.Second != 0 && FindVillager(v.ParentIds.Second) is Villager second)
+        {
+            parents.Add(second);
+        }
+
+        return parents;
+    }
+
+    /// <summary>The founders a villager is descended from, as far up as parents were kept — never the villager themself (§3.2).</summary>
+    private List<Villager> FoundersBehind(Villager v)
+    {
+        var founders = new List<Villager>();
+        var seen = new HashSet<int>();
+        var next = new Queue<Villager>(ParentsOf(v));
+        while (next.TryDequeue(out Villager? ancestor))
+        {
+            if (!seen.Add(ancestor.Id))
+            {
+                continue;
+            }
+
+            if (ancestor.Founder)
+            {
+                founders.Add(ancestor);
+            }
+
+            foreach (Villager parent in ParentsOf(ancestor))
+            {
+                next.Enqueue(parent);
+            }
+        }
+
+        founders.Sort(static (a, b) => a.Id.CompareTo(b.Id));
+        return founders;
     }
 
     /// <summary>

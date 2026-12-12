@@ -1,0 +1,245 @@
+using Godot;
+using Kith.Sim.Core;
+using Kith.Sim.World;
+
+namespace Kith.Game;
+
+/// <summary>
+/// ⭐ A person's page (`chronicle.md §3.1`–§3.3, piece 3, D1146): a life in a few lines — the sim's own sentences
+/// (<see cref="SimWorld.LifeHeading"/>, <see cref="SimWorld.LifeOf"/>) — and the family drawn around them (<see cref="PersonTree"/>),
+/// their siblings and the founders they are descended from; every name a click that moves the page to that person, and ‹ back.
+/// </summary>
+/// <remarks>
+/// Reached from a villager's card (<i>Their life</i>), the cemetery card's names and a stone's click; the Chronicle window (piece 4) will
+/// be its home. Living villagers' pages read to today, so it is written again once a game day while open, and on every click.
+/// </remarks>
+public partial class Main
+{
+    private const float PersonPageWidth = 784f;
+    private const float PersonPageTallest = 560f;
+
+    /// <summary>Inside the page's skin (its margins are the card skin's), and inside that its own scroll bar's room.</summary>
+    private const float PersonPageInside = PersonPageWidth - 48f, PersonPageText = PersonPageInside - 32f;
+
+    private sealed class PersonPage
+    {
+        public required PanelContainer Panel { get; init; }
+
+        public required Label Title { get; init; }
+
+        public required Button Back { get; init; }
+
+        public required VBoxContainer Life { get; init; }
+
+        public required PersonTree Tree { get; init; }
+
+        public required ScrollContainer TreeScroll { get; init; }
+
+        public required ScrollContainer Scroll { get; init; }
+
+        public required VBoxContainer Inside { get; init; }
+
+        public required HFlowContainer Siblings { get; init; }
+
+        public required HFlowContainer Founders { get; init; }
+
+        public Stack<int> Behind { get; } = new();
+
+        public int Showing { get; set; }
+
+        public ulong WrittenOnDay { get; set; } = ulong.MaxValue;
+    }
+
+    private PersonPage? _personPage;
+
+    /// <summary>Open a person's page, from a card, a name or a stone; from within the page, the one it left is kept for ‹ back.</summary>
+    private void OpenThePersonPage(int villagerId, bool fromThePage = false)
+    {
+        if (_loop.World.FindVillager(villagerId) is null)
+        {
+            return;
+        }
+
+        PersonPage page = EnsureThePersonPage();
+        bool opens = !page.Panel.Visible;
+        if (fromThePage && page.Showing != 0 && page.Showing != villagerId)
+        {
+            page.Behind.Push(page.Showing);
+        }
+        else if (!fromThePage)
+        {
+            page.Behind.Clear();
+        }
+
+        page.Showing = villagerId;
+        page.Panel.Visible = true;
+        RaiseToTheFront(page.Panel);
+        page.WrittenOnDay = ulong.MaxValue;
+        RefreshThePersonPage(_loop.World);
+        if (opens)
+        {
+            page.Panel.Position = WhollyOnScreen(
+                new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
+                new Vector2(PersonPageWidth + Edge, PersonPageTallest + 60f + Edge),
+                Size);
+        }
+    }
+
+    private PersonPage EnsureThePersonPage()
+    {
+        if (_personPage is not null)
+        {
+            return _personPage;
+        }
+
+        var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, Visible = false, CustomMinimumSize = new Vector2(PersonPageWidth, 0) };
+        panel.AddThemeStyleboxOverride("panel", CardSkin(true));
+        VBoxContainer column = Down(6);
+        panel.AddChild(column);
+
+        HBoxContainer head = Across(6);
+        head.MouseFilter = MouseFilterEnum.Stop;
+        Label grip = Muted("⋮⋮");
+        grip.MouseFilter = MouseFilterEnum.Stop;
+        grip.MouseDefaultCursorShape = CursorShape.Move;
+        head.AddChild(grip);
+        var back = new Button { Text = "‹", Flat = true, TooltipText = "Back to the page before", Disabled = true };
+        head.AddChild(back);
+        Label title = InTheHeadingFace(string.Empty, 20);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        title.MouseFilter = MouseFilterEnum.Stop;
+        title.ClipText = true;
+        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        head.AddChild(title);
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        head.AddChild(close);
+        column.AddChild(head);
+
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(PersonPageInside, PersonPageTallest), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        VBoxContainer inside = Down(10);
+        inside.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll.AddChild(inside);
+        column.AddChild(scroll);
+
+        VBoxContainer life = Down(4);
+        inside.AddChild(life);
+        var tree = new PersonTree { MouseFilter = MouseFilterEnum.Pass };
+        var treeScroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(PersonPageText, 0) };
+        treeScroll.AddChild(tree);
+        inside.AddChild(treeScroll);
+        var siblings = new HFlowContainer();
+        inside.AddChild(siblings);
+        var founders = new HFlowContainer();
+        inside.AddChild(founders);
+
+        var page = new PersonPage
+        {
+            Panel = panel, Title = title, Back = back, Life = life, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
+            Scroll = scroll, Inside = inside,
+        };
+        back.Pressed += () =>
+        {
+            if (page.Behind.TryPop(out int before) && _loop.World.FindVillager(before) is not null)
+            {
+                page.Showing = before;
+                page.WrittenOnDay = ulong.MaxValue;
+                RefreshThePersonPage(_loop.World);
+            }
+        };
+        MakeDraggable(grip, panel);
+        MakeDraggable(title, panel);
+        close.Pressed += () => panel.Visible = false;
+        panel.MouseEntered += () => RaiseToTheFront(panel);
+        AddChild(panel);
+        _personPage = page;
+        return page;
+    }
+
+    /// <summary>Write the page as the person stands — once a game day while it is open, on opening, and on every click.</summary>
+    private void RefreshThePersonPage(SimWorld world)
+    {
+        if (_personPage is not { Panel.Visible: true } page)
+        {
+            return;
+        }
+
+        ulong day = world.Tick / (ulong)Mathf.Max(1, world.Config.TicksPerDay);
+        if (day == page.WrittenOnDay)
+        {
+            return;
+        }
+
+        if (world.FindVillager(page.Showing) is not Villager v)
+        {
+            page.Panel.Visible = false;
+            return;
+        }
+
+        page.WrittenOnDay = day;
+        page.Title.Text = world.LifeHeading(v);
+        page.Back.Disabled = page.Behind.Count == 0;
+        EmptyOut(page.Life);
+        foreach (string line in world.LifeOf(v))
+        {
+            Label said = Wrapped(Body(line));
+            said.CustomMinimumSize = new Vector2(PersonPageText, 0);
+            page.Life.AddChild(said);
+        }
+
+        FamilyOnThePage family = world.FamilyOf(v);
+        page.Tree.Lay(family, world, id => OpenThePersonPage(id, fromThePage: true));
+        page.TreeScroll.CustomMinimumSize = new Vector2(PersonPageText, page.Tree.CustomMinimumSize.Y + 12f);
+
+        // ⚠️ Never brother, sister, son or daughter (§3.2): the sim keeps no gender, so siblings are siblings.
+        Names(page.Siblings, family.Siblings.Count == 0 ? null : "Siblings: ", family.Siblings, string.Empty, world);
+        Names(page.Founders, family.Founders.Count == 0 ? null : "Descended from ", family.Founders,
+            family.Founders.Count == 1 ? ", a founder" : ", founders", world);
+        Callable.From(() => FitThePersonPage(page)).CallDeferred();
+    }
+
+    /// <summary>Once laid out: as tall as the life and the tree need, up to <see cref="PersonPageTallest"/> — a short life is no tall empty page.</summary>
+    private static void FitThePersonPage(PersonPage page)
+    {
+        float high = Mathf.Min(page.Inside.GetCombinedMinimumSize().Y, PersonPageTallest);
+        if (!Mathf.IsEqualApprox(page.Scroll.CustomMinimumSize.Y, high))
+        {
+            page.Scroll.CustomMinimumSize = new Vector2(PersonPageInside, high);
+            page.Panel.ResetSize();
+        }
+    }
+
+    /// <summary>A line of names, each a click: <i>"Siblings: Edda, Will"</i>, <i>"Descended from Otto Ashford and Mira Ashford, founders"</i>.</summary>
+    private void Names(HFlowContainer row, string? lead, IReadOnlyList<Villager> names, string tail, SimWorld world)
+    {
+        EmptyOut(row);
+        row.Visible = lead is not null;
+        if (lead is null)
+        {
+            return;
+        }
+
+        row.AddChild(Body(lead));
+        for (int i = 0; i < names.Count; i++)
+        {
+            Villager who = names[i];
+            var link = new LinkButton { Text = who.FullName, Underline = LinkButton.UnderlineMode.OnHover, TooltipText = world.LifeHeading(who), FocusMode = FocusModeEnum.None };
+            int id = who.Id;
+            link.Pressed += () => OpenThePersonPage(id, fromThePage: true);
+            row.AddChild(link);
+            string between = i == names.Count - 1 ? tail : i == names.Count - 2 ? " and " : ", ";
+            if (between.Length > 0)
+            {
+                row.AddChild(Body(between));
+            }
+        }
+    }
+
+    private static void EmptyOut(Node box)
+    {
+        foreach (Node child in box.GetChildren())
+        {
+            box.RemoveChild(child);
+            child.QueueFree();
+        }
+    }
+}

@@ -267,6 +267,8 @@ public partial class Main
         public required VBoxContainer SkillsSection { get; init; }
         public required List<(VBoxContainer Row, Label Name, Label Years, ProgressBar Bar)> Skills { get; init; }
         public required Button Find { get; init; }
+
+        public required Button Life { get; init; }
         public required Button Home { get; init; }
         public required Button Work { get; init; }
 
@@ -722,6 +724,7 @@ public partial class Main
         });
         person.Keep.ItemSelected += index => KeepFromTheCard(card, (int)index);
         person.Find.Pressed += () => JumpFromThePerson(card, PersonJump.Find);
+        person.Life.Pressed += () => OpenThePersonPage(card.Subject.Id);
         person.Home.Pressed += () => JumpFromThePerson(card, PersonJump.Home);
         person.Work.Pressed += () => JumpFromThePerson(card, PersonJump.Work);
         fewer.Pressed += () => ChangeStaffingOf(card, -1);
@@ -877,6 +880,7 @@ public partial class Main
         RefreshThePostsWindow(world);
         RefreshTheRegionWindow(world);
         RefreshTheRecordsWindow(world);
+        RefreshThePersonPage(world);
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
             Card card = _cards[i];
@@ -1984,12 +1988,22 @@ public partial class Main
         foreach (Villager dead in buried)
         {
             var row = new HBoxContainer();
-            Label who = Body(dead.FullName);
-            who.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            who.ClipText = true;
-            who.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            who.TooltipText = world.TheStoneSays(dead);
-            who.MouseFilter = Control.MouseFilterEnum.Pass;
+
+            // ⭐ A name opens their page (`chronicle.md §3.3`, D1146) — the stone's words still in its tooltip.
+            var who = new Button
+            {
+                Text = dead.FullName,
+                Flat = true,
+                Alignment = HorizontalAlignment.Left,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                ClipText = true,
+                TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
+                TooltipText = world.TheStoneSays(dead),
+                FocusMode = Control.FocusModeEnum.None,
+                MouseDefaultCursorShape = Control.CursorShape.PointingHand,
+            };
+            int deadId = dead.Id;
+            who.Pressed += () => OpenThePersonPage(deadId);
             row.AddChild(who);
             row.AddChild(Muted($"{dead.AgeYears}"));
             card.People.AddChild(row);
@@ -2888,6 +2902,10 @@ public partial class Main
         footer.AddChild(work2);
         box.AddChild(footer);
 
+        // ⭐ Their life (`chronicle.md §3.5`, D1146): the person's page — their life in a few lines and their family around them.
+        Button life = AtRowSize(new Button { Text = "Their life", SizeFlagsHorizontal = SizeFlags.ExpandFill, TooltipText = "Their life in a few lines, and their family" });
+        box.AddChild(life);
+
         return new VillagerParts
         {
             Box = box,
@@ -2907,6 +2925,7 @@ public partial class Main
             SkillsSection = skillsSection,
             Skills = new(),
             Find = find,
+            Life = life,
             Home = home,
             Work = work2,
         };

@@ -189,6 +189,8 @@ honoured); nobody is removed, so a leaver's own later seasons drop out and nothi
 - **A stone costs nothing** — no good is ever owed for a death.
 - **Click it: the stone's card.** *"Otto Ashford · 64. Born Summer 12, Year 3; died in Winter of Year 67, of old age. Came into this valley with a
   cart. A master farmer. Beside Mira, his wife of forty years"* — each clause derived from the person's own record, so it is the same in a hundred years.
+  > ⭐ **As built (D1146, `chronicle.md §3.7`):** a click on a grave — its stone or its mound — opens that person's page in the chronicle
+  > (their life in a few lines and their family tree), and so does each name on the cemetery's card; the stone's words stay the name's tooltip.
 - **The cemetery's card:** how many lie there and how many graves are free; who keeps it; who waits; the names, newest first, each
   opening its stone.
   > ⭐ **As built (D912):** the card's sentence is the sim's (`SayTheCemetery`: *"Kept by Anna. One lies waiting for a grave."*, *"Nobody

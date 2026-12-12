@@ -584,6 +584,8 @@ public partial class Main : Control
         GD.Print(NothingUnlearnedIsOffered());
         GD.Print(TheMarketStallWaitsForTheLongWalk());
         GD.Print(ThePersonsCardHoldsItsShape());
+        GD.Print(ThePersonPageOpens());
+        GD.Print(VillageMap.TheStonesArePicked());
         GD.Print(TheCardSaysTheCoat());
         GD.Print(TheWoolWaitsOnTheFirstSheep());
         GD.Print(TheSchoolIsSaid());
@@ -5287,6 +5289,7 @@ public partial class Main : Control
         _map = new VillageMap { ClipContents = true };
         _map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _map.BuildingClicked += OnBuildingClicked;
+        _map.StoneClicked += id => OpenThePersonPage(id);
         _map.WhatsHereAsked += OnWhatsHereAsked;
         _map.HeapClicked += OnHeapClicked;
         _map.VillagerClicked += OnVillagerClicked;
