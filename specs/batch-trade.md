@@ -109,6 +109,15 @@ per-year sums become one, `BatchesPerYearAtWorst(row)`, after a test shows it re
 **Nothing a player sees changes,** with one invisible exception: `Making` says the workshop's product from the row
 rather than the word *"handcarts"* — the same word while handcarts are the only product.
 
+## 4a. The sentence when there is none of the input anywhere (D1164)
+
+Joe's Willowdale note 13: his bakery, raised the winter before the village's first mill, said *"no flour within reach"*, which sent
+him looking at distances. `WhyTheBatchWaits` now asks first whether the village holds any of the input at all
+(`HeldAgainstItsLimit` — stores, ground, buffers, hands): with none, *"{nothing} — there is no flour in the village at all, and no
+mill stands to make it."*, *"… at all yet: the mill has made none."* once one stands, or, for an input no batch trade makes, *"…; it
+comes from {its source}."* The within-reach sentence is kept for an input the village holds somewhere out of the hut's reach. Words
+only: nothing the sim does changes, no golden moves.
+
 ## 5. Determinism — what must not move
 
 Traced (the order-sensitive details, each with its guard in §6):

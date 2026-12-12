@@ -390,6 +390,29 @@ public sealed class BatchTradeTests
     //  The stops — `WhyTheBatchWaits`
     // ---------------------------------------------------------------
 
+    /// <summary>
+    /// ⭐ The oven with no flour in the village at all says so, and whether a mill stands to make it (D1164, Joe's Willowdale note 13:
+    /// his bakery stood a season before the first mill and said *"no flour within reach"*).
+    /// </summary>
+    [Fact]
+    public void AnOvenWithNoFlourAnywhereSaysNobodyMillsIt()
+    {
+        SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
+        Workplace bakery = RaiseTheHut(world, JobKind.Baker);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        foreach (StoreBuilding store in world.StoreBuildings)
+        {
+            store.Store.TakeAll(Goods.Flour);
+        }
+
+        Assert.Equal(0, world.HeldAgainstItsLimit(Goods.Flour));
+        string mill = world.BuildingsCatalog.NameOf(BuildingKind.Mill);
+        Assert.Equal($"Nothing to bake — there is no flour in the village at all, and no {mill} stands to make it.", world.WhyTheBatchWaits(bakery));
+
+        RaiseTheHut(world, JobKind.Miller);
+        Assert.Equal($"Nothing to bake — there is no flour in the village at all yet: the {mill} has made none.", world.WhyTheBatchWaits(bakery));
+    }
+
     /// <summary>§6 step 1: the two stops every trade shares — the player's limit, and no store with a batch's input.</summary>
     [Theory]
     [MemberData(nameof(Trades))]
@@ -404,6 +427,12 @@ public sealed class BatchTradeTests
             store.Store.TakeAll(batch.Input);
         }
 
+        // ⭐ None anywhere first (D1164): the stores emptied, the village holds none of it at all, and says so.
+        Assert.StartsWith($"Nothing to {batch.Verb} — there is no {world.GoodsCatalog.NameOf(batch.Input)} in the village at all",
+            world.WhyTheBatchWaits(hut), StringComparison.Ordinal);
+
+        // Some on the ground, none in a store: the village has it, and no store in reach does.
+        world.SetDown(world.Map.FoundingSite, batch.Input, batch.InputPerBatch * 4);
         string noStore = trade switch
         {
             JobKind.Miller => $"Nothing to grind — no store within reach of {hut.Name} has the {Config.WheatPerGrind} wheat a grind takes.",
@@ -413,6 +442,7 @@ public sealed class BatchTradeTests
             _ => $"Nothing to make — no store within reach of {hut.Name} has the {Config.LogsPerHandcart} logs a handcart takes.",
         };
         Assert.Equal(noStore, world.WhyTheBatchWaits(hut));
+        world.TakeFromGround(world.Map.FoundingSite, batch.Input, batch.InputPerBatch * 4);
 
         StoreTaking(world, batch.Input).Store.Add(batch.Input, batch.InputPerBatch * 4);
         Assert.Null(world.WhyTheBatchWaits(hut));

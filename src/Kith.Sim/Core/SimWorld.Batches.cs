@@ -204,6 +204,14 @@ public sealed partial class SimWorld
             return $"{nothing} — the village needs its firewood for the winter.";
         }
 
+        // ⭐ NONE ANYWHERE IS NOT NONE IN REACH (D1164, Joe's Willowdale note 13: his bakery said *"no flour within reach"* the winter
+        // before the village's first mill stood, and sent him looking at distances). With none of the input in the stores, on the
+        // ground, in a buffer or in hand, the sentence says so, and where it comes from.
+        if (StoreForTheBatch(at.Tile, batch) is null && HeldAgainstItsLimit(batch.Input) == 0)
+        {
+            return $"{nothing} — {NoneOfItYet(batch.Input)}";
+        }
+
         if (StoreForTheBatch(at.Tile, batch) is null)
         {
             string firing = batch.Firing > 0
@@ -214,6 +222,37 @@ public sealed partial class SimWorld
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The second half of <see cref="WhyTheBatchWaits"/>'s sentence when the village holds none of a good at all (D1164): made by a
+    /// batch trade, whether its building stands — <i>"there is no flour in the village at all, and no mill stands to make it."</i>;
+    /// otherwise where it comes from, the good's own words.
+    /// </summary>
+    private string NoneOfItYet(Goods goods)
+    {
+        string name = GoodsCatalog.NameOf(goods);
+        for (int i = 0; i < Batches.Rows.Count; i++)
+        {
+            BatchRow row = Batches.Rows[i];
+            if (row.Output != goods || JobsCatalog.WorksAt(row.Trade) is not BuildingKind maker)
+            {
+                continue;
+            }
+
+            string where = BuildingsCatalog.NameOf(maker);
+            bool stands = false;
+            for (int w = 0; w < Workplaces.Count && !stands; w++)
+            {
+                stands = Workplaces[w].Kind == row.Trade && !Workplaces[w].IsSite;
+            }
+
+            return stands
+                ? $"there is no {name} in the village at all yet: the {where} has made none."
+                : $"there is no {name} in the village at all, and no {where} stands to make it.";
+        }
+
+        return $"there is no {name} in the village at all; it comes from {GoodsCatalog.SourceNameOf(goods)}.";
     }
 
     /// <summary>
