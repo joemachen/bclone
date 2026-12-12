@@ -9,7 +9,7 @@
 > *(The status below is A433's.)*
 >
 > **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⭐ merged
-> into `main` at his *"Merge art"* (A460, `d9ba976d`), not pushed.** *(Read "⏸️ his look at the GIFs and the merge at his word" until A460.)* *(A457's hitch, §8, merged at A458.)*
+> into `main` at his *"Merge art"* (A460, `d9ba976d`), ⬆️ pushed at his *"push"* (A461).** *(Read "⏸️ his look at the GIFs and the merge at his word" until A460.)* *(A457's hitch, §8, merged at A458.)*
 >
 > **Then (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
 > stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A423's.)*
