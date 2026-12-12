@@ -188,9 +188,163 @@ internal static class ZoneOutline
         // kept clear of the notch, no point of the outline enters it.
         KeptClear();
 
+        // ⛔⛔ AND TWO SHAPES THAT MEET SHARE ONE ROUNDED SEAM (A454, Joe's note 5: his field against a forester's ring drew a
+        // staircase). Four tiles square in quarter-tiles, cut on the diagonal in whole-tile steps between two owners: kept clear
+        // the D857 way the seam is every corner of its cells (measured, so the check cannot pass on a seam that was never a
+        // staircase); traced as a seam, its corners are rounded — and the two fills neither overlap nor leave a gap anywhere.
+        SharedSeam();
+
+        // ⛔⛔ AND A SHAPE A QUARTER-TILE OFF ANOTHER IS ROUNDED AS FAR AS ITS OWN CUTS GO (A454, Joe's Willowdale: the forester's
+        // ring a quarter-tile from his field, drawn as the staircase of its cells). Two diagonal staircases of quarter-tile steps,
+        // a cell apart, each kept clear of the other: every corner was within D857's reach of the other's cells and pinned, so
+        // both were drawn as stairs. Now each corner is pinned only where its own cut could reach — so both round, and neither
+        // outline enters a cell of the other.
+        CloseNotTouching();
+
         return complaints.Count == 0
             ? $"[widths] zone outlines: ✅ every shape closed and kept its area{sizes}"
             : "[widths] zone outlines: ⛔ " + string.Join("; ", complaints) + sizes;
+
+        void SharedSeam()
+        {
+            var first = new HashSet<Vector2I>();
+            var second = new HashSet<Vector2I>();
+            foreach ((int x, int y) in Block(16, 16))
+            {
+                ((x / SubTilesPerTile) + (y / SubTilesPerTile) < 3 ? first : second).Add(new Vector2I(x, y));
+            }
+
+            int OwnerOf(Vector2I cell) => first.Contains(cell) ? 1 : second.Contains(cell) ? 2 : -1;
+
+            // Points of an outline inside the square (not on its rim) that are not a cell's corner: the rounding's own.
+            static int OffTheCorners(List<Vector2[]> loops)
+            {
+                int count = 0;
+                foreach (Vector2[] loop in loops)
+                {
+                    foreach (Vector2 p in loop)
+                    {
+                        bool inside = p.X > -0.49f && p.X < 15.49f && p.Y > -0.49f && p.Y < 15.49f;
+                        bool corner = Mathf.Abs((p.X + 0.5f) - Mathf.Round(p.X + 0.5f)) < 1e-4f && Mathf.Abs((p.Y + 0.5f) - Mathf.Round(p.Y + 0.5f)) < 1e-4f;
+                        count += inside && !corner ? 1 : 0;
+                    }
+                }
+
+                return count;
+            }
+
+            int staircase = OffTheCorners(Trace(first, SubTilesPerTile, keepClearOf: c => OwnerOf(c) == 2));
+            List<Vector2[]> mine = Trace(first, SubTilesPerTile, seamWith: c => OwnerOf(c) == 2 ? 2 : -1);
+            List<Vector2[]> theirs = Trace(second, SubTilesPerTile, seamWith: c => OwnerOf(c) == 1 ? 1 : -1);
+            int rounded = OffTheCorners(mine);
+
+            // How far the seam strays from its diagonal: its points a tile clear of its kept ends at the rim, against x + y = their middle.
+            var along = new List<float>();
+            foreach (Vector2[] loop in mine)
+            {
+                foreach (Vector2 p in loop)
+                {
+                    if (p.X > 3.5f && p.Y > 3.5f && p.X < 11.5f && p.Y < 11.5f)
+                    {
+                        along.Add(p.X + p.Y);
+                    }
+                }
+            }
+
+            along.Sort();
+            float wobble = along.Count == 0 ? float.PositiveInfinity
+                : Mathf.Max(along[^1] - along[along.Count / 2], along[along.Count / 2] - along[0]) / Mathf.Sqrt2;
+            Vector2[] a = Fill(mine), b = Fill(theirs);
+            int both = 0, neither = 0;
+            for (float y = 0.05f; y < 15f; y += 0.1f)
+            {
+                for (float x = 0.05f; x < 15f; x += 0.1f)
+                {
+                    var p = new Vector2(x, y);
+                    both += Covers(a, p, 1e-5f) && Covers(b, p, 1e-5f) ? 1 : 0;
+                    neither += !Covers(a, p, -1e-5f) && !Covers(b, p, -1e-5f) && x > 1f && x < 14f && y > 1f && y < 14f ? 1 : 0;
+                }
+            }
+
+            if (staircase != 0)
+            {
+                complaints.Add($"shared seam: kept clear the D857 way the seam had {staircase} points off its cells' corners, so the check measures nothing");
+            }
+
+            if (rounded < 8 || both > 0 || neither > 0 || wobble > 0.1f)
+            {
+                complaints.Add($"shared seam: {rounded} points rounded off the cells' corners (want 8 or more), {both} sample points in both fills and {neither} in neither (want none), {wobble:F2} cells off its diagonal (want 0.1 at most)");
+            }
+
+            sizes += $" · a shared seam of whole-tile steps drawn as one diagonal by both shapes ({rounded} points off the corners, {wobble:F2} cells off the diagonal, {staircase} kept clear the old way, {both} overlapping, {neither} uncovered)";
+
+            // Inside one of the triangles by more than `margin`: strictly (a positive margin) for the overlap, so the seam itself is
+            // none; or with its sides (a negative one) for the gaps, so a point on a triangle's inner side is not a hole.
+            static bool Covers(Vector2[] triangles, Vector2 p, float margin)
+            {
+                for (int t = 0; t + 2 < triangles.Length; t += 3)
+                {
+                    float d1 = Cross(triangles[t], triangles[t + 1], p), d2 = Cross(triangles[t + 1], triangles[t + 2], p), d3 = Cross(triangles[t + 2], triangles[t], p);
+                    if ((d1 > margin && d2 > margin && d3 > margin) || (d1 < -margin && d2 < -margin && d3 < -margin))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            static float Cross(Vector2 o, Vector2 q, Vector2 p) => ((q.X - o.X) * (p.Y - o.Y)) - ((q.Y - o.Y) * (p.X - o.X));
+        }
+
+        void CloseNotTouching()
+        {
+            var ring = new HashSet<Vector2I>();
+            var field = new HashSet<Vector2I>();
+            foreach ((int x, int y) in Block(40, 24))
+            {
+                int step = Mathf.Max(0, y - 4);
+                if (x >= 6 + step && x < 30 + step)
+                {
+                    ring.Add(new Vector2I(x, y));
+                }
+                else if (x <= 4 + step)
+                {
+                    field.Add(new Vector2I(x, y));
+                }
+            }
+
+            int rounded = 0;
+            int entered = 0;
+            foreach ((HashSet<Vector2I> mine, HashSet<Vector2I> theirs) in new[] { (ring, field), (field, ring) })
+            {
+                foreach (Vector2[] loop in Trace(mine, SubTilesPerTile, keepClearOf: theirs.Contains))
+                {
+                    for (int i = 0; i + 1 < loop.Length; i++)
+                    {
+                        // A point off the cells' corners on the stairs beside the gap (rows 8 to 18, the gap's cells at x = y + 1)
+                        // is the rounding's own; the ring's far side rounds freely either way and is not counted.
+                        Vector2 at = loop[i];
+                        bool corner = Mathf.Abs((at.X + 0.5f) - Mathf.Round(at.X + 0.5f)) < 1e-4f && Mathf.Abs((at.Y + 0.5f) - Mathf.Round(at.Y + 0.5f)) < 1e-4f;
+                        rounded += !corner && at.Y > 8f && at.Y < 18f && Mathf.Abs(at.X - at.Y - 1f) < 2.5f ? 1 : 0;
+                        for (int step = 0; step <= 16; step++)
+                        {
+                            Vector2 p = loop[i].Lerp(loop[i + 1], step / 16f);
+                            var cell = new Vector2I(Mathf.RoundToInt(p.X), Mathf.RoundToInt(p.Y));
+                            bool inside = Mathf.Abs(p.X - cell.X) < 0.5f - 1e-3f && Mathf.Abs(p.Y - cell.Y) < 0.5f - 1e-3f;
+                            entered += inside && theirs.Contains(cell) ? 1 : 0;
+                        }
+                    }
+                }
+            }
+
+            if (rounded < 16 || entered > 0)
+            {
+                complaints.Add($"close, not touching: {rounded} points rounded off the stairs' corners (want 16 or more), {entered} samples of an outline inside the other's cells (want none)");
+            }
+
+            sizes += $" · two staircases a quarter-tile apart, each rounded and kept clear ({rounded} points off the corners, {entered} inside the other)";
+        }
 
         void KeptClear()
         {
@@ -789,9 +943,13 @@ internal static class ZoneOutline
     /// 3×3 block of worn tiles whose every side was two tiles, the sharp-corner length exactly).
     /// </param>
     /// <param name="keepClearOf">Cells somebody else holds: a corner within the rounding's reach of one is kept where it was painted (D857).</param>
+    /// <param name="seamWith">
+    /// Whose each cell is, when it is somebody else's — their id, or −1 (A454). Given, an edge this shape shares with one
+    /// neighbour is rounded as one seam both shapes trace alike, instead of every corner along it kept (<see cref="Seams"/>).
+    /// </param>
     internal static List<Vector2[]> Trace(
         HashSet<Vector2I> tiles, int cellsPerTile = 1, float sharpCornerTiles = SharpCornerTiles,
-        Func<Vector2I, bool>? keepClearOf = null)
+        Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null)
     {
         var loops = new List<Vector2[]>();
         if (tiles.Count == 0)
@@ -802,6 +960,17 @@ internal static class ZoneOutline
         List<(Vector2I From, Vector2I To)> edges = BoundaryEdges(tiles);
         foreach (List<Vector2I> loop in ChainIntoLoops(edges))
         {
+            if (seamWith is not null)
+            {
+                (List<Vector2> corners, HashSet<Vector2> pins, HashSet<Vector2> seam) = Seams(loop, tiles, cellsPerTile, keepClearOf, seamWith);
+                if (corners.Count >= 3)
+                {
+                    loops.Add(Round(corners, cellsPerTile, sharpCornerTiles, pins, seam));
+                }
+
+                continue;
+            }
+
             List<Vector2> straightened = Straighten(loop);
             if (straightened.Count < 3)
             {
@@ -831,29 +1000,131 @@ internal static class ZoneOutline
             return null;
         }
 
-        int reach = RimReach(cellsPerTile);
+        // ⭐ A454: each corner's OWN reach, not the most any corner can move (Joe's note 5 on Willowdale, the staircase of a
+        // forester's ring beside his field). `RimReach` is the cap, two quarter-tiles; but a step a quarter-tile long is cut at
+        // its middle, half a quarter-tile, and moves no further. Pinned by the cap, a ring's diagonal a quarter-tile from a field
+        // was drawn as the staircase of its cells. A corner is pinned where its own cut could reach somebody else's cell.
+        float cap = CornerCutTiles * cellsPerTile;
         HashSet<Vector2>? pinned = null;
-        foreach (Vector2 corner in corners)
+        for (int i = 0; i < corners.Count; i++)
         {
-            // A corner sits on cell edges (half-integers); the cells whose square comes within the reach of it.
-            int fromX = Mathf.FloorToInt(corner.X - reach);
-            int toX = Mathf.CeilToInt(corner.X + reach);
-            int fromY = Mathf.FloorToInt(corner.Y - reach);
-            int toY = Mathf.CeilToInt(corner.Y + reach);
-            for (int y = fromY; y <= toY && !(pinned?.Contains(corner) ?? false); y++)
+            if (Reaches(corners[i], CutAt(corners, i, cap), keepClearOf))
             {
-                for (int x = fromX; x <= toX; x++)
-                {
-                    if (Mathf.Abs(x - corner.X) <= reach + 0.5f && Mathf.Abs(y - corner.Y) <= reach + 0.5f && keepClearOf(new Vector2I(x, y)))
-                    {
-                        (pinned ??= new HashSet<Vector2>()).Add(corner);
-                        break;
-                    }
-                }
+                (pinned ??= new HashSet<Vector2>()).Add(corners[i]);
             }
         }
 
         return pinned;
+    }
+
+    /// <summary>
+    /// How far the rounding can move the <paramref name="i"/>th corner (A454): the first pass cuts it at most
+    /// <paramref name="cap"/>, and at most half its longer side; every later pass stays inside the hull of the last.
+    /// </summary>
+    private static float CutAt(List<Vector2> corners, int i, float cap)
+    {
+        int n = corners.Count;
+        float back = corners[(i - 1 + n) % n].DistanceTo(corners[i]);
+        float forward = corners[i].DistanceTo(corners[(i + 1) % n]);
+        return Mathf.Min(cap, Mathf.Max(back, forward) / 2f);
+    }
+
+    /// <summary>Whether a cell <paramref name="clear"/> names comes within <paramref name="reach"/> of a corner (cells' squares, not centres).</summary>
+    private static bool Reaches(Vector2 corner, float reach, Func<Vector2I, bool> clear)
+    {
+        // A corner sits on cell edges (half-integers); a cell's square comes within the reach when its centre is within it and a half.
+        float window = reach + 0.5f;
+        for (int y = Mathf.FloorToInt(corner.Y - window); y <= Mathf.CeilToInt(corner.Y + window); y++)
+        {
+            for (int x = Mathf.FloorToInt(corner.X - window); x <= Mathf.CeilToInt(corner.X + window); x++)
+            {
+                if (Mathf.Abs(x - corner.X) < window && Mathf.Abs(y - corner.Y) < window && clear(new Vector2I(x, y)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// ⭐⭐ ONE SEAM WHERE TWO SHAPES MEET, ROUNDED ALIKE BY BOTH (A454, Joe's note 5 on Willowdale: <i>"staircase 'paths'"</i> —
+    /// his Year 22 field against a forester's ring). D857 kept every corner within the rounding's reach of somebody else's ground
+    /// where it was painted, so a shared edge running on the diagonal was drawn as the staircase of its cells, by both shapes.
+    /// Now a run of edges with the same neighbour across it is a SEAM: its corners are rounded, not kept, and the two ends where
+    /// the neighbour changes (or the seam meets open ground) are kept exactly. Both shapes then hand the rounding the very same
+    /// corners along the seam, the same distances between them and the same fixed ends — so the cut points are the same numbers,
+    /// one shape walking them backwards — and the two outlines lie on one curve. Neither can cross the other, and nothing opens
+    /// between them. The curve stays in the cells either side of the seam (each cut lies on a seam edge, or across the corner of
+    /// a cell that has both of a corner's seam edges), so a third neighbour's cell is never entered. Every other corner near
+    /// somebody else's ground is kept, as D857 keeps it.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ A seam's corners are cut at the middle of their runs on the first pass, uncapped: the shared edge is a staircase of
+    /// WHOLE TILES (one owner a tile, `ZoneMap.SetWorkGround`), and the stage-one cap of <see cref="CornerCutTiles"/> left each
+    /// tile's step a softened step. The middles of an even staircase lie on its diagonal, and they are the same points walked
+    /// from either end.
+    /// </remarks>
+    /// <returns>
+    /// The loop's corners (halved into cell coordinates, the ends of each seam among them), the corners to keep, and the seams'
+    /// own corners, to be cut at the middle.
+    /// </returns>
+    private static (List<Vector2> Corners, HashSet<Vector2> Pins, HashSet<Vector2> Seam) Seams(
+        List<Vector2I> loop, HashSet<Vector2I> tiles, int cellsPerTile, Func<Vector2I, bool>? keepClearOf, Func<Vector2I, int> seamWith)
+    {
+        // Who is across each edge (loop[i] → loop[i + 1], doubled coordinates): the cell beside it that is not this shape's.
+        int n = loop.Count;
+        var across = new int[n];
+        for (int i = 0; i < n; i++)
+        {
+            Vector2I from = loop[i], to = loop[(i + 1) % n];
+            Vector2I middle = (from + to) / 2, side = new((to.Y - from.Y) / 2, -(to.X - from.X) / 2);
+            Vector2I one = (middle + side) / 2, other = (middle - side) / 2;
+            across[i] = seamWith(tiles.Contains(one) ? other : one);
+        }
+
+        var corners = new List<Vector2>();
+        var ends = new HashSet<Vector2>();
+        var seam = new HashSet<Vector2>();
+        var partners = new List<int>();
+        for (int i = 0; i < n; i++)
+        {
+            Vector2I before = loop[(i - 1 + n) % n], here = loop[i], after = loop[(i + 1) % n];
+            int coming = across[(i - 1 + n) % n], going = across[i];
+            if (here - before == after - here && coming == going)
+            {
+                continue;
+            }
+
+            var corner = new Vector2(here.X / 2f, here.Y / 2f);
+            corners.Add(corner);
+            partners.Add(coming == going ? coming : -1);
+            if (coming != going)
+            {
+                ends.Add(corner);
+            }
+            else if (coming >= 0)
+            {
+                seam.Add(corner);
+            }
+        }
+
+        // ⛔ Cut at the middle, a seam's corner moves up to half its longer side: where a third neighbour's cell is that near, it is
+        // no seam corner, and the rounding keeps it as it keeps any other (the same answer from both shapes, so they still agree).
+        for (int i = 0; i < corners.Count; i++)
+        {
+            int partner = partners[i];
+            if (seam.Contains(corners[i]) && Reaches(corners[i], CutAt(corners, i, float.PositiveInfinity), cell => seamWith(cell) is int other && other >= 0 && other != partner))
+            {
+                seam.Remove(corners[i]);
+            }
+        }
+
+        HashSet<Vector2> pins = Pinned(corners, cellsPerTile, keepClearOf ?? (cell => seamWith(cell) >= 0)) ?? new HashSet<Vector2>();
+        pins.ExceptWith(seam);
+        pins.UnionWith(ends);
+        return (corners, pins, seam);
     }
 
     /// <summary>
@@ -1496,7 +1767,8 @@ internal static class ZoneOutline
     /// Chaikin corner-cutting on a closed loop — each pass replaces a corner with two points a
     /// quarter of the way along each of its sides.
     /// </summary>
-    private static Vector2[] Round(List<Vector2> loop, int cellsPerTile, float sharpCornerTiles, HashSet<Vector2>? pinned = null)
+    private static Vector2[] Round(
+        List<Vector2> loop, int cellsPerTile, float sharpCornerTiles, HashSet<Vector2>? pinned = null, HashSet<Vector2>? seam = null)
     {
         // ⛔ The two rules below are stated in TILES and the loop is in CELLS (D343).
         float cornerCut = CornerCutTiles * cellsPerTile;
@@ -1505,9 +1777,10 @@ internal static class ZoneOutline
         List<Vector2> points = loop;
 
         // ---- Stage 1: steps into chords ----
+        // ⭐ A454: a shared seam's corners are cut at the middle of their runs, uncapped, on the first pass (`Seams`).
         for (int pass = 0; pass < Straightenings; pass++)
         {
-            points = Cut(points, sharpCorner, cornerCut, 2f, pinned);
+            points = Cut(points, sharpCorner, cornerCut, 2f, pinned, pass == 0 ? seam : null);
         }
 
         // ⚠️ Two cuts meeting at a step's midpoint leave the same point twice; drawn,
@@ -1553,7 +1826,8 @@ internal static class ZoneOutline
     /// <paramref name="cap"/> and at most a <paramref name="fraction"/> of its run from the corner.
     /// </summary>
     private static List<Vector2> Cut(
-        List<Vector2> points, float sharpCorner, float cap, float fraction, HashSet<Vector2>? pinned = null)
+        List<Vector2> points, float sharpCorner, float cap, float fraction, HashSet<Vector2>? pinned = null,
+        HashSet<Vector2>? uncapped = null)
     {
         {
             var cut = new List<Vector2>(points.Count * 2);
@@ -1581,8 +1855,9 @@ internal static class ZoneOutline
 
                 // ⚠️ Never more than HALF a run, or the cuts from the two ends of a short side
                 // cross each other and the outline turns inside out.
-                float cutBack = Mathf.Min(cap, back / fraction);
-                float cutOn = Mathf.Min(cap, forward / fraction);
+                float capHere = uncapped?.Contains(here) ?? false ? float.PositiveInfinity : cap;
+                float cutBack = Mathf.Min(capHere, back / fraction);
+                float cutOn = Mathf.Min(capHere, forward / fraction);
 
                 cut.Add(here + ((before - here).Normalized() * cutBack));
                 cut.Add(here + ((next - here).Normalized() * cutOn));

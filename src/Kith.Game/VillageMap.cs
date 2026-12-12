@@ -5461,7 +5461,10 @@ public partial class VillageMap : Control
             int ownerHere = owners[i];
             bool SomebodyElses(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere;
 
-            Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses);
+            // ⭐ A454 (Joe's note 5): who that somebody is — an edge shared with one neighbour is one seam both trace alike.
+            int WhoElse(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
+
+            Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses, seamWith: WhoElse);
 
             // ⭐⭐ A FARM'S FIELD IS ITS PAINT, FILLED ALONG THE SAME CURVE (D352). Joe: *"when the
             // farm land is painted with the round brush, the brush itself is round, but it still
@@ -5501,7 +5504,7 @@ public partial class VillageMap : Control
                     }
                 }
 
-                List<Vector2[]> loops = ZoneOutline.Trace(field, SubTile.PerTile, keepClearOf: SomebodyElses);
+                List<Vector2[]> loops = ZoneOutline.Trace(field, SubTile.PerTile, keepClearOf: SomebodyElses, seamWith: WhoElse);
                 Vector2[] traced = ZoneOutline.Fill(loops);
                 KeepTraced(traced, Terrain.Field, 0);
                 foreach ((byte crop, HashSet<Vector2I> cells) in sown)
@@ -5553,7 +5556,7 @@ public partial class VillageMap : Control
 
                 if (worked.Count > 0)
                 {
-                    KeepTraced(ZoneOutline.Fill(ZoneOutline.Trace(worked, SubTile.PerTile, keepClearOf: SomebodyElses)), seam, 0);
+                    KeepTraced(ZoneOutline.Fill(ZoneOutline.Trace(worked, SubTile.PerTile, keepClearOf: SomebodyElses, seamWith: WhoElse)), seam, 0);
                 }
             }
         }
@@ -5621,9 +5624,9 @@ public partial class VillageMap : Control
         // ⚠️ The LAYER is stored, not inferred from the colour (D340). The three
         // toggles have to hide a border and its wash together, and *"whichever loops came out
         // `HarvestEdge`"* is a coincidence of palette rather than a fact about the layer.
-        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null)
+        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null)
         {
-            List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf);
+            List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith);
             foreach (Vector2[] loop in loops)
             {
                 _zoneOutlines.Add((layer, edge, loop));
