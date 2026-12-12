@@ -5784,7 +5784,7 @@ public partial class Main : Control
         // says where they are and greets them when pressed — as a click on any of them on the map does.
         _welcomeTheBand = new Button { Visible = false, FocusMode = Control.FocusModeEnum.None };
         _welcomeTheBand.AddThemeFontSizeOverride("font_size", 12);
-        _welcomeTheBand.Pressed += WelcomeTheBand;
+        _welcomeTheBand.Pressed += WelcomeTheBandFromTheChip;
         group.AddChild(_welcomeTheBand);
 
         // ⭐ The wandering carter's chip (W11, D1106): while he waits to be greeted, then while his wares are laid out.
@@ -5793,6 +5793,20 @@ public partial class Main : Control
     }
 
     private Button _welcomeTheBand = null!;
+
+    /// <summary>
+    /// The chip pressed: the camera goes to the band, then they are welcomed (Joe's Willowdale note 6, D1165 — "pressing the greeting
+    /// should bring the camera to them"). A click on one of them on the map is already where they are, and leaves the camera be.
+    /// </summary>
+    private void WelcomeTheBandFromTheChip()
+    {
+        if (_map.WhereTheBandIs(_loop.World) is Vector2 at)
+        {
+            _map.CentreOn(at);
+        }
+
+        WelcomeTheBand();
+    }
 
     /// <summary>The player greets the band — from the chip or from a click on one of them (D1101).</summary>
     private void WelcomeTheBand()

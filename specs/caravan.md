@@ -204,6 +204,8 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   the north road"*, or *"Old Tobin's cart …"* — and the cause: *"Word of the tavern at Ashbourne has reached the roads."*
 - **He drives in**, cutting his track, and **stands at the post** (§5.3), the oxen out of the pole, **waiting to be greeted** — a
   click on him or a chip, the band's way (D1101) — **however long**. Nothing else stops; no other visit comes while he waits.
+  ⭐ The chip brings the camera to him first (D1165, Joe's Willowdale note 6, *"hard to see"*) — `WhereTheCarterIs`; a click on him
+  leaves the camera be. The probe's `carter:` asks it from the far corner.
 - **Greeted, he lays out his wares** (a window: the three, what each does, its price, what the stores hold). The village takes one
   or none. **He stays 5 days, then leaves** by his road out, and the log keeps the visit (*"Old Tobin left by the west road. He sold
   Mabel Hale the secret of good hay."*).

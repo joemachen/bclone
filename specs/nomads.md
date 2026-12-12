@@ -372,6 +372,10 @@ Built once he answers, in this slice, test first; the harness's `ZzNomads` measu
 Joe's three calls, each as recommended (2026-12-07): **N1 (A)** a click on any of them, or the strip's chip; **N2 (A)** ungreeted,
 they settle on their own when the season turns; **N3 (A)** nothing pauses and nothing slows.
 
+⭐ **The chip brings the camera to them (D1165, Joe's Willowdale note 6, *"hard to see"*):** pressed, it centres the map on the band's
+leader as drawn this frame (`VillageMap.WhereTheBandIs` — the camp's tile before a frame has placed them), then greets them. A click
+on one of them leaves the camera where it is. The probe's `nomads:` asks it from the far corner.
+
 **The sim — a band kept, not villagers on a road** (the design above named two villager fields; built otherwise, and simpler). At
 the knock, with `nomads_walk_in` on (**off in code, on in the shipped data**, D955's rule — so the fixtures and `NomadTests` keep
 D572's knock), the band is derived as before and kept, `SimWorld.BandComing` (`BandOnTheRoad`): who they are, the tick they set out,

@@ -96,6 +96,7 @@
 - A probe click after a re-lay must find its target again: opening a knot widens its line and moves the knot (`chronicle`, D1154).
 - A click faked in a windowed capture reached the map by `GetViewport().PushInput(event, true)` with the position in the viewport's own units (`GetGlobalTransformWithCanvas()`); `Input.ParseInputEvent` at the control's global position, and `PushInput` without `true`, both missed it under the window's content scale (`chronicle`, D1146).
 - A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).
+- A chip that acts on something on the map is pressed by the player who cannot find it there: it brings the camera first — Tobin and the bands were greeted unseen (D1165).
 - "Within reach" is a second question: ask whether the village holds any of it at all first, or the sentence sends him measuring distances to nothing — the bakery before the first mill (D1164).
 - The centre rule is not the drawn edge: a keep-off rule against a building asks its rectangle (`ABuildingReachesInto`), not `StandsOn` — the Frosts' fence ran a third of a tile under market 1's off-grid wall (D1163).
 - What's here reads one layer a line: a tile with a new layer over it (a laid road over the wear it keeps) needs its own sentence and the old line taken off — gravel said "packed trail" (D1162).
