@@ -205,6 +205,13 @@ so the brush moved a fence for free. Now:
   day* (the house's own two tiles always), and stores it on the household. A yard tile the paint had
   not reached is outside the fence for good, even painted the day after; a fenced tile stays fenced
   when its paint goes.
+- ⛔ **A yard keeps off a building's drawn edge, both ways (D1163, Joe's Willowdale note 3).** A building claims the tiles its
+  centre rule covers and is drawn to its rectangle's edge: set off the grid (gridless, D320), its wall can reach a third of a tile
+  into the next tile. His Frosts' fence (Year 9) ran under market 1's wall (Year 5, a 2×2 centred at (0.89, 5.31), its wall to
+  y 6.31). Now `FencedTilesFor` clips every tile a standing building's rectangle reaches into (`ABuildingReachesInto`, from the
+  standing index's shapes — derived, never hashed), and placement refuses a building whose rectangle reaches a yard tile (*"Its wall
+  would stand over the Frosts' fence."*). A fence fixed before D1163 is kept as it was marked (his Frosts' fence still runs under
+  the market) — correcting old fences on load is his call.
 - ⛔ **A well keeps a ring of public ground (D604).** Joe: *"homes built on top of a well - that
   shouldnt happens."* The clip took what stood on a tile and nothing round it, so a yard laid by a well
   wrapped it on three sides — both wells in his Year-62 village, the fence down the well's sides and

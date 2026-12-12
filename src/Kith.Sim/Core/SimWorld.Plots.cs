@@ -255,6 +255,7 @@ public sealed partial class SimWorld
                     && Map.TerrainAt(tile) != Terrain.Water
                     && Zones.IsResidential(tile)
                     && !SomethingStandsAt(tile)
+                    && !ABuildingReachesInto(tile)
                     && !BesideAWell(tile)
                     && Zones.PlotOwner(tile) == 0
                     && !Zones.IsLane(tile)))

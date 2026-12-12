@@ -144,6 +144,19 @@ public sealed partial class SimWorld
             }
         }
 
+        // ⛔ AND ITS DRAWN EDGE NOT OVER A YARD EITHER (D1163, Joe's Willowdale note 3). A building claims the tiles its centre-rule
+        // covers and is drawn to its rectangle's edge: set off the grid, its wall can reach a third of a tile into the yard beside
+        // it, and the fence is drawn under it. Asked of every tile the rectangle reaches into; the yard keeps off it the other way
+        // round when it is marked (`FencedTilesFor`).
+        List<GridPos> reached = FootprintOf(kind, where, facing).ReachedTiles();
+        for (int i = 0; i < reached.Count; i++)
+        {
+            if (WhoseYard(reached[i]) is string yard)
+            {
+                return PlacementVerdict.No($"Its wall would stand over {yard} fence.");
+            }
+        }
+
         // ⛔⛔ AND EVERY OTHER TILE THE BUILDING WILL COVER (D321). The three checks above ask
         // about the ANCHOR only, which was the whole truth while every building was one tile and
         // became a hole the day one was three: a longhouse could be marked with its far end in the

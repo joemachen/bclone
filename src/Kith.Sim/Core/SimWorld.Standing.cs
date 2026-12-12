@@ -259,6 +259,33 @@ public sealed partial class SimWorld
         return index >= 0 && _standing![index];
     }
 
+    /// <summary>
+    /// ⭐ Whether a standing building stands on this tile or its drawn rectangle reaches into it (D1163, Joe's Willowdale note 3) —
+    /// what a yard keeps off, so no fence is drawn under a wall. A rectangle reaching into a tile it does not stand on stands on one
+    /// of the eight round it, so those eight owners' shapes are asked and nothing else: no index of its own, nothing rebuilt.
+    /// </summary>
+    internal bool ABuildingReachesInto(GridPos tile)
+    {
+        if (StandsOn(tile))
+        {
+            return true;
+        }
+
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                int index = IndexOfTile(new GridPos(tile.X + dx, tile.Y + dy));
+                if (index >= 0 && _standing![index] && _standingShapes[_standingOwner![index]].ReachesInto(tile))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>The tiles of the building standing on this one — empty when nothing does.</summary>
     public IReadOnlyList<GridPos> FootprintCovering(GridPos tile)
     {
@@ -288,12 +315,14 @@ public sealed partial class SimWorld
         System.Array.Clear(_standing);
         System.Array.Clear(_plaza);
         _standingFootprints.Clear();
+        _standingShapes.Clear();
 
         foreach ((Footprint shape, GridPos _) in StandingShapes())
         {
             List<GridPos> covered = shape.CoveredTiles();
             int owner = _standingFootprints.Count;
             _standingFootprints.Add(covered.ToArray());
+            _standingShapes.Add(shape);
             for (int i = 0; i < covered.Count; i++)
             {
                 int index = IndexOfTile(covered[i]);
