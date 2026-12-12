@@ -92,6 +92,9 @@ public partial class Main
                 faults.Add("he does not face the way he drives, left or right, keeping his side on a drive straight up or down");
             }
 
+            // ⭐ A452 (Joe's notes 4 and C2): his feet step as the wagon rolls, and a change of side is a short turn, not a flip.
+            faults.AddRange(_map.TobinsStrideAndTurnFaults());
+
             visit.Reached = route.Count;
             visit.Arrived = true;
             Refresh();
@@ -157,7 +160,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; at his stand, drawn there with the chip up, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; at his stand, drawn there with the chip up, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 

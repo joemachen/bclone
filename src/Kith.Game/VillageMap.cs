@@ -743,6 +743,9 @@ public partial class VillageMap : Control
         // The people's clock (A130): the game's speed, capped at 1.5×; still while the village is paused.
         TickThePeopleClock(delta);
 
+        // Tobin's turnout (A452): the wagon's roll, his stride and the turn, kept a frame on the people's clock.
+        StepTobinsTurnout();
+
         // The walk-in's clock (D573): real seconds too, but still while the village is paused.
         TickTheWalkClock(delta);
 
