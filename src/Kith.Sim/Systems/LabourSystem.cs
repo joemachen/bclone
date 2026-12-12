@@ -77,6 +77,15 @@ public sealed class LabourSystem : ISimSystem
     {
         ArgumentNullException.ThrowIfNull(world);
 
+        ShareOutTheWork(world);
+
+        // ⭐ Each building's roll, after the tick's share-out (`building-history.md §2.2`, D1172): a job taken this tick counts
+        // this tick, and the dead were let go above before it runs.
+        world.KeepTheRolls();
+    }
+
+    private static void ShareOutTheWork(SimWorld world)
+    {
         SimConfig config = world.Config;
 
         // Tick 0 lands on both boundaries; the reshuffle is the right one to run,

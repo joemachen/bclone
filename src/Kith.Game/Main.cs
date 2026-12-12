@@ -745,6 +745,7 @@ public partial class Main : Control
         GD.Print(_map.TheMoveIsAskedAndTurns(() => TheMoveQuestionShows));
         GD.Print(TheCallOffHoldsStill());
         GD.Print(TheCardSaysWhereItsDoorIs());
+        GD.Print(TheCardKeepsTheBuildingsHistory());
         GD.Print(TheSettingsComeBackAsTheyWent());
         GD.Print(TheDialsHundredIsWhatSeventyFiveWas());
         GD.Print(TheVillageSavesAndLoads());

@@ -952,6 +952,102 @@ public sealed class Workplace
     /// </remarks>
     public int Places => Closed ? 0 : StaffingOverride ?? Capacity;
 
+    // ---------------------------------------------------------------
+    //  Its history (`specs/building-history.md §2.1–§2.2`, D1172)
+    // ---------------------------------------------------------------
+
+    private readonly SortedDictionary<Goods, int> _madeEver = new();
+
+    /// <summary>
+    /// ⭐ What this workplace has made in its life, a count a good — sparse, in good order (`building-history.md §2.1`).
+    /// </summary>
+    /// <remarks>
+    /// Added to where the village's own tally is, by the same amount (<c>SimWorld.MadeAt</c>), so the sum over workplaces
+    /// of a good is the village's count of it made at a workplace. ⛔ Saved and hashed. On an older save it starts at the
+    /// load (<see cref="KeptSince"/>).
+    /// </remarks>
+    public IReadOnlyDictionary<Goods, int> MadeEver => _madeEver;
+
+    /// <summary>How much of <paramref name="good"/> this workplace has made — nought for a good it never made.</summary>
+    public int MadeEverOf(Goods good) => _madeEver.TryGetValue(good, out int made) ? made : 0;
+
+    /// <summary>Count <paramref name="amount"/> of <paramref name="good"/> made here. ⛔ Only through <c>SimWorld.MadeAt</c>.</summary>
+    internal void Made(Goods good, int amount) => _madeEver[good] = MadeEverOf(good) + amount;
+
+    private readonly List<RollRow> _roll = new();
+
+    /// <summary>
+    /// ⭐ Everyone who has held a job here, in the order they first did (`building-history.md §2.2`). ⛔ Saved and hashed.
+    /// </summary>
+    public IReadOnlyList<RollRow> Roll => _roll;
+
+    /// <summary>Which row is whose — derived from <see cref="Roll"/>, built on the first ask, ⛔ never saved or hashed (D335).</summary>
+    private Dictionary<int, RollRow>? _rollIndex;
+
+    /// <summary>The villager's row here, or null if they have never held a job here.</summary>
+    public RollRow? RowOf(int villagerId) => RollIndex().TryGetValue(villagerId, out RollRow? row) ? row : null;
+
+    /// <summary>
+    /// ⛔ The tick this workplace's history began to be kept when it is not the day it was raised — the load of a save
+    /// written before the history existed (§2.1). Null for every building raised since (its history is its whole life).
+    /// </summary>
+    /// <remarks>Saved (<c>kept_since</c>) and hashed, sparsely: a building whose history is its whole life mixes nothing.</remarks>
+    public ulong? KeptSince { get; internal set; }
+
+    /// <summary>
+    /// ⭐ The longest-serving — the row with the most <see cref="RollRow.TicksWorked"/>, the earlier first on a tie, then the
+    /// lower id. Read, never stored (§2.2).
+    /// </summary>
+    public RollRow? LongestServing
+    {
+        get
+        {
+            RollRow? best = null;
+            foreach (RollRow row in _roll)
+            {
+                if (best is null || row.TicksWorked > best.TicksWorked
+                    || (row.TicksWorked == best.TicksWorked && row.FirstTick < best.FirstTick)
+                    || (row.TicksWorked == best.TicksWorked && row.FirstTick == best.FirstTick && row.VillagerId < best.VillagerId))
+                {
+                    best = row;
+                }
+            }
+
+            return best;
+        }
+    }
+
+    /// <summary>
+    /// One tick of <paramref name="villagerId"/> holding a job here: their row, added the first tick it is asked, grows by
+    /// one. ⛔ Only through <c>SimWorld.KeepTheRolls</c>.
+    /// </summary>
+    internal void WorkedATick(int villagerId, ulong tick)
+    {
+        Dictionary<int, RollRow> index = RollIndex();
+        if (!index.TryGetValue(villagerId, out RollRow? row))
+        {
+            row = new RollRow(villagerId, tick);
+            _roll.Add(row);
+            index.Add(villagerId, row);
+        }
+
+        row.TicksWorked++;
+    }
+
+    private Dictionary<int, RollRow> RollIndex()
+    {
+        if (_rollIndex is null)
+        {
+            _rollIndex = new Dictionary<int, RollRow>(_roll.Count);
+            foreach (RollRow row in _roll)
+            {
+                _rollIndex.Add(row.VillagerId, row);
+            }
+        }
+
+        return _rollIndex;
+    }
+
     public bool IsFull => WorkerIds.Count >= Places;
 
     /// <summary>Room still going spare.</summary>
@@ -1019,9 +1115,39 @@ public sealed class Workplace
         ["fenced_tiles"] = FencedTiles.Count == 0 ? null : SaveWriter.Ints(FencedTiles),
         ["fence_gate"] = SaveWriter.GridPos(FenceGate),
         ["fence_stands"] = FenceStands,
+
+        // ⭐ Its history (`building-history.md §2`, D1172): what it made and who worked it. `roll` is written for every workplace,
+        // empty or not — its presence is what says the history was kept, so a save without it is one from before.
+        ["made_ever"] = MadeEverToSave(),
+        ["roll"] = RollToSave(),
+        ["kept_since"] = SaveWriter.Hex(KeptSince),
     };
 
-    internal static Workplace FromSave(SaveReader save)
+    private JsonArray MadeEverToSave()
+    {
+        var array = new JsonArray();
+        foreach (KeyValuePair<Goods, int> made in _madeEver)
+        {
+            array.Add(new JsonArray(SaveWriter.Good(made.Key), made.Value));
+        }
+
+        return array;
+    }
+
+    private JsonArray RollToSave()
+    {
+        var array = new JsonArray();
+        foreach (RollRow row in _roll)
+        {
+            array.Add(new JsonArray(row.VillagerId, checked((int)row.FirstTick), checked((int)row.TicksWorked)));
+        }
+
+        return array;
+    }
+
+    /// <param name="save">The workplace's object in the save.</param>
+    /// <param name="loadTick">The tick the save was written at — where an older save's history begins (D1172).</param>
+    internal static Workplace FromSave(SaveReader save, ulong loadTick)
     {
         SaveReader? site = save.NullableObject("construction");
         var workplace = new Workplace
@@ -1075,7 +1201,44 @@ public sealed class Workplace
 
         workplace.Rename(save.NullableString("given_name"));
         workplace.WorkerIds.AddRange(save.Ints("workers"));
+        workplace.ReadTheHistory(save, loadTick);
         return workplace;
+    }
+
+    /// <summary>
+    /// ⭐ What it made and who worked it, as saved — or, from a save written before the history existed, a history that begins
+    /// at the load: nothing made, and a row for each hand holding a job here, from the load (`building-history.md §2.1–§2.2`).
+    /// A site keeps no history (its builders are not the building's; the building raised is a new workplace).
+    /// </summary>
+    private void ReadTheHistory(SaveReader save, ulong loadTick)
+    {
+        if (save.Has("roll"))
+        {
+            List<(int Good, int Made)> made = save.Pairs("made_ever");
+            for (int i = 0; i < made.Count; i++)
+            {
+                _madeEver.Add(save.GoodAt(made[i].Good, $"made_ever[{i}][0]"), made[i].Made);
+            }
+
+            foreach ((int id, int first, int ticks) in save.Triples("roll"))
+            {
+                _roll.Add(new RollRow(id, (ulong)first, (ulong)ticks));
+            }
+
+            KeptSince = save.NullableULong("kept_since");
+            return;
+        }
+
+        if (IsSite)
+        {
+            return;
+        }
+
+        KeptSince = loadTick;
+        foreach (int worker in WorkerIds)
+        {
+            _roll.Add(new RollRow(worker, loadTick));
+        }
     }
 }
 

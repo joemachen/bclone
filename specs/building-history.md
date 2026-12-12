@@ -1,8 +1,9 @@
 # Spec: A building's history — what it made, who worked it, what was first worked out there
 
-> **Status: 📝 SPECCED (D1168) ON `slice/willowdale-notes` — NOTHING BUILT.** Joe's Willowdale note 14, his word *"yes to The
-> feature idea"*, read as all three parts as recommended (the coordinator's notes, 2026-12-12). Its three pieces (§5) are slices of
-> their own after `slice/willowdale-notes`; none is claimed. Spec first (`METHODOLOGY.md §2`).
+> **Status: 📝 SPECCED (D1168); ✅ PIECE 1 (what it made, who worked it) BUILT, CHECKED AND LOOKED AT ON
+> `slice/building-history-1` (D1172–D1174, §7 as built) — awaiting Joe's merge word; pieces 2 and 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
+> all three parts as recommended (the coordinator's notes, 2026-12-12); piece 1 chosen on 2026-12-12 (*"building history and
+> tobin's oxen"*). Spec first (`METHODOLOGY.md §2`).
 >
 > Neighbours: `chronicle.md §3.7` (the person's page, D1146 — every link here opens it) and `§3.8` (the Chronicle window, D1150),
 > `town-hall.md §12` (the Records window and its `records.known`), `knowledge.md` (techniques, `KnowledgeStates`, `LastKnowerIds`),
@@ -92,3 +93,57 @@
   refused with the line; the mark survives a move and a save; a burnt historic building loses its mark and keeps the record.
 - Piece 3: a log line naming two villagers carries both ids through a save; a probe line clicks a named log line and finds the page
   open on that villager.
+
+## 7. Piece 1, as built (D1172–D1173, `slice/building-history-1`)
+
+The decisions §2.1, §2.2 and §4 left to the build, each settled here before the code.
+
+### 7.1 What is counted, and where (`SimWorld.MadeAt`)
+- One door, `SimWorld.MadeAt(workplace, good, amount)`, called on the line beside the village's own tally with the same amount —
+  inside `Batched` (mill, bakery, brewery, tailor, workshop, herbalist's remedies) and `Forged` (smithy), which now take the
+  workplace, and beside: the catch (fishing hut), the hunt's meat and hide (lodge — the meat only when it is counted, not a
+  carcass left for the hide, D1004), the forage (gatherer's hut), the felling (forester: the whole tile's timber, as
+  `LogsEverFelled`), the reap (farm), the split (woodcutter's firewood — no village tally, the per-store count only), the dig
+  (quarry, mine), the herbs gathered (herbalist), the hay cut, the shearing and the cull's meat, hide and wool (barn).
+- Not counted at a workplace: a laborer's clearing (stone, iron or timber off painted ground), a boat's cargo, the founders' cart —
+  the village's tallies only, as §2.1 says. So the sum over workplaces equals the village's tally for every good that has no
+  such second source (bread, flour, coats, handcarts, tools, fish), and is at most it for the rest.
+- ⚠️ A building pulled down or burnt takes its counts with it (a new building, a new history, §2.2), so the sum is over the
+  workplaces standing.
+
+### 7.2 The roll (`SimWorld.KeepTheRolls`)
+- Run as the labour system's last step, every tick: each id in a workplace's `WorkerIds` gets a row the first tick it is seen
+  (its `FirstTick` that tick) and one tick on it. After the share-out, so a job taken this tick counts this tick; after the pass
+  that lets the dead go (D47's "detected, not signalled" — the dead are released at the next tick's labour step, before the roll),
+  so a dead hand adds nothing after the tick they died in.
+- The index from villager to row is the workplace's own cache, built on the first ask after a load — never saved or hashed (D335).
+- ⛔ **A site keeps no roll and counts nothing**: its builders are not the building's, and the building raised is a new workplace
+  with an empty history. A building moved keeps its id, and with it its history.
+- In words (`SimWorld.TheHistoryOf`): the made sentence (*"Made since it was raised: 1,080 bread."*, *"Nothing made here since it
+  was raised."*); each row's full name, how long in the largest whole unit (*11 years*, *3 seasons*, *5 days*, *a day*), *first
+  here in Spring, Year 36*, here now, alive; sorted most ticks first, then the earlier row, then the lower id; and a one-line
+  summary for the fold's toggle (*"1,080 bread · 6 have worked here"* — the most-made good only).
+
+### 7.3 The save, the hash, an older save
+- Saved on the workplace: `made_ever: [[good, n], …]` (good by id, as every good is saved), `roll: [[id, first, ticks], …]` (ints:
+  a tick never passes an int in any game), `kept_since` (hex, only when set). `roll` is written for every workplace, empty or not:
+  its presence is what says the history was kept.
+- **An older save** (no `roll`): `KeptSince` is the load's tick, nothing made, and a row for each hand holding a job there, from
+  the load (ticks 0). The window then says *"Made since Year N, when its history began to be kept: …"* / *"Nothing made here since
+  Year N, when its history began to be kept."* A site in an older save gets nothing (above).
+- Hashed sparsely under their own tags — `0xB8` the counts (in good order), `0xB9` the roll (id, first tick, ticks), `0xBA`
+  `KeptSince` — so a workplace with no history mixes nothing. The village goldens move: their workplaces have rolls from the first
+  tick (D1173 names each and its ablation).
+
+### 7.4 The window — the *History* fold
+- On every standing workplace's card, after its picture: a flat toggle that carries the summary folded (*"History — 1,080 bread ·
+  6 have worked here ▸"*, clipped with an ellipsis so it never widens the card), and opened (*"History ▾"*): the made sentence and
+  *"Worked by, longest first:"*, then a row a name — the name a link to the person's page (from the roll's id, never the spelling,
+  §4), and *11 years · now* / *11 years · died* / *11 years*; four whole rows shown, the rest scroll — the window measured off a row, never a line of text: a name is a button, taller than a line, and the people list's height cut the mill's one row in half in Joe's Year-55 village (D1174; the probe line asks for whole rows).
+- Folded unless the player opens it; a new card opens it as the last one was left. The rows are rebuilt only when the roll's
+  words change, and the fold's visibility is set only when it changes (D947: a button hidden and shown again loses its click).
+- Probe line `[widths] history:` — the workplace with the longest roll twelve years in: the folded gist, the opened sentence and
+  rows, the width, and a name opening the page. ⚠️ **The probe's unattended village has no workplace standing by then, and nobody
+  alive** (D110/D143: it dies out), so the line poses its subject the barley line's way — on a copy of the village read back from
+  a save, never the running one: its first workplace (a builder's hut site marked for it when there is none, then cancelled)
+  stood up, 1,080 bread made and two of its people, dead as they are, on the roll — and says *"posed on a copy"* when it does.

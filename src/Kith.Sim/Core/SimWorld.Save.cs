@@ -272,7 +272,7 @@ public sealed partial class SimWorld
 
         foreach (SaveReader workplace in save.Objects("workplaces"))
         {
-            Workplaces.Add(Workplace.FromSave(workplace));
+            Workplaces.Add(Workplace.FromSave(workplace, Tick));
         }
 
         // ⭐ A batch hand's words are derived from their trade's row (W1, D792) and put back here, after the workplaces —
