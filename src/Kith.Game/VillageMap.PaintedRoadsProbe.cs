@@ -37,12 +37,20 @@ public partial class VillageMap
 
             var names = material.Shader.GetShaderUniformList().Select(u => u.AsGodotDictionary()["name"].AsString()).ToHashSet();
             foreach (string uniform in new[] { "pave_on", "pave_map", "pave_map_from", "pave_fade", "pave_heaps", "pave_heap_count",
-                "pave_gravel_srgb", "pave_cobble_srgb", "pave_string_srgb", "pave_moss_srgb", "pave_snow" })
+                "pave_gravel_srgb", "pave_cobble_srgb", "pave_string_srgb", "pave_moss_srgb", "pave_snow", "pave_laid_half" })
             {
                 if (!names.Contains(uniform))
                 {
                     faults.Add($"valley_terrain.gdshader declares no {uniform}");
                 }
+            }
+
+            // ⭐ A laid road shows where it was laid (A463): the laid tiles join the painted path at the packed lane's half-width,
+            // so the layer must hold that width — at none, a road no lane reaches is grass again (Joe's Willowdale gravel).
+            float laidHalf = material.GetShaderParameter("pave_laid_half").AsSingle();
+            if (Mathf.Abs(laidHalf - TrailHalfWidth) > 0.001f)
+            {
+                faults.Add($"the laid road joins the path at a half-width of {laidHalf:0.###} (want the packed lane's {TrailHalfWidth})");
             }
 
             // Three grass tiles in a row, nothing laid or staked on them or round them, no wear: the posed road's place.
@@ -190,7 +198,8 @@ public partial class VillageMap
         return faults.Count == 0
             ? "[widths] paving: ✅ gravel, cobble and a stake each in their own channel of the road field, the laid tiles aged by the wear "
                 + "under them and the bare ground beside them; baked when a generation moves, never a frame, and faded in; a stretch's "
-                + "heap its stone less the laid share, to one side of the road; the shader declares the roads' uniforms"
+                + "heap its stone less the laid share, to one side of the road; the shader declares the roads' uniforms; a laid road "
+                + "joins the path at the packed lane's half-width"
             : $"[widths] paving: ⛔ {string.Join("; ", faults)}";
 
         static float Pave(ShaderMaterial m) => m.GetShaderParameter("pave_fade").AsSingle();

@@ -1,5 +1,9 @@
 # Spec: Paving's pictures — gravel and cobble (W9, art lane)
 
+> **Now (A463, 2026-12-12): A LAID ROAD SHOWS WHERE IT WAS LAID (§6.2) — laid tiles the thinned lanes left out (Joe's two
+> Willowdale gravel tiles) were drawn as grass; they join the painted path at the packed lane's width. On `art`; ⏸️ his look and the
+> merge at his word.**
+>
 > **Status: ✅ BUILT (A391, 2026-12-03) and ⭐ MERGED INTO `main` at Joe's word (A392, *"Merge"*), ⬆️ pushed at his word (A393); as built in §6. 🎨 **The heap and the string redrawn at his two finds (A394, §6.1) and ⭐ merged into `main` at his word (A395, *"Merge"*), ⬆️ pushed at his word (A396).** *(Read "…, on `art`, unmerged — ⏸️ his eyes" for A394 until A395; "…, not pushed" until A396.)* *(Read "…, not pushed" until A393; "BUILT ON `art`, UNMERGED" until A392; "✍️ MOCKED (A335 …), nothing built" until A391.)* ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
 > the coordinator, asked what the art lane should mock ahead while the herbalist's poses wait on `slice/w6-fever`). W9's
 > mechanic is **not specced or built** (`systems-complete.md` W9; `DESIGN.md §2.6`): everything here is the look, made ahead,
@@ -154,3 +158,34 @@ edges?"* Both the look he picked (call 4 A), drawn badly; nothing in the sim.
 - **No new guard:** both are how it looks, seen on renders of his save (fall, winter, far out; the cobbles' heap on
   `make_aged.py`'s copy) — `D:\Projects\brushes\paving-build\roads_redrawn.jpg` (before, after, the cobbles' heap). The probe's
   `paving:` checks still hold.
+
+### 6.2 A laid road shows where it was laid (A463, 2026-12-12; on `art`, ⏸️ his look and the merge at his word)
+
+**What was seen** (D1169, in passing, on Joe's Willowdale): two gravel tiles at (2, −1)–(3, −1), joined to the gravel cross only
+corner to corner, painted mostly as grass. **Reproduced** on a copy of his newest Willowdale autosave (Year 65, stepped to spring of
+Year 66 so the grit shows): the two tiles grass but for a corner, and the cross's right-hand column (0, 1)–(0, 3) grass beside its
+lane too. Every tile round them is packed (wear 130, class 2) — not a faded path.
+
+**Why:** the gravel and cobbles are painted only *inside the painted path* (§6, *"at the width it wore to"*), and the painted path
+is the network's lanes — the worn ground thinned to its centre lines (`TrailNetwork`, D581). In a wide worn place, a road laid two
+tiles wide, or a stub off a line, a laid tile no lane passes over was masked out: the stone the village laid, and *What's here*
+names (D1162), drawn as grass — against call 3's *"says exactly where the player paved to"*.
+
+**The fix** (`valley_terrain.gdshader`, view only, no new data): the laid and staked tiles join the painted path. Their edge is a
+contour of the road field's laid mask, read with smoothed weights between tile centres (`pave_laid_s`, round where a plain linear
+read is a pointed diamond), set so a straight road a tile wide is the packed lane's width — `pave_laid_half`, handed over as
+`TrailHalfWidth` (0.17); 0, the default, joins nothing. The path's edge is the nearer of the lane's and the laid road's, so
+everything that follows the edge — the grit and the cobbles, the pen, the halo, the rim, the snow cleared, the strings and pegs of a
+stretch being paved, the ageing's creep — follows it; where the laid road is the nearer, the ground reads packed. Read through
+`pave_at`, so a tile laid off the lanes comes in at the paving's own fade (`PaveFadeTicks`). **What changes on the map:** only
+laid tiles the lanes left out, and a road laid wider than a tile now reads that wide; a road a tile wide on its lane looks as before.
+A stub joined corner to corner stays so — a short road with grass at the corner, as laid.
+
+**Probe** (`paving:`): the shader declares `pave_laid_half`, and the layer holds the packed lane's half-width in it. Red-checked
+2 of 2, each run alone, restored byte for byte: the shader without the join (its old text) → *"declares no pave_laid_half"*; the
+width not handed over → *"joins the path at a half-width of 0"*. ⚠️ A `ShaderMaterial` keeps a value set on a uniform the shader no
+longer declares, so the second guard alone did not see the first mutant. The contour itself is seen on renders only (nothing is
+drawn headless, D340).
+
+**Seen:** `D:\Projects\brushes\crowns-gravel\gravel_before_after.png` (his two tiles close, and the cross further out); spring,
+winter and far out in `gravel_close\`, `gravel_after\`, `gravel_after_winter\`.
