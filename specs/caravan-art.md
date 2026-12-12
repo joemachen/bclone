@@ -8,8 +8,8 @@
 > change of side a short turn of about half a second instead of the instant flip; ⏸️ his look at the GIFs and the merge at his word.**
 > *(The status below is A433's.)*
 >
-> **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⏸️ his look
-> at the GIFs and the merge at his word.** *(A457's hitch, §8, merged at A458.)*
+> **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⭐ merged
+> into `main` at his *"Merge art"* (A460, `d9ba976d`), not pushed.** *(Read "⏸️ his look at the GIFs and the merge at his word" until A460.)* *(A457's hitch, §8, merged at A458.)*
 >
 > **Then (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
 > stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A423's.)*
@@ -249,7 +249,7 @@ before the yoke goes on, the pole lifting only once it is; its ends K2 and C1. P
 K2 (the probe's world is at its first ticks, so the hitch is posed at tick 1000 through `PoseTobin`'s `now`); half a day before he
 sets off, the hitch under way with Tobin past the wagon's middle; leaving, yoked.
 
-## 9. ✅ End-on up and down the map — BUILT ON `art` (A459, 2026-12-12, Joe's pick B: *"B, front and back"*)
+## 9. ✅ End-on up and down the map — BUILT ON `art` (A459, 2026-12-12, Joe's pick B: *"B, front and back"*); MERGED (A460)
 
 His play note of 2026-12-12, relayed by the coordinator: *"old tobin is walking in sideways from the north - please review and
 correct"*. In his Year 63 Willowdale the carter came in by the north road (`in_side` 0), and A452's rule — left and right only, the
