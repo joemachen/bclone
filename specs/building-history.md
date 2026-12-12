@@ -1,7 +1,8 @@
 # Spec: A building's history — what it made, who worked it, what was first worked out there
 
 > **Status: 📝 SPECCED (D1168); ✅ PIECE 1 (what it made, who worked it) BUILT, CHECKED AND LOOKED AT ON
-> `slice/building-history-1` (D1172–D1174, §7 as built) — awaiting Joe's merge word; pieces 2 and 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
+> `slice/building-history-1` (D1172–D1174, §7 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1175, *"Merge it"*); pieces 2
+> and 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
 > all three parts as recommended (the coordinator's notes, 2026-12-12); piece 1 chosen on 2026-12-12 (*"building history and
 > tobin's oxen"*). Spec first (`METHODOLOGY.md §2`).
 >
