@@ -485,7 +485,13 @@ stand-ins in the window's own idiom (D1108).
 - **An older save** is filled in from what it holds — buildings at the ticks they stood, masters, techniques (the lost
   ones too), foods and herds *"before the records"* — and the food chart begins at the load. ⭐ **What stands proves what
   stood:** a home of any tier proves a Home (the cottage is learned later, and a house is rebuilt up its tiers), and a
-  stone bridge proves a wooden one — both were false blanks in a window on his Ashbourne.
+  stone bridge proves a wooden one — both were false blanks in a window on his Ashbourne. ⭐ **And proves its year
+  (D1142):** a cabin noted *later* than the first cottage or manor, or a wooden bridge later than a stone one, stood
+  *"before the records"* — his Hollowmere read *"House, Year 83"*, its one cabin still standing, with manors from 74. The
+  proof (`ProveWhatStoodFirst`) runs on **every load**, so a save already holding the wrong year is put right, and the
+  day's look never overwrites a *"before the records"* with a standing building's own tick. A cottage later than a manor
+  is **left**: a cabin can be rebuilt straight into a manor. It never fires in a village whose records began at its
+  founding.
 - **The people chart is worked out from the villagers** (`PeopleHistory`, `PeopleByYear`) and kept nowhere.
   ⚠️ **It shows the living and the children, not "the old"** (§12.6 asked for all three): the old are by vigour, not
   age (`AgeingSystem`), and a villager's vigour in a past year is kept nowhere — so the chart cannot say who was old in

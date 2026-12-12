@@ -188,9 +188,13 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <remarks>
+    /// ⚠️ <see cref="BeforeTheRecords"/> is the earliest of all, though it is the largest number: a standing cabin's own tick
+    /// must not overwrite it the next day (D1142 — the proven "before the records" would have lasted until the next dawn).
+    /// </remarks>
     private void NoteRaised(BuildingKind kind, ulong at)
     {
-        if (!_firstRaised.TryGetValue(kind, out ulong noted) || at < noted)
+        if (!_firstRaised.TryGetValue(kind, out ulong noted) || (noted != BeforeTheRecords && at < noted))
         {
             _firstRaised[kind] = at;
         }
@@ -249,19 +253,7 @@ public sealed partial class SimWorld
         RecordsKeptSinceTick = Tick;
         OldKeptSinceTick = Tick;
         NoteWhatStands();
-
-        // ⭐ AND WHAT WHAT STANDS PROVES STOOD (seen in his Ashbourne, D1123): every village's first house is a Home — the
-        // cottage is learned later and a house is rebuilt up its tiers (D721) — and a stone bridge is a wooden one set in stone
-        // (D546). A village of cottages and a stone bridge showed a blank for both.
-        if (Households.Exists(h => h.HasHome))
-        {
-            _firstRaised.TryAdd(BuildingKind.Home, BeforeTheRecords);
-        }
-
-        if (_firstRaised.ContainsKey(BuildingKind.StoneBridge))
-        {
-            _firstRaised.TryAdd(BuildingKind.Bridge, BeforeTheRecords);
-        }
+        ProveWhatStoodFirst();
 
         // The masters, the dead too, oldest first: the likeliest first master is the one born earliest.
         var byBirth = new List<Villager>(Villagers);
@@ -297,6 +289,35 @@ public sealed partial class SimWorld
         NoteTheHerds(BeforeTheRecords);
         _sampledIn = FoodEverProduced + FoodEverBroughtIn;
         _sampledEaten = FoodEverEaten;
+    }
+
+    /// <summary>
+    /// ⭐ What stands proves what stood (D1123, D1142): every village's first house is a cabin — the cottage is learned in the
+    /// third generation and a house is rebuilt up its tiers (D721) — and a stone bridge is a wooden one set in stone (D546),
+    /// learned from a thousand crossings of one. So a cabin noted later than the first cottage or manor, or not noted at all,
+    /// stood before the records; and so did a wooden bridge against a stone one. Seen twice on saves from before the records:
+    /// his Ashbourne, all cottages, showed a blank (D1123); his Hollowmere showed "House", Year 83 — its one cabin still standing
+    /// — with manors from 74 (D1142). Run on every load too, so a save already holding the wrong year is put right.
+    /// </summary>
+    /// <remarks>
+    /// A cottage later than a manor is left as it is: a cabin can be rebuilt straight into a manor (`HomesBuiltAs`), so the
+    /// oldest cottage standing may truly be the first. Never fires in a village whose records began at its founding: its
+    /// first cabin and its first wooden bridge are noted long before anything they are proven by.
+    /// </remarks>
+    private void ProveWhatStoodFirst()
+    {
+        ProveFirst(BuildingKind.Home, BuildingKind.Cottage);
+        ProveFirst(BuildingKind.Home, BuildingKind.Manor);
+        ProveFirst(BuildingKind.Bridge, BuildingKind.StoneBridge);
+    }
+
+    private void ProveFirst(BuildingKind first, BuildingKind after)
+    {
+        if (_firstRaised.TryGetValue(after, out ulong at)
+            && (!_firstRaised.TryGetValue(first, out ulong noted) || (noted != BeforeTheRecords && noted > at)))
+        {
+            _firstRaised[first] = BeforeTheRecords;
+        }
     }
 
     /// <summary>The records as a save holds them (§12.7). A tick that is <see cref="BeforeTheRecords"/> is written as -1.</summary>
@@ -352,6 +373,8 @@ public sealed partial class SimWorld
         {
             _firstRaised[(BuildingKind)row[0]] = At(row[1]);
         }
+
+        ProveWhatStoodFirst();
 
         foreach (int[] row in Rows(records, "masters", 3))
         {
