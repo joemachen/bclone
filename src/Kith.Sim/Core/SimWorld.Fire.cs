@@ -443,6 +443,7 @@ public sealed partial class SimWorld
                     workplace.Closed = true;
                     ReleaseWorkers(workplace);
                     workplace.ForgetTheHistory(); // a new building when it is raised again (`building-history.md §2.2`, D1178)
+                    ForgetTheMarksAt(workplace); // and the place a technique was first worked out is gone with it (§8.2, D1179)
                     break;
                 case StoreBuilding store:
                     Empty(store.Store);

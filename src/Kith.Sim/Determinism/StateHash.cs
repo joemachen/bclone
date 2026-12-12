@@ -782,6 +782,21 @@ public static class StateHash
             hash = MixUInt32(hash, (uint)world.LastKnowerIds[i]);
         }
 
+        // ---- Where a technique was first worked out (D1179, `building-history.md §8.3`) ----
+        //
+        // ⛔ HASHED BECAUSE THE SIM READS IT: Remove refuses the building a technique names. The first of the hall's records the
+        // sim reads, so it is hashed by the records' own rule (`SimWorld.Records.cs`) — this one number of them, the rest stay
+        // statistics. **Sparse**: a row naming no building mixes nothing, so a village with no mark is the village it was.
+        for (int i = 0; i < world.KnowledgeStates.Length; i++)
+        {
+            if (world.FirstKnownOf(i) is { WorkplaceId: > 0 } first)
+            {
+                hash = MixByte(hash, 0xBB);
+                hash = MixUInt32(hash, (uint)i);
+                hash = MixUInt32(hash, (uint)first.WorkplaceId);
+            }
+        }
+
         // ---- When the granary's count began (Phase 4, D32's literacy) ----
         //
         // ⛔ HASHED BECAUSE THE SIM READS IT: `HasLiteracy` decides whether a library may be

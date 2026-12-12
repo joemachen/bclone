@@ -88,6 +88,12 @@ public partial class Main
         /// <summary>The day the building now standing was finished (`the-cards.md §6`, D784). Hidden on a person and a site.</summary>
         public required Label Established { get; init; }
 
+        /// <summary>
+        /// Who first worked what out here, and when (`building-history.md §8.4`, D1179) — one line a technique, under the day it
+        /// was established. Hidden on a building that carries no mark, a site and a person.
+        /// </summary>
+        public required Label FirstWorkedOut { get; init; }
+
         /// <summary>Where a building's door is when it is not on its front (`doors.md §12.4`). Hidden otherwise, and on a person.</summary>
         public required Label Door { get; init; }
 
@@ -534,6 +540,9 @@ public partial class Main
         Label established = Wrapped(Muted(string.Empty));
         established.Visible = false;
         column.AddChild(established);
+        Label firstWorkedOut = Wrapped(Body(string.Empty));
+        firstWorkedOut.Visible = false;
+        column.AddChild(firstWorkedOut);
 
         // ---- where its door is, when not on its front (`doors.md §12.4`) ----
         Label door = Wrapped(Muted(string.Empty));
@@ -707,6 +716,7 @@ public partial class Main
             Status = status,
             Wear = wear,
             Established = established,
+            FirstWorkedOut = firstWorkedOut,
             Door = door,
             MoveRow = moveRow,
             MoveNote = moveNote,
@@ -1019,6 +1029,7 @@ public partial class Main
         // Each building's writer says its condition; a person, a site and anything without a row says none.
         card.Wear.Visible = false;
         card.Established.Visible = false;
+        card.FirstWorkedOut.Visible = false;
         card.Door.Visible = false;
 
         // ⛔ NOT HIDDEN HERE, ONLY FORGOTTEN (Joe, playing D947: *"calling off the move eventually worked, but it needed a lot
@@ -1889,6 +1900,7 @@ public partial class Main
         if (!place.IsSite)
         {
             MovingLine(card, world, place.Tile);
+            WriteTheMark(world, card, place);
             WriteTheHistory(world, card, place);
         }
 
@@ -3423,6 +3435,27 @@ public partial class Main
         return (rowHigh * shown) + (card.HistoryRoll.GetThemeConstant("separation") * (shown - 1));
     }
 
+    /// <summary>
+    /// The mark's line (`building-history.md §8.4`, D1179): who first worked what out here, and when — the sim's sentences, one a
+    /// technique; shown only on a building that carries the mark (the refresh hid it before this).
+    /// </summary>
+    private static void WriteTheMark(SimWorld world, Card card, Workplace place)
+    {
+        IReadOnlyList<string> lines = world.FirstWorkedOutHere(place);
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        string text = string.Join("\n", lines);
+        if (card.FirstWorkedOut.Text != text)
+        {
+            card.FirstWorkedOut.Text = text;
+        }
+
+        card.FirstWorkedOut.Visible = true;
+    }
+
     /// <summary>The History fold's visibility, set once per refresh and only when it changes (D947: a button hidden and shown again loses its click).</summary>
     private static void SettleTheHistory(Card card, bool shown)
     {
@@ -4099,6 +4132,151 @@ public partial class Main
             : $"[widths] spoilers: ⛔ {string.Join("; ", faults)}";
     }
 
+    /// <summary>The builder's hut site a pose marked, cancelled; nothing if none was marked.</summary>
+    private static void CancelTheSite(SimWorld world, Workplace? marked)
+    {
+        if (marked is not null)
+        {
+            world.CancelConstruction(marked);
+        }
+    }
+
+    /// <summary>A workplace posed standing on a copy of the village read back from a save, and the site marked for it, if one was.</summary>
+    private readonly record struct PosedWorkplace(SimWorld World, Workplace Place, Workplace Subject, Workplace? Marked);
+
+    /// <summary>
+    /// ⭐ The probe's way to a standing workplace (D1173, D1179): the probe's valley has none by its card lines, so its first
+    /// workplace — or a builder's hut site marked for the pose — is stood up on a copy read back from a save, with
+    /// <paramref name="edit"/> writing what the line wants into the copy (its workplace node, the whole document); the running
+    /// village is never touched but for the site, which the caller cancels (<c>CancelTheSite</c>).
+    /// </summary>
+    private PosedWorkplace? PoseAStandingWorkplace(Action<System.Text.Json.Nodes.JsonObject, System.Text.Json.Nodes.JsonObject, Workplace> edit)
+    {
+        SimWorld world = _loop.World;
+        Workplace? marked = null;
+        Workplace? place = world.Workplaces.Count > 0 ? world.Workplaces[0] : null;
+        GridPos founding = world.Map.FoundingSite;
+        for (int r = 3; r < 20 && place is null; r++)
+        {
+            for (int dx = -r; dx <= r && place is null; dx++)
+            {
+                var tile = new GridPos(founding.X + dx, founding.Y + r);
+                if (world.CanBuildAt(BuildingKind.BuilderHut, tile).Allowed && world.Mark(BuildingKind.BuilderHut, tile).Allowed)
+                {
+                    marked = place = world.Workplaces.Find(w => w.Construction is { IsFinished: false } site && site.Kind == BuildingKind.BuilderHut);
+                }
+            }
+        }
+
+        if (place is null)
+        {
+            return null;
+        }
+
+        System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
+        foreach (System.Text.Json.Nodes.JsonNode? node in document["world"]!["workplaces"]!.AsArray())
+        {
+            if (node!["id"]!.GetValue<int>() == place.Id)
+            {
+                node.AsObject().Remove("construction");
+                edit(node.AsObject(), document, place);
+            }
+        }
+
+        SimWorld copy = Kith.Sim.Persistence.SaveGame.Load(
+            System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config, null).World;
+        if (copy.FindWorkplace(place.Id) is not { IsSite: false } subject)
+        {
+            CancelTheSite(world, marked);
+            return null;
+        }
+
+        return new PosedWorkplace(copy, place, subject, marked);
+    }
+
+    /// <summary>
+    /// ⭐ Probe `historic:` (`building-history.md §8.4`, D1179): a building where a technique was first worked out says so on its
+    /// card, in the sim's own sentence and inside the card's width, and Remove refuses it with the sim's reason; a building with
+    /// no mark shows no line. Posed on a copy read back from a save (`PoseAStandingWorkplace`): the first technique, worked out
+    /// in Year 32 by the village's first villager at the posed workplace.
+    /// </summary>
+    private string TheCardSaysWhereSomethingWasFirstWorkedOut()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        int technique = Enumerable.Range(0, world.TechniquesCatalog.Count).FirstOrDefault(t => world.TechniquesCatalog[t] is not null, -1);
+        if (technique < 0 || world.Villagers.Count == 0)
+        {
+            return "[widths] historic: ⛔ no technique or nobody to pose the mark with";
+        }
+
+        int finder = world.Villagers[0].Id;
+        ulong when = 31UL * (ulong)world.Config.TicksPerYear;
+        PosedWorkplace? posedCopy = PoseAStandingWorkplace((_, document, place) =>
+        {
+            System.Text.Json.Nodes.JsonArray known = document["world"]!["records"]!["known"]!.AsArray();
+            for (int i = known.Count - 1; i >= 0; i--)
+            {
+                if (known[i]![0]!.GetValue<int>() == technique)
+                {
+                    known.RemoveAt(i);
+                }
+            }
+
+            known.Add(new System.Text.Json.Nodes.JsonArray(technique, finder, (int)when, place.Id));
+        });
+        if (posedCopy is not PosedWorkplace copy)
+        {
+            return "[widths] historic: ⛔ no workplace to pose the mark on and nowhere to mark one";
+        }
+
+        IReadOnlyList<string> lines = copy.World.FirstWorkedOutHere(copy.Subject);
+        string said = lines.Count == 1 ? lines[0] : $"{lines.Count} lines";
+        float wide = 0f;
+        if (lines.Count != 1)
+        {
+            faults.Add($"the posed copy reads {said}");
+        }
+        else
+        {
+            OpenCard(new CardSubject(CardKind.Workplace, copy.Place.Id));
+            Card card = _selectedCard!;
+            WriteTheMark(copy.World, card, copy.Subject);
+            ForceUpdateTransform();
+            wide = card.Panel.GetCombinedMinimumSize().X;
+            if (!card.FirstWorkedOut.Visible || card.FirstWorkedOut.Text != lines[0])
+            {
+                faults.Add($"the card reads \"{card.FirstWorkedOut.Text}\"{(card.FirstWorkedOut.Visible ? string.Empty : " (hidden)")}");
+            }
+
+            if (wide > CardWidth + 1f)
+            {
+                faults.Add($"the line widens the card to {wide:F0}");
+            }
+
+            // The same card refreshed from the running village, where this building carries no mark: the line goes.
+            RefreshCards(world);
+            if (card.FirstWorkedOut.Visible)
+            {
+                faults.Add($"refreshed on a building with no mark, the card still shows \"{card.FirstWorkedOut.Text}\"");
+            }
+
+            CloseCard(card);
+        }
+
+        PlacementVerdict refused = copy.World.MarkDemolition(copy.Subject.Tile);
+        if (refused.Allowed || refused.Reason != copy.World.WhyItIsKept(copy.Subject))
+        {
+            faults.Add($"Remove on it: {(refused.Allowed ? "allowed" : $"\"{refused.Reason}\"")}");
+        }
+
+        CancelTheSite(world, copy.Marked);
+        RefreshCards(world);
+        return faults.Count == 0
+            ? $"[widths] historic: ✅ \"{said}\" on {copy.Subject.Name}'s card (posed on a copy), {wide:F0} wide; none on a building with no mark; Remove refuses it — \"{refused.Reason}\""
+            : $"[widths] historic: ⛔ {string.Join("; ", faults)}";
+    }
+
     /// <summary>
     /// ⭐ Probe `history:` (`building-history.md §4`, D1172), twelve years in: a workplace's History fold — folded, the sim's gist;
     /// opened, the sim's sentence and a row a name, longest first, within the card's width — and a name opens that person's page.
@@ -4118,46 +4296,30 @@ public partial class Main
         Workplace? marked = null;
         if (subject is null)
         {
-            place = world.Workplaces.Count > 0 ? world.Workplaces[0] : null;
-            GridPos founding = world.Map.FoundingSite;
-            for (int r = 3; r < 20 && place is null; r++)
-            {
-                for (int dx = -r; dx <= r && place is null; dx++)
-                {
-                    var tile = new GridPos(founding.X + dx, founding.Y + r);
-                    if (world.CanBuildAt(BuildingKind.BuilderHut, tile).Allowed && world.Mark(BuildingKind.BuilderHut, tile).Allowed)
-                    {
-                        marked = place = world.Workplaces.Find(w => w.Construction is { IsFinished: false } site && site.Kind == BuildingKind.BuilderHut);
-                    }
-                }
-            }
-
             List<Villager> people = world.Villagers.Take(2).ToList(); // the village is dead by now: the roll keeps the dead (§2)
-            if (place is null || people.Count < 2)
+            if (people.Count < 2)
             {
-                return $"[widths] history: ⛔ no workplace to pose the history on and nowhere to mark one ({world.Workplaces.Count} workplaces), or fewer than two people for its roll ({people.Count} villagers)";
+                return $"[widths] history: ⛔ fewer than two people for its roll ({people.Count} villagers)";
             }
 
-            System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
-            foreach (System.Text.Json.Nodes.JsonNode? node in document["world"]!["workplaces"]!.AsArray())
+            int year = world.Config.TicksPerYear, season = world.Config.TicksPerSeason;
+            PosedWorkplace? posedCopy = PoseAStandingWorkplace((node, _, _) =>
             {
-                if (node!["id"]!.GetValue<int>() == place.Id)
-                {
-                    node.AsObject().Remove("construction");
-                    int year = world.Config.TicksPerYear, season = world.Config.TicksPerSeason;
-                    node["made_ever"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonArray((int)Goods.Bread, 1080));
-                    node["roll"] = new System.Text.Json.Nodes.JsonArray(
-                        new System.Text.Json.Nodes.JsonArray(people[1].Id, 0, 2 * season),
-                        new System.Text.Json.Nodes.JsonArray(people[0].Id, 0, (11 * year) + season));
-                }
+                node["made_ever"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonArray((int)Goods.Bread, 1080));
+                node["roll"] = new System.Text.Json.Nodes.JsonArray(
+                    new System.Text.Json.Nodes.JsonArray(people[1].Id, 0, 2 * season),
+                    new System.Text.Json.Nodes.JsonArray(people[0].Id, 0, (11 * year) + season));
+            });
+            if (posedCopy is not PosedWorkplace copy)
+            {
+                return $"[widths] history: ⛔ no workplace to pose the history on and nowhere to mark one ({world.Workplaces.Count} workplaces)";
             }
 
-            subjectWorld = Kith.Sim.Persistence.SaveGame.Load(
-                System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config, null).World;
-            subject = subjectWorld.FindWorkplace(place.Id);
+            (subjectWorld, place, subject, marked) = (copy.World, copy.Place, copy.Subject, copy.Marked);
             posedNote = " (posed on a copy: the probe's village has no workplace standing)";
-            if (subject is null || subject.IsSite || subject.Roll.Count != 2)
+            if (subject.Roll.Count != 2)
             {
+                CancelTheSite(world, marked);
                 return "[widths] history: ⛔ the posed copy did not read back the workplace's history";
             }
         }
@@ -4232,10 +4394,7 @@ public partial class Main
         card.HistoryToggle.ButtonPressed = false;
         CloseCard(card);
         _historyOpen = wasOpen;
-        if (marked is not null)
-        {
-            world.CancelConstruction(marked);
-        }
+        CancelTheSite(world, marked);
 
         RefreshCards(world);
 

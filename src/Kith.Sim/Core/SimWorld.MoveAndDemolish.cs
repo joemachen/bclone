@@ -375,6 +375,13 @@ public sealed partial class SimWorld
             return PlacementVerdict.No(stays);
         }
 
+        // ⛔ NOR A BUILDING WHERE A TECHNIQUE WAS FIRST WORKED OUT (`building-history.md §8.2`, D1179, Joe: *"first worked out here"
+        // only — Remove refuses it and says why*). A move keeps it; a fire takes it; age leaves it be.
+        if (StandingWorkplaceCovering(tile) is Workplace kept && WhyItIsKept(kept) is string why)
+        {
+            return PlacementVerdict.No(why);
+        }
+
         string name = NameOfWhatStandsAt(tile);
 
         // ⭐ THE STANDING BUILDING'S TRUE ANGLE, ASKED BEFORE IT IS GONE (D325, Joe). D324 left
