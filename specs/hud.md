@@ -103,7 +103,7 @@ One `slip-long` sheet, one row (`hud_at_rest.png`). Its order, left to right:
 4. **People:** *4 villagers · 2 households*; *children*, *students* and *elders* only when there are any; *adults* only when
    another kind is shown (alone it restates *villagers*); then the unhoused count exactly as D568/D571 (faint until there is
    nowhere left to build, then ink with the tooltip).
-5. **The nomads switch** (D572), at the strip's right end: the seal and *nomads may come*, words in ink, the seal lapis (§10). ⭐ Beside it, while a band is coming and not yet greeted (D1101, `nomads.md §4.3c`), **the band's chip** — *"Nomads on the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* — which greets them when pressed, as a click on any of them does; hidden otherwise.
+5. **The nomads switch** (D572), at the strip's right end: the seal and *nomads may come*, words in ink, the seal lapis (§10). ⛔ The box itself is on the bar — D1101 dropped it by accident when it added the chip, and it was off the screen until D1158 (Joe's Willowdale note 1); the probe's `nomads:` line now asks that it is in the strip and shown before it drives it. ⭐ Beside it, while a band is coming and not yet greeted (D1101, `nomads.md §4.3c`), **the band's chip** — *"Nomads on the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* — which greets them when pressed, as a click on any of them does; hidden otherwise.
 
 The strip's goods and headcounts come and go, so its width moves. ⛔ **The strip never runs under the minimap**: `bars:`
 poses every good and every headcount at `+12,345` (as today) and the strip must end left of the right column at 1280

@@ -96,6 +96,7 @@
 - A probe click after a re-lay must find its target again: opening a knot widens its line and moves the knot (`chronicle`, D1154).
 - A click faked in a windowed capture reached the map by `GetViewport().PushInput(event, true)` with the position in the viewport's own units (`GetGlobalTransformWithCanvas()`); `Input.ParseInputEvent` at the control's global position, and `PushInput` without `true`, both missed it under the window's content scale (`chronicle`, D1146).
 - A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).
+- A probe line that drives a control by its field passes for a control nobody can see: ask `IsVisibleInTree()` and its place under the bar first — the nomads box was off the screen for five days, its line green (D1158).
 - A C#-scripted `Resource` is held, never loaded and dropped; a fresh wrapper per call races the finalizer (D746, A151).
 - A window's title is its key in the player's settings file (D815).
 - Someone gone from the sim is skipped by every `Alive` loop in the view (D809).

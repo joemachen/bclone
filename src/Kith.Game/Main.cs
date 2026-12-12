@@ -941,6 +941,16 @@ public partial class Main : Control
         var faults = new List<string>();
         bool was = _loop.World.NomadsEnabled;
 
+        // ⛔ On the bar, and shown (D1158): every line below passed for a box D1101 had taken off the screen.
+        if (!_nomadsTick.IsInsideTree() || !_topStrip.IsAncestorOf(_nomadsTick))
+        {
+            faults.Add("the tick is not on the bar");
+        }
+        else if (!_nomadsTick.IsVisibleInTree())
+        {
+            faults.Add("the tick is on the bar and hidden");
+        }
+
         _loop.World.NomadsEnabled = false;
         Refresh();
         if (_nomadsTick.ButtonPressed)
@@ -971,7 +981,7 @@ public partial class Main : Control
         Refresh();
 
         return faults.Count == 0
-            ? "[widths] nomads: ✅ the tick on the villagers bar reads the village's switch and drives it, both ways"
+            ? "[widths] nomads: ✅ the tick is on the bar, shown, and reads the village's switch and drives it, both ways"
             : $"[widths] nomads: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -5685,9 +5695,14 @@ public partial class Main : Control
             Text = "nomads may come",
             ButtonPressed = true,
             TooltipText = "Bands of nomads come up the valley every few years and settle here. Off: nobody comes, and an empty valley is never found again.",
+            FocusMode = Control.FocusModeEnum.None,
         };
         _nomadsTick.AddThemeFontSizeOverride("font_size", 12);
         _nomadsTick.Toggled += on => _loop.World.NomadsEnabled = on;
+
+        // ⛔ The box itself goes on the bar (D1158): D1101 dropped this line when it added the chip, and the box was built, kept in step
+        // with the village and driven by the probe, and never shown — Joe's Willowdale note 1, "nomads toggle gone".
+        group.AddChild(_nomadsTick);
 
         // ⭐ THE BAND COMING (D1101, `nomads.md §4.3b`, call N1): from the knock until they are greeted, the chip beside the switch
         // says where they are and greets them when pressed — as a click on any of them on the map does.
