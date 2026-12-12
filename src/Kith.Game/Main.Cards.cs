@@ -881,6 +881,7 @@ public partial class Main
         RefreshTheRegionWindow(world);
         RefreshTheRecordsWindow(world);
         RefreshThePersonPage(world);
+        RefreshTheChronicle(world);
         for (int i = _cards.Count - 1; i >= 0; i--)
         {
             Card card = _cards[i];

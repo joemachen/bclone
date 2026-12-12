@@ -586,6 +586,7 @@ public partial class Main : Control
         GD.Print(ThePersonsCardHoldsItsShape());
         GD.Print(ThePersonPageOpens());
         GD.Print(VillageMap.TheStonesArePicked());
+        GD.Print(TheChronicleOpens());
         GD.Print(TheCardSaysTheCoat());
         GD.Print(TheWoolWaitsOnTheFirstSheep());
         GD.Print(TheSchoolIsSaid());
@@ -3145,6 +3146,9 @@ public partial class Main : Control
     private Label _passingTitle = null!;
     private Label _passingBody = null!;
 
+    /// <summary>The empty valley's offer on its banner: the run told back (D1150).</summary>
+    private Button? _passingHistory;
+
     /// <summary>When the passing moment fades, in view-side milliseconds.</summary>
     /// <remarks>
     /// <b>⚠️ WALL-CLOCK, AND THAT IS ALLOWED HERE BECAUSE IT IS THE VIEW.</b> The sim may never
@@ -3222,6 +3226,7 @@ public partial class Main : Control
             _passingTitle.Text = passing.Title;
             _passingBody.Text = passing.Body;
             ShowThePassingMark(passing);
+            _passingHistory!.Visible = world.EmptiedAtTick is not null;
             _passingPanel!.Visible = true;
             _passingUntilMsec = Time.GetTicksMsec() + PassingMomentMsec;
 
@@ -3324,7 +3329,18 @@ public partial class Main : Control
                 _passingPanel.Visible = false;
             }
         };
-        box.AddChild(go);
+        // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
+        _passingHistory = new Button { Text = "Read the valley's history", Visible = false };
+        _passingHistory.Pressed += () =>
+        {
+            _passingPanel!.Visible = false;
+            OpenTheChronicle(onTheValley: true);
+        };
+        HBoxContainer buttons = new();
+        buttons.AddThemeConstantOverride("separation", 10);
+        buttons.AddChild(go);
+        buttons.AddChild(_passingHistory);
+        box.AddChild(buttons);
 
         panel.AddChild(box);
         AddChild(panel);

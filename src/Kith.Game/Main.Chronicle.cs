@@ -1,0 +1,264 @@
+using Godot;
+using Kith.Sim.Core;
+using Kith.Sim.World;
+
+namespace Kith.Game;
+
+/// <summary>
+/// ⭐ The Chronicle window (`chronicle.md §3.5`, piece 4, D1150) — on the windows column from Year 1, never behind the town hall: two
+/// pages, <b>People</b> (the valley's families by surname, the living families first, each name a person's page; a name to find
+/// someone) and <b>The valley</b> (the run told back a year at a time, <see cref="SimWorld.TheValleysHistory"/>).
+/// </summary>
+/// <remarks>
+/// Written when it opens and once a game day while it is open — People only when somebody has come or gone (the roster's count or the
+/// living's changed), so a thousand names are not laid again for nothing; The valley each day it is shown.
+/// </remarks>
+public partial class Main
+{
+    private const float ChronicleWidth = 640f, ChronicleTallest = 520f;
+
+    /// <summary>Inside the window's skin, and inside that its scroll bar's room.</summary>
+    private const float ChronicleInside = ChronicleWidth - 48f, ChronicleText = ChronicleInside - 32f;
+
+    private sealed class ChronicleWindow
+    {
+        public required PanelContainer Panel { get; init; }
+
+        public required Button PeopleTab { get; init; }
+
+        public required Button ValleyTab { get; init; }
+
+        public required Control PeoplePage { get; init; }
+
+        public required VBoxContainer Families { get; init; }
+
+        public required LineEdit Find { get; init; }
+
+        public required ScrollContainer ValleyPage { get; init; }
+
+        public required VBoxContainer Years { get; init; }
+
+        /// <summary>Each family's box and its names, with what a search matches them by.</summary>
+        public List<(Control Box, List<(LinkButton Name, string Matches)> Names)> Shown { get; } = new();
+
+        /// <summary>The roster as People was last written: how many have ever lived here, and how many live.</summary>
+        public (int Ever, int Living) PeopleWrittenFor { get; set; } = (-1, -1);
+
+        public ulong ValleyWrittenOnDay { get; set; } = ulong.MaxValue;
+
+        public int ValleyLines { get; set; }
+    }
+
+    private ChronicleWindow? _chronicle;
+
+    /// <summary>Open the Chronicle — on The valley when asked (the empty valley's banner), else on whichever page it was left.</summary>
+    private void OpenTheChronicle(bool onTheValley = false)
+    {
+        ChronicleWindow w = EnsureTheChronicle();
+        bool opens = !w.Panel.Visible;
+        if (onTheValley)
+        {
+            w.ValleyTab.ButtonPressed = true;
+        }
+
+        w.Panel.Visible = true;
+        RaiseToTheFront(w.Panel);
+        w.ValleyWrittenOnDay = ulong.MaxValue;
+        RefreshTheChronicle(_loop.World);
+        if (opens)
+        {
+            w.Panel.Position = WhollyOnScreen(
+                new Vector2(Edge + DefaultPanelWidth + 24f, TopOfTheLeftColumn() + 12f),
+                new Vector2(ChronicleWidth + Edge, ChronicleTallest + 110f + Edge),
+                Size);
+        }
+    }
+
+    private ChronicleWindow EnsureTheChronicle()
+    {
+        if (_chronicle is not null)
+        {
+            return _chronicle;
+        }
+
+        var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, Visible = false, CustomMinimumSize = new Vector2(ChronicleWidth, 0) };
+        panel.AddThemeStyleboxOverride("panel", CardSkin(true));
+        VBoxContainer column = Down(6);
+        panel.AddChild(column);
+
+        HBoxContainer head = Across(6);
+        head.MouseFilter = MouseFilterEnum.Stop;
+        Label grip = Muted("⋮⋮");
+        grip.MouseFilter = MouseFilterEnum.Stop;
+        grip.MouseDefaultCursorShape = CursorShape.Move;
+        head.AddChild(grip);
+        Label title = InTheHeadingFace("Chronicle", 20);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        title.MouseFilter = MouseFilterEnum.Stop;
+        head.AddChild(title);
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        head.AddChild(close);
+        column.AddChild(head);
+
+        HBoxContainer tabs = Across(4);
+        var group = new ButtonGroup();
+        var peopleTab = new Button { Text = "People", ToggleMode = true, ButtonGroup = group, ButtonPressed = true, Flat = true, FocusMode = FocusModeEnum.None, TooltipText = "The valley's families, the living first — a name opens their page" };
+        var valleyTab = new Button { Text = "The valley", ToggleMode = true, ButtonGroup = group, Flat = true, FocusMode = FocusModeEnum.None, TooltipText = "The valley's story, a year at a time" };
+        UiLook.Header(peopleTab);
+        UiLook.Header(valleyTab);
+        tabs.AddChild(peopleTab);
+        tabs.AddChild(valleyTab);
+        column.AddChild(tabs);
+
+        // People: a name to find someone, then the families.
+        VBoxContainer people = Down(6);
+        var find = new LineEdit { PlaceholderText = "Find a name", ClearButtonEnabled = true, CustomMinimumSize = new Vector2(240f, 0) };
+        people.AddChild(find);
+        var peopleScroll = new ScrollContainer { CustomMinimumSize = new Vector2(ChronicleInside, ChronicleTallest), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        VBoxContainer families = Down(10);
+        families.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        peopleScroll.AddChild(families);
+        people.AddChild(peopleScroll);
+        column.AddChild(people);
+
+        // The valley: the run, a year at a time.
+        var valleyScroll = new ScrollContainer { CustomMinimumSize = new Vector2(ChronicleInside, ChronicleTallest + 34f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
+        VBoxContainer years = Down(6);
+        years.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        valleyScroll.AddChild(years);
+        column.AddChild(valleyScroll);
+
+        var w = new ChronicleWindow
+        {
+            Panel = panel, PeopleTab = peopleTab, ValleyTab = valleyTab, PeoplePage = people, Families = families, Find = find,
+            ValleyPage = valleyScroll, Years = years,
+        };
+        peopleTab.Toggled += on =>
+        {
+            people.Visible = on;
+            valleyScroll.Visible = !on;
+            RefreshTheChronicle(_loop.World);
+        };
+        find.TextChanged += text => FindInTheChronicle(w, text);
+        MakeDraggable(grip, panel);
+        MakeDraggable(title, panel);
+        close.Pressed += () => panel.Visible = false;
+        panel.MouseEntered += () => RaiseToTheFront(panel);
+        AddChild(panel);
+        _chronicle = w;
+        return w;
+    }
+
+    /// <summary>Write the shown page — People when somebody has come or gone, The valley once a game day.</summary>
+    private void RefreshTheChronicle(SimWorld world)
+    {
+        if (_chronicle is not { Panel.Visible: true } w)
+        {
+            return;
+        }
+
+        if (w.PeoplePage.Visible)
+        {
+            (int, int) roster = (world.Villagers.Count, world.Population);
+            if (roster != w.PeopleWrittenFor)
+            {
+                w.PeopleWrittenFor = roster;
+                WriteTheFamilies(w, world);
+            }
+        }
+        else
+        {
+            ulong day = world.Tick / (ulong)Mathf.Max(1, world.Config.TicksPerDay);
+            if (day != w.ValleyWrittenOnDay)
+            {
+                w.ValleyWrittenOnDay = day;
+                WriteTheValley(w, world);
+            }
+        }
+    }
+
+    /// <summary>People: a box a family — its name and how many live and are gone, then its names, the living inked and the gone faded.</summary>
+    private void WriteTheFamilies(ChronicleWindow w, SimWorld world)
+    {
+        EmptyOut(w.Families);
+        w.Shown.Clear();
+        foreach (FamilyLine family in world.TheFamilies())
+        {
+            VBoxContainer box = Down(2);
+            HBoxContainer heading = Across(8);
+            heading.AddChild(InTheHeadingFace(family.Surname.Length > 0 ? family.Surname : "Without a family name", 17));
+            string count = family.Living.Count == 0 ? $"none living · {family.Gone.Count} gone"
+                : family.Gone.Count == 0 ? $"{family.Living.Count} living"
+                : $"{family.Living.Count} living · {family.Gone.Count} gone";
+            heading.AddChild(Muted(count));
+            box.AddChild(heading);
+            var row = new HFlowContainer();
+            row.AddThemeConstantOverride("h_separation", 14);
+            var names = new List<(LinkButton, string)>();
+            foreach (Villager v in family.Living.Concat(family.Gone))
+            {
+                string said = v.Alive ? $"{v.Name} {v.AgeYears}" : v.LeftAtTick is not null ? $"{v.Name}, left" : $"{v.Name} † {v.AgeYears}";
+                var link = new LinkButton { Text = said, Underline = LinkButton.UnderlineMode.OnHover, TooltipText = world.LifeHeading(v), FocusMode = FocusModeEnum.None };
+                if (!v.Alive)
+                {
+                    link.AddThemeColorOverride("font_color", UiLook.Ghost);
+                }
+
+                int id = v.Id;
+                link.Pressed += () => OpenThePersonPage(id);
+                row.AddChild(link);
+                names.Add((link, v.FullName));
+            }
+
+            box.AddChild(row);
+            w.Families.AddChild(box);
+            w.Shown.Add((box, names));
+        }
+
+        FindInTheChronicle(w, w.Find.Text);
+    }
+
+    /// <summary>A name to find someone: only the names that hold it, and only the families with one; empty, everyone.</summary>
+    private static void FindInTheChronicle(ChronicleWindow w, string text)
+    {
+        string wanted = text.Trim();
+        foreach ((Control box, List<(LinkButton Name, string Matches)> names) in w.Shown)
+        {
+            bool any = false;
+            foreach ((LinkButton name, string matches) in names)
+            {
+                name.Visible = wanted.Length == 0 || matches.Contains(wanted, StringComparison.OrdinalIgnoreCase);
+                any |= name.Visible;
+            }
+
+            box.Visible = any;
+        }
+    }
+
+    /// <summary>The valley: each year something happened, its number once and its sentences beside it.</summary>
+    private static void WriteTheValley(ChronicleWindow w, SimWorld world)
+    {
+        EmptyOut(w.Years);
+        List<HistoryLine> lines = world.TheValleysHistory();
+        w.ValleyLines = lines.Count;
+        if (lines.Count == 0)
+        {
+            w.Years.AddChild(Muted("Nothing the valley keeps has happened yet."));
+            return;
+        }
+
+        int shown = int.MinValue;
+        foreach (HistoryLine line in lines)
+        {
+            HBoxContainer row = Across(12);
+            Label year = InTheHeadingFace(line.Year == shown ? string.Empty : $"Year {line.Year}", 16);
+            year.CustomMinimumSize = new Vector2(84f, 0);
+            row.AddChild(year);
+            Label said = Wrapped(Body(line.Text));
+            said.CustomMinimumSize = new Vector2(ChronicleText - 96f, 0);
+            row.AddChild(said);
+            w.Years.AddChild(row);
+            shown = line.Year;
+        }
+    }
+}

@@ -24,6 +24,12 @@ public readonly record struct HardYear(int Year, HardYearKind Kind);
 /// <summary>One line of the valley's history (`chronicle.md §3.4`): a year, and what happened in it.</summary>
 public sealed record HistoryLine(int Year, string Text);
 
+/// <summary>
+/// One family on the Chronicle's People page (`chronicle.md §3.5`, piece 4, D1150): everyone who has borne a surname in the valley, the
+/// living and the gone, each eldest first.
+/// </summary>
+public sealed record FamilyLine(string Surname, IReadOnlyList<Villager> Living, IReadOnlyList<Villager> Gone);
+
 /// <summary>A child on a person's page (§3.2): who, and how many children of their own the valley knows of.</summary>
 public readonly record struct ChildOnThePage(Villager Child, int Grandchildren);
 
@@ -470,6 +476,41 @@ public sealed partial class SimWorld
 
         return new FamilyOnThePage(
             v, partner, parents, partner is null ? Array.Empty<Villager>() : ParentsOf(partner), grandparents, children, siblings, FoundersBehind(v));
+    }
+
+    /// <summary>
+    /// ⭐ The valley's families (§3.5, piece 4, D1150): every villager who has lived here, living or gone, grouped by surname — the
+    /// families with anyone living first, then those with nobody left, each run by surname; inside a family the living, then the gone,
+    /// each eldest first. Grouped by family because <i>"the Coopers"</i> is a story and a sorted list of a thousand names is a spreadsheet.
+    /// Worked out when asked; nothing kept for it.
+    /// </summary>
+    public List<FamilyLine> TheFamilies()
+    {
+        static int Eldest(Villager a, Villager b) => a.BirthTick != b.BirthTick ? a.BirthTick.CompareTo(b.BirthTick) : a.Id.CompareTo(b.Id);
+        var bySurname = new Dictionary<string, (List<Villager> Living, List<Villager> Gone)>(StringComparer.Ordinal);
+        foreach (Villager v in Villagers)
+        {
+            if (!bySurname.TryGetValue(v.Surname, out (List<Villager> Living, List<Villager> Gone) family))
+            {
+                family = (new List<Villager>(), new List<Villager>());
+                bySurname[v.Surname] = family;
+            }
+
+            (v.Alive ? family.Living : family.Gone).Add(v);
+        }
+
+        var families = new List<FamilyLine>(bySurname.Count);
+        foreach ((string surname, (List<Villager> living, List<Villager> gone)) in bySurname)
+        {
+            living.Sort(Eldest);
+            gone.Sort(Eldest);
+            families.Add(new FamilyLine(surname, living, gone));
+        }
+
+        families.Sort(static (a, b) => (a.Living.Count > 0) != (b.Living.Count > 0)
+            ? (a.Living.Count > 0 ? -1 : 1)
+            : string.CompareOrdinal(a.Surname, b.Surname));
+        return families;
     }
 
     /// <summary>A villager's two parents, as kept — none where they were not recorded (§5.1).</summary>
