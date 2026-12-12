@@ -9,10 +9,14 @@ namespace Kith.Sim.Core;
 /// <param name="Tick">When the records noticed it; <see cref="SimWorld.BeforeTheRecords"/> on a save older than them.</param>
 public readonly record struct FirstMaster(int VillagerId, ulong Tick);
 
-/// <summary>When a technique was first worked out here, and by whom (W13, `town-hall.md §12.4`).</summary>
+/// <summary>When a technique was first worked out here, and by whom (W13, `town-hall.md §12.4`) — and where (D1179).</summary>
 /// <param name="FinderId">Who held it first — <see cref="SimWorld.LastKnowerIds"/> on the day it was noticed.</param>
 /// <param name="Tick">When the records noticed it; <see cref="SimWorld.BeforeTheRecords"/> on a save older than them.</param>
-public readonly record struct FirstKnown(int FinderId, ulong Tick);
+/// <param name="WorkplaceId">
+/// The building it was worked out at — the finder's job that day (`building-history.md §8.1`); 0 for none: a finder with no job, a
+/// lesson the carter taught, a row from before the place was kept, or a building since burnt.
+/// </param>
+public readonly record struct FirstKnown(int FinderId, ulong Tick, int WorkplaceId = 0);
 
 /// <summary>
 /// One of the charts' food samples (W13, `town-hall.md §12.6`): what came into the village and what was eaten since the
@@ -60,6 +64,13 @@ public sealed partial class SimWorld
     private readonly Dictionary<BuildingKind, ulong> _firstRaised = new();
     private readonly Dictionary<int, FirstMaster> _firstMasters = new();
     private readonly Dictionary<int, FirstKnown> _firstKnown = new();
+
+    /// <summary>
+    /// The buildings a technique was first worked out at (D1179, `building-history.md §8.1`): workplace id → its technique ids, in
+    /// technique order. ⛔ A derived index — kept where <see cref="_firstKnown"/> changes (the day's note, the load, a fire),
+    /// never saved, never hashed (D335): the fact is <see cref="FirstKnown.WorkplaceId"/>.
+    /// </summary>
+    private readonly Dictionary<int, List<int>> _firstWorkedOutAt = new();
     private readonly Dictionary<Goods, ulong> _firstBroughtIn = new();
     private readonly Dictionary<int, ulong> _firstKept = new();
     private readonly List<FoodSample> _foodSamples = new();
@@ -225,12 +236,107 @@ public sealed partial class SimWorld
     {
         for (int id = 0; id < KnowledgeStates.Length; id++)
         {
-            if (KnowledgeStates[id] != KnowledgeState.Unknown)
+            if (KnowledgeStates[id] != KnowledgeState.Unknown && !_firstKnown.ContainsKey(id))
             {
-                _firstKnown.TryAdd(id, new FirstKnown(LastKnowerIds[id], at));
+                var first = new FirstKnown(LastKnowerIds[id], at, WhereItWasWorkedOut(id, LastKnowerIds[id]));
+                _firstKnown.Add(id, first);
+                IndexThePlace(id, first);
             }
         }
     }
+
+    /// <summary>
+    /// The building a technique was first worked out at (`building-history.md §8.1`): the finder's job on the day it is noted, if
+    /// they are alive and hold one at a standing workplace — and none for a lesson the carter taught (W11): that was not worked
+    /// out here.
+    /// </summary>
+    private int WhereItWasWorkedOut(int technique, int finderId)
+    {
+        for (int i = 0; i < CarterTaught.Count; i++)
+        {
+            if (CarterTaught[i].Technique == technique)
+            {
+                return 0;
+            }
+        }
+
+        return FindVillager(finderId) is { Alive: true, WorkplaceId: > 0 } finder
+            && FindWorkplace(finder.WorkplaceId) is { IsSite: false } place
+            ? place.Id
+            : 0;
+    }
+
+    private void IndexThePlace(int technique, FirstKnown first)
+    {
+        if (first.WorkplaceId == 0)
+        {
+            return;
+        }
+
+        if (!_firstWorkedOutAt.TryGetValue(first.WorkplaceId, out List<int>? techniques))
+        {
+            techniques = new List<int>();
+            _firstWorkedOutAt.Add(first.WorkplaceId, techniques);
+        }
+
+        int at = techniques.BinarySearch(technique);
+        if (at < 0)
+        {
+            techniques.Insert(~at, technique);
+        }
+    }
+
+    /// <summary>The techniques first worked out at this building, in technique order; none if it carries no mark (§8.1).</summary>
+    public IReadOnlyList<int> TechniquesFirstWorkedOutAt(Workplace workplace)
+    {
+        ArgumentNullException.ThrowIfNull(workplace);
+        return _firstWorkedOutAt.TryGetValue(workplace.Id, out List<int>? techniques) ? techniques : Array.Empty<int>();
+    }
+
+    /// <summary>
+    /// A fire took the building (§8.2): its techniques name no building now — the records keep who worked them out and when.
+    /// </summary>
+    internal void ForgetTheMarksAt(Workplace workplace)
+    {
+        ArgumentNullException.ThrowIfNull(workplace);
+        if (!_firstWorkedOutAt.Remove(workplace.Id, out List<int>? techniques))
+        {
+            return;
+        }
+
+        foreach (int technique in techniques)
+        {
+            _firstKnown[technique] = _firstKnown[technique] with { WorkplaceId = 0 };
+        }
+    }
+
+    /// <summary>
+    /// Why Remove refuses this building (§8.2), or null: a sentence naming who first worked what out here, and when.
+    /// </summary>
+    public string? WhyItIsKept(Workplace workplace)
+    {
+        IReadOnlyList<int> techniques = TechniquesFirstWorkedOutAt(workplace);
+        if (techniques.Count == 0)
+        {
+            return null;
+        }
+
+        return $"{Capitalised(workplace.Name)} is where "
+            + string.Join(", and ", techniques.Select(t => $"{FinderOf(t)} first worked out {TechniqueCalled(t)}, in Year {YearFirstKnown(t)}"))
+            + " — the village keeps it.";
+    }
+
+    /// <summary>The card's lines (§8.4): <i>"Here Kaelridge Ridge first worked out the windmill's sails, in Year 31."</i> — one a technique.</summary>
+    public IReadOnlyList<string> FirstWorkedOutHere(Workplace workplace) =>
+        TechniquesFirstWorkedOutAt(workplace)
+            .Select(t => $"Here {FinderOf(t)} first worked out {TechniqueCalled(t)}, in Year {YearFirstKnown(t)}.")
+            .ToList();
+
+    private string FinderOf(int technique) => FindVillager(_firstKnown[technique].FinderId)?.FullName ?? "somebody";
+
+    private string TechniqueCalled(int technique) => TechniquesCatalog[technique]?.Name.ToLowerInvariant() ?? "something";
+
+    private int YearFirstKnown(int technique) => SimClock.FromTick(_firstKnown[technique].Tick, Config).Year;
 
     private void NoteTheHerds(ulong at)
     {
@@ -345,7 +451,7 @@ public sealed partial class SimWorld
             ["since"] = SaveWriter.Hex(RecordsKeptSinceTick),
             ["raised"] = new JsonArray(_firstRaised.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray((int)p.Key, At(p.Value))).ToArray()),
             ["masters"] = new JsonArray(_firstMasters.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, p.Value.VillagerId, At(p.Value.Tick))).ToArray()),
-            ["known"] = new JsonArray(_firstKnown.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, p.Value.FinderId, At(p.Value.Tick))).ToArray()),
+            ["known"] = new JsonArray(_firstKnown.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, p.Value.FinderId, At(p.Value.Tick), p.Value.WorkplaceId)).ToArray()),
             ["brought_in"] = new JsonArray(_firstBroughtIn.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray((int)p.Key, At(p.Value))).ToArray()),
             ["kept"] = new JsonArray(_firstKept.OrderBy(p => p.Key).Select(p => (JsonNode)new JsonArray(p.Key, At(p.Value))).ToArray()),
             ["food_count"] = _foodSamples.Count,
@@ -381,9 +487,12 @@ public sealed partial class SimWorld
             _firstMasters[row[0]] = new FirstMaster(row[1], At(row[2]));
         }
 
-        foreach (int[] row in Rows(records, "known", 3))
+        // ⭐ Four numbers since D1179 — the place; an older save's three load as no building (`building-history.md §8.3`).
+        foreach (int[] row in Rows(records, "known", 3, wider: 4))
         {
-            _firstKnown[row[0]] = new FirstKnown(row[1], At(row[2]));
+            var first = new FirstKnown(row[1], At(row[2]), row.Length > 3 ? row[3] : 0);
+            _firstKnown[row[0]] = first;
+            IndexThePlace(row[0], first);
         }
 
         foreach (int[] row in Rows(records, "brought_in", 2))
@@ -422,18 +531,18 @@ public sealed partial class SimWorld
         }
     }
 
-    private static IEnumerable<int[]> Rows(SaveReader save, string key, int width)
+    private static IEnumerable<int[]> Rows(SaveReader save, string key, int width, int? wider = null)
     {
         JsonArray array = save.Array(key);
         for (int i = 0; i < array.Count; i++)
         {
-            if (array[i] is not JsonArray row || row.Count != width)
+            if (array[i] is not JsonArray row || (row.Count != width && row.Count != wider))
             {
-                throw new SaveFormatException($"{save.Path}.{key}[{i}]: not {width} numbers.");
+                throw new SaveFormatException($"{save.Path}.{key}[{i}]: not {width}{(wider is int w ? $" or {w}" : string.Empty)} numbers.");
             }
 
-            var values = new int[width];
-            for (int c = 0; c < width; c++)
+            var values = new int[row.Count];
+            for (int c = 0; c < row.Count; c++)
             {
                 values[c] = row[c]!.GetValue<int>();
             }
