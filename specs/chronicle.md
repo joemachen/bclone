@@ -6,8 +6,9 @@
 > COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); ✅ PIECE 3, THE PERSON'S PAGE, BUILT ON
 > `slice/chronicle-page` (D1146, §3.7 — `FamilyOf`, `PersonPageTests`, `PersonTree.cs`, `Main.PersonPage.cs`, `VillageMap.Stones.cs`) AND
 > MERGED INTO `main` (D1147); ✅ PIECE 4, THE CHRONICLE WINDOW, BUILT ON `slice/chronicle-window` (D1150, §3.8 — `TheFamilies`,
-> `ChronicleWindowTests`, `Main.Chronicle.cs`) AND MERGED INTO `main` (D1151) — ITS LOOK AND THE PAGE'S JOE'S TO REVISIT LATER; PIECE 5 NOT
-> STARTED.** *(Read "⏸️ five calls Joe's" until
+> `ChronicleWindowTests`, `Main.Chronicle.cs`) AND MERGED INTO `main` (D1151) — ITS LOOK AND THE PAGE'S JOE'S TO REVISIT LATER; ✅ PIECE 5,
+> THE VILLAGE TREE, BUILT ON `slice/chronicle-tree` (D1154, §3.9 — `TheVillageTree`, `VillageTreeTests`, `VillageTree.cs`, the Records
+> window's fifth tab), NOT MERGED.** *(Read "piece 5 not started" until D1154.)* *(Read "⏸️ five calls Joe's" until
 > D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143; "pieces 3–5 not
 > started" until D1146; "built on `slice/chronicle-page`, not merged" until D1147; "pieces 4–5 not started" until D1150; "built on `slice/chronicle-window`, not merged" until D1151.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
@@ -294,6 +295,48 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   The valley. ⚠️ **The link's showing only while the valley is empty is not probed** (the probe's village is alive) — it reads
   `EmptiedAtTick`, the sim's own derived answer.
 
+### 3.9 ✅ The village tree as built (D1154, piece 5)
+
+- **The sim gives the lines, the view draws them.** `SimWorld.TheVillageTree()` returns `TreeLine`s — each its kind (the cart, a
+  re-founding, a band, a letter, or *not recorded*), its banner, the generation row its heads stand in, its heads as `TreePlace`s (a
+  person alone or a couple, the children hung under them eldest first, or a stub), how many it draws in full, and whether anyone in it
+  lives. Worked out when the tab is written; nothing kept or hashed.
+- **The lines.** Each founding couple is a line of its own, as the mock drew them (*"The Cooper line · with the cart, Year 1"*); so is
+  each couple of re-founders (*"… · came to the empty valley, Year N"*). **A band is one line — everyone who came the same day**, as
+  the valley's history counts a band — named by its outsiders' surnames (*"The Weaver line · walked in, Year 9"*, two families *"The Weaver
+  and Thatcher lines"*): a band's family is not kept apart once its children pair and take another surname. **A relative by letter is a
+  line named for the person** (*"Hale Ward · came at a letter, Year 40"*), since their surname may be their partner's by now.
+- **Call 7 as written:** a couple is drawn once, under the older partner's **parents**; where those were not recorded, under the
+  other's. ⚠️ So **an arrival paired with someone born here is drawn under the born-here partner's parents** — an arrival's parents are
+  never recorded — and the arrival is a stub at the head of their own line. Only where neither's parents were kept does the couple stand
+  at the head of the older's line (or the younger's, if only they came from outside). The stub is small words under the parents' knot
+  on a dashed ink line: the name, and *"→ with the Coopers"* (`SimWorld.WithTheFamily`).
+- **Call 9:** born here with no parents kept and no line to come with (an older save's paired generations, §2.5) — a piece of its own,
+  headed by plain words, *"Baker · parents not recorded"*, standing in its own generation's row; its children under it as anyone's.
+- **A row a generation** (`Villager.Generation`, numerals I, II, III … down the left), and **a child never level with its parents**: a
+  place stands at the deeper of its generation and one below its parents' row — a save from before generations were kept (D718) reads 1
+  for everybody, and would otherwise draw children beside their parents.
+- **Call 6's folding:** each line opens its heads and **two generations below them**; a knot deeper than that is drawn filled
+  (`knot-folded.png`) with *"+N below"* under it — N everyone drawn in full beneath, a couple two. A knot is a click that folds or opens
+  that couple's children, and the scroll follows the knot so it stays under the pointer. **A line with nobody alive is a bud at the
+  foot** (*"The Thatch line · walked in, Year 6 — +4, nobody left"*); a click on it opens the line after the living ones — that click is
+  this build's, beyond the call's *"folded"*.
+- **The page:** the Records page's own room, 876 × 476, scrolling both ways under one line of how to read it (*"Founders at the top · a
+  row a generation · a knot folds or opens a family · a name opens their page"*) — the window is 900 wide since A450, not W13's 784 × 551.
+  Laid when the tab is shown and once a game day while it shows, its folds kept.
+- **The look** is piece 3's (`PersonTree`'s pieces, now shared: the boughs, sprigs, ribbon slices and family colours), with the banner
+  tinted the line's colour (Metamorphous 12, `#f6ecd6`), the folded knot and the bud — A448's pieces, drawn to `family-tree-art.md §3`.
+  Under a name, **their age and their longest trade** (*"45 · farmer"*, *"† 63 · woodcutter"*, *"left at 30"*) — the mock's line without
+  its birth years.
+- **Call 8:** every name is a click that opens that person's page (a stub's too), its tooltip the page's heading; clicks are found by
+  where the pointer is, never a button a name. **The person's page has *"Find in the village tree"*** once the hall stands: the Records
+  open on the fifth tab, every knot above them opened (their line too if it was a bud), their ribbon outlined and the scroll centred on it.
+- **Probed:** `village tree:` — a posed village of four lines laid (12 ribbons, 4 knots that fold and 1 folded, 1 stub, 2 banners, 1
+  piece, 1 bud; *"+3 below"*, *"+2, nobody left"*), a row a generation, nothing laid over anything, the knot opening and folding, the bud
+  opening its line, a hidden name revealed; the village itself (its buds opened — the probe's valley has emptied by then) laid with nobody
+  twice, a name opening their page, and *Find in the village tree* opening the Records on the fifth tab with them on it. ⚠️ **Not probed:**
+  the scroll's centring and the knot kept under the pointer (each a frame on), and the link's showing only once the hall stands.
+
 ### 3.6 The village tree — the Records window's fifth tab (calls 6–9, D1137)
 
 Joe's *"a village family tree - to the town hall as a new tab"*: **the whole village as one house chart**, a fifth tab, *Family tree*,
@@ -404,8 +447,9 @@ grandparent*. **What it must keep:**
    picking). `SimWorld.FamilyOf`; `PersonPageTests`, two, red-checked; the probe's `person page:` and `stones:`. **No golden moves.**
 4. ✅ **The Chronicle window** (D1150, §3.8) — People and The valley, in the windows column; the empty-valley moment's link; a founder's
    card opens their page. `SimWorld.TheFamilies`; `ChronicleWindowTests`, one, red-checked; the probe's `chronicle:`. **No golden moves.**
-5. **The village tree** (calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
-   `family-tree-art.md`, with A448's pieces (merged from `art` at Joe's word first). After 3, whose page its names open.
+5. ✅ **The village tree** (D1154, §3.9; calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
+   `family-tree-art.md`, with A448's pieces (merged from `art` at Joe's word first). `SimWorld.TheVillageTree`; `VillageTreeTests`, four,
+   red-checked; the probe's `village tree:`; the person's page's *"Find in the village tree"*. **No golden moves.**
 
 **Not a Phase 6 gate item** — D963 placed it after W13 and before Phase 7's variety; the gate's walk can run beside it. **For the art lane
 (D774):** the window's head and icon, the tree's lines and a mark for the dead and for *not recorded*, the founders' mark — asked, not
@@ -420,7 +464,7 @@ drawn.
 - the children index after a load equals the one kept through births;
 - each page's sentence for a founder, a nomad, kin, a child born before the records, the gone, each cause of death (fever's included);
 - the history's years from a posed village (a hard winter, a band, a first master, a lost technique, the hall, the empty valley);
-- the village tree's reader (§3.6): a posed three-line village gives the lines (a founding couple, a band, kin by letter), each couple
+- ✅ *(`VillageTreeTests`, D1154)* the village tree's reader (§3.6): a posed three-line village gives the lines (a founding couple, a band, kin by letter), each couple
   once under the older partner's parents and a stub under the other's, the older's unrecorded parents passing it to the other's, a line
   with nobody alive folded, and on a posed older save the paired generations as pieces marked *not recorded*, each in its own row;
 - the person's page (§3.7): a posed lineage gives each one's partner, parents and the partner's, grandparents as far up as kept, children

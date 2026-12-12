@@ -30,6 +30,39 @@ public sealed record HistoryLine(int Year, string Text);
 /// </summary>
 public sealed record FamilyLine(string Surname, IReadOnlyList<Villager> Living, IReadOnlyList<Villager> Gone);
 
+/// <summary>How a line of the village tree began (`chronicle.md §3.6`, call 6): the cart, a re-founding, a band, a letter — or a piece
+/// whose parents were not recorded (call 9).</summary>
+public enum TreeLineKind
+{
+    /// <summary>A founding couple, with the cart in Year 1.</summary>
+    Cart,
+
+    /// <summary>A couple of the re-founders, come to the empty valley (D567).</summary>
+    Refounders,
+
+    /// <summary>A band that walked in — everyone who came the same day.</summary>
+    Band,
+
+    /// <summary>One relative who came up the valley at a letter (D863).</summary>
+    Letter,
+
+    /// <summary>Born here before the valley kept its families (an older save, §2.5): a piece of its own, never guessed into place.</summary>
+    NotRecorded,
+}
+
+/// <summary>
+/// One place on the village tree (§3.6): a person alone, or a couple drawn once (call 7) with the children who hang from their knot,
+/// eldest first. A <i>stub</i> (<see cref="StubWith"/> set) is the other partner of a couple drawn elsewhere, named small under their
+/// own parents: <i>"→ with the Coopers"</i>.
+/// </summary>
+public sealed record TreePlace(Villager Person, Villager? Partner, Villager? StubWith, IReadOnlyList<TreePlace> Children);
+
+/// <summary>
+/// One line of the village tree (§3.6, call 6): its banner, the generation row its heads stand in, the heads (each a place, and the
+/// tree below it), how many people it draws in full, and whether anyone in it lives — a line with nobody is folded to a bud at the foot.
+/// </summary>
+public sealed record TreeLine(TreeLineKind Kind, string Banner, int Row, IReadOnlyList<TreePlace> Heads, int People, bool AnyoneAlive);
+
 /// <summary>A child on a person's page (§3.2): who, and how many children of their own the valley knows of.</summary>
 public readonly record struct ChildOnThePage(Villager Child, int Grandchildren);
 
@@ -512,6 +545,216 @@ public sealed partial class SimWorld
             : string.CompareOrdinal(a.Surname, b.Surname));
         return families;
     }
+
+    /// <summary>
+    /// ⭐ THE VILLAGE TREE (§3.6, calls 6–9, D1137) — the whole village as one house chart, for the Records window's fifth tab. Every
+    /// villager who has lived here is drawn once in full: <b>a couple once, under the older partner's parents</b> (the surname rule,
+    /// D467), or under the other's where the older's were not recorded; the other partner, where they have a place of their own, is a
+    /// stub there (call 7). A place is under its parents where they were kept; otherwise at the head of the line its person came with
+    /// — each founding couple, each band (everyone who came the same day), each relative by letter; otherwise — born here before the
+    /// valley kept its families (§2.5) — a piece of its own, <i>"parents not recorded"</i>, never guessed into place (call 9). Lines
+    /// with anyone living come first, each by the row it starts in and when it began; lines with nobody left follow, for the foot.
+    /// </summary>
+    /// <remarks>Worked out when asked — when the tab is written, once a game day while it shows — never kept or hashed (D335).</remarks>
+    public List<TreeLine> TheVillageTree()
+    {
+        // ── The lines the outsiders came in: each founding (or re-founding) couple, each band by its day, each relative by letter.
+        var arrivalOf = new Dictionary<int, LineBuild>();
+        var bands = new Dictionary<ulong, LineBuild>();
+        var builds = new List<LineBuild>();
+        foreach (Villager v in Villagers.OrderBy(v => v.ArrivedAtTick).ThenBy(v => v.Id))
+        {
+            if (!CameFromOutside(v) || arrivalOf.ContainsKey(v.Id))
+            {
+                continue;
+            }
+
+            LineBuild line;
+            if (v.CameByLetterOf != 0)
+            {
+                line = new LineBuild(TreeLineKind.Letter, v.ArrivedAtTick);
+            }
+            else if (v.Founder)
+            {
+                line = new LineBuild(v.ArrivedAtTick == 0 ? TreeLineKind.Cart : TreeLineKind.Refounders, v.ArrivedAtTick);
+                if (PartnerOf(v) is Villager p && p.Founder && p.ArrivedAtTick == v.ArrivedAtTick)
+                {
+                    arrivalOf[p.Id] = line;
+                }
+            }
+            else if (!bands.TryGetValue(v.ArrivedAtTick, out line!))
+            {
+                line = new LineBuild(TreeLineKind.Band, v.ArrivedAtTick);
+                bands[v.ArrivedAtTick] = line;
+            }
+
+            if (!builds.Contains(line))
+            {
+                builds.Add(line);
+            }
+
+            arrivalOf[v.Id] = line;
+        }
+
+        // ── A place for everyone: a couple once, its host the older partner where their place is known (call 7).
+        bool Kept(Villager v) => v.ParentIds.First != 0 && FindVillager(v.ParentIds.First) is not null;
+        var placeOf = new Dictionary<int, TreePlace>();
+        var places = new List<TreePlace>();
+        foreach (Villager v in Villagers.OrderBy(v => v.Id))
+        {
+            if (placeOf.ContainsKey(v.Id))
+            {
+                continue;
+            }
+
+            TreePlace place;
+            if (PartnerOf(v) is Villager p && !placeOf.ContainsKey(p.Id))
+            {
+                bool vOlder = v.BirthTick != p.BirthTick ? v.BirthTick < p.BirthTick : v.Id < p.Id;
+                (Villager older, Villager younger) = vOlder ? (v, p) : (p, v);
+                // Under the older's parents; under the other's where the older's were not recorded; where neither's were, at the head of
+                // the line the older came with, else the younger's, else a piece of its own.
+                Villager host = Kept(older) ? older
+                    : Kept(younger) ? younger
+                    : arrivalOf.ContainsKey(older.Id) || !arrivalOf.ContainsKey(younger.Id) ? older : younger;
+                place = new TreePlace(host, host == v ? p : v, null, new List<TreePlace>());
+                placeOf[p.Id] = place;
+            }
+            else
+            {
+                place = new TreePlace(v, null, null, new List<TreePlace>());
+            }
+
+            placeOf[v.Id] = place;
+            places.Add(place);
+        }
+
+        // ── Each place hung where it belongs; the other partner a stub where they have a place of their own, elsewhere.
+        object? SlotOf(Villager v) =>
+            Kept(v) ? placeOf[v.ParentIds.First]
+            : arrivalOf.TryGetValue(v.Id, out LineBuild? line) ? line
+            : null;
+
+        void HangIn(object slot, TreePlace place)
+        {
+            if (slot is TreePlace parents)
+            {
+                ((List<TreePlace>)parents.Children).Add(place);
+            }
+            else
+            {
+                ((LineBuild)slot).Heads.Add(place);
+            }
+        }
+
+        foreach (TreePlace place in places)
+        {
+            object? slot = SlotOf(place.Person);
+            if (slot is null)
+            {
+                var piece = new LineBuild(TreeLineKind.NotRecorded, (ulong)Math.Max(0L, place.Person.BirthTick));
+                builds.Add(piece);
+                slot = piece;
+            }
+
+            HangIn(slot, place);
+            if (place.Partner is Villager other && SlotOf(other) is object theirs && !ReferenceEquals(theirs, slot))
+            {
+                HangIn(theirs, new TreePlace(other, null, place.Person, Array.Empty<TreePlace>()));
+            }
+        }
+
+        // ── Each one eldest first; each line named; the living lines first, the rest for the foot.
+        static int Eldest(TreePlace a, TreePlace b) =>
+            a.Person.BirthTick != b.Person.BirthTick ? a.Person.BirthTick.CompareTo(b.Person.BirthTick) : a.Person.Id.CompareTo(b.Person.Id);
+        foreach (TreePlace place in places)
+        {
+            ((List<TreePlace>)place.Children).Sort(Eldest);
+        }
+
+        var lines = new List<(TreeLine Line, ulong Began, int First)>(builds.Count);
+        foreach (LineBuild b in builds)
+        {
+            if (b.Heads.Count == 0)
+            {
+                continue;
+            }
+
+            b.Heads.Sort(Eldest);
+            (int people, bool alive) = Counted(b.Heads);
+            int row = b.Heads.Min(h => h.Person.Generation);
+            lines.Add((new TreeLine(b.Kind, BannerOf(b), row, b.Heads, people, alive), b.Began, b.Heads[0].Person.Id));
+        }
+
+        lines.Sort(static (x, y) =>
+            x.Line.AnyoneAlive != y.Line.AnyoneAlive ? (x.Line.AnyoneAlive ? -1 : 1)
+            : x.Line.Row != y.Line.Row ? x.Line.Row.CompareTo(y.Line.Row)
+            : x.Began != y.Began ? x.Began.CompareTo(y.Began)
+            : x.First.CompareTo(y.First));
+        return lines.Select(l => l.Line).ToList();
+    }
+
+    /// <summary>A line as it is gathered: how it began, when, and its heads.</summary>
+    private sealed class LineBuild(TreeLineKind kind, ulong began)
+    {
+        public TreeLineKind Kind { get; } = kind;
+
+        public ulong Began { get; } = began;
+
+        public List<TreePlace> Heads { get; } = new();
+    }
+
+    /// <summary>Whether a villager came from outside the valley — the cart, a re-founding, a band, a letter (`HowTheyCame`'s rule).</summary>
+    private static bool CameFromOutside(Villager v) =>
+        v.Founder || v.CameByLetterOf != 0 || (v.ArrivedAtTick != 0 && (long)v.ArrivedAtTick > v.BirthTick);
+
+    private Villager? PartnerOf(Villager v) => v.PartnerId != 0 && FindVillager(v.PartnerId) is Villager p && p.Id != v.Id ? p : null;
+
+    /// <summary>Everyone a line draws in full (a couple two, a stub none) and whether any of them — or any stub — still lives.</summary>
+    private static (int People, bool Alive) Counted(IEnumerable<TreePlace> places)
+    {
+        int people = 0;
+        bool alive = false;
+        foreach (TreePlace p in places)
+        {
+            alive |= p.Person.Alive || p.Partner?.Alive == true;
+            if (p.StubWith is null)
+            {
+                people += p.Partner is null ? 1 : 2;
+            }
+
+            (int below, bool lives) = Counted(p.Children);
+            people += below;
+            alive |= lives;
+        }
+
+        return (people, alive);
+    }
+
+    /// <summary>A line's banner (§3.6): <i>"The Cooper line · with the cart, Year 1"</i>, <i>"The Weaver line · walked in, Year 9"</i>.</summary>
+    private string BannerOf(LineBuild b)
+    {
+        int year = SimClock.FromTick(b.Began, Config).Year;
+        Villager first = b.Heads[0].Person;
+        string LineOf()
+        {
+            string[] surnames = b.Heads.Where(h => h.StubWith is null).SelectMany(h => h.Partner is null ? new[] { h.Person } : new[] { h.Person, h.Partner })
+                .Where(v => CameFromOutside(v)).Select(v => v.Surname).Distinct(StringComparer.Ordinal).ToArray();
+            return surnames.Length <= 1 ? $"The {(surnames.Length == 0 ? first.Surname : surnames[0])} line" : $"The {ListOf(surnames)} lines";
+        }
+
+        return b.Kind switch
+        {
+            TreeLineKind.Cart => $"{LineOf()} · with the cart, Year 1",
+            TreeLineKind.Refounders => $"{LineOf()} · came to the empty valley, Year {year}",
+            TreeLineKind.Band => $"{LineOf()} · walked in, Year {year}",
+            TreeLineKind.Letter => $"{first.FullName} · came at a letter, Year {year}",
+            _ => $"{first.Surname} · parents not recorded",
+        };
+    }
+
+    /// <summary>A stub's words (call 7): <i>"→ with the Coopers"</i> — the household's name, as the history names a band.</summary>
+    public static string WithTheFamily(Villager host) => $"→ with the {host.Surname}s";
 
     /// <summary>A villager's two parents, as kept — none where they were not recorded (§5.1).</summary>
     private List<Villager> ParentsOf(Villager v)
