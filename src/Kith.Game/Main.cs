@@ -758,6 +758,7 @@ public partial class Main : Control
         GD.Print(ThePostsWindowWorks());
         GD.Print(TheRegionIsSaid());
         GD.Print(TheRecordsAreKept());
+        GD.Print(TheVillageTreeIsDrawn());
         GD.Print(_map.TheBoatSailsTheRiver());
         GD.Print(TheFenceIsDrawnAndItsButtonFollowsIt());
 

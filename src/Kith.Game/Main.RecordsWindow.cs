@@ -73,6 +73,11 @@ public partial class Main
         public required VBoxContainer Knowledge { get; init; }
         public required VBoxContainer Charts { get; init; }
 
+        /// <summary>The fifth tab's tree (the Chronicle's piece 5, `chronicle.md §3.6`), inside its own scroll both ways.</summary>
+        public required VillageTree Tree { get; init; }
+
+        public required ScrollContainer TreeScroll { get; init; }
+
         /// <summary>A founder's card clicked: their page in the Chronicle (D1150).</summary>
         public Action<int>? Open { get; init; }
 
@@ -121,6 +126,9 @@ public partial class Main
 
     private const int FoundersTab = 0;
 
+    /// <summary>The fifth tab, the village tree (D1137, piece 5).</summary>
+    private const int FamilyTreeTab = 4;
+
     private static readonly CultureInfo Figures_ = CultureInfo.InvariantCulture;
 
     /// <summary>Open the Records window over the map — the hall card's <i>View records</i>, and <i>Records</i> in the column.</summary>
@@ -160,6 +168,38 @@ public partial class Main
 
         w.WrittenOnDay = day;
         WriteTheRecords(w, TheRecordsOf(world));
+        if (w.Pages[FamilyTreeTab].Visible)
+        {
+            LayTheVillageTree(w, world);
+        }
+    }
+
+    /// <summary>
+    /// The village tree laid as the village stands (`chronicle.md §3.6`): when its tab is shown, and once a game day while it shows —
+    /// its folds kept, every name opening that person's page (call 8).
+    /// </summary>
+    private void LayTheVillageTree(RecordsWindow w, SimWorld world) => w.Tree.Lay(world.TheVillageTree(), world, id => OpenThePersonPage(id));
+
+    /// <summary>
+    /// <i>"Find in the village tree"</i> on a person's page (call 8): the Records window opened on its fifth tab, every knot above
+    /// them opened, and the tree scrolled to centre their ribbon, outlined.
+    /// </summary>
+    private async void FindInTheVillageTree(int villagerId)
+    {
+        OpenTheRecords();
+        RecordsWindow w = _recordsWindow!;
+        ShowTheRecordsTab(w, FamilyTreeTab);
+        LayTheVillageTree(w, _loop.World);
+        if (w.Tree.Reveal(villagerId) is not Vector2 at)
+        {
+            return;
+        }
+
+        // The scroll's reach is known only once the tree's new size is sorted, a frame on.
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Vector2 view = w.TreeScroll.Size;
+        w.TreeScroll.ScrollHorizontal = (int)Mathf.Max(0f, at.X - (view.X / 2f));
+        w.TreeScroll.ScrollVertical = (int)Mathf.Max(0f, at.Y - (view.Y / 2f));
     }
 
     // ---------------------------------------------------------------
@@ -493,29 +533,52 @@ public partial class Main
         head.AddChild(close);
         column.AddChild(head);
 
-        // ⭐ Room for a fifth: the Chronicle's Family tree (D1137) joins this row when its slice builds it (art spec §6).
+        // ⭐ The fifth: the Chronicle's Family tree (D1137, piece 5), the whole village as one house chart (art spec §6).
         HBoxContainer tabRow = Across(18);
         column.AddChild(tabRow);
         var tabGroup = new ButtonGroup();
 
         VBoxContainer founders = Down(12), shelves = Down(8), knowledge = Down(4), charts = Down(6);
-        var w = new RecordsWindow { Panel = panel, Title = title, Founders = founders, Shelves = shelves, Knowledge = knowledge, Charts = charts, Open = id => OpenThePersonPage(id) };
+        var tree = new VillageTree { MouseFilter = MouseFilterEnum.Pass, TooltipText = "A name opens their page; a knot folds or opens their family." };
+        var treeScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Auto,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
+            CustomMinimumSize = new Vector2(RecordsWindowWidth - 24f, RecordsPageHeight - 24f),
+        };
+        treeScroll.AddChild(tree);
+        VBoxContainer treePage = Down(4);
+        treePage.AddChild(Muted("Founders at the top · a row a generation · a knot folds or opens a family · a name opens their page"));
+        treePage.AddChild(treeScroll);
+        var w = new RecordsWindow
+        {
+            Panel = panel, Title = title, Founders = founders, Shelves = shelves, Knowledge = knowledge, Charts = charts, Tree = tree, TreeScroll = treeScroll,
+            Open = id => OpenThePersonPage(id),
+        };
 
-        string[] tabNames = { "Founders", "Collections", "Knowledge", "Charts" };
+        string[] tabNames = { "Founders", "Collections", "Knowledge", "Charts", "Family tree" };
         string[] tabTips =
         {
             "The village's founders: their trades, what they worked out, how each one ended.",
             "What the village has met, and when — its buildings, fields and beasts, and gifts. A record; it grants nothing.",
             "Every technique and what stands between it and its loss; every trade's masters.",
             "The village's people and its food, over the years.",
+            "The whole village as one family tree: a line for each founding couple, band and relative by letter, a row a generation.",
         };
-        Control[] pages = { Scrolled(founders), Scrolled(shelves), Scrolled(knowledge), Scrolled(charts) };
+        Control[] pages = { Scrolled(founders), Scrolled(shelves), Scrolled(knowledge), Scrolled(charts), treePage };
         for (int t = 0; t < tabNames.Length; t++)
         {
             var tab = new Button { Text = tabNames[t], TooltipText = tabTips[t], ToggleMode = true, ButtonGroup = tabGroup, ButtonPressed = t == FoundersTab, Flat = true };
             tab.AddThemeFontSizeOverride("font_size", 18);
             int shown = t;
-            tab.Pressed += () => ShowTheRecordsTab(w, shown);
+            tab.Pressed += () =>
+            {
+                ShowTheRecordsTab(w, shown);
+                if (shown == FamilyTreeTab)
+                {
+                    LayTheVillageTree(w, _loop.World);
+                }
+            };
             tabRow.AddChild(tab);
             w.Tabs.Add(tab);
             pages[t].Visible = t == FoundersTab;

@@ -43,6 +43,9 @@ public partial class Main
 
         public required HFlowContainer Founders { get; init; }
 
+        /// <summary><i>"Find in the village tree"</i> (`chronicle.md §3.6`, call 8) — shown once the hall stands, where the Records open.</summary>
+        public required LinkButton Find { get; init; }
+
         public Stack<int> Behind { get; } = new();
 
         public int Showing { get; set; }
@@ -131,12 +134,19 @@ public partial class Main
         inside.AddChild(siblings);
         var founders = new HFlowContainer();
         inside.AddChild(founders);
+        var find = new LinkButton
+        {
+            Text = "Find in the village tree", Underline = LinkButton.UnderlineMode.OnHover, FocusMode = FocusModeEnum.None, Visible = false,
+            TooltipText = "The town hall's records, on the Family tree, opened to this person",
+        };
+        inside.AddChild(find);
 
         var page = new PersonPage
         {
             Panel = panel, Title = title, Back = back, Life = life, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
-            Scroll = scroll, Inside = inside,
+            Scroll = scroll, Inside = inside, Find = find,
         };
+        find.Pressed += () => FindInTheVillageTree(page.Showing);
         back.Pressed += () =>
         {
             if (page.Behind.TryPop(out int before) && _loop.World.FindVillager(before) is not null)
@@ -194,6 +204,7 @@ public partial class Main
         Names(page.Siblings, family.Siblings.Count == 0 ? null : "Siblings: ", family.Siblings, string.Empty, world);
         Names(page.Founders, family.Founders.Count == 0 ? null : "Descended from ", family.Founders,
             family.Founders.Count == 1 ? ", a founder" : ", founders", world);
+        page.Find.Visible = world.TownHall is not null;
         Callable.From(() => FitThePersonPage(page)).CallDeferred();
     }
 
