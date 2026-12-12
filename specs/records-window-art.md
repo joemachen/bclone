@@ -1,6 +1,6 @@
 # The Records window — its design (A450)
 
-> **Status: ✅ built on `art` (A450, 2026-12-11); ⏸️ the merge into `main` at Joe's word.** Joe's direction, in the
+> **Status: ✅ built on `art` (A450, 2026-12-11); ⭐ merged into `main` at Joe's word (A451, *"Merge art now"*, `5ebf88ee`); not pushed.** *(Read "⏸️ the merge into `main` at Joe's word" until A451.)* Joe's direction, in the
 > coordinator's session: *"I've added "D:\Projects\bclone\UI-records window mockups" that has an .md file and nano banana
 > generated images to use as reference. the .md file does not have to be followed prescriptively … you can push back
 > where it makes sense."* His six calls, answered *"All as recommended"*. What it redesigns: W13's window

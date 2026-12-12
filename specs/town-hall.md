@@ -10,7 +10,7 @@
 > recommended (D1122, *"All as recommended"*); 🔨 building.** *(Read "⏸️ four calls Joe's; nothing built" until D1122.)*
 > ✅ **W13 — SLICES 2–4 BUILT (D1123, §12.11): the Records window — Founders · Collections · Knowledge · Charts — on
 > `slice/w13-hall-tabs`; suite 2,862 / 0 / 5 in 20m39s, goldens 466, none moved; ✅ merged into `main` and pushed at his word (D1125, *"merge and push"*, `b8e72877`).** *(Read "⏸️ his play and his word to merge" until D1125.)* *(Read "🔨 building" until D1123.)*
-> 🎨 **The Records window redesigned by the art lane (A450, `records-window-art.md`; Joe's six calls, *"All as recommended"*): 900 wide, the founders as cards, the shelves as a grid, a standing for each technique and a masters table, headline figures over the charts — on `art`; ⏸️ the merge at his word.** The sim's readers are unchanged; §12.2–§12.6's layout is read from that sheet now.
+> 🎨 **The Records window redesigned by the art lane (A450, `records-window-art.md`; Joe's six calls, *"All as recommended"*): 900 wide, the founders as cards, the shelves as a grid, a standing for each technique and a masters table, headline figures over the charts — on `art`; ⏸️ the merge at his word.** ⭐ **Merged into `main` at his word (A451, `5ebf88ee`).** *(Read "⏸️ the merge" until A451.)* The sim's readers are unchanged; §12.2–§12.6's layout is read from that sheet now.
 > ✅ **§12.12 — who was old, kept from now on (his call, D1126): built on `slice/old-and-saplings` (D1127); ⏸️ his play and the merge at his word.** *(Read "specced, not built" until D1127.)*
 > Owner: Joe + Claude Code · Pillar: `DESIGN.md §2.1` (people, not a spreadsheet) and **§1's
 > generational time as the core loop**. Format per `METHODOLOGY.md §2`.
