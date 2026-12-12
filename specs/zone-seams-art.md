@@ -1,6 +1,6 @@
 # Spec: where two buildings' ground meets — one seam, and no staircase
 
-> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); note 7 reproduced and read (A455, §4); ⏸️ JOE'S LOOK AND THE MERGE AT HIS WORD.**
+> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); note 7 reproduced and read (A455, §4); MERGED INTO `main` AT JOE'S WORD (A456, *"b1, turn looks right, merge art"*); ⏸️ HIS LOOK ON HIS OWN FIELDS AND WHETHER NOTE 7 WAS WHAT HE SAW — NOT YET SAID.**
 
 ## 0. His words, and what this is
 

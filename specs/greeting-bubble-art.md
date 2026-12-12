@@ -1,7 +1,7 @@
 # Spec: the greeting bubble over Tobin and a waiting band
 
-> **Status: ✅ BUILT ON `art` WITH B1 AS THE DEFAULT, B2 AND B3 KEPT BEHIND ONE SWITCH (A453, 2026-12-12); ⏸️ JOE'S PICK OF THE
-> THREE AND THE MERGE AT HIS WORD.**
+> **Status: ✅ B1, JOE'S PICK, AND MERGED INTO `main` AT HIS WORD (A456, 2026-12-12, *"b1, turn looks right, merge art"*); B2 AND B3 KEPT BEHIND ONE
+> SWITCH (A453).** *(Read "⏸️ JOE'S PICK OF THE THREE AND THE MERGE AT HIS WORD" until A456.)*
 
 ## 0. His words, and what this is
 
