@@ -1,6 +1,7 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Now (A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
+> **Now (A458, 2026-12-12): THE HITCH MERGED INTO `main` AT JOE'S WORD (*"Merge art"*, `ef9e1a99`).** *(Read "BUILT on `art` … ⏸️ his look" until A458.)*
+> **(A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
 > out of it over the first day after he draws up, instead of jumping; ⏸️ his look at the GIFs and the merge at his word.**
 > **(A456, 2026-12-12): THE TURN LOOKS RIGHT TO JOE AND IT IS MERGED INTO `main` AT HIS WORD (*"b1, turn looks right, merge art"*).** *(Read "BUILT on `art`" until A456.)*
 > **(A452, 2026-12-12): TOBIN'S FEET AND HIS TURN BUILT on `art` (§7) — his feet and the oxen's step as the wagon rolls, and a
