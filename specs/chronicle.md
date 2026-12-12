@@ -6,9 +6,10 @@
 > COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); ✅ PIECE 3, THE PERSON'S PAGE, BUILT ON
 > `slice/chronicle-page` (D1146, §3.7 — `FamilyOf`, `PersonPageTests`, `PersonTree.cs`, `Main.PersonPage.cs`, `VillageMap.Stones.cs`) AND
 > MERGED INTO `main` (D1147); ✅ PIECE 4, THE CHRONICLE WINDOW, BUILT ON `slice/chronicle-window` (D1150, §3.8 — `TheFamilies`,
-> `ChronicleWindowTests`, `Main.Chronicle.cs`), NOT MERGED; PIECE 5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
+> `ChronicleWindowTests`, `Main.Chronicle.cs`) AND MERGED INTO `main` (D1151) — ITS LOOK AND THE PAGE'S JOE'S TO REVISIT LATER; PIECE 5 NOT
+> STARTED.** *(Read "⏸️ five calls Joe's" until
 > D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143; "pieces 3–5 not
-> started" until D1146; "built on `slice/chronicle-page`, not merged" until D1147; "pieces 4–5 not started" until D1150.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> started" until D1146; "built on `slice/chronicle-page`, not merged" until D1147; "pieces 4–5 not started" until D1150; "built on `slice/chronicle-window`, not merged" until D1151.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
