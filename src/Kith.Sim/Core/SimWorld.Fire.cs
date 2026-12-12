@@ -442,6 +442,7 @@ public sealed partial class SimWorld
                     Empty(workplace.Store);
                     workplace.Closed = true;
                     ReleaseWorkers(workplace);
+                    workplace.ForgetTheHistory(); // a new building when it is raised again (`building-history.md §2.2`, D1178)
                     break;
                 case StoreBuilding store:
                     Empty(store.Store);

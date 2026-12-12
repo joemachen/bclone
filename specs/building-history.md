@@ -110,7 +110,9 @@ The decisions §2.1, §2.2 and §4 left to the build, each settled here before t
   the village's tallies only, as §2.1 says. So the sum over workplaces equals the village's tally for every good that has no
   such second source (bread, flour, coats, handcarts, tools, fish), and is at most it for the rest.
 - ⚠️ A building pulled down or burnt takes its counts with it (a new building, a new history, §2.2), so the sum is over the
-  workplaces standing.
+  workplaces standing. ⛔ **Burnt, only since D1178:** `BurnDown` closes the workplace and `Mend` reopens *the same object*, so until
+  then a burnt building's counts and roll outlived the fire; `Workplace.ForgetTheHistory` is called where it burns now. A building
+  fallen in with age keeps its history — it was not lost, only let go.
 
 ### 7.2 The roll (`SimWorld.KeepTheRolls`)
 - Run as the labour system's last step, every tick: each id in a workplace's `WorkerIds` gets a row the first tick it is seen
@@ -148,3 +150,43 @@ The decisions §2.1, §2.2 and §4 left to the build, each settled here before t
   alive** (D110/D143: it dies out), so the line poses its subject the barley line's way — on a copy of the village read back from
   a save, never the running one: its first workplace (a builder's hut site marked for it when there is none, then cancelled)
   stood up, 1,080 bread made and two of its people, dead as they are, on the roll — and says *"posed on a copy"* when it does.
+
+## 8. Piece 2, as built (D1177–, `slice/building-history-2`) — the "first worked out here" mark
+
+The decisions §2.3, §3 and §4 left to the build, each settled here before the code.
+
+### 8.1 Where a technique was first worked out — `FirstKnown.WorkplaceId`
+- Noted where the records note the technique (`NoteWhatIsKnown`, the records' day, D1122's shape): the finder is
+  `LastKnowerIds` that day, as it always was, and the building is the finder's `WorkplaceId` then — **if** they are alive and hold a
+  job at a standing workplace (not a site). Otherwise 0: no building.
+- ⛔ **A technique the carter taught was not worked out here** (W11, `caravan.md §5.5`): its row names no building, though his pupil
+  holds a job. The mark is Joe's *"first worked out here"*, and a lesson bought from a cart is not that.
+- 0 on every row from before this piece: the founders' own (`BeforeTheRecords`) and an older save's three-number rows — no mark,
+  the place was not kept. ⚠️ So a village loaded from an older save shows no mark until it works a new technique out.
+- **The index** `_historicWorkplaces` (workplace id → its technique ids, in technique order): kept where `_firstKnown` changes —
+  the day's note, the load, the fire — and never saved or hashed (D335).
+
+### 8.2 The rules
+- **Remove refuses it**, in `MarkDemolition` beside the cemetery's refusal (W4), with one sentence a technique:
+  *"Mill 1 is where Kaelridge Ridge first worked out the windmill's sails, in Year 31 — the village keeps it."* (two: *"… where A
+  first worked out X, in Year 31, and B first worked out Y, in Year 40 — …"*). The refusal is asked at the mark: a demolition
+  marked before a technique was worked out there goes ahead.
+- **A move keeps it**: the building keeps its id (`move-building`), and the mark is the id.
+- **A fire takes it**: `BurnDown` sets the burnt workplace's rows to no building (and forgets its history, §7.1); `records.known`
+  keeps the who and the when, so the Records window and the person's page still say them. **Age does not**: a building fallen in
+  is still the building, and keeps its mark.
+- Nothing about its work changes. A record, not a bonus (Non-Negotiable 6).
+
+### 8.3 The save and the hash
+- `records.known` rows are four numbers, `[technique, finder, tick, workplace]`; a three-number row loads as workplace 0.
+- ⭐ **The first of the hall's records the sim reads** — Remove asks it — so, by the records' own rule (*"the day the sim reads
+  one of these, it must be hashed in the same commit"*, `SimWorld.Records.cs`), the workplace a technique names is hashed:
+  sparsely, tag `0xBB`, one `(technique, workplace)` pair for each row naming a building, in technique order. The rest of the
+  records stay unhashed. The goldens move where a pinned run works a technique out at a workplace (D1179 names each).
+
+### 8.4 The view
+- **The card**, under its *Established …* line, on a building that carries the mark: one line a technique — *"Here Kaelridge
+  Ridge first worked out the windmill's sails, in Year 31."* What's here describes no building since D396 (a building's tile
+  opens its card), so the card is where §4's What's-here line lives.
+- **The plaque** on the map is the art lane's, asked once this merges (§4).
+- Probe line `[widths] historic:` — the card's line posed on a copy (as `history:` poses), inside the card's width.
