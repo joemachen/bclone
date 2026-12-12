@@ -1,6 +1,6 @@
 # Spec: where two buildings' ground meets — one seam, and no staircase
 
-> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); ⏸️ JOE'S LOOK AND THE MERGE AT HIS WORD.**
+> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); note 7 reproduced and read (A455, §4); ⏸️ JOE'S LOOK AND THE MERGE AT HIS WORD.**
 
 ## 0. His words, and what this is
 
@@ -42,3 +42,20 @@ whole tiles (one owner a tile, `ZoneMap.SetWorkGround`), each shape pinned it, a
   into its kept corners are left out); (2) two staircases of quarter-tile steps a cell apart, each kept clear of the other — both
   rounded beside the gap, and no outline inside the other's cells; (3) D857's notch, unchanged.
 - **Red-checked 5 of 5** (A454); the old-reach mutant first scored zero, until the count left out the ring's far side. ⚠️ The third-owner rule (§2) has no probe check: a guard that would score zero today, written down.
+
+## 4. Note 7 — farmland painted beside a forester's ring looked odd while painting, then fine (A455)
+
+Joe, relayed by the coordinator: farmland painted next to a painted forester zone *"looked odd while being painted, then fine"*.
+
+- **Reproduced on a copy of his Willowdale save:** the farm's ground brush (farmhouse 70) dragged as a hand drags it — a press, forty
+  motions with the button held, the release — along the edge where his field meets the forester's ring (16), shot every five
+  motions and after the release. Sheet, before (`main`'s tip) and after A454: `D:\Projects\brushes\willowdale-notes\note7_stroke_before_after.png`.
+- **What is odd only while painting:** two edges disagree over the same ground. The brush's red — the ground the sim refuses — is
+  WHOLE TILES (a tile any of whose quarters another building holds is refused: one owner a tile, `ZoneMap.SetWorkGround`), traced and
+  rounded on its own; under it the zones' outlines drew D857's staircase. So the red ran past the ring's drawn edge into the quarter-tiles
+  between, and the stairs showed through it. Released, the red goes, and only the outlines are left — "then fine".
+- **Ours, and fixed by A454:** the staircase under the red; after A454 the ring's edge is one smooth line there too.
+- **Not changed, and not ours to change:** the red covering whole tiles. It is the sim's truth — those free quarters cannot be painted
+  either — and drawing it to the quarters the forester holds would show ground as paintable that is not.
+- **If what he saw was something else** (the field's furrows appearing, a flicker), this did not reproduce it; a screenshot or the save
+  would settle it.
