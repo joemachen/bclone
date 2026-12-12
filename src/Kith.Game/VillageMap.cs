@@ -1891,6 +1891,16 @@ public partial class VillageMap : Control
             // rectangle alone.** A 1×1 turned 45° between tile centres is drawn away from
             // the middle of its own anchor tile, and D331 deliberately lets that anchor be clicked
             // anyway. Asking the rectangle first and the tile second can only ADD a hit.
+            //
+            // ⭐ A stone first, though (D1146, `chronicle.md §3.3`): a click on a grave opens that person's page; the rest of
+            // the yard is still the cemetery's card.
+            if (StoneUnder(click.Position) is int buried)
+            {
+                StoneClicked?.Invoke(buried);
+                AcceptEvent();
+                return;
+            }
+
             BuildingClicked?.Invoke(TileUnderTheCursor(click.Position));
             AcceptEvent();
             return;

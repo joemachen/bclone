@@ -3,8 +3,11 @@
 > **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
 > ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A
 > (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); ✅ PIECE 2, THE
-> COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); PIECES 3–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
-> D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); ✅ PIECE 3, THE PERSON'S PAGE, BUILT ON
+> `slice/chronicle-page` (D1146, §3.7 — `FamilyOf`, `PersonPageTests`, `PersonTree.cs`, `Main.PersonPage.cs`, `VillageMap.Stones.cs`), NOT
+> MERGED; PIECES 4–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
+> D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143; "pieces 3–5 not
+> started" until D1146.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
@@ -242,6 +245,31 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   W13 revisit. **One amendment, his (D1137): it gains a fifth tab, *Family tree*** (§3.6) — the whole village, where the Chronicle's pages
   are one person at a time.
 
+### 3.7 ✅ The person's page as built (D1146, piece 3)
+
+- **The sim gives the family, the view draws it.** `SimWorld.FamilyOf(v)` returns a `FamilyOnThePage`: the partner, the person's parents
+  and the partner's, the grandparents (the person's parents' parents), the children **eldest first by birth** with a count of each one's
+  own children, the siblings eldest first (every child of either parent, so half-siblings too), and the founders behind them — walked up
+  every kept parent, never the person themself. Only what is kept: a parent not recorded is absent, never guessed (§1.1). Read when the
+  page opens and once a game day while it is open; nothing is kept or hashed for it.
+- **The page** (`Main.PersonPage.cs`) is a floating window 784 wide: the title is `LifeHeading`, then the `LifeOf` sentences, then the
+  tree, then *"Siblings: …"* and *"Descended from … , founders"* (*"…, a founder"* for one) as names you click. A ‹ steps back through
+  the people you walked; ✕ closes it. It grows with what it holds, up to 560 high, then scrolls; a tree wider than the page scrolls
+  across inside it.
+- **The tree** (`PersonTree.cs`) is drawn to `family-tree-art.md §3` with A448's painted pieces: ribbons in the surname's colour (faded for
+  the dead, an age or *"† age"* under the name), a knot between each couple, boughs of bark with sprigs from a knot down to each child.
+  The person's parents on the left, the partner's on the right, the couple below, their children below them, *"+N grandchildren"* under a
+  child who has any; the grandparents' first names over each parent. A side whose parents were not kept says *"came from outside the
+  valley"* (a founder, a walker-in, one who came at a letter) or *"parents not recorded"*; where neither side has parents the notes sit
+  just above the couple. **Every name is a click** that moves the page to them; the person's own is outlined.
+- **Reached from** a villager's card (*"Their life"*, under its footer), the cemetery card's names (each still showing `TheStoneSays` as its
+  tooltip), and **a click on a grave on the map** — its stone or its mound, in the cemetery's own turned frame, as its yard is drawn
+  (`VillageMap.Stones.cs`); the rest of the yard is still the cemetery's card. The Records window's Founders and the empty-valley moment
+  link to it with piece 4.
+- **Probed:** `person page:` (the fullest posed family laid — 14 ribbons, 3 knots, 20 boughs — fits a page 784 wide; a couple with neither
+  side's parents kept stands under 120 high; *Their life* opens a villager's page) and `stones:` (a turned yard of twenty places: each laid
+  stone, a point just beside it and its mound answer with their own place, a free place and the hedge with nothing). The click itself through the map, on a copy of Joe's Ashbourne, opened Irholt Day's page — seen, not probed.
+
 ### 3.6 The village tree — the Records window's fifth tab (calls 6–9, D1137)
 
 Joe's *"a village family tree - to the town hall as a new tab"*: **the whole village as one house chart**, a fifth tab, *Family tree*,
@@ -348,7 +376,8 @@ grandparent*. **What it must keep:**
    *"Waiting for a partner — everyone free to pair is kin."*, from the same `FindPartner` (one definition), kept by the view for the tick.
    **One golden moved** (`SkillTests`' unshipped fifty years), proven by ablation. `KinBarTests`, four, red-checked. ⚠️ Siblings whose
    grandparents are known share those too — the parent-shared clause is only seen where they are not (an older save's young).
-3. **The person's page** — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave picking).
+3. ✅ **The person's page** (D1146, §3.7) — life and tree, from a villager's card, the cemetery's names and a stone's click (the map's grave
+   picking). `SimWorld.FamilyOf`; `PersonPageTests`, two, red-checked; the probe's `person page:` and `stones:`. **No golden moves.**
 4. **The Chronicle window** — People and The valley, in the windows column; the empty-valley moment's link.
 5. **The village tree** (calls 6–9, D1137) — the Records window's fifth tab, the reader of §3.6 and its drawing to
    `family-tree-art.md`, with A448's pieces (merged from `art` at Joe's word first). After 3, whose page its names open.
@@ -369,6 +398,9 @@ drawn.
 - the village tree's reader (§3.6): a posed three-line village gives the lines (a founding couple, a band, kin by letter), each couple
   once under the older partner's parents and a stub under the other's, the older's unrecorded parents passing it to the other's, a line
   with nobody alive folded, and on a posed older save the paired generations as pieces marked *not recorded*, each in its own row;
+- the person's page (§3.7): a posed lineage gives each one's partner, parents and the partner's, grandparents as far up as kept, children
+  and siblings eldest first by birth (one noted out of order), the grandchildren counted, and the founders behind them — never the person
+  themself, none for an in-law whose parents founded nothing;
 - the bar (if built): cousins and an aunt or uncle with a niece or nephew refused, siblings still refused by the household rule, the next unrelated seeker taken, the waiting sentence; a village with only kin free waits, nobody dies
   of it.
 
