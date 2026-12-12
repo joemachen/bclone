@@ -633,6 +633,38 @@ public static class StateHash
                 hash = MixUInt32(MixByte(hash, 0x7A), (uint)workplace.TendedDaysThisSeason);
             }
 
+            // ⭐ Its history (`building-history.md §2`, D1172): what it made, a count a good in good order, and its roll — facts about
+            // the village, so hashed (the spec's call); sparse under their own tags, so a workplace with no history mixes nothing.
+            // ⛔ The roll's index (villager id → row) restates the roll and is never mixed (D335).
+            if (workplace.MadeEver.Count > 0)
+            {
+                hash = MixByte(hash, 0xB8);
+                hash = MixUInt32(hash, (uint)workplace.MadeEver.Count);
+                foreach (KeyValuePair<Goods, int> made in workplace.MadeEver)
+                {
+                    hash = MixUInt32(hash, (uint)made.Key);
+                    hash = MixUInt32(hash, (uint)made.Value);
+                }
+            }
+
+            if (workplace.Roll.Count > 0)
+            {
+                hash = MixByte(hash, 0xB9);
+                hash = MixUInt32(hash, (uint)workplace.Roll.Count);
+                for (int r = 0; r < workplace.Roll.Count; r++)
+                {
+                    hash = MixUInt32(hash, (uint)workplace.Roll[r].VillagerId);
+                    hash = MixUInt64(hash, workplace.Roll[r].FirstTick);
+                    hash = MixUInt64(hash, workplace.Roll[r].TicksWorked);
+                }
+            }
+
+            if (workplace.KeptSince is ulong keptSince)
+            {
+                hash = MixByte(hash, 0xBA);
+                hash = MixUInt64(hash, keptSince);
+            }
+
             // When it was raised and last mended (D552): condition is derived from these two.
             hash = MixUInt64(hash, workplace.RaisedAtTick);
             hash = MixUInt64(hash, workplace.RepairedAtTick);

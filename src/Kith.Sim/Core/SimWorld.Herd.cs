@@ -452,6 +452,7 @@ public sealed partial class SimWorld
         barn.ShornThisYear++;
         barn.Store.Add(Goods.Wool, animal.FleecePerHead);
         HeldWool(animal.FleecePerHead);
+        MadeAt(barn, Goods.Wool, animal.FleecePerHead);
         if (!AHeadIsUnshorn(barn))
         {
             Narrate($"The {animal.Plural} at {barn.Name} are shorn — {barn.ShornThisYear} fleeces this summer. {Clock.SeasonAndYear()}.");
@@ -618,13 +619,16 @@ public sealed partial class SimWorld
         barn.Store.Add(Goods.Meat, animal.MeatPerHead);
         barn.Store.Add(Goods.Leather, animal.LeatherPerHead);
         HeldLeather(animal.LeatherPerHead);
+        MadeAt(barn, Goods.Leather, animal.LeatherPerHead);
         if (animal.FleeceOnCull > 0)
         {
             barn.Store.Add(Goods.Wool, animal.FleeceOnCull);
             HeldWool(animal.FleeceOnCull);
+            MadeAt(barn, Goods.Wool, animal.FleeceOnCull);
         }
 
         RecordFoodProduced(Goods.Meat, animal.MeatPerHead);
+        MadeAt(barn, Goods.Meat, animal.MeatPerHead);
         return true;
     }
 }

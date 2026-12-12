@@ -495,7 +495,11 @@ public sealed class SaveLoadTests : IDisposable
             // A cemetery's keeping this season (W4 step 6) — `tended_days`, written only when set (`CemeteryTests.TheTendingIsSavedAndInTheFingerprint`).
             "TendedDaysThisSeason",
         }),
-        (typeof(Workplace), Kept.Cache, new[] { "_covered", "CachedWoodedTiles", "CachedAtTerrainGeneration" }),
+        // ⭐ The building's history (D1172, `building-history.md §2`): what it made, its roll, the year it was kept from — saved
+        // (`BuildingHistoryTests.TheHistoryComesBackFromASave`); the roll's index is the roll's own cache.
+        (typeof(Workplace), Kept.Saved, new[] { "_madeEver", "_roll", "KeptSince" }),
+        (typeof(RollRow), Kept.Saved, new[] { "VillagerId", "FirstTick", "TicksWorked" }),
+        (typeof(Workplace), Kept.Cache, new[] { "_covered", "CachedWoodedTiles", "CachedAtTerrainGeneration", "_rollIndex" }),
         (typeof(StoreBuilding), Kept.Saved, new[]
         {
             "Id", "Kind", "_name", "BornAs", "_position", "_facing", "RaisedAs", "ExtentWidth", "ExtentHeight", "Store",

@@ -202,6 +202,33 @@ internal sealed class SaveReader
         return list;
     }
 
+    /// <summary>A list of <c>[a, b, c]</c> triples, in order — a building's roll (D1172).</summary>
+    public List<(int, int, int)> Triples(string key)
+    {
+        JsonArray array = Array(key);
+        var list = new List<(int, int, int)>(array.Count);
+        for (int i = 0; i < array.Count; i++)
+        {
+            if (array[i] is not JsonArray { Count: 3 } triple)
+            {
+                throw new SaveFormatException($"{Path}.{key}[{i}]: not a triple.");
+            }
+
+            list.Add((
+                Element<int>(triple[0], $"{key}[{i}][0]"),
+                Element<int>(triple[1], $"{key}[{i}][1]"),
+                Element<int>(triple[2], $"{key}[{i}][2]")));
+        }
+
+        return list;
+    }
+
+    /// <summary>A good saved by its id inside an array — refused, naming it, when today's data has no such good.</summary>
+    public Goods GoodAt(int id, string where) =>
+        id >= 0 && id < GoodsCount
+            ? (Goods)id
+            : throw new SaveDataException($"good {id}", $"{Path}.{where}: good {id}, which this game's data no longer has.");
+
     public List<GridPos> GridPositions(string key)
     {
         List<int> flat = Ints(key);

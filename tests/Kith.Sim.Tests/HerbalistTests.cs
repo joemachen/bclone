@@ -587,7 +587,7 @@ public sealed class HerbalistTests
         return (Kith.Sim.Determinism.StateHash.Compute(world), ada.TendedBy == tom.Id ? 1 : 0);
     }
 
-    private const ulong FetchGoldenHash = 5599661790045561756UL; // taken at D961: the posed village, a remedy fetched from home
+    private const ulong FetchGoldenHash = 8111712902329281696UL; // 5599661790045561756 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; taken at D961: the posed village, a remedy fetched from home
 
     /// <summary>⭐ A golden that reaches a remedy fetched from home (call 16(a), D961) — the fever golden's herbalist always claims first.</summary>
     [Fact]
@@ -833,7 +833,7 @@ public sealed class HerbalistTests
             world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
     }
 
-    private const ulong FeverGoldenHash = 11311718500062901976UL; // re-taken at D961 (a remedy fetched from home; D958, D960 before)
+    private const ulong FeverGoldenHash = 17627034357423744534UL; // 11311718500062901976 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; re-taken at D961 (a remedy fetched from home; D958, D960 before)
 
     /// <summary>
     /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the

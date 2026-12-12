@@ -148,12 +148,13 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// The smith has forged <paramref name="tools"/> of <paramref name="made"/> — counted at the anvil,
+    /// The smith at <paramref name="smithy"/> has forged <paramref name="tools"/> of <paramref name="made"/> — counted at the anvil,
     /// and the mine learned on the first iron tool (D449, `iron-mine.md §3.4`).
     /// </summary>
-    internal void Forged(Goods made, int tools)
+    internal void Forged(Workplace smithy, Goods made, int tools)
     {
         ToolsEverForged += tools;
+        MadeAt(smithy, made, tools); // the smithy's history, beside the village's count (D1172)
         if (made != Goods.IronTools)
         {
             return;

@@ -467,7 +467,7 @@ public sealed class TavernTests
     }
 
     /// <summary>Taken 2026-11-22 (D841), on its first run.</summary>
-    private const ulong TavernGolden = 12394042199224372596UL; // 12596903190904750514 until W5 (D928): the new trades grow skill — ablated, it returns
+    private const ulong TavernGolden = 10445642256098092536UL; // 12394042199224372596 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 12596903190904750514 until W5 (D928): the new trades grow skill — ablated, it returns
 
     // -----------------------------------------------------------------
     //  helpers
