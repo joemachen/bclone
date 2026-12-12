@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Kith.Sim.Persistence;
+using Kith.Sim.Systems;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -53,6 +54,66 @@ public sealed partial class SimWorld
     /// <summary>Each child of a villager, by id, eldest first — from the parents kept (§5.1). Empty when none are known.</summary>
     public IReadOnlyList<int> ChildrenOf(int villagerId) =>
         _childrenOf.TryGetValue(villagerId, out List<int>? children) ? children : Array.Empty<int>();
+
+    /// <summary>
+    /// Whether two villagers are too near kin to pair (§6, call 2, D1141): a parent shared (siblings — which the household rule already
+    /// keeps apart), a grandparent shared (first cousins, half or whole), or one's parent the other's grandparent (an aunt or uncle and a
+    /// niece or nephew). ⚠️ It sees only what is recorded: a villager whose parents were not kept is nobody's kin here, and kin by letter
+    /// — a relative of a degree the sim does not know — are left as they are (§1.1: never a guessed degree).
+    /// </summary>
+    public bool AreKin(Villager a, Villager b)
+    {
+        if (a.ParentIds.First == 0 || b.ParentIds.First == 0)
+        {
+            return false;
+        }
+
+        (int, int) ap = a.ParentIds;
+        (int, int) bp = b.ParentIds;
+        if (Shares(ap, bp))
+        {
+            return true;
+        }
+
+        (int, int, int, int) ag = GrandparentsOf(ap);
+        (int, int, int, int) bg = GrandparentsOf(bp);
+        return Shares(ag, bg) || Shares(ap, bg) || Shares(bp, ag);
+    }
+
+    /// <summary>The card's line while a grown villager waits because everyone free is kin (§6, §1.1) — null otherwise.</summary>
+    public string? PartnerNoteFor(Villager v) =>
+        HouseholdSystem.IsSeekingAHome(v, Config)
+        && HouseholdSystem.FindPartner(this, v, Config, Villagers.Count, out bool kin) is null && kin
+            ? "Waiting for a partner — everyone free to pair is kin."
+            : null;
+
+    private (int, int, int, int) GrandparentsOf((int First, int Second) parents)
+    {
+        (int a, int b) = FindVillager(parents.First)?.ParentIds ?? (0, 0);
+        (int c, int d) = FindVillager(parents.Second)?.ParentIds ?? (0, 0);
+        return (a, b, c, d);
+    }
+
+    private static bool Shares((int, int) x, (int, int) y) =>
+        Shares((x.Item1, x.Item2, 0, 0), (y.Item1, y.Item2, 0, 0));
+
+    private static bool Shares((int, int) x, (int, int, int, int) y) =>
+        Shares((x.Item1, x.Item2, 0, 0), y);
+
+    private static bool Shares((int, int, int, int) x, (int, int, int, int) y)
+    {
+        ReadOnlySpan<int> xs = [x.Item1, x.Item2, x.Item3, x.Item4];
+        ReadOnlySpan<int> ys = [y.Item1, y.Item2, y.Item3, y.Item4];
+        foreach (int i in xs)
+        {
+            if (i != 0 && ys.Contains(i))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>A child is born: kept in the children-of index, where the birth happens (§5.1).</summary>
     internal void NoteTheChild(Villager child)

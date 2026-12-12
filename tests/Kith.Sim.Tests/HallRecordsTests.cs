@@ -179,6 +179,88 @@ public sealed class HallRecordsTests
     }
 
     /// <summary>
+    /// ⭐ A cabin standing among older cottages is not the first house (D1142, his Hollowmere: "House" read Year 83 with manors
+    /// standing from 74). A save from before the records proves a cabin before the oldest cottage — and the next day's look at
+    /// what stands, the cabin's own tick in hand, leaves the proof alone. An older cabin is the first, and keeps its year.
+    /// </summary>
+    [Fact]
+    public void AnOlderSavesCabinAmongOlderCottagesIsNotTheFirstHouse()
+    {
+        SimLoop loop = Played(480 * 2);
+        List<Household> houses = loop.World.Households.Where(h => h.HasHome).ToList();
+        Assert.True(houses.Count >= 2, $"Only {houses.Count} houses after two years: the test is blind.");
+        loop.World.SetHomeKind(houses[0], BuildingKind.Cottage);
+        houses[0].HomeRaisedAtTick = 100;
+        foreach (Household cabin in houses.Skip(1))
+        {
+            cabin.HomeRaisedAtTick = 200;
+        }
+
+        SimLoop older = LoadedWithoutRecords(loop);
+        Assert.Equal(100UL, older.World.FirstRaisedAtTick(BuildingKind.Cottage));
+        Assert.Equal(SimWorld.BeforeTheRecords, older.World.FirstRaisedAtTick(BuildingKind.Home));
+        older.Step(older.World.Config.TicksPerDay);
+        Assert.Equal(SimWorld.BeforeTheRecords, older.World.FirstRaisedAtTick(BuildingKind.Home));
+
+        foreach (Household cabin in houses.Skip(1))
+        {
+            cabin.HomeRaisedAtTick = 50;
+        }
+
+        Assert.Equal(50UL, LoadedWithoutRecords(loop).World.FirstRaisedAtTick(BuildingKind.Home));
+    }
+
+    /// <summary>
+    /// ⭐ And a save that already holds the wrong year is put right when it loads (D1142): a cabin later than the first cottage
+    /// or manor, or a wooden bridge later than a stone one, was before the records. A cottage later than a manor is left — a
+    /// cabin can be rebuilt straight into a manor — and so is a first that truly came first.
+    /// </summary>
+    [Fact]
+    public void AWrongFirstYearASaveHoldsIsPutRightOnLoad()
+    {
+        SimLoop loop = Played(480);
+        SimWorld wrong = LoadedWithRaised(loop, (BuildingKind.Home, 900), (BuildingKind.Cottage, 500), (BuildingKind.Bridge, 900), (BuildingKind.StoneBridge, 500));
+        Assert.Equal(SimWorld.BeforeTheRecords, wrong.FirstRaisedAtTick(BuildingKind.Home));
+        Assert.Equal(500UL, wrong.FirstRaisedAtTick(BuildingKind.Cottage));
+        Assert.Equal(SimWorld.BeforeTheRecords, wrong.FirstRaisedAtTick(BuildingKind.Bridge));
+        Assert.Equal(500UL, wrong.FirstRaisedAtTick(BuildingKind.StoneBridge));
+
+        SimWorld byManor = LoadedWithRaised(loop, (BuildingKind.Home, 900), (BuildingKind.Cottage, 950), (BuildingKind.Manor, 500));
+        Assert.Equal(SimWorld.BeforeTheRecords, byManor.FirstRaisedAtTick(BuildingKind.Home));
+        Assert.Equal(950UL, byManor.FirstRaisedAtTick(BuildingKind.Cottage));
+
+        SimWorld blank = LoadedWithRaised(loop, (BuildingKind.Cottage, 500), (BuildingKind.StoneBridge, 500));
+        Assert.Equal(SimWorld.BeforeTheRecords, blank.FirstRaisedAtTick(BuildingKind.Home));
+        Assert.Equal(SimWorld.BeforeTheRecords, blank.FirstRaisedAtTick(BuildingKind.Bridge));
+
+        SimWorld right = LoadedWithRaised(loop, (BuildingKind.Home, 400), (BuildingKind.Cottage, 500), (BuildingKind.Bridge, 400), (BuildingKind.StoneBridge, 500));
+        Assert.Equal(400UL, right.FirstRaisedAtTick(BuildingKind.Home));
+        Assert.Equal(400UL, right.FirstRaisedAtTick(BuildingKind.Bridge));
+
+        // A new game's records, saved and loaded, are not touched: its first cabin was noted before anything proves it.
+        Assert.Equal(loop.World.FirstRaisedAtTick(BuildingKind.Home), LoadedWithRaised(loop).FirstRaisedAtTick(BuildingKind.Home));
+    }
+
+    private static SimLoop LoadedWithoutRecords(SimLoop loop)
+    {
+        JsonObject document = SaveGame.Capture(loop, "test", "2026-12-11 12:00", "test");
+        Assert.True(document["world"]!.AsObject().Remove("records"));
+        return SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), loop.World.Config);
+    }
+
+    /// <summary>The loop saved and loaded with its records' "raised" rows replaced by these; none given keeps its own.</summary>
+    private static SimWorld LoadedWithRaised(SimLoop loop, params (BuildingKind Kind, int Tick)[] raised)
+    {
+        JsonObject document = SaveGame.Capture(loop, "test", "2026-12-11 12:00", "test");
+        if (raised.Length > 0)
+        {
+            document["world"]!["records"]!["raised"] = new JsonArray(raised.Select(r => (JsonNode)new JsonArray((int)r.Kind, r.Tick)).ToArray());
+        }
+
+        return SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), loop.World.Config).World;
+    }
+
+    /// <summary>
     /// ⭐ Who was old (D1126, Joe: <i>"yes record who was old"</i>, `town-hall.md §12.12`): counted with every food sample, on its
     /// tick — the frail, the card's <i>Elder</i>, which no past year can be worked out for — and read back by the people chart.
     /// </summary>

@@ -2382,6 +2382,32 @@ public partial class Main
     /// fails if a label on this card is set to trim.
     /// </para>
     /// </remarks>
+    /// <summary>The card's <i>"everyone free to pair is kin"</i>, by villager, for the tick it was asked on.</summary>
+    private readonly Dictionary<int, string?> _partnerNotes = new();
+
+    private ulong _partnerNotesTick = ulong.MaxValue;
+
+    /// <summary>
+    /// ⛔ ASKED ONCE A TICK, NOT ONCE A FRAME (CLAUDE.md's rule): the answer walks the village's free villagers and their
+    /// grandparents, and it can only change when the sim steps — so it is kept for the tick, a card's every frame reading it.
+    /// </summary>
+    private string? PartnerNoteFor(SimWorld world, Villager villager)
+    {
+        if (_partnerNotesTick != world.Tick)
+        {
+            _partnerNotes.Clear();
+            _partnerNotesTick = world.Tick;
+        }
+
+        if (!_partnerNotes.TryGetValue(villager.Id, out string? note))
+        {
+            note = world.PartnerNoteFor(villager);
+            _partnerNotes[villager.Id] = note;
+        }
+
+        return note;
+    }
+
     private bool ShowVillager(SimWorld world, Card card, Villager villager)
     {
         if (!villager.Alive)
@@ -2404,7 +2430,9 @@ public partial class Main
             // ⭐ The family tree the house tiers are learned on (`house-tiers.md §4.4`, D718): "Third generation in the valley".
             + $"\n{Capitalise(GenerationInTheValley(villager.Generation))}"
             // ⭐ Kin come by letter say whose (§5.3a, Joe's addition 1): *"Came up the valley in Year 43, at a letter from …"*.
-            + (world.SayWhoseKin(villager) is string kin ? $"\n{kin}" : string.Empty);
+            + (world.SayWhoseKin(villager) is string kin ? $"\n{kin}" : string.Empty)
+            // ⭐ Why a grown villager waits, when everyone free is kin (`chronicle.md §6`, call 2, D1141) — said, not silent (§1.1).
+            + (PartnerNoteFor(world, villager) is string waits ? $"\n{waits}" : string.Empty);
 
         bool hungry = villager.Hunger >= world.Config.EatThreshold;
         bool noted = !string.IsNullOrWhiteSpace(villager.WorkNote);

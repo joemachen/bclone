@@ -225,7 +225,7 @@ public sealed class HouseholdSystem : ISimSystem
         }
     }
 
-    private static void FormNewHouseholds(SimWorld world, SimConfig config)
+    internal static void FormNewHouseholds(SimWorld world, SimConfig config)
     {
         // Snapshot: a villager who pairs this year must not also be considered as
         // someone else's partner later in the same pass.
@@ -317,9 +317,22 @@ public sealed class HouseholdSystem : ISimSystem
         && villager.LifeStage != LifeStage.Child
         && villager.AgeYears >= config.LeaveHomeAge;
 
-    /// <summary>Lowest-id eligible partner from a different household.</summary>
-    private static Villager? FindPartner(SimWorld world, Villager seeker, SimConfig config, int count)
+    /// <summary>Lowest-id eligible partner from a different household — and never kin (`chronicle.md §6`, call 2).</summary>
+    private static Villager? FindPartner(SimWorld world, Villager seeker, SimConfig config, int count) =>
+        FindPartner(world, seeker, config, count, out _);
+
+    /// <summary>
+    /// The partner the year's turn would give <paramref name="seeker"/>, and whether anybody free was passed over as kin —
+    /// one definition for the pairing and for the card's <i>"everyone free to pair is kin"</i> (§6, §1.1: said, not silent).
+    /// </summary>
+    /// <remarks>
+    /// ⭐ THE SAME HOUSEHOLD IS REFUSED FIRST, AS IT ALWAYS WAS — which is what keeps siblings apart (§2.4: nobody leaves home but by
+    /// pairing). ⭐ THEN KIN (D1141): first cousins, and an aunt or uncle with a niece or nephew, from the parents the chronicle keeps.
+    /// It only delays: a seeker passed over stays seeking and is looked at again next year, and the next unrelated one is taken.
+    /// </remarks>
+    internal static Villager? FindPartner(SimWorld world, Villager seeker, SimConfig config, int count, out bool passedOverKin)
     {
+        passedOverKin = false;
         for (int j = 0; j < count; j++)
         {
             Villager candidate = world.Villagers[j];
@@ -329,10 +342,18 @@ public sealed class HouseholdSystem : ISimSystem
                 continue;
             }
 
-            if (IsSeekingAHome(candidate, config))
+            if (!IsSeekingAHome(candidate, config))
             {
-                return candidate;
+                continue;
             }
+
+            if (world.AreKin(seeker, candidate))
+            {
+                passedOverKin = true;
+                continue;
+            }
+
+            return candidate;
         }
 
         return null;
