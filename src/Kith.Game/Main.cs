@@ -1170,10 +1170,43 @@ public partial class Main : Control
                 faults.Add($"tick {(givesBack ? "on" : "off")}: the banner faded at {_driver.SpeedMultiplier}x, not {after}x");
             }
 
+            // ⛔ A passing banner put away with Good (D1159, Joe's Willowdale note 8): the speed as its fade leaves it, and the hold let go —
+            // the player back at 4× and the next waiting alert slows the village again.
+            _slowedForAnAlert = false;
+            SetSpeed(4.0);
+            var good = new Moment { Title = "Posed banner, Good", Body = "posed by the probe, put away", WaitsToBeDismissed = false };
+            world.Moments.Add(good);
+            ShowAnyMoment(world);
+            _passingGood.EmitSignal(BaseButton.SignalName.Pressed);
+            if (_passingPanel is { Visible: true })
+            {
+                faults.Add("Good left the banner up");
+            }
+
+            if (_driver.SpeedMultiplier != after)
+            {
+                faults.Add($"tick {(givesBack ? "on" : "off")}: Good left {_driver.SpeedMultiplier}x, not {after}x");
+            }
+
+            SetSpeed(4.0);
+            var next = new Moment { Title = "Posed alert after Good", Body = "posed by the probe", WaitsToBeDismissed = true };
+            world.Moments.Add(next);
+            ShowAnyMoment(world);
+            if (_driver.SpeedMultiplier != 1.0)
+            {
+                faults.Add($"after Good the next waiting alert left the village at {_driver.SpeedMultiplier}x");
+            }
+
+            DismissTheMoment();
+
             world.Moments.Remove(waits);
             world.Moments.Remove(passes);
+            world.Moments.Remove(good);
+            world.Moments.Remove(next);
             _celebrated.Remove(waits.LogLine);
             _celebrated.Remove(passes.LogLine);
+            _celebrated.Remove(good.LogLine);
+            _celebrated.Remove(next.LogLine);
         }
 
         tick.ButtonPressed = givesBackWas;
@@ -1182,7 +1215,7 @@ public partial class Main : Control
         SetSpeed(speedWas);
 
         return faults.Count == 0
-            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; the tick drives the switch"
+            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; Good on a banner lets go as its fade does, and the next alert slows again; the tick drives the switch"
             : $"[widths] alert speed: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -3332,24 +3365,18 @@ public partial class Main : Control
         _passingRow.AddChild(_passingBody);
         box.AddChild(_passingRow);
 
-        var go = new Button { Text = "Good" };
-        go.Pressed += () =>
-        {
-            if (_passingPanel is not null)
-            {
-                _passingPanel.Visible = false;
-            }
-        };
+        _passingGood = new Button { Text = "Good" };
+        _passingGood.Pressed += DismissThePassing;
         // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
         _passingHistory = new Button { Text = "Read the valley's history", Visible = false };
         _passingHistory.Pressed += () =>
         {
-            _passingPanel!.Visible = false;
+            DismissThePassing();
             OpenTheChronicle(onTheValley: true);
         };
         HBoxContainer buttons = new();
         buttons.AddThemeConstantOverride("separation", 10);
-        buttons.AddChild(go);
+        buttons.AddChild(_passingGood);
         buttons.AddChild(_passingHistory);
         box.AddChild(buttons);
 
@@ -3490,6 +3517,25 @@ public partial class Main : Control
         panel.AddChild(box);
         AddChild(panel);
         _momentPanel = panel;
+    }
+
+    private Button _passingGood = null!;
+
+    /// <summary>
+    /// The passing banner put away by a button on it (D1159) — <i>Good</i>, or the valley's history. ⛔ It lets go of the speed hold as
+    /// the banner's fade does: hidden alone, the hold stayed taken, and <see cref="SlowDownForAnAlert"/> does nothing while it is,
+    /// so after one <i>Good</i> no alert could slow the village again until a waiting moment's <i>Go on</i> — Joe's first death went
+    /// by at 10× in Willowdale (his note 8).
+    /// </summary>
+    private void DismissThePassing()
+    {
+        if (_passingPanel is null || !_passingPanel.Visible)
+        {
+            return;
+        }
+
+        _passingPanel.Visible = false;
+        LetTheVillageBackUpToSpeed();
     }
 
     private void DismissTheMoment()
