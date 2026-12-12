@@ -44,14 +44,38 @@ public partial class VillageMap
     /// </summary>
     internal const float TobinNarrowest = 0.3f;
 
-    /// <summary>The side Tobin faces or is turning to, +1 right or −1 left — kept, so a drive straight up or down the map keeps it.</summary>
+    /// <summary>
+    /// ⭐ THE END-ON VIEWS (A459; Joe's pick B of 2026-12-12, <i>"B, front and back"</i>, of his play note <i>"old tobin is walking
+    /// in sideways from the north"</i>). The turnout faces one of four ways, each an angle of the turn: right (0), toward us down
+    /// the map (π/2, the oxen's faces to us), left (π) and away up it (−π/2, the wagon's tail to us). A452's turn between left and
+    /// right swung the team round the front or the back already; the end-on views are that half-way point, held.
+    /// </summary>
+    internal const float TobinRight = 0f, TobinToward = Mathf.Pi / 2f, TobinLeft = Mathf.Pi, TobinAway = -Mathf.Pi / 2f;
+
+    /// <summary>
+    /// How straight down or up the map a side-on drive must run to turn end-on (the heading's up-down share, ≈ 26° off straight),
+    /// and how far an end-on drive must lean to turn side-on again (its left-right share, ≈ 37°): apart, so a road that wanders
+    /// between the two never flickers from one picture to the other.
+    /// </summary>
+    internal const float TobinEndOnAt = 0.9f, TobinSideAgainAt = 0.6f;
+
+    /// <summary>
+    /// How far ahead of the wagon's middle the team is end-on, in tiles: toward us (in front, lower on the screen), and away (beyond
+    /// the wagon, higher — further, so their backs and horns show over the tilt). Mid-turn it swings round on these between.
+    /// </summary>
+    internal const float TobinTeamAhead = 0.95f, TobinTeamBeyond = 1.2f;
+
+    /// <summary>Where Tobin walks end-on: this far to the right of his team, in tiles, a tenth of a tile nearer us than they are.</summary>
+    internal const float TobinBesideTheTeam = 0.40f;
+
+    /// <summary>The side Tobin last faced, +1 right or −1 left — kept, so he draws up side-on at his stand and an end-on U-turn goes round it.</summary>
     private float _tobinFacing = 1f;
 
-    /// <summary>How far round the turnout is (A452): 0 facing right, π facing left; it follows <see cref="_tobinFacing"/>.</summary>
-    private float _tobinTurn;
+    /// <summary>The way the turnout faces or is turning to (A459): <see cref="TobinRight"/>, <see cref="TobinToward"/>, <see cref="TobinLeft"/> or <see cref="TobinAway"/>.</summary>
+    private float _tobinAims;
 
-    /// <summary>Which way the team swings mid-turn: +1 round the front (toward us, down the map), −1 round the back.</summary>
-    private float _tobinSwingsBy = 1f;
+    /// <summary>How far round the turnout is (A452, A459): an angle in [−π, π), following <see cref="_tobinAims"/>.</summary>
+    private float _tobinTurn;
 
     /// <summary>
     /// The wagon's walk as the people's is kept (A452, <see cref="Walk"/>): where it was last frame, how far it has rolled (tiles),
@@ -87,7 +111,7 @@ public partial class VillageMap
         }
 
         KeepTobinsVisit(visit, at, h);
-        float f = FacingAt(_tobinTurn), s = SwingAt(_tobinTurn, _tobinSwingsBy), u = _pixelsPerTile;
+        float f = FacingAt(_tobinTurn), s = SwingAt(_tobinTurn), u = _pixelsPerTile;
         Vector2 feet = ToScreen(at);
         float hitched = HitchAt(visit, now ?? (world.Tick + _alpha), world.Config.TicksPerDay, (ulong)(world.Config.CarterStaysDays * world.Config.TicksPerDay));
         if (hitched < 1f)
@@ -98,9 +122,12 @@ public partial class VillageMap
             return new TobinsPose(feet, f, true, On(tobin), On(near), On(far), s, hitched > 0f ? stage : null);
         }
 
-        Vector2 team = feet + new Vector2(NearOxYoked.X * u * f, (NearOxYoked.Y * u) + (0.45f * u * s));
-        return new TobinsPose(feet, f, false, team + new Vector2((TobinLeading.X - NearOxYoked.X) * u * f, (TobinLeading.Y - NearOxYoked.Y + (0.30f * s)) * u),
-            team, team + new Vector2((FarOxYoked.X - NearOxYoked.X) * u * f, (FarOxYoked.Y - NearOxYoked.Y) * u), s);
+        // Hitched: the team ahead of the wagon side-on, in front of it or beyond it end-on (A459), round between; Tobin at their heads
+        // side-on, beside them end-on.
+        float square = Mathf.Abs(f), reach = s >= 0f ? TobinTeamAhead : TobinTeamBeyond;
+        Vector2 team = feet + new Vector2(NearOxYoked.X * u * f, (NearOxYoked.Y + (reach * s)) * u);
+        Vector2 tobinOff = new(((TobinLeading.X - NearOxYoked.X) * f) + (TobinBesideTheTeam * (1f - square)), ((TobinLeading.Y - NearOxYoked.Y) * square) + (0.10f * s));
+        return new TobinsPose(feet, f, false, team + (tobinOff * u), team, team + new Vector2((FarOxYoked.X - NearOxYoked.X) * u * f, (FarOxYoked.Y - NearOxYoked.Y) * u), s);
     }
 
     /// <summary>
@@ -191,16 +218,57 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// Pure: the side he faces after a heading <paramref name="heading"/> — its own side when it leans left or right, the side he
-    /// <paramref name="kept"/> when it runs (nearly) straight up or down the map, so a turn there never flips him back and forth.
+    /// Pure (A459): the way he faces after a heading <paramref name="heading"/>, from the way he <paramref name="aims"/> now. Side-on,
+    /// a drive nearly straight down or up the map (<see cref="TobinEndOnAt"/>) turns him end-on, toward us or away; otherwise he
+    /// faces the side it leans. End-on, he keeps it — toward or away as it runs — until the road leans past
+    /// <see cref="TobinSideAgainAt"/>. Standing still he keeps what he had.
     /// </summary>
-    internal static float TobinFacesAfter(float kept, Vector2 heading) => Mathf.Abs(heading.X) > 0.2f ? Mathf.Sign(heading.X) : kept;
+    internal static float TobinAimsAfter(float aims, Vector2 heading)
+    {
+        if (heading.LengthSquared() < 1e-8f)
+        {
+            return aims;
+        }
 
-    /// <summary>Pure (A452): the way the turnout faces a turn <paramref name="turn"/> round — exactly ±1 square on, the cosine between.</summary>
-    internal static float FacingAt(float turn) => turn <= 0f ? 1f : turn >= Mathf.Pi ? -1f : Mathf.Cos(turn);
+        Vector2 h = heading.Normalized();
+        bool endOn = Mathf.Abs(Mathf.Sin(aims)) > 0.5f;
+        if (endOn ? Mathf.Abs(h.X) < TobinSideAgainAt : Mathf.Abs(h.Y) >= TobinEndOnAt)
+        {
+            return h.Y > 0f ? TobinToward : TobinAway;
+        }
 
-    /// <summary>Pure (A452): how far the team has swung toward us (+) or away (−) — nought square on, ±1 half-way round.</summary>
-    internal static float SwingAt(float turn, float swingsBy) => turn <= 0f || turn >= Mathf.Pi ? 0f : Mathf.Sin(turn) * swingsBy;
+        return Mathf.Abs(h.X) > 0.2f ? (h.X > 0f ? TobinRight : TobinLeft) : aims;
+    }
+
+    /// <summary>
+    /// Pure (A459): the angle the turn swings to for an aim — the nearer way round; half a turn off, the way that passes through
+    /// <paramref name="through"/> (round the front or the back for a change of side, round the side he kept for toward to away).
+    /// </summary>
+    internal static float TurnTowardAim(float turn, float aims, float through)
+    {
+        float delta = Mathf.Wrap(aims - turn, -Mathf.Pi, Mathf.Pi);
+        if (Mathf.Abs(delta) > Mathf.Pi - 1e-3f)
+        {
+            delta = Mathf.Cos(turn + (Mathf.Pi / 2f) - through) > 0f ? Mathf.Pi : -Mathf.Pi;
+        }
+
+        return turn + delta;
+    }
+
+    /// <summary>Pure (A452): the way the turnout faces a turn <paramref name="turn"/> round — ±1 square on a side, the cosine between, nought end-on.</summary>
+    internal static float FacingAt(float turn) => Squared(Mathf.Cos(turn));
+
+    /// <summary>Pure (A452, A459): how far the team has swung toward us (+) or away (−) — nought square on a side, ±1 end-on.</summary>
+    internal static float SwingAt(float turn) => Squared(Mathf.Sin(turn));
+
+    /// <summary>Nought for a float's dust about nought (cos π/2 is −4·10⁻⁸), so end-on faces neither side and square on swings neither way.</summary>
+    private static float Squared(float x) => Mathf.Abs(x) < 1e-6f ? 0f : x;
+
+    /// <summary>
+    /// Pure (A459): whether the turnout is drawn end-on — hitched, and turned past the narrowest the side-on picture is drawn
+    /// (<see cref="TobinNarrowest"/>), so it changes from one picture to the other where the two are about as wide.
+    /// </summary>
+    internal static bool TobinDrawnEndOn(TobinsPose pose) => !pose.Unhitched && Mathf.Abs(pose.Facing) < TobinNarrowest;
 
     /// <summary>
     /// Pure (A452): the share of their width the side-on pieces are drawn at, signed by the side — the facing, but never narrower
@@ -209,12 +277,12 @@ public partial class VillageMap
     internal static float DrawnWidth(float facing) => facing >= 0f ? Mathf.Max(facing, TobinNarrowest) : Mathf.Min(facing, -TobinNarrowest);
 
     /// <summary>
-    /// Pure (A452): the turn after <paramref name="seconds"/> of the people's clock, swinging toward the side
-    /// <paramref name="side"/> (0 for right, π for left) at half a turn in <see cref="TobinTurnSeconds"/>.
+    /// Pure (A452): the turn after <paramref name="seconds"/> of the people's clock, swinging toward <paramref name="target"/> (from
+    /// <see cref="TurnTowardAim"/>) at half a turn in <see cref="TobinTurnSeconds"/>, put back in [−π, π).
     /// </summary>
-    internal static float TurnedOn(float turn, float side, float seconds) => Mathf.MoveToward(turn, side > 0f ? 0f : Mathf.Pi, Mathf.Pi * seconds / TobinTurnSeconds);
+    internal static float TurnedOn(float turn, float target, float seconds) => Mathf.Wrap(Mathf.MoveToward(turn, target, Mathf.Pi * seconds / TobinTurnSeconds), -Mathf.Pi, Mathf.Pi);
 
-    /// <summary>A new visit — his first frame on the map, a load — starts the turn square on the side he drives and the walk still.</summary>
+    /// <summary>A new visit — his first frame on the map, a load — starts the turn square on the way he drives and the walk still.</summary>
     private void KeepTobinsVisit(CarterVisit visit, Vector2 at, Vector2 heading)
     {
         if (ReferenceEquals(visit, _tobinVisit))
@@ -223,10 +291,29 @@ public partial class VillageMap
         }
 
         _tobinVisit = visit;
-        _tobinFacing = TobinFacesAfter(_tobinFacing, heading);
-        _tobinTurn = _tobinFacing > 0f ? 0f : Mathf.Pi;
-        _tobinSwingsBy = 1f;
+        float side = _tobinFacing > 0f ? TobinRight : TobinLeft;
+        _tobinAims = visit.Arrived && !visit.Leaving ? side : TobinAimsAfter(side, heading);
+        _tobinFacing = Mathf.Abs(Mathf.Cos(_tobinAims)) > 0.5f ? Mathf.Sign(Mathf.Cos(_tobinAims)) : _tobinFacing;
+        _tobinTurn = _tobinAims;
         _tobinWalk = new Walk(at, 0f, Vector2.Zero, StandAfterSeconds);
+    }
+
+    /// <summary>
+    /// The probe's door (A459): a second of the turnout's frames where he stands now, as <see cref="StepTobinsTurnout"/> steps them,
+    /// so a pose read after it reads the turn settled — the probe draws no frames of its own.
+    /// </summary>
+    internal void SettleTobin(SimWorld world)
+    {
+        if (world.Carter is not CarterVisit visit || WhereTheCarterIs(world) is not (Vector2 at, Vector2 h))
+        {
+            return;
+        }
+
+        KeepTobinsVisit(visit, at, h);
+        for (int i = 0; i < 60; i++)
+        {
+            StepTobin(at, h, 1.0 / 60.0, 1.0 / 60.0, visit.Arrived && !visit.Leaving);
+        }
     }
 
     /// <summary>A frame of Tobin's turnout (A452) — <see cref="_Process"/>, beside the people's clock: the wagon's roll and the turn.</summary>
@@ -238,29 +325,29 @@ public partial class VillageMap
         }
 
         KeepTobinsVisit(visit, at, h);
-        StepTobin(at, h, _peopleFrameSeconds, _peopleFrameSeconds * Math.Clamp(_flowPace, 0.0, PeoplePaceAtMost));
+        StepTobin(at, h, _peopleFrameSeconds, _peopleFrameSeconds * Math.Clamp(_flowPace, 0.0, PeoplePaceAtMost), visit.Arrived && !visit.Leaving);
     }
 
     /// <summary>
     /// One frame of the turnout at <paramref name="at"/> (tile space), heading <paramref name="heading"/>: the walk advanced as a
-    /// person's is (<see cref="WalkedOn"/>, <see cref="HeadingOn"/>), and the turn swung toward the side he now faces. A turn
-    /// begun on a heading up the map swings the team round the back, otherwise round the front. Also the probe's door.
+    /// person's is (<see cref="WalkedOn"/>, <see cref="HeadingOn"/>), and the turn swung toward the way he now faces
+    /// (<see cref="TobinAimsAfter"/>) — at his stand (<paramref name="standing"/>, drawn up, unhitching, grazing, hitching) the side
+    /// he last faced, since the hitch is drawn side-on. A change of side begun on a heading up the map swings the team round the
+    /// back, otherwise round the front; toward to away goes round the side he kept. Also the probe's door.
     /// </summary>
-    internal void StepTobin(Vector2 at, Vector2 heading, double frameSeconds, double clockSeconds)
+    internal void StepTobin(Vector2 at, Vector2 heading, double frameSeconds, double clockSeconds, bool standing = false)
     {
         Vector2 moved = at - _tobinWalk.Tile;
         float walked = WalkedOn(_tobinWalk.Walked, moved.Length(), StepOf(LifeStage.Adult), frameSeconds);
         (Vector2 going, float still) = HeadingOn(_tobinWalk.Heading, _tobinWalk.StillFor, moved, frameSeconds);
         _tobinWalk = new Walk(at, walked, going, still);
 
-        float side = TobinFacesAfter(_tobinFacing, heading);
-        if (side != _tobinFacing && (_tobinTurn <= 0f || _tobinTurn >= Mathf.Pi))
-        {
-            _tobinSwingsBy = heading.Y < 0f ? -1f : 1f;
-        }
-
-        _tobinFacing = side;
-        _tobinTurn = TurnedOn(_tobinTurn, side, (float)clockSeconds);
+        float aims = standing ? (_tobinFacing > 0f ? TobinRight : TobinLeft) : TobinAimsAfter(_tobinAims, heading);
+        bool endOn = Mathf.Abs(Mathf.Sin(aims)) > 0.5f;
+        float through = endOn ? (_tobinFacing > 0f ? TobinRight : TobinLeft) : (heading.Y < 0f ? TobinAway : TobinToward);
+        _tobinFacing = endOn ? _tobinFacing : Mathf.Sign(Mathf.Cos(aims));
+        _tobinAims = aims;
+        _tobinTurn = TurnedOn(_tobinTurn, TurnTowardAim(_tobinTurn, aims, through), (float)clockSeconds);
     }
 
     /// <summary>
@@ -285,11 +372,11 @@ public partial class VillageMap
     internal List<string> TobinsStrideAndTurnFaults()
     {
         var faults = new List<string>();
-        (float facingWas, float turnWas, float swingWas, Walk walkWas, double clockWas) = (_tobinFacing, _tobinTurn, _tobinSwingsBy, _tobinWalk, _peopleClock);
+        (float facingWas, float aimsWas, float turnWas, Walk walkWas, double clockWas) = (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock);
         try
         {
             const double frame = 1.0 / 30.0;
-            (_tobinFacing, _tobinTurn, _tobinSwingsBy) = (1f, 0f, 1f);
+            (_tobinFacing, _tobinAims, _tobinTurn) = (1f, TobinRight, TobinRight);
             _tobinWalk = new Walk(Vector2.Zero, 0f, Vector2.Zero, StandAfterSeconds);
             var driving = new TobinsPose(Vector2.Zero, 1f, false, Vector2.Zero, Vector2.Zero, Vector2.Zero);
             int changes = 0, beat = -1;
@@ -321,7 +408,7 @@ public partial class VillageMap
 
             foreach ((Vector2 heading, float swings) in new[] { (new Vector2(-1f, 0.3f), 1f), (new Vector2(-1f, -0.3f), -1f) })
             {
-                (_tobinFacing, _tobinTurn, _tobinSwingsBy) = (1f, 0f, 1f);
+                (_tobinFacing, _tobinAims, _tobinTurn) = (1f, TobinRight, TobinRight);
                 int frames = 0;
                 float widthWas = DrawnWidth(1f), widestStep = 0f, swing = 0f;
                 bool facedUs = false;
@@ -332,7 +419,7 @@ public partial class VillageMap
                     float width = DrawnWidth(FacingAt(_tobinTurn));
                     widestStep = Mathf.Max(widestStep, Mathf.Abs(width - widthWas));
                     widthWas = width;
-                    float s = SwingAt(_tobinTurn, _tobinSwingsBy);
+                    float s = SwingAt(_tobinTurn);
                     swing = Mathf.Abs(s) > Mathf.Abs(swing) ? s : swing;
                     var mid = new TobinsPose(Vector2.Zero, FacingAt(_tobinTurn), false, Vector2.Zero, Vector2.Zero, Vector2.Zero, s);
                     facedUs |= TobinsFigureNow(mid, poses: true).Key.Pose == (swings > 0f ? FigurePose.Front : FigurePose.Back);
@@ -343,10 +430,71 @@ public partial class VillageMap
                     faults.Add($"turning to the left heading {heading}: {frames} frames at 60 a second (want 24 to 40), the widest step between frames {widestStep:F2} (want {2f * TobinNarrowest:F2} at most), swung {swing:F2} (want {swings}), faced {(swings > 0f ? "us" : "away")} {facedUs}");
                 }
             }
+
+            faults.AddRange(TobinsEndOnFaults());
         }
         finally
         {
-            (_tobinFacing, _tobinTurn, _tobinSwingsBy, _tobinWalk, _peopleClock) = (facingWas, turnWas, swingWas, walkWas, clockWas);
+            (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock) = (facingWas, aimsWas, turnWas, walkWas, clockWas);
+        }
+
+        return faults;
+    }
+
+    /// <summary>
+    /// Part of <see cref="TobinsStrideAndTurnFaults"/> (A459, Joe's <i>"B, front and back"</i>): driving straight down the map he
+    /// turns end-on toward us, straight up it away, a quarter turn in about a quarter of a second, drawn end-on at its end with
+    /// Tobin facing the way the team does; drawn up at his stand he turns back to the side he kept; and an end-on U-turn goes round
+    /// that side, never the other.
+    /// </summary>
+    private List<string> TobinsEndOnFaults()
+    {
+        var faults = new List<string>();
+        foreach ((Vector2 heading, float swings) in new[] { (new Vector2(0f, 1f), 1f), (new Vector2(0.1f, -1f), -1f) })
+        {
+            (_tobinFacing, _tobinAims, _tobinTurn) = (1f, TobinRight, TobinRight);
+            int frames = 0;
+            float widthWas = DrawnWidth(1f), widestStep = 0f;
+            while (frames < 120 && Mathf.Abs(SwingAt(_tobinTurn) - swings) > 1e-3f)
+            {
+                StepTobin(new Vector2(1.8f, 0f), heading, 1.0 / 60.0, 1.0 / 60.0);
+                frames++;
+                float width = DrawnWidth(FacingAt(_tobinTurn));
+                widestStep = Mathf.Max(widestStep, Mathf.Abs(width - widthWas));
+                widthWas = width;
+            }
+
+            var end = new TobinsPose(Vector2.Zero, FacingAt(_tobinTurn), false, Vector2.Zero, Vector2.Zero, Vector2.Zero, SwingAt(_tobinTurn));
+            FigurePose figure = TobinsFigureNow(end, poses: true).Key.Pose;
+            if (frames < 12 || frames > 22 || widestStep > 0.15f || !TobinDrawnEndOn(end) || figure != (swings > 0f ? FigurePose.Front : FigurePose.Back))
+            {
+                faults.Add($"driving {(swings > 0f ? "down" : "up")} the map from side-on: {frames} frames at 60 a second to end-on (want 12 to 22), the widest step {widestStep:F2} (want 0.15 at most), drawn end-on {TobinDrawnEndOn(end)}, Tobin {figure} (want {(swings > 0f ? FigurePose.Front : FigurePose.Back)})");
+            }
+        }
+
+        (_tobinFacing, _tobinAims, _tobinTurn) = (-1f, TobinToward, TobinToward);
+        for (int i = 0; i < 30; i++)
+        {
+            StepTobin(new Vector2(1.8f, 0f), new Vector2(0f, 1f), 1.0 / 60.0, 1.0 / 60.0, standing: true);
+        }
+
+        if (FacingAt(_tobinTurn) != -1f)
+        {
+            faults.Add($"drawn up end-on, half a second at his stand he faces {FacingAt(_tobinTurn):F2} (want -1, the side he kept)");
+        }
+
+        (_tobinFacing, _tobinAims, _tobinTurn) = (-1f, TobinToward, TobinToward);
+        float most = -1f, least = 1f;
+        for (int i = 0; i < 40; i++)
+        {
+            StepTobin(new Vector2(1.8f, 0f), new Vector2(0f, -1f), 1.0 / 60.0, 1.0 / 60.0);
+            most = Mathf.Max(most, FacingAt(_tobinTurn));
+            least = Mathf.Min(least, FacingAt(_tobinTurn));
+        }
+
+        if (most > 0.3f || least > -0.99f || SwingAt(_tobinTurn) > -0.999f)
+        {
+            faults.Add($"an end-on U-turn, kept side left: faced between {least:F2} and {most:F2} (want round the left, -1, never past 0.3), swung {SwingAt(_tobinTurn):F2} (want -1, away)");
         }
 
         return faults;
@@ -469,6 +617,12 @@ public partial class VillageMap
         {
             // ⭐ Paid for by the road rolled (A452), as Tobin's stride is: the oxen step and the wheels turn while the wagon moves.
             float step = 3f * _tobinWalk.Walked;
+            if (TobinDrawnEndOn(pose))
+            {
+                DrawTheCarterEndOn(pose, pose.Swing > 0f, step);
+                return;
+            }
+
             void Wagon() => Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, cover: 1f, resting: false, step));
             void Pole() => DrawLine(pose.Wagon + new Vector2(0.44f * u * wide, -0.27f * u), pose.NearOx + new Vector2(0f, -0.40f * u), AtNight(WagonDark), Mathf.Max(1f, u * 0.025f) * 1.6f, true);
             void FarOx() => Squeezed(pose.FarOx, wide, () => DrawTheOx(Vector2.Zero, f, step + 0.5f, far: true));

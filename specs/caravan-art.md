@@ -1,13 +1,17 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Now (A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
+> **Now (A458, 2026-12-12): THE HITCH MERGED INTO `main` AT JOE'S WORD (*"Merge art"*, `ef9e1a99`).** *(Read "BUILT on `art` … ⏸️ his look" until A458.)*
+> **(A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
 > out of it over the first day after he draws up, instead of jumping; ⏸️ his look at the GIFs and the merge at his word.**
 > **(A456, 2026-12-12): THE TURN LOOKS RIGHT TO JOE AND IT IS MERGED INTO `main` AT HIS WORD (*"b1, turn looks right, merge art"*).** *(Read "BUILT on `art`" until A456.)*
 > **(A452, 2026-12-12): TOBIN'S FEET AND HIS TURN BUILT on `art` (§7) — his feet and the oxen's step as the wagon rolls, and a
 > change of side a short turn of about half a second instead of the instant flip; ⏸️ his look at the GIFs and the merge at his word.**
 > *(The status below is A433's.)*
 >
-> **Now (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
+> **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⏸️ his look
+> at the GIFs and the merge at his word.** *(A457's hitch, §8, merged at A458.)*
+>
+> **Then (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
 > stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A423's.)*
 >
 > **Status: ✅ JOE'S CALLS IN — ALL FOUR AS RECOMMENDED (A423, 2026-12-06, *"All as recommended"*, typed in the art
@@ -182,6 +186,7 @@ need to see a gif of it in action please."* And note 4: Tobin's feet did not mov
 - **Two facings, and a turn between them.** The turnout is kept as an angle round — 0 facing right, π facing left — that swings to the
   side `TobinFacesAfter` sets at half a turn in `TobinTurnSeconds` (0.55 s) of the people's clock (paused it holds; at speed it is no
   quicker than the people's own pace). Square on it is exactly ±1, so a drive that does not turn looks as before.
+  *(Four ways since A459, §9: `TobinFacesAfter` became `TobinAimsAfter`, and a drive straight down or up the map turns end-on.)*
 - **Mid-turn** the side-on pieces (wagon, oxen) are drawn squeezed to the cosine of the turn, never narrower than `TobinNarrowest`
   (0.3), so the picture changes side narrow and never at full width; the team swings round the wagon on a flattened circle —
   in front of it (toward us) when the turn starts driving down the map, behind it driving up — drawn in that order; Tobin shows his
@@ -243,3 +248,66 @@ near ox's drawn width never stepping more than 0.65 (a flip is 2), the tilt down
 before the yoke goes on, the pole lifting only once it is; its ends K2 and C1. Posed in the game: at his stand a day after drawing up,
 K2 (the probe's world is at its first ticks, so the hitch is posed at tick 1000 through `PoseTobin`'s `now`); half a day before he
 sets off, the hitch under way with Tobin past the wagon's middle; leaving, yoked.
+
+## 9. ✅ End-on up and down the map — BUILT ON `art` (A459, 2026-12-12, Joe's pick B: *"B, front and back"*)
+
+His play note of 2026-12-12, relayed by the coordinator: *"old tobin is walking in sideways from the north - please review and
+correct"*. In his Year 63 Willowdale the carter came in by the north road (`in_side` 0), and A452's rule — left and right only, the
+side kept on a drive straight up or down the map — drew the turnout side-on all the way south, the oxen pulling across the road. Not a
+bug: the rule as he had picked it (C2). Put to him with a picture of today's drive and a mock drawn in the game
+(`D:\Projects\brushes\tobin-north\tobin_north_options.png`): A keep it side-on, B front and back views (recommended), C eight
+directions. He picked B.
+
+### 9.1 What is built (`VillageMap.Wagon.cs`, `VillageMap.WagonEnds.cs`; view-only, nothing kept, nothing hashed)
+
+- **Four ways, one turn.** The turn is an angle: right 0, toward us π/2, left π, away −π/2 (`TobinRight` … `TobinAway`). A452's
+  turn from right to left already swung the team round the front (or the back); the end-on views are its half-way point, held. Every
+  change — side to side, side to end, toward to away — swings at A452's pace (half a turn in `TobinTurnSeconds`, 0.55 s; a quarter
+  turn about a quarter of a second).
+- **Which way (`TobinAimsAfter`, pure).** Side-on, a heading within ≈ 26° of straight down or up the map (its up-down share at least
+  `TobinEndOnAt`, 0.9) turns him end-on; end-on, he stays so until the road leans past ≈ 37° (its left-right share at least
+  `TobinSideAgainAt`, 0.6). Between the two a road keeps whichever he had, so a wandering road never flickers him from one picture to
+  the other; a 45° road is side-on. Otherwise he faces the side the road leans to, as before.
+- **The way round (`TurnTowardAim`, pure).** The nearer way; half a turn off, a change of side goes round the front driving down and
+  the back driving up (A452), and toward to away goes round the side he last faced (`_tobinFacing`), never the other.
+- **At his stand** (drawn up, unhitching, grazing, hitching) he turns back to the side he last faced, since the hitch (§8) is drawn
+  side-on; a save loaded with him there starts side-on. Setting off up the map he turns end-on away from the stand.
+- **The picture (`TobinDrawnEndOn`).** Hitched and turned past the narrowest the side-on picture is drawn (|cos| under
+  `TobinNarrowest`, 0.3), the end-on picture is drawn instead — where the two are about as wide, so the change shows as the squeeze's
+  narrow middle. **Toward us:** the wagon's driver's end, its tilt a tunnel running away up the screen and the near hoop open on the
+  dark inside, the wheels edge-on uprights; the pole down to the team; the two oxen side by side under the yoke, faces and horns to us,
+  stepping on the road rolled; Tobin beside them in his front pose. **Away:** Tobin beyond in his back pose, the team's backs, horns
+  and tails beyond the wagon (`TobinTeamBeyond`, 1.2 tiles, so they show over the tilt), then the wagon's tail with the load — a cask
+  and a sack against the hay — in its opening.
+- **Where the pieces stand** (`PoseTobin`, the one place drawing, clicks and the probe read): the team swings round the wagon on
+  0.95 tiles ahead (`TobinTeamAhead`, in front toward us) and 1.2 beyond, nought square on a side; Tobin at the team's heads side-on
+  (as A433) and `TobinBesideTheTeam` (0.4 tiles) to its right end-on, a tenth of a tile nearer us; between, each moves smoothly with
+  the turn, so the end-on picture first shows the team still off to the side it swings from, the pole slanting to it. ⚠️ This moved
+  A452's mid-turn swing: the team swings 0.95 tiles round (was 0.45) and Tobin with it, and the middle third of a change of side now
+  shows the end-on picture, not the side-on one at its narrowest.
+
+### 9.2 The probe (`carter:`)
+
+`Main.CarterProbe.cs`: `TobinAimsAfter` on nine headings — a road leaning left or right faces that side; straight down or nearly
+straight up turns end-on; a road 30° off straight keeps what he had, side-on or end-on; 45° from end-on goes side-on; end-on away
+turns toward on a road turned back down; standing keeps. Driving, the probe's road sets out up the map: posed end-on, the team
+beyond the wagon, Tobin beside them. At his stand (`SettleTobin`, a second of frames — the probe draws none): side-on, K2.
+`VillageMap.Wagon.cs` → `TobinsEndOnFaults`: from right, straight down the map and nearly straight up — end-on in 12–22 frames at 60
+a second, no frame's drawn width stepping more than 0.15, drawn end-on at the end, Tobin front or back; end-on toward, kept side left,
+half a second standing: facing exactly −1; end-on toward, kept side left, a U-turn up the map: never facing past 0.3 to the right,
+reaching −1 on the way, ending away.
+
+Red-checked 7 of 8, each built and probed, the file restored byte for byte: never end-on (7 faults); no gap between the two
+thresholds (1 — the road 30° off from end-on); a turn in one frame (5); never drawn end-on (2); his stand ignored (3 — the stand
+check and both K2 poses); a U-turn round the wrong side (1); no snap of cos π/2's −4·10⁻⁸ to nought (2 — the driving pose and a
+0.60 width step). ⚠️ **A load at his stand starting end-on scores zero and is kept:** the probe reuses one visit, so
+`KeepTobinsVisit` never runs anew there; the turn would swing him side-on in a quarter-second anyway.
+
+### 9.3 Filmed
+
+Windowed, `--screen 1`, `--fixed-fps 30`, on a copy of Joe's newest Willowdale autosave (Year 65; no carter on the map, so a visit
+posed in by the north road to the trading post, as his Year-63 one came), a temporary uncommitted hook (never in a commit), zoom 80:
+`D:\Projects\brushes\tobin-north\tobin_end_on_coming.gif` (side-on along the first stretch east, the quarter turn, end-on down the
+north road), `tobin_end_on_arriving.gif` (end-on toward him; his road comes up to the post's door from below, so the last tiles are
+end-on away; drawn up, side-on), `tobin_end_on_leaving.gif` (setting off from the post: front, side, back as the road runs down,
+east, then north).
