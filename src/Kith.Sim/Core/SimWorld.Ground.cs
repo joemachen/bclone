@@ -212,7 +212,7 @@ public sealed partial class SimWorld
         for (int i = 0; i < Villagers.Count; i++)
         {
             Villager villager = Villagers[i];
-            if (villager.Alive && villager.State == VillagerState.TidyingGround
+            if (villager.Alive && villager.State is VillagerState.TidyingGround or VillagerState.FetchingHerbsOffTheGround
                 && villager.ErrandX == heap.X && villager.ErrandY == heap.Y)
             {
                 return true;
@@ -220,6 +220,41 @@ public sealed partial class SimWorld
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// ⭐ The nearest heap of herbs or remedies a herbalist could carry to this hut (D1161, Joe's Willowdale note 12), or null: the hut
+    /// with room on its shelf, the heap reachable and nobody already on their way to it. No store building takes either good, so
+    /// <see cref="NearestGroundStack"/> never offers one; this is the hut's own errand for them. Asked by a herbalist with nothing more
+    /// pressing — a village with no heaps pays one compare.
+    /// </summary>
+    public GroundStack? AHeapForTheHut(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        if (GroundStacks.Count == 0 || hut.Store.FreeSpace <= 0 || OnTheGround(Goods.Remedy) + OnTheGround(Goods.Herbs) == 0)
+        {
+            return null;
+        }
+
+        GroundStack? best = null;
+        int bestCost = int.MaxValue;
+        for (int i = 0; i < GroundStacks.Count; i++)
+        {
+            GroundStack stack = GroundStacks[i];
+            if (stack.Amount <= 0 || stack.Goods is not (Goods.Remedy or Goods.Herbs) || SomebodyIsFetching(stack.Position))
+            {
+                continue;
+            }
+
+            int cost = TravelCost.Cost(hut.Tile, stack.Position);
+            if (cost != TravelCostField.Unreachable && cost < bestCost)
+            {
+                bestCost = cost;
+                best = stack;
+            }
+        }
+
+        return best;
     }
 
     public GroundStack? NearestGroundStack(GridPos from)

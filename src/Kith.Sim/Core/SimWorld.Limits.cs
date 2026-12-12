@@ -138,6 +138,14 @@ public sealed partial class SimWorld
         return held;
     }
 
+    /// <summary>
+    /// ⭐ The number the bar shows for a good (D1161): what the stores hold — or, for a good no store building keeps (herbs and remedies,
+    /// kept at a herbalist's hut, <see cref="StoreKind.Hut"/>), every one the village holds, the limit's own count. ⛔ The stores alone
+    /// for every good until D1161: Joe's <i>more</i> list read remedy 0 beside a hut that said <i>"has 10 stored"</i>.
+    /// </summary>
+    public int HeldForTheBar(Goods goods) =>
+        GoodsCatalog[goods].StoredBy is [StoreKind.Hut] ? HeldAgainstItsLimit(goods) : InStores(goods);
+
     /// <summary>Whether the player's limit on this good is set and met — the ⚠️ on the bar (D409).</summary>
     public bool LimitIsMet(Goods goods) => !MayTake(goods);
 

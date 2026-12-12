@@ -49,6 +49,26 @@ public sealed partial class BehaviorSystem
             }
         }
 
+        // ⭐ Herbs or a remedy lying on the ground, to the hut (D1161, Joe's Willowdale note 12): no store building takes either, so the
+        // tidy errand passes them by, and his ten lay by warehouse 1 for forty years, counted against his limit with none on the shelf.
+        if (!infirmary && world.AHeapForTheHut(hut) is GroundStack heap)
+        {
+            villager.WorkNote = string.Empty;
+            villager.ErrandX = heap.Position.X;
+            villager.ErrandY = heap.Position.Y;
+            villager.State = VillagerState.FetchingHerbsOffTheGround;
+            if (villager.Tile == heap.Position)
+            {
+                TakeUpTheHeap(world, villager, hut);
+            }
+            else
+            {
+                Travel(world, villager, heap.Position, VillagerState.FetchingHerbsOffTheGround);
+            }
+
+            return true;
+        }
+
         // ⭐ An infirmary gathers and makes nothing (call 11, D987): it is stocked from a hut — a remedy a bed, half the hut's at most.
         if (infirmary && world.AHutToStock(hut) is Workplace supplier)
         {
@@ -196,6 +216,40 @@ public sealed partial class BehaviorSystem
         Travel(world, villager, hut.Position, VillagerState.CarryingHerbs);
     }
 
+    /// <summary>
+    /// At the heap (D1161): the herbs and remedies on this tile taken up — no more than the hut has room for, nor the arms — and carried
+    /// home as gathered herbs are; nothing there any more, the day asked again.
+    /// </summary>
+    private static void TakeUpTheHeap(SimWorld world, Villager villager, Workplace hut)
+    {
+        // ⚠️ The errand's tile, not where they stand: a heap set down on a building's tile is reached at its door (`PickUpFromTheGround`).
+        var heap = new GridPos(villager.ErrandX, villager.ErrandY);
+        int took = 0;
+        foreach (Goods kept in new[] { Goods.Remedy, Goods.Herbs })
+        {
+            int room = Math.Min(hut.Store.FreeSpace - took, villager.Carried.FreeSpace);
+            int taken = world.TakeFromGround(heap, kept, Math.Max(0, room));
+            if (taken > 0)
+            {
+                villager.Carried.Receive(kept, taken);
+                took += taken;
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior", $"{villager.Name} took up {taken} {world.GoodsCatalog.NameOf(kept)} off the ground for {hut.Name} — {world.Clock}.");
+                }
+            }
+        }
+
+        if (took == 0)
+        {
+            Decide(world, villager);
+            return;
+        }
+
+        villager.State = VillagerState.CarryingHerbs;
+        Travel(world, villager, hut.Position, VillagerState.CarryingHerbs);
+    }
+
     private static void PutTheHerbsAway(Villager villager, Workplace hut)
     {
         foreach (Goods kept in new[] { Goods.Herbs, Goods.Remedy })
@@ -214,6 +268,20 @@ public sealed partial class BehaviorSystem
         if (onArrival == VillagerState.GatheringHerbs)
         {
             BeginGatheringHerbs(world, villager);
+            return true;
+        }
+
+        if (onArrival == VillagerState.FetchingHerbsOffTheGround)
+        {
+            if (WorkplaceOf(world, villager) is { Kind: JobKind.Herbalist, IsSite: false } keeper && !SimWorld.IsAnInfirmary(keeper))
+            {
+                TakeUpTheHeap(world, villager, keeper);
+            }
+            else
+            {
+                Decide(world, villager);
+            }
+
             return true;
         }
 
@@ -854,6 +922,10 @@ public sealed partial class BehaviorSystem
         {
             case VillagerState.WalkingToTheHerbs:
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.GatheringHerbs);
+                return true;
+
+            case VillagerState.FetchingHerbsOffTheGround:
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), VillagerState.FetchingHerbsOffTheGround);
                 return true;
 
             case VillagerState.StockingTheBeds:

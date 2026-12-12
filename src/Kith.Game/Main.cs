@@ -3846,7 +3846,10 @@ public partial class Main : Control
         for (int i = 0; i < _goodsReadouts.Count; i++)
         {
             (Goods goods, Label held) = _goodsReadouts[i];
-            int inStores = world.InStores(goods);
+
+            // ⭐ A good kept at the hut reads where it is kept (D1161, Joe's Willowdale note 12): `HeldForTheBar` is the stores for every
+            // other good, as before.
+            int inStores = world.HeldForTheBar(goods);
 
             // ⭐ AND WHAT IS LYING IN THE YARD (D134). A valley has one timber store, it fills,
             // and everything hauled in after that is set down outside it — measured at 320 logs
@@ -3921,7 +3924,7 @@ public partial class Main : Control
         for (int i = 0; i < _frontCells.Count; i++)
         {
             (Goods goods, Control cell, Label held, Label mark) = _frontCells[i];
-            cell.Visible = world.InStores(goods) > 0 || held.HasThemeColorOverride("font_color") || mark.Text.Length > 0;
+            cell.Visible = world.HeldForTheBar(goods) > 0 || held.HasThemeColorOverride("font_color") || mark.Text.Length > 0;
         }
 
         // ⛔ NO FOOD TOTAL ON THE BAR, AND NO SHORTAGE AMBER FOR ONE (D410, Joe: *"why do i still

@@ -640,11 +640,11 @@ public partial class Main
         foreach ((Goods goods, Control cell, Label held, Label mark) in _frontCells)
         {
             bool isShort = held.HasThemeColorOverride("font_color");
-            bool want = world.InStores(goods) > 0 || isShort || mark.Text.Length > 0;
-            shortAtZero += isShort && world.InStores(goods) == 0 ? 1 : 0;
+            bool want = world.HeldForTheBar(goods) > 0 || isShort || mark.Text.Length > 0;
+            shortAtZero += isShort && world.HeldForTheBar(goods) == 0 ? 1 : 0;
             if (cell.Visible != want)
             {
-                faults.Add($"{world.GoodsCatalog.NameOf(goods)} at {world.InStores(goods)}{(isShort ? ", short" : string.Empty)} is {(cell.Visible ? "shown" : "hidden")}");
+                faults.Add($"{world.GoodsCatalog.NameOf(goods)} at {world.HeldForTheBar(goods)}{(isShort ? ", short" : string.Empty)} is {(cell.Visible ? "shown" : "hidden")}");
             }
         }
 

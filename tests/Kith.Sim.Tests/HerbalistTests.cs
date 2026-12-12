@@ -920,4 +920,75 @@ public sealed class HerbalistTests
 
         Assert.Equal(0, world.HerbsAGatherAt(hut));
     }
+
+    // ---------------------------------------------------------------
+    //  Joe's Willowdale note 12 (D1161) — remedies on the ground, and the bar's count
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ A remedy or herbs on the ground go to the hut on the herbalist's own errand (D1161): no store building takes either, so the
+    /// tidy errand passes them by (<see cref="SimWorld.HasAShelf"/>) and Joe's ten — the founders' chest, carried out of the emptied
+    /// cart in Year 6 and set down at the warehouse that refused them — lay there forty years, counted against his limit.
+    /// </summary>
+    [Fact]
+    public void AHerbalistCarriesRemediesAndHerbsOffTheGroundToTheHut()
+    {
+        SimLoop loop = Founded(NoFeverStarts(Config));
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        GridPos yard = world.StoreBuildings[0].Tile;
+        world.SetDown(yard, Goods.Remedy, 10);
+        world.SetDown(yard, Goods.Herbs, 4);
+        int before = (2 * world.HeldAgainstItsLimit(Goods.Remedy)) + world.HeldAgainstItsLimit(Goods.Herbs);
+        bool fetched = false;
+        for (int t = 0; t < world.Config.TicksPerDay * 30 && hut.Store[Goods.Remedy] < 10; t++)
+        {
+            loop.StepOnce();
+            fetched |= world.Villagers.Any(x => x.State == VillagerState.FetchingHerbsOffTheGround);
+        }
+
+        Assert.True(fetched, "nobody was seen going for the heap");
+        Assert.Equal(0, world.OnTheGround(Goods.Remedy));
+        Assert.Equal(0, world.OnTheGround(Goods.Herbs));
+        Assert.True(hut.Store[Goods.Remedy] >= 10, $"the hut holds {hut.Store[Goods.Remedy]} remedies");
+        Assert.True((2 * hut.Store[Goods.Remedy]) + hut.Store[Goods.Herbs] >= before, "herbs or remedies were lost on the way");
+        Assert.All(world.StoreBuildings, s => Assert.Equal(0, s.Store[Goods.Remedy]));
+    }
+
+    /// <summary>A hut with no room leaves the heap where it is: the errand is for a shelf that can take it.</summary>
+    [Fact]
+    public void AFullHutLeavesTheHeap()
+    {
+        SimLoop loop = Founded(NoFeverStarts(Config));
+        SimWorld world = loop.World;
+        Workplace hut = RaiseAHut(world);
+        hut.Store.Receive(Goods.Herbs, hut.Store.FreeSpace);
+        Assert.Equal(0, hut.Store.FreeSpace);
+        world.SetDown(world.StoreBuildings[0].Tile, Goods.Remedy, 3);
+        for (int t = 0; t < world.Config.TicksPerDay * 3; t++)
+        {
+            loop.StepOnce();
+            Assert.DoesNotContain(world.Villagers, x => x.State == VillagerState.FetchingHerbsOffTheGround);
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The bar's number for a good kept at the hut is every one the village holds — the shelves, the ground, the hands — the limit's
+    /// own count (D1161): it read the stores alone, which never hold one, so Joe's *more* list said remedy 0 while the hut's sentence
+    /// said 10 stored. A good the stores keep reads the stores, as before.
+    /// </summary>
+    [Fact]
+    public void TheBarCountsAHutsGoodsWhereTheyAreKept()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        hut.Store.Receive(Goods.Remedy, 5);
+        world.SetDown(world.StoreBuildings[0].Tile, Goods.Remedy, 3);
+        Assert.Equal(0, world.InStores(Goods.Remedy));
+        Assert.Equal(8, world.HeldAgainstItsLimit(Goods.Remedy));
+        Assert.Equal(8, world.HeldForTheBar(Goods.Remedy));
+
+        world.SetDown(world.StoreBuildings[0].Tile, Goods.Logs, 7);
+        Assert.Equal(world.InStores(Goods.Logs), world.HeldForTheBar(Goods.Logs));
+    }
 }
