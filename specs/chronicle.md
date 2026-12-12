@@ -3,8 +3,8 @@
 > **Status: 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
 > ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A
 > (D1137, §3.6); ✅ PIECE 1, THE SIM'S FACTS, BUILT (D1138, §7.1 — `SimWorld.Chronicle.cs`, `ChronicleTests`); ✅ PIECE 2, THE
-> COUSIN BAR, BUILT ON `slice/cousin-bar` (D1141, §6 — `AreKin`, `KinBarTests`); PIECES 3–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
-> D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
+> COUSIN BAR, BUILT (D1141, §6 — `AreKin`, `KinBarTests`) AND MERGED INTO `main` (D1143); PIECES 3–5 NOT STARTED.** *(Read "⏸️ five calls Joe's" until
+> D1132; "nothing built yet" until D1138; "pieces 2–5 not started" until D1141; "built on `slice/cousin-bar`" until D1143.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzKin.cs` (§2.4).
 >
 > Neighbours: `town-hall.md §12` (W13's Records window — Founders, Collections, Knowledge, Charts; the records kept from the founding),
 > `cemetery.md §5.3` (the stone, the cemetery's card), `library-borrowing.md §5.3a` (kin by letter; D865's gap),
