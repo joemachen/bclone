@@ -941,6 +941,16 @@ public partial class Main : Control
         var faults = new List<string>();
         bool was = _loop.World.NomadsEnabled;
 
+        // ⛔ On the bar, and shown (D1158): every line below passed for a box D1101 had taken off the screen.
+        if (!_nomadsTick.IsInsideTree() || !_topStrip.IsAncestorOf(_nomadsTick))
+        {
+            faults.Add("the tick is not on the bar");
+        }
+        else if (!_nomadsTick.IsVisibleInTree())
+        {
+            faults.Add("the tick is on the bar and hidden");
+        }
+
         _loop.World.NomadsEnabled = false;
         Refresh();
         if (_nomadsTick.ButtonPressed)
@@ -971,7 +981,7 @@ public partial class Main : Control
         Refresh();
 
         return faults.Count == 0
-            ? "[widths] nomads: ✅ the tick on the villagers bar reads the village's switch and drives it, both ways"
+            ? "[widths] nomads: ✅ the tick is on the bar, shown, and reads the village's switch and drives it, both ways"
             : $"[widths] nomads: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -1160,10 +1170,43 @@ public partial class Main : Control
                 faults.Add($"tick {(givesBack ? "on" : "off")}: the banner faded at {_driver.SpeedMultiplier}x, not {after}x");
             }
 
+            // ⛔ A passing banner put away with Good (D1159, Joe's Willowdale note 8): the speed as its fade leaves it, and the hold let go —
+            // the player back at 4× and the next waiting alert slows the village again.
+            _slowedForAnAlert = false;
+            SetSpeed(4.0);
+            var good = new Moment { Title = "Posed banner, Good", Body = "posed by the probe, put away", WaitsToBeDismissed = false };
+            world.Moments.Add(good);
+            ShowAnyMoment(world);
+            _passingGood.EmitSignal(BaseButton.SignalName.Pressed);
+            if (_passingPanel is { Visible: true })
+            {
+                faults.Add("Good left the banner up");
+            }
+
+            if (_driver.SpeedMultiplier != after)
+            {
+                faults.Add($"tick {(givesBack ? "on" : "off")}: Good left {_driver.SpeedMultiplier}x, not {after}x");
+            }
+
+            SetSpeed(4.0);
+            var next = new Moment { Title = "Posed alert after Good", Body = "posed by the probe", WaitsToBeDismissed = true };
+            world.Moments.Add(next);
+            ShowAnyMoment(world);
+            if (_driver.SpeedMultiplier != 1.0)
+            {
+                faults.Add($"after Good the next waiting alert left the village at {_driver.SpeedMultiplier}x");
+            }
+
+            DismissTheMoment();
+
             world.Moments.Remove(waits);
             world.Moments.Remove(passes);
+            world.Moments.Remove(good);
+            world.Moments.Remove(next);
             _celebrated.Remove(waits.LogLine);
             _celebrated.Remove(passes.LogLine);
+            _celebrated.Remove(good.LogLine);
+            _celebrated.Remove(next.LogLine);
         }
 
         tick.ButtonPressed = givesBackWas;
@@ -1172,7 +1215,7 @@ public partial class Main : Control
         SetSpeed(speedWas);
 
         return faults.Count == 0
-            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; the tick drives the switch"
+            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; Good on a banner lets go as its fade does, and the next alert slows again; the tick drives the switch"
             : $"[widths] alert speed: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -1635,6 +1678,8 @@ public partial class Main : Control
             (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown);
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
         bool herbalist = _herbalistsHutKnown;
+        bool barn = _barnKnown;
+        _barnKnown = true;
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
@@ -1649,6 +1694,7 @@ public partial class Main : Control
             (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
         _herbalistsHutKnown = herbalist;
+        _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
         float foundingRows = _professionsTable.GetCombinedMinimumSize().Y;
@@ -2375,6 +2421,14 @@ public partial class Main : Control
     /// </summary>
     private bool _hallTradeKnown;
 
+    /// <summary>
+    /// True once the barn may be built (D1160): the town hall stands, or the wandering carter has sold the village beasts
+    /// (`CarterTaughtTheBarn`, D1106) — the sim's own <c>IsUnlocked(Barn)</c>, latched apart from the post's. ⛔ Read off the post's latch
+    /// until D1160, so a village that bought beasts from the carter before it had a hall was told it could build a barn and never shown
+    /// the button: Joe's Willowdale bought 2 cattle and 2 sheep, held owed for twenty years with nowhere to land (his note 9).
+    /// </summary>
+    private bool _barnKnown;
+
     /// <summary>Every button on the strip, with what decides whether it is showing.</summary>
     /// <remarks>
     /// ⭐ <b>Built once and shown or hidden, never rebuilt.</b> Tearing the strip down on every
@@ -3077,6 +3131,13 @@ public partial class Main : Control
             RefreshTheStrip();
         }
 
+        bool barnKnown = world.IsUnlocked(BuildingKind.Barn);
+        if (_barnKnown != barnKnown)
+        {
+            _barnKnown = barnKnown;
+            RefreshTheStrip();
+        }
+
         if (_recordsButton is not null)
         {
             _recordsButton.Visible = world.TownHall is not null;
@@ -3322,24 +3383,18 @@ public partial class Main : Control
         _passingRow.AddChild(_passingBody);
         box.AddChild(_passingRow);
 
-        var go = new Button { Text = "Good" };
-        go.Pressed += () =>
-        {
-            if (_passingPanel is not null)
-            {
-                _passingPanel.Visible = false;
-            }
-        };
+        _passingGood = new Button { Text = "Good" };
+        _passingGood.Pressed += DismissThePassing;
         // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
         _passingHistory = new Button { Text = "Read the valley's history", Visible = false };
         _passingHistory.Pressed += () =>
         {
-            _passingPanel!.Visible = false;
+            DismissThePassing();
             OpenTheChronicle(onTheValley: true);
         };
         HBoxContainer buttons = new();
         buttons.AddThemeConstantOverride("separation", 10);
-        buttons.AddChild(go);
+        buttons.AddChild(_passingGood);
         buttons.AddChild(_passingHistory);
         box.AddChild(buttons);
 
@@ -3480,6 +3535,25 @@ public partial class Main : Control
         panel.AddChild(box);
         AddChild(panel);
         _momentPanel = panel;
+    }
+
+    private Button _passingGood = null!;
+
+    /// <summary>
+    /// The passing banner put away by a button on it (D1159) — <i>Good</i>, or the valley's history. ⛔ It lets go of the speed hold as
+    /// the banner's fade does: hidden alone, the hold stayed taken, and <see cref="SlowDownForAnAlert"/> does nothing while it is,
+    /// so after one <i>Good</i> no alert could slow the village again until a waiting moment's <i>Go on</i> — Joe's first death went
+    /// by at 10× in Willowdale (his note 8).
+    /// </summary>
+    private void DismissThePassing()
+    {
+        if (_passingPanel is null || !_passingPanel.Visible)
+        {
+            return;
+        }
+
+        _passingPanel.Visible = false;
+        LetTheVillageBackUpToSpeed();
     }
 
     private void DismissTheMoment()
@@ -3772,7 +3846,10 @@ public partial class Main : Control
         for (int i = 0; i < _goodsReadouts.Count; i++)
         {
             (Goods goods, Label held) = _goodsReadouts[i];
-            int inStores = world.InStores(goods);
+
+            // ⭐ A good kept at the hut reads where it is kept (D1161, Joe's Willowdale note 12): `HeldForTheBar` is the stores for every
+            // other good, as before.
+            int inStores = world.HeldForTheBar(goods);
 
             // ⭐ AND WHAT IS LYING IN THE YARD (D134). A valley has one timber store, it fills,
             // and everything hauled in after that is set down outside it — measured at 320 logs
@@ -3847,7 +3924,7 @@ public partial class Main : Control
         for (int i = 0; i < _frontCells.Count; i++)
         {
             (Goods goods, Control cell, Label held, Label mark) = _frontCells[i];
-            cell.Visible = world.InStores(goods) > 0 || held.HasThemeColorOverride("font_color") || mark.Text.Length > 0;
+            cell.Visible = world.HeldForTheBar(goods) > 0 || held.HasThemeColorOverride("font_color") || mark.Text.Length > 0;
         }
 
         // ⛔ NO FOOD TOTAL ON THE BAR, AND NO SHORTAGE AMBER FOR ONE (D410, Joe: *"why do i still
@@ -4748,7 +4825,16 @@ public partial class Main : Control
         // ⭐ AND WHETHER PEOPLE WALK HERE (D358). The trail on the map is a thing you compare; this
         // is a thing you read. Only where it is true:
         // "nobody walks here" on nine thousand tiles would be noise.
-        int wear = world.Paths.At(tile);
+        // ⭐ A road says it is one (D1162, Joe's Willowdale note 2): a laid tile is its road, not the trail its wear beneath still
+        // counts, so the trail lines below are left off it; a stake is said beside the trail it will cover.
+        string? road = world.SayTheRoad(tile);
+        bool laid = world.Paths.PavedAt(tile) != 0;
+        if (road is not null)
+        {
+            lines.Add(road);
+        }
+
+        int wear = laid ? 0 : world.Paths.At(tile);
         if (wear >= world.Config.PathPackedAt)
         {
             lines.Add("A packed trail — walked so often the earth is hard, and quick underfoot.");
@@ -5685,15 +5771,20 @@ public partial class Main : Control
             Text = "nomads may come",
             ButtonPressed = true,
             TooltipText = "Bands of nomads come up the valley every few years and settle here. Off: nobody comes, and an empty valley is never found again.",
+            FocusMode = Control.FocusModeEnum.None,
         };
         _nomadsTick.AddThemeFontSizeOverride("font_size", 12);
         _nomadsTick.Toggled += on => _loop.World.NomadsEnabled = on;
+
+        // ⛔ The box itself goes on the bar (D1158): D1101 dropped this line when it added the chip, and the box was built, kept in step
+        // with the village and driven by the probe, and never shown — Joe's Willowdale note 1, "nomads toggle gone".
+        group.AddChild(_nomadsTick);
 
         // ⭐ THE BAND COMING (D1101, `nomads.md §4.3b`, call N1): from the knock until they are greeted, the chip beside the switch
         // says where they are and greets them when pressed — as a click on any of them on the map does.
         _welcomeTheBand = new Button { Visible = false, FocusMode = Control.FocusModeEnum.None };
         _welcomeTheBand.AddThemeFontSizeOverride("font_size", 12);
-        _welcomeTheBand.Pressed += WelcomeTheBand;
+        _welcomeTheBand.Pressed += WelcomeTheBandFromTheChip;
         group.AddChild(_welcomeTheBand);
 
         // ⭐ The wandering carter's chip (W11, D1106): while he waits to be greeted, then while his wares are laid out.
@@ -5702,6 +5793,20 @@ public partial class Main : Control
     }
 
     private Button _welcomeTheBand = null!;
+
+    /// <summary>
+    /// The chip pressed: the camera goes to the band, then they are welcomed (Joe's Willowdale note 6, D1165 — "pressing the greeting
+    /// should bring the camera to them"). A click on one of them on the map is already where they are, and leaves the camera be.
+    /// </summary>
+    private void WelcomeTheBandFromTheChip()
+    {
+        if (_map.WhereTheBandIs(_loop.World) is Vector2 at)
+        {
+            _map.CentreOn(at);
+        }
+
+        WelcomeTheBand();
+    }
 
     /// <summary>The player greets the band — from the chip or from a click on one of them (D1101).</summary>
     private void WelcomeTheBand()
@@ -9189,8 +9294,9 @@ public partial class Main : Control
 
         // ⛔ THE BARN AND THE POST WAIT FOR THE TOWN HALL (D590) — without this arm the `_ => true` below lit a tab at
         // the founding for buildings nobody may place (the probe's `filters:` line caught it). Their buttons come in
-        // commit 6 of `trade.md §11`.
-        BuildingKind.Barn or BuildingKind.TradingPost => _hallTradeKnown,
+        // commit 6 of `trade.md §11`. ⛔ The barn on its own latch since D1160: the carter's beasts unlock it without a hall (D1106).
+        BuildingKind.TradingPost => _hallTradeKnown,
+        BuildingKind.Barn => _barnKnown,
         _ => true,
     };
 

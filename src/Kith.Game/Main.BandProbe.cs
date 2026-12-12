@@ -113,7 +113,29 @@ public partial class Main
                 faults.Add($"in, they stand at {string.Join(", ", waiting)} (want their own places {string.Join(", ", places)})");
             }
 
+            // ⭐ D1165 (Joe's Willowdale note 6): the chip brings the camera to them — from a far corner, to where centring on them lands.
+            Vector2 cameraWas = _map.CentredOn;
+            Vector2 wantCamera = cameraWas;
+            if (_map.WhereTheBandIs(world) is Vector2 bandAt)
+            {
+                _map.CentreOn(bandAt);
+                wantCamera = _map.CentredOn;
+            }
+            else
+            {
+                faults.Add("a band coming, the map has no place for them to bring the camera to");
+            }
+
+            _map.CentreOn(new Vector2(
+                wantCamera.X < world.Map.MinX + (world.Map.Width / 2f) ? world.Map.MinX + world.Map.Width : world.Map.MinX,
+                wantCamera.Y < world.Map.MinY + (world.Map.Height / 2f) ? world.Map.MinY + world.Map.Height : world.Map.MinY));
             _welcomeTheBand.EmitSignal(BaseButton.SignalName.Pressed);
+            if (_map.CentredOn.DistanceTo(wantCamera) > 0.01f)
+            {
+                faults.Add($"the chip pressed, the camera is at {_map.CentredOn} (want on them, {wantCamera})");
+            }
+
+            _map.CentreOn(cameraWas);
             if (world.BandComing?.Welcomed != true || _welcomeTheBand.Visible)
             {
                 faults.Add($"the chip pressed: greeted {world.BandComing?.Welcomed}, the chip still shown {_welcomeTheBand.Visible}");

@@ -206,6 +206,36 @@ public readonly record struct Footprint
     /// </remarks>
     public bool Covers(GridPos tile) => OnTheCentres(tile) || Joins(tile);
 
+    /// <summary>
+    /// ⭐ Whether the drawn rectangle reaches into this tile with any area — more than touching its edge (D1163, Joe's Willowdale note
+    /// 3). ⛔ <b>Not a coverage rule</b>: what a building claims is still the centre rule (<see cref="Covers(GridPos)"/>); this is
+    /// what a yard keeps off, so a fence is never drawn under a wall — the market's 2×2 at (0.89, 5.31) claims rows 4–5 and is drawn
+    /// to 6.31, and the Frosts' fence ran a third of a tile under it. The collision test against the tile's own square, so touching
+    /// is apart (<see cref="Overlaps"/>).
+    /// </summary>
+    public bool ReachesInto(GridPos tile) => Overlaps(OneTile(tile));
+
+    /// <summary>Every tile <see cref="ReachesInto"/> says yes to, row-major from the lowest — for placement's yard refusal.</summary>
+    public List<GridPos> ReachedTiles()
+    {
+        var reached = new List<GridPos>();
+        int reach = ((Width + Height + 1) / 2) + 1;
+        GridPos anchor = Origin.ToTile();
+        for (int dy = -reach; dy <= reach; dy++)
+        {
+            for (int dx = -reach; dx <= reach; dx++)
+            {
+                var tile = new GridPos(anchor.X + dx, anchor.Y + dy);
+                if (ReachesInto(tile))
+                {
+                    reached.Add(tile);
+                }
+            }
+        }
+
+        return reached;
+    }
+
     /// <summary>D319's centres and D331's anchor — the coverage before D650 made it one piece.</summary>
     private bool OnTheCentres(GridPos tile) => tile == Origin.ToTile() || StandsOn(tile);
 

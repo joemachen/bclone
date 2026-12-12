@@ -53,6 +53,33 @@ public sealed partial class SimWorld
         return _masterBuilderThen;
     }
 
+    /// <summary>
+    /// ⭐ <i>What's here</i>'s sentence for a road on this tile (D1162, Joe's Willowdale note 2) — laid, or staked to be — or null where
+    /// there is neither. A laid tile is its road, never the packed trail its wear beneath still counts (S6): the view leaves the
+    /// trail line off where this names a laid road. A sentence about a tile the sim's state changes belongs to the sim (D1096).
+    /// </summary>
+    public string? SayTheRoad(GridPos tile)
+    {
+        string gravel = BuildingsCatalog.NameOf(BuildingKind.GravelRoad);
+        string cobble = BuildingsCatalog.NameOf(BuildingKind.CobbledRoad);
+        string? road = Paths.PavedAt(tile) switch
+        {
+            PathWear.Gravel => $"A {gravel} — the quarry's chippings, laid and rolled: quicker underfoot than any trail, and it never grows back.",
+            PathWear.Cobble => $"A {cobble} — set stone, the quickest going in the valley, and it never grows back.",
+            _ => null,
+        };
+
+        byte staked = Paths.StakedAt(tile);
+        if (staked == 0)
+        {
+            return road;
+        }
+
+        string what = staked == PathWear.Cobble ? cobble : gravel;
+        string who = Paths.StakeIsClaimed(tile) ? "the builders have it in hand" : "waiting for the builders";
+        return road is null ? $"Staked out for a {what} — {who}." : $"{road} Staked to be {what} over it — {who}.";
+    }
+
     /// <summary>Why this road may not be staked yet — or null. Read by <see cref="WhyNotYet"/>.</summary>
     private string? WhyNoRoadYet(BuildingKind kind) => kind switch
     {

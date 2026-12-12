@@ -979,6 +979,80 @@ public sealed class OrganicHousingTests
     }
 
     /// <summary>
+    /// ⛔ <b>No yard is fenced under a building's drawn edge</b> (D1163, Joe's Willowdale note 3: the market's 2×2 at (0.89, 5.31)
+    /// claims rows 4–5 by the centre rule and is drawn to 6.31, and the Frosts' fence, marked after it, ran a third of a tile
+    /// under it). A market set off the grid by the same fractions in a painted square: every plot that would take a tile its
+    /// rectangle reaches into, and not as the house's own, fences without it.
+    /// </summary>
+    [Fact]
+    public void NoYardIsFencedUnderABuildingsDrawnEdge()
+    {
+        (SimWorld world, GridPos centre) = ASquareWithAPath(_ => Array.Empty<GridPos>());
+        var at = new Point(Fixed.FromRatio((centre.X * 100) + 89, 100), Fixed.FromRatio((centre.Y * 100) + 31, 100));
+        PlacementVerdict marked = world.Mark(BuildingKind.Market, at);
+        Assert.True(marked.Allowed, marked.Reason);
+        Footprint market = world.FootprintOf(BuildingKind.Market, at);
+        List<GridPos> under = market.ReachedTiles().Except(market.CoveredTiles()).ToList();
+        Assert.NotEmpty(under);
+        Assert.All(under, t => Assert.True(world.ABuildingReachesInto(t), $"{t} is not reached"));
+        Assert.False(world.ABuildingReachesInto(new GridPos(centre.X + 4, centre.Y + 4)));
+
+        Household family = ANewFamily(world, "Frost");
+        int asked = 0;
+        for (int dy = -4; dy <= 4; dy++)
+        {
+            for (int dx = -4; dx <= 4; dx++)
+            {
+                for (int turn = 0; turn < 4; turn++)
+                {
+                    PlotShape plot = world.PlotFor(new GridPos(centre.X + dx, centre.Y + dy), Angle.FromRaw((ushort)(turn * 16384)), family.Id);
+                    foreach (GridPos tile in under.Where(t => plot.Tiles.Contains(t) && !plot.House.Contains(t)))
+                    {
+                        asked++;
+                        Assert.DoesNotContain(tile, world.FencedTilesFor(plot));
+                    }
+                }
+            }
+        }
+
+        _output.WriteLine($"{under.Count} tiles under the market's edge: {string.Join(", ", under)}; {asked} plots asked of them");
+        Assert.True(asked > 0, "No plot took a tile under the edge, so this measures nothing.");
+    }
+
+    /// <summary>
+    /// ⛔ <b>And no building is placed with its wall over a yard</b> (D1163): a market set a fraction off the grid beside the founders'
+    /// yards, its rectangle reaching into a yard tile its centre rule does not cover, is refused, saying why.
+    /// </summary>
+    [Fact]
+    public void NoBuildingIsPlacedWithItsWallOverAYard()
+    {
+        SimWorld world = SimWorld.Create(Config);
+        var yards = new HashSet<GridPos>(world.Households.SelectMany(h => h.FencedTiles));
+        Assert.NotEmpty(yards);
+        int overTheFence = 0;
+        foreach (GridPos tile in yards.SelectMany(y => Enumerable.Range(-3, 7).SelectMany(dy => Enumerable.Range(-3, 7).Select(dx => new GridPos(y.X + dx, y.Y + dy)))).Distinct())
+        {
+            foreach ((int fx, int fy) in new[] { (30, 0), (-30, 0), (0, 30), (0, -30) })
+            {
+                Point centre = world.AnchorOn(BuildingKind.Market, tile);
+                var at = new Point(centre.X + Fixed.FromRatio(fx, 100), centre.Y + Fixed.FromRatio(fy, 100));
+                Footprint shape = world.FootprintOf(BuildingKind.Market, at);
+                bool onAYard = shape.CoveredTiles().Any(yards.Contains);
+                bool overAYard = shape.ReachedTiles().Any(yards.Contains);
+                PlacementVerdict verdict = world.CanBuildAt(BuildingKind.Market, at);
+                if (!onAYard && overAYard)
+                {
+                    Assert.False(verdict.Allowed, $"A market at {at} was allowed with its wall over a yard.");
+                    overTheFence += verdict.Reason.StartsWith("Its wall would stand over", StringComparison.Ordinal) ? 1 : 0;
+                }
+            }
+        }
+
+        _output.WriteLine($"{overTheFence} placements refused for a wall over a fence");
+        Assert.True(overTheFence > 0, "Nothing was refused for its wall over a yard.");
+    }
+
+    /// <summary>
     /// ⛔ <b>And no house stands beside a well</b> (D604): a plot that fits stops fitting when a well stands in its yard
     /// against the house. A house's own tiles are always inside its fence, so the yard's clip alone cannot keep the ring.
     /// </summary>

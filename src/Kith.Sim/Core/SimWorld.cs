@@ -1158,6 +1158,9 @@ public sealed partial class SimWorld : IObstacles
     private int[]? _standingOwner;
     private readonly List<GridPos[]> _standingFootprints = new();
 
+    /// <summary>Each standing owner's shape, by the owner index <see cref="_standingOwner"/> files — for the yards' reach (D1163). Derived, never hashed.</summary>
+    private readonly List<Footprint> _standingShapes = new();
+
     /// <summary>A well's walkable ring, by map-order index (D1116) — kept with the occupancy index, never hashed.</summary>
     private bool[]? _plaza;
     private int _standingBuiltAt = -1;

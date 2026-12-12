@@ -71,10 +71,13 @@ snow lying longer up high, terraforming. Each would be its own call.
   |---|---|---|
   | flat | ×1.0 → 10 | — |
   | gentle | ×1.2 → 12 | `heights.gentle_cost_percent: 120` |
-  | steep | ×1.5 → 15 | `heights.steep_cost_percent: 150` |
+  | steep | ×2.5 → 25 | `heights.steep_cost_percent: 250` |
 
-- **Worn ground and a slope multiply**: a worn path (9) on steep ground costs 9 × 150 % = 13.5, rounded to
-  the nearest whole step (half up) = 14. A packed path on the flat is unchanged.
+  *(Steep read ×1.5 → 15, `150`, until D1166 — Joe's Willowdale note 11, *"raise steep from 150% to about 250%"*, so a route goes
+  round a hill unless the way round is long. Measured first over 40 seeds a setting and his Willowdale: §8.3.)*
+
+- **Worn ground and a slope multiply**: a worn path (9) on steep ground costs 9 × 250 % = 22.5, rounded to
+  the nearest whole step (half up) = 23 (14 at 150 %). A packed path on the flat is unchanged.
 - **A bridge's deck ignores the slope.** It is a level deck (D546), and the river's banks are the bowl's
   bottom anyway.
 - **Any slope, both ways (Joe's call 2).** The cost is the tile's, not the direction of the step, so the
@@ -247,6 +250,23 @@ years: flat 1,074 alive, *Rolling* 1,075, *Hilly* 1,070, one dead in each. Steep
 *Hilly* 30.6 %. The verdict of §8.1 stands — *Rolling* plays as the flat did, *Hilly* a little harder — and the slope's
 costs (×1.2, ×1.5) are unchanged. ⚠️ The harness's first run after the smoothing pinned `height_levels` at the old 16
 and measured flat valleys (hilly equal to flat to the digit, 0 % steep); it uses the data's 256 now.
+
+### 8.3 Steep at 250 % (D1166, Joe's Willowdale note 11) — `tools/harness/ZzSlopes.cs`
+
+His note: *"straight down a steep hill?"* At 150 % a route went over a hill whenever the way round was under 1.5× as long; he
+answered C1 B, *"raise steep from 150% to about 250%"*, measured over seeds first. One build, the key as the arm (150 | 250):
+
+| Arm | Routes changing way | Steep tiles crossed | Tiles walked | Walk ticks | The edge road (carter, bands) |
+|---|---|---|---|---|---|
+| Shipped hills, 40 seeds, 150 routes each + the edge, at the founding | 268 of 3,759 | 2,422 → 1,128 (1.3 % → 0.6 %) | +0.5 % | +0.8 % | 1,810 → 1,908 ticks (+5 %) |
+| Hilly (`hill_scale_percent` 200), the same | 1,022 of 3,759 | 25,716 → 18,215 (14.5 % → 10.0 %) | +2.5 % | +10.1 % | 1,955 → 2,364 ticks (+21 %) |
+| His Willowdale (a copy, Year 47), 139 routes from the founding | 7 of 139 | 89 → 62 | +0.3 % | +0.9 % | 45 → 48 ticks |
+
+**The fifty-year village** (unattended, `Established()`, 30 seeds): dead 1 of 30 at both; alive 132 | 130, peak 440 | 441, starved
+96 | 96, cold 2 | 2, walking share 27.3 % | 27.5 %. **His Willowdale ten more years:** alive 104 | 100, none starved or cold, walking
+51.4 % | 53.8 %. So: half the steep crossings go round on shipped hills, a hilly valley's walks are a tenth longer, and nothing a
+village lives by moves beyond a run's noise. His worn paths keep most of his own routes where they are (wear multiplies with the
+slope, and his village has walked them for 47 years).
 
 ## 9. Saved, hashed, drawn, told
 

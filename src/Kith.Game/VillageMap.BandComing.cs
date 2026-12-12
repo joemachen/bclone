@@ -52,6 +52,15 @@ public partial class VillageMap
     /// <summary>The band's figures, drawn this frame — none while no band is coming. The probe reads it.</summary>
     internal IReadOnlyList<Villager> BandFigures => _bandTiles.Count == 0 ? System.Array.Empty<Villager>() : _bandFigures;
 
+    /// <summary>
+    /// Where the band's leader is this frame, for the chip's camera (Joe's Willowdale note 6, D1165) — the camp's tile before a frame
+    /// has placed them; none with no band coming.
+    /// </summary>
+    internal Vector2? WhereTheBandIs(SimWorld world) =>
+        world.BandComing is not BandOnTheRoad band ? null
+        : _bandFigures.Count > 0 && _bandTiles.TryGetValue(_bandFigures[0].Id, out Vector2 at) ? at
+        : new Vector2(band.Camp.X + 0.5f, band.Camp.Y + 0.5f);
+
     /// <summary>Whether this id is one of the band's drawn figures this frame.</summary>
     private bool IsOfTheBand(int id) => _bandTiles.ContainsKey(id);
 

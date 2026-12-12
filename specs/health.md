@@ -324,6 +324,17 @@ herbalist does not change it (§6.7c). 0 tells every village with weak people, a
   (the forager's *wooded share*). A hut with no woods in its ring gathers nothing, and its card says so (call 7).
 - **Remedy** (`remedy`) — **2 herbs a remedy**, made at the hut on **W1's batch row** (the herbalist's row: herbs in, remedy out,
   no firing). **Both goods are kept at the hut**, never carried to a store.
+  - ⭐ **Herbs or a remedy on the ground go to the hut on the herbalist's own errand** (D1161, Joe's Willowdale note 12). No store
+    building takes either, so the tidy errand passes them by (`HasAShelf`) — Joe's ten, the founders' chest carried out of the
+    cart he emptied in Year 6 and set down at the warehouse that refused them, lay there forty years and filled his limit of 10
+    with nothing on the shelf. In their year, after herbs in hand and before a remedy is made: the nearest reachable heap of
+    herbs or remedies nobody is already fetching, the hut's shelf with room — *fetching herbs off the ground for the hut* — taken
+    up to what the shelf has room for, and carried home as gathered herbs are. A hut's, never an infirmary's.
+  - ⭐ **The bar counts them where they are kept** (D1161): a good no store building keeps reads the limit's own count — the
+    shelves, the ground, the hands (`HeldForTheBar`) — so the *more* list's remedy and the hut's *"has 10 stored"* are one number.
+    Every other good reads the stores, as before.
+  - ⏸️ **Not changed:** emptying the founders' cart still carries its remedies out with everything else, to a heap until a hut
+    stands; the chest's moment then counts the cart empty.
 - **The hut keeps up to 10 remedies and 20 herbs** (stock-limit rows the player may raise or lower, D62): the measured worst
   winter of a village under 50 is 7. So **autumn's shelf of remedies is the winter's answer**, the way the granary is — about
   five gathering trips and ten makings a year.

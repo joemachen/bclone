@@ -131,7 +131,29 @@ public partial class Main
                 faults.Add($"waiting at his stand the chip shows {_greetTheCarter.Visible}, \"{_greetTheCarter.Text}\"");
             }
 
+            // ⭐ D1165 (Joe's Willowdale note 6): the chip brings the camera to him — from a far corner, to where centring on him lands.
+            Vector2 cameraWas = _map.CentredOn;
+            Vector2 wantCamera = cameraWas;
+            if (_map.WhereTheCarterIs(world) is (Vector2 tobinAt, _))
+            {
+                _map.CentreOn(tobinAt);
+                wantCamera = _map.CentredOn;
+            }
+            else
+            {
+                faults.Add("waiting at his stand, the map has no place for him to bring the camera to");
+            }
+
+            _map.CentreOn(new Vector2(
+                wantCamera.X < world.Map.MinX + (world.Map.Width / 2f) ? world.Map.MinX + world.Map.Width : world.Map.MinX,
+                wantCamera.Y < world.Map.MinY + (world.Map.Height / 2f) ? world.Map.MinY + world.Map.Height : world.Map.MinY));
             _greetTheCarter.EmitSignal(BaseButton.SignalName.Pressed);
+            if (_map.CentredOn.DistanceTo(wantCamera) > 0.01f)
+            {
+                faults.Add($"the chip pressed, the camera is at {_map.CentredOn} (want on him, {wantCamera})");
+            }
+
+            _map.CentreOn(cameraWas);
             if (!visit.Greeted || _carterWindow is not { Panel.Visible: true } w)
             {
                 faults.Add($"the chip pressed: greeted {visit.Greeted}, his wares open {_carterWindow?.Panel.Visible}");

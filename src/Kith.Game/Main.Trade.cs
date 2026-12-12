@@ -116,8 +116,30 @@ public partial class Main
             faults.Add("the barn's card: " + barnFault);
         }
 
+        // ⛔ The barn's button on its own latch (D1160, Joe's Willowdale note 9): the carter's beasts unlock the barn with no hall, so a
+        // barn known and a post not must offer the barn and not the post — and the latch, refreshed, says what the sim says.
+        (bool hallWas, bool barnWas) = (_hallTradeKnown, _barnKnown);
+        (_hallTradeKnown, _barnKnown) = (false, true);
+        if (!EarnedYet(BuildingKind.Barn) || EarnedYet(BuildingKind.TradingPost))
+        {
+            faults.Add($"the barn known and the post not: barn offered {EarnedYet(BuildingKind.Barn)}, post {EarnedYet(BuildingKind.TradingPost)}");
+        }
+
+        (_hallTradeKnown, _barnKnown) = (true, false);
+        if (EarnedYet(BuildingKind.Barn) || !EarnedYet(BuildingKind.TradingPost))
+        {
+            faults.Add($"the post known and the barn not: barn offered {EarnedYet(BuildingKind.Barn)}, post {EarnedYet(BuildingKind.TradingPost)}");
+        }
+
+        (_hallTradeKnown, _barnKnown) = (hallWas, barnWas);
+        Refresh();
+        if (_barnKnown != _loop.World.IsUnlocked(BuildingKind.Barn))
+        {
+            faults.Add($"the barn's latch reads {_barnKnown} while the sim says {_loop.World.IsUnlocked(BuildingKind.Barn)}");
+        }
+
         return faults.Count == 0
-            ? $"[widths] herd: ✅ the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; nine on room for eight drawn eight, the cull's lamb in the barn; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
+            ? $"[widths] herd: ✅ the barn offered on its own unlock, apart from the post's; the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; nine on room for eight drawn eight, the cull's lamb in the barn; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
             : $"[widths] herd: ❌ {string.Join("; ", faults)}";
     }
 

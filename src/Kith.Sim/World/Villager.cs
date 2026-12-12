@@ -1157,6 +1157,7 @@ public sealed class Villager
             VillagerState.WalkingToTheHerbs => "walking out to gather herbs",
             VillagerState.GatheringHerbs => "gathering herbs",
             VillagerState.CarryingHerbs => "carrying herbs to the hut",
+            VillagerState.FetchingHerbsOffTheGround => "fetching herbs off the ground for the hut",
             VillagerState.FetchingARemedy => "fetching a remedy",
             VillagerState.WalkingToTheSick => "on the way to someone fevered",
             VillagerState.TendingTheSick => "tending the sick",

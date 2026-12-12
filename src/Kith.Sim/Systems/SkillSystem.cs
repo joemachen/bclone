@@ -417,6 +417,7 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.WalkingToTheHerbs => true,
         VillagerState.GatheringHerbs => true,
         VillagerState.CarryingHerbs => true,
+        VillagerState.FetchingHerbsOffTheGround => true,
         VillagerState.FetchingARemedy => true,
         VillagerState.WalkingToTheSick => true,
         VillagerState.TendingTheSick => true,

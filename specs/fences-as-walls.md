@@ -174,7 +174,7 @@ The fence is drawn (D386/D388). Two things follow from it becoming a wall:
 | ⛔ A house or a hut on the founding site, or beside what stands on it | The sweep's own seeds may sit in the pocket it would close. **Refused if it splits today's ground** and leaves something on the far side (D614, §3.3a). |
 | Two plots back to back | Two walls on one edge; the mask is per tile per side, so both are set and neither can be crossed. |
 | A plot whose lane is itself fenced by a neighbour | The refusal in §3.3 is what prevents it being built. ⚠️ **The measurement in §6 must count how often the site-chooser is refused for this reason** — a chooser that cannot place a house is a village that stops growing. |
-| A fence built round a standing building | Cannot happen: `FencedTilesFor` already clips what a building covers. |
+| A fence built round a standing building | Cannot happen: `FencedTilesFor` already clips what a building covers — every tile its drawn rectangle reaches into since D1163 (Joe's Willowdale note 3); until then only the tiles its centre covered, and a fence could run a third of a tile under an off-grid wall. |
 | A dead household | `ReleasePlot` drops the mask with the layer, in the same call. |
 | Demolition | The fence comes down with the house (D388), so the mask goes with the plot. |
 | A house handed on (D381) | The fence's edges move to the heir with the plot, so the heir's release takes them down (D404 — the branch left them with the dead family, standing for ever). |

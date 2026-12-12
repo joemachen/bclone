@@ -501,6 +501,12 @@ public enum VillagerState
 
     /// <summary>⭐ At the midsummer gathering — <c>midsummer_stay_ticks</c> round the fountain with the village, then home (§5.3).</summary>
     AtTheGathering,
+
+    /// <summary>
+    /// ⭐ A herbalist walking to herbs or remedies lying on the ground, to carry them to the hut (D1161, Joe's Willowdale note 12): no
+    /// store building takes either, so the tidy errand never will. Appended.
+    /// </summary>
+    FetchingHerbsOffTheGround,
 }
 
 /// <summary>

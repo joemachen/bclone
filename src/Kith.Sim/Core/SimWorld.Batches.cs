@@ -204,6 +204,15 @@ public sealed partial class SimWorld
             return $"{nothing} — the village needs its firewood for the winter.";
         }
 
+        // ⭐ NONE ANYWHERE IS NOT NONE IN REACH (D1164, Joe's Willowdale note 13: his bakery said *"no flour within reach"* the winter
+        // before the village's first mill stood, and sent him looking at distances). With none of the input in the stores, on the
+        // ground, in a buffer or in hand, the sentence says so, and where it comes from.
+        if (StoreForTheBatch(at.Tile, batch) is null && HeldAgainstItsLimit(batch.Input) == 0)
+        {
+            return $"{nothing} — {NoneOfItYet(batch.Input)} {char.ToUpperInvariant(batch.OneOf[0])}{batch.OneOf[1..]} takes "
+                + $"{batch.InputPerBatch} {GoodsCatalog.NameOf(batch.Input)}.";
+        }
+
         if (StoreForTheBatch(at.Tile, batch) is null)
         {
             string firing = batch.Firing > 0
@@ -214,6 +223,42 @@ public sealed partial class SimWorld
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The second half of <see cref="WhyTheBatchWaits"/>'s sentence when the village holds none of a good at all (D1164): made by a
+    /// batch trade, whether its building stands — <i>"the village holds no flour anywhere, and no mill stands to make any."</i>, or
+    /// <i>"… anywhere just now: the mill has none ready."</i> (D1167: <i>"… yet: the mill has made none"</i> until his Year-47 mill, 1,080
+    /// ground in its life, said so); otherwise the ground it comes from, the good's own words. "Holds no" for every good: <i>"there is
+    /// no logs"</i> read wrong (D1167).
+    /// </summary>
+    private string NoneOfItYet(Goods goods)
+    {
+        string name = GoodsCatalog.NameOf(goods);
+        for (int i = 0; i < Batches.Rows.Count; i++)
+        {
+            BatchRow row = Batches.Rows[i];
+            if (row.Output != goods || JobsCatalog.WorksAt(row.Trade) is not BuildingKind maker)
+            {
+                continue;
+            }
+
+            string where = BuildingsCatalog.NameOf(maker);
+            bool stands = false;
+            for (int w = 0; w < Workplaces.Count && !stands; w++)
+            {
+                stands = Workplaces[w].Kind == row.Trade && !Workplaces[w].IsSite;
+            }
+
+            return stands
+                ? $"the village holds no {name} anywhere just now: the {where} has none ready."
+                : $"the village holds no {name} anywhere, and no {where} stands to make any.";
+        }
+
+        string source = GoodsCatalog[goods].SourceName;
+        return source.Length == 0
+            ? $"the village holds no {name} anywhere."
+            : $"the village holds no {name} anywhere, until somebody brings some in from {source}.";
     }
 
     /// <summary>

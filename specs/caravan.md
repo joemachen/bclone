@@ -187,7 +187,8 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   (*"exotic beasts and seeds"* — `phase7-content.md` 7C–7F hang their first seed and beast on him).
 - **What W11 ships — each from a system already built:**
   1. **A pair of cattle** or **a pair of sheep**, with **the know-how to keep them**: the barn learned before the town hall, and the
-     pair given to the first barn with room. Not offered once the village keeps that kind.
+     pair given to the first barn with room. ⛔ The build bar offers the barn on the sim's `IsUnlocked(Barn)` itself since D1160 — it read
+     the trading post's latch until then, so the barn the carter taught was never on the bar (Joe's Willowdale, note 9). Not offered once the village keeps that kind.
   2. **Barley seed**: barley learned at once (`BarleyLearned`'s latch). Not offered once known.
   3. **A technique** the village does not know — or has lost — **taught to the most skilled living worker of its trade**, who then
      knows it as a master who worked it out would (`KnowledgeState.Known`: lost again when the last knower dies). Not offered for a
@@ -203,6 +204,8 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   the north road"*, or *"Old Tobin's cart …"* — and the cause: *"Word of the tavern at Ashbourne has reached the roads."*
 - **He drives in**, cutting his track, and **stands at the post** (§5.3), the oxen out of the pole, **waiting to be greeted** — a
   click on him or a chip, the band's way (D1101) — **however long**. Nothing else stops; no other visit comes while he waits.
+  ⭐ The chip brings the camera to him first (D1165, Joe's Willowdale note 6, *"hard to see"*) — `WhereTheCarterIs`; a click on him
+  leaves the camera be. The probe's `carter:` asks it from the far corner.
 - **Greeted, he lays out his wares** (a window: the three, what each does, its price, what the stores hold). The village takes one
   or none. **He stays 5 days, then leaves** by his road out, and the log keeps the visit (*"Old Tobin left by the west road. He sold
   Mabel Hale the secret of good hay."*).

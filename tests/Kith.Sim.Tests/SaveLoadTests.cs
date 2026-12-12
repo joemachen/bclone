@@ -377,6 +377,8 @@ public sealed class SaveLoadTests : IDisposable
             "_longestStride",
             "_terrainGeneration", "BuildingGeneration", "StandingGeneration", "_standing", "_standingOwner",
             "_standingFootprints", "_standingBuiltAt", "_freeGroundToday", "_freeGroundTodayGeneration",
+            // Each standing owner's shape (D1163): rebuilt with the occupancy index, for the yards' reach.
+            "_standingShapes",
             // A well's walkable ring (D1116): kept with the occupancy index, rebuilt from the wells on the next ask.
             "_plaza",
             "_freeGroundTodayWalls", "_freeGroundTodayPieces",

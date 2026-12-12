@@ -462,11 +462,14 @@
   "slope_gentle_at": 4,
   "slope_steep_at": 8,
   // What a slope costs to cross, against the same tile on the flat: gentle
-  // 120 %, steep 150 % ("not 100% slower"). Worn paths multiply with it; a
-  // bridge deck ignores it. Through the one cost field, so the walk itself
-  // is slower, not only the route.
+  // 120 %, steep 250 % (D1166, Joe's Willowdale note 11: "raise steep from
+  // 150% to about 250%", so a route goes round a hill unless the way round is
+  // long; 150 until then, his "not 100% slower"). 250 is the ceiling the
+  // config checks. Worn paths multiply with it; a bridge deck ignores it.
+  // Through the one cost field, so the walk itself is slower, not only the
+  // route.
   "slope_gentle_cost_percent": 120,
-  "slope_steep_cost_percent": 150,
+  "slope_steep_cost_percent": 250,
   // Nothing is built on steep ground (Joe, 2026-11-21: "Yes, as proposed"):
   // a building, a house, a field or a pasture refuses a steep tile; gentle
   // ground takes them. Quarries, mines and woods are still worked on any

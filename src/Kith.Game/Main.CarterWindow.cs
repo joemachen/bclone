@@ -39,8 +39,22 @@ public partial class Main
     {
         _greetTheCarter = new Button { Visible = false, FocusMode = Control.FocusModeEnum.None };
         _greetTheCarter.AddThemeFontSizeOverride("font_size", 12);
-        _greetTheCarter.Pressed += GreetTheCarter;
+        _greetTheCarter.Pressed += GreetTheCarterFromTheChip;
         return _greetTheCarter;
+    }
+
+    /// <summary>
+    /// The chip pressed: the camera goes to him, then he is greeted (Joe's Willowdale note 6, D1165). A click on him on the map is
+    /// already where he is, and leaves the camera be.
+    /// </summary>
+    private void GreetTheCarterFromTheChip()
+    {
+        if (_map.WhereTheCarterIs(_loop.World) is (Vector2 at, _))
+        {
+            _map.CentreOn(at);
+        }
+
+        GreetTheCarter();
     }
 
     /// <summary>A click on him or the chip: greet him if he waits, and open his wares.</summary>
