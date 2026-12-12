@@ -100,6 +100,13 @@ public partial class Main
             // ⭐ A452 (Joe's notes 4 and C2): his feet step as the wagon rolls, and a change of side is a short turn, not a flip.
             faults.AddRange(_map.TobinsStrideAndTurnFaults());
 
+            // ⭐ A457 (Joe's pick, the oxen jumping from grazing to yoked): the hitch a day's walk either side of his stand.
+            faults.AddRange(VillageMap.TobinsHitchFaults());
+
+            // Drawn up long enough ago that the team is out of the pole (A457: the unhitch takes the day after he draws up) — the
+            // probe's world is at its first ticks, so the hitch is posed at a later one.
+            const double later = 1000.0;
+            visit.ReachedAt = route.Select(_ => 0UL).ToList();
             visit.Reached = route.Count;
             visit.Arrived = true;
             Refresh();
@@ -109,11 +116,11 @@ public partial class Main
             }
 
             // K2 at his stand: the oxen out of the pole and grazing ahead of the wagon, Tobin at its tail.
-            if (_map.PoseTobin(world) is not VillageMap.TobinsPose standing || !standing.Unhitched
+            if (_map.PoseTobin(world, later) is not VillageMap.TobinsPose standing || !standing.Unhitched
                 || (standing.NearOx.X - standing.Wagon.X) * standing.Facing <= 0f || (standing.FarOx.X - standing.Wagon.X) * standing.Facing <= 0f
                 || (standing.Tobin.X - standing.Wagon.X) * standing.Facing >= 0f)
             {
-                faults.Add($"at his stand his turnout is posed {_map.PoseTobin(world)} (want unhitched, the oxen ahead, Tobin at the tail)");
+                faults.Add($"at his stand his turnout is posed {_map.PoseTobin(world, later)} (want unhitched, the oxen ahead, Tobin at the tail)");
             }
 
             // ⭐ A453 (Joe's note 6): waiting, the greeting bubble over his head, a fixed size, and a click on its top greets him.
@@ -177,6 +184,15 @@ public partial class Main
                 }
             }
 
+            // ⭐ A457: half a day before he sets off the hitch is under way — out of the pole still, Tobin between the tail and their heads.
+            visit.Greeted = true;
+            visit.GreetedAt = (ulong)later + 2UL - (ulong)(world.Config.CarterStaysDays * world.Config.TicksPerDay);
+            if (_map.PoseTobin(world, later) is not VillageMap.TobinsPose hitching || !hitching.Unhitched || hitching.Hitch is null
+                || (hitching.Tobin.X - hitching.Wagon.X) * hitching.Facing <= 0f)
+            {
+                faults.Add($"half a day before he sets off his turnout is posed {_map.PoseTobin(world, later)} (want the hitch under way, Tobin past the wagon's middle)");
+            }
+
             // Leaving: yoked again.
             visit.Leaving = true;
             Refresh();
@@ -197,7 +213,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; the oxen put to the pole over the day before he sets off and out of it over the day after he draws up, a walk and a turn, never a jump; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives and keeping his side up or down the map; stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
     }
 

@@ -1,6 +1,8 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Now (A456, 2026-12-12): THE TURN LOOKS RIGHT TO JOE AND IT IS MERGED INTO `main` AT HIS WORD (*"b1, turn looks right, merge art"*).** *(Read "BUILT on `art`" until A456.)*
+> **Now (A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
+> out of it over the first day after he draws up, instead of jumping; ⏸️ his look at the GIFs and the merge at his word.**
+> **(A456, 2026-12-12): THE TURN LOOKS RIGHT TO JOE AND IT IS MERGED INTO `main` AT HIS WORD (*"b1, turn looks right, merge art"*).** *(Read "BUILT on `art`" until A456.)*
 > **(A452, 2026-12-12): TOBIN'S FEET AND HIS TURN BUILT on `art` (§7) — his feet and the oxen's step as the wagon rolls, and a
 > change of side a short turn of about half a second instead of the instant flip; ⏸️ his look at the GIFs and the merge at his word.**
 > *(The status below is A433's.)*
@@ -186,7 +188,7 @@ need to see a gif of it in action please."* And note 4: Tobin's feet did not mov
   front or back pose half-way round, his side pose otherwise. The pole is drawn from the wagon to the near ox's yoke wherever the
   team is.
 - **What waits on Joe's eye:** the 0.55 s and the 0.3; the swing's depth (0.45 of a unit); the hitch at the stand still pops from
-  grazing to yoked (pre-existing, unchanged — a follow-up if he wants it eased).
+  grazing to yoked (pre-existing, unchanged — a follow-up if he wants it eased). *(Eased at his pick: §8, A457.)*
 
 ### 7.2 The probe (`carter:`, `Main.CarterProbe.cs` → `TobinsStrideAndTurnFaults`)
 
@@ -200,3 +202,44 @@ Red-checked 3 of 3 (A452).
 Windowed, `--fixed-fps 30`, on a copy of Joe's `w11-tobin-coming` save (Willowdale had no carter by Year 50: his blue moon falls 48–58),
 a temporary uncommitted hook (never in a commit): `D:\Projects\brushes\willowdale-notes\tobin_turn_close.gif` (the turn up close, zoom
 48), `tobin_stride_close.gif` (his feet driving), `tobin_turn_play.gif` (the turn at play distance, zoom 20).
+
+## 8. ✅ The hitch — BUILT ON `art` (A457, 2026-12-12, Joe's pick: *"building history and tobin's oxen"*)
+
+A452's film showed it and its §7.1 left it for him: at his stand the team popped from grazing to yoked in one frame when he set
+off (and from yoked to grazing when he drew up). Joe picked it from the art lane's three follow-ups on 2026-12-12; the wagon under
+bush crowns and the two gravel tiles drawn as grass stay on the list.
+
+### 8.1 Where the jump was
+
+In the view, not the sim. `PoseTobin` chose its picture from the sim's two flags — `Arrived && !Leaving` drew K2, anything else C1 —
+so the frame `Leaving` flipped, every piece moved at once: Tobin from the tail to the team's heads (2.2 tiles), the near ox turned
+round and 0.6 tile back under the yoke, the pole up, the tilt over. The sim needs no in-between state: it already keeps the two
+ticks the hitch hangs on — the last tile's tick of his road in (`ReachedAt`), and the tick he sets off (`GreetedAt` +
+`carter_stays_days` × `ticks_per_day`, the same sum `SimWorld.Carter` checks). Nothing in `Kith.Sim` changes.
+
+### 8.2 What is built (`VillageMap.Wagon.cs`, view-only, nothing kept, nothing hashed)
+
+- **`HitchAt`** (pure): how far the team is hitched at the frame's sim time — 1 while he drives; at his stand 0, but falling from 1
+  over the first `TobinHitchDays` (1 day: four ticks, about five seconds at 1×) after the first tick the view sees him drawn up,
+  and rising to 1 over the last day before the tick he sets off. A function of the visit's own kept ticks, so a load mid-hitch draws
+  it where it was, a pause holds it, and the log's *"has hitched his oxen and set off"* lands on a team already at the pole.
+- **`HitchPose`** (pure): the hitch as Tobin does it, every move eased in and out — he draws the tilt down over the load from its
+  roll at the front (0–0.22); walks along the near side of the wagon to the near ox's head (0.22–0.45); the oxen lift their heads,
+  the near one walks back toward the pole (0.48–0.70) and turns round into it on the squeeze Tobin's own turn uses (0.70–0.82,
+  never under 0.3 wide, A452), while the far one steps up beside it (0.55–0.75), taking the yoked team's shade; the yoke goes on
+  (0.83) and the pole comes up off the ground to it (0.84–0.95); Tobin walks forward to their heads (0.86–1). Its ends are exactly
+  K2 and C1 square on. The unhitch is the same, backwards.
+- Tobin steps while he walks, through the people's `MotionOf` on the distance walked, and stands otherwise; the oxen's legs are paid
+  by the distance each walks, as on the road.
+- **Left alone:** the oxen's heads go up and down in one frame, as every grazing beast on the map does (`Grazes`); at speed the hitch
+  is quicker, as every walk on the map is (10×: about half a second).
+
+### 8.3 The probe (`carter:`, `Main.CarterProbe.cs` → `TobinsHitchFaults`)
+
+`HitchAt` on a posed visit: 1 driving in; drawn up, 1 the first tick seen, ½ half a day on, 0 a day on and still 0 waiting long
+ungreeted; greeted, 0 days before and a day before he goes, ½ half a day before, 1 the tick he goes; 1 leaving; never moving more than
+a day's walk allows in a twentieth of a tick. `HitchPose` over 400 steps: no piece moving more than a twentieth of a tile a step, the
+near ox's drawn width never stepping more than 0.65 (a flip is 2), the tilt down before Tobin walks, the near ox round and at the pole
+before the yoke goes on, the pole lifting only once it is; its ends K2 and C1. Posed in the game: at his stand a day after drawing up,
+K2 (the probe's world is at its first ticks, so the hitch is posed at tick 1000 through `PoseTobin`'s `now`); half a day before he
+sets off, the hitch under way with Tobin past the wagon's middle; leaving, yoked.

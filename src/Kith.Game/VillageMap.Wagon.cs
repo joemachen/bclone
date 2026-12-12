@@ -67,15 +67,19 @@ public partial class VillageMap
     /// right, −1 left, and between the two mid-turn: the cosine of the turn), whether the oxen are out of the pole (at his stand),
     /// Tobin's feet, the near and far ox's feet, and how far the team has swung toward us (+) or away (−) mid-turn.
     /// </summary>
-    internal readonly record struct TobinsPose(Vector2 Wagon, float Facing, bool Unhitched, Vector2 Tobin, Vector2 NearOx, Vector2 FarOx, float Swing = 0f);
+    /// <para>
+    /// Mid-hitch (A457) <paramref name="Hitch"/> says how far the team is put to the pole and where each piece of that stands;
+    /// null square on, grazing or yoked.
+    /// </para>
+    internal readonly record struct TobinsPose(Vector2 Wagon, float Facing, bool Unhitched, Vector2 Tobin, Vector2 NearOx, Vector2 FarOx, float Swing = 0f, Hitching? Hitch = null);
 
     /// <summary>
     /// Tobin's turnout posed where <see cref="WhereTheCarterIs"/> has him: hitched while he drives (setting out, coming in, leaving),
     /// unhitched while he stands. The one place the drawing, a click and the probe read it from. Null while he is off the map.
     /// Mid-turn the team swings round the wagon on a flattened circle, ahead of it on either side and in front of it (or behind)
-    /// half-way.
+    /// half-way. <paramref name="now"/> is the probe's: the sim's tick to pose the hitch at, else this frame's.
     /// </summary>
-    internal TobinsPose? PoseTobin(SimWorld world)
+    internal TobinsPose? PoseTobin(SimWorld world, double? now = null)
     {
         if (world.Carter is not CarterVisit visit || WhereTheCarterIs(world) is not (Vector2 at, Vector2 h))
         {
@@ -85,13 +89,105 @@ public partial class VillageMap
         KeepTobinsVisit(visit, at, h);
         float f = FacingAt(_tobinTurn), s = SwingAt(_tobinTurn, _tobinSwingsBy), u = _pixelsPerTile;
         Vector2 feet = ToScreen(at);
-        if (visit is { Arrived: true, Leaving: false })
+        float hitched = HitchAt(visit, now ?? (world.Tick + _alpha), world.Config.TicksPerDay, (ulong)(world.Config.CarterStaysDays * world.Config.TicksPerDay));
+        if (hitched < 1f)
         {
-            return new TobinsPose(feet, f, true, feet + new Vector2(-0.62f * u * f, 0.14f * u), feet + new Vector2(1.55f * u * f, 0.12f * u), feet + new Vector2(1.15f * u * f, -0.20f * u), s);
+            // At his stand (K2), and the hitch either side of it (A457): every piece where HitchPose has it, nought grazing.
+            (Vector2 tobin, Vector2 near, Vector2 far, Hitching stage) = HitchPose(hitched);
+            Vector2 On(Vector2 tile) => feet + new Vector2(tile.X * u * f, tile.Y * u);
+            return new TobinsPose(feet, f, true, On(tobin), On(near), On(far), s, hitched > 0f ? stage : null);
         }
 
-        Vector2 team = feet + new Vector2(0.95f * u * f, 0.45f * u * s);
-        return new TobinsPose(feet, f, false, team + new Vector2(0.62f * u * f, (0.18f + (0.30f * s)) * u), team, team + new Vector2(0.12f * u * f, -0.14f * u), s);
+        Vector2 team = feet + new Vector2(NearOxYoked.X * u * f, (NearOxYoked.Y * u) + (0.45f * u * s));
+        return new TobinsPose(feet, f, false, team + new Vector2((TobinLeading.X - NearOxYoked.X) * u * f, (TobinLeading.Y - NearOxYoked.Y + (0.30f * s)) * u),
+            team, team + new Vector2((FarOxYoked.X - NearOxYoked.X) * u * f, (FarOxYoked.Y - NearOxYoked.Y) * u), s);
+    }
+
+    /// <summary>
+    /// ⭐ THE HITCH (A457; Joe's pick of 2026-12-12, <i>"building history and tobin's oxen"</i>, of A452's film: the oxen jumping
+    /// straight from grazing to yoked). How long putting the team to the pole takes, in days of the sim's own clock — over the last
+    /// day before he sets off, and the same taking them out of it over the first day after he draws up. At 1× a day is about five
+    /// seconds; faster it is quicker, as every walk on the map is.
+    /// </summary>
+    internal const double TobinHitchDays = 1.0;
+
+    /// <summary>Where each piece stands at his stand, grazing (K2): tiles from the wagon's middle, facing right (× the side he faces).</summary>
+    internal static readonly Vector2 TobinAtTheTail = new(-0.62f, 0.14f), NearOxGrazing = new(1.55f, 0.12f), FarOxGrazing = new(1.15f, -0.20f);
+
+    /// <summary>And yoked, square on (C1): the near ox under the yoke, the far one beside it, Tobin at their heads.</summary>
+    internal static readonly Vector2 NearOxYoked = new(0.95f, 0f), FarOxYoked = new(1.07f, -0.14f), TobinLeading = new(1.57f, 0.18f);
+
+    /// <summary>Where Tobin stands mid-hitch: at the near ox's head, the side nearer us.</summary>
+    internal static readonly Vector2 TobinAtTheOx = new(1.22f, 0.32f);
+
+    /// <summary>
+    /// What the hitch has got to (A457): the tilt drawn over the load (0 rolled up, 1 covered), the pole lifted from the ground to
+    /// the yoke, whether the yoke is on, which way the near ox faces (−1 back toward the wagon, as it grazes; +1 the road's way; the
+    /// cosine of its turn between), whether each ox has its head down, how far each has stepped, whether Tobin walks and how far,
+    /// and how far the far ox has taken the yoked team's shade.
+    /// </summary>
+    internal readonly record struct Hitching(float Cover, float PoleLift, bool Yoked, float NearFaces, bool NearGrazes, bool FarGrazes, float NearStep, float FarStep, bool TobinWalks, float TobinWalked, float FarShade);
+
+    /// <summary>
+    /// Pure (A457): how far the team is hitched at <paramref name="now"/> (the sim's tick, the frame's share of the next included) —
+    /// 1 yoked while he drives; at his stand nought, grazing, but falling from 1 over the first <see cref="TobinHitchDays"/> after he
+    /// draws up and rising to 1 over the last before the tick he sets off (<paramref name="staysTicks"/> after he is greeted, the
+    /// sim's own sum). Read only from what the visit keeps, so a load mid-hitch draws it where it was, and the log's <i>"has
+    /// hitched his oxen and set off"</i> lands on a team already at the pole. The first tick the view sees him arrived is the one
+    /// after the last tile's (the sim counts the tick after its systems run), so the unhitch starts from there and never jumps.
+    /// </summary>
+    internal static float HitchAt(CarterVisit visit, double now, int ticksPerDay, ulong staysTicks)
+    {
+        if (!visit.Arrived || visit.Leaving)
+        {
+            return 1f;
+        }
+
+        double span = TobinHitchDays * ticksPerDay;
+        double hitched = visit.ReachedAt.Count > 0 ? 1.0 - ((now - (visit.ReachedAt[^1] + 1.0)) / span) : 0.0;
+        if (visit.Greeted)
+        {
+            hitched = Math.Max(hitched, 1.0 - ((visit.GreetedAt + staysTicks - now) / span));
+        }
+
+        return (float)Math.Clamp(hitched, 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// Pure (A457): the hitch <paramref name="hitched"/> of the way through, as Tobin does it — he draws the tilt down over the load
+    /// (to 0.22), walks along the wagon to the near ox's head (to 0.45); the oxen lift their heads, the near one walks back to the
+    /// pole (0.48–0.70) and turns round into it (to 0.82) while the far one steps up beside it (0.55–0.75); the yoke goes on and the
+    /// pole comes up off the ground to it (0.84–0.95); Tobin walks forward to their heads (0.86–1). Each piece eased in and out of
+    /// its move, so nothing starts or stops with a jolt. Tiles from the wagon's middle, facing right.
+    /// </summary>
+    internal static (Vector2 Tobin, Vector2 NearOx, Vector2 FarOx, Hitching Stage) HitchPose(float hitched)
+    {
+        float h = Mathf.Clamp(hitched, 0f, 1f);
+        float cover = Eased(Phase(h, 0f, 0.22f));
+        float along = Eased(Phase(h, 0.22f, 0.45f)), forward = Eased(Phase(h, 0.86f, 1f));
+        Vector2 tobin = forward > 0f ? TobinAtTheOx.Lerp(TobinLeading, forward) : TobinAtTheTail.Lerp(TobinAtTheOx, along);
+        float walked = (TobinAtTheTail.DistanceTo(TobinAtTheOx) * along) + (TobinAtTheOx.DistanceTo(TobinLeading) * forward);
+        bool walks = (h > 0.22f && h < 0.45f) || (h > 0.86f && h < 1f);
+
+        float back = Eased(Phase(h, 0.48f, 0.70f)), round = Eased(Phase(h, 0.70f, 0.82f)), up = Eased(Phase(h, 0.55f, 0.75f));
+        Vector2 near = NearOxGrazing.Lerp(NearOxYoked, back), far = FarOxGrazing.Lerp(FarOxYoked, up);
+        var stage = new Hitching(
+            cover,
+            Eased(Phase(h, 0.84f, 0.95f)),
+            h >= 0.83f,
+            -Mathf.Cos(Mathf.Pi * round),
+            h < 0.45f,
+            h < 0.50f,
+            3f * NearOxGrazing.DistanceTo(NearOxYoked) * back,
+            0.5f + (3f * FarOxGrazing.DistanceTo(FarOxYoked) * up),
+            walks,
+            walked,
+            h);
+        return (tobin, near, far, stage);
+
+        static float Phase(float x, float from, float to) => Mathf.Clamp((x - from) / (to - from), 0f, 1f);
+
+        static float Eased(float t) => t * t * (3f - (2f * t));
     }
 
     /// <summary>
@@ -175,9 +271,9 @@ public partial class VillageMap
     internal (FigureKey Key, PersonMotion Motion) TobinsFigureNow(TobinsPose pose, bool poses)
     {
         FigurePose facing = Mathf.Abs(pose.Facing) < 0.55f ? (pose.Swing >= 0f ? FigurePose.Front : FigurePose.Back) : FigurePose.Side;
-        bool walking = !pose.Unhitched && _tobinWalk.Heading != Vector2.Zero;
+        bool walking = pose.Hitch is Hitching hitch ? hitch.TobinWalks : !pose.Unhitched && _tobinWalk.Heading != Vector2.Zero;
         var still = new FigureKey(TobinsFigure, LifeStage.Adult, JobKind.Merchant, facing, pose.Facing < 0f, FigureHold.None, walking, false, null, false, false, false);
-        PersonMotion motion = MotionOf(still, false, _tobinWalk.Walked, _peopleClock, poses);
+        PersonMotion motion = MotionOf(still, false, pose.Hitch is Hitching mid ? mid.TobinWalked : _tobinWalk.Walked, _peopleClock, poses);
         return (still with { Beat = motion.Beat }, motion);
     }
 
@@ -256,6 +352,109 @@ public partial class VillageMap
         return faults;
     }
 
+    /// <summary>
+    /// The probe's door (A457): the hitch is a walk, not a jump. Drawn up, the team stays yoked a tick and is out of the pole a day
+    /// later; greeted, it is grazing until a day before he sets off and at the pole the tick he does; driving, yoked. Over the hitch
+    /// no piece moves more than a twentieth of a tile in a four-hundredth of it, the near ox changes side narrow (its drawn width
+    /// never stepping more than Tobin's turn allows), the tilt is down before Tobin walks, the near ox is round before the yoke goes
+    /// on, and the pole lifts only once it is.
+    /// </summary>
+    internal static List<string> TobinsHitchFaults()
+    {
+        var faults = new List<string>();
+        const int day = 4;
+        const ulong stays = 5 * day;
+        var visit = new CarterVisit { Call = CarterCall.BlueMoon, CalledFor = -1, InSide = 0, Stand = new GridPos(0, 0), OnAt = 90, Route = new List<GridPos> { new(1, 0), new(0, 0) }, ReachedAt = new List<ulong> { 90, 100 }, Reached = 2 };
+        float At(double now) => HitchAt(visit, now, day, stays);
+        if (At(100.5) != 1f)
+        {
+            faults.Add($"driving in, {At(100.5):F2} hitched (want 1)");
+        }
+
+        visit.Arrived = true;
+        (double now, float want, string when)[] arrived = { (101, 1f, "the tick he is seen drawn up"), (103, 0.5f, "half a day on"), (105, 0f, "a day on"), (400, 0f, "waiting long, ungreeted") };
+        visit.Greeted = true;
+        visit.GreetedAt = 110;
+        (double now, float want, string when)[] greeted = { (120, 0f, "greeted, days before he goes"), (126, 0f, "a day before he goes"), (128, 0.5f, "half a day before"), (130, 1f, "the tick he goes") };
+        visit.Greeted = false;
+        foreach ((double now, float want, string when) in arrived)
+        {
+            if (Mathf.Abs(At(now) - want) > 0.01f)
+            {
+                faults.Add($"{when}, {At(now):F2} hitched (want {want})");
+            }
+        }
+
+        visit.Greeted = true;
+        foreach ((double now, float want, string when) in greeted)
+        {
+            if (Mathf.Abs(At(now) - want) > 0.01f)
+            {
+                faults.Add($"{when}, {At(now):F2} hitched (want {want})");
+            }
+        }
+
+        float steepest = 0f;
+        for (double now = 100; now < 132; now += 0.05)
+        {
+            steepest = Mathf.Max(steepest, Mathf.Abs(At(now + 0.05) - At(now)));
+        }
+
+        if (steepest > 0.05f / day * 1.01f)
+        {
+            faults.Add($"the hitch moves {steepest:F2} in a twentieth of a tick (want {0.05f / day:F4} at most — a day's walk, not a jump)");
+        }
+
+        visit.Leaving = true;
+        if (At(131) != 1f)
+        {
+            faults.Add($"leaving, {At(131):F2} hitched (want 1)");
+        }
+
+        (Vector2 tobin, Vector2 near, Vector2 far, Hitching stage) was = HitchPose(0f);
+        float moved = 0f, widthStep = 0f, widthWas = DrawnWidth(was.stage.NearFaces);
+        string? order = null;
+        for (int i = 1; i <= 400; i++)
+        {
+            var now = HitchPose(i / 400f);
+            moved = Mathf.Max(moved, Mathf.Max(now.Tobin.DistanceTo(was.tobin), Mathf.Max(now.NearOx.DistanceTo(was.near), now.FarOx.DistanceTo(was.far))));
+            float width = DrawnWidth(now.Stage.NearFaces);
+            widthStep = Mathf.Max(widthStep, Mathf.Abs(width - widthWas));
+            widthWas = width;
+            Hitching s = now.Stage;
+            order ??= s.TobinWalks && s.Cover < 1f ? "Tobin walks before the tilt is down"
+                : s.Yoked && (s.NearFaces < 0.99f || now.NearOx.DistanceTo(NearOxYoked) > 0.01f) ? "the yoke is on before the near ox is round at the pole"
+                : s.PoleLift > 0f && !s.Yoked ? "the pole lifts before the yoke is on"
+                : null;
+            was = now;
+        }
+
+        if (moved > 0.05f)
+        {
+            faults.Add($"over the hitch a piece moves {moved:F2} tiles in a four-hundredth of it (want 0.05 at most)");
+        }
+
+        if (widthStep > (2f * TobinNarrowest) + 0.05f)
+        {
+            faults.Add($"the near ox's drawn width steps {widthStep:F2} between frames (want {2f * TobinNarrowest:F2} at most: a turn, not a flip)");
+        }
+
+        if (order is not null)
+        {
+            faults.Add($"out of order: {order}");
+        }
+
+        (Vector2 t0, Vector2 n0, Vector2 f0, Hitching s0) = HitchPose(0f);
+        (Vector2 t1, Vector2 n1, Vector2 f1, Hitching s1) = HitchPose(1f);
+        if (t0 != TobinAtTheTail || n0 != NearOxGrazing || f0 != FarOxGrazing || s0.NearFaces > -0.99f || !s0.NearGrazes || s0.Cover != 0f
+            || t1 != TobinLeading || n1 != NearOxYoked || f1 != FarOxYoked || s1.NearFaces < 0.99f || s1.NearGrazes || s1.Cover != 1f || s1.PoleLift != 1f)
+        {
+            faults.Add($"the hitch's ends are not his stand and the yoke: {HitchPose(0f)} … {HitchPose(1f)}");
+        }
+
+        return faults;
+    }
+
     /// <summary>Tobin's turnout, C1 on the road and K2 at his stand (the bubble over him while he waits: <see cref="DrawTheGreetingBubbles"/>).</summary>
     private void DrawTheCarter()
     {
@@ -270,7 +469,7 @@ public partial class VillageMap
         {
             // ⭐ Paid for by the road rolled (A452), as Tobin's stride is: the oxen step and the wheels turn while the wagon moves.
             float step = 3f * _tobinWalk.Walked;
-            void Wagon() => Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, covered: true, resting: false, step));
+            void Wagon() => Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, cover: 1f, resting: false, step));
             void Pole() => DrawLine(pose.Wagon + new Vector2(0.44f * u * wide, -0.27f * u), pose.NearOx + new Vector2(0f, -0.40f * u), AtNight(WagonDark), Mathf.Max(1f, u * 0.025f) * 1.6f, true);
             void FarOx() => Squeezed(pose.FarOx, wide, () => DrawTheOx(Vector2.Zero, f, step + 0.5f, far: true));
             void NearOx() => Squeezed(pose.NearOx, wide, () =>
@@ -305,9 +504,13 @@ public partial class VillageMap
                 DrawTobin(pose);
             }
         }
+        else if (pose.Hitch is Hitching hitch)
+        {
+            DrawTheHitch(pose, hitch, f, wide);
+        }
         else
         {
-            Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, covered: false, resting: true, 0f));
+            Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, cover: 0f, resting: true, 0f));
             Squeezed(pose.FarOx, wide, () =>
             {
                 DrawTheLook(Vector2.Zero, DraughtOx, f, true, 0f, 77u);
@@ -322,6 +525,38 @@ public partial class VillageMap
         }
 
         // While he waits to be greeted, the greeting bubble over his head (A453) — drawn over the people, with the band's.
+    }
+
+    /// <summary>
+    /// The hitch under way (A457), as <see cref="HitchPose"/> has it: the wagon with its tilt part drawn, the far ox, the pole on its
+    /// way up, the near ox — turning on the squeeze Tobin's own turn uses (A452), so it changes side narrow — and Tobin.
+    /// </summary>
+    private void DrawTheHitch(TobinsPose pose, Hitching hitch, float f, float wide)
+    {
+        float u = _pixelsPerTile;
+        Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, hitch.Cover, resting: false, 0f));
+        Squeezed(pose.FarOx, wide, () =>
+        {
+            BeastLook look = DraughtOx with { Hide = OxHide.Darkened(0.12f * hitch.FarShade), Face = OxFace.Darkened(0.12f * hitch.FarShade) };
+            DrawTheLook(Vector2.Zero, look, f, hitch.FarGrazes, hitch.FarStep, 77u);
+            DrawTheOxHorns(Vector2.Zero, f, hitch.FarGrazes);
+        });
+
+        Vector2 grounded = pose.Wagon + new Vector2(0.80f * u * wide, -0.02f * u), yoke = pose.NearOx + new Vector2(0f, -0.40f * u);
+        Vector2 from = pose.Wagon + new Vector2(Mathf.Lerp(0.48f, 0.44f, hitch.PoleLift) * u * wide, -0.27f * u);
+        DrawLine(from, grounded.Lerp(yoke, hitch.PoleLift), AtNight(WagonDark), Mathf.Max(1f, u * 0.025f) * 1.6f, true);
+
+        float faces = f * Mathf.Sign(hitch.NearFaces == 0f ? 1f : hitch.NearFaces);
+        Squeezed(pose.NearOx, DrawnWidth(hitch.NearFaces) * wide, () =>
+        {
+            DrawTheLook(Vector2.Zero, DraughtOx, faces, hitch.NearGrazes, hitch.NearStep, 80u);
+            DrawTheOxHorns(Vector2.Zero, faces, hitch.NearGrazes);
+            if (hitch.Yoked)
+            {
+                DrawTheYoke(Vector2.Zero, faces);
+            }
+        });
+        DrawTobin(pose);
     }
 
     /// <summary>An ox at the yoke, stepping; the far one a shade darker.</summary>
@@ -361,11 +596,14 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// The wagon side-on about <paramref name="feet"/> (its middle, on the ground), facing <paramref name="f"/>: covered on the road,
-    /// or (at his stand) the tilt rolled to the front and the load plain to see; <paramref name="step"/> turns the wheels.
+    /// The wagon side-on about <paramref name="feet"/> (its middle, on the ground), facing <paramref name="f"/>: covered on the road
+    /// (<paramref name="cover"/> 1), or (at his stand, 0) the tilt rolled to the front and the load plain to see — and between, the
+    /// tilt part drawn back over the load from the front, its rolled edge going with it (A457); <paramref name="resting"/> puts the
+    /// pole down on the ground; <paramref name="step"/> turns the wheels.
     /// </summary>
-    private void DrawTheWagon(Vector2 feet, float f, bool covered, bool resting, float step)
+    private void DrawTheWagon(Vector2 feet, float f, float cover, bool resting, float step)
     {
+        bool covered = cover >= 1f;
         float u = _pixelsPerTile, line = Mathf.Max(1f, u * 0.025f);
         Color ink = AtNight(BeastInk with { A = 0.8f });
         float rear = 0.17f * u, front = 0.14f * u;
@@ -444,7 +682,11 @@ public partial class VillageMap
 
             DrawColoredPolygon(new[] { c + new Vector2(0.28f * u * f, 0f), c + new Vector2(0.42f * u * f, 0f), c + new Vector2(0.40f * u * f, -0.07f * u), c + new Vector2(0.29f * u * f, -0.08f * u) }, AtNight(WagonHide));
             DrawColoredPolygon(Ellipse(c + new Vector2(-0.02f * u * f, -0.04f * u), 0.06f * u, 0.05f * u, 10), AtNight(WagonSack));
-            if (resting)
+            if (cover > 0f)
+            {
+                DrawThePartTilt(back, fore, bedTop, f, cover, ink, line);
+            }
+            else
             {
                 // The tilt rolled up at the front, its hoops bare over the load.
                 foreach (float s in new[] { 0.3f, 0.55f })
@@ -469,6 +711,75 @@ public partial class VillageMap
 
         DrawWheel(rw, rear, dim: false, step);
         DrawWheel(fw, front, dim: false, step);
+    }
+
+    /// <summary>
+    /// The tilt part drawn back over the load (A457): from <paramref name="cover"/> nought to one its rolled edge goes from where it
+    /// sits rolled up at the front (0.86 of the bed) back to the tail, the linen behind it on the same arch, stripe and hoops as the
+    /// covered hood's, so the last frame of it is the hood. The bare hoops (still standing behind the edge) are drawn first.
+    /// </summary>
+    private void DrawThePartTilt(float back, float fore, float bedTop, float f, float cover, Color ink, float line)
+    {
+        float u = _pixelsPerTile;
+        float s0 = Mathf.Lerp(0.86f, 0f, cover), s1 = Mathf.Lerp(0.86f, 1f, Mathf.Min(1f, cover * 6f));
+        foreach (float s in new[] { 0.3f, 0.55f })
+        {
+            if (s < s0)
+            {
+                var hoop = new Vector2[11];
+                for (int i = 0; i <= 10; i++)
+                {
+                    float a = Mathf.Pi * i / 10f;
+                    hoop[i] = new Vector2(Mathf.Lerp(back, fore, s) + (Mathf.Cos(a) * 0.03f * u), bedTop - (Mathf.Sin(a) * 0.34f * u));
+                }
+
+                DrawPolyline(hoop, AtNight(WagonDark), line, true);
+            }
+        }
+
+        float X(float s) => Mathf.Lerp(back - (0.02f * u * f), fore + (0.02f * u * f), s);
+        float Rise(float s) => Mathf.Sin(Mathf.Pi * s) * 0.34f * u;
+        var hood = new List<Vector2>();
+        for (int i = 0; i <= 12; i++)
+        {
+            float s = Mathf.Lerp(s0, s1, i / 12f);
+            hood.Add(new Vector2(X(s), bedTop - Rise(s)));
+        }
+
+        // The foot of the linen along the bed, where the arch's ends stand off it (a point twice breaks the triangulation, A433).
+        if (Rise(s1) > 0.5f)
+        {
+            hood.Add(new Vector2(X(s1), bedTop));
+        }
+
+        if (Rise(s0) > 0.5f)
+        {
+            hood.Add(new Vector2(X(s0), bedTop));
+        }
+
+        Vector2[] linen = hood.ToArray();
+        DrawColoredPolygon(linen, AtNight(WagonTilt));
+        DrawColoredPolygon(new[] { new Vector2(X(s0), bedTop), new Vector2(X(s1), bedTop), new Vector2(X(s1), bedTop - (0.05f * u)), new Vector2(X(s0), bedTop - (0.05f * u)) }, AtNight(WagonStripe));
+        foreach (float s in new[] { 0.25f, 0.5f, 0.75f })
+        {
+            if (s > s0 && s < s1)
+            {
+                DrawLine(new Vector2(Mathf.Lerp(back, fore, s), bedTop - (0.05f * u)), new Vector2(Mathf.Lerp(back, fore, s), bedTop - (Mathf.Sin(Mathf.Pi * s) * 0.34f * u)), ink with { A = 0.35f }, line * 0.7f, true);
+            }
+        }
+
+        DrawPolyline(linen.Append(linen[0]).ToArray(), ink, line, true);
+
+        // Its rolled edge, the roll shrinking as it unrolls: where K2 has it at nought, nothing left at one.
+        float left = 1f - cover;
+        Vector2 roll = new(Mathf.Lerp(back, fore, s0), bedTop - Mathf.Lerp(0.30f * u, Rise(s0), cover));
+        Vector2[] rolled = Ellipse(roll, 0.08f * u * left, 0.06f * u * Mathf.Max(left, 0.5f), 12);
+        if (left > 0.05f)
+        {
+            DrawColoredPolygon(rolled, AtNight(WagonTilt));
+            DrawColoredPolygon(Ellipse(roll + new Vector2(0f, 0.04f * u * left), 0.08f * u * left, 0.02f * u * left, 10), AtNight(WagonStripe));
+            DrawPolyline(rolled.Append(rolled[0]).ToArray(), ink, line, true);
+        }
     }
 
     /// <summary>A spoked wheel, iron-tyred; the far pair paler. <paramref name="step"/> turns its spokes as the wagon rolls.</summary>
