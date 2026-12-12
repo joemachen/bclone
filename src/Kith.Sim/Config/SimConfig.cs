@@ -1087,7 +1087,7 @@ public sealed record SimConfig
     /// household goes for variety rather than for food. 0 is its own shop or one no further. Joe: <i>"Measure 6–12, you pick"</i>.
     /// </remarks>
     [JsonPropertyName("food_variety_detour_ticks")]
-    public int FoodVarietyDetourTicks { get; init; } = 10;
+    public int FoodVarietyDetourTicks { get; init; } = 8;
 
     /// <summary>How many people work one farmhouse — <b>three</b> (Joe, D603; two before).</summary>
     /// <remarks><i>"some building staff default updates: each forester huts only need a max of 2 workers / each forager hut should have a max of 3 workers / each farmhouse should have a max of 3 workers"</i>.</remarks>

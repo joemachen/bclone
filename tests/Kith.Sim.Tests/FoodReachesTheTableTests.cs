@@ -371,6 +371,14 @@ public sealed class FoodReachesTheTableTests
             }
         }
 
+        foreach (Workplace hut in world.Workplaces)
+        {
+            foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+            {
+                hut.Store.TakeAll(goods);
+            }
+        }
+
         return world;
     }
 
@@ -655,5 +663,199 @@ public sealed class FoodReachesTheTableTests
         {
             Assert.Equal(100 - amount, larder[good]);
         }
+    }
+
+    // ---------------------------------------------------------------
+    //  §5 — the words say what is true: one ladder
+    // ---------------------------------------------------------------
+
+    /// <summary>The §5 pose: fish in the household's shop, wheat in a granary further on, and a household with an empty larder whose
+    /// shop is the first (the detour at 0, so the meal rule does not walk it to the wheat).</summary>
+    private static (SimWorld World, StoreBuilding Shop, StoreBuilding Other, Household Home) TheDalesPose()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, _) = FishHereWheatThere(ShippedConfig.Established() with { FoodVarietyDetourTicks = 0 });
+        (Household home, _) = AFishHousehold(world, 0);
+        Assert.Same(shop, world.ShopOf(home)!.Value.Shop);
+        return (world, shop, other, home);
+    }
+
+    /// <summary>
+    /// ⭐ §5 (b): other food is in the stores and their shop's own setting refuses it — the shop and where the food is, named:
+    /// <i>"The Dale household fetches from granary 1, which keeps only fish; the village's grain is in granary 2."</i>
+    /// </summary>
+    [Fact]
+    public void TheirShopDoesNotKeepIt()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, Household home) = TheDalesPose();
+        foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+        {
+            if (goods != Goods.Fish)
+            {
+                Assert.True(world.SetStoreAccepts(shop, goods, false).Allowed);
+            }
+        }
+
+        string why = world.WhyOnlyOne(FoodGroup.Fish, home)!;
+        _output.WriteLine(why);
+        Assert.Equal($"The {home.Name} household fetches from {shop.Name}, which keeps only fish; the village's grain is in {other.Name}.", why);
+    }
+
+    /// <summary>§5 (b): a shop that would take the other food and has none just now says so — not <i>keeps only</i>.</summary>
+    [Fact]
+    public void TheirShopHoldsOnlyTheOneJustNow()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, Household home) = TheDalesPose();
+
+        string why = world.WhyOnlyOne(FoodGroup.Fish, home)!;
+        _output.WriteLine(why);
+        Assert.Equal($"The {home.Name} household fetches from {shop.Name}, which holds only fish just now; the village's grain is in {other.Name}.", why);
+    }
+
+    /// <summary>
+    /// ⭐ §5 (c): other food held only in a workplace's buffer — the building and the amount: <i>"21,600 meat waits in barn 1, not
+    /// yet carried to a granary."</i>
+    /// </summary>
+    [Fact]
+    public void ItWaitsInABuffer()
+    {
+        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
+        Workplace barn = HerdTests.RaiseABarn(world);
+        barn.Store.Capacity = int.MaxValue;
+        barn.Store.Add(Goods.Meat, 21_600);
+
+        string why = world.WhyOnlyOne(FoodGroup.Fish, null)!;
+        _output.WriteLine(why);
+        Assert.Equal($"21,600 meat waits in {barn.Name}, not yet carried to a granary.", why);
+    }
+
+    /// <summary>§5: (b) and (c) both true — (b) first, then (c).</summary>
+    [Fact]
+    public void TheShopFirstThenTheBuffer()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, Household home) = TheDalesPose();
+        Workplace barn = HerdTests.RaiseABarn(world);
+        barn.Store.Add(Goods.Meat, 2_000);
+
+        string why = world.WhyOnlyOne(FoodGroup.Fish, home)!;
+        _output.WriteLine(why);
+        Assert.StartsWith($"The {home.Name} household fetches from {shop.Name}", why, StringComparison.Ordinal);
+        Assert.EndsWith($" 2,000 meat waits in {barn.Name}, not yet carried to a granary.", why, StringComparison.Ordinal);
+    }
+
+    /// <summary>§5: a shop that already gives another food — the meal rule is at work — leaves the old words (null).</summary>
+    [Fact]
+    public void AShopGivingAnotherFoodLeavesTheOldWords()
+    {
+        (SimWorld world, StoreBuilding shop, _, Household home) = TheDalesPose();
+        shop.Store.Add(Goods.Wheat, 100);
+        Assert.Null(world.WhyOnlyOne(FoodGroup.Fish, home));
+    }
+
+    /// <summary>
+    /// ⭐ §5 (a): nothing else is held — only the buildings that do not stand are named. Joe's banner named a farm, a lodge and a
+    /// forager's hut that all stood.
+    /// </summary>
+    [Fact]
+    public void NothingElseIsHeldAndOnlyWhatDoesNotStandIsNamed()
+    {
+        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
+        HuntingTests.RaiseALodgeFor(world);
+        foreach (Workplace hut in world.Workplaces)
+        {
+            hut.Store.TakeAll(Goods.Meat);
+        }
+
+        string why = world.WhyOnlyOne(FoodGroup.Forage, null)!;
+        _output.WriteLine(why);
+        Assert.DoesNotContain("hunter's lodge", why, StringComparison.Ordinal);
+        Assert.True(why.EndsWith(" would give them something else.", StringComparison.Ordinal) || why == "No other food is coming in just now.", why);
+    }
+
+    /// <summary>⭐ §5 (a): with every one standing — <i>"No other food is coming in just now."</i></summary>
+    [Fact]
+    public void WithEveryOneStandingNothingIsComingIn()
+    {
+        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
+        HuntingTests.RaiseALodgeFor(world);
+        FarmFixtures.RaiseAFarm(world);
+        FishingTests.RaiseAFishery(world);
+        foreach (Workplace hut in world.Workplaces)
+        {
+            foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+            {
+                hut.Store.TakeAll(goods);
+            }
+        }
+
+        Assert.Equal("No other food is coming in just now.", world.WhyOnlyOne(FoodGroup.Forage, null));
+    }
+
+    /// <summary>⭐ §5: the village's moment says the ladder for the household most of the newly plain belong to.</summary>
+    [Fact]
+    public void ThePlainDietMomentSaysTheLadder()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, Household home) = TheDalesPose();
+        Villager one = world.Villagers.First(v => v.Alive && v.HouseholdId == home.Id);
+        one.PlainOn = FoodGroup.Fish;
+
+        world.SayThePlainDiet(1, [one]);
+        Moment told = world.Moments.Last(m => m.Title == "A plain diet");
+        _output.WriteLine(told.Body);
+        Assert.Contains($"fetches from {shop.Name}", told.Body, StringComparison.Ordinal);
+        Assert.Contains($"the village's grain is in {other.Name}.", told.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>⭐ §5: the village's <i>Run down</i> moment — Joe's banner — says the ladder too.</summary>
+    [Fact]
+    public void TheRunDownMomentSaysTheLadder()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, Household home) = TheDalesPose();
+        Villager one = world.Villagers.First(v => v.Alive && v.HouseholdId == home.Id);
+        one.PlainOn = FoodGroup.Fish;
+
+        world.SayTheFirstRunDown(1, [one]);
+        Moment told = world.Moments.Last(m => m.Title == "Run down");
+        _output.WriteLine(told.Body);
+        Assert.Contains($"fetches from {shop.Name}", told.Body, StringComparison.Ordinal);
+        Assert.Contains($"the village's grain is in {other.Name}.", told.Body, StringComparison.Ordinal);
+        Assert.DoesNotContain("would give them something else", told.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>⭐ §5: the card's run-down sentence says it too.</summary>
+    [Fact]
+    public void TheRunDownCardSaysTheLadder()
+    {
+        (SimWorld world, StoreBuilding shop, _, Household home) = TheDalesPose();
+        Villager one = world.Villagers.First(v => v.Alive && v.HouseholdId == home.Id && v.CanWork);
+        one.PlainOn = FoodGroup.Fish;
+        one.PlainSeasons = world.Config.HealthRunDownSeasons;
+
+        string card = world.HealthNoteFor(one)!;
+        _output.WriteLine(card);
+        Assert.Contains($"and it's telling. The {home.Name} household fetches from {shop.Name}", card, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// ⭐ §5, the stood-down note: a row met mostly by a buffer says where — <i>"…and it has 21,600 — 21,600 of it waits in barn 1, not
+    /// yet carried in"</i>; met by the stores, <i>"stored"</i> as before.
+    /// </summary>
+    [Fact]
+    public void TheStoodDownNoteSaysWhereTheMeatWaits()
+    {
+        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
+        Assert.True(world.SetStockLimit(Goods.Meat, 2_500).Allowed);
+        Workplace barn = HerdTests.RaiseABarn(world);
+        barn.Store.Capacity = int.MaxValue;
+        barn.Store.Add(Goods.Meat, 21_600);
+
+        string note = world.WhyTheVillageWantsNoMoreOf(Goods.Meat)!;
+        _output.WriteLine(note);
+        Assert.Equal($"you asked the village to keep 2,500 meat and it has 21,600 — 21,600 of it waits in {barn.Name}, not yet carried in", note);
+
+        barn.Store.TakeAll(Goods.Meat);
+        barn.Store.Add(Goods.Meat, 1_000);
+        int shelved = world.StoreBuildings.First(s => s.Kind == StoreKind.Granary).Store.Add(Goods.Meat, 3_000);
+        Assert.True(shelved > 1_000 && 1_000 + shelved >= 2_500, $"the premise: the stores hold most of a met row ({shelved})");
+        Assert.Equal($"you asked the village to keep 2,500 meat and it has {(1_000 + shelved).Grouped()} stored", world.WhyTheVillageWantsNoMoreOf(Goods.Meat));
     }
 }

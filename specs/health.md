@@ -183,6 +183,11 @@ stone-ridge would have for thirteen.
 - **The village, at the season's turn when anyone first passes 4**: one log line and one notice — *"Nine people in Fernhollow
   have eaten nothing but forage for a year. In two more they will start falling ill — a fishery, a hunter's lodge or a farm
   would give them something else."* Said again, once, at the turn anyone first goes *Run down*. Never every season.
+- ⭐ **Why only the one food — one ladder (D1186, `food-reaches-the-table.md §5`)**, on the card (*Plain diet*, *Run down*) and
+  both moments: other food in the stores that their shop does not keep (the shop and the stores named); other food waiting in a
+  workplace's buffer (the building and the amount); or nothing else held — only the buildings that do not stand, or *"No other
+  food is coming in just now."* The list of every building, standing or not, is gone — Joe's Willowdale banner asked for a farm,
+  a lodge and a forager's hut that all stood.
 - **Its look (A314, Joe's picks — `sickbed-art.md §8`; built D942):** *Well* the met pill; *Plain diet* the amber pill
   (`UiLook.PillWarned()`) in ochre words; *Run down* and *Sick* the unmet. Beside it the state's face — fed up, queasy,
   fevered (`icons/health/`); none while well. The two warnings carry the same faces (`MomentMark.PlainDiet`, `RunDown`).

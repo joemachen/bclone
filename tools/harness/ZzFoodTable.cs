@@ -98,6 +98,14 @@ public sealed class ZzFoodTable
                 ColdStartTests.MarkSomewhereNear(world, BuildingKind.Warehouse, world.Map.FoundingSite, 8);
             }
 
+            if (t > 0 && t % config.TicksPerYear == 0)
+            {
+                // The year's ledger (D387's birth gate): what came into being against what was eaten, the births, the herds.
+                _o.WriteLine($"ZZY {Label} {label} y{t / config.TicksPerYear} produced {world.FoodProducedLastYear} eaten {world.FoodEatenLastYear} "
+                    + $"feedsOneMore {world.TheHarvestFeedsOneMore()} holds {world.FoodTheVillageHolds()} pop {world.Population} "
+                    + $"barns {string.Join("/", world.Workplaces.Where(w => w.Kind == JobKind.Herdsman && !w.IsSite).Select(w => $"{world.FoodIn(w.Store)}:{w.HerdHead}"))}");
+            }
+
             if (t % perSeason == 0)
             {
                 samples++;

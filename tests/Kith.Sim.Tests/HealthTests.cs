@@ -106,8 +106,11 @@ public sealed class HealthTests
         SimWorld world = WorldAt(1);
         Villager adult = world.Villagers.First(v => v.CanWork);
         var larder = new Stockpile(Stockpile.Kinds);
+        // ⚠️ Three fish, not thirty, since the meal rule (D1185, `health.md §5.7`): a plate eats first the group its eater has had
+        // least of, ties in the groups' order (fish before forage) — so the three fish, then three of the forage. Two groups on one
+        // plate, each counted, as before.
         larder.Add(Goods.Produce, 30);
-        larder.Add(Goods.Fish, 30);
+        larder.Add(Goods.Fish, 3);
         Assert.True(world.TakeAMealFrom(larder, 6, adult, out _, out _));
         Assert.Equal(3, adult.AteThisSeason[FoodGroups.Slot(FoodGroup.Forage)]);
         Assert.Equal(3, adult.AteThisSeason[FoodGroups.Slot(FoodGroup.Fish)]);
@@ -171,12 +174,14 @@ public sealed class HealthTests
         a.PlainSeasons = 4;
         a.PlainOn = FoodGroup.Forage;
         Assert.Equal(HealthState.PlainDiet, world.HealthOf(a));
-        Assert.Equal($"{a.Name} has eaten nothing but forage for a year. A body wants more than one kind of food.", world.HealthNoteFor(a));
+        // The ladder's (a) since D1186 (`food-reaches-the-table.md §5`): no other food held anywhere, and none of the three stands.
+        Assert.Equal($"{a.Name} has eaten nothing but forage for a year. A body wants more than one kind of food. "
+            + "A farm, a hunter's lodge or a fishery would give them something else.", world.HealthNoteFor(a));
 
         a.PlainSeasons = 12;
         Assert.Equal(HealthState.RunDown, world.HealthOf(a));
-        Assert.Equal($"{a.Name} has eaten nothing but forage for three years, and it's telling. Grain, meat or fish would set it right.",
-            world.HealthNoteFor(a));
+        Assert.Equal($"{a.Name} has eaten nothing but forage for three years, and it's telling. "
+            + "A farm, a hunter's lodge or a fishery would give them something else.", world.HealthNoteFor(a));
         Assert.Equal(1, world.RunDownCount());
     }
 
@@ -217,7 +222,7 @@ public sealed class HealthTests
         Assert.False(told.WaitsToBeDismissed);
         Assert.Equal(new[] { MomentMark.PlainDiet }, told.Marks);
         Assert.Contains("nothing but forage for a year", told.Body, StringComparison.Ordinal);
-        Assert.Contains("a farm, a hunter's lodge or a fishery", told.Body, StringComparison.Ordinal);
+        Assert.Contains("A farm, a hunter's lodge or a fishery would give them something else.", told.Body, StringComparison.Ordinal);
 
         for (int s = 0; s < 7; s++)
         {

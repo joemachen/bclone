@@ -2038,8 +2038,10 @@
   // food group -- under 100 - health_plain_percent of its larder -- walks up to this
   // many one-way ticks further than its own shop to a store holding that group.
   // Joe's Willowdale: the households shopping at granary 2 (fish only) ate fish for
-  // years. Read only while health is. Joe: "Measure 6-12, you pick".
-  "food_variety_detour_ticks": 10,
+  // years. Read only while health is. Joe: "Measure 6-12, you pick" -- swept at
+  // 0/6/8/10/12 on six of his saves (food-reaches-the-table.md 6.1): 8 is the
+  // smallest that gets most of the gain (run-down seasons 14.8 -> 7.4, the best of the five).
+  "food_variety_detour_ticks": 8,
 
   // HOW BIG THE VILLAGE CAN GET, stated as a fact about a building (D33).
   //

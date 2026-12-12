@@ -1,8 +1,8 @@
 # Food reaches the table — every food buffer drains, a household shops for what it lacks, and the words say why
 
 **Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** ✅ §3, every food buffer
-drains (D1184); ✅ §4, the meal rule and its fetch (D1185) — both guarded in `FoodReachesTheTableTests` and red-checked. ⏳ §5, the
-wording ladder; §6's sweep and the after-measure; the four checks and a windowed look — not yet.
+drains (D1184); ✅ §4, the meal rule and its fetch (D1185); ✅ §5, the wording ladder (D1186) — all guarded in
+`FoodReachesTheTableTests` and red-checked. ⏳ §6's sweep and the after-measure; the four checks and a windowed look — not yet.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
@@ -146,7 +146,7 @@ weighing fullness against variety (§1.1). With no eater named (the conservation
 ## 5. The words say what is true — one ladder
 
 **Why they have eaten only one food**, said wherever a plain diet is: the person's card (*Plain diet* and *Run down*), the village's
-*A plain diet* and *Run down* moments. The first true case:
+*A plain diet* and *Run down* moments (`SimWorld.WhyOnlyOne`, `SimWorld.Ladder.cs`). The first true case:
 - **(b) Other food is in the stores, and their shop does not keep it:** *"The Dales fetch from granary 2, which keeps only fish; the
   village's grain and forage are in granary 1 and market 1."* — *keeps only* when the shop's own setting refuses the others (his
   setting, which he can change), *holds only … just now* when it would take them and has none. Two stores named at most, the
@@ -157,7 +157,8 @@ weighing fullness against variety (§1.1). With no eater named (the conservation
   lodge would give them something else."* If every one stands: *"No other food is coming in just now."*
 
 For the village's moments, the household is the one most of the newly plain belong to; with no household (a homeless villager), the
-village's stores. **And the stood-down note** (`WhyTheVillageWantsNoMoreOf`): *"you asked the village to keep 2,500 meat and it has
+village's stores. **With their shop already giving another food** (the meal rule is at work on it), none of the three — the card
+and the moments keep their old words. **And the stood-down note** (`WhyTheVillageWantsNoMoreOf`): *"you asked the village to keep 2,500 meat and it has
 21,600 — 21,600 of it waits in barn 1, not yet carried in"* when the buffers hold half or more of what is counted.
 
 ## 6. Measured — `tools/harness/ZzFoodTable.cs`
@@ -180,7 +181,38 @@ farm raised free) 30 years, seeds 1–12.
 *(`hunters` counts seats filled, stood down or not: Willowdale's three are seated and carry, D683, but do not hunt.)* The `every`
 seeds: no plain diet in any (three foods from the start), deaths all cold (the opening's own first winter, D515).
 
-**After:** to be written when built (§7 step 6).
+### 6.1 The detour swept (D1187) — `food_variety_detour_ticks` at 0 / 6 / 8 / 10 / 12, all of §3–§5 built
+
+Season means over three years; *plain* / *run down* are people-seasons a sample, *fetch %* the share of adult ticks spent
+fetching from a store. Stonebridge and Fernhollow-moth had no plain diets in any arm and are left out.
+
+| save | before | 0 | 6 | **8** | 10 | 12 |
+|---|---|---|---|---|---|---|
+| willowdale autosave-1 plain / run down | 18.5 / 3.5 | 17.0 / 3.4 | 13.9 / 3.2 | **10.2 / 2.3** | 10.4 / 2.8 | 6.7 / 2.2 |
+| willowdale autosave-3 | 16.2 / 3.7 | 14.3 / 3.4 | 16.7 / 2.9 | **13.1 / 2.4** | 10.9 / 2.5 | 13.7 / 2.8 |
+| hollowmere-honey-harrow-82 | 3.7 / 1.3 | 5.2 / 2.0 | 3.8 / 0.7 | **4.1 / 0.7** | 3.2 / 0.6 | 1.8 / 0.3 |
+| fernhollow-dale-sumac-48 | 6.7 / 6.0 | 6.7 / 6.0 | 4.8 / 2.8 | **4.3 / 2.0** | 4.3 / 2.0 | 4.3 / 2.0 |
+| ashbourne-larch-heath-28 | 4.0 / 0.0 | 1.4 / 0.0 | 0.8 / 0.0 | **0.8 / 0.0** | 0.8 / 0.0 | 0.8 / 0.0 |
+| **summed** | 49.1 / 14.5 | 44.6 / 14.8 | 40.0 / 9.6 | **32.5 / 7.4** | 29.6 / 7.9 | 27.3 / 7.6 |
+| willowdale autosave-1 fetch % | 3.83 | 4.30 | 4.82 | **4.71** | 5.32 | 5.99 |
+
+**Chosen: 8** — the smallest that gets most of the gain (the rule said back to Joe, D1183): the fewest run-down seasons of any arm
+and 70 % of 12's cut in plain ones, for less walking than 10 or 12. One three-year run a save is noisy (autosave-3 is worse at 6
+than at 0), so 8 and 10 are not told apart by this; 8 is the cheaper. *0* — the evened fetch and the plate alone, no detour —
+barely moves the plain diet: the walk to the other granary is what does it.
+
+⚠️ **Found by the sweep (D1187): an old save's barn hoard pauses births while it drains.** Ashbourne, five years: before, the
+ledger (D387's birth gate, food *come into being* against food eaten) counted ~5,000 meat a year that went into the barn and was
+never eaten (*produced* ~20,000, *eaten* ~14,000); with the cull waiting on a barn over its room, *produced* falls to ~12,500
+against ~14,000 eaten — honestly — and births wait until the barn is under 2,700: 101 → 100 people in five years against 101 →
+118. The barn drains ~2,000 a year at one laborer a hut. A new village never builds the hoard. **Put to Joe** (D1187): leave it,
+or more carriers for a buffer over its room, or let the cull go on into it.
+
+⚠️ **Laborers starving beside full shelves** (a household or two, in about half the arms): **pre-existing** — the five-year
+before-run on Ashbourne starves three the same way (Wyndyl Bramble, Fernworth and Umbton Wood, all laborers, the shelves
+holding 1,771). Not this slice's; recorded as a follow-up.
+
+**After:** to be written at §7 step 6.
 
 ## 7. Build order — one step a commit, guards first, red-checked
 
@@ -188,8 +220,8 @@ seeds: no plain diet in any (three foods from the start), deaths all cold (the o
 2. §3.1–§3.4: the barn's room, the validation, the load, the one swollen rule, the laborer's carry, the cull and the shearing on
    room. Guards in `FoodReachesTheTableTests`. ✅ *(D1184)*
 3. §4: short of a group, the detour, the evened fetch, the plate. Guards. ✅ *(D1185)*
-4. §5: the ladder, the card, the moments, the stood-down note. Guards.
-5. The sweep of `food_variety_detour_ticks` (6 / 8 / 10 / 12) on his saves and the harness; the number chosen and put to Joe.
+4. §5: the ladder, the card, the moments, the stood-down note. Guards. ✅ *(D1186)*
+5. The sweep of `food_variety_detour_ticks` (6 / 8 / 10 / 12) on his saves and the harness; the number chosen and put to Joe. ✅ *(D1187: 8)*
 6. Measured after; the goldens moved, each proven by ablation; the four checks; a windowed look at a copy of his Willowdale.
 
 ## 8. Determinism, the hash, saves
