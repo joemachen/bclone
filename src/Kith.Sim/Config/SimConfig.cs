@@ -4117,10 +4117,11 @@ public sealed record SimConfig
     [JsonPropertyName("slope_gentle_cost_percent")]
     public int SlopeGentleCostPercent { get; init; } = 120;
 
-    /// <summary>What crossing a steep tile costs, as a percent of the same tile on the flat: <b>about half again as long</b>
-    /// (Joe: <i>"not 100% slower"</i>). Worn paths multiply with it; a bridge deck ignores it.</summary>
+    /// <summary>What crossing a steep tile costs, as a percent of the same tile on the flat: <b>two and a half times as long</b>
+    /// (D1166, Joe's Willowdale note 11: <i>"raise steep from 150% to about 250%"</i>; half again as long until then, his <i>"not 100%
+    /// slower"</i>). Worn paths multiply with it; a bridge deck ignores it.</summary>
     [JsonPropertyName("slope_steep_cost_percent")]
-    public int SlopeSteepCostPercent { get; init; } = 150;
+    public int SlopeSteepCostPercent { get; init; } = 250;
 
     /// <summary>
     /// ⭐ Nothing is built on steep ground (`heights.md §13`, D814; Joe: <i>"Shouldnt be able to build buildings or put

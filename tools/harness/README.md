@@ -374,3 +374,8 @@ against a number from an older commit.
   carter's cart is on the map (at most 25 years) and writes `ZZ_TO` with his own view section; one `ZZT` line with the call, the
   road, the stand and the three wares at their prices. Copy in, `-c Release --filter ZzCarterSave`, delete.
 - `ZzKin.cs` — D1131's measurement for `specs/chronicle.md §2.4–§2.5`: the sim keeps no parents, so the harness notes each child's couple from outside as it steps, and reads every new couple against them (`ZZK`: siblings, first cousins, across a generation, unrelated; `ZZKP` each kin couple with the unrelated seekers free that day). `ZZ_SAVES=<a copy>` loads each save and steps `ZZ_YEARS` (60) on, printing what the old-save fill-in would give at the load (`ZZKL`); `ZZ_SEEDS=1,2,…` founds fresh valleys (`ZZ_YEARS` 150). `ZZKI` checks the fill-in against the noted truth. Copy in, `-c Release --filter ZzKin`, delete.
+- `ZzSlopes.cs` — D1166's measurement for Joe's Willowdale note 11 (`heights.md §8.3`): `slope_steep_cost_percent` 150 against 250 in
+  one build (the key is the arm). `Routes` (shipped and Hilly, `ZZ_SEEDS` 40): 150 seeded routes a valley from the founding plus the
+  edge road, one `ZZR` line an arm (steep tiles crossed, tiles walked, walk ticks, the edge road) and the count of routes taking
+  another way; `Villages` (`ZZ_YEARS` 50, `ZZ_SEEDS` 30, `Established()`): one `ZZS` line an arm; `OnHisSave` (`ZZ_SAVE`, a COPY):
+  the routes from his founding and `ZZ_YEARS` (10) more walked, one `ZZH` line an arm. Copy in, `-c Release --filter ZzSlopes`, delete.

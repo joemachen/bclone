@@ -263,7 +263,7 @@ public sealed class HeightsTests
     }
 
     [Fact]
-    public void SteepGroundIsWalkedAtTwoThirdsThePaceAndACartIsStillSlowOnItsGrass()
+    public void SteepGroundIsWalkedAtItsCostAndACartIsStillSlowOnItsGrass()
     {
         SimConfig config = Shipped with { HillScalePercent = 200 };
         SimWorld world = SimFactory.CreatePhase0(config, new InMemoryLogSink()).World;
@@ -272,10 +272,12 @@ public sealed class HeightsTests
         Assert.Equal(4, steep.Count);
         Assert.Equal(4, flat.Count);
 
-        // Guard 7: the clock (`LegTicks` = length × WalkedOver ⁄ steps × 10) charges a steep tile half again a flat one.
+        // Guard 7: the clock (`LegTicks` = length × WalkedOver ⁄ steps × 10) charges a steep tile its cost against a flat one —
+        // 250 % since D1166 (Joe's Willowdale note 11); half again, "two thirds the pace", at 150 % until then.
         (int onSteep, int steepGrass) = BehaviorSystem.WalkedOver(world, steep, steep.Count - 1);
         (int onFlat, _) = BehaviorSystem.WalkedOver(world, flat, flat.Count - 1);
-        Assert.Equal(onFlat * 3, onSteep * 2);
+        Assert.Equal(250, config.SlopeSteepCostPercent);
+        Assert.Equal(onFlat * config.SlopeSteepCostPercent, onSteep * 100);
 
         // Guard 8 (`heights.md §4.1.3`): unworn steep ground is still GRASS — counted as grass, and the cart slow on it.
         Assert.Equal(steep.Count, steepGrass);
