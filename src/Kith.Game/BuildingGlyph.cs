@@ -69,7 +69,8 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Warehouse => VillageMap.StoreTone,
         BuildingKind.Market => VillageMap.MarketTone,
 
-        // ⭐ The market stall (W14) — the market's own tone: it is the market at a smaller size, a stand-in until the art lane's.
+        // ⭐ The market stall (W14) — the market's own tone: it is the market at a smaller size. Painted since (its bar icon, its owed
+        // icon and its card): this tone and the mark below show only where those pictures are missing (A476).
         BuildingKind.MarketStall => VillageMap.MarketTone,
         BuildingKind.Pile => VillageMap.StoneTone,
         // ⭐ Each house its own tier's colour (`house-tiers.md §6`, D722) — the map's walls, one fact.
@@ -171,7 +172,7 @@ public sealed partial class BuildingGlyph : Control
                 DrawRect(new Rect2(s * 0.20f, s * 0.52f, s * 0.60f, s * 0.30f), ink);
                 break;
 
-            // The market stall (W14): the market's awning and counter at half the width — a stand-in until the art lane's.
+            // The market stall (W14): the market's awning and counter at half the width — drawn only if its painted icon is missing (A476).
             case BuildingKind.MarketStall:
                 Roof(new Rect2(s * 0.26f, s * 0.24f, s * 0.48f, s * 0.24f), ink);
                 DrawRect(new Rect2(s * 0.32f, s * 0.54f, s * 0.36f, s * 0.26f), ink);
