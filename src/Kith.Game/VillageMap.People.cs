@@ -555,6 +555,9 @@ public partial class VillageMap
             FigureKey still = PersonKeyOf(villager, world, heading);
             still = still with { Hold = WaitingBandHold(still.Hold, IsOfTheBand(villager.Id), world.BandWaiting) };
 
+            // ⭐ The water pail's handle in the hand (A473, `pail-art.md`): the arm held still for it, the pail drawn below.
+            still = WithThePail(still, villager);
+
             // ⭐ A mourner turned to the stone they stand at (A356, call 10 B); anyone else standing still faces us.
             if (villager.Alive && still.Hold == FigureHold.Mourn && CemeteryStandOf(world, villager) is (Vector2 standing, Vector2 stone))
             {
@@ -610,6 +613,7 @@ public partial class VillageMap
             // ⭐ Painted off the main thread (D1192): until this look is ready they keep the last one they were drawn in.
             PersonCache? held = PaintedOrAsked(key);
             int drawnBeat = key.Beat;
+            FigureKey drawnKey = key;
             if (held is not null)
             {
                 _lastPersonKey[villager.Id] = key;
@@ -621,6 +625,7 @@ public partial class VillageMap
                 {
                     held = CachedPerson(before, frame, false);
                     drawnBeat = before.Beat;
+                    drawnKey = before;
                 }
             }
 
@@ -695,10 +700,10 @@ public partial class VillageMap
                 DrawTheLineAndTheCatch(over, feet, tall, drawnBeat);
             }
 
-            // ⭐ The water pail at their side (`water-need.md §2e`, D782) — the dots' stand-in, hung at a person's hip height.
+            // ⭐ The water pail (`water-need.md §2e`, D782), painted and in the hand (A473, `pail-art.md`; Joe's pick B).
             if (villager.Alive && _pails.TryGetValue(villager.Id, out bool full))
             {
-                DrawThePail(feet - new Vector2(0f, tall * 0.42f), tall * 0.16f, full);
+                DrawThePaintedPail(drawnKey, full, feet, tall, motion, faded);
             }
 
             Vector2 overHead = feet - new Vector2(0f, tall);

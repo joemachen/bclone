@@ -67,9 +67,14 @@ internal enum FigureHold
 /// <param name="Wool">The coat is a wool coat (W10; drawn as Joe's look B, A400): undyed oatmeal wool, a knitted cap in the household's dye.</param>
 /// <param name="Paper">Bringing paper home from the library (A246): a few blank sheets in the hand.</param>
 /// <param name="Posy">On the way to a grave or standing at it (A356): a little posy of primrose, dog-rose and daisy in the hand.</param>
+/// <param name="Pail">
+/// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
+/// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
+/// </param>
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
-    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false);
+    Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
+    bool Pail = false);
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -315,14 +320,17 @@ internal static class PersonPainter
         internal float K = 1f, HeadK = 1f, Stoop, Sway;
         internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper, Wool;
 
+        /// <summary>A473: the water pail's handle in the free hand — only with that hand free, and not with paper in it.</summary>
+        internal bool Pail;
+
         /// <summary>The household's dye (A143) — the cloak's colour, and the wool coat's cap when the coat itself is undyed (A400).</summary>
         internal Rgb Dyed;
 
         /// <summary>A356: the posy in the hand, the head bowed at a grave, and a clod of earth on the spade.</summary>
         internal bool Posy, Bowed, Clod, ShearsOpen;
 
-        /// <summary>Something held still in the free hand while walking — paper (A246) or a posy (A356).</summary>
-        internal bool InHand => Paper || Posy;
+        /// <summary>Something held still in the free hand while walking — paper (A246), a posy (A356) or the pail's handle (A473).</summary>
+        internal bool InHand => Paper || Posy || Pail;
 
         /// <summary>The rod's own short line hanging from its tip (A93); the cast's beats leave it to the map (A277).</summary>
         internal bool RodLine = true;
@@ -460,6 +468,7 @@ internal static class PersonPainter
             Cold = f.Cold;
             Paper = f.Paper && f.Hold != FigureHold.Front; // both arms full: nothing in the hand
             Posy = f.Posy && !Paper && f.Hold is FigureHold.None or FigureHold.Mourn;
+            Pail = f.Pail && !Paper && f.Hold == FigureHold.None; // as VillageMap.PailPlaceOf hangs it in the hand
             Bowed = f.Hold == FigureHold.Mourn;
             Good = f.Good;
         }
@@ -1516,7 +1525,7 @@ internal static class PersonPainter
     }
 
     /// <summary>How far forward the hand with the paper is held, seen from the side.</summary>
-    private const float PaperSide = 0.05f;
+    internal const float PaperSide = 0.05f;
 
     /// <summary>
     /// ⭐ Paper from the library (A246, <c>library-paper-art.md §4</c>; Joe's pick of three): two blank sheets, a little fanned,
