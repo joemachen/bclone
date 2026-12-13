@@ -6,8 +6,10 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ W4's view (`specs/cemetery.md §5.2–§6.3`, step 7, D912) — a cemetery drawn as fenced, mown ground with its graves, not as a roofed
-/// building; and the dead who wait for a grave, small and plain under a cloth. ⏳ Stand-ins drawn in code until the art lane's pictures
-/// land (§11, `Main.UiIconsProbe.ArtAwaited`). ⚠️ Cozy, never grim: Joe's eyes before it ships.
+/// building; and the dead who wait for a grave, small and plain under a cloth. ✅ Drawn as the art lane's pictures, in code (A287,
+/// `cemetery-art.md`; Joe: "All as recommended" — the hedge, three stone shapes, plain linen), its icons painted and off
+/// `Main.UiIconsProbe.ArtAwaited` (A354). *(Read "⏳ Stand-ins drawn in code until the art lane's pictures land" until A476.)*
+/// ⚠️ Cozy, never grim.
 /// </summary>
 public partial class VillageMap
 {

@@ -62,7 +62,7 @@ public sealed partial class MomentGlyph : Control
                 DrawRect(new Rect2(s * 0.04f, s * 0.34f, s * 0.92f, s * 0.14f), VillageMap.BridgeColour);
                 break;
 
-            // W8's dry year (D1011), a stand-in until the art lane's face: a parched field under a hard sun, cracked.
+            // W8's dry year (D1011): a parched field under a hard sun, cracked — drawn only if `moments/dry-year.png` is missing (painted, A373).
             case MomentMark.DryYear:
                 DrawCircle(new Vector2(s * 0.72f, s * 0.26f), s * 0.13f, VillageMap.DrySun);
                 DrawRect(new Rect2(s * 0.06f, s * 0.52f, s * 0.88f, s * 0.38f), VillageMap.ParchedField);
@@ -72,7 +72,7 @@ public sealed partial class MomentGlyph : Control
                 DrawLine(new Vector2(s * 0.62f, s * 0.72f), new Vector2(s * 0.78f, s * 0.80f), VillageMap.WitheredCrop, 2f);
                 break;
 
-            // W8's blight (D1017), a stand-in until the art lane's face: rusted ground and three blackened stalks.
+            // W8's blight (D1017): rusted ground and three blackened stalks — drawn only if `moments/blight.png` is missing (painted, A380).
             case MomentMark.Blight:
                 DrawRect(new Rect2(s * 0.06f, s * 0.52f, s * 0.88f, s * 0.38f), VillageMap.BlightedField);
                 DrawLine(new Vector2(s * 0.26f, s * 0.86f), new Vector2(s * 0.32f, s * 0.30f), VillageMap.BlightedCrop, 2f);
@@ -80,7 +80,7 @@ public sealed partial class MomentGlyph : Control
                 DrawLine(new Vector2(s * 0.74f, s * 0.86f), new Vector2(s * 0.68f, s * 0.32f), VillageMap.BlightedCrop, 2f);
                 break;
 
-            // W8's fire (D1021), a stand-in until the art lane's face: a charred roof under a flame.
+            // W8's fire (D1021): a charred roof under a flame — drawn only if `moments/fire.png` is missing (painted, A385).
             case MomentMark.Fire:
                 DrawRect(new Rect2(s * 0.18f, s * 0.56f, s * 0.64f, s * 0.32f), VillageMap.FireBurnt);
                 DrawColoredPolygon(new[] { new Vector2(s * 0.50f, s * 0.10f), new Vector2(s * 0.70f, s * 0.56f), new Vector2(s * 0.30f, s * 0.56f) }, VillageMap.FireRisk);
