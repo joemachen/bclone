@@ -1,11 +1,10 @@
 # Food reaches the table — every food buffer drains, a household shops for what it lacks, and the words say why
 
-**Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** ✅ §3, every food buffer
+**Status: ✅ BUILT AND MERGED into `main` at Joe's word (D1190, *"Yes, merge"*, `1568930e`; built on `slice/food-reaches-the-table`, D1183–D1189, cut from `main` at `218d7954`).** ✅ §3, every food buffer
 drains (D1184); ✅ §4, the meal rule and its fetch (D1185); ✅ §5, the wording ladder (D1186) — all guarded in
 `FoodReachesTheTableTests` and red-checked; §6 swept and measured after, the four checks run, a windowed look taken (D1187, D1188).
 ⛔ §4.3, the evened larder, withdrawn at D1188; §4.2's detour asks for a trip's worth. ✅ Joe's two calls built (D1189): a child's
-errand no longer keeps an adult home (§6.2), a buffer over its room takes a carrier a room's worth (§3.3). ⏸️ Not merged: an old
-save's births pause while its hoard is eaten (§6.3), put to Joe first.
+errand no longer keeps an adult home (§6.2), a buffer over its room takes a carrier a room's worth (§3.3). Merged with an old save's births paused while its hoard is eaten (§6.3), told to Joe before his word.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
