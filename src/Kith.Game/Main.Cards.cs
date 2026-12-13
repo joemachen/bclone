@@ -151,6 +151,15 @@ public partial class Main
         /// <summary>Whether this refresh's writer offers <see cref="Records"/> — set by the writer, shown by <see cref="SettleTheCardsButton"/>.</summary>
         public bool OffersRecords { get; set; }
 
+        /// <summary>The offered button's tooltip — set by the writer, put on the button only when it changes (D1197: the bridge's cost).</summary>
+        public string RecordsTip { get; set; } = string.Empty;
+
+        /// <summary>
+        /// ⭐ The wooden bridge the card's <i>Rebuild in stone</i> asks about (`bridges.md §5.3a`, D1197) — a point on it, the click
+        /// the sim reads — while the bridge's writer offers the button; null otherwise.
+        /// </summary>
+        public Point? RebuildsAt { get; set; }
+
         /// <summary>
         /// ⭐ A workplace's <i>History</i> fold (`building-history.md §4`, D1172): its toggle carries the one-line summary, the fold
         /// what it made and its roll, longest first, each name opening the person's page.
@@ -407,7 +416,7 @@ public partial class Main
                 _selectedVillagerId = 0;
                 break;
             case CardKind.Bridge:
-                _selectedTile = BridgeOf(subject)?.Near.ToTile();
+                _selectedTile = BridgeOf(_loop.World, subject)?.Near.ToTile();
                 _selectedVillagerId = 0;
                 break;
             case CardKind.Monument:
@@ -418,8 +427,8 @@ public partial class Main
     }
 
     /// <summary>The bridge a card is about — by index, the well's rule and its caveat (D546).</summary>
-    private Bridge? BridgeOf(CardSubject card) =>
-        card.Id >= 0 && card.Id < _loop.World.Bridges.Count ? _loop.World.Bridges[card.Id] : null;
+    private static Bridge? BridgeOf(SimWorld world, CardSubject card) =>
+        card.Id >= 0 && card.Id < world.Bridges.Count ? world.Bridges[card.Id] : null;
 
     /// <summary>The monument a card is about — by index, the well's rule (W12).</summary>
     private Monument? MonumentOf(CardSubject card) =>
@@ -760,6 +769,21 @@ public partial class Main
         close.Pressed += () => CloseCard(card);
         records.Pressed += () =>
         {
+            // ⭐ A wooden bridge's Rebuild in stone asks first (D1197): the question opens beside the bridge; nothing is marked yet.
+            if (card.Subject.Kind == CardKind.Bridge)
+            {
+                if (card.RebuildsAt is Point at)
+                {
+                    // ⚠️ Let go of the keyboard first (D1198, seen in the window): a clicked button keeps the focus, and the
+                    // Enter that answers the question would press it again on its release — asking about a rebuild just
+                    // marked, the sim's refusal in the log under the yes.
+                    card.Records.ReleaseFocus();
+                    _map.AskToRebuild(BuildingKind.StoneBridge, at);
+                }
+
+                return;
+            }
+
             if (card.Subject.Kind == CardKind.Workplace)
             {
                 OpenThePostsWindow(card.Subject.Id);
@@ -1052,7 +1076,7 @@ public partial class Main
             CardKind.Library => LibraryOf(card.Subject) is Library library && ShowLibrary(world, card, library),
             CardKind.TownHall => world.TownHall is TownHall hall && ShowTownHall(world, card, hall),
             CardKind.Well => WellOf(card.Subject) is Well well && ShowWell(world, card, well),
-            CardKind.Bridge => BridgeOf(card.Subject) is Bridge bridge && ShowBridge(world, card, bridge),
+            CardKind.Bridge => BridgeOf(world, card.Subject) is Bridge bridge && ShowBridge(world, card, bridge),
             CardKind.Monument => MonumentOf(card.Subject) is Monument monument && ShowMonument(world, card, monument),
             _ => false,
         };
@@ -1081,7 +1105,11 @@ public partial class Main
     }
 
     /// <summary>A refresh's first step for the card's one button: forget the last writer's offer — never hide it (D947, W13).</summary>
-    private static void ForgetTheCardsButton(Card card) => card.OffersRecords = false;
+    private static void ForgetTheCardsButton(Card card)
+    {
+        card.OffersRecords = false;
+        card.RecordsTip = string.Empty;
+    }
 
     /// <summary>The card's one button, shown when this refresh's writer offered it — set only when it changes (D947, W13).</summary>
     private static void SettleTheCardsButton(Card card, bool shown)
@@ -1090,6 +1118,11 @@ public partial class Main
         if (card.Records.Visible != offered)
         {
             card.Records.Visible = offered;
+        }
+
+        if (card.Records.TooltipText != card.RecordsTip)
+        {
+            card.Records.TooltipText = card.RecordsTip;
         }
     }
 
@@ -3240,18 +3273,34 @@ public partial class Main
             && site.Construction is { IsFinished: false, RebuildsBridge: true } plan
                 ? RebuildSentence(world, site, plan, BridgeSetting(world, plan))
                 : null;
+        // ⭐⭐ AND ONCE STONE IS LEARNED, A BUTTON IN PLACE OF THE SENTENCE (Joe, 2026-12-12: *"wooden bridge should have an
+        // 'upgrade to stone' button once stone bridge becomes available"*; his calls, D1197: *Rebuild in stone*, the cost in its
+        // tooltip and the question). The sentence it replaces sat in the one-line caption and was cut off on his screen. The
+        // card's one button, the post's way (D597); offered only when the sim would mark the click, else the sim's reason.
+        PlacementVerdict canRebuild = !stone && rebuild is null && world.IsUnlocked(BuildingKind.StoneBridge)
+            ? world.CanBridge(BuildingKind.StoneBridge, bridge.Near, bridge.Near)
+            : PlacementVerdict.No(string.Empty);
+        card.RebuildsAt = canRebuild.Allowed ? bridge.Near : null;
         string next = rebuild is { } queued
             ? queued.Caption
             : stone
                 ? "Set in stone — the quicker crossing."
                 : world.IsUnlocked(BuildingKind.StoneBridge)
-                    ? "It can be rebuilt in stone where it stands, and stays open while it is."
+                    ? canRebuild.Allowed ? string.Empty : canRebuild.Reason
                     : $"The village learns stone after {world.Config.StoneBridgeUnlockCrossings:N0} crossings "
                         + $"({world.BridgeCrossings:N0} so far).";
         int water = bridge.Tiles().Count(t => world.Map.TerrainAt(t) == Terrain.Water);
         WriteBridgeCard(card, bridge.Name, world.BuildingsCatalog.NameOf(bridge.Kind), bridge.Length, water,
             bridge.CrossingsThisYear, bridge.Crossings, next, stone, rebuild?.Sentence);
         Wear(card, world.WearOf(bridge), world.Config, isABridge: true, bridge.Closed, bridge.KeptOpenBecause);
+        if (canRebuild.Allowed)
+        {
+            card.Records.Text = "Rebuild in stone";
+            card.RecordsTip = $"{VillageMap.RebuildCostInWords(world, BuildingKind.StoneBridge, bridge)} — it stays open meanwhile. "
+                + "You are asked before anything is marked.";
+            card.OffersRecords = true;
+        }
+
         return true;
     }
 

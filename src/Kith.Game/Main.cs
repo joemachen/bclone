@@ -745,6 +745,7 @@ public partial class Main : Control
         GD.Print(_map.TheGhostStartsTowardTheStore());
         GD.Print(_map.TheMoveIsAskedAndTurns(() => TheMoveQuestionShows));
         GD.Print(TheCallOffHoldsStill());
+        GD.Print(TheBridgeAsksBeforeItIsSetInStone());
         GD.Print(TheCardSaysWhereItsDoorIs());
         GD.Print(TheCardKeepsTheBuildingsHistory());
         GD.Print(TheCardSaysWhereSomethingWasFirstWorkedOut());
@@ -2258,7 +2259,8 @@ public partial class Main : Control
             case Key.R: _map.TurnTheGhost(toTheQuarter: key.ShiftPressed); break;
 
             // ⭐ ENTER IS "MOVE IT" WHILE A MOVE'S QUESTION IS UP (D947, `move-revamp.md §2.2`); Esc is "Not here", below.
-            case Key.Enter or Key.KpEnter when _map.AMoveIsAsked: _map.ConfirmTheMove(); break;
+            // And "Rebuild it" while a bridge's rebuild is asked about (D1197, `bridges.md §5.3a`) — the same box.
+            case Key.Enter or Key.KpEnter when _map.AQuestionIsAsked: _map.ConfirmTheQuestion(); break;
             case Key.Home: _map.CentreOnTheVillage(); break;
 
             // ⭐⭐ ESC IS THE CANCEL FOR EVERY TOOL (D327). Right-click used to be, and it is a
@@ -2275,6 +2277,12 @@ public partial class Main : Control
                 if (AFlyoutIsUp)
                 {
                     CloseTheFlyout();
+                }
+                // ⭐ An open question goes next (D1197): the rebuild's is asked from a card with nothing in hand, so it cannot wait
+                // for the tool's branch below — "Not now", and a Stone bridge in hand stays there.
+                else if (_map.AQuestionIsAsked)
+                {
+                    _map.DeclineTheQuestion();
                 }
                 // ⭐ A move steps back first (call 6, D947): the question closes, then the building is let go, then the tool.
                 else if (_map.IsPlacing)

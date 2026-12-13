@@ -21,6 +21,10 @@ public partial class Main
     private Label _moveTitle = null!;
     private Label _moveBody = null!;
 
+    /// <summary>The two answers — <i>Move it</i> / <i>Not here</i>, or the rebuild's <i>Rebuild it</i> / <i>Not now</i> (D1197).</summary>
+    private Button _moveYes = null!;
+    private Button _moveNo = null!;
+
     /// <summary>Between the outline and the box, on screen.</summary>
     private const float MoveBoxGap = 36f;
 
@@ -40,12 +44,13 @@ public partial class Main
 
         var answers = new HBoxContainer();
         answers.AddThemeConstantOverride("separation", 10);
-        var moveIt = new Button { Text = "Move it", TooltipText = "Enter" };
-        moveIt.Pressed += () => _map.ConfirmTheMove();
-        answers.AddChild(moveIt);
-        var notHere = new Button { Text = "Not here", TooltipText = "Esc or right-click — the building stays in your hand" };
-        notHere.Pressed += () => _map.LetGoFirst();
-        answers.AddChild(notHere);
+        // ⭐ One box, two questions (D1197): the move's, and a bridge's rebuild in stone — each answer goes to whichever is up.
+        _moveYes = new Button { Text = "Move it", TooltipText = "Enter" };
+        _moveYes.Pressed += () => _map.ConfirmTheQuestion();
+        answers.AddChild(_moveYes);
+        _moveNo = new Button { Text = "Not here", TooltipText = "Esc or right-click — the building stays in your hand" };
+        _moveNo.Pressed += () => _map.DeclineTheQuestion();
+        answers.AddChild(_moveNo);
         box.AddChild(answers);
 
         panel.AddChild(box);
@@ -66,8 +71,15 @@ public partial class Main
 
         _moveTitle.Text = asked.Title;
         _moveBody.Text = asked.Body;
+        _moveYes.Text = asked.Yes;
+        _moveNo.Text = asked.No;
+        _moveNo.TooltipText = asked.NoTip;
         _moveBox.Visible = true;
         _moveBox.ResetSize();
+
+        // ⚠️ Over every window (D1198, seen in the window): the box is built before the floaters are raised and was drawn
+        // under *What's here*, its title hidden — the move's since D947, a bridge's rebuild beside the card that asked.
+        _moveBox.MoveToFront();
 
         // To the right of the outline, its middle level with it; to the left when the right has no room, and never off
         // the window.
