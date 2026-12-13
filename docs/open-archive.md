@@ -902,3 +902,7 @@
   IT IS ASKED WHILE THE BUILDING STILL STANDS.** Nothing records a facing once a building has
   become a demolition site, so if that lookup ever moves later in the sequence it silently draws
   zero again. *Named rather than guessed at.*
+<!-- HANDOFF.md at 101c3064, ⏸️ item 2, verbatim -->
+- 🔨 **THE DOCS TIDY — THIS LIST SHRUNK BY MOVING ITS FINISHED ITEMS, WORD FOR WORD, TO AN ARCHIVE, AND HABIT CHECKS SO IT DOES NOT SWELL AGAIN (your *"Yes to both"*, 2026-12-12, to doing the docs tidy as a small slice) — being built on `slice/docs-tidy` (D1201, cut from `main` at `016cd49c`); docs only.** Only finished items move — merged and pushed, nothing left open; any I am unsure of stays and is listed for you. Two calls are yours before anything changes them: a CLAUDE.md rule for this list, and whether a lane's trap digest may be merged down.
+<!-- HANDOFF.md at 101c3064, ⏸️ item 6, verbatim -->
+- ✅ 🎨 **TOBIN UNDER THE TREE CROWNS — YOUR PICK, *"tobin should go under tree crowns like he does. bubbles should show above tree crowns because they are a UI element"* — ✅ BUILT ON `art` (A465): Tobin, his team and the people stay under the leaves; his greeting bubble, the band's and the sick faces come over them. ⏸️ YOUR LOOK AND THE MERGE AT YOUR WORD.** Picture: `D:\Projects\brushes\crowns-gravel\bubble_over_leaves.png`. ⭐ **MERGED INTO `main` AT YOUR WORD (A466, *"Merge"*, `b36a45f5`); ⬆️ PUSHED AT YOUR WORD (A467, *"Push main"*); your play folder not moved.**
