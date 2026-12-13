@@ -177,6 +177,35 @@ public sealed class FoodReachesTheTableTests
         Assert.NotEqual(VillagerState.ClearingABuffer, second.State);
     }
 
+    /// <summary>
+    /// ⭐ §3.3, D1189 (Joe: <i>"b - more carriers"</i>): a buffer over its room — an old save's — takes one laborer per room's worth
+    /// it holds, rounded up: 6,000 in a barn of 2,700 takes three at once and not a fourth; back at its room, one claim again.
+    /// </summary>
+    [Fact]
+    public void ABufferOverItsRoomTakesACarrierPerRoomsWorth()
+    {
+        (SimLoop loop, Workplace barn) = ABarn();
+        SimWorld world = loop.World;
+        int room = barn.Store.Capacity;
+        Assert.Equal(world.Config.BarnStoreCap, room);
+        barn.Store.Capacity = int.MaxValue;
+        barn.Store.Add(Goods.Meat, 6_000);
+        barn.Store.Capacity = room;
+        NobodyClearing(world);
+        Villager[] laborers = Enumerable.Range(0, 4).Select(k => ALaborer(world, skip: k)).ToArray();
+
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[2]));
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[3]));
+
+        NobodyClearing(world);
+        barn.Store.TakeAll(Goods.Meat);
+        barn.Store.Add(Goods.Meat, room);
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
+    }
+
     /// <summary>§3.3: a job-holder does not — D370's crowd was them too.</summary>
     [Fact]
     public void AJobHolderDoesNotCarryAnotherBuffer()
@@ -502,6 +531,47 @@ public sealed class FoodReachesTheTableTests
 
         other.Store.Add(Goods.Wheat, 60);
         Assert.Same(other, BehaviorSystem.FoodShopFrom(world, shop.Tile, 80, 200, Held(fish: 100)));
+    }
+
+    /// <summary>
+    /// ⛔ D1189 (Joe: <i>"fix it here"</i>): <b>a child on an errand does not keep an able adult home.</b> On his Willowdale the
+    /// Meads' two-year-old was on the emergency restock for 66 ticks and brought home 31; the one-fetcher claim (D372) read that
+    /// as somebody fetching, neither grown-up went, and the house starved. A child no longer holds the claim against an adult; an
+    /// adult still holds it against an adult.
+    /// </summary>
+    [Fact]
+    public void AChildOnAnErrandDoesNotKeepAnAdultHome()
+    {
+        (SimWorld world, StoreBuilding shop, _, _) = FishHereWheatThere(ShippedConfig.Established() with { FoodVarietyDetourTicks = 0 });
+        Household home = world.Households.First(h => h.HomeTile is not null
+            && h.MemberIds.Count(id => world.FindVillager(id) is { Alive: true }) >= 2);
+        foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+        {
+            home.Stockpile.TakeAll(goods);
+        }
+
+        home.Stockpile.Receive(Goods.Fish, 10);
+        foreach (Villager v in world.Villagers)
+        {
+            v.WorkplaceId = 0;
+        }
+
+        List<Villager> members = home.MemberIds.Select(world.FindVillager).OfType<Villager>().Where(v => v.Alive).ToList();
+        Villager adult = members[0];
+        Villager other = members[1];
+        adult.Carried.TakeAll(Goods.Fish);
+        adult.PushingACart = false;
+        other.State = VillagerState.FetchingFromStore;
+
+        other.LifeStage = LifeStage.Adult;
+        Assert.Null(BehaviorSystem.PlanFetchForTest(world, adult));
+
+        other.LifeStage = LifeStage.Child;
+        Assert.Same(shop, BehaviorSystem.PlanFetchForTest(world, adult));
+
+        // And a child still holds it against a child — the claim's own reader, the one the emergency restock asks.
+        adult.LifeStage = LifeStage.Child;
+        Assert.Null(BehaviorSystem.PlanFetchForTest(world, adult));
     }
 
     /// <summary>A household with a home and someone in it, its larder holding <paramref name="fish"/> fish and nothing else, and a

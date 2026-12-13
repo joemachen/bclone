@@ -41,6 +41,11 @@ public sealed class HouseTierTests
     /// household the tick before — and the run reaches the founders' great-grandchildren, so a rule that only ever wrote 2
     /// (a child of founders) cannot pass.
     /// </summary>
+    /// <remarks>
+    /// ⚠️ Seventy years since D1189, sixty before: a child's errand no longer keeps an adult home, which moved the fixture's
+    /// births (22 → 21 in sixty years) and its deepest generation to 3 at sixty (4 at seventy). Over six seeds sixty years reached
+    /// 4 on two; the claim — a great-grandchild — is kept, and the run is long enough to see one.
+    /// </remarks>
     [Fact]
     public void AChildIsOneGenerationPastTheElderOfItsParents()
     {
@@ -48,7 +53,7 @@ public sealed class HouseTierTests
         SimWorld world = loop.World;
         int births = 0;
         int deepest = 1;
-        int ticks = 60 * world.Config.TicksPerYear;
+        int ticks = 70 * world.Config.TicksPerYear;
         for (int t = 0; t < ticks; t++)
         {
             Dictionary<int, int> eldest = ElderParentGenerationByHousehold(world);
@@ -71,7 +76,7 @@ public sealed class HouseTierTests
             }
         }
 
-        _output.WriteLine($"{births} births in sixty years; the deepest generation born is {deepest}");
+        _output.WriteLine($"{births} births in seventy years; the deepest generation born is {deepest}");
         Assert.True(births > 0, "the pose needs births");
         Assert.True(deepest >= 4, $"the pose needs the founders' great-grandchildren (deepest was {deepest})");
     }

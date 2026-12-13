@@ -225,7 +225,11 @@ public sealed partial class BehaviorSystem
             }
 
             Villager? housemate = world.FindVillager(id);
-            if (housemate is { Alive: true, State: VillagerState.FetchingFromStore })
+
+            // ⛔ A child's errand does not keep an able adult home (D1189, Joe: "fix it here"): the Meads' two-year-old was on the
+            // emergency restock for 66 ticks and brought home 31, and this read it as somebody fetching — neither grown-up went,
+            // and the house starved beside a village holding 1,400. Children still fetch and still hold the claim against each other.
+            if (housemate is { Alive: true, State: VillagerState.FetchingFromStore } && (housemate.CanWork || !villager.CanWork))
             {
                 return true;
             }

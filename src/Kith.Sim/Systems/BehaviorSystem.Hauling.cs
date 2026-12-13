@@ -474,7 +474,9 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace hut = world.Workplaces[i];
-            if (!world.BufferIsSwollen(hut) || !world.BufferWorthClearing(hut) || world.SomebodyIsClearing(hut.Tile))
+            // ⭐ One claim a hut; a buffer over its room one a room's worth (D1189) — Willowdale's barn of 21,600 takes eight.
+            if (!world.BufferIsSwollen(hut) || !world.BufferWorthClearing(hut)
+                || world.CarriersAt(hut.Tile) >= SimWorld.CarriersAllowed(hut.Store))
             {
                 continue;
             }

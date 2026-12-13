@@ -497,6 +497,12 @@ counter and content households staffed nobody to fill it (D185's shape, a fourth
   firewood (§14.5's last bullet). Children go on the emergency restock (`TryEmergencyRestock`,
   20 %). A household with no able adult is reached by that and by the marketer's dead-larder
   collection (§14.3 *in*).
+  - ⭐ **Amended (D1189, Joe's *"fix it here"*): a child's errand does not hold the household's one-fetcher claim against an
+    able adult.** On his Willowdale the Meads' two-year-old was on the emergency restock for 66 ticks and brought home 31; the
+    one-at-a-time rule (D372) read that as *somebody is fetching*, so neither grown-up went, and the house of four starved
+    beside a village holding 1,400. Children still fetch (D-early: *"It is carrying, not work"*) and still hold the claim
+    against each other; an adult still holds it against an adult. `SomebodyElseIsFetching` skips a housemate who cannot work
+    when the one asking can.
 - **The marketer already stocks the counter from storage** — `OfferMarketRestock` /
   `LoadForTheMarket`, §14.8 — capped by `MarketStockWanted` (a derived `40 × occupied homes`,
   D358(a) applies it at the counter too). It is offered LAST today.

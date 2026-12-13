@@ -3,7 +3,9 @@
 **Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** ✅ §3, every food buffer
 drains (D1184); ✅ §4, the meal rule and its fetch (D1185); ✅ §5, the wording ladder (D1186) — all guarded in
 `FoodReachesTheTableTests` and red-checked; §6 swept and measured after, the four checks run, a windowed look taken (D1187, D1188).
-⛔ §4.3, the evened larder, withdrawn at D1188; §4.2's detour asks for a trip's worth. ⏸️ Not merged: Joe's three calls in D1188.
+⛔ §4.3, the evened larder, withdrawn at D1188; §4.2's detour asks for a trip's worth. ✅ Joe's two calls built (D1189): a child's
+errand no longer keeps an adult home (§6.2), a buffer over its room takes a carrier a room's worth (§3.3). ⏸️ Not merged: an old
+save's births pause while its hoard is eaten (§6.3), put to Joe first.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
@@ -81,6 +83,12 @@ one predicate) **and that nobody is already walking to** (`SomebodyIsClearing` �
 laborer's claim; one a hut), and carries an armful to storage as anyone does (`TakeFromTheBuffer`). A job-holder who declined
 their trade this tick does **not** (D370's crowd was them as much as the laborers). Willowdale has 27 laborers; one a hut is
 the most that ever walk.
+
+⭐ **And more for a buffer over its room (D1189, Joe's call on the old hoards: *"b - more carriers"*).** A buffer holding more
+than its room — only an old save's, from before §3.1 gave the barn one — takes **one laborer per room's worth it holds**
+(rounded up: Willowdale's barn, 21,600 against 2,700, takes eight at once; 2,701 takes two) until it is back at its room, when the
+one claim a hut is the rule again. Counted the same way as the claim (`CarriersAt`: everyone walking to it to clear or collect,
+the producer and a marketer included). A new village's buffers never pass their room, so it never sees a second carrier.
 
 ### 3.4 A full barn makes the cull wait
 
@@ -259,6 +267,37 @@ cutting hay. Neither the detour, the plate nor the evening is in that path (the 
 Ashbourne); what closes the fetch is not yet found. It is the same failure the before-build has, and this slice's changes move
 which household it falls on — it is not shown that they cause it.
 
+✅ **Found and fixed (D1189, Joe: *"fix it here"*).** The household's children were the fetchers: Perden Mead, two, on the
+emergency restock for 66 ticks, and Vaelyan before him — a child carries little (12 and 31 home from stores 25 tiles off). The
+one-fetcher-a-household claim (D372) counted them, so neither the herdsman nor the spare hand ever set out. A child's errand no
+longer holds the claim against an able adult (`storage-and-distribution.md §14.9.1`); guarded
+(`AChildOnAnErrandDoesNotKeepAnAdultHome`).
+
+### 6.3 After Joe's two calls (D1189) — the child's claim and the over-room carriers, detour 8
+
+| 3 years, 5 saves | plain / rundown | starved | Willowdale a1 / a3 barn at the end |
+|---|---|---|---|
+| before the slice | 49.1 / 14.5 | 0 | 30,102 / 25,002 |
+| D1188 | 30.6 / 6.8 | 3 | 16,058 / 13,691 |
+| **D1189** | **21.8 / 8.0** | **1** | **3,687 / 3,355** |
+
+Five years: 21.5 / 7.0, two starved (both Ashbourne, which starves three on the before-build), against 51.5 / 16.5 before and
+28.0 / 5.1 at D1188. The Meads live. The `every` seeds: 108 alive, 162 cold deaths (before the slice 100 / 166). Willowdale's barn
+drains from 21,600 to its room inside three years, 1,000–2,000 a year at D1188.
+
+⚠️ **What the carriers do not change: an old save's births wait while its hoard is eaten** (HANDOFF's D1187 trap). D387's gate is
+*food made last year ≥ food eaten*. The old meat was counted when it was culled, years ago. Eaten now, it counts again as eaten
+and never as made, while the meat limit (2,500) stands the hunters down and the full barn holds the cull. Eight years on the
+saves:
+
+| | gate shut | gate open again | people, 8 years | before the slice |
+|---|---|---|---|---|
+| Willowdale a1 | years 2–6 | year 7 | 137 → 134 | grows: 137 → 154 in five |
+| Willowdale a3 | years 2–5 | year 6 | 133 → 127 | grows: 133 → 152 in five |
+| Ashbourne | years 2–6 | year 7 | 101 → 96 | 101 → 125 |
+
+Nobody starves on Willowdale in eight years. A new village never holds a hoard, so it never sees this.
+
 ## 7. Build order — one step a commit, guards first, red-checked
 
 1. This spec, the claim, the harness. *(D1183)*
@@ -269,6 +308,8 @@ which household it falls on — it is not shown that they cause it.
 5. The sweep of `food_variety_detour_ticks` (6 / 8 / 10 / 12) on his saves and the harness; the number chosen and put to Joe. ✅ *(D1187: 8)*
 6. Measured after; the goldens moved, each proven by ablation; the four checks; a windowed look at a copy of his Willowdale. ✅
    *(D1188: the detour asks for a trip's worth; §4.3 withdrawn; the far-household starvation put to Joe)*
+7. Joe's two calls: *"fix it here"* (a child's errand no longer holds the household's claim) and *"b - more carriers"* (a buffer
+   over its room takes one a room's worth). Guards, red-checked; measured again; the goldens proven. ✅ *(D1189)*
 
 ## 8. Determinism, the hash, saves
 

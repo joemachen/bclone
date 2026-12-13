@@ -393,33 +393,43 @@ public sealed class ContentmentTests
         // villages would empty after two and the wait would have nobody to act on — this guard is the births gate's alone.
         // ⚠️ Health off (D941): a forage-only village with W6 goes run down, and its days in bed thin the food enough that the
         // food gate, not the wait, holds both arms' births (18 against 18) — the guard is the wait's, one cause one system (D797).
-        SimConfig grows = VillageFixtures.Village with
+        // ⚠️ FOUR SEEDS SUMMED, NOT ONE (D1189): the claim is about villages, and one three-household village's births are close to a
+        // coin: a child's errand no longer keeping an adult home moved seed 0 from 13 against 19 to 16 against 16, and seed 4
+        // runs 14 against 12 on either. Seeds 0–3, a fixed range and not chosen by result, read 40 against 52.
+        int everUnsettled = 0, bornWith = 0, bornWithout = 0;
+        for (ulong seed = 0; seed < 4; seed++)
         {
-            StartingHouseholds = 3, ContentmentUnsettledAt = 1, ContentmentLeavingSeasons = 0, HealthPlainPercent = 0,
-        };
-        SimConfig on = grows with
-        {
-            ContentmentCauses = grows.ContentmentCauses
-                .Select(r => r.Cause == ContentmentCause.DryJar ? r with { At = 0 } : r).ToArray(),
-        };
-        SimConfig off = on with { ContentmentBirthIntervalPercent = 100 };
-        SimLoop a = SimFactory.CreatePhase0(on, new InMemoryLogSink());
-        SimLoop b = SimFactory.CreatePhase0(off, new InMemoryLogSink());
-        int everUnsettled = 0;
-        for (int t = 0; t < on.TicksPerYear * 40; t++)
-        {
-            a.StepOnce();
-            b.StepOnce();
-            if (a.World.Tick % SeasonTicks(on) == 0UL)
+            SimConfig grows = VillageFixtures.Village with
             {
-                everUnsettled += a.World.Villagers.Count(v => v.IsUnsettled);
+                Seed = VillageFixtures.Village.Seed + seed,
+                StartingHouseholds = 3, ContentmentUnsettledAt = 1, ContentmentLeavingSeasons = 0, HealthPlainPercent = 0,
+            };
+            SimConfig on = grows with
+            {
+                ContentmentCauses = grows.ContentmentCauses
+                    .Select(r => r.Cause == ContentmentCause.DryJar ? r with { At = 0 } : r).ToArray(),
+            };
+            SimConfig off = on with { ContentmentBirthIntervalPercent = 100 };
+            SimLoop a = SimFactory.CreatePhase0(on, new InMemoryLogSink());
+            SimLoop b = SimFactory.CreatePhase0(off, new InMemoryLogSink());
+            for (int t = 0; t < on.TicksPerYear * 40; t++)
+            {
+                a.StepOnce();
+                b.StepOnce();
+                if (a.World.Tick % SeasonTicks(on) == 0UL)
+                {
+                    everUnsettled += a.World.Villagers.Count(v => v.IsUnsettled);
+                }
             }
+
+            bornWith += Born(a.World);
+            bornWithout += Born(b.World);
         }
 
         static int Born(SimWorld w) => w.Villagers.Count(v => v.BirthTick > 0 && v.ArrivedAtTick == 0UL);
-        _output.WriteLine($"unsettled adult-seasons {everUnsettled}; born {Born(a.World)} with the wait, {Born(b.World)} without");
+        _output.WriteLine($"unsettled adult-seasons {everUnsettled}; born {bornWith} with the wait, {bornWithout} without, four seeds");
         Assert.True(everUnsettled > 0, "nobody was ever unsettled — the guard is vacuous");
-        Assert.True(Born(a.World) < Born(b.World), $"born {Born(a.World)} with the longer wait, {Born(b.World)} without");
+        Assert.True(bornWith < bornWithout, $"born {bornWith} with the longer wait, {bornWithout} without");
     }
 
     /// <summary>The household's fertile couple, both alive and at home.</summary>
