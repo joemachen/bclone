@@ -190,11 +190,6 @@ uniform bool pave_on = false;
 uniform sampler2D pave_map : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D pave_map_from : hint_default_black, filter_linear, repeat_disable;
 uniform float pave_fade = 1.0;
-// ⭐ A laid road shows where it was laid (A463): the laid and staked tiles join the painted path at the packed lane's
-// half-width (VillageMap.TrailHalfWidth, handed over) — a contour of pave_map's laid mask (pave_laid_s).
-// The network thins a wide worn place to its centre lines, so a road laid off a line was grass (Joe's Willowdale gravel).
-// Off (0) until handed over, as pave_on is.
-uniform float pave_laid_half = 0.0;
 // The stones fade to their average between these px a tile, so nothing shimmers far out.
 uniform vec2 pave_detail_px = vec2(16.0, 34.0);
 // x the grit's grain, y a cobble's cell, in tiles.
@@ -267,17 +262,6 @@ float pave_heap_light(vec2 d) {
 vec4 pave_at(vec2 corner_at) {
     vec2 uv = corner_at / ground_map_tiles;
     return mix(textureLod(pave_map_from, uv, 0.0), textureLod(pave_map, uv, 0.0), pave_fade);
-}
-// The laid road's edge (A463): the field read with smoothed weights between tile centres, so a laid tile's contour is round
-// where a plain linear read is a pointed diamond; at pave_laid_half off a straight laid row's middle it reads t_edge, and its
-// slope there turns the read into tiles.
-float pave_laid_s(vec2 corner_at) {
-    vec2 c = corner_at - 0.5;
-    vec4 laid_at = pave_at(floor(c) + 0.5 + smoothstep(0.0, 1.0, fract(c)));
-    float laid = max(max(laid_at.r, laid_at.g), laid_at.b);
-    float v = pave_laid_half;
-    float t_edge = 1.0 - 3.0 * v * v + 2.0 * v * v * v;
-    return (t_edge - laid) / max(6.0 * v * (1.0 - v), 1e-3);
 }
 // ⭐ The snow lying from its snowfalls (A76, `specs/snowfall.md`): snow_amount is now how much has fallen, not the
 // calendar's ramp. A frost first (snow_dust: whole by x, strength y + z where its gentle unevenness is fullest), then drifts
@@ -804,19 +788,10 @@ void fragment() {
         if (paths_on) {
             vec3 pf = path_field_faded(corner / ground_map_tiles, tile);
             path_s = mix(path_field_range.x, path_field_range.y, pf.r);
-            // ⭐ The laid road joined to the path (A463): the least of the lane's edge and the laid tiles' — a straight road a
-            // tile wide at the packed lane's width, two tiles wide as two, a laid tile no lane reaches painted where it lies.
-            // Read through pave_at, so a tile laid off the lanes comes in at the paving's own fade.
-            float laid_road = 0.0;
-            if (pave_on && pave_laid_half > 0.0) {
-                float laid_s = pave_laid_s(corner);
-                laid_road = step(laid_s, path_s);
-                path_s = min(path_s, laid_s);
-            }
             if (path_s < path_halo_tiles.x + path_halo_tiles.y + path_wobble_tiles) {
                 float on_land = 1.0 - kinds.a;
-                path_packed = max(pf.b, laid_road);
-                float path_half = laid_road > 0.5 ? pave_laid_half : max(pf.g * 0.255, 1e-3);
+                path_packed = pf.b;
+                float path_half = max(pf.g * 0.255, 1e-3);
                 path_s += path_wobble_tiles * (2.0 * at_value_noise(tile / 0.9, 130u) - 1.0);
                 float patch = at_value_noise(tile / 0.7, 131u);
                 float reach = path_halo_tiles.x + path_halo_tiles.y * patch;

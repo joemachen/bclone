@@ -1,8 +1,9 @@
 # Spec: Paving's pictures — gravel and cobble (W9, art lane)
 
-> **Now (A463, 2026-12-12): A LAID ROAD SHOWS WHERE IT WAS LAID (§6.2) — laid tiles the thinned lanes left out (Joe's two
-> Willowdale gravel tiles) were drawn as grass; they join the painted path at the packed lane's width. On `art`; ⏸️ his look and the
-> merge at his word.**
+> **Now (A464, 2026-12-12): §6.2 UNDONE AT JOE'S WORD — paving shows only on the worn lines, his rule (*"few thin lines, the paths
+> you'd draw on a hand-sketched map - that is the only part of the map that should be 'upgraded'"*). The fault is the brush, which
+> lets a tile off the lines be laid: systems' (DESIGN §4 *Joe's ideas* 7), with a *paved square* tool of its own for areas, later.
+> The drawing is as built in §6.** *(Read "A LAID ROAD SHOWS WHERE IT WAS LAID (§6.2) … on `art`, ⏸️ his look" for A463 until A464.)*
 >
 > **Status: ✅ BUILT (A391, 2026-12-03) and ⭐ MERGED INTO `main` at Joe's word (A392, *"Merge"*), ⬆️ pushed at his word (A393); as built in §6. 🎨 **The heap and the string redrawn at his two finds (A394, §6.1) and ⭐ merged into `main` at his word (A395, *"Merge"*), ⬆️ pushed at his word (A396).** *(Read "…, on `art`, unmerged — ⏸️ his eyes" for A394 until A395; "…, not pushed" until A396.)* *(Read "…, not pushed" until A393; "BUILT ON `art`, UNMERGED" until A392; "✍️ MOCKED (A335 …), nothing built" until A391.)* ✅ **Joe: *"All as recommended"* (A337) — all six calls (§4.1) and the builders laying it (§3.1); the unlocks his (A336). The build waits for W9's code (§5). The spec merged into `main` at his word (A338, `f86ab73f`) and pushed (A339).** Claimed A334 at Joe's *"W9 paving"* (to
 > the coordinator, asked what the art lane should mock ahead while the herbalist's poses wait on `slice/w6-fever`). W9's
@@ -159,7 +160,14 @@ edges?"* Both the look he picked (call 4 A), drawn badly; nothing in the sim.
   `make_aged.py`'s copy) — `D:\Projects\brushes\paving-build\roads_redrawn.jpg` (before, after, the cobbles' heap). The probe's
   `paving:` checks still hold.
 
-### 6.2 A laid road shows where it was laid (A463, 2026-12-12; on `art`, ⏸️ his look and the merge at his word)
+### 6.2 A laid road shows where it was laid (A463, 2026-12-12) — ↩️ UNDONE AT JOE'S WORD (A464)
+
+> **↩️ Undone (A464).** Asked in plain words, Joe: paving *"cements"* the worn lines — *"that is the only part of the map that
+> should be 'upgraded' to gravel or cobblestone"*; drawing every laid tile reads *"like a parking lot"*. So §6's drawing (inside
+> the lanes only) is the rule, and a laid tile drawn as grass is the brush's fault for laying it off a line — the systems lane's,
+> with an area tool of its own for squares later (*"separate tool"*; DESIGN §4 *Joe's ideas* 7). The code below was put back to
+> A462's bytes; it stays in history (`7c3d5975`) for that tool. What follows is A463's account as written.
+
 
 **What was seen** (D1169, in passing, on Joe's Willowdale): two gravel tiles at (2, −1)–(3, −1), joined to the gravel cross only
 corner to corner, painted mostly as grass. **Reproduced** on a copy of his newest Willowdale autosave (Year 65, stepped to spring of
