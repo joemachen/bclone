@@ -444,7 +444,9 @@ That must be a standing, visible, actionable state — surfaced years ahead of t
 | Watermill | TERRAIN (fall on river) | The headline terrain gate |
 | Bridge | SCALE | 🔨 **Built (D546–D548, `bridges.md`)**: the village has held 10 people. Its stop does not introduce the map — learned by size, not hands |
 | Stone bridge | DOING (crossings) | 🔨 **Built (D546–D548)**: 1000 crossings walked over the bridges (150 until 2026-11-07, Joe's call); rebuilt over a wooden one in place |
-| Paving / auto-pave policy | SCALE | The civic tier §2.6 already anticipates |
+| Gravel roads | a quarry stands | 🔨 **Being built (D1210, `paving.md §11`)**: a Lore node in this lane hanging from the quarry, known while one stands — the first node that can go back |
+| Cobbled roads | PEOPLE — *setting cobbles*, a builder's technique | 🔨 **Being built (D1210, `paving.md §11`)**: worked out by a home-grown master builder, kept for good once a library writes it (Joe: *"Yes, library keeps it"*); lost with the last carrier if not |
+| Auto-pave policy | SCALE | The civic tier §2.6 already anticipates |
 | ★ **Advanced Joinery** | PEOPLE | *Insulated Manor.* The **second** house upgrade — Joe's fuel-burn ladder is wood hut → stone → insulated |
 | ★ **Monumental Architecture** | SCALE + PEOPLE | *Stone Cathedral.* The grown chapel; deepest civic node |
 

@@ -98,7 +98,7 @@ D678: *"{n} of {N} logs felled"*; the gate itself reads `SimWorld.WorkshopLearne
 D717: *"i dont want it to be stone related"*) for `cottage_family_tree` — the 3rd generation born and 20 people held, in sight
 from the founding as *"1 of 3 generations · 4 of 20 people"*, its bar the lesser of the two — and the insulated manor hangs
 from it on `manor_family_tree` (the 5th + 45), in the fog until the cottage is learned. Known reads the latches
-(`CottageLearned`, `ManorLearned`), never the counters. The mason's yard now has nothing hanging from it.
+(`CottageLearned`, `ManorLearned`), never the counters. The mason's yard now has nothing hanging from it. **And the roads** (D1210, `paving.md §11.4`): *Gravel roads* hanging from the quarry, in the building lane beside the cobbles, on `quarry_stands`, and *Cobbled roads* on `knows_technique` — the first two nodes whose known can go back. The quarry's line to *Gravel roads* is the first to cross into another lane: it drops into the gap between the two lanes and runs along it to the node (D1211) — run along the quarry's own row it passed under the fire lane's chips and read as a chain through them.
 
 ### 3.5 The introduction
 

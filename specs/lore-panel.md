@@ -61,6 +61,11 @@ the art style** (the same parchment, cards, font and connectors); read-only.
 | **Not yet known** | `InSight` with nothing done yet, or a horizon node (`not_yet`) | the plain card, faded | **nothing** under the name |
 | **Not yet seen** | `Fogged` | the grey card (`tech-card-fogged`), faded | **a "?"** in place of the name |
 
+⭐ **Since D1210 (`paving.md §11.5`), a node on a technique (`knows_technique`, *Cobbled roads*) says who holds it:** known
+and written, its tick in the known ink; known only in people, **its tick in the warning ink** (`UiLook.Warned`); lost, the
+look of any node not known, the band naming who it went with. **The first nodes that can go back** — *Gravel roads* too,
+with its quarry — so the look is read each time it is asked, never latched.
+
 The three painted cards are the ones made for the 176 × 160 card (`ParchmentLook`, `PaintedPatch` corners 12 px): **mocked
 at the chip's 150 × 40 they hold the name with room, so no new frames are asked of the art lane.**
 
