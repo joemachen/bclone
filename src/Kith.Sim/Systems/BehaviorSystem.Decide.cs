@@ -881,6 +881,14 @@ public sealed partial class BehaviorSystem
         // It is also the answer to the idle winter (D52, D66). Winter measured 86% idle
         // and the laborer shipped as a NAME because both errands proposed for them
         // occurred on 0.0% of ticks. This is work that was always on the map.
+        //
+        // ⭐ BUT A SWOLLEN BUFFER NOBODY IS WALKING TO COMES FIRST, FOR A LABORER (D1184, `food-reaches-the-table.md §3.3`): a load
+        // already caught is nearer to being eaten than a tree. One claim a hut — D370's crowd answered by the claim, not the fence.
+        if (TryCarryASwollenBuffer(world, villager))
+        {
+            return;
+        }
+
         if (TryHelpWithHarvest(world, villager))
         {
             return;
@@ -914,11 +922,11 @@ public sealed partial class BehaviorSystem
             return;
         }
 
-        // ⛔ NOT THE BUFFERS (D370). D362 sent every spare hand — laborers, and any job-holder
-        // who declined their trade this tick — to clear a buffer at an armful, with no claim; one
-        // cast of fish is seven armfuls, and Joe watched *"so many villagers run there to empty
-        // it."* A buffer is the producer's (when the hut cannot take another load) and the
-        // marketer's (when nothing is more pressing), and nobody else's.
+        // ⛔ NOT THE BUFFERS (D370), FOR A JOB-HOLDER WHO DECLINED THEIR TRADE. D362 sent every spare
+        // hand — laborers, and any job-holder who declined their trade this tick — to clear a buffer
+        // at an armful, with no claim; one cast of fish is seven armfuls, and Joe watched *"so many
+        // villagers run there to empty it."* ⭐ Amended by D1184: a LABORER carries a SWOLLEN buffer
+        // nobody is walking to, one claim a hut (`TryCarryASwollenBuffer`, above the harvest).
 
         // Rest — at home, or at the steading (D511), if not already there.
         if (villager.Tile != RestPointFor(world, villager).ToTile())

@@ -275,6 +275,18 @@ public sealed partial class SimWorld
             Workplaces.Add(Workplace.FromSave(workplace, Tick));
         }
 
+        // ⭐ A BUFFER SAVED WITH NO ROOM TAKES ITS ROW'S (D1184, `food-reaches-the-table.md §3.1`): every barn until now. ⛔ Nothing in
+        // it is lost — a barn holding 21,600 meat keeps it, takes no more while it is over, and is carried down like any swollen buffer.
+        foreach (Workplace workplace in Workplaces)
+        {
+            if (!workplace.IsSite && workplace.Store.Capacity == int.MaxValue
+                && (workplace.RaisedAs ?? JobsCatalog.WorksAt(workplace.Kind)) is BuildingKind raised
+                && BuildingsCatalog[raised] is { LocalStoreCap: > 0 } row)
+            {
+                workplace.Store.Capacity = row.LocalStoreCap;
+            }
+        }
+
         // ⭐ A batch hand's words are derived from their trade's row (W1, D792) and put back here, after the workplaces —
         // the workshop's product names them. Never saved.
         foreach (Villager villager in Villagers)

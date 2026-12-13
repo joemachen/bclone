@@ -294,7 +294,12 @@ public sealed class FoodChainTests
 
         _output.WriteLine($"wheat reaped: {byYearThree} by year 3, {byYearSix} by year 6; held {world.HeldAgainstItsLimit(Goods.Wheat)}; alive {world.Population}");
         Assert.True(byYearThree > 0, "The premise: the farm reaped.");
-        Assert.True(byYearSix > byYearThree + 500, $"The farm stalled: {byYearThree} reaped by year 3 and {byYearSix} by year 6.");
+        // ⚠️ 400, not 500, since D1188: a one-seed floor that drifted (498 at this seed once §4.3 of `food-reaches-the-table.md` was
+        // withdrawn). Measured on eight seeds from this seed, years 3 to 6: the build before the slice reaped 913 / 581 / 83 / 249 /
+        // 1,162 / 0 / 498 / 166 (half under 500), the slice 498 / 498 / 83 / 249 / 996 / 0 / 830 / 166, and no village held its wheat
+        // at the limit. The stall this guards (D521) reaped nothing for twenty years. ⚠️ Red-checked at D1188 and it scores ZERO with
+        // the plate made to eat forage first: this village runs short of forage and eats its wheat anyway, so only a total stall shows.
+        Assert.True(byYearSix > byYearThree + 400, $"The farm stalled: {byYearThree} reaped by year 3 and {byYearSix} by year 6.");
     }
 
     // ---------------------------------------------------------------

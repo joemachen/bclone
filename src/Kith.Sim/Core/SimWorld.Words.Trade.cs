@@ -38,6 +38,13 @@ public sealed partial class SimWorld
 
         int days = HayDaysFor(barn) ?? 0;
         string head = $"{barn.HerdHead} head";
+
+        // ⭐ A full barn makes the cull wait (D1184, `food-reaches-the-table.md §3.4`) — said first, because it is the one thing here
+        // the player is asked to answer: carrying, a granary nearer, or more hands.
+        if (CullIsOwed(barn) && !RoomForTheCull(barn))
+        {
+            return $"{head} — the cull waits: {barn.Name} is full, {FoodIn(barn.Store).Grouped()} food waiting to be carried to a granary.";
+        }
         if (Clock.IsWinter)
         {
             int left = Config.DaysPerSeason - Clock.DayOfSeason + 1;
@@ -51,6 +58,11 @@ public sealed partial class SimWorld
         // ⭐ The shearing (W10, §5.3): owed, then the summer's fleeces said; a summer gone unshorn said until the year turns.
         if (ShearIsOwed(barn))
         {
+            if (!RoomForAFleece(barn))
+            {
+                return grazing + $"; the shearing waits — {barn.Name} is full and wants carrying to a store.";
+            }
+
             return barn.WorkerIds.Count == 0
                 ? grazing + $"; {barn.ShornThisYear} of {barn.HerdHead} shorn — nobody is shearing the flock; a barn needs a herdsman."
                 : grazing + $"; the herdsman is shearing — {barn.ShornThisYear} of {barn.HerdHead} shorn.";

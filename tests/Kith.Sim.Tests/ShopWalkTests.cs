@@ -45,7 +45,10 @@ public sealed class ShopWalkTests
 
             // ⛔ The same rule the shopper walks by, asked the same question — never a second rule that could disagree.
             int trip = BehaviorSystem.ATripsWorth(world.Config, world.TargetFoodFor(home), home.HandcartUses > 0 ? world.Config.CartArmfuls : 1);
-            StoreBuilding? shopper = BehaviorSystem.FoodShopFrom(world, at, System.Math.Max(1, trip));
+            // The variety rule (D1185) is the shopper's too while health is read.
+            StoreBuilding? shopper = world.VarietyIsAsked
+                ? BehaviorSystem.FoodShopFrom(world, at, System.Math.Max(1, trip), world.TargetFoodFor(home), world.ByGroup(home.Stockpile))
+                : BehaviorSystem.FoodShopFrom(world, at, System.Math.Max(1, trip));
             if (shopper is not null)
             {
                 Assert.Same(shopper, walk!.Value.Shop);

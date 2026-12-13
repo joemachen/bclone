@@ -26,7 +26,10 @@ public sealed partial class SimWorld
 
         int armfuls = home.HandcartUses > 0 ? Config.CartArmfuls : 1;
         int trip = Math.Max(1, BehaviorSystem.ATripsWorth(Config, TargetFoodFor(home), armfuls));
-        StoreBuilding? shop = BehaviorSystem.FoodShopFrom(this, at, trip) ?? NearestShop(at);
+        // ⭐ The shopper's own rule, variety and all (D1185): a household short of a group is told where it walks for it.
+        StoreBuilding? shop = (VarietyIsAsked
+            ? BehaviorSystem.FoodShopFrom(this, at, trip, TargetFoodFor(home), ByGroup(home.Stockpile))
+            : BehaviorSystem.FoodShopFrom(this, at, trip)) ?? NearestShop(at);
         return shop is null || WalkInTiles(at, shop.Tile) is not int tiles ? null : (shop, tiles);
     }
 

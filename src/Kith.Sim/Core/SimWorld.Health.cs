@@ -75,9 +75,14 @@ public sealed partial class SimWorld
             return $"{villager.Name} is ill — run down after {years} of nothing but {food}. A few days in bed, and up again.";
         }
 
+        // ⭐ Why only the one food (D1186, `food-reaches-the-table.md §5`): the ladder, for this person's household; null while
+        // their shop already gives another, when the old words stand.
+        string? why = WhyOnlyOne(villager.PlainOn, FindHousehold(villager.HouseholdId));
         return state == HealthState.PlainDiet
             ? $"{villager.Name} has eaten nothing but {food} for {years}. A body wants more than one kind of food."
-            : $"{villager.Name} has eaten nothing but {food} for {years}, and it's telling. {Capitalised(OtherFoods(villager.PlainOn))} would set it right.";
+                + (why is null ? string.Empty : $" {why}")
+            : $"{villager.Name} has eaten nothing but {food} for {years}, and it's telling. "
+                + (why ?? $"{Capitalised(OtherFoods(villager.PlainOn))} would set it right.");
     }
 
     /// <summary>How many of the living are run down — the village panel's count (derived, never hashed: D335).</summary>
@@ -103,10 +108,13 @@ public sealed partial class SimWorld
         string who = plain == 1 ? $"{newly[0].FullName} has" : $"{CountWord(plain)} people in {Name} have";
         int more = (Config.HealthRunDownSeasons - Config.HealthPlainDietSeasons + 3) / 4;
         string after = more == 1 ? "In another year" : $"In {CountWord(more)} more years";
+        string? why = WhyOnlyOne(food, CommonestHousehold(newly));
         RaiseMoment(
             "A plain diet",
-            $"{who} eaten nothing but {FoodGroups.Word(food)} for a year. {after} they will start to wear down — "
-                + $"{Answers(food)} would give them something else.",
+            why is null
+                ? $"{who} eaten nothing but {FoodGroups.Word(food)} for a year. {after} they will start to wear down — "
+                    + $"{Answers(food)} would give them something else."
+                : $"{who} eaten nothing but {FoodGroups.Word(food)} for a year. {after} they will start to wear down. {why}",
             stops: false,
             LogCategory.Warning,
             new[] { MomentMark.PlainDiet });
@@ -120,10 +128,11 @@ public sealed partial class SimWorld
     {
         FoodGroup food = CommonestPlainFood(newly);
         string who = runDown == 1 ? $"{newly[0].FullName} has" : $"{CountWord(runDown)} people in {Name} have";
+        string? why = WhyOnlyOne(food, CommonestHousehold(newly));
         RaiseMoment(
             "Run down",
             $"{who} eaten nothing but {FoodGroups.Word(food)} for {YearsWord(Config.HealthRunDownSeasons)}, and it's telling. "
-                + $"{Capitalised(Answers(food))} would give them something else.",
+                + (why ?? $"{Capitalised(Answers(food))} would give them something else."),
             stops: false,
             LogCategory.Warning,
             new[] { MomentMark.RunDown });
