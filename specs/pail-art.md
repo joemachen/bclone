@@ -1,7 +1,7 @@
 # The water pail, painted and in the hand (A473)
 
 > **Status: ✅ BUILT (A473, 2026-12-13) on `art`, Joe's pick B (*"B, in the hand"*); ⭐ MERGED INTO `main` at his word (A474,
-> *"Looks good, merge art"*, `232fffef`); not pushed.** *(Read "⏸️ his look and the merge at his word" until A474.)*
+> *"Looks good, merge art"*, `232fffef`); ⬆️ pushed at his word (A475).** *(Read "not pushed" until A475.)* *(Read "⏸️ his look and the merge at his word" until A474.)*
 > Art lane (CLAUDE.md *Two tracks*), branch `art`. View only: nothing in `src/Kith.Sim`, `data/` or `tests/` changes. Mocks and
 > films: `D:\Projects\brushes\pail\` — `pail_options.png` (Now, A, B, C at 2×), `pail_options_actual_size.png`, `pail_now/a/b/c.gif`,
 > and the build itself, `pail_built.png` / `pail_built.gif`, filmed on a copy of Joe's Ravenscar autosave.
