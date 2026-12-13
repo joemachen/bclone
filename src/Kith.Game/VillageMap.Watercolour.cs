@@ -1195,7 +1195,8 @@ public partial class VillageMap
         SimConfig config = _world!.Config;
 
         // After a refresh all three exist: this bake keeps the mix (BuildTheWatercolourLayer).
-        material.SetShaderParameter("valley_colour", _valley.Texture!);
+        // ⭐ Bound as it stands, not uploaded at every felling (D1192): this shader reads it only left of `split_u`, never set in play.
+        material.SetShaderParameter("valley_colour", _valley.TextureAsBound!);
         material.SetShaderParameter("ground_map", _valley.WeightsTexture!);
         material.SetShaderParameter("ground_map_shares", _valley.SharesTexture!);
         FadeTheGround(material, _world.Tick + _alpha);

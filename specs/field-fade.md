@@ -31,7 +31,8 @@ A review of every season and crop transition the map draws (2026-12-02):
 - **Each trace remembers every field cell's look:** its stage as drawn, its crop (sown or ripe only), and its dry mark. The dry
   mark is one of withered, blighted or parched; parched applies only where it is laid, outside a well's circle. The fields are
   traced again whole whenever anything they draw from changes (`TraceTheZonesIfTheyMoved`, keyed on the terrain, zone, building
-  and dry-state counters).
+  and dry-state counters). *(Since D1193 a change of ground alone re-makes only the fields, the harvest split and the palisades —
+  the same pieces a whole trace makes, the probe's `ground re-trace:` line — and the fields' looks are noted the same way.)*
 - **A changed cell is laid again as it was, over the new, fading out over 4 ticks** (one game day, ≈ 5 s at 1×; eased, a
   smoothstep). A cell's look counts as changed only if the cell is in both traces and its look differs. A cell newly painted
   into a field, or erased from one, is the brush's and is not faded.

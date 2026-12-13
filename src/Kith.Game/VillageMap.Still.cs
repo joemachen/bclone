@@ -13,8 +13,8 @@ public sealed partial class VillageMap
     /// <summary>Where the camera is: the tile at the map's centre, and pixels a tile — what <see cref="LookAt"/> was given (A236).</summary>
     internal (Vector2 Centre, float Ppt) Camera => (_centreTile, _pixelsPerTile);
 
-    /// <summary>Whether every figure this map drew last was painted — a frame paints only a few new ones.</summary>
-    internal bool EveryoneIsPainted => _bakesThisFrame < PersonBakesPerFrame;
+    /// <summary>Whether every figure this map drew last was drawn in its own look — the rest are painted off the main thread (D1192).</summary>
+    internal bool EveryoneIsPainted => _peopleWaitingLastFrame == 0 && _bakesThisFrame < PersonBakesPerFrame;
 
     /// <summary>
     /// Take what <paramref name="live"/> has already made of <paramref name="world"/>: the baked ground, the woods, the lanes, the

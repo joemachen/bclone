@@ -209,7 +209,10 @@ so the Professions panel's teacher is still the modder's grey: a one-line system
   front by screen y; each villager's `FigureKey` (id, stage, trade, pose, mirrored, hands, walking, tool out, good, coat,
   cart, cold) painted **once** into a mipmapped texture and kept (CLAUDE.md's rule — the roofs' shape, A85), unused ones
   let go after 600 frames; **at most 4 paintings a frame** — a person over the budget keeps the look they had, or shows
-  their dot for a frame. The point the sim glides and the click test asks (`DrawnCentre`) is the person's belt (0.40 of
+  their dot for a frame. ⭐ **Since D1193 the map's people are painted off the frame**: a look not yet kept is painted on the
+  thread pool (as many at once as the machine has cores, less two) and kept when done, up to 24 a frame, the same rule
+  meanwhile — the look they had, or the dot. At 20× on Joe's Year 65 Willowdale four a frame never caught up and the painting
+  was 27 ms of every frame (D1193). Tobin, the probe and a still ask for a painting at once, as before, under the budget of 4. The point the sim glides and the click test asks (`DrawnCentre`) is the person's belt (0.40 of
   their height up from the feet); a click reaches 0.42 of a person's height. The selection is the violet ring laid on
   the ground at their feet; the meal bowl and the arrival chevron sit over their head; the pushed cart is painted with
   them. **Tick off: `DrawVillagers` untouched — the dots to the byte.**
