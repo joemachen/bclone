@@ -11,44 +11,41 @@
 > `grep -n "fixture" docs/traps-archive.md`.
 >
 > ⛔ **Neither the digest nor the archive is a to-do list, and neither is ever "resolved" or rewritten** (CLAUDE.md). A new trap
-> is **one line here, under its lane, with its number**; its full account goes in that §7 entry.
+> is **one line here, under its lane, with its number**; its full account goes in that §7 entry. Lines merged at Joe's
+> word are kept word for word in `docs/digest-archive.md` (D1205, proven by `tools/docs/prove_open_archive.py`).
 
 ## ⛔ The traps that still bite — the digest (D1069)
 
 **The four checks and the build**
 - `dotnet build Kith.sln` does not compile the game: build `src/Kith.Game` and **read** its output — it warns, it never fails (D11, D160).
-- After a failed build the old DLL runs: a harness, a mutant or a probe reports the code before your edit (D498, D522, D611, D971).
+- After a failed build the old DLL runs: a harness, a mutant or a probe reports the code before your edit; and putting a mutant's source back does not put its build back: rebuild before the next check — the view before the clean probe, or it runs the last mutant's DLL and reads ❌ (D498, D522, D611, D971; `chronicle`, D1150).
 - An art merge's new pictures read ⛔ in the probe until this folder imports them; `run.bat` never imports (D796, D830, D1023, A125).
 - No `done.` means a headless Godot is still running; a Godot without `--headless` may be Joe's game — read its command line before killing (D540, D606, A191).
 - Every windowed Godot a session opens gets `--screen 1` (A193).
 - The suite's clock is the machine's as well as the code's: compare runs back to back before chasing it (D417, D426, D962).
-- A commit that runs only its own tests can ship a red: adding a saved field, run `SaveLoadTests` with them (D1059).
+- A commit that runs only its own tests can ship a red: adding a saved field, run `SaveLoadTests` with them (D1059); a commit that changes words runs the classes that read them — the golden classes are not the suite, and a sentence change ran them green and broke two older tests elsewhere that posed the same state (D1167); a rule that reshapes the plate or validates the building rows moves tests no slice filter names — `HealthTests`' plate, `ModdedBuildingTests`' modded rows: run the suite before committing one (D1186).
 - `$GODOT` is empty in a fresh bash; set it (D633).
 - The probe's exit leaks (36 ObjectDB, text and font RIDs) are `main`'s too: probe an exported copy of `main` before calling a leak yours (D1106).
-- A rule that reshapes the plate or validates the building rows moves tests no slice filter names — `HealthTests`' plate, `ModdedBuildingTests`' modded rows: run the suite before committing one (D1186).
 
 **Red-checks**
 - A mutant that does not compile scores zero, silently: `if (false)` (CS0162) and an unused parameter (IDE0060) fail the build here (D420, D804, D836).
 - A runner that cannot read the test names scores every mutant green: `dotnet test -v q`, stdout only, `shell=True` on Windows (D801, D868, D1026, D1064).
 - A runner killed by a timeout leaves its mutant in the source: run it in the background; `git diff --stat` after every restore (D793, A246).
-- Restore by reverse replacement, with anchors unique both ways — never `git checkout`, never the first match (D707–D710, D1011, A272).
-- Putting a mutant's source back does not put its build back: rebuild before the next check (D971).
+- Restore by reverse replacement, with anchors unique both ways — never `git checkout`, never the first match: a replacement text not unique in its file makes the restore's count check refuse and leave the mutant in the source — check the count after every runner (D707–D710, D1011, A272, D1180).
 - A guard that scores zero is kept and the zero written down; a crashed mutant is not a red (D326, D657, D686).
-- A mutant with an empty side cannot be put back by reverse replacement: "" matches everywhere — mutate inside a line (D1123).
+- A mutant with an empty side cannot be put back by reverse replacement or swapped back by counting it: "" matches everywhere — mutate inside a line and give every mutant marker text (D1123, D1198).
 - A reverse `sed` reads a mutant's `/*` or `*` as a pattern and puts nothing back, silently: swap the text literally, line-checked, and compare the diff's checksum with the one taken before (D1193).
-- A mutant whose replacement is empty cannot be swapped back by counting it: give every mutant marker text (D1198).
 
 **Goldens, guards and fixtures**
 - A companion golden hides behind its first: the second test fails only once the first is fixed (D537, D736, D825).
-- A moved golden is proven by ablation — the change taken out gives the old hash back exactly (D804, D1066).
+- A moved golden is proven by ablation — the change taken out gives the old hash back exactly; two changes in one slice can move one golden in two steps: ablate each on its own commit, not only the switch (D804, D1066, D1106).
 - A golden is the last tick's snapshot: it cannot vouch for a field that is 0 there, or for what its run never built (D642, D804).
 - Pose the state the rule needs, at the tick it is asked: the systems see the tick before it advances, and a fresh world's first ticks are a rest (D574, D700, D758, D964).
 - An id appended to an enum takes the modded tests' id, silently — grep the tests for `"id": <n>` first (D836, D957, D1042: the ninth time).
 - A test of one effect switches the others off; a pressure whose answer the player builds kills the fixture, which never builds it (D806, D955).
 - A building given in a test is not a building raised (D867); a no-house pose is a death test (D808).
 - A test that empties a larder counts the emergency restock, not the errand (D1066).
-- Two changes in one slice can move one golden in two steps: ablate each on its own commit, not only the switch (D1106).
-- A young played valley buries nobody in twenty years: a guard that counts deaths poses one (D1123).
+- A guard needs what it guards in its fixture: a young played valley buries nobody in twenty years, so a guard that counts deaths poses one (D1123); a guard that some kind of villager never does a thing needs one there — the founding has no child, so "never a child" refused nobody (D1115, as D326's library).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -77,10 +74,8 @@
 - A guard that steps less time than its event takes cannot fail: pose the timing, then red-check it (D1101).
 - A one-seed pacing floor goes red on drift: before moving a floor, measure several seeds with the change off and on (D1101).
 - An array sized by an enum and hashed densely moves every golden when the enum grows: the carter's record moved three at W12 with nothing changed — hash by index, sparsely (D1115).
-- Painted work ground can lie under a building: ask `SomethingStandsAt` (regrowth's question) before working a tile — a test's seat was held open for years by grass under its own roof that nobody could reach (D1127).
+- `StandsOn` is "blocks a walker" and `SomethingStandsAt` is "taken ground": since D1116 a well's ring is the second and not the first — ask the second (regrowth's question) for anything built, grown, planted or worked: painted work ground can lie under a building, and a test's seat was held open for years by grass under its own roof that nobody could reach (D1116, D1127).
 - What the sim decides afresh each year (who is old) cannot be worked out for a past year: count it as it happens, with its own *since*, and chart a day nobody counted as a gap, never a zero (D1127).
-- A guard that some kind of villager never does a thing needs one in the fixture: the founding has no child, so "never a child" refused nobody (D1115, as D326's library).
-- `StandsOn` is "blocks a walker" and `SomethingStandsAt` is "taken ground": since D1116 a well's ring is the second and not the first — ask the second for anything built, grown or planted (D1116).
 - A forester plants on his work ground under any building, unseen; refusing it everywhere moved two goldens — only the fountain's square refuses it, the rest is Joe's call (D1116).
 - A harness that finishes a building at once skips the builders' clearing: clear its ground in the harness, or trees stand on it (D1116).
 - A price on the village's only fire is a death, not a slower build: D213 lets the builders pass a site waiting on what no store holds, so a stone price on the woodcutter's hut froze Thornfield — measure any new price on the opening with no rock painted (D1133–D1134).
@@ -90,23 +85,20 @@
 - A statistic saved only when set cannot tell an older save from "none" by its own absent key: give the world a `since` key and read *older* from that, never from a villager (`chronicle`, D1138).
 - A posed villager carries no food: stepped to the year's turn it starves (day 11) — call the pass under test once, don't step to it (D1141).
 - `BeforeTheRecords` is `ulong.MaxValue`: the earliest of all, though the largest number — an "earliest wins" compare (`NoteRaised`) must keep it, or the next day's look writes a standing building's year over it (D1142).
-- D387's birth gate counts food where it comes into being (the cull, the catch), not where it is eaten: an endless buffer's pile counted as harvest though nobody ate it, so capping a producer can close the gate on an old save while the village eats its hoard (D1187).
+- D387's birth gate counts food where it comes into being (the cull, the catch), not where it is eaten: an endless buffer's pile counted as harvest though nobody ate it, so capping a producer can close the gate on an old save while the village eats its hoard (D1187); and draining the hoard faster does not reopen it — counted as made years ago and only as eaten now, births pause until it is gone: read the gate's years on an eight-year run, not only the barn (D1189).
 - A household starving in some arms and not others is not chaos, nor "pre-existing", until the before-build has run as long on the same save: Willowdale's starved only on the slice, Ashbourne's on both (D1187 called it old from Ashbourne alone; D1188).
 - A food rule can freeze an unplayed village: read the `every` seeds' cold deaths and the alive count, not only plain diets — the evened larder cut 108 alive to 55 and nothing on the saves said so (D1188).
 - A household starving beside stocked stores: ask who holds its one-fetcher claim (D372), not only why the fetch fails — a two-year-old on the emergency restock kept two adults home for 66 ticks and the house starved (D1189).
-- Draining an old hoard faster does not reopen D387's gate: the hoard was counted as made years ago and counts only as eaten now, so births pause until it is gone — read the gate's years on an eight-year run, not only the barn (D1189).
 
 **The view**
 - A probe line that throws — a `First` on what a mutant left empty — never reaches `done.`, and the headless Godot runs on until killed: a probe looks things up with `FirstOrDefault` and reports a fault (`chronicle`, D1150).
-- A mutant runner puts the source back but not the build: rebuild the view before the clean probe, or it runs the last mutant's DLL and reads ❌ (`chronicle`, D1150).
 - The game cannot set `Villager.Generation` (an internal setter): a probe's posed people are all generation 1, so a tree laid by generation alone draws them in one row — the village tree puts a child one row below its parents at least (`chronicle`, D1154).
-- By the probe's late lines its valley has emptied (16 villagers, none alive at `village tree:`): a line that reads the live village must not assume anyone living (`chronicle`, D1154).
+- By the probe's late lines its valley has emptied (16 villagers, none alive at `village tree:`, and no workplace standing by the card lines): a line that reads the live village must not assume anyone living — pose a workplace card's subject on a copy read back from a save, marking a site when there is no workplace at all (`chronicle`, D1154; D1173).
 - A probe click after a re-lay must find its target again: opening a knot widens its line and moves the knot (`chronicle`, D1154).
 - A click faked in a windowed capture reached the map by `GetViewport().PushInput(event, true)` with the position in the viewport's own units (`GetGlobalTransformWithCanvas()`); `Input.ParseInputEvent` at the control's global position, and `PushInput` without `true`, both missed it under the window's content scale (`chronicle`, D1146).
-- A focused Godot button fires on Space's release: every bar button needs `FocusMode.None` (D706).
+- A focused Godot button fires on a key's release, and a clicked button keeps the keyboard: every bar button needs `FocusMode.None` (Space, D706), and a button that opens a question lets go with `ReleaseFocus()` before asking, or the Enter that answers presses it again on its release (D1198).
 - A windowed look reads the player's own settings file: blank `_settingsPath` in the hook before touching a fold, or the look rewrites his layout (D1169).
 - A feature that adds saved, hashed state to every building is a slice of its own: spec it inside a fix slice, build it outside one — the building history stopped at its spec (D1168).
-- The golden classes are not the suite: a sentence change ran them green and broke two older tests elsewhere that posed the same state — a commit that changes words runs the classes that read them (D1167).
 - A slope's cost moves no golden here: the pinned villages walk only flat and gentle ground round the founding — measure a slope change on seeds and his save, not by watching the hashes (D1166).
 - A chip that acts on something on the map is pressed by the player who cannot find it there: it brings the camera first — Tobin and the bands were greeted unseen (D1165).
 - "Within reach" is a second question: ask whether the village holds any of it at all first, or the sentence sends him measuring distances to nothing — the bakery before the first mill (D1164).
@@ -115,17 +107,14 @@
 - A good no store building takes is set down by any hauler and never tidied (`HasAShelf` passes it): give it its keeper's own errand — the founders' remedies lay by a warehouse forty years (D1161).
 - Two buildings on one view latch go wrong the day the sim unlocks one alone: the barn read the post's latch, and the carter's barn never reached the bar — give each gate its own latch from `IsUnlocked` (D1160).
 - A probe line that drives a control by its field passes for a control nobody can see: ask `IsVisibleInTree()` and its place under the bar first — the nomads box was off the screen for five days, its line green (D1158).
-- A card's list of name buttons is taller than the people list's `RowSize * 1.45` a row: size its scroll off a row's own minimum, or the window cuts a row in half — the mill's one name in his Year-55 village (D1174).
-- By the probe's card lines no workplace stands either: pose a workplace card's subject on a copy read back from a save, marking a site when there is no workplace at all (D1173).
+- A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows' own minimum — a card's name buttons are taller than the people list's `RowSize * 1.45` a row, and the window cut the mill's one name in half in his Year-55 village (D1091, D1174).
 - The hall's records are saved and not hashed: a feature that makes the sim read one hashes that part in the same commit — Remove reading where a technique was worked out moved five goldens (D1179).
 - A burnt building is the same object reopened, not a new one: anything kept on a workplace that a fire should end is cleared at `BurnDown` by hand (D1178).
-- A mutant runner's replacement text must be unique in its file, or the restore's count check refuses and leaves the mutant in the source — check the count after every runner (D1180).
 - A C#-scripted `Resource` is held, never loaded and dropped; a fresh wrapper per call races the finalizer (D746, A151).
 - A window's title is its key in the player's settings file (D815).
 - Someone gone from the sim is skipped by every `Alive` loop in the view (D809).
 - A villager's state is not what they are doing on screen, and their map point is not their feet (A132, A413).
 - A window opened at a fixed spot and not docked is never clamped on screen: place it with `WhollyOnScreen` at its measured width (D1083).
-- A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows (D1091).
 - A card filled every tick is a first frame every frame: refill on a change of words, never the tick, and lay a new flow row out before measuring (D1097).
 - A mark the sim lays and the view never draws is invisible to a play: give every new mark a drawing, a stand-in at least, in the slice that lays it (D1107).
 - Anything the view moves along `RouteFrom` goes through `SmoothedPath`: the route is four-connected, and tile centre to tile centre is a staircase (D1107).
@@ -136,7 +125,6 @@
 - Anything the zone trace reads from the ground needs its place in `RetraceTheGround` too, or a felling leaves the map lying: the probe's `ground re-trace:` line compares it with a whole trace (D1193).
 - The watercolour binds the valley's colour as it stands (`TextureAsBound`), uploaded only when asked: its shader samples it only left of `split_u`, never set in play — a binding that samples it asks `Texture` (D1193).
 - At 20× the people's 27 ms was the painting, not the placing: count the paintings a frame before believing a cache keeps up (D1193).
-- A clicked button keeps the keyboard: an Enter that answers a question it opened presses it again on its release — `ReleaseFocus()` before asking (D1198).
 - A box built before the floaters draws under them; Move's question did from D947: `MoveToFront()` when it opens (D1198).
 - `BridgeCrossings` is the sim's to set: a probe learns stone on a copy read back from a save and hands the map the copy with `Present` (D1198, D1173).
 
@@ -152,6 +140,8 @@
 - An archived §7 entry cannot take an inline *(void — …)*: `prove_archive.py` checks it byte for byte — the correction goes in the new entry and on the live line (D1131).
 - A finished ⏸️ item often keeps a stale ⏸️ in its own words: "nothing open left" found 13 of 125; the habit check also fails one that opens ✅ and says pushed — something still open opens ⏸️ (D1202).
 - `progress-archive.md` must end with the D1069 §6 body: a new archived piece goes before its marker, never after (D1202).
+- A digest line is a summary written for the digest and is copied nowhere else: before merging one away, give it a verbatim home — `docs/digest-archive.md` (D1205).
+- A "no lesson lost" guard that asks whether any line cites an old line's number scores zero when another line cites it too: ask the line that took its place (D1205).
 
 **Scripts on Windows**
 - A heredoc eats `\n` and backslashes: write edit scripts to a file, run `python -X utf8 -I`, count every anchor; Windows paths as raw strings (D538, D577, D632, A267, A277).
@@ -204,7 +194,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE DOCS TIDY — MERGED INTO `main` AND PUSHED AT YOUR WORD (D1204, *"im ready, go ahead"*); its rule in CLAUDE.md (D1203). TWO THINGS LEFT, BOTH YOURS.** The slice's history: D1201–D1204, and its items in `docs/open-archive.md`. **⏸️ (1) The trap digest merged down — your *"okay"* (D1204):** the systems lane's digest only, lines that say the same thing merged into one, nothing else reworded; its own small piece of work in a fresh systems session, not claimed. **⏸️ (2) The 18 items D1202 kept because it could not tell they were finished** — say *archive* or *keep* for each, or *go with your picks*. Picks, archive (16): the records window redesign (merged, pushed; its House-year ask fixed, D1142); W6's pictures (the sick in bed drawn, A321); W9's pictures, paving (built, merged, pushed); the cemetery's pictures (all built, merged, pushed); the title's background (merged, pushed, A238); the professions panel's height limit (built with W3); barley's paintings (the paintings and icon are in); the watercolour's look (always on since D995); slice H, the handcart, and slice W, the workshop (merged); §3 says ECS (D1089 reworded §3); doors (the view built, D657); the forest answers of 2026-10-04 (the destroy brush built, D493); you play desire paths (D358); the roadmap is written (D353); the next slice chosen 2026-09-10 (wheat for produce, long in). Keep (2): the pointer to the hay item — the stock-limit row still shows *no limit* as 0 (`Main.cs`), a small call of yours; the map toward your concept (A65) — look ideas you never called (the minimap and the new-game preview in the green style, autumn and winter tints).
+- ⏸️ **THE DOCS TIDY — MERGED INTO `main` AND PUSHED AT YOUR WORD (D1204, *"im ready, go ahead"*); its rule in CLAUDE.md (D1203). TWO THINGS LEFT, BOTH YOURS.** The slice's history: D1201–D1204, and its items in `docs/open-archive.md`. **✅ (1) The trap digest merged down — your *"okay"* (D1204), then *"Yes, as proposed"* to the eleven merges put to you (D1205) — built on `slice/digest-merge` (cut from `main` at `774d9361`): 24 systems lines merged into 11, the art lane's untouched, every old line word for word in `docs/digest-archive.md`, proven; ⭐ merged into `main` and pushed at your word (D1206, *"Merge and push"*).** *(Read "🔨 being built on `slice/digest-merge`" until D1205, "⏸️ The merge into `main` and the push at your word" until D1206.)* **⏸️ (2) The 18 items D1202 kept because it could not tell they were finished** — say *archive* or *keep* for each, or *go with your picks*. Picks, archive (16): the records window redesign (merged, pushed; its House-year ask fixed, D1142); W6's pictures (the sick in bed drawn, A321); W9's pictures, paving (built, merged, pushed); the cemetery's pictures (all built, merged, pushed); the title's background (merged, pushed, A238); the professions panel's height limit (built with W3); barley's paintings (the paintings and icon are in); the watercolour's look (always on since D995); slice H, the handcart, and slice W, the workshop (merged); §3 says ECS (D1089 reworded §3); doors (the view built, D657); the forest answers of 2026-10-04 (the destroy brush built, D493); you play desire paths (D358); the roadmap is written (D353); the next slice chosen 2026-09-10 (wheat for produce, long in). Keep (2): the pointer to the hay item — the stock-limit row still shows *no limit* as 0 (`Main.cs`), a small call of yours; the map toward your concept (A65) — look ideas you never called (the minimap and the new-game preview in the green style, autumn and winter tints).
 - ⏸️ 🎨 **A HISTORIC BUILDING'S PLAQUE AND GLINT (`building-history.md §9`; your *"Start the plaque"*, then *"the plaque should just show on the building's card"*, *"A small painted plaque beside that line"* with your OK for `Main.Cards.cs`, and for the map *"the glint, but paint actual artwork please"*) — ✅ BUILT ON `art` (A468). ⏸️ YOUR LOOK AND THE MERGE AT YOUR WORD.** No plaque on the map. On the card, a small cast bronze plaque in front of *"Here … first worked out …"*, painted in Photoshop in the icons' woodcut look. On the map, about every nine seconds the sun catches the building's upper-left corner: a painted glint blooms and fades for a second and a half, a gleam along the eave; under the leaves with the roof, still while paused. Pictures: `D:\Projects\brushes\plaque\plaque_and_glint_built.png` and `glint_painted_*.gif`. Your OK is taken for `VillageMap.Plaque.cs` and its one line in `VillageMap.cs`'s `DrawWorkplaces`, outside the lane's table.
 - ⏸️ *(Cut at D1202 — the map's drawing, three fixes (D1192–D1195): the whole item is in `docs/open-archive.md`, ⏸️ item 3 as at `b4cf2610`. What is left open, word for word:)* Left for later: the herds (6.6 ms), the stores and carts (~5 ms) and the HUD (5.2 ms) are now the largest of the frame. ⏸️ **Not in it, your word:** the season-turn hitch (550–620 ms ticks) and a Release build.
 - ⏸️ ⚙️ **PAVING FOLLOWS THE LINES; A PAVED SQUARE LATER (your *"1. yes 2. separate tool"*, A464; DESIGN §4 *Joe's ideas* 7) — FOR THE SYSTEMS LANE, NOT STARTED:** (a) the paving brush paves only tiles a worn line crosses and refuses, free, elsewhere — today it takes any worn tile, which is how your two Willowdale tiles at (2, −1)–(3, −1) were laid where the map shows grass; (b) a *paved square* tool of its own, unlocked after cobblestone, for a free-drawn gravel or cobble area. The art lane's A463 join, which drew any laid tile, is undone (A464) and kept in history for (b).
