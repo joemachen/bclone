@@ -146,6 +146,11 @@ committing.
   three quarters. **Add a digest line, under your lane, for what this session learned; its full account goes in
   your §7 entry.** A digest line is never reworded or removed but at Joe's word. The list that *is* actionable is the
   separate **⏸️ OPEN, AND JOE'S TO CALL** section — and it is his, not yours.
+- **⛔ A FINISHED OPEN ITEM LEAVES THE LIST** (D1203, Joe, 2026-12-13: *"Yes, add the rule"*, to this wording — the list
+  had grown to 317 KB, most of it finished work, before D1202 swept it). When an item here is pushed and nothing in it is
+  left open, move it word for word to `docs/open-archive.md` in the same commit, and run `tools/docs/check_habits.py`
+  with the other docs checks. *(A partly done item is cut to what is still open, with a pointer back, and the move is
+  proven by `tools/docs/prove_open_archive.py` — D1202 shows how.)*
 
 ## Before large moves
 - **The stack is settled** (D1): C# (.NET 8) + Godot 4, with the sim in a Godot-free class library. Anything that would couple `Kith.Sim` to the engine is a design change, not a detail — raise it.
