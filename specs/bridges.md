@@ -2,8 +2,10 @@
 
 **Decision:** D40 (2026-07-27: *"water is impassable until the village learns to bridge it — a technology, then a
 building. Wood bridges first, stone upgrades later"*), D546 (Joe's calls, 2026-10-10), D547 (measured), D548 (built),
-D549 (placed by drag, at any angle — Joe, after playing it).
-**Status:** ✅ **built, played and merged (D546–D551)** — sim and view; Joe played both the first placement (D548) and the
+D549 (placed by drag, at any angle — Joe, after playing it), D1196–D1198 (the card's *Rebuild in stone* and the question
+before it — Joe's Willowdale notes 3 and 4, §5.3a).
+**Status:** ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
+built on `slice/bridge-upgrade` (D1198), view only, not yet played or merged** — — sim and view; Joe played both the first placement (D548) and the
 drag (D549: *"everything is good except let bridges be longer than 8 tiles. 12 max."*, D550). `BridgeTests` (16) green and red-checked — 25 mutants, 37 reds, no zeros (§11); the probe's `bridge:` line
 red-checked (3 of 3). No golden moved. Slice 3 of
 `seeded-map-generation.md §11`; the *"Slice 3 — bridges — is a separate spec"* that `pathfinding-and-water.md §10`
@@ -244,6 +246,46 @@ Both are latched, saved, and hashed only once they are set, so no golden moves u
   across while it was rebuilt, and the crossing is quicker for it."* The site keeps *"wooden bridge 1, in stone"* while it
   is built. `_buildingsNamed` is saved and not hashed, the name a string the save already carries: no golden, no format.
 
+### 5.3a The card's *Rebuild in stone*, and the question before it (Joe, 2026-12-12; D1196–D1198)
+
+> Joe, in his Willowdale notes: *"wooden bridge should have an 'upgrade to stone' button once stone bridge becomes available
+> presently when the player clicks on stone bridge and then clicks on an existing wooden bridge, it begins the upgrade
+> process - add an 'are you sure yo uwant to upgrade' window/prompt that the player has to accept"*. His four calls, all as
+> recommended (D1197, *"All as recommended"*, then *"Yes, build it"* typed in the slice's session after they were said
+> back):
+
+1. **The button says *Rebuild in stone*** — not *Upgrade to stone*: the game never says *upgrade* on screen; it says a house
+   is *rebuilt as a stone cottage* and a bridge is *set in stone* (D704's progress line, the log's *"is set in stone now"*).
+2. **No cost on the button.** The card is 268 wide and a 12-tile bridge's *48 logs, 144 stone* would clip as the sentence
+   it replaces did; the cost is the button's tooltip and the question's first sentence.
+3. **Only a rebuild asks.** A fresh stone bridge dragged over open water is a new build like a granary and is marked at
+   once — a question every time would be the babysitting §1.2 refuses. A rebuild asks because what is carried to it is
+   spent and the old timber is not kept.
+4. **The button is not D723's click farm.** D723 refused a per-house *rebuild this one* because a village has dozens of
+   houses and the village-wide *Build homes as* already does it; a village has a few bridges, the rebuild was already one
+   deliberate click (D549 call 3), and the button is a second way to the same click — easier to find than *hold the Stone
+   bridge and click the bridge*.
+
+**What it is, as built (view only; no sim, data or test file changes, no golden, no save format):**
+- **The card** (`Main.Cards.ShowBridge`): on a wooden bridge, once stone is learned and no rebuild is queued, the card's
+  one button (the hall's *View records*, the post's window — D397, D597) reads ***Rebuild in stone*** where the clipped
+  *"It can be rebuilt in stone where it stands, and stays open while it is."* sat in the caption. It is offered only when
+  the sim would mark the click (`CanBridge(StoneBridge, near, near)`), else the caption carries the sim's reason. The
+  writer offers it and a settle step shows it only on a change (D947 and D1124: a button hidden and shown each refresh
+  loses its click); its tooltip — *"28 logs and 84 stone, and about 27 days of one builder's work — it stays open
+  meanwhile. You are asked before anything is marked."* — rides the same way (`Card.RecordsTip`).
+- **The question** (`VillageMap.BridgeRebuild.cs`): Move's box (D947, `Main.MoveQuestion.cs`), beside the bridge's middle,
+  the game running under it — ***Rebuild wooden bridge 2 in stone?*** / *"28 logs and 84 stone, and about 27 days of one
+  builder's work. It stays open while they work; the old timber isn't kept."* / **Rebuild it** · **Not now**. The figures
+  are `BridgeRecipe`'s for the bridge's length, never typed; the days round up at one tick of work a builder a tick (a
+  builder with a hammer is a third quicker, D617 — so *about*). The sim's warning, if any (no builders), is a line under it.
+- **Both ways in ask:** the card's button, and the Stone bridge clicked on a wooden bridge (`VillageMap.ReleaseABridgeAt`,
+  which marked at once until now). **Enter** is *Rebuild it*; **Esc, a right-click or a click on the map** is *Not now*
+  — the Stone bridge, if that is how it was asked, stays in hand (Move's *Not here*). Esc closes the question before a
+  tool or *What's here*, because the card's way in has nothing in hand. Picking up any tool closes it. The card's button lets go of the keyboard before it asks, so Enter answers only the question; the box opens over every window (both seen in the window, D1198).
+- **The answer is judged again:** *Rebuild it* calls `MarkBridge`, the one door, so a bridge rebuilt or pulled down under
+  the question is refused in words and nothing is marked.
+
 ### 5.4 Pulling one down
 
 Instant, like a well, with the usual share of materials back — but **refused in words** when:
@@ -394,6 +436,11 @@ the far bank, and an 8×8 patch beyond it painted for homes.
    elsewhere is a new bridge. One walk across a bridge at an angle is one crossing, walked straight along it.
 10. Demolition is refused with a walker on the deck, and when it would strand a home.
 11. Save → load → hash == live, and a year on matches a village that never stopped.
+12. *(§5.3a, the probe's `bridge upgrade:`, view only)* a wooden bridge's card, with stone learned, offers *Rebuild in stone*
+    and holds it still over six refreshes, its tooltip the recipe's figures for its length; one press asks and marks
+    nothing; *Not now* and a click on the map mark nothing; *Rebuild it* marks the rebuild and the button goes; the Stone
+    bridge clicked on the bridge asks too, a step back keeps the tool, and the yes marks it; a fresh stone bridge dragged
+    over open water is marked without asking.
 
 ---
 
@@ -483,3 +530,4 @@ the far bank, and an 8×8 patch beyond it painted for homes.
   off-centre pose only (the line to the far tile's centre was clear, so the leg went there, 0 end-to-end legs, stray
   0.188), which is why that pose exists. `PhaseFiveGoldenTests`' bridge is slant 0 and its two hashes did not move; no
   golden moved.
+- 🔨 **The card's *Rebuild in stone* and the question before it (2026-12-13, D1196–D1198; §5.3a):** view only, on `slice/bridge-upgrade`, not merged. The probe's `bridge upgrade:` line (§10 test 12). Red-checked: **17 mutants, 24 reds, no zeros** (each listed in D1198). Seen in a window on a copy of Joe's Willowdale, which found the box drawn under *What's here* and the card's button answering Enter a second time — both fixed and guarded. No sim, data or test file; no golden moved.

@@ -1098,9 +1098,10 @@ public partial class VillageMap : Control
         _takingUp = tool == MapTool.TakingUpRoad;
         _moveFrom = null;
         _bridgeFrom = null;
-        if (_moveAsked is not null)
+        if (_moveAsked is not null || _rebuildAsked is not null)
         {
             _moveAsked = null;
+            _rebuildAsked = null;
             MoveQuestionChanged?.Invoke(null);
         }
 
@@ -1451,6 +1452,16 @@ public partial class VillageMap : Control
         }
 
         _bridgeFrom = null;
+
+        // ⭐ A CLICK THAT WOULD REBUILD A STANDING BRIDGE ASKS FIRST (Joe, D1197: *"add an 'are you sure yo uwant to upgrade'
+        // window/prompt that the player has to accept"*) — the card's button's question, one way in of two. A drag over open
+        // water is a new bridge and is marked at once (his call 3).
+        if (_world.CanBridge(kind, from, at).Allowed && _world.BridgeLineFrom(kind, from, at).Rebuilding is not null)
+        {
+            _verdict = PlacementVerdict.Fine;
+            return AskToRebuild(kind, from);
+        }
+
         PlacementVerdict verdict = _world.MarkBridge(kind, from, at);
         PlacementMessageChanged?.Invoke(!verdict.Allowed
             ? verdict.Reason
@@ -1489,7 +1500,10 @@ public partial class VillageMap : Control
     private (Point At, Angle Facing)? _moveAsked;
 
     /// <summary>The move's question (call 1): its title, its words, and the screen point it is asked beside.</summary>
-    public sealed record MoveQuestion(string Title, string Body, Vector2 Near);
+    /// <remarks>Its answers' words are the move's unless said (the rebuild's question, D1197, says its own).</remarks>
+    public sealed record MoveQuestion(
+        string Title, string Body, Vector2 Near, string Yes = "Move it",
+        string No = "Not here", string NoTip = "Esc or right-click — the building stays in your hand");
 
     /// <summary>Raised with the question when a move is clicked onto good ground, and with null when it goes.</summary>
     public event System.Action<MoveQuestion?>? MoveQuestionChanged;
@@ -1504,6 +1518,12 @@ public partial class VillageMap : Control
     /// </summary>
     public bool LetGoFirst()
     {
+        // ⭐ The rebuild's question goes first (D1197): the Stone bridge stays in hand.
+        if (DeclineTheRebuild())
+        {
+            return true;
+        }
+
         if (_moveAsked is not null)
         {
             _moveAsked = null;
@@ -1632,6 +1652,15 @@ public partial class VillageMap : Control
         // A preview takes no clicks (A150).
         if (_world is null || IsAPreview)
         {
+            return;
+        }
+
+        // ⭐ A click on the map while the rebuild's question is up is "Not now" (D1197, Move's rule, D947): the question goes,
+        // nothing is marked, and the Stone bridge — if that is how it was asked — stays in hand.
+        if (_rebuildAsked is not null && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
+        {
+            DeclineTheRebuild();
+            AcceptEvent();
             return;
         }
 
@@ -2500,6 +2529,11 @@ public partial class VillageMap : Control
         // ⭐ A BRIDGE IN HAND (D549): before the press, how to lay one; while dragging, what the sim says.
         if (HoldsABridge)
         {
+            if (_rebuildAsked is not null)
+            {
+                return "Rebuild it, or Not now — Esc or right-click keeps the bridge as it is.";
+            }
+
             if (!_verdict.Allowed)
             {
                 return _verdict.Reason;
