@@ -63,7 +63,8 @@ public partial class TechTreeView : Control
         Unseen,
     }
 
-    private sealed record Chip(TechNodeRow Node, Look Look, int Progress, int Of, PanelContainer Card, Vector2 At);
+    /// <summary>One chip. ⭐ <c>AtRisk</c>: known only in living people — no library has it — so its tick is drawn in the warning ink (D1210).</summary>
+    private sealed record Chip(TechNodeRow Node, Look Look, int Progress, int Of, PanelContainer Card, Vector2 At, bool AtRisk = false);
 
     private readonly Control _canvas = new() { MouseFilter = MouseFilterEnum.Pass };
     private readonly Control _marks = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -85,6 +86,12 @@ public partial class TechTreeView : Control
     };
 
     private SimWorld? _world;
+
+    /// <summary>
+    /// ⭐ Who holds what a node waits on (D1210, `paving.md §11.5`) — <see cref="TechTree.HoldingOf"/>, or the probe's pose. Where it
+    /// names something, the band says it in place of how far: a technique's progress is work toward mastery, never a number shown.
+    /// </summary>
+    private Func<TechNodeRow, string?> _holdingOf = _ => null;
     private Vector2 _natural;
     private float _scale = 1f;
     private Chip? _closest;
@@ -137,21 +144,43 @@ public partial class TechTreeView : Control
         _bandBox.GetCombinedMinimumSize().Y
         + (_band.GetThemeStylebox("panel") is { } box ? box.GetMargin(Side.Top) + box.GetMargin(Side.Bottom) : 0f);
 
+    /// <summary>The ink of a known chip's tick — the warning ink where it is known only in people (D1210) — or null: the probe's.</summary>
+    public Color? TickInkOf(string id) =>
+        _chips.FirstOrDefault(c => c.Node.Id == id) is { Look: Look.Known } chip ? TickInk(chip) : null;
+
+    /// <summary>The band's last line as it reads now — the probe's (D1210: a road says who holds it).</summary>
+    public string BandFar => _bandFar.Text;
+
+    /// <summary>A known chip's tick: the warning ink while only living people hold it (D1210), the known ink otherwise — drawn and probed alike.</summary>
+    private static Color TickInk(Chip chip) => chip.AtRisk ? UiLook.Warned : UiLook.Known;
+
     /// <summary>The technique the band is saying, or null — the probe's.</summary>
     public string? Shown => _shown?.Node.Id;
 
     /// <summary>Rebuild every chip from the village's state now.</summary>
-    public void Show(SimWorld world) => Show(world, node => TechTree.StateOf(world, node));
+    public void Show(SimWorld world) =>
+        Show(world, node => TechTree.StateOf(world, node), node => TechTree.HeldOnlyInPeople(world, node), node => TechTree.HoldingOf(world, node));
 
     /// <summary>
     /// Rebuild every chip from a given state — the probe's door, posing the fullest chips without writing the sim's
     /// state (the view may not).
     /// </summary>
-    public void Show(SimWorld world, Func<TechNodeRow, (TechState State, int Progress, int Of)> stateOf)
+    /// <remarks>
+    /// D1210: <c>atRisk</c> says whether a known node is held only in people (<see cref="TechTree.HeldOnlyInPeople"/>, or posed), and
+    /// <c>holdingOf</c> who holds what a node waits on (<see cref="TechTree.HoldingOf"/>, or posed).
+    /// </remarks>
+    public void Show(
+        SimWorld world,
+        Func<TechNodeRow, (TechState State, int Progress, int Of)> stateOf,
+        Func<TechNodeRow, bool> atRisk,
+        Func<TechNodeRow, string?> holdingOf)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(stateOf);
+        ArgumentNullException.ThrowIfNull(atRisk);
+        ArgumentNullException.ThrowIfNull(holdingOf);
         _world = world;
+        _holdingOf = holdingOf;
 
         foreach (Chip chip in _chips)
         {
@@ -211,7 +240,7 @@ public partial class TechTreeView : Control
                 card.Position = at;
                 card.Size = new Vector2(ChipWidth, ChipHeight);
                 _canvas.AddChild(card);
-                var chip = new Chip(node, look, progress, of, card, at);
+                var chip = new Chip(node, look, progress, of, card, at, look == Look.Known && atRisk(node));
                 card.MouseEntered += () => ShowInBand(chip);
                 card.MouseExited += () => ShowInBand(_closest);
                 _chips.Add(chip);
@@ -403,8 +432,11 @@ public partial class TechTreeView : Control
             _bandBar.Value = Math.Min(chip.Progress, chip.Of);
         }
 
+        // ⭐ D1210: a node about who holds it — the roads — says that, known or not (`paving.md §11.5`).
+        string? held = _holdingOf(node);
         _bandFar.Text = chip.Look switch
         {
+            _ when held is not null => held + with,
             Look.Known => (node.Unlocks is not null ? "Known — it is in the build menu."
                 : node.UnlocksCrop is not null ? "Known — a farm's card can sow it."
                 : "Known.") + with,
@@ -442,10 +474,38 @@ public partial class TechTreeView : Control
                 continue;
             }
 
-            // A branch, or a lane crossed: out, along the gap just left of the child, and in.
             float down = b.X - (ColumnGap / 2f);
+            Rect2? fromLane = LaneAt(from.At.Y);
+            Rect2? toLane = LaneAt(to.At.Y);
+            if (fromLane is Rect2 above && toLane is Rect2 below && above != below)
+            {
+                // ⭐ A lane crossed (D1210, the quarry's line to *Gravel roads*): out into the column gap, into the gap between
+                // the lanes beside the child's, along it, and in — run along the parent's row, it passed under the chips after
+                // the parent and read as a chain through them (seen in a window on Joe's Willowdale).
+                float gap = below.Position.Y > above.Position.Y ? below.Position.Y - (LaneGap / 2f) : below.End.Y + (LaneGap / 2f);
+                float outX = a.X + (ColumnGap / 2f);
+                _canvas.DrawPolyline(
+                    new[] { a, new Vector2(outX, a.Y), new Vector2(outX, gap), new Vector2(down, gap), new Vector2(down, b.Y), b }, ink, 2f);
+                continue;
+            }
+
+            // A branch: out, along the gap just left of the child, and in.
             _canvas.DrawPolyline(new[] { a, new Vector2(down, a.Y), new Vector2(down, b.Y), b }, ink, 2f);
         }
+    }
+
+    /// <summary>The lane a chip at this height sits in, or null.</summary>
+    private Rect2? LaneAt(float y)
+    {
+        foreach ((string _, Rect2 rect) in _lanes)
+        {
+            if (y >= rect.Position.Y - 0.5f && y <= rect.End.Y + 0.5f)
+            {
+                return rect;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Over the chips: the ticks, the learned-with rings and brackets (§3.4), and the ring on the band's chip.</summary>
@@ -484,7 +544,7 @@ public partial class TechTreeView : Control
             if (chip.Look == Look.Known)
             {
                 Vector2 o = chip.At + new Vector2(ChipWidth - 22f, ChipHeight - 14f);
-                _marks.DrawPolyline(new[] { o, o + new Vector2(4f, 5f), o + new Vector2(12f, -5f) }, UiLook.Known, 2.5f);
+                _marks.DrawPolyline(new[] { o, o + new Vector2(4f, 5f), o + new Vector2(12f, -5f) }, TickInk(chip), 2.5f);
             }
         }
 

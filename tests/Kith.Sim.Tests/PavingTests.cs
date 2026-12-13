@@ -4,6 +4,7 @@ using Kith.Sim.Core;
 using Kith.Sim.Determinism;
 using Kith.Sim.Logging;
 using Kith.Sim.Persistence;
+using Kith.Sim.Systems;
 using Kith.Sim.World;
 using Xunit;
 using Xunit.Abstractions;
@@ -92,11 +93,19 @@ public sealed class PavingTests
         }
     }
 
+    /// <summary>
+    /// A builder who mastered the trade here, and the village told — since D1210 cobble waits on the technique a home-grown
+    /// master works out (`paving.md §11.2`), settled by <see cref="KnowledgeSystem"/> as every technique is.
+    /// </summary>
     private static Villager MakeAMasterBuilder(SimWorld world)
     {
         int building = world.Config.Skills.Single(s => s.GrownBy == JobKind.Builder).Id;
         Villager master = world.Villagers.First(v => v.Alive && v.CanWork);
-        master.ProgressIn(building).Mastered = true;
+        SkillProgress progress = master.ProgressIn(building);
+        progress.Work = int.MaxValue / 2;
+        progress.Mastered = true;
+        progress.MasteredHere = true;
+        new KnowledgeSystem().Execute(world);
         return master;
     }
 
@@ -130,7 +139,8 @@ public sealed class PavingTests
 
     /// <summary>
     /// ⭐ Cobble waits on a living master builder (Joe, A336: <i>"cobble once the village has a master builder"</i>) — the skill
-    /// in a person (§2.7), so it goes when they do.
+    /// in a person (§2.7), so it goes when they do. Since D1210 through the technique they work out, <i>setting cobbles</i>,
+    /// which nobody here writes down in this test (`LoreRoadsTests` has the library that keeps it).
     /// </summary>
     [Fact]
     public void CobbleWaitsOnALivingMasterBuilder()
@@ -145,11 +155,10 @@ public sealed class PavingTests
         Assert.Contains("master builder", early.Reason, StringComparison.Ordinal);
 
         Villager master = MakeAMasterBuilder(world);
-        world.Tick++;
         Assert.True(world.PaintPaving(lane[0], BuildingKind.CobbledRoad).Allowed);
 
         master.Alive = false;
-        world.Tick++;
+        new KnowledgeSystem().Execute(world);
         Assert.False(world.PaintPaving(lane[1], BuildingKind.CobbledRoad).Allowed, "A dead master's knowledge staked cobble.");
         Assert.Equal(PathWear.Cobble, world.Paths.StakedAt(lane[0]));
     }

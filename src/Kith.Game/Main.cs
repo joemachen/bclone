@@ -2871,11 +2871,44 @@ public partial class Main : Control
         float dial = _uiScale;
 
         _treePanel.Visible = true;
-        _treeView.Show(world, node =>
+
+        // ⭐ D1210 (`paving.md §11.5`): the roads say who holds them — posed at their longest, a technique lost with one long name
+        // and the nearest another.
+        string? LongestHolding(TechNodeRow node) => node.Condition switch
         {
-            (int _, int of) = TechTree.ProgressOf(world, node.Condition);
-            return (TechState.InSight, Math.Max(1, of - 1), Math.Max(2, of));
-        });
+            TechCondition.KnowsTechnique => "Lost with Wilhelmina Thistlewood. A master builder can work it out again. "
+                + "The nearest: Bartholomew Ashworth, 19 years as a builder.",
+            TechCondition.QuarryStands => "Known — while a quarry stands. It is in the build menu.",
+            _ => null,
+        };
+
+        // ⭐ D1210: a known road ticked in the warning ink while only people hold it, in the known ink once written.
+        _treeView.Show(
+            world,
+            node => (node.Condition is TechCondition.KnowsTechnique or TechCondition.QuarryStands ? TechState.Known : TechState.InSight, 1, 1),
+            node => node.Condition == TechCondition.KnowsTechnique,
+            _ => null);
+        foreach ((string id, Color want, string why) in new[]
+        {
+            ("cobbled-roads", UiLook.Warned, "held only in people"),
+            ("gravel-roads", UiLook.Known, "a quarry standing"),
+        })
+        {
+            if (_treeView.TickInkOf(id) is not Color ink || ink != want)
+            {
+                faults.Add($"{id} known with {why} is not ticked in its ink");
+            }
+        }
+
+        _treeView.Show(
+            world,
+            node =>
+            {
+                (int _, int of) = TechTree.ProgressOf(world, node);
+                return (TechState.InSight, Math.Max(1, of - 1), Math.Max(2, of));
+            },
+            _ => false,
+            LongestHolding);
         ForceUpdateTransform();
 
         // Every trunk with a technique has its lane, in the data's order, and no other (Joe's call 1, D978).
@@ -2944,6 +2977,13 @@ public partial class Main : Control
                 bandNeeds = _treeView.BandWants;
                 longest = id ?? "nothing hovered";
             }
+        }
+
+        // ⭐ D1210: a road's band says who holds it, in place of how far.
+        _treeView.Hover("cobbled-roads");
+        if (!_treeView.BandFar.StartsWith("Lost with Wilhelmina Thistlewood.", StringComparison.Ordinal))
+        {
+            faults.Add($"cobbled-roads' band says \"{_treeView.BandFar}\", not who holds it");
         }
 
         _treeView.Hover(null);

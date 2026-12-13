@@ -109,6 +109,19 @@ public enum TechCondition
 
     /// <summary>A box, and a moment rather than a count: a master miner's dig once the others are ticked (§5.2).</summary>
     MasterMinerDig,
+
+    /// <summary>
+    /// ⭐ A quarry stands — <see cref="SimWorld.GravelKnown"/>, the gravel road's own gate (D1210, `paving.md §11.4`). Read live, so
+    /// the node goes back when the last quarry is pulled down: with the next, the first nodes whose known can go back.
+    /// </summary>
+    QuarryStands,
+
+    /// <summary>
+    /// ⭐ The village knows the technique that unlocks the node's own building — known or written down (D1210, `paving.md §11.4`):
+    /// <i>Cobbled roads</i> on <i>setting cobbles</i>. Lost with its last carrier unless a library has it; the bar is the nearest
+    /// living worker of its skill not yet a master (<see cref="TechTree.NearestTo"/>).
+    /// </summary>
+    KnowsTechnique,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -344,6 +357,23 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ D1210 (`paving.md §11.4`; Joe's Willowdale note 5, *"Go with A"*): the roads in Lore, both in the building lane
+            // (`tech-tree.md §9.6` files paving there) — gravel hanging from the quarry across the lanes, known while one stands;
+            // cobbles on the builder's technique a library can keep. ⚠️ Gravel in the quarry's own lane branched it into a second
+            // row and Lore no longer fit 1280 × 800 at the dial's 150 % (the probe's `tech tree:`). One sentence each: Lore's band
+            // holds it (`tech tree:`).
+            Id = "gravel-roads", Trunk = "building", Name = "Gravel roads", Unlocks = BuildingKind.GravelRoad,
+            Condition = TechCondition.QuarryStands, Requires = new[] { "quarry" },
+            Says = "Once a quarry stands, its chippings can be laid over a worn path as gravel — for as long as one stands.",
+        },
+        new TechNodeRow
+        {
+            Id = "cobbled-roads", Trunk = "building", Name = "Cobbled roads", Unlocks = BuildingKind.CobbledRoad,
+            Condition = TechCondition.KnowsTechnique,
+            Says = "A master builder works out how to set cobbles; a library keeps it, or it goes with the last who knows.",
+        },
+        new TechNodeRow
+        {
             // ⭐ Learned once a library stands (D754, call 1); Joe's model, not `tech-tree.md §7d`'s *readers* (D209, D753):
             // what school gives is the person's — full strength longer, and an eye for the year (§11.4).
             Id = "school", Name = "The school", Unlocks = BuildingKind.School, Condition = TechCondition.LibraryStands,
@@ -408,9 +438,11 @@ public static class TechTree
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(node);
 
-        (int progress, int of) = ProgressOf(world, node.Condition);
+        (int progress, int of) = ProgressOf(world, node);
         bool known = node.Condition switch
         {
+            TechCondition.QuarryStands => world.GravelKnown,
+            TechCondition.KnowsTechnique => node.Unlocks is BuildingKind kind && world.KnowsTheTechniqueFor(kind),
             TechCondition.NotYet => false,
             TechCondition.FoundersGone => world.SaidTheFoundersAreGone,
             TechCondition.KeptGranaryYears => world.HasLiteracy,
@@ -444,7 +476,143 @@ public static class TechTree
             }
         }
 
-        return (aParentIsKnown || progress > 0 ? TechState.InSight : TechState.Fogged, progress, of);
+        // ⭐ D1210: a node once known and lost stays in sight — it does not go back into the fog it came out of.
+        bool lost = node.Condition == TechCondition.KnowsTechnique && TechniqueOf(world, node) is { } technique
+            && world.LastKnowerIds[technique.Id] != 0;
+        return (aParentIsKnown || progress > 0 || lost ? TechState.InSight : TechState.Fogged, progress, of);
+    }
+
+    /// <summary>
+    /// A node's progress against what it takes: <see cref="ProgressOf(SimWorld, TechCondition)"/>'s, but for a node on a
+    /// technique (D1210) the nearest living worker of its skill not yet a master — their work toward mastery.
+    /// </summary>
+    public static (int Progress, int Of) ProgressOf(SimWorld world, TechNodeRow node)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Condition != TechCondition.KnowsTechnique)
+        {
+            return ProgressOf(world, node.Condition);
+        }
+
+        if (TechniqueOf(world, node) is not { } technique || SkillOf(world, technique) is not { } skill)
+        {
+            return (0, 0);
+        }
+
+        int of = world.Config.MasteryWorkFor(skill);
+        return NearestTo(world, technique) is { } nearest
+            ? (Math.Min(nearest.FindProgressIn(skill.Id)!.Work, of), of)
+            : (0, of);
+    }
+
+    /// <summary>The technique a <see cref="TechCondition.KnowsTechnique"/> node waits on — the one that unlocks its building.</summary>
+    public static TechniqueRow? TechniqueOf(SimWorld world, TechNodeRow node)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(node);
+        return node.Condition == TechCondition.KnowsTechnique && node.Unlocks is BuildingKind kind ? world.TechniqueFor(kind) : null;
+    }
+
+    private static SkillRow? SkillOf(SimWorld world, TechniqueRow technique)
+    {
+        for (int i = 0; i < world.Config.Skills.Count; i++)
+        {
+            if (world.Config.Skills[i].Id == technique.Skill)
+            {
+                return world.Config.Skills[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ The living villager nearest to working this technique out: of those in its skill and not yet masters, the most work
+    /// put in, the lowest id breaking a tie — or null (D1210, `paving.md §11.4`). A master who came with the founding never
+    /// works it out (D227), so masters are left out: with a master of the village's own living, the node is known anyway.
+    /// </summary>
+    public static Villager? NearestTo(SimWorld world, TechniqueRow technique)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(technique);
+        Villager? nearest = null;
+        int most = 0;
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager villager = world.Villagers[i];
+            if (villager.Alive && villager.FindProgressIn(technique.Skill) is { Mastered: false, Work: > 0 } progress && progress.Work > most)
+            {
+                nearest = villager;
+                most = progress.Work;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>
+    /// ⭐ Whether a node on a technique is known only in living people — no library has it — so Lore ticks it in the warning ink
+    /// (D1210, `paving.md §11.5`). False for any other node.
+    /// </summary>
+    public static bool HeldOnlyInPeople(SimWorld world, TechNodeRow node) =>
+        TechniqueOf(world, node) is { } technique && world.KnowledgeStates[technique.Id] == KnowledgeState.Known;
+
+    /// <summary>
+    /// ⭐ Who holds what a node waits on, in one sentence — or null for a node that is not about holding (D1210,
+    /// `paving.md §11.5`). The roads: <i>Gravel roads</i> on the standing quarry; <i>Cobbled roads</i> on its technique, written
+    /// (the library), known in people (by name), lost (who it went with) or never known (the nearest). From the sim, so Lore,
+    /// Records and the log cannot disagree about who knows it.
+    /// </summary>
+    public static string? HoldingOf(SimWorld world, TechNodeRow node)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Condition == TechCondition.QuarryStands)
+        {
+            return world.GravelKnown ? "Known — while a quarry stands. It is in the build menu." : "No quarry stands.";
+        }
+
+        if (TechniqueOf(world, node) is not { } technique || SkillOf(world, technique) is not { } skill)
+        {
+            return null;
+        }
+
+        string trade = world.Config.JobsCatalog.FirstOrDefault(j => j.Id == (int)skill.GrownBy)?.Name ?? skill.Name;
+        KnowledgeState state = world.KnowledgeStates[technique.Id];
+        if (state == KnowledgeState.Established)
+        {
+            string library = world.Libraries.FirstOrDefault(l => !l.Closed && l.Holds(technique.Id))?.Name ?? "the library";
+            return $"Known — written down at {library}. The village keeps it.";
+        }
+
+        if (state == KnowledgeState.Known)
+        {
+            var names = new List<string>();
+            for (int i = 0; i < world.Villagers.Count; i++)
+            {
+                if (world.Carries(world.Villagers[i], technique))
+                {
+                    names.Add(world.Villagers[i].Name);
+                }
+            }
+
+            string who = names.Count switch
+            {
+                0 => "somebody living",
+                1 => names[0],
+                2 => $"{names[0]} and {names[1]}",
+                _ => $"{names[0]}, {names[1]} and {names.Count - 2} others",
+            };
+            return $"Known to {who} — written down nowhere, so it goes with them.";
+        }
+
+        string nearest = NearestTo(world, technique) is { } near
+            ? $"The nearest: {near.Name}, {near.FindProgressIn(skill.Id)!.Ticks / world.Config.TicksPerYear} years {skill.YearsPhrase}."
+            : $"Nobody here is a {trade} yet.";
+        return world.LastKnowerIds[technique.Id] != 0
+            ? $"Lost with {world.LastKnowerOf(technique.Id)}. A master {trade} can work it out again. {nearest}"
+            : nearest;
     }
 
     /// <summary>
@@ -480,6 +648,8 @@ public static class TechTree
             case TechCondition.TownSquare or TechCondition.TownWithWater or TechCondition.IronMined or TechCondition.HallStands
                 or TechCondition.MasterMinerDig:
                 return (BoxOf(world, condition).Ticked ? 1 : 0, 1);
+            case TechCondition.QuarryStands:
+                return (world.GravelKnown ? 1 : 0, 1);
             case TechCondition.SomebodyDied:
                 return (Math.Min(world.DeathsEver, 1), 1);
             case TechCondition.LongWalk:

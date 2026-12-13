@@ -5,6 +5,7 @@
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
 > quotes him. The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
 > tick off they draw as W9's flat squares and pegged string.
+> **§11, roads in the Lore tree and cobbles a library keeps: 🔨 being built on `slice/lore-roads` (D1210)** — Joe's *"Go with A"* and *"Yes, library keeps it"*; cobble now waits on the builder's technique *setting cobbles*, not on a living master alone.
 > Neighbours: `desire-paths.md` (wear, the cost table this extends), `painted-paths.md`, `paving-art.md` (the pictures,
 > its seams S1–S8 answered in §10), `systems-complete.md` (W9).
 
@@ -24,6 +25,7 @@ what the feet already showed them); meditative pace (paving is a small improveme
 ## 2. Joe's own words on it
 
 - ✅ **The unlocks (A336):** *"gravel unlocked once a quarry exists"*; *"cobble once the village has a master builder"*.
+- ✅ **Roads in Lore, and cobble kept (D1210, §11):** *"Go with A."* — two Lore nodes; and to *"Build A with cobble as a builder technique that a library can keep for good?"*, *"Yes, library keeps it."*
 - ✅ **The look and the laying (A337, *"All as recommended"*):** gravel a fine pale grit; cobbles to the edge; a clean join;
   **a stretch being paved staked out with string and pegs and a heap of stone at its front, each tile turning to stone as
   it is laid**; an unused road that ages but never goes; **the builders lay it as a site its stone is hauled to**.
@@ -42,7 +44,9 @@ what the feet already showed them); meditative pace (paving is a small improveme
    already gravelled, for cobble over it. Never unworn grass: the player paves what the village proved matters.
 3. **The unlocks (Joe's):** gravel while **a quarry stands** (read live off the workplaces — a quarry pulled down takes
    gravel with it, A2); cobble while **a master builder lives** (the `building` skill mastered by a living villager —
-   knowledge in a person, §2.7; with none left, no new cobble is staked, and what is laid stays). Refused in words
+   knowledge in a person, §2.7; with none left, no new cobble is staked, and what is laid stays). **Since D1210 (§11)
+   cobble waits on the technique *setting cobbles*** — worked out by a master builder of the village's own, kept while one
+   lives, and for good once a library writes it down. Refused in words
    (`WhyNotYet`); the bar shows each card as the sim unlocks it, lit until the first stretch is staked.
 4. **Stretches (A5).** Once a day (`PathWearSystem`, on the day's turn) the stakes no site has taken are gathered into
    **stretches of at most `paving_tiles_per_site` (8)** — from the first in map order, the stakes of its grade it touches,
@@ -245,3 +249,127 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 | S6 | Wear keeps counting and fading under the stone: `PathWear.At(tile)` / `PriceClassAt(index)` read the wear alone |
 | S7 | Yes — *Take up road*, instant, half the stone back |
 | S8 | Lifted first |
+
+## 11. Roads in the Lore tree, and cobbles a library keeps (Joe's Willowdale note 5, D1210–)
+
+> **Status: 🔨 being built on `slice/lore-roads` (D1210).** His question, round 2 of his Willowdale notes: *"remind me how
+> cobblestone paths unlock? and should it be in the lore tree?"* Put to him as (A) two Lore nodes or (B) greyed cards —
+> **his: *"Go with A."*** With it: *"is there a way for a village to know/remember cobblestone permanently?"* — the
+> technique's way, put back to him as *"Build A with cobble as a builder technique that a library can keep for good?"* —
+> **his: *"Yes, library keeps it."*** Everything below that is not those two answers is this slice's proposal, his to
+> overrule when he looks.
+
+### 11.1 Why
+
+Until this slice a road's unlock lived nowhere the player could read it. Gravel waited on a standing quarry and cobble on a
+living master builder (§3 item 3, A336), and neither was in Lore. When the last master builder died, the cobble card left
+the bar (`Main.RefreshTheStrip`: an unearned card is not shown at all, D252), and the one sentence that explains it is the
+brush's refusal — which cannot be read once the card is gone. **§1.1 failing quietly: a thing the village could do stopped,
+and nothing said why.** And cobble was the one piece of knowledge in a person (`DESIGN.md §2.7`) that no library could
+keep, though libraries exist to keep exactly that.
+
+**Pillars:** legibility (the unlock is on the map of what the village knows, with who holds it); generational time
+(§2.7's first mechanism, word for word: *"If she dies without apprenticing someone, the node re-locks"*); people, not
+spreadsheets (the node names the builder).
+
+### 11.2 *Setting cobbles* — a builder's technique
+
+A thirteenth technique row (id **12**), in the shape every technique has (`tech-tree.md §3`, D225):
+
+| Column | Value |
+|---|---|
+| `name` | *setting cobbles* |
+| `skill` | 5 (*building*) |
+| `unlocks` | **new column**: `CobbledRoad` — a building the village may build while it knows this technique |
+| `recordable` | true — a library can write it down |
+| bonuses | none: what it gives is the road |
+| `discovery_line` | *"{0} has raised the village's walls long enough to set stone true underfoot. The village can lay cobbled roads now."* |
+| `lost_line` | *"Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid until somebody works it out again."* |
+
+**Everything else is the technique machinery as it stands, nothing new:**
+- **Worked out** by a master builder who mastered the trade **here** — the moment every technique has (*"{name} worked
+  something out"*, the discovery line, and whether the village can keep it). A founding master does not work it out
+  (D227's rule: *a founder brings the skill, not the moment*); **this is the one change to A336's reading**: a village whose only master builder came with the founding
+  waits for one of its own.
+- **Kept** while any living master builder carries it (`KnowledgeSystem`'s scan), or — W11 — whom the carter taught.
+- **Written down at once** if a library has a shelf free (D204: no button, no project) → *established*: no funeral can
+  take it. A full library says so by name, as for any technique.
+- **Lost** with its last carrier if it was never written: the lost line, naming them; the carter hears of it (W11) and may
+  bring it back. **The at-risk warning comes first**, as for every skill: *"X is 70 and the only soul in the village who has
+  mastered building…"* (`KnowledgeAtRiskNote`, D195).
+- **A record is a building** (`KnowledgeSystem`): pull down the last library holding it and the technique is worth exactly
+  the people who still carry it.
+- **Records' Knowledge tab** lists it under the builder's craft with its standing, its holders and its shelf — the tab reads
+  the catalogue, so nothing there is new code.
+- **The great library** now waits on thirteen techniques. A village that has learned it keeps it (the latch).
+
+### 11.3 The gate
+
+- **Cobble** may be staked while **any technique whose `unlocks` is `CobbledRoad` is known or established**
+  (`SimWorld.CobbleKnown`, read off `KnowledgeStates`; no new state). Refused in words: *"Nobody here can set cobbles — a
+  master builder works it out, and none living knows it and no library has it written down."* `HasAMasterBuilder` goes:
+  its question is the technique's now.
+- **Gravel** is unchanged: while a quarry stands (A2). A material, not knowledge.
+- Cobbles laid, and stakes already down, are untouched by a loss (§3 item 3).
+- ⚠️ **One tick behind a death, as every technique is:** the state is settled by `KnowledgeSystem` each tick, so the gate
+  and Lore and Records always agree.
+
+### 11.4 Two Lore nodes — the first that can go back
+
+| Node | Lane | Hangs from | Condition | Known while | Its bar |
+|---|---|---|---|---|---|
+| **Gravel roads** | *Building and ground works*, beside the cobbles (`tech-tree.md §9.6` files paving there) | the quarry, a line across the lanes | `quarry_stands` (new) | a quarry stands — `SimWorld.GravelKnown`, the gate's own read | none: one or nought |
+| **Cobbled roads** | *Building and ground works*, first in its chain | — | `knows_technique` (new): the technique whose `unlocks` is the node's own | that technique is known or established | the nearest living builder not yet a master: their work toward mastery (`SkillProgress.Work` of `MasteryWorkFor`), in words their years at the trade |
+
+**The sentences** (one each, Lore's band holds it — `lore-panel.md §3.5`):
+- *Gravel roads:* *"Once a quarry stands, its chippings can be laid over a worn path as gravel — for as long as one stands."*
+- *Cobbled roads:* *"A master builder works out how to set cobbles; a library keeps it, or it goes with the last who knows."*
+
+⚠️ **Not in the quarry's own lane, though it hangs from it:** there it branched the *Fire and materials* lane into a second
+row, and Lore no longer fit the game's 1280 × 800 at the UI dial's 150 % (the probe's `tech tree:` — *"needs 1002×655 at 80%
+against a room of 1078×489"*). Lore lays a lane's chains side by side, so in the building lane it costs width, which there was.
+
+**Both can go from known back to not known**, and nothing in Lore could until now (every other condition is a count that
+only rises, or a latch). The look follows the state each time it is asked — no latch in the view.
+
+### 11.5 The new look: who holds it
+
+A node on a technique (`knows_technique`) says who holds it, from one sim sentence (`TechTree.HoldingOf`), so Lore and
+Records cannot disagree:
+
+| State | The chip | The band's last line |
+|---|---|---|
+| **Written** (established) | known, its tick in the known ink | *"Known — written down at {library}. The village keeps it."* |
+| **Known, in people only** | known, **its tick in the warning ink** (`UiLook.Warned`, *a warning, not yet a harm*) | *"Known to {names} — written down nowhere, so it goes with them."* (three or more: *"{first}, {second} and N others"*) |
+| **Lost** (once known, now not) | not yet known / in progress, as any | *"Lost with {last knower}. A master builder can work it out again."* then how far |
+| **Never known** | not yet known / in progress | *"The nearest: {name}, {N} years as a builder."* — or *"Nobody builds yet."* |
+
+*Gravel roads*' band: known — *"Known — while a quarry stands. It is in the build menu."*; not — *"No quarry stands."*
+
+### 11.6 Data, save and hash
+
+- `TechniqueRow.unlocks` (a building, optional); validated: a building at most one technique unlocks. A catalogue with no
+  technique for the cobbles loads (the tests that switch every technique off are one): nobody can set them, and the node
+  stays in the fog.
+- `TechNodeRow` gains no column: `knows_technique` finds its technique by the node's own `unlocks`.
+- **No save bump.** A save from before this slice has one technique fewer; the loader takes a shorter list and the new one
+  starts unknown — worked out on the first tick if a home-grown master builder lives (the moment fires then).
+- **Hash:** the knowledge states are hashed sparsely (unknown mixes nothing), so a golden moves only where a run reaches a
+  home-grown master builder within its horizon — and then because it should.
+
+### 11.7 Tests
+
+`tests/Kith.Sim.Tests/LoreRoadsTests.cs`, and `PavingTests`' cobble test rewritten to the technique:
+cobble refused with no technique, allowed once it is known; worked out only by a master who mastered **here**; lost with
+the last unwritten carrier (the lost line, cobble refused again, laid cobble stays); **kept through every funeral once a
+library has it**; lost again when the last library holding it is pulled down and nobody carries it; the two nodes' states
+— gravel known and back with the quarry, cobble known, written and lost; `HoldingOf`'s four sentences; the bar is the
+nearest unmastered builder's; validation of the new column; a save without the row loads it unknown.
+The probe's `tech tree:` line: both nodes placed in their lanes, one sentence each, and the warning tick drawn on a node
+known only in people.
+
+### 11.8 Done, and not
+
+- 🔨 The technique, the gate, the two nodes, the look, the tests, the probe.
+- ⏸️ **His look** on a copy of his Willowdale save, then his merge word.
+- ⏭️ Not built: a greyed road card on the bar (his (B), not picked). Auto-pave (`tech-tree.md §9.6`) stays a later policy.
