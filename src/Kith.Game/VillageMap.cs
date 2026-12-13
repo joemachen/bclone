@@ -10478,7 +10478,8 @@ public partial class VillageMap : Control
 
     /// <summary>
     /// ⭐ A pail at a villager's side (`water-need.md §5` step 6) — empty on the way to the well or the river, full of water on
-    /// the way home. The art lane's to draw properly (`water-need.md §4`); this is the stand-in, in the map's own ink and water.
+    /// the way home. The art lane's to draw properly (`water-need.md §4`); this is the stand-in, in the map's own ink and water —
+    /// painted and in the hand since A473 (<c>VillageMap.Pail.cs</c>): this draws only if those paintings are missing, and in the dots' look.
     /// </summary>
     private void DrawThePail(Vector2 centre, float radius, bool full)
     {

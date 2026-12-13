@@ -160,7 +160,7 @@ block at all. **Goldens:** **four constants in two goldens and one pin moved, ea
   their next rest at home."* *(since D782: "… the next time one of them is home.")* / *"No water — Mabel has gone to the river."* Hidden for a household nobody lives in.
 - **A person's NEEDS** has a fourth pill: *Water*, or *No water* in amber, with the household line as its tooltip. The jar is
   the household's, so every member reads the same.
-- **The pail** (the art lane's to draw properly, §4 — this is the stand-in, in the map's ink and its water colour): an empty pail
+- **The pail** (the art lane's to draw properly, §4 — this is the stand-in, in the map's ink and its water colour) *(✅ painted and in the hand since A473, `pail-art.md`; the stand-in draws only if a painting is missing, and in the dots' look)*: an empty pail
   at the villager's side on the way to the well or the river, a full one while drawing and on the way home, put down at home.
   **Remembered by the view, not the sim**: water is not a good (call 1A), so nothing is carried in the sim's terms; the map
   watches the states a tick at a time (`VillageMap.CarryTheWater`, pure) — walked out, drew, walking home. Given up on the way
@@ -253,7 +253,7 @@ Under the recommended calls:
 | Goods | none: water is the household's, not a good (call 1A) | — |
 | Villager states | `WalkingToTheWell`, `DrawingWater` | exist |
 | Villager states | **walking to the river, drawing water at the river bank** | ✅ new (call 2A): `WalkingToTheRiver`, `DrawingAtTheRiver` (D779) |
-| Villager states | **carrying water home** (a pail, or a yoke and two pails) | new — ✅ a stand-in pail drawn by the map (D781, §2e: empty going, full coming home); the art lane's to draw |
+| Villager states | **carrying water home** (a pail, or a yoke and two pails) | new — ✅ a stand-in pail drawn by the map (D781, §2e: empty going, full coming home); the art lane's to draw *(✅ painted, in the hand, A473: `pail-art.md`)* |
 | Map | the lane from the houses to the bank, worn by the feet | the path wear that exists; no new paint |
 
 Under call 1B the stock bar would also want a water icon.
@@ -270,7 +270,7 @@ Under call 1B the stock bar would also want a water icon.
 5. ✅ **Measured** (call 4) at three or four jar sizes; Joe picks. *(Done at step 3, D779, because the river made step 2's jar too dear
    to ship: river arms at 40, 120 and 400 and wells at 40 and 120 over 100 valleys, the farm guard at 40, 80, 120 and 200 —
    Joe: 120. The 100-year reading is not taken.)*
-6. ✅ **The view** (D781, §2e): the card's line and NEEDS, the carried pail (the stand-in, until the art lane's), the probe line.
+6. ✅ **The view** (D781, §2e): the card's line and NEEDS, the carried pail (the stand-in, until the art lane's — ✅ painted in A473, `pail-art.md`), the probe line.
 7. **Saves and the hash**: ~~the household's water saved and hashed; `water_drawn_on_day` retired with a save-format
    step;~~ **done at step 2 (D778), with no format step** — the jar is an optional key, and a save without it reads empty; the
    goldens re-taken in one commit, the diff read *(step 2 re-took those a well reaches, §2b; ✅ step 3 the rest, §2c — every one
