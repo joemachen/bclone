@@ -571,9 +571,14 @@ public sealed class FishingTests
     /// a marketer; and the fish still leave, because the fisher carries an armful out when the hut
     /// cannot take another cast.
     /// </para>
+    /// <para>
+    /// ⭐ <b>Amended by D1184</b> (`food-reaches-the-table.md §3.3`, Joe's yes to the findings' fix 1): <b>one laborer at a time</b>
+    /// may carry a swollen buffer nobody is walking to — the claim is the same `SomebodyIsClearing` read, so the crowd cannot recur.
+    /// The guard keeps its point: no job-holder of another trade ever comes, and never more than one laborer at once.
+    /// </para>
     /// </remarks>
     [Fact]
-    public void OnlyTheFisherAndAMarketerEverClearAFishingHut()
+    public void OnlyTheFisherAMarketerAndOneLaborerEverClearAFishingHut()
     {
         SimConfig config = Config;
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
@@ -626,10 +631,13 @@ public sealed class FishingTests
             .Where(v => v.State is VillagerState.ClearingABuffer or VillagerState.CollectingForMarket)
             .Select(v => v.Id));
         int lowest = filled;
+        int mostLaborersAtOnce = 0;
         for (int tick = 0; tick < config.TicksPerSeason; tick++)
         {
             loop.StepOnce();
             lowest = System.Math.Min(lowest, hut.Store[Goods.Fish]);
+            mostLaborersAtOnce = System.Math.Max(mostLaborersAtOnce, world.Villagers.Count(v =>
+                v.Alive && v.IsLaborer && v.State == VillagerState.ClearingABuffer && v.ErrandX == hut.Tile.X && v.ErrandY == hut.Tile.Y));
             foreach (Villager villager in world.Villagers)
             {
                 bool walkingToTheHut =
@@ -653,14 +661,15 @@ public sealed class FishingTests
 
                 bool theFisher = villager.WorkplaceId == hut.Id;
                 bool aMarketer = world.FindWorkplace(villager.WorkplaceId)?.Kind == JobKind.Marketer;
-                if (!theFisher && !aMarketer)
+                if (!theFisher && !aMarketer && !villager.IsLaborer)
                 {
                     strangers.Add($"{villager.Name} ({world.FindWorkplace(villager.WorkplaceId)?.Kind.ToString() ?? "laborer"}, {villager.State})");
                 }
             }
         }
 
-        _output.WriteLine($"the hut went from {filled} down to {lowest}; strangers: {string.Join(", ", strangers)}");
+        _output.WriteLine($"the hut went from {filled} down to {lowest}; strangers: {string.Join(", ", strangers)}; most laborers at once {mostLaborersAtOnce}");
+        Assert.True(mostLaborersAtOnce <= 1, $"{mostLaborersAtOnce} laborers walked to the hut at once — one claim a hut (D1184)");
         Assert.True(strangers.Count == 0, $"{strangers.Count} villagers who are neither the fisher nor a marketer went to empty the hut: {string.Join(", ", strangers)}");
         Assert.True(lowest < filled, "Nobody at all came to empty the fishery — the fisher should carry an armful out of a full hut.");
     }

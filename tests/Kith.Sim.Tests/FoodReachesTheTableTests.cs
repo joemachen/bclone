@@ -487,6 +487,23 @@ public sealed class FoodReachesTheTableTests
         Assert.Same(shop, BehaviorSystem.FoodShopFrom(world, shop.Tile, 80, 200, Held(fish: 100)));
     }
 
+    /// <summary>
+    /// ⛔ §4.2 (D1188): <b>a detour is only to a store that fills the trip.</b> Found on Joe's Willowdale: the Wrights' fetcher walked to
+    /// a store holding enough of the missing group but little food at all and came home with 24 instead of a trip's worth, and
+    /// the house starved. The store out of the way must pass the shop's own test (D372) too — a trip's worth of food.
+    /// </summary>
+    [Fact]
+    public void ADetourIsOnlyToAStoreThatFillsTheTrip()
+    {
+        (SimWorld world, StoreBuilding shop, StoreBuilding other, _) = FishHereWheatThere(ShippedConfig.Established() with { FoodVarietyDetourTicks = 10_000 });
+        other.Store.TakeAll(Goods.Wheat);
+        other.Store.Add(Goods.Wheat, 20);
+        Assert.Same(shop, BehaviorSystem.FoodShopFrom(world, shop.Tile, 80, 200, Held(fish: 100)));
+
+        other.Store.Add(Goods.Wheat, 60);
+        Assert.Same(other, BehaviorSystem.FoodShopFrom(world, shop.Tile, 80, 200, Held(fish: 100)));
+    }
+
     /// <summary>A household with a home and someone in it, its larder holding <paramref name="fish"/> fish and nothing else, and a
     /// grown member of it with nobody in the village seated (so no spare hand takes the trip).</summary>
     private static (Household Home, Villager Shopper) AFishHousehold(SimWorld world, int fish)
@@ -544,59 +561,6 @@ public sealed class FoodReachesTheTableTests
         Assert.Same(shop, BehaviorSystem.FoodShopFrom(world, home.HomeTile!.Value, 80));
 
         Assert.Same(other, world.ShopOf(home)!.Value.Shop);
-    }
-
-    /// <summary>
-    /// ⭐ §4.3, wired: at a store holding both, the shopper's armful evens the larder — 10 fish at home, so the first 10 of the armful
-    /// are wheat and the rest halves, grain first on a tie.
-    /// </summary>
-    [Fact]
-    public void TheShoppersArmfulEvensTheLarder()
-    {
-        (SimWorld world, StoreBuilding shop, _, _) = FishHereWheatThere(ShippedConfig.Established());
-        shop.Store.Add(Goods.Wheat, 500);
-        (_, Villager shopper) = AFishHousehold(world, 10);
-        shopper.StandAt(shop.Position);
-
-        BehaviorSystem.CollectForTest(world, shopper);
-        int wheat = shopper.Carried[Goods.Wheat];
-        int fish = shopper.Carried[Goods.Fish];
-        _output.WriteLine($"wheat {wheat}, fish {fish}");
-        Assert.True(wheat + fish > 10, $"the premise: an armful past the fish at home ({wheat + fish})");
-        Assert.Equal(10 + (wheat + fish - 10 + 1) / 2, wheat);
-    }
-
-    /// <summary>
-    /// ⭐ §4.3: the household's fetch evens the larder — each unit to the group it holds least of, this armful counted: 40 fish at home
-    /// and 80 to carry from a store with plenty of both brings 60 wheat and 20 fish.
-    /// </summary>
-    [Fact]
-    public void TheFetchEvensTheLarder()
-    {
-        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
-        var from = new Stockpile(world.GoodsCatalog.Count);
-        var into = new Stockpile(world.GoodsCatalog.Count);
-        from.Add(Goods.Wheat, 500);
-        from.Add(Goods.Fish, 500);
-
-        Assert.Equal(80, world.MoveFoodEvenly(from, into, 80, Held(fish: 40)));
-        Assert.Equal(60, into[Goods.Wheat]);
-        Assert.Equal(20, into[Goods.Fish]);
-        Assert.Equal(440, from[Goods.Wheat]);
-        Assert.Equal(480, from[Goods.Fish]);
-    }
-
-    /// <summary>§4.3: a store with only one group gives that group — the fetch never comes home lighter for evening.</summary>
-    [Fact]
-    public void TheFetchTakesWhatThereIs()
-    {
-        SimWorld world = NoFoodAnywhere(ShippedConfig.Established());
-        var from = new Stockpile(world.GoodsCatalog.Count);
-        var into = new Stockpile(world.GoodsCatalog.Count);
-        from.Add(Goods.Fish, 500);
-
-        Assert.Equal(80, world.MoveFoodEvenly(from, into, 80, Held(fish: 400)));
-        Assert.Equal(80, into[Goods.Fish]);
     }
 
     /// <summary>

@@ -4,8 +4,8 @@ namespace Kith.Sim.Core;
 
 /// <summary>
 /// ⭐ The meal rule and its fetch (`health.md §5.7`, `food-reaches-the-table.md §4`, D1185; Joe, D935: <i>"as long as we include the
-/// meal rule at some point"</i>): a household short of a food group walks a little out of its way for it, comes home with the larder
-/// evened out, and a plate eats first the group its eater has had least of this season. Read only while health is.
+/// meal rule at some point"</i>): a household short of a food group walks a little out of its way for it, and a plate eats first
+/// the group its eater has had least of this season. Read only while health is.
 /// </summary>
 /// <remarks>
 /// Joe's Willowdale, Year 65: every household whose shop was granary 2 — set by him to fish — ate fish for years, because a household
@@ -117,73 +117,6 @@ public sealed partial class SimWorld
         }
 
         return held;
-    }
-
-    /// <summary>
-    /// ⭐ §4.3, the household's own fetch: up to <paramref name="upTo"/> food out of <paramref name="from"/> into
-    /// <paramref name="into"/>, <b>each unit to the group the larder — <paramref name="held"/>, with this armful — holds least of</b>,
-    /// among the groups the store holds; within a group the most filling first and, between foods of one worth, a share of each in
-    /// proportion to the pile (D523). Returns how much moved. Only the household's fetch: the marketer, the sharing between
-    /// households and every other <see cref="MoveFood"/> keep D523's share.
-    /// </summary>
-    public int MoveFoodEvenly(Stockpile from, Stockpile into, int upTo, int[] held)
-    {
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(into);
-        ArgumentNullException.ThrowIfNull(held);
-        if (upTo <= 0)
-        {
-            return 0;
-        }
-
-        int groups = FoodGroups.Count;
-        var there = new int[groups];
-        var taking = new int[groups];
-        for (int g = 0; g < groups; g++)
-        {
-            there[g] = GroupIn(from, FoodGroups.All[g]);
-        }
-
-        for (int left = upTo; left > 0; left--)
-        {
-            int least = -1;
-            for (int g = 0; g < groups; g++)
-            {
-                if (taking[g] < there[g] && (least < 0 || held[g] + taking[g] < held[least] + taking[least]))
-                {
-                    least = g;
-                }
-            }
-
-            if (least < 0)
-            {
-                break;
-            }
-
-            taking[least]++;
-        }
-
-        int moved = 0;
-        for (int g = 0; g < groups; g++)
-        {
-            if (taking[g] <= 0)
-            {
-                continue;
-            }
-
-            List<(Goods Good, int Amount)> load = FoodToTake(from, taking[g], FoodGroups.All[g]);
-            for (int k = 0; k < load.Count; k++)
-            {
-                (Goods goods, int take) = load[k];
-                if (from.TryTake(goods, take))
-                {
-                    into.Receive(goods, take);
-                    moved += take;
-                }
-            }
-        }
-
-        return moved;
     }
 
     /// <summary>

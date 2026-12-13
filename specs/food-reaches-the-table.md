@@ -2,7 +2,8 @@
 
 **Status: 🔨 BEING BUILT on `slice/food-reaches-the-table` (D1183, cut from `main` at `218d7954`).** ✅ §3, every food buffer
 drains (D1184); ✅ §4, the meal rule and its fetch (D1185); ✅ §5, the wording ladder (D1186) — all guarded in
-`FoodReachesTheTableTests` and red-checked. ⏳ §6's sweep and the after-measure; the four checks and a windowed look — not yet.
+`FoodReachesTheTableTests` and red-checked; §6 swept and measured after, the four checks run, a windowed look taken (D1187, D1188).
+⛔ §4.3, the evened larder, withdrawn at D1188; §4.2's detour asks for a trip's worth. ⏸️ Not merged: Joe's three calls in D1188.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
@@ -119,7 +120,9 @@ gives. Ties go to the groups' own order.
 
 Where a household fetches food (`FoodShopFrom`, the one rule the shopper walks by and the home card says, D744):
 1. Its **shop** is chosen as today (D372, D671).
-2. If it is short of a group (§4.1) and its shop does not hold enough of it, **the nearest store that does** takes the trip — if its
+2. If it is short of a group (§4.1) and its shop does not hold enough of it, **the nearest store that does** — and that holds **a
+   trip's worth of food**, the shop's own test (D372; D1188: without it the Wrights' fetcher, on Joe's Willowdale, walked to a store
+   with a little wheat and little else and came home with 24, and the house starved) — takes the trip — if its
    walk is no more than **`food_variety_detour_ticks`** one-way ticks further than the shop's. Short groups are tried least-held
    first.
 3. Otherwise the shop, as today.
@@ -128,12 +131,19 @@ Where a household fetches food (`FoodShopFrom`, the one rule the shopper walks b
 smaller. ⚠️ Not a fence (D201): nobody is refused a walk; the margin only says how far a household goes for variety rather than
 food. The number is measured (§6) and put to Joe before the merge.
 
-### 4.3 At the counter: the larder evened out
+### 4.3 ~~At the counter: the larder evened out~~ — ⛔ WITHDRAWN (D1188)
 
-A household's fetch (`CollectFromStore`) takes its food so that **each unit goes to the group the larder, with this armful, holds
+⛔ **Built at D1185 and taken out at D1188.** Measured with and without it at detour 8 (§6): on his saves it bought nothing —
+plain / run down summed 30.6 / 6.8 without it, 32.0 / 8.9 with — and on the harness's unplayed `every` openings it cost
+48 people and 65 more cold deaths across twelve seeds (alive 55 against 108, with the variety rule and the carry each taken out
+in turn to find it: the carry out, still 50; the evening out, 108). The likeliest reading, not proven: every household taking the
+scarcest group first empties the stores of it, and the labour follows the empty shelf rather than the woodpile. A household's
+fetch keeps D523's share; the walk to the store that holds the group (§4.2) is what brings it home. What it said:
+
+~~A household's fetch (`CollectFromStore`) takes its food so that **each unit goes to the group the larder, with this armful, holds
 least of**, among the groups the store gives; within a group the most filling first, and between foods of one worth a share of
 each in proportion to the pile (D523). So the walk for grain comes home with grain. ⭐ Only the household's own fetch: the marketer
-stocking a counter, the sharing between households and every other `MoveFood` keep D523's share.
+stocking a counter, the sharing between households and every other `MoveFood` keep D523's share.~~
 
 ### 4.4 The plate: the group they have had least of this season
 
@@ -212,17 +222,53 @@ or more carriers for a buffer over its room, or let the cull go on into it.
 before-run on Ashbourne starves three the same way (Wyndyl Bramble, Fernworth and Umbton Wood, all laborers, the shelves
 holding 1,771). Not this slice's; recorded as a follow-up.
 
-**After:** to be written at §7 step 6.
+### 6.2 After (D1188) — and what the after-measure found
+
+⛔ **The after-measure found two things wrong with what D1185 built, and both are fixed:**
+
+1. **A detour to a store that cannot fill the trip.** On his Willowdale autosave-1 at detour 8, the Wrights' fetcher walked to a
+   store holding enough of the missing group and little else, came home with 24 instead of a trip's worth, and the house of three
+   starved inside a year (in the windowed look too: *"Hatxis Wright starved to death at 28"*). §4.2 now asks the store out of the
+   way for a trip's worth of food as well, the shop's own test (D372); guarded (`ADetourIsOnlyToAStoreThatFillsTheTrip`, 1 red).
+2. **The evened larder (§4.3) cost the unplayed openings their winters**, and is withdrawn — the numbers are in §4.3.
+
+The sweep again with both (three years a save; *plain / run down*, people-seasons a sample; *s* starved):
+
+| save | before | 0 | 6 | **8** | 10 | 12 |
+|---|---|---|---|---|---|---|
+| willowdale autosave-1 | 18.5 / 3.5 | 14.2 / 3.0 | 11.1 / 3.6 s3 | **12.2 / 1.8** | 10.4 / 3.0 | 8.8 / 2.9 |
+| willowdale autosave-3 | 16.2 / 3.7 | 11.0 / 2.5 | 12.2 / 2.5 | **9.2 / 2.3 s2** | 14.5 / 2.7 | 10.6 / 2.7 |
+| hollowmere-honey-harrow-82 | 3.7 / 1.3 | 6.0 / 1.6 | 3.8 / 0.7 | **4.1 / 0.7** | 3.8 / 1.2 | 1.8 / 0.3 |
+| fernhollow-dale-sumac-48 | 6.7 / 6.0 | 6.7 / 6.0 | 4.8 / 2.8 | **4.3 / 2.0** | 4.3 / 2.0 | 4.3 / 2.0 |
+| ashbourne-larch-heath-28 | 4.0 / 0.0 | 1.0 / 0.0 s1 | 1.6 / 0.0 | **0.8 / 0.0 s1** | 1.1 / 0.0 | 0.8 / 0.0 |
+| **summed** | 49.1 / 14.5 | 38.9 / 13.1 | 33.5 / 9.6 | **30.6 / 6.8** | 34.1 / 8.9 | 26.3 / 7.9 |
+| willowdale autosave-1 fetch % | 3.83 | 3.89 | 4.17 | **4.30** | 4.46 | 4.76 |
+
+**8 stands**: the fewest run-down seasons of any arm, and plain diets cut by more than a third, for half a point more of the
+day spent fetching. **Five years at 8** against five before: plain / run down summed 28.0 / 5.1 against 51.5 / 16.5; Willowdale's
+barns 21,600 and 18,600 at the end against 36,702 and 36,402 (the cull waits on room; laborers carry); Hollowmere 76 → 84 against
+76 → 73. The `every` seeds (30 years, unplayed): 108 alive at the end and 161 cold deaths against 100 and 166 before — no plain
+diet in any, either side.
+
+⚠️ **Still open, and Joe's to call (D1188): a far household starving beside thin shelves.** At 8, on Willowdale autosave-3, the
+Meads — a herdsman and a spare hand, in the far west corner (-21, 23) — starve in year 66 (2 people; Ashbourne loses one, Brynret
+Baker, the same way). The before-build never starves anybody on Willowdale in five years; on Ashbourne it starves three, the same
+way (Wyndyl Bramble, Fernworth and Umbton Wood). Traced: the spare hand's fetch turns back empty-handed once (tick 31676), and
+`PlanFetch` never sends anyone again while the larder runs from 86 to nothing and the village holds about 1,400; the herdsman is
+cutting hay. Neither the detour, the plate nor the evening is in that path (the before-build, with none of them, shows it on
+Ashbourne); what closes the fetch is not yet found. It is the same failure the before-build has, and this slice's changes move
+which household it falls on — it is not shown that they cause it.
 
 ## 7. Build order — one step a commit, guards first, red-checked
 
 1. This spec, the claim, the harness. *(D1183)*
 2. §3.1–§3.4: the barn's room, the validation, the load, the one swollen rule, the laborer's carry, the cull and the shearing on
    room. Guards in `FoodReachesTheTableTests`. ✅ *(D1184)*
-3. §4: short of a group, the detour, the evened fetch, the plate. Guards. ✅ *(D1185)*
+3. §4: short of a group, the detour, the evened fetch, the plate. Guards. ✅ *(D1185; the evened fetch withdrawn, D1188)*
 4. §5: the ladder, the card, the moments, the stood-down note. Guards. ✅ *(D1186)*
 5. The sweep of `food_variety_detour_ticks` (6 / 8 / 10 / 12) on his saves and the harness; the number chosen and put to Joe. ✅ *(D1187: 8)*
-6. Measured after; the goldens moved, each proven by ablation; the four checks; a windowed look at a copy of his Willowdale.
+6. Measured after; the goldens moved, each proven by ablation; the four checks; a windowed look at a copy of his Willowdale. ✅
+   *(D1188: the detour asks for a trip's worth; §4.3 withdrawn; the far-household starvation put to Joe)*
 
 ## 8. Determinism, the hash, saves
 

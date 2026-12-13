@@ -217,7 +217,8 @@ choose: a share of every group first, the best within each (meal and fetch toget
 ✅ **Built (D1185, `food-reaches-the-table.md §4`), on `slice/food-reaches-the-table`** — Joe's Willowdale, Year 65, where
 every household shopping at a granary set to fish ate fish for years. Both rules as written below, the plate in `TakeAMealFrom`
 (an eater named); and the fetch with it, as this section asked: a household short of a group (under `100 − health_plain_percent`
-of its larder) walks up to `food_variety_detour_ticks` further to a store that holds it, and its armful evens the larder. Read
+of its larder) walks up to `food_variety_detour_ticks` (8) further to a store that holds it and a trip's worth of food (D1188). ~~And its armful evens
+the larder~~ — withdrawn at D1188 (`food-reaches-the-table.md §4.3`). Read
 only while health is; with health off a village eats as before. The trigger written below (*"at the latest with the first food
 whose nutrition differs"*) was overtaken by his play.
 

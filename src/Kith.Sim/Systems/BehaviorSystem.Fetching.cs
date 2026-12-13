@@ -533,11 +533,9 @@ public sealed partial class BehaviorSystem
         int foodShort = world.TargetFoodFor(household) - HeldOnceHome(world, household, villager, world.FoodIn);
         int foodRoom = household.Stockpile.FreeSpace
             - InHousematesArms(world, household, villager, load => world.FoodIn(load) + load.Firewood);
-        // ⭐ The larder evened out (D1185, `food-reaches-the-table.md §4.3`): each unit to the group it holds least of, with this
-        // armful — so the walk for grain comes home with grain. With health off, D523's share as ever.
-        int foodTaken = world.VarietyIsAsked
-            ? world.MoveFoodEvenly(target.Store, villager.Carried, Smallest(foodShort, load, foodRoom), HeldWithMyArms(world, household, villager))
-            : world.MoveFood(target.Store, villager.Carried, Smallest(foodShort, load, foodRoom));
+        // ⚠️ D523's share, health or not: the larder evened by group (D1185's §4.3) was taken out at D1188 — it bought nothing on
+        // Joe's saves and cost the unplayed openings their winters (`food-reaches-the-table.md §4.3`).
+        int foodTaken = world.MoveFood(target.Store, villager.Carried, Smallest(foodShort, load, foodRoom));
         load -= foodTaken;
 
         // ⭐⭐ A TOP-UP ENDS WITH THE TRIP THAT FILLS THE LARDER (D422, Joe's loop). This trip
@@ -647,7 +645,8 @@ public sealed partial class BehaviorSystem
     /// ⭐ <see cref="FoodShopFrom(SimWorld, GridPos, int)"/> for a household that may be short of a food group (D1185,
     /// `food-reaches-the-table.md §4.2`, `health.md §5.7`): its shop as ever — unless it is short of a group (under
     /// <c>100 − health_plain_percent</c> of its larder, <paramref name="held"/> a count a group) and its shop does not hold enough of
-    /// it, when the nearest store that does takes the trip, if that walk is no more than <c>food_variety_detour_ticks</c> further.
+    /// it, when the nearest store that does — and that holds a trip's worth of food, as a shop must (D1188) — takes the trip, if that
+    /// walk is no more than <c>food_variety_detour_ticks</c> further.
     /// Short groups are tried least held first. ⚠️ Not a fence (D201): the margin only says how far a household goes for variety.
     /// </summary>
     internal static StoreBuilding? FoodShopFrom(SimWorld world, GridPos from, int aTripsWorth, int foodWanted, int[] held)
@@ -677,7 +676,10 @@ public sealed partial class BehaviorSystem
             for (int i = 0; i < world.StoreBuildings.Count; i++)
             {
                 StoreBuilding store = world.StoreBuildings[i];
-                if (world.GroupItWillGiveUp(store, group) < enough)
+
+                // ⛔ And a trip's worth of food, the shop's own test (D372; D1188): a store holding just enough of the group and
+                // little else sent the Wrights' fetcher home with 24, on Joe's Willowdale, and the house starved.
+                if (world.GroupItWillGiveUp(store, group) < enough || FoodItWillGiveUp(world, store) < aTripsWorth)
                 {
                     continue;
                 }
@@ -697,19 +699,6 @@ public sealed partial class BehaviorSystem
         }
 
         return shop;
-    }
-
-    /// <summary>The household's food by group once home, with what this fetcher already carries (§4.3: <i>with this armful</i>).</summary>
-    private static int[] HeldWithMyArms(SimWorld world, Household household, Villager villager)
-    {
-        int[] held = HeldByGroupOnceHome(world, household, villager);
-        int[] mine = world.ByGroup(villager.Carried);
-        for (int g = 0; g < held.Length; g++)
-        {
-            held[g] += mine[g];
-        }
-
-        return held;
     }
 
     /// <summary>A household's food by group once home — the larder and what housemates are carrying in (D422's count, a group at a time).</summary>
