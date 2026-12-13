@@ -1,5 +1,7 @@
 # Spec: the greeting bubble over Tobin and a waiting band
 
+> **Now (A465, 2026-12-12): the bubble drawn over the leaves (§4) — on `art`, ⏸️ his look and the merge at his word.**
+>
 > **Status: ✅ B1, JOE'S PICK, AND MERGED INTO `main` AT HIS WORD (A456, 2026-12-12, *"b1, turn looks right, merge art"*); B2 AND B3 KEPT BEHIND ONE
 > SWITCH (A453).** *(Read "⏸️ JOE'S PICK OF THE THREE AND THE MERGE AT HIS WORD" until A456.)*
 
@@ -42,3 +44,12 @@ can go.
 - ⚠️ The probe's world is at tick 0, where a band posed waiting stands at the road's edge (its walk cannot have begun); the bubble is
   measured against the figures as drawn, so the check holds wherever they stand.
 - Red-checked 6 of 6 (A453).
+
+## 4. Over the leaves (A465, 2026-12-12; on `art`, ⏸️ his look and the merge at his word)
+
+Joe, answering `caravan-art.md §10`: *"bubbles should show above tree crowns because they are a UI element"*. The bubble was drawn in the
+people's pass, so under the painted canopy (A36) — half hidden over Tobin at a stand in the woods, or over a band camped there. Now
+`DrawTheMarksOverTheLeaves` (`VillageMap.MarksOverTheLeaves.cs`) draws it, after the sick faces as before, **after the canopy** when the
+canopy is drawn (`MarksAfterTheCanopy`) and in the people's pass, as it always was, when it is not. Tobin and the band stay under the
+leaves. The click test reads the bubble's position, not the picture: unchanged. Probe `marks over the leaves:` holds the rule (red-checked
+1 of 2 — the call itself scores zero, as no probe draws a frame). Seen: `D:\Projects\brushes\crowns-gravel\bubble_over_leaves.png`.

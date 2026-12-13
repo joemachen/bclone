@@ -3672,6 +3672,14 @@ public partial class VillageMap : Control
 
             // ⭐ A building site shows through the leaves as a dashed outline (A53): placement must never be lost under a tree.
             DrawTheSitesThroughTheCanopy();
+
+            // ⭐ The marks you click — the greeting bubbles, the sick faces — over the leaves (A464, Joe: *"bubbles should show above
+            // tree crowns because they are a UI element"*); Tobin and the people stay under them.
+            if (MarksAfterTheCanopy)
+            {
+                DrawTheMarksOverTheLeaves(_world!);
+            }
+
             DrawSelectedTile();
         }
 
@@ -10189,8 +10197,12 @@ public partial class VillageMap : Control
             DrawTheBandsMark(world, centre, VillagerRadius);
         }
 
-        // ⭐ A453: the greeting bubble over Tobin or the band while they wait, as with the people painted.
-        DrawTheGreetingBubbles(world);
+        // ⭐ A453: the greeting bubble over Tobin or the band while they wait, as with the people painted — over the leaves
+        // after the canopy when it is drawn (A464).
+        if (!MarksAfterTheCanopy)
+        {
+            DrawTheMarksOverTheLeaves(world);
+        }
 
         // ⭐ And whoever is walking out (5b): gone from the sim, on the road to the edge, fading there, the chevron above.
         if (_walkOuts.Count > 0)

@@ -1,5 +1,9 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
+> **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
+> crowns like he does. bubbles should show above tree crowns because they are a UI element"*. Built on `art`; ⏸️ his look and the
+> merge at his word.** *(Read "WHY TOBIN GOES UNDER THE TREE CROWNS, READ … ⏸️ HIS PICK. Nothing built." for A462 until A465.)*
+>
 > **Now (A458, 2026-12-12): THE HITCH MERGED INTO `main` AT JOE'S WORD (*"Merge art"*, `ef9e1a99`).** *(Read "BUILT on `art` … ⏸️ his look" until A458.)*
 > **(A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
 > out of it over the first day after he draws up, instead of jumping; ⏸️ his look at the GIFs and the merge at his word.**
@@ -8,8 +12,8 @@
 > change of side a short turn of about half a second instead of the instant flip; ⏸️ his look at the GIFs and the merge at his word.**
 > *(The status below is A433's.)*
 >
-> **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⏸️ his look
-> at the GIFs and the merge at his word.** *(A457's hitch, §8, merged at A458.)*
+> **Now (A459, 2026-12-12): end-on views up and down the map BUILT on `art` (§9, Joe's pick B, *"B, front and back"*) — ⭐ merged
+> into `main` at his *"Merge art"* (A460, `d9ba976d`), ⬆️ pushed at his *"push"* (A461).** *(Read "⏸️ his look at the GIFs and the merge at his word" until A460.)* *(A457's hitch, §8, merged at A458.)*
 >
 > **Then (A433, 2026-12-08): C1 and K2 BUILT on `art` — Tobin's covered wagon on his road, unhitched with the oxen grazing at his
 > stand (§6.4); R2 stays D1108's packed lane at Joe's K6 (T1). ⭐ Merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A423's.)*
@@ -249,7 +253,7 @@ before the yoke goes on, the pole lifting only once it is; its ends K2 and C1. P
 K2 (the probe's world is at its first ticks, so the hitch is posed at tick 1000 through `PoseTobin`'s `now`); half a day before he
 sets off, the hitch under way with Tobin past the wagon's middle; leaving, yoked.
 
-## 9. ✅ End-on up and down the map — BUILT ON `art` (A459, 2026-12-12, Joe's pick B: *"B, front and back"*)
+## 9. ✅ End-on up and down the map — BUILT ON `art` (A459, 2026-12-12, Joe's pick B: *"B, front and back"*); MERGED (A460)
 
 His play note of 2026-12-12, relayed by the coordinator: *"old tobin is walking in sideways from the north - please review and
 correct"*. In his Year 63 Willowdale the carter came in by the north road (`in_side` 0), and A452's rule — left and right only, the
@@ -311,3 +315,46 @@ posed in by the north road to the trading post, as his Year-63 one came), a temp
 north road), `tobin_end_on_arriving.gif` (end-on toward him; his road comes up to the post's door from below, so the last tiles are
 end-on away; drawn up, side-on), `tobin_end_on_leaving.gif` (setting off from the post: front, side, back as the road runs down,
 east, then north).
+
+## 10. Under the leaves — why Tobin goes under the crowns, and your call (A462, 2026-12-12) — ✅ answered, built (A465)
+
+> **✅ His answer (A465):** *"tobin should go under tree crowns like he does. bubbles should show above tree crowns because they are
+> a UI element"* — **A** for the turnout, **B** for its bubble alone: the bubble, the band's and the sick faces (*"i agree"*) are drawn
+> after the canopy (`VillageMap.MarksOverTheLeaves.cs`, `greeting-bubble-art.md §4`); Tobin, his team and the people stay under.
+> Seen: `D:\Projects\brushes\crowns-gravel\bubble_over_leaves.png`. What follows is A462's account as written.
+
+
+**What was seen:** in Joe's Year-63 Willowdale screenshots Tobin and his wagon come down the north road partly hidden under tree
+crowns; in the A452 and A457 films a clump over the near ox's legs at his stand. Not a bug in the drawing — the order it was
+built in:
+
+- **The order** (`VillageMap._Draw`): the woods' ground and berry bushes, the herds, the boat, the bridges, routes, buildings,
+  carts, **Tobin** (`DrawTheCarter`, over the houses, under the people), **the people and the band** (`DrawVillagers`, with the
+  greeting bubbles, A453), then **the painted canopy over all of them** (A36, Joe's *"Everything under"*), then the heaps, the
+  sites dashed through the leaves (A53) and the selection. So Tobin behaves exactly as a villager or the band does: under the
+  leaves. The clump over the ox is a small tree's crown, not a berry bush — those are painted with the ground, under him.
+- **Why his road does not save him:** his carters fell what stands on the tiles his cart reaches (`caravan.md §5.4`, S2) — a cut
+  one tile wide. The painted trees are bigger than a tile: a grown tree's crown is laid up to `CanopySpread` (0.55) off its own
+  tile's centre and its cell is `PaintedTreeHalf` (1.0) × up to 1.1 tiles round that, so trees one and two tiles off the road
+  reach over it. Deep in the woods the cut is roofed over and the whole turnout disappears for twenty tiles (≈ 25 s at 1×).
+- **And the greeting bubble with him:** it is drawn among the people, so a bubble over Tobin waiting under a tree, or over a
+  band camped in the woods, is under the leaves too — the one thing on him the player must click.
+
+**Seen** on a copy of his newest Willowdale autosave (Year 65, stepped to spring of Year 66; a visit posed in by the north road to
+the trading post, as his Year-63 one came), filmed at 2× with `--screen 1` and `--fixed-fps 30`, a temporary hook never committed,
+each moment shot twice — as the game draws it, and with a scratch switch drawing the turnout and its bubble after the canopy:
+`D:\Projects\brushes\crowns-gravel\tobin_crowns_options.png` (three moments, now beside over the leaves), every pair in
+`crowns_film\`, the scan stills in `crowns_scan\`.
+
+**His call — the options, in plain words:**
+
+| | What you'd see | Cost |
+|---|---|---|
+| **A** keep it | He goes under the leaves like everyone (your *"Everything under"*, A36); in thick woods he vanishes until he is out. | none |
+| **B** ⭐ over the leaves | Tobin, his oxen, the wagon and his bubble drawn on top of the trees, the way goods heaps are (A159); people stay under. | small, view only |
+| **C** open his road | Trees beside his fresh track drawn standing back from it, so his road reads as a ride cut through the wood, with him on it. | larger: the trees' placement by his wheel marks, while the track lasts (≈ 3½ years) |
+
+⭐ **Recommended B:** he is a rare visitor the player watches for, and the bubble on him is a thing to click; the heaps went over
+the leaves for the same reason (A159). Whichever he picks, the bubble should not be hidden: under A it could still be drawn over
+the leaves on its own. The band's bubble is the same question. **Nothing built.** The draw order is `VillageMap.cs`'s `_Draw`, a
+file outside the lane's table — his pick is taken as his OK for the one-line move.
