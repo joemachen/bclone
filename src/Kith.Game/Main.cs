@@ -658,6 +658,7 @@ public partial class Main : Control
         GD.Print(ZoneOutline.SelfCheck());
         GD.Print(ZoneOutline.AVillageSizedFillIsQuick());
         GD.Print(_map.ATracedOutlineLandsOnItsOwnRectangle());
+        GD.Print(_map.TheGroundAloneRetracesAsAWholeTraceWould());
         GD.Print(ValleyTexture.SelfCheck(_loop.World));
         GD.Print(ValleyTexture.SeamsHugTheirTiles(_loop.World));
         GD.Print(_map.TheWatercolourHolds());

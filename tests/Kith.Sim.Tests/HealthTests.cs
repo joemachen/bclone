@@ -106,8 +106,11 @@ public sealed class HealthTests
         SimWorld world = WorldAt(1);
         Villager adult = world.Villagers.First(v => v.CanWork);
         var larder = new Stockpile(Stockpile.Kinds);
+        // ⚠️ Three fish, not thirty, since the meal rule (D1185, `health.md §5.7`): a plate eats first the group its eater has had
+        // least of, ties in the groups' order (fish before forage) — so the three fish, then three of the forage. Two groups on one
+        // plate, each counted, as before.
         larder.Add(Goods.Produce, 30);
-        larder.Add(Goods.Fish, 30);
+        larder.Add(Goods.Fish, 3);
         Assert.True(world.TakeAMealFrom(larder, 6, adult, out _, out _));
         Assert.Equal(3, adult.AteThisSeason[FoodGroups.Slot(FoodGroup.Forage)]);
         Assert.Equal(3, adult.AteThisSeason[FoodGroups.Slot(FoodGroup.Fish)]);
@@ -171,12 +174,14 @@ public sealed class HealthTests
         a.PlainSeasons = 4;
         a.PlainOn = FoodGroup.Forage;
         Assert.Equal(HealthState.PlainDiet, world.HealthOf(a));
-        Assert.Equal($"{a.Name} has eaten nothing but forage for a year. A body wants more than one kind of food.", world.HealthNoteFor(a));
+        // The ladder's (a) since D1186 (`food-reaches-the-table.md §5`): no other food held anywhere, and none of the three stands.
+        Assert.Equal($"{a.Name} has eaten nothing but forage for a year. A body wants more than one kind of food. "
+            + "A farm, a hunter's lodge or a fishery would give them something else.", world.HealthNoteFor(a));
 
         a.PlainSeasons = 12;
         Assert.Equal(HealthState.RunDown, world.HealthOf(a));
-        Assert.Equal($"{a.Name} has eaten nothing but forage for three years, and it's telling. Grain, meat or fish would set it right.",
-            world.HealthNoteFor(a));
+        Assert.Equal($"{a.Name} has eaten nothing but forage for three years, and it's telling. "
+            + "A farm, a hunter's lodge or a fishery would give them something else.", world.HealthNoteFor(a));
         Assert.Equal(1, world.RunDownCount());
     }
 
@@ -217,7 +222,7 @@ public sealed class HealthTests
         Assert.False(told.WaitsToBeDismissed);
         Assert.Equal(new[] { MomentMark.PlainDiet }, told.Marks);
         Assert.Contains("nothing but forage for a year", told.Body, StringComparison.Ordinal);
-        Assert.Contains("a farm, a hunter's lodge or a fishery", told.Body, StringComparison.Ordinal);
+        Assert.Contains("A farm, a hunter's lodge or a fishery would give them something else.", told.Body, StringComparison.Ordinal);
 
         for (int s = 0; s < 7; s++)
         {
@@ -500,5 +505,6 @@ public sealed class HealthTests
         Assert.NotEqual(RunDownGolden, StateHash.Compute(off.World));
     }
 
-    private const ulong RunDownGolden = 9113985373020194950UL; // 14051579425081168685 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 200904583576753403 until the woodcutter's hut paid no stone and a building that stands was worked the same day (D1134, Joe: *"1&2"*) — each alone moves it; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 14704821933836161333 until barley waited for 8,000 forage (D1100, Joe: barley "should unlock a few years later"): this six-year forage village learned barley at Year 5 and no longer does — ⭐ PROVEN BY ABLATION: with `barley_unlock_forage` 5,000 in the data and the default it gives back exactly the value before.
+    // RE-TAKEN (D1189): a child's errand no longer keeps an able adult home (`storage-and-distribution.md §14.9.1`); ⭐ proven by ablation, the child holding the claim again puts the old value back. Was 9113985373020194950.
+    private const ulong RunDownGolden = 13476336436774354477UL; // 14051579425081168685 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 200904583576753403 until the woodcutter's hut paid no stone and a building that stands was worked the same day (D1134, Joe: *"1&2"*) — each alone moves it; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 14704821933836161333 until barley waited for 8,000 forage (D1100, Joe: barley "should unlock a few years later"): this six-year forage village learned barley at Year 5 and no longer does — ⭐ PROVEN BY ABLATION: with `barley_unlock_forage` 5,000 in the data and the default it gives back exactly the value before.
 }

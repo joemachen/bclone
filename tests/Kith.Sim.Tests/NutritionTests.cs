@@ -137,7 +137,10 @@ public sealed class NutritionTests
     [Fact]
     public void AMealIsAMixOfWhatTheLarderHolds()
     {
-        SimConfig config = Phase0Fixtures.Plenty;
+        // ⚠️ Health off since D1185: with health read, a plate eats first the group its eater has had least of (the meal rule,
+        // `health.md §5.7`), and forage and wheat are two groups — so D523's share between foods of one worth is posed where it
+        // still rules alone. Within one group it rules with health on too (`FoodReachesTheTableTests`).
+        SimConfig config = Phase0Fixtures.Plenty with { HealthPlainPercent = 0 };
         (SimLoop loop, _, Stockpile larder) = AboutToEat(config, (Goods.Produce, 100), (Goods.Wheat, 300));
         int cost = config.FoodPerMeal;
 

@@ -136,8 +136,8 @@ public sealed class ModdedBuildingTests
 
         // ⭐ THE FISHING HUT, AND `must_touch` IS A COLUMN A MODDER CAN REACH — which is the
         // claim this file exists to make, applied to the newest kind of placement rule.
-        { "id": 12, "name": "fishing hut", "seats": 4, "must_touch": "Water", "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 3 } ]},
-        { "id": 13, "name": "hunter's lodge", "seats": 3, "hunting_radius": 12, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 }, { "goods": "Stone", "amount": 12 } ] },
+        { "id": 12, "name": "fishing hut", "seats": 4, "local_store_cap": 840, "must_touch": "Water", "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 3 } ]},
+        { "id": 13, "name": "hunter's lodge", "seats": 3, "hunting_radius": 12, "local_store_cap": 2700, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 }, { "goods": "Stone", "amount": 12 } ] },
         { "id": 14, "name": "longhouse", "stores": "Warehouse", "store_capacity": 900, "extent_width": 3, "extent_height": 1, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 30 } ] },
         { "id": 15, "name": "smithy", "seats": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 } ] },
 
@@ -151,7 +151,7 @@ public sealed class ModdedBuildingTests
         // ⭐ `spans_water` IS A COLUMN A MODDER CAN REACH (D546) — a bridge's reason to exist.
         { "id": 21, "name": "wooden bridge", "spans_water": true, "deck_tile_cost": 10, "work_ticks": 10, "materials": [ { "goods": "Logs", "amount": 8 } ] },
         { "id": 22, "name": "stone bridge", "spans_water": true, "deck_tile_cost": 8, "rebuilds": "Bridge", "work_ticks": 15, "materials": [ { "goods": "Stone", "amount": 12 } ] },
-        { "id": 23, "name": "barn", "stores": "Barn", "store_capacity": 1200, "seats": 2, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
+        { "id": 23, "name": "barn", "stores": "Barn", "store_capacity": 1200, "seats": 2, "local_store_cap": 2700, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
         { "id": 24, "name": "trading post", "stores": "TradingPost", "store_capacity": 800, "seats": 1, "must_touch": "Water", "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 } ] },
         { "id": 25, "name": "pasture fence", "encloses_pasture": true, "work_ticks": 2, "materials": [ { "goods": "Logs", "amount": 1 } ] },
         { "id": 26, "name": "tailor's shop", "seats": 2, "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 } ] },
@@ -365,8 +365,8 @@ public sealed class ModdedBuildingTests
             { "id": 6,  "name": "builder's hut", "seats": 3 },
             { "id": 5,  "name": "house",           "house_capacity": 5,                        "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 30 } ] },
             { "id": 11, "name": "moot hall",       "civic": true, "singleton": true,           "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 20 } ] },
-            { "id": 12, "name": "fishing hut",     "seats": 4, "must_touch": "Water",            "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 } ] },
-            { "id": 13, "name": "hunter's lodge", "seats": 3, "hunting_radius": 12,             "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
+            { "id": 12, "name": "fishing hut",     "seats": 4, "local_store_cap": 840, "must_touch": "Water",            "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 } ] },
+            { "id": 13, "name": "hunter's lodge", "seats": 3, "hunting_radius": 12, "local_store_cap": 2700, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
             { "id": 14, "name": "longhouse",      "stores": "Warehouse", "store_capacity": 900, "extent_width": 3, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 30 } ] },
             { "id": 15, "name": "smithy",         "seats": 2,                                     "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 } ] },
             { "id": 16, "name": "well",           "draws_water": true,                            "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 10 } ] },
@@ -375,7 +375,7 @@ public sealed class ModdedBuildingTests
             { "id": 19, "name": "mill",           "seats": 2,                                     "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 } ] },
             { "id": 20, "name": "bakery",         "seats": 2,                                     "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 } ] },
             { "id": 22, "name": "stone bridge",   "spans_water": true, "deck_tile_cost": 8,        "work_ticks": 15, "materials": [ { "goods": "Stone", "amount": 12 } ] },
-            { "id": 23, "name": "barn", "stores": "Barn", "store_capacity": 1200, "seats": 2, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
+            { "id": 23, "name": "barn", "stores": "Barn", "store_capacity": 1200, "seats": 2, "local_store_cap": 2700, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 40 } ] },
             { "id": 24, "name": "trading post", "stores": "TradingPost", "store_capacity": 800, "seats": 1, "must_touch": "Water", "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 } ] },
             { "id": 25, "name": "pasture fence", "encloses_pasture": true, "work_ticks": 2, "materials": [ { "goods": "Logs", "amount": 1 } ] },
             { "id": 26, "name": "tailor's shop", "seats": 2, "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 } ] },

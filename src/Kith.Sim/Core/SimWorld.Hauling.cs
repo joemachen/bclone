@@ -210,6 +210,39 @@ public sealed partial class SimWorld
     /// somebody clearing it?" is a read of what is already hashed. Without it two marketers would
     /// pick the same nearest hut on the same tick and one would walk for nothing.
     /// </remarks>
+    /// <summary>
+    /// How many are walking to clear or collect from the buffer at <paramref name="hut"/> — <see cref="SomebodyIsClearing"/>'s count,
+    /// for a buffer over its room, which takes one laborer per room's worth (D1189, `food-reaches-the-table.md §3.3`).
+    /// </summary>
+    public int CarriersAt(GridPos hut)
+    {
+        int carriers = 0;
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager villager = Villagers[i];
+            if (villager.Alive
+                && villager.State is VillagerState.ClearingABuffer or VillagerState.CollectingForMarket
+                && villager.ErrandX == hut.X && villager.ErrandY == hut.Y)
+            {
+                carriers++;
+            }
+        }
+
+        return carriers;
+    }
+
+    /// <summary>
+    /// How many may walk to a buffer at once: one, or for a buffer over its room — only an old save's, from before every food
+    /// buffer had room (D1184) — one per room's worth it holds, rounded up (D1189, Joe: <i>"b - more carriers"</i>).
+    /// </summary>
+    public static int CarriersAllowed(Stockpile buffer)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        int room = buffer.Capacity;
+        int held = buffer.Held;
+        return room <= 0 || held <= room ? 1 : (int)(((long)held + room - 1) / room);
+    }
+
     public bool SomebodyIsClearing(GridPos hut)
     {
         for (int i = 0; i < Villagers.Count; i++)

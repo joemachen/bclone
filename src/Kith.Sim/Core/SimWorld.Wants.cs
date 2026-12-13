@@ -255,7 +255,13 @@ public sealed partial class SimWorld
 
         if (StockLimits.For(food) is int limit && HeldAgainstItsLimit(food) >= limit)
         {
-            return $"you asked the village to keep {limit} {GoodsCatalog.NameOf(food)} and it has {HeldAgainstItsLimit(food)} stored";
+            // ⭐ Said where it is (D1186, `food-reaches-the-table.md §5`): with half or more of what meets the row in workplaces'
+            // buffers, the one holding most is named — Joe's Willowdale met its 2,500 meat with 21,600 in barn 1.
+            int held = HeldAgainstItsLimit(food);
+            return WaitingInABuffer(food, held) is (Workplace hut, int there)
+                ? $"you asked the village to keep {limit.Grouped()} {GoodsCatalog.NameOf(food)} and it has {held.Grouped()} — "
+                    + $"{there.Grouped()} of it waits in {hut.Name}, not yet carried in"
+                : $"you asked the village to keep {limit.Grouped()} {GoodsCatalog.NameOf(food)} and it has {held.Grouped()} stored";
         }
 
         return WhyTheVillageWantsNoMoreFood()

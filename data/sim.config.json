@@ -1336,6 +1336,12 @@
   "barn_logs": 40,
   "barn_work_ticks": 40,
   "barn_capacity": 2,
+  // D1184 (food-reaches-the-table.md 3.1): the barn's own buffer -- the cull's meat
+  // and leather, the fleeces -- holds this much, the lodge's number (two culls of
+  // cattle, eight of sheep). It had no room at all, so it was never "swollen" and nobody but the
+  // herdsman carried it: Joe's Willowdale held 21,600 meat there, Ashbourne 28,400.
+  // A full barn makes the cull and the shearing wait; a swollen one is carried.
+  "barn_store_cap": 2700,
   // The herdsman (D593, livestock.md §0.1): hay a cut tile gives (wheat's, until a played herd says
   // otherwise), days of hay kept out in winter, and the work of feeding out and culling. The barn's
   // room is DERIVED from the herd its hands can keep (VillageEconomy.BarnHayRoom), never typed.
@@ -2028,6 +2034,14 @@
   // 29-31-tick round trip; 2 would be nearest-first for the pair layout.
   // 0 is nearest-first; a very large number is D372 as first built.
   "market_detour_ticks": 4,
+  // D1185 (food-reaches-the-table.md 4.2, health.md 5.7): a household short of a
+  // food group -- under 100 - health_plain_percent of its larder -- walks up to this
+  // many one-way ticks further than its own shop to a store holding that group.
+  // Joe's Willowdale: the households shopping at granary 2 (fish only) ate fish for
+  // years. Read only while health is. Joe: "Measure 6-12, you pick" -- swept at
+  // 0/6/8/10/12 on six of his saves (food-reaches-the-table.md 6.1): 8 is the
+  // smallest that gets most of the gain (run-down seasons 14.8 -> 7.4, the best of the five).
+  "food_variety_detour_ticks": 8,
 
   // HOW BIG THE VILLAGE CAN GET, stated as a fact about a building (D33).
   //

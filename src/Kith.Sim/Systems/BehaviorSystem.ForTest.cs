@@ -95,4 +95,7 @@ public sealed partial class BehaviorSystem
 
     /// <summary>A villager decides what to do next, posed directly (Slice H: where a shopper stands when they set off decides whether the cart goes too).</summary>
     internal static void DecideForTest(SimWorld world, Villager villager) => Decide(world, villager);
+
+    /// <summary>A laborer's carry of a swollen buffer nobody is walking to (D1184, `food-reaches-the-table.md §3.3`).</summary>
+    internal static bool TryCarryASwollenBufferForTest(SimWorld world, Villager villager) => TryCarryASwollenBuffer(world, villager);
 }

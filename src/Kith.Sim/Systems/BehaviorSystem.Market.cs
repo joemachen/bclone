@@ -423,7 +423,9 @@ public sealed partial class BehaviorSystem
             for (int i = 0; i < world.Workplaces.Count; i++)
             {
                 Workplace hut = world.Workplaces[i];
-                if (SimWorld.IsAFoodHut(hut) && world.BufferIsSwollen(hut) && world.BufferWorthClearing(hut)
+                // ⭐ Every swollen buffer, not three named kinds (D1184, `food-reaches-the-table.md §3.2`): the barn's cull and the farm's reap
+                // are food the village cannot eat until it is carried, as the lodge's catch is.
+                if (world.BufferIsSwollen(hut) && world.BufferWorthClearing(hut)
                     && !world.SomebodyIsClearing(hut.Tile)
                     && world.GoodWorthClearing(hut) is Goods food && world.GoodsCatalog.Edible(food))
                 {

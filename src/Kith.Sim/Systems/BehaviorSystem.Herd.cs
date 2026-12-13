@@ -25,7 +25,9 @@ public sealed partial class BehaviorSystem
     /// <returns>Whether an errand was begun.</returns>
     private static bool TryKeepTheHerd(SimWorld world, Villager villager, Workplace barn)
     {
-        if (world.CullIsOwed(barn))
+        // ⭐ Only with room in the barn for what the cull gives (D1184, `food-reaches-the-table.md §3.4`): a full barn waits on the
+        // carrying, and he carries it himself below, after the herd's work.
+        if (world.CullIsOwed(barn) && world.RoomForTheCull(barn))
         {
             villager.WorkNote = string.Empty;
             villager.State = VillagerState.Culling;

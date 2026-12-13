@@ -280,6 +280,10 @@ public sealed class BuildingsCatalogTests
                 BuildingKind.Farmhouse => config.FarmStoreCap,
                 BuildingKind.FishingHut => config.FishingHutStoreCap,
                 BuildingKind.HunterLodge => config.HunterLodgeStoreCap,
+
+                // ⭐ And the barn since D1184 (`food-reaches-the-table.md §3.1`): the cull's meat went into a buffer with no room, so it
+                // was never swollen and nobody but the herdsman carried it — Joe's Willowdale held 21,600 there.
+                BuildingKind.Barn => config.BarnStoreCap,
                 BuildingKind.Home => config.HomeStoreCap,
 
                 // ⭐ The house ladder's two (D719): the hook D206 named, cashed as two rows.

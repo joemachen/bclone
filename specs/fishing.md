@@ -99,7 +99,7 @@ cannot take another cast the fisher carries an armful to storage before casting 
 armful, once the village has the food it wants and a seated fisher has nothing better to do
 (`AFisherDrainsTheHutWhenItCannotTakeACast`). Nobody else does: Joe, *"it should only be 1) the
 fisherman (when its full) and 2) the marketer (when they have nothing more pressing)"*
-(`OnlyTheFisherAndAMarketerEverClearAFishingHut`).
+(`OnlyTheFisherAMarketerAndOneLaborerEverClearAFishingHut` since D1184 — one laborer at a time may carry a swollen hut nobody is walking to).
 
 ⭐⭐ **A CAST ANSWERS THE VILLAGE, NEVER A LARDER (D398)** — the hunter's rule one trade over, and
 for the same measured reason: a cast is 400 fish where a forager's answer to a short cupboard is an

@@ -56,7 +56,8 @@ came on briefly in three). It cannot see a village starving for another reason (
 - **The rule.** `PlanMarketErrand` (D372) offers the counter first, a dead larder second, a buffer last (*"when nothing more
   pressing"*, D370). **While the shelves hold less than `market_huts_first_per_head` (15) food a head** (`FoodInGranaries` <
   15 × the living), a **swollen** food hut (`BufferIsSwollen`: a hunter's lodge, a fishing hut, a forager's hut at half its room
-  or more) worth clearing, whose good is a food and that nobody is already walking to, **comes first**: the cheapest from where
+  or more — ⭐ **since D1184 any standing workplace's food buffer at half its room, the barn and the farm too**; the kind list
+  `IsAFoodHut` is gone, `food-reaches-the-table.md §3.2`) worth clearing, whose good is a food and that nobody is already walking to, **comes first**: the cheapest from where
   the marketer stands. With none, the old order runs unchanged. Shelves at or above the line: the old order, byte for byte.
 - **Why it is the marketer's.** Joe's D370 named two carriers: the producer, then the marketer. Nothing about who may empty a
   hut changes; only the marketer's order, and only while the families are short.

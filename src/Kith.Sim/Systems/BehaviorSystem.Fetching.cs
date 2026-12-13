@@ -225,7 +225,11 @@ public sealed partial class BehaviorSystem
             }
 
             Villager? housemate = world.FindVillager(id);
-            if (housemate is { Alive: true, State: VillagerState.FetchingFromStore })
+
+            // ⛔ A child's errand does not keep an able adult home (D1189, Joe: "fix it here"): the Meads' two-year-old was on the
+            // emergency restock for 66 ticks and brought home 31, and this read it as somebody fetching — neither grown-up went,
+            // and the house starved beside a village holding 1,400. Children still fetch and still hold the claim against each other.
+            if (housemate is { Alive: true, State: VillagerState.FetchingFromStore } && (housemate.CanWork || !villager.CanWork))
             {
                 return true;
             }
@@ -389,7 +393,11 @@ public sealed partial class BehaviorSystem
         int armfuls = ArmfulsFor(world, villager);
         if (household.ToppingUpFood)
         {
-            StoreBuilding? source = FoodShopFrom(world, villager.Tile, ATripsWorth(config, foodWanted - atHome, armfuls));
+            // ⭐ Short of a food group, a little out of the way for it (D1185, §4.2); with health off, the shop as ever.
+            StoreBuilding? source = world.VarietyIsAsked
+                ? FoodShopFrom(world, villager.Tile, ATripsWorth(config, foodWanted - atHome, armfuls), foodWanted,
+                    HeldByGroupOnceHome(world, household, villager))
+                : FoodShopFrom(world, villager.Tile, ATripsWorth(config, foodWanted - atHome, armfuls));
             if (source is not null)
             {
                 return source;
@@ -529,6 +537,8 @@ public sealed partial class BehaviorSystem
         int foodShort = world.TargetFoodFor(household) - HeldOnceHome(world, household, villager, world.FoodIn);
         int foodRoom = household.Stockpile.FreeSpace
             - InHousematesArms(world, household, villager, load => world.FoodIn(load) + load.Firewood);
+        // ⚠️ D523's share, health or not: the larder evened by group (D1185's §4.3) was taken out at D1188 — it bought nothing on
+        // Joe's saves and cost the unplayed openings their winters (`food-reaches-the-table.md §4.3`).
         int foodTaken = world.MoveFood(target.Store, villager.Carried, Smallest(foodShort, load, foodRoom));
         load -= foodTaken;
 
@@ -634,6 +644,79 @@ public sealed partial class BehaviorSystem
     /// </summary>
     internal static StoreBuilding? FoodShopFrom(SimWorld world, GridPos from, int aTripsWorth) =>
         NearestShopHolding(world, from, aTripsWorth, (store, atLeast) => FoodItWillGiveUp(world, store) >= atLeast);
+
+    /// <summary>
+    /// ⭐ <see cref="FoodShopFrom(SimWorld, GridPos, int)"/> for a household that may be short of a food group (D1185,
+    /// `food-reaches-the-table.md §4.2`, `health.md §5.7`): its shop as ever — unless it is short of a group (under
+    /// <c>100 − health_plain_percent</c> of its larder, <paramref name="held"/> a count a group) and its shop does not hold enough of
+    /// it, when the nearest store that does — and that holds a trip's worth of food, as a shop must (D1188) — takes the trip, if that
+    /// walk is no more than <c>food_variety_detour_ticks</c> further.
+    /// Short groups are tried least held first. ⚠️ Not a fence (D201): the margin only says how far a household goes for variety.
+    /// </summary>
+    internal static StoreBuilding? FoodShopFrom(SimWorld world, GridPos from, int aTripsWorth, int foodWanted, int[] held)
+    {
+        StoreBuilding? shop = FoodShopFrom(world, from, aTripsWorth);
+        List<FoodGroup> shorts = world.GroupsShortIn(held);
+        if (shorts.Count == 0)
+        {
+            return shop;
+        }
+
+        int shopCost = shop is null ? TravelCostField.Unreachable : world.TravelCost.TicksBetween(from, shop.Tile);
+        for (int k = 0; k < shorts.Count; k++)
+        {
+            FoodGroup group = shorts[k];
+
+            // Enough of it: what would lift the group off short, or the trip's worth if smaller — never less than one.
+            int lift = (int)(((long)foodWanted * world.ShortUnderPercent + 99) / 100) - held[FoodGroups.Slot(group)];
+            int enough = Math.Max(1, Math.Min(aTripsWorth, lift));
+            if (shop is not null && world.GroupItWillGiveUp(shop, group) >= enough)
+            {
+                return shop;
+            }
+
+            StoreBuilding? nearest = null;
+            int nearestCost = int.MaxValue;
+            for (int i = 0; i < world.StoreBuildings.Count; i++)
+            {
+                StoreBuilding store = world.StoreBuildings[i];
+
+                // ⛔ And a trip's worth of food, the shop's own test (D372; D1188): a store holding just enough of the group and
+                // little else sent the Wrights' fetcher home with 24, on Joe's Willowdale, and the house starved.
+                if (world.GroupItWillGiveUp(store, group) < enough || FoodItWillGiveUp(world, store) < aTripsWorth)
+                {
+                    continue;
+                }
+
+                int cost = world.TravelCost.TicksBetween(from, store.Tile);
+                if (cost != TravelCostField.Unreachable && cost < nearestCost)
+                {
+                    nearestCost = cost;
+                    nearest = store;
+                }
+            }
+
+            if (nearest is not null && (shop is null || (long)nearestCost <= (long)shopCost + world.Config.FoodVarietyDetourTicks))
+            {
+                return nearest;
+            }
+        }
+
+        return shop;
+    }
+
+    /// <summary>A household's food by group once home — the larder and what housemates are carrying in (D422's count, a group at a time).</summary>
+    private static int[] HeldByGroupOnceHome(SimWorld world, Household household, Villager villager)
+    {
+        var held = new int[FoodGroups.Count];
+        for (int g = 0; g < held.Length; g++)
+        {
+            FoodGroup group = FoodGroups.All[g];
+            held[g] = HeldOnceHome(world, household, villager, pile => world.GroupIn(pile, group));
+        }
+
+        return held;
+    }
 
     private static StoreBuilding? NearestShopHolding(
         SimWorld world, GridPos from, int aTripsWorth, Func<StoreBuilding, int, bool> holding)

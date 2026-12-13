@@ -183,6 +183,11 @@ stone-ridge would have for thirteen.
 - **The village, at the season's turn when anyone first passes 4**: one log line and one notice — *"Nine people in Fernhollow
   have eaten nothing but forage for a year. In two more they will start falling ill — a fishery, a hunter's lodge or a farm
   would give them something else."* Said again, once, at the turn anyone first goes *Run down*. Never every season.
+- ⭐ **Why only the one food — one ladder (D1186, `food-reaches-the-table.md §5`)**, on the card (*Plain diet*, *Run down*) and
+  both moments: other food in the stores that their shop does not keep (the shop and the stores named); other food waiting in a
+  workplace's buffer (the building and the amount); or nothing else held — only the buildings that do not stand, or *"No other
+  food is coming in just now."* The list of every building, standing or not, is gone — Joe's Willowdale banner asked for a farm,
+  a lodge and a forager's hut that all stood.
 - **Its look (A314, Joe's picks — `sickbed-art.md §8`; built D942):** *Well* the met pill; *Plain diet* the amber pill
   (`UiLook.PillWarned()`) in ochre words; *Run down* and *Sick* the unmet. Beside it the state's face — fed up, queasy,
   fevered (`icons/health/`); none while well. The two warnings carry the same faces (`MomentMark.PlainDiet`, `RunDown`).
@@ -208,6 +213,14 @@ choose: a share of every group first, the best within each (meal and fetch toget
 (D935), on condition that §5.7's rule comes in later.**
 
 ### 5.7 ⭐ The meal rule meals will follow — kept, built later (Joe, D935: *"as long as we include the meal rule at some point"*)
+
+✅ **Built (D1185, `food-reaches-the-table.md §4`), on `slice/food-reaches-the-table`** — Joe's Willowdale, Year 65, where
+every household shopping at a granary set to fish ate fish for years. Both rules as written below, the plate in `TakeAMealFrom`
+(an eater named); and the fetch with it, as this section asked: a household short of a group (under `100 − health_plain_percent`
+of its larder) walks up to `food_variety_detour_ticks` (8) further to a store that holds it and a trip's worth of food (D1188). ~~And its armful evens
+the larder~~ — withdrawn at D1188 (`food-reaches-the-table.md §4.3`). Read
+only while health is; with health off a village eats as before. The trigger written below (*"at the latest with the first food
+whose nutrition differs"*) was overtaken by his play.
 
 Once foods are worth different amounts and diet counts, a plate eats **what does the eater most good**, in two rules a card
 can say: **(1) the group they have had least of this season first; (2) within it, the most filling food first** (bread before
