@@ -1,8 +1,13 @@
-"""Proves the ⏸️ list's sweeps (D1202) dropped and changed nothing.
+"""Proves the ⏸️ list's sweeps (D1202) and the trap digest's merge (D1205) dropped and changed nothing.
 
-Two archives, each piece under a marker naming the commit it was read from:
+Three archives, each piece under a marker naming the commit it was read from:
   * docs/open-archive.md — HANDOFF.md ⏸️ items, `<!-- HANDOFF.md at REV, ⏸️ item N, verbatim[; cut …] -->`;
-  * docs/progress-archive.md — DESIGN.md §6 lines, `<!-- DESIGN.md at REV, §6 lines A–B, verbatim -->`.
+  * docs/progress-archive.md — DESIGN.md §6 lines, `<!-- DESIGN.md at REV, §6 lines A–B, verbatim -->`;
+  * docs/digest-archive.md — HANDOFF.md systems trap digest lines,
+    `<!-- HANDOFF.md at REV, digest line N, verbatim; merged into the line at digest line M (…) -->`.
+    Each piece is that line of the file at REV; at the sweep every systems digest line of REV is kept word for word, in
+    order, or archived (exactly one), the headings and the art lane's lines are unchanged, a new line stands where each
+    line M stood, and it cites every entry number its archived lines cited — the lesson's trail survives.
 
 It checks, byte for byte, that:
   * every piece is that item (or those §6 lines) of the file at REV, and no piece is there twice;
@@ -27,6 +32,11 @@ S6_MARK = re.compile(r'^<!-- DESIGN\.md at (\w+), §6 lines (\d+)–(\d+), verba
 CUT_REF = re.compile(r'⏸️ item (\d+) as at `(\w+)`')
 CUT_SPLIT = 'What is left open, word for word:)* '
 SEP = ' … '
+DIGEST_HEAD = '## ⛔ The traps that still bite — the digest (D1069)'
+ART_LANE = '**The art lane**'
+DIGEST_MARK = re.compile(r'^<!-- HANDOFF\.md at (\w+), digest line (\d+), verbatim; merged into the line at digest line '
+                         r'(\d+)[^>]* -->\n', re.M)
+CITE = re.compile(r'\b[DA]\d{2,4}\b')
 
 faults = []
 AT = sys.argv[sys.argv.index('--at') + 1] if '--at' in sys.argv else None
@@ -160,8 +170,70 @@ for rev, ranges in s6_by_rev.items():
     if not all(any(x == y for y in it) for x in rest):
         faults.append(f'§6 at {rev}, less its archived lines, is not in §6 in order at the sweep')
 
+# ---- HANDOFF trap digest lines (D1205) ----
+def digest(text):
+    lines = text.split('\n')
+    a = lines.index(DIGEST_HEAD)
+    b = next(i for i in range(a + 1, len(lines)) if lines[i].startswith('## '))
+    art = lines.index(ART_LANE, a)
+    assert a < art < b, 'the art lane\'s group is not inside the digest'
+    return lines, a, art, b                   # systems part lines[a:art], the art lane's lines[art:b], 0-based
+
+
+dig_by_rev, dig_into = {}, {}
+for m, body in pieces(show(None, 'docs/digest-archive.md'), DIGEST_MARK):
+    rev, n, into = m.group(1), int(m.group(2)), int(m.group(3))
+    dig_into[(rev, n)] = into
+    lines, a, art, _ = digest(show(rev, 'HANDOFF.md'))
+    if not (a < n - 1 < art and lines[n - 1].startswith('- ')):
+        faults.append(f'digest line {n} at {rev} is not a systems digest line')
+    elif body != lines[n - 1] + '\n' and body != lines[n - 1] + '\n\n':
+        faults.append(f'digest line {n} at {rev}: the archived piece is not that line, byte for byte')
+    if n in dig_by_rev.get(rev, []):
+        faults.append(f'digest line {n} at {rev} is archived twice')
+    dig_by_rev.setdefault(rev, []).append(n)
+dign = sum(len(v) for v in dig_by_rev.values())
+for rev, ns in dig_by_rev.items():
+    if ns != sorted(ns):
+        faults.append(f'{rev}: the digest archive\'s pieces are out of the digest\'s order')
+    lines, a, art, b = digest(show(rev, 'HANDOFF.md'))
+    at = sweep_commit(rev, f'<!-- HANDOFF.md at {rev}, digest', 'docs/digest-archive.md')
+    nl, na, nart, nb = digest(show(at, 'HANDOFF.md'))
+    if nl[nart:nb] != lines[art:b]:
+        faults.append(f'the art lane\'s digest lines at the sweep are not those at {rev}, byte for byte')
+    if [x for x in nl[na:nart] if not x.startswith('- ')] != [x for x in lines[a:art] if not x.startswith('- ')]:
+        faults.append(f'the systems digest\'s headings and gaps at the sweep are not those at {rev}')
+    old = [(i + 1, lines[i]) for i in range(a, art) if lines[i].startswith('- ')]
+    now = [x for x in nl[na:nart] if x.startswith('- ')]
+    olds = {x for _, x in old}
+    it = iter(now)
+    kept_old = [x for n, x in old if n not in ns]
+    if not all(any(x == y for y in it) for x in kept_old):
+        faults.append(f'the systems digest at {rev}, less its archived lines, is not in the digest in order at the sweep')
+    for n, x in old:
+        if (n in ns) == (x in now):
+            faults.append(f'digest line {n} at {rev} is {"both kept and archived" if n in ns else "neither kept nor archived"}')
+    # Every lesson survives: the merged line stands where the first of its old lines stood, and cites every entry
+    # number each of its old lines cited.
+    merged, j = {}, 0
+    for n, x in old:
+        if n not in ns:
+            j = now.index(x, j) + 1 if x in now[j:] else j
+        elif dig_into[(rev, n)] == n:
+            if j < len(now) and now[j] not in olds:
+                merged[n] = now[j]
+                j += 1
+            else:
+                faults.append(f'no merged line stands at digest line {n} at {rev}\'s place at the sweep')
+    for n in ns:
+        m = dig_into[(rev, n)]
+        for num in CITE.findall(lines[n - 1]):
+            if m in merged and not re.search(rf'\b{num}\b', merged[m]):
+                faults.append(f'digest line {n} at {rev} cites {num}, and its merged line (at line {m}) does not')
+
 print(f'⏸️ items: {moved} archived whole, {cutn} cut, {kept} kept, {new} new since; '
-      f'§6: {s6n} pieces; across {len(by_rev)} sweep(s) of HANDOFF, {len(s6_by_rev)} of §6.')
+      f'§6: {s6n} pieces; digest: {dign} lines; across {len(by_rev)} sweep(s) of HANDOFF, {len(s6_by_rev)} of §6, '
+      f'{len(dig_by_rev)} of the digest.')
 if faults:
     print('\n'.join('FAULT: ' + f for f in faults))
     sys.exit(1)
