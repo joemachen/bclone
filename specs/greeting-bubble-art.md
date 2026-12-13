@@ -1,6 +1,6 @@
 # Spec: the greeting bubble over Tobin and a waiting band
 
-> **Now (A465, 2026-12-12): the bubble drawn over the leaves (§4) — on `art`, ⏸️ his look and the merge at his word.**
+> **Now (A465, 2026-12-12): the bubble drawn over the leaves (§4) — ⭐ merged into `main` at his word (A466, *"Merge"*, `b36a45f5`).**
 >
 > **Status: ✅ B1, JOE'S PICK, AND MERGED INTO `main` AT HIS WORD (A456, 2026-12-12, *"b1, turn looks right, merge art"*); B2 AND B3 KEPT BEHIND ONE
 > SWITCH (A453).** *(Read "⏸️ JOE'S PICK OF THE THREE AND THE MERGE AT HIS WORD" until A456.)*
@@ -45,7 +45,7 @@ can go.
   measured against the figures as drawn, so the check holds wherever they stand.
 - Red-checked 6 of 6 (A453).
 
-## 4. Over the leaves (A465, 2026-12-12; on `art`, ⏸️ his look and the merge at his word)
+## 4. Over the leaves (A465, 2026-12-12; ⭐ merged into `main` at his word, A466)
 
 Joe, answering `caravan-art.md §10`: *"bubbles should show above tree crowns because they are a UI element"*. The bubble was drawn in the
 people's pass, so under the painted canopy (A36) — half hidden over Tobin at a stand in the woods, or over a band camped there. Now

@@ -1,8 +1,8 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
 > **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
-> crowns like he does. bubbles should show above tree crowns because they are a UI element"*. Built on `art`; ⏸️ his look and the
-> merge at his word.** *(Read "WHY TOBIN GOES UNDER THE TREE CROWNS, READ … ⏸️ HIS PICK. Nothing built." for A462 until A465.)*
+> crowns like he does. bubbles should show above tree crowns because they are a UI element"*. ⭐ Merged into `main` at his word (A466,
+> *"Merge"*, `b36a45f5`).** *(Read "WHY TOBIN GOES UNDER THE TREE CROWNS, READ … ⏸️ HIS PICK. Nothing built." for A462 until A465.)*
 >
 > **Now (A458, 2026-12-12): THE HITCH MERGED INTO `main` AT JOE'S WORD (*"Merge art"*, `ef9e1a99`).** *(Read "BUILT on `art` … ⏸️ his look" until A458.)*
 > **(A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and

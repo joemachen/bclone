@@ -8510,6 +8510,9 @@ public partial class VillageMap : Control
                 DrawDoor(centre, workplace.ExtentWidth * 0.8f, workplace.ExtentHeight * 0.8f, workplace.Facing.Raw, world.DoorOf(workplace), DoorColour);
             }
 
+            // ⭐ A building where a technique was first worked out has its golden touch (`building-history.md §4`).
+            DrawTheHistoricTouch(world, workplace, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share);
+
             // ⭐ AND A BUILDING THAT CANNOT DO ITS JOB SAYS SO (Joe, D147). The same shape as
             // D140's full-store ring, for the same reason and with the same switches — and it
             // earns its place because three times in one session a hut looked idle because of a

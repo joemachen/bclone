@@ -2,7 +2,7 @@
 
 > **Status: 📝 SPECCED (D1168); ✅ PIECE 1 (what it made, who worked it) BUILT, CHECKED AND LOOKED AT ON
 > `slice/building-history-1` (D1172–D1174, §7 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1175, *"Merge it"*); ✅ PIECE 2 (the "first worked out
-> here" mark) BUILT, CHECKED AND LOOKED AT ON `slice/building-history-2` (D1177–D1180, §8 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1181, *"Merge it"*); the plaque on the map the art lane's, not started;
+> here" mark) BUILT, CHECKED AND LOOKED AT ON `slice/building-history-2` (D1177–D1180, §8 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1181, *"Merge it"*); ✅ THE PLAQUE ON THE CARD AND THE GLINT ON THE MAP BUILT ON `art` (A468, §9 as built; Joe's picks) — ⏸️ HIS LOOK AND THE MERGE AT HIS WORD;
 > piece 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
 > all three parts as recommended (the coordinator's notes, 2026-12-12); piece 1 chosen on 2026-12-12 (*"building history and
 > tobin's oxen"*). Spec first (`METHODOLOGY.md §2`).
@@ -71,7 +71,7 @@
 - **A building's window** gains a *History* fold: *"Made since it was raised: 1,080 bread."* (since Year N when loaded from an older
   save), *"Worked by: Amlis (11 years), Oaklan (3 years) …"* with the longest-serving first, and, on a historic building, *"Here
   {finder} first worked out {technique}, Year {N}."* Each name is a link (§4.2).
-- **The mark** — a small painted plaque on the building, an art piece of its own (A-lane), and a line in What's here.
+- **The mark** — a small painted plaque on the building, an art piece of its own (A-lane), and a line in What's here. *(As built, A468, §9: no plaque on the map at Joe's word — the painted plaque is on the building's card beside its line, and the building on the map catches the light now and then, a painted glint.)*
 - **Names as links** (§1's gaps): a log line carries the ids of the villagers it names (`LogEntry.People`, saved with the line); the
   view draws those names as links that open the person's page. Banners the same (`MomentBanner.People`). A building window's worker
   names, Tobin's window's buyer, and the People and Professions panels' rows open the page, not only the card.
@@ -189,5 +189,44 @@ The decisions §2.3, §3 and §4 left to the build, each settled here before the
 - **The card**, under its *Established …* line, on a building that carries the mark: one line a technique — *"Here Kaelridge
   Ridge first worked out the windmill's sails, in Year 31."* What's here describes no building since D396 (a building's tile
   opens its card), so the card is where §4's What's-here line lives.
-- **The plaque** on the map is the art lane's, asked once this merges (§4).
+- **The plaque** on the map is the art lane's, asked once this merges (§4). *(Built as §9: on the card, not the map; the map has the glint.)*
 - Probe line `[widths] historic:` — the card's line posed on a copy (as `history:` poses), inside the card's width.
+
+## 9. The plaque and the glint, as built (A468, art lane, on `art`)
+
+Joe's words, in the art session: the plaque on the map was dropped — *"the plaque should just show on the building's card"* — then
+*"show on the card: A small painted plaque beside that line"* (his OK for `Main.Cards.cs`), and for the map *"maybe give the
+building a little glimmer/shine/golden glow or something to set it apart? subtle, but a nice touch/detail?"*. Of three mocked
+touches (A the glint, B gilded eaves, C golden motes; `D:\Projects\brushes\plaque\plaque_options.png`) he picked *"the glint, but
+paint actual artwork please"* — read back as both pictures painted, not drawn in code.
+
+### 9.1 The card
+- A small cast bronze tablet — a pen edge, a raised rim, a rivet at each corner, three lines of lettering too small to read, the
+  shade side hatched — in front of §8.4's line, top-aligned with it: `textures/ui/icons/marks/historic-plaque.png`, 104 px (a
+  moment's master, drawn at `UiIcons.MomentSide`, 26), drawn in Photoshop on the icons' woodcut library (`ui/ps/lib.jsx`,
+  `D:\Projects\brushes\plaque\plaque_icon.jsx`), so it sits with the jar, the bread and the sick face. A round blue enamel one was
+  tried and dropped: at 26 it read as a menu button.
+- Shown with the line, hidden with it (the refresh's reset and `WriteTheMark`); a missing painting hides the slot, never the line.
+
+### 9.2 The glint on the map (`VillageMap.Plaque.cs`)
+- About every nine seconds of the people's clock (`GlintPeriod` 9, A130's clock: still while paused), for 1.6 s (`GlintLasts`), the
+  sun catches the building's corner toward the valley's light (the upper left on screen, `CornerTowardTheLight`), drawn a sixth of
+  the way in: a painted glint blooms there and fades — `textures/buildings/historic/historic_glint.png`, six frames of 96 px side by
+  side (the light catching, opening, full, its rays breaking to petals, going, gone), crossfaded frame to frame (`GlintAt`) — and a
+  gleam runs along the eave from that corner toward its neighbour nearer the top (`historic_gleam.png`, 128 × 32). Both painted in
+  the house watercolour, numpy and PIL (`D:\Projects\brushes\plaque\paint_glint.py`), mipmapped.
+- 1.5 tiles across (`GlintTiles` — its rays' reach; the first film at 0.95 shrank the painted star to a speck), never under 18 px.
+  The gleam's tail is cut at the corner, never past it, off the roof. A mill's corner is on its round tower's inked rim (on the pale top it vanished), and it has no gleam.
+- Each building keeps its own beat (its id hashed into the round), so two historic buildings never flash together. By night it
+  dims to 45 % (the moon's catch), never gone.
+- **Drawn with the building**, from `DrawWorkplaces` right after it (one line in `VillageMap.cs`), so it is under the leaves as the
+  roof is (A36) and under the people. Asked of the sim's kept index (`TechniquesFirstWorkedOutAt`, a dictionary): one lookup a
+  standing workplace a frame (`HasTheHistoricTouch`; a site is never asked). Nothing kept, saved or hashed.
+
+### 9.3 The probe
+- `[widths] historic:` carries both: the plaque shown beside the line on the posed card, the painting itself at 104, hidden again
+  on a building with no mark; the glint's two paintings there at their sizes and mipmapped, no glint between glints, its frames in
+  order to the last crossfade, the light's corner the upper left of an upright building, the touch on the posed building and not on
+  the same building stood up plain on a second copy (standing: a site never has the touch, so asking the running village's site
+  scored zero when red-checked). ⚠️ No probe draws a frame (D340): the films on a copy of Joe's save are the proof
+  that it is drawn (`D:\Projects\brushes\plaque\`).

@@ -94,6 +94,9 @@ public partial class Main
         /// </summary>
         public required Label FirstWorkedOut { get; init; }
 
+        /// <summary>The painted plaque beside <see cref="FirstWorkedOut"/>, shown with it (`building-history.md §8.4`).</summary>
+        public required TextureRect FirstWorkedOutPlaque { get; init; }
+
         /// <summary>Where a building's door is when it is not on its front (`doors.md §12.4`). Hidden otherwise, and on a person.</summary>
         public required Label Door { get; init; }
 
@@ -549,9 +552,17 @@ public partial class Main
         Label established = Wrapped(Muted(string.Empty));
         established.Visible = false;
         column.AddChild(established);
+        // ⭐ Its painted plaque beside the line (`building-history.md §8.4`, Joe: *"A small painted plaque beside that line"*).
+        var firstWorkedOutRow = new HBoxContainer();
+        firstWorkedOutRow.AddThemeConstantOverride("separation", 6);
+        TextureRect plaque = UiIcons.Slot(UiIcons.MomentSide);
+        plaque.Texture = UiIcons.Find(PlaqueSet, PlaqueName);
+        firstWorkedOutRow.AddChild(plaque);
         Label firstWorkedOut = Wrapped(Body(string.Empty));
         firstWorkedOut.Visible = false;
-        column.AddChild(firstWorkedOut);
+        firstWorkedOut.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        firstWorkedOutRow.AddChild(firstWorkedOut);
+        column.AddChild(firstWorkedOutRow);
 
         // ---- where its door is, when not on its front (`doors.md §12.4`) ----
         Label door = Wrapped(Muted(string.Empty));
@@ -726,6 +737,7 @@ public partial class Main
             Wear = wear,
             Established = established,
             FirstWorkedOut = firstWorkedOut,
+            FirstWorkedOutPlaque = plaque,
             Door = door,
             MoveRow = moveRow,
             MoveNote = moveNote,
@@ -1054,6 +1066,7 @@ public partial class Main
         card.Wear.Visible = false;
         card.Established.Visible = false;
         card.FirstWorkedOut.Visible = false;
+        card.FirstWorkedOutPlaque.Visible = false;
         card.Door.Visible = false;
 
         // ⛔ NOT HIDDEN HERE, ONLY FORGOTTEN (Joe, playing D947: *"calling off the move eventually worked, but it needed a lot
@@ -3503,7 +3516,11 @@ public partial class Main
         }
 
         card.FirstWorkedOut.Visible = true;
+        card.FirstWorkedOutPlaque.Visible = card.FirstWorkedOutPlaque.Texture is not null;
     }
+
+    /// <summary>The plaque's painting (A468): <c>textures/ui/icons/marks/historic-plaque.png</c>, a moment's size beside body text.</summary>
+    private const string PlaqueSet = "marks", PlaqueName = "historic-plaque";
 
     /// <summary>The History fold's visibility, set once per refresh and only when it changes (D947: a button hidden and shown again loses its click).</summary>
     private static void SettleTheHistory(Card card, bool shown)
@@ -4298,6 +4315,13 @@ public partial class Main
                 faults.Add($"the card reads \"{card.FirstWorkedOut.Text}\"{(card.FirstWorkedOut.Visible ? string.Empty : " (hidden)")}");
             }
 
+            // ⭐ A468: its painted plaque beside the line, the woodcut icon at a moment's master size.
+            Texture2D? painted = card.FirstWorkedOutPlaque.Texture;
+            if (!card.FirstWorkedOutPlaque.Visible || painted is null || painted != UiIcons.Find(PlaqueSet, PlaqueName) || painted.GetWidth() != 104)
+            {
+                faults.Add($"the plaque beside it is {(card.FirstWorkedOutPlaque.Visible ? "shown" : "hidden")}, {(painted is null ? "unpainted" : $"{painted.ResourcePath} at {painted.GetWidth()}")} (want shown, {UiIcons.PathOf(PlaqueSet, PlaqueName)} at 104)");
+            }
+
             if (wide > CardWidth + 1f)
             {
                 faults.Add($"the line widens the card to {wide:F0}");
@@ -4310,6 +4334,11 @@ public partial class Main
                 faults.Add($"refreshed on a building with no mark, the card still shows \"{card.FirstWorkedOut.Text}\"");
             }
 
+            if (card.FirstWorkedOutPlaque.Visible)
+            {
+                faults.Add("refreshed on a building with no mark, the card still shows its plaque");
+            }
+
             CloseCard(card);
         }
 
@@ -4319,10 +4348,16 @@ public partial class Main
             faults.Add($"Remove on it: {(refused.Allowed ? "allowed" : $"\"{refused.Reason}\"")}");
         }
 
+        // ⭐ A468: the glint on the map — asked of the posed building, and of the same building stood up plain on a second copy
+        // (standing, so the answer is the mark's and not the site's).
+        PosedWorkplace? plain = PoseAStandingWorkplace((_, _, _) => { });
+        faults.AddRange(VillageMap.TheHistoricTouchHolds(copy.World, copy.Subject, plain?.World, plain?.Subject));
+        CancelTheSite(world, plain?.Marked);
+
         CancelTheSite(world, copy.Marked);
         RefreshCards(world);
         return faults.Count == 0
-            ? $"[widths] historic: ✅ \"{said}\" on {copy.Subject.Name}'s card (posed on a copy), {wide:F0} wide; none on a building with no mark; Remove refuses it — \"{refused.Reason}\""
+            ? $"[widths] historic: ✅ \"{said}\" on {copy.Subject.Name}'s card (posed on a copy), {wide:F0} wide, its painted plaque beside it; none on a building with no mark; Remove refuses it — \"{refused.Reason}\"; the glint's two paintings there, its six frames in order in its {VillageMap.GlintLasts:F1} s of every {VillageMap.GlintPeriod:F0}, from the corner toward the light, on the marked building only (A468)"
             : $"[widths] historic: ⛔ {string.Join("; ", faults)}";
     }
 
