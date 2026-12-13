@@ -19,39 +19,31 @@ public sealed partial class SimWorld
     /// </summary>
     public bool GravelKnown => AQuarryStands();
 
-    private ulong _masterBuilderAskedAt = ulong.MaxValue;
-    private bool _masterBuilderThen;
-
     /// <summary>
-    /// ⭐ Whether a master builder is living — what cobbles wait on (Joe, A336: <i>"cobble once the village has a master
-    /// builder"</i>). Knowledge in a person (§2.7): with none left, no new cobbles are staked; the cobbles laid stay. Asked of the
-    /// people at most once a tick, derived, never hashed.
+    /// ⭐ Whether the village can set cobbles — while it knows <i>setting cobbles</i>, worked out by a master builder of its own
+    /// and kept while one lives, or for good once a library has it written down (D1210, `paving.md §11.3`; Joe's <i>"Yes, library
+    /// keeps it"</i>). Until D1210 this was a living master builder alone (A336). Read off <see cref="KnowledgeStates"/>, so it is
+    /// no new state — the gate, Lore and Records ask one thing.
     /// </summary>
-    public bool HasAMasterBuilder()
-    {
-        if (_masterBuilderAskedAt == Tick)
-        {
-            return _masterBuilderThen;
-        }
+    public bool CobbleKnown => KnowsTheTechniqueFor(BuildingKind.CobbledRoad);
 
-        _masterBuilderAskedAt = Tick;
-        _masterBuilderThen = false;
-        int building = -1;
-        for (int i = 0; i < Config.Skills.Count && building < 0; i++)
+    /// <summary>The technique that unlocks this building (<see cref="TechniqueRow.Unlocks"/>), or null — at most one does.</summary>
+    public TechniqueRow? TechniqueFor(BuildingKind kind)
+    {
+        for (int id = 0; id < TechniquesCatalog.Count; id++)
         {
-            if (Config.Skills[i].GrownBy == JobKind.Builder)
+            if (TechniquesCatalog[id] is { } row && row.Unlocks == kind)
             {
-                building = Config.Skills[i].Id;
+                return row;
             }
         }
 
-        for (int v = 0; v < Villagers.Count && building >= 0 && !_masterBuilderThen; v++)
-        {
-            _masterBuilderThen = Villagers[v].Alive && Villagers[v].FindProgressIn(building) is { Mastered: true };
-        }
-
-        return _masterBuilderThen;
+        return null;
     }
+
+    /// <summary>Whether the village knows the technique this building waits on — known or written down; false where none does.</summary>
+    public bool KnowsTheTechniqueFor(BuildingKind kind) =>
+        TechniqueFor(kind) is { } row && KnowledgeStates[row.Id] != KnowledgeState.Unknown;
 
     /// <summary>
     /// ⭐ <i>What's here</i>'s sentence for a road on this tile (D1162, Joe's Willowdale note 2) — laid, or staked to be — or null where
@@ -85,8 +77,8 @@ public sealed partial class SimWorld
     {
         BuildingKind.GravelRoad when !GravelKnown =>
             "Nobody here lays gravel yet — it comes with a quarry's chippings, once a quarry stands.",
-        BuildingKind.CobbledRoad when !HasAMasterBuilder() =>
-            "Nobody here can set cobbles — it takes a master builder, and none is living.",
+        BuildingKind.CobbledRoad when !CobbleKnown =>
+            "Nobody here can set cobbles — a master builder works it out, and none living knows it and no library has it written down.",
         _ => null,
     };
 

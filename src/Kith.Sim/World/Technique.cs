@@ -93,6 +93,17 @@ public sealed record TechniqueRow
     public int Skill { get; init; }
 
     /// <summary>
+    /// ⭐ A building the village may build while it knows this — known or written down — or none (D1210, `paving.md §11.2`):
+    /// <i>setting cobbles</i> unlocks the cobbled road. At most one technique unlocks a building (<see cref="Config.SimConfig.Validate"/>).
+    /// </summary>
+    /// <remarks>
+    /// Joe's question, <i>"is there a way for a village to know/remember cobblestone permanently?"</i>, and his <i>"Yes, library
+    /// keeps it"</i>: a thing the village can build that lives in a person is a technique, so a library can keep it like any other.
+    /// </remarks>
+    [JsonPropertyName("unlocks")]
+    public BuildingKind? Unlocks { get; init; }
+
+    /// <summary>
     /// How much more the trade produces once the village knows it, as a percentage.
     /// </summary>
     /// <remarks>

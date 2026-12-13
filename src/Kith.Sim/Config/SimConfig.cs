@@ -5360,8 +5360,8 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Stone, GreatLibraryStone),
             },
             WorkTicks = GreatLibraryWorkTicks,
-            // 11 until the old remedies (W6 piece 2, D957): a shelf for every technique.
-            Shelves = 12,
+            // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210): a shelf for every technique.
+            Shelves = 13,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -6576,6 +6576,21 @@ public sealed record SimConfig
             DiscoveryLine = "{0} has kept the herbs long enough to know the old remedies. "
                 + "The fevered they sit with are up twice as fast now.",
             LostLine = "Nobody knows the old remedies now. {0} was the last.",
+        },
+
+        // ⭐⭐ SETTING COBBLES (D1210, `paving.md §11.2`; Joe's Willowdale note 5, *"Go with A"*, then *"Yes, library keeps it"*) —
+        // what cobble used to read off a living master builder (A336), now a technique: worked out by a master builder of the
+        // village's own, kept while one lives, and for good once a library writes it down. No bonus: what it gives is the road.
+        new TechniqueRow
+        {
+            Id = 12,
+            Name = "setting cobbles",
+            Skill = 5,
+            Unlocks = BuildingKind.CobbledRoad,
+            DiscoveryLine = "{0} has raised the village's walls long enough to set stone true underfoot. "
+                + "The village can lay cobbled roads now.",
+            LostLine = "Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid "
+                + "until somebody works it out again.",
         },
     };
 
@@ -8476,6 +8491,20 @@ public sealed record SimConfig
                     + "Every unlock and every loss owes the player one sentence naming the person "
                     + "(non-negotiable 1); a silent one is the untraceable outcome the design "
                     + "forbids.");
+            }
+
+            // ⭐ D1210: one technique a building, or the gate and Lore would have two to ask and could disagree.
+            if (technique.Unlocks is BuildingKind unlocks)
+            {
+                for (int j = 0; j < i; j++)
+                {
+                    if (Techniques[j].Unlocks == unlocks)
+                    {
+                        throw new SimConfigException(
+                            $"techniques[{i}] ({technique.Name}) unlocks {unlocks}, which {Techniques[j].Name} already unlocks. "
+                            + "A building is unlocked by one technique at most.");
+                    }
+                }
             }
         }
     }
