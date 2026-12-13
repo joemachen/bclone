@@ -386,6 +386,7 @@ public partial class VillageMap
 
         ForgetUnseenPeople(frame);
         _peopleThisFrame.Clear();
+        _sickOverHeads.Clear();
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager villager = world.Villagers[i];
@@ -611,14 +612,10 @@ public partial class VillageMap
             }
 
             // ⭐ A321: ill out of doors (walking home, or in bed with no roof) — Joe's sick face over the head. Anyone drawn is out.
+            // Gathered, drawn with the other marks you click: over the leaves when the canopy is drawn (A464).
             if (SickMarkOf(villager.State, villager.SickDays, housed: false) == SickMarkAt.OverTheHead)
             {
-                Vector2 face = overHead - new Vector2(0f, SickFacePixels * 0.6f);
-                DrawTheSickFace(face);
-                if (world.IsTended(villager))
-                {
-                    DrawTheRemedyBeside(face);
-                }
+                _sickOverHeads.Add((overHead - new Vector2(0f, SickFacePixels * 0.6f), world.IsTended(villager)));
             }
 
             if (_mealShownUntil.TryGetValue(villager.Id, out double until))
@@ -635,11 +632,11 @@ public partial class VillageMap
             }
         }
 
-        // ⭐ A321: the sick face over each house somebody lies sick in — over the people, so nobody walking past hides it.
-        DrawTheSickFacesOverHouses(world);
-
-        // ⭐ A453: the greeting bubble over Tobin or the band while they wait — over the people and the sick faces.
-        DrawTheGreetingBubbles(world);
+        // ⭐ The sick faces (A321) and the greeting bubbles (A453) — over the people here, or over the leaves after the canopy (A464).
+        if (!MarksAfterTheCanopy)
+        {
+            DrawTheMarksOverTheLeaves(world);
+        }
 
         foreach (int id in _lastPersonKey.Keys.Where(id => !stillAlive.Contains(id)).ToList())
         {

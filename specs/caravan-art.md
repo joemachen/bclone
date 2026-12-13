@@ -1,8 +1,8 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Now (A462, 2026-12-12): WHY TOBIN GOES UNDER THE TREE CROWNS, READ — the painted canopy is drawn over him as over every
-> villager (A36), and the crowns of trees beside his one-tile cut reach over it (§10). Three options put to Joe with a picture;
-> ⏸️ HIS PICK. Nothing built.**
+> **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
+> crowns like he does. bubbles should show above tree crowns because they are a UI element"*. Built on `art`; ⏸️ his look and the
+> merge at his word.** *(Read "WHY TOBIN GOES UNDER THE TREE CROWNS, READ … ⏸️ HIS PICK. Nothing built." for A462 until A465.)*
 >
 > **Now (A458, 2026-12-12): THE HITCH MERGED INTO `main` AT JOE'S WORD (*"Merge art"*, `ef9e1a99`).** *(Read "BUILT on `art` … ⏸️ his look" until A458.)*
 > **(A457, 2026-12-12): THE HITCH BUILT on `art` (§8) — Tobin's oxen put to the pole over the last day before he sets off, and
@@ -316,7 +316,13 @@ north road), `tobin_end_on_arriving.gif` (end-on toward him; his road comes up t
 end-on away; drawn up, side-on), `tobin_end_on_leaving.gif` (setting off from the post: front, side, back as the road runs down,
 east, then north).
 
-## 10. ⏸️ Under the leaves — why Tobin goes under the crowns, and your call (A462, 2026-12-12)
+## 10. Under the leaves — why Tobin goes under the crowns, and your call (A462, 2026-12-12) — ✅ answered, built (A465)
+
+> **✅ His answer (A465):** *"tobin should go under tree crowns like he does. bubbles should show above tree crowns because they are
+> a UI element"* — **A** for the turnout, **B** for its bubble alone: the bubble, the band's and the sick faces (*"i agree"*) are drawn
+> after the canopy (`VillageMap.MarksOverTheLeaves.cs`, `greeting-bubble-art.md §4`); Tobin, his team and the people stay under.
+> Seen: `D:\Projects\brushes\crowns-gravel\bubble_over_leaves.png`. What follows is A462's account as written.
+
 
 **What was seen:** in Joe's Year-63 Willowdale screenshots Tobin and his wagon come down the north road partly hidden under tree
 crowns; in the A452 and A457 films a clump over the near ox's legs at his stand. Not a bug in the drawing — the order it was

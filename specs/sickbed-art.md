@@ -201,3 +201,9 @@ Joe: *"Yes, as recommended"* — the face over the roof, no smoke of its own, th
   he is indoors, the face over his roof, the straw and sprig at his door; from far out the face still marks the house.
   The face over a head out of doors is the probe's and the mock's until play.
 
+## 11. Over the leaves (A465, 2026-12-12; on `art`, ⏸️ Joe's look and the merge at his word)
+
+The sick face is a thing to click, so it is drawn with the greeting bubbles **over the painted canopy** (Joe: *"bubbles should show above
+tree crowns because they are a UI element"*, and *"i agree"* to the face counting as one — `greeting-bubble-art.md §4`): over a sick
+house, an infirmary (A367's rule unchanged) and anyone ill out of doors — the last gathered in the people's pass and drawn after the
+canopy with the rest. With no canopy drawn it is drawn where it always was. Not filmed: no one was sick in the save it was seen on.
