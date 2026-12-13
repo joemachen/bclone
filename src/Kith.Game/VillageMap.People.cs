@@ -24,8 +24,10 @@ public partial class VillageMap
     internal const float PersonPointUp = 0.40f;
 
     /// <summary>
-    /// At most this many people painted in one frame (a few milliseconds each, the probe's line says how many); the rest
-    /// wait a frame in the look they had, or as their dot. A village opened is all painted within its first second.
+    /// At most this many people painted in one frame on the main thread, through <see cref="CachedPerson"/> (a few
+    /// milliseconds each). ⭐ Since D1192 only the synchronous callers count against it — a still picture and the probe; the
+    /// village's own people are painted off the main thread (<see cref="PaintedOrAsked"/>) and wait in the look they had, or
+    /// as their dot, until theirs is ready.
     /// </summary>
     private const int PersonBakesPerFrame = 4;
 
@@ -313,6 +315,10 @@ public partial class VillageMap
     private float PersonPixels => Mathf.Max(PersonMinPixels, _pixelsPerTile * PersonTiles);
 
     /// <summary>The painted person for a key: kept if painted before, else painted now (within the frame's budget).</summary>
+    /// <remarks>
+    /// The synchronous door — Tobin, the probe and a still picture ask here and want the picture back at once. The village's
+    /// own people go through <see cref="PaintedOrAsked"/>, which paints off the main thread (D1192).
+    /// </remarks>
     private PersonCache? CachedPerson(FigureKey key, ulong frame, bool mayPaint)
     {
         if (_people.TryGetValue(key, out PersonCache? held))
@@ -326,7 +332,15 @@ public partial class VillageMap
         }
 
         var watch = Stopwatch.StartNew();
-        PaintedFigure figure = PersonPainter.Paint(key);
+        held = KeepThePainting(key, PersonPainter.Paint(key), frame);
+        _bakesThisFrame++;
+        _personBakeMs += watch.Elapsed.TotalMilliseconds;
+        return held;
+    }
+
+    /// <summary>A finished painting made a texture (on the main thread: it is the rendering server's) and kept under its key.</summary>
+    private PersonCache KeepThePainting(FigureKey key, PaintedFigure figure, ulong frame)
+    {
         using Image image = Image.CreateFromData(figure.Width, figure.Height, false, Image.Format.Rgba8, figure.Rgba);
         image.GenerateMipmaps();
         var texture = new CanvasTexture
@@ -334,12 +348,98 @@ public partial class VillageMap
             DiffuseTexture = ImageTexture.CreateFromImage(image),
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,
         };
-        held = new PersonCache { Texture = texture, Figure = figure, LastSeen = frame };
+        var held = new PersonCache { Texture = texture, Figure = figure, LastSeen = frame };
         _people[key] = held;
         _personBakes++;
-        _bakesThisFrame++;
-        _personBakeMs += watch.Elapsed.TotalMilliseconds;
         return held;
+    }
+
+    // ---------------------------------------------------------------
+    //  ⭐ The people painted off the main thread (D1192)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// The paintings asked for and not yet kept — <see cref="PersonPainter"/> is Godot-free and pure (every call builds its own
+    /// canvas from read-only tables), so it runs on the thread pool; only the texture is made here.
+    /// </summary>
+    /// <remarks>
+    /// ⭐⭐ <b>Why (D1192, measured on Joe's Year 65 Willowdale at 20×):</b> a figure was always painted once and kept (A93), but at
+    /// 20× the village keeps turning up looks it has not worn yet — a pose, a beat, a load, a coat, each person their own — so
+    /// <see cref="DrawThePeople"/> painted its whole budget of <see cref="PersonBakesPerFrame"/> every frame, about 6.9 ms each in
+    /// the Debug build Joe plays, and never caught up: 27 ms of every frame, and people standing in an old pose while they
+    /// waited. Off the main thread the frame pays only for the texture, and the queue drains as fast as the machine has cores.
+    /// The pictures are the same pictures, byte for byte; a new look shows a frame after it is first asked for.
+    /// </remarks>
+    private readonly Dictionary<FigureKey, System.Threading.Tasks.Task<PaintedFigure>> _peoplePainting = new();
+
+    /// <summary>A key whose painting threw — logged once and never asked again (the dot stands in for it).</summary>
+    private readonly HashSet<FigureKey> _peopleThatFailed = new();
+
+    /// <summary>Paintings running at once: the machine's cores, less the main thread and the rendering thread.</summary>
+    private static readonly int MostPaintingAtOnce = Math.Max(1, System.Environment.ProcessorCount - 2);
+
+    /// <summary>Finished paintings turned into textures in one frame — a texture is about a tenth of a millisecond.</summary>
+    private const int PersonTexturesPerFrame = 24;
+
+    /// <summary>People drawn last frame in an older look, or as a dot, while their own was painted.</summary>
+    private int _peopleWaitingLastFrame;
+
+    /// <summary>The painted person for a key if kept; else its painting is asked for (or already running) and null.</summary>
+    private PersonCache? PaintedOrAsked(FigureKey key)
+    {
+        if (_people.TryGetValue(key, out PersonCache? held))
+        {
+            return held;
+        }
+
+        if (!_peoplePainting.ContainsKey(key) && !_peopleThatFailed.Contains(key) && _peoplePainting.Count < MostPaintingAtOnce)
+        {
+            _peoplePainting[key] = System.Threading.Tasks.Task.Run(() => PersonPainter.Paint(key));
+        }
+
+        return null;
+    }
+
+    /// <summary>Every painting finished since the last frame, kept — within the frame's texture budget; the rest wait a frame.</summary>
+    private void KeepThePaintingsDone(ulong frame)
+    {
+        if (_peoplePainting.Count == 0)
+        {
+            return;
+        }
+
+        List<FigureKey>? done = null;
+        foreach ((FigureKey key, System.Threading.Tasks.Task<PaintedFigure> painting) in _peoplePainting)
+        {
+            if (painting.IsCompleted)
+            {
+                (done ??= new()).Add(key);
+                if (done.Count >= PersonTexturesPerFrame)
+                {
+                    break;
+                }
+            }
+        }
+
+        if (done is null)
+        {
+            return;
+        }
+
+        foreach (FigureKey key in done)
+        {
+            System.Threading.Tasks.Task<PaintedFigure> painting = _peoplePainting[key];
+            _peoplePainting.Remove(key);
+            if (painting.IsCompletedSuccessfully)
+            {
+                KeepThePainting(key, painting.Result, frame);
+                continue;
+            }
+
+            // ⚠️ Never swallowed (METHODOLOGY §4): said once, with the key, and the dot drawn for that look from now on.
+            _peopleThatFailed.Add(key);
+            GD.PushError($"[Kith] painting a person failed for {key}: {painting.Exception?.GetBaseException()}");
+        }
     }
 
     /// <summary>Lets go of people not drawn for a while — a coat taken off, a load put down, a villager gone.</summary>
@@ -385,6 +485,8 @@ public partial class VillageMap
         }
 
         ForgetUnseenPeople(frame);
+        KeepThePaintingsDone(frame);
+        int waiting = 0;
         _peopleThisFrame.Clear();
         _sickOverHeads.Clear();
         for (int i = 0; i < world.Villagers.Count; i++)
@@ -505,16 +607,21 @@ public partial class VillageMap
                 key = still with { Beat = rm.Beat };
                 motion = rm.Motion;
             }
-            PersonCache? held = CachedPerson(key, frame, _bakesThisFrame < PersonBakesPerFrame);
+            // ⭐ Painted off the main thread (D1192): until this look is ready they keep the last one they were drawn in.
+            PersonCache? held = PaintedOrAsked(key);
             int drawnBeat = key.Beat;
             if (held is not null)
             {
                 _lastPersonKey[villager.Id] = key;
             }
-            else if (_lastPersonKey.TryGetValue(villager.Id, out FigureKey before))
+            else
             {
-                held = CachedPerson(before, frame, false);
-                drawnBeat = before.Beat;
+                waiting++;
+                if (_lastPersonKey.TryGetValue(villager.Id, out FigureKey before))
+                {
+                    held = CachedPerson(before, frame, false);
+                    drawnBeat = before.Beat;
+                }
             }
 
             if (held is null)
@@ -638,6 +745,7 @@ public partial class VillageMap
             DrawTheMarksOverTheLeaves(world);
         }
 
+        _peopleWaitingLastFrame = waiting;
         foreach (int id in _lastPersonKey.Keys.Where(id => !stillAlive.Contains(id)).ToList())
         {
             _lastPersonKey.Remove(id);

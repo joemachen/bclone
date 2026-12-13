@@ -2798,15 +2798,6 @@ public partial class VillageMap : Control
         }
     }
 
-    /// <summary>A polyline drawn in dashes of <paramref name="dash"/> pixels, the pattern running on across its corners.</summary>
-    private void DrawDashedPolyline(Vector2[] points, Color colour, float width, float dash)
-    {
-        foreach ((Vector2 from, Vector2 to) in DashesAlong(points, dash))
-        {
-            DrawLine(from, to, colour, width, antialiased: true);
-        }
-    }
-
     /// <summary>The dashes along a polyline: on for <paramref name="dash"/> pixels, off for as many, across its corners.</summary>
     /// <remarks>
     /// ⛔⛔ <b>D637's first version locked Joe's PC, twice, the moment he painted homes</b> (D638). It stepped by
@@ -5173,13 +5164,26 @@ public partial class VillageMap : Control
         // never saw change.
         // ⚠️ And on the walls and the standing since D599: a pasture's fence goes up at its finishing and comes down at a
         // take-down — neither moves the paint counter at the moment the fence changes.
-        if (_outlinesTracedAt == zones.Edits
-            && _outlinesTracedAtTerrain == _world!.TerrainGeneration
-            && _outlinesTracedAtBuildings == _world.BuildingGeneration
+        bool paintSame = _outlinesTracedAt == zones.Edits
+            && _outlinesTracedAtBuildings == _world!.BuildingGeneration
             && _outlinesTracedAtWalls == zones.WallGeneration
             && _outlinesTracedAtStanding == _world.StandingGeneration
-            && _outlinesTracedAtDry == DryState)
+            && _outlinesTracedAtDry == DryState;
+        bool groundSame = _outlinesTracedAtTerrain == _world!.TerrainGeneration;
+        if (paintSame && groundSame)
         {
+            return;
+        }
+
+        // ⭐⭐ ONLY THE GROUND MOVED: ONLY WHAT THE GROUND DECIDES IS DONE AGAIN (D1192). D345's *"felling is rare"* is not true of
+        // a village of 140: every felling, sowing, ripening and dig moves `TerrainGeneration`, about once every four ticks at
+        // 20× on Joe's Year 65 Willowdale, and each re-traced every zone — the whole map's quarter-tiles, every border — 23 ms
+        // in the Debug build he plays, 65 of 77 re-traces. The ground decides four things here and nothing else: the harvest
+        // wash's split into work and waiting (the spent marks), a site's palisade (the seam it will claim), and the farms'
+        // stages and the faces' floors. Those are re-made and put back where they were in their lists; the rest stands.
+        if (paintSame && _groundTraceReady && ReferenceEquals(_groundTraceOf, _world))
+        {
+            RetraceTheGround(zones);
             return;
         }
 
@@ -5390,64 +5394,25 @@ public partial class VillageMap : Control
         // around the nearest node … marking it visually as 'this node is being mined/quarried'"). A finished quarry's or
         // mine's claimed tiles, traced and rounded as a pasture's fence is, with a post at each tile's length; faint for a site,
         // from the sim's own preview of what it will claim. ⚠️ A drawing, not walls: the face is worked from anywhere.
-        for (int i = 0; i < _world.Workplaces.Count; i++)
-        {
-            Workplace w = _world.Workplaces[i];
-            List<GridPos> claimed;
-            Color stakes;
-            if (!w.IsSite && _world.FaceOf(w) is not null)
-            {
-                IReadOnlyList<int> held = zones.WorkGroundOf(w.Id);
-                claimed = new List<GridPos>(held.Count);
-                for (int t = 0; t < held.Count; t++)
-                {
-                    claimed.Add(zones.PositionOf(held[t]));
-                }
-
-                stakes = PalisadeEdge;
-            }
-            else if (w.Construction is { Demolishing: false, Repairing: false, Kind: BuildingKind kind }
-                && _world.BuildingsCatalog.EmployedBy(kind) is JobKind trade && _world.JobsCatalog.FaceOf(trade) is not null)
-            {
-                claimed = new List<GridPos>(_world.SeamToClaim(kind, w.Footprint.CoveredTiles()));
-                stakes = PalisadeEdge with { A = 0.35f };
-            }
-            else
-            {
-                continue;
-            }
-
-            foreach (Vector2[] line in PastureFenceLines(claimed, null))
-            {
-                _zoneOutlines.Add((Layer.Built, stakes, line));
-                foreach (Vector2 post in PalisadePosts(line))
-                {
-                    _palisadePosts.Add((Layer.Built, stakes, post));
-                }
-            }
-        }
+        // ⭐ Its own method since D1192: a site's claim is read from the ground, so a change of ground re-makes it alone.
+        _palisadeOutlinesAt = _zoneOutlines.Count;
+        _palisadeOutlinesCount = KeepThePalisades(zones, _zoneOutlines);
 
         // ⭐ THE HARVEST FILL IS TWO FILLS UNDER ONE BORDER (D345). A marked tile with nothing
         // left to take draws fainter (D343) — and a fill that follows the curve cannot change
         // colour per tile, so the split is made HERE, where the sets are, into a "work" region
         // and a "waiting" region. The border is traced from the union, so it does not draw a
         // line down the middle of a half-felled wood.
-        var working = new HashSet<Vector2I>();
-        var waiting = new HashSet<Vector2I>();
-        foreach (Vector2I cell in harvest)
-        {
-            GridPos tile = new SubTile(cell.X, cell.Y).Tile;
-            (_spentMarks.Contains(tile) ? waiting : working).Add(cell);
-        }
-
         List<Vector2[]> harvestLoops = ZoneOutline.Trace(harvest, SubTile.PerTile);
         foreach (Vector2[] loop in harvestLoops)
         {
             _zoneOutlines.Add((Layer.Harvest, HarvestEdge, loop));
         }
 
-        FillFrom(working, Layer.Harvest, owner: 0, waiting: false);
-        FillFrom(waiting, Layer.Harvest, owner: 0, waiting: true);
+        // ⭐ The split is the ground's (the spent marks), so it is kept apart and its place in the fills noted (D1192).
+        _tracedHarvest = harvest;
+        _harvestFillsAt = _zoneFills.Count;
+        _harvestFillsCount = KeepTheHarvestSplit(harvest, _zoneFills);
 
         // The red marks (D494): traced and filled like the harvest wash, after it, so a red mark
         // beside an orange one draws on top — the later instruction is the one that stands.
@@ -5473,6 +5438,185 @@ public partial class VillageMap : Control
             int WhoElse(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
 
             Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses, seamWith: WhoElse);
+        }
+
+        // ⭐ The farms' fields and the faces' floors are the ground's: made by their own method, which a change of ground
+        // alone calls again (D1192). The owners, their cells and whose each cell is are kept for it.
+        _tracedOwners = owners;
+        _tracedByOwner = byOwner;
+        _tracedOwnerOfCell = ownerOfCell;
+        KeepTheGroundsFields(owners, byOwner, ownerOfCell);
+        _groundTraceReady = true;
+        _groundTraceOf = _world;
+        _zoneTraceVersion++;
+
+        FinishTheFieldsLooks(witheredWas, blightedWas);
+
+        // ⚠️ The LAYER is stored, not inferred from the colour (D340). The three
+        // toggles have to hide a border and its wash together, and *"whichever loops came out
+        // `HarvestEdge`"* is a coincidence of palette rather than a fact about the layer.
+        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null)
+        {
+            List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith);
+            foreach (Vector2[] loop in loops)
+            {
+                _zoneOutlines.Add((layer, edge, loop));
+            }
+
+            Vector2[] triangles = ZoneOutline.Fill(loops);
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                triangles[i] = InTileSpace(triangles[i], SubTile.PerTile);
+            }
+
+            _zoneFills.Add((layer, owner, waiting, triangles));
+        }
+    }
+
+    /// <summary>
+    /// ⭐⭐ A change of ground alone (D1192): the four things the ground decides in the zone layer re-made, each put back in its
+    /// place — the harvest wash's work and waiting fills, the palisades and their posts, the farms' fields and the faces'
+    /// floors with the dry year's lists. Everything else <see cref="TraceTheZonesIfTheyMoved"/> keeps is the paint's, the
+    /// buildings', the walls' or the standing's, none of which moved, so it stands as traced.
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ <b>The same pieces, in the same order, as a whole trace would make</b> — each made by the very method the whole trace
+    /// calls, from the owners and cells it kept. A whole trace, not this, runs whenever anything but the ground has moved.
+    /// </remarks>
+    private void RetraceTheGround(ZoneMap zones)
+    {
+        GroundRetraces++;
+        _outlinesTracedAtTerrain = _world!.TerrainGeneration;
+        FindTheSpentMarksIfTheyMoved(zones);
+
+        var harvestFills = new List<(Layer Layer, int Owner, bool Waiting, Vector2[] Triangles)>();
+        KeepTheHarvestSplit(_tracedHarvest, harvestFills);
+        _zoneFills.RemoveRange(_harvestFillsAt, _harvestFillsCount);
+        _zoneFills.InsertRange(_harvestFillsAt, harvestFills);
+        _harvestFillsCount = harvestFills.Count;
+
+        var palisades = new List<(Layer Layer, Color Edge, Vector2[] Loop)>();
+        _palisadePosts.Clear();
+        KeepThePalisades(zones, palisades);
+        _zoneOutlines.RemoveRange(_palisadeOutlinesAt, _palisadeOutlinesCount);
+        _zoneOutlines.InsertRange(_palisadeOutlinesAt, palisades);
+        _palisadeOutlinesCount = palisades.Count;
+
+        var witheredWas = new List<Vector2[]>(_witheredEdges);
+        var blightedWas = new List<Vector2[]>(_blightedEdges);
+        BeginTheFieldsLooks();
+        _fieldFills.Clear();
+        _fieldEdges.Clear();
+        _dryFills.Clear();
+        _witheredEdges.Clear();
+        _blightedEdges.Clear();
+        KeepTheGroundsFields(_tracedOwners, _tracedByOwner, _tracedOwnerOfCell);
+        FinishTheFieldsLooks(witheredWas, blightedWas);
+        _zoneTraceVersion++;
+    }
+
+    /// <summary>
+    /// ⭐ THE PALISADE ROUND A CLAIMED SEAM (D613): every finished quarry's or mine's claimed tiles, and every face site's preview
+    /// of what it will claim (faint), as fence lines appended to <paramref name="outlines"/>, their posts to
+    /// <see cref="_palisadePosts"/>. How many lines were added is returned. Its own method since D1192, because a site's claim is
+    /// read from the ground.
+    /// </summary>
+    private int KeepThePalisades(ZoneMap zones, List<(Layer Layer, Color Edge, Vector2[] Loop)> outlines)
+    {
+        SimWorld world = _world!;
+        int before = outlines.Count;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace w = world.Workplaces[i];
+            List<GridPos> claimed;
+            Color stakes;
+            if (!w.IsSite && world.FaceOf(w) is not null)
+            {
+                IReadOnlyList<int> held = zones.WorkGroundOf(w.Id);
+                claimed = new List<GridPos>(held.Count);
+                for (int t = 0; t < held.Count; t++)
+                {
+                    claimed.Add(zones.PositionOf(held[t]));
+                }
+
+                stakes = PalisadeEdge;
+            }
+            else if (w.Construction is { Demolishing: false, Repairing: false, Kind: BuildingKind kind }
+                && world.BuildingsCatalog.EmployedBy(kind) is JobKind trade && world.JobsCatalog.FaceOf(trade) is not null)
+            {
+                claimed = new List<GridPos>(world.SeamToClaim(kind, w.Footprint.CoveredTiles()));
+                stakes = PalisadeEdge with { A = 0.35f };
+            }
+            else
+            {
+                continue;
+            }
+
+            foreach (Vector2[] line in PastureFenceLines(claimed, null))
+            {
+                outlines.Add((Layer.Built, stakes, line));
+                foreach (Vector2 post in PalisadePosts(line))
+                {
+                    _palisadePosts.Add((Layer.Built, stakes, post));
+                }
+            }
+        }
+
+        return outlines.Count - before;
+    }
+
+    /// <summary>
+    /// ⭐ The harvest wash's two fills under its one border (D345): the cells with something left to take, and those waiting —
+    /// the split the spent marks make. Appended to <paramref name="fills"/>; how many were added is returned (D1192).
+    /// </summary>
+    private int KeepTheHarvestSplit(HashSet<Vector2I> harvest, List<(Layer Layer, int Owner, bool Waiting, Vector2[] Triangles)> fills)
+    {
+        var working = new HashSet<Vector2I>();
+        var spent = new HashSet<Vector2I>();
+        foreach (Vector2I cell in harvest)
+        {
+            GridPos tile = new SubTile(cell.X, cell.Y).Tile;
+            (_spentMarks.Contains(tile) ? spent : working).Add(cell);
+        }
+
+        int before = fills.Count;
+        FillFrom(working, Layer.Harvest, owner: 0, waiting: false);
+        FillFrom(spent, Layer.Harvest, owner: 0, waiting: true);
+        return fills.Count - before;
+
+        void FillFrom(HashSet<Vector2I> cells, Layer layer, int owner, bool waiting)
+        {
+            if (cells.Count == 0)
+            {
+                return;
+            }
+
+            Vector2[] triangles = ZoneOutline.Fill(ZoneOutline.Trace(cells, SubTile.PerTile));
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                triangles[i] = InTileSpace(triangles[i], SubTile.PerTile);
+            }
+
+            fills.Add((layer, owner, waiting, triangles));
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The farms' fields, by stage and crop, and the worked faces' floors (D352, D461) — what the ground decides in the work
+    /// ground, appended to <see cref="_fieldFills"/>, <see cref="_fieldEdges"/> and the dry year's lists in the owners' order.
+    /// Split out of <see cref="TraceTheZonesIfTheyMoved"/> unchanged (D1192), so a change of ground alone re-makes these and
+    /// nothing else.
+    /// </summary>
+    private void KeepTheGroundsFields(List<int> owners, Dictionary<int, HashSet<Vector2I>> byOwner, Dictionary<Vector2I, int> ownerOfCell)
+    {
+        for (int i = 0; i < owners.Count; i++)
+        {
+            int ownerHere = owners[i];
+            bool SomebodyElses(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere;
+
+            // ⭐ A454 (Joe's note 5): who that somebody is — an edge shared with one neighbour is one seam both trace alike.
+            int WhoElse(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
+
 
             // ⭐⭐ A FARM'S FIELD IS ITS PAINT, FILLED ALONG THE SAME CURVE (D352). Joe: *"when the
             // farm land is painted with the round brush, the brush itself is round, but it still
@@ -5484,7 +5628,7 @@ public partial class VillageMap : Control
             // that meet along tile edges inside it. The split is D345's harvest working/waiting
             // split, one set further. Cached on the terrain counter too: a sown tile moves a cell
             // from one set to another.
-            if (_world.FindWorkplace(owners[i])?.Kind == JobKind.Farmer)
+            if (_world!.FindWorkplace(owners[i])?.Kind == JobKind.Farmer)
             {
                 // ⚠️ The whole field in bare earth FIRST, and the sown and ripe parts over it.
                 // ⛔ A stage that covers the WHOLE field is smoothed like the field; a stage that
@@ -5569,8 +5713,6 @@ public partial class VillageMap : Control
             }
         }
 
-        FinishTheFieldsLooks(witheredWas, blightedWas);
-
         void KeepTraced(Vector2[] traced, Terrain stage, byte crop)
         {
             var triangles = new Vector2[traced.Length];
@@ -5611,42 +5753,6 @@ public partial class VillageMap : Control
                 cells.Count == wholeField ? fieldTraced : ZoneOutline.ClipToCells(fieldTraced, cells, field, SubTile.PerTile),
                 stage,
                 crop);
-        }
-
-        void FillFrom(HashSet<Vector2I> cells, Layer layer, int owner, bool waiting)
-        {
-            if (cells.Count == 0)
-            {
-                return;
-            }
-
-            Vector2[] triangles = ZoneOutline.Fill(ZoneOutline.Trace(cells, SubTile.PerTile));
-            for (int i = 0; i < triangles.Length; i++)
-            {
-                triangles[i] = InTileSpace(triangles[i], SubTile.PerTile);
-            }
-
-            _zoneFills.Add((layer, owner, waiting, triangles));
-        }
-
-        // ⚠️ The LAYER is stored, not inferred from the colour (D340). The three
-        // toggles have to hide a border and its wash together, and *"whichever loops came out
-        // `HarvestEdge`"* is a coincidence of palette rather than a fact about the layer.
-        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null)
-        {
-            List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith);
-            foreach (Vector2[] loop in loops)
-            {
-                _zoneOutlines.Add((layer, edge, loop));
-            }
-
-            Vector2[] triangles = ZoneOutline.Fill(loops);
-            for (int i = 0; i < triangles.Length; i++)
-            {
-                triangles[i] = InTileSpace(triangles[i], SubTile.PerTile);
-            }
-
-            _zoneFills.Add((layer, owner, waiting, triangles));
         }
     }
 
@@ -5833,6 +5939,19 @@ public partial class VillageMap : Control
     /// </summary>
     private void DrawTheZoneOutlines()
     {
+        (int, Transform2D) cameraNow = (_zoneTraceVersion, TileToScreen());
+        if (_outlinesOnScreenAt != cameraNow || _outlinesOnScreen.Count != _zoneOutlines.Count)
+        {
+            _outlinesOnScreenAt = cameraNow;
+            _outlinesOnScreen.Clear();
+            _outlineDashes.Clear();
+            for (int i = 0; i < _zoneOutlines.Count; i++)
+            {
+                _outlinesOnScreen.Add(null);
+                _outlineDashes.Add(null);
+            }
+        }
+
         for (int i = 0; i < _zoneOutlines.Count; i++)
         {
             (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
@@ -5841,17 +5960,28 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            var onScreen = new Vector2[loop.Length];
-            for (int p = 0; p < loop.Length; p++)
+            Vector2[]? onScreen = _outlinesOnScreen[i];
+            if (onScreen is null)
             {
-                onScreen[p] = ToScreen(InTileSpace(loop[p], SubTile.PerTile));
+                onScreen = new Vector2[loop.Length];
+                for (int p = 0; p < loop.Length; p++)
+                {
+                    onScreen[p] = ToScreen(InTileSpace(loop[p], SubTile.PerTile));
+                }
+
+                _outlinesOnScreen[i] = onScreen;
             }
 
             float width = Mathf.Max(1.5f, _pixelsPerTile * 0.07f);
             if (edge == ResidentialEdge)
             {
                 // Dashed: on parchment the housing and clearing edges darken to nearly one brown (D637).
-                DrawDashedPolyline(onScreen, AtNight(edge), width, Mathf.Max(4f, _pixelsPerTile * 0.25f));
+                List<(Vector2 From, Vector2 To)> dashes = _outlineDashes[i] ??= DashesAlong(onScreen, Mathf.Max(4f, _pixelsPerTile * 0.25f));
+                Color dashed = AtNight(edge);
+                foreach ((Vector2 from, Vector2 to) in dashes)
+                {
+                    DrawLine(from, to, dashed, width, antialiased: true);
+                }
             }
             else
             {
@@ -6007,11 +6137,17 @@ public partial class VillageMap : Control
 
         int mine = SelectedGroundOwner();
         _zoneTrianglesLastFrame = 0;
+        if (_zoneFillMeshesAt != _zoneTraceVersion)
+        {
+            LayTheZoneFills();
+        }
 
+        Rid canvas = GetCanvasItem();
+        Transform2D toScreen = TileToScreen();
         for (int i = 0; i < _zoneFills.Count; i++)
         {
             (Layer layer, int owner, bool waiting, Vector2[] triangles) = _zoneFills[i];
-            if (!Showing(layer) || triangles.Length == 0)
+            if (!Showing(layer) || triangles.Length == 0 || _zoneFillMeshes[i] is not ArrayMesh mesh)
             {
                 continue;
             }
@@ -6024,18 +6160,72 @@ public partial class VillageMap : Control
                 _ => waiting ? HarvestWaitingColour : HarvestColour,
             };
 
-            var onScreen = new Vector2[triangles.Length];
-            for (int p = 0; p < triangles.Length; p++)
-            {
-                onScreen[p] = ToScreen(triangles[p]);
-            }
-
-            DrawTriangles(onScreen, Lifted(colour, WashLift));
+            // ⭐ The colour is the mesh's modulate on white vertices — what the triangle array's vertex colours were (D1192).
+            RenderingServer.CanvasItemAddMesh(canvas, mesh.GetRid(), toScreen, Lifted(colour, WashLift));
             _zoneTrianglesLastFrame += triangles.Length / 3;
         }
 
         DrawTheZoneOutlines();
     }
+
+    /// <summary>
+    /// ⭐⭐ The painted ground's fills as meshes in tile space, <b>laid when the trace moves, never a frame</b> (D1192, CLAUDE.md's
+    /// rule): each frame was a <c>ToScreen</c> of every vertex of every region and a fresh triangle array, 3 ms of Joe's Year 65
+    /// frame for a picture that had not changed. Now a frame is one <c>CanvasItemAddMesh</c> a region with the camera's
+    /// transform (<see cref="TileToScreen"/> is <c>ToScreen</c> as a matrix) and the region's colour as its modulate.
+    /// </summary>
+    /// <remarks>⚠️ The meshes replaced are held through the next draw (<see cref="LetGo"/>; HANDOFF trap, A261).</remarks>
+    private void LayTheZoneFills()
+    {
+        _zoneFillMeshesAt = _zoneTraceVersion;
+        foreach (ArrayMesh? old in _zoneFillMeshes)
+        {
+            if (old is not null)
+            {
+                LetGo(old);
+            }
+        }
+
+        _zoneFillMeshes.Clear();
+        foreach ((Layer _, int _, bool _, Vector2[] triangles) in _zoneFills)
+        {
+            if (triangles.Length == 0)
+            {
+                _zoneFillMeshes.Add(null);
+                continue;
+            }
+
+            var white = new Color[triangles.Length];
+            System.Array.Fill(white, Colors.White);
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = triangles;
+            arrays[(int)Mesh.ArrayType.Color] = white;
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            _zoneFillMeshes.Add(mesh);
+        }
+    }
+
+    /// <summary>Bumped at every whole trace and every ground re-trace (D1192): the fills' meshes and the outlines' points key on it.</summary>
+    private int _zoneTraceVersion;
+
+    /// <summary>One mesh per entry of <see cref="_zoneFills"/>, in its order; null for an empty fill.</summary>
+    private readonly List<ArrayMesh?> _zoneFillMeshes = new();
+
+    private int _zoneFillMeshesAt = -1;
+
+    /// <summary>
+    /// ⭐ Each outline's points on the screen, and a dashed one's dashes — <b>kept while neither the trace nor the camera
+    /// moves</b> (D1192). At 20× the camera mostly stands still, and every frame stepped every outline's points through
+    /// <c>InTileSpace</c> and <c>ToScreen</c> and re-cut the housing's dashes, to draw the same lines. The lines themselves
+    /// are drawn as ever, the same calls with the same numbers.
+    /// </summary>
+    private readonly List<Vector2[]?> _outlinesOnScreen = new();
+
+    private readonly List<List<(Vector2 From, Vector2 To)>?> _outlineDashes = new();
+
+    private (int Version, Transform2D Camera) _outlinesOnScreenAt = (-1, default);
 
     /// <summary>
     /// Draw triangles that are ALREADY triangles — three points each, no triangulation.
@@ -8510,6 +8700,29 @@ public partial class VillageMap : Control
     private int _outlinesTracedAtWalls = -1;
 
     private int _outlinesTracedAtStanding = -1;
+
+    // ⭐ What a change of ground alone needs to re-make its part of the trace (D1192): the harvest cells, the owners in the
+    // order met with their cells and whose each cell is, and where in the lists the ground's pieces were put. Derived, kept
+    // from the last whole trace; never a fact of its own.
+    private bool _groundTraceReady;
+
+    private SimWorld? _groundTraceOf;
+
+    private HashSet<Vector2I> _tracedHarvest = new();
+
+    private List<int> _tracedOwners = new();
+
+    private Dictionary<int, HashSet<Vector2I>> _tracedByOwner = new();
+
+    private Dictionary<Vector2I, int> _tracedOwnerOfCell = new();
+
+    private int _harvestFillsAt;
+
+    private int _harvestFillsCount;
+
+    private int _palisadeOutlinesAt;
+
+    private int _palisadeOutlinesCount;
 
     /// <summary>
     /// The fill of every painted region as triangles in tile space — <b>cached beside the

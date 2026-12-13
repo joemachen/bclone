@@ -284,8 +284,38 @@ internal sealed class ValleyTexture
         FirstBake(world);
     }
 
-    /// <summary>The baked valley, or null until the first refresh.</summary>
-    internal ImageTexture? Texture => _texture;
+    /// <summary>The baked valley, or null until the first refresh — its pixels up to date (a change waiting is uploaded first).</summary>
+    internal ImageTexture? Texture
+    {
+        get
+        {
+            UploadTheColourIfStale();
+            return _texture;
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The baked valley's texture as an object to bind, <b>its pixels as last asked for</b> (D1192): for the watercolour
+    /// layer, whose shader reads <c>valley_colour</c> only left of <c>split_u</c>, a comparison split that play never sets
+    /// (−1). Uploading the 9.8 MB colour at every felling was the largest share of the watercolour's per-change cost in
+    /// Joe's Year 65 frame, for a picture nothing showed. ⚠️ A binding that SAMPLES the colour asks <see cref="Texture"/>.
+    /// </summary>
+    internal ImageTexture? TextureAsBound => _texture;
+
+    /// <summary>A refresh repainted pixels the texture does not hold yet; <see cref="Texture"/> uploads them when asked.</summary>
+    private bool _colourStale;
+
+    private void UploadTheColourIfStale()
+    {
+        if (!_colourStale || _image is null || _texture is null || _pixels is null)
+        {
+            return;
+        }
+
+        _colourStale = false;
+        _image.SetData(_image.GetWidth(), _image.GetHeight(), false, Image.Format.Rgba8, _pixels);
+        _texture.Update(_image);
+    }
 
     /// <summary>How long the last bake took, and how much of the valley it touched.</summary>
     internal double LastBakeMs { get; private set; }
@@ -370,10 +400,9 @@ internal sealed class ValleyTexture
             // texture update on `ImageTexture`, and a 9.8 MB memcpy plus one upload is cheap
             // beside the per-pixel interop this replaced. *If felling ever measures dear, the
             // answer is per-chunk textures — measure before building that.*
-            _image!.SetData(
-                _image.GetWidth(), _image.GetHeight(), false, Image.Format.Rgba8, _pixels);
-
-            _texture!.Update(_image);
+            // ⭐ Measured dear (D1192), and the colour is now uploaded when it is next asked for (`Texture`), not here: the
+            // watercolour layer never asks.
+            _colourStale = true;
             UploadTheWeights(fresh: false);
         }
 
@@ -412,6 +441,7 @@ internal sealed class ValleyTexture
 
         _image = Image.CreateFromData(wide, tall, false, Image.Format.Rgba8, _pixels);
         _texture = ImageTexture.CreateFromImage(_image);
+        _colourStale = false;
         UploadTheWeights(fresh: true);
 
         LastBakeMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
@@ -1416,7 +1446,11 @@ internal sealed class ValleyTexture
     /// anything but Joe has ever laid eyes on the valley, and it is how <see cref="WarpTiles"/>
     /// and <see cref="KernelTiles"/> were tuned rather than guessed.
     /// </remarks>
-    internal void SaveTo(string path) => _image?.SavePng(path);
+    internal void SaveTo(string path)
+    {
+        UploadTheColourIfStale();
+        _image?.SavePng(path);
+    }
 
     /// <summary>
     /// ⭐ How freely a kind's boundary may wander — <b>and water's may not</b>.

@@ -110,7 +110,8 @@ today, plus one transform and a beat chosen from a float.
 
 - **Kept state, maintained where it changes:** one `float` per villager (distance walked, advanced in the glide) and
   the beat clock (one `double`, advanced in `_Process`). Dropped with the villager, as `_lastPersonKey` is.
-- **Paintings.** At most 4 a frame (A93's budget), ~4 ms each. Today a person costs one painting whenever their look
+- **Paintings.** At most 4 a frame (A93's budget), ~4 ms each. *(Since D1193 the map's people are painted off the frame, on
+  the thread pool, and kept up to 24 a frame; the budget of 4 holds for the callers that ask at once — `villager-art.md §8`.)* Today a person costs one painting whenever their look
   changes (a load picked up, a turn, a coat). **B makes that two for a walker or worker; C four.** Opening a village of
   60 people out of doors fills in A93's first second; B's second poses arrive over the next second (they hold their first
   pose meanwhile); C's take four.
