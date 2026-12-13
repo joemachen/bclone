@@ -1225,7 +1225,7 @@ seventh item, D774–D776). Phases 0–4 complete; Phase 5 closed at its gate (D
 - ✅ A wooden bridge's *Rebuild in stone*, and the question before it (Joe's Willowdale notes 3–4) — built on `slice/bridge-upgrade`, view only, seen in a window on his Willowdale; played, merged into `main` and pushed at his word (D1196–D1200, `specs/bridges.md §5.3a`).
 - ✅ The docs tidy — HANDOFF's ⏸️ list 317 → 86 KB, nothing lost, habit checks, its CLAUDE.md rule; merged and pushed at his word (D1201–D1204); the digest merged down (D1205–D1206); the 18 answered, 16 archived (D1207–D1208).
 - ✅ The trap digest merged down (his *okay*, then *"Yes, as proposed"*) — 24 systems lines into 11, the old ones verbatim in `docs/digest-archive.md`; merged and pushed at his word (D1205–D1206).
-- ✅ Roads in the Lore tree (Joe's Willowdale note 5, his *"Go with A"* and *"Yes, library keeps it"*) — built and merged into `main` at his word (D1210–D1212, `17a89135`): *setting cobbles* a builder's technique a library keeps; Lore's *Gravel roads* and *Cobbled roads*. Pushed inside `232fffef` (A475, D1213).
+- ✅ Roads in the Lore tree (Joe's Willowdale note 5) — built, merged and pushed (D1210–D1213, `17a89135`, inside `232fffef`): *setting cobbles* a builder's technique a library keeps; Lore's *Gravel roads* and *Cobbled roads*.
 
 **Between the W items** (Joe's play notes and fixes, each merged at his word): Oakmont's bounce (D771–D772); the
 established line (D784–D785); the Kith rename (D812–D813); play notes (D814–D820); the HUD (D873–D885) and its note 1
