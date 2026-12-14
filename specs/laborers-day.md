@@ -1,7 +1,7 @@
 # The laborers' day: nobody sets out for what is already spoken for, and the barn says when one herdsman is not enough
 
-**Status: ✅ BUILT on `slice/laborers-day` (D1216; D1214 claimed it, cut from `main` at `57ec9619`) — waiting for Joe's look and
-his merge word.** Joe's picks are typed in this slice's session: *"a, b, c and S1"*. §3 is (a), the painted tile. §4 is (b), the coat. §5 is (c), the barn's sentence. S1, the dead
+**Status: ✅ BUILT (D1216; D1214 claimed it on `slice/laborers-day`, cut from `main` at `57ec9619`) — merged into `main` and
+pushed at Joe's *"Merge and push"* (D1217).** Joe's picks are typed in this slice's session: *"a, b, c and S1"*. §3 is (a), the painted tile. §4 is (b), the coat. §5 is (c), the barn's sentence. S1, the dead
 laid out indoors, is `cemetery.md §6.3` (D1215). §6, (d) the store door and (e) a stint at far ground, was put to him and not picked.
 
 > **Where this sits.** This is step 1 of the plan to finish Phase 6 (D1214, DESIGN §4 *The finish*). It covers Joe's Willowdale
