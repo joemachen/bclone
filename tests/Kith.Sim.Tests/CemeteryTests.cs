@@ -1320,6 +1320,37 @@ public sealed class CemeteryTests
         Assert.Null(world.WhoOfTheirsWaits(home));
     }
 
+    /// <summary>
+    /// ⭐ D1215 (Joe's Ashbourne, `ashbourne-larch-heath-28`; his pick *"a, b, c and S1"*): one who dies in an infirmary's bed is laid
+    /// out there — under its roof, as at home, so the view draws no cloth on it (he took the cloth on the roof for a sheep), and the
+    /// household card names the building. In the open they still lie where they fell.
+    /// </summary>
+    [Fact]
+    public void OneWhoDiesInAnInfirmarysBedIsLaidOutThereNotDrawnOnItsRoof()
+    {
+        SimLoop loop = AVillage();
+        SimWorld world = loop.World;
+        (Workplace infirmary, Villager herbalist) = InfirmaryTests.RaiseAnInfirmary(world);
+        (Villager dead, _, _) = AFamily(world, notThem: herbalist);
+        Household home = world.FindHousehold(dead.HouseholdId)!;
+        Dies(loop, dead);
+
+        dead.Position = Point.CentreOf(infirmary.CoveredTiles[^1]);
+        Assert.True(world.LaidOutIndoors(dead));
+        Assert.Equal($"{dead.Name} lies in {infirmary.Name}, waiting for a grave.", world.WhoOfTheirsWaits(home));
+
+        dead.Position = Point.CentreOf(world.HomePlaceOf(dead));
+        Assert.True(world.LaidOutIndoors(dead));
+        Assert.Equal("at home", world.WhereTheyWait(dead));
+
+        GridPos founding = world.Map.FoundingSite;
+        GridPos open = Enumerable.Range(1, 30).SelectMany(r => new[] { new GridPos(founding.X + r, founding.Y), new GridPos(founding.X, founding.Y + r) })
+            .First(t => world.Map.Contains(t) && world.DoorCovering(t) is null && world.FootprintCovering(t).Count == 0);
+        dead.Position = Point.CentreOf(open);
+        Assert.False(world.LaidOutIndoors(dead));
+        Assert.Equal($"{dead.Name} lies where they fell, waiting for a grave.", world.WhoOfTheirsWaits(home));
+    }
+
     [Fact]
     public void EveryBurialMovesTheGravesCounterAndALoadRebuildsIt()
     {

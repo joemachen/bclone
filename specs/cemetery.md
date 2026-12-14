@@ -2,7 +2,7 @@
 
 > Status: **📏 MEASURED AND 📝 SPECCED (D891), EVERY CALL JOE'S ANSWERED (D905–D906, 2026-11-25). 🔨 ✅ Built and merged into `main` at his word (D917, *"Yes, merge"*, `6d03eab`), ⬆️ pushed at his word (D918, *"Push main"*; it went out with the art lane's A279); `slice/w4-cemetery` deleted** *(read "🔨 being built on `slice/w4-cemetery`" until D917)* (re-cut from `main` at `e6aca39`, D905; the first cut, D890–D891, merged as docs at D892).
 > **Built: step 1 (§9) — who lies unburied, `BurialsFromTick`, `BuriedAtTick` (D907); steps 2–3 — the three rows, learned at the first death,
-> the small one free (D908); step 4 — the groundskeeper, a burial, tending (D909); step 5 — the two causes and the family at the grave (D910); step 6 — it wears, and its groundskeeper keeps it (D911); step 7 — the view (D912). 🐞 Joe played it (D915): the idle groundskeeper is a laborer between, §6.1; ✅ played again, *"looks good!"*, and the golden that buries people and the milestone-map row (D916). ✅ Merged into `main` at his word (d917, *"yes, merge"*, `6d03eab`), ⬆️ pushed at his word (D918, *"Push main"*; it went out with the art lane's A279); `slice/w4-cemetery` deleted.** The instrument is
+> the small one free (D908); step 4 — the groundskeeper, a burial, tending (D909); step 5 — the two causes and the family at the grave (D910); step 6 — it wears, and its groundskeeper keeps it (D911); step 7 — the view (D912); ⭐ a death inside a building with a door laid out there, not drawn on its roof (D1215, on `slice/laborers-day`). 🐞 Joe played it (D915): the idle groundskeeper is a laborer between, §6.1; ✅ played again, *"looks good!"*, and the golden that buries people and the milestone-map row (D916). ✅ Merged into `main` at his word (d917, *"yes, merge"*, `6d03eab`), ⬆️ pushed at his word (D918, *"Push main"*; it went out with the art lane's A279); `slice/w4-cemetery` deleted.** The instrument is
 > `tools/harness/ZzCemetery.cs` + `cemetery.py` (§4), run on copies of Joe's saves and on 100 unattended valleys.
 >
 > Phase 6, W4 of the workplan (`systems-complete.md §5.1`). The shape is Joe's (D395, D905); its place in contentment is his (D797).
@@ -252,9 +252,11 @@ one** — as it does a tavern keeper — and a number typed there overrides the 
 
 ### 6.3 Where the dead wait, and who comes (call 4, as recommended)
 
-- **They lie where they fell**, under a cloth, drawn small and plain; at their own door they are *laid out at home* and nothing is drawn. **Nothing
+- **They lie where they fell**, under a cloth, drawn small and plain; at their own door they are *laid out at home* and nothing is drawn. ⭐ **Inside
+  any other building with a door — an infirmary's bed — they are laid out there, and nothing is drawn either** (D1215, Joe's *"S1"*: the cloth lay on an
+  infirmary's roof in his Ashbourne, and he took it for a sheep); the card names the building. **Nothing
   rots, nothing spreads, nobody is harmed by it, and there is no clock** — at the median it is about a week.
-- The household's card says it: *"Mabel lies at home, waiting for a grave."*
+- The household's card says it: *"Mabel lies at home, waiting for a grave."* — or *"… lies in infirmary 1, …"*, or *"… lies where they fell, …"* (D1215).
 - **The family comes.** For 30 days from the burial, each adult of the household, and the partner, walks to the grave once when a
   rest at home would begin (the tavern's errand, asked before it), stands a day, and walks home. Never instead of work, never waited for. **It has no
   effect** — it is there to be seen. The family does not tend the grave; the groundskeeper does (D905). Held by `Villager.LastGraveVisitTick`
