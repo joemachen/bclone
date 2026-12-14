@@ -146,7 +146,13 @@ public sealed partial class SimWorld
     /// would mean a second scan of the painted tiles for every idle adult on every tick. This
     /// scan already knows.
     /// </remarks>
-    public GridPos? NearestHarvest(GridPos from, out Goods? heldBackBy)
+    public GridPos? NearestHarvest(GridPos from, out Goods? heldBackBy) => NearestHarvest(from, out heldBackBy, asking: null);
+
+    /// <summary>
+    /// <see cref="NearestHarvest(GridPos, out Goods?)"/> for one villager: ⭐ <b>nobody sets out for a tile already spoken for</b>
+    /// (D1216, `laborers-day.md §3`, Joe: <i>"a, b, c and S1"</i>) — and the asker's own errand is never counted against them.
+    /// </summary>
+    public GridPos? NearestHarvest(GridPos from, out Goods? heldBackBy, Villager? asking)
     {
         heldBackBy = null;
         // ⭐ NOTHING PAINTED, NOTHING TO SCAN — and this line is not an optimisation, it
@@ -179,7 +185,13 @@ public sealed partial class SimWorld
         // ruin this method's own comment already warns about. A village has a handful of
         // unraised buildings and hundreds of painted tiles, so the short list is the one to
         // walk.
-        GridPos? blocked = NextFootprintToClear(from);
+        // ⭐⭐ ONE HAND A TILE (D1216, `laborers-day.md §3.1`) — D370's positional claim, two errands over. No painted tile was ever
+        // spoken for: in Joe's Willowdale a mean of 9.5 laborers, and up to 36, set out for the same nearest tile whenever logs
+        // dipped under his limit; one felled it and the rest walked home from a stump — 86–90 trips a year for 7–8 tiles. Read once
+        // a choice from what is hashed already (a state and an errand), never per tile.
+        HashSet<GridPos>? spokenFor = SpokenForTiles(asking);
+
+        GridPos? blocked = NextFootprintToClear(from, spokenFor);
         if (blocked is not null)
         {
             return blocked;
@@ -206,13 +218,19 @@ public sealed partial class SimWorld
         // `HarvestTiles == 0` line above both make: a feature nobody has switched on should cost
         // nothing at all. It is also why no golden moves for this — `null` is the default and
         // means *"the player has not said"*.
+        //
+        // ⭐ AND EVERY HAND OUT FELLING HOLDS AN ARMFUL'S ROOM UNDER IT (D1216, `laborers-day.md §3.2`) — `carry_capacity`, until
+        // they are back. Without it one hand a tile overshot Willowdale's 800 logs to 1,027–1,201. ⚠️ An armful, not the tile's
+        // `yield_per_tile` (12 logs): measured on 24 opening valleys, the armful left 10.0 alive at thirty years, the tile's yield
+        // 6.5 and nothing 4.9, against 7.8 before — the armful also keeps a small village from sending every hand to clear at once.
         bool[]? enoughOf = null;
         if (StockLimits.AnySet)
         {
             enoughOf = new bool[GoodsCatalog.Count];
+            int[]? handsOut = HandsOutFelling(spokenFor);
             for (int g = 0; g < enoughOf.Length; g++)
             {
-                enoughOf[g] = !MayTake((Goods)g);
+                enoughOf[g] = StockLimits.IsMet((Goods)g, HeldAgainstItsLimit((Goods)g) + ((handsOut?[g] ?? 0) * Config.CarryCapacity));
             }
         }
 
@@ -279,6 +297,10 @@ public sealed partial class SimWorld
         for (int i = 0; i < painted.Count; i++)
         {
             GridPos at = Zones.PositionOf(painted[i]);
+            if (spokenFor is not null && spokenFor.Contains(at))
+            {
+                continue;
+            }
 
             // ⭐ SKIPPED, NOT UN-PAINTED (Joe, D127). Empty painted ground used to have its
             // paint taken off here, on the reasoning that a tree already gone stops being
@@ -454,7 +476,65 @@ public sealed partial class SimWorld
         return best;
     }
 
-    private GridPos? NextFootprintToClear(GridPos from)
+    /// <summary>
+    /// ⭐ The painted tiles somebody other than <paramref name="asking"/> is walking to or felling (D1216, `laborers-day.md §3.1`):
+    /// every living villager <c>Clearing</c>, at their errand's tile — the walk and the felling are one state. Null when nobody is.
+    /// </summary>
+    private HashSet<GridPos>? SpokenForTiles(Villager? asking)
+    {
+        HashSet<GridPos>? spoken = null;
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager villager = Villagers[i];
+            if (villager.Alive && villager.State == VillagerState.Clearing && villager != asking)
+            {
+                spoken ??= new HashSet<GridPos>();
+                spoken.Add(new GridPos(villager.ErrandX, villager.ErrandY));
+            }
+        }
+
+        return spoken;
+    }
+
+    /// <summary>
+    /// The hands out felling, by the good their tile yields — one a spoken-for tile; a red mark yields nothing (D493). Null when
+    /// nobody is out (D1216, `laborers-day.md §3.2`).
+    /// </summary>
+    private int[]? HandsOutFelling(HashSet<GridPos>? spokenFor)
+    {
+        if (spokenFor is null)
+        {
+            return null;
+        }
+
+        int[] hands = new int[GoodsCatalog.Count];
+        foreach (GridPos tile in spokenFor)
+        {
+            if (!Zones.IsDestroy(tile) && TerrainRules.Yields(Map.TerrainAt(tile)) is Goods good)
+            {
+                hands[(int)good]++;
+            }
+        }
+
+        return hands;
+    }
+
+    /// <summary>How many but <paramref name="asking"/> are out felling for a good — the note's <i>"with 3 laborers out felling"</i>.</summary>
+    internal int HandsOutFelling(Goods goods, Villager? asking) => HandsOutFelling(SpokenForTiles(asking))?[(int)goods] ?? 0;
+
+    /// <summary>
+    /// A laborer's note when a limit leaves the painted ground standing (D212) — ⭐ and who is out when anyone is (D1216,
+    /// `laborers-day.md §3.3`): <i>"… and it has 760, with 3 laborers out felling, so …"</i>, or the limit would read as unmet.
+    /// </summary>
+    internal string NothingLeftToClear(Goods enough, Villager? asking)
+    {
+        int hands = HandsOutFelling(enough, asking);
+        string onTheWay = hands switch { 0 => string.Empty, 1 => ", with a laborer out felling", _ => $", with {hands} laborers out felling" };
+        return $"Nothing left to clear — you asked the village to keep {StockLimits.For(enough)} {GoodsCatalog.NameOf(enough)} "
+            + $"and it has {InStores(enough)}{onTheWay}, so the ground it has painted for that is left standing.";
+    }
+
+    private GridPos? NextFootprintToClear(GridPos from, HashSet<GridPos>? spokenFor)
     {
         // ⭐ EVERY TILE A BUILDING COVERS, IN FOOTPRINT ORDER (B5, D497) — this asked the anchor
         // only, so the far half of a house was never anyone's errand.
@@ -498,6 +578,22 @@ public sealed partial class SimWorld
 
         GridPos? FirstToClearIn(IReadOnlyList<GridPos> tiles)
         {
+            // ⭐ ONE HAND A FOOTPRINT (D1216, `laborers-day.md §3.1`): a building's ground somebody is already clearing is passed
+            // over whole, and the next hand goes to the next site in the queue or to painted ground. ⚠️ Measured against one hand a
+            // TILE: that sent every free hand in a small village to four marked sites at once — the stall guard's five valleys
+            // peaked at 90 marked against 96 unmarked (`ShippedConfigTests`, bar −4) — where one a footprint reads 91 against 90,
+            // and the 24 opening valleys 10.5 alive at thirty years against 10.0.
+            if (spokenFor is not null)
+            {
+                for (int t = 0; t < tiles.Count; t++)
+                {
+                    if (spokenFor.Contains(tiles[t]))
+                    {
+                        return null;
+                    }
+                }
+            }
+
             for (int t = 0; t < tiles.Count; t++)
             {
                 GridPos at = tiles[t];

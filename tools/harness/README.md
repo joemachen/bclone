@@ -379,3 +379,10 @@ against a number from an older commit.
   edge road, one `ZZR` line an arm (steep tiles crossed, tiles walked, walk ticks, the edge road) and the count of routes taking
   another way; `Villages` (`ZZ_YEARS` 50, `ZZ_SEEDS` 30, `Established()`): one `ZZS` line an arm; `OnHisSave` (`ZZ_SAVE`, a COPY):
   the routes from his founding and `ZZ_YEARS` (10) more walked, one `ZZH` line an arm. Copy in, `-c Release --filter ZzSlopes`, delete.
+- `ZzLaborersDay.cs` — D1216's measurement for `specs/laborers-day.md §1` (Joe's Willowdale notes round 2, leaks 4–7): `OnSaves`
+  (`ZZ_SAVES`, a folder of COPIES, one sub-folder a village; `ZZ_YEARS` 3) and `OnEvery` (the "every" opening, `ZZ_SEEDS`, 30
+  years). One `ZZL` line a run — shares of adult time walking, empty, home, clearing, hauling, coats, resting; clearing trips and
+  tiles a year, coat trips and how many arrived to none; deaths, the herds, sheep starved, unshorn, the hash — then `ZZH` (the leg
+  home by the errand before), `ZZC` (clearing spells' ends, hands on one tile, the limits), `ZZB` (each barn at fall and winter)
+  and `ZZW` (the herdsmen's states by season). `ZZ_HERD2=1` gives every barn a second herdsman. The code arms D1216 compared
+  were environment variables in a scratch copy of the sim, never committed. Copy in, `-c Release --filter ZzLaborersDay`, delete.
