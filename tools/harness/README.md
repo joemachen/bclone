@@ -386,3 +386,12 @@ against a number from an older commit.
   home by the errand before), `ZZC` (clearing spells' ends, hands on one tile, the limits), `ZZB` (each barn at fall and winter)
   and `ZZW` (the herdsmen's states by season). `ZZ_HERD2=1` gives every barn a second herdsman. The code arms D1216 compared
   were environment variables in a scratch copy of the sim, never committed. Copy in, `-c Release --filter ZzLaborersDay`, delete.
+- `ZzPhaseSix.cs` — D1218's audit for Phase 6's exit gate item 2 (`specs/phase-6-golden.md`): every pinned village golden
+  replayed exactly as its test builds it (`fixture50`, `shipped50`, both `-noskill`, `farm20`, `phase5`, `departure`, `rundown`,
+  `fever`, `beds`, `fetch`, `tavern`, `burying`), its final hash asserted against the test's own constant (read by reflection),
+  and what every Phase 6 system did counted along the way — the school, contentment and departures, the diet, fever and the
+  herbalist, the infirmary's beds, the well and the river bank, drought, fire, blight, sheep and wool, the carter, the gifts —
+  with the year each first turned over. `farm20`, `tavern` and `burying` call the test's private loop by reflection and read the
+  end only (`end-only`). `p6` is the pose the golden was measured on: `ZZ_SEEDS` (12345), `ZZ_YEARS` (30),
+  `ZZ_SCHOOL=child|0|none`, `ZZ_HUT`, `ZZ_INF=learned|hut|none`, `ZZ_FAR=1` (the second field where no well waters). One `ZZ6`
+  line a count. Copy in, `-c Release --filter ZzPhaseSix`, delete.
