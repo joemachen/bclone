@@ -68,6 +68,9 @@ On today's build this village has a graduate who reads the year, so its warnings
 ### 5. The slow things in a big village
 
 - [ ] **Plain diet and run down** name the store and the food (here: barn 1's meat, granary 2 holding only fish).
+- [ ] **Fall, Year 66 — fever's reach (new, D1222):** *"Fever comes with the winter. The herbalists have remedies enough, but 22
+  of the weak here live more than three days' walk from the herbs; a hut nearer them could save them."* Click a herbalist's hut:
+  its card counts the far homes too.
 - [ ] **Fever in winter:** sick people lie in the infirmary; the herbalist's card counts the remedies.
 - [ ] **Esc pauses at once** — no freeze, no villagers popping in; *Load…* opens its list in a blink (D805, never played).
 
@@ -112,6 +115,9 @@ and is put out by its well.
 - [ ] **Load *Millbrook — Fall, Year 41 · blight-millbrook*.** At Winter's turn: *"Word has come up the valley: there is rust
   in the lowland wheat…"* — barley will stand.
 - [ ] **Fall, Year 42:** wheat blackens in the field. (Set a farm to barley in spring to see the answer.)
+- [ ] **Fall, Year 42, the same day — fever in a small village (new, D1222):** *"Fever comes with the winter. Here 8 are old and
+  four are small; a herbalist could save some of them."* Millbrook (44 people, well fed) was not told before; one of them died of
+  fever that winter.
 
 ### 10. Fever
 

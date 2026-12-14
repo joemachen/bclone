@@ -7,7 +7,7 @@ slice, the plan's step 3), D1221 (Joe's call on the golden's reach, *"Yes, merge
 (`phase-6-golden.md`, item 2), §0.1 (*no unforeseeable punishment*).
 **Status:** 🔨 **THE GATE SLICE BUILT ON `slice/phase-6-gate` (D1220, 2026-12-14), UNMERGED — the merge is Joe's word.**
 Item 2 ✅ (D1219). Item 4 ✅ (§6). Item 3 📝 written (`phase-6-qa-checklist.md`) — ⏸️ his walk. Item 6 ✅ traced and seen on
-today's build (§8) — ⏸️ seen in his walk; **two findings his (§8.6).** Items 1, 5 and 7 close after his walk (the plan's
+today's build (§8) — ⏸️ seen in his walk; **its two findings fixed at his word (D1222, §8.6).** Items 1, 5 and 7 close after his walk (the plan's
 steps 4 and 5). **Phase 6 ends when all seven hold, and not before** (D751) — at the merge, at Joe's word.
 
 ---
@@ -29,7 +29,7 @@ item, and the close. Phase 5's gate slice is the model (D743–D748).
 | 3 | A QA checklist Joe walks | 📝 `phase-6-qa-checklist.md` — ⏸️ his walk, its log read before the verdict (D747) |
 | 4 | The docs true at the gate | ✅ §6 |
 | 5 | The four checks on the merged tree, and a played run with no `ERROR` | ⏸️ on the slice now (§7); on the merged tree at the merge; his walk is the played run |
-| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; two findings his (§8.6) |
+| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6) |
 | 7 | Systems complete | ⏸️ recorded item by item at step 5 (§9) |
 
 ## 3. Item 1 — a verdict on every Phase 6 item
@@ -182,7 +182,10 @@ landed and every death by cause. ⚠️ An unattended village is the harness pla
   {r} for the {weak} here who could die of it."* (~lines 240–273; `health.md §6.1`, §6.1b, §6.3).
 - **When:** fever starts only once the village reaches 15 people (D993); it can kill only after `fever_grace_years` from the
   first illness (`FeverCanKill`, ~line 118). The autumn warning goes only to a village **run down or of 50 or more**, and only
-  while the remedies are fewer than the weak.
+  while the remedies are fewer than the weak. ⭐ **Since D1222:** also to any village once fever can kill before the coming winter
+  is out (`FeverCanKillThisWinter`), and also when the remedies are enough but some of the weak live beyond every hut's reach —
+  *"…The herbalist has remedies enough, but {n} of the weak here live more than three days' walk from the herbs; a hut nearer
+  them could save them."* (`WeakBeyondTheHerbs`).
 - **The answer:** a herbalist's hut and its remedies; the infirmary.
 - **Seen:** Hollowmere and Ashbourne got the autumn warning (*"The herbalists have 30 remedies for the 32…"*); Millbrook (43
   alive, eating well) got the first-illness moment and then nothing, and lost one to fever a year later (§8.6 finding 1).
@@ -195,13 +198,17 @@ landed and every death by cause. ⚠️ An unattended village is the harness pla
 - **The answer:** a second food group within the household's shop (D1186: the shop and the stores named).
 - **Seen:** Willowdale — both moments naming barn 1's meat and granary 2 holding only fish.
 
-### 8.6 ⏸️ Findings — Joe's to call (no fix built in this slice)
+### 8.6 Findings — the first two fixed at Joe's word (D1222), the third a trap *(Read "⏸️ Joe's to call (no fix built in this slice)" until D1222.)*
 
-1. **A village under 50 that eats well gets one fever warning, ever.** After the first illness, nothing says fever is coming
+1. ✅ **Fixed at Joe's word (D1222, *"Yes, build both"*):** every village is told once fever can kill before the winter is out.
+   *(As found:)* **A village under 50 that eats well gets one fever warning, ever.** After the first illness, nothing says fever is coming
    again — and a year later it can kill (`health.md` call 17(a), D962, chose the autumn warning's narrow audience). Seen:
    Millbrook, one death with no autumn warning. *Options:* leave it (the first-illness moment named the herbalist); or send
    the autumn warning to every village once fever can kill.
-2. **The autumn warning counts remedies against the weak, not what the herbalist can reach.** A village told nothing because
+2. ✅ **Fixed at Joe's word (D1222):** with remedies enough, the weak beyond every hut's reach are named. **Traced first:** every
+   fever death with a herbalist standing — Willowdale's 2 and Ashbourne's 4 in twelve years — lived beyond three days' walk of
+   every hut, the herbalists well and the shelves full (26 to 99 remedies). *(As found:)* **The autumn warning counts remedies
+   against the weak, not what the herbalist can reach.** A village told nothing because
    the remedies match the weak can still lose people (Willowdale: two fever deaths in twelve unattended years; `health.md
    §6.7a`: one herbalist saves about a quarter). *Options:* leave it; or word the quiet case (*"The herbalist has enough
    remedies — those who go untended can still die of it"*).
@@ -215,10 +222,10 @@ landed and every death by cause. ⚠️ An unattended village is the harness pla
 |---|---|---|
 | Drought + fire | `fire-hollowmere` — *Hollowmere — Winter, Year 84* | warned Spring Year 85; smithy 1 burns Summer |
 | Drought + fire, answered | `fire-hollowmere-well` | the same warning; the fire put out; one tile withered |
-| Blight | `blight-millbrook` — *Millbrook — Fall, Year 41* | warned Winter Year 41; wheat blights Year 42, barley stands |
+| Blight | `blight-millbrook` — *Millbrook — Fall, Year 41* | warned Winter Year 41; wheat blights Year 42, barley stands; fever foretold Fall Year 42 (D1222) |
 | Fever (the autumn warning) | Ashbourne `larch-heath-28` autosave-1 | *"The herbalists have 30 remedies for the 32…"* |
 | Fever (with a herbalist) | `infirmary-ravenscar` | an outbreak, no deaths in two years |
-| The graduate's warnings | his Willowdale `autosave-1` (Spring Year 66) | blight warned Fall Year 66; dry year warned Winter Year 71 |
+| The graduate's warnings | his Willowdale `autosave-1` (Spring Year 66) | blight warned Fall Year 66; dry year warned Winter Year 71; fever's reach told Fall Year 66 (D1222) |
 
 ## 9. Item 7 — systems complete
 

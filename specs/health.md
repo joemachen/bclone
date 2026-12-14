@@ -1,7 +1,7 @@
 # Spec: Health — diet first, then fever, the herbalist and the infirmary (W6)
 
 > Status: **✅ W6 DONE — ALL THREE PIECES BUILT, PLAYED, MERGED AND PUSHED: the diet merged at D944, fever and the herbalist with
-> `slice/w6-fever` at D967, both pushed at D968; the infirmary merged at D996 and pushed at D997.** *(Read "📏 MEASURED AND
+> `slice/w6-fever` at D967, both pushed at D968; the infirmary merged at D996 and pushed at D997.** ⭐ **The autumn warning widened at Joe's word (D1222, §6.1b) — built on `slice/phase-6-gate`, unmerged.** *(Read "📏 MEASURED AND
 > 📝 SPECCED" as this line's head, piece 1 "not pushed" and piece 2 "▶️ his play next", until D1220, Phase 6's gate.)*
 > **History:** 📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
 > recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), not pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ✅ **Piece 3 — the infirmary — ⭐ merged into `main` at his word (D996, *"approved"*, `8fa7d80c`), pushed at his word (D997);** claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ✅ **revisited (D986, §7.10): the hut and the infirmary each worth having, their moments spaced — calls 11–13 his, *"All as recommended"* (D987), and built: the hut the herbs, the infirmary the beds stocked from a hut, the outbreak not before the herbs have been known two years.** ✅ **And the founders' remedy chest and fever from outside (D989–D990, §7.11): calls 14–19 his and every health sign hidden until the first fever — built; a hungry village meets fever at Year 10, its hut at 11, its infirmary at 14, no more dead.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
@@ -325,14 +325,24 @@ fifty.** A well adult catches it about one winter in fifty and always gets up.
 Said once each autumn, **only when the village has weak people and a herbalist could not see them all through** — ⭐ **and only to
 a village that is run down or big** (Joe's call 17(a), D962): somebody in it run down, or **`fever_warning_village_size` (50)
 people or more**. A small, well-fed village with only an old one or a child is not told: fever there is rare, and measured, a
-herbalist does not change it (§6.7c). 0 tells every village with weak people, as D954 did.
+herbalist does not change it (§6.7c). 0 tells every village with weak people, as D954 did. ⭐ **Since D1222 (Joe, *"Yes, build
+both"*, the gate's finding 1, D1220): that holds only while fever cannot kill before the coming winter is out** — once the grace
+(`fever_grace_years`) runs out before the winter's last tick, every village with weak people is told, whatever its size and diet.
+Millbrook (44, well fed) lost one to a fever no autumn had foretold, the grace running out weeks into that winter
+(`SimWorld.Fever.cs` `FeverCanKillThisWinter`).
 
 - no herbalist: *"Fever comes with the winter. Here seven are run down, three are old and two are small; a herbalist could save
   some of them."* (herbalism not yet known: *"…and nobody here knows the herbs."*) — *"could see them through it"* until D962,
   a promise no herbalist measured keeps.
 - a herbalist short of remedies: *"Fever comes with the winter. The herbalist has two remedies for the twelve here who could die
   of it."*
-- Never when there is a herbalist with remedies enough. A notice in the log's Warning colour, with the fevered face (call 4).
+- ⭐ **remedies enough, but the weak beyond the herbs** (D1222, the gate's finding 2): *"Fever comes with the winter. The herbalist has
+  remedies enough, but eight of the weak here live more than three days' walk from the herbs; a hut nearer them could save them."*
+  The weak counted in people, their homes more than `fever_crisis_day` − 2 days' walk from every standing hut — the reach the hut's
+  card counts in homes (§6.3; `WeakBeyondTheHerbs`). Traced on copies of his Willowdale and Ashbourne: every fever death with a
+  herbalist standing (2 and 4 in twelve years) lived beyond it, the herbalists well and the shelves full.
+- Never when there is a herbalist with remedies enough and every weak home within reach. *(Read "Never when there is a herbalist
+  with remedies enough" until D1222.)* A notice in the log's Warning colour, with the fevered face (call 4).
 
 ### 6.2 Herbs and the remedy
 
