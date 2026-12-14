@@ -5,7 +5,7 @@ as written; item 2 is *"a determinism golden that reaches the Phase 6 systems �
 health, the water need, drought — posed where the unattended harness never reaches them (D642's audit, again)"*), D1214
 (the plan to finish Phase 6; this is its step 2), `phase-5-golden.md` (D642–D649, the same question for Phase 5, and the
 model followed here), D157 (a green golden can mean *not covered*).
-**Status:** ✅ **AUDIT DONE, GOLDEN BUILT AND PINNED (D1218) on `slice/phase-6-golden`; ⏸️ the merge is Joe's.** No pinned
+**Status:** ✅ **AUDIT DONE, GOLDEN BUILT AND PINNED (D1218) on `slice/phase-6-golden`; merged into `main` and pushed at Joe's *"Merge and push"* (D1219).** *(Read "⏸️ the merge is Joe's" until D1220, Phase 6's gate.)* ⏸️ **Sheep and wool, the fountain and the Shining Rock stay outside every golden — Joe's *"Yes, merge as is"* (D1221): a Phase 7 open item in HANDOFF.** No pinned
 golden reaches the school. Drought, blight, fire and the carter are reached only by Phase 5's golden, which asserts none of
 them, and its dry years wither nothing. Departures, the diet, health and fever, and the water need are reached and each
 asserted by a golden of its own, but never together with a farm, a school or a dry year. Nothing reaches the one place two

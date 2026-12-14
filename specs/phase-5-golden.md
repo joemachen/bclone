@@ -3,7 +3,7 @@
 **Decision:** D642 (this document — the audit). Neighbours: D641 (Joe accepted the Phase 5 gate as written; item 2 is
 *"a determinism golden that reaches the Phase 5 chains"*), D157 (Phase 2's item 2, the same question then: a golden
 that reached `NearestHarvest`), D601 and D617 (no harness village raises a market's worth of trade or a smithy).
-**Status:** 🔍 **AUDIT DONE (D642): no pinned golden reaches any Phase 5 production chain.** Housing, doors, maintenance
+**Status:** ✅ **The Phase 5 golden is built and pinned — `PhaseFiveGoldenTests.cs` (D648, after the barn of D647).** *(Read what follows as the audit's own course, its first verdict true when written, until D1220, Phase 6's gate.)* 🔍 **AUDIT DONE (D642): no pinned golden reaches any Phase 5 production chain.** Housing, doors, maintenance
 and nomads are reached. The smithy, the quarry, the mine, the mill, the bakery, the well, bridges, the trading post and
 its boat, and the barn and its herd are not. 📝 **§5's posed-village golden: Joe's go-ahead (D642, *"Merge the audit
 first"*), 📏 MEASURED (D643, §6), NOT BUILT:** every chain turns over in a posed 50-year run except the herd, whose

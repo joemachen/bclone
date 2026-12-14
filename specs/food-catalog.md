@@ -4,7 +4,7 @@
 > shipped 2026-09-11 (D348) as a real good the farm grows, edible raw at the shared nutrition.**
 > The grain → flour → bread chain is what changes that; `Goods.Produce` remains the umbrella
 > foragers fill.
-> ✍️ **THE CHAIN IS SPECCED (D520, 2026-10-06): `specs/food-chain.md`.** Joe's calls: bread **sates
+> ✍️ **THE CHAIN IS SPECCED (D520, 2026-10-06): `specs/food-chain.md`.** *(And built since — the mill, the bakery and bread, Phase 5; D1220, Phase 6's gate.)* Joe's calls: bread **sates
 > longer** (§0 below, taken literally), beer waits for morale, and the mill and bakery are gifts by doing.
 > **§0's derivation question is answered there (§3): the floor is solved at nutrition 1, the least an
 > edible unit can be worth, so every better food is upside.** Not built: the load-time throw described

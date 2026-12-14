@@ -395,3 +395,10 @@ against a number from an older commit.
   end only (`end-only`). `p6` is the pose the golden was measured on: `ZZ_SEEDS` (12345), `ZZ_YEARS` (30),
   `ZZ_SCHOOL=child|0|none`, `ZZ_HUT`, `ZZ_INF=learned|hut|none`, `ZZ_FAR=1` (the second field where no well waters). One `ZZ6`
   line a count. Copy in, `-c Release --filter ZzPhaseSix`, delete.
+- `ZzGateWalk.cs` — D1220's walk check for Phase 6's exit gate item 6 (`specs/phase-6-exit-gate.md §8`): every save named in
+  `ZZ_SAVES` (a `;`-separated list of COPIES, made with `cp -rp`) opened on this build and stepped `ZZ_YEARS` (2) on, unattended.
+  One `ZZG` line an event — the opening (village, day, alive, the next dry and blight years and whether each was told), every
+  moment with its marks (the warnings among them), the first fever each winter, `WITHERED` and `BLIGHTED` tile counts at the
+  harvest, each `FIRE` (burnt or scorched), and deaths by cause at the end. Used to see each pressure's warning land before
+  the pressure on today's build, and to check a labelled save still shows what it was made for before pointing Joe at it
+  (D993's fever gate silenced `first-illness`). Copy in, `-c Release --filter ZzGateWalk`, delete.

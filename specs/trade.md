@@ -223,7 +223,7 @@ asked the same day; those answers are in the last column.
 
 > ⭐ **W11 (D1102–): specced on its own in `specs/caravan.md`** — the rules below as first designed, read there against the code and the art lane's look (A423).
 
-- ⛔ **Blocked on carts**, which need the workshop + carpenter + hammer slice (D553 call 6), unbuilt. The handcart and the
+- ⛔ **Blocked on carts** *(no longer: the caravan was built without carts — `caravan.md`, merged D1110; D1220, Phase 6's gate)*, which need the workshop + carpenter + hammer slice (D553 call 6), unbuilt. The handcart and the
   workshop are sketched in `handcart.md` (D670): the cart a household's good, the workshop a new building; nothing built.
 - ⭐ **A cart makes its path as it drives** (call 8: *"one pass in a direction by a cart makes a path"*). A cart's step
   treads its tile **all the way to a path at once** — the wear a villager's thousand steps would give. No road sites.

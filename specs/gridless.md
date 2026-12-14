@@ -1,6 +1,6 @@
 # Spec: Gridless — free placement, real facings, and paths that bend
 
-> Status: ▶️ **OPTION C CHOSEN BY JOE (2026-09-06). SLICES 1–4 ARE ALL BUILT AND GREEN** (D317–D331, D354, D356) —
+> Status: ▶️ **OPTION C CHOSEN BY JOE (2026-09-06). SLICES 1–4 ARE ALL BUILT AND GREEN** (D317–D331, D354, D356) *(and slices 5 and 6 since — clock B and steady pace, D361 and D463, below; D1220, Phase 6's gate)* —
 > `Fixed` (Q32.32) and `Angle` (16-bit BAM) with deterministic trigonometry. **No behaviour in
 > either.** Buildings have a footprint, a facing and a free `Point`; **villagers hold a `Point`, stand on what they walk to (D354), and walk straight lines across the tile route on the route's own clock (D356).**
 > **Desire paths (§2.6) are built (D358, `specs/desire-paths.md`) — worn ground is cheaper and a leg's ticks follow it — and clock B, the real-clock rebalance, is a later slice of its own, to be measured against D358's outcomes.**

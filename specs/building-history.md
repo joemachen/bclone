@@ -3,7 +3,7 @@
 > **Status: 📝 SPECCED (D1168); ✅ PIECE 1 (what it made, who worked it) BUILT, CHECKED AND LOOKED AT ON
 > `slice/building-history-1` (D1172–D1174, §7 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1175, *"Merge it"*); ✅ PIECE 2 (the "first worked out
 > here" mark) BUILT, CHECKED AND LOOKED AT ON `slice/building-history-2` (D1177–D1180, §8 as built) AND ⭐ MERGED INTO `main` AT JOE'S WORD (D1181, *"Merge it"*); ✅ THE PLAQUE ON THE CARD AND THE GLINT ON THE MAP BUILT (A468, §9 as built; Joe's picks) AND MERGED INTO `main` AT HIS WORD (A469);
-> piece 3 not claimed.** Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
+> piece 3 not claimed.** ➡️ **Piece 3 (names as links) moved out to Phase 7 at Joe's word (D1214, *"Yes, as recommended"*).** *(Read "not claimed" alone until D1220, Phase 6's gate.)* Joe's Willowdale note 14, his word *"yes to The feature idea"*, read as
 > all three parts as recommended (the coordinator's notes, 2026-12-12); piece 1 chosen on 2026-12-12 (*"building history and
 > tobin's oxen"*). Spec first (`METHODOLOGY.md §2`).
 >

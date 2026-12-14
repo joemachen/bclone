@@ -1,6 +1,8 @@
 # Spec: A second crop — barley (W7)
 
-> Status: **⭐ MERGED INTO `main` AT JOE'S WORD (D830, 2026-11-21, *"Merge it"*, `c720171`), NOT PUSHED; ✅ BUILT (D825–D827),
+> Status: **✅ W7 DONE — merged and pushed (D830, D831); the 8,000 forage (D1100) merged with Joe's play notes of 2026-12-06
+> (`be28a095`).** *(Read "NOT PUSHED" below until D1220, Phase 6's gate, and "not merged" for D1100 likewise.)* **⭐ MERGED INTO
+> `main` AT JOE'S WORD (D830, 2026-11-21, *"Merge it"*, `c720171`), NOT PUSHED; ✅ BUILT (D825–D827),
 > ✅ PLAYED AND APPROVED (D828, *"they work as expected and delivered the expected outcomes"*) — §11 is what was built.
 > *(Read "⏸️ The merge at his word" at D828–D829.)* ⭐ `barley_unlock_forage` tuned in play: **8,000** (D1100, §11.6 — 5,000 until then, measured §11.2) on `slice/play-notes-1206`, not merged; ✅ the art lane's barley
 > icon and paintings are in `main` (A162–A164) — the probe 0 ⛔.** History: 📝 specced (D822);

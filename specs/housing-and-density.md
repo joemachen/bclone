@@ -107,7 +107,7 @@ with the second dwelling, when it has two values on its first day.
 
 ## 8. Not built, and deliberately
 
-**The larger dwelling and its tech gate.** The seam is: append a `BuildingKind`, give it a
+**The larger dwelling and its tech gate.** *(Built since — the stone cottage and the insulated manor, `house-tiers.md`, D721, `SimWorld.HouseTiers.cs`; D1220, Phase 6's gate.)* The seam is: append a `BuildingKind`, give it a
 recipe and a `HouseholdCapacity` arm, gate it `SCALE` per `tech-tree.md` §5, and add the
 per-house field at that moment. `buildings-plan.md` already records the shape for its sibling
 case — *"a bigger one is a **tier of warehouse**, not a new building."*

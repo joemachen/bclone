@@ -20,7 +20,7 @@ nothing. **§10's anti-vacuity guard is written and green** — masters alive af
 the task, is hashed sparsely in id order, and is visible: the villager panel says *"Nineteen years
 in the fields"* and **the mastery line fires in the village log** (§3.3b, Joe's ask). **Nothing
 ever takes proficiency away** (§3.7, D183) and a tick out on the job counts for more than a tick
-waiting for one. Six skills are rows in config, not enum values (§4.1); `SkillSystem` is step 11 of
+waiting for one. Six skills *(twenty-one since W5, D930; D1220, Phase 6's gate)* are rows in config, not enum values (§4.1); `SkillSystem` is step 11 of
 the tick order.
 
 **⭐⭐ AND MASTERY BITES** (D187) — **a master takes half the ticks over an action, rounded up**, so

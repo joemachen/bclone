@@ -5,7 +5,7 @@
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
 > quotes him. The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
 > tick off they draw as W9's flat squares and pegged string.
-> **§11, roads in the Lore tree and cobbles a library keeps: 🔨 being built on `slice/lore-roads` (D1210)** — Joe's *"Go with A"* and *"Yes, library keeps it"*; cobble now waits on the builder's technique *setting cobbles*, not on a living master alone.
+> **§11, roads in the Lore tree and cobbles a library keeps: 🔨 being built on `slice/lore-roads` (D1210)** — ✅ **built (D1211), merged into `main` at his word (D1212, `17a89135`) and pushed inside `232fffef` (D1213)** *(read "🔨 being built" until D1220, Phase 6's gate)* — Joe's *"Go with A"* and *"Yes, library keeps it"*; cobble now waits on the builder's technique *setting cobbles*, not on a living master alone.
 > Neighbours: `desire-paths.md` (wear, the cost table this extends), `painted-paths.md`, `paving-art.md` (the pictures,
 > its seams S1–S8 answered in §10), `systems-complete.md` (W9).
 
@@ -252,7 +252,7 @@ hash 1; counting what was laid before `Abandon` zeroes it 1 (**a real bug the te
 
 ## 11. Roads in the Lore tree, and cobbles a library keeps (Joe's Willowdale note 5, D1210–)
 
-> **Status: 🔨 being built on `slice/lore-roads` (D1210).** His question, round 2 of his Willowdale notes: *"remind me how
+> **Status: ✅ BUILT (D1211), MERGED INTO `main` AT HIS WORD (D1212, *"Merge it"*, `17a89135`) AND PUSHED INSIDE `232fffef` (D1213).** *(Read "🔨 being built on `slice/lore-roads` (D1210)" until D1220, Phase 6's gate.)* His question, round 2 of his Willowdale notes: *"remind me how
 > cobblestone paths unlock? and should it be in the lore tree?"* Put to him as (A) two Lore nodes or (B) greyed cards —
 > **his: *"Go with A."*** With it: *"is there a way for a village to know/remember cobblestone permanently?"* — the
 > technique's way, put back to him as *"Build A with cobble as a builder technique that a library can keep for good?"* —

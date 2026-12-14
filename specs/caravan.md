@@ -1,6 +1,7 @@
 # Spec: The wandering carter and his cart road — W11
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
+> **Status: ✅ W11 DONE — BUILT, PLAYED, MERGED INTO `main` (D1110) AND PUSHED (D1111).** *(Read "📏📝 MEASURED AND SPECCED"
+> as this line's head, with no push, until D1220, Phase 6's gate.)* **History:** 📏📝 MEASURED AND SPECCED (D1103), THEN RE-SHAPED AT JOE'S WORD (D1104, 2026-12-07) ON `slice/w11-caravan`
 > (claimed D1102, cut from `main` at `82c05891`) — ✅ HIS YES TO THE SAY-BACK, THE HISTORIAN ADDED AND THE NAME FIXED (D1105); ✅ BUILT AND SWITCHED ON IN THE DATA (D1106, §7 steps 1–6); ✅ HIS PLAY'S TWO FINDS FIXED IN THE VIEW (D1107: the drive smoothed; D1108–D1109: his track painted as a path, and seen to show) — ⭐ MERGED INTO `main` AT HIS WORD (D1110, *"Looks right, merge"*, `928da10a`).** *(Read "⏸️ HIS REPLAY OF THE LABELLED SAVE AND THE MERGE AT HIS WORD" until D1110.)* *(Read "⏸️ HIS PLAY OF A LABELLED SAVE" until D1107.)* *(Read "🔨 BEING BUILT" until D1106.)* W11 was *"the
 > overland caravan"*: a second trader on the boat's shape (D1103's six calls). His answers made it something else — **a single
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
