@@ -14,7 +14,7 @@ public sealed partial class BehaviorSystem
             return false;
         }
 
-        GridPos? tile = world.NearestHarvest(villager.Tile, out Goods? heldBackBy);
+        GridPos? tile = world.NearestHarvest(villager.Tile, out Goods? heldBackBy, villager);
         if (tile is null)
         {
             // ⭐ AND A LIMIT SAYS SO RATHER THAN LOOKING LIKE NOTHING TO DO (D212). This is
@@ -24,11 +24,7 @@ public sealed partial class BehaviorSystem
             // points at it."* A laborer standing about is the silent stall §1.1 forbids.
             if (heldBackBy is Goods enough)
             {
-                villager.WorkNote =
-                    $"Nothing left to clear — you asked the village to keep "
-                    + $"{world.StockLimits.For(enough)} {world.GoodsCatalog.NameOf(enough)} "
-                    + $"and it has {world.InStores(enough)}, so the ground it has painted for "
-                    + "that is left standing.";
+                villager.WorkNote = world.NothingLeftToClear(enough, villager);
             }
 
             return false;
