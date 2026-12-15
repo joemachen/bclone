@@ -89,19 +89,30 @@ public sealed partial class SimWorld
     /// a one-tile building and painted on the anchor only, so the far half of every house and the
     /// other three tiles of every granary were never asked for.
     /// </remarks>
-    private bool AskForTheGroundUnder(Footprint footprint)
+    /// <param name="footprint">The building's ground.</param>
+    /// <param name="asked">⭐ The tiles marked here that bore no mark before (D1223) — the site keeps them, and takes them off
+    /// again if it is called off. A tile the player had painted, even in part, is theirs and is not among them.</param>
+    private bool AskForTheGroundUnder(Footprint footprint, out IReadOnlyList<GridPos> asked)
     {
         bool anything = false;
+        var found = new List<GridPos>();
         List<GridPos> covered = footprint.CoveredTiles();
         for (int i = 0; i < covered.Count; i++)
         {
             if (HasSomethingToHarvest(covered[i]))
             {
+                if (Zones.HarvestSubTilesOn(covered[i]) == 0)
+                {
+                    found.Add(covered[i]);
+                }
+
                 Zones.SetHarvest(covered[i], true);
                 anything = true;
             }
         }
 
+        // Empty as a save loads it, so a site that asked for nothing comes back from a save exactly as it went in.
+        asked = found.Count == 0 ? Array.Empty<GridPos>() : found;
         return anything;
     }
 

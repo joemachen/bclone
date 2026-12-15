@@ -67,6 +67,30 @@ public sealed partial class SimWorld
     /// <summary>Head of <paramref name="kind"/> bought of the carter and waiting for a barn with room.</summary>
     public int CarterOwes(int kind) => _carterOwed is int[] owed && kind >= 0 && kind < owed.Length ? owed[kind] : 0;
 
+    /// <summary>
+    /// ⭐ The beasts bought of him that no barn has room for yet, in words — or null when there are none (D1223, Joe's walk:
+    /// <i>"i cant recall whether i have sheep or cattle available - where in the UI should I see that?"</i>). They were held
+    /// nowhere the player could see: the purchase said only the price. Said when they are bought without a barn to take
+    /// them, on the barn's build card and on an empty barn's card. Of <paramref name="kind"/> only when one is named.
+    /// </summary>
+    public string? BeastsWaitingForABarn(int? kind = null)
+    {
+        var waiting = new List<string>();
+        for (int k = 0; k < Config.Animals.Count; k++)
+        {
+            int head = CarterOwes(k);
+            if (head > 0 && (kind is null || kind == k))
+            {
+                waiting.Add($"{head} {(head == 1 ? Config.Animals[k].Name : Config.Animals[k].Plural).ToLowerInvariant()}");
+            }
+        }
+
+        return waiting.Count == 0
+            ? null
+            : $"{string.Join(" and ", waiting)} bought of {CarterCalled(capital: false)} wait for room in a barn's pasture — "
+              + "they come to the first barn that keeps them, at a season's turn.";
+    }
+
     /// <summary>What the village calls him — <i>a stranger with a cart</i> the first time, <i>old Tobin</i> after.</summary>
     public string CarterCalled(bool capital) =>
         CarterRecord.Count == 0 ? (capital ? "A stranger with a cart" : "a stranger with a cart") : (capital ? "Old " : "old ") + Config.CarterName;
@@ -864,6 +888,14 @@ public sealed partial class SimWorld
         record.SoldTo = soldTo;
         Narrate($"The village took {WareName(ware)} from {CarterCalled(capital: false)}, for {PriceInWords(paid)}. {Clock.SeasonAndYear()}.",
             LogCategory.Discovery);
+
+        // ⭐ And beasts with no barn to go to say where they are (D1223).
+        if (Config.CarterWares[ware.Row].Kind == CarterWareKind.Beasts
+            && BeastsWaitingForABarn(Config.CarterWares[ware.Row].Animal) is string waiting)
+        {
+            Narrate($"{waiting[..1].ToUpperInvariant()}{waiting[1..]} {Clock.SeasonAndYear()}.", LogCategory.Warning);
+        }
+
         return null;
     }
 
@@ -960,7 +992,12 @@ public sealed partial class SimWorld
                 {
                     barn.HerdHead += landed;
                     owed[kind] -= landed;
-                    Narrate($"The {Config.Animals[kind].Plural.ToLowerInvariant()} bought of {Config.CarterName} are in {barn.Name}'s pasture.", LogCategory.Life);
+                    // ⭐ And a barn nobody keeps says so the day they land (D1223): no herdsman, no hay, and the first snow kills them.
+                    Narrate($"The {Config.Animals[kind].Plural.ToLowerInvariant()} bought of {Config.CarterName} are in {barn.Name}'s pasture"
+                        + (barn.WorkerIds.Count == 0
+                            ? " — nobody is seated at the barn yet: put a herdsman there to cut their hay before winter."
+                            : "."),
+                        LogCategory.Life);
                 }
             }
         }

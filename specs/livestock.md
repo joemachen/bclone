@@ -7,6 +7,7 @@ pasture (§0.2).** ✅ **§0.3, a kept herd eating from the barn when nothing is
 only by trade (D61), and trade is specced (D586–D587, `trade.md`); **Joe: trade and the herd are one build** (D587).
 **§0 below is the re-read** — what this spec said in August, what is true now, and what the build does; where §0 and a
 later section disagree, §0 wins. The build, commit by commit, is `trade.md §11`.
+⭐ **Joe's walk of 2026-12-14 (D1223): a barn's herd with nobody to cut its hay is told at fall — built on `slice/phase-6-gate`, unmerged (§14).**
 
 ## 0. Re-read against today's code (D588) — read this first
 
@@ -631,3 +632,14 @@ Joe's call, 2026-08-01. Each ships playable and legible before the next starts.
    herd is the size it is.
 5. No new warnings or errors in a clean 300-year run.
 6. `DESIGN.md` §6 and §7 updated.
+
+## 14. ⭐ A herd nobody cuts hay for is told at fall (D1223) — Joe's walk
+
+Joe: *"…or did they die without a place to live before i built the barn and picked its specialization?"* His log: two sheep
+bought of Tobin in Spring Year 22 landed in his first barn at t10320, and both starved in Winter Year 22 (t10440, t10444) —
+nobody seated at the barn, so no hay cut, and nothing said before the first one died. Now, on the first day of fall, a barn
+with a herd and nobody seated, whose hay will not last the winter (`HayHeldFor` under a day's eating times the season's days),
+says so in the warnings: *"The sheep at {Barn} have no hay for the winter, and nobody is seated at the barn to cut more — put a
+herdsman there before the snow, or they will starve. {Season, Year}."* (or *"have hay for only {n} of winter's {N} days"*).
+Quiet when a herdsman is seated — the hay cut is already the answer — or the hay held lasts. **Guard:**
+`HerdTests.AHerdNobodyCutsHayForIsToldAtFall` (four cases).

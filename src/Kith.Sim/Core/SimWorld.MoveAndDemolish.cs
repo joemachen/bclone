@@ -55,7 +55,7 @@ public sealed partial class SimWorld
 
         // ⭐ AND ITS NEW GROUND IS ASKED FOR, AS A MARK'S IS (B5, D497). Nothing was painted here, so
         // a move onto wood waited on the builder alone (D138), one tile at a time.
-        AskForTheGroundUnder(FootprintOf(kind, to, facing));
+        AskForTheGroundUnder(FootprintOf(kind, to, facing), out IReadOnlyList<GridPos> asked);
 
         // A building on the move takes its stamps with it; its repair, if one was queued, is re-asked for
         // next season where it lands (`building-condition.md §7`).
@@ -73,7 +73,7 @@ public sealed partial class SimWorld
             new BuildingRecipe(recipe.WorkTicks),
             forHouseholdId: 0,
             movingFrom: from,
-            facing: facing);
+            facing: facing).ClearingAsked = asked;
 
         Narrate($"{NameOfWhatStandsAt(from)} is being moved to {to}. {Clock.SeasonAndYear()}.", LogCategory.Building);
         return verdict;

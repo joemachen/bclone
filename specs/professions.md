@@ -208,7 +208,7 @@ Joe's list, with what is true today. **Status is about the code, not the design.
 | **Carpenter** | workshop | — | logs → handcarts → warehouse, the founders' cart or the pile (never the market) | 50 to begin with (D697; the carpenter makes one a household and a spare, then stops; the panel's `handcarts` row is Joe's ceiling) | ✅ built, played and merged (D678–D684, `workshop-and-the-carpenter.md`); ten logs a cart; learned by felling 1,500 logs (D682); a tool wears a use a make; ranked after the tailor |
 | **Market worker** | market | — | stocks the market; households shop there (no home deliveries since D372) | 8,000 (D612) | ✅ built (D14, D36, D372) — named *marketer*, plural *traders* (D188, D591) |
 
-**Not exhaustive** (Joe). `buildings-plan.md §4` carries the fuller catalogue — brewer, teacher,
+**Not exhaustive** (Joe). *(Since then the brewer, the teacher and the herbalist are trades in the code — `content-inventory.md` Part A counts all 22; D1220, Phase 6's gate.)* `buildings-plan.md §4` carries the fuller catalogue — brewer, teacher,
 physician, cleric (the blacksmith is the smith above, D391; the quarry worker shipped as the
 **quarrier**, D438; the herdsman and the miner are rows above) — and each lands on §3's
 shape or argues why not.
@@ -218,7 +218,7 @@ shape or argues why not.
 `Goods` is append-only (`StoreBuilding.cs:176`). This model needs **`Leather`** and
 **`Clothing`**, both materials, both accepted by the warehouse.
 
-**Fish and meat are `Goods.Food`, not goods of their own** (Joe). Nothing yet distinguishes them
+**Fish and meat are `Goods.Food`, not goods of their own** (Joe). *(No longer: fish is `Goods.Fish` and meat a good row of its own — `content-inventory.md` Part A. Read this paragraph as the call as it stood until D1220, Phase 6's gate.)* Nothing yet distinguishes them
 mechanically, `food-catalog.md §7` warns explicitly against building a recipe tree, and appending
 `Goods.Fish` later is safe. **The cost of the other choice is what settled it:** every reader of
 *how much food has the village got* — `TotalFood`, the birth gate, the quota, stock limits,

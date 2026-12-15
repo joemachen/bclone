@@ -387,7 +387,7 @@ public sealed class CarterTests
     [Fact]
     public void BeastsBoughtTeachTheBarnBeforeTheHall()
     {
-        (SimLoop loop, _) = Coming(Carting);
+        (SimLoop loop, InMemoryLogSink sink) = Coming(Carting);
         SimWorld world = loop.World;
         Assert.Null(world.TownHall);
         Assert.False(world.IsUnlocked(BuildingKind.Barn));
@@ -403,6 +403,16 @@ public sealed class CarterTests
         Assert.True(world.IsUnlocked(BuildingKind.Barn));
         Assert.False(world.IsUnlocked(BuildingKind.TradingPost));
         Assert.Equal(row.Head, world.CarterOwes(row.Animal));
+
+        // ⭐ And where they are is said (D1223, Joe's walk: "where in the UI should I see that?") — the day they are bought,
+        // and on the barn's build card while they wait.
+        string? waiting = world.BeastsWaitingForABarn(row.Animal);
+        Assert.NotNull(waiting);
+        Assert.StartsWith($"{row.Head} ", waiting, StringComparison.Ordinal);
+        Assert.Contains("wait for room in a barn's pasture", waiting, StringComparison.Ordinal);
+        Assert.Contains(sink.Entries, e => e.Message.Contains("wait for room in a barn's pasture", StringComparison.Ordinal));
+        Assert.Contains("wait for room in a barn's pasture", world.BuildCardOf(BuildingKind.Barn).Description, StringComparison.Ordinal);
+        Assert.DoesNotContain("wait for room", world.BuildCardOf(BuildingKind.Granary).Description, StringComparison.Ordinal);
     }
 
     /// <summary>

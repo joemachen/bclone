@@ -96,16 +96,69 @@ public sealed partial class SimWorld : IObstacles
     /// thing the audit trail never knew happened, and this project has spent whole sessions inside
     /// that log.
     /// </remarks>
+    /// <param name="title">Its heading.</param>
+    /// <param name="body">Its words; the log line is these.</param>
+    /// <param name="stops">Whether the village waits for it to be dismissed.</param>
+    /// <param name="category">The log's category for its line.</param>
+    /// <param name="marks">Its painted marks.</param>
+    /// <param name="tone">⭐ What kind of news it is (D1223) — by default a warning's category is a warning and a death's a
+    /// misfortune; a fire names its own.</param>
+    /// <param name="key">The kind of moment for <i>"Tell me no more of this"</i> — its title unless named.</param>
     internal void RaiseMoment(
         string title,
         string body,
         bool stops = true,
         LogCategory category = LogCategory.Discovery,
-        IReadOnlyList<MomentMark>? marks = null)
+        IReadOnlyList<MomentMark>? marks = null,
+        MomentTone? tone = null,
+        string? key = null)
     {
-        var moment = new Moment { Title = title, Body = body, WaitsToBeDismissed = stops, Marks = marks?.ToArray() ?? Array.Empty<MomentMark>() };
-        Moments.Add(moment);
+        var moment = new Moment
+        {
+            Title = title,
+            Body = body,
+            WaitsToBeDismissed = stops,
+            Marks = marks?.ToArray() ?? Array.Empty<MomentMark>(),
+            Tone = tone ?? category switch
+            {
+                LogCategory.Warning => MomentTone.Warning,
+                LogCategory.Death => MomentTone.Misfortune,
+                _ => MomentTone.Tidings,
+            },
+            Key = key ?? title,
+        };
+
+        // ⭐ A warning the player asked to be told no more of is still said in the log — only its banner is not raised (D1223).
+        if (!(moment.CanBeSilenced && _silencedMoments.Contains(moment.Key)))
+        {
+            Moments.Add(moment);
+        }
+
         Narrate(moment.LogLine, category);
+    }
+
+    /// <summary>
+    /// ⭐ The warnings the player has asked to be told no more of, this game (D1223, Joe's walk: <i>"add a checkbox to hide future
+    /// instances of this warning in a given playthrough. it gets annoying after a while."</i>) — by <see cref="Moment.Key"/>.
+    /// Saved, never hashed: like <see cref="Moments"/> it is the view's, and nothing in the village turns on it.
+    /// </summary>
+    private readonly SortedSet<string> _silencedMoments = new(StringComparer.Ordinal);
+
+    /// <summary>The warnings told no more of, this game (D1223).</summary>
+    public IReadOnlyCollection<string> SilencedMoments => _silencedMoments;
+
+    /// <summary>Tell the player no more of a kind of warning this game — or, <paramref name="silenced"/> false, again (D1223).</summary>
+    public void SilenceMoment(string key, bool silenced = true)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        if (silenced)
+        {
+            _silencedMoments.Add(key);
+        }
+        else
+        {
+            _silencedMoments.Remove(key);
+        }
     }
 
     /// <summary>The libraries standing in the village, and what is written in them.</summary>

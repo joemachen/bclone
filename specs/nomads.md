@@ -46,6 +46,7 @@ the rest is mine, stated so he can overrule. Measured first (§8) on 100 shipped
 Year 10 meets eight people in two housed families (every share rule sends a couple; Joe's villages are one surname from
 Year 50); a band of two or four is housed the same year wherever the player has painted, and its cost is food, never a
 roof; a re-founding's first winter turns on whether a house stands.
+⭐ **Joe's walk of 2026-12-14 (D1223): a greeting at the camp settles the band at once, paused or not — built on `slice/phase-6-gate`, unmerged (§11).**
 
 ---
 
@@ -881,3 +882,12 @@ raised in an empty valley; a second hall; a field left out of the hash or the sa
       and a house marked in the paint within days, the *N unhoused* count going amber when the paint is full; the Nomads
       tick on the villagers bar (off: nobody comes) and the new-game row (D570); a village left to die and found again a
       few years on. ~~The huddle, the card's two buttons, the longhouse~~ — gone (D571, D572).
+
+## 11. ⭐ A greeting settles them at once (D1223) — Joe's walk
+
+Joe: *"the click interaction on the speech bubble seems to lag? and it should also be interactive/accessible when then game is
+paused (i.e., the player can click the bubble and trigger the notification and accept it)"*. `WelcomeTheBand` only marked the
+band greeted; the settle waited for the next tick in `WalkTheBandIn` — up to a tick and a half of wall-clock at 0.75 ticks a
+second, and never while paused, so a click on a paused village did nothing he could see. Now a greeting at the camp settles
+them in the same call (`SettleAndTell`), paused or not, and the moment comes with it. **Guard:**
+`NomadWalkInTests.InAtTheCampTheyWaitToBeGreetedAndAGreetingSettlesThem` (settled on the click, no step between).

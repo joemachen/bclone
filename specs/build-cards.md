@@ -1,6 +1,6 @@
 # Spec: The build cards — the paintings on the bar, and the card beside the flyout (systems lane)
 
-> **Status: ✅ §3.4 (D1097): the card holds its words and stands still — built on `slice/play-notes-1206`, not merged. ✅ BUILT, PLAYED AND MERGED INTO `main` at Joe's word (D974, *"approved. merge."*); claimed D970, built D971, his 32 sentences D972, his play note fixed D973. Pushed at his word (D975, *"Push main"*).** *(Read "unplayed, unmerged" until D974, "Not pushed" until D975.)* Joe: *"write the cards
+> **Status: ✅ §3.4 (D1097): the card holds its words and stands still — built on `slice/play-notes-1206`, merged into `main` at Joe's word (`be28a095`, *"Played it - merge"*)** *(read "not merged" until D1220, Phase 6's gate)*. **✅ BUILT, PLAYED AND MERGED INTO `main` at Joe's word (D974, *"approved. merge."*); claimed D970, built D971, his 32 sentences D972, his play note fixed D973. Pushed at his word (D975, *"Push main"*).** *(Read "unplayed, unmerged" until D974, "Not pushed" until D975.)* Joe: *"write the cards
 > in as the next systems slice once the fever slice merges"*. The design is his pick in `build-cards-art.md §1` (version **A**,
 > *"A, docked beside"*); this is the wiring. The cards, the info card, the held check, the `description` field and the probe
 > line are in; `BuildCardTests` 15 green. ✅ **Every one of the 37 has its sentence**: the five Food ones his from the mock

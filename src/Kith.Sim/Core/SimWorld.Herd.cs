@@ -532,6 +532,11 @@ public sealed partial class SimWorld
                 continue;
             }
 
+            if (Clock.Season == Season.Fall && Clock.DayOfSeason == 1)
+            {
+                WarnOfAHungryWinter(barn, animal);
+            }
+
             if (winter)
             {
                 FeedTheHerd(barn, animal);
@@ -541,6 +546,32 @@ public sealed partial class SimWorld
                 GrazeAndGrow(barn, animal);
             }
         }
+    }
+
+    /// <summary>
+    /// ⭐ A herd nobody will cut hay for, told a season ahead (D1223, Joe's walk, gate item 6): at Fall's first day, a barn with
+    /// beasts, less hay than their winter eats and nobody seated to cut more says so — what it holds, what winter wants, and
+    /// what answers it. Two sheep landed in a barn with no herdsman one summer and starved at the first snow, and the village
+    /// log said nothing until the first was dead; only the barn's card had. A barn with a herdsman seated is not told: he has
+    /// the autumn to cut the rest (`livestock.md §0.3`), and the card counts it.
+    /// </summary>
+    private void WarnOfAHungryWinter(Workplace barn, AnimalRow animal)
+    {
+        int aDay = barn.HerdHead * animal.HayPerHeadPerWinterDay;
+        int held = HayHeldFor(barn);
+        if (barn.WorkerIds.Count > 0 || aDay <= 0 || held >= aDay * Config.DaysPerSeason)
+        {
+            return;
+        }
+
+        int days = held / aDay;
+        string lasts = days == 0
+            ? "no hay for the winter"
+            : $"hay for only {days} of winter's {Config.DaysPerSeason} days";
+        Narrate(
+            $"The {animal.Plural} at {barn.Name} have {lasts}, and nobody is seated at the barn to cut more — put a herdsman "
+            + $"there before the snow, or they will starve. {Clock.SeasonAndYear()}.",
+            LogCategory.Warning);
     }
 
     /// <summary>

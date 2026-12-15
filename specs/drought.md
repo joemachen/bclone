@@ -1,7 +1,10 @@
 # Spec: Drought — W8, piece 1 (then fire and blight, piece 2)
 
 > ⭐ **§5.3a (D1099, 2026-12-07): the well's reach 6 → 12, the homes' own, at Joe's word — on `slice/play-notes-1206`, not merged.**
-> **Status: 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
+> **Status: ✅ W8 DONE — DROUGHT BUILT, PLAYED, MERGED (D1012) AND PUSHED (D1013); FIRE AND BLIGHT, ITS PIECE 2, MERGED (D1018,
+> D1023) AND PUSHED (D1024); THE WELL'S REACH 6 → 12 (D1099, §5.3a) MERGED WITH JOE'S PLAY NOTES OF 2026-12-06 (`be28a095`).**
+> *(Read "📏📝 MEASURED AND SPECCED" as this line's head, and piece 2 "claimed", until D1220, Phase 6's gate.)* **History:**
+> 📏📝 MEASURED AND SPECCED (D1008, 2026-11-30) ON `slice/w8-drought` (claimed D1007, cut from `main` at
 > `cc7541f6`); ✅ JOE'S TEN CALLS ALL AS RECOMMENDED (D1010, 2026-11-30, *"All as recommended"*, typed in this session);
 > ✅ BUILT (D1011): steps 1–4 — the gate and the year, the warning, the ripening, the view's stand-ins — and 📏 step 5, measured
 > with the real code on his saves (§4.4); ✅ step 6, PLAYED AND ⭐ MERGED INTO `main` AT HIS WORD (D1012, 2026-12-01, `5289a99a`), ⬆️ pushed (D1013). Piece 2, fire and blight: 🔨 claimed on `slice/w8-fire-blight` (D1014), its own spec `fire-and-blight.md`.** *(Read "Piece 2 … not started" until D1014.)* *(Read "▶️ step 6, HIS PLAY" until D1012.)* *(Read "🔨 BUILDING, §7's order" until D1011.)* *(Read "⏸️ TEN CALLS JOE'S … NOTHING BUILT" until D1010.)* Owner: Joe + Claude Code. Format per
@@ -179,7 +182,9 @@ whole and a fire is put out"* (both numbers when a modder parts `home_well_reach
 
 - **At Spring's first day of a dry year** a moment and its log line: *"The snows were thin and the springs are low — the old
   ones say this summer will be dry. A field within 12 tiles of a well will ripen whole; the rest will wither in patches."* (six
-  until D1099: the number is the config's)
+  until D1099: the number is the config's) *(The code's words since: "…this summer **in {Name}** will be dry. A field within
+  twelve tiles…", and the fire's tinder sentence follows it when fire is on and a builder is at work —
+  `SimWorld.Drought.cs` `AtTheThaw`, `SimWorld.Fire.cs` `FireWarningSentence`; noted at D1220, Phase 6's gate.)*
 - **A season sooner with a living graduate** (D753 B(ii), call 7): at **Winter's** first day, *"Wren, who learned to read the
   year at school, says the summer coming will be dry …"* — a winter to cut the stone.
 - **Said again where it is acted on:** the farm's card, while a dry year is foretold or under way — *"A dry year: 54 of this

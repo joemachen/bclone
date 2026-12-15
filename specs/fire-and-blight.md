@@ -1,6 +1,9 @@
 # Spec: Fire and blight — W8, piece 2
 
-> **Status: 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
+> **Status: ✅ BOTH BUILT, PLAYED, MERGED AND PUSHED — blight merged at D1018, fire at D1023, both pushed at D1024; §12 and the
+> well's reach of 12 (D1096, D1099) merged with Joe's play notes of 2026-12-06 (`be28a095`).** *(Read "📏📝 MEASURED AND
+> SPECCED" as this line's head, blight "not pushed", and §12 and the reach "not merged", until D1220, Phase 6's gate.)*
+> **History:** 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
 > `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
 > 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his

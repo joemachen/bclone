@@ -11,7 +11,7 @@ screen, 2026-10-05 — §2)**.
 `Kith.Sim` changed and no golden moved. Probe `title:` and `pause:` green, **9 mutants, 10 reds, no zeros** — `pause:` read
 ❌ from D567 to D584 because the probe left a moment up, fixed in the pose (D585, §8). 🔨 **D805 (2026-11-20, on
 `slice/morale`): the pause screen's hitch — the save list is read when *Load…* opens, and only each save's head
-(§5.2); built, unplayed, the merge at Joe's word.** ⚠️ What
+(§5.2); built, unplayed, the merge at Joe's word.** ✅ **Merged into `main` with W2 at his word (D810); ⏸️ still unplayed — his eyes on it are HANDOFF's ⏸️ item and his Phase 6 QA walk's (`phase-6-qa-checklist.md`).** *(Read "the merge at Joe's word" until D1220, Phase 6's gate.)* ⚠️ What
 the probe cannot press (§8): *Continue* and the backdrop from a real save, *Quit to title*, a pause-screen *Load…*,
 *Quit to desktop* — they wait for §10.5. Owner: Joe + Claude Code.
 

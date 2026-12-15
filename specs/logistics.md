@@ -305,7 +305,7 @@ unattended control, whose households are couples 4–6 ticks from their store, m
 cart's track adds a tile or two of path a village — the shoppers' lines were paths before the carts came — and the slow
 on grass costs nothing a village can measure, because a cart's line is a path after its first pass. ⚠️ Joe's Fernhollow
 save dies unattended under every arm and is excluded (D447). **Still open, D668 outcome 2's companion:** the legibility
-sentence — the housing brush and the home card naming the shop walk — is not built; whatever the cart buys, nothing on the
+sentence — the housing brush and the home card naming the shop walk — is not built *(built since — D744, Phase 5's gate; D1220, Phase 6's gate)*; whatever the cart buys, nothing on the
 brush yet says how far the shop is. The rest of what the number can mean is now Joe's to see in play.
 
 ⛔ **Whatever the outcome, the rule stays:** no fence the player cannot see (D112). A fetch that is too long is said on

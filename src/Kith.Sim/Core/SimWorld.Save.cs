@@ -142,6 +142,9 @@ public sealed partial class SimWorld
             ["said_they_can_write"] = SaidTheyCanWrite,
             ["shown_the_tech_tree"] = ShownTheTechTree,
             ["needs_more_residential_land"] = NeedsMoreResidentialLand,
+            ["silenced_moments"] = _silencedMoments.Count == 0
+                ? null
+                : new System.Text.Json.Nodes.JsonArray(_silencedMoments.Select(k => (System.Text.Json.Nodes.JsonNode?)k).ToArray()),
             ["work_is_going_undone"] = WorkIsGoingUndone,
             ["work_seen_undone_once"] = WorkSeenUndoneOnce,
             ["said_there_is_nowhere_for"] = SaveWriter.Bools(_saidThereIsNowhereFor),
@@ -472,6 +475,13 @@ public sealed partial class SimWorld
         SaidTheyCanWrite = save.Bool("said_they_can_write");
         ShownTheTechTree = save.Bool("shown_the_tech_tree");
         NeedsMoreResidentialLand = save.Bool("needs_more_residential_land");
+        if (save.HasValue("silenced_moments"))
+        {
+            foreach (System.Text.Json.Nodes.JsonNode? key in save.Array("silenced_moments"))
+            {
+                _silencedMoments.Add(key!.GetValue<string>());
+            }
+        }
         WorkIsGoingUndone = save.Bool("work_is_going_undone");
         WorkSeenUndoneOnce = save.Bool("work_seen_undone_once");
         save.GoodsBoolsInto("said_there_is_nowhere_for", _saidThereIsNowhereFor);

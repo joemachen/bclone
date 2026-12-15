@@ -1,7 +1,7 @@
 # Spec: A quarry or a mine stands near its seam
 
 **Decision:** D539 (Joe, 2026-10-09), D540 (his calls; built), D541 (4 → 2 tiles), D561 (painting: the whole seam it
-stands by). **Status:** ⭐ **§8.8 (D1095): a seam is held only by the building that works it — built on `slice/play-notes-1206`, not merged.** ✅ **placement within 2 tiles built, played and merged (D540, D541, D545); ✅ D561 — a quarry or a
+stands by). **Status:** ⭐ **§8.8 (D1095): a seam is held only by the building that works it — built on `slice/play-notes-1206`, merged into `main` at Joe's word (`be28a095`, *"Played it - merge"*).** *(Read "not merged" until D1220, Phase 6's gate.)* ✅ **placement within 2 tiles built, played and merged (D540, D541, D545); ✅ D561 — a quarry or a
 mine paints the whole seam it stands by) — built, played and merged (D562).** ✅ **§8 (D613): claimed, not painted — a quarry or a mine takes the
 whole seam it stands by when it is finished, drawn round with a palisade; the brush goes. SPECCED AND BUILT (D613), PLAYED AND MERGED (D615).** `SeamReachTests` (8)
 green and red-checked: D540's 7 mutants / 12 reds, D561's 4 mutants / 7 reds, no zeros left. No golden moved. ⭐ **D701 (2026-11-07,

@@ -1,6 +1,8 @@
 # Spec: A second crop — barley (W7)
 
-> Status: **⭐ MERGED INTO `main` AT JOE'S WORD (D830, 2026-11-21, *"Merge it"*, `c720171`), NOT PUSHED; ✅ BUILT (D825–D827),
+> Status: **✅ W7 DONE — merged and pushed (D830, D831); the 8,000 forage (D1100) merged with Joe's play notes of 2026-12-06
+> (`be28a095`).** *(Read "NOT PUSHED" below until D1220, Phase 6's gate, and "not merged" for D1100 likewise.)* **⭐ MERGED INTO
+> `main` AT JOE'S WORD (D830, 2026-11-21, *"Merge it"*, `c720171`), NOT PUSHED; ✅ BUILT (D825–D827),
 > ✅ PLAYED AND APPROVED (D828, *"they work as expected and delivered the expected outcomes"*) — §11 is what was built.
 > *(Read "⏸️ The merge at his word" at D828–D829.)* ⭐ `barley_unlock_forage` tuned in play: **8,000** (D1100, §11.6 — 5,000 until then, measured §11.2) on `slice/play-notes-1206`, not merged; ✅ the art lane's barley
 > icon and paintings are in `main` (A162–A164) — the probe 0 ⛔.** History: 📝 specced (D822);
@@ -8,6 +10,7 @@
 > *"Yes, the forager's find"*, §9.1). *(Read "🔨 the build (§10), the gate's number measured before it is typed" at D824,
 > "⏸️ call 1 reopened" at D823, "⏸️ five calls Joe's" at D822.)* *(Read "🔨 claimed; the spec is being written" at the claim commit.)*
 > Phase 6, W7 of the workplan (`systems-complete.md §5.1`), moved ahead of W3 at Joe's word (D821, *"Yes, barley first"*).
+> ⭐ **Joe's walk of 2026-12-14 (D1223): barley waits for 14,000 forage, about Year 18–20 in his villages — built on `slice/phase-6-gate`, unmerged (§11.7).**
 >
 > Neighbours: `crops-and-orchards.md` (the farm, the field, the calendar — D161/D162), D348 (a crop is a `CropRow`),
 > D277/D283 (food is a capability — and the mouth must learn it too), `food-chain.md` (the mill and the bakery, wheat's),
@@ -301,6 +304,17 @@ Recommended 8,000 — two to three years later, still well before the mill (Year
 2026-12-07 (*"i agree on all of your other recommendations"*, read back, *"correct read"*). In the data and the code's default
 together. ⚠️ Blight strikes only a village that knows barley (`fire-and-blight.md`), so it comes later with it. A village
 already past the latch keeps barley; a loaded save between 5,000 and 8,000 that had not yet learned it waits for 8,000.
+
+### 11.7 ⭐ Retuned: 14,000 (D1223) — Joe's walk
+
+Joe: *"want barley to be found later - it arrives too early"*; asked when, *"year 18-20"*. His Elderwood found it at t5039,
+Year 11, at 8,000. **Measured before it was typed** (`ZzBarley`): on copies of his saves (425 read, 14 villages whose saves
+span the number), his villages cross 14,000 at a median Year 18.5 (p10–p90 16.0–21.6) — 16,000 would be Year 21.4, 12,000
+too early; the harness's openings (seeds 200–219) at Year 13 (one never). `barley_unlock_forage` **8,000 → 14,000** in the
+data and the code's default together. A village already past the latch keeps barley; a loaded save between 8,000 and 14,000
+that had not learned it waits. **Guard:** `BarleyTests.TheShippedNumbersAreAsCalled` (14,000). **Goldens, proven by ablation
+(8,000 back, each returns):** the Phase 5 and Phase 6 posed villages, both hashes each; with §15 of `gifts.md`, the two
+fifty-year villages (`StockLimitTests`, `SkillTests`).
 
 ### 11.3 Proved by
 
