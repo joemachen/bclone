@@ -6,9 +6,9 @@ finding: *"`data/sim.config.json` holds no goods, trades, buildings, skills, tec
 `SimConfig` defaults; ~60 numbers exist only in code. A modder cannot add a building through the data file today"*),
 `phase7-content.md §4` (7A, *"the enabler"*, size L), `buildings-catalog.md`, `jobs-catalog.md`, `goods-catalog.md` (the
 rows as rows, D168–D210), `ModdedBuildingTests` (a modder's building at an id the enum has no name for, proven in real JSON).
-**Status:** ✅ **BUILT — part 1 (D1227) and part 2 (D1228) on `slice/rows-into-data`, cut from `main` at `bb2e6069`; not
-merged. Joe's two calls (§7) answered (a) and (a), *"Yes to both"* (D1228).** *(Read "WRITTEN (D1226) … Nothing built yet"
-until D1227, and "PART 1 BUILT … JOE'S TWO CALLS OPEN" until D1228.)* Owner: Joe + Claude Code.
+**Status:** ✅ **BUILT — part 1 (D1227) and part 2 (D1228) on `slice/rows-into-data`, cut from `main` at `bb2e6069`; merged
+into `main` at Joe's *"Merge it"* (D1229, `41132353`), not pushed. Joe's two calls (§7) answered (a) and (a), *"Yes to both"* (D1228).** *(Read "WRITTEN (D1226) … Nothing built yet"
+until D1227, "PART 1 BUILT … JOE'S TWO CALLS OPEN" until D1228, and "… not merged" until D1229.)* Owner: Joe + Claude Code.
 
 ---
 
