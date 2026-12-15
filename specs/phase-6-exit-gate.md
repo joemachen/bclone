@@ -2,15 +2,18 @@
 
 **Decisions:** D750 (proposed), D751 (accepted as written, *"Accept as written"*), D774–D776 (systems complete, item 7),
 D789 (its reviewed list), D1214 (Joe's plan to finish the phase, *"Yes, as recommended"*), D1220 (this spec — the gate
-slice, the plan's step 3), D1221 (Joe's call on the golden's reach, *"Yes, merge as is"*). Neighbours: D744
+slice, the plan's step 3), D1221 (Joe's call on the golden's reach, *"Yes, merge as is"*), D1223 (his Run A), D1224 (his Run C in part, item 7 read).
+Neighbours: D744
 (`phase-5-exit-gate.md`, the model), D747 (a walk's log read for what it reached before the verdict), D1218–D1219
 (`phase-6-golden.md`, item 2), §0.1 (*no unforeseeable punishment*).
 **Status:** 🔨 **THE GATE SLICE BUILT ON `slice/phase-6-gate` (D1220, 2026-12-14), UNMERGED — the merge is Joe's word.**
 Item 2 ✅ (D1219). Item 4 ✅ (§6). Item 3 📝 written (`phase-6-qa-checklist.md`) — ⏸️ his walk. Item 6 ✅ traced and seen on
 today's build (§8) — ⏸️ seen in his walk; **its two findings fixed at his word (D1222, §8.6).** ▶️ **Item 3: Joe walked Run A
-(D1223, §5) — *"everything looks good"*; his notes built at his word, a fourth finding among them (§8.6); ⏸️ Runs B and C
-not loaded — a short Run C top-up suggested.** Items 1, 5 and 7 close after his walk (the plan's
-steps 4 and 5). **Phase 6 ends when all seven hold, and not before** (D751) — at the merge, at Joe's word.
+(D1223, §5) — *"everything looks good"*; his notes built at his word, a fourth finding among them (§8.6); ▶️ Run C in part
+(D1224, §5), *"ran c. proceed."*; ⏸️ Run B not loaded.** ✅ **Item 7 read row by row against the code (D1224, §9.1): it
+holds.** ⏸️ **Left for the close, his word:** Run B's look calls answered or moved out in words (D1214's call 7), and the
+merge, where item 5's four checks run on the merged tree. *(Read "⏸️ Runs B and C not loaded — a short Run C top-up
+suggested.** Items 1, 5 and 7 close after his walk (the plan's steps 4 and 5)." until D1224.)* **Phase 6 ends when all seven hold, and not before** (D751) — at the merge, at Joe's word.
 
 ---
 
@@ -28,11 +31,11 @@ item, and the close. Phase 5's gate slice is the model (D743–D748).
 |---|---|---|
 | 1 | Every Phase 6 item has a verdict | ✅ every item built, played or moved out (§3) — ⏸️ the unplayed ones are on his walk |
 | 2 | A golden that reaches the Phase 6 systems | ✅ D1218–D1219, `phase-6-golden.md` — sheep, the fountain and the Rock out, his word (§4) |
-| 3 | A QA checklist Joe walks | ▶️ Run A walked (D1223, §5): Year 1 to about Year 51, no `ERROR`, no `WARN` — ⏸️ Runs B and C not loaded *(Read "📝 … ⏸️ his walk" until D1223.)* |
+| 3 | A QA checklist Joe walks | ▶️ Run A walked (D1223, §5): Year 1 to about Year 51, no `ERROR`, no `WARN`; Run C in part (D1224, §5): fever and the roof, no `ERROR`, no `WARN` — ⏸️ Run B not loaded, its look calls his *(Read "… — ⏸️ Runs B and C not loaded" until D1224; "📝 … ⏸️ his walk" until D1223.)* |
 | 4 | The docs true at the gate | ✅ §6 |
 | 5 | The four checks on the merged tree, and a played run with no `ERROR` | ⏸️ on the slice now (§7); on the merged tree at the merge; his walk is the played run |
-| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6); a herd starved unwarned in his walk, fixed (D1223, §8.6 item 4) |
-| 7 | Systems complete | ⏸️ recorded item by item at step 5 (§9) |
+| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6); a herd starved unwarned in his walk, fixed (D1223, §8.6 item 4); fever seen in his Run C (D1224) — drought, fire and blight not loaded in it |
+| 7 | Systems complete | ✅ read row by row against the code (D1224, §9.1): W1–W14 built and merged; §4.2's seven rows five finished (the mason's yard as he called it), two moved out in his words (D789) *(Read "⏸️ recorded item by item at step 5 (§9)" until D1224.)* |
 
 ## 3. Item 1 — a verdict on every Phase 6 item
 
@@ -91,6 +94,19 @@ pressure saves (Run C) are not seen in his walk. **His notes, at his *"yes, buil
 left and its gift (`gifts.md §15`), the herd's fall warning (`livestock.md §14`), beasts waiting shown (`caravan.md §11`),
 the greeting settling at once (`nomads.md §11`), the cards' words and the *Tell me no more* box (`hud.md §18`), barley later
 (`barley.md §11.7`). The rest went to Phase 7 and the art lane (HANDOFF ⏸️).
+
+▶️ **Run C, in part (D1224, 2026-12-15).** Joe: *"ran c. proceed."* His logs (`Kith-20261215-100135.log`, `-100327.log`, and
+the console's `run_20261215_100017.log`) read: two of his own Ashbourne saves (`ashbourne-larch-heath-28`), **no `ERROR` and
+no `WARN`** — the console's only warnings are Godot's exit leaks (2 `CanvasItem` RIDs, 4 ObjectDB instances), which every run
+in `logs/` since 2026-12-11 has. *autosave-3* (§11's roof save), Spring to the first days of Winter, Year 78: the autumn
+warning *"Fever comes with the winter. The herbalists have 30 remedies for the 38 here who could die of it."*, then the fever,
+remedies walked for and no death in the span. *autosave-1* (§10's), Winter Year 74 into Spring Year 75: the fever and
+infirmary 1 tending, and the village took *standing into winter* from old Tobin. He reported no ❌. **Not loaded:** §8's
+Hollowmere saves (drought and fire), §9's Millbrook (blight, and D1222's small-village fever line), §10's Ravenscar infirmary,
+§11's fountain and boat — each seen on today's build by the harness (§8) and pinned by the golden (D1218), not in his walk.
+None of D1223's six fixes shows in these spans' logs; the cards' new words show only on screen. ⚠️ **His walk rewrote all
+three of the folder's autosaves** (loading one writes the village he leaves into that folder, and quitting writes it again),
+so the checklist's Ashbourne autosave lines no longer name what they say.
 
 ## 6. Item 4 — the docs true
 
@@ -248,3 +264,22 @@ are built and merged (§3). §4.2's seven rows — skill for seven trades, the t
 the town hall's gate, content rows in C#, the hand-written processing trades — each went to a W item or one of Joe's ten calls
 (`systems-complete.md §5`, §6); **this slice does not claim them closed.** They are read against the code and put to Joe row by
 row at step 5, after his walk; anything he moves out gets a §7 entry saying where.
+
+### 9.1 Read row by row (D1224, 2026-12-15) — item 7 holds
+
+Each row read against the code on `slice/phase-6-gate` at `c877f5de`:
+
+| §4.2's row | Where it stands | Read in the code |
+|---|---|---|
+| Skill for seven trades | ✅ finished — W5 (D919–D931): ten trades by then, not seven | `skills-catalog.md`: complete |
+| The techniques | ✅ finished — W5: a technique for each trade with a master's craft, his crop that stands into winter among them | his Run C log: the village took *standing into winter* from old Tobin, Winter Year 74 |
+| The unlock routes (luck, import, combination, crisis, terrain) | ➡️ moved out of Phase 6 in his words — call 8, *"All as recommended"* (D789) | — |
+| The mason's yard | ✅ as he called it — the horizon, call 2 (D789) | `TechTree.cs`, node `mason`, `NotYet`; its card says *"Nobody in this valley knows how yet."* (`TechTreeView.cs`) |
+| The town hall's gate | ✅ finished — in the sim's own lock with W13 (D1123) | `SimWorld.Unlocks.cs`: `WhyNotYet`'s `TownHall` arm, `WhyNoHallYet()` |
+| Content rows in C#, not the data file | ➡️ moved out to Phase 7, its step (1), in his words — call 1, the cut line (D789; `systems-complete.md §5.2`) | — |
+| Each processing trade hand-written | ✅ finished — W1 (D791–D796): one shared pair of states, the trade a row | `SimWorld.Batches.cs`; `Villager.BatchTrade` |
+
+§5.1's W1–W14 are built and merged (§3). §4.5's merged-but-never-played pieces, which call 10 sent to the walk: his Run A
+village (Year 1 to about 51) ran the marketer, the handcarts, the lodge and the school, as his Phase 5 walk had (D747).
+**Item 7 holds** by `systems-complete.md §8`'s rule: every W row built and merged, and §4.2's rows finished or moved out in his
+words — each moved-out row's §7 entry is D789.
