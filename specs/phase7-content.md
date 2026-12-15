@@ -96,7 +96,7 @@ trades, buildings, skills, techniques, nodes, crops, animals and the ~60 code-on
 
 **Job:** a death in the family is the commonest thing that unsettles a household (D797's causes), and today only the tavern
 eases anything. A chapel gives grief its own answer. The whole proposal is §5. **M.**
-✅ **Built and merged into `main` (D1231–D1233, `specs/faith-chapel.md`), not pushed** — the chapel, the priest, the service and its
+✅ **Built, merged into `main` and pushed (D1231–D1234, `specs/faith-chapel.md`)** — the chapel, the priest, the service and its
 comfort (grief only), learned at the fifth burial; the church at eighty ever alive, placed fresh or a chapel rebuilt as one.
 ⭐ **Changed at Joe's word (D1232):** the service eases any one worry, the tavern's shape — §5's *"why grief only"* and call 1's
 (a) are his overruled; the chapel learned with the large cemetery when a small cemetery's worth are buried (20), the church at

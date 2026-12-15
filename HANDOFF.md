@@ -218,17 +218,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7B, FAITH — THE CHAPEL AND THE PRIEST (your *"Start 7B, the chapel"*, typed in the coordinator's session, 2026-12-15;
-  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — ✅ merged into `main` (D1233), NOT PUSHED: your word to
-  push (D1231–D1233, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
-  eases **grief only** (a death in the family), never any other worry; learned at the cemetery's fifth burial; the church its
-  second rung at eighty ever alive, placed fresh or a chapel rebuilt as one from its card. No faith meter, no pill. No golden
-  moved. ⭐ **Changed at your word (D1232, *"Yes, build it"*):** the service eases **any one worry**, the tavern's shape; the
-  chapel and the **large cemetery** are learned together when the village has buried as many as a small cemetery holds (20 —
-  about year 66 in Ashbourne and Willowdale); the **church at 40 burials** (about year 85–88); the **medium cemetery retired**
-  (one already standing keeps working); a rebuilt church keeps the chapel's name. *(Read "eases grief only … fifth burial …
-  eighty ever alive" until D1232.)* ⚠️ The numbers (`faith-chapel.md §6`) are measured on your four villages and yours to overrule.
-  🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
+- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
   small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
   colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
