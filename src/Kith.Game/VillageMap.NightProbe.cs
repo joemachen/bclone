@@ -122,9 +122,10 @@ public partial class VillageMap
             }
 
             // The three shaders take it, and are told day again — a title's map borrows the live one's uniforms, the night's with them.
+            // The valley's three: the function itself, the beyond and the watercolour (4 until A489 deleted `split_u`'s bake branch).
             foreach ((string path, string use, int times) in new[]
             {
-                ("res://shaders/valley_terrain.gdshader", "night_of(", 4), ("res://shaders/valley_fields.gdshader", "night_of(", 2), (SnowfallShaderPath, "* night_tint", 1),
+                ("res://shaders/valley_terrain.gdshader", "night_of(", 3), ("res://shaders/valley_fields.gdshader", "night_of(", 2), (SnowfallShaderPath, "* night_tint", 1),
             })
             {
                 string code = GD.Load<Shader>(path).Code;

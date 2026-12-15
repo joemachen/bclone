@@ -1,6 +1,6 @@
 # Spec: where two buildings' ground meets — one seam, and no staircase
 
-> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); note 7 reproduced and read (A455, §4); MERGED INTO `main` AT JOE'S WORD (A456, *"b1, turn looks right, merge art"*); ⏸️ HIS LOOK ON HIS OWN FIELDS AND WHETHER NOTE 7 WAS WHAT HE SAW — NOT YET SAID.**
+> **Status: ✅ BUILT ON `art` (A454, 2026-12-12); note 7 reproduced and read (A455, §4); MERGED INTO `main` AT JOE'S WORD (A456, *"b1, turn looks right, merge art"*), PUSHED (inside D1156's push, A479); ✅ HIS LOOK APPROVED AT PHASE 6'S CLOSE — *"all are approved"* (D1225), the zone seams and note 7 among the look calls it answered.** *(Read "⏸️ HIS LOOK ON HIS OWN FIELDS AND WHETHER NOTE 7 WAS WHAT HE SAW — NOT YET SAID." until A489.)*
 
 ## 0. His words, and what this is
 

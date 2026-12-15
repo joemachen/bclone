@@ -24,10 +24,10 @@ uniform vec2 valley_origin_px = vec2(0.0);
 uniform vec2 valley_size_px = vec2(1.0);
 uniform float px_per_tile = 16.0;
 
-// Today's valley, the bake — drawn left of the line, and nowhere else.
+// Today's valley, the bake. ⚠️ Sampled nowhere since A489 deleted the before/after line (`split_u`, A25), which play never
+// set: still declared because the map binds it and its probe asks that the compiled shader declares it and that it is bound
+// (VillageMap.Watercolour.cs, the systems lane's) — theirs to drop with the binding.
 uniform sampler2D valley_colour : hint_default_black, filter_linear, repeat_disable;
-// The before/after line, as a fraction of the valley's width: left of it is the bake. Below 0 there is no line.
-uniform float split_u = -1.0;
 
 // The young share of the wood (R) and the iron share of the seam (G), beside the mix (ValleyTexture, A24).
 uniform sampler2D ground_map_shares : hint_default_black, filter_linear, repeat_disable;
@@ -624,8 +624,6 @@ void fragment() {
 
     if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
         COLOR = vec4(night_of(beyond_srgb), 1.0);
-    } else if (uv.x < split_u) {
-        COLOR = vec4(night_of(texture(valley_colour, uv).rgb), 1.0);
     } else {
         // The grass masks: hex-tiled with the height blend, as approved (D632), or the plain repeat.
         vec4 m;

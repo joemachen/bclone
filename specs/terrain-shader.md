@@ -7,7 +7,7 @@ TILES, UNDER THE VILLAGE; SNOW LERP, `#f8f6f1`, PATCHINESS 0.03, PATCH 3 TILES. 
 The GPU bar is 1 ms a frame at 4K for the whole stack (A11, §3.3); everything on is +0.64–0.80 ms, inside it. MERGED INTO `main` (D710, 2026-11-07), still in the lab only — not wired into the valley. ✍️ THE VALLEY'S WIRING
 SPECCED (A22, 2026-11-09, on `art`, after house tiers merged, D724): §5; ALL SIX CALLS ANSWERED BY JOE, AS RECOMMENDED,
 LEAN AS A STANDING ASK, A BEFORE/AFTER SLIDER ADDED TO PIECE 2 (A23) ~~— both ticks~~ (⛔ D995, Joe: the watercolour always on,
-no tick; the slider deleted — `settings-persistence.md §12`; the shaders' `split_u`, never set since, is this lane's to remove). 🔨 PIECE 1 BUILT (A24, 2026-11-09): THE MIX IN
+no tick; the slider deleted — `settings-persistence.md §12`; the shaders' `split_u`, never set since, ✅ removed from both shaders (A489) — `valley_colour` stays declared and bound, sampled nowhere, the systems lane's binding to drop). 🔨 PIECE 1 BUILT (A24, 2026-11-09): THE MIX IN
 THE BAKE — THE COLOUR BYTE-IDENTICAL. 🔨 PIECE 2 BUILT (A25, 2026-11-09): THE VALLEY THROUGH THE SHADER BEHIND JOE'S
 TICK, WITH THE BEFORE/AFTER LINE; TICK OFF BYTE-IDENTICAL TO BEFORE; +1.35–1.73 MS AT 4K. JOE PLAYED IT: *"QUITE A WAYS
 AWAY FROM THE CONCEPT ART"* — HIS ART DIRECTION AND FOUR CALLS (A26), §7; 🔨 ITS PIECE 1, INK AND POOLING, BUILT (A27,

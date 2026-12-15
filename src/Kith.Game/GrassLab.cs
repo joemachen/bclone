@@ -696,7 +696,7 @@ public sealed partial class GrassLab : Control
     private static void ImportHolds(string path, bool mipmapped, Image.Format format, List<string> faults)
     {
         string name = path[(path.LastIndexOf('/') + 1)..];
-        Image imported = GD.Load<Texture2D>(path).GetImage();
+        using Image imported = GD.Load<Texture2D>(path).GetImage(); // ⛔ `using` (A45; A489 — the last one left to the finalizer)
         if (imported.HasMipmaps() != mipmapped)
         {
             faults.Add($"{name} {(mipmapped ? "has no" : "has")} mipmaps");
@@ -708,10 +708,10 @@ public sealed partial class GrassLab : Control
             return;
         }
 
-        var level0 = (Image)imported.Duplicate();
+        using var level0 = (Image)imported.Duplicate();
         level0.ClearMipmaps();
         level0.Convert(format);
-        Image source = Image.LoadFromFile(ProjectSettings.GlobalizePath(path));
+        using Image source = Image.LoadFromFile(ProjectSettings.GlobalizePath(path));
         source.Convert(format);
         if (!level0.GetData().AsSpan().SequenceEqual(source.GetData()))
         {

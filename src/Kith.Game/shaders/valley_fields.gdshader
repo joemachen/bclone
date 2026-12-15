@@ -21,9 +21,6 @@ uniform vec2 valley_origin_px = vec2(0.0);
 uniform vec2 valley_size_px = vec2(1.0);
 uniform float px_per_tile = 16.0;
 uniform vec2 ground_map_tiles = vec2(1.0);
-// The before/after line (A25), as the valley's layer has it: left of it the valley is today's bake, which paints no track, so
-// the crop is not cut there.
-uniform float split_u = -1.0;
 
 // The valley layer's path field (VillageMap.PathField) and its range; off until a field is handed over.
 uniform bool paths_on = false;
@@ -73,7 +70,7 @@ void fragment() {
     vec4 c = COLOR;
     // ⛔ valley_terrain.gdshader's tile, corner, path_s and wander, line for line.
     vec2 uv = (local_px - valley_origin_px) / valley_size_px;
-    if (paths_on && uv.x >= split_u) {
+    if (paths_on) {
         vec2 tile = (uv - 0.5) * ground_map_tiles;
         vec2 corner = tile + 0.5 * ground_map_tiles;
         vec3 pf = path_field_faded(corner / ground_map_tiles, tile);
