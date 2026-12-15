@@ -2493,10 +2493,500 @@
     "hay": 2000,
   },
 
+  // ==== THE CATALOGUE (7A, D1226, specs/rows-into-data.md) =====================
+  //
+  // Every row the game is made of, written out so a modder copies a row rather than
+  // retyping a list. ⛔ A list given here is the WHOLE list: leave a built-in row out
+  // and it is gone (the loader refuses a catalogue missing a built-in id). The same
+  // rows are the built-in defaults in SimConfig, which the tests' village uses;
+  // ShippedRowsTests keeps the two one catalogue. A column a row leaves out takes
+  // that row type's own default.
+
+  // The trades (jobs-catalog.md, D168) -- in HIRING order, which is the order the
+  // labour pass offers seats, not id order. `works_at` names a building (a word for
+  // the built-in ones, its number for a modder's); `limited_by` is the good whose
+  // stock limit stands the trade down. Ids are never renumbered and a retired id is
+  // never reissued; a modder's trade takes the next free id (22 is the next).
+  "jobs": [
+    { "id": 0, "name": "forager", "plural": "foragers", "doing": "gathering", "works_at": "GathererHut", "limited_by": "Produce", "uses_tool": true },
+    { "id": 1, "name": "forester", "plural": "foresters", "doing": "felling timber", "works_at": "ForesterHut", "limited_by": "Logs", "uses_tool": true },
+    { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood", "uses_tool": true },
+    { "id": 3, "name": "marketer", "plural": "traders", "doing": "the market", "works_at": "Market", "also_works_at": ["MarketStall"] },
+    { "id": 4, "name": "builder", "plural": "builders", "doing": "building", "works_at": "BuilderHut", "uses_tool": true, "tool_waits_for_the_smithy": true },
+    { "id": 5, "name": "farmer", "plural": "farmers", "doing": "farming", "works_at": "Farmhouse", "limited_by": "Wheat", "uses_tool": true },
+    { "id": 6, "name": "fisher", "plural": "fishers", "doing": "fishing", "works_at": "FishingHut", "limited_by": "Fish", "uses_tool": true },
+    { "id": 7, "name": "hunter", "plural": "hunters", "doing": "hunting", "works_at": "HunterLodge", "limited_by": "Meat", "also_limited_by": "Leather", "uses_tool": true },
+    { "id": 8, "name": "smith", "plural": "smiths", "doing": "forging tools", "works_at": "Smithy", "limited_by": "Tools", "uses_tool": true },
+    { "id": 9, "name": "quarrier", "plural": "quarriers", "doing": "cutting stone", "works_at": "Quarry", "limited_by": "Stone", "uses_tool": true, "works_face": "Rock" },
+    { "id": 10, "name": "miner", "plural": "miners", "doing": "digging iron", "works_at": "Mine", "limited_by": "Iron", "uses_tool": true, "works_face": "IronDeposit" },
+    { "id": 11, "name": "miller", "plural": "millers", "doing": "grinding wheat", "works_at": "Mill", "limited_by": "Flour", "uses_tool": true },
+    { "id": 12, "name": "baker", "plural": "bakers", "doing": "baking bread", "works_at": "Bakery", "limited_by": "Bread", "uses_tool": true },
+    { "id": 15, "name": "tailor", "plural": "tailors", "doing": "sewing coats", "works_at": "TailorShop", "limited_by": "Clothing", "uses_tool": true },
+    { "id": 16, "name": "carpenter", "plural": "carpenters", "doing": "making handcarts", "works_at": "Workshop", "limited_by": "Handcart", "uses_tool": true },
+    { "id": 17, "name": "teacher", "plural": "teachers", "doing": "teaching", "works_at": "School" },
+    { "id": 18, "name": "brewer", "plural": "brewers", "doing": "brewing ale", "works_at": "Brewery", "limited_by": "Ale", "uses_tool": true },
+    { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": ["Infirmary"] },
+    { "id": 19, "name": "tavern keeper", "plural": "tavern keepers", "doing": "keeping the tavern", "works_at": "Tavern" },
+    { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": ["CemeteryMedium", "CemeteryLarge"] },
+    { "id": 13, "name": "herdsman", "plural": "herdsmen", "doing": "keeping the herd", "works_at": "Barn", "limited_by": "Hay", "uses_tool": true, "tool_waits_for_the_smithy": true },
+    { "id": 14, "name": "merchant", "plural": "merchants", "doing": "trading at the post", "works_at": "TradingPost" },
+  ],
+
+  // The skills (skills-catalog.md, W5 D919-D931): one a trade, grown by the trade in
+  // `grown_by` (foraging grows by gathering, so it names none). {0} in a line is the
+  // villager's name, {1} the years.
+  "skills": [
+    { "id": 1, "name": "foraging", "grown_by": "Forager", "years_phrase": "as a forager", "mastery_line": "{0} has foraged these woods for {1} years. Nothing that grows here goes unnoticed now." },
+    { "id": 2, "name": "forestry", "grown_by": "Forester", "years_phrase": "as a forester", "mastery_line": "{0} has worked these woods for {1} years. Where to fell and where to plant takes no thinking about now." },
+    { "id": 3, "name": "woodcutting", "grown_by": "Woodcutter", "years_phrase": "as a woodcutter", "mastery_line": "{0} has split the village's wood for {1} years. The grain gives way where it always did." },
+    { "id": 4, "name": "farming", "grown_by": "Farmer", "years_phrase": "as a farmer", "mastery_line": "{0} has farmed these fields for {1} years. There is nothing about this ground left to learn." },
+    { "id": 5, "name": "building", "grown_by": "Builder", "years_phrase": "as a builder", "mastery_line": "{0} has raised the village's roofs for {1} years. The work goes up straight without measuring twice." },
+    { "id": 6, "name": "trading", "grown_by": "Marketer", "years_phrase": "as a marketer", "mastery_line": "{0} has carried the village's goods for {1} years. Every door and every shortcut is known ground." },
+    { "id": 7, "name": "milling", "grown_by": "Miller", "years_phrase": "as a miller", "mastery_line": "{0} has ground the village's grain for {1} years. The stones are set by ear now." },
+    { "id": 8, "name": "baking", "grown_by": "Baker", "years_phrase": "as a baker", "mastery_line": "{0} has baked the village's bread for {1} years. The oven is read by the hand on its door." },
+    { "id": 9, "name": "tailoring", "grown_by": "Tailor", "years_phrase": "as a tailor", "mastery_line": "{0} has sewn the village's coats for {1} years. A hide is cut once and nothing is wasted." },
+    { "id": 10, "name": "carpentry", "grown_by": "Carpenter", "years_phrase": "as a carpenter", "mastery_line": "{0} has made the village's carts for {1} years. A wheel is true before it is fitted." },
+    { "id": 11, "name": "brewing", "grown_by": "Brewer", "years_phrase": "as a brewer", "mastery_line": "{0} has brewed the village's ale for {1} years. The mash is judged by its smell." },
+    { "id": 12, "name": "fishing", "grown_by": "Fisher", "years_phrase": "as a fisher", "mastery_line": "{0} has fished this river for {1} years. The water is read before the line goes in." },
+    { "id": 13, "name": "hunting", "grown_by": "Hunter", "years_phrase": "as a hunter", "mastery_line": "{0} has hunted these woods for {1} years. The game is found where it was always going to be." },
+    { "id": 14, "name": "smithing", "grown_by": "Smith", "years_phrase": "as a smith", "mastery_line": "{0} has worked the village's forge for {1} years. The iron is struck at the right heat, every time." },
+    { "id": 15, "name": "quarrying", "grown_by": "Quarrier", "years_phrase": "as a quarrier", "mastery_line": "{0} has cut the village's stone for {1} years. The rock splits where it is asked to." },
+    { "id": 16, "name": "mining", "grown_by": "Miner", "years_phrase": "as a miner", "mastery_line": "{0} has worked the mine for {1} years. The ore is followed by feel in the dark." },
+    { "id": 17, "name": "herding", "grown_by": "Herdsman", "years_phrase": "as a herdsman", "mastery_line": "{0} has kept the herd for {1} years. Every beast is known by its walk." },
+    { "id": 18, "name": "bartering", "grown_by": "Merchant", "years_phrase": "as a merchant", "mastery_line": "{0} has kept the trading post for {1} years. Every boat's master is an old acquaintance." },
+    { "id": 19, "name": "tavern keeping", "grown_by": "TavernKeeper", "years_phrase": "as a tavern keeper", "mastery_line": "{0} has kept the tavern for {1} years. Every regular's cup is filled before they ask." },
+    { "id": 20, "name": "grave keeping", "grown_by": "Groundskeeper", "years_phrase": "as a groundskeeper", "mastery_line": "{0} has kept the cemetery for {1} years. Every grave is known, and whose it is." },
+    { "id": 21, "name": "herbalism", "grown_by": "Herbalist", "years_phrase": "as a herbalist", "mastery_line": "{0} has kept the herbs for {1} years. There is no fever in the valley they have not seen." },
+  ],
+
+  // The techniques (tech-tree.md §9, W5; D225's shape): what a master works out, who
+  // can carry it, and what it changes -- each said on the cards with its number.
+  "techniques": [
+    {
+      "id": 0,
+      "name": "splitting lumber",
+      "skill": 3,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has split the village's firewood long enough to see the grain before the axe falls. The same log gives more cords now.",
+      "lost_line": "{0} took the trick of the grain with them. The woodpile will be thinner for it.",
+    },
+    {
+      "id": 1,
+      "name": "coppicing",
+      "skill": 2,
+      "yield_bonus_percent": 12,
+      "discovery_line": "{0} has worked these stands long enough to cut them so they throw up straight poles instead of scrub. The same wood gives more usable timber now.",
+      "lost_line": "The stands are being cut anyhow again. {0} was the last who knew how to take them.",
+    },
+    {
+      "id": 2,
+      "name": "crop rotation",
+      "skill": 4,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has read this ground for twenty years, and has begun resting one field in three. What grows in the others comes up thicker for it.",
+      "lost_line": "The fields are all sown again this spring. {0} was the only one who knew to rest them.",
+    },
+    {
+      "id": 3,
+      "name": "tended patches",
+      "skill": 1,
+      "yield_bonus_percent": 10,
+      "discovery_line": "{0} has walked these woods so long that the good patches are tended rather than merely found. They give more every year now.",
+      "lost_line": "The tended patches are going back to wild. {0} was the last who knew which they were.",
+    },
+    {
+      "id": 4,
+      "name": "reading the water",
+      "skill": 12,
+      "yield_bonus_percent": 15,
+      "recordable": false,
+      "discovery_line": "{0} has fished this river long enough to know where the fish lie and when they run. Every cast brings in more now.",
+      "lost_line": "Nobody reads the water now. {0} was the last who knew where the fish lie.",
+    },
+    {
+      "id": 5,
+      "name": "tracking",
+      "skill": 13,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has hunted these woods long enough to read a trail a day old. The hunters come home heavier now.",
+      "lost_line": "The trails go unread again. {0} was the last who could follow them.",
+    },
+    {
+      "id": 6,
+      "name": "tempering",
+      "skill": 14,
+      "tool_uses_bonus_percent": 25,
+      "discovery_line": "{0} has worked the forge long enough to quench the iron at the right moment. The village's tools last longer now.",
+      "lost_line": "The tools are quenched anyhow again. {0} was the last who knew the moment.",
+    },
+    {
+      "id": 7,
+      "name": "reading the bed",
+      "skill": 15,
+      "yield_bonus_percent": 10,
+      "discovery_line": "{0} has cut stone long enough to see how the bed lies before the wedge goes in. Every dig gives more stone now.",
+      "lost_line": "The stone is broken anyhow again. {0} was the last who could read the bed.",
+    },
+    {
+      "id": 8,
+      "name": "following the vein",
+      "skill": 16,
+      "yield_bonus_percent": 20,
+      "discovery_line": "{0} has worked the mine long enough to follow the vein where it turns. Every dig brings up more ore now.",
+      "lost_line": "The miners dig blind again. {0} was the last who could follow the vein.",
+    },
+    {
+      "id": 9,
+      "name": "good hay",
+      "skill": 17,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has kept the herd long enough to cut the grass at its best and turn it dry. The same pasture fills the barn fuller now.",
+      "lost_line": "The hay is cut anyhow again. {0} was the last who knew when.",
+    },
+    {
+      "id": 10,
+      "name": "standing into winter",
+      "skill": 4,
+      "stands_into_winter_days": 5,
+      "after_years": 30,
+      "discovery_line": "{0} has farmed these fields for thirty years, and has learned to leave a standing crop stooked against the frost. What is not reaped by winter keeps a few days longer now.",
+      "lost_line": "The first frost takes the standing crop again. {0} was the last who knew how to keep it.",
+    },
+    {
+      "id": 11,
+      "name": "the old remedies",
+      "skill": 21,
+      "tended_days_left_percent": 25,
+      "discovery_line": "{0} has kept the herbs long enough to know the old remedies. The fevered they sit with are up twice as fast now.",
+      "lost_line": "Nobody knows the old remedies now. {0} was the last.",
+    },
+    {
+      "id": 12,
+      "name": "setting cobbles",
+      "skill": 5,
+      "unlocks": "CobbledRoad",
+      "discovery_line": "{0} has raised the village's walls long enough to set stone true underfoot. The village can lay cobbled roads now.",
+      "lost_line": "Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid until somebody works it out again.",
+    },
+  ],
+
+  // The Lore tree (tech-tree-map.md D440, lore-panel.md): its trunks, in the order
+  // the window lays them out, then every node and the condition that opens it.
+  "tech_trunks": [
+    { "id": "ground", "name": "Ground" },
+    { "id": "woods", "name": "Woods" },
+    { "id": "herd", "name": "Herd" },
+    { "id": "fire", "name": "Fire and materials" },
+    { "id": "keeping", "name": "Keeping" },
+    { "id": "building", "name": "Building and ground works" },
+    { "id": "bodies", "name": "Bodies" },
+    { "id": "knowing", "name": "Knowing" },
+    { "id": "cloth", "name": "Cloth and hide" },
+    { "id": "gathering", "name": "Gathering-in" },
+    { "id": "gifts", "name": "Gifts" },
+  ],
+
+  "tech_nodes": [
+    { "id": "quarry", "name": "The quarry", "unlocks": "Quarry", "condition": "StoneDug", "says": "Dig stone out of a seam by hand, and somebody works out how to cut a quarry.", "trunk": "fire" },
+    { "id": "smithy", "name": "The smithy", "unlocks": "Smithy", "condition": "IronDug", "says": "Dig iron out of a seam by hand, and the smith's craft comes to the village.", "trunk": "fire" },
+    { "id": "library", "name": "The library", "unlocks": "Library", "condition": "KeptGranaryYears", "says": "Keep a granary's count for long enough, and the counting becomes writing.", "trunk": "knowing" },
+    {
+      "id": "great-library",
+      "name": "The great library",
+      "unlocks": "GreatLibrary",
+      "condition": "EveryTechniqueKnown",
+      "requires": ["library"],
+      "says": "Know every technique there is, and the village raises a library with a shelf for each.",
+    },
+    { "id": "town-hall", "name": "The town hall", "unlocks": "TownHall", "condition": "FoundersGone", "says": "When the last of the founders is gone, the village raises a hall to remember them.", "trunk": "gathering" },
+    { "id": "mason", "name": "The mason's yard", "condition": "NotYet", "requires": ["quarry"], "says": "Cut stone dressed into blocks — what every lasting building stands on." },
+    {
+      "id": "cottage",
+      "name": "The stone cottage",
+      "unlocks": "Cottage",
+      "condition": "CottageFamilyTree",
+      "says": "Raise grandchildren in the valley and grow the village, and it learns to build in stone — half the firewood.",
+      "trunk": "building",
+    },
+    {
+      "id": "manor",
+      "name": "The insulated manor",
+      "unlocks": "Manor",
+      "condition": "ManorFamilyTree",
+      "requires": ["cottage"],
+      "says": "Generations more, and a bigger village, and it learns to build tight — a house that barely needs a fire.",
+    },
+    {
+      "id": "mine",
+      "name": "The iron mine",
+      "unlocks": "Mine",
+      "condition": "IronToolsForged",
+      "requires": ["smithy"],
+      "says": "Let the smith work iron, and the village learns good ore when it sees it — a mine that never runs out as a seam does.",
+    },
+    { "id": "mill", "name": "The mill", "unlocks": "Mill", "condition": "WheatReaped", "says": "Reap enough wheat, and somebody works out how to set millstones turning — and the bakery comes with it.", "trunk": "ground" },
+    {
+      "id": "bakery",
+      "name": "The bakery",
+      "unlocks": "Bakery",
+      "condition": "WheatReaped",
+      "says": "Learned with the mill: an oven to bake its flour into bread, which keeps a villager full for longer than grain.",
+      "trunk": "ground",
+    },
+    {
+      "id": "tailor",
+      "name": "The tailor's shop",
+      "unlocks": "TailorShop",
+      "condition": "LeatherHeld",
+      "says": "Handle enough hides, and somebody works out how to cut and sew them into a coat — a roof you wear.",
+      "trunk": "cloth",
+    },
+    {
+      "id": "workshop",
+      "name": "The workshop",
+      "unlocks": "Workshop",
+      "condition": "LogsFelled",
+      "says": "Fell enough timber, and somebody works out the wheelwright's trade — a workshop that makes a household's handcart.",
+      "trunk": "woods",
+    },
+    { "id": "bridging", "name": "The wooden bridge", "unlocks": "Bridge", "condition": "VillageSize", "says": "Grow the village, and somebody works out how to put a span of timber across the water.", "trunk": "building" },
+    {
+      "id": "stone-arch",
+      "name": "The stone bridge",
+      "unlocks": "StoneBridge",
+      "condition": "CrossingsWalked",
+      "requires": ["bridging"],
+      "says": "Cross the wooden bridges often enough, and somebody learns to set the span in stone.",
+    },
+    {
+      "id": "gravel-roads",
+      "name": "Gravel roads",
+      "unlocks": "GravelRoad",
+      "condition": "QuarryStands",
+      "requires": ["quarry"],
+      "says": "Once a quarry stands, its chippings can be laid over a worn path as gravel — for as long as one stands.",
+      "trunk": "building",
+    },
+    {
+      "id": "cobbled-roads",
+      "name": "Cobbled roads",
+      "unlocks": "CobbledRoad",
+      "condition": "KnowsTechnique",
+      "says": "A master builder works out how to set cobbles; a library keeps it, or it goes with the last who knows.",
+      "trunk": "building",
+    },
+    {
+      "id": "school",
+      "name": "The school",
+      "unlocks": "School",
+      "condition": "LibraryStands",
+      "requires": ["library"],
+      "says": "With a library standing, somebody thinks to teach the young — years at school that pay out for forty.",
+    },
+    { "id": "barley", "name": "Barley", "unlocks_crop": 2, "condition": "ForageGathered", "says": "Gather enough from the wild, and a forager comes home with wild barley — a second grain for the fields.", "trunk": "ground" },
+    { "id": "brewery", "name": "The brewery", "unlocks": "Brewery", "condition": "ForageGathered", "requires": ["barley"], "says": "Learned with barley: a copper to brew it into ale — and the tavern comes with it." },
+    {
+      "id": "tavern",
+      "name": "The tavern",
+      "unlocks": "Tavern",
+      "condition": "ForageGathered",
+      "requires": ["barley"],
+      "says": "Learned with the brewery: a keeper, a hearth, and somewhere to spend an evening over a cup of ale.",
+    },
+    {
+      "id": "market-stall",
+      "name": "The market stall",
+      "unlocks": "MarketStall",
+      "condition": "LongWalk",
+      "says": "When enough households walk far to shop, the far houses ask for a stall of their own.",
+      "trunk": "gathering",
+    },
+    {
+      "id": "cemetery",
+      "name": "The cemetery",
+      "unlocks": "CemeterySmall",
+      "condition": "SomebodyDied",
+      "says": "Learned at the village's first death: somewhere its dead can lie, and somebody to keep it.",
+      "trunk": "gathering",
+    },
+    {
+      "id": "fountain",
+      "name": "The fountain",
+      "unlocks": "Fountain",
+      "condition": "VillageFindsItsMiddle",
+      "says": "When the hall, a market and a tavern stand close together and a town lives with water at every door, the village has found its middle.",
+      "trunk": "gifts",
+      "all": ["TownSquare", "TownWithWater"],
+    },
+    {
+      "id": "shining-rock",
+      "name": "The Shining Rock",
+      "unlocks": "ShiningRock",
+      "condition": "MastersEye",
+      "says": "Dig the iron, raise the hall, and a master miner may see a stone in the mine that is not iron.",
+      "trunk": "gifts",
+      "all": ["IronMined", "HallStands", "MasterMinerDig"],
+    },
+  ],
+
+  // Crops and beasts (W7 barley, D821; the herd, D590; W10 sheep, D1036).
+  "crops": [
+    { "id": 1, "name": "wheat", "yields": "Wheat" },
+    { "id": 2, "name": "barley", "yields": "Barley" },
+  ],
+
+  "animals": [
+    { "id": 0, "name": "cattle", "plural": "cattle" },
+    {
+      "id": 1,
+      "name": "sheep",
+      "plural": "sheep",
+      "pasture_tiles_per_head": 2,
+      "hay_per_head_per_winter_day": 1,
+      "head_days_per_birth": 120,
+      "meat_per_head": 300,
+      "leather_per_head": 0,
+      "fleece_per_head": 1,
+      "fleece_on_cull": 1,
+      "trade_worth": 100,
+      "boat_chance_percent": 50,
+    },
+  ],
+
+  // The region (trade.md, D586): the three neighbours, what each makes and wants, and
+  // the wandering carter's wares and what he takes in trade (caravan.md, W11).
+  "neighbours": [
+    {
+      "id": 0,
+      "direction": "Upriver",
+      "makes": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Tools", "amount": 12 }, { "goods": "IronTools", "amount": 12 }, { "goods": "Leather", "amount": 100 }, { "goods": "Wool", "amount": 25 }, { "goods": "WoolCoat", "amount": 25 }, { "goods": "Clothing", "amount": 25 }, { "goods": "Handcart", "amount": 10 }],
+      "makes_animals": 6,
+      "wants": [{ "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Fish", "amount": 125 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }],
+    },
+    {
+      "id": 1,
+      "direction": "Downriver",
+      "makes": [{ "goods": "Produce", "amount": 1000 }, { "goods": "Fish", "amount": 125 }, { "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
+      "wants": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Leather", "amount": 100 }, { "goods": "Meat", "amount": 125 }, { "goods": "Clothing", "amount": 25 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }],
+    },
+    {
+      "id": 2,
+      "direction": "Overland",
+      "makes": [{ "goods": "Meat", "amount": 125 }, { "goods": "Leather", "amount": 100 }, { "goods": "Hay", "amount": 400 }, { "goods": "IronTools", "amount": 12 }],
+      "makes_animals": 6,
+      "wants": [{ "goods": "Firewood", "amount": 200 }, { "goods": "Bread", "amount": 500 }, { "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Stone", "amount": 100 }],
+    },
+  ],
+
+  "carter_wares": [
+    { "id": "cattle", "kind": "Beasts", "head": 2, "worth": 600 },
+    { "id": "sheep", "kind": "Beasts", "animal": 1, "head": 2, "worth": 200 },
+    { "id": "barley", "kind": "Barley", "worth": 100 },
+    { "id": "technique", "kind": "Technique", "worth": 250 },
+  ],
+
+  "carter_takes": [
+    "Ale", "WoolCoat", "Clothing", "IronTools", "Tools", "Handcart", "Remedy", "Bread", "Leather", "Wool",
+    "Iron", "Flour",
+  ],
+
   // Names (D465, specs/names-and-birthdays.md): a first name is a prefix and a suffix
   // picked by a hash of the seed and the villager's id -- never a draw, so these lists
-  // may grow without reshuffling a seed. Joe's lists are the defaults in
-  // `SimConfig.FirstNamePrefixes` / `FirstNameSuffixes` / `HouseholdNames`, the way
-  // `town_names` is; a "first_name_prefixes", "first_name_suffixes" or
-  // "household_names" array here replaces one wholesale. No list may repeat an entry.
+  // may grow without reshuffling a seed. The new-game screen's seed words and town
+  // names are here too (D477). No list may repeat an entry.
+  "household_names": [
+    "Thatcher", "Cooper", "Mason", "Weaver", "Chandler", "Fletcher", "Smith", "Miller", "Carpenter",
+    "Wright", "Tanner", "Fuller", "Forester", "Baker", "Brewer", "Hayward", "Pinder", "Sawyer",
+    "Wainwright", "Potter", "Carter", "Skinner", "Draper", "Clark", "Hill", "Wood", "Brook", "Ford", "Hall",
+    "Field", "Marsh", "Dale", "Ridge", "Vale", "Holt", "Croft", "Hurst", "Mead", "Pond", "Stone", "Well",
+    "Grove", "Atwood", "Oakes", "Underwood", "Rivers", "Meadows", "Bramble", "Winter", "Frost", "Day",
+    "Short", "Swift", "Strong", "Young", "White", "Brown", "Green", "Stout", "Sharp",
+  ],
+
+  "town_names": [
+    "Ashbourne", "Millbrook", "Thornfield", "Elderwood", "Greyford", "Hollowmere", "Ravenscar",
+    "Willowdale", "Stonebridge", "Fernhollow", "Larkspur", "Oakhaven",
+  ],
+
+  "seed_words": [
+    "alder", "amber", "ash", "aster", "badger", "barley", "bay", "beck", "birch", "bracken", "bramble",
+    "brook", "burrow", "cedar", "chalk", "clover", "cobble", "copse", "cress", "crow", "dale", "dew",
+    "dove", "elder", "elm", "ember", "fallow", "fen", "fern", "finch", "flax", "flint", "fox", "frost",
+    "gorse", "grove", "hare", "harrow", "hawthorn", "hazel", "heath", "heron", "hollow", "holly", "honey",
+    "ivy", "kestrel", "lantern", "larch", "lark", "linden", "loam", "marrow", "marsh", "meadow", "mill",
+    "mint", "moss", "mossy", "moth", "nettle", "oak", "oat", "otter", "owl", "pebble", "pine", "plover",
+    "poppy", "quill", "rain", "raven", "reed", "ridge", "robin", "rook", "rowan", "rush", "rye", "sage",
+    "sedge", "sloe", "sorrel", "sparrow", "spruce", "stoat", "stone", "sumac", "tansy", "thistle", "thorn",
+    "thrush", "timber", "vale", "willow", "wold", "wren", "yarrow", "yew", "acorn",
+  ],
+
+  "first_name_prefixes": [
+    "Ag", "Wen", "Hat", "Ot", "Am", "Mab", "Sil", "Fern", "Eld", "Ash", "Bran", "Cor", "Dav", "El", "Glen",
+    "Hol", "Kael", "Bram", "Val", "Mor", "Nor", "Ran", "Wyn", "Cal", "Sol", "Tor", "Dov", "Ren", "Bel",
+    "Bryn", "Cyp", "Dar", "Fen", "Gale", "Hal", "Is", "Jes", "Kar", "Lark", "Mer", "Nym", "Or", "Pen",
+    "Quin", "Row", "Syl", "Tan", "Ul", "Ver", "Wes", "Yan", "Zeph", "Ar", "Ber", "Cad", "Dor", "Ev", "Fay",
+    "Gar", "Hed", "Ir", "Jor", "Ken", "Lin", "Mar", "Ned", "Oak", "Per", "Quel", "Rhos", "Styr", "Tar",
+    "Vor", "Wren", "Yven", "Ald", "Birch", "Ced", "Dusk", "Em", "Flint", "Hav", "Iv", "Jasp", "Mos", "Pin",
+    "Red", "Sage", "Thorn", "Umb", "Wil", "Yar", "Ast", "Cael", "Lor", "Teth", "Vael", "Zev", "Kyn",
+  ],
+
+  "first_name_suffixes": [
+    "nes", "dell", "tie", "to", "os", "bel", "as", "low", "ric", "gard", "win", "ley", "ford", "mere",
+    "wood", "mont", "ren", "is", "en", "or", "el", "ic", "ald", "yn", "ton", "den", "mar", "ridge", "vail",
+    "brook", "field", "wyld", "burn", "dale", "fell", "holt", "lock", "moor", "shaw", "stead", "thorpe",
+    "wick", "worth", "an", "ar", "et", "in", "on", "us", "lyn", "myr", "ryn", "tyr", "wyn", "dorn", "fast",
+    "helm", "land", "mark", "reach", "stone", "vale", "ward", "well", "wind", "yth", "eth", "oth", "ath",
+    "ith", "ael", "iel", "th", "lan", "ret", "ron", "tis", "ver", "tris", "dyl", "fin", "gan", "his", "kin",
+    "lis", "mir", "nis", "pris", "ris", "van", "wis", "xis", "yan", "zis", "bert", "dram", "frith", "mund",
+    "red",
+  ],
+
+  // ---- Numbers that lived only in code until 7A (D1226) ----------
+  // The founding (D262; skills-catalog.md §3.2c).
+  "founding_gathering_huts": 1,
+  "founding_masters": 1,
+  "founding_journeymen": 1,
+  "seeded_rhythm": true,
+
+  // Eating and fetching (D77): a dependant's share of an adult's meal; how short a
+  // household gets before it walks to a store, and before it drops everything.
+  "dependant_food_share_percent": 50,
+  "fetch_worth_this_share_percent": 25,
+  "restock_emergency_percent": 20,
+
+  // Fishing and hunting (D282, D384): a cast and a hunt in ticks, the hunter's walk
+  // in tiles, and what one trip brings back.
+  "fish_yield": 280,
+  "fish_ticks": 10,
+  "hunt_ticks": 15,
+  "hunt_walk_tiles": 6,
+  "meat_yield": 900,
+  "leather_yield": 10,
+
+  // Pulling a building down costs this share of its own work.
+  "demolition_work_percent": 50,
+
+  // Skill (skills-catalog.md §3, W5): years to master a trade, what a tick on and off
+  // the job counts for (hundredths), a master's extra speed, and the years beside a
+  // master that carry a technique nobody can write down (D922).
+  "mastery_years": 20,
+  "skill_work_per_active_tick": 150,
+  "skill_work_per_idle_tick": 100,
+  "mastery_speed_bonus_percent": 50,
+  "technique_carried_after_years": 5,
+
+  // Writing: years a granary's count must be kept before anybody here can write (D32).
+  "literacy_years": 15,
+
+  // Households and births: the winter store as a share of one member's winter need;
+  // the larder share a child takes when they leave home; the fertile ages, the years
+  // between children, and the food a household must hold before it has one.
+  "winter_buffer_percent": 180,
+  "dowry_percent": 25,
+  "fertility_min_age": 18,
+  "fertility_max_age": 40,
+  "birth_interval_years": 4,
+  "birth_food_percent": 100,
 }

@@ -2273,11 +2273,10 @@ public readonly record struct LabourQuota
     /// Whether the village, taken together, is short of food.
     /// </summary>
     /// <remarks>
-    /// "Short" is <see cref="Config.SimConfig.SharingNeedPercent"/> of what every
-    /// occupied household in it is aiming to store — the same line at which a
-    /// neighbour would step in and give someone something. One definition of being
-    /// short, used both by the thing that feeds people and by the thing that decides
-    /// whether anyone can be spared from feeding them.
+    /// "Short" is a hunger line, not a stocking target (D73): below the bare ration the
+    /// village must eat through the season it cannot gather in, without the winter buffer.
+    /// (It was <c>sharing_need_percent</c> of every household's target until D73; that key
+    /// was read by nothing after, and went at D1226.)
     /// </remarks>
     public static bool VillageIsShortOfFood(SimWorld world)
     {

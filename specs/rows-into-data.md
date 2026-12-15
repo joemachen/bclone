@@ -6,8 +6,9 @@ finding: *"`data/sim.config.json` holds no goods, trades, buildings, skills, tec
 `SimConfig` defaults; ~60 numbers exist only in code. A modder cannot add a building through the data file today"*),
 `phase7-content.md §4` (7A, *"the enabler"*, size L), `buildings-catalog.md`, `jobs-catalog.md`, `goods-catalog.md` (the
 rows as rows, D168–D210), `ModdedBuildingTests` (a modder's building at an id the enum has no name for, proven in real JSON).
-**Status:** 📝 **WRITTEN (D1226) on `slice/rows-into-data`, cut from `main` at `bb2e6069`. Nothing built yet. ⏸️ JOE'S TWO
-CALLS (§7) OPEN; part 1 (§4.1) depends on neither and is built first.** Owner: Joe + Claude Code.
+**Status:** 🔨 **PART 1 BUILT (D1227) on `slice/rows-into-data`, cut from `main` at `bb2e6069`; not merged. ⏸️ JOE'S TWO
+CALLS (§7) OPEN — part 2 (§4.2) waits on call 1.** *(Read "WRITTEN (D1226) … Nothing built yet" until D1227.)* Owner: Joe +
+Claude Code.
 
 ---
 
@@ -34,9 +35,9 @@ art, not a hand-written chain (`phase7-content.md §4`).
 | Trades | `jobs` | 22 | literals |
 | Skills | `skills` | 21 | literals |
 | Techniques | `techniques` | 13 | literals |
-| Tech map nodes · trunks | `tech_nodes` · `tech_trunks` | 21 · 10 | literals (`TechTree.Default*`) |
+| Tech map nodes · trunks | `tech_nodes` · `tech_trunks` | 25 · 11 | literals (`TechTree.Default*`) |
 | Crops · animals | `crops` · `animals` | 2 · 2 | literals |
-| Neighbours · the carter | `neighbours` · `carter_wares`, `carter_takes` | 3 · 4 | literals |
+| Neighbours · the carter | `neighbours` · `carter_wares`, `carter_takes` | 3 · 4 wares, 12 goods taken | literals |
 | Names | `household_names`, `town_names`, `seed_words`, `first_name_prefixes`, `first_name_suffixes` | — | literals |
 
 **Already in the file:** `contentment_causes`, `contentment_comforts`, `founding_trades` — the shape this spec copies.
@@ -67,8 +68,9 @@ names a village (D477).
 
 ### 4.1 Part 1 — the lists nothing prices, and the code-only numbers (choice-independent; built first)
 
-1. **The 26 code-only numbers** go into the file at their C# values, each beside its neighbours by system (`fish_yield` with
-   fishing, `literacy_years` with the library), with a one-line comment where the file's neighbours have one.
+1. **The 26 code-only numbers** go into the file at their C# values, grouped by system under a short comment each, at the
+   foot of the catalogue section (*"Numbers that lived only in code until 7A"*). *(Planned beside each system's keys; one
+   section at the foot reads better for a modder looking for what 7A added, and the comments name the system.)*
 2. **The literal lists** — trades, skills, techniques, tech nodes and trunks, crops, animals, neighbours, the carter's wares
    and takes, and the five name lists — are written out in full, one row a line where it fits, each list under a short
    comment naming its spec and the rule a modder must keep (*ids are never renumbered; a retired id is never reissued; a
@@ -144,6 +146,24 @@ fall, and a fourth makes stone houses last longer; turning one ages them all.
   building lasts in its row; making *everything* wear faster means editing each row.
 - **(b) Keep the three numbers** as what a building gets when its row says nothing. One knob stays, but a building's wear is
   then not in its row.
+
+## 7a. Part 1 — as built (D1227)
+
+- **In the file:** a new section at its foot, *THE CATALOGUE*: trades (22, hiring order), skills (21), techniques (13), the Lore
+  tree's trunks (11) and nodes (25), crops (2), animals (2), neighbours (3), the carter's wares (4) and takes (12), the five name
+  lists (60 households, 12 towns, 100 seed words, 99 + 99 name parts), then the 26 numbers. +494 lines; the old closing comment
+  on the name lists (*"Joe's lists are the defaults in SimConfig … an array here replaces one wholesale"*) replaced by the lists.
+- **Written by `tools/harness/ZzRows.cs`** and parsed back by the loader, all 41 keys compared whole before pasting. Its one
+  correction while written: stripping every column equal to a fresh row's own dropped the forager's `"id": 0`, the first
+  neighbour's `"direction": "Upriver"` and foraging's `"grown_by": "Forager"` — true but unreadable; an id and any word (string
+  or enum) are kept now.
+- **`sharing_need_percent` and `sharing_keep_percent` deleted** with their validation; `LabourQuota.VillageIsShortOfFood`'s doc
+  comment (which still said it read the first) and `StorageTests`' remark annotated.
+- **`ShippedRowsTests`** (17 cases): every key `SimConfig` reads is in the file but for a named list (two for good, the rest
+  part 2's), that list holds only keys the sim reads and the file lacks, and each of the 15 literal lists equals its built-in.
+  **Red-checked, 7 of 7:** a skill renamed in the file and a crop dropped (the loader refuses the file — all 15 list cases red);
+  a skill's line edited (`skills` red); a town name dropped (`town_names` red); a number dropped from the file (the first
+  test red); a key left out that the file holds (the second red); a built-in trade's words edited in C# (`jobs` red).
 
 ## 8. Definition of Done
 

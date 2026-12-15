@@ -6862,30 +6862,6 @@ public sealed record SimConfig
     public int WinterBufferPercent { get; init; } = 180;
 
     /// <summary>
-    /// A household is short below this percentage of its food target.
-    /// </summary>
-    /// <remarks>
-    /// <b>The name is older than the job.</b> Nothing shares anything automatically any
-    /// more — D30 deleted both sharing policies and the market replaced them. This is now
-    /// the line at which the <em>village</em> counts itself short of food
-    /// (<see cref="World.LabourQuota.VillageIsShortOfFood"/>), which is what decides
-    /// whether anyone can be spared from gathering.
-    /// </remarks>
-    [JsonPropertyName("sharing_need_percent")]
-    public int SharingNeedPercent { get; init; } = 50;
-
-    /// <summary>
-    /// A household sets out to fetch once its own store falls below this share of target.
-    /// </summary>
-    /// <remarks>
-    /// Also named for the deleted sharing policy, where it was how much a giver kept back.
-    /// It is a fetch trigger now: above <see cref="SharingNeedPercent"/> so a household
-    /// starts walking to the store before it is in the state the village would call short.
-    /// </remarks>
-    [JsonPropertyName("sharing_keep_percent")]
-    public int SharingKeepPercent { get; init; } = 80;
-
-    /// <summary>
     /// Share of a parent household's larder that leaves with a departing child, as
     /// a percentage.
     /// </summary>
@@ -7905,18 +7881,6 @@ public sealed record SimConfig
         {
             throw new SimConfigException(
                 $"winter_buffer_percent must be at least 100 (got {WinterBufferPercent}).");
-        }
-
-        if (SharingNeedPercent is < 0 or > 100)
-        {
-            throw new SimConfigException($"sharing_need_percent must be in 0..100 (got {SharingNeedPercent}).");
-        }
-
-        if (SharingKeepPercent < SharingNeedPercent || SharingKeepPercent > 100)
-        {
-            throw new SimConfigException(
-                $"sharing_keep_percent must be between sharing_need_percent ({SharingNeedPercent}) and 100 " +
-                $"(got {SharingKeepPercent}) - otherwise giving pushes the giver into need.");
         }
 
         if (DowryPercent is < 0 or > 100)

@@ -402,3 +402,8 @@ against a number from an older commit.
   harvest, each `FIRE` (burnt or scorched), and deaths by cause at the end. Used to see each pressure's warning land before
   the pressure on today's build, and to check a labelled save still shows what it was made for before pointing Joe at it
   (D993's fever gate silenced `first-illness`). Copy in, `-c Release --filter ZzGateWalk`, delete.
+- `ZzRows.cs` — 7A's generator (D1226–D1227, `specs/rows-into-data.md §4.1`): writes the built-in row lists and numbers named in
+  `ZZ_KEYS` (comma-separated, in order) as `data/sim.config.json` text into the file `ZZ_OUT` — one row a line (a column a line
+  past 220 characters), every column equal to a fresh row's own default left out but an id and any word — then parses the text
+  back with the shipping loader and fails unless every key comes back exactly as built. Nothing is pasted unless it passed.
+  Copy in, `--filter ZzRows`, delete.
