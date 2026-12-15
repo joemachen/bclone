@@ -37,12 +37,42 @@ public partial class VillageMap
 
             var names = material.Shader.GetShaderUniformList().Select(u => u.AsGodotDictionary()["name"].AsString()).ToHashSet();
             foreach (string uniform in new[] { "pave_on", "pave_map", "pave_map_from", "pave_fade", "pave_heaps", "pave_heap_count",
-                "pave_gravel_srgb", "pave_cobble_srgb", "pave_string_srgb", "pave_moss_srgb", "pave_snow" })
+                "pave_gravel_srgb", "pave_cobble_srgb", "pave_string_srgb", "pave_moss_srgb", "pave_snow", "pave_widen", "pave_road_pen",
+                "pave_staked_ground_srgb" })
             {
                 if (!names.Contains(uniform))
                 {
                     faults.Add($"valley_terrain.gdshader declares no {uniform}");
                 }
+            }
+
+            // ⭐ A made road reads apart from a worn path (A481, Joe's walk, D1223): wider, its stone not the dirt's colour, its
+            // stakes' string not the dirt's tone. ⚠️ A ShaderMaterial keeps a value set on a uniform the shader no longer declares
+            // (A463), so the width is read off the layer as well as the declaration above.
+            ValleyWatercolourLook look = ValleyWatercolourLook.Current;
+            float widen = material.GetShaderParameter("pave_widen").AsSingle();
+            if (widen < 0.03f || widen != look.PaveWidenTiles)
+            {
+                faults.Add($"a laid road is drawn {widen:F3} tiles wider than its path, the look's {look.PaveWidenTiles:F3} (want the look's, at least 0.03)");
+            }
+
+            float Warmth(Color c) => c.R - c.B;
+            float Tone(Color c) => (0.2126f * c.R) + (0.7152f * c.G) + (0.0722f * c.B);
+            if (Warmth(look.PaveGravel) > Warmth(look.PathPacked) / 3f)
+            {
+                faults.Add($"the gravel is as warm as the dirt it is laid on (red less blue {Warmth(look.PaveGravel):F2} against the dirt's "
+                    + $"{Warmth(look.PathPacked):F2}, want a third of it or less)");
+            }
+
+            if (Tone(look.PathPacked) - Tone(look.PaveCobbleFar) < 0.23f)
+            {
+                faults.Add($"far out the cobbles are {Tone(look.PaveCobbleFar):F2} light against the dirt's {Tone(look.PathPacked):F2} "
+                    + "(want 0.23 darker or more: the old mauve-grey was 0.21)");
+            }
+
+            if (Mathf.Abs(Tone(look.PaveString) - Tone(look.PathPacked)) < 0.25f)
+            {
+                faults.Add($"a stake's string is {Tone(look.PaveString):F2} light on dirt of {Tone(look.PathPacked):F2} (want 0.25 apart or more)");
             }
 
             // Three grass tiles in a row, nothing laid or staked on them or round them, no wear: the posed road's place.
@@ -190,7 +220,8 @@ public partial class VillageMap
         return faults.Count == 0
             ? "[widths] paving: ✅ gravel, cobble and a stake each in their own channel of the road field, the laid tiles aged by the wear "
                 + "under them and the bare ground beside them; baked when a generation moves, never a frame, and faded in; a stretch's "
-                + "heap its stone less the laid share, to one side of the road; the shader declares the roads' uniforms"
+                + "heap its stone less the laid share, to one side of the road; a laid road drawn wider than its path, its stone and "
+                + "its stakes' string apart from the dirt; the shader declares the roads' uniforms"
             : $"[widths] paving: ⛔ {string.Join("; ", faults)}";
 
         static float Pave(ShaderMaterial m) => m.GetShaderParameter("pave_fade").AsSingle();

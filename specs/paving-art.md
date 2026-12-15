@@ -1,5 +1,7 @@
 # Spec: Paving's pictures — gravel and cobble (W9, art lane)
 
+> **Now (A481, 2026-12-15): ✅ A MADE ROAD (§6.3), BUILT ON `art` AT JOE'S PICK *"B, a made road"* — ⏸️ his look and the merge at his word.** A laid road is drawn wider than the path it was laid on, gravel a cool grey grit and cobbles slate grey with a firm ink edge at every zoom, a stretch being paved chalked pale between red strings at the road's coming width — so a staked or laid road reads apart from a worn path at a glance (his walk, D1223). Calls 1 and 4's colours (§4.1) amended by it.
+>
 > **Now (A464, 2026-12-12): §6.2 UNDONE AT JOE'S WORD — paving shows only on the worn lines, his rule (*"few thin lines, the paths
 > you'd draw on a hand-sketched map - that is the only part of the map that should be 'upgraded'"*). The fault is the brush, which
 > lets a tile off the lines be laid: systems' (DESIGN §4 *Joe's ideas* 7), with a *paved square* tool of its own for areas, later.
@@ -81,6 +83,8 @@ Joe, asked how paving fits paths that change with the village: *"yes, i love all
    plainly a road, half in the turf; or **B it stays as laid**, forever.
 
 ### 4.1 Joe's answer (A337)
+
+> ⚠️ **Amended at his pick B (A481, §6.3):** the gravel is a cool grey grit, not *"a fine pale grit"* — pale, it was the dirt's own tone; the stakes' string is red, not pale. The rest of A337 stands. *(A337 is in the proven archive, `docs/decisions/A0300-A0399.md`, and is not edited.)*
 
 *"All as recommended"*, said back: **gravel a fine pale grit; cobbles to the edge with the pen, snow in the joints in winter; a clean join where one grade meets the next; a stretch being paved staked out with string and pegs and a heap of stone at its front; an unused road that ages but never goes; his OK for the files in call 5, `VillageMap.cs`'s trail grade read among them; and the builders lay it, a paving order being a site its stone is hauled to.**
 
@@ -197,3 +201,14 @@ drawn headless, D340).
 
 **Seen:** `D:\Projects\brushes\crowns-gravel\gravel_before_after.png` (his two tiles close, and the cross further out); spring,
 winter and far out in `gravel_close\`, `gravel_after\`, `gravel_after_winter\`.
+
+### 6.3 A made road — a staked or laid road reads apart from a worn path (A481, Joe's pick B)
+
+Joe, on his Phase 6 walk (D1223): *"i dont like the way path painting/upgrading looks ... its not clear which paths have been painting and which ahvent been painted"*. **Read** on a copy of his Run A Elderwood (Year 51), one lane posed laid in gravel, one staked for gravel, two rows staked for cobbles: the gravel was the packed dirt's own lightness and its grain faded below 34 px a tile; the cobbles faded to a mauve-grey 0.21 darker than the dirt and a footpath wide; a stake's pale string was a pixel on pale dirt, its pegs the fence posts' size and colour. Two looks put to him (`D:\Projects\brushes\road-reads\roads_pick.png`): **A** stone colours, **B** the same and wider. ✅ **His pick: B.**
+
+- **Wider** (`pave_widen`, the look's `PaveWidenTiles`, 0.07 tiles a side): a laid tile pushes the path's edge out before anything follows it, so the stone, the pen, the halo, the snow cleared and the ageing's creep follow the road's own edge. Read through `pave_at`, so the widening tapers over half a tile where a road ends and fades in with the laying.
+- **Its edge** (`pave_road_pen`, `PaveRoadPen` (1.5, 0.95)): the pen on a laid road 1.5× a footpath's width close in, 1× far out (where the pen is already most of a road), strength 0.95, and seen at every zoom — a footpath's pen fades out far out.
+- **Its stone:** `PaveGravel` (0.70, 0.715, 0.72) a cool grey grit, its grains kept 70 % seen however far out; `PaveCobble` (0.52, 0.535, 0.56), `PaveCobbleWarm` (0.60, 0.585, 0.565), `PaveCobbleFar` (0.47, 0.48, 0.50) — slate, not mauve.
+- **Being paved:** the ground chalked `PaveStakedGround` (0.93, 0.90, 0.82) over the road's coming width; the string (`PaveString` 0.70, 0.22, 0.14) at that edge — over laid gravel being cobbled, the road's own — 0.95 close in, 0.65 far out; the pegs at least 2 px. A dashed ink outline was tried for B's stakes and dropped: it read as the house plots' fences.
+- **Not changed:** a laid tile no lane passes is still drawn as grass (§6.2, A464) — the brush's to refuse (HANDOFF ⏸️ *paving follows the lines*).
+- **Probe `paving:`:** the shader declares `pave_widen`, `pave_road_pen`, `pave_staked_ground_srgb`; the layer holds the look's width (at least 0.03); the gravel's red less blue at most a third of the packed dirt's, the cobbles far out 0.23 darker than it or more, the string 0.25 apart in tone or more. Red-checked 5 of 5 at once, each by its own text. The look itself is seen on renders only (D340): `D:\Projects\brushes\road-reads\roads_built.png`.

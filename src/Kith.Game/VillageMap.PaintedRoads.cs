@@ -331,6 +331,9 @@ public partial class VillageMap
         material.SetShaderParameter("pave_peg_srgb", Srgb(look.PavePeg));
         material.SetShaderParameter("pave_moss_srgb", Srgb(look.PaveMoss));
         material.SetShaderParameter("pave_snow", look.PaveSnow);
+        material.SetShaderParameter("pave_staked_ground_srgb", Srgb(look.PaveStakedGround));
+        material.SetShaderParameter("pave_widen", look.PaveWidenTiles);
+        material.SetShaderParameter("pave_road_pen", look.PaveRoadPen);
         _roadsMaterial = null;
         _roadHeapsShown = System.Array.Empty<Vector4>();
     }

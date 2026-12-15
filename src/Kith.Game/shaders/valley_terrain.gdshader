@@ -202,6 +202,13 @@ uniform vec3 pave_joint_srgb = vec3(0.36, 0.32, 0.27);
 uniform vec3 pave_string_srgb = vec3(0.95, 0.91, 0.80);
 uniform vec3 pave_peg_srgb = vec3(0.30, 0.21, 0.14);
 uniform vec3 pave_moss_srgb = vec3(0.47, 0.53, 0.31);
+// ⭐ A made road (A481, Joe's pick B of the roads' read, D1223: *"its not clear which paths have been painting and which ahvent
+// been painted"*): a laid road is drawn this many tiles wider each side than the path it was laid on, its pen firmer — x its
+// width times the path's pen close in (1 far out, where the pen is already most of a road), y its strength — and seen at every
+// zoom; a stretch staked out is chalked this pale over the road's coming width, between its red strings. 0 widens nothing.
+uniform float pave_widen = 0.0;
+uniform vec2 pave_road_pen = vec2(1.0, 0.0);
+uniform vec3 pave_staked_ground_srgb = vec3(0.93, 0.90, 0.82);
 // Winter on cobbles: x how much of the untrodden snow lies in the joints, y how much the stones clear beyond a track.
 uniform vec2 pave_snow = vec2(0.9, 0.55);
 // The heaps of stone at the works (S3: a stretch's site, its delivered stone less what is laid): xy where (the ground's
@@ -784,6 +791,7 @@ void fragment() {
         float pave_cob_here = 0.0;
         float pave_stone_here = 0.0;
         float pave_heap_here = 0.0;
+        float pave_laid_here = 0.0;
         vec3 ground_before_path = colour;
         if (paths_on) {
             vec3 pf = path_field_faded(corner / ground_map_tiles, tile);
@@ -793,6 +801,14 @@ void fragment() {
                 path_packed = pf.b;
                 float path_half = max(pf.g * 0.255, 1e-3);
                 path_s += path_wobble_tiles * (2.0 * at_value_noise(tile / 0.9, 130u) - 1.0);
+                // ⭐ A made road (A481): wider than the path it was laid on, so everything that follows the edge — the stone,
+                // the pen, the halo, the snow cleared, the ageing's creep — follows the road's own. Tapers over half a tile
+                // where a road ends, and fades in with the laying.
+                if (pave_on) {
+                    vec4 laid_pv = pave_at(corner);
+                    pave_laid_here = smoothstep(0.35, 0.6, max(laid_pv.r, laid_pv.g));
+                    path_s -= pave_widen * pave_laid_here;
+                }
                 float patch = at_value_noise(tile / 0.7, 131u);
                 float reach = path_halo_tiles.x + path_halo_tiles.y * patch;
                 float halo = (1.0 - smoothstep(0.0, reach, path_s)) * (path_halo_strength.x + path_halo_strength.y * patch);
@@ -831,8 +847,10 @@ void fragment() {
                         ivec2 gi = ivec2(floor(tile / pave_cells.x));
                         float gr = at_rand(gi, 170u);
                         float gr2 = at_rand(gi, 171u);
-                        float grain = gr < 0.2 ? mix(1.0, 0.82, detail)
-                            : gr > 0.86 ? mix(1.0, 1.09, detail) : 1.0 + 0.06 * (gr2 - 0.5) * detail;
+                        // its grains kept part-seen far out (A481), so the grit never thins to a flat wash the dirt's tone
+                        float grit_seen = max(detail, 0.7);
+                        float grain = gr < 0.28 ? mix(1.0, 0.72, grit_seen)
+                            : gr > 0.86 ? mix(1.0, 1.1, grit_seen) : 1.0 + 0.06 * (gr2 - 0.5) * grit_seen;
                         vec3 gravel = pave_gravel_srgb * grain * (1.0 + 0.16 * (mottle - 0.5));
                         gravel *= 1.0 - 0.12 * smoothstep(-0.05, -0.005, path_s);
                         float spill = path_s > 0.0 && path_s < 0.06 && gr < 0.42 * (1.0 - path_s / 0.06) ? 1.0 : 0.0;
@@ -863,17 +881,24 @@ void fragment() {
                             // Until A394 it was dashed by a direction taken from the field, which swings at a fork and turned the dashes
                             // across the path. The pegs sit where it crosses a tile's middle line — the one square to its run — so
                             // there is one a tile a side, and a peg is a dot whatever the direction does.
-                            float line_s = path_s + 0.05;
+                            // ⭐ At the coming road's edge (A481): the string lies where the made road's edge will, so the
+                            // stretch shows the width it is to have; over laid gravel the road is that wide already.
+                            float to_be = path_s - pave_widen * (1.0 - pave_laid_here);
+                            float line_s = to_be + 0.05;
                             float string_px = abs(line_s) * px_per_tile;
-                            float cord = 1.0 - smoothstep(0.45, 1.05, string_px);
+                            float cord = 1.0 - smoothstep(0.9, 1.6, string_px);
                             vec2 run = vec2(-n.y, n.x);
                             bool runs_x = abs(run.x) >= abs(run.y);
                             float peg_u = fract((runs_x ? tile.x : tile.y) + 0.5) - 0.5;
                             float peg_along = abs(peg_u) / max(runs_x ? abs(run.x) : abs(run.y), 0.7);
-                            float peg = 1.0 - smoothstep(0.03, 0.042, length(vec2(peg_along, line_s)));
-                            colour = mix(colour, mix(path_worn_srgb, path_packed_srgb, 0.5) * (1.0 + 0.08 * (mottle - 0.5)),
-                                0.5 * path_inside * planned * (1.0 - g_laid));
-                            colour = mix(colour, pave_string_srgb, 0.8 * cord * planned * on_land);
+                            float peg = 1.0 - smoothstep(max(0.05, 2.0 / px_per_tile), max(0.065, 2.8 / px_per_tile),
+                                length(vec2(peg_along, line_s)));
+                            float inside_to_be = (1.0 - smoothstep(-aa, aa, to_be)) * on_land;
+                            // A481: the string louder close in, a little quieter far out, where it is most of the stretch.
+                            float loud = mix(0.65, 0.95, smoothstep(14.0, 30.0, px_per_tile));
+                            colour = mix(colour, pave_staked_ground_srgb * (1.0 + 0.08 * (mottle - 0.5)),
+                                0.75 * inside_to_be * planned * (1.0 - g_laid));
+                            colour = mix(colour, pave_string_srgb, loud * cord * planned * on_land);
                             colour = mix(colour, pave_peg_srgb, 0.95 * peg * planned * on_land);
                         }
 
@@ -1090,9 +1115,13 @@ void fragment() {
         // broken on lightly worn; faded out where the valley is small on screen.
         if (paths_on && path_pen_strength > 0.0 && path_s < 0.2) {
             float seen = smoothstep(path_pen_fade_px * (2.0 / 3.0), path_pen_fade_px, px_per_tile);
-            float pen = valley_pen(tile, abs(path_s) * px_per_tile, ink_width_px * path_pen_width_share,
+            // ⭐ A made road's edge (A481): firmer and wider than a footpath's, and seen however far out.
+            seen = max(seen, pave_laid_here);
+            float road_pen = mix(1.0, mix(1.0, pave_road_pen.x, smoothstep(14.0, 30.0, px_per_tile)), pave_laid_here);
+            float pen = valley_pen(tile, abs(path_s) * px_per_tile, ink_width_px * path_pen_width_share * road_pen,
                 ink_pressure_tiles * 0.3, ink_lifts + mix(0.25, 0.1, path_packed), 137u);
             float strength = path_pen_strength * mix(path_pen_worn_share, 1.0, path_packed);
+            strength = mix(strength, pave_road_pen.y, pave_laid_here);
             colour = mix(colour, ink_srgb, strength * seen * pen * (1.0 - kinds.a));
         }
 
