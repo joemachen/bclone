@@ -1,6 +1,6 @@
 # W6's pictures, piece 1 — a person sick in bed, and the card's health pill (A309)
 
-> **Status: ✅ THE AMBER PILL AND THE THREE FACES BUILT (A314, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A315, *"Yes, merge"*, `b6a3a40`), PUSHED (A316); THE WARNINGS' TWO FACES (A317, §8a) MERGED (A318, *"Yes, merge"*, `68adfe6`), PUSHED (A319). ✅ SICK ON THE MAP BUILT (A321, §10), PLAYED AND MERGED INTO `main` AT JOE'S WORD (A322, *"Played it, merge"*, `16a51c2`), NOT PUSHED. Joe: *"Yes, as recommended"*. ⏸️ Sick on the map and the home strewn wait for W6 piece 1's sick state (§8).** Mocked A310–A313. Claimed A309. Art lane (CLAUDE.md *Two tracks*),
+> **Status: ✍️ §12, A PICTURE OF SOMEONE IN BED, MOCKED (A484, 2026-12-15) — ⏸️ JOE'S PICK; nothing built.** ✅ THE AMBER PILL AND THE THREE FACES BUILT (A314, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A315, *"Yes, merge"*, `b6a3a40`), PUSHED (A316); THE WARNINGS' TWO FACES (A317, §8a) MERGED (A318, *"Yes, merge"*, `68adfe6`), PUSHED (A319). ✅ SICK ON THE MAP BUILT (A321, §10), PLAYED AND MERGED INTO `main` AT JOE'S WORD (A322, *"Played it, merge"*, `16a51c2`), NOT PUSHED. Joe: *"Yes, as recommended"*. ⏸️ Sick on the map and the home strewn wait for W6 piece 1's sick state (§8).** Mocked A310–A313. Claimed A309. Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. W6's ask of the lane (`health.md §11`, D774), piece 1 only: the herbalist, herbs, remedy and the infirmary
 > (pieces 2 and 3) wait for their own specs. Mocks: `D:/Projects/brushes/sickbed/` (`sickbed_pick.jpg`; `compose.py` lays the
 > beds on the real render, `harness/` paints the figure with the game's own `PersonPainter`, `mock_card.py` and `card.sh` render
@@ -207,3 +207,39 @@ The sick face is a thing to click, so it is drawn with the greeting bubbles **ov
 tree crowns because they are a UI element"*, and *"i agree"* to the face counting as one — `greeting-bubble-art.md §4`): over a sick
 house, an infirmary (A367's rule unchanged) and anyone ill out of doors — the last gathered in the people's pass and drawn after the
 canopy with the rest. With no canopy drawn it is drawn where it always was. Not filmed: no one was sick in the save it was seen on.
+
+## 12. A picture of someone in bed (A484, 2026-12-15) — ✍️ MOCKED, ⏸️ Joe's pick
+
+Joe's *"start sick in bed"* (typed in the coordinator's session), to its idea for the art lane while Phase 6's gate ran: *a picture
+for someone sick in bed*. The idea came from an art session's note (2026-12-13) that a sick person at home has *"no picture, only the
+house's lit window"* — not quite so: at home they show as his sick face over the roof, the straw and sprig at the door (A321) and the
+remedy jar beside the face when tended (A345); in an infirmary the roof comes off over the beds (A364). **What is missing is the
+person in their bed**: at home nobody is seen lying anywhere, only a mark over the house.
+
+**What the sim already says, and nothing more is needed:** `VillagerState.SickInBed`; `world.InfirmaryBedOf(v)` (a ward's bed, or
+null — in bed at home); `world.HouseholdOf(v)` and its `HomePosition`; `world.IsTended(v)` (a herbalist's remedy given). The view
+already notes the sick homes once a tick (`NoteTheSick`); the count of patients a home is one more number there. No sim state is added.
+
+**The mock** (`D:/Projects/brushes/sick-in-bed/`: `sick_in_bed_looks.jpg`; `game/` a scratch copy of `art` at `e7f42472` with
+`VillageMap.LookSick.cs` and `patch.py`, scratch only; `run.sh` windowed `--screen 1` on a copy of his Ashbourne
+`ashbourne-larch-heath-28` autosave-2, Spring Year 75: two of household 30 in bed at home, one in infirmary 86's bed, one walking there).
+Household 34's cottage, clear of trees, is **posed** sick and tended, so a look can be seen whole; his real cabin is shown as it stands.
+
+- **A — the roof off over the bed**, the infirmary's way (A364): with somebody in bed at home the house's roof comes off over its
+  room — floorboards, the hearth under the chimney (so the smoke finds it), a bed a patient in the half away from the hearth, the
+  patient as the ward's sleeper with a flushed face and a damp cloth, a stool and the remedy jar beside a tended one. True to where
+  they are; one look for the ward and the home. ⚠️ From three steps out the bed no longer reads, only a pale open house, and the face
+  is gone with the roof (the ward drops it too) — so a sick house is harder to find from far; and a home under a tree's crown has its
+  beds under the leaves (his real cabin).
+- **B — a picture of the bed over the roof**: the sick face's place over the house taken by a small round picture, its size on screen
+  at every zoom (46 px), of the same bed and patient on the same floor, the stool and jar in it when tended. Reads at every zoom and
+  over the leaves, as the face does (A465); the roof stays whole, the straw and sprig at the door as now.
+
+### 12a. Calls — ⏸️ Joe's
+1. **The look:** A (the roof off), or B (a picture over the roof), or neither (as it is).
+2. **For A:** the face kept over the open house when zoomed out past where the bed reads — or not (the ward's rule).
+3. **For B:** the picture in place of the face (⭐), or beside it; one bed drawn, or a bed a patient when two lie sick in one house.
+4. **Files outside the lane's table**, his OK: A — `VillageMap.Roofs.cs` (the home's roof hook, as the ward's), `VillageMap.Yards.cs`
+   (the home's yard state carrying its patients), `VillageMap.cs` (where the home's yard state is read), `VillageMap.SickMark.cs` (the
+   count noted, the face's rule) and a new `VillageMap.Sickroom.cs`; B — `VillageMap.SickMark.cs` and a new `VillageMap.Sickroom.cs`.
+   `VillageMap.Infirmary.cs`'s bed drawing shared by both, so the ward and the home are one bed.
