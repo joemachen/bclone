@@ -1,7 +1,7 @@
 # Spec: The chronicle — the game telling its story back
 
 > **Status: ✅ ALL FIVE PIECES BUILT, MERGED INTO `main` AND PUSHED — the last, the village tree, merged at D1155 and pushed at
-> D1156. ⏸️ The person's page's and the Chronicle window's look are Joe's to call on his Phase 6 walk (D1214).** *(Read
+> D1156. ✅ The person's page's and the Chronicle window's look approved at Phase 6's close — Joe's *"all are approved"* (D1225).** *(Read "⏸️ … Joe's to call on his Phase 6 walk (D1214)" until D1225;
 > "📏📝 MEASURED AND SPECCED" as this line's head, and piece 5 "NOT MERGED", until D1220, Phase 6's gate.)* **History:**
 > 📏📝 MEASURED AND SPECCED (D1131) ON `slice/chronicle` (claimed D1130, cut from `main` at `19ee6676`) — ✅ HIS FIVE CALLS
 > ALL AS RECOMMENDED (D1132, *"All as recommended"*); ✅ THE VILLAGE TREE'S FOUR CALLS (6–9) ALL AS RECOMMENDED AND ITS LOOK, MOCK A

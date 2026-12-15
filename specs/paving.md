@@ -3,7 +3,7 @@
 > **Status: ✅ BUILT (D1026, 2026-12-02), overnight while Joe slept; played and ⭐ MERGED INTO `main` at his word (D1027,
 > *"merge for now, it looks okay. ill need to see it with art."*), pushed (D1028). 🎨 **The art lane's pictures built (A391) and ⭐ merged into `main` at his word (A392, *"Merge"*), ⬆️ pushed (A393)** (`paving-art.md §6`).** Joe's already: the look and the builders laying it (A337, `paving-art.md §4.1`), the unlocks (A336).
 > **Every other call here was *assumed overnight, his to overrule*** (§6) — nothing in this spec is his word unless it
-> quotes him. The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
+> quotes him. ✅ **At Phase 6's close he approved them all — *"all are approved"* (D1225).** The roads are painted (A391) and the two road cards and *Take up road* have their icons; with the watercolour
 > tick off they draw as W9's flat squares and pegged string.
 > **§11, roads in the Lore tree and cobbles a library keeps: 🔨 being built on `slice/lore-roads` (D1210)** — ✅ **built (D1211), merged into `main` at his word (D1212, `17a89135`) and pushed inside `232fffef` (D1213)** *(read "🔨 being built" until D1220, Phase 6's gate)* — Joe's *"Go with A"* and *"Yes, library keeps it"*; cobble now waits on the builder's technique *setting cobbles*, not on a living master alone.
 > Neighbours: `desire-paths.md` (wear, the cost table this extends), `painted-paths.md`, `paving-art.md` (the pictures,

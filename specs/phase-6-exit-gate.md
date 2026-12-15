@@ -6,13 +6,13 @@ slice, the plan's step 3), D1221 (Joe's call on the golden's reach, *"Yes, merge
 Neighbours: D744
 (`phase-5-exit-gate.md`, the model), D747 (a walk's log read for what it reached before the verdict), D1218–D1219
 (`phase-6-golden.md`, item 2), §0.1 (*no unforeseeable punishment*).
-**Status:** 🔨 **THE GATE SLICE BUILT ON `slice/phase-6-gate` (D1220, 2026-12-14), UNMERGED — the merge is Joe's word.**
+**Status:** ⛳ **ALL SEVEN HOLD — PHASE 6 CLOSED AT THE MERGE OF `slice/phase-6-gate` INTO `main`, AT JOE'S *"close it"* (D1225, 2026-12-15).** *(Read "🔨 THE GATE SLICE BUILT ON `slice/phase-6-gate` (D1220, 2026-12-14), UNMERGED — the merge is Joe's word." as this line's head until D1225.)*
 Item 2 ✅ (D1219). Item 4 ✅ (§6). Item 3 📝 written (`phase-6-qa-checklist.md`) — ⏸️ his walk. Item 6 ✅ traced and seen on
 today's build (§8) — ⏸️ seen in his walk; **its two findings fixed at his word (D1222, §8.6).** ▶️ **Item 3: Joe walked Run A
 (D1223, §5) — *"everything looks good"*; his notes built at his word, a fourth finding among them (§8.6); ▶️ Run C in part
 (D1224, §5), *"ran c. proceed."*; ⏸️ Run B not loaded.** ✅ **Item 7 read row by row against the code (D1224, §9.1): it
-holds.** ⏸️ **Left for the close, his word:** Run B's look calls answered or moved out in words (D1214's call 7), and the
-merge, where item 5's four checks run on the merged tree. *(Read "⏸️ Runs B and C not loaded — a short Run C top-up
+holds.** ✅ **The close, at his word (D1225):** *"i didnt need to do run b, run a covered what i needed. all are approved. close it."* — Run B not needed, every look call approved (D1214's call 7), and the
+merge, where item 5's four checks ran on the merged tree (§7). *(Read "⏸️ Left for the close, his word: …" until D1225.)* *(Read "⏸️ Runs B and C not loaded — a short Run C top-up
 suggested.** Items 1, 5 and 7 close after his walk (the plan's steps 4 and 5)." until D1224.)* **Phase 6 ends when all seven hold, and not before** (D751) — at the merge, at Joe's word.
 
 ---
@@ -29,12 +29,12 @@ item, and the close. Phase 5's gate slice is the model (D743–D748).
 
 | # | Item | Where it stands (D1220) |
 |---|---|---|
-| 1 | Every Phase 6 item has a verdict | ✅ every item built, played or moved out (§3) — ⏸️ the unplayed ones are on his walk |
+| 1 | Every Phase 6 item has a verdict | ✅ every item built, played or moved out (§3) — his look calls approved (D1225) *(Read "— ⏸️ the unplayed ones are on his walk" until D1225.)* |
 | 2 | A golden that reaches the Phase 6 systems | ✅ D1218–D1219, `phase-6-golden.md` — sheep, the fountain and the Rock out, his word (§4) |
-| 3 | A QA checklist Joe walks | ▶️ Run A walked (D1223, §5): Year 1 to about Year 51, no `ERROR`, no `WARN`; Run C in part (D1224, §5): fever and the roof, no `ERROR`, no `WARN` — ⏸️ Run B not loaded, its look calls his *(Read "… — ⏸️ Runs B and C not loaded" until D1224; "📝 … ⏸️ his walk" until D1223.)* |
+| 3 | A QA checklist Joe walks | ✅ Run A walked (D1223, §5): Year 1 to about Year 51, no `ERROR`, no `WARN`; Run C in part (D1224, §5): fever and the roof, no `ERROR`, no `WARN` — Run B not needed, *"run a covered what i needed. all are approved"* (D1225) *(Read "▶️ … — ⏸️ Run B not loaded, its look calls his" until D1225; "… — ⏸️ Runs B and C not loaded" until D1224; "📝 … ⏸️ his walk" until D1223.)* |
 | 4 | The docs true at the gate | ✅ §6 |
-| 5 | The four checks on the merged tree, and a played run with no `ERROR` | ⏸️ on the slice now (§7); on the merged tree at the merge; his walk is the played run |
-| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6); a herd starved unwarned in his walk, fixed (D1223, §8.6 item 4); fever seen in his Run C (D1224) — drought, fire and blight not loaded in it |
+| 5 | The four checks on the merged tree, and a played run with no `ERROR` | ✅ on the merged tree at the merge (D1225, §7); his walk the played run, no `ERROR` in its four logs *(Read "⏸️ on the slice now (§7); on the merged tree at the merge; his walk is the played run" until D1225.)* |
+| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8); its two findings fixed (D1222, §8.6); a herd starved unwarned in his walk, fixed (D1223, §8.6 item 4); fever seen in his Run C (D1224) — drought, fire and blight not loaded in it, and his *"close it"* (D1225) *(Read "(§8) — ⏸️ seen in his walk;" until D1225.)* |
 | 7 | Systems complete | ✅ read row by row against the code (D1224, §9.1): W1–W14 built and merged; §4.2's seven rows five finished (the mason's yard as he called it), two moved out in his words (D789) *(Read "⏸️ recorded item by item at step 5 (§9)" until D1224.)* |
 
 ## 3. Item 1 — a verdict on every Phase 6 item
@@ -54,19 +54,19 @@ Read off `DESIGN.md §6` and §7, 2026-12-14.
 | W6 health — diet, fever and the herbalist, the infirmary | ✅ D932–D997 |
 | W7 barley | ✅ D821–D831 |
 | W8 drought, blight and fire | ✅ D1007–D1024 |
-| W9 paving | ✅ D1025–D1030 — ⏸️ his eyes on it with the art (checklist) |
+| W9 paving | ✅ D1025–D1030 — his look and the overnight calls approved (D1225); the art lane's path note (D1223) |
 | W10 warm clothing, sheep and wool | ✅ D1036–D1068 |
 | W11 the wandering carter | ✅ D1102–D1111 |
 | W12 the fountain and the Shining Rock | ✅ D1112–D1119 |
-| W13 the town hall's tabs and the knowledge screen | ✅ D1120–D1125 — ⏸️ the window's design his (checklist) |
+| W13 the town hall's tabs and the knowledge screen | ✅ D1120–D1125 — the window's design approved (D1225) |
 | W14 the market stall | ✅ D851–D862 |
 | The library's borrowing | ✅ D863–D872 |
-| The chronicle | ✅ D1130–D1156 — ⏸️ its visuals his (checklist) |
+| The chronicle | ✅ D1130–D1156 — its visuals approved (D1225) |
 | Food reaches the table | ✅ D1183–D1191 |
 | The map's drawing, three fixes | ✅ D1192–D1195 |
 | Rebuild in stone | ✅ D1196–D1200 |
 | Roads in the Lore tree | ✅ D1210–D1213 |
-| The laborers' day, the sheep on the roof | ✅ D1214–D1217 — ⏸️ the roof seen in his walk (checklist) |
+| The laborers' day, the sheep on the roof | ✅ D1214–D1217 — the roof's save walked, no ❌ (D1224) |
 | A building's history, piece 3 | ➡️ **moved out to Phase 7**, his word (D1214) |
 | Deaths and hazards; paving on lines with the paved square | ➡️ **moved out to Phase 7**, his word (D1214) |
 | The season-turn hitch; a Release build | ➡️ **moved out to Phase 8**, his word (D1214) |
@@ -160,6 +160,11 @@ sheep, the Records window, the great library and the fountain; the Shining Rock'
 On the slice (D1220): the suite skipped under the D846 rule (nothing in `src/Kith.Sim`, `tests` or `data` differs from
 `43ccf74b`, its suite 2,978 / 0 / 5), the view build, the probe, the goldens grep — see D1220. **The played run is his walk;**
 the newest log in his play folder (`Kith-20261213-210811.log`) is a probe run's, not play, and is not the baseline.
+
+✅ **At the merge (D1225), on the merged tree:** the suite skipped under D846 — nothing in `src/Kith.Sim`, `tests` or `data`
+differs from `c877f5de` (its suite 2,993 / 0 / 5, D1223); the view build, the probe and the goldens grep re-run, their
+results in the merge's commit message. **The played run is his walk:** Run A's two logs and Run C's two, no `ERROR` and no
+`WARN` (§5).
 
 ## 8. Item 6 — every pressure telegraphed, legible and answerable
 

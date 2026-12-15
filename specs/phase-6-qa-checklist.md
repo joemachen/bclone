@@ -3,13 +3,13 @@
 **Decisions:** D751 (the gate, item 3), D1214 (Joe's finish plan, step 4: *his walk*), D1220 (this checklist,
 `phase-6-exit-gate.md §5`). D747: **the walk's log is read for what it reached before the verdict is recorded** — only
 Joe's walk closes item 3, and it is also item 5's played run and item 6's warnings seen.
-**Status:** ▶️ **RUN A WALKED (D1223, 2026-12-14); RUN C IN PART (D1224, 2026-12-15)** — Run A: Joe's *"everything looks
+**Status:** ✅ **WALKED — RUN A (D1223, 2026-12-14) AND RUN C IN PART (D1224, 2026-12-15); RUN B NOT NEEDED, EVERY LOOK CALL
+APPROVED, *"run a covered what i needed. all are approved"* (D1225).** Run A: Joe's *"everything looks
 good"*, a new Elderwood, Year 1 to about Year 51, no `ERROR` and no `WARN` in its two logs; his notes built at his word (D1223,
 `phase-6-exit-gate.md §5`). Run C: his *"ran c. proceed."* — two of his Ashbourne saves, §10's fever and §11's roof, no `ERROR`,
 no `WARN`, no ❌; **§8 (drought and fire), §9 (blight), §10's Ravenscar and §11's fountain and boat not loaded**
-(`phase-6-exit-gate.md §5`). ⏸️ **Run B not loaded**, so its 🎨 look calls are unanswered but paving's, which his Run A note
-answered (HANDOFF's 🎨 item). ⚠️ **The Ashbourne lines' autosaves are spent:** his walk rewrote all three (D1224). *(Read
-"▶️ RUN A WALKED (D1223, 2026-12-14) — … ⏸️ Runs B and C not loaded — a short Run C top-up (the fire and blight saves)
+(`phase-6-exit-gate.md §5`). Run B not loaded; every 🎨 look call approved (D1225), paving's with his Run A note for the art lane. ⚠️ **The Ashbourne lines' autosaves are spent:** his walk rewrote all three (D1224). *(Read "▶️ RUN A WALKED (D1223, 2026-12-14); RUN C IN PART (D1224, 2026-12-15)" and "⏸️ Run B not loaded, so its 🎨 look calls
+are unanswered …" until D1225; "▶️ RUN A WALKED (D1223, 2026-12-14) — … ⏸️ Runs B and C not loaded — a short Run C top-up (the fire and blight saves)
 suggested." until D1224; "📝 WRITTEN (D1220, 2026-12-14) — ⏸️ NOT WALKED." until D1223.)*
 
 ---
