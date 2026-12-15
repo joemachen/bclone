@@ -1,6 +1,6 @@
 # W6's pictures, piece 1 — a person sick in bed, and the card's health pill (A309)
 
-> **Status: 🎨 §12–§13, A PICTURE OF SOMEONE IN BED — JOE'S B, BUILT ON `art` (A485, 2026-12-15) — ⏸️ HIS LOOK AND THE MERGE AT HIS WORD.** *(Read "✍️ §12 … MOCKED (A484) — ⏸️ JOE'S PICK; nothing built" until A485.)* ✅ THE AMBER PILL AND THE THREE FACES BUILT (A314, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A315, *"Yes, merge"*, `b6a3a40`), PUSHED (A316); THE WARNINGS' TWO FACES (A317, §8a) MERGED (A318, *"Yes, merge"*, `68adfe6`), PUSHED (A319). ✅ SICK ON THE MAP BUILT (A321, §10), PLAYED AND MERGED INTO `main` AT JOE'S WORD (A322, *"Played it, merge"*, `16a51c2`), NOT PUSHED. Joe: *"Yes, as recommended"*. ⏸️ Sick on the map and the home strewn wait for W6 piece 1's sick state (§8).** Mocked A310–A313. Claimed A309. Art lane (CLAUDE.md *Two tracks*),
+> **Status: 🎨 §12–§13, A PICTURE OF SOMEONE IN BED — JOE'S B, BUILT ON `art` (A485, 2026-12-15), THE JAR BESIDE IT AT HIS WORD (A486) — ⏸️ HIS LOOK AND THE MERGE AT HIS WORD.** *(Read "✍️ §12 … MOCKED (A484) — ⏸️ JOE'S PICK; nothing built" until A485.)* ✅ THE AMBER PILL AND THE THREE FACES BUILT (A314, 2026-11-27), MERGED INTO `main` AT JOE'S WORD (A315, *"Yes, merge"*, `b6a3a40`), PUSHED (A316); THE WARNINGS' TWO FACES (A317, §8a) MERGED (A318, *"Yes, merge"*, `68adfe6`), PUSHED (A319). ✅ SICK ON THE MAP BUILT (A321, §10), PLAYED AND MERGED INTO `main` AT JOE'S WORD (A322, *"Played it, merge"*, `16a51c2`), NOT PUSHED. Joe: *"Yes, as recommended"*. ⏸️ Sick on the map and the home strewn wait for W6 piece 1's sick state (§8).** Mocked A310–A313. Claimed A309. Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. W6's ask of the lane (`health.md §11`, D774), piece 1 only: the herbalist, herbs, remedy and the infirmary
 > (pieces 2 and 3) wait for their own specs. Mocks: `D:/Projects/brushes/sickbed/` (`sickbed_pick.jpg`; `compose.py` lays the
 > beds on the real render, `harness/` paints the figure with the game's own `PersonPainter`, `mock_card.py` and `card.sh` render
@@ -269,3 +269,13 @@ sprig, the face over anyone ill out of doors and the infirmary's open roof uncha
   (two in bed, untended) and the posed cottage (tended) at three zooms against `main`. ⚠️ **Read off it:** the jar in the picture is
   a few pixels, where A345's jar beside the face was 21 — *tended* against *alone* reads less at a glance than it did. Offered to him,
   not built: A345's jar icon beside the picture as well.
+
+### 13.1 ✅ The jar beside it too (A486)
+
+Asked whether A345's jar icon should stand beside the picture as well, the stool and jar inside it being a few pixels, Joe answered
+*"Yes, add the jar"*. `RemedyRectBeside` and `DrawTheRemedyBeside` take the mark's size (the face's by default, so A345's place by the
+face is unchanged): beside the picture the 21 px jar stands to its right, its foot at the picture's foot, out past the round. Drawn
+only when tended; the stool and jar inside the picture stay. **Probe** `sick on the map:` gains the jar's place by the picture;
+**red-checked 4 mutants, 3 red** (left of it, its foot off the face's size, inside the round) (`D:/Projects/brushes/sick-in-bed/red/redcheck486.log`);
+**1 zero, written down:** the call site without the jar — no probe draws a frame; the render is its evidence. **Seen** windowed on the
+Ashbourne copy at three zooms against A485: `D:/Projects/brushes/sick-in-bed/sick_in_bed_jar.jpg`.

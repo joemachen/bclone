@@ -151,8 +151,14 @@ public partial class VillageMap
         {
             if (_homesSick.TryGetValue(household.Id, out bool tended) && household.HomePosition is Point site)
             {
-                // ⭐ A485 (Joe's "B, picture over roof"): the picture of the bed in the face's place; tended, the jar by the bed in it.
-                DrawTheSickPicture(ToScreen(site) - new Vector2(0f, SickPicturePixels * 0.5f), tended);
+                // ⭐ A485 (Joe's "B, picture over roof"): the picture of the bed in the face's place; tended, the jar by the bed in it —
+                // and A486 (his "Yes, add the jar"): A345's jar beside the picture as well, for tended against alone at a glance.
+                Vector2 picture = ToScreen(site) - new Vector2(0f, SickPicturePixels * 0.5f);
+                DrawTheSickPicture(picture, tended);
+                if (tended)
+                {
+                    DrawTheRemedyBeside(picture, SickPicturePixels);
+                }
             }
         }
     }
@@ -173,20 +179,21 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ Pure (A345, `herbalist-art.md §6.3` A): where the remedy jar stands beside a sick face centred here — to its right, its
     /// foot level with the face's chin, <see cref="RemedyJarPixels"/> square. Tended against alone, at a glance: fever kills only
-    /// the untended (`health.md §6.1`).
+    /// the untended (`health.md §6.1`). ⭐ A486 (Joe's <i>"Yes, add the jar"</i>): beside the picture of the bed too — the mark's
+    /// size given, the jar the same 21 px.
     /// </summary>
-    internal static Rect2 RemedyRectBeside(Vector2 faceCentre) =>
-        new(faceCentre + new Vector2(SickFacePixels * 0.36f, (SickFacePixels * 0.5f) - RemedyJarPixels), new Vector2(RemedyJarPixels, RemedyJarPixels));
+    internal static Rect2 RemedyRectBeside(Vector2 faceCentre, float markPixels = SickFacePixels) =>
+        new(faceCentre + new Vector2(markPixels * 0.36f, (markPixels * 0.5f) - RemedyJarPixels), new Vector2(RemedyJarPixels, RemedyJarPixels));
 
     /// <summary>The remedy jar (`goods/remedy`, A326's icon) beside the sick face centred here, a soft shadow under it.</summary>
-    private void DrawTheRemedyBeside(Vector2 faceCentre)
+    private void DrawTheRemedyBeside(Vector2 faceCentre, float markPixels = SickFacePixels)
     {
         if (UiIcons.Find("goods", "remedy") is not Texture2D jar)
         {
             return;
         }
 
-        Rect2 at = RemedyRectBeside(faceCentre);
+        Rect2 at = RemedyRectBeside(faceCentre, markPixels);
         DrawCircle(at.GetCenter() + new Vector2(RemedyJarPixels * 0.08f, RemedyJarPixels * 0.12f), RemedyJarPixels * 0.4f, new Color(0.16f, 0.12f, 0.08f, 0.28f));
         DrawTextureRect(jar, at, tile: false);
     }
@@ -385,6 +392,12 @@ public partial class VillageMap
             }
 
             Want(outside == 0, $"{outside} points of the picture lie outside its round");
+            // A486: A345's jar beside the picture too — to its right, its foot at the picture's foot, standing out past the round.
+            var pictureAt = new Vector2(100f, 100f);
+            Rect2 jarBy = RemedyRectBeside(pictureAt, SickPicturePixels);
+            Want(jarBy.Position.X > pictureAt.X && jarBy.End.X > pictureAt.X + (SickPicturePixels * 0.5f)
+                && Mathf.Abs(jarBy.End.Y - (pictureAt.Y + (SickPicturePixels * 0.5f))) < 0.5f && jarBy.Size.X == RemedyJarPixels,
+                "the jar beside the picture is not to its right, past its round, its foot at the picture's foot");
             Want(SickPicturePixels > SickFacePixels && SickPicturePixels >= 40f && SickPicturePixels <= 56f,
                 $"the picture is {SickPicturePixels} px (want it to read the bed: 40–56, larger than the face's {SickFacePixels})");
 
@@ -438,7 +451,7 @@ public partial class VillageMap
             Want(!HearthBurns(Season.Summer, occupied: true, firewood: 5), "a home smokes out of winter, sick or not (call 2: no smoke of its own)");
 
             return faults.Count == 0
-                ? $"[widths] sick on the map: ✅ in bed at home indoors (not at the door), in bed with no roof seen; the face over the house in bed at home, over the head ill out of doors, none when well, {SickFacePixels} px at every zoom; over a sick house the picture of the ward's bed instead, fevered, the jar by it only when tended, {SickPicturePixels} px; the straw a gold bed thickest by the wall ({share:P0}), the sprig green tied in red; no smoke of its own"
+                ? $"[widths] sick on the map: ✅ in bed at home indoors (not at the door), in bed with no roof seen; the face over the house in bed at home, over the head ill out of doors, none when well, {SickFacePixels} px at every zoom; over a sick house the picture of the ward's bed instead, fevered, the jar by it and beside it only when tended, {SickPicturePixels} px; the straw a gold bed thickest by the wall ({share:P0}), the sprig green tied in red; no smoke of its own"
                 : $"[widths] sick on the map: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
