@@ -1726,8 +1726,10 @@ public partial class Main : Control
             (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown);
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
         bool herbalist = _herbalistsHutKnown;
+        bool chapel = _chapelKnown;
         bool barn = _barnKnown;
         _barnKnown = true;
+        _chapelKnown = true;
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
@@ -1742,6 +1744,7 @@ public partial class Main : Control
             (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
         _herbalistsHutKnown = herbalist;
+        _chapelKnown = chapel;
         _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
@@ -2442,13 +2445,17 @@ public partial class Main : Control
     private Button? _schoolButton;
     private Button? _breweryButton;
     private Button? _tavernButton;
+
+    // ⭐ The chapel and the church (7B, `faith-chapel.md §4`): learned at the fifth burial, and at eighty ever alive.
+    private Button? _chapelButton;
+    private Button? _churchButton;
     private Button? _herbalistsHutButton;
     private Button? _infirmaryButton;
     private Button? _marketStallButton;
 
-    // ⭐ The cemeteries (W4, `cemetery.md §5`): three buttons, learned together at the first death; the small one is the gift.
+    // ⭐ The cemeteries (W4, `cemetery.md §5`): the small learned at the first death, the gift; the large when a small cemetery's
+    // worth are buried (Joe, D1232). The medium is retired: a row with no button (until D1232, three buttons learned together).
     private Button? _smallCemeteryButton;
-    private Button? _cemeteryButton;
     private Button? _largeCemeteryButton;
     private Button? _bridgeButton;
     private Button? _stoneBridgeButton;
@@ -2646,6 +2653,13 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Brewery, JobKind.Brewer, _breweryButton, ref _breweryKnown, ref _breweryTried);
         RefreshALearnedButton(world, BuildingKind.Tavern, JobKind.TavernKeeper, _tavernButton, ref _tavernKnown, ref _tavernTried);
 
+        // ⭐ The chapel and the large cemetery when a small cemetery's worth are buried, the church at the fortieth burial (7B,
+        // `faith-chapel.md §0`; Joe, D1232) — lit until marked. The church and the large have no trade of their own (the priest and
+        // the groundskeeper work at more than one), so only their own sites mark them tried.
+        RefreshALearnedButton(world, BuildingKind.Chapel, JobKind.Priest, _chapelButton, ref _chapelKnown, ref _chapelTried);
+        RefreshALearnedButton(world, BuildingKind.Church, null, _churchButton, ref _churchKnown, ref _churchTried);
+        RefreshALearnedButton(world, BuildingKind.CemeteryLarge, null, _largeCemeteryButton, ref _largeCemeteryKnown, ref _largeCemeteryTried);
+
         // ⭐ The herbalist's hut, learned at the village's first illness (W6 piece 2, `health.md §6.3`) — lit until marked.
         RefreshALearnedButton(world, BuildingKind.HerbalistsHut, JobKind.Herbalist, _herbalistsHutButton, ref _herbalistsHutKnown,
             ref _herbalistsHutTried);
@@ -2734,6 +2748,12 @@ public partial class Main : Control
     private bool _breweryTried;
     private bool _tavernKnown;
     private bool _tavernTried;
+    private bool _chapelKnown;
+    private bool _chapelTried;
+    private bool _largeCemeteryKnown;
+    private bool _largeCemeteryTried;
+    private bool _churchKnown;
+    private bool _churchTried;
     private bool _herbalistsHutKnown;
     private bool _herbalistsHutTried;
     private bool _infirmaryKnown;
@@ -2756,7 +2776,7 @@ public partial class Main : Control
     private bool _cemeteryKnown;
 
     /// <summary>
-    /// Show the three cemeteries once somebody has died, and gold and ★ on the small one while it is the unplaced gift
+    /// Show the small cemetery once somebody has died (the large has its own count since D1232), and gold and ★ on it while it is the unplaced gift
     /// (W4, D906) — the smithy's rules, one gift over.
     /// </summary>
     private void RefreshTheCemeteryButtons(SimWorld world)
@@ -5097,6 +5117,7 @@ public partial class Main : Control
         JobKind.Carpenter => "logs are made into handcarts here",
         JobKind.Brewer => "barley is brewed into ale here",
         JobKind.TavernKeeper => "the village spends an evening here over a cup of ale",
+        JobKind.Priest => "a priest leads a service here, and it eases a worry for those who come",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -8899,7 +8920,9 @@ public partial class Main : Control
         {
             var kind = (BuildingKind)id;
             // ⭐ Nor a pasture's fence (D598): it is put up from its barn's card, round the ground the barn was given.
-            if (!catalogue.Has(id) || catalogue[kind]?.HouseCapacity > 0 || catalogue[kind]?.EnclosesPasture == true)
+            // ⭐ Nor a retired row (D1232, the medium cemetery): kept for the ones standing, never placed again.
+            if (!catalogue.Has(id) || catalogue[kind]?.HouseCapacity > 0 || catalogue[kind]?.EnclosesPasture == true
+                || catalogue[kind]?.Retired == true)
             {
                 // Every house is the brush's — the cabin, the cottage and the manor (D719); a retired id (D571) has no row to make a button of.
                 continue;
@@ -8977,6 +9000,14 @@ public partial class Main : Control
             {
                 _tavernButton = button;
             }
+            else if (kind == BuildingKind.Chapel)
+            {
+                _chapelButton = button;
+            }
+            else if (kind == BuildingKind.Church)
+            {
+                _churchButton = button;
+            }
             else if (kind == BuildingKind.HerbalistsHut)
             {
                 _herbalistsHutButton = button;
@@ -8992,10 +9023,6 @@ public partial class Main : Control
             else if (kind == BuildingKind.CemeterySmall)
             {
                 _smallCemeteryButton = button;
-            }
-            else if (kind == BuildingKind.CemeteryMedium)
-            {
-                _cemeteryButton = button;
             }
             else if (kind == BuildingKind.CemeteryLarge)
             {
@@ -9255,6 +9282,9 @@ public partial class Main : Control
             // ⭐ The tavern with the hall (W3): where the village spends an evening — a civic building, not a trade's.
             BuildingKind.Tavern => BuildCategory.Civic,
 
+            // ⭐ The chapel and the church with the hall (7B): where the village mourns its dead, as the cemetery keeps them.
+            BuildingKind.Chapel or BuildingKind.Church => BuildCategory.Civic,
+
             // ⭐ The herbalist's hut with the hall (W6 piece 2): the village's care for its sick, as the cemetery is its memory.
             BuildingKind.HerbalistsHut => BuildCategory.Civic,
 
@@ -9389,6 +9419,10 @@ public partial class Main : Control
         BuildingKind.Brewery => _breweryKnown,
         BuildingKind.Tavern => _tavernKnown,
 
+        // ⛔ The chapel's and the church's arms (7B) — without them `_ => true` offers both at the founding.
+        BuildingKind.Chapel => _chapelKnown,
+        BuildingKind.Church => _churchKnown,
+
         // ⛔ The herbalist's hut's arm (W6 piece 2) — without it `_ => true` offers it at the founding.
         BuildingKind.HerbalistsHut => _herbalistsHutKnown,
 
@@ -9399,8 +9433,10 @@ public partial class Main : Control
         BuildingKind.MarketStall => _marketStallKnown,
 
         // ⛔ The cemeteries' arm (W4) — without it `_ => true` offers all three at the founding, and the probe's `categories:`
-        // and `trades:` lines go red (they did).
-        BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge => _cemeteryKnown,
+        // and `trades:` lines go red (they did). The large on its own count since D1232; the medium on no bar.
+        BuildingKind.CemeterySmall => _cemeteryKnown,
+        BuildingKind.CemeteryLarge => _largeCemeteryKnown,
+        BuildingKind.CemeteryMedium => false,
         BuildingKind.Bridge => _bridgeKnown,
         BuildingKind.StoneBridge => _stoneBridgeKnown,
 

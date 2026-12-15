@@ -687,6 +687,18 @@ public sealed class Villager
     public int LastMidsummerDay { get; set; }
 
     /// <summary>
+    /// ⭐ The day (<see cref="SimWorld.Today"/>) of their last service at a chapel (7B, `specs/faith-chapel.md §5.4`); 0 if never.
+    /// Saved when set (`last_service_day`), hashed sparsely.
+    /// </summary>
+    public int LastServiceDay { get; set; }
+
+    /// <summary>
+    /// ⭐ Services at a chapel this season (7B, §5.1) — read at the season's turn by contentment, then cleared. Saved when set,
+    /// hashed sparsely.
+    /// </summary>
+    public int ServicesThisSeason { get; set; }
+
+    /// <summary>
     /// ⭐ W6 (`health.md §5.2`): what they ate this season, in units, a slot a food group (<see cref="FoodGroups.Slot"/>) —
     /// read and cleared at the season's turn. Saved when anything is in it (`ate_this_season`); hashed sparsely.
     /// </summary>
@@ -1178,6 +1190,9 @@ public sealed class Villager
             VillagerState.TendingTheHerd => $"tending the herd at {where}",
             VillagerState.WalkingToTheFountain => "walking to the fountain for midsummer",
             VillagerState.AtTheGathering => "at the midsummer gathering round the fountain",
+            VillagerState.WalkingToTheService => "walking to the service",
+            VillagerState.AtTheService => $"at the service at {where}",
+            VillagerState.LeadingTheServices => $"leading the services at {where}",
             VillagerState.CollectingForThePost => "collecting goods the village sells",
             VillagerState.StockingThePost => CartForTheWorks && !IsCarrying ? "pushing the post's handcart back" : $"carrying goods down to {where} to sell",
             VillagerState.FetchingFromThePost => $"bringing home what a boat left at {where}",
@@ -1266,6 +1281,9 @@ public sealed class Villager
             ["carrying_the_dead"] = CarryingTheDead == 0 ? null : CarryingTheDead,
             ["last_grave_visit"] = LastGraveVisitTick is null ? null : SaveWriter.Hex(LastGraveVisitTick),
             ["last_midsummer"] = LastMidsummerDay != 0 ? LastMidsummerDay : null,
+            // 7B's — optional keys, so a save from before reads nobody who has been to a service.
+            ["last_service_day"] = LastServiceDay != 0 ? LastServiceDay : null,
+            ["services_this_season"] = ServicesThisSeason != 0 ? ServicesThisSeason : null,
             // W6's (`health.md §8`) — optional keys, so a save from before reads everybody well.
             ["ate_this_season"] = System.Array.Exists(AteThisSeason, static x => x != 0) ? SaveWriter.Ints(AteThisSeason) : null,
             ["meals_this_season"] = MealsThisSeason != 0 ? MealsThisSeason : null,
@@ -1362,6 +1380,8 @@ public sealed class Villager
             CarryingTheDead = save.HasValue("carrying_the_dead") ? save.Int("carrying_the_dead") : 0,
             LastGraveVisitTick = save.HasValue("last_grave_visit") ? save.NullableULong("last_grave_visit") : null,
             LastMidsummerDay = save.HasValue("last_midsummer") ? save.Int("last_midsummer") : 0,
+            LastServiceDay = save.HasValue("last_service_day") ? save.Int("last_service_day") : 0,
+            ServicesThisSeason = save.HasValue("services_this_season") ? save.Int("services_this_season") : 0,
             AteThisSeason = AteFrom(save),
             MealsThisSeason = save.HasValue("meals_this_season") ? save.Int("meals_this_season") : 0,
             PlainSeasons = save.HasValue("plain_seasons") ? save.Int("plain_seasons") : 0,

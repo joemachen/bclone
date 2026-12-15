@@ -10955,7 +10955,9 @@ public partial class VillageMap : Control
         JobKind.Smith or JobKind.Quarrier or JobKind.Miner
             or JobKind.Miller or JobKind.Baker or JobKind.Herdsman or JobKind.Merchant or JobKind.Tailor or JobKind.Carpenter
             // ⭐ W3's brewery and tavern in their trades' own colours (A199, call 4) — they drew in the market's orange.
-            or JobKind.Brewer or JobKind.TavernKeeper or JobKind.Herbalist => TradeGlyph.ColourOf(kind),
+            or JobKind.Brewer or JobKind.TavernKeeper or JobKind.Herbalist
+            // ⭐ And the chapel (7B), in its priest's colour.
+            or JobKind.Priest => TradeGlyph.ColourOf(kind),
         _ => MarketColour,
     };
 

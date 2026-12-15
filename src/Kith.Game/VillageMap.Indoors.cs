@@ -33,6 +33,9 @@ public partial class VillageMap
 
         // ⭐ An evening at the tavern, and its keeper at work (W3, `tavern.md §9`): inside, the lit window the art lane draws.
         VillagerState.AtTheTavern or VillagerState.KeepingTheTavern => true,
+
+        // ⭐ A service at the chapel, and its priest at work (7B): inside, under its roof.
+        VillagerState.AtTheService or VillagerState.LeadingTheServices => true,
         VillagerState.Resting => housed,
 
         // ⭐ Ill in bed (W6, `health.md §5.5`): at home, inside — the house's lit window says somebody is there (stand-in).

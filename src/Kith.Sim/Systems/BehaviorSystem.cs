@@ -187,6 +187,9 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.TendingTheHerd => "tending the herd",
         VillagerState.WalkingToTheFountain => "walking to the fountain",
         VillagerState.AtTheGathering => "at midsummer",
+        VillagerState.WalkingToTheService => "walking to the service",
+        VillagerState.AtTheService => "at the service",
+        VillagerState.LeadingTheServices => "leading the services",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -574,6 +577,10 @@ public sealed partial class BehaviorSystem : ISimSystem
                 Travel(world, villager, tavern.Position, keeper ? VillagerState.KeepingTheTavern : VillagerState.AtTheTavern);
                 return;
             }
+
+            case VillagerState.WalkingToTheService:
+                WalkToTheService(world, villager); // 7B
+                return;
 
             case VillagerState.WalkingToTheGrave:
             {

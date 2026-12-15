@@ -102,6 +102,7 @@
 - A claim that lets each hand go alone needs the limit to hold their armful too: one hand a tile overshot 800 logs to 1,201, and counting a tile's honest yield (12) still emptied a small village's hearths; one hand a site's tile sent every hand to four marked sites and the stall guard went red — measure on the `every` seeds and `ShippedConfigTests`, not only his saves (D1216).
 - Anything a mark does on the player's behalf must be undone where the mark is undone: a site called off left its D100 clearing (a standing order, D127, retired only on completion) felling that patch forever, and spent its gift (D1223).
 - A click that only sets a flag the sim reads next tick does nothing while paused and lags up to a tick and a half running: answer it in the call (D1223).
+- A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
 
 **The view**
 - A probe line that throws — a `First` on what a mutant left empty — never reaches `done.`, and the headless Godot runs on until killed: a probe looks things up with `FirstOrDefault` and reports a fault (`chronicle`, D1150).
@@ -147,6 +148,7 @@
 - Two lanes' halves can each pass alone and disagree once merged (D1062).
 - Compare against a commit with `git diff <sha> HEAD`, never `git checkout <sha>` (D796); never `;` between an edit script and `git add` (D795).
 - A deletion in the shared folder may be Joe's own; stage by name (D743).
+- An archived §7 entry is never annotated — `prove_archive.py` holds it byte for byte: record the overturn in the new entry and the live docs (D1232).
 - An `.import` Godot rewrote with LF: list with `git status --porcelain`, delete, then check out (A233, A385).
 - Say Joe's short answer back before building on it (D860).
 - `HANDOFF.md` is upper case; a Linux cloud session is case-sensitive (D481).
@@ -216,6 +218,21 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7B, FAITH — THE CHAPEL AND THE PRIEST (your *"Start 7B, the chapel"*, typed in the coordinator's session, 2026-12-15;
+  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — 🔨 built on `slice/faith-chapel`, UNMERGED: your word to
+  merge (D1231, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
+  eases **grief only** (a death in the family), never any other worry; learned at the cemetery's fifth burial; the church its
+  second rung at eighty ever alive, placed fresh or a chapel rebuilt as one from its card. No faith meter, no pill. No golden
+  moved. ⭐ **Changed at your word (D1232, *"Yes, build it"*):** the service eases **any one worry**, the tavern's shape; the
+  chapel and the **large cemetery** are learned together when the village has buried as many as a small cemetery holds (20 —
+  about year 66 in Ashbourne and Willowdale); the **church at 40 burials** (about year 85–88); the **medium cemetery retired**
+  (one already standing keeps working); a rebuilt church keeps the chapel's name. *(Read "eases grief only … fifth burial …
+  eighty ever alive" until D1232.)* ⚠️ The numbers (`faith-chapel.md §6`) are measured on your four villages and yours to overrule.
+  🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
+  small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
+  end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
+  colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
+  on the probe's `ArtAwaited` until painted.
 - ⏸️ **NO GOLDEN REACHES SHEEP AND WOOL, THE FOUNTAIN OR THE SHINING ROCK — FOR PHASE 7 (your *"Yes, merge as is"*, D1221, asked *"Merge it as is, and cover sheep and the gifts later?"*).** The Phase 6 golden (D1218–D1219, `specs/phase-6-golden.md`) pins the school, diet, fever and its herbalist, the infirmary, the well and the river bank, drought, blight, fire and the carter; W10's flock and W12's two gifts are guarded by their own tests only. A posed golden that reaches them is Phase 7's; not claimed.
 - ⏸️ **FOR PHASE 7, FROM YOUR WALK (D1223) — not claimed:** (a) Tobin's beasts seen in tow behind his cart; (b) where bought beasts wait when no barn stands — a holding pen; (c) beasts walking from the cart or the trading post to the barn's pasture, and whether the trading post wants a bigger yard or a receiving pen for goods and beasts; (d) a pop-up for the unhoused — the top bar already says *N unhoused*, inked with a tooltip when the residential paint is full, and the log says once when a household has nowhere to build; first ask whether a louder count is enough.
 - ⏸️ *(Cut at D1202 — the map's drawing, three fixes (D1192–D1195): the whole item is in `docs/open-archive.md`, ⏸️ item 3 as at `b4cf2610`. What is left open, word for word:)* Left for later: the herds (6.6 ms), the stores and carts (~5 ms) and the HUD (5.2 ms) are now the largest of the frame. ⏸️ **Not in it, your word:** the season-turn hitch (550–620 ms ticks) and a Release build. *(Moved out to Phase 8 at Joe's word, D1214.)*

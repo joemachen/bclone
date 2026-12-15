@@ -84,7 +84,8 @@ public sealed partial class SimWorld
                 return workplace.WorkerIds.Count > 0 && workplace.Store.Firewood > 0 ? Shelter.Fire : Shelter.Roof;
             }
 
-            if (IsUnderCover(workplace.Kind))
+            // ⭐ AND THE CHAPEL (7B, `faith-chapel.md §5.2`): a roof over the service, no fire kept.
+            if (IsUnderCover(workplace.Kind) || (workplace.Kind == JobKind.Priest && !workplace.IsSite))
             {
                 return Shelter.Roof;
             }

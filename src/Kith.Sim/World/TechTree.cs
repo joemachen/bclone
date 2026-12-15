@@ -122,6 +122,19 @@ public enum TechCondition
     /// living worker of its skill not yet a master (<see cref="TechTree.NearestTo"/>).
     /// </summary>
     KnowsTechnique,
+
+    /// <summary>
+    /// ⭐ The village's dead buried — <see cref="SimWorld.BurialsEver"/> against <c>church_unlock_burials</c> (the church; 7B,
+    /// `faith-chapel.md §0`, D1232). The count, never a latch: it goes N−1 → N once in a village's life. Appended.
+    /// </summary>
+    Burials,
+
+    /// <summary>
+    /// ⭐ A small cemetery's worth buried — <see cref="SimWorld.BurialsEver"/> against <see cref="SimWorld.SmallCemeteryHolds"/>, the
+    /// small's own graves (the large cemetery and the chapel; Joe, D1232: <i>"the small cemetery becoming full should unlock the
+    /// large cemetery and the chapel"</i>). Appended.
+    /// </summary>
+    SmallCemeteryFull,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -410,10 +423,27 @@ public static class TechTree
         },
         new TechNodeRow
         {
-            // ⭐ W4 (`cemetery.md §5.1`, D395, D906) — learned at the village's first death; the three sizes come with it. One
-            // sentence: Lore's band holds it (`tech tree:`).
+            // ⭐ W4 (`cemetery.md §5.1`, D395, D906) — learned at the village's first death; the small comes with it (until D1232 the
+            // three sizes did: now the large has its own node and the medium is retired). One sentence: Lore's band holds it.
             Id = "cemetery", Trunk = "gathering", Name = "The cemetery", Unlocks = BuildingKind.CemeterySmall, Condition = TechCondition.SomebodyDied,
             Says = "Learned at the village's first death: somewhere its dead can lie, and somebody to keep it.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ 7B (`faith-chapel.md §0`, §5.5; Joe, D1232) — learned with the large cemetery when a small one is full: a priest, and
+            // a service that eases a worry. One sentence: Lore's band holds it (`tech tree:`). ⚠️ The large has no node of its own:
+            // one beside the chapel took Lore past the smallest screen at the dial's 150 % (the probe's `tech tree:` line, D1232), so
+            // this node names it and the large's own refusal on the bar counts the burials.
+            Id = "chapel", Trunk = "gathering", Name = "The chapel", Unlocks = BuildingKind.Chapel, Condition = TechCondition.SmallCemeteryFull,
+            Requires = new[] { "cemetery" },
+            Says = "Once a small cemetery is full the village lays out a large one, and wants somewhere to mourn: a priest, and a service.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ 7B (§5.6; Joe, D1232) — the chapel grown, at the fortieth burial.
+            Id = "church", Trunk = "gathering", Name = "The church", Unlocks = BuildingKind.Church, Condition = TechCondition.Burials,
+            Requires = new[] { "chapel" },
+            Says = "Bury as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
         },
         new TechNodeRow
         {
@@ -652,6 +682,10 @@ public static class TechTree
                 return (world.GravelKnown ? 1 : 0, 1);
             case TechCondition.SomebodyDied:
                 return (Math.Min(world.DeathsEver, 1), 1);
+            case TechCondition.SmallCemeteryFull:
+                return (Math.Min(world.BurialsEver, world.SmallCemeteryHolds), world.SmallCemeteryHolds);
+            case TechCondition.Burials:
+                return (Math.Min(world.BurialsEver, world.Config.ChurchUnlockBurials), world.Config.ChurchUnlockBurials);
             case TechCondition.LongWalk:
                 return (Math.Min(world.HouseholdsThatWalkedFar, world.Config.MarketStallHouseholds), world.Config.MarketStallHouseholds);
             case TechCondition.VillageSize:

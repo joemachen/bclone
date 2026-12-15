@@ -27,6 +27,10 @@ public sealed partial class SimWorld
     /// </remarks>
     public string? WhyNotYet(BuildingKind kind) => kind switch
     {
+        // ⭐ A RETIRED ROW IS NEVER PLACED (D1232, the medium cemetery) — first, so no unlock of its own can let it through.
+        _ when BuildingsCatalog[kind]?.Retired == true =>
+            $"No new {BuildingsCatalog.NameOf(kind)} is laid out any more — one already standing still serves.",
+
         BuildingKind.Quarry when StoneEverDug < Config.QuarryUnlockStone =>
             $"Nobody knows how to cut a quarry yet — the village has dug {StoneEverDug} of the "
             + $"{Config.QuarryUnlockStone} stone by hand it takes to learn.",
@@ -99,6 +103,14 @@ public sealed partial class SimWorld
 
         // ⭐ THE HOUSES (`house-tiers.md §4.4`, D721): the family tree, both rungs — read off the latches, never the counters.
         BuildingKind.Cottage or BuildingKind.Manor => WhyNoHouseYet(kind),
+
+        // ⭐ THE CHAPEL AND THE CHURCH (7B, `faith-chapel.md §0`, §5.5; Joe, D1232): the chapel when a small cemetery's worth are
+        // buried, the church at the fortieth burial. (Until D1232: the fifth burial, and 80 people.)
+        BuildingKind.Chapel or BuildingKind.Church => WhyNoChapelYet(kind),
+
+        // ⭐ THE LARGE CEMETERY (Joe, D1232) — learned with the chapel, when a small cemetery's worth are buried. Before the
+        // cemeteries' own arm: the count is the whole gate, since every burial was a death.
+        BuildingKind.CemeteryLarge => WhyNoLargeCemeteryYet(),
 
         // ⭐ THE CEMETERIES (W4, `cemetery.md §5.1`; D395, Joe's): learned at the village's first death — a leaver is not one.
         _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,

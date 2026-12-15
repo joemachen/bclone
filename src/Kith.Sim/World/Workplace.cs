@@ -239,6 +239,13 @@ public enum JobKind
     /// laborer between. <b>Appended at 21.</b>
     /// </summary>
     Herbalist = 21,
+
+    /// <summary>
+    /// ⭐ The priest (7B, `specs/faith-chapel.md §5.3`; Joe, D1031–D1033) — leads the services at a chapel or a church, a day at a
+    /// time; a chapel with no priest holds none. One a chapel, asked for by the village after the groundskeeper; stands down in
+    /// famine. A skill of the tavern keeper's kind: the years and the line, nothing faster. <b>Appended at 22.</b>
+    /// </summary>
+    Priest = 22,
 }
 
 /// <summary>

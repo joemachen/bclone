@@ -134,7 +134,7 @@ has two effects through two systems, and *"why did Otto leave?"* and *"why is Ot
 | **A death in the family** | Contentment | ✅ `Alive`, `DiedAtTick`, `HouseholdId` — derived on read |
 | **The dead with nowhere to lie** — people have died and there is no cemetery, once the cemetery can be built (Joe, D797: *"similar to a full cemetery"*) | Contentment — **built with W4**, the cemetery | ✅ built as `DeadInTheOpen` (D910) — held by the dead person's own household and partner only (Joe, D905 call 1 a), `cemetery.md §7` |
 | **Every cemetery full** (D395) | Contentment — **built with W4** | ✅ both built, `DeadInTheOpen` and `CemeteryFull` (D910, `cemetery.md §7`) |
-| **The tavern within reach**, ale (W3); the chapel (later) | Contentment — **its levers**, built with their buildings | no (W3) |
+| **The tavern within reach**, ale (W3); the chapel (later) | Contentment — **its levers**, built with their buildings | no (W3) · the chapel's service built on `slice/faith-chapel` (7B, D1231, `faith-chapel.md`): a comfort that eases **grief only** — a column `only` on the comfort row, the cause it may ease and no more than that cause weighs · ⭐ since D1232 (Joe's): **any one worry**, the tavern's shape, `only` gone |
 
 - **W2 ships the causes that exist today** (home, hearth, cold winters, the walk, the jar, a death in the family); the
   cemetery's two arrive with W4 and the tavern with W3, each in its own slice's spec, each a row in the data file.

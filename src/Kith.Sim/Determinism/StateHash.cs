@@ -559,6 +559,12 @@ public static class StateHash
                 hash = MixByte(hash, bridgeSite.RebuildsBridge ? (byte)1 : (byte)0);
             }
 
+            // A chapel's rebuild as a church (7B, `faith-chapel.md §7`) — sparse, so no other site mixes a byte.
+            if (workplace.Construction is { RebuildsChapel: true })
+            {
+                hash = MixByte(hash, 0xC9);
+            }
+
             // The herd on a barn (D590) — sparse, so a workplace with no herd mixes nothing.
             if (workplace.HerdHead != 0 || workplace.HerdGrowth != 0)
             {
@@ -2021,6 +2027,8 @@ public static class StateHash
         hash = MixSparse(hash, 42u, villager.TendingWhom);
         hash = MixSparse(hash, 43u, villager.BedAt);
         hash = MixSparse(hash, 44u, villager.LastMidsummerDay); // W12: the midsummer gathering
+        hash = MixSparse(hash, 45u, villager.LastServiceDay); // 7B: the chapel's service
+        hash = MixSparse(hash, 46u, villager.ServicesThisSeason);
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

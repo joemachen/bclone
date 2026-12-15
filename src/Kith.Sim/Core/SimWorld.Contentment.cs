@@ -63,6 +63,7 @@ public sealed partial class SimWorld
                 {
                     ContentmentComfort.TavernEvening => "the evenings at the tavern",
                     ContentmentComfort.MidsummerAtTheFountain => "midsummer at the fountain",
+                    ContentmentComfort.ChapelService => "the services at the chapel",
                     _ => $"{row.Comfort}",
                 });
             }

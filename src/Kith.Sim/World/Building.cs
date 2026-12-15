@@ -416,6 +416,14 @@ public sealed record BuildingRow
     public bool EnclosesPasture { get; init; }
 
     /// <summary>
+    /// ⭐ A row no longer built (Joe, D1232, the medium cemetery: <i>"lets just do small and large"</i>): never on the bar, refused by
+    /// the gate (<see cref="Core.SimWorld.WhyNotYet"/>) and so by <c>Mark</c>; the row kept so one standing in an older save still
+    /// works as it did. A retired <i>id</i> with no row at all is the longhouse's way (D571), for a building nobody may keep.
+    /// </summary>
+    [JsonPropertyName("retired")]
+    public bool Retired { get; init; }
+
+    /// <summary>
     /// A road (W9, `specs/paving.md`): the grade of stone it lays over a worn path — 1 gravel, 2 cobble — or 0 for every other
     /// building. Staked out with the paving brush, never placed, and <b>priced per tile</b>: <see cref="Materials"/> and
     /// <see cref="WorkTicks"/> are for one, as a bridge's are.

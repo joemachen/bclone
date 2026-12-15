@@ -507,6 +507,18 @@ public enum VillagerState
     /// store building takes either, so the tidy errand never will. Appended.
     /// </summary>
     FetchingHerbsOffTheGround,
+
+    /// <summary>
+    /// ⭐ Walking to the chapel for a service (7B, `specs/faith-chapel.md §5.4`) — offered where a rest at home would begin, the
+    /// tavern evening's shape. Appended.
+    /// </summary>
+    WalkingToTheService,
+
+    /// <summary>⭐ At the service — <c>chapel_sit_ticks</c> at the chapel, then home (7B, §5.4). Appended.</summary>
+    AtTheService,
+
+    /// <summary>⭐ A priest leading the services at their chapel, a day at a time (7B, §5.3) — the tavern keeper's day. Appended.</summary>
+    LeadingTheServices,
 }
 
 /// <summary>

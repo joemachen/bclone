@@ -1210,6 +1210,9 @@ internal static class LabourAllocator
         // The groundskeeper after the tavern keeper (W4), as the quota takes them.
         JobKind.Groundskeeper,
 
+        // The priest after the groundskeeper (7B, `faith-chapel.md §5.3`), as the quota takes them.
+        JobKind.Priest,
+
         // The teacher after the merchant (D754): only ever the player's number, so where it sits matters only when hands
         // run short — and then the trades that feed the village come first.
         JobKind.Teacher,

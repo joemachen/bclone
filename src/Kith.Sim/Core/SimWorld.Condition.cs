@@ -416,7 +416,8 @@ public sealed partial class SimWorld
     internal void RaiseARepairIfNoneFor(BuildingKind kind, Point position, string name, Angle facing, BuildingRecipe whole)
     {
         GridPos tile = position.ToTile();
-        if (!_raiseRepairs || RepairSiteAt(tile) is not null || DemolitionSiteAt(tile) is not null)
+        // ⭐ A chapel being rebuilt as a church is mended by the rebuild (7B), as a house's rebuild mends the house (D721).
+        if (!_raiseRepairs || RepairSiteAt(tile) is not null || DemolitionSiteAt(tile) is not null || ChurchRebuildOn(tile) is not null)
         {
             return;
         }

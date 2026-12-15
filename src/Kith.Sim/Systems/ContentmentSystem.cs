@@ -186,6 +186,9 @@ public sealed class ContentmentSystem : ISimSystem
                         // ⭐ A year from the day they stood there (W12, §5.3): one gathering, so `at` of 1 is the only one that holds.
                         ContentmentComfort.MidsummerAtTheFountain => row.At <= 1 && villager.LastMidsummerDay > 0
                             && world.Today - villager.LastMidsummerDay < 4 * config.DaysPerSeason,
+
+                        // ⭐ A service in the season (7B, `faith-chapel.md §5.1`; Joe, D1232): any one worry, the tavern's shape.
+                        ContentmentComfort.ChapelService => villager.ServicesThisSeason >= row.At,
                         _ => false,
                     };
 
@@ -216,10 +219,11 @@ public sealed class ContentmentSystem : ISimSystem
             world.Households[i].DryDaysThisSeason = 0;
         }
 
-        // And the tavern's (W3): each person's evenings, and each tavern's count for its card.
+        // And the tavern's (W3): each person's evenings, and each tavern's count for its card — the chapel's services with them (7B).
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             world.Villagers[i].TavernEveningsThisSeason = 0;
+            world.Villagers[i].ServicesThisSeason = 0;
         }
 
         for (int i = 0; i < world.Workplaces.Count; i++)

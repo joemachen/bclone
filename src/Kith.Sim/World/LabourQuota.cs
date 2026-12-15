@@ -366,6 +366,7 @@ public readonly record struct LabourQuota
         needed[(int)JobKind.Merchant] = MerchantsWanted(world);
         needed[(int)JobKind.TavernKeeper] = KeepersWanted(world);
         needed[(int)JobKind.Groundskeeper] = GroundskeepersWanted(world);
+        needed[(int)JobKind.Priest] = PriestsWanted(world);
 
         // ⭐ The village never asks for a teacher by itself (D754): a school is the player's decision, so the want is
         // nobody and only the number he types stands — the merchant's shape without a want of its own.
@@ -448,6 +449,9 @@ public readonly record struct LabourQuota
 
         // ⭐ THE GROUNDSKEEPERS (W4, `cemetery.md §6.1`): one a standing cemetery, all year — and none while food comes first.
         int groundskeepersWanted = foodComesFirst ? 0 : GroundskeepersWanted(world);
+
+        // ⭐ THE PRIESTS (7B, `faith-chapel.md §5.3`): one a standing chapel — and none while food comes first, the chapel saying why.
+        int priestsWanted = foodComesFirst ? 0 : PriestsWanted(world);
 
         // ---- Survival first, in the order things kill you -------------
         //
@@ -706,6 +710,9 @@ public readonly record struct LabourQuota
 
         // The groundskeepers after the tavern keepers (W4): a comfort's place, out of what is left. The same by-job slot.
         batchTaken[(int)JobKind.Groundskeeper] = Take(ref free, Cap(groundskeepersWanted, TotalCapacityFor(world, JobKind.Groundskeeper)));
+
+        // The priests after the groundskeepers (7B): a comfort's place, out of what is left. The same by-job slot.
+        batchTaken[(int)JobKind.Priest] = Take(ref free, Cap(priestsWanted, TotalCapacityFor(world, JobKind.Priest)));
         int teachers = 0;
 
         // And the market, last of all, out of hands nobody else needs (D14).
@@ -896,6 +903,7 @@ public readonly record struct LabourQuota
         teachers = Asked(world, JobKind.Teacher, teachers, hands);
         batchTaken[(int)JobKind.TavernKeeper] = Asked(world, JobKind.TavernKeeper, batchTaken[(int)JobKind.TavernKeeper], hands);
         batchTaken[(int)JobKind.Groundskeeper] = Asked(world, JobKind.Groundskeeper, batchTaken[(int)JobKind.Groundskeeper], hands);
+        batchTaken[(int)JobKind.Priest] = Asked(world, JobKind.Priest, batchTaken[(int)JobKind.Priest], hands);
         foreach (BatchRow row in world.Batches.Rows)
         {
             batchTaken[(int)row.Trade] = Asked(world, row.Trade, batchTaken[(int)row.Trade], hands);
@@ -928,6 +936,7 @@ public readonly record struct LabourQuota
         teachers = AtLeastPinned(world, JobKind.Teacher, teachers);
         batchTaken[(int)JobKind.TavernKeeper] = AtLeastPinned(world, JobKind.TavernKeeper, batchTaken[(int)JobKind.TavernKeeper]);
         batchTaken[(int)JobKind.Groundskeeper] = AtLeastPinned(world, JobKind.Groundskeeper, batchTaken[(int)JobKind.Groundskeeper]);
+        batchTaken[(int)JobKind.Priest] = AtLeastPinned(world, JobKind.Priest, batchTaken[(int)JobKind.Priest]);
         foreach (BatchRow row in world.Batches.Rows)
         {
             batchTaken[(int)row.Trade] = AtLeastPinned(world, row.Trade, batchTaken[(int)row.Trade]);
@@ -1898,6 +1907,26 @@ public readonly record struct LabourQuota
                 && (tavern.Store[Goods.Ale] > 0 || world.StoreHoldingAle(tavern.Tile) is not null))
             {
                 wanted += tavern.Places;
+            }
+        }
+
+        return wanted;
+    }
+
+    /// <summary>
+    /// ⭐ Priests the chapels want (7B, `faith-chapel.md §5.3`): every seat of a standing chapel or church, all year — a chapel holds
+    /// its services whether or not anybody grieves. The famine stand-down is the caller's, as the groundskeeper's is.
+    /// </summary>
+    public static int PriestsWanted(SimWorld world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        int wanted = 0;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace chapel = world.Workplaces[i];
+            if (chapel.Kind == JobKind.Priest && !chapel.IsSite && !chapel.Closed)
+            {
+                wanted += chapel.Places;
             }
         }
 

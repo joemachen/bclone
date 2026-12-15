@@ -274,6 +274,9 @@ internal static class PersonPainter
         // ⭐ W4's keeper (A356, `cemetery-leftovers-art.md` call 6 A; Joe: "All as recommended"): the trade's yew to the calf, a dark
         // felt hat, the spade.
         JobKind.Groundskeeper => new(GroundskeeperYew, Head.Felt, Tool.Spade, Length.Calf),
+
+        // ⭐ 7B's priest (`faith-chapel.md §8`) — a STAND-IN until the art lane draws them: the trade's dark robe to the ankle, bare head.
+        JobKind.Priest => new(Rgb.Hex("#3b3548"), Head.Bare, Tool.None, Length.Ankle),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
