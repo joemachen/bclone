@@ -484,7 +484,7 @@ public sealed class StorageTests
     /// <para>
     /// <b>⚠️ IT IS ASSERTED ON FIREWOOD, AND THE FIRST DRAFT WAS ASSERTED ON FOOD AND WAS
     /// VACUOUS.</b> Food already has a stronger gate: a fetch needs the larder below
-    /// <c>sharing_keep_percent</c> of its target, so by the time it fires the household is a
+    /// <c>sharing_keep_percent</c> of its target (as written then; that key was read by nothing by D1226, and went), so by the time it fires the household is a
     /// fifth of a winter's store short and the bar is never the thing that stopped them.
     /// **Firewood has no such margin** — its floor <em>is</em> its target — so any dip at all
     /// used to send somebody, and that is the arm the bar exists for. The food arm is kept

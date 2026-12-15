@@ -4270,6 +4270,14 @@ public sealed record SimConfig
     /// initialiser cannot read. Null means <em>"the built-in rows, priced from this config"</em>; see
     /// <see cref="GoodsCatalog"/>. ⚠️ A file that states its own list states its tools' columns too.
     /// </para>
+    /// <para>
+    /// <b>⭐ SINCE 7A (D1228, `rows-into-data.md §7b`) THE SHIPPED FILE STATES THIS LIST ITSELF</b> — every row, every number
+    /// — and the keys that priced the built-in rows are gone from it, at Joe's call (<em>"Yes to both"</em>): a modder
+    /// changes a good in its row and nowhere else. Null now means the tests' village (<c>VillageFixtures</c>) or a file
+    /// that leaves the list out, priced from the keys here; <c>ShippedRowsTests</c> holds the file's rows equal to those
+    /// but for the differences it names. <b>The paragraphs above that argue for one number in code were the reasoning
+    /// until then</b>, and a <c>with { … }</c> on a key no longer steers a shipped row: a list with the row changed does.
+    /// </para>
     /// </remarks>
     [JsonPropertyName("goods")]
     public IReadOnlyList<GoodRow>? GoodsList { get; init; }
@@ -4993,6 +5001,14 @@ public sealed record SimConfig
     /// <b>⛔ Ids 0–9 match <see cref="BuildingKind"/> exactly, and must</b> — <c>works_at</c> names
     /// them, and the enum survives as an alias for the built-in ten.
     /// </para>
+    /// <para>
+    /// <b>⭐ SINCE 7A (D1228, `rows-into-data.md §7b`) THE SHIPPED FILE STATES THIS LIST ITSELF</b> — every row, every number
+    /// — and the keys that priced the built-in rows are gone from it, at Joe's call (<em>"Yes to both"</em>): a modder
+    /// changes a building in its row and nowhere else. Null now means the tests' village (<c>VillageFixtures</c>) or a file
+    /// that leaves the list out, priced from the keys here; <c>ShippedRowsTests</c> holds the file's rows equal to those
+    /// but for the differences it names. <b>The paragraphs above that argue for one number in code were the reasoning
+    /// until then</b>, and a <c>with { … }</c> on a key no longer steers a shipped row: <see cref="WithBuilding"/> does.
+    /// </para>
     /// </remarks>
     [JsonPropertyName("buildings")]
     public IReadOnlyList<BuildingRow>? Buildings { get; init; }
@@ -5017,12 +5033,57 @@ public sealed record SimConfig
     public IReadOnlyList<BuildingRow> BuildingRows => Buildings ?? DefaultBuildings();
 
     /// <summary>
+    /// ⭐ A built-in building's row — the file's own, or the built-in one (7A, D1228). Read it wherever the sim once read
+    /// the key that priced it (<c>granary_capacity</c>, <c>logs_per_house</c>, …): the shipped file holds the row and not
+    /// the key, so the key prices only the tests' village and is never the game's (`rows-into-data.md §4.2`).
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ A scan of a list the built-in path builds afresh: for a founding, a raising or the player's act — never a tick
+    /// (CLAUDE.md). A world has its <c>BuildingsCatalog</c>.
+    /// </remarks>
+    public BuildingRow RowOf(BuildingKind kind)
+    {
+        foreach (BuildingRow row in BuildingRows)
+        {
+            if (row.Id == (int)kind)
+            {
+                return row;
+            }
+        }
+
+        throw new SimConfigException($"no building row {(int)kind} ({kind}) in this config.");
+    }
+
+    /// <summary>
+    /// This config with one built-in building's row changed (7A, D1228) — how a test or the probe poses a different
+    /// building now the shipped file states its rows, where <c>with { GranaryCapacity = … }</c> once did.
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ It writes the whole list into <see cref="Buildings"/>, so a key changed on the result afterwards
+    /// (<c>with { LogsPerHouse = … }</c>) prices nothing: change the keys first, the row last.
+    /// </remarks>
+    public SimConfig WithBuilding(BuildingKind kind, Func<BuildingRow, BuildingRow> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        _ = RowOf(kind);
+        var rows = new List<BuildingRow>();
+        foreach (BuildingRow row in BuildingRows)
+        {
+            rows.Add(row.Id == (int)kind ? change(row) : row);
+        }
+
+        return this with { Buildings = rows };
+    }
+
+    /// <summary>
     /// The batch trades (`specs/batch-trade.md §3`, W1) — a file's own list, or null for the built-in four.
     /// </summary>
     /// <remarks>
     /// Null means <em>"the built-in four, priced from this config's own keys"</em> — <see cref="Buildings"/>'s rule and for
     /// its reason: <c>wheat_per_grind</c>, <c>sew_ticks</c> and the rest stay one number each, and every
     /// <c>Config with { GrindTicks = … }</c> in the suite still means what it says. A list given here is the whole list.
+    /// ⭐ Since 7A (D1228) the shipped file states this list itself and the keys that priced it are gone from the file:
+    /// that sentence holds for the tests' village, priced from the keys here, and not for the shipped game.
     /// </remarks>
     [JsonPropertyName("batch_trades")]
     public IReadOnlyList<BatchRow>? BatchTrades { get; init; }
@@ -6862,30 +6923,6 @@ public sealed record SimConfig
     public int WinterBufferPercent { get; init; } = 180;
 
     /// <summary>
-    /// A household is short below this percentage of its food target.
-    /// </summary>
-    /// <remarks>
-    /// <b>The name is older than the job.</b> Nothing shares anything automatically any
-    /// more — D30 deleted both sharing policies and the market replaced them. This is now
-    /// the line at which the <em>village</em> counts itself short of food
-    /// (<see cref="World.LabourQuota.VillageIsShortOfFood"/>), which is what decides
-    /// whether anyone can be spared from gathering.
-    /// </remarks>
-    [JsonPropertyName("sharing_need_percent")]
-    public int SharingNeedPercent { get; init; } = 50;
-
-    /// <summary>
-    /// A household sets out to fetch once its own store falls below this share of target.
-    /// </summary>
-    /// <remarks>
-    /// Also named for the deleted sharing policy, where it was how much a giver kept back.
-    /// It is a fetch trigger now: above <see cref="SharingNeedPercent"/> so a household
-    /// starts walking to the store before it is in the state the village would call short.
-    /// </remarks>
-    [JsonPropertyName("sharing_keep_percent")]
-    public int SharingKeepPercent { get; init; } = 80;
-
-    /// <summary>
     /// Share of a parent household's larder that leaves with a departing child, as
     /// a percentage.
     /// </summary>
@@ -7905,18 +7942,6 @@ public sealed record SimConfig
         {
             throw new SimConfigException(
                 $"winter_buffer_percent must be at least 100 (got {WinterBufferPercent}).");
-        }
-
-        if (SharingNeedPercent is < 0 or > 100)
-        {
-            throw new SimConfigException($"sharing_need_percent must be in 0..100 (got {SharingNeedPercent}).");
-        }
-
-        if (SharingKeepPercent < SharingNeedPercent || SharingKeepPercent > 100)
-        {
-            throw new SimConfigException(
-                $"sharing_keep_percent must be between sharing_need_percent ({SharingNeedPercent}) and 100 " +
-                $"(got {SharingKeepPercent}) - otherwise giving pushes the giver into need.");
         }
 
         if (DowryPercent is < 0 or > 100)

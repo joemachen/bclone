@@ -27,7 +27,15 @@ public sealed class SeamReachTests
     private static SimConfig Shipped => ShippedConfig.Load();
 
     /// <summary>The shipped reach. Every pose reads it; only the pin below states the number.</summary>
-    private static int Reach => Shipped.FaceReachTiles;
+    private static int Reach => Shipped.RowOf(BuildingKind.Quarry).MustBeNear!.Tiles;
+
+    /// <summary>
+    /// The shipped valley with the quarry's and the mine's reach at <paramref name="tiles"/> — nought for none. The rows'
+    /// since 7A (D1228), where <c>with { FaceReachTiles = … }</c> posed it before the file stated them.
+    /// </summary>
+    private static SimConfig ShippedWithReach(int tiles) => Shipped
+        .WithBuilding(BuildingKind.Quarry, row => row with { MustBeNear = tiles > 0 ? row.MustBeNear! with { Tiles = tiles } : null })
+        .WithBuilding(BuildingKind.Mine, row => row with { MustBeNear = tiles > 0 ? row.MustBeNear! with { Tiles = tiles } : null });
 
     /// <summary>
     /// ⚠️ THE RIVER POSES RUN AT A REACH OF 4 (D541). At the shipped 2 no site in this valley has dry ground across the
@@ -47,7 +55,7 @@ public sealed class SeamReachTests
     public void AQuarryAndAMineMustStandWithinTwoTilesOfTheirSeam()
     {
         SimConfig shipped = Shipped;
-        Assert.Equal(2, shipped.FaceReachTiles);
+        Assert.Equal(2, Reach);
 
         SimWorld world = AValley(shipped);
         foreach (BuildingKind kind in new[] { BuildingKind.Quarry, BuildingKind.Mine })
@@ -89,7 +97,7 @@ public sealed class SeamReachTests
         TheBuildingStandsNearItsSeamAndNowhereElse(BuildingKind.Mine, Terrain.IronDeposit, "iron");
 
         // Beside rock with no iron within reach: the face is the trade's, not any seam's.
-        SimWorld off = AValley(Shipped with { FaceReachTiles = 0 });
+        SimWorld off = AValley(ShippedWithReach(0));
         SimWorld on = AValley(Shipped);
         GridPos? site = FindASite(off, BuildingKind.Mine,
             at => SeamWithin(off, at, Terrain.Rock, Reach, reachable: true) && !SeamWithin(off, at, Terrain.IronDeposit, Reach, reachable: false));
@@ -104,8 +112,8 @@ public sealed class SeamReachTests
     [Fact]
     public void RockAcrossTheRiverDoesNotCount()
     {
-        SimWorld off = AValley(Shipped with { FaceReachTiles = 0 });
-        SimWorld on = AValley(Shipped with { FaceReachTiles = RiverReach });
+        SimWorld off = AValley(ShippedWithReach(0));
+        SimWorld on = AValley(ShippedWithReach(RiverReach));
 
         // A site the rule-free valley allows, with no seam of any kind near it and dry ground across the water
         // within reach.
@@ -142,7 +150,7 @@ public sealed class SeamReachTests
     [Fact]
     public void TheReachIsMeasuredFromTheNearestTileOfTheBuilding()
     {
-        SimWorld off = AValley(Shipped with { FaceReachTiles = 0 });
+        SimWorld off = AValley(ShippedWithReach(0));
         SimWorld on = AValley(Shipped);
         GridPos? found = FindASite(off, BuildingKind.Quarry, at => AllOpenGrassAround(off, at, Reach + 5));
         Assert.NotNull(found);
@@ -406,8 +414,8 @@ public sealed class SeamReachTests
     [Fact]
     public void AQuarryPaintsNoRockAcrossTheWater()
     {
-        SimWorld off = AValley(Shipped with { FaceReachTiles = 0 });
-        SimWorld world = AValley(Shipped with { FaceReachTiles = RiverReach });
+        SimWorld off = AValley(ShippedWithReach(0));
+        SimWorld world = AValley(ShippedWithReach(RiverReach));
         GridPos? farBank;
         GridPos? nearBank;
         GridPos? site = FindASite(off, BuildingKind.Quarry, at =>
@@ -436,7 +444,7 @@ public sealed class SeamReachTests
 
     private void TheBuildingStandsNearItsSeamAndNowhereElse(BuildingKind kind, Terrain face, string word)
     {
-        SimWorld off = AValley(Shipped with { FaceReachTiles = 0 });
+        SimWorld off = AValley(ShippedWithReach(0));
         SimWorld on = AValley(Shipped);
 
         GridPos? near = FindASite(off, kind, at => SeamWithin(off, at, face, Reach, reachable: true));
