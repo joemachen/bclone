@@ -107,6 +107,9 @@ public sealed partial class TradeGlyph : Control
         // ⭐ The groundskeeper (W4; Joe's pick, A353): yew, the churchyard's own tree — ΔE 22 from the farmer's brown, the nearest.
         JobKind.Groundskeeper => new Color("#3d584a"),
 
+        // ⭐ The priest (7B, `faith-chapel.md §8`) — a STAND-IN, the art lane's to choose: a dark robe's aubergine-black.
+        JobKind.Priest => new Color("#3b3548"),
+
         // ⚠️ A MODDER'S TRADE GETS A MARK RATHER THAN A CRASH, and it is deliberately drab — the
         // same answer `GoodsPalette` gives a good nobody has chosen a colour for.
         _ => new Color(0.70f, 0.70f, 0.70f),

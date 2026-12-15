@@ -100,6 +100,9 @@ public sealed partial class SimWorld
         // ⭐ THE HOUSES (`house-tiers.md §4.4`, D721): the family tree, both rungs — read off the latches, never the counters.
         BuildingKind.Cottage or BuildingKind.Manor => WhyNoHouseYet(kind),
 
+        // ⭐ THE CHAPEL AND THE CHURCH (7B, `faith-chapel.md §5.5`): the chapel at the village's fifth burial, the church at 80 people.
+        BuildingKind.Chapel or BuildingKind.Church => WhyNoChapelYet(kind),
+
         // ⭐ THE CEMETERIES (W4, `cemetery.md §5.1`; D395, Joe's): learned at the village's first death — a leaver is not one.
         _ when BuildingsCatalog[kind]?.Graves > 0 => DeathsEver == 0 ? NobodyHasDiedYet : null,
 

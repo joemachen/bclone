@@ -714,7 +714,8 @@ public sealed class WorkshopTests
             { "id": 18, "name": "brewer",    "plural": "brewers",     "doing": "brewing ale",        "works_at": "Brewery",       "limited_by": "Ale", "uses_tool": true },
             { "id": 19, "name": "tavern keeper", "plural": "tavern keepers", "doing": "keeping the tavern", "works_at": "Tavern" },
             { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] },
-            { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": [ "Infirmary" ] }
+            { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": [ "Infirmary" ] },
+            { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": [ "Church" ] }
           ]
         }
         """;

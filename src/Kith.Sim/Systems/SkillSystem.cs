@@ -413,6 +413,11 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.WalkingToTheFountain => false,
         VillagerState.AtTheGathering => false,
 
+        // The chapel (7B): a service is nobody's trade; the priest's day is theirs, and grows their skill's years.
+        VillagerState.WalkingToTheService => false,
+        VillagerState.AtTheService => false,
+        VillagerState.LeadingTheServices => true,
+
         // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
         VillagerState.WalkingToTheHerbs => true,
         VillagerState.GatheringHerbs => true,

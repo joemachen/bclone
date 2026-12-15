@@ -1904,6 +1904,43 @@ public sealed record SimConfig
     public int TavernStock { get; init; } = 20;
 
     // ---------------------------------------------------------------
+    //  THE CHAPEL AND THE CHURCH (7B, `specs/faith-chapel.md`; Joe, D1031–D1033)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// Burials it takes the village to learn the chapel (7B, `faith-chapel.md §5.5`) — <b>5</b>. Measured on Joe's played
+    /// villages (§6): the fifth burial lands in years 34–43, four to ten years after the first.
+    /// </summary>
+    [JsonPropertyName("chapel_unlock_burials")]
+    public int ChapelUnlockBurials { get; init; } = 5;
+
+    /// <summary>
+    /// The most people the village must once have held to learn the church, with the chapel known (7B, §5.5) — <b>80</b>, first
+    /// reached in years 49–55 of Joe's bigger villages (§6).
+    /// </summary>
+    [JsonPropertyName("church_unlock_population")]
+    public int ChurchUnlockPopulation { get; init; } = 80;
+
+    /// <summary>
+    /// How far a home may be from a chapel, in tiles of the one cost field, for its adults to go to a service (7B, §5.4) — the
+    /// tavern's 12 (D847). The walk, never a ring (D120).
+    /// </summary>
+    [JsonPropertyName("chapel_reach_tiles")]
+    public int ChapelReachTiles { get; init; } = 12;
+
+    /// <summary>The same for a church (7B, §5.6) — midsummer's 20: the church does what the chapel does, for more homes.</summary>
+    [JsonPropertyName("church_reach_tiles")]
+    public int ChurchReachTiles { get; init; } = 20;
+
+    /// <summary>Days an adult waits after a service before the next is offered (7B, §5.4) — 10, three a season.</summary>
+    [JsonPropertyName("chapel_every_days")]
+    public int ChapelEveryDays { get; init; } = 10;
+
+    /// <summary>Ticks a service lasts — the tavern evening's half a day.</summary>
+    [JsonPropertyName("chapel_sit_ticks")]
+    public int ChapelSitTicks { get; init; } = 2;
+
+    // ---------------------------------------------------------------
     //  THE LIBRARY'S BORROWING (`specs/library-borrowing.md`, D864–D865)
     // ---------------------------------------------------------------
 
@@ -3636,6 +3673,12 @@ public sealed record SimConfig
 
         // ⭐ W12 (`specs/gifts.md §5.3`): a midsummer at the fountain eases one cause for a year.
         new ContentmentComfortRow { Comfort = ContentmentComfort.MidsummerAtTheFountain, At = 1, Eases = 1 },
+
+        // ⭐ 7B (`faith-chapel.md §5.1`; Joe's call 1, D1033): a service this season consoles grief — and nothing else.
+        new ContentmentComfortRow
+        {
+            Comfort = ContentmentComfort.ChapelService, At = 1, Eases = 1, Only = ContentmentCause.DeathInTheFamily,
+        },
     };
 
     /// <summary>
@@ -4975,6 +5018,18 @@ public sealed record SimConfig
             // ⛔ NO TOOL (D617, Joe's call): a merchant carries to and from the post — no work action for a tool to quicken.
             UsesTool = false,
         },
+
+        // ⭐ 7B (`faith-chapel.md §5.3`): one trade at the chapel and the church, as the groundskeeper at three cemeteries. Appended
+        // at the end, so no shipped row moves.
+        new JobRow
+        {
+            Id = (int)JobKind.Priest,
+            Name = "priest",
+            Plural = "priests",
+            Doing = "leading the services",
+            WorksAt = BuildingKind.Chapel,
+            AlsoWorksAt = new[] { BuildingKind.Church },
+        },
     };
 
     /// <summary>
@@ -5998,6 +6053,31 @@ public sealed record SimConfig
             ExtentHeight = 10,
         },
 
+        // ⭐ 7B (`faith-chapel.md §5.2`, §5.6, §6): the chapel, a timber nave, and the church, the same ground in stone. Their
+        // numbers are written here, not priced from keys — a Phase 7 row carries its own (7A, `rows-into-data.md §4.3`).
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Chapel,
+            Name = "chapel",
+            Description = "A priest leads a service here for the homes around it, and the grieving are consoled.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 30), new MaterialCost(World.Goods.Stone, 10) },
+            WorkTicks = 40,
+            Seats = 1,
+            ExtentWidth = 3,
+            ExtentHeight = 2,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Church,
+            Name = "church",
+            Description = "The chapel grown in stone, its services reaching homes much further off; a chapel can be rebuilt as one where it stands.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 20), new MaterialCost(World.Goods.Stone, 60) },
+            WorkTicks = 80,
+            Seats = 1,
+            ExtentWidth = 3,
+            ExtentHeight = 2,
+        },
+
         // ⛔ NO ROW 14. The longhouse (D320's three-tile store, D566's nomads' house) was removed after play (D571;
         // Joe, D568: *"longhouse should be removed from the game"*). `BuildingKind.Longhouse = 14` is a RETIRED id:
         // it ships no row, is never renumbered and never reissued; a modder may type a row with it, which is then
@@ -6026,7 +6106,8 @@ public sealed record SimConfig
             }
 
             // ⭐ A stone house lasts (`house-tiers.md §4.8`; Joe, D718): its three thresholds at `stone_house_lasts_percent`.
-            int lasts = id is BuildingKind.Cottage or BuildingKind.Manor ? StoneHouseLastsPercent : 100;
+            // ⭐ And a church, the chapel in stone (7B, `faith-chapel.md §6`).
+            int lasts = id is BuildingKind.Cottage or BuildingKind.Manor or BuildingKind.Church ? StoneHouseLastsPercent : 100;
             rows[i] = rows[i] with
             {
                 WearsInYears = BuildingWearsInYears * lasts / 100,
@@ -6055,7 +6136,7 @@ public sealed record SimConfig
                 or BuildingKind.StoneBridge or BuildingKind.Quarry or BuildingKind.Mine or BuildingKind.PastureFence
                 or BuildingKind.GravelRoad or BuildingKind.CobbledRoad
                 or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
-                or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile);
+                or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile or BuildingKind.Church);
             bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
                 or BuildingKind.Tavern or BuildingKind.School;
             rows[i] = rows[i] with { Burns = burns, KeepsAFire = keepsAFire };
@@ -6267,6 +6348,17 @@ public sealed record SimConfig
             YearsPhrase = "as a herbalist",
             MasteryLine = "{0} has kept the herbs for {1} years. "
                 + "There is no fever in the valley they have not seen.",
+        },
+
+        // ⭐ 7B (`faith-chapel.md §5.3`): the tavern keeper's kind (W5) — the years and the line, nothing faster.
+        new SkillRow
+        {
+            Id = 22,
+            Name = "ministry",
+            GrownBy = JobKind.Priest,
+            YearsPhrase = "as a priest",
+            MasteryLine = "{0} has led the services for {1} years. "
+                + "Nobody here grieves alone.",
         },
     };
 
@@ -7733,6 +7825,14 @@ public sealed record SimConfig
                     $"contentment_comforts: each row names a comfort once, with an at and an eases above nought (got {row.Comfort}, "
                     + $"at {row.At}, eases {row.Eases}).");
             }
+
+            // ⭐ 7B (`faith-chapel.md §5.1`): a comfort for one cause names a cause the village can hold. An empty cause list is
+            // contentment off (the line below it), and then there is nothing for any comfort to ease: not asked.
+            if (row.Only is ContentmentCause only && ContentmentCauses.Any() && !ContentmentCauses.Any(c => c.Cause == only))
+            {
+                throw new SimConfigException(
+                    $"contentment_comforts: {row.Comfort} eases only {only}, which is not in contentment_causes.");
+            }
         }
 
         if (ContentmentUnsettledAt <= 0)
@@ -8254,6 +8354,9 @@ public sealed record SimConfig
             ("fountain_square_tiles", FountainSquareTiles), ("fountain_town_people", FountainTownPeople),
             ("shining_rock_iron", ShiningRockIron),
             ("midsummer_reach_tiles", MidsummerReachTiles), ("midsummer_stay_ticks", MidsummerStayTicks),
+            ("chapel_unlock_burials", ChapelUnlockBurials), ("church_unlock_population", ChurchUnlockPopulation),
+            ("chapel_reach_tiles", ChapelReachTiles), ("church_reach_tiles", ChurchReachTiles),
+            ("chapel_every_days", ChapelEveryDays), ("chapel_sit_ticks", ChapelSitTicks),
             ("nomads_rock_years_between_floor", NomadsRockYearsBetweenFloor),
         })
         {

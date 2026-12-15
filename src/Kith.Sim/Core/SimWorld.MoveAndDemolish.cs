@@ -64,6 +64,12 @@ public sealed partial class SimWorld
             CancelConstruction(mending);
         }
 
+        // A chapel on the move leaves its church rebuild behind: called off, what was delivered going back (7B).
+        if (ChurchRebuildOn(from) is Workplace raising)
+        {
+            CancelConstruction(raising);
+        }
+
         // ⭐ WORK BUT NO MATERIALS — the timber and stone walk over with the crew. A relocation
         // that also charged for the building would be a demolition and a rebuild wearing one name.
         RaiseSiteFor(
@@ -412,6 +418,12 @@ public sealed partial class SimWorld
             CancelConstruction(rebuilding);
         }
 
+        // And a chapel coming down, nothing to rebuild as a church (7B).
+        if (ChurchRebuildOn(tile) is Workplace raising)
+        {
+            CancelConstruction(raising);
+        }
+
         StandingChanged();
         Workplaces.Add(new Workplace
         {
@@ -735,6 +747,12 @@ public sealed partial class SimWorld
         {
             CancelConstruction(workplace);
             return;
+        }
+
+        // A chapel pulled down has nothing to rebuild as a church (7B): its rebuild is called off, what was delivered going back.
+        if (ChurchRebuildOn(workplace.Tile) is Workplace raising)
+        {
+            CancelConstruction(raising);
         }
 
         // ⚠️ A MARKET IS ONE BUILDING IN TWO LISTS (D36's seam), so pulling down its stall

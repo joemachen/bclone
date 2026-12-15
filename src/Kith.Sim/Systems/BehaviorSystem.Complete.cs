@@ -795,6 +795,11 @@ public sealed partial class BehaviorSystem
                 GoHome(world, villager);
                 return;
 
+            // ⭐ A service sat through (7B, `faith-chapel.md §5.4`): home, the ordinary way, as an evening at the tavern ends.
+            case VillagerState.AtTheService:
+                GoHome(world, villager);
+                return;
+
             // The day at the grave stood (W4 step 5): home, as an evening at the tavern ends.
             case VillagerState.AtTheGrave:
                 GoHome(world, villager);
@@ -843,6 +848,11 @@ public sealed partial class BehaviorSystem
             // keeper's day-then-home spent a far cemetery's season on the road (3–4 days kept of 30, measured), and it wore regardless.
             case VillagerState.KeepingTheCemetery:
                 Decide(world, villager);
+                return;
+
+            // ⭐ The priest's day led (7B): home, as the tavern keeper and the teacher go.
+            case VillagerState.LeadingTheServices:
+                villager.State = VillagerState.TravelingHome;
                 return;
 
             // The keeper's day kept: asked again — the ale may want fetching; otherwise home, as the teacher goes.

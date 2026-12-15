@@ -102,6 +102,7 @@
 - A claim that lets each hand go alone needs the limit to hold their armful too: one hand a tile overshot 800 logs to 1,201, and counting a tile's honest yield (12) still emptied a small village's hearths; one hand a site's tile sent every hand to four marked sites and the stall guard went red — measure on the `every` seeds and `ShippedConfigTests`, not only his saves (D1216).
 - Anything a mark does on the player's behalf must be undone where the mark is undone: a site called off left its D100 clearing (a standing order, D127, retired only on completion) felling that patch forever, and spent its gift (D1223).
 - A click that only sets a flag the sim reads next tick does nothing while paused and lags up to a tick and a half running: answer it in the call (D1223).
+- A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
 
 **The view**
 - A probe line that throws — a `First` on what a mutant left empty — never reaches `done.`, and the headless Godot runs on until killed: a probe looks things up with `FirstOrDefault` and reports a fault (`chronicle`, D1150).
@@ -214,9 +215,16 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
 - ⏸️ **7B, FAITH — THE CHAPEL AND THE PRIEST (your *"Start 7B, the chapel"*, typed in the coordinator's session, 2026-12-15;
-  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — 🔨 being built on `slice/faith-chapel`.** A chapel with one
-  priest; adults within its reach go to a service, and the service eases **grief only** (a death in the family), never any
-  other worry; learned once the cemetery has buried its dead; the church its second rung. No faith meter, no pill.
+  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — 🔨 built on `slice/faith-chapel`, UNMERGED: your word to
+  merge (D1231, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
+  eases **grief only** (a death in the family), never any other worry; learned at the cemetery's fifth burial; the church its
+  second rung at eighty ever alive, placed fresh or a chapel rebuilt as one from its card. No faith meter, no pill. No golden
+  moved. ⚠️ The numbers (`faith-chapel.md §6`) are measured on your four villages and yours to overrule.
+  🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
+  small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
+  end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
+  colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
+  on the probe's `ArtAwaited` until painted.
 - ⏸️ **NO GOLDEN REACHES SHEEP AND WOOL, THE FOUNTAIN OR THE SHINING ROCK — FOR PHASE 7 (your *"Yes, merge as is"*, D1221, asked *"Merge it as is, and cover sheep and the gifts later?"*).** The Phase 6 golden (D1218–D1219, `specs/phase-6-golden.md`) pins the school, diet, fever and its herbalist, the infirmary, the well and the river bank, drought, blight, fire and the carter; W10's flock and W12's two gifts are guarded by their own tests only. A posed golden that reaches them is Phase 7's; not claimed.
 - ⏸️ **FOR PHASE 7, FROM YOUR WALK (D1223) — not claimed:** (a) Tobin's beasts seen in tow behind his cart; (b) where bought beasts wait when no barn stands — a holding pen; (c) beasts walking from the cart or the trading post to the barn's pasture, and whether the trading post wants a bigger yard or a receiving pen for goods and beasts; (d) a pop-up for the unhoused — the top bar already says *N unhoused*, inked with a tooltip when the residential paint is full, and the log says once when a household has nowhere to build; first ask whether a louder count is enough.
 - ⏸️ 🎨 **SOMEONE SICK IN BED — A PICTURE (your *"start sick in bed"*, typed in the coordinator's session, 2026-12-15, to its idea for the art lane while the gate ran) — 🔨 being built on `art`.** Today a person in bed at home shows as your sick face over the roof, straw and a sprig at the door (A321) and a remedy jar beside the face when tended (A345); in an infirmary the roof comes off over the beds (A364). ✍️ **Two looks mocked (A484, `sickbed-art.md §12`, `D:/Projects/brushes/sick-in-bed/sick_in_bed_looks.jpg`): A, the roof off over the bed as the infirmary's; B, a small round picture of the bed over the roof in the face's place. ⏸️ Your pick; nothing built.** 🎨 **Your B BUILT on `art` (A485, `sickbed-art.md §13`, seen in `D:/Projects/brushes/sick-in-bed/sick_in_bed_built.jpg`) — ⏸️ your look and your word to merge.** To look: `.\run.bat` in the art folder, the watercolour on, a village with somebody in bed at home. ✅ Your *"Yes, add the jar"*: A345's jar beside the picture too when tended (A486, §13.1, seen in `sick_in_bed_jar.jpg`).

@@ -510,9 +510,9 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// A site that stands on the building it works on — a repair, or a house's rebuild — so it waits on no clearing, is no
-    /// second shape on the ground and has no door of its own (D555, D721).
+    /// A site that stands on the building it works on — a repair, a house's rebuild, or a chapel's as a church (7B) — so it waits
+    /// on no clearing, is no second shape on the ground and has no door of its own (D555, D721).
     /// </summary>
     internal static bool StandsOnABuilding(Workplace workplace) =>
-        workplace.Construction is { Repairing: true } or { RebuildsHome: true };
+        workplace.Construction is { Repairing: true } or { RebuildsHome: true } or { RebuildsChapel: true };
 }

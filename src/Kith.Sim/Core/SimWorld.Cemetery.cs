@@ -166,7 +166,7 @@ public sealed partial class SimWorld
     /// ⭐ Bumped at every burial — the cheapest honest answer to <i>"has any grave changed since I last looked?"</i> (CLAUDE.md), read by
     /// the view's grave patterns. Derived: the count of the buried, rebuilt on load; never saved or hashed.
     /// </summary>
-    public int GraveGeneration { get; private set; }
+    public int GraveGeneration { get; internal set; }
 
     /// <summary>A cemetery's places — the id of who lies in each, 0 for free — in the sim's own order (row by row from the gate).</summary>
     public IReadOnlyList<int> GravesLaidIn(Workplace cemetery)
@@ -274,6 +274,9 @@ public sealed partial class SimWorld
 
         string beside = BesideWhom(cemetery, dead, place) is Villager kin ? $" beside {kin.Name}" : string.Empty;
         Narrate($"{dead.FullName} was buried{beside}. {Clock.SeasonAndYear()}.", LogCategory.Death);
+
+        // ⭐ 7B (`faith-chapel.md §5.5`): the burial that teaches the chapel says so, after the line that buried them.
+        NoticeTheBurials();
     }
 
     /// <summary>

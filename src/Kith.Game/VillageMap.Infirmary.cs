@@ -31,7 +31,14 @@ public partial class VillageMap
     /// ⭐ A367 (trap 111): the look a workplace is drawn in — its trade's, or <see cref="InfirmaryLook"/> for the herbalist's trade raised
     /// as an infirmary (<see cref="SimWorld.IsAnInfirmary"/>, the sim's own test). Before it the infirmary wore the hut's thatch and garden.
     /// </summary>
-    internal static RoofLook WorkplaceLookOf(Workplace workplace) => WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
+    internal static RoofLook WorkplaceLookOf(Workplace workplace) =>
+        SimWorld.IsAChurch(workplace) ? ChurchLook : WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
+
+    /// <summary>
+    /// ⭐ The church's look (7B, `faith-chapel.md §8`) — a STAND-IN until the art lane draws its tower: the chapel's trade raised in
+    /// stone, so slate where the chapel is thatch (<see cref="SimWorld.IsAChurch"/>, the sim's own test, as the infirmary's is).
+    /// </summary>
+    internal static readonly RoofLook ChurchLook = new(RoofForm.Roof, RoofMaterial.Slate);
 
     /// <summary>Pure: a trade's look, or the infirmary's when its building is one.</summary>
     internal static RoofLook WorkplaceLookOf(JobKind kind, bool infirmary) => infirmary ? InfirmaryLook : RoofOf(kind);

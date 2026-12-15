@@ -503,6 +503,18 @@ public enum BuildingKind
     /// stands; a monument with the finder's name on it, and word of it travels. <b>Appended at 43.</b>
     /// </summary>
     ShiningRock = 43,
+
+    /// <summary>
+    /// ⭐ The chapel (7B, `specs/faith-chapel.md §5.2`; Joe, D1031–D1033) — a priest's, where the homes within its reach go to a
+    /// service; the service eases grief and nothing else. Learned at the village's fifth burial. <b>Appended at 44.</b>
+    /// </summary>
+    Chapel = 44,
+
+    /// <summary>
+    /// ⭐ The church (7B, §5.6) — the chapel grown: the same ground in stone, its services reaching further. Learned when the village
+    /// has once held <c>church_unlock_population</c>; placed fresh, or rebuilt over a standing chapel. <b>Appended at 45.</b>
+    /// </summary>
+    Church = 45,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>
@@ -845,6 +857,13 @@ public sealed class ConstructionSite
     public bool RebuildsHome { get; init; }
 
     /// <summary>
+    /// Whether this site rebuilds the standing chapel on its tiles as a church (7B, `faith-chapel.md §5.6`) — the house's
+    /// <see cref="RebuildsHome"/> shape: the chapel holds its services until the church is finished, its priest and its name
+    /// are kept, and the old timber is not refunded. It stands on the chapel, so it waits on no clearing.
+    /// </summary>
+    public bool RebuildsChapel { get; init; }
+
+    /// <summary>
     /// For a pasture's fence, its barn's workplace id (D598, `livestock.md §0.2`) — the site stands at the gate's outside
     /// tile and finishing it walls that barn's fenced tiles. Zero for every other site.
     /// </summary>
@@ -1135,6 +1154,7 @@ public sealed class ConstructionSite
             ["bridge_to"] = SaveWriter.Point(BridgeTo),
             ["rebuilds_bridge"] = RebuildsBridge,
             ["rebuilds_home"] = RebuildsHome,
+            ["rebuilds_chapel"] = RebuildsChapel ? true : null,
             ["fences_barn"] = FencesBarnId,
             ["repairing"] = Repairing,
             ["after_a_fire"] = AfterAFire ? true : null,
@@ -1168,6 +1188,7 @@ public sealed class ConstructionSite
             BridgeTo = save.NullablePoint("bridge_to"),
             RebuildsBridge = save.Bool("rebuilds_bridge"),
             RebuildsHome = save.Bool("rebuilds_home"),
+            RebuildsChapel = save.HasValue("rebuilds_chapel") && save.Bool("rebuilds_chapel"),
             FencesBarnId = save.HasValue("fences_barn") ? save.Int("fences_barn") : 0,
             Repairing = save.Bool("repairing"),
             AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),

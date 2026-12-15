@@ -1726,8 +1726,10 @@ public partial class Main : Control
             (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown);
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
         bool herbalist = _herbalistsHutKnown;
+        bool chapel = _chapelKnown;
         bool barn = _barnKnown;
         _barnKnown = true;
+        _chapelKnown = true;
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
@@ -1742,6 +1744,7 @@ public partial class Main : Control
             (quarry, mine, smithy, mill, bakery, trade, tailor, workshop);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
         _herbalistsHutKnown = herbalist;
+        _chapelKnown = chapel;
         _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
@@ -2442,6 +2445,10 @@ public partial class Main : Control
     private Button? _schoolButton;
     private Button? _breweryButton;
     private Button? _tavernButton;
+
+    // ⭐ The chapel and the church (7B, `faith-chapel.md §4`): learned at the fifth burial, and at eighty ever alive.
+    private Button? _chapelButton;
+    private Button? _churchButton;
     private Button? _herbalistsHutButton;
     private Button? _infirmaryButton;
     private Button? _marketStallButton;
@@ -2646,6 +2653,11 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Brewery, JobKind.Brewer, _breweryButton, ref _breweryKnown, ref _breweryTried);
         RefreshALearnedButton(world, BuildingKind.Tavern, JobKind.TavernKeeper, _tavernButton, ref _tavernKnown, ref _tavernTried);
 
+        // ⭐ The chapel at the cemetery's fifth burial, the church at eighty ever alive (7B, `faith-chapel.md §5.5`) — lit until
+        // marked. The church has no trade of its own (the priest works at both), so only a church's own site marks it tried.
+        RefreshALearnedButton(world, BuildingKind.Chapel, JobKind.Priest, _chapelButton, ref _chapelKnown, ref _chapelTried);
+        RefreshALearnedButton(world, BuildingKind.Church, null, _churchButton, ref _churchKnown, ref _churchTried);
+
         // ⭐ The herbalist's hut, learned at the village's first illness (W6 piece 2, `health.md §6.3`) — lit until marked.
         RefreshALearnedButton(world, BuildingKind.HerbalistsHut, JobKind.Herbalist, _herbalistsHutButton, ref _herbalistsHutKnown,
             ref _herbalistsHutTried);
@@ -2734,6 +2746,10 @@ public partial class Main : Control
     private bool _breweryTried;
     private bool _tavernKnown;
     private bool _tavernTried;
+    private bool _chapelKnown;
+    private bool _chapelTried;
+    private bool _churchKnown;
+    private bool _churchTried;
     private bool _herbalistsHutKnown;
     private bool _herbalistsHutTried;
     private bool _infirmaryKnown;
@@ -5097,6 +5113,7 @@ public partial class Main : Control
         JobKind.Carpenter => "logs are made into handcarts here",
         JobKind.Brewer => "barley is brewed into ale here",
         JobKind.TavernKeeper => "the village spends an evening here over a cup of ale",
+        JobKind.Priest => "a priest leads a service here, and the grieving are consoled",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -8977,6 +8994,14 @@ public partial class Main : Control
             {
                 _tavernButton = button;
             }
+            else if (kind == BuildingKind.Chapel)
+            {
+                _chapelButton = button;
+            }
+            else if (kind == BuildingKind.Church)
+            {
+                _churchButton = button;
+            }
             else if (kind == BuildingKind.HerbalistsHut)
             {
                 _herbalistsHutButton = button;
@@ -9255,6 +9280,9 @@ public partial class Main : Control
             // ⭐ The tavern with the hall (W3): where the village spends an evening — a civic building, not a trade's.
             BuildingKind.Tavern => BuildCategory.Civic,
 
+            // ⭐ The chapel and the church with the hall (7B): where the village mourns its dead, as the cemetery keeps them.
+            BuildingKind.Chapel or BuildingKind.Church => BuildCategory.Civic,
+
             // ⭐ The herbalist's hut with the hall (W6 piece 2): the village's care for its sick, as the cemetery is its memory.
             BuildingKind.HerbalistsHut => BuildCategory.Civic,
 
@@ -9388,6 +9416,10 @@ public partial class Main : Control
         // ⛔ The brewery's and the tavern's arms (W3) — without them `_ => true` offers both at the founding.
         BuildingKind.Brewery => _breweryKnown,
         BuildingKind.Tavern => _tavernKnown,
+
+        // ⛔ The chapel's and the church's arms (7B) — without them `_ => true` offers both at the founding.
+        BuildingKind.Chapel => _chapelKnown,
+        BuildingKind.Church => _churchKnown,
 
         // ⛔ The herbalist's hut's arm (W6 piece 2) — without it `_ => true` offers it at the founding.
         BuildingKind.HerbalistsHut => _herbalistsHutKnown,

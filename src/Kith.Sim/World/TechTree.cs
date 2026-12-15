@@ -122,6 +122,18 @@ public enum TechCondition
     /// living worker of its skill not yet a master (<see cref="TechTree.NearestTo"/>).
     /// </summary>
     KnowsTechnique,
+
+    /// <summary>
+    /// ⭐ The village's dead buried — <see cref="SimWorld.BurialsEver"/> against <c>chapel_unlock_burials</c> (7B,
+    /// `faith-chapel.md §5.5`). The count, never a latch: it goes N−1 → N once in a village's life. Appended.
+    /// </summary>
+    Burials,
+
+    /// <summary>
+    /// ⭐ The church's village size — <see cref="SimWorld.MostEverAlive"/> against <c>church_unlock_population</c> (7B, §5.5),
+    /// the chapel known first (the node requires it). Appended.
+    /// </summary>
+    ChurchVillageSize,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -417,6 +429,21 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ 7B (`faith-chapel.md §5.5`; Joe's call 1, D1033) — learned once the cemetery has buried its dead: a priest, and a
+            // service that consoles the grieving. One sentence: Lore's band holds it (`tech tree:`).
+            Id = "chapel", Trunk = "gathering", Name = "The chapel", Unlocks = BuildingKind.Chapel, Condition = TechCondition.Burials,
+            Requires = new[] { "cemetery" },
+            Says = "Bury enough of your own and the village wants somewhere to mourn them: a priest, and a service that consoles the grieving.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ 7B (§5.6) — the chapel grown, by the village's size.
+            Id = "church", Trunk = "gathering", Name = "The church", Unlocks = BuildingKind.Church, Condition = TechCondition.ChurchVillageSize,
+            Requires = new[] { "chapel" },
+            Says = "A big village outgrows its chapel: a church in stone, its services reaching homes much further off.",
+        },
+        new TechNodeRow
+        {
             // ⭐ W12 (`specs/gifts.md §5.1`, Joe's pick F-A, D1114) — the second tier: a checklist, each box ticked once.
             Id = "fountain", Trunk = "gifts", Name = "The fountain", Unlocks = BuildingKind.Fountain,
             Condition = TechCondition.VillageFindsItsMiddle, All = new[] { TechCondition.TownSquare, TechCondition.TownWithWater },
@@ -652,6 +679,13 @@ public static class TechTree
                 return (world.GravelKnown ? 1 : 0, 1);
             case TechCondition.SomebodyDied:
                 return (Math.Min(world.DeathsEver, 1), 1);
+            case TechCondition.Burials:
+                return (Math.Min(world.BurialsEver, world.Config.ChapelUnlockBurials), world.Config.ChapelUnlockBurials);
+            case TechCondition.ChurchVillageSize:
+                // Nought until the chapel is known, so it waits in the fog behind it (the manor's shape).
+                return world.ChapelLearned
+                    ? (Math.Min(world.MostEverAlive, world.Config.ChurchUnlockPopulation), world.Config.ChurchUnlockPopulation)
+                    : (0, world.Config.ChurchUnlockPopulation);
             case TechCondition.LongWalk:
                 return (Math.Min(world.HouseholdsThatWalkedFar, world.Config.MarketStallHouseholds), world.Config.MarketStallHouseholds);
             case TechCondition.VillageSize:

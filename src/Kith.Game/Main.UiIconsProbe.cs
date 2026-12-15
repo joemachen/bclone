@@ -40,6 +40,12 @@ public partial class Main
 
         // ✅ W12's two gifts (D1115, `gifts.md §8`) came off here at A439: the fountain's and the Shining Rock's icons painted, their owed
         // versions with them, and their build cards.
+
+        // ⏳ 7B's chapel, church and priest (D1231, `faith-chapel.md §8`): the art lane's to paint — the two buildings' icons with
+        // their owed versions, and the priest's trade. Their rows keep a glyph until then.
+        "buildings/chapel",
+        "buildings/church",
+        "trades/priest",
     };
 
     private string TheIconsArePainted()

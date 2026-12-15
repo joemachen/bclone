@@ -796,6 +796,14 @@ public partial class Main
                 return;
             }
 
+            // ⭐ A chapel's Rebuild as a church (7B, `faith-chapel.md §5.6`): marked at the click, the sim refusing what it may not.
+            if (card.Subject.Kind == CardKind.Workplace && _loop.World.FindWorkplace(card.Subject.Id) is { Kind: JobKind.Priest } chapel)
+            {
+                card.Records.ReleaseFocus();
+                Act(card, () => _loop.World.RebuildAsAChurch(chapel));
+                return;
+            }
+
             if (card.Subject.Kind == CardKind.Workplace)
             {
                 OpenThePostsWindow(card.Subject.Id);
@@ -1958,7 +1966,7 @@ public partial class Main
             // (`DescribeWhatIsMissing`), so a clipped number cell can never hide it.
             // ⭐ A repair says it is one (D556): the builders are mending something that stands, not raising it.
             // And a house's rebuild (D721): the family lives in the old house while the new one goes up over it.
-            string doing = site.Repairing ? "Being repaired" : site.RebuildsHome ? "Being rebuilt" : "Being built";
+            string doing = site.Repairing ? "Being repaired" : site.RebuildsHome || site.RebuildsChapel ? "Being rebuilt" : "Being built";
             string queued = $"{doing} — {Ordinal(world.QueuePositionOf(place))} in the queue";
             Status(card, working: false, site.HasMaterials
                 ? queued + "."
@@ -2054,6 +2062,16 @@ public partial class Main
                 Status(card, working, sentence);
                 Number(card, 0, $"{place.Store[Goods.Ale]}", "ale in");
                 Number(card, 1, $"{place.EveningsThisSeason}", "evenings this season");
+            }
+            else if (place.Kind == JobKind.Priest)
+            {
+                // ⭐ THE CHAPEL (7B, `faith-chapel.md §4` item 2): whether it holds its services and how many homes they reach — the
+                // sim's sentence — who leads them, and how many came this season. A chapel, the church known: its one button.
+                (bool working, string sentence) = world.SayTheChapel(place);
+                Status(card, working, world.WhoLeadsTheServices(place) is string leads ? $"{leads} {sentence}" : sentence);
+                Number(card, 0, $"{place.EveningsThisSeason}", "came this season");
+                Number(card, 1, $"{world.ReachOfTheChapel(place)}", "tiles' reach");
+                WriteTheChurchButton(card, world, place);
             }
             else if (place.Kind == JobKind.Herbalist)
             {
@@ -3317,6 +3335,27 @@ public partial class Main
         return true;
     }
 
+    /// <summary>
+    /// ⭐ A chapel's card offers <i>Rebuild as a church</i> once the church is known (7B, `faith-chapel.md §5.6`; Joe: <i>"later the
+    /// chapel can be rebuilt as a church that reaches further"</i>) — the card's one button, the bridge's shape (D1197), its cost
+    /// in the tooltip. Not offered before the church is learned, nor on a church, nor while one is going up over it.
+    /// </summary>
+    private static void WriteTheChurchButton(Card card, SimWorld world, Workplace chapel)
+    {
+        if (world.WhyNoChurchRebuild(chapel) is not null)
+        {
+            return;
+        }
+
+        BuildingRecipe recipe = BuildingRecipe.For(BuildingKind.Church, world.Config);
+        string cost = string.Join(" and ", recipe.Materials.Select(m => $"{m.Amount:N0} {world.GoodsCatalog.NameOf(m.Goods)}"));
+        card.Records.Text = "Rebuild as a church";
+        card.RecordsTip = $"{cost}. The church stands where the chapel does, its priest and its name kept, and its services reach "
+            + $"homes {world.Config.ChurchReachTiles} tiles off where the chapel's reach {world.Config.ChapelReachTiles}. The "
+            + "chapel holds its services meanwhile.";
+        card.OffersRecords = true;
+    }
+
     /// <summary>"Being set in stone" for the stone row; any other rebuilding row (none ships) is named off the catalogue.</summary>
     private static string BridgeSetting(SimWorld world, ConstructionSite plan) =>
         plan.Kind == BuildingKind.StoneBridge
@@ -4099,7 +4138,7 @@ public partial class Main
         if (!unknownTrades.Contains(JobKind.Smith) || !unknownTrades.Contains(JobKind.Quarrier) || !unknownTrades.Contains(JobKind.Miner)
             || !unknownTrades.Contains(JobKind.Miller) || !unknownTrades.Contains(JobKind.Baker) || !unknownTrades.Contains(JobKind.Tailor)
             || !unknownTrades.Contains(JobKind.Carpenter) || !unknownTrades.Contains(JobKind.Brewer)
-            || !unknownTrades.Contains(JobKind.TavernKeeper))
+            || !unknownTrades.Contains(JobKind.TavernKeeper) || !unknownTrades.Contains(JobKind.Priest))
         {
             faults.Add($"the founding knows trades it should not: unknown are only {string.Join(", ", unknownTrades)}");
         }
@@ -4164,6 +4203,8 @@ public partial class Main
         (bool brewery, bool tavern, bool cemetery, bool herbalist, bool infirmary) =
             (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown);
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
+        bool chapel = _chapelKnown;
+        _chapelKnown = true; // 7B: the priest is offered once the chapel is known
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
         int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;
@@ -4179,6 +4220,7 @@ public partial class Main
         _barnKnown = barn;
         _barleyKnown = barley;
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
+        _chapelKnown = chapel;
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);

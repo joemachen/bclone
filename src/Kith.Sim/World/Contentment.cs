@@ -86,6 +86,13 @@ public enum ContentmentComfort
     /// the last year — held for the four season reads after it. Appended.
     /// </summary>
     MidsummerAtTheFountain = 1,
+
+    /// <summary>
+    /// ⭐ The services at the chapel (7B, `specs/faith-chapel.md §5.1`; Joe's call 1, D1033): at least
+    /// <see cref="ContentmentComfortRow.At"/> services in the season (1). Shipped with <see cref="ContentmentComfortRow.Only"/>
+    /// <see cref="ContentmentCause.DeathInTheFamily"/> — it consoles grief and nothing else. Appended.
+    /// </summary>
+    ChapelService = 2,
 }
 
 /// <summary>
@@ -110,4 +117,12 @@ public sealed record ContentmentComfortRow
     /// <summary>The weight it takes off the causes held — more than zero.</summary>
     [JsonPropertyName("eases")]
     public int Eases { get; init; } = 1;
+
+    /// <summary>
+    /// ⭐ The one cause this comfort may ease, or null for any (7B, `specs/faith-chapel.md §5.1`): with one named, the comfort is
+    /// held only while that cause is, and takes off at most that cause's own weight — the chapel's service consoles grief, never a
+    /// long walk. Must name a cause in <c>contentment_causes</c> (validated at load).
+    /// </summary>
+    [JsonPropertyName("only")]
+    public ContentmentCause? Only { get; init; }
 }

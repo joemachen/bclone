@@ -186,12 +186,25 @@ public sealed class ContentmentSystem : ISimSystem
                         // ⭐ A year from the day they stood there (W12, §5.3): one gathering, so `at` of 1 is the only one that holds.
                         ContentmentComfort.MidsummerAtTheFountain => row.At <= 1 && villager.LastMidsummerDay > 0
                             && world.Today - villager.LastMidsummerDay < 4 * config.DaysPerSeason,
+
+                        // ⭐ A service in the season (7B, `faith-chapel.md §5.1`): consolation for the grieving, and only for them (below).
+                        ContentmentComfort.ChapelService => villager.ServicesThisSeason >= row.At,
                         _ => false,
                     };
 
+                    // ⭐ A COMFORT FOR ONE WORRY (7B, D1033's "comfort, never a meter"): a row naming `only` is held only while that
+                    // cause is, and eases nothing more than that cause weighs — the service consoles grief, never a cold winter.
+                    int eases = row.Eases;
+                    if (held && row.Only is ContentmentCause only)
+                    {
+                        int weighs = (causes & (1 << (int)only)) == 0 ? 0 : RowFor(config, only)?.Weight ?? 0;
+                        held = weighs > 0;
+                        eases = Math.Min(eases, weighs);
+                    }
+
                     if (held)
                     {
-                        weight = Math.Max(0, weight - row.Eases);
+                        weight = Math.Max(0, weight - eases);
                         comforts |= 1 << (int)row.Comfort;
                     }
                 }
@@ -216,10 +229,11 @@ public sealed class ContentmentSystem : ISimSystem
             world.Households[i].DryDaysThisSeason = 0;
         }
 
-        // And the tavern's (W3): each person's evenings, and each tavern's count for its card.
+        // And the tavern's (W3): each person's evenings, and each tavern's count for its card — the chapel's services with them (7B).
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             world.Villagers[i].TavernEveningsThisSeason = 0;
+            world.Villagers[i].ServicesThisSeason = 0;
         }
 
         for (int i = 0; i < world.Workplaces.Count; i++)
