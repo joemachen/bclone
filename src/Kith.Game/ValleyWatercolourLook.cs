@@ -443,7 +443,10 @@ public sealed partial class ValleyWatercolourLook : Resource
     // ⭐ The roads (A391, `specs/paving-art.md`, Joe: "All as recommended", A337) — W9's gravel and cobbles painted over the
     // worn paths they were laid on, the stretches being paved staked out, an unused road ageing.
 
-    /// <summary>The grit: a fine pale gravel, a step up from the dirt and a step down from the cobbles (call 1 A).</summary>
+    /// <summary>
+    /// The grit: a fine gravel, a step up from the dirt and a step down from the cobbles (call 1 A) — ⭐ a cool grey since A481
+    /// (Joe's pick B), not the dirt's warm tan, so a gravelled road reads apart from a worn path at any zoom.
+    /// </summary>
     [Export]
     public Color PaveGravel { get; set; }
 
@@ -462,12 +465,17 @@ public sealed partial class ValleyWatercolourLook : Resource
     [Export]
     public Color PaveJoint { get; set; }
 
-    /// <summary>A stretch being paved (call 4 A): the string down each side, and its pegs.</summary>
+    /// <summary>A stretch being paved (call 4 A): the string down each side, and its pegs — ⭐ a red string since A481, which a pale one
+    /// on pale dirt never was at play zoom.</summary>
     [Export]
     public Color PaveString { get; set; }
 
     [Export]
     public Color PavePeg { get; set; }
+
+    /// <summary>A stretch being paved (A481): the ground chalked this pale over the road's coming width, between the strings.</summary>
+    [Export]
+    public Color PaveStakedGround { get; set; }
 
     /// <summary>The moss on an unused road's stones and in its grit (call 6 A).</summary>
     [Export]
@@ -488,6 +496,17 @@ public sealed partial class ValleyWatercolourLook : Resource
     /// <summary>How many ticks a tile laid (or a stake put down, or a road aged a step) takes to fade in — the buildings' pace (A388).</summary>
     [Export]
     public float PaveFadeTicks { get; set; }
+
+    /// <summary>
+    /// ⭐ A made road (A481, Joe's pick B of the roads' read: <i>"B, a made road"</i>): a laid road is drawn this many tiles wider each
+    /// side than the worn path it was laid on, and a stretch staked out shows its strings at that width.
+    /// </summary>
+    [Export]
+    public float PaveWidenTiles { get; set; }
+
+    /// <summary>A laid road's edge (A481): x its pen's width times a footpath's close in (1 far out), y its strength; seen at every zoom.</summary>
+    [Export]
+    public Vector2 PaveRoadPen { get; set; }
 
     /// <summary>
     /// A track across a crop field (A126, Joe: <i>"the paths on/in crop fields need to be given the proper styling like the rest
