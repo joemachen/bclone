@@ -197,36 +197,56 @@ public partial class VillageMap
                 float a = -fl + 0.22f + ((i + 0.5f) * ((2f * fl) - 0.6f) / 3f);
                 Vector2 head = L(a, side * (fs - 0.04f));
                 Vector2 foot = L(a, side * (fs - 0.04f - bedLong));
-                Vector2 mid = head.Lerp(foot, 0.5f);
-                float bt = (foot - head).Angle();
                 Color blanket = WardBlankets[(seed + bed) % WardBlankets.Length];
-                k.Shade("bed shadow", Box(mid, bedLong, bedWide, bt), 0.35f);
-                k.Thing("bed", Box(mid, bedLong, bedWide, bt), TimberLight, 0.9f);
-                k.Fill("bed sheet", Box(mid, bedLong - 0.04f, bedWide - 0.05f, bt), BedSheet);
-                k.Thing("pillow", Box(head.Lerp(foot, 0.14f), 0.09f, bedWide - 0.08f, bt), BedPillow, 0.5f);
-                if (bed < taken)
-                {
-                    k.Thing("blanket", Box(head.Lerp(foot, 0.62f), bedLong * 0.66f, bedWide - 0.03f, bt), blanket, 0.75f);
-                    k.Fill("blanket turned", Box(head.Lerp(foot, 0.31f), 0.035f, bedWide - 0.03f, bt), BedSheet);
-                    k.Fill("sleeper", Oval(head.Lerp(foot, 0.6f), bedLong * 0.24f, bedWide * 0.3f, bt, 12), blanket.Lightened(0.12f));
-                    Vector2 face = head.Lerp(foot, 0.16f);
-                    k.Thing("sleeper head", Oval(face, 0.055f, 0.055f, 0f, 12), SleeperSkin, 0.8f);
-                    k.Fill("sleeper hair", Oval(head.Lerp(foot, 0.1f), 0.05f, 0.035f, bt + (Mathf.Pi / 2f), 10), SleeperHair);
-                    if (bed < tended)
-                    {
-                        // The stool between beds, on the side away from the stove's end for the last of a row.
-                        Vector2 beside = new Vector2(0f, bedWide * 0.75f).Rotated(bt) * (i == 2 ? -1f : 1f);
-                        Vector2 stool = face + beside;
-                        k.Thing("stool", Oval(stool, 0.045f, 0.045f, 0f, 10), TimberDark, 0.7f);
-                        k.Thing("bedside remedy", Oval(stool, 0.03f, 0.03f, 0f, 10), RemedyJar, 0.8f);
-                        k.Fill("bedside remedy cover", Oval(stool, 0.014f, 0.014f, 0f, 8), RemedyCover);
-                    }
-                }
-                else
-                {
-                    k.Thing("blanket folded", Box(head.Lerp(foot, 0.85f), bedLong * 0.22f, bedWide - 0.03f, bt), blanket, 0.6f);
-                }
+
+                // The stool between beds, on the side away from the stove's end for the last of a row.
+                SickBed(k, head, foot, bedLong, bedWide, blanket, taken: bed < taken, tended: bed < tended, stoolSide: i == 2 ? -1f : 1f, fevered: false);
             }
+        }
+    }
+
+    /// <summary>
+    /// ⭐ One bed — the ward's (A364), and since A485 the one in the picture over a sick house (<c>VillageMap.Sickroom.cs</c>), so the
+    /// two are one bed: its frame, sheet and pillow; taken, a sleeper under the blanket turned down, and the stool with the remedy jar on
+    /// the <paramref name="stoolSide"/> when tended; free, the blanket folded at the foot. <paramref name="fevered"/> (the picture's) adds
+    /// the flushed cheeks and the damp cloth on the brow — the ward's sleepers as they were.
+    /// </summary>
+    private static void SickBed(YardKit k, Vector2 head, Vector2 foot, float bedLong, float bedWide, Color blanket, bool taken, bool tended, float stoolSide, bool fevered)
+    {
+        Vector2 mid = head.Lerp(foot, 0.5f);
+        float bt = (foot - head).Angle();
+        k.Shade("bed shadow", Box(mid, bedLong, bedWide, bt), 0.35f);
+        k.Thing("bed", Box(mid, bedLong, bedWide, bt), TimberLight, 0.9f);
+        k.Fill("bed sheet", Box(mid, bedLong - 0.04f, bedWide - 0.05f, bt), BedSheet);
+        k.Thing("pillow", Box(head.Lerp(foot, 0.14f), 0.09f, bedWide - 0.08f, bt), BedPillow, 0.5f);
+        if (!taken)
+        {
+            k.Thing("blanket folded", Box(head.Lerp(foot, 0.85f), bedLong * 0.22f, bedWide - 0.03f, bt), blanket, 0.6f);
+            return;
+        }
+
+        k.Thing("blanket", Box(head.Lerp(foot, 0.62f), bedLong * 0.66f, bedWide - 0.03f, bt), blanket, 0.75f);
+        k.Fill("blanket turned", Box(head.Lerp(foot, 0.31f), 0.035f, bedWide - 0.03f, bt), BedSheet);
+        k.Fill("sleeper", Oval(head.Lerp(foot, 0.6f), bedLong * 0.24f, bedWide * 0.3f, bt, 12), blanket.Lightened(0.12f));
+        Vector2 face = head.Lerp(foot, 0.16f);
+        k.Thing("sleeper head", Oval(face, 0.055f, 0.055f, 0f, 12), fevered ? FeveredSkin : SleeperSkin, 0.8f);
+        if (fevered)
+        {
+            k.Fill("fever flush", Oval(face + new Vector2(0f, 0.012f).Rotated(bt), 0.03f, 0.022f, bt, 10), FeverFlush);
+        }
+
+        k.Fill("sleeper hair", Oval(head.Lerp(foot, 0.1f), 0.05f, 0.035f, bt + (Mathf.Pi / 2f), 10), SleeperHair);
+        if (fevered)
+        {
+            k.Fill("damp cloth", Box(head.Lerp(foot, 0.13f), 0.025f, 0.07f, bt), DampCloth);
+        }
+
+        if (tended)
+        {
+            Vector2 stool = face + (new Vector2(0f, bedWide * 0.75f).Rotated(bt) * stoolSide);
+            k.Thing("stool", Oval(stool, 0.045f, 0.045f, 0f, 10), TimberDark, 0.7f);
+            k.Thing("bedside remedy", Oval(stool, 0.03f, 0.03f, 0f, 10), RemedyJar, 0.8f);
+            k.Fill("bedside remedy cover", Oval(stool, 0.014f, 0.014f, 0f, 8), RemedyCover);
         }
     }
 }
