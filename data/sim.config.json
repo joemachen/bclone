@@ -337,10 +337,9 @@
   // builders' site its stone is hauled to.
   "path_gravel_tile_cost": 7,
   "path_cobble_tile_cost": 6,
-  "gravel_road_stone_per_tile": 2,
-  "gravel_road_work_ticks_per_tile": 4,
-  "cobbled_road_stone_per_tile": 5,
-  "cobbled_road_work_ticks_per_tile": 8,
+  // 7A (D1228): `gravel_road_stone_per_tile`, `gravel_road_work_ticks_per_tile`,
+  // `cobbled_road_stone_per_tile`, `cobbled_road_work_ticks_per_tile` are in their rows now (the
+  // catalogue at the foot); the lines are in docs/config-archive.md.
   "paving_tiles_per_site": 8,
 
   // Also DERIVED: enough to carry one member through a foraging-less
@@ -621,13 +620,15 @@
   // seats were derived (VillageEconomy.RequiredForesterSeats, 3) - so this
   // 2 was a number on paper. A village that wants more builds a second hut.
   // (Called tree_stand_capacity until D159.)
-  "forester_hut_capacity": 2,
+  // 7A (D1228): `forester_hut_capacity` is in its row now (the catalogue at the foot); the lines are in
+  // docs/config-archive.md.
 
   // A home has to be built, out of LOGS. Wood is two resources now
   // (D29): a logger fells logs, a woodcutter turns logs into firewood,
   // and firewood is what a household burns in winter. Logs build; only
   // firewood heats. Drawn from the whole village, parents first.
-  "logs_per_house": 30,
+  // 7A (D1228): `logs_per_house` is in its row now (the catalogue at the foot); the lines are in
+  // docs/config-archive.md.
   // The fence round a house's yard, a log a tile (D388): part of the house's
   // construction, refunded with it, and never moved by the brush afterwards.
   "fence_logs_per_tile": 1,
@@ -693,28 +694,14 @@
   // that could drift from it.
   "gatherer_hut_ring_tiles": 8,
 
-  // How many work one forager's hut: THREE (Joe, D603: "each forager hut
-  // should have a max of 3 workers"; two since D262).
-  "gatherer_hut_capacity": 3,
+  // 7A (D1228): `gatherer_hut_capacity` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
-  // What it costs. A real price, unlike the pile and the builder's hut
-  // -- neither of those can be charged, because nothing can be built
-  // without them, and a gatherer's hut has no such circle to break.
-  "gatherer_hut_logs": 25,
-  "gatherer_hut_work_ticks": 40,
+  // 7A (D1228): `gatherer_hut_logs`, `gatherer_hut_work_ticks` are in their rows now (the catalogue at
+  // the foot); their notes are in docs/config-archive.md.
 
-  // ---- The forester's hut (forests-and-gathering.md) ---------
-  // A wood somebody KEEPS, rather than one they only ever take from.
-  // It fells the ground the player paints for it -- so timber has a
-  // location and a quantity, and the gap you made is on the map -- and
-  // with the mode switched it PUTS TREES BACK, which is the only thing
-  // in this game that makes the valley richer than it found it.
-  //
-  // That is what makes over-clearing recoverable rather than terminal,
-  // which is why it ships before the thickets retire: after that, a
-  // felled ring is a village with no food.
-  "forester_hut_logs": 25,
-  "forester_hut_work_ticks": 40,
+  // 7A (D1228): `forester_hut_logs`, `forester_hut_work_ticks` are in their rows now (the catalogue at
+  // the foot); their notes are in docs/config-archive.md.
 
   // How much harder putting a tree back is than taking one down.
   //
@@ -729,17 +716,8 @@
   // valley meaningless; ten would make it theoretical.
   "planting_costs_this_much_more_than_felling": 3,
 
-  // ---- The farm (crops-and-orchards.md, D161) ----------------
-  // A farm is a forester's hut with a different verb: a workplace
-  // whose extent is painted work ground, sown in spring and reaped
-  // in autumn. The year becomes something you watch happen instead
-  // of a number that changes.
-  //
-  // What it costs. Priced like its siblings and deliberately not
-  // free -- the pile and the builder's hut are free because nothing
-  // can be built without them, and a farm has no such circle.
-  "farmhouse_logs": 25,
-  "farmhouse_work_ticks": 40,
+  // 7A (D1228): `farmhouse_logs`, `farmhouse_work_ticks` are in their rows now (the catalogue at the
+  // foot); their notes are in docs/config-archive.md.
 
   // How long a tile takes. CONTENT, in the same class as cut_ticks
   // and gather_ticks: how long an action takes is a fact about the
@@ -781,72 +759,20 @@
   // farmer fill their arms before walking, not this number.
   "crop_yield_per_tile": 67,
 
-  // How much of its own harvest a farm holds before the walk gets
-  // longer (Joe: 100).
-  //
-  // It is the first Workplace.Store in the project's history that
-  // anything writes to -- professions.md 4's fifth element, on the
-  // type since D30 and dead ever since. A buffer, not a
-  // destination: the granary is still where food lives, and the 100
-  // means something because the farmer hauls to the nearest storage
-  // WITH ROOM, so the store underfoot fills first.
-  // How many people fit in a farmhouse. CONTENT, not a
-  // derivation, and it used to be the other way round: deriving it
-  // from max_household_size / MouthsFedByOneAdult gave 1, which is
-  // arithmetically fine and a bad building — a workplace with one
-  // seat reads as broken rather than as small. How many pairs of
-  // hands fit in a steading is a fact about the world; what they
-  // produce is what gets derived.
-  // THREE (Joe, D603: "each farmhouse should have a max of 3 workers").
-  "farmhouse_seats": 3,
+  // 7A (D1228): `farmhouse_seats` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
-  "farm_store_cap": 100,
+  // 7A (D1228): `farm_store_cap` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
-  // ---- The house's larder (D399) -----------------------------
-  // A LARDER HAS WALLS (Joe, 2026-09-20). It was the one store in the
-  // game with none. Food and firewood together; the hearth's share is
-  // reserved first and the household's food target is clamped to what
-  // is left (SimWorld.TargetFoodFor), so a family bigger than their
-  // house keeps less of a winter at home and walks to the granary more.
-  //
-  // 400 BITES, WHICH IS THE POINT: at stockpile_target 95 a four-member
-  // household wants 380 food and the winter's firewood is 24, so any
-  // household of four or more is capped. MEASURED over twelve shipped
-  // seeds x fifty years, against the same arm uncapped: alive 109 -> 122,
-  // peak 161 -> 159, starved 36 -> 30, food on the ground 36,548 ->
-  // 35,827. Across 200/300/400/500/uncapped the spread is seed noise,
-  // so this is the largest number that still bites rather than a cliff
-  // anybody measured a village against. It is the house TIERS' hook
-  // (D206): a stone cottage raises it by changing a row.
-  "home_store_cap": 400,
+  // 7A (D1228): `home_store_cap` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
-  // ---- House tiers (D716-D719, specs/house-tiers.md) ----------
-  // Wooden Cabin -> Stone Cottage -> Insulated Manor on the firewood axis
-  // (D206, Joe's ladder). Three dwelling rows, one mechanism: every house
-  // stands on the cabin's 2x1 ground and holds 5 (Joe, D718: "keep it at
-  // 5"). The CABIN's winter is not here: it is the two keys it always was
-  // (ceil(days_per_season / firewood_burn_interval_days) x
-  // firewood_per_winter_day = 24), so a village of cabins burns, and
-  // hashes, exactly as before. A house burns its winter evenly over the
-  // beats, so any number below is reachable (D189's grid is gone).
-  //
-  // EVERY NUMBER IS A PROPOSAL until the spec's arm B is filled on the
-  // harness: the stone prices and work, the larders (Joe: each tier
-  // bigger than the last), the fireless days ("keeps its warmth") and
-  // how long stone lasts ("lasts", 200 = twice the cabin's 8/12/20 years).
-  "cottage_logs": 20,
-  "cottage_stone": 30,
-  "cottage_work_ticks": 45,
-  "cottage_store_cap": 600,
-  "cottage_winter_firewood": 12,
-  "cottage_exposure_days_sheltered": 30,
-  "manor_logs": 30,
-  "manor_stone": 45,
-  "manor_work_ticks": 60,
-  "manor_store_cap": 800,
-  "manor_winter_firewood": 5,
-  "manor_exposure_days_sheltered": 40,
-  "stone_house_lasts_percent": 200,
+  // 7A (D1228): `cottage_logs`, `cottage_stone`, `cottage_work_ticks`, `cottage_store_cap`,
+  // `cottage_winter_firewood`, `cottage_exposure_days_sheltered`, `manor_logs`, `manor_stone`,
+  // `manor_work_ticks`, `manor_store_cap`, `manor_winter_firewood`, `manor_exposure_days_sheltered`,
+  // `stone_house_lasts_percent` are in their rows now (the catalogue at the foot); their notes are in
+  // docs/config-archive.md.
 
   // ---- House tiers: the family tree (house-tiers.md 4.4, D718, D721) ----
   // Each kind of house is learned when a new generation is born into the
@@ -891,13 +817,8 @@
   "builder_hut_x": 0,
   "builder_hut_y": 3,
 
-  // How many hands one builder's hut holds. Joe, 2026-08-30: "One builder's hut should
-  // have 3 employees only. If the user wants more builders, they can build a new builder's
-  // hut." This was DERIVED until then (every hand a 20-household village could spare once
-  // it had fed and heated itself, which came to 21) and is now stated, like every other
-  // workplace except the forester's hut. NOTE: a builder's hut is free and instant, so
-  // "build another" is a click rather than a decision -- see BuilderHutSeats.
-  "builder_hut_seats": 3,
+  // 7A (D1228): `builder_hut_seats` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
   // ---- Firewood (decision D29) -------------------------------
   // The first workplace that CONSUMES an input rather than only
@@ -946,7 +867,8 @@
   // recourse; this one does. A hut is a CAP now (D256, D262, D267) and
   // the recourse is a second hut - so the protection moves from "the hut
   // is big enough" to "the village SAYS when one hut is not enough".
-  "woodcutter_hut_capacity": 2,
+  // 7A (D1228): `woodcutter_hut_capacity` is in its row now (the catalogue at the foot); the lines are
+  // in docs/config-archive.md.
   "logs_per_split": 6,
   "split_ticks": 4,
   // A day's stint at the hut before walking home (D384): the walk is
@@ -962,71 +884,33 @@
   // here on purpose when its row exists and a founder may know it.
   "founding_trades": ["foraging", "forestry", "woodcutting", "farming", "building", "trading"],
 
-  // ---------------------------------------------------------------
-  //  Tools, and the smith who makes them (D391, specs/tools-and-the-smith.md)
-  // ---------------------------------------------------------------
-  //
-  // A tool hangs off the villager, wears one use per work action (a gather,
-  // a fell, a split, a cast, a hunt, a tile sown or reaped), and quickens the
-  // action it begins (D429). A worker WITHOUT one works at today's number to the
-  // unit -- the survival floor never counts a tool (D353) -- so the founders'
-  // cart_tools are a gift that fades, never a break year.
-  //
-  // tool_uses: MEASURED, not typed -- see the spec's section 6 for the run.
-  // Kept at 150 under ticks by Joe's call (D429), though a quicker action wears
-  // a tool sooner: "there will be different tool types later with different
-  // durabilities (stone v iron for example)".
-  // tool_speed_bonus_percent: on TICKS, Joe's call (D395). 34 is where a
-  // three-tick gather gets a whole tick (3 -> 2; 4 -> 3, 10 -> 7, 15 -> 10).
-  // Multiplied with mastery and rounded once: a master's 3 -> 1, 4 -> 2.
-  // tool_yield_bonus_percent: 25, KEPT BESIDE THE TICKS (Joe, D429). Ticks
-  // alone was measured: a forager's trip is one gather between two walks, so
-  // 3 -> 2 ticks saves one tick in about fifteen -- 55 fifty-year villages read
-  // 380 alive against 440 on yield alone and 321 with no tools. Both: 444.
-  //
-  // THESE THREE PRICE THE STONE TOOL since iron tools came (D446; Joe:
-  // "stone = today's, iron stronger"). A tool's numbers are columns on its
-  // good's row, and the built-in rows read these keys -- so the founders' stone
-  // tools are today's tool to the unit, and a village with only stone tools
-  // plays and hashes exactly as before.
-  "tool_uses": 150,
-  "tool_speed_bonus_percent": 34,
-  "tool_yield_bonus_percent": 25,
+  // 7A (D1228): `tool_uses`, `tool_speed_bonus_percent`, `tool_yield_bonus_percent` are in their rows
+  // now (the catalogue at the foot); their notes are in docs/config-archive.md.
 
   // THE COAT (clothing.md 3.3, Joe D659: "a roof you wear"): lasts this many
   // winters on a back, wearing a day every winter day it is worn. The clothing
   // row reads it. Typed, not yet measured -- C4 holds it against the leather flow.
-  "coat_winters": 3,
+  // 7A (D1228): `coat_winters` is in its row now (the catalogue at the foot); the lines are in
+  // docs/config-archive.md.
   // From what age a villager wears one (Joe, D767: "children start wearing clothes at
   // 5") -- they walk to school from five. Unset is adult_age (D659's "Every adult").
   "coat_from_age": 5,
 
-  // THE IRON TOOL (tools-and-the-smith.md 9.2, Joe's order of magnitude, D434):
-  // lasts 250 uses, takes half off an action's ticks (a gather still 3 -> 2, a
-  // split 4 -> 2, a cast 10 -> 5, a hunt 15 -> 8) and brings in 35% more.
-  // Measured as an upper bound before it was built (every tool in the valley at
-  // these numbers): 504 alive over D420's 55 villages against 444.
-  "iron_tool_uses": 250,
-  "iron_tool_speed_bonus_percent": 50,
-  "iron_tool_yield_bonus_percent": 35,
+  // 7A (D1228): `iron_tool_uses`, `iron_tool_speed_bonus_percent`, `iron_tool_yield_bonus_percent` are
+  // in their rows now (the catalogue at the foot); their notes are in docs/config-archive.md.
 
   // The smithy: a hut's timber and a forge's worth of stone; two seats
   // (TECH-EXAMPLE's forge). One forge takes half a seam tile of iron and a
   // batch of firewood -- and NEVER firewood the homes still want: a forge runs
   // only while the sheds hold the winter's share (LabourQuota.FirewoodShortfall
   // reads zero). A stint is a day's four forges, as the woodcutter's split is.
-  "smithy_logs": 25,
-  "smithy_stone": 36,
-  "smithy_work_ticks": 40,
-  "smithy_capacity": 2,
+  // 7A (D1228): `smithy_logs`, `smithy_stone`, `smithy_work_ticks`, `smithy_capacity`, `iron_per_tool`,
+  // `firewood_per_tool`, `stone_per_stone_tool`, `logs_per_stone_tool` are in their rows now (the
+  // catalogue at the foot); the lines are in docs/config-archive.md.
   // What a forge takes, by kind (9.3) -- the smithy's card says which, stone by
   // default. An IRON tool: half a seam tile of ore and a batch of firewood.
-  "iron_per_tool": 4,
-  "firewood_per_tool": 4,
   // A STONE tool: two stone and a log for the haft, and no fire -- so a stone
   // forge never asks after the winter's firewood (Joe, D434).
-  "stone_per_stone_tool": 2,
-  "logs_per_stone_tool": 1,
   "forge_ticks": 4,
   "tools_per_forge": 1,
   "forges_per_stint": 4,
@@ -1046,7 +930,11 @@
   // bread_nutrition 2: a miller and a baker keeping up with one farm add about
   // 1,000 points a seat-year -- a little above a farmer (755-828), level with a
   // forager (935-1,033). 3 would double it past every raw trade. Joe: "yes ok".
-  "bread_nutrition": 2,
+  // 7A (D1228): `bread_nutrition`, `wheat_per_grind`, `flour_per_grind`, `grind_ticks`,
+  // `grinds_per_stint`, `flour_per_bake`, `bread_per_bake`, `bake_ticks`, `bakes_per_stint`,
+  // `firewood_per_firing`, `mill_logs`, `mill_stone`, `mill_work_ticks`, `mill_capacity`, `bakery_logs`,
+  // `bakery_stone`, `bakery_work_ticks`, `bakery_capacity` are in their rows now (the catalogue at the
+  // foot); the lines are in docs/config-archive.md.
   // The mill AND the bakery are learned together by reaping wheat (Joe, D523:
   // "the mill and bakery should unlock together"). Learned by doing and PAID
   // FOR, as the quarry and the mine are. The number is Joe's, from 5,000-10,000
@@ -1066,29 +954,12 @@
   // A grind and a bake: the woodcutter's day, four to a stint. STARTING VALUES,
   // sized so one miller and one baker keep up with one farm (~2,000 wheat a
   // year); the post-build arm confirms them (food-chain.md 8, step 3).
-  "wheat_per_grind": 20,
-  "flour_per_grind": 20,
-  "grind_ticks": 4,
-  "grinds_per_stint": 4,
-  "flour_per_bake": 20,
-  "bread_per_bake": 20,
-  "bake_ticks": 4,
-  "bakes_per_stint": 4,
   // The oven is LIT ONCE A STINT, not once a bake (Joe: "a little"), and never
   // with firewood the homes still want (the forge's rule). A household burns 24
   // a winter; one a firing is about 25 a year, where one a bake would be four
   // households' winter.
-  "firewood_per_firing": 1,
   // The mill is two by two (millstones and a store-room); the bakery a hut's
   // two by one with an oven's stone, as the smithy's forge. Two seats each.
-  "mill_logs": 30,
-  "mill_stone": 24,
-  "mill_work_ticks": 40,
-  "mill_capacity": 2,
-  "bakery_logs": 25,
-  "bakery_stone": 24,
-  "bakery_work_ticks": 40,
-  "bakery_capacity": 2,
 
   // BEER AND THE TAVERN (W3, tavern.md, D834-D835): barley brewed into ale at a
   // brewery (the mill's batch, the oven's firing), drunk of an evening at a tavern
@@ -1098,29 +969,15 @@
   // tavern would stand beside; a rest begins at home about every two days, so an
   // evening every 5 days is about three a season. Ten adults drink ~120 ale a year
   // = 240 barley, an eighth of one farm. Every number his to tune in play.
-  "barley_per_brew": 20,
-  "ale_per_brew": 10,
-  "brew_ticks": 4,
-  "brews_per_stint": 4,
-  "brewery_logs": 25,
-  "brewery_stone": 12,
-  "brewery_work_ticks": 40,
-  "brewery_capacity": 2,
-  "tavern_logs": 30,
-  "tavern_stone": 12,
-  "tavern_work_ticks": 40,
-  "tavern_capacity": 1,
+  // 7A (D1228): `barley_per_brew`, `ale_per_brew`, `brew_ticks`, `brews_per_stint`, `brewery_logs`,
+  // `brewery_stone`, `brewery_work_ticks`, `brewery_capacity`, `tavern_logs`, `tavern_stone`,
+  // `tavern_work_ticks`, `tavern_capacity`, `cemetery_small_logs`, `cemetery_small_stone`,
+  // `cemetery_small_work_ticks`, `cemetery_medium_logs`, `cemetery_medium_stone`,
+  // `cemetery_medium_work_ticks`, `cemetery_large_logs`, `cemetery_large_stone`,
+  // `cemetery_large_work_ticks` are in their rows now (the catalogue at the foot); the lines are in
+  // docs/config-archive.md.
   // The cemeteries (W4, `cemetery.md §5.2`; Joe, D906: "all as recommended", the small free the first time). A grave's
   // stone costs nothing; these are the fence and the gate.
-  "cemetery_small_logs": 10,
-  "cemetery_small_stone": 5,
-  "cemetery_small_work_ticks": 20,
-  "cemetery_medium_logs": 20,
-  "cemetery_medium_stone": 10,
-  "cemetery_medium_work_ticks": 40,
-  "cemetery_large_logs": 30,
-  "cemetery_large_stone": 20,
-  "cemetery_large_work_ticks": 60,
   // A burial (W4, `cemetery.md §6.2`, measured at D891): two days to dig, one to lay them to rest and fill it.
   "grave_dig_ticks": 8,
   "grave_fill_ticks": 4,
@@ -1184,21 +1041,19 @@
   // coat did not): one hunt is five coats, two hunts a year clothe ten adults
   // three times over. Hides stay scarce; coats are cheap, and the better cloth
   // to come (wool, cotton) gets its own recipe.
-  "leather_per_coat": 2,
+  // 7A (D1228): `leather_per_coat`, `sew_ticks`, `sews_per_stint`, `tailor_shop_capacity`,
+  // `wool_per_coat` are in their rows now (the catalogue at the foot); the lines are in docs/config-
+  // archive.md.
   // carcass_rot_days (D1004, Joe 2026-11-30: "Both as recommended"): a hunter
   // out for hides under a met meat row leaves the kill's meat where it fell, and
   // it rots in this many days. It replaced second_good_cap_percent (D714, the
   // hide hunt stopping at twice the meat row): the meat no longer comes home to
   // swell the lodge, so it needs no cap. At least 1.
   "carcass_rot_days": 10,
-  "sew_ticks": 10,
-  "sews_per_stint": 2,
-  "tailor_shop_capacity": 2,
   "tailor_unlock_leather": 50,
   // THE WOOL COAT (warm-clothing.md 5.5, 5.8; W10): three fleeces a coat -- one
   // herdsman's flock (16) sews five a year, clothing sixteen grown villagers at
   // three winters a coat. Sewn once the village has held a coat's worth of wool.
-  "wool_per_coat": 3,
   "wool_coat_unlock_wool": 3,
 
   // THE WORKSHOP AND THE CARPENTER (workshop-and-the-carpenter.md 4.1-4.4, D678):
@@ -1209,10 +1064,9 @@
   // ~1,690 site-ticks a village), alive -0.7 a valley inside the noise (sd 3),
   // and the same at 6 and 15 logs a cart -- so 10 stands. A cart takes 20 ticks
   // (a wheel trued and a bed hung on it; a hunt is 15), one a stint.
-  "workshop_logs": 25,
-  "workshop_stone": 12,
-  "workshop_work_ticks": 40,
-  "workshop_capacity": 2,
+  // 7A (D1228): `workshop_logs`, `workshop_stone`, `workshop_work_ticks`, `workshop_capacity`,
+  // `logs_per_handcart`, `make_ticks`, `makes_per_stint` are in their rows now (the catalogue at the
+  // foot); the lines are in docs/config-archive.md.
   // THE WORKSHOP IS LEARNED BY FELLING WOOD (workshop-and-the-carpenter.md 4.1a,
   // Joe D675: "a larger number than anything else we currently have in-game";
   // D676: "2500 logs"; D682, his second call after playing it, 2026-11-04: "it
@@ -1225,9 +1079,6 @@
   // learn the workshop inside the run (the learned flag is hashed; 4.1b has the
   // table). The quarry's and the tailor's shape: a stop, paid for, no gift.
   "workshop_unlock_logs": 1500,
-  "logs_per_handcart": 10,
-  "make_ticks": 20,
-  "makes_per_stint": 1,
 
   // THE SCHOOL (school-and-education.md 12, D752-D754). Learned once a library
   // stands, placed anywhere. Each staffed teacher brings places (Joe, D754: "6 to
@@ -1237,10 +1088,8 @@
   // ⭐ SEVEN YEARS, 5 TO 12 (Joe, D767: "children in school from ages 5-12. then they join
   // the labor force at 12. same benefits"). Every school year is a child's, so a pupil
   // costs the village no labour -- the teachers and the building are the whole price.
-  "school_logs": 30,
-  "school_stone": 12,
-  "school_work_ticks": 40,
-  "school_capacity": 2,
+  // 7A (D1228): `school_logs`, `school_stone`, `school_work_ticks`, `school_capacity` are in their rows
+  // now (the catalogue at the foot); the lines are in docs/config-archive.md.
   "school_places_per_teacher": 6,
   "school_starting_age": 5,
   "school_leaving_age": 12,
@@ -1333,15 +1182,15 @@
   // post's logs and stone were measured against hall-era holdings (D594, trade.md §8.4); the work
   // ticks and seats are still provisional. The animals and the neighbours are rows in SimConfig, for a
   // modder to replace.
-  "barn_logs": 40,
-  "barn_work_ticks": 40,
-  "barn_capacity": 2,
+  // 7A (D1228): `barn_logs`, `barn_work_ticks`, `barn_capacity`, `barn_store_cap`, `trading_post_logs`,
+  // `trading_post_stone`, `trading_post_work_ticks`, `trading_post_capacity`,
+  // `trading_post_store_capacity`, `pasture_fence_logs_per_edge`, `pasture_fence_work_ticks_per_edge`
+  // are in their rows now (the catalogue at the foot); the lines are in docs/config-archive.md.
   // D1184 (food-reaches-the-table.md 3.1): the barn's own buffer -- the cull's meat
   // and leather, the fleeces -- holds this much, the lodge's number (two culls of
   // cattle, eight of sheep). It had no room at all, so it was never "swollen" and nobody but the
   // herdsman carried it: Joe's Willowdale held 21,600 meat there, Ashbourne 28,400.
   // A full barn makes the cull and the shearing wait; a swollen one is carried.
-  "barn_store_cap": 2700,
   // The herdsman (D593, livestock.md §0.1): hay a cut tile gives (wheat's, until a played herd says
   // otherwise), days of hay kept out in winter, and the work of feeding out and culling. The barn's
   // room is DERIVED from the herd its hands can keep (VillageEconomy.BarnHayRoom), never typed.
@@ -1364,11 +1213,6 @@
   // shearing to summer's day 22. About one such round trip. The others in the house fetch; hunger still reaches him.
   // 0 switches it off.
   "shear_errand_hold_days": 10,
-  "trading_post_logs": 30,
-  "trading_post_stone": 24,
-  "trading_post_work_ticks": 40,
-  "trading_post_capacity": 1,
-  "trading_post_store_capacity": 800,
   // The region (D594, trade.md §4.2): seasons a neighbour takes to come back from a boat -- its makes
   // recover this share of the way to their size each season, its wants are used this share. Eight, so
   // the next boat (2-3 years on) still feels a heavy sale; at four every boat found the region rested.
@@ -1383,8 +1227,6 @@
   "trade_boat_hold": 400,
   // The pasture fence (D598, livestock.md §0.2): a log and two ticks a length -- the yard fence's
   // price. Joe's 102-tile pasture is 46 lengths: 46 logs, about a barn, from the 207 his village held.
-  "pasture_fence_logs_per_edge": 1,
-  "pasture_fence_work_ticks_per_edge": 2,
 
   // THE QUARRY (quarry.md, D434 -- Joe's calls, every number measured first).
   // Painted rock that never runs out: a hut beside its own rock, which only
@@ -1399,23 +1241,13 @@
   // to a stint (an armful of 40): about 100 stone per 100 ticks worked against
   // a laborer's 43, measured as the TRIP (trap 134, quarry.md 6.2).
   "quarry_unlock_stone": 200,
-  "quarry_logs": 25,
-  "quarry_stone": 0,
-  "quarry_work_ticks": 40,
-  "quarry_capacity": 2,
+  // 7A (D1228): `quarry_logs`, `quarry_stone`, `quarry_work_ticks`, `quarry_capacity`,
+  // `quarry_dig_ticks`, `stone_per_dig`, `digs_per_stint` are in their rows now (the catalogue at the
+  // foot); the lines are in docs/config-archive.md.
   "quarry_tiles_per_worker": 6,
-  "quarry_dig_ticks": 4,
-  "stone_per_dig": 10,
-  "digs_per_stint": 4,
 
-  // A QUARRY OR A MINE STANDS NEAR ITS SEAM (Joe, D539/D540: "same way fishing
-  // hut is for water", "4 tiles"; then D541: "update from 4 tiles distance to 2
-  // tiles. i want it even closer."; specs/seam-reach.md). Within this many tiles
-  // (|dx| + |dy|) of rock or iron the village can walk to, or it cannot be
-  // placed; and its faces may be painted only this near it. Measured first: in
-  // 64 shipped valleys every one of 555 stone and 172 iron reachable seams
-  // keeps a legal site even at 1, so no number here strands a seam. 0 = off.
-  "face_reach_tiles": 2,
+  // 7A (D1228): `face_reach_tiles` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
   // THE IRON MINE (iron-mine.md, D449 -- Joe's calls before a line was
   // written). The quarry's twin on an iron seam: painted iron that never runs
@@ -1428,14 +1260,10 @@
   // 40) -- about 40 iron per 100 ticks worked, 47 with an iron tool, against a
   // laborer's 14 clearing iron by hand, measured as the TRIP (iron-mine.md 6).
   "mine_unlock_iron_tools": 1,
-  "mine_logs": 30,
-  "mine_stone": 15,
-  "mine_work_ticks": 40,
-  "mine_capacity": 2,
+  // 7A (D1228): `mine_logs`, `mine_stone`, `mine_work_ticks`, `mine_capacity`, `mine_dig_ticks`,
+  // `iron_per_dig`, `mine_digs_per_stint` are in their rows now (the catalogue at the foot); the lines
+  // are in docs/config-archive.md.
   "mine_tiles_per_worker": 3,
-  "mine_dig_ticks": 6,
-  "iron_per_dig": 5,
-  "mine_digs_per_stint": 8,
 
   // THE WELL (D427, organic-housing.md 9.12). A timber head and a little stone --
   // TECH-EXAMPLE says ten cut stone, halved because nobody cuts stone yet (D384).
@@ -1448,9 +1276,8 @@
   // five every 24. NOT 40 (the old 20-day clock for two): with every village
   // walking to the river, often 15-25 tiles off -- ten days there and back -- 40
   // cost 0.6 villagers a valley over 100 valleys and a farm's harvest 79 -> 66 %.
-  "well_logs": 10,
-  "well_stone": 15,
-  "well_work_ticks": 20,
+  // 7A (D1228): `well_logs`, `well_stone`, `well_work_ticks` are in their rows now (the catalogue at the
+  // foot); the lines are in docs/config-archive.md.
   "well_draw_ticks": 2,
   "water_jar": 120,
   "water_per_person_per_day": 1,
@@ -1470,8 +1297,10 @@
   // The wooden bridge is learned when the village has held this many people
   // (Joe: SCALE). Joe's played villages first hold 10 at Years 11-12.
   "bridge_unlock_population": 10,
-  "bridge_logs_per_tile": 8,
-  "bridge_work_ticks_per_tile": 10,
+  // 7A (D1228): `bridge_logs_per_tile`, `bridge_work_ticks_per_tile`, `stone_bridge_stone_per_tile`,
+  // `stone_bridge_logs_per_tile`, `stone_bridge_work_ticks_per_tile`, `bridge_wood_tile_cost`,
+  // `bridge_stone_tile_cost` are in their rows now (the catalogue at the foot); the lines are in
+  // docs/config-archive.md.
   //
   // The stone bridge is learned by crossings walked over the bridges (Joe:
   // DOING), and rebuilt over a wooden one in place - the wooden deck carries the
@@ -1481,15 +1310,10 @@
   // 1,511 crossings): 1000 - about forty years of one bridge, a generation or
   // two of feet before the village knows stone.
   "stone_bridge_unlock_crossings": 1000,
-  "stone_bridge_stone_per_tile": 12,
-  "stone_bridge_logs_per_tile": 4,
-  "stone_bridge_work_ticks_per_tile": 15,
   //
   // What a step onto a deck costs, against grass's 10 and a packed path's 8: a
   // deck takes no wear, so a bridge costs what it is made of. Stone is the
   // quicker crossing (Joe). Both must be 1-10 (the routes' bucket queue).
-  "bridge_wood_tile_cost": 10,
-  "bridge_stone_tile_cost": 8,
   //
   // The longest a bridge may be, end to end (Joe: "8 tiles" in D549, then
   // "let bridges be longer than 8 tiles. 12 max." in D550, after playing it).
@@ -1512,9 +1336,8 @@
   // 21 valleys before and after, 612 -> 590 alive at Year 50; across 43 valleys
   // the builders mend 5-13 buildings a valley a decade (median) from Year 7, and
   // nothing falls in - not one ruin in fifty years.
-  "building_wears_in_years": 8,
-  "building_fails_in_years": 12,
-  "building_ruined_in_years": 20,
+  // 7A (D1228): `building_wears_in_years`, `building_fails_in_years`, `building_ruined_in_years` are in
+  // their rows now (the catalogue at the foot); the lines are in docs/config-archive.md.
   //
   // Each winter begun adds this share of a season's ticks to the wear, so a thing
   // worn at 8 is worn at about 7 calendar years.
@@ -1897,14 +1720,11 @@
   // gathered spring to autumn in the woods of the hut's ring (the forager's),
   // herbs_per_gather at full woods; a remedy takes herbs_per_remedy, made at
   // the hut on W1's batch row; both kept at the hut, under the stock limits.
-  "herbalists_hut_logs": 20,
-  "herbalists_hut_stone": 5,
-  "herbalists_hut_work_ticks": 30,
-  "herbalists_hut_capacity": 1,
+  // 7A (D1228): `herbalists_hut_logs`, `herbalists_hut_stone`, `herbalists_hut_work_ticks`,
+  // `herbalists_hut_capacity`, `herbs_per_remedy`, `remedy_make_ticks`, `remedies_per_stint`,
+  // `infirmary_logs`, `infirmary_stone`, `infirmary_work_ticks`, `infirmary_capacity` are in their rows
+  // now (the catalogue at the foot); the lines are in docs/config-archive.md.
   "herbs_per_gather": 4,
-  "herbs_per_remedy": 2,
-  "remedy_make_ticks": 4,
-  "remedies_per_stint": 4,
   // THE INFIRMARY (W6 piece 3, specs/health.md 7; Joe's calls, D983, D987).
   // A 3x2 house of infirmary_beds beds kept by a herbalist, who stocks it with
   // remedies from a herbalist's hut (it gathers and makes nothing); learned the
@@ -1975,10 +1795,6 @@
   // a hungry village learned both in one winter without it (D986).
   "infirmary_after_herbs_years": 2,
   "infirmary_beds": 6,
-  "infirmary_logs": 30,
-  "infirmary_stone": 12,
-  "infirmary_work_ticks": 40,
-  "infirmary_capacity": 1,
 
   // ---- Storage (D30, D32) ------------------------------------
   // Two buildings, not one. Food spoils and timber does not, and one
@@ -2043,44 +1859,11 @@
   // smallest that gets most of the gain (run-down seasons 14.8 -> 7.4, the best of the five).
   "food_variety_detour_ticks": 8,
 
-  // HOW BIG THE VILLAGE CAN GET, stated as a fact about a building (D33).
-  //
-  // A granary holds a winter's store for this many people; VillageEconomy
-  // derives the quantity from it, and derives the population ceiling from
-  // that. Births are gated on the granary holding a share of what everyone
-  // alive would want, so once the village outgrows what the building can
-  // hold, it stops growing. That is the whole mechanism, and it is what
-  // makes the population hold a flat line instead of overshooting and
-  // falling back: measured over 200 years, 24-35 people here against
-  // 24-86 with the cap removed.
-  //
-  // A number about the BUILDING, like how many hands fit at a berry patch -
-  // which is why it is here rather than derived. What is NOT typed in is the
-  // consequence: the player answers a ceiling they have hit by building a
-  // second granary (D33, D43), which prices the buffer rather than capping
-  // it (D39). This line is the price per granary, not the village's limit.
-  // ⭐⭐ A SIZE, NOT A PROMISE (D219, Joe): "it's fine if the granary feeds a
-  // different number of people. The user should build more granaries -- and will
-  // need to! -- and upgrade them."
-  //
-  // Was `granary_feeds_people: 30`, multiplied by a winter's ration to reach a
-  // quantity. The trouble with that: a village that ate more got a BIGGER granary
-  // for free, because the building resized itself to keep its promise. A granary is
-  // a box. How many people it feeds is a consequence of how much they eat, so a
-  // village that eats more now needs MORE GRANARIES -- which is D39's "the buffer is
-  // priced, not capped" applied to the building, and what gives an upgrade tier
-  // something to be.
-  //
-  // 2500 is a round number Joe chose, sitting between what the shipped config used
-  // to derive (2310) and what the test fixture derived (2850) -- see D219 for why
-  // those two ever differed, which is a food drift this change made visible.
-  "granary_capacity": 2500,
+  // 7A (D1228): `granary_capacity` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
-  // ---- The library (tech-tree.md) -------------------------------
-  // Shelves in a library, 3 -> 5 (D389, Joe playing). Four techniques exist
-  // today, so a library holds them all; the shelf is a decision again the day
-  // the tree passes five (SimConfig.LibraryShelves).
-  "library_shelves": 5,
+  // 7A (D1228): `library_shelves` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
   // ---- The market (D14, D36) ---------------------------------
   // Among the homes, which is the whole of its value: it is the
@@ -2091,13 +1874,8 @@
   "market_x": 3,
   "market_y": 3,
 
-  // More than one trader - a market is a place several people work.
-  // ZERO SWITCHES IT OFF, and that is a supported state with a test
-  // on it: households still fetch for themselves, so an unstaffed
-  // market means longer walks and stranded goods, never a family
-  // that cannot eat. The moment that stops being true, the market
-  // has become the cliff fetching was designed to avoid.
-  "market_capacity": 2,
+  // 7A (D1228): `market_capacity` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
   // What a market keeps of each good before the player says otherwise
   // (D612, Joe: "set the market's starting limits to 1000 for each item").
@@ -2107,11 +1885,8 @@
   // Shared out of the room, so the limits never add up past the building.
   "market_starting_limit": 1000,
 
-  // What the market HOLDS, food and firewood together (D416, Joe: "increase
-  // market capacity to 4000"; D612: "from 4000 to 8000"). Stated, like the
-  // granary (D219). Its goods' limits are its split: they may not add up past
-  // it, and at a market they replace the half-for-food rule (D361, Joe's call).
-  "market_store_capacity": 8000,
+  // 7A (D1228): `market_store_capacity` is in its row now (the catalogue at the foot); its notes are in
+  // docs/config-archive.md.
 
   // The market stall (W14, market-stand.md, D839-D852): the market at a
   // smaller size for the far houses, learned by the long walk. Joe: "a
@@ -2120,8 +1895,8 @@
   // market stand should have its own marketer - only 1 though"): wanted on
   // top of the professions number for marketers, and seated first. Half the
   // room and half the starting limit a good, so eight goods fill it.
-  "market_stall_capacity": 1,
-  "market_stall_store_capacity": 4000,
+  // 7A (D1228): `market_stall_capacity`, `market_stall_store_capacity` are in their rows now (the
+  // catalogue at the foot); the lines are in docs/config-archive.md.
   "market_stall_starting_limit": 500,
 
   // The long walk (D839, Joe's unlock; his numbers D852): a shopping round
@@ -2135,69 +1910,32 @@
   "market_stall_walk_ticks": 40,
   "market_stall_households": 5,
 
-  // ---- What buildings cost to raise (D43) --------------------
-  // Two numbers each, on purpose. Logs are what the village must
-  // HAVE; work ticks are what it must SPEND. A building that is
-  // dear in one and cheap in the other is a different decision
-  // from one that is dear in both, and a single "cost" would
-  // delete that difference.
-  //
-  // Nothing appears the instant it is paid for: the player marks a
-  // site, materials are carried to it, and somebody builds it.
-  // That is the same claim D14 makes about distribution and D29
-  // about processing - things that happen here are work somebody
-  // does. It also means building COMPETES with foraging, so
-  // marking six buildings at once is a decision rather than six
-  // purchases.
-  "granary_logs": 40,
-  "granary_work_ticks": 60,
-  "warehouse_logs": 30,
-  "warehouse_work_ticks": 45,
-  "market_logs": 35,
-  "market_work_ticks": 50,
-  "hut_logs": 25,
-  "hut_work_ticks": 40,
+  // 7A (D1228): `granary_logs`, `granary_work_ticks`, `warehouse_logs`, `warehouse_work_ticks`,
+  // `market_logs`, `market_work_ticks`, `hut_logs`, `hut_work_ticks` are in their rows now (the
+  // catalogue at the foot); their notes are in docs/config-archive.md.
 
-  // The stone half of a recipe (D213). ONLY THE STORES THE PLAYER MARKS: a
-  // granary, a warehouse and a market are durable civic buildings and Joe's own
-  // TECH-EXAMPLE prices even a root cellar in wood AND cut stone. The huts and
-  // the house pay nothing, and that split was measured rather than chosen --
-  // see the block above granary_stone in SimConfig.cs for the fifty-year
-  // numbers. A village that never marks a store never needs stone; one that
-  // marks a granary it cannot pay for keeps running and is told what it wants.
-  // ⛔ STONE PRICES TRIPLED (Joe, D434/D439, `quarry.md §6.3`): a village's core cost ~100
-  // stone against ~156 in ONE seam, so hand-clearing covered a whole game and a quarry would
-  // have had nothing to do. x3 makes the core ~300 -- two seams by hand -- which is where a
-  // quarry earns its keep. Measured over 55 villages (x1/x2/x3: 453/461/454 alive) -- noise.
-  "granary_stone": 30,
-  "warehouse_stone": 24,
-  "market_stone": 30,
-  // Half the market, as it is half the market (Joe's call 4, D852).
-  "market_stall_logs": 18,
-  "market_stall_stone": 15,
-  "market_stall_work_ticks": 25,
+  // 7A (D1228): `granary_stone`, `warehouse_stone`, `market_stone`, `market_stall_logs`,
+  // `market_stall_stone`, `market_stall_work_ticks` are in their rows now (the catalogue at the foot);
+  // their notes are in docs/config-archive.md.
 
   // And a nominal amount on the huts (Joe, D214). One seam tile is 12 stone,
   // so clearing a single rock buys four huts. Measured over fifty years: the
   // village holds 24 either way, and a founding that never paints a seam simply
   // builds FEWER huts -- a pressure you can read and recover from, not a death.
-  "hut_stone": 9,
+  // 7A (D1228): `hut_stone`, `woodcutter_hut_stone`, `home_stone`, `gatherer_hut_stone`,
+  // `forester_hut_stone`, `farmhouse_stone` are in their rows now (the catalogue at the foot); the lines
+  // are in docs/config-archive.md.
   // ⭐ BUT NOT THE WOODCUTTER'S (Joe, D1134: "1&2"). It is the village's only fire, the
   // founders carry no stone (D215), and at 9 it waited on rock while the builders raised
   // the houses: his Thornfield froze on Day 16 of its first winter, the hut standing since
   // Day 23 of fall. `multi-material-construction.md §3.4`.
-  "woodcutter_hut_stone": 0,
   // ⭐ AND A CABIN COSTS 6 (Joe, D1134: "All cabins 6 stone") -- one rock tile buys two.
   // A growth gate on every house after the founders' own, and he chose it knowing so.
-  "home_stone": 6,
   // ⭐ BUT NOT THE FOUNDERS' OWN TWO (Joe, D1134: "Founders' two homes free, every later
   // cabin 6"). With every cabin at 6, a granary marked in the first spring took the
   // opening's ~48 stone ahead of their roofs and they froze in 4 of 6 valleys -- D105's
   // freeze, come back through a price.
   "founders_homes_free": true,
-  "gatherer_hut_stone": 9,
-  "forester_hut_stone": 9,
-  "farmhouse_stone": 9,
 
   // construction_site_capacity is GONE (D108). A site had three seats and
   // people were assigned to it; builders hold their job at the hut now and
@@ -2493,10 +2231,1292 @@
     "hay": 2000,
   },
 
+  // ==== THE CATALOGUE (7A, D1226, specs/rows-into-data.md) =====================
+  //
+  // Every row the game is made of, written out so a modder copies a row rather than
+  // retyping a list. ⛔ A list given here is the WHOLE list: leave a built-in row out
+  // and it is gone (the loader refuses a catalogue missing a built-in id). The same
+  // rows are the built-in defaults in SimConfig, which the tests' village uses;
+  // ShippedRowsTests keeps the two one catalogue. A column a row leaves out takes
+  // that row type's own default.
+
+  // The goods (goods-catalog.md), then the buildings (buildings-catalog.md), then
+  // the batch trades (batch-trade.md) -- the three lists the game PRICES. Until 7A
+  // their numbers were separate keys (`granary_logs`, `tool_uses`, `grind_ticks`, ...)
+  // and the rows were built from them; since D1228 each row states every number it
+  // has, and those keys are gone from this file. A good, a building or a trade is
+  // changed HERE, in its row, and nowhere else. Ids are never renumbered and a
+  // retired id is never reissued (building 14 is retired; 44 is the next free
+  // building, 22 the next good). The rows the tests' village uses are still priced
+  // from those keys in SimConfig, and ShippedRowsTests holds the two equal but for
+  // the one difference it names: the woodcutter's hut seats two here, three there.
+  "goods": [
+    { "id": 0, "name": "forage", "source_name": "", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food" },
+    { "id": 1, "name": "logs", "source_name": "woodland", "yield_per_tile": 12, "stored_by": ["Warehouse", "Pile"], "food_group": "None", "category": "Materials" },
+    { "id": 2, "name": "firewood", "source_name": "", "stored_by": ["Warehouse", "Market", "Cart", "Pile"], "food_group": "None", "category": "FuelAndGoods" },
+    {
+      "id": 3,
+      "name": "stone",
+      "source_name": "a stone seam",
+      "yield_per_tile": 12,
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 2,
+      "food_group": "None",
+      "category": "Materials",
+      "face_dig_ticks": 4,
+      "face_per_dig": 10,
+      "face_digs_per_stint": 4,
+    },
+    {
+      "id": 4,
+      "name": "stone tools",
+      "source_name": "",
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 8,
+      "food_group": "None",
+      "category": "FuelAndGoods",
+      "tool_uses": 150,
+      "tool_speed_bonus_percent": 34,
+      "tool_yield_bonus_percent": 25,
+      "forged_from": [{ "goods": "Stone", "amount": 2 }, { "goods": "Logs", "amount": 1 }],
+    },
+    {
+      "id": 5,
+      "name": "iron",
+      "source_name": "an iron seam",
+      "yield_per_tile": 8,
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 3,
+      "food_group": "None",
+      "category": "Materials",
+      "face_dig_ticks": 6,
+      "face_per_dig": 5,
+      "face_digs_per_stint": 8,
+    },
+    { "id": 6, "name": "fish", "source_name": "the river", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Fish", "category": "Food" },
+    { "id": 7, "name": "meat", "source_name": "the woods", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Meat", "category": "Food" },
+    { "id": 8, "name": "leather", "source_name": "the woods", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials" },
+    { "id": 9, "name": "wheat", "source_name": "the fields", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Grain", "category": "Food" },
+    {
+      "id": 10,
+      "name": "iron tools",
+      "source_name": "",
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 20,
+      "food_group": "None",
+      "category": "FuelAndGoods",
+      "tool_uses": 250,
+      "tool_speed_bonus_percent": 50,
+      "tool_yield_bonus_percent": 35,
+      "forged_from": [{ "goods": "Iron", "amount": 4 }, { "goods": "Firewood", "amount": 4 }],
+    },
+    { "id": 11, "name": "flour", "source_name": "", "stored_by": ["Warehouse", "Cart"], "trade_worth": 2, "food_group": "None", "category": "Materials" },
+    { "id": 12, "name": "bread", "source_name": "", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Grain", "category": "Food" },
+    { "id": 13, "name": "hay", "source_name": "", "stored_by": ["Barn"], "food_group": "None", "category": "Materials" },
+    {
+      "id": 14,
+      "name": "clothing",
+      "source_name": "the tailor's shop",
+      "shown_as": "leather coats",
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 8,
+      "food_group": "None",
+      "category": "Materials",
+      "coat_winters": 3,
+      "coat_name": "leather coat",
+    },
+    {
+      "id": 15,
+      "name": "handcarts",
+      "source_name": "the workshop",
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 20,
+      "food_group": "None",
+      "category": "Materials",
+      "made_from": [{ "goods": "Logs", "amount": 10 }],
+    },
+    { "id": 16, "name": "barley", "source_name": "the fields", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Grain", "category": "Food" },
+    { "id": 17, "name": "ale", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods" },
+    { "id": 18, "name": "herbs", "source_name": "the herbalist's hut", "stored_by": ["Hut"], "food_group": "None", "category": "FuelAndGoods" },
+    { "id": 19, "name": "remedy", "source_name": "the herbalist's hut", "stored_by": ["Hut"], "trade_worth": 3, "food_group": "None", "category": "FuelAndGoods" },
+    { "id": 20, "name": "wool", "source_name": "the barn", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials" },
+    {
+      "id": 21,
+      "name": "wool coats",
+      "source_name": "the tailor's shop",
+      "stored_by": ["Warehouse", "Cart", "Pile"],
+      "trade_worth": 8,
+      "food_group": "None",
+      "category": "Materials",
+      "coat_winters": 3,
+      "coat_warmth": 2,
+      "worn_from_age": 12,
+      "coat_name": "wool coat",
+      "sewn_from": [{ "goods": "Wool", "amount": 3 }],
+    },
+  ],
+
+  "buildings": [
+    {
+      "id": 0,
+      "name": "granary",
+      "description": "Keeps the village's food, and keeping its count is what first teaches the village to write.",
+      "materials": [{ "goods": "Logs", "amount": 40 }, { "goods": "Stone", "amount": 30 }],
+      "work_ticks": 60,
+      "stores": "Granary",
+      "store_capacity": 2500,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 1,
+      "name": "warehouse",
+      "description": "A roofed store for timber, stone, tools and the village's other goods, but not its food.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 24 }],
+      "work_ticks": 45,
+      "stores": "Warehouse",
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 2,
+      "name": "market",
+      "description": "Marketers keep the market stocked from the stores, so households shop nearer home.",
+      "materials": [{ "goods": "Logs", "amount": 35 }, { "goods": "Stone", "amount": 30 }],
+      "work_ticks": 50,
+      "stores": "Market",
+      "store_capacity": 8000,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 3,
+      "name": "woodcutter's hut",
+      "description": "Woodcutters split logs into firewood for the village's winter hearths.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 0 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    { "id": 4, "name": "stockpile", "description": "Open ground where everything but food is stacked; it costs nothing to lay out.", "stores": "Pile" },
+    {
+      "id": 5,
+      "name": "house",
+      "description": "A wooden cabin for one household, warmed through the winter with firewood.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 6 }],
+      "work_ticks": 30,
+      "local_store_cap": 400,
+      "house_capacity": 5,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "winter_firewood": 24,
+      "exposure_days_sheltered": 25,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    { "id": 6, "name": "builder's hut", "description": "Builders carry the timber and stone to every site you mark out and raise it, and mend what has worn.", "seats": 3, "extent_width": 2 },
+    {
+      "id": 7,
+      "name": "forager's hut",
+      "description": "Foragers walk the land around it for berries, roots and greens, and carry them home to the stores.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
+      "work_ticks": 40,
+      "seats": 3,
+      "gathering_radius": 8,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 8,
+      "name": "forester's hut",
+      "description": "Foresters fell the woods you paint for logs, and plant them again.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 9,
+      "name": "farmhouse",
+      "description": "The farmer sows the fields you paint beside it in spring, and reaps them in autumn.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
+      "work_ticks": 40,
+      "seats": 3,
+      "local_store_cap": 100,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 10,
+      "name": "library",
+      "description": "Masters' techniques are written down here so they outlive the people who knew them, and nearby homes borrow paper to write to kin.",
+      "materials": [{ "goods": "Logs", "amount": 35 }, { "goods": "Stone", "amount": 36 }],
+      "work_ticks": 55,
+      "shelves": 5,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 37,
+      "name": "great library",
+      "description": "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
+      "materials": [{ "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 }],
+      "work_ticks": 110,
+      "shelves": 13,
+      "holds_every_technique": true,
+      "singleton": true,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 3,
+      "extent_height": 3,
+    },
+    {
+      "id": 11,
+      "name": "town hall",
+      "description": "Once the hall stands the barn and the trading post can be built, and newcomers come more often.",
+      "materials": [{ "goods": "Logs", "amount": 60 }, { "goods": "Stone", "amount": 120 }],
+      "work_ticks": 90,
+      "civic": true,
+      "singleton": true,
+      "extent_width": 3,
+      "extent_height": 2,
+    },
+    {
+      "id": 12,
+      "name": "fishing hut",
+      "description": "Fishers work the water off its jetty, and the catch changes with the water and the season.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
+      "work_ticks": 40,
+      "must_touch": "Water",
+      "seats": 4,
+      "local_store_cap": 840,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 13,
+      "name": "hunter's lodge",
+      "description": "Hunters bring home meat and hides from the woods around it; game hunted hard grows scarce, and comes back when left alone.",
+      "materials": [{ "goods": "Logs", "amount": 40 }, { "goods": "Stone", "amount": 36 }],
+      "work_ticks": 40,
+      "seats": 3,
+      "hunting_radius": 12,
+      "local_store_cap": 2700,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 15,
+      "name": "smithy",
+      "description": "The smith makes tools from stone or iron, and a worker with tools works faster and brings in more.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 36 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 16,
+      "name": "well",
+      "description": "Households nearby draw their water here, and new houses gather round it.",
+      "materials": [{ "goods": "Logs", "amount": 10 }, { "goods": "Stone", "amount": 15 }],
+      "work_ticks": 20,
+      "draws_water": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 42,
+      "name": "fountain",
+      "description": "Households nearby draw their water here, and every midsummer the families close by gather round it for a day.",
+      "materials": [{ "goods": "Logs", "amount": 10 }, { "goods": "Stone", "amount": 40 }],
+      "work_ticks": 60,
+      "singleton": true,
+      "draws_water": true,
+      "midsummer": true,
+      "walkable_border": 1,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 4,
+      "extent_height": 4,
+    },
+    {
+      "id": 43,
+      "name": "Shining Rock",
+      "description": "A stone that is not iron, cut with the name of the miner who found it, whose word brings the carter and the bands more often.",
+      "materials": [{ "goods": "Stone", "amount": 10 }],
+      "work_ticks": 30,
+      "singleton": true,
+      "monument": true,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 21,
+      "name": "wooden bridge",
+      "description": "A wooden deck laid from bank to bank, so the far side of the water is a walk away.",
+      "materials": [{ "goods": "Logs", "amount": 8 }],
+      "work_ticks": 10,
+      "spans_water": true,
+      "deck_tile_cost": 10,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 22,
+      "name": "stone bridge",
+      "description": "A stone deck that never wears, and can be raised in place over a wooden one.",
+      "materials": [{ "goods": "Logs", "amount": 4 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 15,
+      "spans_water": true,
+      "deck_tile_cost": 8,
+      "rebuilds": "Bridge",
+    },
+    {
+      "id": 17,
+      "name": "quarry",
+      "description": "Quarriers cut stone from the rock beside it, and the face never runs out.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 0 }],
+      "work_ticks": 40,
+      "must_be_near": { "terrain": "Rock", "tiles": 2 },
+      "seats": 2,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 18,
+      "name": "iron mine",
+      "description": "Miners dig iron from the seam beside it, for the smith to forge.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 15 }],
+      "work_ticks": 40,
+      "must_be_near": { "terrain": "IronDeposit", "tiles": 2 },
+      "seats": 2,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 19,
+      "name": "mill",
+      "description": "The miller grinds wheat into flour for the bakery's ovens.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 24 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 20,
+      "name": "bakery",
+      "description": "The baker turns flour into bread, burning firewood in the oven.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 24 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 26,
+      "name": "tailor's shop",
+      "description": "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 27,
+      "name": "workshop",
+      "description": "The carpenter makes handcarts, so a household brings more home from the stores in one trip.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 30,
+      "name": "school",
+      "description": "Children are taught here by a teacher, and grow up to carry fuller loads, judge the cold better and age more gently.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 31,
+      "name": "brewery",
+      "description": "The brewer turns barley into ale, for the tavern to pour.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 38,
+      "name": "herbalist's hut",
+      "description": "The herbalist gathers herbs nearby, makes remedies, and tends the fevered in their homes.",
+      "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 5 }],
+      "work_ticks": 30,
+      "seats": 1,
+      "gathering_radius": 8,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 39,
+      "name": "infirmary",
+      "description": "The fevered lie here, kept from their families, and the herbalist tends them all at once.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 1,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 3,
+      "extent_height": 2,
+    },
+    {
+      "id": 32,
+      "name": "tavern",
+      "description": "The keeper pours ale for the neighbours of an evening, and an evening out keeps people content.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 1,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
+    {
+      "id": 33,
+      "name": "market stall",
+      "description": "A small market kept by its own marketer, for the houses far from the market.",
+      "materials": [{ "goods": "Logs", "amount": 18 }, { "goods": "Stone", "amount": 15 }],
+      "work_ticks": 25,
+      "stores": "Market",
+      "store_capacity": 4000,
+      "seats": 1,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 23,
+      "name": "barn",
+      "description": "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
+      "materials": [{ "goods": "Logs", "amount": 40 }],
+      "work_ticks": 40,
+      "stores": "Barn",
+      "seats": 2,
+      "local_store_cap": 2700,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 3,
+      "extent_height": 2,
+    },
+    {
+      "id": 24,
+      "name": "trading post",
+      "description": "Neighbours up and down the river trade here by standing order when a boat calls, every few years.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 24 }],
+      "work_ticks": 40,
+      "stores": "TradingPost",
+      "must_touch": "Water",
+      "store_capacity": 800,
+      "seats": 1,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    { "id": 25, "name": "pasture fence", "description": "", "materials": [{ "goods": "Logs", "amount": 1 }], "work_ticks": 2, "encloses_pasture": true, "wears_in_years": 8, "fails_in_years": 12, "ruined_in_years": 20 },
+    {
+      "id": 40,
+      "name": "gravel road",
+      "description": "Gravel laid over a worn path, so the village walks it quicker and it never grows back.",
+      "materials": [{ "goods": "Stone", "amount": 2 }],
+      "work_ticks": 4,
+      "paves": 1,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 41,
+      "name": "cobbled road",
+      "description": "Cobbles set over a worn path, the quickest ground in the valley to walk.",
+      "materials": [{ "goods": "Stone", "amount": 5 }],
+      "work_ticks": 8,
+      "paves": 2,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 28,
+      "name": "stone cottage",
+      "description": "A stone house that burns less firewood than a cabin and holds out the cold longer.",
+      "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 30 }],
+      "work_ticks": 45,
+      "local_store_cap": 600,
+      "house_capacity": 5,
+      "wears_in_years": 16,
+      "winter_firewood": 12,
+      "exposure_days_sheltered": 30,
+      "house_name": "the {family} cottage",
+      "fails_in_years": 24,
+      "ruined_in_years": 40,
+      "extent_width": 2,
+    },
+    {
+      "id": 29,
+      "name": "insulated manor",
+      "description": "The warmest house in the valley, burning the least firewood of all.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 45 }],
+      "work_ticks": 60,
+      "local_store_cap": 800,
+      "house_capacity": 5,
+      "wears_in_years": 16,
+      "winter_firewood": 5,
+      "exposure_days_sheltered": 40,
+      "house_name": "{family} Manor",
+      "fails_in_years": 24,
+      "ruined_in_years": 40,
+      "extent_width": 2,
+    },
+    {
+      "id": 34,
+      "name": "small cemetery",
+      "description": "The groundskeeper buries the village's dead here and keeps the graves, and a family whose dead have a place rests easier.",
+      "materials": [{ "goods": "Logs", "amount": 10 }, { "goods": "Stone", "amount": 5 }],
+      "work_ticks": 20,
+      "seats": 1,
+      "graves": 20,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 4,
+      "extent_height": 5,
+    },
+    {
+      "id": 35,
+      "name": "cemetery",
+      "description": "A larger burial ground for a growing village, its graves dug and kept by a groundskeeper.",
+      "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 10 }],
+      "work_ticks": 40,
+      "seats": 1,
+      "graves": 42,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 6,
+      "extent_height": 7,
+    },
+    {
+      "id": 36,
+      "name": "large cemetery",
+      "description": "The largest burial ground, for a village that has buried many generations, its graves kept by a groundskeeper.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 20 }],
+      "work_ticks": 60,
+      "seats": 1,
+      "graves": 80,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 8,
+      "extent_height": 10,
+    },
+  ],
+
+  "batch_trades": [
+    {
+      "trade": "Tailor",
+      "input": "Leather",
+      "input_per_batch": 2,
+      "output": "Clothing",
+      "ticks": 10,
+      "per_stint": 2,
+      "verb": "sew",
+      "one_of": "a coat",
+      "walk_to": "the tailor's shop",
+      "working": "sewing coats",
+      "stint_word": "",
+      "first_batch": "cutting a hide for a coat",
+      "stop": "EveryoneClothed",
+      "hands": "ShortfallOverAYear",
+      "quota_band": "AfterTools",
+      "stands_down_in_famine": true,
+    },
+    {
+      "trade": "Carpenter",
+      "from_the_product": true,
+      "input": "Produce",
+      "output": "Produce",
+      "ticks": 20,
+      "per_stint": 1,
+      "verb": "make",
+      "one_of": "a {product}",
+      "walk_to": "the workshop",
+      "working": "making {products}",
+      "stint_word": "",
+      "first_batch": "truing a wheel for a {product}",
+      "stop": "EveryHouseholdCarted",
+      "hands": "ShortfallOverAYear",
+      "quota_band": "AfterTools",
+    },
+    {
+      "trade": "Miller",
+      "input": "Wheat",
+      "input_per_batch": 20,
+      "output": "Flour",
+      "output_per_batch": 20,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "grind",
+      "one_of": "a grind",
+      "walk_to": "the mill",
+      "working": "grinding wheat",
+      "stint_word": "grind",
+      "first_batch": "grinding wheat at the stones",
+      "stop": "FedFirst, OvensSupplied",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+    },
+    {
+      "trade": "Baker",
+      "input": "Flour",
+      "input_per_batch": 20,
+      "output": "Bread",
+      "output_per_batch": 20,
+      "firing": 1,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "bake",
+      "one_of": "a bake",
+      "walk_to": "the bakery",
+      "working": "baking bread",
+      "stint_word": "batch",
+      "first_batch": "lighting the oven",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+    },
+    {
+      "trade": "Brewer",
+      "input": "Barley",
+      "input_per_batch": 20,
+      "output": "Ale",
+      "output_per_batch": 10,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "brew",
+      "one_of": "a brew",
+      "walk_to": "the brewery",
+      "working": "brewing ale",
+      "stint_word": "brew",
+      "first_batch": "mashing the barley",
+      "stop": "FedFirst",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+      "stands_down_in_famine": true,
+    },
+    {
+      "trade": "Herbalist",
+      "input": "Herbs",
+      "input_per_batch": 2,
+      "output": "Remedy",
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "make",
+      "one_of": "a remedy",
+      "walk_to": "the herbalist's hut",
+      "working": "making remedies",
+      "stint_word": "",
+      "first_batch": "steeping the herbs",
+      "stop": "None",
+      "hands": "EverySeatAllYear",
+      "quota_band": "AfterTools",
+      "kept_at_the_hut": true,
+    },
+  ],
+
+  // The trades (jobs-catalog.md, D168) -- in HIRING order, which is the order the
+  // labour pass offers seats, not id order. `works_at` names a building (a word for
+  // the built-in ones, its number for a modder's); `limited_by` is the good whose
+  // stock limit stands the trade down. Ids are never renumbered and a retired id is
+  // never reissued; a modder's trade takes the next free id (22 is the next).
+  "jobs": [
+    { "id": 0, "name": "forager", "plural": "foragers", "doing": "gathering", "works_at": "GathererHut", "limited_by": "Produce", "uses_tool": true },
+    { "id": 1, "name": "forester", "plural": "foresters", "doing": "felling timber", "works_at": "ForesterHut", "limited_by": "Logs", "uses_tool": true },
+    { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood", "uses_tool": true },
+    { "id": 3, "name": "marketer", "plural": "traders", "doing": "the market", "works_at": "Market", "also_works_at": ["MarketStall"] },
+    { "id": 4, "name": "builder", "plural": "builders", "doing": "building", "works_at": "BuilderHut", "uses_tool": true, "tool_waits_for_the_smithy": true },
+    { "id": 5, "name": "farmer", "plural": "farmers", "doing": "farming", "works_at": "Farmhouse", "limited_by": "Wheat", "uses_tool": true },
+    { "id": 6, "name": "fisher", "plural": "fishers", "doing": "fishing", "works_at": "FishingHut", "limited_by": "Fish", "uses_tool": true },
+    { "id": 7, "name": "hunter", "plural": "hunters", "doing": "hunting", "works_at": "HunterLodge", "limited_by": "Meat", "also_limited_by": "Leather", "uses_tool": true },
+    { "id": 8, "name": "smith", "plural": "smiths", "doing": "forging tools", "works_at": "Smithy", "limited_by": "Tools", "uses_tool": true },
+    { "id": 9, "name": "quarrier", "plural": "quarriers", "doing": "cutting stone", "works_at": "Quarry", "limited_by": "Stone", "uses_tool": true, "works_face": "Rock" },
+    { "id": 10, "name": "miner", "plural": "miners", "doing": "digging iron", "works_at": "Mine", "limited_by": "Iron", "uses_tool": true, "works_face": "IronDeposit" },
+    { "id": 11, "name": "miller", "plural": "millers", "doing": "grinding wheat", "works_at": "Mill", "limited_by": "Flour", "uses_tool": true },
+    { "id": 12, "name": "baker", "plural": "bakers", "doing": "baking bread", "works_at": "Bakery", "limited_by": "Bread", "uses_tool": true },
+    { "id": 15, "name": "tailor", "plural": "tailors", "doing": "sewing coats", "works_at": "TailorShop", "limited_by": "Clothing", "uses_tool": true },
+    { "id": 16, "name": "carpenter", "plural": "carpenters", "doing": "making handcarts", "works_at": "Workshop", "limited_by": "Handcart", "uses_tool": true },
+    { "id": 17, "name": "teacher", "plural": "teachers", "doing": "teaching", "works_at": "School" },
+    { "id": 18, "name": "brewer", "plural": "brewers", "doing": "brewing ale", "works_at": "Brewery", "limited_by": "Ale", "uses_tool": true },
+    { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": ["Infirmary"] },
+    { "id": 19, "name": "tavern keeper", "plural": "tavern keepers", "doing": "keeping the tavern", "works_at": "Tavern" },
+    { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": ["CemeteryMedium", "CemeteryLarge"] },
+    { "id": 13, "name": "herdsman", "plural": "herdsmen", "doing": "keeping the herd", "works_at": "Barn", "limited_by": "Hay", "uses_tool": true, "tool_waits_for_the_smithy": true },
+    { "id": 14, "name": "merchant", "plural": "merchants", "doing": "trading at the post", "works_at": "TradingPost" },
+  ],
+
+  // The skills (skills-catalog.md, W5 D919-D931): one a trade, grown by the trade in
+  // `grown_by` (foraging grows by gathering, so it names none). {0} in a line is the
+  // villager's name, {1} the years.
+  "skills": [
+    { "id": 1, "name": "foraging", "grown_by": "Forager", "years_phrase": "as a forager", "mastery_line": "{0} has foraged these woods for {1} years. Nothing that grows here goes unnoticed now." },
+    { "id": 2, "name": "forestry", "grown_by": "Forester", "years_phrase": "as a forester", "mastery_line": "{0} has worked these woods for {1} years. Where to fell and where to plant takes no thinking about now." },
+    { "id": 3, "name": "woodcutting", "grown_by": "Woodcutter", "years_phrase": "as a woodcutter", "mastery_line": "{0} has split the village's wood for {1} years. The grain gives way where it always did." },
+    { "id": 4, "name": "farming", "grown_by": "Farmer", "years_phrase": "as a farmer", "mastery_line": "{0} has farmed these fields for {1} years. There is nothing about this ground left to learn." },
+    { "id": 5, "name": "building", "grown_by": "Builder", "years_phrase": "as a builder", "mastery_line": "{0} has raised the village's roofs for {1} years. The work goes up straight without measuring twice." },
+    { "id": 6, "name": "trading", "grown_by": "Marketer", "years_phrase": "as a marketer", "mastery_line": "{0} has carried the village's goods for {1} years. Every door and every shortcut is known ground." },
+    { "id": 7, "name": "milling", "grown_by": "Miller", "years_phrase": "as a miller", "mastery_line": "{0} has ground the village's grain for {1} years. The stones are set by ear now." },
+    { "id": 8, "name": "baking", "grown_by": "Baker", "years_phrase": "as a baker", "mastery_line": "{0} has baked the village's bread for {1} years. The oven is read by the hand on its door." },
+    { "id": 9, "name": "tailoring", "grown_by": "Tailor", "years_phrase": "as a tailor", "mastery_line": "{0} has sewn the village's coats for {1} years. A hide is cut once and nothing is wasted." },
+    { "id": 10, "name": "carpentry", "grown_by": "Carpenter", "years_phrase": "as a carpenter", "mastery_line": "{0} has made the village's carts for {1} years. A wheel is true before it is fitted." },
+    { "id": 11, "name": "brewing", "grown_by": "Brewer", "years_phrase": "as a brewer", "mastery_line": "{0} has brewed the village's ale for {1} years. The mash is judged by its smell." },
+    { "id": 12, "name": "fishing", "grown_by": "Fisher", "years_phrase": "as a fisher", "mastery_line": "{0} has fished this river for {1} years. The water is read before the line goes in." },
+    { "id": 13, "name": "hunting", "grown_by": "Hunter", "years_phrase": "as a hunter", "mastery_line": "{0} has hunted these woods for {1} years. The game is found where it was always going to be." },
+    { "id": 14, "name": "smithing", "grown_by": "Smith", "years_phrase": "as a smith", "mastery_line": "{0} has worked the village's forge for {1} years. The iron is struck at the right heat, every time." },
+    { "id": 15, "name": "quarrying", "grown_by": "Quarrier", "years_phrase": "as a quarrier", "mastery_line": "{0} has cut the village's stone for {1} years. The rock splits where it is asked to." },
+    { "id": 16, "name": "mining", "grown_by": "Miner", "years_phrase": "as a miner", "mastery_line": "{0} has worked the mine for {1} years. The ore is followed by feel in the dark." },
+    { "id": 17, "name": "herding", "grown_by": "Herdsman", "years_phrase": "as a herdsman", "mastery_line": "{0} has kept the herd for {1} years. Every beast is known by its walk." },
+    { "id": 18, "name": "bartering", "grown_by": "Merchant", "years_phrase": "as a merchant", "mastery_line": "{0} has kept the trading post for {1} years. Every boat's master is an old acquaintance." },
+    { "id": 19, "name": "tavern keeping", "grown_by": "TavernKeeper", "years_phrase": "as a tavern keeper", "mastery_line": "{0} has kept the tavern for {1} years. Every regular's cup is filled before they ask." },
+    { "id": 20, "name": "grave keeping", "grown_by": "Groundskeeper", "years_phrase": "as a groundskeeper", "mastery_line": "{0} has kept the cemetery for {1} years. Every grave is known, and whose it is." },
+    { "id": 21, "name": "herbalism", "grown_by": "Herbalist", "years_phrase": "as a herbalist", "mastery_line": "{0} has kept the herbs for {1} years. There is no fever in the valley they have not seen." },
+  ],
+
+  // The techniques (tech-tree.md §9, W5; D225's shape): what a master works out, who
+  // can carry it, and what it changes -- each said on the cards with its number.
+  "techniques": [
+    {
+      "id": 0,
+      "name": "splitting lumber",
+      "skill": 3,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has split the village's firewood long enough to see the grain before the axe falls. The same log gives more cords now.",
+      "lost_line": "{0} took the trick of the grain with them. The woodpile will be thinner for it.",
+    },
+    {
+      "id": 1,
+      "name": "coppicing",
+      "skill": 2,
+      "yield_bonus_percent": 12,
+      "discovery_line": "{0} has worked these stands long enough to cut them so they throw up straight poles instead of scrub. The same wood gives more usable timber now.",
+      "lost_line": "The stands are being cut anyhow again. {0} was the last who knew how to take them.",
+    },
+    {
+      "id": 2,
+      "name": "crop rotation",
+      "skill": 4,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has read this ground for twenty years, and has begun resting one field in three. What grows in the others comes up thicker for it.",
+      "lost_line": "The fields are all sown again this spring. {0} was the only one who knew to rest them.",
+    },
+    {
+      "id": 3,
+      "name": "tended patches",
+      "skill": 1,
+      "yield_bonus_percent": 10,
+      "discovery_line": "{0} has walked these woods so long that the good patches are tended rather than merely found. They give more every year now.",
+      "lost_line": "The tended patches are going back to wild. {0} was the last who knew which they were.",
+    },
+    {
+      "id": 4,
+      "name": "reading the water",
+      "skill": 12,
+      "yield_bonus_percent": 15,
+      "recordable": false,
+      "discovery_line": "{0} has fished this river long enough to know where the fish lie and when they run. Every cast brings in more now.",
+      "lost_line": "Nobody reads the water now. {0} was the last who knew where the fish lie.",
+    },
+    {
+      "id": 5,
+      "name": "tracking",
+      "skill": 13,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has hunted these woods long enough to read a trail a day old. The hunters come home heavier now.",
+      "lost_line": "The trails go unread again. {0} was the last who could follow them.",
+    },
+    {
+      "id": 6,
+      "name": "tempering",
+      "skill": 14,
+      "tool_uses_bonus_percent": 25,
+      "discovery_line": "{0} has worked the forge long enough to quench the iron at the right moment. The village's tools last longer now.",
+      "lost_line": "The tools are quenched anyhow again. {0} was the last who knew the moment.",
+    },
+    {
+      "id": 7,
+      "name": "reading the bed",
+      "skill": 15,
+      "yield_bonus_percent": 10,
+      "discovery_line": "{0} has cut stone long enough to see how the bed lies before the wedge goes in. Every dig gives more stone now.",
+      "lost_line": "The stone is broken anyhow again. {0} was the last who could read the bed.",
+    },
+    {
+      "id": 8,
+      "name": "following the vein",
+      "skill": 16,
+      "yield_bonus_percent": 20,
+      "discovery_line": "{0} has worked the mine long enough to follow the vein where it turns. Every dig brings up more ore now.",
+      "lost_line": "The miners dig blind again. {0} was the last who could follow the vein.",
+    },
+    {
+      "id": 9,
+      "name": "good hay",
+      "skill": 17,
+      "yield_bonus_percent": 15,
+      "discovery_line": "{0} has kept the herd long enough to cut the grass at its best and turn it dry. The same pasture fills the barn fuller now.",
+      "lost_line": "The hay is cut anyhow again. {0} was the last who knew when.",
+    },
+    {
+      "id": 10,
+      "name": "standing into winter",
+      "skill": 4,
+      "stands_into_winter_days": 5,
+      "after_years": 30,
+      "discovery_line": "{0} has farmed these fields for thirty years, and has learned to leave a standing crop stooked against the frost. What is not reaped by winter keeps a few days longer now.",
+      "lost_line": "The first frost takes the standing crop again. {0} was the last who knew how to keep it.",
+    },
+    {
+      "id": 11,
+      "name": "the old remedies",
+      "skill": 21,
+      "tended_days_left_percent": 25,
+      "discovery_line": "{0} has kept the herbs long enough to know the old remedies. The fevered they sit with are up twice as fast now.",
+      "lost_line": "Nobody knows the old remedies now. {0} was the last.",
+    },
+    {
+      "id": 12,
+      "name": "setting cobbles",
+      "skill": 5,
+      "unlocks": "CobbledRoad",
+      "discovery_line": "{0} has raised the village's walls long enough to set stone true underfoot. The village can lay cobbled roads now.",
+      "lost_line": "Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid until somebody works it out again.",
+    },
+  ],
+
+  // The Lore tree (tech-tree-map.md D440, lore-panel.md): its trunks, in the order
+  // the window lays them out, then every node and the condition that opens it.
+  "tech_trunks": [
+    { "id": "ground", "name": "Ground" },
+    { "id": "woods", "name": "Woods" },
+    { "id": "herd", "name": "Herd" },
+    { "id": "fire", "name": "Fire and materials" },
+    { "id": "keeping", "name": "Keeping" },
+    { "id": "building", "name": "Building and ground works" },
+    { "id": "bodies", "name": "Bodies" },
+    { "id": "knowing", "name": "Knowing" },
+    { "id": "cloth", "name": "Cloth and hide" },
+    { "id": "gathering", "name": "Gathering-in" },
+    { "id": "gifts", "name": "Gifts" },
+  ],
+
+  "tech_nodes": [
+    { "id": "quarry", "name": "The quarry", "unlocks": "Quarry", "condition": "StoneDug", "says": "Dig stone out of a seam by hand, and somebody works out how to cut a quarry.", "trunk": "fire" },
+    { "id": "smithy", "name": "The smithy", "unlocks": "Smithy", "condition": "IronDug", "says": "Dig iron out of a seam by hand, and the smith's craft comes to the village.", "trunk": "fire" },
+    { "id": "library", "name": "The library", "unlocks": "Library", "condition": "KeptGranaryYears", "says": "Keep a granary's count for long enough, and the counting becomes writing.", "trunk": "knowing" },
+    {
+      "id": "great-library",
+      "name": "The great library",
+      "unlocks": "GreatLibrary",
+      "condition": "EveryTechniqueKnown",
+      "requires": ["library"],
+      "says": "Know every technique there is, and the village raises a library with a shelf for each.",
+    },
+    { "id": "town-hall", "name": "The town hall", "unlocks": "TownHall", "condition": "FoundersGone", "says": "When the last of the founders is gone, the village raises a hall to remember them.", "trunk": "gathering" },
+    { "id": "mason", "name": "The mason's yard", "condition": "NotYet", "requires": ["quarry"], "says": "Cut stone dressed into blocks — what every lasting building stands on." },
+    {
+      "id": "cottage",
+      "name": "The stone cottage",
+      "unlocks": "Cottage",
+      "condition": "CottageFamilyTree",
+      "says": "Raise grandchildren in the valley and grow the village, and it learns to build in stone — half the firewood.",
+      "trunk": "building",
+    },
+    {
+      "id": "manor",
+      "name": "The insulated manor",
+      "unlocks": "Manor",
+      "condition": "ManorFamilyTree",
+      "requires": ["cottage"],
+      "says": "Generations more, and a bigger village, and it learns to build tight — a house that barely needs a fire.",
+    },
+    {
+      "id": "mine",
+      "name": "The iron mine",
+      "unlocks": "Mine",
+      "condition": "IronToolsForged",
+      "requires": ["smithy"],
+      "says": "Let the smith work iron, and the village learns good ore when it sees it — a mine that never runs out as a seam does.",
+    },
+    { "id": "mill", "name": "The mill", "unlocks": "Mill", "condition": "WheatReaped", "says": "Reap enough wheat, and somebody works out how to set millstones turning — and the bakery comes with it.", "trunk": "ground" },
+    {
+      "id": "bakery",
+      "name": "The bakery",
+      "unlocks": "Bakery",
+      "condition": "WheatReaped",
+      "says": "Learned with the mill: an oven to bake its flour into bread, which keeps a villager full for longer than grain.",
+      "trunk": "ground",
+    },
+    {
+      "id": "tailor",
+      "name": "The tailor's shop",
+      "unlocks": "TailorShop",
+      "condition": "LeatherHeld",
+      "says": "Handle enough hides, and somebody works out how to cut and sew them into a coat — a roof you wear.",
+      "trunk": "cloth",
+    },
+    {
+      "id": "workshop",
+      "name": "The workshop",
+      "unlocks": "Workshop",
+      "condition": "LogsFelled",
+      "says": "Fell enough timber, and somebody works out the wheelwright's trade — a workshop that makes a household's handcart.",
+      "trunk": "woods",
+    },
+    { "id": "bridging", "name": "The wooden bridge", "unlocks": "Bridge", "condition": "VillageSize", "says": "Grow the village, and somebody works out how to put a span of timber across the water.", "trunk": "building" },
+    {
+      "id": "stone-arch",
+      "name": "The stone bridge",
+      "unlocks": "StoneBridge",
+      "condition": "CrossingsWalked",
+      "requires": ["bridging"],
+      "says": "Cross the wooden bridges often enough, and somebody learns to set the span in stone.",
+    },
+    {
+      "id": "gravel-roads",
+      "name": "Gravel roads",
+      "unlocks": "GravelRoad",
+      "condition": "QuarryStands",
+      "requires": ["quarry"],
+      "says": "Once a quarry stands, its chippings can be laid over a worn path as gravel — for as long as one stands.",
+      "trunk": "building",
+    },
+    {
+      "id": "cobbled-roads",
+      "name": "Cobbled roads",
+      "unlocks": "CobbledRoad",
+      "condition": "KnowsTechnique",
+      "says": "A master builder works out how to set cobbles; a library keeps it, or it goes with the last who knows.",
+      "trunk": "building",
+    },
+    {
+      "id": "school",
+      "name": "The school",
+      "unlocks": "School",
+      "condition": "LibraryStands",
+      "requires": ["library"],
+      "says": "With a library standing, somebody thinks to teach the young — years at school that pay out for forty.",
+    },
+    { "id": "barley", "name": "Barley", "unlocks_crop": 2, "condition": "ForageGathered", "says": "Gather enough from the wild, and a forager comes home with wild barley — a second grain for the fields.", "trunk": "ground" },
+    { "id": "brewery", "name": "The brewery", "unlocks": "Brewery", "condition": "ForageGathered", "requires": ["barley"], "says": "Learned with barley: a copper to brew it into ale — and the tavern comes with it." },
+    {
+      "id": "tavern",
+      "name": "The tavern",
+      "unlocks": "Tavern",
+      "condition": "ForageGathered",
+      "requires": ["barley"],
+      "says": "Learned with the brewery: a keeper, a hearth, and somewhere to spend an evening over a cup of ale.",
+    },
+    {
+      "id": "market-stall",
+      "name": "The market stall",
+      "unlocks": "MarketStall",
+      "condition": "LongWalk",
+      "says": "When enough households walk far to shop, the far houses ask for a stall of their own.",
+      "trunk": "gathering",
+    },
+    {
+      "id": "cemetery",
+      "name": "The cemetery",
+      "unlocks": "CemeterySmall",
+      "condition": "SomebodyDied",
+      "says": "Learned at the village's first death: somewhere its dead can lie, and somebody to keep it.",
+      "trunk": "gathering",
+    },
+    {
+      "id": "fountain",
+      "name": "The fountain",
+      "unlocks": "Fountain",
+      "condition": "VillageFindsItsMiddle",
+      "says": "When the hall, a market and a tavern stand close together and a town lives with water at every door, the village has found its middle.",
+      "trunk": "gifts",
+      "all": ["TownSquare", "TownWithWater"],
+    },
+    {
+      "id": "shining-rock",
+      "name": "The Shining Rock",
+      "unlocks": "ShiningRock",
+      "condition": "MastersEye",
+      "says": "Dig the iron, raise the hall, and a master miner may see a stone in the mine that is not iron.",
+      "trunk": "gifts",
+      "all": ["IronMined", "HallStands", "MasterMinerDig"],
+    },
+  ],
+
+  // Crops and beasts (W7 barley, D821; the herd, D590; W10 sheep, D1036).
+  "crops": [
+    { "id": 1, "name": "wheat", "yields": "Wheat" },
+    { "id": 2, "name": "barley", "yields": "Barley" },
+  ],
+
+  "animals": [
+    { "id": 0, "name": "cattle", "plural": "cattle" },
+    {
+      "id": 1,
+      "name": "sheep",
+      "plural": "sheep",
+      "pasture_tiles_per_head": 2,
+      "hay_per_head_per_winter_day": 1,
+      "head_days_per_birth": 120,
+      "meat_per_head": 300,
+      "leather_per_head": 0,
+      "fleece_per_head": 1,
+      "fleece_on_cull": 1,
+      "trade_worth": 100,
+      "boat_chance_percent": 50,
+    },
+  ],
+
+  // The region (trade.md, D586): the three neighbours, what each makes and wants, and
+  // the wandering carter's wares and what he takes in trade (caravan.md, W11).
+  "neighbours": [
+    {
+      "id": 0,
+      "direction": "Upriver",
+      "makes": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Tools", "amount": 12 }, { "goods": "IronTools", "amount": 12 }, { "goods": "Leather", "amount": 100 }, { "goods": "Wool", "amount": 25 }, { "goods": "WoolCoat", "amount": 25 }, { "goods": "Clothing", "amount": 25 }, { "goods": "Handcart", "amount": 10 }],
+      "makes_animals": 6,
+      "wants": [{ "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Fish", "amount": 125 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }],
+    },
+    {
+      "id": 1,
+      "direction": "Downriver",
+      "makes": [{ "goods": "Produce", "amount": 1000 }, { "goods": "Fish", "amount": 125 }, { "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
+      "wants": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Leather", "amount": 100 }, { "goods": "Meat", "amount": 125 }, { "goods": "Clothing", "amount": 25 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }],
+    },
+    {
+      "id": 2,
+      "direction": "Overland",
+      "makes": [{ "goods": "Meat", "amount": 125 }, { "goods": "Leather", "amount": 100 }, { "goods": "Hay", "amount": 400 }, { "goods": "IronTools", "amount": 12 }],
+      "makes_animals": 6,
+      "wants": [{ "goods": "Firewood", "amount": 200 }, { "goods": "Bread", "amount": 500 }, { "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Stone", "amount": 100 }],
+    },
+  ],
+
+  "carter_wares": [
+    { "id": "cattle", "kind": "Beasts", "head": 2, "worth": 600 },
+    { "id": "sheep", "kind": "Beasts", "animal": 1, "head": 2, "worth": 200 },
+    { "id": "barley", "kind": "Barley", "worth": 100 },
+    { "id": "technique", "kind": "Technique", "worth": 250 },
+  ],
+
+  "carter_takes": [
+    "Ale", "WoolCoat", "Clothing", "IronTools", "Tools", "Handcart", "Remedy", "Bread", "Leather", "Wool",
+    "Iron", "Flour",
+  ],
+
   // Names (D465, specs/names-and-birthdays.md): a first name is a prefix and a suffix
   // picked by a hash of the seed and the villager's id -- never a draw, so these lists
-  // may grow without reshuffling a seed. Joe's lists are the defaults in
-  // `SimConfig.FirstNamePrefixes` / `FirstNameSuffixes` / `HouseholdNames`, the way
-  // `town_names` is; a "first_name_prefixes", "first_name_suffixes" or
-  // "household_names" array here replaces one wholesale. No list may repeat an entry.
+  // may grow without reshuffling a seed. The new-game screen's seed words and town
+  // names are here too (D477). No list may repeat an entry.
+  "household_names": [
+    "Thatcher", "Cooper", "Mason", "Weaver", "Chandler", "Fletcher", "Smith", "Miller", "Carpenter",
+    "Wright", "Tanner", "Fuller", "Forester", "Baker", "Brewer", "Hayward", "Pinder", "Sawyer",
+    "Wainwright", "Potter", "Carter", "Skinner", "Draper", "Clark", "Hill", "Wood", "Brook", "Ford", "Hall",
+    "Field", "Marsh", "Dale", "Ridge", "Vale", "Holt", "Croft", "Hurst", "Mead", "Pond", "Stone", "Well",
+    "Grove", "Atwood", "Oakes", "Underwood", "Rivers", "Meadows", "Bramble", "Winter", "Frost", "Day",
+    "Short", "Swift", "Strong", "Young", "White", "Brown", "Green", "Stout", "Sharp",
+  ],
+
+  "town_names": [
+    "Ashbourne", "Millbrook", "Thornfield", "Elderwood", "Greyford", "Hollowmere", "Ravenscar",
+    "Willowdale", "Stonebridge", "Fernhollow", "Larkspur", "Oakhaven",
+  ],
+
+  "seed_words": [
+    "alder", "amber", "ash", "aster", "badger", "barley", "bay", "beck", "birch", "bracken", "bramble",
+    "brook", "burrow", "cedar", "chalk", "clover", "cobble", "copse", "cress", "crow", "dale", "dew",
+    "dove", "elder", "elm", "ember", "fallow", "fen", "fern", "finch", "flax", "flint", "fox", "frost",
+    "gorse", "grove", "hare", "harrow", "hawthorn", "hazel", "heath", "heron", "hollow", "holly", "honey",
+    "ivy", "kestrel", "lantern", "larch", "lark", "linden", "loam", "marrow", "marsh", "meadow", "mill",
+    "mint", "moss", "mossy", "moth", "nettle", "oak", "oat", "otter", "owl", "pebble", "pine", "plover",
+    "poppy", "quill", "rain", "raven", "reed", "ridge", "robin", "rook", "rowan", "rush", "rye", "sage",
+    "sedge", "sloe", "sorrel", "sparrow", "spruce", "stoat", "stone", "sumac", "tansy", "thistle", "thorn",
+    "thrush", "timber", "vale", "willow", "wold", "wren", "yarrow", "yew", "acorn",
+  ],
+
+  "first_name_prefixes": [
+    "Ag", "Wen", "Hat", "Ot", "Am", "Mab", "Sil", "Fern", "Eld", "Ash", "Bran", "Cor", "Dav", "El", "Glen",
+    "Hol", "Kael", "Bram", "Val", "Mor", "Nor", "Ran", "Wyn", "Cal", "Sol", "Tor", "Dov", "Ren", "Bel",
+    "Bryn", "Cyp", "Dar", "Fen", "Gale", "Hal", "Is", "Jes", "Kar", "Lark", "Mer", "Nym", "Or", "Pen",
+    "Quin", "Row", "Syl", "Tan", "Ul", "Ver", "Wes", "Yan", "Zeph", "Ar", "Ber", "Cad", "Dor", "Ev", "Fay",
+    "Gar", "Hed", "Ir", "Jor", "Ken", "Lin", "Mar", "Ned", "Oak", "Per", "Quel", "Rhos", "Styr", "Tar",
+    "Vor", "Wren", "Yven", "Ald", "Birch", "Ced", "Dusk", "Em", "Flint", "Hav", "Iv", "Jasp", "Mos", "Pin",
+    "Red", "Sage", "Thorn", "Umb", "Wil", "Yar", "Ast", "Cael", "Lor", "Teth", "Vael", "Zev", "Kyn",
+  ],
+
+  "first_name_suffixes": [
+    "nes", "dell", "tie", "to", "os", "bel", "as", "low", "ric", "gard", "win", "ley", "ford", "mere",
+    "wood", "mont", "ren", "is", "en", "or", "el", "ic", "ald", "yn", "ton", "den", "mar", "ridge", "vail",
+    "brook", "field", "wyld", "burn", "dale", "fell", "holt", "lock", "moor", "shaw", "stead", "thorpe",
+    "wick", "worth", "an", "ar", "et", "in", "on", "us", "lyn", "myr", "ryn", "tyr", "wyn", "dorn", "fast",
+    "helm", "land", "mark", "reach", "stone", "vale", "ward", "well", "wind", "yth", "eth", "oth", "ath",
+    "ith", "ael", "iel", "th", "lan", "ret", "ron", "tis", "ver", "tris", "dyl", "fin", "gan", "his", "kin",
+    "lis", "mir", "nis", "pris", "ris", "van", "wis", "xis", "yan", "zis", "bert", "dram", "frith", "mund",
+    "red",
+  ],
+
+  // ---- Numbers that lived only in code until 7A (D1226) ----------
+  // The founding (D262; skills-catalog.md §3.2c).
+  "founding_gathering_huts": 1,
+  "founding_masters": 1,
+  "founding_journeymen": 1,
+  "seeded_rhythm": true,
+
+  // Eating and fetching (D77): a dependant's share of an adult's meal; how short a
+  // household gets before it walks to a store, and before it drops everything.
+  "dependant_food_share_percent": 50,
+  "fetch_worth_this_share_percent": 25,
+  "restock_emergency_percent": 20,
+
+  // Fishing and hunting (D282, D384): a cast and a hunt in ticks, the hunter's walk
+  // in tiles, and what one trip brings back.
+  "fish_yield": 280,
+  "fish_ticks": 10,
+  "hunt_ticks": 15,
+  "hunt_walk_tiles": 6,
+  "meat_yield": 900,
+  "leather_yield": 10,
+
+  // Pulling a building down costs this share of its own work.
+  "demolition_work_percent": 50,
+
+  // Skill (skills-catalog.md §3, W5): years to master a trade, what a tick on and off
+  // the job counts for (hundredths), a master's extra speed, and the years beside a
+  // master that carry a technique nobody can write down (D922).
+  "mastery_years": 20,
+  "skill_work_per_active_tick": 150,
+  "skill_work_per_idle_tick": 100,
+  "mastery_speed_bonus_percent": 50,
+  "technique_carried_after_years": 5,
+
+  // Writing: years a granary's count must be kept before anybody here can write (D32).
+  "literacy_years": 15,
+
+  // Households and births: the winter store as a share of one member's winter need;
+  // the larder share a child takes when they leave home; the fertile ages, the years
+  // between children, and the food a household must hold before it has one.
+  "winter_buffer_percent": 180,
+  "dowry_percent": 25,
+  "fertility_min_age": 18,
+  "fertility_max_age": 40,
+  "birth_interval_years": 4,
+  "birth_food_percent": 100,
 }

@@ -568,7 +568,9 @@ public sealed class ShippedConfigTests
         // with every later cabin at 6 (Joe's) the village's own houses took it first — seed 12345's marked warehouse waited a
         // century behind them (1 of 2 raised). That is the price of cabins, which an unattended valley never paints rock for; the
         // claim here is that the four buildings do not cost the village, and it is asked with the houses free.
-        SimConfig config = ShippedConfig.EstablishedWithNoFever() with { Seed = seed, HomeStone = 0 };
+        // The cabin's stone is the house row's since 7A (D1228), so the pose changes the row.
+        SimConfig config = (ShippedConfig.EstablishedWithNoFever() with { Seed = seed })
+            .WithBuilding(BuildingKind.Home, row => row with { Materials = row.Materials.Where(m => m.Goods != Goods.Stone).ToArray() });
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         loop.Step(config.TicksPerYear * 15);
 

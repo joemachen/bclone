@@ -274,7 +274,7 @@ public sealed class MarketRestockTests
     [Fact]
     public void AVillageWithNoMarketAtAllIsUntouched()
     {
-        SimConfig off = Config with { MarketCapacity = 0 };
+        SimConfig off = Config.WithBuilding(BuildingKind.Market, row => row with { Seats = 0 }); // the row since 7A (D1228)
         SimLoop loop = SimFactory.CreatePhase0(off, new InMemoryLogSink());
 
         for (int i = 0; i < off.TicksPerYear * 30; i++)

@@ -79,7 +79,7 @@ public sealed class FoodReachesTheTableTests
     [Fact]
     public void AFoodBufferWithNoRoomIsRefused()
     {
-        SimConfigException refused = Assert.Throws<SimConfigException>(() => (ShippedConfig.Load() with { BarnStoreCap = 0 }).Validate());
+        SimConfigException refused = Assert.Throws<SimConfigException>(() => ShippedConfig.Load().WithBuilding(BuildingKind.Barn, row => row with { LocalStoreCap = 0 }).Validate());
         _output.WriteLine(refused.Message);
         Assert.Contains("barn", refused.Message, StringComparison.Ordinal);
         Assert.Contains("local_store_cap", refused.Message, StringComparison.Ordinal);

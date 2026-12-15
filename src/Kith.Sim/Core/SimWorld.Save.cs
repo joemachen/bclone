@@ -613,7 +613,8 @@ public sealed partial class SimWorld
         // or the iron in store and in every iron tool forged, whichever is more. The mine's iron was counted nowhere before.
         if (IronEverMined < 0)
         {
-            IronEverMined = Math.Max(IronEverDug, InStores(Goods.Iron) + (Config.IronPerTool * IronToolsEverForged));
+            int ironPerTool = GoodsCatalog[Goods.IronTools].ForgedFrom.AmountOf(Goods.Iron); // 7A (D1228): the recipe, not iron_per_tool
+            IronEverMined = Math.Max(IronEverDug, InStores(Goods.Iron) + (ironPerTool * IronToolsEverForged));
         }
 
         // The bridges came in after anything that might have asked: the deck index is rebuilt on the next ask.

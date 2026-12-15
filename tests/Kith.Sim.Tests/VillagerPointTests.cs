@@ -767,7 +767,7 @@ public sealed class VillagerPointTests
     {
         SimConfig config = ShippedConfig.Load();
         Fixed shipped = SimFactory.CreatePhase0(config, new InMemoryLogSink()).World.LongestStride;
-        Fixed cheapDeck = SimFactory.CreatePhase0(config with { BridgeStoneTileCost = 4 }, new InMemoryLogSink()).World.LongestStride;
+        Fixed cheapDeck = SimFactory.CreatePhase0(config.WithBuilding(BuildingKind.StoneBridge, row => row with { DeckTileCost = 4 }), new InMemoryLogSink()).World.LongestStride;
         Fixed cheapCobble = SimFactory.CreatePhase0(config with { PathCobbleTileCost = 5 }, new InMemoryLogSink()).World.LongestStride;
         _output.WriteLine($"shipped {shipped}, a stone deck at 4 {cheapDeck}, cobbles at 5 {cheapCobble}");
 

@@ -1033,7 +1033,7 @@ public sealed partial class SimWorld : IObstacles
                 Name = NameFor(BuildingKind.GathererHut),
                 Position = Point.CentreOf(spot.Value),
                 Facing = FacingTheFoundingSite(BuildingKind.GathererHut, Point.CentreOf(spot.Value)),
-                Capacity = config.GathererHutCapacity,
+                Capacity = BuildingsCatalog[BuildingKind.GathererHut].Seats ?? 0, // 7A (D1228): the row's seats
                 GatheringRadius = config.GathererHutRingTiles,
             });
         }
@@ -1061,7 +1061,7 @@ public sealed partial class SimWorld : IObstacles
             // forester does not compete for gathered food.
             Position = foresterAt,
             Facing = FacingTheFoundingSite(BuildingKind.ForesterHut, foresterAt),
-            Capacity = config.ForesterHutCapacity,
+            Capacity = BuildingsCatalog[BuildingKind.ForesterHut].Seats ?? 0, // 7A (D1228): the row's seats
         };
 
         StandingChanged();
@@ -1082,7 +1082,7 @@ public sealed partial class SimWorld : IObstacles
             Facing = FacingTheFoundingSite(BuildingKind.WoodcutterHut, AnchorOn(BuildingKind.WoodcutterHut, FoundingSpotFor(BuildingKind.WoodcutterHut, Offset(origin, config.WoodcutterHutX, config.WoodcutterHutY)))),
             ExtentWidth = ExtentOf(BuildingKind.WoodcutterHut).Width,
             ExtentHeight = ExtentOf(BuildingKind.WoodcutterHut).Height,
-            Capacity = config.WoodcutterHutCapacity,
+            Capacity = BuildingsCatalog[BuildingKind.WoodcutterHut].Seats ?? 0, // 7A (D1228): the row's seats
         });
 
         // Somewhere to put things (D30). Two buildings rather than one, because food
@@ -1158,7 +1158,8 @@ public sealed partial class SimWorld : IObstacles
         // at, so that "switch the market off" is a state the village genuinely runs in
         // (spec §14.4) rather than one that merely produces a permanently empty
         // building for the allocator to keep considering.
-        if (config.MarketCapacity > 0)
+        int marketSeats = BuildingsCatalog[BuildingKind.Market].Seats ?? 0; // 7A (D1228): the row's seats
+        if (marketSeats > 0)
         {
             StandingChanged();
             Workplaces.Add(new Workplace
@@ -1171,7 +1172,7 @@ public sealed partial class SimWorld : IObstacles
             Facing = FacingTheFoundingSite(BuildingKind.Market, AnchorOn(BuildingKind.Market, market)),
                 ExtentWidth = ExtentOf(BuildingKind.Market).Width,
                 ExtentHeight = ExtentOf(BuildingKind.Market).Height,
-                Capacity = config.MarketCapacity,
+                Capacity = marketSeats,
             });
         }
 
