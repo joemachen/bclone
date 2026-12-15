@@ -930,10 +930,11 @@ public static class VillageEconomy
     {
         ArgumentNullException.ThrowIfNull(config);
         int room = 0;
+        int barnSeats = config.RowOf(BuildingKind.Barn).Seats ?? 0; // 7A (D1228): the barn's row, not barn_capacity
         for (int i = 0; i < config.Animals.Count; i++)
         {
             AnimalRow animal = config.Animals[i];
-            room = Math.Max(room, config.BarnCapacity * HeadOneHerdsmanKeeps(config, animal) * HayOneHeadEatsAWinter(config, animal));
+            room = Math.Max(room, barnSeats * HeadOneHerdsmanKeeps(config, animal) * HayOneHeadEatsAWinter(config, animal));
         }
 
         return room < config.CarryCapacity ? config.CarryCapacity : room;
@@ -1113,7 +1114,8 @@ public static class VillageEconomy
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        return config.FarmhouseSeats < 1 ? 1 : config.FarmhouseSeats;
+        int seats = config.RowOf(BuildingKind.Farmhouse).Seats ?? 0; // 7A (D1228): the row, not farmhouse_seats
+        return seats < 1 ? 1 : seats;
     }
 
 
@@ -1373,7 +1375,7 @@ public static class VillageEconomy
         // ⭐ A READ, NOT A DERIVATION, SINCE D219 (Joe). A granary is a box of a stated size; how
         // many people it feeds falls out of how much they eat, rather than the box resizing itself
         // to keep a promise about population. `PopulationCeiling` below is the consequence.
-        return config.GranaryCapacity;
+        return config.RowOf(BuildingKind.Granary).StoreCapacity ?? 0; // 7A (D1228): the row, not granary_capacity
     }
 
     /// <summary>
@@ -1460,7 +1462,7 @@ public static class VillageEconomy
         // Plus the logs to make that firewood, and enough to raise a house without
         // having to empty the woodpile first.
         int logs = (households * FirewoodStoreWantedPerHousehold(config) * config.LogsPerSplit
-            / (config.FirewoodPerSplit < 1 ? 1 : config.FirewoodPerSplit)) + config.LogsPerHouse;
+            / (config.FirewoodPerSplit < 1 ? 1 : config.FirewoodPerSplit)) + config.RowOf(BuildingKind.Home).Materials.AmountOf(Goods.Logs);
 
         // ⭐ AND NEVER LESS THAN A GRANARY (Joe, D139), which is this method's own stated
         // intent finally enforced rather than assumed. The paragraph above promises the warehouse
@@ -1514,8 +1516,11 @@ public static class VillageEconomy
         // ⭐ AND SINCE D1134 THE OPENING'S HOUSE IS A FOUNDERS' HOME, FREE OF STONE (Joe: "Founders' two homes free, every
         // later cabin 6"), and the woodcutter's hut pays its own price (`woodcutter_hut_stone`, 0) — so both stone terms
         // read the rule that prices the opening's buildings, not the rows that price everyone else's.
-        int houseStone = config.FoundersHomesFree ? 0 : config.HomeStone;
-        int toBuild = config.LogsPerHouse + config.HutLogs + houseStone + config.WoodcutterHutStone;
+        // 7A (D1228): the house's and the hut's rows, not logs_per_house, hut_logs, home_stone and woodcutter_hut_stone.
+        IReadOnlyList<MaterialCost> house = config.RowOf(BuildingKind.Home).Materials;
+        IReadOnlyList<MaterialCost> hut = config.RowOf(BuildingKind.WoodcutterHut).Materials;
+        int houseStone = config.FoundersHomesFree ? 0 : house.AmountOf(Goods.Stone);
+        int toBuild = house.AmountOf(Goods.Logs) + hut.AmountOf(Goods.Logs) + houseStone + hut.AmountOf(Goods.Stone);
         int firewood = config.StartingHouseholds * FirewoodStoreWantedPerHousehold(config);
 
         return toBuild + firewood;
@@ -1534,7 +1539,7 @@ public static class VillageEconomy
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        return config.MarketStoreCapacity;
+        return config.RowOf(BuildingKind.Market).StoreCapacity ?? 0; // 7A (D1228): the row, not market_store_capacity
     }
 
     /// <summary>
@@ -1581,7 +1586,7 @@ public static class VillageEconomy
                 int perSplit = config.FirewoodPerSplit < 1 ? 1 : config.FirewoodPerSplit;
                 int forFirewood = households * FirewoodStoreWantedPerHousehold(config)
                     * config.LogsPerSplit / perSplit;
-                return forFirewood + config.LogsPerHouse;
+                return forFirewood + config.RowOf(BuildingKind.Home).Materials.AmountOf(Goods.Logs);
 
             case Goods.Stone:
                 // No floor, and not because nothing spends it: buildings have cost stone since

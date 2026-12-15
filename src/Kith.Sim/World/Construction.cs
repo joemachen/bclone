@@ -515,6 +515,26 @@ public readonly record struct MaterialCost(
     [property: System.Text.Json.Serialization.JsonPropertyName("goods")] Goods Goods,
     [property: System.Text.Json.Serialization.JsonPropertyName("amount")] int Amount);
 
+/// <summary>Reading a cost list (7A, D1228).</summary>
+public static class MaterialCosts
+{
+    /// <summary>How much of one good a cost list asks — nought when it asks none.</summary>
+    public static int AmountOf(this IReadOnlyList<MaterialCost> costs, Goods goods)
+    {
+        ArgumentNullException.ThrowIfNull(costs);
+        int amount = 0;
+        for (int i = 0; i < costs.Count; i++)
+        {
+            if (costs[i].Goods == goods)
+            {
+                amount += costs[i].Amount;
+            }
+        }
+
+        return amount;
+    }
+}
+
 /// <summary>What a building costs to raise.</summary>
 /// <remarks>
 /// <para>

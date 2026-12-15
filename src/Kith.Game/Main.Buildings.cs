@@ -404,7 +404,8 @@ public partial class Main
 
         // A world that begins with its buildings: the market, granaries, huts and homes the old founding raises.
         SimWorld founded = SimFactory.CreatePhase0(
-            _loop.World.Config with { FoundingBuildings = true, MarketCapacity = 2 }, new Kith.Sim.Logging.InMemoryLogSink()).World;
+            (_loop.World.Config with { FoundingBuildings = true }).WithBuilding(BuildingKind.Market, row => row with { Seats = 2 }),
+            new Kith.Sim.Logging.InMemoryLogSink()).World;
         List<BuildingRowShown> all = BuildingsStanding(founded);
         int homes = founded.Households.Count(h => h.HomePosition is not null);
         int others = founded.Workplaces.Count(w => !w.IsSite && w.Kind != JobKind.Marketer);

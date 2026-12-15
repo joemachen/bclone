@@ -12,6 +12,8 @@ namespace Kith.Sim.Tests;
 // `data/sim.config.json` text, one row a line, every column equal to a fresh row's own default left out — then parses the
 // text back with the shipping loader and fails unless every list and number comes back exactly as built. Nothing it prints
 // is pasted unless that check passed. `ZZ_OUT` names the file it writes; `ZZ_KEYS` the keys (comma-separated, in order).
+// ⭐ `ZZ_FROM=shipped` builds from the shipped file instead of the built-in config (7A part 2, D1228): goods, buildings and
+// batch trades are priced from the file's own keys, so they are written out from it BEFORE those keys leave it.
 // Copy into the test project, `--filter ZzRows`, delete.
 public sealed class ZzRows
 {
@@ -31,7 +33,7 @@ public sealed class ZzRows
         string[] keys = (Environment.GetEnvironmentVariable("ZZ_KEYS") ?? throw new InvalidOperationException("ZZ_KEYS"))
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        var config = new SimConfig();
+        SimConfig config = Environment.GetEnvironmentVariable("ZZ_FROM") == "shipped" ? ShippedConfig.Load() : new SimConfig();
         JsonObject whole = JsonSerializer.SerializeToNode(config, Write)!.AsObject();
         var props = typeof(SimConfig).GetProperties()
             .Select(p => (p, name: p.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonPropertyNameAttribute), false)

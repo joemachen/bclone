@@ -3828,9 +3828,10 @@ public partial class Main
         {
             Id = 99,
             Name = "a timber thing",
-            WearsInYears = config.BuildingWearsInYears,
-            FailsInYears = config.BuildingFailsInYears,
-            RuinedInYears = config.BuildingRuinedInYears,
+            // 7A (D1228): a timber building's years are its row's — the warehouse's, as every timber row's.
+            WearsInYears = config.RowOf(BuildingKind.Warehouse).WearsInYears,
+            FailsInYears = config.RowOf(BuildingKind.Warehouse).FailsInYears,
+            RuinedInYears = config.RowOf(BuildingKind.Warehouse).RuinedInYears,
         };
         var stone = new BuildingRow { Id = 98, Name = "a stone thing" };
         ulong year = (ulong)config.TicksPerYear;
@@ -4165,7 +4166,7 @@ public partial class Main
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
-        int fleeces = woolStore?.Store.Add(Goods.Wool, world.Config.WoolPerCoat) ?? 0;
+        int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;
         RefreshTheStrip();
         Ask("all learned", learned: true);
         if (fleeces > 0)
@@ -4623,7 +4624,7 @@ public partial class Main
 
         // The four idle sentences (§6), the longest posed: the derived stop names a count, the input refusal a store and the recipe.
         string longest = $"{place.Name}: Nothing to make — every household has a handcart, and the shelves hold one for the next (12 stored).";
-        string refusal = $"{place.Name}: Nothing to make — no store within reach of {place.Name} has the {world.Config.LogsPerHandcart} logs a handcart takes.";
+        string refusal = $"{place.Name}: Nothing to make — no store within reach of {place.Name} has the {world.GoodsCatalog[Goods.Handcart].MadeFrom.AmountOf(Goods.Logs)} logs a handcart takes.";
         c.IdleRow!.Visible = true;
         foreach (string sentence in new[] { longest, refusal })
         {
@@ -4816,7 +4817,7 @@ public partial class Main
                 faults.Add($"before wool is known the card says \"{unknown}\"");
             }
 
-            added = store.Store.Add(Goods.Wool, world.Config.WoolPerCoat);
+            added = store.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool));
             if (!world.WoolIsKnown())
             {
                 faults.Add("three fleeces in a store do not make wool known");

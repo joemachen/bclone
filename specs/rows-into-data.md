@@ -6,9 +6,9 @@ finding: *"`data/sim.config.json` holds no goods, trades, buildings, skills, tec
 `SimConfig` defaults; ~60 numbers exist only in code. A modder cannot add a building through the data file today"*),
 `phase7-content.md §4` (7A, *"the enabler"*, size L), `buildings-catalog.md`, `jobs-catalog.md`, `goods-catalog.md` (the
 rows as rows, D168–D210), `ModdedBuildingTests` (a modder's building at an id the enum has no name for, proven in real JSON).
-**Status:** 🔨 **PART 1 BUILT (D1227) on `slice/rows-into-data`, cut from `main` at `bb2e6069`; not merged. ⏸️ JOE'S TWO
-CALLS (§7) OPEN — part 2 (§4.2) waits on call 1.** *(Read "WRITTEN (D1226) … Nothing built yet" until D1227.)* Owner: Joe +
-Claude Code.
+**Status:** ✅ **BUILT — part 1 (D1227) and part 2 (D1228) on `slice/rows-into-data`, cut from `main` at `bb2e6069`; not
+merged. Joe's two calls (§7) answered (a) and (a), *"Yes to both"* (D1228).** *(Read "WRITTEN (D1226) … Nothing built yet"
+until D1227, and "PART 1 BUILT … JOE'S TWO CALLS OPEN" until D1228.)* Owner: Joe + Claude Code.
 
 ---
 
@@ -30,8 +30,8 @@ art, not a hand-written chain (`phase7-content.md §4`).
 | List | Key | Rows | Built from |
 |---|---|---|---|
 | Goods | `goods` | 22 | literals **and 22 keys** (`tool_uses`, `coat_winters`, `food_per_meal`, …) |
-| Buildings | `buildings` | 41 (ids 0–42; 14 retired) | literals **and ~165 keys** (`bakery_logs`, `well_stone`, …), then wear (`building_wears_in_years` ×3, `stone_house_lasts_percent`) and fire (by id) laid over every row |
-| Batch trades | `batch_trades` | 5 | literals **and 21 keys** (`grind_ticks`, `wheat_per_grind`, …) |
+| Buildings | `buildings` | 43 (ids 0–43; 14 retired) *(41 and 0–42 as first written; the generator counted 43, D1228)* | literals **and ~165 keys** (`bakery_logs`, `well_stone`, …), then wear (`building_wears_in_years` ×3, `stone_house_lasts_percent`) and fire (by id) laid over every row |
+| Batch trades | `batch_trades` | 6 *(5 as first written; the herbalist's remedy is the sixth, D1228)* | literals **and 21 keys** (`grind_ticks`, `wheat_per_grind`, …) |
 | Trades | `jobs` | 22 | literals |
 | Skills | `skills` | 21 | literals |
 | Techniques | `techniques` | 13 | literals |
@@ -79,7 +79,7 @@ names a village (D477).
    own options, leaves out every column equal to a fresh row's own default (so a row reads as what is particular about it),
    and the result is parsed back and compared before it is pasted. A hand-typed catalogue of 150 rows is how D48–D50 happened.
 
-### 4.2 Part 2 — goods, buildings and batch trades (⏸️ waits on call 1)
+### 4.2 Part 2 — goods, buildings and batch trades (call 1 answered (a), D1228 — built, §7b)
 
 These three are **priced**: their built-in rows are computed from keys, so writing them out raises the question of where a
 number lives once it is in a row (§7, call 1). In the recommended shape:
@@ -108,7 +108,7 @@ so the day it forgets.
   generator's parse-back catches it before anything is pasted; fixed in the generator, never by hand-editing the output.
 - **`ShippedConfig.Load() with { SomePriceKey = … }`** in a test or the harness stops steering a shipped row once the row is
   in the file (part 2). Every such use is found by grep before part 2 lands and moved to the row; today there is one
-  (`BarnStoreCap`).
+  (`BarnStoreCap`). *(There were nine, and one in the view's probe — §7b.)*
 - **The new-game screen** serialises the whole config and overrides keys (D477): its rows touch only map keys (river,
   forest, hills, seams, nomads), none a row reads — checked, and a test says so.
 - **A save** holds the world, not the config's rows: loading an older save on the new file changes nothing.
@@ -121,12 +121,14 @@ so the day it forgets.
   the herbalist, the infirmary) read the file, and are the proof that the rows in it are the rows the game built.
 - **`ShippedRowsTests` (new)** — the file and the built-ins are one catalogue: every literal list in the file equals the
   built-in list (compared as JSON, since rows hold arrays); every priced list has the built-in ids, names and order; every
-  code-only number is in the file. Red-checked (D326): a row edited in the file, a row dropped, a key removed.
+  code-only number is in the file. Red-checked (D326): a row edited in the file, a row dropped, a key removed. *(As built in
+  part 2 it is stronger: every priced list equals the built-in rows priced from the file's own keys, column for column, but
+  for one named difference; and every key the file leaves out is proven to price a built-in row — §7b.)*
 - **Part 2 only:** the shipped rows equal the rows the old keys built, proven once at the move by the generator, and a guard
   for any key left beside its row.
 - The four checks (CLAUDE.md), `check_habits.py` and `prove_open_archive.py`.
 
-## 7. ⏸️ Joe's calls — in plain words
+## 7. Joe's calls — in plain words *(answered D1228: "Yes to both" — (a) and (a))*
 
 **Nothing you see in the game changes with either answer.** Both are about what the data file looks like to you and to a
 modder.
@@ -164,6 +166,56 @@ fall, and a fourth makes stone houses last longer; turning one ages them all.
   **Red-checked, 7 of 7:** a skill renamed in the file and a crop dropped (the loader refuses the file — all 15 list cases red);
   a skill's line edited (`skills` red); a town name dropped (`town_names` red); a number dropped from the file (the first
   test red); a key left out that the file holds (the second red); a built-in trade's words edited in C# (`jobs` red).
+
+## 7b. Part 2 — as built (D1228)
+
+Joe's calls, answered in this session to *"Do building prices move into each building's row, and does each row state its own
+wear years?"*: **"Yes to both"** — read back to him as call 1 (a), each building's price in its own row and the separate
+price keys out of the file, goods and batch trades the same; and call 2 (a), each building's own wear years in its row,
+written from today's numbers.
+
+- **In the file:** goods (22), buildings (43) and batch trades (6), at the head of *THE CATALOGUE*, each row every number it
+  has — a building's materials, build time, seats, store room, reach, wear years and whether it burns; a good's uses,
+  bonuses, recipe and nourishment; a trade's input, output, ticks and stint. Written by `ZzRows` with `ZZ_FROM=shipped` —
+  **from the shipped file, before its keys left it** — and parsed back by the loader, all three compared whole.
+- **177 keys out of the file** (the 26 code-only ones that price a building never entered it: 203 in all). Their comments
+  went with them where a paragraph held only departing keys (18 paragraphs), or only the departing lines where it held some
+  that stay (20); **every removed line is in `docs/config-archive.md`, verbatim, under the line range it held**, and a
+  one-line pointer stands where each was. The file is 3,522 lines.
+- **The keys stay in C#**, pricing the built-in rows the tests' village uses (§4.3). Wear included: `WithTheShippedWear` still
+  lays `building_wears_in_years` and the rest over the built-in rows, and the file's rows state their own (call 2).
+- **One place per number — the reads moved to the rows.** Where the sim read a price key in its own right, it reads the row:
+  the barn's hay room (`barn_capacity` → the barn's seats), the farmers wanted (`farmhouse_seats`), the granary's and the
+  market's room, the warehouse's derivation and the survival floor (`logs_per_house`), the opening's stock (`logs_per_house`,
+  `hut_logs`, `home_stone`, `woodcutter_hut_stone`), the timber shortfall, the flour the ovens want (the mill's and the bakery's
+  batch rows), the founding's seats (gatherer, forester, woodcutter, market), a save's iron seed (`iron_per_tool` → the iron
+  tools' recipe); in the view, the forge's smoke (`firewood_per_tool`), the wear card's years, the handcart sentence
+  (`logs_per_handcart`) and the wool probe (`wool_per_coat`). New: `SimConfig.RowOf(kind)`, `SimConfig.WithBuilding(kind,
+  change)`, `MaterialCosts.AmountOf(goods)`.
+- **The general rules stay in the file** — `days_per_season`, `firewood_burn_interval_days`, `firewood_per_winter_day`,
+  `exposure_days_sheltered`, `max_household_size`, `gatherer_hut_ring_tiles`, `adult_age`, `food_per_meal` — and some row
+  columns are derived from them (a house's winter firewood and room, a gatherer's reach, a coat's age). The guard below holds
+  those columns to the rules.
+- **One difference, named:** the shipped woodcutter's hut seats **2** (`woodcutter_hut_capacity` was 2 in the file), the
+  tests' village **3** (the C# default). Of the 203 keys, it is the only one whose file value was not its default.
+- **Ten posings moved to the rows**, because a `with { Key = … }` on a shipped config no longer steers a shipped row:
+  `SeamReachTests` ×7 (`face_reach_tiles` → the quarry's and the mine's `must_be_near`), `FoodReachesTheTableTests`
+  (`barn_store_cap` → the barn's `local_store_cap`), `MarketRestockTests` (`market_capacity` → seats), `VillagerPointTests`
+  (`bridge_stone_tile_cost` → the stone bridge's deck), `ShippedConfigTests` (`home_stone` → the house's materials), and the
+  view's probe (`Main.Buildings`, the market's seats). Reads of a departing key off a shipped config (`shipped.GranaryStone`)
+  read the C# default, which the guard holds equal to the file's row.
+- **`ShippedRowsTests`** (20 cases): the 15 literal lists, as part 1; **each priced list equals the built-in rows priced from
+  the file's own keys**, id for id and column for column, but for the named difference (and a name that no longer differs is
+  red too); **every key the file leaves out is proven to price a built-in row** (changed, it moves one), but for the two named
+  (`village_name`, `new_game_options`); and that list holds only real keys the file lacks. The first part-1 test (every key in
+  the file but for a named list) is replaced by the third. ⚠️ What a test cannot see: that nothing reads a departing key *in
+  its own right* — that was a scan of the code at D1228, and is a HANDOFF trap.
+- **Red-checked, 6 of 6, each red where aimed:** the granary's room edited in the file and the woodcutter's seats made three
+  (`buildings`), meat's nourishment (`goods`), the tailor's stint (`batch_trades`), a C# price key changed (`buildings`), a
+  number that prices no row left out of the file (the left-out test).
+- **The suite caught one slip:** a save's iron seed and the forge's smoke first read the iron tools' `made_from`, but a tool
+  is *forged* — its recipe is `forged_from` — so the seed read nought (`GiftsTests.AnOlderSaveIsSeededWithTheIronItShows`
+  red). Both read `forged_from` now; the view had no test to see its half.
 
 ## 8. Definition of Done
 

@@ -105,7 +105,7 @@ public partial class VillageMap
 
             bool lit = villager.State switch
             {
-                VillagerState.Forging => world.Config.FirewoodPerTool > 0,
+                VillagerState.Forging => world.GoodsCatalog[Goods.IronTools].ForgedFrom.AmountOf(Goods.Firewood) > 0,
                 VillagerState.WorkingABatch => world.FindWorkplace(villager.WorkplaceId) is Workplace shop
                     && world.BatchFor(shop.Kind) is Batch { Firing: > 0 },
                 _ => false,
