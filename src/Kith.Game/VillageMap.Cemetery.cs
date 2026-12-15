@@ -561,7 +561,9 @@ public partial class VillageMap
     {
         foreach (int id in world.Unburied)
         {
-            if (world.FindVillager(id) is not Villager dead || world.IsBeingCarried(dead) || AtHome(world, dead))
+            // ⭐ Laid out under a roof — at home (D912), or in an infirmary's bed or any building with a door (D1215: the cloth lay on
+            // an infirmary's roof in Joe's Ashbourne, and he took it for a sheep) — nothing is drawn; the household card says where.
+            if (world.FindVillager(id) is not Villager dead || world.IsBeingCarried(dead) || world.LaidOutIndoors(dead))
             {
                 continue;
             }
@@ -604,9 +606,6 @@ public partial class VillageMap
             DrawThePosies(world);
         }
     }
-
-    private static bool AtHome(SimWorld world, Villager dead) =>
-        world.FindHousehold(dead.HouseholdId) is { HasHome: true } && dead.Tile == world.HomePlaceOf(dead);
 
     /// <summary>
     /// ⭐ The dead waiting, under plain linen (A287, `cemetery-art.md §2`; Joe: "All as recommended" — cozy, never grim): a person's

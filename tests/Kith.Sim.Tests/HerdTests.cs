@@ -276,6 +276,49 @@ public sealed class HerdTests
         sink.Entries.Any(e => e.Message.Contains(words, StringComparison.Ordinal));
 
     /// <summary>
+    /// ⭐ A herd nobody will cut hay for is told a season ahead (D1223, Joe's walk, gate item 6): two sheep landed in a barn
+    /// with no herdsman one summer and starved at the first snow, the log silent until the first was dead. At Fall's first
+    /// day a barn with beasts, less than their winter's hay and nobody seated says what it holds and what answers it — and a
+    /// barn with hay enough, or with a herdsman seated to cut the rest, says nothing.
+    /// </summary>
+    [Theory]
+    [InlineData(0, false, "have no hay for the winter, and nobody is seated at the barn to cut more")]
+    [InlineData(3, false, "have hay for only 3 of winter's")]
+    [InlineData(-1, false, null)] // a whole winter's hay: nothing to tell
+    [InlineData(0, true, null)] // a herdsman seated: he has the autumn to cut it
+    public void AHerdNobodyCutsHayForIsToldAtFall(int daysOfHay, bool kept, string? told)
+    {
+        var sink = new InMemoryLogSink();
+        SimLoop loop = AVillage(sink);
+        SimWorld world = loop.World;
+        Workplace barn = RaiseABarn(world);
+        GivePasture(world, barn, 40);
+        StepToTheStartOf(loop, Season.Fall);
+        barn.HerdHead = 6;
+        int aDay = 6 * Cattle(world).HayPerHeadPerWinterDay;
+        StoreBuilding store = BarnOf(world, barn);
+        store.Store.TakeAll(Goods.Hay);
+        store.Store.Receive(Goods.Hay, (daysOfHay < 0 ? world.Config.DaysPerSeason : daysOfHay) * aDay);
+        barn.HayPutOut = 0;
+        if (kept)
+        {
+            barn.WorkerIds.Add(world.Villagers.First(v => v.CanWork).Id);
+        }
+
+        world.TendTheHerds();
+
+        if (told is null)
+        {
+            Assert.False(Narrated(sink, "nobody is seated at the barn to cut more"), "a herd with its hay, or its keeper, was warned");
+        }
+        else
+        {
+            Assert.True(Narrated(sink, told), $"not told: {told}");
+            Assert.True(Narrated(sink, "put a herdsman there before the snow, or they will starve"), "told, but not what answers it");
+        }
+    }
+
+    /// <summary>
     /// ⭐ A kept herd with nothing out eats from the barn (D647, Joe: <i>"Barn feeds them"</i>). D646 read every death in a
     /// posed village: each had hay in the barn and a herdsman seated, out on some other errand. What is out goes first,
     /// the barn gives the rest, nobody is lost, and the log says nobody carried it out.

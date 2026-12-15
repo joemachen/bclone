@@ -1,6 +1,8 @@
 # Inventory: what the village has, what the documents promise, and where they disagree
 
-> Status: **an audit. ✅ PART A CORRECTED 2026-11-16 (D788, `systems-complete.md §2.1`) for the school, the teacher and
+> Status: **an audit. ✅ PARTS A AND B READ OFF THE CODE AGAIN 2026-12-14 (D1220, Phase 6's exit gate item 4)** — on `main` at
+> `b00cb77e`: `SimConfig.DefaultGoods`, `DefaultBuildings` and its trades, `SimConfig.Techniques`, `TechTree.DefaultNodes`, the
+> crop and animal rows, `Terrain`. Part C stays the August audit, kept as history. *(Before:)* **✅ PART A CORRECTED 2026-11-16 (D788, `systems-complete.md §2.1`) for the school, the teacher and
 > water (D752–D783); ⚠️ Parts B and C NOT re-read since D744 — `systems-complete.md §4` is the current list of what is
 > owed.** *(Before:)* **✅ PARTS A AND B REFRESHED 2026-11-14 (D744, Phase 5's exit gate item 4)** — read off the code
 > on `main` at D743 (`BuildingKind`, `JobKind`, `Goods`, `Terrain`, `SimConfig.Skills`, `SimConfig.Techniques`,
@@ -45,7 +47,7 @@ own warning about it.
 
 ---
 
-## Part A — what the village actually has today (refreshed 2026-11-14, D744)
+## Part A — what the village actually has today (refreshed 2026-12-14, D1220; before that 2026-11-14, D744)
 
 **Read off the code, not off a document's claim about it** — `SimConfig.DefaultGoods`, `BuildingKind`,
 `JobKind`, `SimConfig.Skills`, `SimConfig.Techniques`, `TechTree.DefaultNodes`. Goods, trades and buildings
@@ -53,15 +55,17 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 
 | | Count on `main` | Members |
 |---|---|---|
-| Goods | **16** | forage, logs, firewood, stone, stone tools, iron, fish, meat, leather, wheat, iron tools, flour, bread, hay, clothing (the coat), the handcart |
-| Buildings | **33** *(29 until the school, D755; 30 until W3's brewery and tavern, D836 — read off the code at D854, the row had not said them; 32 until the market stall, D854)* | the school (30), granary, warehouse, market, woodcutter's hut, stockpile, house (the wooden cabin), builder's hut, forager's hut, forester's hut, farmhouse, library, town hall, fishing hut, hunter's lodge, ~~longhouse~~ (retired D571 — id 14 ships no row), smithy, well, quarry, iron mine, mill, bakery, wooden bridge, stone bridge, barn, trading post, pasture fence, tailor's shop, workshop, stone cottage, insulated manor, brewery, tavern, market stall (W14 — the market at half its size, learned by the long walk; the marketer's second building) — and the founders' cart, a store that is not built |
-| Trades | **18**, plus laborers *(17 until the teacher, D755)* | forager, forester, woodcutter, marketer, builder, farmer, fisher, hunter, smith, quarrier, miner, miller, baker, herdsman, merchant, tailor, carpenter, teacher (the player's count only, D754). **Laborers** are everyone without a job: they clear painted ground and carry heaps |
-| Skills | **20** (W5, D923) | foraging, forestry, woodcutting, farming, building, trading, milling, baking, tailoring, carpentry, brewing; fishing, hunting, smithing, quarrying, mining, herding, bartering, tavern keeping, grave keeping. Only the teacher has none (D754). ⚠️ Building's and trading's change nothing yet (D920) |
-| Techniques | **11** (W5, D924–D926) | splitting lumber, coppicing, crop rotation, tended patches; reading the water (cannot be written down — carried by five years beside a master), tracking, tempering, reading the bed, following the vein, good hay, standing into winter (farming's second, at thirty years) — `skills-for-every-trade.md §4` |
-| Crops | **1** | wheat (`CropRow` — a second crop is a row plus a *"grow…"* control) |
-| Terrain | **9** | grass, water, forest, rock, iron seam, sapling, field, sown, ripe |
+| Goods | **22** *(16 at D744; barley, ale, herbs, remedy, wool and the wool coat since)* | forage, logs, firewood, stone, stone tools, iron, fish, meat, leather, wheat, iron tools, flour, bread, hay, clothing (the leather coat), handcarts, **barley**, **ale**, **herbs**, **remedy**, **wool**, **wool coats** |
+| Buildings | **43** *(33 at D854)* | granary, warehouse, market, woodcutter's hut, stockpile, house (the wooden cabin), builder's hut, forager's hut, forester's hut, farmhouse, library, **great library** (W5), town hall, fishing hut, hunter's lodge, smithy, well, **fountain** and **the Shining Rock** (W12, the tier-2 gifts), wooden bridge, stone bridge, quarry, iron mine, mill, bakery, tailor's shop, workshop, school, brewery, **herbalist's hut** and **infirmary** (W6), tavern, market stall, barn, trading post, pasture fence, **gravel road** and **cobbled road** (W9 — staked as stretches, built by builders), stone cottage, insulated manor, **small cemetery**, **cemetery** and **large cemetery** (W4) — ~~longhouse~~ (retired D571, id 14 ships no row) — and the founders' cart, a store that is not built |
+| Trades | **22**, plus laborers *(18 at D755)* | forager, forester, woodcutter, marketer, builder, farmer, fisher, hunter, smith, quarrier, miner, miller, baker, tailor, carpenter, teacher, **brewer**, **herbalist**, **tavern keeper**, **groundskeeper**, herdsman, merchant. **Laborers** are everyone without a job: they clear painted ground (one hand a tile, D1216) and carry heaps |
+| Skills | **21** (W5, D923; herbalism W6) | foraging, forestry, woodcutting, farming, building, trading, milling, baking, tailoring, carpentry, brewing; fishing, hunting, smithing, quarrying, mining, herding, bartering, tavern keeping, grave keeping, **herbalism**. Only the teacher has none (D754) |
+| Techniques | **13** *(11 at D926)* | splitting lumber, coppicing, crop rotation, tended patches; reading the water (cannot be written down — carried by five years beside a master), tracking, tempering, reading the bed, following the vein, good hay, standing into winter (farming's second, at thirty years); **the old remedies** (herbalism's, written down, D954 call 9); **setting cobbles** (building's — opens cobbled roads, a library keeps it, D1211) |
+| Crops | **2** | wheat; **barley** (W7 — found wild by a forager at 8,000 forage, D824, D1100) |
+| Animals | **2** | cattle (the barn, by trade, D590–D608); **sheep** (W10 — by chance on a boat, bought at the post; sheared for wool, D1036–D1068) |
+| Terrain | **9** | grass, water, forest, rock, iron seam, sapling, field, sown, ripe — a withered or blighted tile is a bare field in a list, not a terrain (D1011, D1017) |
 | Painted ground | **4 shapes** | housing land (the village's), harvest marks (the village's), work ground (a building's — a farm's field, a herd's pasture), house plots (a household's, D386) — plus the red remove brush (D494) |
-| The ground's height | **a layer** | every tile a height and a slope class (flat, gentle, steep); a slope slows the walk in the one cost field; *Gentle · Rolling · Hilly* on the new-game screen (D734–D742) |
+| The ground's height | **a layer** | every tile a height and a slope class (flat, gentle, steep); a slope slows the walk in the one cost field; *Gentle · Rolling · Hilly* on the new-game screen (D734–D742); nothing built on steep ground but a quarry or a mine (D814, D832) |
+| Pressures | **4** (W6, W8) | fever (winter, at 15 people); the dry year (after three harvests); blight (once barley is known); fire (a dry summer's hearth) — each foretold and answerable, `phase-6-exit-gate.md §8` |
 
 ### Food — the systems
 
@@ -71,9 +75,10 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 | Fish | ✅ | Fishing hut, which must touch water; never runs out; works in winter |
 | Meat (+ leather) | ✅ | Hunter's lodge, hunts in the woods within reach |
 | Meat and hides (the herd) | ✅ | Cattle on a fenced pasture, culled by the herdsman, hay put up for winter in the barn; the herd comes by trade (D590–D608) |
-| Wheat | ✅ | Farmhouse and its painted field — sown in spring, reaped in autumn, **rots if left standing into winter** |
+| Wheat | ✅ | Farmhouse and its painted field — sown in spring, reaped in autumn, **rots if left standing into winter** (unless *standing into winter* is known, D926) |
+| Barley → ale | ✅ | A farm set to barley on its card (W7, D825–D827); the brewery brews ale, kept in the granary; the tavern's keeper pours it for an evening within 12 tiles — a comfort (W3, D836–D849) |
 | Flour → bread | ✅ | The mill grinds wheat (never while the village is hungry); the bakery bakes flour, lighting its oven once a stint (never with the winter's firewood). **Bread sates longer** (`Villager.FullFor`). Both learned together at 5,000 wheat reaped |
-| A varied diet | ✅ | Meals and fetches take the best food first, then a share of each in proportion (D523) — before it, **meals took forage first and a forage-fed village never ate its wheat** (D521 §8.1) |
+| A varied diet | ✅ | Meals and fetches take the best food first, then a share of each in proportion (D523) — before it, **meals took forage first and a forage-fed village never ate its wheat** (D521 §8.1). ⭐ **Five food groups since W6** (D938–D944): a year of one group is a *plain diet*, three years *run down* — told on the card and in two moments before it bites; a run-down person falls ill now and then |
 | The machinery | ✅ | Hunger and meals, granaries and larders, the market, a stock limit per food, the birth gate on stored food, dependants eating half, *"Food"* as the sum of every food (D298); **every load to a store** (D385) and a household's shop walk said on its card and the housing brush (D744) |
 
 ### The other resources
@@ -84,8 +89,9 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 | Fuel | firewood (split from logs) | hearths in winter; the smith's iron tools; the bakery's oven |
 | Tools | stone tools (the founders' cart), iron tools (the smithy) | worn one use per action; a third quicker and a quarter more |
 | Carrying | the handcart (the workshop's carpenter) | a household's or a trade's cart: more armfuls a trip, slow on grass, worn, a path on its first pass (D678–D707) |
-| Animal products | leather (from hunting), hay (the herd's winter feed) | leather → **coats** at the tailor's shop (D659–D667); hay feeds the herd |
-| Clothing | the coat | a coated villager chills outdoors at a fireless roof's rate — *"a roof you wear"* (D659) |
+| Animal products | leather (from hunting), hay (the herd's winter feed), **wool** (sheared from sheep, W10) | leather → **coats** at the tailor's shop (D659–D667); wool → **wool coats** (D1042); hay feeds the herd |
+| Clothing | the leather coat, the wool coat | a leather-coated villager chills outdoors at a fireless roof's rate — *"a roof you wear"* (D659); a wool coat keeps out the cold outdoors and under a fireless roof (D1042) |
+| Medicine | **herbs** (gathered by the herbalist), **remedy** (made at the hut, two herbs each) | kept at the hut, never carried to a store; a remedy tends a fever; the founders' cart brings ten (W6, D951–D990) |
 | Buildings' upkeep | — | every building wears and is mended by the builders (building condition, D554–D560) |
 | Water | a household need, not a good (D775–D783) — a jar of 120 at home, 1 a head a day, filled at the nearer of a well or the river bank once it is down to 5 days | drunk; running dry is said, never a death (D776 call 3) |
 
@@ -98,6 +104,9 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 | **Coppicing** (forestry) | ✅ | +12 % timber. PEOPLE, from mastering forestry |
 | **Crop rotation** (farming) | ✅ | +15 % harvest. PEOPLE, from mastering farming |
 | **Tended patches** (foraging) | ✅ | +10 % forage. PEOPLE, from mastering foraging |
+| **Seven more, one a trade** (W5, D924–D926) | ✅ | reading the water, tracking, tempering, reading the bed, following the vein, good hay, standing into winter — `skills-for-every-trade.md §4` |
+| **The old remedies** (herbalism) | ✅ | Written down in a library, no years beside a master needed (D954 call 9) |
+| **Setting cobbles** (building) | ✅ | Worked out by a master builder who learned here; opens cobbled roads; a library keeps it for good (D1210–D1213) |
 | *How a technique lives* | ✅ | **Unknown → Known** when someone masters the trade here (a founder's mastery does not count); **kept** while any master is alive; **Established** once written in a library, which is **automatic at mastery** if a shelf is free (D204; `library_shelves` 5); **lost** when the last master dies and no library holds it. An elder who is the only master is flagged *at risk* |
 | **The library** (literacy) | ✅ | A **gift** after **15 years of a kept granary** (`literacy_years`) — free materials, the work owed |
 | **Borrowing — letters to kin** | ✅ | A home within **12 tiles' walk** of a library fetches paper a season apart and writes to kin; a relative (18–30, a surname of their own, 20 food) comes on a hashed letter within 24 when there is a **bed** and the village has **food to spare**, one a household **a generation** (24 years); a village-wide switch on every library's card (D863–D871, `library-borrowing.md`) |
@@ -112,22 +121,30 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 | **The wooden bridge, the stone bridge** | ✅ | Wooden once the village has held **10 people**; stone after **1,000 crossings** (D547, D702) |
 | **The stone cottage, the insulated manor** | ✅ | The family tree: the cottage at the **3rd generation and 20 people**, the manor at the **5th and 45** (D716–D722); older homes rebuilt one at a time, and Joe's two switches over it (D723) |
 | **The barn and the trading post** | ✅ | Wait on the **town hall** — its gift is trade's permission (D586) |
-| **The tech-tree map** | ✅ | Introduced by the first thing learned by doing (D440). **15 nodes:** quarry, smithy, library, town hall, iron mine, mill, bakery, tailor's shop, workshop, wooden bridge, stone bridge, stone cottage, insulated manor, the **school** (live since D755, on a standing library), and the **mason's yard**, fogged for ever (`TechCondition.NotYet`) |
+| **Barley, the brewery, the tavern** | ✅ | Learned together at **8,000 forage gathered** — a forager finds barley wild (D824, D1100) |
+| **The market stall** | ✅ | Learned by **the long walk** — somebody walks ten days for a food (D851–D859) |
+| **The cemetery** | ✅ | Learned at **the first death**; the small one free (D905–D918) |
+| **The herbalist's hut, the infirmary** | ✅ | The hut at **the first illness**; the infirmary once the herbs have been known two years and an outbreak comes (D951–D997) |
+| **Gravel roads, cobbled roads** | ✅ | Gravel while **a quarry stands**; cobbles while *setting cobbles* is known or written down (D1025–D1030, D1210–D1213) |
+| **The great library** | ✅ | A **gift** when **every technique** is known — a shelf for each (D927) |
+| **The fountain, the Shining Rock** | ✅ | The **tier-2 gifts**: the fountain when the hall, the market and the tavern stand close and every home has water; the Shining Rock at a master miner's eye (D1112–D1119) |
+| **Sheep** | ✅ | By chance on a boat, bought at the trading post (D1046–D1052) |
+| **The tech-tree map (Lore)** | ✅ | Introduced by the first thing learned by doing (D440). **25 nodes** *(15 at D755)*: quarry, smithy, library, great library, town hall, the mason's yard (fogged for ever, `TechCondition.NotYet`), stone cottage, insulated manor, iron mine, mill, bakery, tailor's shop, workshop, wooden bridge, stone bridge, gravel roads, cobbled roads, school, barley, brewery, tavern, market stall, cemetery, fountain, the Shining Rock — one lane per trunk (D976–D979) |
 
 ---
 
-## Part B — what the documents promise (refreshed 2026-11-14, D744 — ✅ marks what has shipped since 2026-10-07)
+## Part B — what the documents promise (refreshed 2026-12-14, D1220 — ✅ marks what has shipped; refreshed before at D744)
 
 ### Food, planned
 
 - ✅ **Livestock — cattle** (`livestock.md`, D590–D608) — a herd on fenced pasture, hay for winter, by trade (D61 kept).
-  💭 `TECH-EXAMPLE.md` adds goats, ducks and geese, alpaca, yak, bees and silkworms; **sheep and wool** are recorded for
-  the warmer coat (D723, Phase 6).
-- 📝 **Diet and health** (Phase 6) — food groups, and an immunity a one-food diet wears down.
-- 📝 **Beer / ale** — its shape is recorded (`food-chain.md §13`), waiting on morale and the tavern.
+  💭 `TECH-EXAMPLE.md` adds goats, ducks and geese, alpaca, yak, bees and silkworms (`phase7-content.md` 7F, the farmyard).
+  ✅ **Sheep and wool** — the warmer coat (W10, D1036–D1068).
+- ✅ **Diet and health** (W6, D932–D997) — five food groups, a plain diet and run down; fever, the herbalist and the infirmary.
+- ✅ **Beer / ale** — barley, the brewery and the tavern (W3, W7, D821–D849).
 - 💭 **Wild kinds** — nuts, roots, herbs; venison, boar, rabbit, wildfowl (`food-catalog.md §3`); `TECH-EXAMPLE.md` adds
   elk, moose, caribou, bison, ibex, beaver, fox and pheasant.
-- 💭 **More crops** — barley, oats/rye, corn, squash, potatoes, turnips, carrots, onions, cabbage, peas, beans.
+- ✅ **Barley** (W7). 💭 **More crops** — oats/rye, corn, squash, potatoes, turnips, carrots, onions, cabbage, peas, beans.
 - 💭 **Orchards** — cherry, apple, pear (deferred: a generation to pay off, `crops-and-orchards.md §8`).
 - 💭 **Processed** — cheese and butter (creamery), smoked and cured meat and fish, pickles, jam, hardtack; the root cellar.
 - 💭 **Drinks** — cider, perry, wine, mead.
@@ -136,24 +153,24 @@ have been **rows** since D210, D218 and D222; the enums are aliases for the buil
 
 ### Buildings, planned (`buildings-plan.md §4`, 💭 unless marked)
 
-- **T0:** cemetery.
-- **T1:** ✅ pasture zone, butcher, root cellar, smokehouse, sawpit, charcoal burner, tannery, weaver, ✅ tailor, brewery,
-  herbalist's cottage, clay pit, kiln, mason's yard, orchard, chapel, ✅ bridge.
-- **T2:** creamery, smelter, tool warehouse, scriptorium (deferred, D204), 📝 school, ✅ trading post, church,
-  tavern, vineyard and press, apiary, physician's house.
+- **T0:** ✅ cemetery (W4, three sizes).
+- **T1:** ✅ pasture zone, butcher, root cellar, smokehouse, sawpit, charcoal burner, tannery, weaver, ✅ tailor, ✅ brewery,
+  ✅ herbalist's cottage (the herbalist's hut), clay pit, kiln, mason's yard, orchard, chapel, ✅ bridge.
+- **T2:** creamery, smelter, tool warehouse, scriptorium (deferred, D204), ✅ school, ✅ trading post, church,
+  ✅ tavern, vineyard and press, apiary, physician's house.
 - **T3 (branches):** crop rotation / fallow (✅ crop rotation shipped as a technique), deep shaft and drainage, coal
   mine, stone bridge / road / granary, selective breeding, better oven / kiln / mill.
 - **From `TECH-EXAMPLE.md`'s 45** (`buildings-plan.md §4.5`): ✅ stone cottage and insulated manor (the house ladder,
   D206; built D716–D723), ✅ a barn (D590s) and a stone barn, compost pit, cartwright, glassworks, paper mill, soapery and candles, cooperage,
-  oil renderer, pigeon aviary, apothecary and infirmary, inn, deep shaft mine, blast furnace, glasshouse, boiler
-  house, heated aqueduct, a great library.
+  oil renderer, pigeon aviary, apothecary and ✅ infirmary, inn, deep shaft mine, blast furnace, glasshouse, boiler
+  house, heated aqueduct, ✅ a great library (W5, D927). ✅ **Not in any catalogue, built in Phase 6:** the market stall (W14), the fountain and the Shining Rock (W12), gravel and cobbled roads (W9).
 
 ### Trades, planned
 
-✅ herdsman, ✅ merchant, ✅ tailor (D659) · 📝 teacher · 💭 weaver, tanner, butcher, brewer, dairy hand, smoker or salter, cellarhand, sawyer,
+✅ herdsman, ✅ merchant, ✅ tailor (D659) · ✅ teacher (D755), ✅ brewer, ✅ tavern keeper (D836), ✅ groundskeeper (D909), ✅ herbalist (D957) · 💭 weaver, tanner, butcher, dairy hand, smoker or salter, cellarhand, sawyer,
 charcoal burner, potter or brick burner, mason, ~~carpenter (repairs, once buildings decay — Phase 5)~~ ✅ **carpenter (D678 —
 the workshop's, making handcarts; repairs stayed the builder's, D552)**, ~~cartwright~~ (the carpenter is the cartwright, D678),
-cooper, glassblower, papermaker, scribe, soapmaker, renderer, herbalist or apothecary, physician, priest,
+cooper, glassblower, papermaker, scribe, soapmaker, renderer, apothecary, physician, priest,
 innkeeper, beekeeper, administrator.
 
 ### Resources, planned
@@ -163,13 +180,13 @@ innkeeper, beekeeper, administrator.
 | Building materials | 💭 planks, cut stone, clay, bricks, mortar, iron ingots, steel, glass, rope, thatch, slate, iron parts, pipes, hoops — ⚠️ `TECH-EXAMPLE.md` names ~14 materials with 23 spellings (Part C finding 8) |
 | Fuel | 💭 charcoal (the only smelting fuel until coal), coal, lamp oil |
 | Tools | 💭 the builder's hammer (with the workshop); better tools per trade |
-| Animal products and textiles | ✅ clothing — the leather coat (`clothing.md`, D659–D667) · 💭 the wool coat (D723, Phase 6), wool, cloth, hides, tallow, bone, feathers, fur, silk, cotton, hay and silage |
-| Water and health | 🔨 water as a need (`water-need.md`, specced D775, calls answered D776; ✅ step 2, water at home, D778; ✅ step 3, the river bank, and the jar of 120, D779; ✅ step 4, running dry said, not rushed, D780; ✅ step 6, the view — the card's water line, a NEEDS pill and a stand-in pail, D781; ✅ played, and a jar filled before it runs dry — `water_low_days` 5, the trip asked at any moment at home, D782); herbalists, an infirmary, disease (Phase 6) |
+| Animal products and textiles | ✅ clothing — the leather coat (`clothing.md`, D659–D667) · ✅ wool and the wool coat (W10, D1036–D1068) · 💭 cloth, hides, tallow, bone, feathers, fur, silk, cotton, hay and silage |
+| Water and health | ✅ water as a need (`water-need.md`, D775–D783: a jar of 120, the well or the river bank, running dry said) · ✅ herbs, the remedy, the herbalist, the infirmary and fever (W6, D951–D997) |
 | Goods and trade | 💭 soap, candles, paper, ink, barrels, salt (mined or traded), luxury goods for trade (§2.4) |
 
 ### Knowledge, planned (`tech-tree.md`)
 
-- **The eight unlock mechanisms (§4):** only **PEOPLE** is built. 💭 DOING, SCALE, SEREN (a seeded roll for someone
+- **The eight unlock mechanisms (§4):** only **PEOPLE** is built (the techniques); the buildings unlock by doing, by scale and by gift — the Lore panel's conditions. 💭 DOING, SCALE, SEREN (a seeded roll for someone
   deep in the practice), IMPORT (a migrant or a youth sent away), ADJ (two knowers together), CRISIS (the failure
   teaches it), TERRAIN (only thinkable in some places).
 - **The branch catalogue (§9), ten trunks:**
@@ -186,16 +203,16 @@ innkeeper, beekeeper, administrator.
   - **Keeping** — ✅ the granary, 💭 drying, salting, smoking (a CRISIS node), root cellar, icehouse, fermentation,
     logistics management.
   - **Building and ground works** — 💭 masonry and stonecutting (the stone cottage), mortar, stone excavation
-    (✅ shipped as the quarry's unlock), watermill (a TERRAIN gate), bridge, paving, advanced joinery (the manor),
+    (✅ shipped as the quarry's unlock), watermill (a TERRAIN gate), ✅ bridge, ✅ paving (gravel and cobbled roads, W9; *setting cobbles* a technique, D1211), advanced joinery (the manor),
     monumental architecture.
-  - **Bodies** — 💭 midwifery and herbal medicine (both *unwritable*), clean water (✅ the well, free since D427),
-    quarantine.
+  - **Bodies** — ✅ herbal medicine (the herbalist and *the old remedies* — built **writable**, Joe's call 9, D954), 💭 midwifery
+    (*unwritable*), clean water (✅ the well, free since D427), quarantine.
   - **Knowing** — ✅ the library (as the literacy gift), ✅ the town hall (civic governance, the founders' gift),
-    📝 the school, 💭 tally-keeping, letters, paper and ink, the scriptorium (deferred, D204), a great library,
+    ✅ the school, ✅ letters (the library's borrowing, D863–D871), ✅ a great library (D927), 💭 tally-keeping, paper and ink, the scriptorium (deferred, D204),
     formal apprenticeship, contracts and regional trade.
   - **Cloth and hide** — 💭 leather working, advanced textiles, fine fabrics.
-  - **Gathering-in** — ✅ organized commerce (the market), 💭 community and faith, hospitality (the tavern),
-    maritime and overland trade.
+  - **Gathering-in** — ✅ organized commerce (the market), ✅ hospitality (the tavern), ✅ maritime trade (the boat) and an
+    overland carter (Tobin, W11), 💭 community and faith (`phase7-content.md` 7B, a chapel).
 - ✅ **Splitting lumber** is the one built technique with no §9 row — it was §1's *first content* (D225).
 - ⏸️ **Still Joe's** (§9a): the forge's *"and weapons"* (no combat), gold and barter value, crop cycles of 20–40 days,
   the barn before trade.

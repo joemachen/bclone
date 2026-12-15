@@ -190,8 +190,9 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// ⭐ FORETOLD AT AUTUMN'S TURN (§6.1b; Joe's call 4): said once, only when the village has weak people and a herbalist could not
-    /// see them all through — none standing and kept, or not remedies enough on the shelves for the weak — and only to a village
-    /// run down or big (call 17(a), D962). Derived each autumn, latched nowhere.
+    /// see them all through — none standing and kept, not remedies enough on the shelves for the weak, or the weak beyond the herbs'
+    /// reach (D1222) — and only to a village run down or big (call 17(a), D962), or one where fever can kill this winter (D1222).
+    /// Derived each autumn, latched nowhere.
     /// </summary>
     internal void ForetellTheFever()
     {
@@ -231,8 +232,10 @@ public sealed partial class SimWorld
         }
 
         // ⭐ Only to a village run down, or big (Joe's call 17(a), D962): a small, well-fed village's few fever deaths are not
-        // changed by a herbalist (measured, `health.md §6.7c`), so it is not told to build one.
-        if (runDown == 0 && Population < Config.FeverWarningVillageSize)
+        // changed by a herbalist (measured, `health.md §6.7c`), so it is not told to build one — ⭐ until fever can kill before the
+        // coming winter is out (Joe, D1222: *"Yes, build both"*; the gate's finding 1, D1220 — Millbrook, 44 well fed, lost one to
+        // a fever no autumn had foretold, the grace running out weeks into the winter).
+        if (runDown == 0 && Population < Config.FeverWarningVillageSize && !FeverCanKillThisWinter)
         {
             return;
         }
@@ -265,12 +268,65 @@ public sealed partial class SimWorld
             body = $"Fever comes with the winter. The {(herbalists == 1 ? "herbalist has" : "herbalists have")} {r} for the "
                 + $"{Spelled(weak)} here who could die of it.";
         }
+        else if (WeakBeyondTheHerbs() is int far and > 0)
+        {
+            // ⭐ Remedies enough, but not the reach (Joe, D1222; the gate's finding 2, D1220): every fever death traced on his
+            // Willowdale and Ashbourne with a herbalist standing lived beyond `fever_crisis_day` − 2 days' walk of every hut, the
+            // herbalists well and the shelves full — the reach the hut's card already counts (`HomesTooFarFrom`).
+            int days = Math.Max(1, Config.FeverCrisisDay - 2);
+            body = $"Fever comes with the winter. The {(herbalists == 1 ? "herbalist has" : "herbalists have")} remedies enough, but "
+                + $"{Spelled(far)} of the weak here {(far == 1 ? "lives" : "live")} more than "
+                + $"{(days == 1 ? "a day's" : $"{CountWord(days)} days'")} walk from the herbs; a hut nearer them could save them.";
+        }
         else
         {
             return;
         }
 
         RaiseMoment("Fever comes with the winter", body, stops: false, LogCategory.Warning);
+    }
+
+    /// <summary>
+    /// ⭐ Whether fever may kill before the coming winter is out (D1222): the grace (<see cref="FeverCanKill"/>) runs out before
+    /// two seasons from now — asked at autumn's turn, so the winter's last tick.
+    /// </summary>
+    internal bool FeverCanKillThisWinter =>
+        HerbsKnownSince is ulong first
+        && Tick + (2UL * (ulong)Config.DaysPerSeason * (ulong)Config.TicksPerDay)
+            > first + ((ulong)Config.FeverGraceYears * (ulong)Config.TicksPerYear);
+
+    /// <summary>
+    /// ⭐ The weak — run down, old or small, as the autumn counts them — whose homes are more than <c>fever_crisis_day</c> − 2 days'
+    /// walk from every standing herbalist's hut (D1222): the card's reach (<see cref="HomesTooFarFrom"/>), counted in people.
+    /// Read once an autumn, never kept (D335).
+    /// </summary>
+    internal int WeakBeyondTheHerbs()
+    {
+        int ticks = Math.Max(1, Config.FeverCrisisDay - 2) * Config.TicksPerDay;
+        int far = 0;
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (!v.Alive || !(IsRunDown(v) || v.LifeStage == LifeStage.Elder || v.AgeYears < Config.FeverYoungAge)
+                || FindHousehold(v.HouseholdId)?.HomeTile is not GridPos home)
+            {
+                continue;
+            }
+
+            bool reached = false;
+            for (int h = 0; h < Workplaces.Count && !reached; h++)
+            {
+                reached = Workplaces[h] is { Kind: JobKind.Herbalist, IsSite: false, Closed: false } hut
+                    && TravelCost.TicksBetween(hut.Tile, home) <= ticks;
+            }
+
+            if (!reached)
+            {
+                far++;
+            }
+        }
+
+        return far;
     }
 
     private static string Spelled(int n) => n == 1 ? "one" : CountWord(n);

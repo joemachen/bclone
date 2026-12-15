@@ -66,12 +66,14 @@ public sealed partial class SimWorld
 
 
         BuildingRecipe recipe = BuildingRecipe.For(kind, Config);
+        BuildingGift gift = BuildingGift.None;
 
         // ⭐ THE GIFT IS SPENT HERE, ON THE FIRST ONE MARKED. The villagers gathered the materials;
         // the crew still raise it, so the work stands and only the cost falls away.
         if (TheLibraryGiftCovers(kind))
         {
             AFreeLibraryIsOwed = false;
+            gift = BuildingGift.Library;
             recipe = new BuildingRecipe(recipe.WorkTicks);
             Narrate("The timber and stone for the library were gathered by the village. "
                 + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
@@ -83,10 +85,12 @@ public sealed partial class SimWorld
             if (TheFountainGiftCovers(kind))
             {
                 AFreeFountainIsOwed = false;
+                gift = BuildingGift.Fountain;
             }
             else
             {
                 AFreeShiningRockIsOwed = false;
+                gift = BuildingGift.ShiningRock;
             }
 
             recipe = new BuildingRecipe(recipe.WorkTicks);
@@ -98,6 +102,7 @@ public sealed partial class SimWorld
         if (TheGreatLibraryGiftCovers(kind))
         {
             AFreeGreatLibraryIsOwed = false;
+            gift = BuildingGift.GreatLibrary;
             recipe = new BuildingRecipe(recipe.WorkTicks);
             Narrate($"The timber and stone for the {BuildingsCatalog[kind]!.Name} were gathered by the village. "
                 + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
@@ -108,6 +113,7 @@ public sealed partial class SimWorld
         if (TheSmithyGiftCovers(kind))
         {
             AFreeSmithyIsOwed = false;
+            gift = BuildingGift.Smithy;
             recipe = new BuildingRecipe(recipe.WorkTicks);
             Narrate("The timber and stone for the smithy were gathered by the village. "
                 + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
@@ -117,6 +123,7 @@ public sealed partial class SimWorld
         if (TheCemeteryGiftCovers(kind))
         {
             AFreeCemeteryIsOwed = false;
+            gift = BuildingGift.Cemetery;
             recipe = new BuildingRecipe(recipe.WorkTicks);
             Narrate($"The timber and stone for the {BuildingsCatalog[kind]!.Name} were gathered by the village. "
                 + $"{Clock.SeasonAndYear()}.", LogCategory.Discovery);
@@ -128,6 +135,7 @@ public sealed partial class SimWorld
         if (TheTownHallGiftCovers(kind))
         {
             ATownHallIsOwed = false;
+            gift = BuildingGift.TownHall;
             recipe = new BuildingRecipe(recipe.WorkTicks);
             Narrate("The timber and stone for the founders' hall were gathered by the village. "
                 + $"Nobody was asked to. {Clock.SeasonAndYear()}.", LogCategory.Discovery);
@@ -145,7 +153,7 @@ public sealed partial class SimWorld
         // "The user can if they choose to, but shouldn't have to" — so a player who clears it
         // by hand first sees exactly the same outcome, one step sooner.
         // ⭐ EVERY TILE IT WILL COVER (B5, D497), not the one it is filed under.
-        bool groundIsBusy = AskForTheGroundUnder(FootprintOf(kind, where, facing));
+        bool groundIsBusy = AskForTheGroundUnder(FootprintOf(kind, where, facing), out IReadOnlyList<GridPos> asked);
 
         // ⭐ A FREE BUILDING IS NOT A CONSTRUCTION SITE, AND THAT IS THE POINT (D96, D108). It
         // costs nothing and owes no work, so a site for one would be a builder walking over to
@@ -183,7 +191,9 @@ public sealed partial class SimWorld
             return verdict;
         }
 
-        RaiseSiteFor(kind, where, name, recipe, forHouseholdId: 0, facing: facing);
+        ConstructionSite raised = RaiseSiteFor(kind, where, name, recipe, forHouseholdId: 0, facing: facing);
+        raised.ClearingAsked = asked;
+        raised.Gift = gift;
         return verdict;
     }
 
@@ -263,11 +273,11 @@ public sealed partial class SimWorld
         // The same rule every other site gets (D100): if something is standing here, the
         // village clears it, and nothing is built until it has — under BOTH of the house's tiles
         // (B5, D497; D496 measured 30 of 80 houses standing on a tree or rock under the other).
-        AskForTheGroundUnder(HomeFootprintAt(site.Front, site.Facing));
+        AskForTheGroundUnder(HomeFootprintAt(site.Front, site.Facing), out IReadOnlyList<GridPos> asked);
 
         RaiseSiteFor(
             dwelling, HomeAnchorOn(site.Front, site.Facing), name, recipe, householdId,
-            facing: site.Facing);
+            facing: site.Facing).ClearingAsked = asked;
     }
 
     /// <summary>

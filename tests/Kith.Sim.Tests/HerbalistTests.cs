@@ -720,7 +720,7 @@ public sealed class HerbalistTests
 
     /// <summary>
     /// ⭐ A small, well-fed village with only an old one is not told (Joe's call 17(a), D962) — a big one is; and 0 tells every
-    /// village with weak people, as D954 did.
+    /// village with weak people, as D954 did. *(Since D1222, while fever cannot yet kill this winter: the grace is posed long.)*
     /// </summary>
     [Theory]
     [InlineData(50, false)]
@@ -728,7 +728,7 @@ public sealed class HerbalistTests
     [InlineData(0, true)]
     public void OnlyARunDownOrABigVillageIsForetold(int villageSize, bool told)
     {
-        SimWorld world = Founded(Config with { FeverWarningVillageSize = villageSize }).World;
+        SimWorld world = Founded(Config with { FeverWarningVillageSize = villageSize, FeverGraceYears = 5 }).World;
         world.FirstIllnessTick = 0;
         world.Villagers.First(x => x.Alive).LifeStage = LifeStage.Elder;
         IReadOnlyList<string> said = Foretold(world);
@@ -737,6 +737,60 @@ public sealed class HerbalistTests
         {
             Assert.Equal("Fever comes with the winter. Here one is old; a herbalist could save some of them.", said[0]);
         }
+    }
+
+    /// <summary>
+    /// ⭐ A small, well-fed village is told once fever can kill before the coming winter is out (Joe, D1222, *"Yes, build both"*;
+    /// the gate's finding 1, D1220 — Millbrook lost one to a fever no autumn foretold): the grace running out on the winter's last
+    /// tick is told, on the spring's first is not.
+    /// </summary>
+    [Theory]
+    [InlineData(-1, true)]
+    [InlineData(0, false)]
+    public void ASmallWellFedVillageIsForetoldOnceFeverCanKillThisWinter(int offset, bool told)
+    {
+        SimWorld world = Founded().World;
+        world.Villagers.First(x => x.Alive).LifeStage = LifeStage.Elder;
+        ulong season = (ulong)world.Config.TicksPerDay * (ulong)world.Config.DaysPerSeason;
+        ulong grace = (ulong)world.Config.FeverGraceYears * (ulong)world.Config.TicksPerYear;
+        // Autumn's turn is the sixth season's first tick (Foretold); its winter ends two seasons on.
+        world.FirstIllnessTick = (ulong)((long)(8UL * season - grace) + offset);
+        Assert.True(world.Population < world.Config.FeverWarningVillageSize);
+        IReadOnlyList<string> said = Foretold(world);
+        Assert.Equal(told, said.Count == 1);
+        if (told)
+        {
+            Assert.Equal("Fever comes with the winter. Here one is old; a herbalist could save some of them.", said[0]);
+        }
+    }
+
+    /// <summary>
+    /// ⭐ Remedies enough is not reach (Joe, D1222; the gate's finding 2, D1220 — every fever death traced on his Willowdale and
+    /// Ashbourne lived beyond the herbs): an old one at home within three days' walk of the hut is not foretold; moved beyond it,
+    /// they are, and told why.
+    /// </summary>
+    [Fact]
+    public void RemediesEnoughButTheWeakBeyondTheHerbsIsForetold()
+    {
+        SimWorld world = Founded().World;
+        Workplace hut = RaiseAHut(world);
+        hut.Store.Receive(Goods.Remedy, 10);
+        int reach = (world.Config.FeverCrisisDay - 2) * world.Config.TicksPerDay;
+        Household near = world.Households.First(h => h.HomeTile is GridPos home && world.TravelCost.TicksBetween(hut.Tile, home) <= reach
+            && world.Villagers.Any(x => x.Alive && x.HouseholdId == h.Id));
+        world.Villagers.First(x => x.Alive && x.HouseholdId == near.Id).LifeStage = LifeStage.Elder;
+        Assert.Equal(0, world.WeakBeyondTheHerbs());
+        Assert.Empty(Foretold(world));
+
+        GridPos away = Enumerable.Range(0, world.Map.Width * world.Map.Height)
+            .Select(i => new GridPos(i % world.Map.Width + world.Map.MinX, i / world.Map.Width + world.Map.MinY))
+            .First(t => world.TravelCost.TicksBetween(hut.Tile, t) is int ticks && ticks > reach && ticks < 40);
+        near.HomePosition = Point.CentreOf(away);
+        Assert.Equal(1, world.WeakBeyondTheHerbs());
+        Assert.Equal(
+            "Fever comes with the winter. The herbalist has remedies enough, but one of the weak here lives more than three days' walk "
+                + "from the herbs; a hut nearer them could save them.",
+            Assert.Single(Foretold(world)));
     }
 
     /// <summary>A herbalist with too few remedies for the weak is foretold too; one with enough, or a village with nobody weak, is not.</summary>

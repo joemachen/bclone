@@ -1,6 +1,6 @@
 # Spec: The HUD — give the map back
 
-> **Status: ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
+> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
@@ -15,6 +15,7 @@
 > is its own **systems slice** (`slice/library-borrowing`, which it waited on, merged as D871): every bar, window and panel below is drawn in
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
+> ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
@@ -437,3 +438,21 @@ Joe, typed in the infirmary's session: *"teh building description box size and t
 looks good"*, and *"remove the 'take back' brush. its redundant."* Menu carries no mark: a blank of Remove's icon's size stands
 above its word, so the word sits on the others' line. **Take back is gone from Remove's flyout** — a right-click with Paint land's
 brush still takes land back (D327), and Demolish pulls a house down. `menu:` asks both.
+
+## 18. ⭐ A moment answered in its own word, and a warning told no more of (D1223) — Joe's walk
+
+Joe: *"'good' isn't always the best button text haha. same for when a drought or whatever happens, the only option is 'good'
+... we need to come up with a medieval way to accept it. also add a checkbox to hide future instances of this warning in a
+given playthrough. it gets annoying after a while."* The words were put to him and approved (*"button words: approved"*); the
+fever warning he named had come every autumn of his walk, 28 times.
+
+- **A moment has a tone** (`Moment.Tone`): **tidings** answered *Good*, **a warning** answered *Heeded*, **a misfortune**
+  answered *So be it*. It follows the moment's log category unless its raiser names it (warnings → *Heeded*, deaths → *So be
+  it*, the rest *Good*); a fire, said in the warnings, is a misfortune that has come (`SimWorld.Fire`).
+- **A passing warning carries a *Tell me no more of this* box.** Ticked, that kind of warning (`Moment.Key` — the title,
+  unless its raiser names it: the blight warning's title changes with who reads it, so its key is *Blight coming*) raises no
+  more cards this playthrough; **its line still goes to the village log**. Unticked on the same card, it speaks again. A
+  moment that stops the village is never silenced. Saved with the game (`silenced_moments`).
+
+**Guards:** `MomentToneTests` (seven), `SaveLoadTests`' field table, and the probe's passing-banner lines — *Good* with no box,
+*Heeded* with the box, ticking silences and unticking restores, *So be it* with no box.

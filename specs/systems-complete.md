@@ -1,6 +1,10 @@
 # Spec: Systems complete — the review of everything owed, and the workplan that finishes it
 
-> Status: **📝 WRITTEN (D788, 2026-11-16) on `slice/systems-complete` — the review and its workplan, docs only; nothing built.
+> Status: **✅ THE WORKPLAN IS BUILT — W1–W14 every one merged into `main` and pushed, the last W13 at D1125 (DESIGN §6 has each
+> row's range); what is left is Phase 6's exit gate, whose item 7 reads this list (`phase-6-exit-gate.md §9`).** ✅ **Item 7
+> read row by row against the code (D1224, `phase-6-exit-gate.md §9.1`): it holds — §4.2's rows five finished, two moved out
+> in his words (D789).** *(Read "▶️ Next
+> for systems: W2" and "🔨 W8 … claimed" below until D1220, Phase 6's gate.)* **History:** 📝 WRITTEN (D788, 2026-11-16) on `slice/systems-complete` — the review and its workplan, docs only; nothing built.
 > ✅ JOE'S TEN CALLS ANSWERED, ALL AS RECOMMENDED (D789, 2026-11-17, *"All as recommended"*) — the cut line in §3 holds, and
 > §5.1's W1–W13 is Phase 6's list (DESIGN §4). ✅ Merged into `main` and pushed at his word (D790, 2026-11-17). ✅ W1, the batch trade as a row (D791–D795, `batch-trade.md`), no golden moved — merged into `main` and pushed at his word (D796). ▶️ Next for systems: W2, morale.** 🔨 **W2 on `slice/morale` (D797): the player's word is *contentment*; health a separate system with no cause shared; ✅ his six calls as recommended (D798), ▶️ step 1, the measurement.** ✅ **W1–W7 and W14 since merged and pushed (W6 at D996–D997); 🔨 W8, drought first, claimed on `slice/w8-drought` (D1007).**
 > *(Read "⏸️ Joe's calls in §6, each with a recommendation; the workplan (§5) is a proposal until he says so" until D789.)*

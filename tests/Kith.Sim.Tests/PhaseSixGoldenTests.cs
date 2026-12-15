@@ -1,0 +1,366 @@
+using Kith.Sim.Config;
+using Kith.Sim.Core;
+using Kith.Sim.Determinism;
+using Kith.Sim.Logging;
+using Kith.Sim.World;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Kith.Sim.Tests;
+
+/// <summary>
+/// ⭐ The golden over Phase 6's systems — Phase 5's posed village, with a school, a herbalist's hut, an infirmary and a field
+/// out of every well's reach marked as a player marks them, on the shipped data.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Phase 6's exit gate, item 2</b> (`specs/phase-6-golden.md`, D1218). The audit replayed every pinned village golden and
+/// counted what each Phase 6 system did in it: <b>no golden reaches the school</b>; drought, blight, fire and the carter are
+/// reached only by Phase 5's golden, which asserts none of them; the well's water is asserted there, the river bank's nowhere;
+/// fever, the herbalist and the infirmary are reached by short posed goldens of their own (two years, sixteen days, twenty days)
+/// and the diet by a six-year forage village, never alongside a farm, a school or a dry year. ⭐ And the one place two Phase 6
+/// systems meet in the sim — a school's graduate reading the year and telling a dry year the winter before
+/// (<c>TheGraduateWhoReadsTheYear</c>) — no golden reaches at all.
+/// </para>
+/// <para>
+/// <b>Morale's departures are not posed here, on purpose (§4 there).</b> Every fifty-year golden reaches them (five to nine gone,
+/// most of them unsettled) and <c>ContentmentTests.TheGoldenThatSeesADeparture</c> asserts them; in this kept village the first
+/// family leaves in year 36, one event four years past the cutoff — the coverage test D643 refused to build over one cull.
+/// </para>
+/// <para>
+/// <b>⛔ A GREEN GOLDEN CAN MEAN "NOT COVERED" (D157)</b>, so <see cref="EveryPhaseSixSystemTurnsOver"/> stands beside the
+/// hash in the same run and fails if any system stops turning over.
+/// </para>
+/// </remarks>
+public sealed class PhaseSixGoldenTests
+{
+    private readonly ITestOutputHelper _output;
+
+    public PhaseSixGoldenTests(ITestOutputHelper output) => _output = output;
+
+    /// <summary>Years the pose runs for.</summary>
+    /// <remarks>
+    /// <b>Thirty-five, measured (§5).</b> The last system to turn over for the first time is the infirmary, in year 26 (fever comes
+    /// with the fifteenth villager, in year 20); by 35 there have been five patients there and five tended, so no guard rests on
+    /// one event near the cutoff.
+    /// </remarks>
+    private const int Years = 35;
+
+    // ⭐ FIRST TAKEN with the pose (D1218). ⚠️ WHEN THIS MOVES, SAY WHY IN ONE SENTENCE AND WRITE IT HERE (D152): any change to a
+    // Phase 6 system will move it, which is the point of it.
+    private const ulong PhaseSixGoldenHash = 17048173729615511604UL; // 12682138425244132639 until barley waited for 14,000 forage (D1223, `barley.md §11.7`; ablated: 8,000 back, it returns)
+
+    private const ulong PhaseSixBeforeAnybodyGotBetter = 4040105920243150166UL; // 16616766376247313760 until barley waited for 14,000 forage (D1223, `barley.md §11.7`; ablated: 8,000 back, it returns)
+
+    // One run for both facts: thirty-five posed years are the dearest thing in this file, and determinism makes sharing them safe.
+    private static readonly Lazy<(ulong Hash, ulong WithoutSkills, Coverage Seen)> Run = new(PoseAndStep);
+
+    [Fact]
+    public void ThePosedPhaseSixVillageRunsTheSameWayEveryTime()
+    {
+        (ulong actual, ulong withoutSkills, _) = Run.Value;
+
+        _output.WriteLine($"hash after {Years} years: {actual}; ignoring skills: {withoutSkills}");
+
+        Assert.Equal(PhaseSixGoldenHash, actual);
+        Assert.Equal(PhaseSixBeforeAnybodyGotBetter, withoutSkills);
+    }
+
+    [Fact]
+    public void EveryPhaseSixSystemTurnsOver()
+    {
+        Coverage seen = Run.Value.Seen;
+
+        _output.WriteLine(
+            $"over {Years} years: pupil-ticks {seen.PupilTicks}, teacher-ticks {seen.TeacherTicks}, schooled {seen.Schooled}, "
+            + $"dry years told by a graduate {seen.ToldByAGraduate}; plain-diet days {seen.PlainDays}; fevers {seen.Fevers}, "
+            + $"tended {seen.Tended}, herbs made {seen.HerbsMade}, remedies made {seen.RemediesMade}, infirmary patients "
+            + $"{seen.InfirmaryPatients}; ticks drawing at a well {seen.WellTicks}, at the river {seen.RiverTicks}; dry days "
+            + $"{seen.DryDays}, most withered {seen.Withered}; most blighted {seen.Blighted}; fires {seen.Fires}; days the carter was "
+            + $"here {seen.CarterDays}; alive {seen.Alive} of {seen.People}, first death in year {seen.FirstDeathYear}");
+
+        // Every guard is read before any fails, so a system that stops names itself even when another stops with it (the school's
+        // pupils and its teacher fall together): the red-check counts each mutant against its own guard's words (D326, D1218).
+        List<string> stopped = new();
+        Down(seen.PupilTicks > 0, "No child ever sat in the school.");
+        Down(seen.TeacherTicks > 0, "No teacher was ever seated at the school.");
+        Down(seen.Schooled > 0, "Nobody left the run with any schooling.");
+        Down(seen.ToldByAGraduate > 0, "No graduate ever read the year and told a dry year the winter before.");
+        Down(seen.PlainDays > 0, "The diet never once called a season's eating plain.");
+        Down(seen.Fevers > 0, "Nobody ever took a fever.");
+        Down(seen.Tended > 0, "No herbalist ever tended another villager's fever.");
+        Down(seen.HerbsMade > 0, "The herbalist's hut never gathered herbs.");
+        Down(seen.RemediesMade > 0, "The herbalist's hut never made a remedy.");
+        Down(seen.InfirmaryPatients > 0, "Nobody ever lay in a bed at the infirmary.");
+        Down(seen.WellTicks > 0, "Nobody ever drew water at a well.");
+        Down(seen.RiverTicks > 0, "Nobody ever drew water at the river bank.");
+        Down(seen.DryDays > 0, "No dry year ever came.");
+        Down(seen.Withered > 0, "A dry year withered nothing.");
+        Down(seen.Blighted > 0, "Blight never blackened a field.");
+        Down(seen.Fires > 0, "No fire ever started.");
+        Down(seen.CarterDays > 0, "The carter never came.");
+
+        Assert.True(stopped.Count == 0, string.Join(" ", stopped));
+
+        void Down(bool turnedOver, string message)
+        {
+            if (!turnedOver)
+            {
+                stopped.Add(message);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------
+
+    private sealed class Coverage
+    {
+        internal long PupilTicks;
+        internal long TeacherTicks;
+        internal int Schooled;
+        internal int ToldByAGraduate;
+        internal long PlainDays;
+        internal int Fevers;
+        internal int Tended;
+        internal int HerbsMade;
+        internal int RemediesMade;
+        internal int InfirmaryPatients;
+        internal long WellTicks;
+        internal long RiverTicks;
+        internal int DryDays;
+        internal int Withered;
+        internal int Blighted;
+        internal int Fires;
+        internal int CarterDays;
+        internal int Alive;
+        internal int People;
+        internal int FirstDeathYear;
+    }
+
+    /// <summary>§5's pose, stepped <see cref="Years"/> years, with what each system did along the way.</summary>
+    private static (ulong, ulong, Coverage) PoseAndStep()
+    {
+        SimConfig config = ShippedConfig.Established();
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        var seen = new Coverage { FirstDeathYear = -1 };
+
+        // ---- Phase 5's pose, line for line (`PhaseFiveGoldenTests.PoseAndStep`, D648) ----
+        Assert.True(world.Mark(BuildingKind.Farmhouse, FarmFixtures.ClearGroundNear(world)).Allowed);
+        FoodChainTests.RaiseA(world, BuildingKind.Mill);
+        FoodChainTests.RaiseA(world, BuildingKind.Bakery);
+        Workplace quarry = QuarryTests.RaiseAQuarry(world, QuarryTests.TheNearestReachableRock(world));
+        QuarryTests.GiveItRock(world, quarry, 6);
+        Workplace mine = MineTests.RaiseAMine(world, MineTests.TheNearestReachable(world, Terrain.IronDeposit));
+        MineTests.GiveItIron(world, mine, 6);
+        ToolsTests.RaiseASmithy(world);
+        ObstacleTests.RaiseAWellNearTheFounding(world);
+        TradeTests.RaiseAPost(world);
+        Workplace barn = HerdTests.RaiseABarn(world);
+        HerdTests.GivePasture(world, barn, 20);
+        world.TradeKeep.Set(Goods.Firewood, 100);
+        world.TradeBuy.Set(Goods.Stone, 50);
+        Assert.True(world.SetTradeBuyHead(4).Allowed);
+
+        // ---- and Phase 6's, on top (§5) ----
+        // The school is learned at once, its library gate skipped as Phase 5 skipped the mill's: the golden pins the system, the
+        // unlock keeps its own tests (`SchoolTests.TheSchoolIsLearnedOnceALibraryStands`).
+        world.LearnTheSchool();
+
+        Workplace? farm = null;
+        Bridge? bridge = null;
+        GridPos? dryGround = null;
+        Workplace? farField = null;
+        bool schoolMarked = false, hutMarked = false, infirmaryMarked = false;
+        var fevers = new HashSet<(int, int)>();
+        var tended = new HashSet<(int, int)>();
+        var patients = new HashSet<(int, int)>();
+        for (int t = 0; t < Years * config.TicksPerYear; t++)
+        {
+            loop.StepOnce();
+
+            if (farm is null && world.Workplaces.FirstOrDefault(w => w.Kind == JobKind.Farmer && !w.IsSite) is Workplace stood)
+            {
+                farm = stood;
+                FarmFixtures.GiveItGround(world, farm, reach: 2);
+            }
+
+            if (bridge is null && world.MostEverAlive >= config.BridgeUnlockPopulation)
+            {
+                HashSet<GridPos> before = BridgeTests.Reached(world);
+                bridge = BridgeTests.RaiseABridge(world, BridgeTests.ACrossing(world));
+                Assert.True(world.Mark(BuildingKind.Well, BridgeTests.AcrossTheRiver(world, before, bridge)).Allowed);
+            }
+
+            if (barn.HerdHead > 0 && !world.Villagers.Any(v => v.Alive && v.CanWork && v.PinnedTrade == JobKind.Herdsman))
+            {
+                Villager hand = world.Villagers.Where(v => v.Alive && v.CanWork).OrderByDescending(v => v.Id).First();
+                world.SetPinnedTrade(hand, JobKind.Herdsman);
+            }
+
+            // A second field, marked once the first stands, on the nearest clear ground no well or the river waters in a dry year
+            // — so a dry year has something to wither (Phase 5's one field lies inside its well's twelve tiles, D1099).
+            if (farm is not null && dryGround is null)
+            {
+                dryGround = GroundNoWellWaters(world);
+                Assert.True(world.Mark(BuildingKind.Farmhouse, dryGround.Value).Allowed);
+            }
+
+            if (dryGround is GridPos at && farField is null
+                && world.Workplaces.FirstOrDefault(w => w.Kind == JobKind.Farmer && !w.IsSite && w.Tile == at) is Workplace stoodFar)
+            {
+                farField = stoodFar;
+                FarmFixtures.GiveItGround(world, farField, reach: 2);
+            }
+
+            // The school marked once a child is of school age, and one teacher asked for in Professions, as the player does.
+            if (!schoolMarked && world.Villagers.Any(v => v.Alive && v.AgeYears >= config.SchoolStartingAge && v.AgeYears < config.SchoolLeavingAge))
+            {
+                schoolMarked = MarkNearTheFounding(world, BuildingKind.School);
+                if (schoolMarked)
+                {
+                    Assert.True(world.SetJobLimit(JobKind.Teacher, 1).Allowed);
+                }
+            }
+
+            // The herbalist's hut marked the season it is learned, at the first illness. The infirmary with it: its own gate (three
+            // fevered at once) is not met in thirty-five years, so it is skipped — set as the hut is marked — as the school's is.
+            if (!hutMarked && world.IsUnlocked(BuildingKind.HerbalistsHut))
+            {
+                hutMarked = MarkNearTheFounding(world, BuildingKind.HerbalistsHut);
+            }
+
+            if (hutMarked && !infirmaryMarked)
+            {
+                world.FirstOutbreakTick ??= world.Tick;
+                infirmaryMarked = MarkNearTheFounding(world, BuildingKind.Infirmary);
+            }
+
+            Count(world, seen, fevers, tended, patients);
+        }
+
+        seen.Fevers = fevers.Count;
+        seen.Tended = tended.Count;
+        seen.InfirmaryPatients = patients.Count;
+        seen.Schooled = world.Villagers.Count(v => v.SchoolTicks > 0);
+        seen.ToldByAGraduate = world.Moments.Count(m => m.Title == "A dry year coming");
+        seen.HerbsMade = world.Workplaces.Sum(w => w.MadeEverOf(Goods.Herbs));
+        seen.RemediesMade = world.Workplaces.Sum(w => w.MadeEverOf(Goods.Remedy));
+        seen.Alive = world.Villagers.Count(v => v.Alive);
+        seen.People = world.Villagers.Count;
+
+        return (StateHash.Compute(world), StateHash.ComputeIgnoringSkills(world), seen);
+    }
+
+    private static void Count(SimWorld world, Coverage seen, HashSet<(int, int)> fevers, HashSet<(int, int)> tended, HashSet<(int, int)> patients)
+    {
+        bool day = world.Tick % (ulong)world.Config.TicksPerDay == 0;
+        foreach (Villager v in world.Villagers)
+        {
+            if (!v.Alive)
+            {
+                if (seen.FirstDeathYear < 0 && v.DiedAtTick is not null)
+                {
+                    seen.FirstDeathYear = world.Clock.Year;
+                }
+
+                continue;
+            }
+
+            seen.PupilTicks += v.IsPupil ? 1 : 0;
+            seen.WellTicks += v.State == VillagerState.DrawingWater ? 1 : 0;
+            seen.RiverTicks += v.State == VillagerState.DrawingAtTheRiver ? 1 : 0;
+            if (v.FeverDay > 0)
+            {
+                fevers.Add((v.Id, v.FeverYear));
+            }
+
+            // Tended by another: a herbalist who doses her own fever sets TendedBy to herself (SimWorld.Fever), and counting that
+            // kept this guard green with tending another knocked out (D1218's red-check).
+            if (v.TendedBy != 0 && v.TendedBy != v.Id)
+            {
+                tended.Add((v.Id, v.FeverYear));
+            }
+
+            if (v.State == VillagerState.SickInBed && v.BedAt != 0 && world.FindWorkplace(v.BedAt) is Workplace bed && SimWorld.IsAnInfirmary(bed))
+            {
+                patients.Add((v.Id, v.FeverYear));
+            }
+
+            if (day && v.PlainSeasons > 0)
+            {
+                seen.PlainDays++;
+            }
+        }
+
+        seen.TeacherTicks += world.Workplaces.Any(w => w.Kind == JobKind.Teacher && !w.IsSite && w.WorkerIds.Count > 0) ? 1 : 0;
+        seen.Withered = Math.Max(seen.Withered, world.WitheredTiles.Count);
+        seen.Blighted = Math.Max(seen.Blighted, world.BlightedTiles.Count);
+        seen.Fires = Math.Max(seen.Fires, world.FireMarks.Count);
+        if (day)
+        {
+            seen.DryDays += world.DryYearNow ? 1 : 0;
+            seen.CarterDays += world.Carter is not null ? 1 : 0;
+        }
+    }
+
+    /// <summary>The first tile outward from the founding where <paramref name="kind"/> can be marked, marked; false if none.</summary>
+    private static bool MarkNearTheFounding(SimWorld world, BuildingKind kind)
+    {
+        GridPos site = world.Map.FoundingSite;
+        for (int radius = 3; radius < 30; radius++)
+        {
+            for (int dy = -radius; dy <= radius; dy++)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    var tile = new GridPos(site.X + dx, site.Y + dy);
+                    if (world.CanBuildAt(kind, tile).Allowed && world.Mark(kind, tile).Allowed)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The nearest clear ground for a farmhouse whose whole field (four tiles round) no well or the river waters.</summary>
+    private static GridPos GroundNoWellWaters(SimWorld world)
+    {
+        GridPos site = world.Map.FoundingSite;
+        for (int radius = 4; radius < 40; radius++)
+        {
+            for (int dy = -radius; dy <= radius; dy++)
+            {
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    var at = new GridPos(site.X + dx, site.Y + dy);
+                    if (!world.HasSomethingToHarvest(at) && world.CanBuildAt(BuildingKind.Farmhouse, at).Allowed && NoneWatered(world, at))
+                    {
+                        return at;
+                    }
+                }
+            }
+        }
+
+        throw new Xunit.Sdk.XunitException("No ground out of every well's reach for the second field.");
+    }
+
+    private static bool NoneWatered(SimWorld world, GridPos at)
+    {
+        for (int dy = -4; dy <= 4; dy++)
+        {
+            for (int dx = -4; dx <= 4; dx++)
+            {
+                if (world.IsWatered(new GridPos(at.X + dx, at.Y + dy)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+}

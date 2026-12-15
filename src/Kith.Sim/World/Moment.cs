@@ -26,6 +26,19 @@ namespace Kith.Sim.World;
 /// dismissed, and that is the anxiety §1.2 exists to keep out.
 /// </para>
 /// </remarks>
+/// <summary>What kind of news a moment is (D1223) — the word the player answers it with.</summary>
+public enum MomentTone
+{
+    /// <summary>Good news, or news: answered <i>Good</i>.</summary>
+    Tidings,
+
+    /// <summary>A warning of what is coming: answered <i>Heeded</i>, and the player may ask to be told no more of it.</summary>
+    Warning,
+
+    /// <summary>A misfortune that has come — a fire, a valley emptied: answered <i>So be it</i>.</summary>
+    Misfortune,
+}
+
 public sealed record Moment
 {
     /// <summary>A few words the player reads first — <em>"The village can write."</em></summary>
@@ -86,11 +99,38 @@ public sealed record Moment
     /// </remarks>
     public bool WaitsToBeDismissed { get; init; } = true;
 
+    /// <summary>
+    /// ⭐ What kind of news it is (D1223, Joe's walk: <i>"'good' isn't always the best button text haha. same for when a drought or
+    /// whatever happens, the only option is 'good' ... we need to come up with a medieval way to accept it"</i>) — which decides
+    /// the word the player answers it with, <see cref="Answer"/>.
+    /// </summary>
+    public MomentTone Tone { get; init; } = MomentTone.Tidings;
+
+    /// <summary>
+    /// What kind of moment this is, for <i>"Tell me no more of this"</i> (D1223) — its title unless its raiser names one (a
+    /// warning whose title changes with its reader is one kind).
+    /// </summary>
+    public string Key { get; init; } = string.Empty;
+
+    /// <summary>The word the player answers it with (D1223, Joe: <i>"approved"</i>): <i>Heeded</i> a warning, <i>So be it</i> a
+    /// misfortune, <i>Good</i> good news.</summary>
+    public string Answer => Tone switch
+    {
+        MomentTone.Warning => "Heeded",
+        MomentTone.Misfortune => "So be it",
+        _ => "Good",
+    };
+
+    /// <summary>Whether the player may ask to be told no more of it (D1223): a warning that does not stop the village.</summary>
+    public bool CanBeSilenced => Tone == MomentTone.Warning && !WaitsToBeDismissed;
+
     internal JsonObject ToSave() => new()
     {
         ["title"] = Title,
         ["body"] = Body,
         ["waits"] = WaitsToBeDismissed,
+        ["tone"] = Tone == MomentTone.Tidings ? null : SaveWriter.Enum(Tone),
+        ["key"] = Key.Length == 0 || Key == Title ? null : Key,
         ["marks"] = new JsonArray(Marks.Select(m => (JsonNode)(int)m).ToArray()),
     };
 
@@ -99,6 +139,8 @@ public sealed record Moment
         Title = save.String("title"),
         Body = save.String("body"),
         WaitsToBeDismissed = save.Bool("waits"),
+        Tone = save.HasValue("tone") ? save.Enum<MomentTone>("tone") : MomentTone.Tidings,
+        Key = save.HasValue("key") ? save.String("key") : save.String("title"),
 
         // ⚠️ Optional: a save from before D577 has no marks, and a moment without them is drawn plain.
         Marks = save.HasValue("marks") ? save.Ints("marks").Select(MarkFrom).ToArray() : Array.Empty<MomentMark>(),

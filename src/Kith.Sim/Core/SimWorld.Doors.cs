@@ -131,6 +131,28 @@ public sealed partial class SimWorld
     /// </summary>
     internal bool DoorsOnEverySide { get; set; }
 
+    /// <summary>
+    /// The name of the building with a door in use standing on this tile — <i>"infirmary 1"</i>, <i>"the Ashby house"</i> — or null:
+    /// open ground, or an open-air place with no door (D624). What the household card says one of its dead lies in (D1215).
+    /// </summary>
+    internal string? NameOfTheBuildingOver(GridPos tile)
+    {
+        if (DoorsOnEverySide)
+        {
+            return null;
+        }
+
+        int index = IndexOfTile(tile);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        DoorIndex doors = DoorsInUse();
+        int owner = doors.Covering[index];
+        return owner < 0 ? null : doors.Doors[owner].Name;
+    }
+
     /// <summary>The door in use of the building standing on this tile, or null (`IObstacles`, §4.4).</summary>
     public Door? DoorCovering(GridPos tile)
     {

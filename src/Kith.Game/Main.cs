@@ -1192,6 +1192,50 @@ public partial class Main : Control
                 faults.Add($"tick {(givesBack ? "on" : "off")}: Good left {_driver.SpeedMultiplier}x, not {after}x");
             }
 
+            // ⭐ The answer's word and the warning's box (D1223): good news says Good with no box; a warning says Heeded, and its
+            // box silences that kind of warning for the game and un-ticked lets it speak again; a misfortune says So be it, no box.
+            if (_passingGood.Text != "Good" || _passingSilence.Visible)
+            {
+                faults.Add($"good news answered '{_passingGood.Text}', its box shown {_passingSilence.Visible} (want Good, none)");
+            }
+
+            var warned = new Moment
+            {
+                Title = "Posed warning", Body = "posed by the probe, a warning", WaitsToBeDismissed = false, Tone = MomentTone.Warning,
+                Key = "Posed warning",
+            };
+            world.Moments.Add(warned);
+            ShowAnyMoment(world);
+            if (_passingGood.Text != "Heeded" || !_passingSilence.Visible || _passingSilence.ButtonPressed)
+            {
+                faults.Add($"a warning answered '{_passingGood.Text}', its box shown {_passingSilence.Visible} and ticked "
+                    + $"{_passingSilence.ButtonPressed} (want Heeded, shown, clear)");
+            }
+
+            _passingSilence.ButtonPressed = true;
+            bool silenced = world.SilencedMoments.Contains("Posed warning");
+            _passingSilence.ButtonPressed = false;
+            if (!silenced || world.SilencedMoments.Contains("Posed warning"))
+            {
+                faults.Add($"the warning's box silenced it {silenced}, and un-ticked it still was {world.SilencedMoments.Contains("Posed warning")}");
+            }
+
+            DismissThePassing();
+            var befell = new Moment
+            {
+                Title = "Posed misfortune", Body = "posed by the probe, a misfortune", WaitsToBeDismissed = false, Tone = MomentTone.Misfortune,
+            };
+            world.Moments.Add(befell);
+            ShowAnyMoment(world);
+            if (_passingGood.Text != "So be it" || _passingSilence.Visible)
+            {
+                faults.Add($"a misfortune answered '{_passingGood.Text}', its box shown {_passingSilence.Visible} (want So be it, none)");
+            }
+
+            DismissThePassing();
+            _celebrated.Remove(warned.LogLine);
+            _celebrated.Remove(befell.LogLine);
+
             SetSpeed(4.0);
             var next = new Moment { Title = "Posed alert after Good", Body = "posed by the probe", WaitsToBeDismissed = true };
             world.Moments.Add(next);
@@ -1219,7 +1263,7 @@ public partial class Main : Control
         SetSpeed(speedWas);
 
         return faults.Count == 0
-            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; Good on a banner lets go as its fade does, and the next alert slows again; the tick drives the switch"
+            ? "[widths] alert speed: ✅ waiting and passing alerts slow a 4× village to 1×; tick off (the default) it stays at 1×, on the 4× comes back; Good on a banner lets go as its fade does, and the next alert slows again; good news says Good, a warning Heeded with its Tell me no more box (ticked, silenced; un-ticked, back), a misfortune So be it; the tick drives the switch"
             : $"[widths] alert speed: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -3338,6 +3382,12 @@ public partial class Main : Control
             // surface (`Moment` remarks).
             _passingTitle.Text = passing.Title;
             _passingBody.Text = passing.Body;
+
+            // ⭐ Answered in the moment's own word, and a warning may be told no more of this game (D1223, Joe's walk).
+            _passingGood.Text = passing.Answer;
+            _passingKey = passing.Key;
+            _passingSilence.SetPressedNoSignal(false);
+            _passingSilence.Visible = passing.CanBeSilenced;
             ShowThePassingMark(passing);
             _passingHistory!.Visible = world.EmptiedAtTick is not null;
             _passingPanel!.Visible = true;
@@ -3436,6 +3486,18 @@ public partial class Main : Control
 
         _passingGood = new Button { Text = "Good" };
         _passingGood.Pressed += DismissThePassing;
+
+        // ⭐ "TELL ME NO MORE OF THIS" (D1223, Joe's walk: *"add a checkbox to hide future instances of this warning in a given
+        // playthrough. it gets annoying after a while."*). Ticked or unticked, it is the world's at once — kept in the save, so it
+        // holds for the game, and whether the banner is put away or fades. The warning still goes in the village log.
+        _passingSilence = new CheckBox { Text = "Tell me no more of this", Visible = false, FocusMode = FocusModeEnum.None };
+        _passingSilence.Toggled += on =>
+        {
+            if (_passingKey.Length > 0)
+            {
+                _loop.World.SilenceMoment(_passingKey, on);
+            }
+        };
         // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
         _passingHistory = new Button { Text = "Read the valley's history", Visible = false };
         _passingHistory.Pressed += () =>
@@ -3446,6 +3508,7 @@ public partial class Main : Control
         HBoxContainer buttons = new();
         buttons.AddThemeConstantOverride("separation", 10);
         buttons.AddChild(_passingGood);
+        buttons.AddChild(_passingSilence);
         buttons.AddChild(_passingHistory);
         box.AddChild(buttons);
 
@@ -3589,6 +3652,12 @@ public partial class Main : Control
     }
 
     private Button _passingGood = null!;
+
+    /// <summary>The passing banner's <i>Tell me no more of this</i> (D1223) — shown for a warning only.</summary>
+    private CheckBox _passingSilence = null!;
+
+    /// <summary>The kind of the moment on the passing banner, for its silence box (D1223).</summary>
+    private string _passingKey = string.Empty;
 
     /// <summary>
     /// The passing banner put away by a button on it (D1159) — <i>Good</i>, or the valley's history. ⛔ It lets go of the speed hold as

@@ -389,6 +389,72 @@ public sealed class PlacementTests
         Assert.True(narrated, "The village lost a granary's worth of food and said nothing.");
     }
 
+    /// <summary>
+    /// ⛔ D1223, Joe's walk: <i>"i started to build a library and then demolished it before it was built, but the outline is
+    /// still on the map"</i>. A site marked in the woods asks for its ground to be cleared (D100) — and called off, it left the
+    /// marks behind: an outline on the map and a patch of wood felled for ever, for a building nobody was raising. And the gift
+    /// it spent went with it. Called off now, it takes back the marks it made — never one the player painted — and the gift.
+    /// </summary>
+    [Fact]
+    public void ASiteCalledOffTakesBackItsClearingAndItsGift()
+    {
+        SimConfig config = Config;
+        SimLoop loop = Build(config);
+        SimWorld world = loop.World;
+
+        // The free smithy stands in for the library (whose placement waits on literacy, years in): where it would stand, and
+        // which tiles it covers there — learned on open ground and called off.
+        world.IronEverDug = config.SmithyUnlockIron;
+        GridPos spot = SomewhereBuildable(world, BuildingKind.Smithy);
+        Assert.True(world.Mark(BuildingKind.Smithy, spot).Allowed);
+        Workplace probe = world.Workplaces.Last(w => w.IsSite);
+        var covered = probe.CoveredTiles.ToList();
+        world.CancelConstruction(probe);
+        Assert.True(covered.Count >= 2, $"a smithy covers {covered.Count} tile(s); the test wants two to tell them apart");
+
+        // Wood on all of it; the player had painted one tile for felling before.
+        foreach (GridPos tile in covered)
+        {
+            world.SetTerrain(tile, Terrain.Forest);
+        }
+
+        GridPos players = covered[0];
+        Assert.True(world.PaintHarvest(players).Allowed);
+        world.AFreeSmithyIsOwed = true;
+
+        Assert.True(world.Mark(BuildingKind.Smithy, spot).Allowed);
+        Workplace site = world.Workplaces.Last(w => w.IsSite);
+        Assert.Equal(0, site.Construction!.Recipe.TotalMaterials);
+        Assert.False(world.AFreeSmithyIsOwed);
+        Assert.Equal(BuildingGift.Smithy, site.Construction.Gift);
+        Assert.Equal(covered.Count - 1, site.Construction.ClearingAsked.Count);
+        Assert.All(covered, t => Assert.True(world.Zones.IsHarvest(t), $"{t} is not marked for clearing"));
+
+        // What the site asked for and what it spent are saved with it.
+        world = Reloaded(world);
+        site = world.Workplaces.Last(w => w.IsSite);
+        Assert.Equal(BuildingGift.Smithy, site.Construction!.Gift);
+        Assert.Equal(covered.Count - 1, site.Construction.ClearingAsked.Count);
+
+        world.CancelConstruction(site);
+
+        Assert.True(world.Zones.IsHarvest(players), "the player's own mark went with the site");
+        Assert.All(covered.Skip(1), t => Assert.False(world.Zones.IsHarvest(t), $"{t} is still marked for a smithy that is not coming"));
+        Assert.True(world.AFreeSmithyIsOwed, "the gift went with the site");
+
+        // And the next one marked is free again.
+        Assert.True(world.Mark(BuildingKind.Smithy, spot).Allowed);
+        Assert.Equal(0, world.Workplaces.Last(w => w.IsSite).Construction!.Recipe.TotalMaterials);
+    }
+
+    private static SimWorld Reloaded(SimWorld world)
+    {
+        var loop = new SimLoop(world, System.Array.Empty<ISimSystem>());
+        System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(loop, "test", "2026-12-14 12:00", "test");
+        return Kith.Sim.Persistence.SaveGame.Load(
+            System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config).World;
+    }
+
     [Fact]
     public void AnAbandonedSiteGivesItsLogsBack()
     {

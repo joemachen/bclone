@@ -1320,6 +1320,37 @@ public sealed class CemeteryTests
         Assert.Null(world.WhoOfTheirsWaits(home));
     }
 
+    /// <summary>
+    /// ⭐ D1215 (Joe's Ashbourne, `ashbourne-larch-heath-28`; his pick *"a, b, c and S1"*): one who dies in an infirmary's bed is laid
+    /// out there — under its roof, as at home, so the view draws no cloth on it (he took the cloth on the roof for a sheep), and the
+    /// household card names the building. In the open they still lie where they fell.
+    /// </summary>
+    [Fact]
+    public void OneWhoDiesInAnInfirmarysBedIsLaidOutThereNotDrawnOnItsRoof()
+    {
+        SimLoop loop = AVillage();
+        SimWorld world = loop.World;
+        (Workplace infirmary, Villager herbalist) = InfirmaryTests.RaiseAnInfirmary(world);
+        (Villager dead, _, _) = AFamily(world, notThem: herbalist);
+        Household home = world.FindHousehold(dead.HouseholdId)!;
+        Dies(loop, dead);
+
+        dead.Position = Point.CentreOf(infirmary.CoveredTiles[^1]);
+        Assert.True(world.LaidOutIndoors(dead));
+        Assert.Equal($"{dead.Name} lies in {infirmary.Name}, waiting for a grave.", world.WhoOfTheirsWaits(home));
+
+        dead.Position = Point.CentreOf(world.HomePlaceOf(dead));
+        Assert.True(world.LaidOutIndoors(dead));
+        Assert.Equal("at home", world.WhereTheyWait(dead));
+
+        GridPos founding = world.Map.FoundingSite;
+        GridPos open = Enumerable.Range(1, 30).SelectMany(r => new[] { new GridPos(founding.X + r, founding.Y), new GridPos(founding.X, founding.Y + r) })
+            .First(t => world.Map.Contains(t) && world.DoorCovering(t) is null && world.FootprintCovering(t).Count == 0);
+        dead.Position = Point.CentreOf(open);
+        Assert.False(world.LaidOutIndoors(dead));
+        Assert.Equal($"{dead.Name} lies where they fell, waiting for a grave.", world.WhoOfTheirsWaits(home));
+    }
+
     [Fact]
     public void EveryBurialMovesTheGravesCounterAndALoadRebuildsIt()
     {
@@ -1409,5 +1440,5 @@ public sealed class CemeteryTests
     }
 
     /// <summary>Taken 2026-11-26 (D916), on its first run.</summary>
-    private const ulong BuryingGolden = 11820005612043559630UL; // 11980062002388364499 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16671319007650085495 until a building that stands was worked the same day (D1134, Joe: *"1&2"*): this village's seats filled the tick a hut stood, not at the slack pass — the woodcutter's hut's price alone leaves it as it was; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns
+    private const ulong BuryingGolden = 9860846449132857382UL; // 11820005612043559630 until the laborers' claim — one hand a painted tile and one a building's site, an armful held under a limit (D1216, `laborers-day.md §3`; ablated: the claim off, it returns); 11980062002388364499 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16671319007650085495 until a building that stands was worked the same day (D1134, Joe: *"1&2"*): this village's seats filled the tick a hut stood, not at the slack pass — the woodcutter's hut's price alone leaves it as it was; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns
 }

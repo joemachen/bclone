@@ -236,4 +236,4 @@ No manual QA checklist here — there is nothing to watch yet. That arrives with
 - **`TargetTicksPerSec` value** — what pacing actually feels meditative? Placeholder for now; tuned in Phase 0 against the pace non-negotiable (Phase 0 spec §11 raises the same question).
 - **`TicksPerDay` / days-per-season** — likewise Phase 0's call.
 - **State hash vs. full serialization** — the hash is a cheap witness for tests. When save/load arrives, full canonical serialization will exist and the determinism test should probably assert on *that* instead, with the hash kept as the fast path.
-- **Fixed-point introduction point** — `Fixed` (Q32.32) is specced but not built. It gets written the first time a system genuinely needs fractional math, not before.
+- **Fixed-point introduction point** — `Fixed` (Q32.32) is specced but not built. *(Built since — `src/Kith.Sim/Core/Fixed.cs`, the gridless slice 1, D317–D331; D1220, Phase 6's gate.)* It gets written the first time a system genuinely needs fractional math, not before.

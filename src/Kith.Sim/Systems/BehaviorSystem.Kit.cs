@@ -109,18 +109,7 @@ public sealed partial class BehaviorSystem
             return false;
         }
 
-        // The warmest kind in reach they are old enough for, then the longest-lasting, then the nearest store holding it — by the
-        // rows, never by name. ⭐ Cut for a grown body (W10, call 6): a child of five to eleven fetches leather.
-        StoreBuilding? source = null;
-        IReadOnlyList<Goods> coats = world.GoodsCatalog.CoatsBestFirst;
-        for (int i = 0; i < coats.Count && source is null; i++)
-        {
-            if (world.WornFrom(coats[i]) <= villager.AgeYears)
-            {
-                source = NearestStoreHolding(world, villager.Tile, coats[i]);
-            }
-        }
-
+        StoreBuilding? source = StoreWithACoatToSpare(world, villager);
         if (source is null)
         {
             return false;
@@ -131,6 +120,76 @@ public sealed partial class BehaviorSystem
         villager.State = VillagerState.FetchingACoat;
         Travel(world, villager, source.Position, VillagerState.FetchingACoat);
         return true;
+    }
+
+    /// <summary>
+    /// Where this villager walks for a coat: the warmest kind in reach they are old enough for, then the longest-lasting, then the
+    /// nearest store holding it — by the rows, never by name. ⭐ Cut for a grown body (W10, call 6): a child of five to eleven fetches
+    /// leather. ⭐⭐ <b>And never for a coat somebody is already walking to</b> (D1216, `laborers-day.md §4`, Joe: <i>"a, b, c and
+    /// S1"</i>): a store is passed over once those walking to it for a coat match the coats it holds. Without it everyone coatless
+    /// walked to the one store with a few — in Willowdale 57 coat trips a year, 48 of them arriving to find the coats gone. Read once,
+    /// from what is hashed already (a state and an errand), as D370's buffers are; the asker is never counted.
+    /// </summary>
+    internal static StoreBuilding? StoreWithACoatToSpare(SimWorld world, Villager villager)
+    {
+        Dictionary<GridPos, int>? walking = null;
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager other = world.Villagers[i];
+            if (other.Alive && other.State == VillagerState.FetchingACoat && other != villager)
+            {
+                var at = new GridPos(other.ErrandX, other.ErrandY);
+                walking ??= new Dictionary<GridPos, int>();
+                walking[at] = walking.GetValueOrDefault(at) + 1;
+            }
+        }
+
+        IReadOnlyList<Goods> coats = world.GoodsCatalog.CoatsBestFirst;
+        for (int i = 0; i < coats.Count; i++)
+        {
+            if (world.WornFrom(coats[i]) > villager.AgeYears)
+            {
+                continue;
+            }
+
+            StoreBuilding? best = null;
+            int bestCost = int.MaxValue;
+            for (int s = 0; s < world.StoreBuildings.Count; s++)
+            {
+                StoreBuilding store = world.StoreBuildings[s];
+                if (!store.Gives(coats[i]) || HeldOf(store.Store, coats[i]) <= 0
+                    || (walking is not null && walking.GetValueOrDefault(store.Tile) >= CoatsHeldBy(store, coats)))
+                {
+                    continue;
+                }
+
+                int cost = world.TravelCost.TicksBetween(villager.Tile, store.Tile);
+                if (cost < bestCost)
+                {
+                    bestCost = cost;
+                    best = store;
+                }
+            }
+
+            if (best is not null)
+            {
+                return best;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Every coat a store holds, of any row — what the walkers to it are matched against (D1216).</summary>
+    private static int CoatsHeldBy(StoreBuilding store, IReadOnlyList<Goods> coats)
+    {
+        int held = 0;
+        for (int i = 0; i < coats.Count; i++)
+        {
+            held += HeldOf(store.Store, coats[i]);
+        }
+
+        return held;
     }
 
     /// <summary>

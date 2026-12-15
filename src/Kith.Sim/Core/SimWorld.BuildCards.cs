@@ -17,7 +17,11 @@ public sealed partial class SimWorld
             ?? throw new ArgumentOutOfRangeException(nameof(kind), kind, "That kind of building has no row, so it has no card.");
 
         string? each = row.SpansWater || row.Paves > 0 ? "a tile" : row.EnclosesPasture ? "an edge" : null;
-        return new BuildCard(row.Name, row.Materials, each, AGiftCovers(kind), RulesOf(kind, row), row.Description);
+        // ⭐ A barn's card says what is waiting for it (D1223).
+        string description = BuildingsCatalog.EmployedBy(kind) == JobKind.Herdsman && BeastsWaitingForABarn() is string waiting
+            ? $"{row.Description} {waiting[..1].ToUpperInvariant()}{waiting[1..]}"
+            : row.Description;
+        return new BuildCard(row.Name, row.Materials, each, AGiftCovers(kind), RulesOf(kind, row), description);
     }
 
     /// <summary>

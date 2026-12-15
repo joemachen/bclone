@@ -701,6 +701,19 @@ public sealed class BuildingRecipe
 /// slightly differently.
 /// </para>
 /// </remarks>
+/// <summary>Which of the village's gifts a site spent (D1223) — given back if the site is called off.</summary>
+public enum BuildingGift
+{
+    None,
+    Library,
+    GreatLibrary,
+    Smithy,
+    Cemetery,
+    TownHall,
+    Fountain,
+    ShiningRock,
+}
+
 public sealed class ConstructionSite
 {
     public required BuildingKind Kind { get; init; }
@@ -835,6 +848,20 @@ public sealed class ConstructionSite
     /// in among them and each turns to stone as its share of the work is done. Null for every other site. Saved only when set.
     /// </summary>
     public IReadOnlyList<GridPos>? PavesTiles { get; init; }
+
+    /// <summary>
+    /// ⭐ The tiles this site itself marked for clearing (D100), and only those — a tile the player had painted before the site
+    /// was marked is not in it. Taken off again if the site is called off (D1223, Joe's walk: *"i started to build a library and
+    /// then demolished it before it was built, but the outline is still on the map"*): the mark was the village's, asked for the
+    /// building, and with no building coming it is a standing order nobody gave (D127 keeps the player's own). Saved only when set.
+    /// </summary>
+    public IReadOnlyList<GridPos> ClearingAsked { get; internal set; } = Array.Empty<GridPos>();
+
+    /// <summary>
+    /// ⭐ The gift this site spent, if it was one (D1223): the free library, smithy, cemetery, town hall, fountain, Shining Rock or
+    /// great library. Called off, the site gives it back — the materials the village gathered are still gathered. Saved only when set.
+    /// </summary>
+    public BuildingGift Gift { get; internal set; }
 
     /// <summary>How many of <see cref="PavesTiles"/> the work done so far has paid for — the first that many are laid.</summary>
     public int TilesWorked => PavesTiles is { Count: > 0 } tiles && Recipe.WorkTicks > 0
@@ -1092,6 +1119,8 @@ public sealed class ConstructionSite
             ["repairing"] = Repairing,
             ["after_a_fire"] = AfterAFire ? true : null,
             ["paves"] = PavesTiles is null ? null : SaveWriter.GridPositions(PavesTiles),
+            ["clearing_asked"] = ClearingAsked.Count == 0 ? null : SaveWriter.GridPositions(ClearingAsked),
+            ["gift"] = Gift == BuildingGift.None ? null : SaveWriter.Enum(Gift),
             ["work_ticks"] = Recipe.WorkTicks,
             ["materials"] = materials,
             ["work_done"] = WorkDone,
@@ -1123,6 +1152,8 @@ public sealed class ConstructionSite
             Repairing = save.Bool("repairing"),
             AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),
             PavesTiles = save.HasValue("paves") ? save.GridPositions("paves") : null,
+            ClearingAsked = save.HasValue("clearing_asked") ? save.GridPositions("clearing_asked") : Array.Empty<GridPos>(),
+            Gift = save.HasValue("gift") ? save.Enum<BuildingGift>("gift") : BuildingGift.None,
             WorkDone = save.Int("work_done"),
         };
 

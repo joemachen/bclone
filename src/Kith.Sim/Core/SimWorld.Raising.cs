@@ -261,7 +261,7 @@ public sealed partial class SimWorld
     /// anybody's employment. <c>construction_site_capacity</c> is deleted rather than zeroed,
     /// on D98's rule that a number which is always zero is a lie waiting to be found.
     /// </remarks>
-    private void RaiseSiteFor(
+    private ConstructionSite RaiseSiteFor(
         BuildingKind kind,
         Point position,
         string name,
@@ -276,6 +276,18 @@ public sealed partial class SimWorld
     {
         BuildingGeneration++;
         StandingChanged();
+        var site = new ConstructionSite(recipe)
+        {
+            Kind = kind,
+            Name = name,
+            ForHouseholdId = forHouseholdId,
+            MovingFrom = movingFrom,
+            Facing = facing,
+            BridgeTo = bridgeTo,
+            RebuildsBridge = rebuildsBridge,
+            FencesBarnId = fencesBarnId,
+            RebuildsHome = rebuildsHome,
+        };
         Workplaces.Add(new Workplace
         {
             Store = NewStockpile(),
@@ -292,18 +304,7 @@ public sealed partial class SimWorld
             ExtentWidth = BuildingsCatalog[kind]?.ExtentWidth ?? 1,
             ExtentHeight = BuildingsCatalog[kind]?.ExtentHeight ?? 1,
             Facing = facing,
-            Construction = new ConstructionSite(recipe)
-            {
-                Kind = kind,
-                Name = name,
-                ForHouseholdId = forHouseholdId,
-                MovingFrom = movingFrom,
-                Facing = facing,
-                BridgeTo = bridgeTo,
-                RebuildsBridge = rebuildsBridge,
-                FencesBarnId = fencesBarnId,
-                RebuildsHome = rebuildsHome,
-            },
+            Construction = site,
         });
 
         // ⭐ The cost is a sentence the recipe writes, not a format string naming one good
@@ -326,6 +327,8 @@ public sealed partial class SimWorld
                 + $"a builder's hut costs nothing but the ground it stands on, and until one "
                 + $"is up and staffed, nothing will be raised. {Clock.SeasonAndYear()}.", LogCategory.Warning);
         }
+
+        return site;
     }
 
     /// <summary>Which kind of building a standing workplace is, for pricing its refund.</summary>
@@ -384,6 +387,15 @@ public sealed partial class SimWorld
 
         RetireWorkplace(site);
 
+        // ⭐ AND WHAT IT ASKED FOR AND WHAT IT SPENT COME BACK (D1223, Joe's walk). The trees it had marked for clearing are
+        // unmarked — the village asked for that ground for a building that is no longer coming, and a mark left behind was an
+        // outline on the map and a patch of wood felled for nothing, for ever (D127 makes a mark a standing order). And a gift
+        // spent on it is owed again: the timber and stone the village gathered are still gathered.
+        for (int i = 0; i < site.Construction.ClearingAsked.Count; i++)
+        {
+            Zones.SetHarvest(site.Construction.ClearingAsked[i], false);
+        }
+
         // ANYWHERE THAT TAKES IT, not a warehouse by name (D132). Asking for the kind
         // meant a refund vanished in a village that has only a storage pile — silently,
         // because `warehouse` was simply null and the logs went nowhere.
@@ -391,6 +403,43 @@ public sealed partial class SimWorld
 
         Narrate($"{site.Construction.Name} was abandoned before it was built — " +
             $"{recovered} went back to store. {Clock.SeasonAndYear()}.", LogCategory.Building);
+        GiveBackTheGift(site.Construction);
+    }
+
+    /// <summary>A gift spent on a site that is called off, owed again (D1223) — and said, so the build bar's gold is explained.</summary>
+    private void GiveBackTheGift(ConstructionSite plan)
+    {
+        switch (plan.Gift)
+        {
+            case BuildingGift.None:
+                return;
+            case BuildingGift.Library:
+                AFreeLibraryIsOwed = true;
+                break;
+            case BuildingGift.GreatLibrary:
+                AFreeGreatLibraryIsOwed = true;
+                break;
+            case BuildingGift.Smithy:
+                AFreeSmithyIsOwed = true;
+                break;
+            case BuildingGift.Cemetery:
+                AFreeCemeteryIsOwed = true;
+                break;
+            case BuildingGift.TownHall:
+                ATownHallIsOwed = true;
+                break;
+            case BuildingGift.Fountain:
+                AFreeFountainIsOwed = true;
+                break;
+            case BuildingGift.ShiningRock:
+                AFreeShiningRockIsOwed = true;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(plan), plan.Gift, "A gift nobody taught this about.");
+        }
+
+        Narrate($"What the village gathered for {plan.Name} is kept for the next one marked. {Clock.SeasonAndYear()}.",
+            LogCategory.Discovery);
     }
 
     /// <summary>Turn a finished site into the building it was always going to be.</summary>

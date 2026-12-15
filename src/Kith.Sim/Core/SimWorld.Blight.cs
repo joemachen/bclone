@@ -352,6 +352,7 @@ public sealed partial class SimWorld
                     + $"the lowland {crop}, and it will be in ours by next year's harvest. {answer}{half}",
             stops: false,
             LogCategory.Warning,
-            new[] { MomentMark.Blight });
+            new[] { MomentMark.Blight },
+            key: "Blight coming"); // one warning, whoever reads it (D1223)
     }
 }

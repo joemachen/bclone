@@ -83,10 +83,28 @@ public sealed partial class SimWorld
             return grazing + "; nobody is cutting hay — a barn needs a herdsman.";
         }
 
+        if (OneHerdsmanIsNotEnough(barn, days))
+        {
+            int seated = barn.WorkerIds.Count;
+            string who = seated == 1 ? "one herdsman isn't" : $"{NumberWord(seated)} herdsmen aren't";
+            return grazing + $"; {who} getting the winter's hay in for {barn.HerdHead} head — {barn.Name} has a place for another: "
+                + "raise Herdsmen in Professions.";
+        }
+
         return HayIsShort(barn)
             ? grazing + "; the herdsman is cutting the pasture."
             : grazing + "; the pasture has been cut over this year.";
     }
+
+    /// <summary>
+    /// ⭐ Whether the barn's card says its herdsmen are not getting the winter's hay in (D1216, `laborers-day.md §5`, Joe's <i>"c"</i>):
+    /// fall, a herdsman seated and a place empty, hay for fewer days than winter has, and pasture still to cut. Measured on his
+    /// Willowdale: one herdsman got 7 of 97 tiles cut the first year and 18 head starved; a second took it to none. His typed
+    /// limit is his — this only says so.
+    /// </summary>
+    internal bool OneHerdsmanIsNotEnough(Workplace barn, int hayDays) =>
+        Clock.Season == Season.Fall && barn.WorkerIds.Count > 0 && barn.WorkerIds.Count < barn.Places
+        && hayDays < Config.DaysPerSeason && HayIsShort(barn);
 
     /// <summary>
     /// ⭐ An empty barn's sentence (W10, `warm-clothing.md §5.1`; D1046, §11.1 5): what it waits on, in the order the player
@@ -95,6 +113,13 @@ public sealed partial class SimWorld
     private string SayTheEmptyBarn(Workplace barn, string plural, int tiles, int room)
     {
         string pasture = $"{tiles} tiles of pasture for {room}";
+
+        // ⭐ Bought and on their way (D1223): the carter's beasts come to the first barn that keeps them, at a season's turn.
+        if (BeastsWaitingForABarn(barn.HerdKind) is string waiting)
+        {
+            return $"No {(barn.HerdKind is null ? "beasts" : plural)} yet — {pasture}; {waiting}";
+        }
+
         if (barn.HerdKind is null)
         {
             string kinds = string.Join(" or ", Config.Animals.Select(a => a.Plural));

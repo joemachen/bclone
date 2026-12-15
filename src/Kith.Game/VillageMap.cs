@@ -7651,7 +7651,12 @@ public partial class VillageMap : Control
     public string TheTrailsLieOnTheGround()
     {
         SimWorld world = _world!;
-        if (world.Paths.TroddenTiles == 0)
+
+        // ⚠️ NOT "NOTHING TRODDEN" (D1216): asked that way, a valley with a few lightly trodden tiles and none worn laid nothing,
+        // passed this line on "0 worn tiles" and left the field-lanes line nothing to pose — the laborers' claim took the probe
+        // valley's last 4 worn tiles. What is asked is whether any lane would be drawn.
+        CollectTheTrailsIfTheyMoved(world);
+        if (_trail.Count == 0)
         {
             GridPos from = world.Map.FoundingSite;
             for (int i = 0; i < 9; i++)

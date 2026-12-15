@@ -608,13 +608,35 @@ public sealed partial class SimWorld
         {
             if (FindVillager(id) is Villager dead && dead.HouseholdId == household.Id)
             {
-                string where = household.HasHome && dead.Tile == HomePlaceOf(dead) ? "at home" : "where they fell";
                 return IsBeingCarried(dead)
                     ? $"{dead.Name} is being carried to the cemetery."
-                    : $"{dead.Name} lies {where}, waiting for a grave.";
+                    : $"{dead.Name} lies {WhereTheyWait(dead)}, waiting for a grave.";
             }
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// ⭐ Where one of the waiting dead lies, in the household card's words (§6.3): <i>"at home"</i> at their own home's place; ⭐
+    /// <i>"in infirmary 1"</i> inside any other building with a door (D1215 — a death in an infirmary's bed lay drawn on its roof in
+    /// Joe's Ashbourne for seven years, a full cemetery's wait, and he took it for a sheep); else <i>"where they fell"</i>.
+    /// </summary>
+    public string WhereTheyWait(Villager dead)
+    {
+        ArgumentNullException.ThrowIfNull(dead);
+        return AtTheirOwnHome(dead) ? "at home" : NameOfTheBuildingOver(dead.Tile) is string building ? $"in {building}" : "where they fell";
+    }
+
+    private bool AtTheirOwnHome(Villager dead) => FindHousehold(dead.HouseholdId) is { HasHome: true } && dead.Tile == HomePlaceOf(dead);
+
+    /// <summary>
+    /// ⭐ Whether one of the waiting dead is laid out under a roof — at home (D912) or inside any building with a door (D1215, Joe:
+    /// <i>"a, b, c and S1"</i>) — and so is not drawn: nothing on a roof, the card says where they lie (<see cref="WhereTheyWait"/>).
+    /// </summary>
+    public bool LaidOutIndoors(Villager dead)
+    {
+        ArgumentNullException.ThrowIfNull(dead);
+        return AtTheirOwnHome(dead) || NameOfTheBuildingOver(dead.Tile) is not null;
     }
 }

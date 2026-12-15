@@ -78,6 +78,16 @@ public sealed partial class SimWorld
             Log(LogLevel.Info, "nomads", $"The player greeted {band.Band.FamilyNames} ({(Tick >= band.InAt ? "at the camp" : "on the road")}).");
         }
 
+        // ⭐ IN AT THE CAMP, THEY SETTLE THE MOMENT THEY ARE GREETED (D1223, Joe's walk: *"the click interaction on the speech
+        // bubble seems to lag? and it should also be interactive/accessible when the game is paused"*). The greeting waited for
+        // the next tick to settle them — over a second at 1× (0.75 ticks a second), and never while paused, so a click on the
+        // bubble did nothing the player could see. Greeted on the road, they still settle as they come in.
+        if (Tick >= band.InAt)
+        {
+            BandComing = null;
+            SettleAndTell(band.Band, walkedIn: true);
+        }
+
         return true;
     }
 

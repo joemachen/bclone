@@ -379,3 +379,26 @@ against a number from an older commit.
   edge road, one `ZZR` line an arm (steep tiles crossed, tiles walked, walk ticks, the edge road) and the count of routes taking
   another way; `Villages` (`ZZ_YEARS` 50, `ZZ_SEEDS` 30, `Established()`): one `ZZS` line an arm; `OnHisSave` (`ZZ_SAVE`, a COPY):
   the routes from his founding and `ZZ_YEARS` (10) more walked, one `ZZH` line an arm. Copy in, `-c Release --filter ZzSlopes`, delete.
+- `ZzLaborersDay.cs` — D1216's measurement for `specs/laborers-day.md §1` (Joe's Willowdale notes round 2, leaks 4–7): `OnSaves`
+  (`ZZ_SAVES`, a folder of COPIES, one sub-folder a village; `ZZ_YEARS` 3) and `OnEvery` (the "every" opening, `ZZ_SEEDS`, 30
+  years). One `ZZL` line a run — shares of adult time walking, empty, home, clearing, hauling, coats, resting; clearing trips and
+  tiles a year, coat trips and how many arrived to none; deaths, the herds, sheep starved, unshorn, the hash — then `ZZH` (the leg
+  home by the errand before), `ZZC` (clearing spells' ends, hands on one tile, the limits), `ZZB` (each barn at fall and winter)
+  and `ZZW` (the herdsmen's states by season). `ZZ_HERD2=1` gives every barn a second herdsman. The code arms D1216 compared
+  were environment variables in a scratch copy of the sim, never committed. Copy in, `-c Release --filter ZzLaborersDay`, delete.
+- `ZzPhaseSix.cs` — D1218's audit for Phase 6's exit gate item 2 (`specs/phase-6-golden.md`): every pinned village golden
+  replayed exactly as its test builds it (`fixture50`, `shipped50`, both `-noskill`, `farm20`, `phase5`, `departure`, `rundown`,
+  `fever`, `beds`, `fetch`, `tavern`, `burying`), its final hash asserted against the test's own constant (read by reflection),
+  and what every Phase 6 system did counted along the way — the school, contentment and departures, the diet, fever and the
+  herbalist, the infirmary's beds, the well and the river bank, drought, fire, blight, sheep and wool, the carter, the gifts —
+  with the year each first turned over. `farm20`, `tavern` and `burying` call the test's private loop by reflection and read the
+  end only (`end-only`). `p6` is the pose the golden was measured on: `ZZ_SEEDS` (12345), `ZZ_YEARS` (30),
+  `ZZ_SCHOOL=child|0|none`, `ZZ_HUT`, `ZZ_INF=learned|hut|none`, `ZZ_FAR=1` (the second field where no well waters). One `ZZ6`
+  line a count. Copy in, `-c Release --filter ZzPhaseSix`, delete.
+- `ZzGateWalk.cs` — D1220's walk check for Phase 6's exit gate item 6 (`specs/phase-6-exit-gate.md §8`): every save named in
+  `ZZ_SAVES` (a `;`-separated list of COPIES, made with `cp -rp`) opened on this build and stepped `ZZ_YEARS` (2) on, unattended.
+  One `ZZG` line an event — the opening (village, day, alive, the next dry and blight years and whether each was told), every
+  moment with its marks (the warnings among them), the first fever each winter, `WITHERED` and `BLIGHTED` tile counts at the
+  harvest, each `FIRE` (burnt or scorched), and deaths by cause at the end. Used to see each pressure's warning land before
+  the pressure on today's build, and to check a labelled save still shows what it was made for before pointing Joe at it
+  (D993's fever gate silenced `first-illness`). Copy in, `-c Release --filter ZzGateWalk`, delete.

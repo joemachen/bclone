@@ -7,7 +7,7 @@ buff that allows crops to last into winter days"*), D391/D392 (the founding draw
 catalogue), D754 (the teacher has no skill).
 **Workplan:** `systems-complete.md §5.1` W5 — *"a row each; a technique each for the trades with a master's craft,
 including Joe's crop that stands into winter."* Kind A, size M, independent of everything else.
-**Status:** 📝 **specced; ✅ every call answered (D921–D922, §7a); 🔨 building on `slice/w5-skills` — ✅ step 1 (D923): the nine
+**Status:** ✅ **W5 DONE — played, merged into `main` at his word (D930) and pushed (D931).** *(Read "🔨 building" as this line's head until D1220, Phase 6's gate.)* **History:** 📝 **specced; ✅ every call answered (D921–D922, §7a); 🔨 building on `slice/w5-skills` — ✅ step 1 (D923): the nine
 skill rows, burying through `BeginWork`; ✅ steps 2–3 (D924): techniques 4–9, tempering, the hay through `YieldFor`; ✅ step 3b (D925): reading the water
 unwritable, carried by five years beside a master; ✅ step 5 (D926): the crop that stands into winter; ✅ step 5b (D927): the great library, its button and a stand-in roof; ✅ steps 6–8 (D928): the view's lines, the
 measurement (§9a), three goldens moved by the rows alone.** ✅ played and merged into `main` at his word (D930, *"Played it, merge"*).
