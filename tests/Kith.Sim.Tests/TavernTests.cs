@@ -365,8 +365,9 @@ public sealed class TavernTests
     public void TheShippedComfortIsJoesAndTheValidatorRefusesNought()
     {
         SimConfig shipped = ShippedConfig.Load();
-        // W12 (D1114): midsummer at the fountain is the second comfort; the tavern's is first and still Joe's.
-        Assert.Equal(new[] { ContentmentComfort.TavernEvening, ContentmentComfort.MidsummerAtTheFountain },
+        // W12 (D1114): midsummer at the fountain is the second comfort; the tavern's is first and still Joe's. 7B (D1231): the
+        // chapel's service the third, easing grief only (`ChapelTests`).
+        Assert.Equal(new[] { ContentmentComfort.TavernEvening, ContentmentComfort.MidsummerAtTheFountain, ContentmentComfort.ChapelService },
             shipped.ContentmentComforts.Select(c => c.Comfort));
         ContentmentComfortRow row = shipped.ContentmentComforts[0];
         Assert.Equal(ContentmentComfort.TavernEvening, row.Comfort);

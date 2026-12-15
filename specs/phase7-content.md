@@ -96,6 +96,11 @@ trades, buildings, skills, techniques, nodes, crops, animals and the ~60 code-on
 
 **Job:** a death in the family is the commonest thing that unsettles a household (D797's causes), and today only the tavern
 eases anything. A chapel gives grief its own answer. The whole proposal is §5. **M.**
+✅ **Built, merged into `main` and pushed (D1231–D1234, `specs/faith-chapel.md`)** — the chapel, the priest, the service and its
+comfort (grief only), learned at the fifth burial; the church at eighty ever alive, placed fresh or a chapel rebuilt as one.
+⭐ **Changed at Joe's word (D1232):** the service eases any one worry, the tavern's shape — §5's *"why grief only"* and call 1's
+(a) are his overruled; the chapel learned with the large cemetery when a small cemetery's worth are buried (20), the church at
+40 burials; the medium cemetery retired (`faith-chapel.md §0`).
 
 ### 7C — Orchards and bees
 
@@ -204,7 +209,7 @@ never below nought, and does nothing at all for someone holding none. The tavern
 - **The church** is the chapel grown — a second rung learned at a village size, reaching further — the bridge's and the house
   tiers' ladder shape. It does nothing a chapel does not do, only for more homes.
 
-**Why grief only:**
+**Why grief only:** *(⛔ overruled by Joe, D1232: *"the chapel should do more than ease grief"* — any one worry; `faith-chapel.md §0`)*
 
 1. **Legible** — a named comfort for a named cause: the player reads exactly why it helped (§1.1).
 2. **Not a second tavern** — two comforts that each ease *any* cause begin to be §2.8's failure mode, *"a bar the player maxes

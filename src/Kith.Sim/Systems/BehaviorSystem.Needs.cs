@@ -62,6 +62,12 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            // ⭐ A service at the chapel (7B, `faith-chapel.md §5.4`) — after the grave, before the tavern.
+            if (TryGoToTheService(world, villager))
+            {
+                return;
+            }
+
             // ⭐ And an evening at the tavern (W3, `tavern.md §5.4b`) — after the water, a need before a comfort.
             if (TryGoToTheTavern(world, villager))
             {

@@ -26,7 +26,7 @@ public sealed class BuildCardTests
 
     /// <summary>The rows the bar shows: every building but the pasture fence, which is put up from its barn's card.</summary>
     private static IEnumerable<BuildingRow> BarRows(SimConfig config) =>
-        config.BuildingRows.Where(r => !r.EnclosesPasture);
+        config.BuildingRows.Where(r => !r.EnclosesPasture && !r.Retired); // a retired row is on no bar (D1232, the medium cemetery)
 
     // ---------------------------------------------------------------
     //  § The cost
@@ -296,7 +296,7 @@ public sealed class BuildCardTests
         SimConfig config = ShippedConfig.Load();
         string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
         Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
-        Assert.Equal(42, BarRows(config).Count()); // 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
+        Assert.Equal(43, BarRows(config).Count()); // 44 until the medium cemetery was retired (D1232); 42 until the chapel and the church (7B, D1231); 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
     }
 
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>

@@ -272,7 +272,8 @@ public sealed partial class SimWorld
         Point? bridgeTo = null,
         bool rebuildsBridge = false,
         int fencesBarnId = 0,
-        bool rebuildsHome = false)
+        bool rebuildsHome = false,
+        bool rebuildsChapel = false)
     {
         BuildingGeneration++;
         StandingChanged();
@@ -287,6 +288,7 @@ public sealed partial class SimWorld
             RebuildsBridge = rebuildsBridge,
             FencesBarnId = fencesBarnId,
             RebuildsHome = rebuildsHome,
+            RebuildsChapel = rebuildsChapel,
         };
         Workplaces.Add(new Workplace
         {
@@ -478,6 +480,13 @@ public sealed partial class SimWorld
             GridPos mended = site.Tile;
             RetireWorkplace(site);
             Mend(mended, plan.Name);
+            return;
+        }
+
+        // ⭐ AND A CHAPEL'S TURNS THE CHAPEL ON ITS TILES INTO A CHURCH (7B, `faith-chapel.md §5.6`) — raising nothing.
+        if (plan.RebuildsChapel)
+        {
+            FinishAChurch(site, plan);
             return;
         }
 

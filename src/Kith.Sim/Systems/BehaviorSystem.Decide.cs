@@ -255,6 +255,13 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE PRIEST (7B, `faith-chapel.md §5.3`) — at the chapel, a day at a time, the keeper's shape with nothing to carry.
+        if (villager.CanWork && job is { Kind: JobKind.Priest, IsSite: false })
+        {
+            LeadTheServices(world, villager, job);
+            return;
+        }
+
         // ⭐ THE GROUNDSKEEPER (W4, `cemetery.md §6`; Joe, D905) — buries the oldest of the dead there is room and a road for, and
         // keeps the cemetery, a day at a time, while it wants keeping. ⭐ Otherwise a laborer between (Joe's play note, D915,
         // reversing D905's "no laborer's fallback"): the seat stays theirs and they fall through to what any spare hand does.
@@ -988,6 +995,12 @@ public sealed partial class BehaviorSystem
 
         // ⭐ The family at the grave, as a spell begins at home (W4, `cemetery.md §6.3`) — before the tavern.
         if (TryVisitTheGrave(world, villager))
+        {
+            return;
+        }
+
+        // ⭐ A service at the chapel, as a spell begins at home (7B, `faith-chapel.md §5.4`) — after the grave, before the tavern.
+        if (TryGoToTheService(world, villager))
         {
             return;
         }

@@ -429,6 +429,9 @@ public sealed class SaveLoadTests : IDisposable
             // The tavern (W3, D836) — saved and hashed sparsely (`TavernTests.EveryTavernFieldIsHashedAndSaved`).
             "LastTavernDay", "TavernEveningsThisSeason", "ContentmentComforts", "CarryingPaper", "CameByLetterOf",
 
+            // The chapel's service (7B, D1231) — saved and hashed sparsely (`ChapelTests.EveryServiceFieldIsHashedAndSaved`).
+            "LastServiceDay", "ServicesThisSeason",
+
             // Laid to rest (W4) — `buried_at`, written only when set (`CemeteryTests.LaidToRestLeavesTheListAndIsSavedAndHashed`).
             "BuriedAtTick", "GraveAt", "GravePlace", "CarryingTheDead", "LastGraveVisitTick", "LastMidsummerDay",
 
@@ -510,6 +513,7 @@ public sealed class SaveLoadTests : IDisposable
         {
             "Kind", "Name", "ForHouseholdId", "MovingFrom", "Facing", "Demolishing", "Recipe", "_delivered", "WorkDone",
             "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
+            "RebuildsChapel", // a chapel rebuilt as a church (7B, D1231; `ChapelTests.TheRebuildAndTheChurchSurviveASave`)
             "PavesTiles", // a stretch of road's tiles, in the order they are laid (W9)
             "ClearingAsked", "Gift", // what a site called off gives back (D1223)
         }),

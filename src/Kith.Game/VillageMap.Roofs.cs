@@ -212,6 +212,10 @@ public partial class VillageMap
 
         // ⭐ W4 (D912): a cemetery is ground, not a roofed building.
         JobKind.Groundskeeper => new(RoofForm.Cemetery, RoofMaterial.Shingle),
+
+        // ⭐ 7B (`faith-chapel.md §8`) — a STAND-IN until the art lane draws the nave and its bell-cote: a thatched chapel. The
+        // church, the same trade raised in stone, is `ChurchLook` (`WorkplaceLookOf`).
+        JobKind.Priest => new(RoofForm.Roof, RoofMaterial.Thatch),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 

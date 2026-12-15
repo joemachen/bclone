@@ -86,6 +86,13 @@ public enum ContentmentComfort
     /// the last year — held for the four season reads after it. Appended.
     /// </summary>
     MidsummerAtTheFountain = 1,
+
+    /// <summary>
+    /// ⭐ The services at the chapel (7B, `specs/faith-chapel.md §5.1`; Joe's call 1, D1033): at least
+    /// <see cref="ContentmentComfortRow.At"/> services in the season (1) — easing any one worry, the tavern's shape (Joe, D1232:
+    /// <i>"the chapel should do more than ease grief"</i>; until D1232 it eased grief only). Appended.
+    /// </summary>
+    ChapelService = 2,
 }
 
 /// <summary>
