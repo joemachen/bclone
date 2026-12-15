@@ -187,24 +187,14 @@ public sealed class ContentmentSystem : ISimSystem
                         ContentmentComfort.MidsummerAtTheFountain => row.At <= 1 && villager.LastMidsummerDay > 0
                             && world.Today - villager.LastMidsummerDay < 4 * config.DaysPerSeason,
 
-                        // ⭐ A service in the season (7B, `faith-chapel.md §5.1`): consolation for the grieving, and only for them (below).
+                        // ⭐ A service in the season (7B, `faith-chapel.md §5.1`; Joe, D1232): any one worry, the tavern's shape.
                         ContentmentComfort.ChapelService => villager.ServicesThisSeason >= row.At,
                         _ => false,
                     };
 
-                    // ⭐ A COMFORT FOR ONE WORRY (7B, D1033's "comfort, never a meter"): a row naming `only` is held only while that
-                    // cause is, and eases nothing more than that cause weighs — the service consoles grief, never a cold winter.
-                    int eases = row.Eases;
-                    if (held && row.Only is ContentmentCause only)
-                    {
-                        int weighs = (causes & (1 << (int)only)) == 0 ? 0 : RowFor(config, only)?.Weight ?? 0;
-                        held = weighs > 0;
-                        eases = Math.Min(eases, weighs);
-                    }
-
                     if (held)
                     {
-                        weight = Math.Max(0, weight - eases);
+                        weight = Math.Max(0, weight - row.Eases);
                         comforts |= 1 << (int)row.Comfort;
                     }
                 }

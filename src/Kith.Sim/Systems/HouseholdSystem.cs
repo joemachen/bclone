@@ -630,7 +630,6 @@ public sealed class HouseholdSystem : ISimSystem
         household.AddMember(child.Id);
         household.LastBirthYear = year;
         bool knewHowToBridge = world.IsUnlocked(BuildingKind.Bridge);
-        bool knewTheChurch = world.ChurchLearned;
         world.Villagers.Add(child);
         world.NoteTheChild(child);
 
@@ -642,7 +641,6 @@ public sealed class HouseholdSystem : ISimSystem
         // generation is born, so where the family tree teaches its houses (`house-tiers.md §4.4`, D721).
         world.NoticeTheVillageSize(knewHowToBridge);
         world.NoticeTheFamilyTree(child);
-        world.NoticeTheChurch(knewTheChurch); // 7B (`faith-chapel.md §5.5`)
     }
 
     /// <summary>

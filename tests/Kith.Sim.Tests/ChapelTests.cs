@@ -134,7 +134,7 @@ public sealed class ChapelTests
     public void APriestIsWantedForAStandingChapelAndNoneForASite()
     {
         SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
-        world.GraveGeneration = world.Config.ChapelUnlockBurials;
+        world.GraveGeneration = world.SmallCemeteryHolds;
         Assert.Equal(0, LabourQuota.PriestsWanted(world));
 
         Workplace site = MarkAChapel(world);
@@ -204,11 +204,11 @@ public sealed class ChapelTests
     }
 
     /// <summary>
-    /// ⛔ NEVER ANOTHER WORRY (D1033, "comfort, never a meter"): two causes, neither grief, and a service — still unsettled, no bit set.
-    /// Red with <c>only</c> ignored.
+    /// ⭐ ANY ONE WORRY (Joe, D1232: <i>"the chapel should do more than ease grief. it should also ease being unsettled"</i>): two
+    /// causes, neither grief, and a service — one eased, content, and the card names the services. Red with the comfort never held.
     /// </summary>
     [Fact]
-    public void AServiceEasesNoOtherWorry()
+    public void AServiceEasesAnyOneWorry()
     {
         SimWorld world = WorldAtTheTurnOf(1);
         (Villager adult, Household home) = AHousedAdult(world);
@@ -217,9 +217,23 @@ public sealed class ChapelTests
         adult.ServicesThisSeason = 1;
         Read(world);
 
+        Assert.False(adult.IsUnsettled);
+        Assert.NotEqual(0, adult.ContentmentComforts & (1 << (int)ContentmentComfort.ChapelService));
+        Assert.Contains("but the services at the chapel make up for it", world.ContentmentNoteFor(adult), StringComparison.Ordinal);
+    }
+
+    /// <summary>Three worries and a service: one eased, two held — still unsettled. A comfort takes off one cause, never a bar's worth.</summary>
+    [Fact]
+    public void AServiceEasesOneWorryNotTwo()
+    {
+        SimWorld world = WorldAtTheTurnOf(1);
+        (Villager adult, Household home, _) = AGrievingAdult(world);
+        adult.CommuteTiles = 30;
+        home.HomePosition = null;
+        adult.ServicesThisSeason = 3;
+        Read(world);
+
         Assert.True(adult.IsUnsettled);
-        Assert.Equal(0, adult.ContentmentComforts);
-        Assert.DoesNotContain("services", world.ContentmentNoteFor(adult), StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -257,22 +271,15 @@ public sealed class ChapelTests
         Assert.NotEqual(0, adult.ContentmentComforts & (1 << (int)ContentmentComfort.ChapelService));
     }
 
-    /// <summary><c>only</c> must name a cause the village reads; a row without it eases any cause, as the tavern's always has.</summary>
+    /// <summary>The shipped service is the tavern's shape (D1232): one service a season eases one cause.</summary>
     [Fact]
-    public void OnlyNamesACauseInTheListAndTheTavernIsUnchanged()
+    public void TheShippedServiceIsTheTavernsShape()
     {
         SimConfig shipped = ShippedConfig.Load();
         ContentmentComfortRow service = shipped.ContentmentComforts.Single(c => c.Comfort == ContentmentComfort.ChapelService);
-        Assert.Equal(ContentmentCause.DeathInTheFamily, service.Only);
+        ContentmentComfortRow tavern = shipped.ContentmentComforts.Single(c => c.Comfort == ContentmentComfort.TavernEvening);
         Assert.Equal((1, 1), (service.At, service.Eases));
-        Assert.Null(shipped.ContentmentComforts.Single(c => c.Comfort == ContentmentComfort.TavernEvening).Only);
-
-        SimConfig broken = shipped with
-        {
-            ContentmentCauses = shipped.ContentmentCauses.Where(c => c.Cause != ContentmentCause.DeathInTheFamily).ToArray(),
-        };
-        SimConfigException refused = Assert.Throws<SimConfigException>(() => broken.Validate());
-        Assert.Contains("eases only", refused.Message, StringComparison.Ordinal);
+        Assert.Equal(tavern.Eases, service.Eases);
     }
 
     // -----------------------------------------------------------------
@@ -280,33 +287,119 @@ public sealed class ChapelTests
     // -----------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ Refused before the fifth burial, with its sentence; allowed at it; the moment said once, by the burial that taught it;
-    /// Lore's node counting <i>n of 5</i>. The church refused until the village has held eighty.
+    /// ⭐ THE SMALL CEMETERY FULL TEACHES THE LARGE ONE AND THE CHAPEL (Joe, D1232): both refused one burial short of the small's
+    /// graves, each with its sentence, and the chapel's Lore node — which names the large — counting <i>n of 20</i>; both allowed at it. The church refused until
+    /// <c>church_unlock_burials</c>, then allowed. The number is the small's own <c>graves</c>, read off its row.
     /// </summary>
     [Fact]
-    public void TheChapelIsLearnedAtTheFifthBurial()
+    public void TheLargeCemeteryAndTheChapelAreLearnedWhenASmallIsFull()
     {
         SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
-        int of = world.Config.ChapelUnlockBurials;
+        int of = world.BuildingsCatalog[BuildingKind.CemeterySmall]!.Graves;
+        Assert.Equal(20, of);
+        Assert.Equal(of, world.SmallCemeteryHolds);
         world.GraveGeneration = of - 1;
         Assert.Contains($"buried {of - 1} of the {of}", world.WhyNotYet(BuildingKind.Chapel), StringComparison.Ordinal);
-        TechNodeRow node = world.Config.TechNodeRows.Single(n => n.Id == "chapel");
-        Assert.Equal((TechState.InSight, of - 1, of), Progress(world, node));
+        Assert.Contains($"buried {of - 1} of the {of}", world.WhyNotYet(BuildingKind.CemeteryLarge), StringComparison.Ordinal);
+        TechNodeRow chapelNode = world.Config.TechNodeRows.Single(n => n.Id == "chapel");
+        Assert.Contains("a large one", chapelNode.Says, StringComparison.Ordinal); // the large's node is the chapel's (Lore's room)
+        Assert.Equal((TechState.InSight, of - 1, of), Progress(world, chapelNode));
 
         world.GraveGeneration = of;
         Assert.Null(world.WhyNotYet(BuildingKind.Chapel));
-        Assert.Equal(TechState.Known, TechTree.StateOf(world, node).State);
-        Assert.Contains("needs 80", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
+        Assert.Null(world.WhyNotYet(BuildingKind.CemeteryLarge));
+        Assert.Equal(TechState.Known, TechTree.StateOf(world, chapelNode).State);
+
+        int church = world.Config.ChurchUnlockBurials;
+        Assert.Equal(40, church);
+        Assert.Contains($"buried {of} of the {church}", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
+        world.GraveGeneration = church;
+        Assert.Null(world.WhyNotYet(BuildingKind.Church));
     }
 
     /// <summary>
-    /// The moment, at the burial that makes it five — the real burial path, the dead laid by their groundskeeper — and not at the
-    /// one before or after it.
+    /// ⭐ TWO SIZES (Joe, D1232: <i>"lets just do small and large"</i>): the medium is retired — refused by the gate and by
+    /// <c>Mark</c>, even with the dead to bury — but one standing in an older save still takes its dead.
     /// </summary>
     [Fact]
-    public void TheMomentIsSaidAtTheBurialThatTeachesIt()
+    public void TheMediumIsRetiredButOneStandingStillTakesItsDead()
     {
-        SimConfig config = Config with { ChapelUnlockBurials = 1 };
+        SimConfig shipped = ShippedConfig.Load();
+        Assert.True(shipped.BuildingRows.Single(r => r.Id == (int)BuildingKind.CemeteryMedium).Retired);
+        Assert.False(shipped.BuildingRows.Single(r => r.Id == (int)BuildingKind.CemeterySmall).Retired);
+        Assert.False(shipped.BuildingRows.Single(r => r.Id == (int)BuildingKind.CemeteryLarge).Retired);
+
+        SimConfig before = Config with
+        {
+            Buildings = Config.BuildingRows.Select(r => r.Id == (int)BuildingKind.CemeteryMedium ? r with { Retired = false } : r).ToArray(),
+        };
+        SimLoop loop = SimFactory.CreatePhase0(before, new InMemoryLogSink());
+        SomebodyDies(loop);
+        Workplace medium = FoodChainTests.RaiseA(loop.World, BuildingKind.CemeteryMedium);
+
+        SimWorld loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(SaveGame.Capture(loop, "test", "now", "test")))!.AsObject(), Config).World;
+        Assert.True(loaded.BuildingsCatalog[BuildingKind.CemeteryMedium]!.Retired);
+        Assert.Contains("any more", loaded.WhyNotYet(BuildingKind.CemeteryMedium), StringComparison.Ordinal);
+        Assert.False(loaded.Mark(BuildingKind.CemeteryMedium, loaded.Map.FoundingSite).Allowed);
+        Workplace standing = loaded.Workplaces.Single(w => w.Id == medium.Id);
+        Assert.Equal(42, loaded.FreeGraves(standing));
+        Assert.True(loaded.IsUnlocked(BuildingKind.CemeterySmall));
+    }
+
+    /// <summary>
+    /// The moment, at the burial that fills the small cemetery — the real burial path, the dead laid by their groundskeeper, a
+    /// small of one grave so one death fills it — naming the cemetery it filled (D1232's first wording).
+    /// </summary>
+    [Fact]
+    public void TheMomentIsSaidAtTheBurialThatFillsTheSmallCemetery()
+    {
+        SimWorld world = BuryOneInASmallOf(graves: 1, buriedBefore: 0);
+        Assert.Equal(1, world.GraveGeneration);
+        Assert.True(world.ChapelLearned);
+        Moment said = Assert.Single(world.Moments, m => m.Title == "A large cemetery, and a chapel");
+        Assert.StartsWith("Small cemetery 1 is full", said.Body, StringComparison.Ordinal);
+        Assert.Contains("a large cemetery and a chapel can be built", said.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The village's count reaches a small's graves at a burial that filled no small (a second cemetery came first — Willowdale's):
+    /// the moment all the same, in its second wording (D1232).
+    /// </summary>
+    [Fact]
+    public void TheMomentIsSaidAtTheCountWhenNoSmallIsFull()
+    {
+        SimWorld world = BuryOneInASmallOf(graves: 2, buriedBefore: 1);
+        Assert.Equal(2, world.GraveGeneration);
+        Moment said = Assert.Single(world.Moments, m => m.Title == "A large cemetery, and a chapel");
+        Assert.StartsWith("The village has buried 2 of its own — as many as a small cemetery holds", said.Body, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The church's moment, at the burial that reaches <c>church_unlock_burials</c> — the real path, a small of one grave so the
+    /// chapel's number is already past — and the chapel's not said again (D1232).
+    /// </summary>
+    [Fact]
+    public void TheChurchsMomentIsSaidAtItsBurial()
+    {
+        SimWorld world = BuryOneInASmallOf(graves: 2, buriedBefore: 2, churchAt: 3);
+        Assert.Equal(3, world.GraveGeneration);
+        Assert.True(world.ChurchLearned);
+        Moment said = Assert.Single(world.Moments, m => m.Title == "The village could build a church");
+        Assert.StartsWith("The village has buried 3 of its own. A church can be built", said.Body, StringComparison.Ordinal);
+        Assert.DoesNotContain(world.Moments, m => m.Title == "A large cemetery, and a chapel");
+    }
+
+    /// <summary>A small cemetery of <paramref name="graves"/> standing, <paramref name="buriedBefore"/> posed as buried already, and one
+    /// more laid in it by its groundskeeper — the real path.</summary>
+    private static SimWorld BuryOneInASmallOf(int graves, int buriedBefore, int churchAt = 40)
+    {
+        SimConfig config = Config with
+        {
+            Buildings = Config.BuildingRows.Select(r => r.Id == (int)BuildingKind.CemeterySmall
+                ? r with { Graves = graves, ExtentWidth = graves, ExtentHeight = 1 }
+                : r).ToArray(),
+            ChurchUnlockBurials = churchAt,
+        };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         SimWorld world = loop.World;
         Assert.False(world.ChapelLearned);
@@ -321,14 +414,13 @@ public sealed class ChapelTests
         cemetery.WorkerIds.Add(keeper.Id);
         keeper.WorkplaceId = cemetery.Id;
         keeper.PinnedTrade = JobKind.Groundskeeper;
-        for (int t = 0; t < 2 * config.TicksPerYear && world.GraveGeneration == 0; t++)
+        world.GraveGeneration = buriedBefore;
+        for (int t = 0; t < 2 * config.TicksPerYear && world.GraveGeneration == buriedBefore; t++)
         {
             loop.StepOnce();
         }
 
-        Assert.Equal(1, world.GraveGeneration);
-        Assert.True(world.ChapelLearned);
-        Assert.Single(world.Moments, m => m.Title == "The village wants a chapel");
+        return world;
     }
 
     // -----------------------------------------------------------------
@@ -417,8 +509,8 @@ public sealed class ChapelTests
     [Fact]
     public void AChurchPlacedFreshServesFurther()
     {
-        SimWorld world = SimFactory.CreatePhase0(Config with { ChurchUnlockPopulation = 1 }, new InMemoryLogSink()).World;
-        world.GraveGeneration = world.Config.ChapelUnlockBurials;
+        SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
+        world.GraveGeneration = world.Config.ChurchUnlockBurials;
         Assert.True(world.ChurchLearned);
         Workplace church = FoodChainTests.RaiseA(world, BuildingKind.Church);
 
@@ -437,7 +529,7 @@ public sealed class ChapelTests
     [Fact]
     public void AChapelRebuiltAsAChurchKeepsItsPriestAndName()
     {
-        SimWorld world = SimFactory.CreatePhase0(Config with { ChurchUnlockPopulation = 1 }, new InMemoryLogSink()).World;
+        SimWorld world = SimFactory.CreatePhase0(Config with { ChurchUnlockBurials = 1 }, new InMemoryLogSink()).World;
         Workplace chapel = AChapel(world);
         Villager priest = Lead(world, chapel);
         string name = chapel.Name;
@@ -482,7 +574,7 @@ public sealed class ChapelTests
         SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
         Workplace chapel = AChapel(world);
         int before = world.Workplaces.Count;
-        Assert.Contains("needs 80", world.WhyNoChurchRebuild(chapel), StringComparison.Ordinal);
+        Assert.Contains($"of the {world.Config.ChurchUnlockBurials} it takes", world.WhyNoChurchRebuild(chapel), StringComparison.Ordinal);
         Assert.False(world.RebuildAsAChurch(chapel));
         Assert.Equal(before, world.Workplaces.Count);
     }
@@ -491,7 +583,7 @@ public sealed class ChapelTests
     [Fact]
     public void TheRebuildAndTheChurchSurviveASave()
     {
-        SimLoop loop = SimFactory.CreatePhase0(Config with { ChurchUnlockPopulation = 1 }, new InMemoryLogSink());
+        SimLoop loop = SimFactory.CreatePhase0(Config with { ChurchUnlockBurials = 1 }, new InMemoryLogSink());
         SimWorld world = loop.World;
         Workplace chapel = AChapel(world);
         ulong unmarked = StateHash.Compute(world);
@@ -519,7 +611,7 @@ public sealed class ChapelTests
     [Fact]
     public void PullingTheChapelDownCallsTheRebuildOff()
     {
-        SimWorld world = SimFactory.CreatePhase0(Config with { ChurchUnlockPopulation = 1 }, new InMemoryLogSink()).World;
+        SimWorld world = SimFactory.CreatePhase0(Config with { ChurchUnlockBurials = 1 }, new InMemoryLogSink()).World;
         Workplace chapel = AChapel(world);
         Assert.True(world.RebuildAsAChurch(chapel));
         world.Demolish(chapel);
@@ -533,7 +625,7 @@ public sealed class ChapelTests
     /// <summary>A chapel standing near the founding — the village posed as having buried enough of its own to know it.</summary>
     internal static Workplace AChapel(SimWorld world)
     {
-        world.GraveGeneration = Math.Max(world.GraveGeneration, world.Config.ChapelUnlockBurials);
+        world.GraveGeneration = Math.Max(world.GraveGeneration, world.SmallCemeteryHolds);
         return FoodChainTests.RaiseA(world, BuildingKind.Chapel);
     }
 
@@ -561,6 +653,13 @@ public sealed class ChapelTests
     /// <summary>A small cemetery standing near the founding, somebody having died so it may be marked; then one more dies.</summary>
     private static Workplace AStandingCemetery(SimLoop loop)
     {
+        SomebodyDies(loop);
+        return FoodChainTests.RaiseA(loop.World, BuildingKind.CemeterySmall);
+    }
+
+    /// <summary>The eldest working adult reaches their lifespan and the loop steps until they die — the cemeteries' gate opened.</summary>
+    private static void SomebodyDies(SimLoop loop)
+    {
         SimWorld world = loop.World;
         Villager eldest = world.Villagers.Where(v => v.Alive && v.CanWork).MaxBy(v => v.AgeYears)!;
         eldest.AgeYears = eldest.LifespanYears;
@@ -570,7 +669,6 @@ public sealed class ChapelTests
         }
 
         Assert.True(world.DeathsEver > 0);
-        return FoodChainTests.RaiseA(world, BuildingKind.CemeterySmall);
     }
 
     /// <summary>Seat a priest by hand, the share-out switched off so the pass does not unseat them.</summary>

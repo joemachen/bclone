@@ -996,13 +996,12 @@
   "tavern_sit_ticks": 2,
   "tavern_stock": 20,
 
-  // 7B, THE CHAPEL (specs/faith-chapel.md 5-6, D1231; Joe's call 1 as recommended, D1033).
-  // Learned at the cemetery's fifth burial (the first village of his four to reach it, at
-  // about sixty alive); the church once chapel_unlock was met and church_unlock_population
-  // have been alive at once. Adults whose home is within the reach go to a service every
+  // 7B, THE CHAPEL (specs/faith-chapel.md 0, 5-6, D1231-D1232; Joe's call 1, D1033, and his
+  // word, D1232). Learned with the large cemetery when the village has buried as many as a
+  // small cemetery holds (its own "graves", 20: no key); the church at church_unlock_burials,
+  // the large's twentieth grave. Adults whose home is within the reach go to a service every
   // chapel_every_days, from a rest at home, and sit chapel_sit_ticks -- the tavern's walk.
-  "chapel_unlock_burials": 5,
-  "church_unlock_population": 80,
+  "church_unlock_burials": 40,
   "chapel_reach_tiles": 12,
   "church_reach_tiles": 20,
   "chapel_every_days": 10,
@@ -1662,9 +1661,9 @@
   "contentment_comforts": [
     { "comfort": "TavernEvening", "at": 1, "eases": 1 },
     { "comfort": "MidsummerAtTheFountain", "at": 1, "eases": 1 },
-    // 7B (faith-chapel.md 5.1): a service this season consoles grief -- and `only` grief: held
-    // only while a death in the family is, and easing no more than it weighs. Never a meter.
-    { "comfort": "ChapelService", "at": 1, "eases": 1, "only": "DeathInTheFamily" },
+    // 7B (faith-chapel.md 5.1; Joe, D1232): a service this season eases any one worry, the
+    // tavern's shape. Never a meter.
+    { "comfort": "ChapelService", "at": 1, "eases": 1 },
   ],
   "contentment_unsettled_at": 2,
   "contentment_birth_interval_percent": 200,
@@ -2909,6 +2908,8 @@
       "id": 35,
       "name": "cemetery",
       "description": "A larger burial ground for a growing village, its graves dug and kept by a groundskeeper.",
+      // Joe, D1232: "lets just do small and large" -- kept for the ones standing, never placed again.
+      "retired": true,
       "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 10 }],
       "work_ticks": 40,
       "seats": 1,
@@ -2937,7 +2938,7 @@
     {
       "id": 44,
       "name": "chapel",
-      "description": "A priest leads a service here for the homes around it, and the grieving are consoled.",
+      "description": "A priest leads a service here for the homes around it, and it eases a worry for those who come.",
       "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 10 }],
       "work_ticks": 40,
       "seats": 1,
@@ -3389,18 +3390,18 @@
       "id": "chapel",
       "name": "The chapel",
       "unlocks": "Chapel",
-      "condition": "Burials",
+      "condition": "SmallCemeteryFull",
       "requires": ["cemetery"],
-      "says": "Bury enough of your own and the village wants somewhere to mourn them: a priest, and a service that consoles the grieving.",
+      "says": "Once a small cemetery is full the village lays out a large one, and wants somewhere to mourn: a priest, and a service.",
       "trunk": "gathering",
     },
     {
       "id": "church",
       "name": "The church",
       "unlocks": "Church",
-      "condition": "ChurchVillageSize",
+      "condition": "Burials",
       "requires": ["chapel"],
-      "says": "A big village outgrows its chapel: a church in stone, its services reaching homes much further off.",
+      "says": "Bury as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
       "trunk": "gathering",
     },
     {

@@ -17,62 +17,77 @@ public sealed partial class SimWorld
     /// </summary>
     public int BurialsEver => GraveGeneration;
 
-    /// <summary>The chapel is known: the village has buried <c>chapel_unlock_burials</c> of its own (§5.5). The count, no latch.</summary>
-    public bool ChapelLearned => BurialsEver >= Config.ChapelUnlockBurials;
-
-    /// <summary>The church is known: the chapel known, and the village has once held <c>church_unlock_population</c> (§5.5).</summary>
-    public bool ChurchLearned => ChapelLearned && MostEverAlive >= Config.ChurchUnlockPopulation;
+    /// <summary>
+    /// How many dead a small cemetery holds — the small's own <c>graves</c> (20), read off its row, so a modder's small moves the
+    /// chapel and the large cemetery with it (Joe, D1232). At least one, so a catalogue with no small never teaches them at nought.
+    /// </summary>
+    public int SmallCemeteryHolds => Math.Max(1, BuildingsCatalog[BuildingKind.CemeterySmall]?.Graves ?? 0);
 
     /// <summary>
-    /// ⭐ A burial just made (from <see cref="Bury"/>): at the chapel's number, its moment — once in a village's life, since the
-    /// count only rises, and an older save already past it never says it (the first death's shape, D313). With the church already
-    /// known, the moment says both.
+    /// ⭐ The chapel — and the large cemetery with it — is known: the village has buried as many as a small cemetery holds (Joe,
+    /// D1232: <i>"the small cemetery becoming full should unlock the large cemetery and the chapel"</i>). The village's count,
+    /// not one cemetery's: in a village with one small it is the burial that fills it, and a second cemetery dug first never
+    /// makes it later. No latch. <i>(Until D1232: the fifth burial.)</i>
     /// </summary>
-    private void NoticeTheBurials()
-    {
-        if (BurialsEver != Config.ChapelUnlockBurials)
-        {
-            return;
-        }
+    public bool ChapelLearned => BurialsEver >= SmallCemeteryHolds;
 
-        string church = ChurchLearned
-            ? " The village is big enough for a church as well — the chapel's services, in stone, reaching further."
-            : string.Empty;
-        RaiseMoment(
-            "The village wants a chapel",
-            $"The village has buried {Config.ChapelUnlockBurials} of its own. It wants somewhere to mourn them — a chapel can be "
-            + $"built, and a priest will lead its services; the grieving who go are consoled.{church} {Clock.SeasonAndYear()}.");
-    }
+    /// <summary>The church is known: the chapel known, and <c>church_unlock_burials</c> (40) buried — D1232; until then 80 people.</summary>
+    public bool ChurchLearned => ChapelLearned && BurialsEver >= Config.ChurchUnlockBurials;
 
     /// <summary>
-    /// Somebody has joined the village (a birth, or a band settled): if that makes it big enough for the church, with the chapel
-    /// known, it says so once — the count only rises past the number once (§5.5).
+    /// ⭐ A burial just made in <paramref name="cemetery"/> (from <see cref="Bury"/>): at a small cemetery's worth, the large
+    /// cemetery's and the chapel's moment; at <c>church_unlock_burials</c>, the church's. Each once in a village's life, since the
+    /// count only rises; a save already past a number is never told (the first death's shape, D313).
     /// </summary>
-    internal void NoticeTheChurch(bool knewTheChurch)
+    private void NoticeTheBurials(Workplace cemetery)
     {
-        if (knewTheChurch || !ChurchLearned)
+        if (BurialsEver == SmallCemeteryHolds)
         {
-            return;
+            // The burial that filled a small one names it; a count reached in a second cemetery says the count (D1232).
+            string opening = BuildingKindOf(cemetery) == BuildingKind.CemeterySmall && FreeGraves(cemetery) == 0
+                ? $"{Capitalised(cemetery.Name)} is full — {Said(SmallCemeteryHolds)} of the village's own lie there."
+                : $"The village has buried {Said(SmallCemeteryHolds)} of its own — as many as a small cemetery holds.";
+            RaiseMoment(
+                "A large cemetery, and a chapel",
+                $"{opening} The village needs more ground for its dead, and somewhere to mourn them: a large cemetery and a chapel "
+                + $"can be built, and a priest will lead its services. {Clock.SeasonAndYear()}.");
         }
 
-        RaiseMoment(
-            "The village could build a church",
-            $"The village has grown to {MostEverAlive} people — more than a chapel serves. A church can be built, or a chapel "
-            + $"rebuilt as one where it stands: the same services, reaching homes {Config.ChurchReachTiles} tiles off where a "
-            + $"chapel's reach {Config.ChapelReachTiles}. {Clock.SeasonAndYear()}.");
+        if (BurialsEver == Config.ChurchUnlockBurials && ChurchLearned)
+        {
+            RaiseMoment(
+                "The village could build a church",
+                $"The village has buried {Said(Config.ChurchUnlockBurials)} of its own. A church can be built, or a chapel rebuilt as "
+                + $"one where it stands: the same services, reaching homes {Config.ChurchReachTiles} tiles off where a chapel's "
+                + $"reach {Config.ChapelReachTiles}. {Clock.SeasonAndYear()}.");
+        }
     }
+
+    /// <summary>A count in words while it is small — "twenty", "forty" — and in figures past it, as the moments write numbers.</summary>
+    private static string Said(int count) => count switch
+    {
+        20 => "twenty",
+        40 => "forty",
+        _ => count.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    };
 
     /// <summary>Why the chapel or the church may not be marked yet — <see cref="WhyNotYet"/>'s arms — or null when it may.</summary>
     private string? WhyNoChapelYet(BuildingKind kind) => kind switch
     {
         _ when !ChapelLearned =>
-            $"Nobody here has asked for a chapel yet — the village has buried {BurialsEver} of the {Config.ChapelUnlockBurials} "
-            + "of its own it takes.",
+            $"Nobody here has asked for a chapel yet — it comes once a small cemetery is full, and the village has buried "
+            + $"{BurialsEver} of the {SmallCemeteryHolds} a small cemetery holds.",
         BuildingKind.Church when !ChurchLearned =>
-            $"A church waits until the village outgrows its chapel — it has held {MostEverAlive} people at once, and needs "
-            + $"{Config.ChurchUnlockPopulation}.",
+            $"A church waits until the village has buried as many again — it has buried {BurialsEver} of the "
+            + $"{Config.ChurchUnlockBurials} it takes.",
         _ => null,
     };
+
+    /// <summary>Why the large cemetery may not be marked yet (Joe, D1232) — or null when it may: the chapel's own count.</summary>
+    private string? WhyNoLargeCemeteryYet() => ChapelLearned
+        ? null
+        : $"A large cemetery is laid out once a small one is full — the village has buried {BurialsEver} of the "
+          + $"{SmallCemeteryHolds} a small cemetery holds.";
 
     /// <summary>Whether this workplace is a chapel or a church — the priest's, standing or not.</summary>
     public static bool IsAChapel(Workplace workplace)

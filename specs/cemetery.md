@@ -154,13 +154,21 @@ honoured); nobody is removed, so a leaver's own later seasons drop out and nothi
 
 ### 5.2 Three sizes, placed like any building
 
+> ⭐ **Two since D1232** (Joe, to 7B's report: *"lets just do small and large. the small cemetery becoming full should unlock the
+> large cemetery and the chapel"*; `faith-chapel.md §0`). `CemeteryMedium` is **retired** (`"retired": true`): never on the bar,
+> never placed, its row kept so one standing in an older save takes its dead and wears as before. `CemeteryLarge` is learned —
+> with the chapel — when the village has buried as many as the small holds (its `graves`, 20), named on the chapel's Lore node; until
+> then *"A large cemetery is laid out once a small one is full — the village has buried n of the 20 a small
+> cemetery holds."* The table and lines below are D906's, kept as they were.
+
 | Row | Footprint | Graves | Cost (call 8, D906) | Work | Fills, in a village of 30–40 · 60–80 people (§4.5) |
 |---|---|---|---|---|---|
 | `CemeterySmall` (34) | 4×5 | **20** | free the first time; then 10 logs, 5 stone | 20 | about 75 years · about 25 |
 | `CemeteryMedium` (35) | 6×7 | **42** | 20 logs, 10 stone | 40 | about 150 · about 50 |
 | `CemeteryLarge` (36) | 8×10 | **80** | 30 logs, 20 stone | 60 | — · about 100 |
 
-- **One row each in the catalogue**, one BUILD button each under Civic, all three earned together at the first death.
+- **One row each in the catalogue**, one BUILD button each under Civic, all three earned together at the first death. *(⛔ until
+  D1232: the small at the first death, the large when a small's worth are buried, the medium on no bar.)*
 - **Placed like a building:** the ghost, the snap, the turn, every refusal any building has (steep, water, a seam, another footprint, a
   yard); its ground cleared by the builders like any site's. **It does not grow** — more graves is another cemetery.
 - **Walked to, not through** — it is fenced, like a pasture. The groundskeeper and the family go in by the gate (its door, on a short end).

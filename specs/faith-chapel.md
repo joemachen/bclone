@@ -1,7 +1,10 @@
 # Spec: 7B — Faith: the chapel, the priest and the church
 
-> Status: **🔨 BUILT ON `slice/faith-chapel` (cut from `main` at `7a3c5d1a`; D1231), UNMERGED — Joe's word to merge.** Both
-> parts: the chapel, the priest, the service and the comfort; the church, placed or rebuilt over a chapel. `ChapelTests` (20)
+> Status: **🔨 BUILT ON `slice/faith-chapel` (cut from `main` at `7a3c5d1a`; D1231), REVISED AT JOE'S WORD (§0, D1232),
+> UNMERGED — Joe's word to merge.** Suite 3,037 / 0 / 5 (20m9s) at D1232. Both parts: the chapel, the priest, the service and the comfort; the church, placed or rebuilt
+> over a chapel; since D1232 two cemetery sizes, the chapel and the large learned when a small's worth are buried, the service
+> easing any one worry, the church at 40 burials. *(Read "the service easing grief only, learned at the fifth burial, the church
+> at 80 people" until D1232; the numbers below are D1231's run.)* `ChapelTests` (20)
 > red-checked; the suite 3,033 / 0 / 5; no golden moved. *(Read "🔨 BEING BUILT … Part 1 … first; part 2 … after it.
 > Nothing is merged." until D1231.)* Started at Joe's *"Start 7B, the chapel"* (typed in the coordinator's session, 2026-12-15), the shape his call 1 as
 > recommended (D1033). **No call of his is open:** the shape is his, the numbers (§6) are measured and his to overrule.
@@ -13,10 +16,48 @@
 
 ---
 
+## 0. ⭐ Revised at Joe's word (D1232, 2026-12-15) — read this first
+
+To `fd20f568`'s report, typed in the coordinator's session: *"chapel should unlock once the small cemetery is full. speaking of
+which, we have 3 cemetery sizes. lets just do small and large. the small cemetery becoming full should unlock the large cemetery
+and the chapel. and the chapel should do more than ease grief. it should also ease being unsettled. based on that trigger, when
+should the church unlock?"* The coordinator read it back (*"Yes, as you read it"*); this session said it back here with the
+years measured from his saves and three points of its own, and he answered *"Yes, build it"*. **What changed:**
+
+1. **Two cemetery sizes** (`cemetery.md §5.2`, annotated): the medium is **retired** — a row still, so one standing in a save
+   keeps working, but never on the bar and never placed (`retired`, a new building column). The small stays the first and the
+   gift; the large is learned with the chapel.
+2. **The chapel and the large cemetery are learned together when the village has buried as many as a small cemetery holds** —
+   the small's own `graves` (20), read off its row, so a modder's small moves it too. In a village with one small cemetery that is
+   the burial that fills it; in one with a second cemetery already (Willowdale: a small and a large, 19 buried between them) it is
+   never later. This replaces `chapel_unlock_burials` 5. *(Joe's pick of the count over "a small actually full", said back to
+   him: "Yes, build it".)*
+3. **The service eases any one worry, the tavern's shape** — `only` is gone, the comfort a row like the tavern's: at the season's
+   read a service takes one held cause off, whichever it is; the tavern and a service together, two. ⛔ D1033's *"eases only a
+   death in the family"* is overturned, his — recorded in D1232, since an archived entry is never edited (`prove_archive.py`).
+4. **The church is learned at 40 burials** (`church_unlock_burials`) — the large cemetery's twentieth grave, *the village has
+   buried as many again*. This replaces `church_unlock_population` 80, which would have come before the chapel now.
+5. **A rebuilt church keeps the chapel's name** (call 2 of this spec, his: *"Yes, build it"* to it as recommended).
+
+**Measured** (his saves, latest of each; `chapel` = the twentieth burial, `church` = the fortieth):
+
+| Village | Buried now | The chapel | The church |
+|---|---|---|---|
+| Ashbourne (larch-heath-28) | 20 by y66 — one small, full at the 20th; seven dead unburied after it | **y66** (79 alive) | about y88, at its 0.9 deaths a year |
+| Willowdale (sorrel-marsh-52) | 19 by y65, in a small and a large (y59) | **its next burial**, about y65–66 | about y85, at its ~1 a year |
+| Elderwood (wold-brook-99) | 9 by y51 | about y70 | — |
+| Ravenscar (sloe-vale-56) | 5 by y46 | about y80 or later | — |
+
+So the chapel moves from years 34–43 to about 66 at the soonest, and the church is past every village he has played (y65–78).
+§4, §5.1, §5.5, §6 and §10 below say what is built now; each old line is kept as it was, marked *(until D1232)*.
+
+---
+
 ## 1. Goal
 
 A death in the family is the commonest thing that unsettles a household (D797's causes), and today only the tavern and
-midsummer ease anything — and they ease *any* cause. **A chapel gives grief its own answer, and only grief.** Joe's words
+midsummer ease anything — and they ease *any* cause. **A chapel gives grief its own answer, and only grief.** *(⛔ until D1232:
+the chapel now eases any one worry, the tavern's shape — §0.)* Joe's words
 (D1031): *"faith in (it should be a 'content' factor, not a separate thing/pill for each villager."*
 
 ⛔ **What it never is** (`phase7-content.md §5`): a faith meter, a pill, a piety number or a religion on the villager; a buff to
@@ -30,7 +71,9 @@ work, health or births (D207); a sect, a conversion or a choice between faiths; 
   but the services at the chapel make up for it."*
 - **§1.4 people** — the commonest story (a death) gets a place in the village, and a person who leads it.
 - **§0.1 not a slot machine** — it eases grief only, so it cannot stack with the tavern into *"a bar the player maxes by building
-  one of everything"*. A villager with no grief gets nothing from it.
+  one of everything"*. A villager with no grief gets nothing from it. *(⛔ until D1232. Now it eases any one worry: with a tavern
+  and a chapel in reach, a villager with two worries can read content. Said to Joe before he chose it; his. Each comfort still
+  takes off at most one cause, never below nought, and only for a villager who went.)*
 - **A village with no chapel reads exactly as today** — every new state is sparse in the hash; no golden can move unless a
   golden village raises a chapel, and none does.
 
@@ -49,7 +92,12 @@ work, health or births (D207); a sect, a conversion or a choice between faiths; 
 
 ## 4. What the player sees — in order
 
-1. **The moment** the chapel is learned — the fifth burial: *"The village has buried five of its own. It wants somewhere to
+1. **The moment** the chapel is learned — *(since D1232)* the burial that brings the village's dead to a small cemetery's 20:
+   *"Small cemetery 1 is full — twenty of the village's own lie there. The village needs more ground for its dead, and somewhere
+   to mourn them: a large cemetery and a chapel can be built, and a priest will lead its services."* — or, when that burial was not
+   into a small it filled, *"The village has buried twenty of its own — as many as a small cemetery holds. …"* the same after it.
+   Lore's *The chapel* counts *"n of 20"* and names the large cemetery too (a node of the large's own beside it took Lore past
+   the smallest screen at the dial's 150 %, the probe's `tech tree:` line); the large's refusal on the bar counts the burials. *(Until D1232:)* the fifth burial: *"The village has buried five of its own. It wants somewhere to
    mourn them — a chapel can be built, and a priest will lead its services."* The chapel joins the build bar; Lore shows the
    node (*"5 of 5 buried"*).
 2. **The chapel** — placed among the homes. Its card: its priest (*"Edith leads the services"*), and one sentence — open, and
@@ -59,15 +107,25 @@ work, health or births (D207); a sect, a conversion or a choice between faiths; 
 4. **Every tenth day**, adults whose homes are within reach walk to the chapel as their evening begins, sit through the
    service, and walk home: *"at the service"* on their card.
 5. **On a person's card** (the contentment tooltip): *"Mara is content — they are grieving Tobias, but the services at the
-   chapel make up for it."* Someone with no grief reads exactly as today, whether or not they went.
-6. **The church** (part 2) — learned when the village has once held 80 people: *"…a church can be built, or a chapel rebuilt as
+   chapel make up for it."* Someone with no grief reads exactly as today, whether or not they went. *(Since D1232, any worry:
+   "…they have no roof of their own, but the services at the chapel make up for it.")*
+6. **The church** (part 2) — *(since D1232)* learned at the fortieth burial: *"The village has buried forty of its own. A
+   church can be built, or a chapel rebuilt as one where it stands …"*; *(until D1232)* learned when the village has once held 80 people: *"…a church can be built, or a chapel rebuilt as
    one where it stands."* A chapel's card offers *Rebuild as a church*; the chapel holds its services until the church is
    done, then the church reaches 20 tiles where the chapel reached 12.
 7. ⛔ **Never:** a number, a bar, a faith or piety on anybody, a chapel that changes anybody's work, health or children.
 
 ## 5. The shape
 
-### 5.1 The comfort — `ChapelService` (2), eases grief only
+### 5.1 The comfort — `ChapelService` (2), eases any one worry *(since D1232)*
+
+```
+{ "comfort": "ChapelService", "at": 1, "eases": 1 }
+```
+
+⭐ **As built since D1232:** the tavern's row exactly — held when the villager went to `at` services this season, it takes `eases`
+(1) off the held causes' sum, never below nought, banking nothing. No `only` column: it was built and taken out the same day. The
+rest of this section is D1231's, kept as it was *(until D1232)*:
 
 ```
 { "comfort": "ChapelService", "at": 1, "eases": 1, "only": "DeathInTheFamily" }
@@ -114,6 +172,14 @@ turn for home. Children do not go; contentment is an adult's (D802).
 
 ### 5.5 Learning it
 
+⭐ **Since D1232:** the chapel — and with it the large cemetery, named on the chapel's Lore node (a node of its own did not fit
+Lore at the dial's 150 %) —
+is learned when `BurialsEver` reaches the small cemetery's `graves` (condition `TechCondition.SmallCemeteryFull`); the church
+when it reaches `church_unlock_burials` (40; condition `TechCondition.Burials`). Both read the count, no latch, nothing hashed.
+Each moment is raised by the burial that crosses the number (`Bury` → `NoticeTheBurials`), once in a village's life; a save
+already past a number is told nothing and finds the buildings on the bar. The church's population moment and its two hooks (a
+birth, a band settling) are gone with the population. The lines below are D1231's *(until D1232)*:
+
 - **The chapel** — a Lore node, `chapel`, on the *gathering* trunk beside the cemetery, **requiring `cemetery`**; condition
   `TechCondition.Burials` (new), `BurialsEver` against `chapel_unlock_burials`. The gate (`WhyNotYet`) reads the count: no latch,
   so nothing new is hashed (D313's shape, the cemetery's first death) — the count goes N−1 → N once in a village's life, and an
@@ -158,6 +224,8 @@ latest save; the population counted from births, arrivals, deaths and departures
 | Willowdale (sorrel-marsh-52) | y26 (21) | y32 (39) | **y34 (39)** | y53 (90) | y43 | y49 |
 | Ravenscar (sloe-vale-56) | y31 (30) | y33 (43) | **y43 (70)** | — | y39 | — |
 
+- ⭐ **Since D1232: no `chapel_unlock_burials` — the small cemetery's `graves` (20); `church_unlock_burials` 40** (§0's table).
+  The two lines below are D1231's *(until D1232)*.
 - **`chapel_unlock_burials` 5** (the content spec's own recommendation): the fifth burial lands years 34–43, four to ten years
   after the first — the cemetery is the first death's answer, the chapel the village's answer once it has a habit of loss.
 - **`church_unlock_population` 80**: first reached years 49–55 — a decade or more after the chapel.
@@ -199,7 +267,11 @@ bare-headed, no tool (`PersonPainter`); at the service and at work, indoors (`Vi
 ## 9. Edge cases
 
 - **Grief and no chapel in reach** — the comfort is never held; the cause stands, as today.
-- **A service and no grief** — they go (the households in reach go), it eases nothing, the card says nothing of it.
+- **A service and no grief** — they go (the households in reach go), it eases nothing, the card says nothing of it. *(⛔ until
+  D1232: now it eases whatever they hold; with nothing held it eases nothing and says nothing.)*
+- **A village whose second cemetery came first** (since D1232) — the count is the village's, so a small and a large sharing its
+  dead teach the chapel at the twentieth burial all the same, the moment's second wording.
+- **A medium cemetery in an older save** (since D1232) — it stands, takes its dead and wears as before; only no new one is placed.
 - **The priest dies or leaves** — the chapel is shut until another is asked for; a service on its way turns for home.
 - **A chapel pulled down or fallen in** (`Closed`) — not open; its rebuild into a church, if one is under way, is called off by
   the pull-down as any site on it is.
@@ -230,6 +302,11 @@ bare-headed, no tool (`PersonPainter`); at the service and at work, indoors (`Vi
 
 Plus `ShippedRowsTests` (the rows in both places) and the four checks.
 
+⭐ **Since D1232:** 3 becomes *any one worry eased* (a roofless adult at a service reads content; grief and a roofless home with a
+service is one cause; with the tavern too, none) and 4 goes with `only`; 5 reads *the twentieth burial* (the small's graves),
+with both wordings of the moment and the large cemetery learned with it; 8's church at *the fortieth burial*. New: the medium
+refused (`WhyNotYet`, `Mark`) and off the shipped bar while one standing in a save takes its dead.
+
 **As built — `ChapelTests`, 20 tests, and the red-check (D326).** The tests pose a village's dead by `SimWorld.GraveGeneration`
 (its setter `internal` for that, the one pose the count needs); the moment's own test buries one by the real path, with
 `chapel_unlock_burials` 1. Fourteen guards broken one at a time and the suite's `ChapelTests` run against each:
@@ -251,7 +328,21 @@ Plus `ShippedRowsTests` (the rows in both places) and the four checks.
 | the pull-down not calling the rebuild off | 1 |
 | *"being rebuilt already"* not asked | 1 |
 
-**Two guards score zero, and are kept** (CLAUDE.md): the priest's own-service test cannot be reached in play — the priest's day
+**D1232's nine guards**, `ChapelTests` and `CemeteryTests` against each — none scores zero:
+
+| Broken | Reds |
+|---|---|
+| a retired row let through the gate | 2 |
+| the large cemetery's own gate gone (the first death teaches it) | 3 |
+| the chapel back at the fifth burial | 3 |
+| the small's graves not read off its row (20 always) | 3 |
+| the moment's *"… is full"* wording never chosen | 1 |
+| the church learned with the chapel | 2 |
+| the church's moment never said | 1 |
+| the service's comfort never held | 4 |
+| Lore's progress for a small's worth stuck at nought | 1 |
+
+**Two of D1231's guards score zero, and are kept** (CLAUDE.md): the priest's own-service test cannot be reached in play — the priest's day
 sends them to the chapel from `Decide` before the rest chain is asked, as the tavern keeper's does — so it is a belt for a path
 nobody walks today; and the rebuild's byte is seen by no test because the site's arrival moves the hash anyway. It keeps two
 villages that differ only in that flag from hashing alike.

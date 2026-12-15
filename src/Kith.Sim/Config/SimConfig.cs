@@ -1908,18 +1908,13 @@ public sealed record SimConfig
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// Burials it takes the village to learn the chapel (7B, `faith-chapel.md §5.5`) — <b>5</b>. Measured on Joe's played
-    /// villages (§6): the fifth burial lands in years 34–43, four to ten years after the first.
+    /// Burials it takes the village to learn the church (7B, `faith-chapel.md §0`; Joe, D1232) — <b>40</b>: the large cemetery's
+    /// twentieth grave, <i>the village has buried as many again</i>. Measured on his saves: about year 85–88 in the two that bury
+    /// fastest. The chapel and the large cemetery need no key: they are learned at the small cemetery's own <c>graves</c> (20).
+    /// <i>(Until D1232: <c>chapel_unlock_burials</c> 5 and <c>church_unlock_population</c> 80.)</i>
     /// </summary>
-    [JsonPropertyName("chapel_unlock_burials")]
-    public int ChapelUnlockBurials { get; init; } = 5;
-
-    /// <summary>
-    /// The most people the village must once have held to learn the church, with the chapel known (7B, §5.5) — <b>80</b>, first
-    /// reached in years 49–55 of Joe's bigger villages (§6).
-    /// </summary>
-    [JsonPropertyName("church_unlock_population")]
-    public int ChurchUnlockPopulation { get; init; } = 80;
+    [JsonPropertyName("church_unlock_burials")]
+    public int ChurchUnlockBurials { get; init; } = 40;
 
     /// <summary>
     /// How far a home may be from a chapel, in tiles of the one cost field, for its adults to go to a service (7B, §5.4) — the
@@ -3677,7 +3672,7 @@ public sealed record SimConfig
         // ⭐ 7B (`faith-chapel.md §5.1`; Joe's call 1, D1033): a service this season consoles grief — and nothing else.
         new ContentmentComfortRow
         {
-            Comfort = ContentmentComfort.ChapelService, At = 1, Eases = 1, Only = ContentmentCause.DeathInTheFamily,
+            Comfort = ContentmentComfort.ChapelService, At = 1, Eases = 1,
         },
     };
 
@@ -6025,6 +6020,7 @@ public sealed record SimConfig
             Id = (int)BuildingKind.CemeteryMedium,
             Name = "cemetery",
             Description = "A larger burial ground for a growing village, its graves dug and kept by a groundskeeper.",
+            Retired = true, // ⭐ Joe, D1232: "lets just do small and large" — kept for the ones standing, never placed again
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, CemeteryMediumLogs),
@@ -6059,7 +6055,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Chapel,
             Name = "chapel",
-            Description = "A priest leads a service here for the homes around it, and the grieving are consoled.",
+            Description = "A priest leads a service here for the homes around it, and it eases a worry for those who come.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, 30), new MaterialCost(World.Goods.Stone, 10) },
             WorkTicks = 40,
             Seats = 1,
@@ -7825,14 +7821,6 @@ public sealed record SimConfig
                     $"contentment_comforts: each row names a comfort once, with an at and an eases above nought (got {row.Comfort}, "
                     + $"at {row.At}, eases {row.Eases}).");
             }
-
-            // ⭐ 7B (`faith-chapel.md §5.1`): a comfort for one cause names a cause the village can hold. An empty cause list is
-            // contentment off (the line below it), and then there is nothing for any comfort to ease: not asked.
-            if (row.Only is ContentmentCause only && ContentmentCauses.Any() && !ContentmentCauses.Any(c => c.Cause == only))
-            {
-                throw new SimConfigException(
-                    $"contentment_comforts: {row.Comfort} eases only {only}, which is not in contentment_causes.");
-            }
         }
 
         if (ContentmentUnsettledAt <= 0)
@@ -8354,7 +8342,7 @@ public sealed record SimConfig
             ("fountain_square_tiles", FountainSquareTiles), ("fountain_town_people", FountainTownPeople),
             ("shining_rock_iron", ShiningRockIron),
             ("midsummer_reach_tiles", MidsummerReachTiles), ("midsummer_stay_ticks", MidsummerStayTicks),
-            ("chapel_unlock_burials", ChapelUnlockBurials), ("church_unlock_population", ChurchUnlockPopulation),
+            ("church_unlock_burials", ChurchUnlockBurials),
             ("chapel_reach_tiles", ChapelReachTiles), ("church_reach_tiles", ChurchReachTiles),
             ("chapel_every_days", ChapelEveryDays), ("chapel_sit_ticks", ChapelSitTicks),
             ("nomads_rock_years_between_floor", NomadsRockYearsBetweenFloor),

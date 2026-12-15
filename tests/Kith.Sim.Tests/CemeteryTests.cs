@@ -229,9 +229,17 @@ public sealed class CemeteryTests
         loop.StepOnce();
     }
 
-    /// <summary>Marks a cemetery of this size on the nearest spot to the founding that takes it.</summary>
+    /// <summary>
+    /// Marks a cemetery of this size on the nearest spot to the founding that takes it. The large is learned only when a small
+    /// cemetery's worth are buried (Joe, D1232): for it the count is posed, as `ChapelTests` poses it.
+    /// </summary>
     private static Workplace MarkACemetery(SimWorld world, BuildingKind kind)
     {
+        if (kind == BuildingKind.CemeteryLarge)
+        {
+            world.GraveGeneration = Math.Max(world.GraveGeneration, world.SmallCemeteryHolds);
+        }
+
         GridPos centre = world.Map.FoundingSite;
         for (int r = 0; r <= 40; r++)
         {
@@ -299,7 +307,12 @@ public sealed class CemeteryTests
     {
         SimLoop loop = AVillage();
         SimWorld world = loop.World;
-        Assert.All(Sizes, k => Assert.Equal(NobodyHasDied, world.WhyNotYet(k)));
+        // ⭐ Two sizes since D1232 (Joe: "lets just do small and large"): the first death teaches the small; the large waits for a
+        // small cemetery's worth of burials (`ChapelTests.TheLargeCemeteryAndTheChapelAreLearnedWhenASmallIsFull`), and the
+        // medium is retired. Until D1232 all three came with the first death.
+        Assert.Equal(NobodyHasDied, world.WhyNotYet(BuildingKind.CemeterySmall));
+        Assert.Contains("once a small one is full", world.WhyNotYet(BuildingKind.CemeteryLarge), StringComparison.Ordinal);
+        Assert.Contains("any more", world.WhyNotYet(BuildingKind.CemeteryMedium), StringComparison.Ordinal);
 
         Villager leaver = world.Villagers.First(v => v.CanWork);
         leaver.Alive = false;
@@ -311,7 +324,9 @@ public sealed class CemeteryTests
 
         SomebodyDies(loop);
         Assert.Equal(1, world.DeathsEver);
-        Assert.All(Sizes, k => Assert.True(world.IsUnlocked(k)));
+        Assert.True(world.IsUnlocked(BuildingKind.CemeterySmall));
+        Assert.False(world.IsUnlocked(BuildingKind.CemeteryLarge));
+        Assert.False(world.IsUnlocked(BuildingKind.CemeteryMedium));
         Assert.Equal(TechState.Known, TechTree.StateOf(world, world.Config.TechNodeRows.Single(n => n.Id == "cemetery")).State);
     }
 
@@ -342,9 +357,9 @@ public sealed class CemeteryTests
         SimWorld world = loop.World;
         SomebodyDies(loop);
 
-        Workplace medium = MarkACemetery(world, BuildingKind.CemeteryMedium);
-        Assert.True(medium.Construction!.Recipe.TotalMaterials > 0, "the medium was free");
-        Assert.True(world.AFreeCemeteryIsOwed, "a medium spent the small's gift");
+        Workplace large = MarkACemetery(world, BuildingKind.CemeteryLarge); // the medium until D1232, retired since
+        Assert.True(large.Construction!.Recipe.TotalMaterials > 0, "the large was free");
+        Assert.True(world.AFreeCemeteryIsOwed, "a large spent the small's gift");
 
         Workplace small = MarkACemetery(world, BuildingKind.CemeterySmall);
         Assert.Equal(0, small.Construction!.Recipe.TotalMaterials);
@@ -385,7 +400,8 @@ public sealed class CemeteryTests
         }).World;
         Assert.True(back.AFreeCemeteryIsOwed);
         Assert.Equal(1, back.DeathsEver);
-        Assert.All(Sizes, k => Assert.True(back.IsUnlocked(k)));
+        Assert.True(back.IsUnlocked(BuildingKind.CemeterySmall)); // the large waits for a small's worth buried, the medium is retired (D1232)
+        Assert.False(back.IsUnlocked(BuildingKind.CemeteryLarge));
         Assert.Empty(back.Moments);
         Assert.Empty(back.Unburied); // its dead are gone (call 6)
     }
@@ -480,7 +496,7 @@ public sealed class CemeteryTests
         Assert.Equal(0, LabourQuota.GroundskeepersWanted(world));
         StandACemetery(loop);
         Assert.Equal(1, LabourQuota.GroundskeepersWanted(world));
-        StandACemetery(loop, BuildingKind.CemeteryMedium);
+        StandACemetery(loop, BuildingKind.CemeteryLarge); // the medium until D1232, retired since
         Assert.Equal(2, LabourQuota.GroundskeepersWanted(world)); // one a cemetery, whatever its size (D395)
 
         // In a season food can be gathered, with nothing to eat: the comfort stands down (the tavern keeper's rule).
@@ -825,7 +841,7 @@ public sealed class CemeteryTests
     {
         SimLoop loop = AVillage();
         SimWorld world = loop.World;
-        Workplace empty = StandACemetery(loop, BuildingKind.CemeteryMedium);
+        Workplace empty = StandACemetery(loop, BuildingKind.CemeteryLarge); // the medium until D1232, retired since
         Assert.True(world.MarkDemolition(empty.Tile).Allowed, "an empty cemetery could not be pulled down");
 
         Workplace cemetery = StandACemetery(loop);
@@ -916,7 +932,7 @@ public sealed class CemeteryTests
         SimLoop loop = ABiggerVillage();
         SimWorld world = loop.World;
         Workplace one = StandACemetery(loop);
-        Workplace two = StandACemetery(loop, BuildingKind.CemeteryMedium);
+        Workplace two = StandACemetery(loop, BuildingKind.CemeteryLarge); // the medium until D1232, retired since
         Villager keeper = Keep(world, one);
         int dead = world.Unburied.Single();
         StepUntil(loop, () => keeper.CarryingTheDead == dead);

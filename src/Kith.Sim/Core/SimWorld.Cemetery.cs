@@ -275,8 +275,9 @@ public sealed partial class SimWorld
         string beside = BesideWhom(cemetery, dead, place) is Villager kin ? $" beside {kin.Name}" : string.Empty;
         Narrate($"{dead.FullName} was buried{beside}. {Clock.SeasonAndYear()}.", LogCategory.Death);
 
-        // ⭐ 7B (`faith-chapel.md §5.5`): the burial that teaches the chapel says so, after the line that buried them.
-        NoticeTheBurials();
+        // ⭐ 7B (`faith-chapel.md §5.5`, D1232): the burial that teaches the large cemetery and the chapel — or the church — says
+        // so, after the line that buried them.
+        NoticeTheBurials(cemetery);
     }
 
     /// <summary>

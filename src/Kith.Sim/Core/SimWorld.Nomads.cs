@@ -205,7 +205,6 @@ public sealed partial class SimWorld
     private bool Settle(NomadBand band, bool walkedIn)
     {
         bool knewHowToBridge = IsUnlocked(BuildingKind.Bridge);
-        bool knewTheChurch = ChurchLearned;
         int nextVillager = NextVillagerId();
         int nextHousehold = NextHouseholdId();
 
@@ -303,7 +302,6 @@ public sealed partial class SimWorld
         // Arrivals count toward the most the village has ever held, which the wooden bridge is learned by (D546).
         // ⭐ Not `NoticeTheVillageSize`: its stop and the nomads' popped up together (Joe, D576) — and a band is what
         // carries the village past the number in nearly every village that reaches it — so the knock says it.
-        NoticeTheChurch(knewTheChurch); // 7B (`faith-chapel.md §5.5`): a band can carry the village past the church's number too
         return LearnedToBridgeJustNow(knewHowToBridge);
     }
 

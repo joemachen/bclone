@@ -148,6 +148,7 @@
 - Two lanes' halves can each pass alone and disagree once merged (D1062).
 - Compare against a commit with `git diff <sha> HEAD`, never `git checkout <sha>` (D796); never `;` between an edit script and `git add` (D795).
 - A deletion in the shared folder may be Joe's own; stage by name (D743).
+- An archived §7 entry is never annotated — `prove_archive.py` holds it byte for byte: record the overturn in the new entry and the live docs (D1232).
 - An `.import` Godot rewrote with LF: list with `git status --porcelain`, delete, then check out (A233, A385).
 - Say Joe's short answer back before building on it (D860).
 - `HANDOFF.md` is upper case; a Linux cloud session is case-sensitive (D481).
@@ -222,7 +223,11 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   merge (D1231, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
   eases **grief only** (a death in the family), never any other worry; learned at the cemetery's fifth burial; the church its
   second rung at eighty ever alive, placed fresh or a chapel rebuilt as one from its card. No faith meter, no pill. No golden
-  moved. ⚠️ The numbers (`faith-chapel.md §6`) are measured on your four villages and yours to overrule.
+  moved. ⭐ **Changed at your word (D1232, *"Yes, build it"*):** the service eases **any one worry**, the tavern's shape; the
+  chapel and the **large cemetery** are learned together when the village has buried as many as a small cemetery holds (20 —
+  about year 66 in Ashbourne and Willowdale); the **church at 40 burials** (about year 85–88); the **medium cemetery retired**
+  (one already standing keeps working); a rebuilt church keeps the chapel's name. *(Read "eases grief only … fifth burial …
+  eighty ever alive" until D1232.)* ⚠️ The numbers (`faith-chapel.md §6`) are measured on your four villages and yours to overrule.
   🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
   small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
