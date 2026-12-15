@@ -7,6 +7,7 @@
 > ageless carter who comes once in a blue moon, or when the village has done something that calls him, with wares only he can
 > bring** (§0, §9). *(Read "the overland caravan … six calls Joe's" until D1104; D1103's design is kept in §10 for its
 > reasoning.)* Spec first (`METHODOLOGY.md §2`); the instrument is `tools/harness/ZzCaravan.cs` (§4).
+> ⭐ **Joe's walk of 2026-12-14 (D1223): beasts bought of Tobin and waiting for a barn are shown — built on `slice/phase-6-gate`, unmerged (§11).**
 >
 > Neighbours: `trade.md` (the region, the boat, the post — §4.7 is this item as first designed, D587 call 8),
 > `systems-complete.md §5.1` (W11's row, in at his call 4, D789), `caravan-art.md` on `art` (the look, A422–A423 — in `main` since the band's wave
@@ -312,3 +313,17 @@ D1103 specced the caravan as the overland neighbour's second trader: its own 2�
 edge kept for a road that deepens, fading as any path. Joe's answer to call 4 — *"too much trade at that rate for both the boat and
 the cart"* — is why it is not this design. What survives: the measurement (§4), one pass making a path, the wheels mark, the trees
 cut and kept off, the refusal of a cart-only price for trees.
+
+## 11. ⭐ Beasts bought and waiting are shown (D1223) — Joe's walk
+
+Joe: *"i cant recall whether i have sheep or cattle available - where in the UI should I see that? - how many unhoused beasts
+are there?"* The beasts the carter owes (`_carterOwed`, landed at a season's turn) were said nowhere. Now:
+
+- the purchase says them in the log when they wait: *"2 sheep bought of Tobin wait for room in a barn's pasture — they come to
+  the first barn that keeps them, at a season's turn."* (`BeastsWaitingForABarn`);
+- the barn's build card ends with the same line while any wait, and an empty barn's card says them first;
+- the landing line says when nobody is seated at the barn: *"— nobody is seated at the barn yet: put a herdsman there to cut
+  their hay before winter."* (`livestock.md §14` is the fall warning that follows it).
+
+**Guard:** `CarterTests.BeastsBoughtTeachTheBarnBeforeTheHall` (the log, the barn's card and not the granary's). ⏸️ The beasts
+in tow behind the cart, a holding pen when there is no barn, and beasts walking to the pasture are Phase 7 calls (HANDOFF ⏸️).

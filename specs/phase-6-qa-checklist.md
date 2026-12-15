@@ -3,7 +3,10 @@
 **Decisions:** D751 (the gate, item 3), D1214 (Joe's finish plan, step 4: *his walk*), D1220 (this checklist,
 `phase-6-exit-gate.md §5`). D747: **the walk's log is read for what it reached before the verdict is recorded** — only
 Joe's walk closes item 3, and it is also item 5's played run and item 6's warnings seen.
-**Status:** 📝 **WRITTEN (D1220, 2026-12-14) — ⏸️ NOT WALKED.**
+**Status:** ▶️ **RUN A WALKED (D1223, 2026-12-14)** — Joe's *"everything looks good"*: a new Elderwood, Year 1 to about
+Year 51, no `ERROR` and no `WARN` in its two logs; his notes built at his word (D1223, `phase-6-exit-gate.md §5`). ⏸️ **Runs B
+and C not loaded** — a short Run C top-up (the fire and blight saves) suggested. *(Read "📝 WRITTEN (D1220, 2026-12-14) — ⏸️
+NOT WALKED." until D1223.)*
 
 ---
 

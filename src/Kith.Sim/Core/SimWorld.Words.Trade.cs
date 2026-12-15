@@ -113,6 +113,13 @@ public sealed partial class SimWorld
     private string SayTheEmptyBarn(Workplace barn, string plural, int tiles, int room)
     {
         string pasture = $"{tiles} tiles of pasture for {room}";
+
+        // ⭐ Bought and on their way (D1223): the carter's beasts come to the first barn that keeps them, at a season's turn.
+        if (BeastsWaitingForABarn(barn.HerdKind) is string waiting)
+        {
+            return $"No {(barn.HerdKind is null ? "beasts" : plural)} yet — {pasture}; {waiting}";
+        }
+
         if (barn.HerdKind is null)
         {
             string kinds = string.Join(" or ", Config.Animals.Select(a => a.Plural));

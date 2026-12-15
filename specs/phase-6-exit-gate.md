@@ -7,7 +7,9 @@ slice, the plan's step 3), D1221 (Joe's call on the golden's reach, *"Yes, merge
 (`phase-6-golden.md`, item 2), §0.1 (*no unforeseeable punishment*).
 **Status:** 🔨 **THE GATE SLICE BUILT ON `slice/phase-6-gate` (D1220, 2026-12-14), UNMERGED — the merge is Joe's word.**
 Item 2 ✅ (D1219). Item 4 ✅ (§6). Item 3 📝 written (`phase-6-qa-checklist.md`) — ⏸️ his walk. Item 6 ✅ traced and seen on
-today's build (§8) — ⏸️ seen in his walk; **its two findings fixed at his word (D1222, §8.6).** Items 1, 5 and 7 close after his walk (the plan's
+today's build (§8) — ⏸️ seen in his walk; **its two findings fixed at his word (D1222, §8.6).** ▶️ **Item 3: Joe walked Run A
+(D1223, §5) — *"everything looks good"*; his notes built at his word, a fourth finding among them (§8.6); ⏸️ Runs B and C
+not loaded — a short Run C top-up suggested.** Items 1, 5 and 7 close after his walk (the plan's
 steps 4 and 5). **Phase 6 ends when all seven hold, and not before** (D751) — at the merge, at Joe's word.
 
 ---
@@ -26,10 +28,10 @@ item, and the close. Phase 5's gate slice is the model (D743–D748).
 |---|---|---|
 | 1 | Every Phase 6 item has a verdict | ✅ every item built, played or moved out (§3) — ⏸️ the unplayed ones are on his walk |
 | 2 | A golden that reaches the Phase 6 systems | ✅ D1218–D1219, `phase-6-golden.md` — sheep, the fountain and the Rock out, his word (§4) |
-| 3 | A QA checklist Joe walks | 📝 `phase-6-qa-checklist.md` — ⏸️ his walk, its log read before the verdict (D747) |
+| 3 | A QA checklist Joe walks | ▶️ Run A walked (D1223, §5): Year 1 to about Year 51, no `ERROR`, no `WARN` — ⏸️ Runs B and C not loaded *(Read "📝 … ⏸️ his walk" until D1223.)* |
 | 4 | The docs true at the gate | ✅ §6 |
 | 5 | The four checks on the merged tree, and a played run with no `ERROR` | ⏸️ on the slice now (§7); on the merged tree at the merge; his walk is the played run |
-| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6) |
+| 6 | Every pressure telegraphed, legible and answerable | ✅ traced and seen on today's build (§8) — ⏸️ seen in his walk; its two findings fixed (D1222, §8.6); a herd starved unwarned in his walk, fixed (D1223, §8.6 item 4) |
 | 7 | Systems complete | ⏸️ recorded item by item at step 5 (§9) |
 
 ## 3. Item 1 — a verdict on every Phase 6 item
@@ -80,6 +82,15 @@ as is"** (D1221): a Phase 7 open item in HANDOFF's ⏸️ list.
 saves (§8.7 says which, and why the two old pressure saves are dropped). It carries his open look calls (paving with the art,
 the zone seams and note 7, the herdsman's tending pose, the town hall window, the Chronicle visuals) and the sheep-on-the-roof
 fix. **The walk's log is read for what it reached before the verdict is recorded** (D747).
+
+▶️ **Walked — Run A only (D1223, 2026-12-14).** Joe: *"everything looks good"*, with nine notes. His two logs
+(`Kith-20261214-185850.log`, `-212651.log`) read: a new Elderwood, ticks 0 to 24,468 (Year 1 to about Year 51), **no `ERROR`
+and no `WARN`**; barley found at Year 11, a library marked free and called off, two sheep starved in Winter Year 22, the
+fever warning every autumn (28 times). Runs B and C were not loaded, so the graduate's blight warning (Run B) and the
+pressure saves (Run C) are not seen in his walk. **His notes, at his *"yes, build all six"*:** the outline a cancelled site
+left and its gift (`gifts.md §15`), the herd's fall warning (`livestock.md §14`), beasts waiting shown (`caravan.md §11`),
+the greeting settling at once (`nomads.md §11`), the cards' words and the *Tell me no more* box (`hud.md §18`), barley later
+(`barley.md §11.7`). The rest went to Phase 7 and the art lane (HANDOFF ⏸️).
 
 ## 6. Item 4 — the docs true
 
@@ -215,6 +226,9 @@ landed and every death by cause. ⚠️ An unattended village is the harness pla
 3. **Two labelled pressure saves no longer show their pressure.** `first-illness` (Elderwood Fever, 8 alive) is below
    D993's 15-person gate and showed nothing in two years; `autumn-warning` warns a year late. The checklist uses others
    (§8.7). Not a game fault; a trap for whoever points Joe at a save (HANDOFF digest).
+4. ✅ **Found in his walk, fixed at his word (D1223, *"yes, build all six"*): a herd nobody cuts hay for starved unwarned.**
+   Two sheep landed in his first barn with nobody seated, and both died in their first winter; the only line was the death.
+   Now the barn says so on the first day of fall (`livestock.md §14`), and the beasts' landing line says no one is seated.
 
 ### 8.7 The saves that show each pressure (today's build)
 

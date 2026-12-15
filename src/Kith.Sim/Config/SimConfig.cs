@@ -1668,10 +1668,13 @@ public sealed record SimConfig
     /// save from before barley carries its count. Measured (D825, `tools/harness/ZzBarley.cs`): his played villages reach
     /// 5,000 around Year 6–8, the harness's played openings at Year 5 — well before the mill. ⭐ <b>8,000</b> since D1100
     /// (Joe, 2026-12-06: barley <i>"should unlock a few years later"</i>; D1094 measured his villages at ~Year 8–9 for it, the
-    /// harness's openings at Year 8).
+    /// harness's openings at Year 8). ⭐ <b>14,000</b> since D1223 (Joe's walk, 2026-12-14: <i>"want barley to be found later - it
+    /// arrives too early"</i> — at 8,000 his Elderwood found it at Year 11 — and, asked when, <i>"year 18-20"</i>). Measured on 425
+    /// of his saves (`ZzBarley`, a copy): his villages cross 14,000 at a median Year 18.5 (p10–p90 16.0–21.6); the harness's
+    /// openings at Year 13.
     /// </remarks>
     [JsonPropertyName("barley_unlock_forage")]
-    public int BarleyUnlockForage { get; init; } = 8000;
+    public int BarleyUnlockForage { get; init; } = 14000;
 
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>

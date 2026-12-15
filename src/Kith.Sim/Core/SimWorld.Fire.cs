@@ -371,7 +371,8 @@ public sealed partial class SimWorld
                 + $"the builders will mend it. {Clock.SeasonAndYear()}.",
                 stops: false,
                 LogCategory.Warning,
-                new[] { MomentMark.Fire });
+                new[] { MomentMark.Fire },
+                MomentTone.Misfortune);
             return;
         }
 
@@ -406,7 +407,7 @@ public sealed partial class SimWorld
             + (spared.Count == 0 ? "" : $" The well kept {AndListed(spared.Select(c => c.Name).ToList())} from catching.")
             + (lost.Count == 0 ? "" : $" With it went the village's written record of {AndListed(lost)}.")
             + $" The builders will raise {(caught.Count == 0 ? "it" : "them")} again before any other mending. {Clock.SeasonAndYear()}.";
-        RaiseMoment("Fire", body, stops: false, LogCategory.Warning, new[] { MomentMark.Fire });
+        RaiseMoment("Fire", body, stops: false, LogCategory.Warning, new[] { MomentMark.Fire }, MomentTone.Misfortune);
     }
 
     /// <summary>

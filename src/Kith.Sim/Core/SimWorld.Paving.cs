@@ -342,7 +342,7 @@ public sealed partial class SimWorld
         });
 
         Log(LogLevel.Info, "placement",
-            $"A stretch of {name} was staked out — {stretch.Count} tiles, {recipe.Describe(GoodsCatalog)} and {recipe.WorkTicks} "
+            $"A stretch of {name} was staked out — {(stretch.Count == 1 ? "1 tile" : $"{stretch.Count} tiles")}, {recipe.Describe(GoodsCatalog)} and {recipe.WorkTicks} "
             + $"ticks of work. {Clock.SeasonAndYear()}.");
         if (!HasABuildersHut())
         {
@@ -375,7 +375,9 @@ public sealed partial class SimWorld
         LayWhatIsWorked(site);
         RetireWorkplace(site);
         Paths.HandPavingToTheRoutes();
-        Narrate($"A stretch of {plan.Name} is laid — {plan.PavesTiles!.Count} tiles the village will walk quicker from "
+        // "1 tiles" no more (D1223, Joe's walk log).
+        int laid = plan.PavesTiles!.Count;
+        Narrate($"A stretch of {plan.Name} is laid — {(laid == 1 ? "1 tile" : $"{laid} tiles")} the village will walk quicker from "
             + $"today, and that will not grow back. {Clock.SeasonAndYear()}.", LogCategory.Building);
     }
 

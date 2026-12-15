@@ -48,9 +48,9 @@ public sealed class PhaseSixGoldenTests
 
     // ⭐ FIRST TAKEN with the pose (D1218). ⚠️ WHEN THIS MOVES, SAY WHY IN ONE SENTENCE AND WRITE IT HERE (D152): any change to a
     // Phase 6 system will move it, which is the point of it.
-    private const ulong PhaseSixGoldenHash = 12682138425244132639UL;
+    private const ulong PhaseSixGoldenHash = 17048173729615511604UL; // 12682138425244132639 until barley waited for 14,000 forage (D1223, `barley.md §11.7`; ablated: 8,000 back, it returns)
 
-    private const ulong PhaseSixBeforeAnybodyGotBetter = 16616766376247313760UL;
+    private const ulong PhaseSixBeforeAnybodyGotBetter = 4040105920243150166UL; // 16616766376247313760 until barley waited for 14,000 forage (D1223, `barley.md §11.7`; ablated: 8,000 back, it returns)
 
     // One run for both facts: thirty-five posed years are the dearest thing in this file, and determinism makes sharing them safe.
     private static readonly Lazy<(ulong Hash, ulong WithoutSkills, Coverage Seen)> Run = new(PoseAndStep);

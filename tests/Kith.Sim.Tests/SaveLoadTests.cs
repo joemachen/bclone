@@ -322,7 +322,7 @@ public sealed class SaveLoadTests : IDisposable
     private static readonly Dictionary<string, Kept> Fields = Table(
         (typeof(SimWorld), Kept.Saved, new[]
         {
-            "Tick", "Rng", "Moments", "Libraries", "TownHall", "Wells", "FirstGranaryTick", "SaidTheyCanWrite",
+            "Tick", "Rng", "Moments", "_silencedMoments", "Libraries", "TownHall", "Wells", "FirstGranaryTick", "SaidTheyCanWrite",
             "FoodProducedThisYear", "FoodProducedLastYear", "FoodLedgerYears", "FoodEatenThisYear", "FoodEatenLastYear",
             "FoodEverProduced", "FoodEverBroughtIn", "_foodEverProducedOf", "FoodEverEaten", "AFreeLibraryIsOwed", "AFreeSmithyIsOwed", "GreatLibraryLearned", "AFreeGreatLibraryIsOwed",
             "Monuments", "FountainTicks", "FountainLearned", "AFreeFountainIsOwed", "ShiningRockTicks", "ShiningRockFound",
@@ -511,6 +511,7 @@ public sealed class SaveLoadTests : IDisposable
             "Kind", "Name", "ForHouseholdId", "MovingFrom", "Facing", "Demolishing", "Recipe", "_delivered", "WorkDone",
             "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
             "PavesTiles", // a stretch of road's tiles, in the order they are laid (W9)
+            "ClearingAsked", "Gift", // what a site called off gives back (D1223)
         }),
         (typeof(BuildingRecipe), Kept.Saved, new[] { "_materials", "WorkTicks" }),
         (typeof(GeneratedMap), Kept.Saved, new[]
@@ -575,7 +576,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster", "MasteredAtTick" }), // beside_a_master written only when set (W5, D922)
         (typeof(GroundStack), Kept.Saved, new[] { "Position", "Goods", "Amount" }),
         (typeof(Carcass), Kept.Saved, new[] { "Position", "Meat", "RotsAtTick" }),
-        (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks" }),
+        (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks", "Tone", "Key" }), // tone and kind: D1223
         (typeof(Well), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Border", "Name", "Kind", "Draws", "RaisedAtTick", "RepairedAtTick", "Closed" }),
         (typeof(Monument), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "RaisedAtTick" }), // W12
         (typeof(Bridge), Kept.Saved, new[] { "Near", "Far", "Kind", "Name", "RaisedAtTick", "RepairedAtTick", "Crossings", "CrossingsThisYear", "Closed", "KeptOpenBecause" }),

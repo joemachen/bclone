@@ -7,6 +7,7 @@
 > stand-in (§12).** ⭐ **D1117: the square keeps a tile of open ground from every yard (§13).** *(Read "⏸️ THE SAY-BACK AND THREE NUMBERS HIS
 > (§9), NOTHING BUILT" until D1115; "⏸️ SIX CALLS JOE'S" until D1114; D1113's design is kept in §10.)* Spec first (`METHODOLOGY.md §2`); the instruments are
 > `tools/harness/ZzShiningRock.cs` (§4) and `tools/harness/ZzGifts.cs` (§4.2).
+> ⭐ **Joe's walk of 2026-12-14 (D1223): a site called off gives back its gift and its clearing — built on `slice/phase-6-gate`, unmerged (§15).**
 >
 > Neighbours: `systems-complete.md` (W12's row; his call 7, D789), `town-hall.md §4–§5` (the one gift mechanism; the collections,
 > which grant nothing), `tools-and-the-smith.md §9.1` (the smithy gift, iron dug by hand), `iron-mine.md` (the mine's face),
@@ -465,3 +466,26 @@ alone, all three come back exactly. **Red-checks:** four mutants, 9 reds (Plant 
 D1113 recommended one condition each — the fountain at 50 people, the Rock at 500 iron — and the Rock with no effect, as D789's
 call 7 had it. His picks (D1114) made both tier-2 gifts with benefits; **D789 call 7's *"no effect on the economy"* is reversed for
 the Rock at his word** — its effects are on the roads (the carter, the bands), not on any yield.
+
+## 15. ⭐ A site called off gives back its gift and its clearing (D1223) — Joe, from his walk
+
+Joe: *"in run A, i started to build a library and then demolished it before it was built, but the outline is still on the
+map"*. Read off his log (a new Elderwood, `Kith-20261214-185850.log`): his first library was marked free at t7892 and called
+off at t7917; his second cost full price. Two faults, one cause each:
+
+1. **The outline was the site's clearing mark.** A marked site paints harvest on its footprint's trees (D100,
+   `AskForTheGroundUnder`) — a standing order (D127) retired only when the building stands (D344). `CancelConstruction` never
+   took it back, so the woodcutters went on felling that patch for good. Now the site keeps the tiles it asked for
+   (`ConstructionSite.ClearingAsked`, saved) — only tiles that carried no harvest paint before, so ground the player painted
+   stays painted — and a site called off unmarks them.
+2. **The free library was spent.** `Mark` spends a gift's owed flag when the site goes down. Now the site keeps which gift it
+   spent (`ConstructionSite.Gift`, saved), and a site called off before it stands owes it again: *"What the village gathered
+   for {Name} is kept for the next one marked. {Season, Year}."* Every gift: the library, the great library, the smithy, the
+   cemetery, the town hall, the fountain and the Shining Rock.
+
+Homes and a relocation keep their clearing the same way; neither carries a gift. **Guard:**
+`PlacementTests.ASiteCalledOffTakesBackItsClearingAndItsGift` (the smithy's gift — the library needs literacy and the cemetery
+a death before either can be marked — with a save round-trip between the mark and the cancel). **Goldens:** the two fifty-year
+villages (`StockLimitTests.AVillagePlayedWithoutLimitsIsTheVillageThatCameBefore`, `SkillTests.FiftyYearsOfVillageAndOnlyTheCountersMoved`)
+call a site off somewhere in their fifty years, and its trees now stand — proven by ablation, the unmark and barley's 14,000
+both off, they return; 8,000 alone does not (the unmark alone untried).

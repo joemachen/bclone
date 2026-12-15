@@ -104,10 +104,11 @@ public sealed class NomadWalkInTests
         loop.Step(world.Config.TicksPerDay);
         Assert.Same(band, world.BandComing);
 
+        // ⭐ Greeted at the camp, they settle at the click — no tick between, so a paused village shows it at once (D1223).
+        ulong greeted = world.Tick;
         Assert.True(world.WelcomeTheBand());
         Assert.False(world.WelcomeTheBand());
-        ulong greeted = world.Tick;
-        loop.StepOnce();
+        Assert.Equal(greeted, world.Tick);
 
         Assert.Null(world.BandComing);
         List<Villager> came = WalkedIn(world);
