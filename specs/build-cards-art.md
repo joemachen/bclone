@@ -3,7 +3,7 @@
 > **Now (A433, 2026-12-08): every card on the bar painted — 40 of 40 by the probe — the roads' two (R1) built on `art`, §5;
 > ⭐ merged into `main` at his *"Merge"* (A434, `92b359b2`), ⬆️ pushed at his *"Push main"* (A435).** *(The status below is A341's.)*
 >
-> **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). Nothing wired.** ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. 🔀 **Merged into `main` at his word (A343, *"Merge"*, `ac478f0a`) and pushed (A344).**
+> **Status: 🎨 ALL 37 PAINTED on `art` (A341, 2026-11-28), unmerged; claimed A340 (Joe: *"start painting cards for every building"*). ✅ Wired into the build bar since, by the systems lane — `specs/build-cards.md`, built on `slice/build-cards` (D970–D973), merged into `main` at his *"approved. merge."* (D974, `ca703d1f`) and pushed at his *"Push main"* (D975).** *(Read "Nothing wired." until A489.)* ✅ **Joe: *"Looks good"* (A342)** on the sheet `D:\Projects\brushes\build-cards\all_cards.jpg`. 🔀 **Merged into `main` at his word (A343, *"Merge"*, `ac478f0a`) and pushed (A344).**
 > - **Joe's picks (the mock):** version **A** (*"A, docked beside"*), and the five Food paintings and their sentences
 >   approved as drafted (*"the paintings and sentences are fine as drafted"*).
 > - **Paintings:** 37: Food's five from the mock, and 32 more (A341).
