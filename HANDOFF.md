@@ -219,8 +219,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
 - ⏸️ **7B, FAITH — THE CHAPEL AND THE PRIEST (your *"Start 7B, the chapel"*, typed in the coordinator's session, 2026-12-15;
-  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — 🔨 built on `slice/faith-chapel`, UNMERGED: your word to
-  merge (D1231, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
+  `phase7-content.md §4`, §5, your call 1 as recommended, D1033) — ✅ merged into `main` (D1233), NOT PUSHED: your word to
+  push (D1231–D1233, `specs/faith-chapel.md`).** A chapel with one priest; adults within its reach go to a service, and the service
   eases **grief only** (a death in the family), never any other worry; learned at the cemetery's fifth burial; the church its
   second rung at eighty ever alive, placed fresh or a chapel rebuilt as one from its card. No faith meter, no pill. No golden
   moved. ⭐ **Changed at your word (D1232, *"Yes, build it"*):** the service eases **any one worry**, the tavern's shape; the

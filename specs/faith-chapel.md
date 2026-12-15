@@ -1,7 +1,7 @@
 # Spec: 7B — Faith: the chapel, the priest and the church
 
-> Status: **🔨 BUILT ON `slice/faith-chapel` (cut from `main` at `7a3c5d1a`; D1231), REVISED AT JOE'S WORD (§0, D1232),
-> UNMERGED — Joe's word to merge.** Suite 3,037 / 0 / 5 (20m9s) at D1232. Both parts: the chapel, the priest, the service and the comfort; the church, placed or rebuilt
+> Status: **✅ BUILT (on `slice/faith-chapel`, cut from `main` at `7a3c5d1a`; D1231), REVISED AT JOE'S WORD (§0, D1232),
+> MERGED INTO `main` (`04df4886`, D1233), NOT PUSHED — Joe's word to push.** *(Read "🔨 BUILT ON … UNMERGED" until D1233.)* Suite 3,037 / 0 / 5 (20m9s) at D1232. Both parts: the chapel, the priest, the service and the comfort; the church, placed or rebuilt
 > over a chapel; since D1232 two cemetery sizes, the chapel and the large learned when a small's worth are buried, the service
 > easing any one worry, the church at 40 burials. *(Read "the service easing grief only, learned at the fifth burial, the church
 > at 80 people" until D1232; the numbers below are D1231's run.)* `ChapelTests` (20)
