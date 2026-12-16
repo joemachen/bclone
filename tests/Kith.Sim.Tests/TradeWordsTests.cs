@@ -31,7 +31,7 @@ public sealed class TradeWordsTests
 
         HerdTests.GivePasture(world, barn, 40);
         Assert.Equal(
-            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle or sheep), and order them at the trading post.",
+            "No beasts yet — 40 tiles of pasture; choose what the barn keeps (cattle, sheep, pigs, hens or goats), and order them at the trading post.",
             world.SayTheHerd(barn));
         Assert.True(world.SetHerdKind(barn, 0).Allowed);
         Assert.Equal(

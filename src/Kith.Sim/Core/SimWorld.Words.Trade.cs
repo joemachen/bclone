@@ -47,13 +47,53 @@ public sealed partial class SimWorld
         }
         if (Clock.IsWinter)
         {
+            // ⭐ 7F (D1249): a slaughter not finished in autumn goes on — said first, since the hay is laid in for the stock alone.
+            if (SlaughterIsOwed(barn))
+            {
+                return $"{head} in for the winter — still being killed down to the {WinterStock(barn)} kept; the hay is laid in for them.";
+            }
+
             int left = Config.DaysPerSeason - Clock.DayOfSeason + 1;
             return days >= left
                 ? $"{head} in for the winter — hay for {days} days, and {left} of winter left."
                 : $"{head} in for the winter — hay for only {days} days with {left} left; a beast is lost each day it runs short.";
         }
 
-        string grazing = $"{head} grazing {tiles} tiles (room for {room}) — hay for {days} winter days of {Config.DaysPerSeason}";
+        // ⭐ 7F (D1249): a kind killed before winter has its hay laid in for the stock kept, so its days are counted for the stock —
+        // counted for today's head, Hollowmere's pig card said "hay for 14 winter days of 30" beside "the winter's hay is in".
+        string hay = $"hay for {days} winter days of {Config.DaysPerSeason}";
+        if (AnimalOf(barn) is { SlaughteredInAutumn: true } kept && WinterStock(barn) is int keptHead and > 0)
+        {
+            int keptDays = HayHeldFor(barn) / (keptHead * Math.Max(1, kept.HayPerHeadPerWinterDay));
+            hay = $"hay for {keptDays} winter days of {Config.DaysPerSeason} for the {keptHead} kept";
+        }
+
+        string grazing = AnimalOf(barn) is { Grazes: Grazing.Wood } pigs
+            ? $"{head} in the woods of {tiles} tiles ({WoodedPastureOf(barn)} wooded: room for {room} — {pigs.Plural} feed in the woods, "
+              + $"open ground holds none) — {hay}"
+            : $"{head} grazing {tiles} tiles (room for {room}) — {hay}";
+
+        // ⭐ 7F (`farmyard.md §4`): the autumn's slaughter — owed, then done — and the hens' laying, said before the hay.
+        if (AnimalOf(barn) is { SlaughteredInAutumn: true } killed && Clock.Season == Season.Fall)
+        {
+            int stock = WinterStock(barn);
+            if (SlaughterIsOwed(barn))
+            {
+                return barn.WorkerIds.Count == 0
+                    ? grazing + $"; nobody is seated to kill them for the winter — all {barn.HerdHead} will eat hay through it, "
+                      + $"and the hay is laid in for {stock}."
+                    : grazing + $"; the herdsman is killing them for the winter — {stock} to keep.";
+            }
+
+            grazing += $"; killed for the winter — {stock} kept for the spring";
+        }
+
+        if (AnimalOf(barn) is { Lays: Goods laid } layers && Clock.Season is Season.Spring or Season.Summer)
+        {
+            grazing += barn.WorkerIds.Count == 0
+                ? $"; nobody gathers the {GoodsCatalog.NameOf(laid)} — a barn of {layers.Plural} needs a herdsman"
+                : $"; the herdsman is gathering the {GoodsCatalog.NameOf(laid)}";
+        }
 
         // ⭐ The shearing (W10, §5.3): owed, then the summer's fleeces said; a summer gone unshorn said until the year turns.
         if (ShearIsOwed(barn))
@@ -112,7 +152,10 @@ public sealed partial class SimWorld
     /// </summary>
     private string SayTheEmptyBarn(Workplace barn, string plural, int tiles, int room)
     {
-        string pasture = $"{tiles} tiles of pasture for {room}";
+        // ⭐ 7F (`farmyard.md §4`): a pig barn counts its wooded tiles — the ground its pigs feed on.
+        string pasture = AnimalOf(barn) is { Grazes: Grazing.Wood } && barn.HerdKind is not null
+            ? $"{tiles} tiles of pasture ({WoodedPastureOf(barn)} wooded) for {room}"
+            : $"{tiles} tiles of pasture for {room}";
 
         // ⭐ Bought and on their way (D1223): the carter's beasts come to the first barn that keeps them, at a season's turn.
         if (BeastsWaitingForABarn(barn.HerdKind) is string waiting)
@@ -122,7 +165,8 @@ public sealed partial class SimWorld
 
         if (barn.HerdKind is null)
         {
-            string kinds = string.Join(" or ", Config.Animals.Select(a => a.Plural));
+            string[] plurals = Config.Animals.Select(a => a.Plural).ToArray(); // "cattle, sheep, pigs, hens or goats" since 7F
+            string kinds = plurals.Length < 2 ? string.Concat(plurals) : string.Join(", ", plurals[..^1]) + " or " + plurals[^1];
             return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}), and order them at the trading post.";
         }
 

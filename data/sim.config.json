@@ -2235,6 +2235,8 @@
     "carrots": 1000,
     "turnips": 1000,
     "beans": 1000,
+    // 7F (farmyard.md 5.7): eggs a row of their own at the garden's 1000 -- held back until a hen barn has laid.
+    "eggs": 1000,
     "bread": 1000,
     "flour": 200,
     "fish": 2500,
@@ -2446,6 +2448,12 @@
       "counted_as": "Meat", "wild_ground": "Fields", "catch": 300, "trapped": true },
     { "id": 40, "name": "wildfowl", "source_name": "the riverbank", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food",
       "counted_as": "Meat", "wild_ground": "Riverbank", "catch": 300 },
+    // 7F (farmyard.md 5.1): the farmyard's -- pork and chicken held against the meat row, eggs a row of their own.
+    { "id": 41, "name": "pork", "source_name": "the pigs", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Meat", "category": "Food",
+      "counted_as": "Meat" },
+    { "id": 42, "name": "chicken", "source_name": "the hens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food",
+      "counted_as": "Meat" },
+    { "id": 43, "name": "eggs", "source_name": "the hens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food" },
   ],
 
   "buildings": [
@@ -2586,7 +2594,7 @@
       "description": "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
       "materials": [{ "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 }],
       "work_ticks": 110,
-      "shelves": 14,
+      "shelves": 15,
       "holds_every_technique": true,
       "singleton": true,
       "burns": true,
@@ -3366,6 +3374,16 @@
       "discovery_line": "{0} has hunted long enough to read a run through the hedge. The hunters set snares by the fields now.",
       "lost_line": "Nobody sets a snare now. {0} was the last who knew the runs.",
     },
+    // 7F (farmyard.md, call 5): the herdsman's second technique, at mastery as good hay is; while known, every herd breeds
+    // a quarter sooner.
+    {
+      "id": 14,
+      "name": "selective breeding",
+      "skill": 17,
+      "births_sooner_percent": 25,
+      "discovery_line": "{0} has kept the herd long enough to know which beasts to breed from. The herds increase faster now.",
+      "lost_line": "The beasts are bred anyhow again. {0} was the last who knew which to keep.",
+    },
   ],
 
   // The Lore tree (tech-tree-map.md D440, lore-panel.md): its trunks, in the order
@@ -3586,6 +3604,52 @@
       "trade_worth": 100,
       "boat_chance_percent": 50,
     },
+    // 7F (farmyard.md 5.1): pigs on the woods (pannage), killed but a quarter in autumn; hens that lay spring and summer,
+    // killed but half; goats on the steep ground no other pasture takes (D814).
+    {
+      "id": 2,
+      "name": "pig",
+      "plural": "pigs",
+      "pasture_tiles_per_head": 3,
+      "hay_per_head_per_winter_day": 1,
+      "head_days_per_birth": 30,
+      "meat_per_head": 250,
+      "leather_per_head": 5,
+      "trade_worth": 100,
+      "boat_chance_percent": 50,
+      "meat_good": "Pork",
+      "grazes": "Wood",
+      "kept_over_winter_percent": 25,
+    },
+    {
+      "id": 3,
+      "name": "hen",
+      "plural": "hens",
+      "pasture_tiles_per_head": 1,
+      "hay_per_head_per_winter_day": 1,
+      "head_days_per_birth": 60,
+      "meat_per_head": 40,
+      "leather_per_head": 0,
+      "trade_worth": 20,
+      "boat_chance_percent": 50,
+      "meat_good": "Chicken",
+      "kept_over_winter_percent": 50,
+      "lays": "Eggs",
+      "days_per_lay": 2,
+    },
+    {
+      "id": 4,
+      "name": "goat",
+      "plural": "goats",
+      "pasture_tiles_per_head": 2,
+      "hay_per_head_per_winter_day": 1,
+      "head_days_per_birth": 120,
+      "meat_per_head": 300,
+      "leather_per_head": 5,
+      "trade_worth": 100,
+      "boat_chance_percent": 50,
+      "grazes_steep": true,
+    },
   ],
 
   // The region (trade.md, D586): the three neighbours, what each makes and wants, and
@@ -3597,14 +3661,14 @@
       "makes": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Tools", "amount": 12 }, { "goods": "IronTools", "amount": 12 }, { "goods": "Leather", "amount": 100 }, { "goods": "Wool", "amount": 25 }, { "goods": "WoolCoat", "amount": 25 }, { "goods": "Clothing", "amount": 25 }, { "goods": "Handcart", "amount": 10 }],
       "makes_animals": 6,
       "wants": [{ "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Fish", "amount": 125 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
-      "makes_herds": [{ "animal": 1, "head": 8 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }, { "animal": 4, "head": 8 }],
     },
     {
       "id": 1,
       "direction": "Downriver",
       "makes": [{ "goods": "Produce", "amount": 1000 }, { "goods": "Fish", "amount": 125 }, { "goods": "Wheat", "amount": 500 }, { "goods": "Barley", "amount": 500 }, { "goods": "Flour", "amount": 100 }, { "goods": "Bread", "amount": 500 }, { "goods": "Firewood", "amount": 200 }, { "goods": "Ale", "amount": 25 }],
       "wants": [{ "goods": "Logs", "amount": 100 }, { "goods": "Stone", "amount": 100 }, { "goods": "Iron", "amount": 100 }, { "goods": "Leather", "amount": 100 }, { "goods": "Meat", "amount": 125 }, { "goods": "Clothing", "amount": 25 }],
-      "makes_herds": [{ "animal": 1, "head": 8 }],
+      "makes_herds": [{ "animal": 1, "head": 8 }, { "animal": 2, "head": 6 }, { "animal": 3, "head": 12 }],
     },
     {
       "id": 2,

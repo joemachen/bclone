@@ -152,8 +152,11 @@ public sealed class TechTreeTests
 
             // ⭐ And the wild's kinds wait on the first one had (7E, D1246): the first nuts of an autumn, the first venison home.
             bool wild = world.GoodsCatalog[goods].WildGround != WildGround.None;
+
+            // ⭐ And the farmyard's wait on the first culled or laid (7F, D1249): pork, chicken, eggs.
+            bool farmed = world.IsAFarmyardGood(goods);
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild && !farmed, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -190,9 +193,9 @@ public sealed class TechTreeTests
         Assert.False(world.KnowsOf(Goods.Cabbage), "Cabbage was known before a garden was dug.");
         world.GardenLearned = true; // 7D (D1243)
         Assert.False(world.KnowsOf(Goods.Venison), "Venison was known before any came home.");
-        foreach (Goods wild in new[] { Goods.Nuts, Goods.Roots, Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl })
+        foreach (Goods wild in new[] { Goods.Nuts, Goods.Roots, Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl, Goods.Pork, Goods.Chicken, Goods.Eggs })
         {
-            world.RecordFoodProduced(wild, 1); // 7E (D1246): each the first of its kind had
+            world.RecordFoodProduced(wild, 1); // 7E (D1246), 7F (D1249): each the first of its kind had
         }
 
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));

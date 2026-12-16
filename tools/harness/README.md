@@ -429,3 +429,10 @@ against a number from an older commit.
   known, and the lodge card's sentence (ZZWG) and the forager hut's (ZZWS); each forager's walk (ZZWF); the hunters' years on the
   task and mastery (ZZWH). `ZZ_YEARS` > 0 steps on, a ZZW line a year: food made by good, plain diets. Copy in, `-c Release
   --filter ZzWild --logger "console;verbosity=detailed"`, delete.
+- `ZzFarmyard.cs` — D1248's measurement for `specs/farmyard.md §6` (7F): on Joe's saves (`ZZ_SAVES`, a *copy*), the newest save of
+  each read — the valley's land by slope and its woods (ZZF0); each barn's kind and head, its pasture by ground (wooded, steep,
+  gentle) and what `PastureFor` holds, and within `ZZ_REACH` (12) tiles the wooded and steep land a pasture could take (ZZFB); the
+  herdsmen's years on the task and mastery (ZZFH); what the neighbours keep, kind by kind (ZZFN). `ZZ_POSE=<animal id>` (D1249)
+  re-picks every standing barn to that kind with 4 head before stepping (ZZFP: what it holds, its winter stock and hay), and
+  `ZZ_YEARS` > 0 steps on — a ZZFS line each season's end (each barn's head, hay, who is seated) and a ZZF line a year (food made
+  by good). Copy in, `-c Release --filter ZzFarmyard --logger "console;verbosity=detailed"`, delete.

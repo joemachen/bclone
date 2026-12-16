@@ -147,6 +147,13 @@ wildfowl: the kind is the good, the species is the art's. **M.**
 
 ### 7F — The farmyard (after W10)
 
+> ✅ **Built (D1248–D1249) and merged into `main` (D1250), not pushed: `specs/farmyard.md` is the spec now.** Every call decided under Joe's overnight word,
+> his to overrule: no new buildings — the barn keeps pigs, hens and goats as rows on W10's shape; pigs on the wooded tiles alone
+> (pannage), farrowing fast and killed but a quarter in autumn, for pork; hens a tile a head, laying every second spring and summer
+> day while a herdsman gathers, thinned by half in autumn, for chicken and eggs; goats the one kind whose pasture may be painted on
+> steep ground, for meat (milk is 7G's); *selective breeding* the herdsman's second technique, births a quarter sooner; turnips
+> stay a garden food, not fodder. The text below is the plan as it stood.
+
 **Job: winter becomes *"a herding and slaughtering season"*** (D44, Joe's), and the herd stops being one species. **W10's
 sheep make the barn and pasture a second species first**, so this pack is rows on that shape. **Pigs** fatten in the autumn
 woods (pannage — another reason to keep a wood standing) and are killed before winter; **hens** in a coop beside the homes give

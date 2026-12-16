@@ -184,6 +184,13 @@ public sealed record TechniqueRow
     public bool Traps { get; init; }
 
     /// <summary>
+    /// ⭐ While known, every herd's head-days to a birth are this share fewer — <b>25</b> for <i>selective breeding</i> (7F,
+    /// `farmyard.md §0` call 5, §5.6), the herdsman's second technique. 0: not this technique's.
+    /// </summary>
+    [JsonPropertyName("births_sooner_percent")]
+    public int BirthsSoonerPercent { get; init; }
+
+    /// <summary>
     /// Years on the task — the calendar fact, <see cref="SkillProgress.Ticks"/> — before a home-grown master works this out,
     /// or null to work it out at mastery as every other technique does (W5, call 5: farming's second, at thirty).
     /// </summary>

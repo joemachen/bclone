@@ -59,6 +59,11 @@
 - A suite's failures are listed from the `Failed` lines whole: a theory's case is named `(shipped: True, …)`, with spaces, and a `\S+` match dropped three theories from the first count; and a file's second golden shows only once its first is re-taken — count again after (D1246).
 - A guard that two runs must differ is a hairline when mastery's speed is what differs: a share of ticks rounded down bites only when somebody's share takes a whole tick off a short action — the fifty years' guard first parted in year 20–25, then 50–55 after a content pack, and went green-to-red with nothing broken (D1246).
 - A good known from the sim's state rather than a building's flag needs the view's daily latch (wool's way, `_woolKnown`, `_wildHad`): the lists are redrawn only when a flag flips, so the kind stays hidden until something else is learned — and the probe's *all learned* pose sets the view's flags, not the sim's state (D1247).
+- A starting limit is hashed state: a new good's limit set at the founding moves every golden whose village never holds it — hold it back to the day the good is first had, as the orchard's, rye's, the garden's and the eggs' are (`FirstOfTheFarmyard`; D1249 moved two goldens with the eggs' 1,000 before it did).
+- A barn's buffer holds a few culls (`RoomForTheCull`): a test that kills a herd down in a row empties the store between kills, as the carrier would, or the cull refuses and the loop stops short (D1249).
+- A neighbour's `makes_herds` on the overland town is a dead row: it sends no boat, and beasts come only by boat (D1046) — 7F's spec gave it pigs until the build read the rule (D1249).
+- An ablation run that is killed leaves its edit in place: the ablating script keeps an on-disk copy of every file before it edits, and a run is never stopped mid-way without putting the copy back and `git diff`ing — D1249 found the data file still ablated, and a test host left running held the DLL (D1249).
+- A new `animals` row owes a picture too: the probe's `ui icons:` checks `beasts/<name>` for every kind (A418's trading post Beasts tab) — put it on `ArtAwaited` with the goods, or the merged tree's probe goes ⛔ (D1250).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -241,6 +246,27 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — ⭐ merged into `main` (`0211d85f`, D1250), NOT PUSHED (D1248–D1249, `specs/farmyard.md`)**,
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
+  2026-12-16). A barn's card now offers **Keep: cattle · sheep · pigs · hens · goats**. **Pigs** live on the barn's *wooded*
+  pasture only (three wooded tiles a head — open grass holds none), breed fast, and each autumn the herdsman kills all but a
+  quarter for **pork** (250 a pig, and a hide); the winter's hay is for the quarter kept. **Hens** take a tile a head, lay **eggs**
+  every second day of spring and summer while a herdsman is there to gather them, and are thinned by half in autumn for
+  **chicken** (poultry, beside 7E's wildfowl). **Goats** are the one kind whose pasture may be painted on **steep ground**, where
+  everything else is refused (*"Too steep to build on — only goats graze steep ground."*); meat and hides, milk is 7G's. A master
+  herdsman works out ***selective breeding***: every herd breeds a quarter faster. Turnips stay a garden food, not fodder. Pigs and
+  hens come on the boats from downriver, goats from upriver, half the boats each, ordered at the post as sheep are. Pork, chicken
+  and eggs appear in your lists the day the village first has one. ⏸️ **Yours:** every call is the slice's recommendation, yours to
+  overrule (spec §0, eight calls, the option passed over named in each); pushing is your word. ⚠️ **Numbers to look at** (posed on copies of your saves, D1249):
+  Elderwood's barn kept as pigs would give some 2,500–4,000 pork a year on the 27 wooded tiles it already has; but at Hollowmere,
+  whose meat is over your 2,500 limit, the pork can only leave the barn a load at a time, so one herdsman killed 9 of 16 by
+  winter and the rest ate the hay laid in for 4 — the slaughter now goes on into winter, and in that run it still stalled there,
+  not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
+  🎨 **For the art lane** (`farmyard.md §8`) — the stand-ins it would replace: the barn drawn as a **coop** when it keeps hens and a
+  **sty** when it keeps pigs (today the barn as it is); **pigs, hens and goats** on the pasture, side-on as the cows and sheep (today
+  a coloured disc a beast — pink, white, brown); icons for **pork, chicken and eggs** (today flat colours) and the trading post's
+  Beasts-tab pictures of **a pig, a hen and a goat** (today the barn's picture) — all six on the probe's list of pictures owed; the herdsman **gathering the eggs** and **at the slaughter** (today the tending and culling poses, the card's
+  words saying which).
 - ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — ⭐ merged into `main` (`90e8db64`, D1247), NOT PUSHED (D1245–D1246, `specs/wild-split.md`)**, under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator, 2026-12-16). Your foragers bring **nuts** (the deep wood) and **roots** (its edge) in the autumn, berries and greens the rest of the year; your hunters bring **venison** from the deep wood, **boar** from its edge, **wildfowl** from the riverbank (the poultry group's first food) and, once a master hunter works out ***trapping***, **rabbits** by the fields. Nuts and roots count against the forage limit, the game against the meat limit. ⏸️ **Yours:** pushing is your word — merged under your overnight word (D1247); and the six calls (spec §0), each decided on the slice's own recommendation with the option passed over named — overrule any. ⚠️ **In your villages as they stand every lodge is deep in the woods**, so you will see venison and boar, not fowl or rabbits, until a lodge is placed by the river or the fields (spec §6). 🎨 **For the art lane — ✅ BUILT ON `art` (A503, `specs/wild-art.md`) AND MERGED INTO `main` (A504, `38cf83d3`), NOT PUSHED; every pick the recommendation under your overnight word (A502) — yours to overrule** (`wild-split.md §8`): the game drawn by the sim's own ground — deer in the deep wood, a low dark boar with crest and tusk at its edge, a mallard pair on the water by the riverbank, rabbits sitting and hopping on the fields (one open tile in 18; rabbits shown before trapping is known); the hunter trapping lays the bow by — a coil of cord on the way, bent over peg and noose at the run, no arrow; venison carried as a leg with its hoof, boar as a joint with rind, rabbits and fowl as a brace from the shoulder, nuts and roots in baskets, and piled the same; six icons. ⏸️ **Yours to look at:** the rabbits are drawn darker and larger than life so they read on ploughed earth and snow — say if they should be smaller. The stand-ins it replaced: the stores' colours, deer only, the bow for every hunt.
 - ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
   `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in

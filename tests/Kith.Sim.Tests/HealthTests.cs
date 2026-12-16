@@ -37,7 +37,7 @@ public sealed class HealthTests
             Assert.Equal(FoodGroup.Grain, goods.FoodGroupOf(Goods.Barley));
             Assert.Equal(FoodGroup.Grain, goods.FoodGroupOf(Goods.Bread));
             // ⭐ 7E (D1246): wildfowl is the first poultry, and the only one — until it, nothing was (D935).
-            Assert.Equal(new[] { Goods.Wildfowl }, goods.EdibleGoods.Where(g => goods.FoodGroupOf(g) == FoodGroup.Poultry));
+            Assert.Equal(new[] { Goods.Wildfowl, Goods.Chicken, Goods.Eggs }, goods.EdibleGoods.Where(g => goods.FoodGroupOf(g) == FoodGroup.Poultry));
             Assert.Equal(FoodGroup.Meat, goods.FoodGroupOf(Goods.Venison));
             Assert.Equal(FoodGroup.Forage, goods.FoodGroupOf(Goods.Nuts));
             Assert.All(goods.EdibleGoods, g => Assert.NotEqual(FoodGroup.None, goods.FoodGroupOf(g)));

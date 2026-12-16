@@ -55,7 +55,7 @@ public sealed class HerdKindTests
     public void SheepAreTheSecondRowAtJoesNumbers()
     {
         SimConfig config = ShippedConfig.Load();
-        Assert.Equal(new[] { "cattle", "sheep" }, config.Animals.Select(a => a.Name).ToArray());
+        Assert.Equal(new[] { "cattle", "sheep" }, config.Animals.Take(2).Select(a => a.Name).ToArray()); // 7F's three follow (FarmyardTests)
         AnimalRow sheep = config.Animals[Sheep];
         Assert.Equal((2, 1, 120, 300, 0, 100),
             (sheep.PastureTilesPerHead, sheep.HayPerHeadPerWinterDay, sheep.HeadDaysPerBirth, sheep.MeatPerHead, sheep.LeatherPerHead, sheep.TradeWorth));
