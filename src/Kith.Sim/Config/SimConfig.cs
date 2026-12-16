@@ -4782,6 +4782,18 @@ public sealed record SimConfig
             Drink = true,
             BrewedFrom = Recipe(new MaterialCost(World.Goods.Honey, BarleyPerBrew)),
         },
+
+        // ⭐ RYE (7D, `fields-garden.md §5.1`; Joe's call 2, D1241): barley's row to the letter — a grain eaten as grain, never milled.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Rye,
+            Category = World.GoodCategory.Food,
+            Name = "rye",
+            SourceName = "the fields",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Grain,
+        },
     };
 
     /// <summary>
@@ -4828,6 +4840,10 @@ public sealed record SimConfig
         new CropRow { Id = 3, Name = "apples", Yields = World.Goods.Apples, BearsAfterYears = 20 },
         new CropRow { Id = 4, Name = "pears", Yields = World.Goods.Pears, BearsAfterYears = 20 },
         new CropRow { Id = 5, Name = "cherries", Yields = World.Goods.Cherries, BearsAfterYears = 20 },
+
+        // ⭐ 7D (`fields-garden.md §5.1`; Joe's calls 1 and 2, D1241): rye, the hardy grain — learned when the first dry year is told,
+        // eaten as grain, and a quarter of its tiles beyond water wither in a dry year against the field's half.
+        new CropRow { Id = 6, Name = "rye", Yields = World.Goods.Rye, WithersPercent = 25 },
     };
 
     /// <summary>
@@ -8885,6 +8901,14 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"crop '{row.Name}' yields {goods.NameOf(row.Yields)}, which nobody can eat. "
                     + "A farm grows food; a crop that yields a material is a different building.");
+            }
+
+            // ⭐ A crop's own dry-year rate is a percent (7D, `fields-garden.md §5.1`).
+            if (row.WithersPercent is int withers && (withers < 0 || withers > 100))
+            {
+                throw new SimConfigException(
+                    $"crop '{row.Name}' has withers_percent {withers}; it is the percent of its unwatered tiles a dry year withers, "
+                    + "0 to 100. Leave it out to take drought_withers_percent.");
             }
         }
     }

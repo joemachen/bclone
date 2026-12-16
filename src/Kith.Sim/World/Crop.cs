@@ -46,6 +46,14 @@ public sealed record CropRow
     [JsonPropertyName("bears_after_years")]
     public int BearsAfterYears { get; init; }
 
+    /// <summary>
+    /// ⭐ THE CROP'S OWN DRY-YEAR RATE (7D, `fields-garden.md §5.1`; Joe's call 2, D1241): the percent of its ripe tiles beyond water
+    /// a dry year withers, on the same per-tile draw — rye's 25 against the field's 50. Absent, the config's
+    /// <c>drought_withers_percent</c>: a crop that says nothing withers as every field crop always has.
+    /// </summary>
+    [JsonPropertyName("withers_percent")]
+    public int? WithersPercent { get; init; }
+
     /// <summary>Whether this is a tree's fruit — planted at an orchard — rather than a field's crop.</summary>
     [JsonIgnore]
     public bool IsTree => BearsAfterYears > 0;

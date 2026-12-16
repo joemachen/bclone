@@ -56,6 +56,9 @@ public partial class Main
         "goods/cider",
         "goods/perry",
         "goods/mead",
+
+        // ⏳ 7D's rye (D1241, `fields-garden.md §8`): its icon, and its field in four stages (barley's look tinted until then).
+        "goods/rye",
     };
 
     private string TheIconsArePainted()

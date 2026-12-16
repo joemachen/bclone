@@ -1079,6 +1079,12 @@ public static class StateHash
             hash = MixByte(hash, 0xCA);
         }
 
+        // ⭐ And rye (7D, `fields-garden.md §7`) — the same shape: a tag byte when a dry year has been told and rye remembered.
+        if (world.RyeLearned)
+        {
+            hash = MixByte(hash, 0xCB);
+        }
+
         // ⭐ The houses the family tree has taught, and what the village builds its homes as (`house-tiers.md §7`, D721) —
         // a tag byte each, only when learned or chosen, so a village of cabins hashes byte for byte as before.
         //

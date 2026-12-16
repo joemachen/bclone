@@ -669,7 +669,8 @@ public sealed class WorkshopTests
         Assert.Equal((int)Goods.Remedy + 1, (int)Goods.Wool); // and remedy until wool (D1041)
         Assert.Equal((int)Goods.Wool + 1, (int)Goods.WoolCoat); // and wool until the wool coat (D1042)
         Assert.Equal((int)Goods.WoolCoat + 1, (int)Goods.Apples); // and the wool coat until 7C's apples (D1236)
-        Assert.Equal((int)Goods.Mead, world.GoodsCatalog.Count - 1); // and mead last since 7C
+        Assert.Equal((int)Goods.Mead + 1, (int)Goods.Rye); // and mead until 7D's rye (D1241)
+        Assert.Equal((int)Goods.Rye, world.GoodsCatalog.Count - 1); // and rye last since 7D
         Assert.Null(world.StockLimits.For(Goods.Apples)); // ⭐ 7C's goods' limits wait for the orchard — a founding mixes none (D1236)
         Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
         Assert.Equal(0, world.InStores(Goods.Handcart));
@@ -791,7 +792,7 @@ public sealed class WorkshopTests
     }
 
     /// <summary>A modder's second workshop product — planks, three logs each — above every built-in good.</summary>
-    private static Goods Planks => (Goods)29; // 22 until 7C's fruit, honey and drinks took 22–28 (D1236); 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957); 22 since wool and the wool coat took 20 and 21 (D1041, D1042 — until D1042 planks sat on wool's id here, unnoticed, because the check is only that every built-in id is present).
+    private static Goods Planks => (Goods)30; // 29 until rye took 29 (7D, D1241); 22 until 7C's fruit, honey and drinks took 22–28 (D1236); 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957); 22 since wool and the wool coat took 20 and 21 (D1041, D1042 — until D1042 planks sat on wool's id here, unnoticed, because the check is only that every built-in id is present).
 
     private static SimConfig ConfigWithPlanks() => SimConfigLoader.Parse(PlanksJson("""[{ "goods": "Logs", "amount": 3 }]"""), "<modded>");
 
@@ -833,7 +834,8 @@ public sealed class WorkshopTests
           { "id": 26, "name": "cider", "category": "FuelAndGoods", "trade_worth": 2, "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "kept_with_food": true, "drink": true, "brewed_from": [{ "goods": "Apples", "amount": 20 }] },
           { "id": 27, "name": "perry", "category": "FuelAndGoods", "trade_worth": 2, "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "kept_with_food": true, "drink": true, "brewed_from": [{ "goods": "Pears", "amount": 20 }] },
           { "id": 28, "name": "mead", "category": "FuelAndGoods", "trade_worth": 2, "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "kept_with_food": true, "drink": true, "brewed_from": [{ "goods": "Honey", "amount": 20 }] },
-        { "id": 29, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
+          { "id": 29, "name": "rye", "category": "Food", "food_group": "Grain", "source_name": "the fields", "nutrition": 1, "stored_by": ["Granary", "Market", "Cart"] },
+        { "id": 30, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
           "made_from": {{{madeFrom}}} }
       ]
     }

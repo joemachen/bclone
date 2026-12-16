@@ -91,6 +91,10 @@ internal static class GoodsPalette
         Goods.Perry => new Color("#d8cc8a"),
         Goods.Mead => new Color("#b0701c"),
 
+        // ⭐ Rye (7D, `fields-garden.md §8`) — a STAND-IN until the art lane picks it: a duller, greyer grain than barley's straw, the
+        // blue-grey cast of a ripe rye head, so three fields side by side read apart.
+        Goods.Rye => new Color("#a89a6e"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

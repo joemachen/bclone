@@ -2220,6 +2220,9 @@
     "pears": 2000,
     "cherries": 2000,
     "honey": 2000,
+    // 7D (fields-garden.md 5.1): rye at barley's 2000 -- held back until it is learned, the
+    // first dry year's warning, so a village never told one mixes no new limit.
+    "rye": 2000,
     "bread": 1000,
     "flour": 200,
     "fish": 2500,
@@ -2283,7 +2286,7 @@
   // has, and those keys are gone from this file. A good, a building or a trade is
   // changed HERE, in its row, and nowhere else. Ids are never renumbered and a
   // retired id is never reissued (building 14 is retired; 48 is the next free
-  // building, 22 the next good). The rows the tests' village uses are still priced
+  // building, 30 the next good). The rows the tests' village uses are still priced
   // from those keys in SimConfig, and ShippedRowsTests holds the two equal but for
   // the one difference it names: the woodcutter's hut seats two here, three there.
   "goods": [
@@ -2404,6 +2407,8 @@
       "drink": true, "brewed_from": [{ "goods": "Pears", "amount": 20 }] },
     { "id": 28, "name": "mead", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods",
       "drink": true, "brewed_from": [{ "goods": "Honey", "amount": 20 }] },
+    // 7D (fields-garden.md 5.1; Joe's call 2, D1241): rye, barley's row -- a grain eaten as grain.
+    { "id": 29, "name": "rye", "source_name": "the fields", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Grain", "category": "Food" },
   ],
 
   "buildings": [
@@ -3447,6 +3452,8 @@
       "requires": ["brewery"],
       "says": "Gather more from the wild, and a forager brings home a graft from a wild apple tree: an orchard, its fruit a generation off, and hives.",
     },
+    // 7D (fields-garden.md 5.1; Joe's call 1, D1241): rye, learned when the first dry year is told.
+    { "id": "rye", "name": "Rye", "unlocks_crop": 6, "condition": "DryYearTold", "says": "When the first dry year is told, the old farmers remember rye — a grain that stands a dry summer better.", "trunk": "ground" },
     {
       "id": "market-stall",
       "name": "The market stall",
@@ -3510,6 +3517,10 @@
     { "id": 3, "name": "apples", "yields": "Apples", "bears_after_years": 20 },
     { "id": 4, "name": "pears", "yields": "Pears", "bears_after_years": 20 },
     { "id": 5, "name": "cherries", "yields": "Cherries", "bears_after_years": 20 },
+    // 7D (fields-garden.md 5.1; Joe's calls 1 and 2, D1241): rye, learned when the first dry
+    // year is told; eaten as grain. withers_percent is its own dry-year rate -- a quarter of its
+    // tiles beyond water wither, against drought_withers_percent's half for a crop without one.
+    { "id": 6, "name": "rye", "yields": "Rye", "withers_percent": 25 },
   ],
 
   "animals": [

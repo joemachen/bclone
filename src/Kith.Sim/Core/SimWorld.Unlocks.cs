@@ -424,10 +424,17 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            return nodes[i].Condition == TechCondition.ForageGathered
-                ? $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
-                  + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far)."
-                : $"Nobody here has sown {crop.Name} yet — Lore shows what it will take ({nodes[i].Name}).";
+            return nodes[i].Condition switch
+            {
+                TechCondition.ForageGathered =>
+                    $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
+                    + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far).",
+
+                // ⭐ 7D (`fields-garden.md §5.1`; Joe's call 1, D1241): remembered when the first dry year is told.
+                TechCondition.DryYearTold =>
+                    $"Nobody here has sown {crop.Name} yet — the old farmers will remember it the first time a dry year is told.",
+                _ => $"Nobody here has sown {crop.Name} yet — Lore shows what it will take ({nodes[i].Name}).",
+            };
         }
 
         return null;

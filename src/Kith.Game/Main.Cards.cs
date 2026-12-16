@@ -1661,6 +1661,18 @@ public partial class Main
     /// The farm's dropdown (W7): every crop row, the one this farm sows selected, a crop not yet learned greyed with its
     /// sentence as the tooltip; and the note when the field standing is not what the farm will sow next spring.
     /// </summary>
+    /// <summary>
+    /// ⭐ A crop with its own dry-year rate says so on its row (7D, `fields-garden.md §4`; Joe's call 2, D1241): <i>"It stands a dry
+    /// year better: 25% of it beyond water withers, not 50%."</i> Empty for a crop at the field's own rate.
+    /// </summary>
+    private static string HardierInADryYear(SimWorld world, CropRow row)
+    {
+        int own = world.WithersPercentOf((byte)row.Id), field = world.Config.DroughtWithersPercent;
+        return own == field ? string.Empty
+            : own < field ? $" It stands a dry year better: {own}% of it beyond water withers, not {field}%."
+            : $" A dry year is harder on it: {own}% of it beyond water withers, not {field}%.";
+    }
+
     private static void FillGrows(SimWorld world, CardControls c, Workplace farm)
     {
         // ⭐ A farm's crops are its fields', an orchard's its trees' (7C): the list is refilled when the card moves from one to the other.
@@ -1694,7 +1706,8 @@ public partial class Main
             c.Grows.SetItemDisabled(i, why is not null);
             c.Grows.SetItemTooltip(i, why ?? (row.IsTree
                 ? $"{Capitalise(row.Name)}: trees planted once, in spring; they bear from {row.BearsAfterYears} years on and are picked each autumn."
-                : $"{Capitalise(row.Name)}: sown in spring, reaped in autumn; it yields {world.GoodsCatalog.NameOf(row.Yields)}."));
+                : $"{Capitalise(row.Name)}: sown in spring, reaped in autumn; it yields {world.GoodsCatalog.NameOf(row.Yields)}."
+                  + HardierInADryYear(world, row)));
         }
 
         int selected = c.GrowsCrops.IndexOf(farm.Grows);

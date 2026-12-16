@@ -1,6 +1,6 @@
 # Spec: 7D — The fields and the kitchen garden: rye, and a garden in every cottage's yard
 
-> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); BUILD IN PROGRESS.** Started at Joe's
+> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); 🔨 RYE BUILT (D1242, UNMERGED), THE GARDEN BEING BUILT.** Started at Joe's
 > *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (typed in the coordinator's session, 2026-12-15). The
 > same slice carries the word before pulling down an orchard or a field (D1240, `pull-down-word.md`), built first.
 >
@@ -123,7 +123,7 @@ has no other work, its lift counted as forage.
 
 ## 5. The shape
 
-### 5.1 Rye — crop 6 (calls 1, 2)
+### 5.1 Rye — crop 6 (calls 1, 2) — ⚙️ built at D1242
 
 - A crop row `{ "id": 6, "name": "rye", "yields": "Rye", "withers_percent": 25 }`; `withers_percent` is new on `CropRow`
   (absent = `drought_withers_percent`), read by the dry year's draw for the tile's crop.
@@ -132,6 +132,10 @@ has no other work, its lift counted as forage.
   (call 1 A); a tech node `rye`, `unlocks_crop` 6, on a new condition `DryYearTold`. Saved `rye_learned`, hashed sparsely (a
   tag byte when set). An older save that has been told a dry year before learns it at the next telling.
 - Not milled, not brewed (call 2 A). Blight can strike it as any crop.
+- ⚙️ **As built (D1242):** `SimWorld.Rye.cs`. The latch is set at the telling whatever the data holds; the sentence names the crop
+  the first `DryYearTold` node unlocks (none in a modder's data: no sentence). The farm's *Grows* row says *"It stands a dry year
+  better: 25% of it beyond water withers, not 50%."*; the dry-year line adds *"— 4 of them rye, of which 25% wither, not 50%"*.
+  Rye is not traded by the neighbours (7C's rule: a good joins trade the day it is wanted there).
 
 ### 5.2 The kitchen garden (calls 3–6)
 

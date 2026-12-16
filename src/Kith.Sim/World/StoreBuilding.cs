@@ -1067,4 +1067,10 @@ public enum Goods
 
     /// <summary>⭐ Mead (7C) — a drink brewed from honey, as cider is. Not food. <b>Appended at 28.</b></summary>
     Mead = 28,
+
+    /// <summary>
+    /// ⭐ Rye (7D, `fields-garden.md §5.1`; Joe's calls 1 and 2, D1241) — the hardy grain: a farm's third field crop, learned when the
+    /// first dry year is told, eaten as grain as barley is; a dry year withers half as much of it. <b>Appended at 29.</b>
+    /// </summary>
+    Rye = 29,
 }
