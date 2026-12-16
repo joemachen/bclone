@@ -35,10 +35,10 @@ public partial class VillageMap
         SimWorld.IsAChurch(workplace) ? ChurchLook : WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
 
     /// <summary>
-    /// ⭐ The church's look (7B, `faith-chapel.md §8`) — a STAND-IN until the art lane draws its tower: the chapel's trade raised in
-    /// stone, so slate where the chapel is thatch (<see cref="SimWorld.IsAChurch"/>, the sim's own test, as the infirmary's is).
+    /// ⭐ The church's look (7B; drawn A493, `chapel-art.md`): the chapel's plan in slate with a stone tower and spire where the
+    /// chapel has its bell-cote (<see cref="SimWorld.IsAChurch"/>, the sim's own test, as the infirmary's is).
     /// </summary>
-    internal static readonly RoofLook ChurchLook = new(RoofForm.Roof, RoofMaterial.Slate);
+    internal static readonly RoofLook ChurchLook = new(RoofForm.Church, RoofMaterial.Slate);
 
     /// <summary>Pure: a trade's look, or the infirmary's when its building is one.</summary>
     internal static RoofLook WorkplaceLookOf(JobKind kind, bool infirmary) => infirmary ? InfirmaryLook : RoofOf(kind);

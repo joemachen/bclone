@@ -1,6 +1,7 @@
 # 7B's pictures — the chapel, the church, the priest and their icons (A492)
 
-> **Status: ✍️ MOCKED (A492, 2026-12-15) — ⏸️ JOE'S PICK; nothing built.** Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> **Status: ✅ BUILT ON `art` (A493, 2026-12-15) — Joe's *"yes as recommended"* to every call, with a bell that swings; ⏸️ HIS LOOK
+> AND THE MERGE AT HIS WORD.** *(Read "✍️ MOCKED (A492) — ⏸️ JOE'S PICK; nothing built" until A493.)* Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > The request is `faith-chapel.md §8` (D1231–D1234), cut into HANDOFF's ⏸️ list at D1234. Started at Joe's *"Start both"*
 > (typed in the coordinator's session, to *"Start the chapel's pictures and 7C, orchards and bees, together?"*) — the go-ahead
 > to start, not a look. Mocks outside git: `D:/Projects/brushes/chapel/` (`chapel_looks.jpg` the sheet; `game/` a scratch copy
@@ -72,3 +73,36 @@ A chapel, a church and a second chapel with a church's rebuild begun over it, ra
   bell-cote and the tower inside the building's footprint plus shadow, the ruin without bell or spire, the priest's robe dark
   and unpainted and his head bare; every guard red-checked, its reds counted (D326).
 - **Seen** windowed on a copy of his save before it goes back to him.
+
+## 5. What was built (A493) — his picks, and the bell
+
+Joe, to §3: *"yes as recommended, with additions: the church's tower should have an animated bell that swings/rings at X
+intervals (sound will come later, of course) - and does it need more of a 'yard' for anything?"* Said back to him — the bell
+rung by what happens rather than a timer, the chapel's bell-cote swinging too, rings drawn for the sound to come, no yard (the
+building fills its 3 × 2; nothing in the sim uses one; the churchyard is a cemetery beside it) — and he answered *"Yes, build it"*.
+
+- **Calls 1–8 as recommended:** the chapel shingled, the church's spire, the roofs their own colour a quarter toward the
+  priest's and weathered with the building (`ChapelRoofColour` reads the step off the weathered trade colour it is handed),
+  the priest P1, `#3b3548` kept, the rebuild the site's wash as before, the icons and cards as drawn, his OK for the files.
+- **The plan** (`VillageMap.Chapel.cs`, `RoofForm.Chapel` and `RoofForm.Church`): as §2. `RoofFaces` takes a `ridge` (0 as
+  the shape says, 1 along x, 2 along y): the nave and chancel are short enough that the shape alone would hip them. The porch
+  sits within the building's own 3 × 2 tiles (the probe's first red found it 0.06 past them).
+- **The bell:** an arch of stone at the front of the bell-cote or tower — front as the figures are drawn, down the screen,
+  whatever the building's turn — dark inside, a headstock across its head and the bell hung from it. The bell and its outline
+  are a run of their own drawn turned about the headstock, the mill's sails' way (A145: `Swings`, `Hub`, `SailsAt`). It
+  **calls** (a full swing, 1.8 s there and back) while anybody walks to a service there who is not its priest (the priest's
+  daily walk is `WalkingToTheService` too); it **tolls** (0.55 of the swing, 3.4 s) while a grave is filled, at every chapel
+  and church with a priest seated; it swings up over 1.5 s and comes to rest over 3 s, on the people's clock (still while
+  paused). Who rings is read once a tick at the first chapel drawn in it, never a frame. A ruin has no bell.
+  - **The rings:** at each end of the swing a pair of arcs either side of the bell, spreading and fading until the next — the
+    sound to come: a pale line on a dark edge (ink alone vanished on the slate), never under 6 px, so they read at play zoom
+    where the bell is a speck.
+  - ⚠️ **Services are per villager** (every `chapel_every_days` since their own last), so the bell may call most evenings in
+    a large village, as one household or another sets out: true to the sim, said to him.
+- **The priest** (`PersonPainter`): the robe `#4b4060` and its sleeves one cloth, never through `Pigment`; the head bare
+  whatever the hash or the years; the pale stole (front: two ends to the knee; back: across the shoulders; side: one end). An
+  elder priest keeps the stole and the bare head.
+- **Icons and cards:** `buildings/{chapel,chapel-owed,church,church-owed}`, `trades/priest` and `cards/{chapel,church}`,
+  mipmapped; the three names off `ArtAwaited`.
+- **Probe** `chapel and its bell:` (`VillageMap.ChapelProbe.cs`), riding on the painted buildings' line.
+
