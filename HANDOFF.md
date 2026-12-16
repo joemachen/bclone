@@ -33,6 +33,7 @@
 - A runner killed by a timeout leaves its mutant in the source: run it in the background; `git diff --stat` after every restore (D793, A246).
 - Restore by reverse replacement, with anchors unique both ways — never `git checkout`, never the first match: a replacement text not unique in its file makes the restore's count check refuse and leave the mutant in the source — check the count after every runner (D707–D710, D1011, A272, D1180).
 - A guard that scores zero is kept and the zero written down; a crashed mutant is not a red (D326, D657, D686).
+- A mutant gated on `Seed == 12345UL` is no mutant: the Phase 0 fixtures' seed **is** 12345 — gate on a seed no fixture uses (D1242).
 - A mutant with an empty side cannot be put back by reverse replacement or swapped back by counting it: "" matches everywhere — mutate inside a line and give every mutant marker text (D1123, D1198).
 - A reverse `sed` reads a mutant's `/*` or `*` as a pattern and puts nothing back, silently: swap the text literally, line-checked, and compare the diff's checksum with the one taken before (D1193).
 
@@ -53,6 +54,7 @@
 - A school marked and raised seats no teacher until the Teacher job has a limit: a pose that wants a teacher sets `SetJobLimit(JobKind.Teacher, …)` as a player would (D1218).
 - A red-check runner reads each guard's own words in the output and catches every build error, `IDE` as well as `CS`: a mutant that leaves a private method unused fails the build on `IDE0051`, no test runs, and a runner watching only `CS` prints a zero; a coverage test with one assert a guard hides every guard behind the first that fails — read them all, then fail (D1218).
 - `EverySavedFieldComesBackAsItWas` compares types too: a field saved as an empty `List` loads as an empty array and fails — keep empty as `Array.Empty` where it is set (D1223).
+- `Household.FencedTiles` is the whole plot, the house's own tiles too: a yard is the fence less `PlotFor(...).House` — D1241 measured yards with the house in (D1243).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -104,6 +106,7 @@
 - A click that only sets a flag the sim reads next tick does nothing while paused and lags up to a tick and a half running: answer it in the call (D1223).
 - An orchard is a farmer's workplace raised as one (`RaisedAs`): every `Kind == JobKind.Farmer` reads it too — the plough on painting, the dry year's and blight's card lines, the farm card, demolition's un-ploughing (which grubs every tree): ask `IsOrchard` wherever a field is meant (D1236).
 - An orchard's ground is never tilled: `SimWorld.Plough` asks, and every plough goes through it (the brush, a felled tree, a pulled seedling). A new door that tills a farm's ground must call `Plough`, or it tills orchard turf (D1237).
+- A view probe cannot raise a building or set a latch: `Complete`, `OrchardLearned`'s setter and `RaisedAs` are the sim's internals, seen by the tests only — pose a `Workplace` into a copy read back from a save (the workplace finders are linear scans, so it is found) and hand the map the copy (D1240).
 - A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
 
 **The view**
@@ -229,7 +232,25 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
+- ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — 🔨 built on `slice/fields-garden`, unmerged (D1241–D1243,
+  `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in
+  the coordinator's session), and your seven calls all as recommended (D1241). **Rye** (D1242): crop 6, learned when the first dry
+  year is told, a quarter of it withering beyond water where wheat loses half. **The kitchen garden** (D1243): a cottage's or a
+  manor's yard beyond the walls dug into up to four beds, one vegetable a year in turn (cabbage, onions, carrots, turnips, beans),
+  sown and lifted by someone in the house with nothing else to do, carried to a store, lost if not lifted by the frost. Turnips
+  are not fodder, and the lane in front of a gate is not in 7D (calls 7 and 8). ⏸️ **Yours:** merging is your word. ⚠️ **And a
+  number to look at again:** the yards were measured with the house's own tiles counted in (D1243's correction, spec §6) — beyond
+  the walls a garden home averages about three beds, one in five has none, and a village's gardens lift some 7–10% of what it
+  eats at 12 a bed. **And played on a copy of your Ravenscar, most gardens go unsown:** 3 of 12 garden homes had anyone free
+  (your call 4 gives it only to someone with no job), a bed lifts 8–9 after vigour, and the year's gardens made 68 food against
+  about 7,000 eaten (spec §6, D1243). Say whether that is right, or a garden should pull someone off work for a few days, or
+  lift more.
+  🎨 **For the art lane, when you start it (`fields-garden.md §8`) — stand-ins until then:** rye's icon and its field in four
+  stages (barley's look tinted grey until then); the garden beds — bare, sown, growing, ready, and the ready look per vegetable
+  (today a dug square with three rows and dots of the vegetable's colour), and where the washing line and the privy go when the
+  beds take the back of the yard (today they move to the tiles the beds leave, or over the beds where the yard is all garden);
+  the five vegetables' icons (today flat colours); someone at work in a bed (today the plain walking figure).
+- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* 🔨 **The word before — built on `slice/fields-garden` (D1240, `pull-down-word.md`), unmerged**, at your *"pulling down an orchard: needs a warning - so do fields."* (2026-12-15, typed in the coordinator's session), and your three calls as recommended: Demolish on a farm or an orchard whose ground would lose trees, a standing crop or ploughed ground asks first — *"Pull down Orchard 1?"*, what is lost, *Pull it down* / *Keep it* — in the bridge's box; a bare one comes down unasked; the brush is unchanged and says after each stroke. ⏸️ Merging is your word. **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
   only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`) AND MERGED INTO `main` (A498, `029f6365`), NOT PUSHED; every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard

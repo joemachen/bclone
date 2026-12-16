@@ -189,8 +189,9 @@ public sealed partial class SimWorld
     /// <remarks>
     /// <paramref name="cropKnown"/> answers for a crop's good the way <paramref name="known"/> does for a building's — the
     /// view passes its own latched flag, so its lists cannot disagree with it; null asks the sim (<see cref="WhyCannotGrow"/>).
+    /// <paramref name="gardenKnown"/> likewise for a kitchen garden's vegetable (7D); null asks <see cref="GardenLearned"/>.
     /// </remarks>
-    public bool KnowsOf(Goods goods, Func<BuildingKind, bool> known, Func<int, bool>? cropKnown = null)
+    public bool KnowsOf(Goods goods, Func<BuildingKind, bool> known, Func<int, bool>? cropKnown = null, Func<bool>? gardenKnown = null)
     {
         ArgumentNullException.ThrowIfNull(known);
         if ((int)goods < 0 || (int)goods >= GoodsCatalog.Count)
@@ -208,6 +209,12 @@ public sealed partial class SimWorld
         if (WaitsOnTheFirstSheep(goods))
         {
             return WoolIsKnown();
+        }
+
+        // ⭐ A garden's vegetable waits on the garden (7D, `fields-garden.md §5.2`), learned at the first cottage's spring.
+        if (GoodsCatalog[goods].Garden)
+        {
+            return gardenKnown?.Invoke() ?? GardenLearned;
         }
 
         // ⭐ Honey waits on the apiary (7C, `orchards-bees.md §5.6`), learned with the orchard: nothing else makes it.
@@ -243,7 +250,7 @@ public sealed partial class SimWorld
             {
                 if (IsBrewing(row) && JobsCatalog.WorksAt(row.Trade) is BuildingKind brewery)
                 {
-                    return known(brewery) && brewedFrom[0].Goods != goods && KnowsOf(brewedFrom[0].Goods, known, cropKnown);
+                    return known(brewery) && brewedFrom[0].Goods != goods && KnowsOf(brewedFrom[0].Goods, known, cropKnown, gardenKnown);
                 }
             }
 
@@ -424,10 +431,17 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            return nodes[i].Condition == TechCondition.ForageGathered
-                ? $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
-                  + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far)."
-                : $"Nobody here has sown {crop.Name} yet — Lore shows what it will take ({nodes[i].Name}).";
+            return nodes[i].Condition switch
+            {
+                TechCondition.ForageGathered =>
+                    $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
+                    + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far).",
+
+                // ⭐ 7D (`fields-garden.md §5.1`; Joe's call 1, D1241): remembered when the first dry year is told.
+                TechCondition.DryYearTold =>
+                    $"Nobody here has sown {crop.Name} yet — the old farmers will remember it the first time a dry year is told.",
+                _ => $"Nobody here has sown {crop.Name} yet — Lore shows what it will take ({nodes[i].Name}).",
+            };
         }
 
         return null;

@@ -1067,4 +1067,25 @@ public enum Goods
 
     /// <summary>⭐ Mead (7C) — a drink brewed from honey, as cider is. Not food. <b>Appended at 28.</b></summary>
     Mead = 28,
+
+    /// <summary>
+    /// ⭐ Rye (7D, `fields-garden.md §5.1`; Joe's calls 1 and 2, D1241) — the hardy grain: a farm's third field crop, learned when the
+    /// first dry year is told, eaten as grain as barley is; a dry year withers half as much of it. <b>Appended at 29.</b>
+    /// </summary>
+    Rye = 29,
+
+    /// <summary>⭐ Cabbage (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 30.</b></summary>
+    Cabbage = 30,
+
+    /// <summary>⭐ Onions (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 31.</b></summary>
+    Onions = 31,
+
+    /// <summary>⭐ Carrots (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 32.</b></summary>
+    Carrots = 32,
+
+    /// <summary>⭐ Turnips (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 33.</b></summary>
+    Turnips = 33,
+
+    /// <summary>⭐ Beans (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 34.</b></summary>
+    Beans = 34,
 }

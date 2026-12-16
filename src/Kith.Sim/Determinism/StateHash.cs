@@ -328,6 +328,26 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)household.FencedTiles[t].Y);
             }
 
+            // ⭐ The kitchen garden (7D, `fields-garden.md §7`) — sparse: a tag and its state only for a household that has one, so a
+            // village of cabins hashes byte for byte as before.
+            if (household.Garden is Garden garden)
+            {
+                hash = MixByte(hash, 0xCD);
+                hash = MixUInt32(hash, (uint)garden.Vegetable);
+                hash = MixUInt32(hash, (uint)garden.Year);
+                hash = MixUInt32(hash, (uint)garden.Sown);
+                hash = MixUInt32(hash, (uint)garden.Ready);
+                hash = MixUInt32(hash, (uint)garden.Lifted);
+                hash = MixUInt32(hash, (uint)garden.Gathered);
+                hash = MixUInt32(hash, (uint)garden.TendedBy);
+                hash = MixUInt32(hash, (uint)garden.Beds.Count);
+                for (int b = 0; b < garden.Beds.Count; b++)
+                {
+                    hash = MixUInt32(hash, (uint)garden.Beds[b].X);
+                    hash = MixUInt32(hash, (uint)garden.Beds[b].Y);
+                }
+            }
+
             // The household's handcart and the trips left in it (`handcart.md §3`, Slice H) — it decides whether a
             // member walks for one and how deep the shopper's armful is. Sparse, under its own tag, so a village with
             // no cart hashes as it did before carts existed (0x68 is retired above and never reused).
@@ -1077,6 +1097,18 @@ public static class StateHash
         if (world.OrchardLearned)
         {
             hash = MixByte(hash, 0xCA);
+        }
+
+        // ⭐ And rye (7D, `fields-garden.md §7`) — the same shape: a tag byte when a dry year has been told and rye remembered.
+        if (world.RyeLearned)
+        {
+            hash = MixByte(hash, 0xCB);
+        }
+
+        // ⭐ And the kitchen garden (7D, `fields-garden.md §7`): a tag byte when learned.
+        if (world.GardenLearned)
+        {
+            hash = MixByte(hash, 0xCC);
         }
 
         // ⭐ The houses the family tree has taught, and what the village builds its homes as (`house-tiers.md §7`, D721) —

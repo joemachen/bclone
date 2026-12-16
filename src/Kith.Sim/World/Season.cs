@@ -525,6 +525,12 @@ public enum VillagerState
 
     /// <summary>⭐ A beekeeper tending the hives, a day at a time, in spring and summer (7C, §5.6). Appended.</summary>
     TendingTheHives,
+
+    /// <summary>⭐ Walking out through the gate to a bed of the household's kitchen garden (7D, `fields-garden.md §5.2`). Appended.</summary>
+    WalkingToTheGarden,
+
+    /// <summary>⭐ Sowing a garden bed in spring, or lifting one in autumn (7D, §5.2). Appended.</summary>
+    InTheGarden,
 }
 
 /// <summary>

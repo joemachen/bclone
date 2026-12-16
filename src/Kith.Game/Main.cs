@@ -746,6 +746,7 @@ public partial class Main : Control
         GD.Print(_map.TheMoveIsAskedAndTurns(() => TheMoveQuestionShows));
         GD.Print(TheCallOffHoldsStill());
         GD.Print(TheBridgeAsksBeforeItIsSetInStone());
+        GD.Print(ThePullDownAsksFirst());
         GD.Print(TheCardSaysWhereItsDoorIs());
         GD.Print(TheCardKeepsTheBuildingsHistory());
         GD.Print(TheCardSaysWhereSomethingWasFirstWorkedOut());
@@ -2653,6 +2654,10 @@ public partial class Main : Control
         // the cart and the bar's more ▾ read (`KnowsOf`'s crop answer), latched as the others are, so they cannot disagree.
         _barleyKnown |= world.BarleyLearned;
 
+        // ⭐ Rye at the first dry year's telling, and the kitchen garden at the first cottage's spring (7D) — latched the same way.
+        _ryeKnown |= world.RyeLearned;
+        _gardenKnown |= world.GardenLearned;
+
         // The school, learned once a library stands (D755, `school-and-education.md §12.1`) — paid for, lit until the first is marked.
         RefreshALearnedButton(world, BuildingKind.School, JobKind.Teacher, _schoolButton, ref _schoolKnown, ref _schoolTried);
 
@@ -2754,6 +2759,10 @@ public partial class Main : Control
 
     /// <summary>Barley learned (W7) — latched from <c>SimWorld.BarleyLearned</c>; the spoilers probe poses it with the rest.</summary>
     private bool _barleyKnown;
+
+    /// <summary>Rye and the kitchen garden learned (7D) — latched from <c>SimWorld</c>; the spoilers probe poses them with the rest.</summary>
+    private bool _ryeKnown;
+    private bool _gardenKnown;
     private bool _schoolKnown;
     private bool _schoolTried;
     private bool _breweryKnown;
@@ -6928,8 +6937,12 @@ public partial class Main : Control
             // The bar's latched flags (the smithy, the mill, the bakery), so its lists cannot disagree with it.
             // ⛔ A tree crop's fruit waits on the orchard's flag, not barley's (7C): read off `_barleyKnown`, apples and cider were offered
             // from the forager's first find, years before the second (the probe's `spoilers:` line caught it).
+            // ⛔ And rye waits on its own flag (7D): read off `_barleyKnown`, it was offered from barley's find, before any dry year.
             goods[g] = world.KnowsOf((Goods)g, kind => EarnedYet(kind),
-                crop => world.Crops[crop]?.IsTree == true ? EarnedYet(BuildingKind.Orchard) : _barleyKnown || world.WhyCannotGrow(crop) is null);
+                crop => world.Crops[crop]?.IsTree == true ? EarnedYet(BuildingKind.Orchard)
+                    : world.CropWaitsOnADryYear(crop) ? _ryeKnown
+                    : _barleyKnown || world.WhyCannotGrow(crop) is null,
+                () => _gardenKnown);
         }
 
         var trades = new bool[JobLimits.Kinds.Count];

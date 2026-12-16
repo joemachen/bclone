@@ -141,6 +141,13 @@ public enum TechCondition
     /// large cemetery and the chapel"</i>). Appended.
     /// </summary>
     SmallCemeteryFull,
+
+    /// <summary>
+    /// ⭐ A dry year told (7D, `fields-garden.md §5.1`; Joe's call 1, D1241) — known on <see cref="SimWorld.RyeLearned"/>, the latch
+    /// set where the first dry year is told, at the thaw or by a schooled reader the winter before. Not learned by the hands, so it
+    /// does not introduce the map. Appended.
+    /// </summary>
+    DryYearTold,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -431,6 +438,13 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ 7D (`fields-garden.md §5.1`; Joe's call 1, D1241) — a crop, barley's shape, on the ground trunk; learned when the first
+            // dry year is told. One sentence: Lore's band holds it (`tech tree:`).
+            Id = "rye", Trunk = "ground", Name = "Rye", UnlocksCrop = 6, Condition = TechCondition.DryYearTold,
+            Says = "When the first dry year is told, the old farmers remember rye — a grain that stands a dry summer better.",
+        },
+        new TechNodeRow
+        {
             // ⭐ W14 (`market-stand.md §5.4`, Joe, D839: "The long walk") — learned by the far houses' own feet. One sentence:
             // Lore's band holds it (`tech tree:`).
             Id = "market-stall", Trunk = "gathering", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
@@ -496,6 +510,7 @@ public static class TechTree
             TechCondition.LibraryStands => world.SchoolLearned,
             TechCondition.ForageGathered => world.BarleyLearned,
             TechCondition.OrchardForage => world.OrchardLearned,
+            TechCondition.DryYearTold => world.RyeLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
             TechCondition.VillageFindsItsMiddle => world.FountainLearned,
@@ -687,6 +702,8 @@ public static class TechTree
                 return (world.FoodEverProducedOf(Goods.Produce), world.Config.BarleyUnlockForage);
             case TechCondition.OrchardForage:
                 return (world.FoodEverProducedOf(Goods.Produce), world.Config.OrchardUnlockForage);
+            case TechCondition.DryYearTold:
+                return (world.RyeLearned ? 1 : 0, 1);
             case TechCondition.EveryTechniqueKnown:
                 return (world.TechniquesKnown(), world.TechniquesCatalog.Count);
             case TechCondition.VillageFindsItsMiddle:

@@ -179,6 +179,12 @@ public sealed class Household
     /// </remarks>
     public List<GridPos> FencedTiles { get; set; } = new();
 
+    /// <summary>
+    /// ⭐ The household's kitchen garden (7D, `fields-garden.md §5.2`), or null — a cottage's or a manor's once the garden is learned,
+    /// laid out each spring (<c>SimWorld.TheGardensWake</c>). Saved and hashed only when there is one.
+    /// </summary>
+    public Garden? Garden { get; set; }
+
     /// <summary>Which tile the family's house is filed under — derived, never stored.</summary>
     public GridPos? HomeTile => HomePosition?.ToTile();
 
@@ -1407,6 +1413,7 @@ public sealed class Household
         ["walked_far"] = WalkedFar ? true : null,
         ["why_here"] = WhyHere,
         ["fenced"] = SaveWriter.GridPositions(FencedTiles),
+        ["garden"] = Garden?.ToSave(), // 7D: only when there is one
         ["last_birth_year"] = LastBirthYear,
         ["day_for_a_child"] = DayForAChild,
         ["topping_up_food"] = ToppingUpFood,
@@ -1457,6 +1464,7 @@ public sealed class Household
             KinAnswered = save.HasValue("kin_answered") ? save.Int("kin_answered") : 0,
             AnswerWaiting = save.HasValue("answer_waiting") && save.Bool("answer_waiting"),
             Stockpile = Stockpile.FromSave(save.Object("larder")),
+            Garden = save.NullableObject("garden") is SaveReader garden ? Garden.FromSave(garden) : null,
         };
 
         household.GivenName = save.NullableString("given_name");

@@ -8,6 +8,15 @@ namespace Kith.Game;
 public partial class VillageMap
 {
     /// <summary>
+    /// ⏳ Field crops whose own paintings the art lane has not drawn yet — read with their stand-in (the shared ground tinted) and
+    /// named on the verdict as owed; one that has its painting now is a list gone stale (`Main.UiIconsProbe.ArtAwaited`'s rule).
+    /// </summary>
+    private static readonly string[] CropPaintingsAwaited =
+    {
+        "rye", // 7D (D1242, `fields-garden.md §8`): its four stages and its parched look
+    };
+
+    /// <summary>
     /// ⭐ The dry year's paintings and geometry, checked headless: the paintings load and are their own (blight's blackened tile with them, A380); on a made-up round
     /// field (radius 5) with a well's circle (radius 3.5) on its rim, the parched ground lies wholly inside the field and wholly
     /// outside the circle and its area is the field's less the lens the two share (named here from the geometry, not from the
@@ -25,10 +34,23 @@ public partial class VillageMap
 
         // (a) The paintings: each field crop's parched, and the shared withered — each its own file. ⛔ Not a tree's (7C): a dry year
         // never touches an orchard (`orchards-bees.md §5.2`), so there is no parched apple tree to paint.
+        var owed = new List<string>();
         foreach (var row in world.Config.Crops.Where(c => !c.IsTree))
         {
             string? path = TheCropPainting((byte)row.Id, "parched")?.DiffuseTexture?.ResourcePath;
-            if (path is null || !path.Contains($"/{row.Name}/parched", StringComparison.Ordinal))
+            bool own = path is not null && path.Contains($"/{row.Name}/parched", StringComparison.Ordinal);
+            if (CropPaintingsAwaited.Contains(row.Name))
+            {
+                if (own)
+                {
+                    faults.Add($"{row.Name} has its parched painting now — take it off CropPaintingsAwaited");
+                }
+                else
+                {
+                    owed.Add(row.Name);
+                }
+            }
+            else if (!own)
             {
                 faults.Add($"{row.Name}'s parched painting is {path ?? "missing"}");
             }
@@ -182,7 +204,7 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count(c => !c.IsTree)} field crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in late in spring and on up to whole early in summer with no step, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
+            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count(c => !c.IsTree) - owed.Count} field crops{(owed.Count > 0 ? $", {string.Join(", ", owed)} owed by the art lane" : "")}), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in late in spring and on up to whole early in summer with no step, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
             : $"[widths] dry year art: ⛔ {string.Join("; ", faults)}";
     }
 

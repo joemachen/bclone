@@ -422,6 +422,10 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.WalkingToTheHives => false,
         VillagerState.TendingTheHives => true,
 
+        // The kitchen garden (7D) is a household's own, nobody's trade.
+        VillagerState.WalkingToTheGarden => false,
+        VillagerState.InTheGarden => false,
+
         // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
         VillagerState.WalkingToTheHerbs => true,
         VillagerState.GatheringHerbs => true,

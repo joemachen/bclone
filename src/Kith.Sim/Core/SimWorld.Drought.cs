@@ -158,7 +158,7 @@ public sealed partial class SimWorld
 
         return tiles == 0 ? null
             : dry == 0 ? $"A dry year: every one of this farm's {tiles} tiles is within a well's reach."
-            : $"A dry year: {dry} of this farm's {tiles} tiles lie beyond a well's reach.";
+            : $"A dry year: {dry} of this farm's {tiles} tiles lie beyond a well's reach{HardierCropsBeyondWater(ground)}.";
     }
 
     /// <summary>
@@ -218,7 +218,7 @@ public sealed partial class SimWorld
             byte crop = Map.CropAt(at);
             (int withered, int ripe, byte _) = byFarm.TryGetValue(owner, out var was) ? was : (0, 0, crop);
             bool withers = !IsWatered(at)
-                && (int)(NameHash.Mix(Seed, i, NameHash.WitherSalt, Clock.Year) % 100UL) < Config.DroughtWithersPercent;
+                && (int)(NameHash.Mix(Seed, i, NameHash.WitherSalt, Clock.Year) % 100UL) < WithersPercentOf(crop); // ⭐ the crop's own rate (7D)
             if (withers)
             {
                 SetTerrain(at, Terrain.Field);
@@ -280,7 +280,7 @@ public sealed partial class SimWorld
                 "A dry year coming",
                 $"{reader.FullName}, who learned to read the year at school, says the summer coming will be dry — the snows are thin "
                 + $"and the springs are low. A field within {CountWord(Config.DroughtWellReachTiles)} tiles of a well will ripen whole; the "
-                + "rest will wither in patches." + FireWarningSentence(),
+                + "rest will wither in patches." + RyeWithTheWarning() + FireWarningSentence(),
                 stops: false,
                 LogCategory.Warning,
                 new[] { MomentMark.DryYear });
@@ -300,7 +300,7 @@ public sealed partial class SimWorld
             "A dry year",
             $"The snows were thin and the springs are low — the old ones say this summer in {Name} will be dry. A field "
             + $"within {CountWord(Config.DroughtWellReachTiles)} "
-            + "tiles of a well will ripen whole; the rest will wither in patches." + FireWarningSentence(),
+            + "tiles of a well will ripen whole; the rest will wither in patches." + RyeWithTheWarning() + FireWarningSentence(),
             stops: false,
             LogCategory.Warning,
             new[] { MomentMark.DryYear });

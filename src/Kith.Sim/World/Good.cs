@@ -296,6 +296,13 @@ public sealed record GoodRow
     public bool Drink { get; init; }
 
     /// <summary>
+    /// ⭐ A kitchen garden's vegetable (7D, `fields-garden.md §5.2`; Joe's call 6, D1241): grown in a cottage's or a manor's yard, one a
+    /// year in turn, every good marked so in id order. Food; unknown until the garden is learned.
+    /// </summary>
+    [JsonPropertyName("garden")]
+    public bool Garden { get; init; }
+
+    /// <summary>
     /// ⭐ What a brewery brews one batch of this drink from (7C, §5.5) — ale's barley, cider's apples, perry's pears, mead's honey.
     /// A batch has one input, so the first line is read. <b>Empty for anything not brewed</b>; only a drink may have one. The
     /// brewery's card lists every drink whose input the village knows of.

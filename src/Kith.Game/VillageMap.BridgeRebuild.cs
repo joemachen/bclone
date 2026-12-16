@@ -28,7 +28,7 @@ public partial class VillageMap
     public bool ARebuildIsAsked => _rebuildAsked is not null;
 
     /// <summary>Whether either question is up — the move's or the rebuild's: Enter answers yes, Esc no.</summary>
-    public bool AQuestionIsAsked => _moveAsked is not null || _rebuildAsked is not null;
+    public bool AQuestionIsAsked => _moveAsked is not null || _rebuildAsked is not null || _pullDownAsked is not null;
 
     /// <summary>
     /// ⭐ Ask before rebuilding the bridge at <paramref name="at"/> as <paramref name="kind"/>: a refusal says why and opens
@@ -165,13 +165,20 @@ public partial class VillageMap
             return;
         }
 
+        // ⭐ And a farm's or an orchard's pull-down (D1240, `pull-down-word.md`) — the same box.
+        if (_pullDownAsked is not null)
+        {
+            ConfirmThePullDown();
+            return;
+        }
+
         ConfirmTheMove();
     }
 
     /// <summary>The box's no — whichever question is up. The move's keeps the building in hand (<see cref="LetGoFirst"/>).</summary>
     public void DeclineTheQuestion()
     {
-        if (!DeclineTheRebuild())
+        if (!DeclineTheRebuild() && !DeclineThePullDown())
         {
             LetGoFirst();
         }

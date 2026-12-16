@@ -303,6 +303,12 @@ internal static class PersonPainter
         Goods.Leather => Rgb.Hex("#9a7048"),
         Goods.Wheat => Rgb.Hex("#dcb84e"),
         Goods.Barley => Rgb.Hex("#cbbb7c"), // W7: the painted ripe barley's straw, Joe's on the art lane (A162/A163)
+        Goods.Rye => Rgb.Hex("#a89a6e"), // 7D: a stand-in, GoodsPalette's (`fields-garden.md §8`)
+        Goods.Cabbage => Rgb.Hex("#7da862"), // 7D's garden: stand-ins, GoodsPalette's
+        Goods.Onions => Rgb.Hex("#c89a5a"),
+        Goods.Carrots => Rgb.Hex("#e07a32"),
+        Goods.Turnips => Rgb.Hex("#d8c8d8"),
+        Goods.Beans => Rgb.Hex("#5e8a3a"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
         Goods.Flour => Linen,
         Goods.Bread => Rgb.Hex("#b87a3a"),
@@ -318,7 +324,7 @@ internal static class PersonPainter
     };
 
     /// <summary>Carried on the shoulder or the back, leaving the hands free.</summary>
-    internal static bool OnTheShoulder(Goods good) => good is Goods.Logs or Goods.Firewood or Goods.Wheat or Goods.Barley or Goods.Hay
+    internal static bool OnTheShoulder(Goods good) => good is Goods.Logs or Goods.Firewood or Goods.Wheat or Goods.Barley or Goods.Rye or Goods.Hay
         or Goods.Flour or Goods.Meat or Goods.Tools or Goods.IronTools;
 
     /// <summary>Whether a trade has a tool to hold out at work.</summary>
@@ -1381,7 +1387,7 @@ internal static class PersonPainter
 
     private static void LoadBehind(Canvas c, Who w, FigurePose pose)
     {
-        if (w.Good is not (Goods.Firewood or Goods.Hay or Goods.Wheat or Goods.Barley))
+        if (w.Good is not (Goods.Firewood or Goods.Hay or Goods.Wheat or Goods.Barley or Goods.Rye))
         {
             return;
         }
@@ -1409,7 +1415,7 @@ internal static class PersonPainter
 
     private static void LoadFront(Canvas c, Who w, FigurePose pose, float top)
     {
-        if (w.Good is not Goods g || g is Goods.Firewood or Goods.Hay or Goods.Wheat or Goods.Barley)
+        if (w.Good is not Goods g || g is Goods.Firewood or Goods.Hay or Goods.Wheat or Goods.Barley or Goods.Rye)
         {
             return;
         }

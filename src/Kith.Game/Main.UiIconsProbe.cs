@@ -46,6 +46,16 @@ public partial class Main
 
         // ✅ 7C's orchard, apiary and beekeeper (D1236, `orchards-bees.md §8`) came off here at A497: the two buildings' icons painted
         // with their owed versions, the beekeeper's trade (the veiled hat), the seven goods, and the two build cards.
+
+        // ⏳ 7D's rye (D1241, `fields-garden.md §8`): its icon, and its field in four stages (barley's look tinted until then).
+        "goods/rye",
+
+        // ⏳ 7D's kitchen garden (D1243, `fields-garden.md §8`): the five vegetables' icons (stand-in colours until then).
+        "goods/cabbage",
+        "goods/onions",
+        "goods/carrots",
+        "goods/turnips",
+        "goods/beans",
     };
 
     private string TheIconsArePainted()

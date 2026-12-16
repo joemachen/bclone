@@ -67,9 +67,9 @@ public sealed class EdibleGoodsTests
         SimConfig edibleLogs = config with { GoodsList = rows };
         SimWorld world = SimFactory.CreatePhase0(edibleLogs, new InMemoryLogSink()).World;
 
-        // Produce, fish, meat, wheat (D348), bread (D522), barley (D825) and 7C's apples, pears, cherries and honey (D1236) ship
-        // edible; the posed logs make eleven.
-        Assert.Equal(11, world.GoodsCatalog.EdibleGoods.Count);
+        // Produce, fish, meat, wheat (D348), bread (D522), barley (D825), 7C's apples, pears, cherries and honey (D1236) and 7D's
+        // rye (D1241) ship edible; the posed logs make twelve.
+        Assert.Equal(17, world.GoodsCatalog.EdibleGoods.Count); // 12 until 7D's garden (D1243)
 
         int before = world.FoodTheVillageHolds();
         StoreBuilding granary = world.StoreBuildings.First(s => s.Kind == StoreKind.Granary);
@@ -133,12 +133,13 @@ public sealed class EdibleGoodsTests
 
         _output.WriteLine(string.Join(", ", world.GoodsCatalog.EdibleGoods));
 
-        // ⭐ Best first (`food-chain.md §3.3`): bread, then the foods worth one in id order — 7C's fruit and honey last (D1236).
+        // ⭐ Best first (`food-chain.md §3.3`): bread, then the foods worth one in id order — 7C's fruit and honey (D1236), then 7D's rye (D1241).
         Assert.Equal(
             new[]
             {
                 Goods.Bread, Goods.Produce, Goods.Fish, Goods.Meat, Goods.Wheat, Goods.Barley,
-                Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey,
+                Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Rye,
+                Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans, // 7D's garden (D1243)
             },
             world.GoodsCatalog.EdibleGoods);
     }

@@ -103,7 +103,9 @@ public sealed class TradeRowsTests
 
         // ⏳ 7C's goods are the village's own until trade is given them (`orchards-bees.md §5.3`, D1236: "a good joins trade the day
         // it is wanted there — not this pack's"). Named one by one, so a good added later is still held to the rule.
-        var notTradedYet = new[] { Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead };
+        // ⏳ And 7D's rye likewise (`fields-garden.md §5.1`, D1241).
+        var notTradedYet = new[] { Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead, Goods.Rye,
+            Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans };
         for (int id = 0; id < world.GoodsCatalog.Count; id++)
         {
             if (notTradedYet.Contains((Goods)id))
