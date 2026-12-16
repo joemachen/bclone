@@ -1,6 +1,8 @@
 # 7C's pictures — the fruit trees, the orchard, the apiary, the beekeeper and their icons (A496)
 
-> **Status: ✍️ MOCKED (A496) — ⏸️ JOE'S PICK; nothing built.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The request
+> **Status: ✅ BUILT ON `art` (A497) — every pick the recommendation, made under Joe's overnight word (relayed by the
+> coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule; mocked
+> at A496, where he answered *"All as recommended"* before the night's word came.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The request
 > is `orchards-bees.md §8` (D1235–D1239), cut into HANDOFF's ⏸️ list at D1239. Started at Joe's *"Start 7C's pictures and
 > 7D, fields and kitchen garden, together."* (typed in the coordinator's session) — the go-ahead to start, not a look. Mocks
 > outside git: `D:/Projects/brushes/orchard/` (`orchard_looks.jpg` the sheet; `game/` a scratch copy of `art` at `4b47c00f`;
@@ -84,7 +86,7 @@ three sizes stand side by side; the season set by hand (`ShowTheSeason`), the fr
   pear, mead a drinking horn brimming with a bee. **Build cards** for the orchard (rows of trees going back, the shed, the
   ladder and crates) and the apiary (the bench and skeps at the meadow's hedge, clover, bees), 264×336.
 
-## 3. Joe's calls
+## 3. Joe's calls — ✅ all ten taken as recommended (A497; his *"All as recommended"*, then his overnight word)
 
 1. **The trees** as painted — one a tile, three sizes, the five looks of the year.
 2. **Over or under the ground's tint** — **B, over** (recommended), or A, under.
@@ -105,7 +107,7 @@ three sizes stand side by side; the season set by hand (`ShowTheSeason`), the fr
     `VillageMap.Orchard.cs` (the fruit trees), `VillageMap.Apiary.cs` (the shed's look, the yard, the apiary) and a probe
     file.
 
-## 4. The build, once picked
+## 4. The build (A497, as built)
 
 - `VillageMap.Orchard.cs`: the fruit trees. **Which tiles hold a tree is an index rebuilt only when
   `world.TerrainGeneration` moves** (CLAUDE.md's rule — never a scan a frame); a frame draws the visible ones from the atlas,
@@ -118,8 +120,15 @@ three sizes stand side by side; the season set by hand (`ShowTheSeason`), the fr
 - `PersonPainter`: `Head.Veiled`, `Tool.Smoker`, the beekeeper's look; fruit and honey carried.
 - `textures/trees/fruit_trees.png` (mipmapped, as the forest's atlas); `textures/ui/icons/{buildings,trades,goods}/` and
   `textures/ui/cards/` (mipmapped, A354); the nine names off `ArtAwaited`.
-- **Probe** `orchard art:` — every age, season and fruiting state picks the right cells; a young tree never blossoms or
-  fruits; the tree index is not rebuilt while the terrain stands; the orchard and apiary have their own forms; a ruined
-  apiary draws no standing skep; bees only at the two closest zooms, only while tended, each within its reach; the
-  beekeeper's head veiled; every guard red-checked, its reds counted (D326).
-- **Seen** windowed on a copy of his save before it goes back to him.
+- **Probe** `orchard and its bees:` (`VillageMap.OrchardProbe.cs`, on the painted buildings' line) — the shed shingled in its
+  own olive, lighter than the farmer's dark and weathered; its ladder and crates, fruit only while held; the apiary roofless, a
+  bench and three coiled skeps, a crock a level, worn holed and grassy, ruined with the bench in two and the skeps over, no bee
+  in its picture; everything on its ground (the yards probe's rule); a tree young for a third of its wait, growing, then
+  bearing; blossom, leaf, turned, bare and fruit, the young and growing only leaf and bare; the crossfade's shares; the atlas's
+  rows and size; the bees at the two closest zooms only, within reach, moving, each on its own path; the beekeeper veiled with
+  a smoker and nobody else; fruit piled in baskets, honey in crocks. ⚠️ The tree index's *not rebuilt while the terrain
+  stands* and the two draw calls are not probeable (no probe draws a frame, D340) — the window is their proof.
+- **The bug** (§1, call 9): fixed at its root, not with a guard — the fields' cache skips an orchard (`SimWorld.IsOrchard`),
+  whose ground is grass and trees and never a field stage; its own commit.
+- **Red-checks**: 14 mutants, 14 red (A497). **Seen** windowed on a copy of his Ashbourne: every season, the three fruits, the
+  three stages, a film of the bees at 1× — it caught bees over a ruined apiary, which `BeesFlyAbout` now refuses (A497).

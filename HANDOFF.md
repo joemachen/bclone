@@ -220,6 +220,8 @@
 - A windowed render at `--fixed-fps 30` on a copy of a save is byte-identical run to run: a 0 px before/after diff is a verdict once a mutant has gone red through the same rig (A489).
 - Deleting a shader branch moves the night probe's count of `night_of(` uses; and a uniform it alone read stays bound and probed by the map (`WatercolourUniforms`) — grep both before calling a shader edit inert (A489).
 - Photoshop's JavaScript (ExtendScript) is ES3: no `Array.map` or `forEach` — a script that uses one fails at that line only when run (*"half(...).map is not a function"*); loop by hand (A496).
+- After a headless `--import`, `git diff --name-only` lists none of the rewritten `.import`s (their diff is empty) though `git status` marks them `M`: list them with `git status --porcelain` before deleting and checking out (A497).
+- A render rig's film of anything on the people's clock must press the strip's `1×` button: the save opens paused and the pause button only toggles back to paused (A497).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -229,7 +231,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
-  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✍️ mocked on `art` (A496, `specs/orchard-art.md`), ⏸️ Joe's pick** (`orchards-bees.md §8`) — stand-ins until then: the fruit trees (apple, pear, cherry:
+  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`), every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
   (a small packing shed, worn and ruined) and the apiary (straw skeps on a bench, worn and ruined) — today glyph colours under thatch;
   the beekeeper (a veiled hat; *tending the hives* at the skeps — today a pale smock `#d8cfae` and a chaperon, the trade's colour honey

@@ -49,6 +49,8 @@ internal enum YardKind
 
     /// <summary>The school (A445, §3.5): its playground in front — hopscotch, a hoop, the bell — and the stove's wood by the wall.</summary>
     School,
+
+    Orchard,
 }
 
 /// <summary>
@@ -210,6 +212,16 @@ public partial class VillageMap
         if (workplace.Kind == JobKind.Groundskeeper)
         {
             return CemeteryYardOf(world, workplace);
+        }
+
+        if (yard == YardKind.Orchard)
+        {
+            return OrchardYardOf(world, workplace);
+        }
+
+        if (workplace.Kind == JobKind.Beekeeper)
+        {
+            return ApiaryYardOf(world, workplace);
         }
 
         (StockRead stock, StockRead stock2, bool whileWorking) = StockReadOf(yard);
@@ -405,7 +417,7 @@ public partial class VillageMap
 
         switch (yard)
         {
-            case YardKind.Woodcutter or YardKind.Builder or YardKind.Hunter:
+            case YardKind.Woodcutter or YardKind.Builder or YardKind.Hunter or YardKind.Orchard:
             {
                 float roofHalf = longHalf / 2f;
                 Vector2 roofAt = longAxis * sx * roofHalf;
@@ -1497,6 +1509,10 @@ public partial class VillageMap
         float t = l.Turn;
         switch (yard)
         {
+            case YardKind.Orchard:
+                OrchardYard(k, l, s, seed);
+                break;
+
             case YardKind.Woodcutter:
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 if (s.Working)

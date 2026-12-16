@@ -5141,6 +5141,7 @@ public partial class VillageMap : Control
         started = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWear(minX, maxX, minY, maxY);
         DrawResidentialLand();
+        DrawTheFruitTrees(minX, maxX, minY, maxY);
         _zonesNow += Since(started);
 
         DrawRect(valley, AtNight(ValleyEdge), filled: false, width: 2f);
@@ -8525,7 +8526,8 @@ public partial class VillageMap : Control
             // ⚠️ 0.8 of a tile rather than the full tile, so neighbouring buildings still read as
             // separate things rather than one continuous slab.
             Condition worn = world.ConditionOf(workplace);
-            Color paint = Weathered(colour, worn);
+            // ⭐ The orchard's shed its own oak shingle, not the farmer's orange (A497, `orchard-art.md §2`).
+            Color paint = Weathered(SimWorld.IsOrchard(workplace) ? OrchardRoof : colour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): stock from its own store where it keeps one, else whether it is working.
             // ⭐ A367: an infirmary in its own look, its yard its beds and remedies (`infirmary-art.md §3`).
@@ -10410,6 +10412,7 @@ public partial class VillageMap : Control
         if (PaintsPeople)
         {
             DrawThePeople(world, stillAlive);
+            DrawTheBees(world);
             PruneTheDead(stillAlive);
             return;
         }
