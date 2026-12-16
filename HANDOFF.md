@@ -260,6 +260,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7H, BUILDING MATERIALS (`phase7-content.md §4`) — 🔨 being built on `slice/materials`** (cut from `main` at `ffe61ff1`),
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the
+  coordinator, 2026-12-16), and *"Yes, keep going"* this morning: planks from a sawpit, cut stone and slate from the mason's
+  yard (its fogged node opens), clay from a pit fired to bricks and roof tiles in a kiln, the later buildings priced in them,
+  and a roof in slate or tiles that never burns. Every call decided on the slice's own recommendation, his to overrule.
 - ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (`67c822bd`, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). **Milk:** a barn of cattle or goats with a herdsman teaches **the creamery** the next spring (a Lore node under
