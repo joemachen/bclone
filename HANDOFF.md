@@ -253,6 +253,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — 🔨 being built on `slice/kitchen`** (cut from `main` at `629bb77e`),
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the
+  coordinator, 2026-12-16): milk from the barn's cattle and goats, a creamery for cheese, a smokehouse for meat and fish that
+  burns firewood, the cook's hot meal at the tavern, and the miller's and the baker's techniques. Every call decided on the
+  slice's own recommendation, his to overrule in the morning.
 - ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — ⭐ merged into `main` (`0211d85f`, D1250), NOT PUSHED (D1248–D1249, `specs/farmyard.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). A barn's card now offers **Keep: cattle · sheep · pigs · hens · goats**. **Pigs** live on the barn's *wooded*
