@@ -275,7 +275,8 @@ internal static class PersonPainter
         // felt hat, the spade.
         JobKind.Groundskeeper => new(GroundskeeperYew, Head.Felt, Tool.Spade, Length.Calf),
 
-        // ⭐ 7B's priest (`faith-chapel.md §8`) — a STAND-IN until the art lane draws them: the trade's dark robe to the ankle, bare head.
+        // ⭐ 7B's priest (A493, `chapel-art.md`): a robe to the ankle, bare head — painted dark and plain in `Who` (`PriestRobe`),
+        // not pushed to a pigment as a trade's colour is, with a pale stole (`Stole`). The colour here is the trade's, as the glyph's.
         JobKind.Priest => new(Rgb.Hex("#3b3548"), Head.Bare, Tool.None, Length.Ankle),
 
         // ⭐ 7C's beekeeper (`orchards-bees.md §8`) — a STAND-IN until the art lane draws them: a pale smock against the stings, hooded.
@@ -325,6 +326,9 @@ internal static class PersonPainter
         internal Rgb? Apron, Hood;
         internal float K = 1f, HeadK = 1f, Stoop, Sway;
         internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper, Wool;
+
+        /// <summary>The priest (A493): the dark robe, its sleeves the same cloth, the head always bare, the stole.</summary>
+        internal bool Priest;
 
         /// <summary>A473: the water pail's handle in the free hand — only with that hand free, and not with paper in it.</summary>
         internal bool Pail;
@@ -400,6 +404,17 @@ internal static class PersonPainter
                 Gown = Gown.Mix(Rgb.Hex("#6a5a4e"), 0.40f);
                 Sleeve = Gown.Shade(0.86f);
                 Length = Length.Ankle;
+            }
+
+            // ⭐ The priest (A493, Joe's P1): one dark cloth, robe and sleeves, never pushed to a pigment (which made the trade's
+            // aubergine a bright violet); the head bare whatever the hash or the years would put on it — an elder keeps the stick.
+            if (f.Trade == JobKind.Priest && f.Stage != LifeStage.Child)
+            {
+                Priest = true;
+                Gown = PriestRobe;
+                Sleeve = Gown.Shade(0.86f);
+                Head = Head.Bare;
+                Hood = null;
             }
 
             // An elder at the dock casts with the rod, not the stick (A277; the map keys them so only while fishing).
@@ -1511,6 +1526,41 @@ internal static class PersonPainter
         c.Arc(tx - 0.01f, -0.48f, 0.09f, 180f, 360f, TrugHandle, 0.014f);
     }
 
+    /// <summary>The priest's robe (A493): a dark aubergine, kept dark — the figure's own, not <see cref="Pigment"/>'s.</summary>
+    internal static readonly Rgb PriestRobe = Rgb.Hex("#4b4060");
+
+    /// <summary>The priest's stole: a pale linen.</summary>
+    internal static readonly Rgb StoleCloth = Rgb.Hex("#efe6cf");
+
+    /// <summary>
+    /// The priest's stole (A493): a pale band round the neck, its two ends down the front to the knee, a darker fringe at each;
+    /// from behind, the band across the shoulders; from the side, one end.
+    /// </summary>
+    private static void Stole(Canvas c, Who w, FigurePose pose, float top)
+    {
+        if (!w.Priest)
+        {
+            return;
+        }
+
+        float lean = w.Stoop + w.Sway;
+        switch (pose)
+        {
+            case FigurePose.Front:
+                c.Poly(new[] { (-0.075f + lean, top - 0.005f), (-0.035f + lean, top - 0.005f), (-0.03f, -0.22f), (-0.075f, -0.22f) }, StoleCloth);
+                c.Poly(new[] { (0.035f + lean, top - 0.005f), (0.075f + lean, top - 0.005f), (0.075f, -0.22f), (0.03f, -0.22f) }, StoleCloth);
+                c.Poly(new[] { (-0.08f, -0.24f), (-0.025f, -0.24f), (-0.025f, -0.215f), (-0.08f, -0.215f) }, StoleCloth.Shade(0.85f));
+                c.Poly(new[] { (0.025f, -0.24f), (0.08f, -0.24f), (0.08f, -0.215f), (0.025f, -0.215f) }, StoleCloth.Shade(0.85f));
+                break;
+            case FigurePose.Back:
+                c.Poly(new[] { (-0.09f + lean, top - 0.005f), (0.09f + lean, top - 0.005f), (0.08f + lean, top - 0.045f), (-0.08f + lean, top - 0.045f) }, StoleCloth);
+                break;
+            default:
+                c.Poly(new[] { (0.02f + lean, top - 0.005f), (0.065f + lean, top - 0.005f), (0.06f, -0.22f), (0.02f, -0.22f) }, StoleCloth);
+                break;
+        }
+    }
+
     /// <summary>The keeper's linen cloth over one shoulder.</summary>
     private static void ShoulderCloth(Canvas c, Who w, FigurePose pose, float top)
     {
@@ -1882,6 +1932,13 @@ internal static class PersonPainter
         _ => 0f,
     };
 
+    /// <summary>Pure, for the probe (A493): a person's robe, sleeves, and whether their head is bare and they wear the stole.</summary>
+    internal static (Rgb Gown, Rgb Sleeve, bool Bare, bool Stoled) DressOf(FigureKey f)
+    {
+        var w = new Who(f);
+        return (w.Gown, w.Sleeve, w.Head == Head.Bare && w.Hood is null, w.Priest);
+    }
+
     // ------------------------------------------------------------------ one person
     /// <summary>Paints one person <see cref="BakeHeight"/> pixels tall (an adult; a child and an elder less).</summary>
     internal static PaintedFigure Paint(FigureKey f)
@@ -1921,6 +1978,7 @@ internal static class PersonPainter
         (float, float) hand = Arms(c, w, pose, top, f.Hold, f.Walking, f.Beat, workHand);
         CoatFront(c, w, pose, top);
         ShoulderCloth(c, w, pose, top);
+        Stole(c, w, pose, top);
         bool logsUnderHead = w.Good == Goods.Logs && pose != FigurePose.Side;
         if (logsUnderHead)
         {
