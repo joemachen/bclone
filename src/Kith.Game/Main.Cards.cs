@@ -4418,7 +4418,7 @@ public partial class Main
             foreach ((Goods goods, HBoxContainer row, Label _, Label _, Button _) in _selectedCard!.Controls.Storage)
             {
                 bool offered = row.Visible;
-                bool should = cart.CanEverHold(goods) && (GoodKnown(goods) || cart.Store[goods] > 0);
+                bool should = cart.Store[goods] > 0 || (cart.CanEverHold(goods) && GoodKnown(goods)); // what it holds, always (D1256: the chest)
                 if (offered != should)
                 {
                     faults.Add($"{when}: the cart's {world.GoodsCatalog.NameOf(goods)} row is {(offered ? "shown" : "hidden")}");
