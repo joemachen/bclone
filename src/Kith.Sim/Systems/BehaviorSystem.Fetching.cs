@@ -299,7 +299,7 @@ public sealed partial class BehaviorSystem
         for (int i = 0; i < world.StoreBuildings.Count; i++)
         {
             StoreBuilding store = world.StoreBuildings[i];
-            if (!store.Emptying || store.Store.Held <= 0)
+            if (!store.Emptying || store.Cargo <= 0)
             {
                 continue;
             }
@@ -466,7 +466,10 @@ public sealed partial class BehaviorSystem
         {
             var goods = (Goods)g;
             int there = store.Store[goods];
-            if (there <= 0)
+
+            // ⭐ Its cargo only (D1256): the founders' chest stays in the cart — an armful of remedies has no store to go to, and
+            // the first test of D1256 found the clearing errand carrying the chest out with the firewood.
+            if (there <= 0 || !store.CanEverHold(goods))
             {
                 continue;
             }

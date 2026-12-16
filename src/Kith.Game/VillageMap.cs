@@ -4422,7 +4422,7 @@ public partial class VillageMap : Control
             Condition worn = world.ConditionOf(library);
             Color paint = Weathered(LibraryColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
+            if (!DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
             {
                 DrawFootprint(
                     centre,
@@ -4643,7 +4643,9 @@ public partial class VillageMap : Control
             colour = Weathered(colour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): its stock read from its own store, in levels.
-            RoofLook? storeLook = StoreLookOf(building.Kind, world.BuildingKindOf(building));
+            RoofLook? storeLook = StoreLookOf(building.Kind, world.BuildingKindOf(building)) is RoofLook plainStore
+                ? RoofedAs(world, plainStore, building.Position.ToTile(), world.BuildingKindOf(building)) // 7H: re-roofed
+                : null;
             YardState storeYard = PaintsBuildings && storeLook is RoofLook sl ? YardStateOf(building, sl.Yard) : default;
             if (PaintsBuildings && YardHoldsItsGoods(building.Kind))
             {
@@ -8547,7 +8549,7 @@ public partial class VillageMap : Control
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): stock from its own store where it keeps one, else whether it is working.
             // ⭐ A367: an infirmary in its own look, its yard its beds and remedies (`infirmary-art.md §3`).
-            RoofLook workLook = WorkplaceLookOf(workplace);
+            RoofLook workLook = RoofedAs(world, WorkplaceLookOf(workplace), workplace.Tile, world.BuildingKindOf(workplace)); // 7H: re-roofed
             YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
@@ -9159,7 +9161,8 @@ public partial class VillageMap : Control
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard on its own plot (A86, `building-yards.md §4`): its firewood and its food in levels.
             bool roofed = DrawPaintedBuilding(
-                RoofOf(kind), centre, wide, deep, facing, Weathered(DwellingRoofColourOf(kind), worn), worn, world.DoorOf(household), household.Id, alpha,
+                world.RoofsLaid.Count == 0 ? RoofOf(kind) : RoofedAs(world, RoofOf(kind), world.FireSiteOf(household), BuildingKind.Home), // 7H
+                centre, wide, deep, facing, Weathered(DwellingRoofColourOf(kind), worn), worn, world.DoorOf(household), household.Id, alpha,
                 PaintsBuildings ? YardStateOf(household) : default, at => HomeYardTiles(household, at, facing, wide, deep),
                 burning: HearthBurns(SeasonOnScreen(world), occupied, household.Stockpile.Firewood));
             if (!roofed)
@@ -11051,7 +11054,8 @@ public partial class VillageMap : Control
             // ⭐ And the chapel (7B), in its priest's colour.
             or JobKind.Priest
             // ⭐ And the apiary (7C), in its beekeeper's colour; and the creamery and the smokehouse (7G), in their trades'.
-            or JobKind.Beekeeper or JobKind.DairyHand or JobKind.Smoker => TradeGlyph.ColourOf(kind),
+            or JobKind.Beekeeper or JobKind.DairyHand or JobKind.Smoker
+            or JobKind.Sawyer or JobKind.Mason or JobKind.ClayDigger or JobKind.Potter => TradeGlyph.ColourOf(kind), // 7H's four
         _ => MarketColour,
     };
 

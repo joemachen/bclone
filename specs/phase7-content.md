@@ -179,6 +179,12 @@ winters"*). **L.**
 
 ### 7H — Building materials
 
+> ✅ **BUILT (D1255, `specs/materials.md`), under Joe's overnight word — eleven calls his to overrule.** As built: six goods
+> (planks, cut stone, clay, bricks, roof tiles, slate), four buildings (sawpit, mason's yard, clay pit, kiln), four trades (sawyer,
+> mason, clay digger, potter), *a better kiln*; **thatch is no good** — every roof is thatch until it is re-roofed in slate or tile
+> (`materials.md §0` call 1); mortar folded in as this section says; the church and the manor priced in the new goods, every other
+> building as it was (call 5). The roof answers fire: a building re-roofed in slate or roof tiles never burns.
+
 **Job: what the village can build follows what it has learned to make, and you can see it on the roofs.** **Planks** from a
 sawpit, **cut stone** from the **mason's yard** (the node fogged since the review opens at last, D789 call 2), **clay** from a
 pit fired to **bricks and roof tiles** in a kiln, **thatch** from the reaping's straw, **slate** from the quarry. The later

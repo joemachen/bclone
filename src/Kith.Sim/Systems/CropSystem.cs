@@ -83,6 +83,9 @@ public sealed class CropSystem : ISimSystem
 
             // ⭐ 7G (`kitchen.md §5.5`): a barn that kept milk beasts and a herdsman into the spring teaches the creamery.
             world.TheCreameryIsLearnedIfDue();
+
+            // ⭐ 7H (`materials.md §5.2`): a quarry standing into the spring teaches the mason's yard.
+            world.TheMasonsYardIsLearnedIfDue();
         }
         else if (current.Season == Season.Fall)
         {

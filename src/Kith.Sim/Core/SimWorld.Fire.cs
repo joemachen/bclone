@@ -138,6 +138,12 @@ public sealed partial class SimWorld
         }
 
         all.RemoveAll(b => DemolitionSiteAt(b.Site) is not null);
+
+        // ⭐ A roof that never burns (7H, `materials.md §5.5`, call 7): no fire starts there, none leaps to it, no dry summer marks it.
+        if (RoofsLaid.Count > 0)
+        {
+            all.RemoveAll(b => RoofAt(b.Site, b.Kind) is not null);
+        }
         return all;
     }
 
@@ -500,7 +506,8 @@ public sealed partial class SimWorld
             ExtentWidth = row?.ExtentWidth ?? 1,
             ExtentHeight = row?.ExtentHeight ?? 1,
             Facing = building.Facing,
-            Construction = new ConstructionSite(building.Whole)
+            // 7H (`materials.md` call 6): at what the village can pay today, so a fire never leaves a rebuild waiting on a good nobody makes.
+            Construction = new ConstructionSite(PricedForTheVillage(building.Whole))
             {
                 Kind = building.Kind,
                 Name = building.Name,

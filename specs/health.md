@@ -1125,6 +1125,19 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
   the bar says *"The founders' chest will do for now — ten remedies — the herbs are learned when it runs low."* The first hut takes
   what is left of the chest, and her, if she is free. The infirmary's floor counts from the hut's moment (call 18).
 - **The cart's card** says, once health is shown, *"Mabel knows the herbs the founders brought — six remedies left in the chest."*
+- ⭐ **The chest is never the cart's cargo** (D1256, Joe's Willowdale Year 6: *"it says there are 9 items in it so i cant demolish,
+  but the cart doesn't show any items in it. and its been like this for a few years"*). A store's cargo (`StoreBuilding.Cargo`) is
+  what it holds of the goods its kind keeps; no store keeps remedies, so the chest held his cart *being emptied* for years, its
+  demolition refused, and its card hid the row. Now: an emptying ends — the store closed — when its cargo is out; the clearing
+  errand's armful takes cargo only (it had carried the chest out with the firewood: D1161's heap on the ground was this); a store a
+  save left emptying with no cargo is closed on load; the cart's refusal counts its cargo, and a cart holding only the chest comes
+  down — *"The cart was pulled down, and the founders' chest went with it — 9 remedies. The herbs will be learned when fever first
+  comes."* (true: the chest at nought is under `founders_remedies_low`, so the first fever teaches the hut). The cart's card lists
+  every good a store holds, even one its kind cannot keep (no take toggle on that row), and once the cart is closed or emptying says
+  *"The founders' chest stays in it — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with
+  it."* — before the first fever too: what is in the cart, not a health sign. ⏸️ Joe's to overrule: the chest lost with the cart
+  (passed over: the chest carried to the healer's home — every reader of the chest asks the cart; a cart that cannot come down
+  until a hut stands — his 4-adult village may wait years for its first fever).
 - **An old save**: no founder who knows herbs (piece 2's rules); a fever on record counts as its first fever.
 - **⚠️ The defaults in code are 0** and the shipped data sets 10 and 10, so the derived test fixture is as it was (D955's rule — it keeps
   fever off for the same reason).

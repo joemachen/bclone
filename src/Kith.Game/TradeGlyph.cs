@@ -117,6 +117,12 @@ public sealed partial class TradeGlyph : Control
         JobKind.DairyHand => new Color("#c9b27a"),
         JobKind.Smoker => new Color("#6b5a4c"),
 
+        // ⭐ 7H's four (`materials.md §8`) — STAND-INS, the art lane's to choose: sawdust, dressed stone, river clay, fired brick.
+        JobKind.Sawyer => new Color("#b08a5a"),
+        JobKind.Mason => new Color("#8d8a82"),
+        JobKind.ClayDigger => new Color("#7d6248"),
+        JobKind.Potter => new Color("#9c5638"),
+
         // ⚠️ A MODDER'S TRADE GETS A MARK RATHER THAN A CRASH, and it is deliberately drab — the
         // same answer `GoodsPalette` gives a good nobody has chosen a colour for.
         _ => new Color(0.70f, 0.70f, 0.70f),

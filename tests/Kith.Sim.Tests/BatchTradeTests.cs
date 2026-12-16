@@ -160,7 +160,8 @@ public sealed class BatchTradeTests
             }
         }
 
-        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer, JobKind.Herbalist, JobKind.DairyHand, JobKind.Smoker }.Order(), batched.Order());
+        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer, JobKind.Herbalist, JobKind.DairyHand, JobKind.Smoker,
+            JobKind.Sawyer, JobKind.Mason, JobKind.ClayDigger, JobKind.Potter }.Order(), batched.Order()); // 7H's four (D1255)
     }
 
     // ---------------------------------------------------------------
@@ -534,6 +535,12 @@ public sealed class BatchTradeTests
                 // 7G (D1253): the oven's shape twice over — milk is no meal and a smoking makes no less food, so neither stands down.
                 "DairyHand: None, EverySeatWithWork, AfterStone, famine works",
                 "Smoker: None, EverySeatWithWork, AfterStone, famine works",
+
+                // 7H (D1255, `materials.md` call 9): the oven's shape again, but stood down in a famine — a building can wait a season.
+                "Sawyer: None, EverySeatWithWork, AfterStone, famine stands down",
+                "Mason: None, EverySeatWithWork, AfterStone, famine stands down",
+                "ClayDigger: None, EverySeatWithWork, AfterStone, famine stands down",
+                "Potter: None, EverySeatWithWork, AfterStone, famine stands down",
             },
             Config.BatchRows.Select(Rule));
     }
@@ -661,7 +668,11 @@ public sealed class BatchTradeTests
         Assert.Equal(At(JobKind.Baker) + 1, At(JobKind.Brewer));
         Assert.Equal(At(JobKind.Brewer) + 1, At(JobKind.DairyHand)); // 7G's two after the brewer (D1253) — the herdsman until then
         Assert.Equal(At(JobKind.DairyHand) + 1, At(JobKind.Smoker));
-        Assert.Equal(At(JobKind.Smoker) + 1, At(JobKind.Herdsman));
+        Assert.Equal(At(JobKind.Smoker) + 1, At(JobKind.Sawyer)); // 7H's four after the smoker (D1255) — the herdsman until then
+        Assert.Equal(At(JobKind.Sawyer) + 1, At(JobKind.Mason));
+        Assert.Equal(At(JobKind.Mason) + 1, At(JobKind.ClayDigger));
+        Assert.Equal(At(JobKind.ClayDigger) + 1, At(JobKind.Potter));
+        Assert.Equal(At(JobKind.Potter) + 1, At(JobKind.Herdsman));
     }
 
     /// <summary>

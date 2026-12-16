@@ -479,6 +479,7 @@ public sealed partial class SimWorld
         {
             GridPos mended = site.Tile;
             RetireWorkplace(site);
+            LayTheRoof(mended, plan); // 7H (`materials.md §5.5`): a re-roofing's roof, laid as it mends
             Mend(mended, plan.Name);
             return;
         }
@@ -486,6 +487,7 @@ public sealed partial class SimWorld
         // ⭐ AND A CHAPEL'S TURNS THE CHAPEL ON ITS TILES INTO A CHURCH (7B, `faith-chapel.md §5.6`) — raising nothing.
         if (plan.RebuildsChapel)
         {
+            ForgetTheRoofAt(site.Tile); // 7H (`materials.md §5.5`): the chapel's roof goes with the chapel; a church never burns
             FinishAChurch(site, plan);
             return;
         }
@@ -493,6 +495,12 @@ public sealed partial class SimWorld
         // ⭐ A HOUSE'S REBUILD TURNS THE HOUSE ON ITS TILES INTO THE NEW ROW (`house-tiers.md §4.5`, D721) — raising nothing.
         if (plan.RebuildsHome)
         {
+            // 7H (`materials.md §5.5`): the old house's roof goes with it — a cottage or a manor never burns.
+            if (FindHousehold(plan.ForHouseholdId) is Household rehoused && FireSiteOf(rehoused) is GridPos roofed)
+            {
+                ForgetTheRoofAt(roofed);
+            }
+
             FinishARebuild(site, plan);
             return;
         }
@@ -528,6 +536,7 @@ public sealed partial class SimWorld
                 return;
             }
 
+            CarryTheRoof(from, site.Position.ToTile()); // 7H: a moved building is the same building, its roof with it
             Narrate($"{plan.Name} finished moving. {Clock.SeasonAndYear()}.", LogCategory.Building);
             return;
         }

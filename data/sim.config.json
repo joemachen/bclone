@@ -773,6 +773,9 @@
   // `manor_work_ticks`, `manor_store_cap`, `manor_winter_firewood`, `manor_exposure_days_sheltered`,
   // `stone_house_lasts_percent` are in their rows now (the catalogue at the foot); their notes are in
   // docs/config-archive.md.
+  // 7H (D1255, `materials.md` call 5): `manor_stone` is retired, not moved — the manor's row is priced in cut stone
+  // and bricks now (15 and 30), and a manor the village raises before it makes them pays 45 stone, the old price,
+  // through each good's `until_made` stand-in.
 
   // ---- House tiers: the family tree (house-tiers.md 4.4, D718, D721) ----
   // Each kind of house is learned when a new generation is born into the
@@ -962,6 +965,14 @@
   // helpings at most, eaten by a visitor at tavern_supper_hunger or hungrier, each unit worth
   // hot_meal_nutrition (bread's 2).
   "smokehouse_unlock_food": 20000,
+  // 7H (materials.md 0 calls 4 and 7). The sawpit is learned once the village has felled this many
+  // logs (twice the workshop's); the kiln and the clay pit once the ovens have baked this much bread
+  // (the mason's yard needs no number: the first spring a quarry stands). A re-roofing in slate or
+  // roof tiles takes reroof_per_tile of the good for each tile of the building, and reroof_work_ticks.
+  "sawpit_unlock_logs": 3000,
+  "kiln_unlock_bread": 2000,
+  "reroof_per_tile": 3,
+  "reroof_work_ticks": 12,
   "hot_meal_share": 12,
   "tavern_pot_helpings": 20,
   "tavern_supper_hunger": 40,
@@ -2257,6 +2268,13 @@
     "cheese": 1000,
     "smoked meat": 1000,
     "smoked fish": 1000,
+    // 7H (materials.md 0 call 11): the materials' -- each held back until its building is learned.
+    "planks": 300,
+    "cut stone": 300,
+    "clay": 300,
+    "bricks": 200,
+    "roof tiles": 200,
+    "slate": 200,
     "bread": 1000,
     "flour": 200,
     "fish": 2500,
@@ -2482,6 +2500,20 @@
       "smoked_from": ["Meat", "Pork", "Venison", "Boar", "Rabbit"] },
     { "id": 47, "name": "smoked fish", "source_name": "the smokehouse", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Fish", "category": "Food",
       "smoked_from": ["Fish"] },
+    // 7H (materials.md 5.1): the building materials. A site the village raises by itself asks a good's "until_made" in its place
+    // while nobody makes it (planks are logs, the dressed and fired goods stone), so nothing strands; slate and roof tiles are a
+    // "roof" that never burns. Thatch is a roof, not a good (call 1).
+    { "id": 48, "name": "planks", "source_name": "the sawpit", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None",
+      "category": "Materials", "until_made": "Logs" },
+    { "id": 49, "name": "cut stone", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None",
+      "category": "Materials", "until_made": "Stone" },
+    { "id": 50, "name": "clay", "source_name": "the clay pit", "stored_by": ["Warehouse", "Cart", "Pile"], "food_group": "None", "category": "Materials" },
+    { "id": 51, "name": "bricks", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None",
+      "category": "Materials", "until_made": "Stone" },
+    { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None",
+      "category": "Materials", "roof": true },
+    { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None",
+      "category": "Materials", "until_made": "Stone", "roof": true },
   ],
 
   "buildings": [
@@ -2622,7 +2654,7 @@
       "description": "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
       "materials": [{ "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 }],
       "work_ticks": 110,
-      "shelves": 17,
+      "shelves": 18,
       "holds_every_technique": true,
       "singleton": true,
       "burns": true,
@@ -2992,7 +3024,8 @@
       "id": 29,
       "name": "insulated manor",
       "description": "The warmest house in the valley, burning the least firewood of all.",
-      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 45 }],
+      // 7H (materials.md call 5): built tight, in brick on a dressed-stone footing (was 30 logs, 45 stone).
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "CutStone", "amount": 15 }, { "goods": "Bricks", "amount": 30 }],
       "work_ticks": 60,
       "local_store_cap": 800,
       "house_capacity": 5,
@@ -3067,7 +3100,8 @@
       "id": 45,
       "name": "church",
       "description": "The chapel grown in stone, its services reaching homes much further off; a chapel can be rebuilt as one where it stands.",
-      "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 60 }],
+      // 7H (materials.md call 5): the same timber and stone, sawn and dressed -- and roofed in slate.
+      "materials": [{ "goods": "Planks", "amount": 20 }, { "goods": "CutStone", "amount": 40 }, { "goods": "Slate", "amount": 20 }],
       "work_ticks": 80,
       "seats": 1,
       "wears_in_years": 16,
@@ -3134,6 +3168,58 @@
       "fails_in_years": 12,
       "ruined_in_years": 20,
       "extent_width": 2,
+    },
+    // 7H (materials.md 5.1): the materials' four. The sawpit burns (a timber shed of sawdust); the mason's yard and the clay pit
+    // are open ground and never do; the kiln is built of dressed stone, burns at its timber roof and keeps a fire.
+    {
+      "id": 50,
+      "name": "sawpit",
+      "description": "Sawyers saw logs into planks over the pit, for the buildings that want sawn timber.",
+      "materials": [{ "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 6 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 51,
+      "name": "mason's yard",
+      "description": "Masons dress stone into cut stone, or split it into slate for roofs that never burn, by whichever the village has fewer of.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 52,
+      "name": "clay pit",
+      "description": "Clay diggers dig clay from the bank it is cut into, for the kiln to fire.",
+      "materials": [{ "goods": "Logs", "amount": 15 }],
+      "work_ticks": 20,
+      "must_touch": "Water",
+      "seats": 2,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
+    {
+      "id": 53,
+      "name": "kiln",
+      "description": "Potters fire clay into bricks, or into roof tiles that never burn, by whichever the village has fewer of.",
+      "materials": [{ "goods": "Logs", "amount": 20 }, { "goods": "CutStone", "amount": 20 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
     },
   ],
 
@@ -3287,13 +3373,97 @@
       "hands": "EverySeatWithWork",
       "quota_band": "AfterStone",
     },
+    // 7H (materials.md 5.1): the materials' four, the kitchen's shape -- 20 in, 20 out, at every seat with work, after the smoker,
+    // and stood down in a famine (no food in a plank). The mason and the potter make whichever of their two the village holds
+    // fewer of ("or_output"); the clay pit's clay is dug from the bank ("dug": nothing taken from a store).
+    {
+      "trade": "Sawyer",
+      "input": "Logs",
+      "input_per_batch": 20,
+      "output": "Planks",
+      "output_per_batch": 20,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "saw",
+      "one_of": "a sawing of planks",
+      "walk_to": "the sawpit",
+      "working": "sawing planks",
+      "stint_word": "sawing",
+      "first_batch": "setting the first log over the pit",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+      "stands_down_in_famine": true,
+    },
+    {
+      "trade": "Mason",
+      "input": "Stone",
+      "input_per_batch": 20,
+      "output": "CutStone",
+      "output_per_batch": 20,
+      "or_output": "Slate",
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "dress",
+      "one_of": "a dressing of {products}",
+      "walk_to": "the mason's yard",
+      "working": "dressing stone",
+      "stint_word": "dressing",
+      "first_batch": "marking out the first block",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+      "stands_down_in_famine": true,
+    },
+    {
+      "trade": "ClayDigger",
+      "input": "Clay",
+      "input_per_batch": 20,
+      "output": "Clay",
+      "output_per_batch": 20,
+      "dug": true,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "dig",
+      "one_of": "a dig of clay",
+      "walk_to": "the clay pit",
+      "working": "digging clay",
+      "stint_word": "dig",
+      "first_batch": "cutting into the bank",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+      "stands_down_in_famine": true,
+    },
+    {
+      "trade": "Potter",
+      "input": "Clay",
+      "input_per_batch": 20,
+      "output": "Bricks",
+      "output_per_batch": 20,
+      "or_output": "RoofTiles",
+      "firing": 3,
+      "firing_from_the_woodpile": true,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "fire",
+      "one_of": "a firing of {products}",
+      "walk_to": "the kiln",
+      "working": "firing clay",
+      "stint_word": "firing",
+      "first_batch": "stacking the kiln",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+      "stands_down_in_famine": true,
+    },
   ],
 
   // The trades (jobs-catalog.md, D168) -- in HIRING order, which is the order the
   // labour pass offers seats, not id order. `works_at` names a building (a word for
   // the built-in ones, its number for a modder's); `limited_by` is the good whose
   // stock limit stands the trade down. Ids are never renumbered and a retired id is
-  // never reissued; a modder's trade takes the next free id (26 is the next).
+  // never reissued; a modder's trade takes the next free id (30 is the next).
   "jobs": [
     { "id": 0, "name": "forager", "plural": "foragers", "doing": "gathering", "works_at": "GathererHut", "limited_by": "Produce", "uses_tool": true },
     { "id": 1, "name": "forester", "plural": "foresters", "doing": "felling timber", "works_at": "ForesterHut", "limited_by": "Logs", "uses_tool": true },
@@ -3324,6 +3494,12 @@
     // 7G (kitchen.md 0 call 10): the creamery's and the smokehouse's, batch trades with a tool.
     { "id": 24, "name": "dairy hand", "plural": "dairy hands", "doing": "making cheese", "works_at": "Creamery", "limited_by": "Cheese", "uses_tool": true },
     { "id": 25, "name": "smoker", "plural": "smokers", "doing": "smoking", "works_at": "Smokehouse", "limited_by": "SmokedFish", "uses_tool": true },
+    // 7H (materials.md 5.1): the materials' four trades. The mason and the potter make two goods each (their batch row's
+    // "or_output"); the limit row here is the first, and the quota stands them down when both are met.
+    { "id": 26, "name": "sawyer", "plural": "sawyers", "doing": "sawing", "works_at": "Sawpit", "limited_by": "Planks", "uses_tool": true },
+    { "id": 27, "name": "mason", "plural": "masons", "doing": "dressing stone", "works_at": "MasonsYard", "limited_by": "CutStone", "uses_tool": true },
+    { "id": 28, "name": "clay digger", "plural": "clay diggers", "doing": "digging clay", "works_at": "ClayPit", "limited_by": "Clay", "uses_tool": true },
+    { "id": 29, "name": "potter", "plural": "potters", "doing": "firing clay", "works_at": "Kiln", "limited_by": "Bricks", "uses_tool": true },
   ],
 
   // The skills (skills-catalog.md, W5 D919-D931): one a trade, grown by the trade in
@@ -3356,6 +3532,11 @@
     // 7G (kitchen.md 0 call 10): the two new trades' skills.
     { "id": 24, "name": "dairying", "grown_by": "DairyHand", "years_phrase": "as a dairy hand", "mastery_line": "{0} has made the village's cheese for {1} years. The curd is judged by its feel." },
     { "id": 25, "name": "smoking", "grown_by": "Smoker", "years_phrase": "as a smoker", "mastery_line": "{0} has kept the smokehouse for {1} years. The fire is read by the colour of its smoke." },
+    // 7H (materials.md 5.1): the materials' four.
+    { "id": 26, "name": "sawing", "grown_by": "Sawyer", "years_phrase": "as a sawyer", "mastery_line": "{0} has sawn the village's timber for {1} years. The saw runs true to the line without a mark." },
+    { "id": 27, "name": "masonry", "grown_by": "Mason", "years_phrase": "as a mason", "mastery_line": "{0} has dressed the village's stone for {1} years. A block is read for its bed before the chisel touches it." },
+    { "id": 28, "name": "digging clay", "grown_by": "ClayDigger", "years_phrase": "as a clay digger", "mastery_line": "{0} has dug the bank for {1} years. Good clay is known by the feel of it on the spade." },
+    { "id": 29, "name": "pottery", "grown_by": "Potter", "years_phrase": "as a potter", "mastery_line": "{0} has fired the kiln for {1} years. The heat is judged by the colour through the spyhole." },
   ],
 
   // The techniques (tech-tree.md §9, W5; D225's shape): what a master works out, who
@@ -3505,6 +3686,15 @@
       "discovery_line": "{0} has baked the village's bread for enough winters to build the oven's heat right. The same flour gives more bread now.",
       "lost_line": "The oven is fired anyhow again. {0} was the last who knew its heat.",
     },
+    // 7H (materials.md call 8): the potter's, at mastery -- a firing gives a fifth more from the same clay.
+    {
+      "id": 17,
+      "name": "a better kiln",
+      "skill": 29,
+      "yield_bonus_percent": 20,
+      "discovery_line": "{0} has fired the kiln long enough to know when to close it and when to let it breathe. The same clay gives more now.",
+      "lost_line": "The kiln is fired anyhow again. {0} was the last who knew its breathing.",
+    },
   ],
 
   // The Lore tree (tech-tree-map.md D440, lore-panel.md): its trunks, in the order
@@ -3536,7 +3726,8 @@
       "says": "Know every technique there is, and the village raises a library with a shelf for each.",
     },
     { "id": "town-hall", "name": "The town hall", "unlocks": "TownHall", "condition": "FoundersGone", "says": "When the last of the founders is gone, the village raises a hall to remember them.", "trunk": "gathering" },
-    { "id": "mason", "name": "The mason's yard", "condition": "NotYet", "requires": ["quarry"], "says": "Cut stone dressed into blocks — what every lasting building stands on." },
+    // 7H (materials.md 0 call 4): out of the fog since D789 call 2 -- learned the first spring a quarry stands.
+    { "id": "mason", "name": "The mason's yard", "unlocks": "MasonsYard", "condition": "QuarryKept", "requires": ["quarry"], "says": "Keep a quarry into a spring, and somebody dresses its stone into blocks — and splits slate for roofs that never burn." },
     {
       "id": "cottage",
       "name": "The stone cottage",
@@ -3644,6 +3835,9 @@
     // Keeping: a new lane took Lore past the smallest screen at the dial's 150 percent.
     { "id": "creamery", "name": "The creamery", "unlocks": "Creamery", "condition": "MilkBeastsKept", "says": "Keep cattle or goats through a winter with a herdsman to milk them, and somebody thinks to set the milk for cheese.", "trunk": "cloth" },
     { "id": "smokehouse", "name": "The smokehouse", "unlocks": "Smokehouse", "condition": "MeatAndFishBrought", "says": "Bring in enough meat and fish, and somebody hangs it over a slow fire: smoked, it is worth twice as much.", "trunk": "fire" },
+    // 7H (materials.md 0 call 4): the sawpit on the workshop's count, twice as far; the clay pit and the kiln together on the bread baked.
+    { "id": "sawpit", "name": "The sawpit", "unlocks": "Sawpit", "condition": "SawpitLogs", "says": "Fell timber enough, and somebody saws a log into boards over a pit — planks, for the buildings that want them.", "trunk": "woods" },
+    { "id": "kiln", "name": "The kiln and the clay pit", "unlocks": "Kiln", "condition": "BreadBaked", "says": "Bake bread enough, and somebody sees the clay at the oven's mouth bake hard: dig the bank, fire it into bricks or roof tiles that never burn.", "trunk": "fire" },
     {
       "id": "market-stall",
       "name": "The market stall",

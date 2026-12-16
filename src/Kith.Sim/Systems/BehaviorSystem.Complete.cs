@@ -926,6 +926,9 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ DUG AT THE HUT (7H, `materials.md §5.1`): nothing taken — the clay comes out of the bank, and goes to a store as any batch's.
+        bool dug = world.Batches.For(hut.Kind) is { Dug: true };
+
         // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs off the hut's own shelf and the remedy back onto it — no store, no walk.
         if (world.Batches.For(hut.Kind) is { KeptAtTheHut: true })
         {
@@ -956,10 +959,17 @@ public sealed partial class BehaviorSystem
 
         // ⭐ 7G (D1253): the firing from the input's own store, or — where that is a granary — the nearest woodpile.
         StoreBuilding? wood = source is null || firing == 0 ? source : world.FiringForTheBatch(villager.Tile, batch, source);
-        bool took = source is not null
+        if (dug)
+        {
+            source = null;
+            wood = null;
+            firing = 0;
+        }
+
+        bool took = dug || (source is not null
             && wood is not null
             && wood.Store[Goods.Firewood] >= firing
-            && source.Store.TryTake(batch.Input, batch.InputPerBatch);
+            && source.Store.TryTake(batch.Input, batch.InputPerBatch));
         if (took && firing > 0 && !wood!.Store.TryTake(Goods.Firewood, firing))
         {
             // Unreachable — the store was found holding both and nothing moved between — but the

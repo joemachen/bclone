@@ -168,6 +168,24 @@ public sealed partial class SimWorld
             : $"{Capitalised(left)} left in the founders' chest.";
     }
 
+    /// <summary>
+    /// ⭐ The cart's card, once it is closed or emptying with the chest in it (D1256): the chest stays, and why, and what pulling the
+    /// cart down does — Joe's card read <i>"9 left to carry out"</i> over a list of dashes. Said before the first fever too: it is
+    /// what is in the cart, not a health sign (D990's gate is for the pill, the count and the diet).
+    /// </summary>
+    public string? SayTheChestStays(StoreBuilding store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        int chest = store.Kind == StoreKind.Cart ? store.Store[Goods.Remedy] : 0;
+        if (chest <= 0 || store.Stocking == Stocking.Open)
+        {
+            return null;
+        }
+
+        return $"The founders' chest stays in it — {(chest == 1 ? "one remedy" : CountWord(chest) + " remedies")}, which only a herbalist's hut "
+            + "keeps. Pull the cart down and the chest goes with it.";
+    }
+
     /// <summary>The first case ever, in a world where fever comes from outside, says how it came (call 19).</summary>
     internal string FeverCameWith() =>
         BandsEverKnocked > 0 ? " The nomads brought a fever with them." : " Strangers brought a fever with them.";

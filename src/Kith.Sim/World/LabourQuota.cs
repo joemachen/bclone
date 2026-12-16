@@ -1128,6 +1128,10 @@ public readonly record struct LabourQuota
         // ⭐ And a smoker by what the smokehouses are set to smoke (7G, `kitchen.md §5.3`) — the brewer's shape.
         JobKind.Smoker => EverySmokehouseIsAtItsLimit(world),
 
+        // ⭐ And a trade that makes two goods by its own choice (7H, `materials.md §5.3`: the mason's cut stone or slate, the potter's
+        // bricks or roof tiles) only when both are at their limits — a met cut-stone limit leaves the slate to split.
+        _ when world.Batches.For(kind) is { OrOutput: Goods other } => StoppedByItsOwnLimit(world, kind) && world.LimitIsMet(other),
+
         // ⭐ ANYTHING ELSE — INCLUDING A TRADE A MOD ADDED — IS STOPPED BY ITS ROW'S LIMIT IF IT
         // NAMES ONE, AND NEVER OTHERWISE (D218). This arm used to be a flat `false`, which meant
         // a trade the sim had not been taught about could not be capped at all: the player sets a
@@ -1308,12 +1312,13 @@ public readonly record struct LabourQuota
             }
         }
 
-        // ⭐ And a smoker's is what the smokehouses are set to smoke (7G) — the brewer's shape.
-        if (kind == JobKind.Smoker)
+        // ⭐ And a smoker's is what the smokehouses are set to smoke (7G) — the brewer's shape. And a mason's or a potter's (7H) what the
+        // first standing hut is making now.
+        if (kind == JobKind.Smoker || world.Batches.For(kind) is { OrOutput: not null })
         {
             for (int i = 0; i < world.Workplaces.Count; i++)
             {
-                if (world.Workplaces[i] is { Kind: JobKind.Smoker, IsSite: false } smokehouse && world.BatchAt(smokehouse) is Batch batch)
+                if (world.Workplaces[i] is { IsSite: false } smokehouse && smokehouse.Kind == kind && world.BatchAt(smokehouse) is Batch batch)
                 {
                     return batch.Output;
                 }

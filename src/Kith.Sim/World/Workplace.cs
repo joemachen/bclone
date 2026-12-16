@@ -265,6 +265,18 @@ public enum JobKind
     /// <b>Appended at 25.</b>
     /// </summary>
     Smoker = 25,
+
+    /// <summary>⭐ The sawyer (7H, `specs/materials.md §5.1`) — saws logs into planks at a sawpit. <b>Appended at 26.</b></summary>
+    Sawyer = 26,
+
+    /// <summary>⭐ The mason (7H) — dresses stone or splits slate at a mason's yard. <b>Appended at 27.</b></summary>
+    Mason = 27,
+
+    /// <summary>⭐ The clay digger (7H) — digs clay at a clay pit. <b>Appended at 28.</b></summary>
+    ClayDigger = 28,
+
+    /// <summary>⭐ The potter (7H) — fires clay into bricks or roof tiles at a kiln. <b>Appended at 29.</b></summary>
+    Potter = 29,
 }
 
 /// <summary>

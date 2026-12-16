@@ -261,6 +261,14 @@ public partial class Main
         /// <summary>The Smokes: dropdown's items, in order — fish first, then every other good the smokehouse can be set to.</summary>
         public List<Goods> SmokesGoods { get; } = new();
 
+        /// <summary>
+        /// ⭐ The <i>Roof:</i> row (7H, `materials.md §5.5`) on every card whose building may burn — a store's, a workplace's, a home's, a
+        /// library's: what it is roofed in, and a button for each roof good the village makes. Shown once the village knows one.
+        /// </summary>
+        public VBoxContainer? RoofRow { get; set; }
+        public Label? RoofLine { get; set; }
+        public List<(Goods Roof, Button Button)> RoofButtons { get; } = new();
+
         /// <summary>A farm's <i>Grows:</i> row (W7, `barley.md §4`): the crop dropdown and the line saying when a change lands.</summary>
         public VBoxContainer? GrowsRow { get; set; }
         public Label? GrowsLabel { get; set; }
@@ -1442,7 +1450,92 @@ public partial class Main
                 break;
         }
 
+        // ⭐ THE ROOF (7H, `materials.md §5.5`, call 7) — on every card whose building may burn, one button a roof good, each re-roofing it
+        // in that good. Hidden until the village makes one (`ShowTheRoof`).
+        if (card.Subject.Kind is CardKind.Store or CardKind.Workplace or CardKind.Household or CardKind.Library)
+        {
+            c.RoofLine = Wrapped(Muted(string.Empty));
+            (c.RoofRow, HFlowContainer roofControls) = InspectorRow(body, Muted("Roof:"));
+            c.RoofRow.AddChild(c.RoofLine);
+            c.RoofRow.MoveChild(c.RoofLine, 1);
+            for (int id = 0; id < world.GoodsCatalog.Count; id++)
+            {
+                if (world.GoodsCatalog[id] is not { Roof: true })
+                {
+                    continue;
+                }
+
+                Goods roof = (Goods)id;
+                var button = new Button
+                {
+                    TooltipText = $"The builders roof it in {world.GoodsCatalog.NameOf(roof)}, carried from the stores — and then it never burns, "
+                        + "in any dry summer.",
+                };
+                button.Pressed += () => Act(card, () => Warn(RoofTheSubject(card, roof)));
+                roofControls.AddChild(button);
+                c.RoofButtons.Add((roof, button));
+            }
+        }
+
         card.SettingsToggle.Visible = card.Settings.GetChildCount() > 0;
+    }
+
+    /// <summary>The site and the kind fire knows a card's building by (7H) — null for a card whose subject is no building that may burn.</summary>
+    private (GridPos Site, BuildingKind Kind)? RoofSiteOf(SimWorld world, Card card) => card.Subject.Kind switch
+    {
+        CardKind.Store when StoreOf(card) is StoreBuilding store && world.BuildingKindOf(store) is BuildingKind kind => (store.Tile, kind),
+        CardKind.Workplace when world.FindWorkplace(card.Subject.Id) is { IsSite: false } place && world.BuildingKindOf(place) is BuildingKind kind
+            => (place.Tile, kind),
+        CardKind.Household when world.FindHousehold(card.Subject.Id) is Household home && world.FireSiteOf(home) is GridPos at
+            => (at, BuildingKind.Home),
+        CardKind.Library when LibraryOf(card.Subject) is Library library => (library.Tile, library.Kind),
+        _ => null,
+    };
+
+    /// <summary>A roof button pressed (7H): the card's building re-roofed in that good — the sim's verdict, said if it refuses.</summary>
+    private PlacementVerdict RoofTheSubject(Card card, Goods roof) =>
+        RoofSiteOf(_loop.World, card) is (GridPos site, BuildingKind kind)
+            ? _loop.World.Reroof(site, kind, roof)
+            : PlacementVerdict.No("There is nothing here to roof.");
+
+    /// <summary>
+    /// The <i>Roof:</i> row as the building stands (7H): its line — thatched and would burn, being roofed, roofed and never burns — and a
+    /// button for each roof good it may be roofed in now. Hidden until the village makes a roof good, so a village before the mason's yard
+    /// or the kiln reads its cards as it always did.
+    /// </summary>
+    private static void ShowTheRoof(SimWorld world, Card card, (GridPos Site, BuildingKind Kind)? at)
+    {
+        CardControls c = card.Controls;
+        if (c.RoofRow is null || c.RoofLine is null)
+        {
+            return;
+        }
+
+        string? line = at is (GridPos site, BuildingKind kind) && (world.KnowsOfARoof() || world.RoofAt(site, kind) is not null)
+            ? world.RoofLineAt(site, kind)
+            : null;
+        c.RoofRow.Visible = line is not null;
+        if (line is null)
+        {
+            return;
+        }
+
+        c.RoofLine.Text = line;
+        (GridPos where, BuildingKind what) = at!.Value;
+        IReadOnlyList<Goods> offered = world.RoofingFor(where, what);
+        foreach ((Goods roof, Button button) in c.RoofButtons)
+        {
+            button.Visible = offered.Contains(roof);
+            int cost = world.ReroofCostAt(where, what);
+            button.Text = $"Roof in {world.GoodsCatalog.NameOf(roof)} ({cost})";
+        }
+
+        // A house's fold is shown for the roof alone, before the cottage (D723's row).
+        if (card.Subject.Kind == CardKind.Household)
+        {
+            card.SettingsToggle.Visible = true;
+            card.Settings.Visible = card.SettingsToggle.ButtonPressed;
+        }
     }
 
     /// <summary>Select the card so the "selected" handlers act on its subject, then act.</summary>
@@ -1475,12 +1568,27 @@ public partial class Main
                 foreach ((Goods goods, HBoxContainer row, Label name, Label amount, Button take) in c.Storage)
                 {
                     // ⭐ Not a good the village has not learned (D502) — unless this store holds some:
-                    // what is in a store is always shown (legibility over surprise).
+                    // what is in a store is always shown (legibility over surprise). ⚠️ Even a good its kind cannot keep
+                    // (D1256): the cart's founders' chest is remedies, and Joe's card read *"9 left to carry out"* over a
+                    // list of dashes because the row asked `CanEverHold` first. Such a row has no take toggle to offer.
                     int held = store.Store[goods];
-                    bool holdable = store.CanEverHold(goods) && (GoodKnown(goods) || held > 0);
+                    bool keeps = store.CanEverHold(goods);
+                    bool holdable = held > 0 || (keeps && GoodKnown(goods));
                     row.Visible = holdable;
                     if (!holdable)
                     {
+                        continue;
+                    }
+
+                    take.Disabled = !keeps;
+                    if (!keeps)
+                    {
+                        amount.Text = held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                        take.ButtonPressed = false;
+                        take.Text = "·";
+                        take.TooltipText = $"{GoodsName(world, goods)} is not kept here — nothing more comes in";
+                        UiLook.Tint(name, UiLook.Text);
+                        UiLook.Tint(amount, UiLook.Text);
                         continue;
                     }
 
@@ -1633,6 +1741,8 @@ public partial class Main
             default:
                 break;
         }
+
+        ShowTheRoof(world, card, RoofSiteOf(world, card)); // 7H
     }
 
     /// <summary>The smithy's dropdown: every tool a forge makes, stone first; the item this smithy is set to selected (D446).</summary>
@@ -2022,11 +2132,15 @@ public partial class Main
 
         int used = store.Store.Capacity - store.Store.FreeSpace;
 
-        // ⭐ The founders' remedy chest rides in the cart (W6, D990) — its line once health is shown, never a row of its own.
-        string chest = store.Kind == StoreKind.Cart && world.SayTheFoundersChest() is string said ? " " + said : string.Empty;
+        // ⭐ The founders' remedy chest rides in the cart (W6, D990) — its line once health is shown. ⭐ And whenever the cart is
+        // closed or emptying, what the chest does to that (D1256): it stays, and goes with the cart if the cart is pulled down.
+        string chest = store.Kind != StoreKind.Cart ? string.Empty
+            : world.SayTheChestStays(store) is string stays ? " " + stays
+            : world.SayTheFoundersChest() is string said ? " " + said
+            : string.Empty;
         if (store.Emptying)
         {
-            Status(card, working: false, $"Being emptied — {used} left to carry out; open again when it is.{chest}");
+            Status(card, working: false, $"Being emptied — {store.Cargo} left to carry out; open again when it is.{chest}");
         }
         else if (store.Stocking == Stocking.Closed)
         {
@@ -2140,7 +2254,8 @@ public partial class Main
                     ? world.SwollenBufferNote(place)
                     : $"Working — {place.WorkerIds.Count} of {place.Places} at it."
                         + (world.SayWhichCoat(place) is string coat ? $" {Capitalise(coat)}." : string.Empty)
-                        + (wild is not null ? $" {wild}" : string.Empty)));
+                        + (wild is not null ? $" {wild}" : string.Empty)
+                        + (world.WhichOfItsTwo(place) is string which ? $" {which}" : string.Empty))); // 7H: the mason's, the potter's
 
             ShowTheWorkersRow(world, card, place, boundedBySeats: false);
 
@@ -4303,7 +4418,7 @@ public partial class Main
             foreach ((Goods goods, HBoxContainer row, Label _, Label _, Button _) in _selectedCard!.Controls.Storage)
             {
                 bool offered = row.Visible;
-                bool should = cart.CanEverHold(goods) && (GoodKnown(goods) || cart.Store[goods] > 0);
+                bool should = cart.Store[goods] > 0 || (cart.CanEverHold(goods) && GoodKnown(goods)); // what it holds, always (D1256: the chest)
                 if (offered != should)
                 {
                     faults.Add($"{when}: the cart's {world.GoodsCatalog.NameOf(goods)} row is {(offered ? "shown" : "hidden")}");
@@ -4362,6 +4477,8 @@ public partial class Main
         (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
         (bool creamery, bool smokehouse) = (_creameryKnown, _smokehouseKnown);
         (_creameryKnown, _smokehouseKnown) = (true, true); // 7G: milk, cheese, the smoked two, the dairy hand and the smoker
+        (bool sawpit, bool masonsYard, bool clayPit, bool kiln) = (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown);
+        (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown) = (true, true, true, true); // 7H: the six materials and four trades
         HashSet<Goods> wildHad = _wildHad;
         _wildHad = KnownOnceHad(world).ToHashSet(); // 7E and 7F: each kind as if had
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
@@ -4383,6 +4500,7 @@ public partial class Main
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
         (_creameryKnown, _smokehouseKnown) = (creamery, smokehouse);
+        (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown) = (sawpit, masonsYard, clayPit, kiln);
         _wildHad = wildHad;
         RefreshTheStrip();
         RefreshCards(world);

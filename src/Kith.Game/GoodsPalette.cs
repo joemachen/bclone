@@ -124,6 +124,15 @@ internal static class GoodsPalette
         Goods.SmokedMeat => new Color("#7a3b26"),
         Goods.SmokedFish => new Color("#a8703a"),
 
+        // ⭐ 7H's goods (`materials.md §8`) — STAND-INS until the art lane paints their icons: sawn pale timber, dressed grey stone, wet
+        // river clay, fired brick red, roof-tile terracotta, blue-grey slate.
+        Goods.Planks => new Color("#c9a26b"),
+        Goods.CutStone => new Color("#a9a59b"),
+        Goods.Clay => new Color("#8f6f52"),
+        Goods.Bricks => new Color("#a04a32"),
+        Goods.RoofTiles => new Color("#b8623c"),
+        Goods.Slate => new Color("#56606b"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

@@ -132,7 +132,7 @@ public sealed class FarmyardTests
             "a cull's meat nobody eats" => With(Pigs, animals[Pigs] with { MeatGood = Goods.Logs }),
             "a lay with no days" => With(Hens, animals[Hens] with { DaysPerLay = 0 }),
             "days with no lay" => With(Pigs, animals[Pigs] with { DaysPerLay = 3 }), // the goats lay milk since 7G (D1253)
-            "a laid good nobody eats" => With(Hens, animals[Hens] with { Lays = Goods.Stone }),
+            "a laid good nobody eats" => With(Hens, animals[Hens] with { Lays = Goods.Iron }), // stone until the mason took it in (7H, D1255)
             "nothing kept over winter" => With(Pigs, animals[Pigs] with { KeptOverWinterPercent = 0 }),
             "more than all kept over winter" => With(Pigs, animals[Pigs] with { KeptOverWinterPercent = 101 }),
             "breeding at every day" => config with

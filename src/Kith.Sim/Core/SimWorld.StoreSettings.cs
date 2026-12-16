@@ -53,7 +53,8 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(store);
 
-        if (state == Stocking.Emptying && store.Store.Held <= 0)
+        // ⭐ Nothing to carry out is nothing to empty (D1256): the founders' chest is in the cart, never its cargo.
+        if (state == Stocking.Emptying && store.Cargo <= 0)
         {
             state = Stocking.Closed;
         }
@@ -66,7 +67,7 @@ public sealed partial class SimWorld
         store.Stocking = state;
         Narrate(state switch
         {
-            Stocking.Emptying => $"{store.Name} is being cleared out — its {store.Store.Held} goods will be carried to the other stores. {Clock.SeasonAndYear()}.",
+            Stocking.Emptying => $"{store.Name} is being cleared out — its {store.Cargo} goods will be carried to the other stores. {Clock.SeasonAndYear()}.",
             Stocking.Closed => $"{store.Name} is closed to deliveries — it holds {store.Store.Held}, and households still fetch from it. {Clock.SeasonAndYear()}.",
             _ => $"{store.Name} takes deliveries again. {Clock.SeasonAndYear()}.",
         }, LogCategory.Building);
@@ -86,10 +87,12 @@ public sealed partial class SimWorld
     internal void CloseTheEmptiedStore(StoreBuilding store)
     {
         ArgumentNullException.ThrowIfNull(store);
-        if (store.Stocking == Stocking.Emptying && store.Store.Held <= 0)
+        if (store.Stocking == Stocking.Emptying && store.Cargo <= 0)
         {
             store.Stocking = Stocking.Closed;
-            Narrate($"{store.Name} is empty, and stays closed until you open it. {Clock.SeasonAndYear()}.", LogCategory.Building);
+            Narrate(SayTheChestStays(store) is null
+                ? $"{store.Name} is empty, and stays closed until you open it. {Clock.SeasonAndYear()}."
+                : $"{store.Name} is empty but for the founders' chest, and stays closed until you open it. {Clock.SeasonAndYear()}.", LogCategory.Building);
         }
     }
 

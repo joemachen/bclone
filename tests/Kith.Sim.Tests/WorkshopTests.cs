@@ -674,7 +674,8 @@ public sealed class WorkshopTests
         Assert.Equal((int)Goods.Beans + 1, (int)Goods.Nuts); // the wild's six after beans (7E, D1246)
         Assert.Equal((int)Goods.Wildfowl + 1, (int)Goods.Pork); // the farmyard's three after wildfowl (7F, D1249)
         Assert.Equal((int)Goods.Eggs + 1, (int)Goods.Milk); // 7G's four after eggs (D1253)
-        Assert.Equal((int)Goods.SmokedFish, world.GoodsCatalog.Count - 1); // and smoked fish last since 7G (eggs until D1253, wildfowl until D1249, beans until D1246)
+        Assert.Equal((int)Goods.SmokedFish + 1, (int)Goods.Planks); // 7H's six after the smoked fish (D1255)
+        Assert.Equal((int)Goods.Slate, world.GoodsCatalog.Count - 1); // and slate last since 7H (smoked fish until D1255, eggs until D1253, wildfowl until D1249, beans until D1246)
         Assert.Null(world.StockLimits.For(Goods.Apples)); // ⭐ 7C's goods' limits wait for the orchard — a founding mixes none (D1236)
         Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
         Assert.Equal(0, world.InStores(Goods.Handcart));
@@ -693,7 +694,7 @@ public sealed class WorkshopTests
         SimConfig config = ConfigWithPlanks();
         var goods = new GoodsCatalog(config.GoodsCatalog);
         GoodRow planks = goods[Planks];
-        Assert.Equal("planks", planks.Name);
+        Assert.Equal("boards", planks.Name); // planks since 7H are the sawpit's (D1255)
         Assert.Equal(new[] { new MaterialCost(Goods.Logs, 3) }, planks.MadeFrom);
         Assert.Equal(new[] { new MaterialCost(Goods.Logs, 10) }, goods[Goods.Handcart].MadeFrom);
 
@@ -725,7 +726,11 @@ public sealed class WorkshopTests
             { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": [ "Church" ] },
             { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
             { "id": 24, "name": "dairy hand", "plural": "dairy hands", "doing": "making cheese", "works_at": "Creamery", "limited_by": "Cheese", "uses_tool": true },
-            { "id": 25, "name": "smoker", "plural": "smokers", "doing": "smoking", "works_at": "Smokehouse", "limited_by": "SmokedFish", "uses_tool": true }
+            { "id": 25, "name": "smoker", "plural": "smokers", "doing": "smoking", "works_at": "Smokehouse", "limited_by": "SmokedFish", "uses_tool": true },
+            { "id": 26, "name": "sawyer", "plural": "sawyers", "doing": "sawing", "works_at": "Sawpit", "limited_by": "Planks", "uses_tool": true },
+            { "id": 27, "name": "mason", "plural": "masons", "doing": "dressing stone", "works_at": "MasonsYard", "limited_by": "CutStone", "uses_tool": true },
+            { "id": 28, "name": "clay digger", "plural": "clay diggers", "doing": "digging clay", "works_at": "ClayPit", "limited_by": "Clay", "uses_tool": true },
+            { "id": 29, "name": "potter", "plural": "potters", "doing": "firing clay", "works_at": "Kiln", "limited_by": "Bricks", "uses_tool": true }
           ]
         }
         """;
@@ -798,7 +803,7 @@ public sealed class WorkshopTests
     }
 
     /// <summary>A modder's second workshop product — planks, three logs each — above every built-in good.</summary>
-    private static Goods Planks => (Goods)48; // 44 until 7G's milk, cheese and smoked goods took 44–47 (D1253); 41 until 7F's pork, chicken and eggs took 41–43 (D1249); 35 until 7E's nuts, roots and game took 35–40 (D1246); 30 until the garden's five took 30–34 (7D, D1243); 29 until rye took 29 (7D, D1241); 22 until 7C's fruit, honey and drinks took 22–28 (D1236); 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957); 22 since wool and the wool coat took 20 and 21 (D1041, D1042 — until D1042 planks sat on wool's id here, unnoticed, because the check is only that every built-in id is present).
+    private static Goods Planks => (Goods)54; // 48 until 7H's six took 48–53 (D1255) — and since 7H the modder's good is *boards*, planks being the sawpit's; 44 until 7G's milk, cheese and smoked goods took 44–47 (D1253); 41 until 7F's pork, chicken and eggs took 41–43 (D1249); 35 until 7E's nuts, roots and game took 35–40 (D1246); 30 until the garden's five took 30–34 (7D, D1243); 29 until rye took 29 (7D, D1241); 22 until 7C's fruit, honey and drinks took 22–28 (D1236); 16 since D678; 17 since barley took 16 (D825); 18 since ale took 17 (D836); 20 since herbs and remedy took 18 and 19 (D957); 22 since wool and the wool coat took 20 and 21 (D1041, D1042 — until D1042 planks sat on wool's id here, unnoticed, because the check is only that every built-in id is present).
 
     private static SimConfig ConfigWithPlanks() => SimConfigLoader.Parse(PlanksJson("""[{ "goods": "Logs", "amount": 3 }]"""), "<modded>");
 
@@ -859,7 +864,13 @@ public sealed class WorkshopTests
           { "id": 45, "name": "cheese", "source_name": "the creamery", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Meat", "category": "Food" },
           { "id": 46, "name": "smoked meat", "source_name": "the smokehouse", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Meat", "category": "Food" },
           { "id": 47, "name": "smoked fish", "source_name": "the smokehouse", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Fish", "category": "Food" },
-        { "id": 48, "name": "planks", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
+          { "id": 48, "name": "planks", "source_name": "the sawpit", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "until_made": "Logs" },
+          { "id": 49, "name": "cut stone", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone" },
+          { "id": 50, "name": "clay", "source_name": "the clay pit", "stored_by": ["Warehouse", "Cart", "Pile"], "food_group": "None", "category": "Materials" },
+          { "id": 51, "name": "bricks", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "until_made": "Stone" },
+          { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "roof": true },
+          { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone", "roof": true },
+        { "id": 54, "name": "boards", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
           "made_from": {{{madeFrom}}} }
       ]
     }

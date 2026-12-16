@@ -158,8 +158,12 @@ public sealed class TechTreeTests
 
             // ⭐ And the kitchen's wait on their buildings (7G, D1253): milk and cheese on the creamery, the smoked goods on the smokehouse.
             bool kitchen = goods is Goods.Milk or Goods.Cheese or Goods.SmokedMeat or Goods.SmokedFish;
+
+            // ⭐ And the materials wait on their buildings (7H, D1255): planks on the sawpit, cut stone and slate on the mason's yard, clay,
+            // bricks and roof tiles on the clay pit and the kiln.
+            bool materials = goods is Goods.Planks or Goods.CutStone or Goods.Clay or Goods.Bricks or Goods.RoofTiles or Goods.Slate;
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild && !farmed && !kitchen, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild && !farmed && !kitchen && !materials, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -205,6 +209,14 @@ public sealed class TechTreeTests
         world.CreameryLearned = true; // 7G (D1253): milk and cheese with it
         Assert.False(world.KnowsOf(Goods.SmokedFish), "Smoked fish was known before the smokehouse.");
         world.SmokehouseLearned = true; // 7G (D1253): smoked meat and smoked fish with it
+
+        // 7H (D1255): the materials with their makers — cut stone and slate first, for the kiln is built of cut stone.
+        Assert.False(world.KnowsOf(Goods.Planks), "Planks were known before the sawpit.");
+        world.SawpitLearned = true;
+        world.KilnLearned = true;
+        Assert.True(world.KnowsOf(Goods.Clay), "Clay was not known with the clay pit.");
+        Assert.False(world.KnowsOf(Goods.Bricks), "Bricks were known before the kiln could be built of cut stone.");
+        world.MasonsYardLearned = true;
 
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }

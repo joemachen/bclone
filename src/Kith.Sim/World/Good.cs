@@ -403,6 +403,22 @@ public sealed record GoodRow
     [JsonPropertyName("face_digs_per_stint")]
     public int FaceDigsPerStint { get; init; }
 
+    /// <summary>
+    /// ⭐ The raw good a site the village raises by itself asks in this one's place while the village does not make it yet (7H,
+    /// `materials.md §5.4`, call 6): planks are logs until a sawpit is known, cut stone, bricks and slate are stone. A building the player
+    /// marks waits in the bar instead; this is the net under the homes, the rebuilds and a fire's mending, so none of them can wait on a
+    /// good nobody can make. Null for a good every village can have.
+    /// </summary>
+    [JsonPropertyName("until_made")]
+    public Goods? UntilMade { get; init; }
+
+    /// <summary>
+    /// ⭐ True for a good a roof is laid in that never burns (7H, `materials.md §5.5`, call 7): slate and roof tiles. A building that
+    /// burns can be re-roofed in it from its card, and once it is, no fire starts there or leaps to it.
+    /// </summary>
+    [JsonPropertyName("roof")]
+    public bool Roof { get; init; }
+
     /// <summary>Whether this is a tool a hand can hold. Derived, so there is one fact and not two.</summary>
     [JsonIgnore]
     public bool IsTool => ToolUses > 0;
