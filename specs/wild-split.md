@@ -1,7 +1,7 @@
 # Spec: 7E — The wild split: nuts and roots, venison, boar, rabbit and wildfowl, and trapping
 
 > Status: **🔨 BUILT on `slice/wild-split` (D1245 spec, D1246 build) — every call decided under Joe's overnight word (§0), his to
-> overrule in the morning; unmerged.** *(Read "📝 SPECCED … 🔨 being built on the slice" until
+> overrule in the morning; merged into `main` (`90e8db64`, D1247), NOT PUSHED.** *(Read "📝 SPECCED … 🔨 being built on the slice" until
 > D1246.)* The icons, the animals by kind and the trapping pose are the art lane's (§8); until then the goods wear stand-in colours. Started by the coordinator after 7D merged (D1244), under Joe's words as he went to bed
 > (typed in the coordinator's session, 2026-12-15, relayed): *"im going to bed now, but i want you to power through the rest of the
 > content packs with your best judgment. give me a clear write up when you're done and ill review in the morning and we can pick up
