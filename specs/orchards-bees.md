@@ -1,7 +1,7 @@
 # Spec: 7C — Orchards and bees: the orchard, the apiary and the beekeeper; cider, perry and mead
 
-> Status: **✅ BUILT (on `slice/orchards-bees`, D1236; two of Joe's play notes fixed, D1237), MERGED INTO `main` (`4f35e394`, D1238),
-> NOT PUSHED — Joe's word to push.** *(Read "🔨 BUILT ON … UNMERGED" until D1238.)* The three parts in one commit; Joe's six calls answered
+> Status: **✅ BUILT (on `slice/orchards-bees`, D1236; two of Joe's play notes fixed, D1237), MERGED INTO `main` (`4f35e394`, D1238)
+> AND PUSHED (D1239).** *(Read "… NOT PUSHED" until D1239; "🔨 BUILT ON … UNMERGED" until D1238.)* The three parts in one commit; Joe's six calls answered
 > *"All as recommended"* (§0).** Started at Joe's *"Start both"* (typed in the coordinator's session, 2026-12-15, to *"Start
 > the chapel's pictures and 7C, orchards and bees, together?"*); specced at D1235. Where the build differs from the shape
 > first written, the section says so in a ⚙️ note — the shape below is what was built. The pictures are stand-ins until the

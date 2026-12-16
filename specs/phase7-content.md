@@ -112,7 +112,7 @@ brewery as **cider and perry** (W1's batch row), a second and third drink for th
 **mead**, and an orchard or field within their reach bears more — **said on both cards with the number**, never an unseen
 multiplier (§1.1). **Rows:** orchard, apples, pears, cherries, cider, perry, apiary, beekeeper, bees, honey, mead, the
 *orchards* technique. **M–L.**
-✅ **Built and merged into `main` (D1235–D1238, `specs/orchards-bees.md`), not pushed**, Joe's six calls *"All as recommended"*.
+✅ **Built, merged into `main` and pushed (D1235–D1239, `specs/orchards-bees.md`)**, Joe's six calls *"All as recommended"*.
 As built: *bees* is the apiary's reach, not a good or a row; *the orchards technique* is the orchard's learning (a forager's find
 at 20,000, a latch, one Lore node with the apiary), not a technique row — so no great library shelves it.
 

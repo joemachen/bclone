@@ -225,15 +225,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7C, ORCHARDS AND BEES (`phase7-content.md §4`) — ✅ merged into `main` (D1238), NOT PUSHED (D1235–D1238).** Your six calls
-  answered *"All as recommended"* and built: the orchard (planted once, first fruit after 20 years, picked each autumn, untouched by a
-  dry year or blight), the apiary and its beekeeper (honey in spring and summer; fields and trees within 12 tiles bear 15 % more,
-  said on the cards with the number), cider, perry and mead from the brewery's new *Brews:* choice, and a tavern that pours any drink.
-  Learned together at a forager's 20,000th from the wild; orchard ground stays grass until planted (D1237). ⏸️ **Yours:** (1) **your
-  word to push** — merged at your *"otherwise merge"*; (2) **pulling an orchard down grubs up every tree with it, in one click,
+- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
-  only say it after (a log line), or stay as the field's rule. Merged, not pushed.
-  🎨 **For the art lane, when you start it (`orchards-bees.md §8`) — stand-ins until then:** the fruit trees (apple, pear, cherry:
+  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane, when you start it (`orchards-bees.md §8`) — stand-ins until then:** the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
   (a small packing shed, worn and ruined) and the apiary (straw skeps on a bench, worn and ruined) — today glyph colours under thatch;
   the beekeeper (a veiled hat; *tending the hives* at the skeps — today a pale smock `#d8cfae` and a chaperon, the trade's colour honey
