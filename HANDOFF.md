@@ -248,7 +248,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   (your call 4 gives it only to someone with no job), a bed lifts 8–9 after vigour, and the year's gardens made 68 food against
   about 7,000 eaten (spec §6, D1243). Say whether that is right, or a garden should pull someone off work for a few days, or
   lift more.
-  🎨 **For the art lane — ✅ BUILT ON `art` (A500, `specs/garden-art.md`), every pick the recommendation under your overnight word
+  🎨 **For the art lane — ✅ BUILT ON `art` (A500, `specs/garden-art.md`) AND MERGED INTO `main` (A501, `c3444885`), NOT PUSHED; every pick the recommendation under your overnight word
   (A499) — yours to overrule** (`fields-garden.md §8`): rye painted in four stages and parched; the beds wattle-edged with three
   drills, bare, sown, growing and ready in each vegetable's own look; the gardener with the farmer's fork whatever the trade,
   sowing in spring, lifting in autumn; the five carried and piled in baskets; six icons. ⏸️ **Yours to look at:** where the yard
