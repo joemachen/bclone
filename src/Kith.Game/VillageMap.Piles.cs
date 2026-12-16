@@ -238,6 +238,8 @@ public partial class VillageMap
             case Goods.Meat:
             case Goods.Venison: // ⭐ 7E (A503): venison's and boar's joints are meat's, each in its own meat — venison deep, boar darker
             case Goods.Boar:
+            case Goods.Pork: // 7F's farmyard meat: joints too, stand-ins (`farmyard.md §8`)
+            case Goods.Chicken:
                 // Joints: a ham each, the bone's knuckle pale at the narrow end.
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
                 {

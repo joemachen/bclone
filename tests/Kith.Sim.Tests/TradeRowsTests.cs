@@ -91,7 +91,7 @@ public sealed class TradeRowsTests
     public void CattleFirstAndThreeNeighboursWhoMakeEveryGoodBetweenThem()
     {
         SimConfig config = ShippedConfig.Load();
-        Assert.Equal(new[] { "cattle", "sheep" }, config.Animals.Select(a => a.Name).ToArray());
+        Assert.Equal(new[] { "cattle", "sheep", "pig", "hen", "goat" }, config.Animals.Select(a => a.Name).ToArray()); // 7F's three (D1249)
 
         Assert.Equal(3, config.Neighbours.Count);
         Assert.Equal(
@@ -104,9 +104,10 @@ public sealed class TradeRowsTests
         // ⏳ 7C's goods are the village's own until trade is given them (`orchards-bees.md §5.3`, D1236: "a good joins trade the day
         // it is wanted there — not this pack's"). Named one by one, so a good added later is still held to the rule.
         // ⏳ And 7D's rye likewise (`fields-garden.md §5.1`, D1241). ⏳ And 7E's nuts, roots and game (`wild-split.md §0` call 6, D1245).
+        // ⏳ And 7F's pork, chicken and eggs (`farmyard.md §0` call 7, D1249): the neighbours sell the live beasts, not their meat.
         var notTradedYet = new[] { Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead, Goods.Rye,
             Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans,
-            Goods.Nuts, Goods.Roots, Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl };
+            Goods.Nuts, Goods.Roots, Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl, Goods.Pork, Goods.Chicken, Goods.Eggs };
         for (int id = 0; id < world.GoodsCatalog.Count; id++)
         {
             if (notTradedYet.Contains((Goods)id))

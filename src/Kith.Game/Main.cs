@@ -2646,8 +2646,9 @@ public partial class Main : Control
 
             // ⭐ AND THE WILD'S KINDS WITH THE FIRST ONE HAD (7E, `wild-split.md §5.5`): the first nuts of an autumn, the first venison home
             // — the sim's own answer, latched here once a day as wool's is, so the lists show a kind the day it comes in.
+            // ⭐ 7F (`farmyard.md §0` call 8): and the farmyard's pork, chicken and eggs, by the same rule.
             var wild = new HashSet<Goods>();
-            foreach (Goods kind in world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game))
+            foreach (Goods kind in KnownOnceHad(world))
             {
                 if (world.KnowsOf(kind))
                 {
@@ -2760,6 +2761,14 @@ public partial class Main : Control
 
     /// <summary>The wild's kinds the village has had (7E) — <see cref="SimWorld.KnowsOf(Goods)"/>, asked once a day with wool.</summary>
     private HashSet<Goods> _wildHad = new();
+
+    /// <summary>
+    /// The goods known only once the village has had one (7E's wild kinds, `wild-split.md §5.5`; 7F's farmyard goods, `farmyard.md §0`
+    /// call 8) — the set <see cref="_wildHad"/> latches once a sim day.
+    /// </summary>
+    private static IEnumerable<Goods> KnownOnceHad(SimWorld world) =>
+        world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game)
+            .Concat(Enumerable.Range(0, world.GoodsCatalog.Count).Select(g => (Goods)g).Where(world.IsAFarmyardGood));
     private ulong _woolAskedOn = ulong.MaxValue;
     private SimWorld? _woolAskedOf;
     private bool _mineKnown;
@@ -6955,7 +6964,7 @@ public partial class Main : Control
             // from the forager's first find, years before the second (the probe's `spoilers:` line caught it).
             // ⛔ And rye waits on its own flag (7D): read off `_barleyKnown`, it was offered from barley's find, before any dry year.
             // ⭐ A wild kind by the day's latch (7E), so the lists, the cart and the bar cannot disagree within a day.
-            if (world.GoodsCatalog[(Goods)g].WildGround != WildGround.None)
+            if (world.GoodsCatalog[(Goods)g].WildGround != WildGround.None || world.IsAFarmyardGood((Goods)g))
             {
                 goods[g] = _wildHad.Contains((Goods)g);
                 continue;
@@ -8647,7 +8656,7 @@ public partial class Main : Control
         // ⭐ 7E (`wild-split.md §5.4`): a row that holds goods counted as it says so — the name stays short for the panel's width.
         if (_loop.World.GoodsCatalog.HeldWith(goods).Count > 1)
         {
-            name.TooltipText = $"Counts {_loop.World.GoodsCatalog.LimitRowName(goods)} together — one limit for them all.";
+            name.TooltipText = $"Counts {_loop.World.LimitRowNameOf(goods)} together — one limit for them all.";
             name.MouseFilter = MouseFilterEnum.Stop;
         }
 

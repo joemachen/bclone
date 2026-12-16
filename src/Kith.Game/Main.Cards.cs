@@ -2692,6 +2692,7 @@ public partial class Main
         // ⭐ "resting at Eastfield", not "resting at home", for a farmhand out at the steading (D511).
         // ⭐ 7E (`wild-split.md §4`): a hunter's or a forager's errand named by its ground — the sim's words — before the general ones.
         string doing = world.SayTheWildWork(villager, job?.Name)
+            ?? world.SayTheFarmyardWork(villager, job?.Name) // ⭐ 7F (`farmyard.md §4`): the slaughter, the eggs
             ?? villager.DescribeState(job?.Name, world.RestsAtTheSteading(villager), unhoused: !world.HouseholdOf(villager).HasHome);
 
         // ⭐ "climbing home", not "walking home", while the leg crosses steep ground (D735, `heights.md §6`).
@@ -4311,7 +4312,7 @@ public partial class Main
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
         HashSet<Goods> wildHad = _wildHad;
-        _wildHad = world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game).ToHashSet(); // 7E: each kind as if had
+        _wildHad = KnownOnceHad(world).ToHashSet(); // 7E and 7F: each kind as if had
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
         int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;

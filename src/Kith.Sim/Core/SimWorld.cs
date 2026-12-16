@@ -884,9 +884,11 @@ public sealed partial class SimWorld : IObstacles
             // ⭐ The orchard's goods are held back until it is learned (7C, `orchards-bees.md §7`) — the fruit, honey and the drinks
             // brewed from them: a limit is mixed, and a village that never learns the orchard holds none (`SetTheOrchardsStartingLimits`).
             // And rye's until a dry year is told (7D, `fields-garden.md §7`; `SetTheDryYearsStartingLimits`), and the garden's five until
-            // the garden is learned (`SetTheGardensStartingLimits`).
+            // the garden is learned (`SetTheGardensStartingLimits`). And the farmyard's eggs until the first is laid (7F,
+            // `farmyard.md §5.7`; `FirstOfTheFarmyard`).
             if (GoodsCatalog[id] is GoodRow row && config.StartingStockLimits.TryGetValue(row.Name, out int limit)
-                && !WaitsOnTheOrchardIn(config, (Goods)id) && !WaitsOnADryYearIn(config, (Goods)id) && !row.Garden)
+                && !WaitsOnTheOrchardIn(config, (Goods)id) && !WaitsOnADryYearIn(config, (Goods)id) && !row.Garden
+                && !IsAFarmyardGoodIn(config, (Goods)id))
             {
                 StockLimits.Set((Goods)id, limit);
             }

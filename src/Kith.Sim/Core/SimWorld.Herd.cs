@@ -67,11 +67,14 @@ public sealed partial class SimWorld
         return PlacementVerdict.Fine;
     }
 
-    /// <summary>How many head a barn's pasture holds: its painted tiles over the tiles a head of its kind grazes.</summary>
+    /// <summary>
+    /// How many head a barn's pasture holds: its painted tiles over the tiles a head of its kind grazes — a pig's wooded tiles only
+    /// (7F, `farmyard.md §5.2`, pannage).
+    /// </summary>
     public int PastureFor(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        return AnimalOf(barn) is AnimalRow animal ? Zones.WorkGroundTiles(barn.Id) / animal.PastureTilesPerHead : 0;
+        return AnimalOf(barn) is AnimalRow animal ? GrazedTilesOf(barn) / animal.PastureTilesPerHead : 0;
     }
 
     /// <summary>The store a barn keeps its hay in — the barn's own building, on its own tile.</summary>
@@ -81,9 +84,12 @@ public sealed partial class SimWorld
         return StoreAt(barn.Tile) is { Kind: StoreKind.Barn } store ? store : null;
     }
 
-    /// <summary>The hay a barn should hold by winter: its pasture's full herd's winter, with the larder's margin.</summary>
+    /// <summary>
+    /// The hay a barn should hold by winter: its pasture's full herd's winter, with the larder's margin — for a kind slaughtered in
+    /// autumn, the winter stock's (7F, `farmyard.md §5.3`).
+    /// </summary>
     public int WinterHayWanted(Workplace barn) =>
-        AnimalOf(barn) is AnimalRow animal ? PastureFor(barn) * VillageEconomy.HayOneHeadEatsAWinter(Config, animal) : 0;
+        AnimalOf(barn) is AnimalRow animal ? WinterStock(barn) * VillageEconomy.HayOneHeadEatsAWinter(Config, animal) : 0;
 
     /// <summary>The hay a barn holds — in its store and already put out on the pasture.</summary>
     public int HayHeldFor(Workplace barn)
@@ -225,11 +231,11 @@ public sealed partial class SimWorld
         return barn.HayPutOut < ahead && (BarnStoreOf(barn)?.Store[Goods.Hay] ?? 0) > 0;
     }
 
-    /// <summary>Whether a beast born to a full pasture is waiting to be culled.</summary>
+    /// <summary>Whether a beast born to a full pasture is waiting to be culled — or the autumn's slaughter is owed (7F, §5.3).</summary>
     public bool CullIsOwed(Workplace barn)
     {
         ArgumentNullException.ThrowIfNull(barn);
-        return barn.HerdHead > PastureFor(barn);
+        return barn.HerdHead > PastureFor(barn) || SlaughterIsOwed(barn);
     }
 
     /// <summary>
@@ -544,6 +550,7 @@ public sealed partial class SimWorld
             else
             {
                 GrazeAndGrow(barn, animal);
+                LayTheDay(barn, animal); // ⭐ 7F (`farmyard.md §5.4`): the hens' spring and summer
             }
         }
     }
@@ -639,17 +646,24 @@ public sealed partial class SimWorld
             return;
         }
 
+        // ⭐ 7F (`farmyard.md §5.3`): a kind slaughtered before winter bears nothing in autumn — the season is the slaughter's.
+        if (animal.SlaughteredInAutumn && Clock.Season == Season.Fall)
+        {
+            return;
+        }
+
+        int toABirth = HeadDaysToABirth(animal); // ⭐ 7F (§5.6): a known selective breeding's quarter sooner
         barn.HerdGrowth += barn.HerdHead;
-        while (barn.HerdGrowth >= animal.HeadDaysPerBirth)
+        while (barn.HerdGrowth >= toABirth)
         {
             if (barn.HerdHead > pasture)
             {
                 // A cull is already owed: the next calf waits on it.
-                barn.HerdGrowth = animal.HeadDaysPerBirth;
+                barn.HerdGrowth = toABirth;
                 return;
             }
 
-            barn.HerdGrowth -= animal.HeadDaysPerBirth;
+            barn.HerdGrowth -= toABirth;
             barn.HerdHead++;
         }
     }
@@ -666,7 +680,7 @@ public sealed partial class SimWorld
         }
 
         barn.HerdHead--;
-        barn.Store.Add(Goods.Meat, animal.MeatPerHead);
+        barn.Store.Add(animal.MeatGood, animal.MeatPerHead); // ⭐ 7F (§5.1): a pig's pork, a hen's chicken
         barn.Store.Add(Goods.Leather, animal.LeatherPerHead);
         HeldLeather(animal.LeatherPerHead);
         MadeAt(barn, Goods.Leather, animal.LeatherPerHead);
@@ -677,8 +691,10 @@ public sealed partial class SimWorld
             MadeAt(barn, Goods.Wool, animal.FleeceOnCull);
         }
 
-        RecordFoodProduced(Goods.Meat, animal.MeatPerHead);
-        MadeAt(barn, Goods.Meat, animal.MeatPerHead);
+        FirstOfTheFarmyard(animal.MeatGood); // ⭐ 7F: a farmyard good's starting limit, the day the first is had
+        RecordFoodProduced(animal.MeatGood, animal.MeatPerHead);
+        MadeAt(barn, animal.MeatGood, animal.MeatPerHead);
+        SayTheSlaughterIsDone(barn, animal);
         return true;
     }
 }

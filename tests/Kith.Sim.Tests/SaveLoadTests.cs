@@ -386,6 +386,8 @@ public sealed class SaveLoadTests : IDisposable
             "_doors", "_doorsStanding", "_doorsWalls", "DoorsWorkedOut",
             // Each barn's fold (D1064): the pasture tile nearest it, worked out again on load and whenever the ground it reads moves.
             "_folds", "_foldsZones", "_foldsStanding", "_foldsWalls", "_foldsTerrain", "FoldsWorkedOut",
+            // Each pig barn's wooded tiles (7F, D1249): counted again on load and whenever the paint or the ground moves.
+            "_woodedPasture", "_woodedZones", "_woodedTerrain", "WoodedPasturesCounted",
             // The doors in use and their doorsteps (D622), and the trial houses' share of the standing counter it keys on.
             "_doorsInUse", "_doorsInUseStanding", "_doorsInUseWalls", "_trialBumps",
             // The village's piece of today's free ground (D623), cut from the sweep above and rebuilt with it.

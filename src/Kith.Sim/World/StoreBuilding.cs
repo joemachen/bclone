@@ -1106,4 +1106,13 @@ public enum Goods
 
     /// <summary>⭐ Wildfowl (7E, `wild-split.md §5.2`) — the riverbank's, pheasant and grouse too; the poultry group's first food (D935). <b>Appended at 40.</b></summary>
     Wildfowl = 40,
+
+    /// <summary>⭐ Pork (7F, `farmyard.md §5.1`) — a pig barn's cull and its autumn slaughter; meat, held against the meat row. <b>Appended at 41.</b></summary>
+    Pork = 41,
+
+    /// <summary>⭐ Chicken (7F, `farmyard.md §5.1`) — a hen barn's cull; poultry, held against the meat row. <b>Appended at 42.</b></summary>
+    Chicken = 42,
+
+    /// <summary>⭐ Eggs (7F, `farmyard.md §5.4`) — laid at a hen barn in spring and summer; poultry, a limit row of its own. <b>Appended at 43.</b></summary>
+    Eggs = 43,
 }

@@ -225,6 +225,12 @@ public sealed partial class SimWorld
             return FoodEverProducedOf(goods) > 0;
         }
 
+        // ⭐ And the farmyard's (7F, `farmyard.md §0` call 8): pork, chicken and eggs once a barn keeping the kind has culled or laid one.
+        if (IsAFarmyardGood(goods))
+        {
+            return FoodEverProducedOf(goods) > 0;
+        }
+
         // ⭐ Honey waits on the apiary (7C, `orchards-bees.md §5.6`), learned with the orchard: nothing else makes it.
         if (goods == Goods.Honey)
         {
