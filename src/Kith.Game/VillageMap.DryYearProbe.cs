@@ -23,8 +23,9 @@ public partial class VillageMap
             return "[widths] dry year art: ⛔ no world to draw";
         }
 
-        // (a) The paintings: each crop's parched, and the shared withered — each its own file.
-        foreach (var row in world.Config.Crops)
+        // (a) The paintings: each field crop's parched, and the shared withered — each its own file. ⛔ Not a tree's (7C): a dry year
+        // never touches an orchard (`orchards-bees.md §5.2`), so there is no parched apple tree to paint.
+        foreach (var row in world.Config.Crops.Where(c => !c.IsTree))
         {
             string? path = TheCropPainting((byte)row.Id, "parched")?.DiffuseTexture?.ResourcePath;
             if (path is null || !path.Contains($"/{row.Name}/parched", StringComparison.Ordinal))
@@ -181,7 +182,7 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count} crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in late in spring and on up to whole early in summer with no step, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
+            ? $"[widths] dry year art: ✅ the parched, withered and blighted paintings load ({world.Config.Crops.Count(c => !c.IsTree)} field crops), each its own; a round field less a well's circle on its rim is {area:F2} tiles² against {want:F2} from the geometry, none of it outside the field or inside the circle; the same on a fine field of {fineField.Length / 3} triangles in {fineMs:F1} ms; a far well changes nothing, a covering one leaves nothing; the share creeps in late in spring and on up to whole early in summer with no step, gone after; nothing kept with no dry year and no blight; a blackened tile moves the cache key"
             : $"[widths] dry year art: ⛔ {string.Join("; ", faults)}";
     }
 

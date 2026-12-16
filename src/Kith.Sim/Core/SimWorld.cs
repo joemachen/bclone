@@ -881,7 +881,10 @@ public sealed partial class SimWorld : IObstacles
         // id order, not dictionary order — the order is the determinism contract, even here.
         for (int id = 0; id < GoodsCatalog.Count; id++)
         {
-            if (GoodsCatalog[id] is GoodRow row && config.StartingStockLimits.TryGetValue(row.Name, out int limit))
+            // ⭐ The orchard's goods are held back until it is learned (7C, `orchards-bees.md §7`) — the fruit, honey and the drinks
+            // brewed from them: a limit is mixed, and a village that never learns the orchard holds none (`SetTheOrchardsStartingLimits`).
+            if (GoodsCatalog[id] is GoodRow row && config.StartingStockLimits.TryGetValue(row.Name, out int limit)
+                && !WaitsOnTheOrchardIn(config, (Goods)id))
             {
                 StockLimits.Set((Goods)id, limit);
             }

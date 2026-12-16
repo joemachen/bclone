@@ -37,7 +37,7 @@ public sealed class ModdedJobTests
     // ⚠️ 11 since the miner took 10 (D449) — the fifth move, for the fifth reason.
     // ⚠️ 13 since the miller and the baker took 11 and 12 (D522) — the sixth.
     // ⚠️ 15 since the herdsman and the merchant took 13 and 14 (D590) — the seventh; 16 since the tailor took 15 (D661).
-    private static JobKind Boatman => (JobKind)23; // 22 until the priest took it (7B, D1231); 21 until the herbalist took it (D957); 20 until the groundskeeper took it (D908); 17 until the teacher took it (D755); 18 until the brewer and the tavern keeper (D836).
+    private static JobKind Boatman => (JobKind)24; // 23 until the beekeeper took it (7C, D1236); 22 until the priest took it (7B, D1231); 21 until the herbalist took it (D957); 20 until the groundskeeper took it (D908); 17 until the teacher took it (D755); 18 until the brewer and the tavern keeper (D836).
 
     /// <summary>
     /// A catalogue with a seventh trade, written the way a modder would write it.
@@ -56,7 +56,7 @@ public sealed class ModdedJobTests
         { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood" },
         { "id": 3, "name": "marketer",   "plural": "traders",     "doing": "the market",         "works_at": "Market" },
         { "id": 4, "name": "builder",    "plural": "builders",    "doing": "building",           "works_at": "BuilderHut" },
-        { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "limited_by": "Produce" },
+        { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "also_works_at": [ "Orchard" ], "limited_by": "Produce" },
 
         { "id": 6, "name": "fisher",     "plural": "fishers",     "doing": "fishing",            "works_at": "FishingHut",    "limited_by": "Fish" },
         { "id": 7, "name": "hunter",     "plural": "hunters",     "doing": "hunting",            "works_at": "HunterLodge",   "limited_by": "Meat", "uses_tool": true },
@@ -75,6 +75,7 @@ public sealed class ModdedJobTests
         { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] },
         { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": [ "Infirmary" ] },
         { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": [ "Church" ] },
+        { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
 
         // The modder's own trade. Nothing in the sim has ever heard of it.
         //
@@ -85,7 +86,7 @@ public sealed class ModdedJobTests
         // trades called "fisher" is a failure message nobody can read.
         // 17 → 18 when the teacher shipped (D755); 18 → 20 when the brewer and the tavern keeper did (D836).
         // 21 → 22 when the herbalist shipped (D957).
-        { "id": 23, "name": "boatman",   "plural": "boatmen",     "doing": "at the water",       "limited_by": "Produce" }
+        { "id": 24, "name": "boatman",   "plural": "boatmen",     "doing": "at the water",       "limited_by": "Produce" }
       ]
     }
     """;
@@ -103,7 +104,7 @@ public sealed class ModdedJobTests
         // 7 → 8 when the built-in fisher shipped (2026-09-02); 9 → 10 for the smith (D391); → 11
         // for the quarrier (D434); → 12 for the miner (D449); → 14 for the miller and the baker (D522); → 16 for the herdsman and the trader (D590);
         // → 17 for the tailor (D661); → 18 for the carpenter (D678).
-        Assert.Equal(24, catalog.Count); // → 24 with the priest (7B, D1231); → 19 with the teacher (D755); → 21 with the brewer and the tavern keeper (D836); → 22 with the groundskeeper (D908); → 23 with the herbalist (D957)
+        Assert.Equal(25, catalog.Count); // → 25 with the beekeeper (7C, D1236); → 24 with the priest (7B, D1231); → 19 with the teacher (D755); → 21 with the brewer and the tavern keeper (D836); → 22 with the groundskeeper (D908); → 23 with the herbalist (D957)
 
         // ⭐ Everything the sim used to answer with a switch, answered for a trade no switch has
         // ever named.
@@ -169,7 +170,7 @@ public sealed class ModdedJobTests
           "jobs": [
             { "id": 6, "name": "fisher",     "plural": "fishers",     "doing": "fishing", "works_at": "FishingHut", "limited_by": "Fish" },
             { "id": 7, "name": "hunter",     "plural": "hunters",     "doing": "hunting", "works_at": "HunterLodge", "limited_by": "Meat" },
-            { "id": 23, "name": "boatman",   "plural": "boatmen",     "doing": "at the water" },
+            { "id": 24, "name": "boatman",   "plural": "boatmen",     "doing": "at the water" },
             { "id": 15, "name": "tailor",    "plural": "tailors",     "doing": "sewing coats",   "works_at": "TailorShop", "limited_by": "Clothing" },
             { "id": 16, "name": "carpenter", "plural": "carpenters",  "doing": "making handcarts", "works_at": "Workshop", "limited_by": "Handcart" },
             { "id": 17, "name": "teacher",   "plural": "teachers",    "doing": "teaching",           "works_at": "School" },
@@ -178,6 +179,7 @@ public sealed class ModdedJobTests
             { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] },
         { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": [ "Infirmary" ] },
         { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": [ "Church" ] },
+        { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
             { "id": 12, "name": "baker",     "plural": "bakers",      "doing": "baking bread",   "works_at": "Bakery", "limited_by": "Bread" },
             { "id": 13, "name": "herdsman",  "plural": "herdsmen",    "doing": "keeping the herd",   "works_at": "Barn",          "limited_by": "Hay" },
             { "id": 14, "name": "merchant",  "plural": "merchants",   "doing": "trading at the post", "works_at": "TradingPost" },
@@ -185,7 +187,7 @@ public sealed class ModdedJobTests
             { "id": 10, "name": "miner",     "plural": "miners",      "doing": "digging iron",  "works_at": "Mine",   "limited_by": "Iron" },
             { "id": 9, "name": "quarrier",   "plural": "quarriers",   "doing": "cutting stone", "works_at": "Quarry", "limited_by": "Stone" },
             { "id": 8, "name": "smith",      "plural": "smiths",      "doing": "forging tools", "works_at": "Smithy", "limited_by": "Tools" },
-            { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "limited_by": "Produce" },
+            { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "also_works_at": [ "Orchard" ], "limited_by": "Produce" },
             { "id": 4, "name": "builder",    "plural": "builders",    "doing": "building",           "works_at": "BuilderHut" },
             { "id": 3, "name": "marketer",   "plural": "traders",     "doing": "the market",         "works_at": "Market" },
             { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood" },
@@ -227,7 +229,7 @@ public sealed class ModdedJobTests
 
         // The built-ins' count since the herbalist (D957) — twenty-two (twenty-one since the groundskeeper, D908; twenty since the
         // brewer and the tavern keeper, D836; eighteen since the teacher, D755); the seven asked for is fewer.
-        Assert.Equal(23, quota.Slots); // twenty-three since the priest (7B, D1231)
+        Assert.Equal(24, quota.Slots); // twenty-four since the beekeeper (7C, D1236); twenty-three since the priest (7B, D1231)
 
         // The built-ins still read exactly as they did, through the named readers.
         Assert.Equal(2, quota.Foragers);

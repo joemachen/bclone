@@ -278,6 +278,12 @@ public sealed class BuildingsCatalogTests
             int buffer = kind switch
             {
                 BuildingKind.Farmhouse => config.FarmStoreCap,
+
+                // ⭐ And the orchard's shed (7C, `orchards-bees.md §5.1`): the farmhouse's buffer, for the picking comes all at once.
+                BuildingKind.Orchard => config.FarmStoreCap,
+
+                // ⭐ And the apiary's store of honey (7C, §5.6): its own row's 50, an armful's worth twice over.
+                BuildingKind.Apiary => 50,
                 BuildingKind.FishingHut => config.FishingHutStoreCap,
                 BuildingKind.HunterLodge => config.HunterLodgeStoreCap,
 

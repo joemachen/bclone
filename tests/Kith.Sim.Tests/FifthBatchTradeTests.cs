@@ -27,7 +27,7 @@ public sealed class FifthBatchTradeTests
     public FifthBatchTradeTests(ITestOutputHelper output) => _output = output;
 
     /// <summary>The boathouse's modded trade (<see cref="ModdedBuildingTests"/>), made a batch trade: stone into tools.</summary>
-    private static JobKind Boatman => (JobKind)23; // 22 until the priest took it (7B, D1231); 20 until the groundskeeper took it (D908); 21 until the herbalist (D957).
+    private static JobKind Boatman => (JobKind)24; // 23 until the beekeeper took it (7C, D1236); 22 until the priest took it (7B, D1231); 20 until the groundskeeper took it (D908); 21 until the herbalist (D957).
 
     private static BuildingKind Boathouse => (BuildingKind)10;
 

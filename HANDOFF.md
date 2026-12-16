@@ -102,9 +102,13 @@
 - A claim that lets each hand go alone needs the limit to hold their armful too: one hand a tile overshot 800 logs to 1,201, and counting a tile's honest yield (12) still emptied a small village's hearths; one hand a site's tile sent every hand to four marked sites and the stall guard went red — measure on the `every` seeds and `ShippedConfigTests`, not only his saves (D1216).
 - Anything a mark does on the player's behalf must be undone where the mark is undone: a site called off left its D100 clearing (a standing order, D127, retired only on completion) felling that patch forever, and spent its gift (D1223).
 - A click that only sets a flag the sim reads next tick does nothing while paused and lags up to a tick and a half running: answer it in the call (D1223).
+- An orchard is a farmer's workplace raised as one (`RaisedAs`): every `Kind == JobKind.Farmer` reads it too — the plough on painting, the dry year's and blight's card lines, the farm card, demolition's un-ploughing (which grubs every tree): ask `IsOrchard` wherever a field is meant (D1236).
+- An orchard's ground is never tilled: `SimWorld.Plough` asks, and every plough goes through it (the brush, a felled tree, a pulled seedling). A new door that tills a farm's ground must call `Plough`, or it tills orchard turf (D1237).
 - A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
 
 **The view**
+- Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
+- The view's known-goods callback answered every crop by `_barleyKnown`: a crop learned another way needs its own arm, or it is offered with barley — the probe's `spoilers:` line catches it only if its "all learned" pose sets the new flag too (D1236).
 - A probe line that throws — a `First` on what a mutant left empty — never reaches `done.`, and the headless Godot runs on until killed: a probe looks things up with `FirstOrDefault` and reports a fault (`chronicle`, D1150).
 - The game cannot set `Villager.Generation` (an internal setter): a probe's posed people are all generation 1, so a tree laid by generation alone draws them in one row — the village tree puts a child one row below its parents at least (`chronicle`, D1154).
 - By the probe's late lines its valley has emptied (16 villagers, none alive at `village tree:`, and no workplace standing by the card lines): a line that reads the live village must not assume anyone living — pose a workplace card's subject on a copy read back from a save, marking a site when there is no workplace at all (`chronicle`, D1154; D1173).
@@ -221,6 +225,21 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7C, ORCHARDS AND BEES (`phase7-content.md §4`) — 🔨 built on `slice/orchards-bees`, unmerged (D1235–D1236).** Your six calls
+  answered *"All as recommended"* and built: the orchard (planted once, first fruit after 20 years, picked each autumn, untouched by a
+  dry year or blight), the apiary and its beekeeper (honey in spring and summer; fields and trees within 12 tiles bear 15 % more,
+  said on the cards with the number), cider, perry and mead from the brewery's new *Brews:* choice, and a tavern that pours any drink.
+  Learned together at a forager's 20,000th from the wild. ⏸️ **Yours:** (1) **your word to merge** — `.\run.bat` on the slice shows
+  it, though a village needs about 25 years to learn it; (2) **pulling an orchard down grubs up every tree with it, in one click,
+  with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
+  only say it after (a log line), or stay as the field's rule. Not merged, not pushed.
+  🎨 **For the art lane, when you start it (`orchards-bees.md §8`) — stand-ins until then:** the fruit trees (apple, pear, cherry:
+  young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
+  (a small packing shed, worn and ruined) and the apiary (straw skeps on a bench, worn and ruined) — today glyph colours under thatch;
+  the beekeeper (a veiled hat; *tending the hives* at the skeps — today a pale smock `#d8cfae` and a chaperon, the trade's colour honey
+  amber `#c8901e`); the seven goods' icons and carried looks (apples, pears, cherries, honey, cider, perry, mead — today
+  `GoodsPalette` stand-ins and ale's cask); the bees' reach ring (today the well's dots in honey's colour); the build-bar, Professions
+  and Lore faces for the orchard, the apiary and the beekeeper. All nine names are on the probe's `ArtAwaited`.
 - ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** ✅ **built on `art`** (A493, `specs/chapel-art.md`: his picks as recommended, a bell that calls and tolls; ⏸️ his look in the game and the merge at his word); the chapel (a 3×2 timber nave, a
   small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's

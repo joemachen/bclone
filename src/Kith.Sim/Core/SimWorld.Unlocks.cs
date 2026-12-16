@@ -59,6 +59,12 @@ public sealed partial class SimWorld
             $"The Shining Rock waits to be found — {Config.ShiningRockIron} iron out of the ground, the town hall standing, and a "
             + "master miner's eye.",
 
+        // ⭐ THE ORCHARD IS A FORAGER'S FIND, A LATER ONE (7C, `orchards-bees.md §5.4`; Joe's call 2, D1236) — the latch.
+        BuildingKind.Orchard when !OrchardLearned => WhyNoOrchardYet(),
+
+        // ⭐ The apiary is learned with the orchard (7C, `orchards-bees.md §5.4`; Joe's call 2): hives among the blossom.
+        BuildingKind.Apiary when !OrchardLearned => $"Hives come with the orchard. {WhyNoOrchardYet()}",
+
         BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
             "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
             + $"({FoodEverProducedOf(Goods.Produce)} of the {Config.BarleyUnlockForage} gathered).",
@@ -204,6 +210,12 @@ public sealed partial class SimWorld
             return WoolIsKnown();
         }
 
+        // ⭐ Honey waits on the apiary (7C, `orchards-bees.md §5.6`), learned with the orchard: nothing else makes it.
+        if (goods == Goods.Honey)
+        {
+            return known(BuildingKind.Apiary);
+        }
+
         // A batch trade's good waits on the building that makes it — every batch row (W1), the mill's, the oven's, the
         // tailor's, the carpenter's and a modder's. ⭐ And a good kept at a hut (W6 piece 2) waits on that hut, its input too:
         // the herbalist's herbs as well as the remedy.
@@ -221,6 +233,21 @@ public sealed partial class SimWorld
             {
                 return known(maker);
             }
+        }
+
+        // ⭐ A drink brewed from something other than its brewery's own (7C, §5.5) — cider, perry, mead — waits on the brewery and on
+        // what it is brewed from: no cider is known of before an apple is.
+        if (GoodsCatalog[goods] is { Drink: true, BrewedFrom: { Count: > 0 } brewedFrom })
+        {
+            foreach (BatchRow row in Batches.Rows)
+            {
+                if (IsBrewing(row) && JobsCatalog.WorksAt(row.Trade) is BuildingKind brewery)
+                {
+                    return known(brewery) && brewedFrom[0].Goods != goods && KnowsOf(brewedFrom[0].Goods, known, cropKnown);
+                }
+            }
+
+            return false;
         }
 
         // ⭐ A good only a barn keeps waits on the barn (D590): hay, which nothing else may hold. By its row, so a
@@ -287,7 +314,7 @@ public sealed partial class SimWorld
     /// ⭐ <b>The one door a forager's load comes through</b>, and the latch is set here and only here — checked where the
     /// counter moves, never per tick (CLAUDE.md's rule).
     /// </remarks>
-    internal void Foraged(int amount)
+    internal void Foraged(int amount, Villager? forager = null)
     {
         if (amount <= 0)
         {
@@ -296,6 +323,10 @@ public sealed partial class SimWorld
 
         RecordFoodProduced(Goods.Produce, amount);
         int gathered = FoodEverProducedOf(Goods.Produce);
+
+        // ⭐ And the orchard, a later find on the same count (7C, `orchards-bees.md §5.4`; Joe's call 2, D1236).
+        LearnTheOrchardIfDue(gathered, forager);
+
         if (!BarleyLearned && gathered >= Config.BarleyUnlockForage)
         {
             BarleyLearned = true;
@@ -330,7 +361,8 @@ public sealed partial class SimWorld
         int farms = 0;
         for (int i = 0; i < Workplaces.Count; i++)
         {
-            if (Workplaces[i].Kind == JobKind.Farmer)
+            // An orchard is a farmer's seat, never a field (7C): the find is sown at a farm.
+            if (Workplaces[i].Kind == JobKind.Farmer && !IsOrchard(Workplaces[i]))
             {
                 farms++;
                 only ??= Workplaces[i];
@@ -374,6 +406,13 @@ public sealed partial class SimWorld
             return "A farm grows only a crop the village knows of.";
         }
 
+        // ⭐ A TREE CROP WAITS FOR THE ORCHARD (7C, `orchards-bees.md §5.4`): the fruit comes with the graft, so it is known
+        // when the orchard is — and until then no store, limit or market sets room aside for it (the barley rule below).
+        if (crop.IsTree && WhyNotYet(BuildingKind.Orchard) is string noOrchard)
+        {
+            return noOrchard;
+        }
+
         // ⭐ A CROP A NODE UNLOCKS WAITS FOR THE NODE (W7, `barley.md §9.1`) — barley's is a forager's find (D824), and the
         // sentence reads the counter and the knob so the player can see how far. Data, not a name: a modder's oats behind a
         // node of their own wait the same way, and a crop no node names is sown from the founding, as wheat is.
@@ -410,6 +449,18 @@ public sealed partial class SimWorld
         if (WhyCannotGrow(cropId) is string why)
         {
             return PlacementVerdict.No(why);
+        }
+
+        // ⭐ A FIELD SOWS A FIELD CROP AND AN ORCHARD PLANTS A TREE (7C, `orchards-bees.md §9`).
+        bool tree = Crops[cropId]!.IsTree;
+        if (IsOrchard(farm) && !tree)
+        {
+            return PlacementVerdict.No($"{Capitalised(farm.Name)} plants fruit trees — {Crops[cropId]!.Name} is sown at a farm.");
+        }
+
+        if (!IsOrchard(farm) && tree)
+        {
+            return PlacementVerdict.No($"{Capitalised(farm.Name)} sows its fields — {Crops[cropId]!.Name} grow on trees, planted at an orchard.");
         }
 
         if (farm.Grows != cropId)

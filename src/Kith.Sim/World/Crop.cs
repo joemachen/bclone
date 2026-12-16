@@ -38,6 +38,17 @@ public sealed record CropRow
     /// <summary>The good a reaped tile of it gives.</summary>
     [JsonPropertyName("yields")]
     public required Goods Yields { get; init; }
+
+    /// <summary>
+    /// ⭐ A TREE CROP (7C, `orchards-bees.md §5.2`): the years a tree stands before it first bears — 0 for a field crop,
+    /// sown each spring and reaped each autumn. A tree crop is planted once, at an orchard, and picked every autumn after.
+    /// </summary>
+    [JsonPropertyName("bears_after_years")]
+    public int BearsAfterYears { get; init; }
+
+    /// <summary>Whether this is a tree's fruit — planted at an orchard — rather than a field's crop.</summary>
+    [JsonIgnore]
+    public bool IsTree => BearsAfterYears > 0;
 }
 
 /// <summary>

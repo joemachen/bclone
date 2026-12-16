@@ -136,7 +136,7 @@ public sealed partial class SimWorld
     public string? DryYearLineFor(Workplace farm)
     {
         ArgumentNullException.ThrowIfNull(farm);
-        if (farm.Kind != JobKind.Farmer || farm.IsSite || !(DryYearNow || DryYearForetold))
+        if (farm.Kind != JobKind.Farmer || farm.IsSite || IsOrchard(farm) || !(DryYearNow || DryYearForetold))
         {
             return null;
         }

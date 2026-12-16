@@ -519,6 +519,12 @@ public enum VillagerState
 
     /// <summary>⭐ A priest leading the services at their chapel, a day at a time (7B, §5.3) — the tavern keeper's day. Appended.</summary>
     LeadingTheServices,
+
+    /// <summary>⭐ A beekeeper walking to their apiary (7C, `orchards-bees.md §5.6`). Appended.</summary>
+    WalkingToTheHives,
+
+    /// <summary>⭐ A beekeeper tending the hives, a day at a time, in spring and summer (7C, §5.6). Appended.</summary>
+    TendingTheHives,
 }
 
 /// <summary>

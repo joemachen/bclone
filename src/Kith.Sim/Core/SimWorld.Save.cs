@@ -172,6 +172,9 @@ public sealed partial class SimWorld
 
             // Only when learned (W7), so a save of a village before it reads as one from before barley existed.
             ["barley_learned"] = BarleyLearned ? true : null,
+
+            // Only when learned (7C), so a save of a village before it reads as one from before orchards existed.
+            ["orchard_learned"] = OrchardLearned ? true : null,
             ["school_learned"] = SchoolLearned,
             ["schools_are_full"] = SchoolsAreFull,
             ["cottage_learned"] = CottageLearned,
@@ -524,6 +527,7 @@ public sealed partial class SimWorld
         MarketStallLearned = save.HasValue("market_stall_learned") && save.Bool("market_stall_learned");
         HouseholdsThatWalkedFar = save.HasValue("households_that_walked_far") ? save.Int("households_that_walked_far") : 0;
         BarleyLearned = save.HasValue("barley_learned") && save.Bool("barley_learned");
+        OrchardLearned = save.HasValue("orchard_learned") && save.Bool("orchard_learned");
 
         // ⚠️ A save from before the school (D754) has no key, and may already have a library standing: the latch is the
         // library's, so it is set here from what stands rather than read as false (the knob-lowered load's shape, §4.1a).

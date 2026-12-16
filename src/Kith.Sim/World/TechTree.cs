@@ -75,6 +75,12 @@ public enum TechCondition
     LongWalk,
 
     /// <summary>
+    /// ⭐ Forage gathered, a later find (7C, `orchards-bees.md §5.4`, D1236) — the count against <c>orchard_unlock_forage</c>;
+    /// known on <see cref="SimWorld.OrchardLearned"/>, the latch. The foragers' own hands, so it introduces the map.
+    /// </summary>
+    OrchardForage,
+
+    /// <summary>
     /// ⭐ A death (W4, `cemetery.md §5.1`, D395) — known once anybody of the village has died (<see cref="SimWorld.DeathsEver"/>,
     /// derived). Not learned by doing: its moment is the first death's, and it never introduces the map.
     /// </summary>
@@ -416,6 +422,15 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ 7C (`orchards-bees.md §5.4`; Joe's call 2, D1236) — barley's route, a later find: the foragers' count again. It hangs
+            // from the brewery (always learned first, at barley's find; its apples brew into cider): ⚠️ a third child of barley took
+            // Lore past the smallest screen at the dial's 150 % in height (the probe's `tech tree:` line). One sentence: Lore's band.
+            Id = "orchard", Name = "The orchard", Unlocks = BuildingKind.Orchard, Condition = TechCondition.OrchardForage,
+            Requires = new[] { "brewery" },
+            Says = "Gather more from the wild, and a forager brings home a graft from a wild apple tree: an orchard, its fruit a generation off, and hives.",
+        },
+        new TechNodeRow
+        {
             // ⭐ W14 (`market-stand.md §5.4`, Joe, D839: "The long walk") — learned by the far houses' own feet. One sentence:
             // Lore's band holds it (`tech tree:`).
             Id = "market-stall", Trunk = "gathering", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
@@ -480,6 +495,7 @@ public static class TechTree
             TechCondition.ManorFamilyTree => world.ManorLearned,
             TechCondition.LibraryStands => world.SchoolLearned,
             TechCondition.ForageGathered => world.BarleyLearned,
+            TechCondition.OrchardForage => world.OrchardLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
             TechCondition.VillageFindsItsMiddle => world.FountainLearned,
@@ -669,6 +685,8 @@ public static class TechTree
                 return (world.LogsEverFelled, world.Config.WorkshopUnlockLogs);
             case TechCondition.ForageGathered:
                 return (world.FoodEverProducedOf(Goods.Produce), world.Config.BarleyUnlockForage);
+            case TechCondition.OrchardForage:
+                return (world.FoodEverProducedOf(Goods.Produce), world.Config.OrchardUnlockForage);
             case TechCondition.EveryTechniqueKnown:
                 return (world.TechniquesKnown(), world.TechniquesCatalog.Count);
             case TechCondition.VillageFindsItsMiddle:
@@ -807,7 +825,7 @@ public static class TechTree
         condition is TechCondition.StoneDug or TechCondition.IronDug or TechCondition.IronToolsForged
             or TechCondition.WheatReaped or TechCondition.LeatherHeld or TechCondition.LogsFelled
             or TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree or TechCondition.ForageGathered
-            or TechCondition.LongWalk;
+            or TechCondition.LongWalk or TechCondition.OrchardForage;
 
     /// <summary>How deep a node sits — the longest chain of <see cref="TechNodeRow.Requires"/> above it.</summary>
     public static int DepthOf(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)

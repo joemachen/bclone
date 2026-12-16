@@ -16,7 +16,7 @@ public sealed partial class BehaviorSystem
     /// </remarks>
     private static void KeepTheTavern(SimWorld world, Villager villager, Workplace tavern)
     {
-        if (villager.Carried[Goods.Ale] > 0)
+        if (world.GoodsCatalog.DrinkIn(villager.Carried) > 0)
         {
             if (villager.Tile == tavern.Tile)
             {
@@ -30,7 +30,7 @@ public sealed partial class BehaviorSystem
             }
         }
 
-        if (!villager.IsCarrying && world.TavernWantsAle(tavern) && world.StoreHoldingAle(tavern.Tile) is StoreBuilding store)
+        if (!villager.IsCarrying && world.TavernWantsDrink(tavern) && world.StoreHoldingDrink(tavern.Tile) is StoreBuilding store)
         {
             villager.ErrandX = store.Tile.X;
             villager.ErrandY = store.Tile.Y;
@@ -210,15 +210,24 @@ public sealed partial class BehaviorSystem
         }
     }
 
-    /// <summary>The keeper's armful into the tavern's own store — never the household's larder (the D513 trap).</summary>
+    /// <summary>The keeper's armful into the tavern's own store — never the household's larder (the D513 trap). Every drink carried (7C).</summary>
     private static void PutTheAleIn(SimWorld world, Villager villager, Workplace tavern)
     {
-        int held = villager.Carried[Goods.Ale];
-        tavern.Store.Add(Goods.Ale, held);
-        villager.Carried.TryTake(Goods.Ale, held);
-        if (world.Logs(LogLevel.Debug))
+        IReadOnlyList<Goods> drinks = world.GoodsCatalog.Drinks;
+        for (int i = 0; i < drinks.Count; i++)
         {
-            world.Log(LogLevel.Debug, "tavern", $"{villager.Name} carried {held} ale into {tavern.Name}.");
+            int held = villager.Carried[drinks[i]];
+            if (held <= 0)
+            {
+                continue;
+            }
+
+            tavern.Store.Add(drinks[i], held);
+            villager.Carried.TryTake(drinks[i], held);
+            if (world.Logs(LogLevel.Debug))
+            {
+                world.Log(LogLevel.Debug, "tavern", $"{villager.Name} carried {held} {world.GoodsCatalog.NameOf(drinks[i])} into {tavern.Name}.");
+            }
         }
     }
 
@@ -344,7 +353,12 @@ public sealed partial class BehaviorSystem
                     return;
                 }
 
-                tavern.Store.TryTake(Goods.Ale, 1);
+                // ⭐ One cup of the drink the tavern holds most of (7C, `orchards-bees.md §5.5`) — ale where only ale is held.
+                if (world.GoodsCatalog.DrinkMostHeldIn(tavern.Store) is Goods poured)
+                {
+                    tavern.Store.TryTake(poured, 1);
+                }
+
                 tavern.EveningsThisSeason++;
                 villager.LastTavernDay = world.Today;
                 villager.TavernEveningsThisSeason++;
@@ -360,11 +374,15 @@ public sealed partial class BehaviorSystem
                 villager.ErrandY = 0;
                 if (store is not null && WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } tavern)
                 {
-                    int room = world.Config.TavernStock - tavern.Store[Goods.Ale];
-                    int take = Math.Min(Math.Min(room, world.Config.CarryCapacity), store.Store[Goods.Ale]);
-                    if (take > 0 && store.Store.TryTake(Goods.Ale, take))
+                    // ⭐ The drink that store holds most of (7C), up to the room the tavern has for drink all told.
+                    if (world.GoodsCatalog.DrinkMostHeldIn(store.Store) is Goods drink)
                     {
-                        villager.Carried.Add(Goods.Ale, take);
+                        int room = world.Config.TavernStock - world.GoodsCatalog.DrinkIn(tavern.Store);
+                        int take = Math.Min(Math.Min(room, world.Config.CarryCapacity), store.Store[drink]);
+                        if (take > 0 && store.Store.TryTake(drink, take))
+                        {
+                            villager.Carried.Add(drink, take);
+                        }
                     }
 
                     KeepTheTavern(world, villager, tavern);

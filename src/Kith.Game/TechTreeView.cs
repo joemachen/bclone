@@ -641,6 +641,7 @@ public partial class TechTreeView : Control
         TechCondition.LeatherHeld => $"{progress} of {of} leather handled",
         TechCondition.LogsFelled => $"{progress} of {of} logs felled",
         TechCondition.ForageGathered => $"{progress} of {of} gathered from the wild",
+        TechCondition.OrchardForage => $"{progress} of {of} gathered from the wild", // 7C: the orchard's find, barley's words
         TechCondition.WheatReaped => $"{progress} of {of} wheat reaped",
         TechCondition.IronToolsForged => $"{progress} of {of} iron tools forged",
         TechCondition.VillageSize => $"{progress} of {of} people at once",

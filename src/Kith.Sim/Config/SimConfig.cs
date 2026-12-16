@@ -1676,6 +1676,43 @@ public sealed record SimConfig
     [JsonPropertyName("barley_unlock_forage")]
     public int BarleyUnlockForage { get; init; } = 14000;
 
+    /// <summary>
+    /// ⭐ Forage gathered before a forager comes home with a graft cut from a wild apple tree, and the village learns the
+    /// orchard and the apiary (7C, `orchards-bees.md §5.4`; Joe's call 2, D1236: barley's route, a later find).
+    /// </summary>
+    /// <remarks>
+    /// Measured on all 85 of his saves (`tools/harness/ZzOrchard.cs`, read only): 20,000 gathered at about Year 25 — the
+    /// orchard learned a generation in, so its first fruit falls to that generation's children.
+    /// </remarks>
+    [JsonPropertyName("orchard_unlock_forage")]
+    public int OrchardUnlockForage { get; init; } = 20000;
+
+    /// <summary>
+    /// ⭐ What a fruit tree in fruit gives when picked (7C, `orchards-bees.md §5.2`; Joe's call 6, D1236) — a ripe field tile's
+    /// <see cref="CropYieldPerTile"/>, before the tool, the picker's vigour and the painted share. ⛔ No crop rotation: resting
+    /// one field in three is not a tree's. An orchard's worth is that it needs no sowing and a dry year cannot touch it.
+    /// </summary>
+    [JsonPropertyName("fruit_yield_per_tile")]
+    public int FruitYieldPerTile { get; init; } = 67;
+
+    /// <summary>
+    /// ⭐ Honey a day of tending puts in the apiary's store, in spring and summer (7C, `orchards-bees.md §5.6`; Joe's call 6, D1236) —
+    /// about 60 tended days, some 300 a year: a forager's season, not a farm's.
+    /// </summary>
+    [JsonPropertyName("honey_per_day")]
+    public int HoneyPerDay { get; init; } = 5;
+
+    /// <summary>
+    /// ⭐ How far the bees reach, in tiles centre to centre (7C, §5.7; Joe's call 4, D1236): a field or orchard tile this near an apiary
+    /// with a beekeeper seated bears <see cref="BeesBonusPercent"/> more.
+    /// </summary>
+    [JsonPropertyName("bees_reach_tiles")]
+    public int BeesReachTiles { get; init; } = 12;
+
+    /// <summary>⭐ What the bees add to a field or orchard tile in their reach when it is reaped or picked, in percent (7C, §5.7).</summary>
+    [JsonPropertyName("bees_bonus_percent")]
+    public int BeesBonusPercent { get; init; } = 15;
+
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>
     /// A starting value, sized so one miller keeps up with one farm (~2,000 a year, §8.1) — confirmed by
@@ -4604,6 +4641,10 @@ public sealed record SimConfig
 
             // ⭐ ON FOOD'S SIDE OF THE ROOF (Joe, D838): a granary that may hold ale stays a granary, all its room for food.
             KeptWithFood = true,
+
+            // ⭐ A DRINK, BREWED FROM BARLEY (7C, `orchards-bees.md §5.5`): the batch row's own input, so nothing ale does changes.
+            Drink = true,
+            BrewedFrom = Recipe(new MaterialCost(World.Goods.Barley, BarleyPerBrew)),
         },
 
         // ⭐ HERBS AND THE REMEDY (W6 piece 2, `health.md §6.2`; Joe's calls 7 and 10, D954). ⛔ NOT FOOD, and KEPT AT THE HUT
@@ -4657,6 +4698,90 @@ public sealed record SimConfig
             CoatName = "wool coat",
             SewnFrom = Recipe(new MaterialCost(World.Goods.Wool, WoolPerCoat)),
         },
+
+        // ⭐ THE ORCHARD'S FRUIT (7C, `orchards-bees.md §5.3`; Joe's call 5, D1236): food in the forage group — fruit is forage grown
+        // at home, so the diet's five groups stay as they are — stored where food is, nutrition 1 as every staple.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Apples,
+            Category = World.GoodCategory.Food,
+            Name = "apples",
+            SourceName = "the orchards",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Pears,
+            Category = World.GoodCategory.Food,
+            Name = "pears",
+            SourceName = "the orchards",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Cherries,
+            Category = World.GoodCategory.Food,
+            Name = "cherries",
+            SourceName = "the orchards",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+        },
+
+        // ⭐ HONEY (7C, `orchards-bees.md §5.3`, §5.6; Joe's call 5): the apiary's, food in the forage group as the fruit is.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Honey,
+            Category = World.GoodCategory.Food,
+            Name = "honey",
+            SourceName = "the apiary",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+        },
+
+        // ⭐ CIDER, PERRY AND MEAD (7C, §5.5; Joe's call 5): ale's row three times over — a drink brewed at the brewery from a
+        // brew's worth of its fruit or honey, kept in the granary beside it, never food.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Cider,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "cider",
+            TradeWorth = 2,
+            SourceName = "the brewery",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
+            KeptWithFood = true,
+            Drink = true,
+            BrewedFrom = Recipe(new MaterialCost(World.Goods.Apples, BarleyPerBrew)),
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Perry,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "perry",
+            TradeWorth = 2,
+            SourceName = "the brewery",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
+            KeptWithFood = true,
+            Drink = true,
+            BrewedFrom = Recipe(new MaterialCost(World.Goods.Pears, BarleyPerBrew)),
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Mead,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "mead",
+            TradeWorth = 2,
+            SourceName = "the brewery",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
+            KeptWithFood = true,
+            Drink = true,
+            BrewedFrom = Recipe(new MaterialCost(World.Goods.Honey, BarleyPerBrew)),
+        },
     };
 
     /// <summary>
@@ -4697,6 +4822,12 @@ public sealed record SimConfig
 
         // ⭐ W7 (`barley.md`, D822–D825): sown only once the village has learned it — a forager's find (D824).
         new CropRow { Id = 2, Name = "barley", Yields = World.Goods.Barley },
+
+        // ⭐ 7C (`orchards-bees.md §5.2`; Joe's call 1, D1236): three tree crops, planted once at an orchard and first picked
+        // twenty years on — a planting one generation makes and its children pick.
+        new CropRow { Id = 3, Name = "apples", Yields = World.Goods.Apples, BearsAfterYears = 20 },
+        new CropRow { Id = 4, Name = "pears", Yields = World.Goods.Pears, BearsAfterYears = 20 },
+        new CropRow { Id = 5, Name = "cherries", Yields = World.Goods.Cherries, BearsAfterYears = 20 },
     };
 
     /// <summary>
@@ -4786,6 +4917,10 @@ public sealed record SimConfig
             Plural = "farmers",
             Doing = "farming",
             WorksAt = BuildingKind.Farmhouse,
+
+            // ⭐ AND AT THE ORCHARD (7C, `orchards-bees.md §5.1`; Joe's call 3, D1236): planting in its first spring, picking each
+            // autumn once it bears — no trade of its own for work that comes twice in twenty years.
+            AlsoWorksAt = new[] { BuildingKind.Orchard },
 
             // ⭐ LIMITED BY WHEAT, NOT BY FOOD (D348) — Fisher's rule: this column is the
             // good a limit on THIS TRADE reads, and the trade makes wheat. The food umbrella still
@@ -5025,6 +5160,17 @@ public sealed record SimConfig
             WorksAt = BuildingKind.Chapel,
             AlsoWorksAt = new[] { BuildingKind.Church },
         },
+
+        // ⭐ 7C (`orchards-bees.md §5.6`): the beekeeper at the apiary. No limit of its own — a met honey limit stops the honey, never
+        // the bees (§5.7) — and no tool.
+        new JobRow
+        {
+            Id = (int)JobKind.Beekeeper,
+            Name = "beekeeper",
+            Plural = "beekeepers",
+            Doing = "tending the hives",
+            WorksAt = BuildingKind.Apiary,
+        },
     };
 
     /// <summary>
@@ -5194,8 +5340,8 @@ public sealed record SimConfig
         {
             Trade = JobKind.Brewer, Input = World.Goods.Barley, InputPerBatch = BarleyPerBrew,
             Output = World.Goods.Ale, OutputPerBatch = AlePerBrew, Ticks = BrewTicks,
-            PerStint = BrewsPerStint, Verb = "brew", OneOf = "a brew", WalkTo = "the brewery", Working = "brewing ale",
-            StintWord = "brew", FirstBatch = "mashing the barley",
+            PerStint = BrewsPerStint, Verb = "brew", OneOf = "a brew", WalkTo = "the brewery", Working = "brewing {products}",
+            StintWord = "brew", FirstBatch = "mashing the {input}",
             Stop = BatchStop.FedFirst, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
         },
@@ -6074,6 +6220,33 @@ public sealed record SimConfig
             ExtentHeight = 2,
         },
 
+        // ⭐ 7C (`orchards-bees.md §5.1`, §6): the orchard's packing shed — cheap, for the trees are the orchard; the farmhouse's
+        // store underfoot, for the picking comes all at once as a reaping does.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Orchard,
+            Name = "orchard",
+            Description = "Farmers plant the ground you paint beside it with fruit trees, which bear from twenty years on and are picked each autumn.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 20) },
+            WorkTicks = 30,
+            Seats = 2,
+            LocalStoreCap = FarmStoreCap,
+            ExtentWidth = 2,
+            ExtentHeight = 1,
+        },
+
+        // ⭐ 7C (`orchards-bees.md §5.6`, §6): a stand of hives — the cheapest building with a seat, for the bees do the work.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Apiary,
+            Name = "apiary",
+            Description = "A beekeeper tends its hives in spring and summer for honey, and fields and orchards near it bear more.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 10) },
+            WorkTicks = 20,
+            Seats = 1,
+            LocalStoreCap = 50,
+        },
+
         // ⛔ NO ROW 14. The longhouse (D320's three-tile store, D566's nomads' house) was removed after play (D571;
         // Joe, D568: *"longhouse should be removed from the game"*). `BuildingKind.Longhouse = 14` is a RETIRED id:
         // it ships no row, is never renumbered and never reissued; a modder may type a row with it, which is then
@@ -6355,6 +6528,17 @@ public sealed record SimConfig
             YearsPhrase = "as a priest",
             MasteryLine = "{0} has led the services for {1} years. "
                 + "Nobody here grieves alone.",
+        },
+
+        // ⭐ 7C (`orchards-bees.md §5.6`): the priest's kind — the years and the line, nothing faster.
+        new SkillRow
+        {
+            Id = 23,
+            Name = "beekeeping",
+            GrownBy = JobKind.Beekeeper,
+            YearsPhrase = "as a beekeeper",
+            MasteryLine = "{0} has kept the village's bees for {1} years. "
+                + "The hives are read by their hum.",
         },
     };
 
@@ -8367,6 +8551,11 @@ public sealed record SimConfig
         {
             ("mill_unlock_wheat", MillUnlockWheat),
             ("barley_unlock_forage", BarleyUnlockForage),
+            ("orchard_unlock_forage", OrchardUnlockForage),
+            ("fruit_yield_per_tile", FruitYieldPerTile),
+            ("honey_per_day", HoneyPerDay),
+            ("bees_reach_tiles", BeesReachTiles),
+            ("bees_bonus_percent", BeesBonusPercent),
             ("firewood_per_firing", FirewoodPerFiring),
         })
         {
@@ -8825,6 +9014,25 @@ public sealed record SimConfig
                     throw new SimConfigException(
                         $"goods[{i}] ('{good.Name}') is sewn from {good.SewnFrom[k].Amount} of good {input}; every input is a good "
                         + "the catalogue has, and more than nothing of it.");
+                }
+            }
+
+            // ⭐ Only a drink is brewed (7C, `orchards-bees.md §5.5`), and from a good the catalogue has.
+            if (good.BrewedFrom.Count > 0 && !good.Drink)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a brewed_from recipe but is not a drink. Only a drink is brewed; mark it "
+                    + "\"drink\": true, or take the recipe away.");
+            }
+
+            for (int k = 0; k < good.BrewedFrom.Count; k++)
+            {
+                int input = (int)good.BrewedFrom[k].Goods;
+                if (GoodsCatalog.All(row => row.Id != input) || good.BrewedFrom[k].Amount <= 0)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') is brewed from {good.BrewedFrom[k].Amount} of good {input}; every input is a "
+                        + "good the catalogue has, and more than nothing of it.");
                 }
             }
 

@@ -225,6 +225,9 @@ public partial class VillageMap
         // ⭐ 7B: the chapel (A493, `chapel-art.md`; the stand-in until then a thatched roof). The church, the same trade raised in
         // stone, is `ChurchLook` (`WorkplaceLookOf`).
         JobKind.Priest => new(RoofForm.Chapel, RoofMaterial.Shingle),
+
+        // ⭐ 7C (`orchards-bees.md §8`) — a STAND-IN until the art lane draws the hives: a little thatched stand.
+        JobKind.Beekeeper => new(RoofForm.Roof, RoofMaterial.Thatch),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 

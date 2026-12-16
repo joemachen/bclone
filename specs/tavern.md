@@ -8,6 +8,10 @@
 > except for who runs the tavern. B: a tavern keeper"*, and the three follow-ups the keeper raised, *"All as
 > recommended"* (§10.1). Built: ale, the brewery, the tavern and its keeper, the evening, the comfort, the find's clause and
 > the cards (D836); the gate's golden (D841). Next: Joe's play.
+> 🔨 **Any drink since 7C (D1236, `orchards-bees.md §5.5`), on `slice/orchards-bees`, unmerged:** the keeper fetches and puts
+> in cider, perry and mead as ale, an evening drinks the one the tavern holds most of (ties to the lower id), and the tavern is
+> shut only when it holds no drink at all — *"The tavern is dry — no store within reach has ale, cider, perry or mead."* Ale is
+> still the only drink a village has until it learns the orchard, so everything below reads as written until then.
 > Phase 6, W3 of the workplan (`systems-complete.md §5.1`): **barley → ale at a brewery (W1's batch row), drunk at a tavern;
 > contentment's first lever (W2, `morale.md`).** W1 and W7 were its prerequisites (D789, D821); both are in `main`.
 >

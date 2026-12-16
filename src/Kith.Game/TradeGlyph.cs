@@ -110,6 +110,9 @@ public sealed partial class TradeGlyph : Control
         // ⭐ The priest (7B, `faith-chapel.md §8`) — a STAND-IN, the art lane's to choose: a dark robe's aubergine-black.
         JobKind.Priest => new Color("#3b3548"),
 
+        // ⭐ The beekeeper (7C, `orchards-bees.md §8`) — a STAND-IN, the art lane's to choose: honey's amber.
+        JobKind.Beekeeper => new Color("#c8901e"),
+
         // ⚠️ A MODDER'S TRADE GETS A MARK RATHER THAN A CRASH, and it is deliberately drab — the
         // same answer `GoodsPalette` gives a good nobody has chosen a colour for.
         _ => new Color(0.70f, 0.70f, 0.70f),

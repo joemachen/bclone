@@ -840,6 +840,9 @@ public sealed partial class SimWorld
 
             // ⭐ A building that is not the trade's own says so (W14, D852): a marketer's seat in a stall is a stall.
             RaisedAs = JobsCatalog.WorksAt(trade) == kind ? null : kind,
+
+            // ⭐ An orchard plants the first fruit (7C, `orchards-bees.md §5.1`) — apples, until its card says otherwise.
+            Grows = kind == BuildingKind.Orchard ? FirstTreeCrop() : Workplace.DefaultGrows,
         });
 
         // ⭐ A QUARRY OR A MINE TAKES THE SEAM IT STANDS BY (D613, Joe: "when the player places a mine or quarry near its ore

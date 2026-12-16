@@ -252,7 +252,7 @@ public sealed partial class BehaviorSystem
         // had its grain turns back with nothing, as a quarrier does at a met stone row.
         bool stillTheWork = work == VillagerState.Sowing
             ? SimWorld.IsSowable(here) && SeasonRules.IsSowing(world.Clock.Season)
-            : here == Terrain.Ripe && world.MayReapToday() && world.MayReap(world.Crops.GoodOf(world.Map.CropAt(tile)));
+            : SimWorld.IsReapable(here) && world.MayReapToday() && world.MayReap(world.Crops.GoodOf(world.Map.CropAt(tile)));
 
         if (!stillTheWork)
         {

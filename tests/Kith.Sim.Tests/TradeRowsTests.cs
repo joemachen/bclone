@@ -100,8 +100,18 @@ public sealed class TradeRowsTests
 
         SimWorld world = Shipped();
         var made = config.Neighbours.SelectMany(n => n.Makes).Select(m => m.Goods).ToHashSet();
+
+        // ⏳ 7C's goods are the village's own until trade is given them (`orchards-bees.md §5.3`, D1236: "a good joins trade the day
+        // it is wanted there — not this pack's"). Named one by one, so a good added later is still held to the rule.
+        var notTradedYet = new[] { Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead };
         for (int id = 0; id < world.GoodsCatalog.Count; id++)
         {
+            if (notTradedYet.Contains((Goods)id))
+            {
+                Assert.DoesNotContain((Goods)id, made); // the day one is traded, it comes off this list
+                continue;
+            }
+
             // ⭐ But not a good kept at a hut (W6 piece 2, D957): herbs and remedies never leave the herbalist's shelf, so no
             // boat could carry them in or out — they are the village's own care, not trade.
             if (world.GoodsCatalog[(Goods)id].StoredBy is [StoreKind.Hut])

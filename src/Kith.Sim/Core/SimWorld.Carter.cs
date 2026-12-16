@@ -195,7 +195,7 @@ public sealed partial class SimWorld
             if (Workplaces[i] is { IsSite: false } standing)
             {
                 tavern |= standing.Kind == JobKind.TavernKeeper;
-                farm |= standing.Kind == JobKind.Farmer;
+                farm |= standing.Kind == JobKind.Farmer && !IsOrchard(standing);
             }
         }
 

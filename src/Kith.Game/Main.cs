@@ -1727,9 +1727,11 @@ public partial class Main : Control
         (bool school, bool brewery, bool tavern, bool cemetery) = (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown);
         bool herbalist = _herbalistsHutKnown;
         bool chapel = _chapelKnown;
+        (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         bool barn = _barnKnown;
         _barnKnown = true;
         _chapelKnown = true;
+        (_orchardKnown, _apiaryKnown) = (true, true);
         (_quarryKnown, _mineKnown, _smithyKnown, _millKnown, _bakeryKnown, _hallTradeKnown, _tailorKnown, _workshopKnown) =
             (true, true, true, true, true, true, true, true);
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (true, true, true, true);
@@ -1745,6 +1747,7 @@ public partial class Main : Control
         (_schoolKnown, _breweryKnown, _tavernKnown, _cemeteryKnown) = (school, brewery, tavern, cemetery);
         _herbalistsHutKnown = herbalist;
         _chapelKnown = chapel;
+        (_orchardKnown, _apiaryKnown) = (orchard, apiary);
         _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
@@ -2449,6 +2452,10 @@ public partial class Main : Control
     // ⭐ The chapel and the church (7B, `faith-chapel.md §4`): learned at the fifth burial, and at eighty ever alive.
     private Button? _chapelButton;
     private Button? _churchButton;
+
+    // ⭐ The orchard and the apiary (7C, `orchards-bees.md §4`): learned together at a forager's find.
+    private Button? _orchardButton;
+    private Button? _apiaryButton;
     private Button? _herbalistsHutButton;
     private Button? _infirmaryButton;
     private Button? _marketStallButton;
@@ -2660,6 +2667,11 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Church, null, _churchButton, ref _churchKnown, ref _churchTried);
         RefreshALearnedButton(world, BuildingKind.CemeteryLarge, null, _largeCemeteryButton, ref _largeCemeteryKnown, ref _largeCemeteryTried);
 
+        // ⭐ The orchard and the apiary, learned together at a forager's find (7C, `orchards-bees.md §5.4`; Joe's call 2) — lit until
+        // marked. The orchard's trade is the farmer's, who works the farmhouse too, so only its own site marks it tried.
+        RefreshALearnedButton(world, BuildingKind.Orchard, null, _orchardButton, ref _orchardKnown, ref _orchardTried);
+        RefreshALearnedButton(world, BuildingKind.Apiary, JobKind.Beekeeper, _apiaryButton, ref _apiaryKnown, ref _apiaryTried);
+
         // ⭐ The herbalist's hut, learned at the village's first illness (W6 piece 2, `health.md §6.3`) — lit until marked.
         RefreshALearnedButton(world, BuildingKind.HerbalistsHut, JobKind.Herbalist, _herbalistsHutButton, ref _herbalistsHutKnown,
             ref _herbalistsHutTried);
@@ -2750,6 +2762,10 @@ public partial class Main : Control
     private bool _tavernTried;
     private bool _chapelKnown;
     private bool _chapelTried;
+    private bool _orchardKnown;
+    private bool _orchardTried;
+    private bool _apiaryKnown;
+    private bool _apiaryTried;
     private bool _largeCemeteryKnown;
     private bool _largeCemeteryTried;
     private bool _churchKnown;
@@ -4951,10 +4967,19 @@ public partial class Main : Control
             // ⭐ The field's own sentence is the sim's (D1094, Joe: *"the whats here window should say what's happening with
             // spoiled crops"*): blackened by blight, withered in a dry year, or what this year's will do to what stands.
             Terrain.Field or Terrain.Sown or Terrain.Ripe => world.SayTheField(tile) ?? "A field.",
+
+            // ⭐ A fruit tree's own sentence is the sim's (7C, `orchards-bees.md §4`): what it is, when it was planted, when it bears.
+            Terrain.Orchard or Terrain.Fruiting => world.SayTheTree(tile) ?? "A fruit tree.",
             _ => "Open ground.",
         };
 
         lines.Add(ground);
+
+        // ⭐ And the bees' share where they reach a field or a tree (7C, `orchards-bees.md §5.7`) — the sim's sentence, with the number.
+        if (world.SayTheBeesAt(tile) is string bees)
+        {
+            lines.Add(bees);
+        }
 
         // ⭐ AND HOW STEEP IT IS (D735, `heights.md §6`) — only where it is not flat, for the trail lines' reason below.
         if (world.SayTheSlope(tile) is string slope)
@@ -5118,6 +5143,7 @@ public partial class Main : Control
         JobKind.Brewer => "barley is brewed into ale here",
         JobKind.TavernKeeper => "the village spends an evening here over a cup of ale",
         JobKind.Priest => "a priest leads a service here, and it eases a worry for those who come",
+        JobKind.Beekeeper => "a beekeeper tends the hives here, and the fields around bear more for the bees",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -6574,6 +6600,20 @@ public partial class Main : Control
         RefreshInspector(_loop.World);
     }
 
+    /// <summary>Set which drink the selected brewery brews, from its card's dropdown (7C, `orchards-bees.md §5.5`) — the coat's twin.</summary>
+    private void SetSelectedBrews(int index)
+    {
+        if (SelectedWorkplace() is not { IsSite: false } brewery
+            || _selectedCard?.Controls.BrewsGoods is not { } goods
+            || index < 0 || index >= goods.Count)
+        {
+            return;
+        }
+
+        Warn(_loop.World.SetBrews(brewery, goods[index]));
+        RefreshInspector(_loop.World);
+    }
+
     /// <summary>Set what the selected workshop makes, from its card's dropdown (D678, `workshop-and-the-carpenter.md §4.3`) — the forge's twin.</summary>
     private void SetSelectedMakeGood(int index)
     {
@@ -6886,7 +6926,10 @@ public partial class Main : Control
         for (int g = 0; g < goods.Length; g++)
         {
             // The bar's latched flags (the smithy, the mill, the bakery), so its lists cannot disagree with it.
-            goods[g] = world.KnowsOf((Goods)g, kind => EarnedYet(kind), crop => _barleyKnown || world.WhyCannotGrow(crop) is null);
+            // ⛔ A tree crop's fruit waits on the orchard's flag, not barley's (7C): read off `_barleyKnown`, apples and cider were offered
+            // from the forager's first find, years before the second (the probe's `spoilers:` line caught it).
+            goods[g] = world.KnowsOf((Goods)g, kind => EarnedYet(kind),
+                crop => world.Crops[crop]?.IsTree == true ? EarnedYet(BuildingKind.Orchard) : _barleyKnown || world.WhyCannotGrow(crop) is null);
         }
 
         var trades = new bool[JobLimits.Kinds.Count];
@@ -9008,6 +9051,14 @@ public partial class Main : Control
             {
                 _churchButton = button;
             }
+            else if (kind == BuildingKind.Orchard)
+            {
+                _orchardButton = button;
+            }
+            else if (kind == BuildingKind.Apiary)
+            {
+                _apiaryButton = button;
+            }
             else if (kind == BuildingKind.HerbalistsHut)
             {
                 _herbalistsHutButton = button;
@@ -9254,6 +9305,9 @@ public partial class Main : Control
                 or BuildingKind.FishingHut or BuildingKind.HunterLodge
                 or BuildingKind.Mill or BuildingKind.Bakery or BuildingKind.Barn => BuildCategory.Food,
 
+            // ⭐ The orchard and the apiary beside the farm (7C): fruit and honey are food, and the bees are the fields'.
+            BuildingKind.Orchard or BuildingKind.Apiary => BuildCategory.Food,
+
             // ⭐ The brewery beside the mill and the oven (W3): barley in, ale out — a food chain's workshop.
             BuildingKind.Brewery => BuildCategory.Food,
 
@@ -9422,6 +9476,10 @@ public partial class Main : Control
         // ⛔ The chapel's and the church's arms (7B) — without them `_ => true` offers both at the founding.
         BuildingKind.Chapel => _chapelKnown,
         BuildingKind.Church => _churchKnown,
+
+        // ⛔ The orchard's and the apiary's arms (7C) — without them `_ => true` offers both at the founding.
+        BuildingKind.Orchard => _orchardKnown,
+        BuildingKind.Apiary => _apiaryKnown,
 
         // ⛔ The herbalist's hut's arm (W6 piece 2) — without it `_ => true` offers it at the founding.
         BuildingKind.HerbalistsHut => _herbalistsHutKnown,

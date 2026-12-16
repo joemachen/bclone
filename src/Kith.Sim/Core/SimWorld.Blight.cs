@@ -87,7 +87,7 @@ public sealed partial class SimWorld
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace farm = Workplaces[i];
-            if (farm.Kind == JobKind.Farmer && !farm.IsSite && farm.Grows > 0 && farm.Grows < counts.Length)
+            if (farm.Kind == JobKind.Farmer && !farm.IsSite && !IsOrchard(farm) && farm.Grows > 0 && farm.Grows < counts.Length)
             {
                 counts[farm.Grows]++;
             }
@@ -141,7 +141,7 @@ public sealed partial class SimWorld
     public string? BlightLineFor(Workplace farm)
     {
         ArgumentNullException.ThrowIfNull(farm);
-        if (farm.Kind != JobKind.Farmer || farm.IsSite || !(BlightForetold || (BlightNow && Clock.Season != Season.Fall)))
+        if (farm.Kind != JobKind.Farmer || farm.IsSite || IsOrchard(farm) || !(BlightForetold || (BlightNow && Clock.Season != Season.Fall)))
         {
             return null;
         }
