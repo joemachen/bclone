@@ -205,6 +205,11 @@ public partial class VillageMap
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) => Basket(k, p, own, s));
                 break;
 
+            // ⭐ 7D's garden (A500, `garden-art.md §2`): the vegetables in baskets, as produce is, each heaped in its own colour.
+            case Goods.Cabbage or Goods.Onions or Goods.Carrots or Goods.Turnips or Goods.Beans:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) => Basket(k, p, VillageMap.GardenColours(goods).Crop, s));
+                break;
+
             case Goods.Honey:
                 Grid(at, hx, hy, count, 0.15f, seed, (p, s) =>
                 {

@@ -91,12 +91,12 @@ internal static class GoodsPalette
         Goods.Perry => new Color("#d8cc8a"),
         Goods.Mead => new Color("#b0701c"),
 
-        // ⭐ Rye (7D, `fields-garden.md §8`) — a STAND-IN until the art lane picks it: a duller, greyer grain than barley's straw, the
-        // blue-grey cast of a ripe rye head, so three fields side by side read apart.
-        Goods.Rye => new Color("#a89a6e"),
+        // ⭐ Rye (7D; painted A500, `garden-art.md §1`): the ripe field's buff straw — duller and browner than barley's silver and
+        // wheat's gold, so the three read apart on the strip as in the field.
+        Goods.Rye => new Color("#b4a06a"),
 
-        // ⭐ The kitchen garden's five (7D, `fields-garden.md §8`) — STAND-INS until the art lane draws them: each its vegetable's
-        // plain colour, so a basket on a shoulder and a row in the stock list read apart.
+        // ⭐ The kitchen garden's five (7D, `fields-garden.md §8`): each its vegetable's plain colour, so a row in the stock list reads
+        // apart — the icons' fills (A500, `garden-art.md §3`); the beds and the baskets draw each as it grows (`VillageMap.GardenColours`).
         Goods.Cabbage => new Color("#7da862"),
         Goods.Onions => new Color("#c89a5a"),
         Goods.Carrots => new Color("#e07a32"),

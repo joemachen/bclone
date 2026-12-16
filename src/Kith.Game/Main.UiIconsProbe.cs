@@ -47,15 +47,8 @@ public partial class Main
         // ✅ 7C's orchard, apiary and beekeeper (D1236, `orchards-bees.md §8`) came off here at A497: the two buildings' icons painted
         // with their owed versions, the beekeeper's trade (the veiled hat), the seven goods, and the two build cards.
 
-        // ⏳ 7D's rye (D1241, `fields-garden.md §8`): its icon, and its field in four stages (barley's look tinted until then).
-        "goods/rye",
-
-        // ⏳ 7D's kitchen garden (D1243, `fields-garden.md §8`): the five vegetables' icons (stand-in colours until then).
-        "goods/cabbage",
-        "goods/onions",
-        "goods/carrots",
-        "goods/turnips",
-        "goods/beans",
+        // ✅ 7D's rye and the kitchen garden's five vegetables (D1241–D1243, `fields-garden.md §8`) came off here at A500: the six goods
+        // painted (`garden-art.md §3`) — rye's slender sheaf, the cabbage, the onions, the carrots, the turnip and the bean pods.
 
         // ⏳ 7E's wild split (D1245, `wild-split.md §8`): the six kinds' icons (stand-in colours until then); the animals by kind and the
         // hunter trapping are asked for in HANDOFF's art list, not checked here.

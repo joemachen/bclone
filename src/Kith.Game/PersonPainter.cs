@@ -67,6 +67,10 @@ internal enum FigureHold
 /// <param name="Wool">The coat is a wool coat (W10; drawn as Joe's look B, A400): undyed oatmeal wool, a knitted cap in the household's dye.</param>
 /// <param name="Paper">Bringing paper home from the library (A246): a few blank sheets in the hand.</param>
 /// <param name="Posy">On the way to a grave or standing at it (A356): a little posy of primrose, dog-rose and daisy in the hand.</param>
+/// <param name="Garden">
+/// In the household's kitchen garden or on the way to it (A500, <c>garden-art.md §2</c>): the garden fork in hand whatever their trade —
+/// the farmer's sowing basket and seed in spring, the fork's lift in autumn (<c>VillageMap.GardenWorkOf</c>).
+/// </param>
 /// <param name="Pail">
 /// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
 /// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
@@ -74,7 +78,7 @@ internal enum FigureHold
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
     Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
-    bool Pail = false);
+    bool Pail = false, bool Garden = false);
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -303,12 +307,12 @@ internal static class PersonPainter
         Goods.Leather => Rgb.Hex("#9a7048"),
         Goods.Wheat => Rgb.Hex("#dcb84e"),
         Goods.Barley => Rgb.Hex("#cbbb7c"), // W7: the painted ripe barley's straw, Joe's on the art lane (A162/A163)
-        Goods.Rye => Rgb.Hex("#a89a6e"), // 7D: a stand-in, GoodsPalette's (`fields-garden.md §8`)
-        Goods.Cabbage => Rgb.Hex("#7da862"), // 7D's garden: stand-ins, GoodsPalette's
-        Goods.Onions => Rgb.Hex("#c89a5a"),
+        Goods.Rye => Rgb.Hex("#b4a06a"), // 7D (A500): the painted ripe rye's buff straw, GoodsPalette's
+        Goods.Cabbage => Rgb.Hex("#c8dca8"), // 7D's garden (A500): what shows in the basket — a cabbage's pale heart,
+        Goods.Onions => Rgb.Hex("#c88c48"),  // the onions' gold, the carrots' orange, the turnips' white, the pods' green
         Goods.Carrots => Rgb.Hex("#e07a32"),
-        Goods.Turnips => Rgb.Hex("#d8c8d8"),
-        Goods.Beans => Rgb.Hex("#5e8a3a"),
+        Goods.Turnips => Rgb.Hex("#ebe0e6"),
+        Goods.Beans => Rgb.Hex("#8fae52"),
         Goods.Nuts => Rgb.Hex("#8a6236"), // 7E's wild kinds: stand-ins, GoodsPalette's (`wild-split.md §8`)
         Goods.Roots => Rgb.Hex("#b08a5e"),
         Goods.Venison => Rgb.Hex("#8e2f2a"),
@@ -436,6 +440,12 @@ internal static class PersonPainter
                 Sleeve = Gown.Shade(0.86f);
                 Head = Head.Bare;
                 Hood = null;
+            }
+
+            // ⭐ In the kitchen garden (A500, `garden-art.md §2`): the garden fork, whatever the trade — an elder's stick laid by for it.
+            if (f.Garden && f.Stage != LifeStage.Child)
+            {
+                Tool = Tool.Fork;
             }
 
             // An elder at the dock casts with the rod, not the stick (A277; the map keys them so only while fishing).
@@ -736,6 +746,58 @@ internal static class PersonPainter
 
     // ------------------------------------------------------------------ the parts (illum.py, in order)
     private static readonly Dictionary<Length, float> Hem = new() { [Length.Ankle] = -0.05f, [Length.Calf] = -0.15f, [Length.Knee] = -0.29f };
+
+    /// <summary>
+    /// ⭐ The garden's lift in the arms (A500, `garden-art.md §2`): a basket heaped with it — two cabbages, golden onions, carrots
+    /// with their tops out over the rim, white turnips purple at the crown, a heap of pods.
+    /// </summary>
+    private static void CarriedVegetables(Canvas c, Goods g, float x0, Rgb col)
+    {
+        c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
+        switch (g)
+        {
+            case Goods.Cabbage:
+                foreach (float s in new[] { -0.048f, 0.048f })
+                {
+                    c.Ell(x0 + s, -0.575f, 0.056f, 0.05f, Rgb.Hex("#5f8a68"));
+                    c.Ell(x0 + s + 0.004f, -0.578f, 0.03f, 0.026f, col, n: 16, ink: false);
+                }
+
+                break;
+            case Goods.Onions:
+            case Goods.Turnips:
+                foreach ((float fx, float fy) in new[] { (-0.07f, -0.565f), (0f, -0.575f), (0.07f, -0.565f), (-0.035f, -0.605f), (0.035f, -0.605f) })
+                {
+                    c.Ell(x0 + fx, fy, 0.032f, 0.03f, col);
+                    if (g == Goods.Turnips)
+                    {
+                        c.Ell(x0 + fx, fy - 0.012f, 0.026f, 0.012f, Rgb.Hex("#9a5a8a"), n: 12, ink: false);
+                    }
+                }
+
+                break;
+            case Goods.Carrots:
+                foreach (float s in new[] { -0.05f, 0f, 0.05f })
+                {
+                    c.Stroke((x0 + s - 0.02f, -0.59f), (x0 + s - 0.07f, -0.68f), Rgb.Hex("#5f9e44"), 0.02f);
+                }
+
+                foreach ((float fx, float fy) in new[] { (-0.05f, -0.565f), (0.02f, -0.57f), (0.06f, -0.585f), (-0.01f, -0.60f) })
+                {
+                    c.Poly(new[] { (x0 + fx - 0.045f, fy - 0.014f), (x0 + fx + 0.05f, fy), (x0 + fx - 0.045f, fy + 0.016f) }, col);
+                }
+
+                break;
+            default:
+                foreach ((float fx, float fy, float t) in new[] { (-0.07f, -0.565f, 0.4f), (-0.02f, -0.58f, -0.3f), (0.04f, -0.57f, 0.5f), (0.08f, -0.56f, -0.2f), (0f, -0.605f, 0.1f) })
+                {
+                    float dx = 0.045f * MathF.Sin(t), dy = 0.045f * MathF.Cos(t);
+                    c.Poly(new[] { (x0 + fx - dx, fy - dy), (x0 + fx + 0.012f, fy), (x0 + fx + dx, fy + dy), (x0 + fx - 0.012f, fy) }, col);
+                }
+
+                break;
+        }
+    }
 
     private static void Legs(Canvas c, Who w, FigurePose pose, bool walking, int beat)
     {
@@ -1506,6 +1568,15 @@ internal static class PersonPainter
                 c.Arc(x0, -0.56f, 0.11f, 200f, 340f, Basket.Shade(0.8f), 0.016f);
                 break;
             }
+
+            // ⭐ 7D's garden (A500, `garden-art.md §2`): the lift heaped in a basket, each vegetable its own shape.
+            case Goods.Cabbage:
+            case Goods.Onions:
+            case Goods.Carrots:
+            case Goods.Turnips:
+            case Goods.Beans:
+                CarriedVegetables(c, g, x0, col);
+                break;
 
             case Goods.Honey:
             {

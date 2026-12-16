@@ -13,7 +13,7 @@ public partial class VillageMap
     /// </summary>
     private static readonly string[] CropPaintingsAwaited =
     {
-        "rye", // 7D (D1242, `fields-garden.md §8`): its four stages and its parched look
+        // ✅ 7D's rye (D1242) came off here at A500: its four stages and its parched look painted (`garden-art.md §1`).
     };
 
     /// <summary>
