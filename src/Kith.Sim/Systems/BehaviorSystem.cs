@@ -192,6 +192,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.LeadingTheServices => "leading the services",
         VillagerState.WalkingToTheHives => "walking to the hives",
         VillagerState.TendingTheHives => "tending the hives",
+        VillagerState.WalkingToTheGarden => "walking out to the garden",
+        VillagerState.InTheGarden => "in the garden",
         VillagerState.CollectingForThePost => "collecting goods to sell",
         VillagerState.StockingThePost => "carrying goods to the trading post",
         VillagerState.FetchingFromThePost => "bringing goods home from the trading post",
@@ -586,6 +588,10 @@ public sealed partial class BehaviorSystem : ISimSystem
 
             case VillagerState.WalkingToTheHives:
                 WalkToTheHives(world, villager); // 7C
+                return;
+
+            case VillagerState.WalkingToTheGarden:
+                WalkToTheGarden(world, villager); // 7D
                 return;
 
             case VillagerState.WalkingToTheGrave:

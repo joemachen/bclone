@@ -1713,6 +1713,18 @@ public sealed record SimConfig
     [JsonPropertyName("bees_bonus_percent")]
     public int BeesBonusPercent { get; init; } = 15;
 
+    /// <summary>
+    /// ⭐ The most beds a kitchen garden digs (7D, `fields-garden.md §5.2`; Joe's call 6, D1241): the yard's tiles beyond the house,
+    /// furthest first. 0 turns gardens off. Measured on his eight newest villages (§6): yards beyond the walls hold 0–10 tiles, about
+    /// three beds a garden home.
+    /// </summary>
+    [JsonPropertyName("garden_beds")]
+    public int GardenBeds { get; init; } = 4;
+
+    /// <summary>⭐ What a bed gives when lifted (7D, §5.2; Joe's call 6, D1241: "12 a bed"), before the lifter's vigour.</summary>
+    [JsonPropertyName("garden_yield_per_bed")]
+    public int GardenYieldPerBed { get; init; } = 12;
+
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>
     /// A starting value, sized so one miller keeps up with one farm (~2,000 a year, §8.1) — confirmed by
@@ -4793,6 +4805,64 @@ public sealed record SimConfig
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
             Nutrition = 1,
             FoodGroup = World.FoodGroup.Grain,
+        },
+
+        // ⭐ THE KITCHEN GARDEN'S FIVE (7D, `fields-garden.md §5.2`; Joe's call 6, D1241, and his call 4 of D1033: vegetables are
+        // forage): food at nutrition 1, stored where food is, one grown a year in turn in a cottage's or a manor's yard.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Cabbage,
+            Category = World.GoodCategory.Food,
+            Name = "cabbage",
+            SourceName = "the gardens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            Garden = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Onions,
+            Category = World.GoodCategory.Food,
+            Name = "onions",
+            SourceName = "the gardens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            Garden = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Carrots,
+            Category = World.GoodCategory.Food,
+            Name = "carrots",
+            SourceName = "the gardens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            Garden = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Turnips,
+            Category = World.GoodCategory.Food,
+            Name = "turnips",
+            SourceName = "the gardens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            Garden = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Beans,
+            Category = World.GoodCategory.Food,
+            Name = "beans",
+            SourceName = "the gardens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            Garden = true,
         },
     };
 
@@ -8572,6 +8642,8 @@ public sealed record SimConfig
             ("honey_per_day", HoneyPerDay),
             ("bees_reach_tiles", BeesReachTiles),
             ("bees_bonus_percent", BeesBonusPercent),
+            ("garden_beds", GardenBeds),
+            ("garden_yield_per_bed", GardenYieldPerBed),
             ("firewood_per_firing", FirewoodPerFiring),
         })
         {
@@ -9039,6 +9111,14 @@ public sealed record SimConfig
                         $"goods[{i}] ('{good.Name}') is sewn from {good.SewnFrom[k].Amount} of good {input}; every input is a good "
                         + "the catalogue has, and more than nothing of it.");
                 }
+            }
+
+            // ⭐ A garden's vegetable is food (7D, `fields-garden.md §5.2`): what a bed gives is eaten.
+            if (good.Garden && (good.Category != World.GoodCategory.Food || good.Nutrition <= 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') is marked \"garden\" but is not food. A kitchen garden grows something to eat; give it "
+                    + "\"category\": \"Food\" and a nutrition, or take the mark away.");
             }
 
             // ⭐ Only a drink is brewed (7C, `orchards-bees.md §5.5`), and from a good the catalogue has.

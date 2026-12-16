@@ -77,6 +77,9 @@ public sealed class CropSystem : ISimSystem
         {
             // ⭐ W8 (`drought.md §5.4`): a dry year is told at Spring's first day, if no graduate told it in the winter.
             world.AtTheThaw();
+
+            // ⭐ 7D (`fields-garden.md §5.2`): the kitchen gardens are laid out for the year.
+            world.TheGardensWake();
         }
         else if (current.Season == Season.Fall)
         {
@@ -85,11 +88,15 @@ public sealed class CropSystem : ISimSystem
             // ⭐ The trees bear with the fields' ripening (7C), and are never counted as fields: the dry year and blight read
             // the ripened FIELDS, and an orchard is not one.
             world.TheTreesBear();
+            world.TheGardensRipen(); // 7D: hand-watered, so no dry year or blight reads it
             world.AtTheRipening(Ripen(world, current));
             RecordWhatEachFarmCommitted(world);
         }
         else if (current.Season == Season.Winter)
         {
+            // ⭐ 7D (`fields-garden.md §5.2`): a garden not lifted by the frost is lost — on the day, whatever stands in the fields.
+            world.TheGardensRest();
+
             // ⭐⭐ THE LESSON COMES BEFORE THE ROT, AND THE ORDERING IS THE WHOLE READING
             // (`per-site-yield.md §4.2a`, D194). What is still standing on a farm's ground at
             // the turn of winter *is* the answer to "did it bring in what it sowed?" — and the

@@ -362,6 +362,13 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE GARDEN (7D): at the bed, the sowing or the lifting begins.
+        if (onArrival == VillagerState.InTheGarden)
+        {
+            ArriveInTheGarden(world, villager);
+            return;
+        }
+
         // ⭐ THE HIVES (7C): a beekeeper at their apiary begins a day's tending.
         if (onArrival == VillagerState.TendingTheHives)
         {

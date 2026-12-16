@@ -60,9 +60,11 @@ internal enum YardKind
 /// the land's lying over the cached snowed yard — <see cref="VillageMap.CemeterySnowShown"/>). ⭐ An infirmary's (A364): its remedies
 /// held in <c>Stock</c>, its beds taken in <c>Stock2</c>, and of those how many are tended in <c>Tended</c>.
 /// </summary>
+/// ⭐ A home's kitchen garden (7D, `fields-garden.md §8`, a stand-in): <c>Garden</c> is its vegetable's id, a colon, then a letter
+/// a bed — <c>B</c>are, <c>S</c>own, <c>G</c>rowing, <c>R</c>eady — so the yard is laid again only when a bed changes.
 internal readonly record struct YardState(
     byte Stock = 0, byte Stock2 = 0, bool Working = false, sbyte Water = -1, int Ground = 0, string? Piles = null,
-    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0);
+    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0, string? Garden = null);
 
 /// <remarks>
 /// ⭐⭐ THE YARDS AND THE PEN (A86, `specs/building-yards.md`; Joe: *"a 'yard' for each building to add some visual
@@ -272,7 +274,35 @@ public partial class VillageMap
 
     /// <summary>A household's yard state (§2, §4): its firewood, its food, and the plot's edits.</summary>
     private YardState YardStateOf(Household household) =>
-        new(Stock: YardLevel(household.Stockpile.Firewood), Stock2: YardLevel(EdibleIn(household.Stockpile, _world!.GoodsCatalog.EdibleGoods)), Ground: _world!.Zones.Edits);
+        new(Stock: YardLevel(household.Stockpile.Firewood), Stock2: YardLevel(EdibleIn(household.Stockpile, _world!.GoodsCatalog.EdibleGoods)), Ground: _world!.Zones.Edits,
+            Garden: GardenBedsOf(household, _world!.Clock.Season));
+
+    /// <summary>
+    /// ⭐ The garden's beds as the yard reads them (7D, a stand-in): <c>"30:SSBB"</c> — the vegetable, then each bed in the sim's order
+    /// (<see cref="Garden.Beds"/>): sown in spring as far as <see cref="Garden.Sown"/>, growing through summer, ready in autumn until
+    /// lifted, bare in winter. Null for a home with no garden.
+    /// </summary>
+    internal static string? GardenBedsOf(Household household, Season season)
+    {
+        if (household.Garden is not Garden garden || garden.Beds.Count == 0)
+        {
+            return null;
+        }
+
+        var beds = new char[garden.Beds.Count];
+        for (int i = 0; i < beds.Length; i++)
+        {
+            beds[i] = season switch
+            {
+                Season.Spring => i < garden.Sown ? 'S' : 'B',
+                Season.Summer => i < garden.Sown ? 'G' : 'B',
+                Season.Fall => i >= garden.Lifted && i < garden.Ready ? 'R' : 'B',
+                _ => 'B',
+            };
+        }
+
+        return $"{(int)garden.Vegetable}:{new string(beds)}";
+    }
 
     private static int EdibleIn(Stockpile store, IReadOnlyList<Goods> edible)
     {
@@ -336,8 +366,21 @@ public partial class VillageMap
 
         float radians = facing * Mathf.Tau / 65536f;
         var yard = new List<Vector2>();
+
+        // ⭐ The garden's beds first, in the sim's order (7D): <see cref="HomeYard"/> reads the first of these as its beds.
+        List<GridPos> beds = household.Garden?.Beds ?? new List<GridPos>();
+        foreach (GridPos bed in beds)
+        {
+            yard.Add((new Vector2(bed.X, bed.Y) - at).Rotated(-radians));
+        }
+
         foreach (GridPos tile in tiles)
         {
+            if (beds.Contains(tile))
+            {
+                continue;
+            }
+
             Vector2 local = (new Vector2(tile.X, tile.Y) - at).Rotated(-radians);
             if (Mathf.Abs(local.X) < (wide / 2f) + 0.2f && Mathf.Abs(local.Y) < (deep / 2f) + 0.2f)
             {
@@ -1827,6 +1870,21 @@ public partial class VillageMap
             return;
         }
 
+        // ⭐ The kitchen garden's beds (7D, a stand-in until the art lane draws them): the first tiles, as many as the garden has;
+        // the yard's own things go on the rest, or over the beds where the yard is all garden.
+        if (s.Garden is string garden && garden.IndexOf(':') is int colon and > 0
+            && int.TryParse(garden.AsSpan(0, colon), out int veg))
+        {
+            string stages = garden[(colon + 1)..];
+            int beds = Math.Min(stages.Length, tiles.Length);
+            for (int i = 0; i < beds; i++)
+            {
+                GardenBed(k, tiles[i], stages[i], GoodsPalette.ColourOf((Goods)veg));
+            }
+
+            tiles = beds < tiles.Length ? tiles[beds..] : tiles;
+        }
+
         // The tiles, the farthest from the door first (ties by position, never by hash order).
         Vector2 door = doorOut * hd;
         var order = tiles.OrderByDescending(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).ToArray();
@@ -1883,6 +1941,34 @@ public partial class VillageMap
         Barrel(k, "water butt", (across * side * (hw + 0.1f)) + (back * hd * 0.6f), 0.08f, YardWater);
         Vector2 nearDoor = tiles.OrderBy(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).First();
         Bench(k, nearDoor + (doorOut * 0.28f) - (nearDoor.Dot(across) > 0f ? across : -across) * 0.15f, across.Angle());
+    }
+
+    private static readonly Color DugEarth = new("#8a6a4a");
+    private static readonly Color Furrow = new("#5e4630");
+    private static readonly Color Sprout = new("#7aa055");
+
+    /// <summary>
+    /// ⭐ One garden bed (7D, `fields-garden.md §8`) — a STAND-IN: a square of dug earth with three rows, furrows when bare, a thin green
+    /// line sown, a thick one growing, and the vegetable's colour along them when ready to lift.
+    /// </summary>
+    private static void GardenBed(YardKit k, Vector2 at, char stage, Color veg)
+    {
+        k.Thing("garden bed", Box(at, 0.78f, 0.78f, 0f), DugEarth, 0.45f);
+        var rows = new List<Vector2>();
+        for (int r = -1; r <= 1; r++)
+        {
+            rows.Add(at + new Vector2(-0.3f, r * 0.22f));
+            rows.Add(at + new Vector2(0.3f, r * 0.22f));
+        }
+
+        k.Strokes("garden rows", rows, stage is 'B' ? Furrow : Sprout, width: stage is 'G' or 'R' ? 2.5f : 1f);
+        for (int r = -1; stage == 'R' && r <= 1; r++)
+        {
+            for (int c = -1; c <= 1; c++)
+            {
+                k.Thing("garden crop", Oval(at + new Vector2(c * 0.2f, r * 0.22f), 0.06f, 0.05f, 0f, 8), veg, 0.6f);
+            }
+        }
     }
 
     /// <summary>A house's tier, for its yard and its fence (§4.3).</summary>

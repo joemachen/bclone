@@ -299,6 +299,11 @@ internal static class PersonPainter
         Goods.Wheat => Rgb.Hex("#dcb84e"),
         Goods.Barley => Rgb.Hex("#cbbb7c"), // W7: the painted ripe barley's straw, Joe's on the art lane (A162/A163)
         Goods.Rye => Rgb.Hex("#a89a6e"), // 7D: a stand-in, GoodsPalette's (`fields-garden.md §8`)
+        Goods.Cabbage => Rgb.Hex("#7da862"), // 7D's garden: stand-ins, GoodsPalette's
+        Goods.Onions => Rgb.Hex("#c89a5a"),
+        Goods.Carrots => Rgb.Hex("#e07a32"),
+        Goods.Turnips => Rgb.Hex("#d8c8d8"),
+        Goods.Beans => Rgb.Hex("#5e8a3a"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
         Goods.Flour => Linen,
         Goods.Bread => Rgb.Hex("#b87a3a"),

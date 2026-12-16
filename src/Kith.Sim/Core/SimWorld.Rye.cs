@@ -61,6 +61,21 @@ public sealed partial class SimWorld
     }
 
     /// <summary>The crop the first <see cref="TechCondition.DryYearTold"/> node unlocks — rye in the shipped data — or null.</summary>
+    /// <summary>Whether this crop is learned at a dry year's telling (7D) — the view latches its own flag for it, as for barley.</summary>
+    public bool CropWaitsOnADryYear(int crop)
+    {
+        IReadOnlyList<TechNodeRow> nodes = Config.TechNodeRows;
+        for (int i = 0; i < nodes.Count; i++)
+        {
+            if (nodes[i].Condition == TechCondition.DryYearTold && nodes[i].UnlocksCrop == crop)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private CropRow? CropADryYearTeaches()
     {
         IReadOnlyList<TechNodeRow> nodes = Config.TechNodeRows;

@@ -69,7 +69,7 @@ public sealed class EdibleGoodsTests
 
         // Produce, fish, meat, wheat (D348), bread (D522), barley (D825), 7C's apples, pears, cherries and honey (D1236) and 7D's
         // rye (D1241) ship edible; the posed logs make twelve.
-        Assert.Equal(12, world.GoodsCatalog.EdibleGoods.Count);
+        Assert.Equal(17, world.GoodsCatalog.EdibleGoods.Count); // 12 until 7D's garden (D1243)
 
         int before = world.FoodTheVillageHolds();
         StoreBuilding granary = world.StoreBuildings.First(s => s.Kind == StoreKind.Granary);
@@ -139,6 +139,7 @@ public sealed class EdibleGoodsTests
             {
                 Goods.Bread, Goods.Produce, Goods.Fish, Goods.Meat, Goods.Wheat, Goods.Barley,
                 Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Rye,
+                Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans, // 7D's garden (D1243)
             },
             world.GoodsCatalog.EdibleGoods);
     }

@@ -908,6 +908,13 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE KITCHEN GARDEN (7D, `fields-garden.md §5.2`; Joe's call 4, D1241): the household's own beds, in spring and autumn —
+        // fallback work (D357), asked here where every trade has already declined, so it never takes a hand from a workplace.
+        if (TryTendTheGarden(world, villager))
+        {
+            return;
+        }
+
         if (TryHelpWithHarvest(world, villager))
         {
             return;

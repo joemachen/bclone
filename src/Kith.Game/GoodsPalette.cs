@@ -95,6 +95,14 @@ internal static class GoodsPalette
         // blue-grey cast of a ripe rye head, so three fields side by side read apart.
         Goods.Rye => new Color("#a89a6e"),
 
+        // ⭐ The kitchen garden's five (7D, `fields-garden.md §8`) — STAND-INS until the art lane draws them: each its vegetable's
+        // plain colour, so a basket on a shoulder and a row in the stock list read apart.
+        Goods.Cabbage => new Color("#7da862"),
+        Goods.Onions => new Color("#c89a5a"),
+        Goods.Carrots => new Color("#e07a32"),
+        Goods.Turnips => new Color("#d8c8d8"),
+        Goods.Beans => new Color("#5e8a3a"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

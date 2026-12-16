@@ -1195,6 +1195,8 @@ public sealed class Villager
             VillagerState.LeadingTheServices => $"leading the services at {where}",
             VillagerState.WalkingToTheHives => "walking to the hives",
             VillagerState.TendingTheHives => $"tending the hives at {where}",
+            VillagerState.WalkingToTheGarden => "walking out to the garden",
+            VillagerState.InTheGarden => "working the garden",
             VillagerState.CollectingForThePost => "collecting goods the village sells",
             VillagerState.StockingThePost => CartForTheWorks && !IsCarrying ? "pushing the post's handcart back" : $"carrying goods down to {where} to sell",
             VillagerState.FetchingFromThePost => $"bringing home what a boat left at {where}",

@@ -337,7 +337,7 @@ public sealed class SaveLoadTests : IDisposable
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
-            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
+            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
@@ -369,6 +369,8 @@ public sealed class SaveLoadTests : IDisposable
         }),
         (typeof(SimWorld), Kept.Cache, new[]
         {
+            // 7D (D1243): the garden's vegetables, read off the goods rows once.
+            "_gardenVegetables",
             // D1134: the newest raise, kept per StandingGeneration — restates the workplaces' saved RaisedAtTick, asked again after a load.
             "_newestRaiseGeneration", "_newestRaiseAt",
             // The longest stride (D1029): worked out once from today's config and catalogue, the view's snap line.
@@ -475,7 +477,11 @@ public sealed class SaveLoadTests : IDisposable
             "DayForAChild", "ToppingUpFood", "ToppingUpFirewood", "Water", "Stockpile", "_memberIds",
             "HomeRaisedAtTick", "HomeRepairedAtTick", "HomeClosed", "HandcartUses", "HomeKind", "KeepsItsHouse", "WalkedFar",
             "FireOutHeldUntil", "DryDaysThisSeason", "LettersWritten", "LastLetterDay", "KinId", "LetterWriterId", "KinAnswered", "AnswerWaiting",
+            "Garden", // 7D (D1243): saved only when there is one
         }),
+
+        // ⭐ The kitchen garden (7D, D1243): every field saved.
+        (typeof(Garden), Kept.Saved, new[] { "Beds", "Vegetable", "Year", "Sown", "Ready", "Lifted", "Gathered", "TendedBy" }),
         (typeof(Workplace), Kept.Saved, new[]
         {
             "Id", "Kind", "_name", "BornAs", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Capacity",

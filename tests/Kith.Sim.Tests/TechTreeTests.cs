@@ -146,8 +146,11 @@ public sealed class TechTreeTests
 
             // ⭐ And rye waits on the first dry year's telling (7D, D1241).
             bool remembered = goods == Goods.Rye;
+
+            // ⭐ And the garden's five wait on the first cottage's spring (7D, D1243).
+            bool dug = world.GoodsCatalog[goods].Garden;
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -181,6 +184,8 @@ public sealed class TechTreeTests
         world.OrchardLearned = true; // 7C (D1236): the fruit, honey and the three drinks with it
         Assert.False(world.KnowsOf(Goods.Rye), "Rye was known before a dry year was told.");
         world.RyeLearned = true; // 7D (D1241)
+        Assert.False(world.KnowsOf(Goods.Cabbage), "Cabbage was known before a garden was dug.");
+        world.GardenLearned = true; // 7D (D1243)
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }
 

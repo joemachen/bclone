@@ -95,6 +95,11 @@ public sealed class StartingStockLimitsTests
 
             // ⭐ 7D: rye waits on the first dry year's telling (D1241, `fields-garden.md §7`) — 2,000 then.
             [Goods.Rye] = null,
+            [Goods.Cabbage] = null, // 7D: the garden's five wait on the garden (D1243)
+            [Goods.Onions] = null,
+            [Goods.Carrots] = null,
+            [Goods.Turnips] = null,
+            [Goods.Beans] = null,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

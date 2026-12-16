@@ -54,7 +54,11 @@ public sealed class ZzGarden
         int tpy = world.Config.TicksPerYear;
 
         List<Household> homes = world.Households.Where(h => h.MemberIds.Count > 0).ToList();
-        List<int> yards = homes.Select(h => h.FencedTiles.Count).ToList();
+        // ⚠️ The fence holds the house's own tiles too (D388): the yard is the fence less the plot's house — counted so since D1243,
+        // when D1241's first numbers were found to include the house. `fenced` keeps the old count for the record.
+        List<int> fenced = homes.Select(h => h.FencedTiles.Count).ToList();
+        List<int> yards = homes.Select(h => h.HomeTile is GridPos at
+            ? h.FencedTiles.Count(t => !world.PlotFor(at, h.HomeFacing, h.Id).House.Contains(t)) : 0).ToList();
         string kinds = string.Join(' ', homes.GroupBy(h => h.HomeKind).OrderBy(g => g.Key).Select(g => $"{g.Key}={g.Count()}"));
         int forest = 0, field = 0, dryField = 0;
         for (int i = 0; i < world.Map.Tiles.Count; i++)
@@ -79,7 +83,7 @@ public sealed class ZzGarden
             .Select(g => $"{g}={world.FoodEverProducedOf(g)}"));
         _o.WriteLine($"ZZG0 {name} Y{world.Clock.Year} {world.Clock.Season} alive {world.Villagers.Count(v => v.Alive)} homes {homes.Count} ({kinds}) " +
             $"yards n{yards.Count} mean {(yards.Count > 0 ? yards.Average() : 0):F1} min {(yards.Count > 0 ? yards.Min() : 0)} max {(yards.Count > 0 ? yards.Max() : 0)} " +
-            $"none {yards.Count(y => y == 0)} four+ {yards.Count(y => y >= 4)} forest {forest} fieldTiles {field} beyondWater {dryField} " +
+            $"none {yards.Count(y => y == 0)} four+ {yards.Count(y => y >= 4)} beds {yards.Sum(y => Math.Min(4, y))} fencedMean {(fenced.Count > 0 ? fenced.Average() : 0):F1} cottageOrManor {homes.Count(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor)} gardenBeds {homes.Where(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor).Select(h => yards[homes.IndexOf(h)]).Sum(y => Math.Min(4, y))} forest {forest} fieldTiles {field} beyondWater {dryField} " +
             $"orchard {world.OrchardLearned} plain [{Plain(world)}] lifetime {lifetime} eatenEver {world.FoodEverEaten}");
 
         for (int y = 0; y < years; y++)

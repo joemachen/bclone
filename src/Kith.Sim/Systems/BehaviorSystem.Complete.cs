@@ -862,6 +862,11 @@ public sealed partial class BehaviorSystem
                 Decide(world, villager);
                 return;
 
+            // ⭐ A garden bed sown or lifted (7D, `fields-garden.md §5.2`): on to the next, or the lift to a store.
+            case VillagerState.InTheGarden:
+                GardenBedDone(world, villager);
+                return;
+
             // ⭐ A day at the hives (7C, `orchards-bees.md §5.6`): the honey in, an armful carried when there is one.
             case VillagerState.TendingTheHives:
                 TendedADay(world, villager);

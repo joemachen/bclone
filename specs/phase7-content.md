@@ -118,6 +118,11 @@ at 20,000, a latch, one Lore node with the apiary), not a technique row — so n
 
 ### 7D — The fields and the kitchen garden
 
+> 🔨 **Built on `slice/fields-garden`, unmerged (D1241–D1243): `specs/fields-garden.md` is the spec now.** Joe's calls there,
+> all as recommended: rye learned at the first dry year's warning and eaten as grain; a garden for cottages and manors, worked by
+> someone with no seat, its lift to a store, five vegetables one a year at 12 a bed (peas and beans one row, *beans*, as §9 call 4 had it);
+> **turnips not fodder** in 7D (the farmyard, 7F). The text below is the plan as it stood.
+
 **Job:** two answers to pressures the village already has. **Rye** is the hardy grain — it withers at half the rate in a dry
 year, a second answer to drought for fields far from a well (oats fold into it: nothing oats would do that barley and rye do
 not). **The kitchen garden** (D357, out of Phase 6 at D789) is a small plot beside a home its household tends: cabbage,
@@ -551,7 +556,7 @@ In the export's order. ✅ names what it is in the game; ⛔ is §7; *After v1* 
 | A name for ironman mode | Phase 8 | with ironman (D507) |
 | Wear ceiling for paths (130) | After v1 | parked (D416, D448) |
 | Farms: gate neither sowing nor harvest | ✅ settled | sows regardless, no reap while the row is met, a held crop teaches nothing (D1003–D1004) |
-| A building on the lane in front of a gate | 7D | harmless until the kitchen garden; its spec settles it |
+| A building on the lane in front of a gate | ✅ settled | already refused (D448, built D456); 7D's spec found it so (`fields-garden.md §0`, D1241) |
 | Water as a need | ✅ | D775–D783 |
 | The school's first play | ✅ | D773 |
 | Morale as pillar §2.8 | ✅ | D798, D810 |

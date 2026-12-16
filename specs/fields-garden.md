@@ -1,6 +1,6 @@
 # Spec: 7D — The fields and the kitchen garden: rye, and a garden in every cottage's yard
 
-> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); 🔨 RYE BUILT (D1242, UNMERGED), THE GARDEN BEING BUILT.** Started at Joe's
+> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); 🔨 BUILT, UNMERGED — RYE (D1242), THE KITCHEN GARDEN (D1243); ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
 > *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (typed in the coordinator's session, 2026-12-15). The
 > same slice carries the word before pulling down an orchard or a field (D1240, `pull-down-word.md`), built first.
 >
@@ -101,6 +101,8 @@ has no other work, its lift counted as forage.
   `TechCondition.ForageGathered` *is* barley's latch, so rye needs a condition of its own.
 - **Every home has a fenced yard** with one gate (D388, D404, D411): `Household.FencedTiles`, fixed when the house is marked,
   hashed. Measured: 2–12 tiles, mean 5.4–7.7, no home without one (§6). Nothing walks into a yard today.
+  *(⚠️ Wrong as written — those counts include the house's own tiles, which the fence also holds. Beyond the walls: 0–10 tiles,
+  mean 3.4–5.7, and 36 of 183 homes have none. See §6's correction, D1243.)*
 - **Nobody produces food for their own larder** (D399), and every load goes to a store (D385).
 - **The five food groups** are a column on the good (`food_group`); a vegetable is `Forage` with no diet code.
 - **A good no crop row yields is known from the founding** (`KnowsOf`, D825): the five vegetables need the same hiding rows
@@ -137,7 +139,7 @@ has no other work, its lift counted as forage.
   better: 25% of it beyond water withers, not 50%."*; the dry-year line adds *"— 4 of them rye, of which 25% wither, not 50%"*.
   Rye is not traded by the neighbours (7C's rule: a good joins trade the day it is wanted there).
 
-### 5.2 The kitchen garden (calls 3–6)
+### 5.2 The kitchen garden (calls 3–6) — ⚙️ built at D1243
 
 - **Whose:** a household whose home is a cottage or a manor (call 3 A), once the garden is learned. ⚙️ *Learned with the
   cottage* — the first cottage standing is the latch (`GardenLearned`); a village with none has no garden.
@@ -151,6 +153,18 @@ has no other work, its lift counted as forage.
 - **What:** one vegetable a year (call 6): the five in turn, the household's start set by its id. 12 a bed (`garden_yield_per_bed`).
 - **The goods:** cabbage, onions, carrots, turnips, beans (30–34), all `Forage`, nutrition 1, hidden until the garden is
   learned (their limits set then, 7C's way). Turnips are not fodder (call 7).
+- ⚙️ **As built (D1243):** `World/Garden.cs`, `Core/SimWorld.Garden.cs`, `Systems/BehaviorSystem.Garden.cs`.
+  - *Learned* at the first spring a household lives in a standing cottage or manor (a moment, not a pause: *"A kitchen garden"*).
+  - *Beds* are the fenced tiles off the plot's house, furthest from the home tile first, ties by row then column; re-laid each
+    spring, so a home rebuilt or moved has the right ones. A home that is no longer a garden home loses its garden that spring.
+  - *Who:* the errand sits in the idle ladder after the swollen-buffer carry and before helping with the harvest — after every
+    trade has declined, so it never takes a seat-holder from their work (D357). One member at a time holds the claim
+    (`TendedBy`); a claimant who is dead or doing something else frees it.
+  - *The lift* is `garden_yield_per_bed` × vigour ÷ 100 a bed, into the lifter's arms, then to a store (`HaulOrSetDown`); they go
+    on to the next bed while their arms have room. **A met limit leaves it in the ground**, as a farm's reap (D348): a limit
+    that stopped nothing would lie.
+  - *Winter:* the unlifted beds are said lost (*"The frost took 2 beds of onions in the Ashford garden…"*) and the beds bare.
+  - *Card:* the home card's garden line (`GardenLineFor`), with a spring gone by unsown said plainly.
 
 ## 6. The numbers — measured, his to overrule
 
@@ -173,6 +187,34 @@ stepped on:
 - **Plain diets at the save:** Willowdale 17 (fish), Hollowmere 6 fish and 1 forage, Ravenscar sloe-vale 2 meat; the rest none.
 - **A garden of four beds at 12 lifts 48 a year.** Yards of four or more tiles: 29 of 38 homes in Ashbourne, 18 of 24 in
   Elderwood, 27 of 39 in Willowdale.
+
+⚠️ **CORRECTION (D1243): the yard columns above counted the house's own tiles.** `Household.FencedTiles` holds the whole plot —
+the house and the yard round it (D388) — and D1241's harness counted all of it. The garden digs only the tiles the house does not
+stand on (`PlotFor(...).House` taken out), so the yard it can use is smaller. Re-measured on the same eight saves, read only
+(`tools/harness/ZzGarden.cs`, now counting both):
+
+| Village | Fenced mean (as above) | Yard beyond the walls, mean (min–max) | Homes with none | Four or more | Garden beds, cottages and manors | Their lift a year at 12 |
+|---|---|---|---|---|---|---|
+| Ashbourne | 6.3 | 4.3 (0–10) | 8 of 38 | 26 | 113 | 1,356 |
+| Elderwood | 6.1 | 4.1 (0–10) | 4 of 24 | 17 | 72 | 864 |
+| Fernhollow | 7.7 | 5.7 (0–10) | 1 of 9 | 8 | 0 (cabins) | 0 |
+| Hollowmere | 6.8 | 4.8 (0–10) | 5 of 24 | 19 | 64 | 768 |
+| Millbrook | 6.1 | 3.6 (0–10) | 5 of 14 | 8 | 33 | 396 |
+| Ravenscar (kinggreen) | 6.3 | 4.3 (0–10) | 2 of 14 | 10 | 43 | 516 |
+| Ravenscar (sloe-vale) | 7.3 | 5.3 (0–10) | 1 of 21 | 19 | 79 | 948 |
+| Willowdale | 5.4 | 3.4 (0–10) | 10 of 39 | 21 | 103 | 1,236 |
+
+- **So a garden home averages about three beds, not four, and one in five has no garden at all.** At 12 a bed a village's
+  gardens lift some 400–1,350 a year — about 7–10% of what it eats, against forage's fifth or so. Joe's call 6 (*"12 a bed"*) was
+  answered on the larger picture; the build keeps 12 and says this to him plainly, for him to raise it if he wants.
+
+⚠️ **AND PLAYED ON HIS SAVE (D1243): most gardens go unsown.** A copy of his Ravenscar (kinggreen, Year 35, autumn), opened in a window
+and stepped a year on the build: the garden learned that spring at the first cottage, twelve garden homes laid out — and **three
+sown**. In the other nine, every able member already holds a seat, and call 4 gives the garden only to someone with nothing else
+to do. One of the three (a household of one) was not lifted and the frost took it. The two lifted gave **32 and 36** — a bed's 12
+scaled by the lifter's vigour (about 70% here) — so the village's gardens made **68 food in a year against 6,700–8,600 eaten (§6's table):
+about 1%**. As built, the garden is a sight and a story more than a larder. Whether that is right — or a garden should take a
+member off work for a few days a season, or lift more — is **his call**, put to him at D1243; nothing here is changed without it.
 
 ## 7. Determinism, the hash, saves, goldens
 

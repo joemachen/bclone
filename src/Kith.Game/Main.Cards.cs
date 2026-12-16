@@ -2525,6 +2525,12 @@ public partial class Main
             Status(card, working: UiLook.TintOf(card.Status) == UiLook.Text, $"{card.Status.Text} {waiting}");
         }
 
+        // ⭐ THE KITCHEN GARDEN (7D, `fields-garden.md §5.2`): what it grows and how far it is — a spring unsown said plainly.
+        if (world.GardenLineFor(home) is string garden)
+        {
+            Status(card, working: UiLook.TintOf(card.Status) == UiLook.Text, $"{card.Status.Text} {garden}");
+        }
+
         // ⭐ ONE OF THEIRS WAITING FOR A GRAVE (W4, `cemetery.md §6.3`): said on the status, once, the oldest of them.
         if (world.WhoOfTheirsWaits(home) is string unburied)
         {
@@ -4285,6 +4291,8 @@ public partial class Main
         _barnKnown = true;
         bool barley = _barleyKnown;
         _barleyKnown = true;
+        (bool rye, bool garden) = (_ryeKnown, _gardenKnown);
+        (_ryeKnown, _gardenKnown) = (true, true); // 7D: rye and the garden's five
         (bool brewery, bool tavern, bool cemetery, bool herbalist, bool infirmary) =
             (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown);
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
@@ -4306,6 +4314,7 @@ public partial class Main
         _schoolKnown = school;
         _barnKnown = barn;
         _barleyKnown = barley;
+        (_ryeKnown, _gardenKnown) = (rye, garden);
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
