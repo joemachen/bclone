@@ -225,6 +225,9 @@
 - Photoshop's JavaScript (ExtendScript) is ES3: no `Array.map` or `forEach` — a script that uses one fails at that line only when run (*"half(...).map is not a function"*); loop by hand (A496).
 - After a headless `--import`, `git diff --name-only` lists none of the rewritten `.import`s (their diff is empty) though `git status` marks them `M`: list them with `git status --porcelain` before deleting and checking out (A497).
 - A render rig's film of anything on the people's clock must press the strip's `1×` button: the save opens paused and the pause button only toggles back to paused (A497).
+- A crop painting not yet imported draws the flat fill without a word (`ResourceLoader.Exists` is false): a scratch game copy needs its new pictures' `.import`s and their `.godot/imported` files before a field is judged in the window (A500).
+- A crop's parched look follows `DryYearNow` — the sim's clock and its dry year — not the season a rig shows: set `NextDryYear` and `DryYearToldFor` to this year to see it (A500).
+- A headless `--import` in a scratch copy can segfault on the fonts before it reaches a new picture: import in the worktree and copy the `.import`s and their imported files across (A500).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -245,7 +248,12 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   (your call 4 gives it only to someone with no job), a bed lifts 8–9 after vigour, and the year's gardens made 68 food against
   about 7,000 eaten (spec §6, D1243). Say whether that is right, or a garden should pull someone off work for a few days, or
   lift more.
-  🎨 **For the art lane, when you start it (`fields-garden.md §8`) — stand-ins until then:** rye's icon and its field in four
+  🎨 **For the art lane — ✅ BUILT ON `art` (A500, `specs/garden-art.md`), every pick the recommendation under your overnight word
+  (A499) — yours to overrule** (`fields-garden.md §8`): rye painted in four stages and parched; the beds wattle-edged with three
+  drills, bare, sown, growing and ready in each vegetable's own look; the gardener with the farmer's fork whatever the trade,
+  sowing in spring, lifting in autumn; the five carried and piled in baskets; six icons. ⏸️ **Yours to look at:** where the yard
+  is all garden, the washing line, privy and woodpile still stand over the beds (a privy on a bed's corner looks crowded) — keep,
+  or drop the privy there. The stand-ins it replaced: rye's icon and its field in four
   stages (barley's look tinted grey until then); the garden beds — bare, sown, growing, ready, and the ready look per vegetable
   (today a dug square with three rows and dots of the vegetable's colour), and where the washing line and the privy go when the
   beds take the back of the yard (today they move to the tiles the beds leave, or over the beds where the yard is all garden);

@@ -1886,8 +1886,8 @@ public partial class VillageMap
             return;
         }
 
-        // ⭐ The kitchen garden's beds (7D, a stand-in until the art lane draws them): the first tiles, as many as the garden has;
-        // the yard's own things go on the rest, or over the beds where the yard is all garden.
+        // ⭐ The kitchen garden's beds (7D; drawn A500, `garden-art.md §2`): the first tiles, as many as the garden has; the yard's own
+        // things go on the rest, or over the beds where the yard is all garden.
         if (s.Garden is string garden && garden.IndexOf(':') is int colon and > 0
             && int.TryParse(garden.AsSpan(0, colon), out int veg))
         {
@@ -1895,7 +1895,7 @@ public partial class VillageMap
             int beds = Math.Min(stages.Length, tiles.Length);
             for (int i = 0; i < beds; i++)
             {
-                GardenBed(k, tiles[i], stages[i], GoodsPalette.ColourOf((Goods)veg));
+                GardenBed(k, tiles[i], stages[i], (Goods)veg, seed + i);
             }
 
             tiles = beds < tiles.Length ? tiles[beds..] : tiles;
@@ -1957,34 +1957,6 @@ public partial class VillageMap
         Barrel(k, "water butt", (across * side * (hw + 0.1f)) + (back * hd * 0.6f), 0.08f, YardWater);
         Vector2 nearDoor = tiles.OrderBy(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).First();
         Bench(k, nearDoor + (doorOut * 0.28f) - (nearDoor.Dot(across) > 0f ? across : -across) * 0.15f, across.Angle());
-    }
-
-    private static readonly Color DugEarth = new("#8a6a4a");
-    private static readonly Color Furrow = new("#5e4630");
-    private static readonly Color Sprout = new("#7aa055");
-
-    /// <summary>
-    /// ⭐ One garden bed (7D, `fields-garden.md §8`) — a STAND-IN: a square of dug earth with three rows, furrows when bare, a thin green
-    /// line sown, a thick one growing, and the vegetable's colour along them when ready to lift.
-    /// </summary>
-    private static void GardenBed(YardKit k, Vector2 at, char stage, Color veg)
-    {
-        k.Thing("garden bed", Box(at, 0.78f, 0.78f, 0f), DugEarth, 0.45f);
-        var rows = new List<Vector2>();
-        for (int r = -1; r <= 1; r++)
-        {
-            rows.Add(at + new Vector2(-0.3f, r * 0.22f));
-            rows.Add(at + new Vector2(0.3f, r * 0.22f));
-        }
-
-        k.Strokes("garden rows", rows, stage is 'B' ? Furrow : Sprout, width: stage is 'G' or 'R' ? 2.5f : 1f);
-        for (int r = -1; stage == 'R' && r <= 1; r++)
-        {
-            for (int c = -1; c <= 1; c++)
-            {
-                k.Thing("garden crop", Oval(at + new Vector2(c * 0.2f, r * 0.22f), 0.06f, 0.05f, 0f, 8), veg, 0.6f);
-            }
-        }
     }
 
     /// <summary>A house's tier, for its yard and its fence (§4.3).</summary>
