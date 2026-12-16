@@ -367,6 +367,7 @@ public readonly record struct LabourQuota
         needed[(int)JobKind.TavernKeeper] = KeepersWanted(world);
         needed[(int)JobKind.Groundskeeper] = GroundskeepersWanted(world);
         needed[(int)JobKind.Priest] = PriestsWanted(world);
+        needed[(int)JobKind.Beekeeper] = BeekeepersWanted(world);
 
         // ⭐ The village never asks for a teacher by itself (D754): a school is the player's decision, so the want is
         // nobody and only the number he types stands — the merchant's shape without a want of its own.
@@ -702,6 +703,10 @@ public readonly record struct LabourQuota
         // and the mill only ever wants hands while the village is fed (`SimWorld.WhyTheBatchWaits`).
         TakeTheBand(world, QuotaBand.AfterStone, batchWanted, batchTaken, ref free);
         int herdsmen = Take(ref free, Cap(herdsmenWanted, TotalCapacityFor(world, JobKind.Herdsman)));
+
+        // ⭐ The beekeepers after the herdsmen (7C, `orchards-bees.md §5.6`): a source, before trade and the comforts — and ⛔ never
+        // stood down in a famine, for honey is food and the bees' share is the fields'. The same by-job slot as the keepers'.
+        batchTaken[(int)JobKind.Beekeeper] = Take(ref free, Cap(BeekeepersWanted(world), TotalCapacityFor(world, JobKind.Beekeeper)));
         int merchants = Take(ref free, Cap(merchantsWanted, TotalCapacityFor(world, JobKind.Merchant)));
 
         // The keepers after the merchants (W3): a comfort, out of what feeding, warming, building and trade leave. Their slot
@@ -904,6 +909,7 @@ public readonly record struct LabourQuota
         batchTaken[(int)JobKind.TavernKeeper] = Asked(world, JobKind.TavernKeeper, batchTaken[(int)JobKind.TavernKeeper], hands);
         batchTaken[(int)JobKind.Groundskeeper] = Asked(world, JobKind.Groundskeeper, batchTaken[(int)JobKind.Groundskeeper], hands);
         batchTaken[(int)JobKind.Priest] = Asked(world, JobKind.Priest, batchTaken[(int)JobKind.Priest], hands);
+        batchTaken[(int)JobKind.Beekeeper] = Asked(world, JobKind.Beekeeper, batchTaken[(int)JobKind.Beekeeper], hands);
         foreach (BatchRow row in world.Batches.Rows)
         {
             batchTaken[(int)row.Trade] = Asked(world, row.Trade, batchTaken[(int)row.Trade], hands);
@@ -937,6 +943,7 @@ public readonly record struct LabourQuota
         batchTaken[(int)JobKind.TavernKeeper] = AtLeastPinned(world, JobKind.TavernKeeper, batchTaken[(int)JobKind.TavernKeeper]);
         batchTaken[(int)JobKind.Groundskeeper] = AtLeastPinned(world, JobKind.Groundskeeper, batchTaken[(int)JobKind.Groundskeeper]);
         batchTaken[(int)JobKind.Priest] = AtLeastPinned(world, JobKind.Priest, batchTaken[(int)JobKind.Priest]);
+        batchTaken[(int)JobKind.Beekeeper] = AtLeastPinned(world, JobKind.Beekeeper, batchTaken[(int)JobKind.Beekeeper]);
         foreach (BatchRow row in world.Batches.Rows)
         {
             batchTaken[(int)row.Trade] = AtLeastPinned(world, row.Trade, batchTaken[(int)row.Trade]);
@@ -1114,6 +1121,10 @@ public readonly record struct LabourQuota
         // the player set to iron.
         JobKind.Smith => EverySmithyIsAtItsLimit(world),
 
+        // ⭐ AND A BREWER BY WHAT THE BREWERIES ARE SET TO BREW (7C, `orchards-bees.md §5.5`) — the smith's shape: the row's
+        // `limited_by` is ale, and a met ale limit says nothing to a brewery the player set to cider.
+        JobKind.Brewer => EveryBreweryIsAtItsLimit(world),
+
         // ⭐ ANYTHING ELSE — INCLUDING A TRADE A MOD ADDED — IS STOPPED BY ITS ROW'S LIMIT IF IT
         // NAMES ONE, AND NEVER OTHERWISE (D218). This arm used to be a flat `false`, which meant
         // a trade the sim had not been taught about could not be capped at all: the player sets a
@@ -1145,6 +1156,30 @@ public readonly record struct LabourQuota
     /// </summary>
     private static bool StoppedByItsOwnLimit(SimWorld world, JobKind kind) =>
         world.JobsCatalog.LimitedBy(kind) is Goods limited && world.LimitIsMet(limited);
+
+    /// <summary>
+    /// Whether every standing brewery's chosen drink is at its limit — the row's limit when none stands yet (7C, the smith's shape).
+    /// </summary>
+    private static bool EveryBreweryIsAtItsLimit(SimWorld world)
+    {
+        bool anyStanding = false;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace brewery = world.Workplaces[i];
+            if (brewery.Kind != JobKind.Brewer || brewery.IsSite)
+            {
+                continue;
+            }
+
+            anyStanding = true;
+            if (world.DrinkBrewedAt(brewery) is not Goods drink || !world.LimitIsMet(drink))
+            {
+                return false;
+            }
+        }
+
+        return anyStanding || StoppedByItsOwnLimit(world, JobKind.Brewer);
+    }
 
     /// <summary>
     /// Whether every standing smithy's chosen kind is at its limit — the row's limit when none
@@ -1229,6 +1264,19 @@ public readonly record struct LabourQuota
                 if (world.Workplaces[i] is { Kind: JobKind.Smith, IsSite: false } smithy)
                 {
                     return smithy.ForgeGood;
+                }
+            }
+        }
+
+        // ⭐ And a brewer's is what the breweries are set to brew (7C, `orchards-bees.md §5.5`) — the smith's shape, so a met cider
+        // limit says "the brewers have stopped" and a met ale limit says nothing to a brewery on cider.
+        if (kind == JobKind.Brewer)
+        {
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                if (world.Workplaces[i] is { Kind: JobKind.Brewer, IsSite: false } brewery && world.DrinkBrewedAt(brewery) is Goods drink)
+                {
+                    return drink;
                 }
             }
         }
@@ -1904,9 +1952,29 @@ public readonly record struct LabourQuota
         {
             Workplace tavern = world.Workplaces[i];
             if (tavern.Kind == JobKind.TavernKeeper && !tavern.IsSite && !tavern.Closed
-                && (tavern.Store[Goods.Ale] > 0 || world.StoreHoldingAle(tavern.Tile) is not null))
+                && (world.GoodsCatalog.DrinkIn(tavern.Store) > 0 || world.StoreHoldingDrink(tavern.Tile) is not null))
             {
                 wanted += tavern.Places;
+            }
+        }
+
+        return wanted;
+    }
+
+    /// <summary>
+    /// ⭐ Beekeepers the apiaries want (7C, `orchards-bees.md §5.6`): every seat of a standing apiary, all year — the hives are tended
+    /// in spring and summer, and a keeper seated is what lets the bees reach the fields at the autumn's reaping.
+    /// </summary>
+    public static int BeekeepersWanted(SimWorld world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        int wanted = 0;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace apiary = world.Workplaces[i];
+            if (apiary.Kind == JobKind.Beekeeper && !apiary.IsSite && !apiary.Closed)
+            {
+                wanted += apiary.Places;
             }
         }
 

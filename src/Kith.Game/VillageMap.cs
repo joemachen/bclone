@@ -298,6 +298,12 @@ public partial class VillageMap : Control
     /// </remarks>
     private static readonly Color RipeColour = new("#d6b55c");
 
+    /// <summary>A fruit tree's ground (7C) — a STAND-IN, a tended orchard green.</summary>
+    private static readonly Color OrchardColour = new("#6f9a46");
+
+    /// <summary>A fruit tree in fruit (7C) — a STAND-IN, russet among the leaves.</summary>
+    private static readonly Color FruitingColour = new("#a8743a");
+
     /// <summary>The woodcutter's hut — a workplace, not a stand of trees.</summary>
     private static readonly Color HutColour = new("#9a6b3f");
 
@@ -2012,6 +2018,7 @@ public partial class VillageMap : Control
         string? warning = null;
         int homesUnderTheBrush = 0;
         int cropGivenUp = 0;
+        (Workplace? Orchard, int Trees, int Crop, int Earliest) grubbed = (null, 0, 0, int.MaxValue);
         string? refused = null;
 
         // ⭐ THE STROKE IS SUB-TILES; THE VERDICTS ARE STILL TILES (D336). Whether ground may be
@@ -2048,10 +2055,18 @@ public partial class VillageMap : Control
                     // silent cases). Counted on the tile turning, so a stroke over bare field says
                     // nothing.
                     bool stood = SimWorld.IsStandingCrop(_world.Map.TerrainAt(tile));
+                    bool tree = SimWorld.IsFruitTree(_world.Map.TerrainAt(tile));
+                    (int crop, int planted) = (_world.Map.CropAt(tile), _world.Map.PlantedYearAt(tile));
                     _world.EraseWorkGround(owner, at);
                     if (stood && _world.Map.TerrainAt(tile) == Terrain.Grass)
                     {
                         cropGivenUp++;
+                    }
+
+                    // ⭐ A fruit tree grubbed up is said once a stroke (7C, `orchards-bees.md §9`): how many, and the earliest planted.
+                    if (tree && _world.Map.TerrainAt(tile) == Terrain.Grass)
+                    {
+                        grubbed = (owner, grubbed.Trees + 1, crop, Math.Min(grubbed.Earliest, planted));
                     }
 
                     continue;
@@ -2175,6 +2190,11 @@ public partial class VillageMap : Control
                     + "move to — paint somewhere else, or paint this back."
                 : $"{homes} marked to come down; they will rebuild on ground you have painted "
                     + "elsewhere. Paint it back to call it off.");
+        }
+
+        if (grubbed.Orchard is Workplace orchard)
+        {
+            PlacementMessageChanged?.Invoke(_world!.SayGrubbedUp(orchard, grubbed.Trees, grubbed.Crop, grubbed.Earliest));
         }
 
         if (cropGivenUp > 0)
@@ -4111,6 +4131,9 @@ public partial class VillageMap : Control
 
         // ⭐ A well's reach while it is placed in a dry year (A373, `drought-art.md` pick 4), under the ghost.
         DrawTheWellsReach();
+
+        // ⭐ And the bees' while an apiary is placed (7C, `orchards-bees.md §5.7`): the same ring of dots in honey's colour.
+        DrawTheBeesReach();
 
         Color colour = AtNight(_verdict switch
         {
@@ -8160,6 +8183,11 @@ public partial class VillageMap : Control
         Terrain.Field => FieldColour,
         Terrain.Sown => SownColour,
         Terrain.Ripe => RipeColour,
+
+        // ⭐ 7C's fruit trees — STAND-INS until the art lane draws the orchard (`orchards-bees.md §8`): a tended green, and in fruit a
+        // russet one, each apart from the wood's in hue as the field's stages are.
+        Terrain.Orchard => OrchardColour,
+        Terrain.Fruiting => FruitingColour,
         _ => ForestColour,
     };
 
@@ -10957,7 +10985,9 @@ public partial class VillageMap : Control
             // ⭐ W3's brewery and tavern in their trades' own colours (A199, call 4) — they drew in the market's orange.
             or JobKind.Brewer or JobKind.TavernKeeper or JobKind.Herbalist
             // ⭐ And the chapel (7B), in its priest's colour.
-            or JobKind.Priest => TradeGlyph.ColourOf(kind),
+            or JobKind.Priest
+            // ⭐ And the apiary (7C), in its beekeeper's colour.
+            or JobKind.Beekeeper => TradeGlyph.ColourOf(kind),
         _ => MarketColour,
     };
 

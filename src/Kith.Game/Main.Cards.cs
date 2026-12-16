@@ -245,14 +245,25 @@ public partial class Main
         /// <summary>The Sews: dropdown's items, in order — the tailor's own coat, then every coat sewn from a cloth.</summary>
         public List<Goods> SewsGoods { get; } = new();
 
+        /// <summary>A brewery's <i>Brews:</i> row (7C, `orchards-bees.md §5.5`): ale · cider · perry · mead, once the orchard is learned.</summary>
+        public VBoxContainer? BrewsRow { get; set; }
+        public Label? BrewsLabel { get; set; }
+        public OptionButton? Brews { get; set; }
+
+        /// <summary>The Brews: dropdown's items, in order — the drinks the brewery can be set to, ale first.</summary>
+        public List<Goods> BrewsGoods { get; } = new();
+
         /// <summary>A farm's <i>Grows:</i> row (W7, `barley.md §4`): the crop dropdown and the line saying when a change lands.</summary>
         public VBoxContainer? GrowsRow { get; set; }
         public Label? GrowsLabel { get; set; }
         public OptionButton? Grows { get; set; }
         public Label? GrowsNote { get; set; }
 
-        /// <summary>The Grows: dropdown's items, in order — every crop row's id (W7).</summary>
+        /// <summary>The Grows: dropdown's items, in order — every field crop's id at a farm, every tree crop's at an orchard (W7, 7C).</summary>
         public List<int> GrowsCrops { get; } = new();
+
+        /// <summary>Whether the Grows: items are an orchard's (its tree crops) rather than a farm's — refilled when it changes (7C).</summary>
+        public bool GrowsOrchard { get; set; }
         public VBoxContainer? QueueRow { get; set; }
         public Label? QueueLabel { get; set; }
 
@@ -1314,6 +1325,14 @@ public partial class Main
                 c.Sews.ItemSelected += index => Act(card, () => SetSelectedSewsCoat((int)index));
                 sewsControls.AddChild(c.Sews);
 
+                // ⭐ Which drink a brewery brews (7C, `orchards-bees.md §5.5`) — the Sews: dropdown's shape, shown once there is more
+                // than ale to brew (the orchard learned).
+                c.BrewsLabel = Muted("Brews:");
+                (c.BrewsRow, HFlowContainer brewsControls) = InspectorRow(body, c.BrewsLabel);
+                c.Brews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                c.Brews.ItemSelected += index => Act(card, () => SetSelectedBrews((int)index));
+                brewsControls.AddChild(c.Brews);
+
                 // ⭐ What a farm sows (W7, `barley.md §4`; Joe, call 3, D823) — the Makes: dropdown's shape a third time,
                 // every crop row, a crop not yet learned greyed with its sentence; the note under it says when a change lands.
                 c.GrowsLabel = Muted("Grows:");
@@ -1535,6 +1554,12 @@ public partial class Main
                     FillSews(world, c, place);
                 }
 
+                c.BrewsRow!.Visible = built && world.DrinksBrewedAt(place).Count > 1;
+                if (c.BrewsRow.Visible)
+                {
+                    FillBrews(world, c, place);
+                }
+
                 c.GrowsRow!.Visible = built && place.Kind == JobKind.Farmer;
                 if (c.GrowsRow.Visible)
                 {
@@ -1638,13 +1663,18 @@ public partial class Main
     /// </summary>
     private static void FillGrows(SimWorld world, CardControls c, Workplace farm)
     {
-        if (c.GrowsCrops.Count == 0)
+        // ⭐ A farm's crops are its fields', an orchard's its trees' (7C): the list is refilled when the card moves from one to the other.
+        bool orchard = SimWorld.IsOrchard(farm);
+        if (c.GrowsCrops.Count == 0 || c.GrowsOrchard != orchard)
         {
+            c.Grows!.Clear();
+            c.GrowsCrops.Clear();
+            c.GrowsOrchard = orchard;
             for (int id = 1; id < world.Crops.Count; id++)
             {
-                if (world.Crops[id] is CropRow row)
+                if (world.Crops[id] is CropRow row && row.IsTree == orchard)
                 {
-                    c.Grows!.AddItem(Capitalise(row.Name));
+                    c.Grows.AddItem(Capitalise(row.Name));
                     c.GrowsCrops.Add(id);
                 }
             }
@@ -1662,7 +1692,9 @@ public partial class Main
             }
 
             c.Grows.SetItemDisabled(i, why is not null);
-            c.Grows.SetItemTooltip(i, why ?? $"{Capitalise(row.Name)}: sown in spring, reaped in autumn; it yields {world.GoodsCatalog.NameOf(row.Yields)}.");
+            c.Grows.SetItemTooltip(i, why ?? (row.IsTree
+                ? $"{Capitalise(row.Name)}: trees planted once, in spring; they bear from {row.BearsAfterYears} years on and are picked each autumn."
+                : $"{Capitalise(row.Name)}: sown in spring, reaped in autumn; it yields {world.GoodsCatalog.NameOf(row.Yields)}."));
         }
 
         int selected = c.GrowsCrops.IndexOf(farm.Grows);
@@ -1690,7 +1722,39 @@ public partial class Main
                 ? $"Sows {next.Name} from next spring — this year's {now.Name} is still in the ground."
                 : null;
         string? dry = world.DryYearLineFor(farm) ?? world.BlightLineFor(farm); // never both: call 6 (D1016)
-        return sows is null ? dry : dry is null ? sows : $"{sows}\n{dry}";
+
+        // ⭐ An orchard's trees and when they bear, and the bees' share where they reach (7C, `orchards-bees.md §5.2`, §5.7).
+        string? trees = SimWorld.IsOrchard(farm) ? world.SayTheTrees(farm) : null;
+        string? bees = world.SayTheBeesOn(farm);
+        string[] lines = new[] { trees, sows, dry, bees }.Where(l => l is not null).Select(l => l!).ToArray();
+        return lines.Length == 0 ? null : string.Join("\n", lines);
+    }
+
+    /// <summary>The brewery's dropdown (7C): the drinks it can be set to, ale first; the one it brews selected. Refilled when the list grows.</summary>
+    private static void FillBrews(SimWorld world, CardControls c, Workplace brewery)
+    {
+        IReadOnlyList<Goods> drinks = world.DrinksBrewedAt(brewery);
+        if (!c.BrewsGoods.SequenceEqual(drinks))
+        {
+            c.Brews!.Clear();
+            c.BrewsGoods.Clear();
+            foreach (Goods drink in drinks)
+            {
+                c.Brews.AddItem(Capitalise(world.GoodsCatalog.NameOf(drink)));
+                string from = world.GoodsCatalog[drink].BrewedFrom is { Count: > 0 } recipe
+                    ? $"{recipe[0].Amount} {world.GoodsCatalog.NameOf(recipe[0].Goods)}"
+                    : "its row's own";
+                c.Brews.SetItemTooltip(c.Brews.ItemCount - 1,
+                    $"{Capitalise(world.GoodsCatalog.NameOf(drink))}: a brew takes {from}. The brewery brews only this, and waits when it has none to hand.");
+                c.BrewsGoods.Add(drink);
+            }
+        }
+
+        int selected = world.DrinkBrewedAt(brewery) is Goods brews ? c.BrewsGoods.IndexOf(brews) : -1;
+        if (c.Brews!.Selected != selected)
+        {
+            c.Brews.Select(selected);
+        }
     }
 
     /// <summary>The tailor's dropdown (D1057): leather coats, then wool coats; the coat this shop is set to selected.</summary>
@@ -2060,7 +2124,7 @@ public partial class Main
                 // and, open, how many homes it reaches (Joe, playing W3: his stood out of every home's reach and said "Open").
                 (bool working, string sentence) = world.SayTheTavern(place);
                 Status(card, working, sentence);
-                Number(card, 0, $"{place.Store[Goods.Ale]}", "ale in");
+                Number(card, 0, $"{world.GoodsCatalog.DrinkIn(place.Store)}", "cups in"); // any drink (7C)
                 Number(card, 1, $"{place.EveningsThisSeason}", "evenings this season");
             }
             else if (place.Kind == JobKind.Priest)
@@ -2072,6 +2136,14 @@ public partial class Main
                 Number(card, 0, $"{place.EveningsThisSeason}", "came this season");
                 Number(card, 1, $"{world.ReachOfTheChapel(place)}", "tiles' reach");
                 WriteTheChurchButton(card, world, place);
+            }
+            else if (place.Kind == JobKind.Beekeeper)
+            {
+                // ⭐ THE APIARY (7C, `orchards-bees.md §5.6–§5.7`): whether its hives are tended and what the bees are worth — with the
+                // number — the sim's sentence; the honey in its store.
+                (bool working, string sentence) = world.SayTheApiary(place);
+                Status(card, working, sentence);
+                Number(card, 0, $"{place.Store[Goods.Honey]}", "honey in");
             }
             else if (place.Kind == JobKind.Herbalist)
             {
@@ -4205,6 +4277,8 @@ public partial class Main
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (true, true, true, true, true);
         bool chapel = _chapelKnown;
         _chapelKnown = true; // 7B: the priest is offered once the chapel is known
+        (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
+        (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
         int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;
@@ -4221,6 +4295,7 @@ public partial class Main
         _barleyKnown = barley;
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         _chapelKnown = chapel;
+        (_orchardKnown, _apiaryKnown) = (orchard, apiary);
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);
@@ -4756,7 +4831,7 @@ public partial class Main
         }
 
         FillGrows(world, c, place);
-        int crops = world.Config.Crops.Count;
+        int crops = world.Config.Crops.Count(row => !row.IsTree); // a farm's are its field crops (7C: the trees are an orchard's)
         if (c.Grows!.ItemCount != crops)
         {
             faults.Add($"the Grows: dropdown offers {c.Grows.ItemCount} crops of {crops}");

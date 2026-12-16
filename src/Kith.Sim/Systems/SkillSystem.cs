@@ -418,6 +418,10 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.AtTheService => false,
         VillagerState.LeadingTheServices => true,
 
+        // The beekeeper's day at the hives is their work (7C); the walk there is not.
+        VillagerState.WalkingToTheHives => false,
+        VillagerState.TendingTheHives => true,
+
         // The herbalist's errands are their work (W6 piece 2) — the herbs gathered and carried home, as the forager's are.
         VillagerState.WalkingToTheHerbs => true,
         VillagerState.GatheringHerbs => true,

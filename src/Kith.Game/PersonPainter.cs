@@ -277,6 +277,9 @@ internal static class PersonPainter
 
         // ⭐ 7B's priest (`faith-chapel.md §8`) — a STAND-IN until the art lane draws them: the trade's dark robe to the ankle, bare head.
         JobKind.Priest => new(Rgb.Hex("#3b3548"), Head.Bare, Tool.None, Length.Ankle),
+
+        // ⭐ 7C's beekeeper (`orchards-bees.md §8`) — a STAND-IN until the art lane draws them: a pale smock against the stings, hooded.
+        JobKind.Beekeeper => new(Rgb.Hex("#d8cfae"), Head.Chaperon, Tool.None, Length.Ankle),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -1420,6 +1423,9 @@ internal static class PersonPainter
                 break;
             // ⭐ Ale is a cask held upright in both arms (A203, `tavern-figures-art.md §3.3`): bellied oak, two hoops, the lid, the hands on its belly.
             case Goods.Ale:
+            case Goods.Cider: // 7C: every drink is a cask in the arms — a STAND-IN until the art lane says otherwise
+            case Goods.Perry:
+            case Goods.Mead:
             {
                 c.Poly(new[] { (x0 - 0.085f, -0.67f), (x0 + 0.085f, -0.67f), (x0 + 0.108f, -0.535f), (x0 + 0.085f, -0.40f), (x0 - 0.085f, -0.40f), (x0 - 0.108f, -0.535f) }, Oak);
                 c.Ell(x0, -0.67f, 0.085f, 0.024f, OakEnd);

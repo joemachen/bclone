@@ -532,6 +532,7 @@ public sealed partial class SimWorld
         Terrain.IronDeposit => "an iron seam",
         Terrain.Sapling => "a young tree",
         Terrain.Field or Terrain.Sown or Terrain.Ripe => "a field",
+        Terrain.Orchard or Terrain.Fruiting => "a fruit tree",
         _ => terrain.ToString().ToLowerInvariant(),
     };
 }

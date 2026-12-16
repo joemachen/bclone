@@ -188,14 +188,15 @@ public partial class VillageMap
         StockRead.Meat => store[Goods.Meat],
         StockRead.Leather => store[Goods.Leather],
         // The farmhouse's grain — wheat and barley both since W7, so a barley farm's yard fills as a wheat farm's does.
-        StockRead.Wheat => store[Goods.Wheat] + store[Goods.Barley],
+        StockRead.Wheat => store[Goods.Wheat] + store[Goods.Barley]
+            + store[Goods.Apples] + store[Goods.Pears] + store[Goods.Cherries], // and an orchard's fruit (7C), on the farmer's yard
         StockRead.Edible => EdibleIn(store, edible),
         StockRead.Held => store.Held,
         StockRead.HeldLessCarts => store.Held - store[Goods.Handcart],
         StockRead.Handcarts => store[Goods.Handcart],
         StockRead.Hay => store[Goods.Hay],
         StockRead.Tools => store[Goods.Tools],
-        StockRead.Ale => store[Goods.Ale],
+        StockRead.Ale => store[Goods.Ale] + store[Goods.Cider] + store[Goods.Perry] + store[Goods.Mead], // any drink (7C)
         StockRead.Remedy => store[Goods.Remedy],
         StockRead.Wool => store[Goods.Wool],
         StockRead.Firewood => store[Goods.Firewood],

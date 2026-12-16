@@ -103,6 +103,22 @@ public enum Terrain
 
     /// <summary>Standing crop, ready to reap. Rots back to <see cref="Field"/> if winter finds it.</summary>
     Ripe = 8,
+
+    // ---------------------------------------------------------------
+    //  The orchard's tree, in its two states (7C, `orchards-bees.md §5.2`, D1236)
+    // ---------------------------------------------------------------
+    //
+    // ⭐ ITS OWN GROUND, NOT A FIELD'S, AND THAT IS WHAT KEEPS IT OUT OF THE FIELD YEAR. `CropSystem` ripens every Sown
+    // tile in the valley and rots every Ripe one; drought and blight sweep Ripe by value, whoever owns the tile. A tree
+    // that wore a field's values would be ripened, withered, blighted and rotted with the wheat. Two values of its own
+    // and none of those sweeps ever sees it — the dry year cannot touch an orchard because nothing that reads the dry
+    // year reads this. ⚠️ Appended, never renumbered, a fourth time.
+
+    /// <summary>A fruit tree standing — planted, growing or bearing, its crop id the fruit (`GeneratedMap.PlantedYearAt`).</summary>
+    Orchard = 9,
+
+    /// <summary>A fruit tree in fruit — autumn, until a farmer picks it or winter drops it. Back to <see cref="Orchard"/> either way.</summary>
+    Fruiting = 10,
 }
 
 /// <summary>What a kind of ground does to somebody trying to cross it.</summary>
@@ -224,6 +240,13 @@ public sealed class GeneratedMap
     /// <summary>Tiles the destroy brush laid bare, which no wood creeps back onto (D493).</summary>
     private readonly bool[] _laidBare;
 
+    /// <summary>
+    /// ⭐ The year each fruit tree was planted (7C, `orchards-bees.md §5.2`) — 0 where none stands. The one fact an orchard
+    /// keeps that nothing else in the valley does: <b>a tree's age</b>. Sparse in the hash and in the save, the crop byte's
+    /// shape, so a valley with no orchard mixes and writes nothing.
+    /// </summary>
+    private readonly ushort[] _planted;
+
     public GeneratedMap(
         int width,
         int height,
@@ -247,6 +270,7 @@ public sealed class GeneratedMap
         _crop = new byte[terrain.Length];
         _youngSapling = new bool[terrain.Length];
         _laidBare = new bool[terrain.Length];
+        _planted = new ushort[terrain.Length];
         FoundingSite = foundingSite;
 
         // ⭐ THE HEIGHTS (D735, `heights.md §3`): a pure function of the seed, never written after generation, so the
@@ -394,6 +418,33 @@ public sealed class GeneratedMap
 
     /// <summary>Which tiles hold a newly planted sapling, for the state hash.</summary>
     public IReadOnlyList<bool> YoungSaplings => _youngSapling;
+
+    /// <summary>The year the fruit tree on this tile was planted (7C), or 0 where none stands.</summary>
+    public int PlantedYearAt(GridPos position)
+    {
+        int index = IndexOf(position);
+        return index < 0 ? 0 : _planted[index];
+    }
+
+    /// <summary>
+    /// Set, or clear (0), the year a fruit tree was planted — its own door beside <see cref="SetCrop"/>, for its reason: a
+    /// tree picked keeps its year, a tree grubbed up loses it, and those are different events. True if it changed anything.
+    /// </summary>
+    public bool SetPlantedYear(GridPos position, int year)
+    {
+        int index = IndexOf(position);
+        ushort value = (ushort)Math.Clamp(year, 0, ushort.MaxValue);
+        if (index < 0 || _planted[index] == value)
+        {
+            return false;
+        }
+
+        _planted[index] = value;
+        return true;
+    }
+
+    /// <summary>Every tile's planting year, for the state hash (0 = no tree).</summary>
+    public IReadOnlyList<ushort> PlantedYears => _planted;
 
     /// <summary>
     /// Whether the destroy brush laid this tile bare — <b>no wood grows back onto it</b> until a
@@ -620,6 +671,9 @@ public sealed class GeneratedMap
             ["laid_bare"] = SaveWriter.Bools(_laidBare),
             ["ever_wooded"] = SaveWriter.Bools(_everWooded),
             ["heights"] = SaveWriter.Bytes(_height),
+
+            // ⭐ 7C: written only where a tree stands, so a valley with no orchard saves as it did (§7).
+            ["planted_years"] = Array.Exists(_planted, y => y != 0) ? SaveWriter.UShorts(_planted) : null,
         };
     }
 
@@ -649,6 +703,13 @@ public sealed class GeneratedMap
         save.BoolsInto("young_saplings", map._youngSapling);
         save.BoolsInto("laid_bare", map._laidBare);
         save.BoolsInto("ever_wooded", map._everWooded);
+
+        // ⭐ 7C: a save from before orchards, or one with none, carries no planting years — no tree stands.
+        if (save.HasValue("planted_years"))
+        {
+            save.UShortsInto("planted_years", map._planted);
+        }
+
         return map;
     }
 }

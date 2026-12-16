@@ -246,6 +246,14 @@ public enum JobKind
     /// famine. A skill of the tavern keeper's kind: the years and the line, nothing faster. <b>Appended at 22.</b>
     /// </summary>
     Priest = 22,
+
+    /// <summary>
+    /// ⭐ The beekeeper (7C, `specs/orchards-bees.md §5.6`; Joe's calls 4 and 6, D1236) — tends the hives at an apiary in spring and
+    /// summer, a day at a time, and carries the honey to a granary; a laborer between, the groundskeeper's shape. One an apiary, asked
+    /// for after the herdsman; never stood down in a famine, for honey is food. The bees reach only while a beekeeper is seated.
+    /// <b>Appended at 23.</b>
+    /// </summary>
+    Beekeeper = 23,
 }
 
 /// <summary>
@@ -551,6 +559,14 @@ public sealed class Workplace
     /// every shop nobody touched, sews leather — his old Ashbourne's shop too, which sewed wool by itself before D1057.
     /// </remarks>
     public Goods? SewsCoat { get; set; }
+
+    /// <summary>
+    /// ⭐ Which drink a brewery brews (7C, `orchards-bees.md §5.5`) — the player's pick on its card, <b>its row's own (ale) unless
+    /// they say otherwise</b>; null is ale. <see cref="SewsCoat"/>'s shape: set through <c>SimWorld.SetBrews</c>, which refuses a
+    /// good that is not a drink and a drink whose fruit or honey the village does not know of; never switched by the brewery. Hashed
+    /// and saved only when set (<c>brews</c>), so a brewery nobody touched brews ale and mixes nothing new.
+    /// </summary>
+    public Goods? Brews { get; set; }
 
     /// <summary>
     /// ⭐ What a farm sows — a crop row's id, the player's choice on its card, <b>wheat unless they say otherwise</b> (W7,
@@ -1099,6 +1115,7 @@ public sealed class Workplace
         // Only off its default (W7), so a save of a village that never touched it reads as one from before it existed.
         ["grows"] = Grows == DefaultGrows ? null : Grows,
         ["sews_coat"] = SewsCoat is Goods coat ? SaveWriter.Good(coat) : null,
+        ["brews"] = Brews is Goods drink ? SaveWriter.Good(drink) : null,
         ["workers"] = SaveWriter.Ints(WorkerIds),
         ["construction"] = Construction?.ToSave(),
         ["store"] = Store.ToSave(),
@@ -1185,6 +1202,7 @@ public sealed class Workplace
             MakeGood = save.Good("make_good"),
             Grows = save.NullableInt("grows") ?? DefaultGrows,
             SewsCoat = save.HasValue("sews_coat") ? save.Good("sews_coat") : null,
+            Brews = save.HasValue("brews") ? save.Good("brews") : null,
             Construction = site is null ? null : ConstructionSite.FromSave(site),
             Store = Stockpile.FromSave(save.Object("store")),
             FieldSixteenthsSown = save.Int("field_sixteenths_sown"),

@@ -46,6 +46,19 @@ public partial class Main
         "buildings/chapel",
         "buildings/church",
         "trades/priest",
+
+        // ⏳ 7C's orchard, apiary and beekeeper (D1236, `orchards-bees.md §8`): the art lane's to paint — the two buildings' icons with
+        // their owed versions, the beekeeper's trade and the seven goods. Their rows keep a glyph until then.
+        "buildings/orchard",
+        "buildings/apiary",
+        "trades/beekeeper",
+        "goods/apples",
+        "goods/pears",
+        "goods/cherries",
+        "goods/honey",
+        "goods/cider",
+        "goods/perry",
+        "goods/mead",
     };
 
     private string TheIconsArePainted()

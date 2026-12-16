@@ -515,6 +515,20 @@ public enum BuildingKind
     /// has once held <c>church_unlock_population</c>; placed fresh, or rebuilt over a standing chapel. <b>Appended at 45.</b>
     /// </summary>
     Church = 45,
+
+    /// <summary>
+    /// ⭐ The orchard (7C, `orchards-bees.md §5.1`; Joe, D1236) — a packing shed whose painted ground is planted with fruit
+    /// trees, a tree a tile, that bear from <c>bears_after_years</c> on. Worked by the farmers (<c>also_works_at</c>), a
+    /// farmer's workplace raised as an orchard. Learned at a forager's find. <b>Appended at 46.</b>
+    /// </summary>
+    Orchard = 46,
+
+    /// <summary>
+    /// ⭐ The apiary (7C, `specs/orchards-bees.md §5.6`): a stand of hives — honey from a beekeeper's spring and summer, and fields and
+    /// orchards within <c>bees_reach_tiles</c> bearing <c>bees_bonus_percent</c> more while a beekeeper is seated. Learned with the
+    /// orchard. <b>Appended at 47.</b>
+    /// </summary>
+    Apiary = 47,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

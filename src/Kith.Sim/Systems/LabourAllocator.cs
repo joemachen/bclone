@@ -1201,8 +1201,9 @@ internal static class LabourAllocator
         // The brewer after the baker (W3, D834): the stone band of batch trades, in its rows' order, as the quota takes them.
         JobKind.Brewer,
 
-        // The herdsman after the baker, then the merchant, as the quota takes hands (D593, D594).
-        JobKind.Herdsman, JobKind.Merchant,
+        // The herdsman after the baker, then the beekeeper (7C, `orchards-bees.md §5.6`) — a source — then the merchant, as the quota
+        // takes hands (D593, D594).
+        JobKind.Herdsman, JobKind.Beekeeper, JobKind.Merchant,
 
         // The tavern keeper after the merchant (W3, D834), as the quota takes them: a comfort, out of what is left.
         JobKind.TavernKeeper,

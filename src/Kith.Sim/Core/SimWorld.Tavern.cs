@@ -154,27 +154,70 @@ public sealed partial class SimWorld
                 : "No keeper — the tavern is shut until somebody keeps it.";
         }
 
-        if (tavern.Store[Goods.Ale] <= 0)
+        // ⭐ Any drink (7C, `orchards-bees.md §5.5`): ale, cider, perry or mead — dry only when it holds none.
+        if (GoodsCatalog.DrinkIn(tavern.Store) <= 0)
         {
-            return StoreHoldingAle(tavern.Tile) is null
-                ? "The tavern is dry — no store within reach has ale. A brewery makes it from barley."
-                : "The tavern is dry until its keeper carries the ale in.";
+            return StoreHoldingDrink(tavern.Tile) is null
+                ? $"The tavern is dry — no store within reach has {DrinksKnownOf()}. A brewery makes it."
+                : "The tavern is dry until its keeper carries a drink in.";
         }
 
         return null;
     }
 
-    /// <summary>Whether the keeper should fetch ale: the tavern holds less than <c>tavern_stock</c>.</summary>
-    public bool TavernWantsAle(Workplace tavern)
+    /// <summary>Whether the keeper should fetch a drink: the tavern holds less than <c>tavern_stock</c> of them all told (7C).</summary>
+    public bool TavernWantsDrink(Workplace tavern)
     {
         ArgumentNullException.ThrowIfNull(tavern);
-        return tavern.Store[Goods.Ale] < Config.TavernStock;
+        return GoodsCatalog.DrinkIn(tavern.Store) < Config.TavernStock;
     }
 
     /// <summary>
-    /// The nearest store a keeper may fetch ale from — never the market (only a trader stocks the counter, D358), never a
-    /// cart (a household's). The one question the keeper's walk, the hiring and the card ask (D713's shape).
+    /// The nearest store a keeper may fetch a drink from — any drink (7C) — never the market (only a trader stocks the counter, D358),
+    /// never a cart (a household's). Unreachable stores are skipped, ties to the lower id. The one question the keeper's walk, the
+    /// hiring and the card ask (D713's shape).
     /// </summary>
-    public StoreBuilding? StoreHoldingAle(GridPos from) =>
-        NearestStoreAccepting(from, Goods.Ale, store => store.Kind is not (StoreKind.Market or StoreKind.Cart) && store.Store[Goods.Ale] > 0);
+    public StoreBuilding? StoreHoldingDrink(GridPos from)
+    {
+        StoreBuilding? best = null;
+        int bestCost = int.MaxValue;
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            StoreBuilding store = StoreBuildings[i];
+            if (store.Kind is StoreKind.Market or StoreKind.Cart || GoodsCatalog.DrinkIn(store.Store) <= 0)
+            {
+                continue;
+            }
+
+            int cost = TravelCost.Cost(from, store.Tile);
+            if (cost != TravelCostField.Unreachable && cost < bestCost)
+            {
+                bestCost = cost;
+                best = store;
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>The drinks the village knows of, in a phrase — "ale", "ale or cider", "ale, cider, perry or mead" (7C).</summary>
+    public string DrinksKnownOf()
+    {
+        var names = new List<string>();
+        IReadOnlyList<Goods> drinks = GoodsCatalog.Drinks;
+        for (int i = 0; i < drinks.Count; i++)
+        {
+            if (KnowsOf(drinks[i]))
+            {
+                names.Add(GoodsCatalog.NameOf(drinks[i]));
+            }
+        }
+
+        return names.Count switch
+        {
+            0 => "a drink",
+            1 => names[0],
+            _ => string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1],
+        };
+    }
 }

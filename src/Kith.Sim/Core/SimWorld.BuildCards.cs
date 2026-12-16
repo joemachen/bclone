@@ -100,6 +100,13 @@ public sealed partial class SimWorld
                     : $"Homes within {homes} tiles draw water here; in a dry year, fields within {dry} ripen whole and a fire is put out"));
         }
 
+        // ⭐ The bees' reach, with the number (7C, `orchards-bees.md §5.7`; Joe's call 4): asked of the trade the row employs.
+        if (BuildingsCatalog.EmployedBy(kind) == JobKind.Beekeeper)
+        {
+            rules.Add(new(CardRule.Bees, false,
+                $"Fields and orchards within {Config.BeesReachTiles} tiles bear {Config.BeesBonusPercent}% more while a beekeeper is seated"));
+        }
+
         return rules;
     }
 

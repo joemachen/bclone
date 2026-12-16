@@ -740,6 +740,13 @@ public sealed partial class SimWorld
             Map.SetYoungSapling(position, false);
         }
 
+        // ⚠️ And ground that stops holding a fruit tree forgets the year it was planted (7C) — grubbed up, built over or
+        // burnt — through the same door, so the year cannot be left for whatever stands there next.
+        if (terrain is not (Terrain.Orchard or Terrain.Fruiting))
+        {
+            Map.SetPlantedYear(position, 0);
+        }
+
         // ⚠️ And a red mark on ground with nothing left to destroy retires (D493) — destroyed, dug,
         // or felled by a forester before a laborer got there — so a finished order never lingers
         // as paint, or as a count that keeps the laborers' search awake.

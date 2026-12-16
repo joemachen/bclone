@@ -1,9 +1,10 @@
 # Spec: 7C — Orchards and bees: the orchard, the apiary and the beekeeper; cider, perry and mead
 
-> Status: **📝 SPECCED ON `slice/orchards-bees` (cut from `main` at `18dae282`; claimed `924ff668`) — ⏸️ SIX CALLS JOE'S (§0),
-> NOTHING BUILT.** Started at Joe's *"Start both"* (typed in the coordinator's session, 2026-12-15, to *"Start the chapel's
-> pictures and 7C, orchards and bees, together?"*). The numbers in §6 are measured on his saves; the shape in §5 is this
-> spec's, and each piece a call names waits for his answer, typed in this slice's session and said back before it is built.
+> Status: **🔨 BUILT ON `slice/orchards-bees`, UNMERGED (D1236) — the three parts in one commit; Joe's six calls answered
+> *"All as recommended"* (§0).** Started at Joe's *"Start both"* (typed in the coordinator's session, 2026-12-15, to *"Start
+> the chapel's pictures and 7C, orchards and bees, together?"*); specced at D1235. Where the build differs from the shape
+> first written, the section says so in a ⚙️ note — the shape below is what was built. The pictures are stand-ins until the
+> art lane paints them (§8). ⏸️ Merging is Joe's word.
 >
 > Neighbours: `phase7-content.md` §4 (7C's job and rows) and §8 (each row's home), `crops-and-orchards.md` §8 (*orchards
 > deferred — a generational-time mechanic wearing a farming costume*), `barley.md` (a crop as a row, a farm's *Grows*, the
@@ -42,6 +43,12 @@
    no sowing and a dry year cannot touch it, not that it is bigger; the price is the twenty years and the ground it holds.
    Honey: about 300 a year from one beekeeper, a quarter of a forager's year — the beekeeper's worth is mostly the bees'
    15 % and the mead.
+
+✅ **Answered, typed in this slice's session (D1236): *"All as recommended"*** — said back to him before building: first fruit
+after 20 years; a forager's find at 20,000 gathered teaches the orchard and the apiary together; the farmers work the orchard,
+its card picking apples, pears or cherries; the bees reach 12 tiles and add 15 % while the apiary has a keeper; every fruit
+and honey food, apples → cider, pears → perry, honey → mead, cherries food only; a bearing tree gives 67; a beekeeper about
+300 honey a year.
 
 **Said honestly, from the measurement (§6):** in your four played villages a dry year withered **0, 0, 12 and 5** field tiles
 — your wells already cover the fields. So the orchard as *drought's answer* matters to a village before its wells, or to
@@ -154,15 +161,29 @@ orchard (`WhyCannotGrow`'s sentence).
 
 Ale gains `drink: true` and `brewed_from` barley 20 (its batch row's own input, so nothing it does changes). Every good joins
 its hand-typed lists (`GoodsPalette`, the yards' stock reads, the carried looks, `KnowsOf`); **the neighbours and the carter
-are untouched** (a good joins trade the day it is wanted there — not this pack's).
+are untouched** (a good joins trade the day it is wanted there — not this pack's). ⚙️ `TradeRowsTests` held that some neighbour
+makes every good; it now names the seven as not traded yet, one by one, so a good added later is still held to it — and the day
+one is traded it comes off that list. The fruit and honey are edible from the founding (`EdibleGoodsTests`: eleven with the posed
+logs), though no village holds any until it has an orchard or an apiary.
 
 ### 5.4 Learning it (call 2)
 
 - **Lore:** `orchard` on the *Ground* trunk (*"Gather enough from the wild, and a forager comes home with a graft cut from a
   wild apple tree — an orchard to plant, its fruit a generation off"*), unlocks the orchard and the three tree crops; `apiary`
   beside it (*"Learned with the orchard: hives among the blossom"*), unlocks the apiary. Condition `OrchardForage` (new):
-  `ForageEver` ≥ `orchard_unlock_forage` (20,000). Read off the count, no latch, nothing hashed (barley's shape). The moment
-  is raised by the gather that crosses the number, once in a village's life, naming the forager.
+  `ForageEver` ≥ `orchard_unlock_forage` (20,000). The moment is raised by the gather that crosses the number, once in a
+  village's life, naming the forager.
+- ⚙️ **Built with a latch, barley's real shape** (this said *"no latch, nothing hashed"*, which is not what barley does):
+  `SimWorld.OrchardLearned`, set by that gather, saved as `orchard_learned` and mixed into the hash under tag `0xCA` only when
+  set. Learning it also sets the seven new goods' starting stock limits (`SetTheOrchardsStartingLimits` — the fruit and honey
+  2000, the drinks 50); until then they have none, so a village that has not learned the orchard holds exactly the limits it
+  held before 7C (`WaitsOnTheOrchardIn`).
+- ⚙️ **One Lore node, not two** — the chapel's precedent (D1232): a second node on the trunk risks the probe's `tech tree:`
+  width (D1211's trap). The orchard node's text ends *"…its fruit a generation off, and hives."*, and the apiary is learned
+  with it: refused before with *"Hives come with the orchard."* and the orchard's own sentence. The node hangs from **the
+  brewery** (learned at barley's find, always first; its apples brew into cider), not barley: a third child of barley took Lore
+  to 1178×656 and past the floor at the dial's 150 % (the probe's `tech tree:` line, red). From the brewery it is 1178×608 —
+  486 px drawn of a 489 room. ⚠️ **Three pixels spare:** the next node anywhere in Lore is likely to need a lane rethought.
 - **Lore's lanes** (D1211's trap): two nodes on a trunk may branch it into a second row and fail the probe's `tech tree:` at the
   dial's 150 %; the nodes go where the probe passes, and the spec says where they went.
 - ⛔ **The tracker's *orchards* technique** is this learning (`phase7-content.md §8.6`: *"the orchard learned"*), not a technique
@@ -175,6 +196,13 @@ are untouched** (a good joins trade the day it is wanted there — not this pack
   against ale (the coat choice's shape, so **a brewery left on ale mixes nothing new**). The batch at a brewery is its row with
   input and amount from the drink's `brewed_from`, output the drink, `output_per_batch` the row's (10); the brewer is stood down
   by **the brewed drink's** stock limit.
+- ⚙️ **Built:** `ChosenBatchAt` reads `Brews` before the tailor's coat (`SimWorld.Brewing.cs`); the batch row's words are
+  *"brewing {products}"* and *"mashing the {input}"*, `{input}` the batch's own (both in C# and the file). The brewer's job
+  limit is `EveryBreweryIsAtItsLimit` (the smith's shape) and `GoodTheTradeMakes` answers the brewery's drink, so the limit's
+  sentences name it — identical for a village whose breweries are all on ale. The refusals: *"brews nothing."*, *"brews drinks,
+  and only drinks."*, *"cannot brew cider yet — it is brewed from apples, and the village has none to know of."* The card's
+  *Brews:* row shows once there is more than ale to choose. *Not built:* a *"from next batch"* note (a batch in hand finishes
+  as it began, the coat choice's rule) and the tavern card's *"Pouring ale and cider"* — its count reads *cups in*.
 - **The tavern** — the keeper fetches any drink the tavern holds less than `tavern_stock` of in all, from the nearest store
   holding one (the drink that store holds most of); an evening drinks one cup of the drink the tavern holds most of (ties by
   good id). Shut only when it holds none: *"The tavern is dry — no store within reach has ale, cider, perry or mead."* The
@@ -186,6 +214,9 @@ are untouched** (a good joins trade the day it is wanted there — not this pack
 - **`JobKind.Beekeeper`** (23), skill 23 *beekeeping* (*"{0} has kept the village's bees for {1} years. The hives are read by
   their hum."*), uses no tool. One a standing apiary, asked after the herdsman (a source, before the comforts); stands down in
   famine? **No** — honey is food.
+- ⚙️ **Hired all year, a seat an apiary** (`BeekeepersWanted`), with no `limited_by`: a met honey limit stops the honey, not
+  the bees. In autumn and winter the beekeeper works as a laborer from the seat (the groundskeeper's fallback, the work note
+  *"the hives are left for the cold months"*), so the seat — and with it the bees' reach — holds at the autumn reaping.
 - **Their day:** in spring and summer at the apiary a day at a time, *"tending the hives"* (`TendingTheHives`); each day tended
   puts `honey_per_day` (5) in the apiary's store, under honey's stock limit; when the store holds an armful, the beekeeper
   carries it to the nearest granary (the farm's haul). In autumn and winter the hives are left; the beekeeper is a laborer then
@@ -196,11 +227,16 @@ are untouched** (a good joins trade the day it is wanted there — not this pack
 ### 5.7 The bees' reach (call 4)
 
 - A field or orchard tile within `bees_reach_tiles` (12) of an **open** apiary, centre to centre, bears `bees_bonus_percent` (15)
-  more when reaped or picked. A cached per-tile bool (`IsBeeReached`), rebuilt when buildings stand, fall or seat — drought's
-  `IsWatered` shape (CLAUDE.md: never per tick) — never hashed (D335): it restates the buildings.
-- **Said, with the number:** the apiary's build card (`CardRule.Bees`) and its card; a farm's and an orchard's card (*"9 of 14
-  tiles are within the bees' reach — they bear 15 % more"*, or nothing when none is); the tile's sentence (*"… within the bees'
-  reach: it bears 15 % more"*). Drawn as the well's reach is while the apiary is placed.
+  more when reaped or picked (`WithTheBees`, after the painted quarters).
+- ⚙️ **A direct query, not a cached index** (this said *"a cached per-tile bool, rebuilt when buildings stand, fall or seat"*):
+  `IsBeeReached` loops over the open apiaries — a handful — and is asked once a reaped tile and once a card refresh, never per
+  tick over the valley, so there is nothing derived to keep, and the answer changes the moment a beekeeper is seated (an index
+  would need a door at every seating). Nothing hashed.
+- **Said, with the number:** the apiary's build card (`CardRule.Bees`, *"Fields and orchards within 12 tiles bear 15% more while
+  a beekeeper is seated"*) and its card (`SayTheApiary`); a farm's and an orchard's card (`SayTheBeesOn`, *"9 of 14 tiles are
+  within the bees' reach — they bear 15% more."*, or nothing when none is); the tile's sentence (`SayTheBeesAt`, *"Within the
+  bees' reach — it bears 15% more."*). Drawn as the well's reach is while the apiary is placed: the ring of dots, in honey's
+  colour, in any year.
 - Two apiaries over a tile add nothing more — reached or not.
 
 ## 6. The numbers — measured, his to overrule
@@ -234,7 +270,18 @@ the lifetime forage of every one of his 85 saves read without stepping):
   state as every workplace's and villager's is. **Not hashed:** the bees' reach index (derived).
 - **Saved:** the planting years (a new map array, absent in an older save = none); `brews` on a workplace only when not ale. No
   format bump.
-- **Goldens:** none should move. No golden village learns the orchard unless it gathers 20,000 from the wild — and learning
+- ⚙️ **Goldens — seven moved, in five tests, every one explained and proven** (D1236): `SkillTests`' two fifty-year villages
+  (1242928419117727620 → 2384771425932245324; 18379353676289694171 → 6564835328817011716), `StockLimitTests`' two
+  (3748477478499953182 → 14732692976119019478; 6574147852749157098 → 3804887851174204602), the cemetery's burying golden
+  (9860846449132857382 → 4870393628889409840), and the Phase 6 village with its companion (17048173729615511604 →
+  16613209655296651231; 4040105920243150166 → 13061435094316358305 — found only once the first was re-taken, D537's trap).
+  Every one of those villages gathers 20,000 from the wild and learns the orchard: the latch's `0xCA` byte and the seven
+  starting limits enter the hash. **Two ablations for each:** the learning switched off gives every old number back; the
+  learning on with only the latch byte and the limits left unmixed gives every old number back too — so nobody in any of them
+  does anything differently (no harness places an orchard or an apiary). The companion was ablated with the golden above it
+  held at its old value, so it was reached. The grep is 479 lines before and after, those seven the only change. ⚠️
+  `tools/harness/ZzPhaseSix.cs` still names the fifty-year fixture's old number — the Phase 6 audit's harness, pinned to its own
+  run (D1218), not a test. *The rest of this point as first written:* No golden village learns the orchard unless it gathers 20,000 from the wild — and learning
   hashes nothing; no golden raises an orchard or an apiary; a brewery on ale mixes nothing; the tavern pouring *any* drink pours
   ale where only ale is held. Appending to `Goods`, `Terrain`, `JobKind`, `BuildingKind` moves nothing that is hashed sparsely;
   **anything mixing a per-good or per-job array densely would**, and the goldens grep is the proof. The modded test trade moves
@@ -243,10 +290,14 @@ the lifetime forage of every one of his 85 saves read without stepping):
 
 ## 8. For the art lane (D774) — a request, not drawn here
 
-**Stand-ins until then:** a fruit tree drawn as the map's own small tree, its crown a size by age (young, growing, bearing)
-and dotted with the fruit's colour when `Fruiting`; bare in winter. The orchard a plain shed roof; the apiary three small
-straw skeps on a bench (the stand-in a skep-coloured box). The beekeeper a figure in a pale stand-in colour, a veil not drawn.
-The build-bar and Professions icons on the probe's `ArtAwaited`.
+**Stand-ins until then — ⚙️ as built, plainer than first written:** a fruit tree's ground is a flat colour on the map, a
+tended green (`#6f9a46`) standing and russet (`#a8743a`) in fruit (`VillageMap.ColourOf`) — no tree is drawn, no age shown;
+the tile's sentence says what stands there and when it bears. The orchard a fruit-tree green glyph, the apiary its
+beekeeper's colour (`BuildingGlyph`); both under a thatched roof (`VillageMap.Roofs`). The beekeeper a figure in a pale smock
+and chaperon (`#d8cfae`, `PersonPainter`); the trade's colour honey amber `#c8901e` (`TradeGlyph`). The seven goods' colours
+(`GoodsPalette`); a drink carried as ale's cask. The bees' reach while an apiary is placed: the well's ring of dots in honey's
+colour. On the probe's `ArtAwaited`: the orchard's and the apiary's icons (and owed versions), the beekeeper's trade, the
+seven goods.
 
 | Piece | What it needs |
 |---|---|
@@ -261,13 +312,20 @@ The build-bar and Professions icons on the probe's `ArtAwaited`.
 
 - **A farm set to a fruit, an orchard to a grain** — refused with the sentence; an older save cannot hold either.
 - **An orchard's fruit changed** — takes effect on ground not yet planted; standing trees bear what they are (the tile carries
-  its crop id, barley's rule). The card says so: *"New trees will be pears — the 12 apple trees stand."*
+  its crop id, barley's rule). The card says so: *"New trees will be pears — the 12 apple trees stand."* ⚙️ *Built as the
+  rule; the card's sentence is not* — its tree lines count each fruit apart (*"12 apple trees planted in Year 26 — …"*), so
+  the standing apples are on the card, but nothing says the new ones will be pears.
 - **Ground unpainted under a tree** — the tree is grubbed up (grass), said once a stroke: *"3 apple trees grubbed up at
   Orchard 1 — planted in Year 26."* ⚠️ A twenty-year loss by one stroke: the brush's tooltip says so before it is done.
 - **The orchard pulled down or burnt** — its trees stand on its ground as a farm's field does (the ground is the
   workplace's; a ruin's ground keeps its trees, and they bear unpicked until an orchard works them again). *(Read against the
   code at build: if a pulled-down farm's ground goes back to grass, the orchard's trees go with it and the confirmation says
   so.)*
+  ⚙️ **Read at build:** a pulled-down farm's field goes back to grass (D350, `Demolish` → `AfterTakingGround`), so **an
+  orchard pulled down grubs up every tree with it** — and pulling down is one click with no confirmation, for any building.
+  ⏸️ **Not built: a word before it, or after.** Open for Joe (HANDOFF): a twenty-year loss deserves the brush's sentence at
+  least. The brush itself says it once a stroke (`VillageMap.PaintAround`: *"3 apple trees grubbed up at Orchard 1 — planted
+  in Year 4."*); the tooltip warning before the stroke is not built either.
 - **No farmer for an autumn** — the fruit falls at winter; the trees stand.
 - **A dry year** — the orchards bear whole; the dry year's moment and the farm's line name fields only.
 - **Blight** — strikes ripe field tiles of one crop; never a tree.
@@ -301,7 +359,39 @@ the keeper fetches cider; a brewery on ale hashes as before.
 
 Plus `ShippedRowsTests` (the rows in both places), `SaveLoadTests` (new saved fields), the modded tests' ids, and the four checks.
 
+⚙️ **As built (D1236):** `OrchardTests` 17, `ApiaryTests` 6, `DrinkTests` 6, and in `ToolKindsTests`' shape the brewer's
+limit (`DrinkTests.ABrewerIsStoodDownByTheLimitOfWhatTheBreweryBrews`). **Red-checks — 21 guards in 27 mutation runs, every guard red at
+the end, the reds counted (D326); four scored zero first and are written down:**
+
+| Guard broken | Reds |
+|---|---|
+| learned at the number (`<` → `<=`) | 2 |
+| an orchard refuses a grain | 1 |
+| a farm refuses a fruit | 1 |
+| a tree crop unknown until the orchard | 4 |
+| unpicked fruit falls at winter | 1 |
+| the dry year's card line skips an orchard | **0**, then 1 — the test posed only a planted orchard, which holds no field tile; an orchard's painted ground is ploughed to field until planted, so the test now poses that |
+| blight's card line skips an orchard | **0**, then 1 — the test never foretold a blight, whose line is read off the card and not the ground; now it does |
+| the latch in the hash | 1 |
+| the planting years in the hash | 1 |
+| the seven limits held back at the founding | 2 |
+| `Brews` in the hash | 1 |
+| a brew needs its fruit known | 1 |
+| the tavern open on any drink | 1 |
+| the bees' distance | 1 |
+| the bees need a keeper | 1 |
+| honey in spring and summer only | 1 |
+| the bees at the reaping | **0**, then 1 — nothing reaped within a kept apiary's reach; `ATreePickedWithinTheBeesReachBearsTheirShareMore` added |
+| the brewer stood down by its brewery's drink | — then 1 — the first mutation left the method unused and failed the build (IDE0051), so it never ran; rewritten inside the method, with `ABrewerIsStoodDownByTheLimitOfWhatTheBreweryBrews` added |
+| the brewer's good is its brewery's drink (`GoodTheTradeMakes`) | 1 |
+| the tile's bees line on a crop only | 1 |
+| the tile's bees line needs the reach | **0**, then 1 — the test asked only about a reached tile; it now asks a field before the apiary |
+
 ## 11. Build order — a part a commit
+
+⚙️ **Built as one commit, not three** (D1236): the three parts share their files — `SimConfig`, the data file, `Good.cs`,
+`LabourQuota`, the brewery's batch and every modded test's ids — so a part a commit would have meant committing the drinks'
+rows half-wired. The order below is the order they were built in.
 
 1. This spec; the claim (`924ff668`). **⏸️ Joe's six calls, said back before building.**
 2. **Part 1, the orchard** — the rows (building, crops, goods, node, keys) in C# and the file; the terrain values and planting
@@ -311,6 +401,8 @@ Plus `ShippedRowsTests` (the rows in both places), `SaveLoadTests` (new saved fi
 5. The four checks; docs; the art lane's list in HANDOFF.
 
 ## 12. Definition of Done
+
+⚙️ **Where it stands (D1236):** 1–5 done but for Joe's look at the stand-ins and his word to merge.
 
 1. This spec current; its status true.
 2. The three parts built; `OrchardTests`, `ApiaryTests`, `DrinkTests` and `ShippedRowsTests` red-checked and green.

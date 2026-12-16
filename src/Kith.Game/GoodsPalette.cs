@@ -81,6 +81,16 @@ internal static class GoodsPalette
         Goods.Wool => new Color("#b5ab98"),
         Goods.WoolCoat => new Color("#b5aa94"),
 
+        // ⭐ 7C's goods (`orchards-bees.md §8`) — STAND-INS until the art lane paints their icons and picks their colours: an apple's red,
+        // a pear's yellow-green, a cherry's dark red; honey's amber-gold; cider a pale gold, perry a paler straw, mead a deep amber.
+        Goods.Apples => new Color("#b8402e"),
+        Goods.Pears => new Color("#b9b24a"),
+        Goods.Cherries => new Color("#7a1f2b"),
+        Goods.Honey => new Color("#d9a21f"),
+        Goods.Cider => new Color("#c9a34a"),
+        Goods.Perry => new Color("#d8cc8a"),
+        Goods.Mead => new Color("#b0701c"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

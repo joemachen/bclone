@@ -275,6 +275,18 @@ public sealed partial class BehaviorSystem
             villager.WorkNote = NothingToKeep;
         }
 
+        // ⭐ THE BEEKEEPER (7C, `orchards-bees.md §5.6`) — the hives in spring and summer, a day at a time; ⭐ otherwise a laborer
+        // between, the groundskeeper's shape: the seat stays theirs, and so do the bees.
+        if (villager.CanWork && job is { Kind: JobKind.Beekeeper, IsSite: false })
+        {
+            if (TendTheHives(world, villager, job))
+            {
+                return;
+            }
+
+            villager.WorkNote = TheHivesAreLeft;
+        }
+
         // ⭐ THE HERBALIST (W6 piece 2, `health.md §6.3`) — herbs home, then a remedy, then herbs to gather; ⭐ otherwise a laborer
         // between, the groundskeeper's shape: the seat stays theirs and they fall through to what any spare hand does.
         if (villager.CanWork && job is { Kind: JobKind.Herbalist, IsSite: false })

@@ -951,6 +951,18 @@
   // measured choice, D1094): his villages reach 8,000 around Year 8-9 (5,000
   // around Year 7), the harness's openings at Year 8 (5,000 at Year 5).
   "barley_unlock_forage": 14000,
+  // 7C, THE ORCHARD (specs/orchards-bees.md 5.4, 6; Joe's calls 2 and 6, D1236 -- "All as
+  // recommended"). A later forager's find: a graft cut from a wild apple tree once the
+  // foragers have gathered this much -- about Year 25 across his 85 saves. A tree in fruit
+  // gives a ripe field tile's 67 when picked (no rotation: resting a field is not a tree's).
+  "orchard_unlock_forage": 20000,
+  "fruit_yield_per_tile": 67,
+  // 7C (orchards-bees.md 5.6, 5.7; Joe's calls 4 and 6, D1236). Honey a tended day in spring and
+  // summer -- some 300 a year; the bees' reach in tiles and what they add to a field or orchard
+  // tile in it, while the apiary has a beekeeper.
+  "honey_per_day": 5,
+  "bees_reach_tiles": 12,
+  "bees_bonus_percent": 15,
   // A grind and a bake: the woodcutter's day, four to a stint. STARTING VALUES,
   // sized so one miller and one baker keep up with one farm (~2,000 wheat a
   // year); the post-build arm confirms them (food-chain.md 8, step 3).
@@ -2202,6 +2214,12 @@
     // recommended"), not D697's 50 for an unlocked good: it is a food that stands
     // beside wheat, and the farm stops reaping it here.
     "barley": 2000,
+    // 7C (orchards-bees.md 5.3): the fruit at barley's 2000, a food beside the grain -- held
+    // back until the orchard is learned, so no village that never learns it mixes a new limit.
+    "apples": 2000,
+    "pears": 2000,
+    "cherries": 2000,
+    "honey": 2000,
     "bread": 1000,
     "flour": 200,
     "fish": 2500,
@@ -2227,6 +2245,10 @@
     // demand (Joe, D838: "i want ale to have a stock limit - not be determined by
     // the tavern"): the brewer brews to it, tavern or not, as the oven bakes to bread's.
     "ale": 50,
+    // 7C: the three new drinks at ale's 50 (D697) -- held back with the fruit until the orchard is learned.
+    "cider": 50,
+    "perry": 50,
+    "mead": 50,
     // W6 piece 2 (Joe's call 10): a hut keeps up to 10 remedies and 20 herbs --
     // the worst winter of a village under 50 wanted 7 (D952). Raise them for a
     // second hut.
@@ -2260,7 +2282,7 @@
   // and the rows were built from them; since D1228 each row states every number it
   // has, and those keys are gone from this file. A good, a building or a trade is
   // changed HERE, in its row, and nowhere else. Ids are never renumbered and a
-  // retired id is never reissued (building 14 is retired; 46 is the next free
+  // retired id is never reissued (building 14 is retired; 48 is the next free
   // building, 22 the next good). The rows the tests' village uses are still priced
   // from those keys in SimConfig, and ShippedRowsTests holds the two equal but for
   // the one difference it names: the woodcutter's hut seats two here, three there.
@@ -2350,7 +2372,8 @@
       "made_from": [{ "goods": "Logs", "amount": 10 }],
     },
     { "id": 16, "name": "barley", "source_name": "the fields", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Grain", "category": "Food" },
-    { "id": 17, "name": "ale", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods" },
+    { "id": 17, "name": "ale", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods",
+      "drink": true, "brewed_from": [{ "goods": "Barley", "amount": 20 }] },
     { "id": 18, "name": "herbs", "source_name": "the herbalist's hut", "stored_by": ["Hut"], "food_group": "None", "category": "FuelAndGoods" },
     { "id": 19, "name": "remedy", "source_name": "the herbalist's hut", "stored_by": ["Hut"], "trade_worth": 3, "food_group": "None", "category": "FuelAndGoods" },
     { "id": 20, "name": "wool", "source_name": "the barn", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials" },
@@ -2368,6 +2391,19 @@
       "coat_name": "wool coat",
       "sewn_from": [{ "goods": "Wool", "amount": 3 }],
     },
+    // 7C (orchards-bees.md 5.3; Joe's call 5, D1236): the orchard's fruit, food in the forage group.
+    { "id": 22, "name": "apples", "source_name": "the orchards", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food" },
+    { "id": 23, "name": "pears", "source_name": "the orchards", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food" },
+    { "id": 24, "name": "cherries", "source_name": "the orchards", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food" },
+    // 7C (orchards-bees.md 5.3, 5.5): honey, the apiary's, food as the fruit is; cider, perry and mead, drinks brewed
+    // at the brewery as ale is, each from a brew's worth of its fruit or honey.
+    { "id": 25, "name": "honey", "source_name": "the apiary", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food" },
+    { "id": 26, "name": "cider", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods",
+      "drink": true, "brewed_from": [{ "goods": "Apples", "amount": 20 }] },
+    { "id": 27, "name": "perry", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods",
+      "drink": true, "brewed_from": [{ "goods": "Pears", "amount": 20 }] },
+    { "id": 28, "name": "mead", "source_name": "the brewery", "stored_by": ["Granary", "Cart"], "trade_worth": 2, "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods",
+      "drink": true, "brewed_from": [{ "goods": "Honey", "amount": 20 }] },
   ],
 
   "buildings": [
@@ -2962,6 +2998,36 @@
       "extent_width": 3,
       "extent_height": 2,
     },
+    // 7C (orchards-bees.md 5.1, 6): the orchard's packing shed; its painted ground is planted with fruit trees.
+    {
+      "id": 46,
+      "name": "orchard",
+      "description": "Farmers plant the ground you paint beside it with fruit trees, which bear from twenty years on and are picked each autumn.",
+      "materials": [{ "goods": "Logs", "amount": 20 }],
+      "work_ticks": 30,
+      "seats": 2,
+      "local_store_cap": 100,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 1,
+    },
+    // 7C (orchards-bees.md 5.6, 6): a stand of hives; a beekeeper's honey, and the bees' reach.
+    {
+      "id": 47,
+      "name": "apiary",
+      "description": "A beekeeper tends its hives in spring and summer for honey, and fields and orchards near it bear more.",
+      "materials": [{ "goods": "Logs", "amount": 10 }],
+      "work_ticks": 20,
+      "seats": 1,
+      "local_store_cap": 50,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+    },
   ],
 
   "batch_trades": [
@@ -3048,9 +3114,9 @@
       "verb": "brew",
       "one_of": "a brew",
       "walk_to": "the brewery",
-      "working": "brewing ale",
+      "working": "brewing {products}",
       "stint_word": "brew",
-      "first_batch": "mashing the barley",
+      "first_batch": "mashing the {input}",
       "stop": "FedFirst",
       "hands": "EverySeatWithWork",
       "quota_band": "AfterStone",
@@ -3087,7 +3153,8 @@
     { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood", "uses_tool": true },
     { "id": 3, "name": "marketer", "plural": "traders", "doing": "the market", "works_at": "Market", "also_works_at": ["MarketStall"] },
     { "id": 4, "name": "builder", "plural": "builders", "doing": "building", "works_at": "BuilderHut", "uses_tool": true, "tool_waits_for_the_smithy": true },
-    { "id": 5, "name": "farmer", "plural": "farmers", "doing": "farming", "works_at": "Farmhouse", "limited_by": "Wheat", "uses_tool": true },
+    // 7C (orchards-bees.md 5.1; Joe's call 3, D1236): the farmers plant and pick the orchards too.
+    { "id": 5, "name": "farmer", "plural": "farmers", "doing": "farming", "works_at": "Farmhouse", "also_works_at": ["Orchard"], "limited_by": "Wheat", "uses_tool": true },
     { "id": 6, "name": "fisher", "plural": "fishers", "doing": "fishing", "works_at": "FishingHut", "limited_by": "Fish", "uses_tool": true },
     { "id": 7, "name": "hunter", "plural": "hunters", "doing": "hunting", "works_at": "HunterLodge", "limited_by": "Meat", "also_limited_by": "Leather", "uses_tool": true },
     { "id": 8, "name": "smith", "plural": "smiths", "doing": "forging tools", "works_at": "Smithy", "limited_by": "Tools", "uses_tool": true },
@@ -3106,6 +3173,7 @@
     { "id": 14, "name": "merchant", "plural": "merchants", "doing": "trading at the post", "works_at": "TradingPost" },
     // 7B (faith-chapel.md 5.3): last in the file, its seats taken after the groundskeeper's.
     { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": ["Church"] },
+    { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
   ],
 
   // The skills (skills-catalog.md, W5 D919-D931): one a trade, grown by the trade in
@@ -3134,6 +3202,7 @@
     { "id": 20, "name": "grave keeping", "grown_by": "Groundskeeper", "years_phrase": "as a groundskeeper", "mastery_line": "{0} has kept the cemetery for {1} years. Every grave is known, and whose it is." },
     { "id": 21, "name": "herbalism", "grown_by": "Herbalist", "years_phrase": "as a herbalist", "mastery_line": "{0} has kept the herbs for {1} years. There is no fever in the valley they have not seen." },
     { "id": 22, "name": "ministry", "grown_by": "Priest", "years_phrase": "as a priest", "mastery_line": "{0} has led the services for {1} years. Nobody here grieves alone." },
+    { "id": 23, "name": "beekeeping", "grown_by": "Beekeeper", "years_phrase": "as a beekeeper", "mastery_line": "{0} has kept the village's bees for {1} years. The hives are read by their hum." },
   ],
 
   // The techniques (tech-tree.md §9, W5; D225's shape): what a master works out, who
@@ -3371,6 +3440,14 @@
       "says": "Learned with the brewery: a keeper, a hearth, and somewhere to spend an evening over a cup of ale.",
     },
     {
+      "id": "orchard",
+      "name": "The orchard",
+      "unlocks": "Orchard",
+      "condition": "OrchardForage",
+      "requires": ["brewery"],
+      "says": "Gather more from the wild, and a forager brings home a graft from a wild apple tree: an orchard, its fruit a generation off, and hives.",
+    },
+    {
       "id": "market-stall",
       "name": "The market stall",
       "unlocks": "MarketStall",
@@ -3428,6 +3505,11 @@
   "crops": [
     { "id": 1, "name": "wheat", "yields": "Wheat" },
     { "id": 2, "name": "barley", "yields": "Barley" },
+    // 7C (orchards-bees.md 5.2; Joe's call 1, D1236): tree crops, planted once at an orchard
+    // and first picked twenty years on.
+    { "id": 3, "name": "apples", "yields": "Apples", "bears_after_years": 20 },
+    { "id": 4, "name": "pears", "yields": "Pears", "bears_after_years": 20 },
+    { "id": 5, "name": "cherries", "yields": "Cherries", "bears_after_years": 20 },
   ],
 
   "animals": [
