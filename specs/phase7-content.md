@@ -118,7 +118,7 @@ at 20,000, a latch, one Lore node with the apiary), not a technique row — so n
 
 ### 7D — The fields and the kitchen garden
 
-> 🔨 **Built on `slice/fields-garden`, unmerged (D1241–D1243): `specs/fields-garden.md` is the spec now.** Joe's calls there,
+> ⭐ **Built (D1241–D1243) and merged into `main` (`e9267b24`, D1244), not pushed: `specs/fields-garden.md` is the spec now.** Joe's calls there,
 > all as recommended: rye learned at the first dry year's warning and eaten as grain; a garden for cottages and manors, worked by
 > someone with no seat, its lift to a store, five vegetables one a year at 12 a bed (peas and beans one row, *beans*, as §9 call 4 had it);
 > **turnips not fodder** in 7D (the farmyard, 7F). The text below is the plan as it stood.

@@ -1,6 +1,6 @@
 # Spec: the word before pulling down an orchard or a farm
 
-> Status: **🔨 BUILT ON `slice/fields-garden` (D1240), UNMERGED.** Joe's three calls answered as recommended, in this session
+> Status: **⭐ BUILT (D1240) AND MERGED INTO `main` (`e9267b24`, D1244), NOT PUSHED.** Joe's three calls answered as recommended, in this session
 > (2026-12-15), to the words and the three choices put to him (§1). ⏸️ Merging is his word.
 >
 > Neighbours: `orchards-bees.md §9` (*"the orchard pulled down"* — the open item this closes), `sub-tile-zones.md §3.1` and

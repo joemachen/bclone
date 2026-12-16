@@ -1,6 +1,6 @@
 # Spec: 7D — The fields and the kitchen garden: rye, and a garden in every cottage's yard
 
-> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); 🔨 BUILT, UNMERGED — RYE (D1242), THE KITCHEN GARDEN (D1243); ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
+> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); ⭐ BUILT — RYE (D1242), THE KITCHEN GARDEN (D1243) — AND MERGED INTO `main` (`e9267b24`, D1244), NOT PUSHED; ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
 > *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (typed in the coordinator's session, 2026-12-15). The
 > same slice carries the word before pulling down an orchard or a field (D1240, `pull-down-word.md`), built first.
 >

@@ -232,13 +232,13 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — 🔨 built on `slice/fields-garden`, unmerged (D1241–D1243,
+- ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
   `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in
   the coordinator's session), and your seven calls all as recommended (D1241). **Rye** (D1242): crop 6, learned when the first dry
   year is told, a quarter of it withering beyond water where wheat loses half. **The kitchen garden** (D1243): a cottage's or a
   manor's yard beyond the walls dug into up to four beds, one vegetable a year in turn (cabbage, onions, carrots, turnips, beans),
   sown and lifted by someone in the house with nothing else to do, carried to a store, lost if not lifted by the frost. Turnips
-  are not fodder, and the lane in front of a gate is not in 7D (calls 7 and 8). ⏸️ **Yours:** merging is your word. ⚠️ **And a
+  are not fodder, and the lane in front of a gate is not in 7D (calls 7 and 8). ⏸️ **Yours:** pushing is your word — merged under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator, D1244). ⚠️ **And a
   number to look at again:** the yards were measured with the house's own tiles counted in (D1243's correction, spec §6) — beyond
   the walls a garden home averages about three beds, one in five has none, and a village's gardens lift some 7–10% of what it
   eats at 12 a bed. **And played on a copy of your Ravenscar, most gardens go unsown:** 3 of 12 garden homes had anyone free
@@ -250,7 +250,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   (today a dug square with three rows and dots of the vegetable's colour), and where the washing line and the privy go when the
   beds take the back of the yard (today they move to the tiles the beds leave, or over the beds where the yard is all garden);
   the five vegetables' icons (today flat colours); someone at work in a bed (today the plain walking figure).
-- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* 🔨 **The word before — built on `slice/fields-garden` (D1240, `pull-down-word.md`), unmerged**, at your *"pulling down an orchard: needs a warning - so do fields."* (2026-12-15, typed in the coordinator's session), and your three calls as recommended: Demolish on a farm or an orchard whose ground would lose trees, a standing crop or ploughed ground asks first — *"Pull down Orchard 1?"*, what is lost, *Pull it down* / *Keep it* — in the bridge's box; a bare one comes down unasked; the brush is unchanged and says after each stroke. ⏸️ Merging is your word. **pulling an orchard down grubs up every tree with it, in one click,
+- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* ⭐ **The word before — merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1240, `pull-down-word.md`)**, at your *"pulling down an orchard: needs a warning - so do fields."* (2026-12-15, typed in the coordinator's session), and your three calls as recommended: Demolish on a farm or an orchard whose ground would lose trees, a standing crop or ploughed ground asks first — *"Pull down Orchard 1?"*, what is lost, *Pull it down* / *Keep it* — in the bridge's box; a bare one comes down unasked; the brush is unchanged and says after each stroke. ⏸️ Pushing is your word (merged under your overnight word, D1244). **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
   only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`) AND MERGED INTO `main` (A498, `029f6365`), NOT PUSHED; every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
