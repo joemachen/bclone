@@ -643,6 +643,8 @@ public partial class TechTreeView : Control
         TechCondition.ForageGathered => $"{progress} of {of} gathered from the wild",
         TechCondition.OrchardForage => $"{progress} of {of} gathered from the wild", // 7C: the orchard's find, barley's words
         TechCondition.DryYearTold => "Not yet — no dry year has been told", // 7D: rye, remembered at the first warning
+        TechCondition.MilkBeastsKept => "Not yet — no barn has kept cattle or goats with a herdsman into a spring", // 7G
+        TechCondition.MeatAndFishBrought => $"{progress} of {of} meat and fish brought in", // 7G: the smokehouse
         TechCondition.WheatReaped => $"{progress} of {of} wheat reaped",
         TechCondition.IronToolsForged => $"{progress} of {of} iron tools forged",
         TechCondition.VillageSize => $"{progress} of {of} people at once",

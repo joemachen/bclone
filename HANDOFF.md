@@ -64,6 +64,10 @@
 - A neighbour's `makes_herds` on the overland town is a dead row: it sends no boat, and beasts come only by boat (D1046) — 7F's spec gave it pigs until the build read the rule (D1249).
 - An ablation run that is killed leaves its edit in place: the ablating script keeps an on-disk copy of every file before it edits, and a run is never stopped mid-way without putting the copy back and `git diff`ing — D1249 found the data file still ablated, and a test host left running held the DLL (D1249).
 - A new `animals` row owes a picture too: the probe's `ui icons:` checks `beasts/<name>` for every kind (A418's trading post Beasts tab) — put it on `ArtAwaited` with the goods, or the merged tree's probe goes ⛔ (D1250).
+- A harness picks a village's newest save by the file's time: copy save folders with `cp -rp` — a plain `cp -r` stamps them alike, and two runs of one pose loaded Y91 and Y93 (D1251).
+- `FoodReachesTheTableTests.ALaborer` has four hands in its village: asking for a fifth throws, which reads as a red the rule never earned — count the fixture's hands before trusting a first red (D1251).
+- A technique posed `Known` in a test is forgotten by the next tick's knowledge pass unless somebody alive holds it: pose it every tick, as `BlightTests` does — 7G's better-mill test read 20 flour, not 24, and looked like a bug in the yield until it did (D1253).
+- A red-check script that puts the source back by substituting the mutant's text needs that text unique: D1253's mutant was a bare `)`, 189 in the file, the restore wrote nothing and the next two mutants ran on top of it — restore each file from a copy taken before, and hash the sim's files before and after the run (D1253).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -117,6 +121,10 @@
 - An orchard's ground is never tilled: `SimWorld.Plough` asks, and every plough goes through it (the brush, a felled tree, a pulled seedling). A new door that tills a farm's ground must call `Plough`, or it tills orchard turf (D1237).
 - A view probe cannot raise a building or set a latch: `Complete`, `OrchardLearned`'s setter and `RaisedAs` are the sim's internals, seen by the tests only — pose a `Workplace` into a copy read back from a save (the workplace finders are linear scans, so it is found) and hand the map the copy (D1240).
 - A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
+- Only food made from what was not food is recorded as produced (bread from flour, cheese from milk): a smoked kill was counted when it came in, so recording it again shows the ledger food from nothing; and a non-food good made out of food (7G's first-drafted `hot meal`) takes it out by a door the ledger cannot see (D1253).
+- A laid good that is not food (7G's milk) changed what `Lays` meant to the view: `FarmBeastOf` read any layer as a hen and drew the cattle as hens — a hen is a layer whose good is gathered (`laid_work` empty); grep every reader of a column whose meaning a pack widens (D1253).
+- A fixture's `Store.Add` puts any good in any store, so a test can pass on a granary holding firewood no real granary takes: 7G's smokehouse passed every test and never lit on Joe's saves (fish lives in granaries, firewood never). A batch whose input is in a store that can never keep firewood takes its firing from the nearest woodpile (D1253) — measure a new batch trade on his saves before believing its tests.
+- A villager's walk is asked again every tick from its state's own case: a fetching state that sends them back through the whole day's choice is turned back the tick after it sets out whenever a higher choice is open — 7G's keeper set out for the pot and went for ale instead, two years running on Elderwood. A leg once begun keeps its target in its own case (the grave's, the fountain's, the pot's since D1253).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -158,6 +166,7 @@
 - A box built before the floaters draws under them; Move's question did from D947: `MoveToFront()` when it opens (D1198).
 - `BridgeCrossings` is the sim's to set: a probe learns stone on a copy read back from a save and hands the map the copy with `Present` (D1198, D1173).
 - Lore lays a lane's chains side by side, so a node's second child branches its lane into a new row — and at the dial's 150 % Lore stands within 3 px of its 80 % floor (608 tall of 611): a node that branches a lane fails `tech tree:`; put it where a lane has width (D1211).
+- Lore is at its floor at the dial's 150 %: a node on a new trunk adds a lane and fails the probe's `tech tree:` line (7G's two took it to 708 high against 611) — root a new node on an existing lane, which widens it instead (D1253).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -251,6 +260,31 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (`67c822bd`, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
+  2026-12-16). **Milk:** a barn of cattle or goats with a herdsman teaches **the creamery** the next spring (a Lore node under
+  *Cloth and hide*); while a creamery stands, the herdsman milks in spring and summer, a head a day, and the barn's card says so —
+  with none standing, *"nobody milks them"*. Milk is not food. A **dairy hand** makes 20 milk into 20 **cheese**, worth 2 a unit as
+  bread is (butter folded into it — a row you approved in §8, folded by the *"no two names for one yield"* bar; yours to put back).
+  **The smokehouse** (a Lore node under *Fire and materials*) is learned once the village has brought in 20,000 meat and fish all
+  told; its **smoker** turns 20 fish (or a meat picked on its card: *Smokes: fish · meat · pork …*) into 20 **smoked fish** or
+  **smoked meat**, worth 2, burning **3 firewood a stint** and never the homes'. Nothing is sold as keeping (nothing rots). **The
+  pot:** the first cheese or smoked batch puts a pot on at the tavern (a moment, no pause); the keeper carries food from the
+  nearest store, a share of every food group, up to 20 meals' worth, and anyone who comes in of an evening hungry enough eats a
+  meal from it — a share of every group in the pot, worth 2 a unit. The tavern's card says *"A pot on — 9 hot meals, of 3 food
+  groups …"*. **Techniques:** a master miller works out *a better mill* and a master baker *a better oven* — a fifth more flour or
+  bread from the same while known (D522's *"never bigger"* set aside for techniques alone). ⏸️ **Yours:** every call is the slice's
+  recommendation, yours to overrule (spec §0, thirteen calls, the option passed over named in each); pushing is your word.
+  ⚠️ **Numbers to look at** (measured on copies of your saves, both buildings raised, two years): smoked fish 1,020–3,100 a
+  year in each village of 50 and more; **the pot is a small feed**, 48 to 138 food a year (the cups come first, and a busy
+  tavern's are rarely full); **cheese only 240, then 660 at Elderwood** against the 840 its cattle can give, because **the milk
+  waits in the barns** (350–850 held): the herdsman carries it after the hay, a laborer once the barn is half full. **Yours:**
+  recommended, the herdsman carries the milk before the hay once the barn holds a creamery's making (`kitchen.md §5.2`).
+  Hollowmere ran 87 firewood short in a winter with the smokehouse lit (the homes keep theirs). ⚠️ **Left open:** the mill's and the oven's own cards don't yet say *"24, not 20"* (the
+  technique shows where every technique does). 🎨 **For the art lane** (`kitchen.md §8`, all on the probe's list of pictures
+  owed): the **creamery** and the **smokehouse** (smoke from its roof while lit; today the brewery's shape in stand-in colours);
+  **milk, cheese, smoked meat and smoked fish** icons, carried and piled (today flat colours); the dairy hand *churning*, the
+  smoker *smoking*, the herdsman *milking* with a pail (today the plain working poses).
 - ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — ⭐ merged into `main` (`0211d85f`, D1250), NOT PUSHED (D1248–D1249, `specs/farmyard.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). A barn's card now offers **Keep: cattle · sheep · pigs · hens · goats**. **Pigs** live on the barn's *wooded*
@@ -263,10 +297,12 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   hens come on the boats from downriver, goats from upriver, half the boats each, ordered at the post as sheep are. Pork, chicken
   and eggs appear in your lists the day the village first has one. ⏸️ **Yours:** every call is the slice's recommendation, yours to
   overrule (spec §0, eight calls, the option passed over named in each); pushing is your word. ⚠️ **Numbers to look at** (posed on copies of your saves, D1249):
-  Elderwood's barn kept as pigs would give some 2,500–4,000 pork a year on the 27 wooded tiles it already has; but at Hollowmere,
-  whose meat is over your 2,500 limit, the pork can only leave the barn a load at a time, so one herdsman killed 9 of 16 by
-  winter and the rest ate the hay laid in for 4 — the slaughter now goes on into winter, and in that run it still stalled there,
-  not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
+  Elderwood's barn kept as pigs would give some 2,500–3,500 pork a year on the 27 wooded tiles it already has. ⭐ **Hollowmere's
+  stall is traced and fixed (D1251):** it was not your meat limit — one carrier at a time emptied the barn (the herdsman, or one
+  laborer while 24 rested), so the kill waited on room and stood at 7 of 16 all winter. A pig or hen barn now takes a laborer for
+  each quarter of its room filled with food (four when full). Its third year's pork went from 1,000 to 3,000 and the herd no longer
+  falls to 2. ⚠️ Hollowmere's granary is about 15 tiles from that barn, though, so its kill still runs into winter (9 of 17 left
+  at one autumn's end, the 4 kept reached by spring): a granary by the barn is the answer in play. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
   🎨 **For the art lane — ✅ BUILT ON `art` (A506, `specs/farmyard-art.md`) AND MERGED INTO `main` (A507, `95bdfca7`), NOT PUSHED; every pick the recommendation under
   your overnight word (A505) — yours to overrule** (`farmyard.md §8`): pigs pink and low, one in three spotted; hens russet, white
   or grey, pecking; goats lean and long-legged, horned and bearded, in three coats; this year's piglets and chicks drawn young in

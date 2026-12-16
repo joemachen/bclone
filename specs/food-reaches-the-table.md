@@ -4,7 +4,7 @@
 drains (D1184); ✅ §4, the meal rule and its fetch (D1185); ✅ §5, the wording ladder (D1186) — all guarded in
 `FoodReachesTheTableTests` and red-checked; §6 swept and measured after, the four checks run, a windowed look taken (D1187, D1188).
 ⛔ §4.3, the evened larder, withdrawn at D1188; §4.2's detour asks for a trip's worth. ✅ Joe's two calls built (D1189): a child's
-errand no longer keeps an adult home (§6.2), a buffer over its room takes a carrier a room's worth (§3.3). Merged with an old save's births paused while its hoard is eaten (§6.3), told to Joe before his word.
+errand no longer keeps an adult home (§6.2), a buffer over its room takes a carrier a room's worth (§3.3); and since 7F (D1251) a pig or hen barn takes one a quarter of its room held (§3.3). Merged with an old save's births paused while its hoard is eaten (§6.3), told to Joe before his word.
 
 > **Where this sits.** Joe's Willowdale (`willowdale-sorrel-marsh-52`, Years 64–65, about 140 people), his note of 2026-12-12:
 > the *Run down* banner told him to build a farm, a hunter's lodge or a forager's hut when all three already stood, and
@@ -87,7 +87,13 @@ the most that ever walk.
 than its room — only an old save's, from before §3.1 gave the barn one — takes **one laborer per room's worth it holds**
 (rounded up: Willowdale's barn, 21,600 against 2,700, takes eight at once; 2,701 takes two) until it is back at its room, when the
 one claim a hut is the rule again. Counted the same way as the claim (`CarriersAt`: everyone walking to it to clear or collect,
-the producer and a marketer included). A new village's buffers never pass their room, so it never sees a second carrier.
+the producer and a marketer included). A new village's buffers never pass their room, so it never sees a second carrier — *but for one kind (D1251, next).*
+
+⭐ **And a slaughter barn's (D1251, `farmyard.md §5.3`).** A barn whose kind is slaughtered in autumn (7F's pigs and hens) takes
+**one laborer for each whole quarter of its room held in food** (`slaughter_carriers`: 4), and is carried from its first quarter,
+not only once swollen — a slaughter fills a barn faster than the one claim empties it (Joe's Hollowmere, posed with pigs, stood at
+7 of 16 all winter while 24 laborers rested). The over-room count above still holds where it is more. Cattle and sheep barns, and
+every other buffer, keep the one claim.
 
 ### 3.4 A full barn makes the cull wait
 

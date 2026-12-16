@@ -436,3 +436,12 @@ against a number from an older commit.
   re-picks every standing barn to that kind with 4 head before stepping (ZZFP: what it holds, its winter stock and hay), and
   `ZZ_YEARS` > 0 steps on — a ZZFS line each season's end (each barn's head, hay, who is seated) and a ZZF line a year (food made
   by good). Copy in, `-c Release --filter ZzFarmyard --logger "console;verbosity=detailed"`, delete.
+- `ZzKitchen.cs` — D1253's measurement for `specs/kitchen.md §6` (7G): on Joe's saves (`ZZ_SAVES`, a *copy* made with `cp -rp`),
+  the newest save of each read — year, alive, the food ever made of each meat, fish and kitchen good, firewood held and short
+  (ZZK0); each barn's kind, head and seated (ZZKB); the tavern, mill, bakery and brewery (ZZKW). `ZZ_YEARS` > 0 steps on, a ZZK
+  line a year (food made by good, firewood at each season's end). `ZZ_POSE=1` learns the creamery, the smokehouse and the pot and
+  raises a creamery and a smokehouse (the test fixture's `RaiseA`), then a ZZKP line a year: cheese and smoked food made, who is
+  seated, milk held, the tavern pot's most and what was eaten out of it, the worst firewood shortfall. `ZZ_WHY=1` adds, at each
+  season's end, a ZZKD line for each creamery, smokehouse and tavern (seated, wanted, why the batch waits, the milk in the barns
+  and the stores), and a ZZKT line a year counting the keepers' ticks by state — how the woodpile (§5.2) and the pot's leg (§5.4)
+  were found. Copy in, `-c Release --filter ZzKitchen --logger "console;verbosity=detailed"`, delete.

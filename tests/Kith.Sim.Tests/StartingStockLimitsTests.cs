@@ -115,6 +115,13 @@ public sealed class StartingStockLimitsTests
             [Goods.Pork] = null,
             [Goods.Chicken] = null,
             [Goods.Eggs] = null,
+
+            // ⭐ 7G (D1253, `kitchen.md §0` call 12): milk 500, cheese and the smoked goods 1,000 — set the day their building is learned
+            // (`KitchenTests`), so the founding holds none.
+            [Goods.Milk] = null,
+            [Goods.Cheese] = null,
+            [Goods.SmokedMeat] = null,
+            [Goods.SmokedFish] = null,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

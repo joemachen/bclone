@@ -206,6 +206,68 @@ public sealed class FoodReachesTheTableTests
         Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
     }
 
+    /// <summary>
+    /// ⭐ D1251 (`farmyard.md §5.3`, 7F's pig stall on Joe's Hollowmere): a barn whose kind is slaughtered takes a laborer for each
+    /// whole quarter of its room held — full, four at once (the fixture's village has four hands, so the fifth is the rule's
+    /// own count); three quarters, three and not a fourth; just over half, two and not a third; a quarter, one,
+    /// and a pork short of it none — where a cattle barn as full keeps D1184's one claim.
+    /// </summary>
+    [Fact]
+    public void ASlaughterBarnTakesACarrierPerQuarterOfItsRoom()
+    {
+        (SimLoop loop, Workplace barn) = ABarn(head: 4);
+        SimWorld world = loop.World;
+        int room = barn.Store.Capacity;
+        barn.Store.Add(Goods.Pork, room);
+        NobodyClearing(world);
+        Villager[] laborers = Enumerable.Range(0, 4).Select(k => ALaborer(world, skip: k)).ToArray();
+
+        Assert.Equal(1, world.CarriersAllowedAt(barn));
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
+
+        NobodyClearing(world);
+        barn.HerdKind = world.Config.Animals.Select((a, i) => (a, i)).Single(p => p.a.Name == "pig").i;
+        for (int k = 0; k < 4; k++)
+        {
+            Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[k]), $"carrier {k + 1} of 4");
+        }
+
+        Assert.Equal(4, world.CarriersAllowedAt(barn));
+
+        NobodyClearing(world);
+        barn.Store.TakeAll(Goods.Pork);
+        barn.Store.Add(Goods.Pork, room * 3 / 4);
+        for (int k = 0; k < 3; k++)
+        {
+            Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[k]), $"carrier {k + 1} of 3");
+        }
+
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[3]));
+
+        // A quarter of its room is one laborer, where a cattle barn waits to be swollen (`ABufferUnderHalfIsLeftToItsOwnHands`); a
+        // pork short of a quarter, none — the herdsman's.
+        NobodyClearing(world);
+        barn.Store.TakeAll(Goods.Pork);
+        barn.Store.Add(Goods.Pork, room / 4);
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
+        NobodyClearing(world);
+        barn.Store.TakeAll(Goods.Pork);
+        barn.Store.Add(Goods.Pork, (room / 4) - 1);
+        barn.Store.Add(Goods.Hay, 100); // the hay laid in is the barn's own: food is what counts
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        barn.Store.TakeAll(Goods.Hay);
+
+        // Whole parts only: just over half its room is two carriers, not three.
+        NobodyClearing(world);
+        barn.Store.TakeAll(Goods.Pork);
+        barn.Store.Add(Goods.Pork, (room / 2) + 1);
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[0]));
+        Assert.True(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[1]));
+        Assert.False(BehaviorSystem.TryCarryASwollenBufferForTest(world, laborers[2]));
+    }
+
     /// <summary>§3.3: a job-holder does not — D370's crowd was them too.</summary>
     [Fact]
     public void AJobHolderDoesNotCarryAnotherBuffer()

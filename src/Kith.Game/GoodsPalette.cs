@@ -117,6 +117,13 @@ internal static class GoodsPalette
         Goods.Chicken => new Color("#d8b890"),
         Goods.Eggs => new Color("#efe6cf"),
 
+        // ⭐ 7G's goods (`kitchen.md §8`) — STAND-INS until the art lane paints their icons: milk's white, a cheese's yellow rind, smoked
+        // meat a dark mahogany, smoked fish a golden brown.
+        Goods.Milk => new Color("#f2efe4"),
+        Goods.Cheese => new Color("#e0b84a"),
+        Goods.SmokedMeat => new Color("#7a3b26"),
+        Goods.SmokedFish => new Color("#a8703a"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

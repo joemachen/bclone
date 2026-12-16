@@ -57,6 +57,12 @@ public partial class Main
         // ✅ 7F's farmyard (D1249, `farmyard.md §8`) came off here at A506: the three goods' icons painted (`farmyard-art.md §5`) — the ham
         // with its rind, the dressed bird, the eggs in straw — and the Beasts tab's pig, hen and goat. The beasts on the pasture, the sty and
         // the coop, the herdsman's two works, carried and piled are checked on `farmyard:`.
+
+        // ⏳ 7G's kitchen (D1253, `kitchen.md §8`): the creamery and the smokehouse with their owed versions, the dairy hand and the
+        // smoker, and the four goods — stand-in glyphs and colours until the art lane paints them.
+        "buildings/creamery", "buildings/smokehouse",
+        "trades/dairy-hand", "trades/smoker",
+        "goods/milk", "goods/cheese", "goods/smoked-meat", "goods/smoked-fish",
     };
 
     private string TheIconsArePainted()

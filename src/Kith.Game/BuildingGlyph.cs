@@ -110,6 +110,10 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Orchard => new Color("#5c8a3a"),
         BuildingKind.Apiary => TradeGlyph.ColourOf(JobKind.Beekeeper),
 
+        // ⭐ 7G: the creamery and the smokehouse in their trades' colours — STAND-INS until the art lane paints them.
+        BuildingKind.Creamery => TradeGlyph.ColourOf(JobKind.DairyHand),
+        BuildingKind.Smokehouse => TradeGlyph.ColourOf(JobKind.Smoker),
+
         _ => Unchosen,
     };
 

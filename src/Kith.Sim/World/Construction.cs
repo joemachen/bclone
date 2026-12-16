@@ -529,6 +529,19 @@ public enum BuildingKind
     /// orchard. <b>Appended at 47.</b>
     /// </summary>
     Apiary = 47,
+
+    /// <summary>
+    /// ⭐ The creamery (7G, `specs/kitchen.md §5.1`): a dairy hand turns the barn's milk into cheese on W1's batch row, as the oven
+    /// turns flour into bread. Learned the first spring a barn keeps cattle or goats with a herdsman seated. <b>Appended at 48.</b>
+    /// </summary>
+    Creamery = 48,
+
+    /// <summary>
+    /// ⭐ The smokehouse (7G, `specs/kitchen.md §5.3`): a smoker smokes fish or a meat — picked on its card — into food worth twice
+    /// as much, burning firewood each stint. Learned once the village has brought in <c>smokehouse_unlock_food</c> meat and fish.
+    /// <b>Appended at 49.</b>
+    /// </summary>
+    Smokehouse = 49,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

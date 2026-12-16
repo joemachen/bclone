@@ -537,6 +537,13 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)brews);
             }
 
+            // ⭐ What a smokehouse smokes (7G, `kitchen.md §5.3`) — the brewery's rule: sparse, a smokehouse on fish mixes nothing.
+            if (workplace.Smokes is Goods smokes)
+            {
+                hash = MixUInt32(hash, 0xF7u);
+                hash = MixUInt32(hash, (uint)smokes);
+            }
+
             // The building's handcart and the trips left in it (`handcart.md §13.2`) — it decides whether a worker walks for
             // one and how deep the counter's load is. Sparse under its own tag, so a village whose trades own no cart hashes
             // as it did before they could.
@@ -1109,6 +1116,23 @@ public static class StateHash
         if (world.GardenLearned)
         {
             hash = MixByte(hash, 0xCC);
+        }
+
+        // ⭐ And the kitchen's three (7G, `kitchen.md §7`) — the same shape: a tag byte each when learned. ⚠️ THE GAP, STATED: the meat
+        // and fish count beneath the smokehouse (`SmokeableEver`) is the forage count's kind — a statistic, unmixed.
+        if (world.CreameryLearned)
+        {
+            hash = MixByte(hash, 0xCE);
+        }
+
+        if (world.SmokehouseLearned)
+        {
+            hash = MixByte(hash, 0xCF);
+        }
+
+        if (world.HotMealLearned)
+        {
+            hash = MixByte(hash, 0xD0);
         }
 
         // ⭐ The houses the family tree has taught, and what the village builds its homes as (`house-tiers.md §7`, D721) —

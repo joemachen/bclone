@@ -316,6 +316,11 @@ internal static class PersonPainter
 
         // ⭐ 7C's beekeeper (`orchards-bees.md §8`) — a STAND-IN until the art lane draws them: a pale smock against the stings, hooded.
         JobKind.Beekeeper => new(Rgb.Hex("#d8cfae"), Head.Veiled, Tool.Smoker, Length.Ankle),
+
+        // ⭐ 7G's two (`kitchen.md §8`) — STAND-INS until the art lane draws them: the dairy hand in a coif and a linen apron, the smoker
+        // in a felt hat with a stick for the fire.
+        JobKind.DairyHand => new(Rgb.Hex("#c9b27a"), Head.Coif, Tool.None, Length.Calf, Apron: Linen),
+        JobKind.Smoker => new(Rgb.Hex("#6b5a4c"), Head.Felt, Tool.Stick, Length.Knee),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -348,6 +353,10 @@ internal static class PersonPainter
         Goods.Pork => Rgb.Hex("#c06a62"), // 7F's farmyard goods (A506): the icons' own colours, GoodsPalette's
         Goods.Chicken => Rgb.Hex("#d8b890"),
         Goods.Eggs => Rgb.Hex("#efe6cf"),
+        Goods.Milk => Rgb.Hex("#f2efe4"),
+        Goods.Cheese => Rgb.Hex("#e0b84a"),
+        Goods.SmokedMeat => Rgb.Hex("#7a3b26"),
+        Goods.SmokedFish => Rgb.Hex("#a8703a"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
         Goods.Flour => Linen,
         Goods.Bread => Rgb.Hex("#b87a3a"),

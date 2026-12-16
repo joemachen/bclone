@@ -130,6 +130,13 @@ public sealed record AnimalRow
     [JsonPropertyName("days_per_lay")]
     public int DaysPerLay { get; init; }
 
+    /// <summary>
+    /// ⭐ The herdsman's laying work in a few words (7G, `kitchen.md §5.2`) — <i>"milking"</i> for the cattle's and the goats' milk. Empty:
+    /// <i>"gathering the {laid}"</i>, the hens' <i>"gathering the eggs"</i>.
+    /// </summary>
+    [JsonPropertyName("laid_work")]
+    public string LaidWork { get; init; } = string.Empty;
+
     /// <summary>Whether this kind is slaughtered down to a winter stock in autumn (§5.3).</summary>
     [JsonIgnore]
     public bool SlaughteredInAutumn => KeptOverWinterPercent < 100;

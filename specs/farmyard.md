@@ -1,6 +1,6 @@
 # Spec: 7F — The farmyard: pigs in the woods, hens, goats on the hills, and selective breeding
 
-> Status: **✅ BUILT AND MERGED into `main` (D1248 the spec, D1249 the build, D1250 the merge — not pushed) — every call decided under Joe's overnight word (§0), his
+> Status: **✅ BUILT AND MERGED into `main` (D1248 the spec, D1249 the build, D1250 the merge, D1251 the pig stall traced and fixed, merged at D1252 — not pushed) — every call decided under Joe's overnight word (§0), his
 > to overrule in the morning.** The build changed the spec in four places, each said where it stands: the overland town keeps no
 > herd (§0 call 7), the eggs' limit waits for the first egg (§5.7), a limit row names a farmyard good only once had (§5.7), and the slaughter goes
 > on into winter until the stock is reached (§5.3). Started by the coordinator after 7E merged (D1247), under Joe's words as he went to bed
@@ -157,9 +157,20 @@ hide, worth 20; goats 2 tiles, 1 hay, 120 head-days, 300 meat, 5 hides, worth 10
 - Not done by winter (no herdsman, a full barn): the herd winters as it stands, eating hay; a beast starves for each day it runs
   short, as any herd. The hungry-winter warning (D1223) already counts the head that stand. ⭐ **As built (D1249): the slaughter
   goes on into winter until the stock is reached** — measured on Joe's Hollowmere posed with pigs, nine pigs' pork filled the
-  barn's buffer (his meat row was over its limit, so it cleared a load at a time) and autumn ended at 7 of 16; the card then says
+  barn's buffer (his meat row was over its limit, so it cleared a load at a time — *void: the limit was not the cause, one
+  carrier at a time was, D1251*) and autumn ended at 7 of 16; the card then says
   *"still being killed down to the 4 kept; the hay is laid in for them"*. And the card counts a slaughtered kind's hay days for
   the stock kept (*"hay for 30 winter days of 30 for the 4 kept"*).
+- ⭐ **The slaughter's carrying (D1251, the pig stall traced):** a slaughter fills a barn faster than D1184's one claim a hut empties
+  it — on Hollowmere posed with pigs, one carrier at a time (the herdsman, or one laborer while 24 rested) left the head at 7 of 16
+  through winter. So a barn whose kind is slaughtered (pigs, hens) takes **a laborer for each whole quarter of its room held in
+  food** (`slaughter_carriers`: 4 — a full barn four, half full two), and laborers come to it from the first quarter, not only once
+  it is swollen. Cattle and sheep keep the one claim: their cull comes a beast at a time. ⚠️ **Where the granary is far, the barn
+  stays carrying-bound** — Hollowmere's is about 15 tiles off, a carrier's round trip about a week, and sixteen pigs breed half a pig
+  a day through spring and summer, so its barn holds some 1,100 pork all year and the autumn's kill still runs into winter (9 of 17
+  left at one autumn's end, the stock reached by spring). The card says so — *"the cull waits: … is full, … waiting to be carried
+  to a granary"* — and a granary by the barn is the player's answer. *Passed over:* a slaughter that does not wait on the barn's
+  room (a store's room would have to bend for one kind of cull); slower pig breeding (less pork everywhere for one far granary).
 
 ### 5.4 Laying
 

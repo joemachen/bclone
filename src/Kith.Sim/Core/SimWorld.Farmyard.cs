@@ -23,6 +23,53 @@ public sealed partial class SimWorld
     internal int WoodedPasturesCounted { get; private set; }
 
     /// <summary>
+    /// ⭐ How many laborers may carry a buffer at once (D1251, `farmyard.md §5.3`): D1184's one claim, or D1189's room's worth over its
+    /// room — and at a barn whose kind is slaughtered, one for each whole part of its room held in food, in <c>slaughter_carriers</c>
+    /// parts.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>The slaughter stalled on one claim.</b> Joe's Hollowmere, posed with pigs: a pig slaughter puts some 3,000 pork into a
+    /// barn of 2,700, and one carrier at a time — the herdsman, or one laborer while 24 rested — drained it slower than the year
+    /// filled it. The backlog carried over, the next autumn's kill waited on room with 7 of 16 pigs left, and the pigs above the
+    /// stock ate the hay laid in for 4. Cattle and sheep keep the one claim: their cull comes a beast at a time.
+    /// </remarks>
+    public int CarriersAllowedAt(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        return Math.Max(CarriersAllowed(hut.Store), SlaughterPartsHeld(hut));
+    }
+
+    /// <summary>
+    /// ⭐ Whether a laborer may walk to a buffer at all (D1251): a swollen one (D1184) — or a slaughter barn holding a whole part of its
+    /// room in food, so the year's pork is carried as it comes and the autumn's kill finds the barn's room free.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ The swollen gate alone left Hollowmere's pig barn at 1,100–1,300 pork all year — under half its room, so only the herdsman
+    /// carried it — and the autumn's kill began with less than half the barn to fill: the kill stopped at 9 of 17 even with three
+    /// carriers at once.
+    /// </remarks>
+    public bool LaborersMayCarry(Workplace hut)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        return BufferIsSwollen(hut) || SlaughterPartsHeld(hut) > 0;
+    }
+
+    /// <summary>
+    /// The whole parts of a slaughter barn's room its food fills, at most <c>slaughter_carriers</c> — 0 for any other building. The
+    /// food, as <see cref="BufferIsSwollen"/> counts it: the hay laid in is the barn's own and nobody carries it out.
+    /// </summary>
+    private int SlaughterPartsHeld(Workplace hut)
+    {
+        if (hut.Kind != JobKind.Herdsman || hut.Store.Capacity <= 0 || AnimalOf(hut) is not { SlaughteredInAutumn: true })
+        {
+            return 0;
+        }
+
+        int parts = Config.SlaughterCarriers;
+        return (int)Math.Min(parts, (long)FoodIn(hut.Store) * parts / hut.Store.Capacity);
+    }
+
+    /// <summary>
     /// ⭐ The wooded tiles of a barn's pasture (§5.2, pannage). ⛔ <b>Never a walk of the pasture per ask</b> (CLAUDE.md): it is asked
     /// every tick through <see cref="PastureFor"/>, so the count is kept per barn and taken again only when the paint
     /// (<c>Zones.Edits</c>) or the ground (a felling, a sapling grown — <see cref="TerrainGeneration"/>) has moved — the fold's shape
@@ -195,7 +242,7 @@ public sealed partial class SimWorld
     internal void LayTheDay(Workplace barn, AnimalRow animal)
     {
         if (animal.Lays is not Goods laid || barn.WorkerIds.Count == 0
-            || Clock.Season is not (Season.Spring or Season.Summer))
+            || Clock.Season is not (Season.Spring or Season.Summer) || !SomebodyTakesTheLaid(laid))
         {
             return;
         }
@@ -208,8 +255,14 @@ public sealed partial class SimWorld
         }
 
         barn.Store.Add(laid, eggs);
-        FirstOfTheFarmyard(laid);
-        RecordFoodProduced(laid, eggs);
+        if (GoodsCatalog.Edible(laid))
+        {
+            // ⭐ A milk is not food (7G, `kitchen.md §0` call 1): neither counted as food made nor a first of the farmyard — its limit
+            // is the creamery's, set when that is learned.
+            FirstOfTheFarmyard(laid);
+            RecordFoodProduced(laid, eggs);
+        }
+
         MadeAt(barn, laid, eggs);
     }
 
@@ -243,8 +296,9 @@ public sealed partial class SimWorld
         return villager.State switch
         {
             VillagerState.Culling when Clock.Season is Season.Fall or Season.Winter && animal.SlaughteredInAutumn => $"at the slaughter at {where}",
-            VillagerState.TendingTheHerd when animal.Lays is not null && Clock.Season is Season.Spring or Season.Summer
-                => $"gathering the eggs at {where}",
+            VillagerState.TendingTheHerd when animal.Lays is Goods laid && Clock.Season is Season.Spring or Season.Summer
+                && SomebodyTakesTheLaid(laid)
+                => string.IsNullOrEmpty(animal.LaidWork) ? $"gathering the {GoodsCatalog.NameOf(laid)} at {where}" : $"{animal.LaidWork} at {where}",
             _ => null,
         };
     }

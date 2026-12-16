@@ -337,7 +337,7 @@ public sealed class SaveLoadTests : IDisposable
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
-            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
+            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "CreameryLearned", "SmokehouseLearned", "HotMealLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
@@ -371,6 +371,8 @@ public sealed class SaveLoadTests : IDisposable
         {
             // 7D (D1243): the garden's vegetables, read off the goods rows once.
             "_gardenVegetables",
+            // 7G (D1253): the goods some row is smoked from, read off the goods rows once.
+            "_smokedFromGoods",
             // D1134: the newest raise, kept per StandingGeneration — restates the workplaces' saved RaisedAtTick, asked again after a load.
             "_newestRaiseGeneration", "_newestRaiseAt",
             // The longest stride (D1029): worked out once from today's config and catalogue, the view's snap line.
@@ -495,7 +497,7 @@ public sealed class SaveLoadTests : IDisposable
 
             // The tailor's pick (D1058, `sews_coat`) and how far across the pasture the shearing has got (D1059, `shear_frontier`) —
             // each written only when set (`WoolCoatTests.TheShopsPickIsHashedAndSavedSparsely`, `ShearingTests.TheShearingIsHashedAndSaved`).
-            "SewsCoat", "Brews", "ShearFrontier",
+            "SewsCoat", "Brews", "Smokes", "ShearFrontier",
 
             // The building a workplace stands in when it is not its trade's own — a marketer's stall (W14, D854): `raised_as`,
             // written only when set (`MarketStandTests.AStallIsSavedAsAStall`).
