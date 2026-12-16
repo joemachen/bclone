@@ -1,6 +1,6 @@
 # 7C's pictures — the fruit trees, the orchard, the apiary, the beekeeper and their icons (A496)
 
-> **Status: ✅ BUILT ON `art` (A497) — every pick the recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A497) AND MERGED INTO `main` (A498), NOT PUSHED — every pick the recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule; mocked
 > at A496, where he answered *"All as recommended"* before the night's word came.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The request
 > is `orchards-bees.md §8` (D1235–D1239), cut into HANDOFF's ⏸️ list at D1239. Started at Joe's *"Start 7C's pictures and

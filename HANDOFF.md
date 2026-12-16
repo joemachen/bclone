@@ -231,7 +231,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
-  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`), every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
+  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`) AND MERGED INTO `main` (A498, `029f6365`), NOT PUSHED; every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
   (a small packing shed, worn and ruined) and the apiary (straw skeps on a bench, worn and ruined) — today glyph colours under thatch;
   the beekeeper (a veiled hat; *tending the hives* at the skeps — today a pale smock `#d8cfae` and a chaperon, the trade's colour honey
