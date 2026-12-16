@@ -117,7 +117,9 @@ break-off line); *cold winters* are contentment's (six or more cold days, `moral
 - `AnimalRow` gains what sheep need beside cattle: **`fleece_per_head`** (a yearly yield, nought for cattle) and the goods its
   cull gives (`meat_per_head`, `leather_per_head`, **`fleece_on_cull`**) — and every reader of `Config.Animals[0]` reads **the
   barn's kind** instead. A new row needs no code: 7F's pigs, hens and goats bring their own *new* mechanics (pannage, eggs, milk —
-  7F's spec), never a second herd system.
+  7F's spec), never a second herd system. ✅ **Kept (D1249, `farmyard.md`):** pigs, hens and goats are rows 2–4, their mechanics
+  six columns on this row (`meat_good`, `grazes`, `grazes_steep`, `kept_over_winter_percent`, `lays`, `days_per_lay`) read by the
+  same herd code; the barn's card offers *Keep: cattle · sheep · pigs · hens · goats*.
 - **`Workplace.HerdKind`** — the barn's animal: picked on the barn's card while it holds no head (*Keep: cattle · sheep*); a barn
   with no pick and no head asks for nothing. A barn holding head that was never picked is **cattle** (every herd before W10).
 - **One kind a barn**: a second barn for a second kind. Each barn's hay, hands, cull, room and sentence are its own kind's;

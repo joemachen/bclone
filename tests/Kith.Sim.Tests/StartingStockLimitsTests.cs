@@ -109,6 +109,12 @@ public sealed class StartingStockLimitsTests
             [Goods.Boar] = null,
             [Goods.Rabbit] = null,
             [Goods.Wildfowl] = null,
+
+            // ⭐ 7F (D1249, `farmyard.md §5.7`): pork and chicken are held against the meat row; eggs are a row of their own, their
+            // 1,000 set the day the first hen lays (`FarmyardTests`) — a limit is hashed, so a village with no hens holds none.
+            [Goods.Pork] = null,
+            [Goods.Chicken] = null,
+            [Goods.Eggs] = null,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

@@ -304,9 +304,13 @@ public sealed partial class SimWorld
 
         // ⛔ NOR A FIELD OR A PASTURE ON STEEP GROUND (D814, Joe: "farm fields or livestock fields"). A quarry, a mine and the
         // woods are worked on any slope, as they were: a face is cut into a hillside.
-        if (workplace.Kind is JobKind.Farmer or JobKind.Herdsman && TooSteepToBuild(tile))
+        // ⭐ 7F (`farmyard.md §5.5`): a barn that keeps goats grazes the hillside — the one pasture steep ground takes.
+        if (workplace.Kind is JobKind.Farmer or JobKind.Herdsman && TooSteepToBuild(tile)
+            && !(workplace.Kind == JobKind.Herdsman && AnimalOf(workplace) is { GrazesSteep: true }))
         {
-            return PlacementVerdict.No(TooSteepSentence);
+            return PlacementVerdict.No(workplace.Kind == JobKind.Herdsman && AGrazerOfSteepGround() is AnimalRow climber
+                ? $"{TooSteepSentence[..^1]} — only {climber.Plural} graze steep ground."
+                : TooSteepSentence);
         }
 
         int owner = Zones.WorkGroundOwner(tile);

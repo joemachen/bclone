@@ -9356,6 +9356,15 @@ public partial class VillageMap : Control
                 float? turned = held is not null && held.TryGetValue(b, out var tender) && !tender.Shearing
                     ? (DrawnTile(tender.Herdsman).X >= spots[b].X ? 1f : -1f)
                     : null;
+                // ⭐ 7F's farmyard (`farmyard.md §8`): pigs, hens and goats as STAND-IN discs, each its colour and size, until the art
+                // lane draws them side-on as the cows and sheep are.
+                if (FarmyardStandIn(_world.AnimalOf(barn)) is (Color beast, float size))
+                {
+                    DrawCircle(at, radius * size, AtNight(beast));
+                    DrawArc(at, radius * size, 0f, Mathf.Tau, 12, AtNight(CattleEdge), 1f);
+                    continue;
+                }
+
                 if (sheep)
                 {
                     // ⭐ W10 (A400, `warm-clothing.md §8` items 1, 2): Joe's sheep, side-on as the cows are — in summer the shorn ones as
@@ -9391,6 +9400,18 @@ public partial class VillageMap : Control
     }
 
     private static readonly Color Fleece = new("#ece6d6"), ShornFleece = new("#d8c4b0"), SheepFace = new("#2e2620");
+
+    /// <summary>
+    /// ⭐ A farmyard beast's stand-in (7F, `farmyard.md §8`) — by its row's columns, not its id: a pig (lives on the woods) pink and
+    /// round, a hen (lays) small and pale, a goat (grazes the steep) brown-grey; null for cattle and sheep, drawn as they always were.
+    /// </summary>
+    internal static (Color Colour, float Size)? FarmyardStandIn(AnimalRow? animal) => animal switch
+    {
+        { Grazes: Grazing.Wood } => (new Color("#d69a90"), 1.0f),
+        { Lays: not null } => (new Color("#f2ede0"), 0.55f),
+        { GrazesSteep: true } => (new Color("#8a7a66"), 0.9f),
+        _ => null,
+    };
 
     /// <summary>
     /// A sheep with the watercolour tick off (W10, the systems lane's D1043; the side-on sheep is <see cref="DrawTheLook"/>, A400): a

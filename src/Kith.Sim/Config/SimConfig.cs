@@ -2214,6 +2214,31 @@ public sealed record SimConfig
             // ⭐ Half the boats carry sheep (Joe, D1046, `warm-clothing.md §11`): a find, not a delivery.
             BoatChancePercent = 50,
         },
+
+        // ⭐ 7F (`farmyard.md §5.1`, decided under Joe's overnight word): the farmyard's three, each a row on W10's shape. Pigs live on
+        // the woods (pannage, `grazes: Wood`) and are killed but a quarter in autumn; hens lay spring and summer and are killed but
+        // half; goats graze the steep ground no other pasture may take (D814). Half the boats carry them, as sheep.
+        new AnimalRow
+        {
+            Id = 2, Name = "pig", Plural = "pigs",
+            PastureTilesPerHead = 3, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 30,
+            MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            MeatGood = World.Goods.Pork, Grazes = Grazing.Wood, KeptOverWinterPercent = 25,
+        },
+        new AnimalRow
+        {
+            Id = 3, Name = "hen", Plural = "hens",
+            PastureTilesPerHead = 1, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 60,
+            MeatPerHead = 40, LeatherPerHead = 0, TradeWorth = 20, BoatChancePercent = 50,
+            MeatGood = World.Goods.Chicken, KeptOverWinterPercent = 50, Lays = World.Goods.Eggs, DaysPerLay = 2,
+        },
+        new AnimalRow
+        {
+            Id = 4, Name = "goat", Plural = "goats",
+            PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
+            MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            GrazesSteep = true,
+        },
     };
 
     /// <summary>
@@ -2257,7 +2282,8 @@ public sealed record SimConfig
 
             // ⭐ The hills keep sheep beside their cattle (W10, `warm-clothing.md §5.7`, call 9): 8 — a flock one herdsman
             // keeps is 16, so a boat's share (a quarter to three quarters) starts a flock without filling a pasture.
-            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
+            // ⭐ And goats (7F, `farmyard.md §0` call 7): the hills' own beast, 8 as the sheep.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 }, new HerdSize { Animal = 4, Head = 8 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Wheat, 500), new MaterialCost(World.Goods.Barley, 500), new MaterialCost(World.Goods.Flour, 100),
@@ -2286,7 +2312,8 @@ public sealed record SimConfig
 
             // ⭐ The lowlands keep a flock as the hills do (Joe, D1046: sheep by chance on any trade boat, `warm-clothing.md
             // §11`), so a boat from either end of the river may carry some. No cattle, wool or wool coats: those stay the hills'.
-            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 } },
+            // ⭐ And pigs and hens (7F, `farmyard.md §0` call 7): the lowlands' farmyard — 6 pigs, 12 hens.
+            MakesHerds = new[] { new HerdSize { Animal = 1, Head = 8 }, new HerdSize { Animal = 2, Head = 6 }, new HerdSize { Animal = 3, Head = 12 } },
             Wants = new[]
             {
                 new MaterialCost(World.Goods.Logs, 100), new MaterialCost(World.Goods.Stone, 100),
@@ -4947,6 +4974,41 @@ public sealed record SimConfig
             WildGround = World.WildGround.Riverbank,
             Catch = 300,
         },
+
+        // ⭐ 7F (`farmyard.md §5.1`, decided under Joe's overnight word): the farmyard's goods — a pig barn's pork and a hen barn's
+        // chicken, held against the meat row as the game is (7E's call 3), and the hens' eggs, a row of their own.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Pork,
+            Category = World.GoodCategory.Food,
+            Name = "pork",
+            SourceName = "the pigs",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Meat,
+            CountedAs = World.Goods.Meat,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Chicken,
+            Category = World.GoodCategory.Food,
+            Name = "chicken",
+            SourceName = "the hens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Poultry,
+            CountedAs = World.Goods.Meat,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Eggs,
+            Category = World.GoodCategory.Food,
+            Name = "eggs",
+            SourceName = "the hens",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Poultry,
+        },
     };
 
     /// <summary>
@@ -5789,9 +5851,9 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Stone, GreatLibraryStone),
             },
             WorkTicks = GreatLibraryWorkTicks,
-            // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210), 13 until trapping (7E, D1245): a shelf
-            // for every technique.
-            Shelves = 14,
+            // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210), 13 until trapping (7E, D1245), 14 until
+            // selective breeding (7F, D1249): a shelf for every technique.
+            Shelves = 15,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -7109,6 +7171,18 @@ public sealed record SimConfig
             Traps = true,
             DiscoveryLine = "{0} has hunted long enough to read a run through the hedge. The hunters set snares by the fields now.",
             LostLine = "Nobody sets a snare now. {0} was the last who knew the runs.",
+        },
+
+        // ⭐ 7F (`farmyard.md §0` call 5): the herdsman's second technique, at mastery as good hay is; while known every herd
+        // breeds a quarter sooner.
+        new TechniqueRow
+        {
+            Id = 14,
+            Name = "selective breeding",
+            Skill = 17,
+            BirthsSoonerPercent = 25,
+            DiscoveryLine = "{0} has kept the herd long enough to know which beasts to breed from. The herds increase faster now.",
+            LostLine = "The beasts are bred anyhow again. {0} was the last who knew which to keep.",
         },
     };
 
@@ -8764,6 +8838,13 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"techniques[{t}] ({Techniques[t].Name}) has after_years {Techniques[t].AfterYears}; leave it out to work it out at mastery.");
             }
+
+            // ⛔ 7F (`farmyard.md §5.6`): a share of the head-days to a birth — at 100 a herd would breed every day of the year.
+            if (Techniques[t].BirthsSoonerPercent is < 0 or >= 100)
+            {
+                throw new SimConfigException(
+                    $"techniques[{t}] ({Techniques[t].Name}) has births_sooner_percent {Techniques[t].BirthsSoonerPercent}; it must be 0 to 99.");
+            }
         }
 
         foreach (World.BuildingRow row in BuildingRows)
@@ -8872,6 +8953,12 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"animals[{i}] (id {animal.Id}) has boat_chance_percent {animal.BoatChancePercent}; it must be 0 to 100.");
             }
+
+            // ⛔ 7F (`farmyard.md §5.1`): the farmyard's columns, each refused where it could not mean anything.
+            if (WhyNotAFarmyardRow(animal) is string farmyard)
+            {
+                throw new SimConfigException($"animals[{i}] ({animal.Name}) {farmyard}");
+            }
         }
 
         int goods = GoodsCatalog.Count;
@@ -8919,6 +9006,42 @@ public sealed record SimConfig
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// ⛔ Why a farmyard column of an animal row cannot mean anything (7F, `farmyard.md §5.1`) — said whole, or null. A cull's meat
+    /// that nobody eats, a lay with no days or days with no lay, a laid good nobody eats, and a winter share outside 1–100.
+    /// </summary>
+    private string? WhyNotAFarmyardRow(AnimalRow animal)
+    {
+        bool Edible(Goods g) => (int)g >= 0 && (int)g < GoodsCatalog.Count && GoodsCatalog[(int)g].Edible;
+
+        if (!Edible(animal.MeatGood))
+        {
+            return $"has meat_good {animal.MeatGood}, which nobody eats: a cull's meat is food.";
+        }
+
+        if (!Enum.IsDefined(animal.Grazes))
+        {
+            return "grazes on ground the game does not know (Any or Wood).";
+        }
+
+        if (animal.KeptOverWinterPercent is < 1 or > 100)
+        {
+            return $"keeps {animal.KeptOverWinterPercent} % over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
+        }
+
+        if (animal.Lays is Goods laid && (!Edible(laid) || animal.DaysPerLay < 1))
+        {
+            return $"lays {laid} every {animal.DaysPerLay} days; a laid good is food, laid every day or more.";
+        }
+
+        if (animal.Lays is null && animal.DaysPerLay != 0)
+        {
+            return $"has days_per_lay {animal.DaysPerLay} and lays nothing; name what it lays, or leave both out.";
+        }
+
+        return null;
     }
 
     private void ValidateTechniques()

@@ -239,6 +239,8 @@ public partial class VillageMap
             case Goods.Boar:
             case Goods.Rabbit:
             case Goods.Wildfowl:
+            case Goods.Pork: // 7F's farmyard meat: joints too, stand-ins (`farmyard.md §8`)
+            case Goods.Chicken:
                 // Joints: a ham each, the bone's knuckle pale at the narrow end.
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
                 {

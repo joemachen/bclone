@@ -96,6 +96,53 @@ public sealed record AnimalRow
     /// </summary>
     [JsonPropertyName("boat_chance_percent")]
     public int BoatChancePercent { get; init; } = 100;
+
+    // ⭐ 7F, THE FARMYARD (`specs/farmyard.md §5.1`; decided under Joe's overnight word, his to overrule) — each a column absent on
+    // cattle and sheep, so nothing of theirs moves: W10's promise that a third kind is a row, never a second herd system.
+
+    /// <summary>What a cull gives as its meat — <c>Meat</c> (cattle, sheep, goats); a pig's <c>Pork</c>, a hen's <c>Chicken</c>.</summary>
+    [JsonPropertyName("meat_good")]
+    public Goods MeatGood { get; init; } = Goods.Meat;
+
+    /// <summary>
+    /// Which of the pasture's tiles count toward its head (§5.2): <see cref="Grazing.Any"/> every painted tile, as always;
+    /// <see cref="Grazing.Wood"/> only the wooded ones — the pig's pannage, so a wood felled out of its pasture is pigs lost.
+    /// </summary>
+    [JsonPropertyName("grazes")]
+    public Grazing Grazes { get; init; }
+
+    /// <summary>Whether a barn keeping this kind may have its pasture on steep ground, which D814 refuses every other (§5.5) — goats.</summary>
+    [JsonPropertyName("grazes_steep")]
+    public bool GrazesSteep { get; init; }
+
+    /// <summary>
+    /// The share of the pasture's head kept through winter (§5.3): <b>100, none slaughtered</b> (cattle, sheep, goats); under it, in
+    /// autumn none are born and the herd above this share is owed the slaughter — the pig's 25, the hen's 50. At least two are kept.
+    /// </summary>
+    [JsonPropertyName("kept_over_winter_percent")]
+    public int KeptOverWinterPercent { get; init; } = 100;
+
+    /// <summary>A good this kind lays into its barn each spring and summer day while a herdsman is seated (§5.4) — the hen's eggs. Null: none.</summary>
+    [JsonPropertyName("lays")]
+    public Goods? Lays { get; init; }
+
+    /// <summary>A head lays one of <see cref="Lays"/> every this many days of spring and summer (§5.4) — the hen's 2.</summary>
+    [JsonPropertyName("days_per_lay")]
+    public int DaysPerLay { get; init; }
+
+    /// <summary>Whether this kind is slaughtered down to a winter stock in autumn (§5.3).</summary>
+    [JsonIgnore]
+    public bool SlaughteredInAutumn => KeptOverWinterPercent < 100;
+}
+
+/// <summary>Which of a pasture's tiles feed a kind (7F, `farmyard.md §5.2`). ⛔ Read from the file by name.</summary>
+public enum Grazing
+{
+    /// <summary>Every painted tile — grass, wood or sapling — as every herd before 7F.</summary>
+    Any = 0,
+
+    /// <summary>Only the wooded tiles: the pig's pannage.</summary>
+    Wood = 1,
 }
 
 /// <summary>

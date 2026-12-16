@@ -97,7 +97,7 @@ public sealed class SteepGroundTests
         GridPos steep = Open(on, Slope.Steep).First(t =>
             off.CanPaintWorkGround(farm, t).Allowed && off.CanPaintWorkGround(barn, t).Allowed && off.CanPaintWorkGround(forester, t).Allowed);
         Assert.Equal(SimWorld.TooSteepSentence, on.CanPaintWorkGround(farm, steep).Reason);
-        Assert.Equal(SimWorld.TooSteepSentence, on.CanPaintWorkGround(barn, steep).Reason);
+        Assert.Equal("Too steep to build on — only goats graze steep ground.", on.CanPaintWorkGround(barn, steep).Reason); // 7F (D1249)
         Assert.True(on.CanPaintWorkGround(forester, steep).Allowed, "the woods are worked on any slope");
     }
 

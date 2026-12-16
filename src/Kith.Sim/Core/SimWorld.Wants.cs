@@ -261,9 +261,9 @@ public sealed partial class SimWorld
             // buffers, the one holding most is named — Joe's Willowdale met its 2,500 meat with 21,600 in barn 1.
             int held = HeldAgainstItsLimit(food);
             return WaitingInABuffer(food, held) is (Workplace hut, int there)
-                ? $"you asked the village to keep {limit.Grouped()} {GoodsCatalog.LimitRowName(food)} and it has {held.Grouped()} — "
+                ? $"you asked the village to keep {limit.Grouped()} {LimitRowNameOf(food)} and it has {held.Grouped()} — "
                     + $"{there.Grouped()} of it waits in {hut.Name}, not yet carried in"
-                : $"you asked the village to keep {limit.Grouped()} {GoodsCatalog.LimitRowName(food)} and it has {held.Grouped()} stored";
+                : $"you asked the village to keep {limit.Grouped()} {LimitRowNameOf(food)} and it has {held.Grouped()} stored";
         }
 
         return WhyTheVillageWantsNoMoreFood()

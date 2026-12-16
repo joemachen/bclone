@@ -685,11 +685,13 @@ public sealed class GoodsCatalog
 
     /// <summary>
     /// ⭐ A limit row's name, said with what it holds (7E, §5.4): <i>"meat and game"</i> where every good counted as it is hunted,
-    /// <i>"forage, nuts and roots"</i> otherwise; the good's own name for a row that holds only itself.
+    /// <i>"forage, nuts and roots"</i> otherwise; the good's own name for a row that holds only itself. ⭐ 7F: a good
+    /// <paramref name="shown"/> refuses is left out of the name — the farmyard's pork and chicken until the village has had one
+    /// (<c>SimWorld.LimitRowNameOf</c>), so a village that never kept a pig is never told of one.
     /// </summary>
-    public string LimitRowName(Goods row)
+    public string LimitRowName(Goods row, Func<Goods, bool>? shown = null)
     {
-        IReadOnlyList<Goods> held = HeldWith(row);
+        IReadOnlyList<Goods> held = shown is null ? HeldWith(row) : HeldWith(row).Where(g => g == row || shown(g)).ToList();
         if (held.Count <= 1)
         {
             return NameOf(row);
@@ -701,8 +703,14 @@ public sealed class GoodsCatalog
             return $"{NameOf(row)} and game";
         }
 
+        // ⭐ 7F (`farmyard.md §5.7`): the hunted kinds said once as "game", the rest by name — "meat, game, pork and chicken".
         var names = new List<string> { NameOf(row) };
-        names.AddRange(others.Select(NameOf));
+        if (others.Any(g => _rows[(int)g].IsGame))
+        {
+            names.Add("game");
+        }
+
+        names.AddRange(others.Where(g => !_rows[(int)g].IsGame).Select(NameOf));
         return string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
     }
 

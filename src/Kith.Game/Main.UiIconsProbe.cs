@@ -58,6 +58,12 @@ public partial class Main
         "goods/boar",
         "goods/rabbit",
         "goods/wildfowl",
+
+        // ⏳ 7F's farmyard (D1249, `farmyard.md §8`): the three goods' icons (stand-in colours until then); pigs, hens and goats on the
+        // pasture, the coop and the sty, and the herdsman gathering the eggs and at the slaughter are asked for in HANDOFF's art list.
+        "goods/pork",
+        "goods/chicken",
+        "goods/eggs",
     };
 
     private string TheIconsArePainted()

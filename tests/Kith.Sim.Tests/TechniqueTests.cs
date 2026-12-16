@@ -78,7 +78,8 @@ public sealed class TechniqueTests
             Assert.True(
                 row.YieldBonusPercent > 0 || row.ToolUsesBonusPercent > 0 || row.StandsIntoWinterDays > 0 || row.TendedDaysLeftPercent > 0
                     || row.Unlocks is not null // ⭐ D1210: setting cobbles gives the cobbled road
-                    || row.Traps, // ⭐ 7E (D1245): trapping gives the fields' rabbit
+                    || row.Traps // ⭐ 7E (D1245): trapping gives the fields' rabbit
+                    || row.BirthsSoonerPercent > 0, // ⭐ 7F (D1249): selective breeding — births a quarter sooner
                 $"{row.Name} does nothing.");
             Assert.NotEqual(string.Empty, row.DiscoveryLine);
             Assert.NotEqual(string.Empty, row.LostLine);
