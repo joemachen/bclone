@@ -201,8 +201,17 @@ public partial class VillageMap
                 HayRick(k, at, h * (0.4f + (0.55f * grow)));
                 break;
 
-            case Goods.Produce or Goods.Bread:
+            case Goods.Produce or Goods.Bread or Goods.Apples or Goods.Pears or Goods.Cherries:
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) => Basket(k, p, own, s));
+                break;
+
+            case Goods.Honey:
+                Grid(at, hx, hy, count, 0.15f, seed, (p, s) =>
+                {
+                    k.Shade("crock shadow", Oval(p, 0.06f, 0.06f, 0f, 10), 0.3f);
+                    k.Thing("honey crock", Oval(p, 0.055f, 0.055f, 0f, 10), CrockGlaze, 0.85f);
+                    k.Fill("crock cloth", Oval(p, 0.03f, 0.03f, 0f, 8), CrockCloth);
+                });
                 break;
 
             case Goods.Fish:

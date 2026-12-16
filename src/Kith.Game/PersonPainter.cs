@@ -193,6 +193,7 @@ internal static class PersonPainter
         Felt,
         Chaperon,
         Scholar,
+        Veiled,
     }
 
     private enum Tool
@@ -220,6 +221,7 @@ internal static class PersonPainter
 
         /// <summary>The groundskeeper's rake (A356): a long haft, a wooden head with iron teeth — swapped in for the spade to tend.</summary>
         Rake,
+        Smoker,
 
         /// <summary>The herdsman's hand shears (A409, Joe's H2): a spring bow and two blades — swapped in for the crook to shear.</summary>
         Shears,
@@ -240,6 +242,9 @@ internal static class PersonPainter
     /// (A90 call 4) until the systems lane gives the trade one of its own; the farmer's is lifted from the glyph's near-black
     /// so the gown has folds to show.
     /// </summary>
+    /// <summary>A trade's hat and tool by name, for the probe (A497: the beekeeper's veil and smoker).</summary>
+    internal static string HeadAndToolOf(JobKind trade) => $"{LookOf(trade).Head} {LookOf(trade).Tool}";
+
     private static TradeLook LookOf(JobKind? trade) => trade switch
     {
         JobKind.Forager => new(Rgb.F(0.82f, 0.35f, 0.38f), Head.Coif, Tool.Basket, Length.Calf),
@@ -280,7 +285,7 @@ internal static class PersonPainter
         JobKind.Priest => new(Rgb.Hex("#3b3548"), Head.Bare, Tool.None, Length.Ankle),
 
         // ⭐ 7C's beekeeper (`orchards-bees.md §8`) — a STAND-IN until the art lane draws them: a pale smock against the stings, hooded.
-        JobKind.Beekeeper => new(Rgb.Hex("#d8cfae"), Head.Chaperon, Tool.None, Length.Ankle),
+        JobKind.Beekeeper => new(Rgb.Hex("#d8cfae"), Head.Veiled, Tool.Smoker, Length.Ankle),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -311,6 +316,10 @@ internal static class PersonPainter
         Goods.Clothing => Rgb.Hex("#56703f"),
         Goods.Herbs => HerbLeaf,
         Goods.Remedy => RemedyJar,
+        Goods.Apples => Rgb.Hex("#b8402e"),
+        Goods.Pears => Rgb.Hex("#b9b24a"),
+        Goods.Cherries => Rgb.Hex("#7a1f2b"),
+        Goods.Honey => Rgb.Hex("#d9a21f"),
         _ => Rgb.Hex("#b4b4b4"),
     };
 
@@ -1056,6 +1065,28 @@ internal static class PersonPainter
                 return;
             }
 
+            case Head.Veiled:
+            {
+                Rgb veil = Rgb.Hex("#e8e2cf"), straw = Rgb.Hex("#e0c97e");
+                c.Poly(new[] { (hx - (rx * 1.25f), hy - (ry * 0.5f)), (hx + (rx * 1.25f), hy - (ry * 0.5f)), (hx + (rx * 1.75f), top + 0.07f), (hx - (rx * 1.75f), top + 0.07f) }, veil);
+                if (pose != FigurePose.Back)
+                {
+                    c.Ell(fx, hy + (ry * 0.12f), rx * (pose == FigurePose.Side ? 0.6f : 0.68f), ry * 0.7f, w.Skin.Mix(veil, 0.6f), ink: false);
+                }
+
+                if (c.Detail)
+                {
+                    foreach (float s in new[] { -0.9f, -0.45f, 0f, 0.45f, 0.9f })
+                    {
+                        c.Stroke((hx + (s * rx * 1.25f), hy - (ry * 0.45f)), (hx + (s * rx * 1.7f), top + 0.06f), veil.Shade(0.86f), 0.007f);
+                    }
+                }
+
+                c.Ell(hx, hy - (ry * 0.55f), rx * 2.05f, ry * 0.40f, straw);
+                c.Ell(hx, hy - (ry * 0.95f), rx * 0.9f, ry * 0.55f, straw.Shade(0.92f));
+                return;
+            }
+
             case Head.Scholar:
                 c.Ell(hx, hy - (ry * 0.58f), rx * 1.08f, ry * 0.62f, Rgb.Hex("#262630"));
                 if (pose != FigurePose.Back)
@@ -1326,6 +1357,22 @@ internal static class PersonPainter
                 c.Stroke((x, y + 0.012f), (x + 0.14f, y + 0.03f + gape), Blade, 0.022f);
                 break;
             }
+            case Tool.Smoker:
+            {
+                // the smoker: a tin can with a spout, the little bellows at the fist, a grey breath from the spout
+                Rgb tin = Rgb.Hex("#8f8a80"), leather = Rgb.Hex("#7a5434"), smoke = Rgb.Hex("#c9c6bd");
+                c.Poly(new[] { (x - 0.03f, y + 0.02f), (x + 0.03f, y + 0.02f), (x + 0.03f, y - 0.07f), (x - 0.03f, y - 0.07f) }, leather);
+                c.Poly(new[] { (x + 0.03f, y + 0.03f), (x + 0.11f, y + 0.03f), (x + 0.11f, y - 0.10f), (x + 0.03f, y - 0.10f) }, tin);
+                c.Poly(new[] { (x + 0.05f, y - 0.10f), (x + 0.09f, y - 0.10f), (x + 0.10f, y - 0.15f), (x + 0.07f, y - 0.17f) }, tin.Shade(0.85f));
+                if (c.Detail)
+                {
+                    c.Ell(x + 0.11f, y - 0.22f, 0.035f, 0.025f, smoke, ink: false);
+                    c.Ell(x + 0.15f, y - 0.28f, 0.045f, 0.03f, smoke.Mix(Linen, 0.4f), ink: false);
+                }
+
+                break;
+            }
+
             case Tool.Sickle:
                 c.Limb((x, y + 0.03f), (x + 0.015f, y - 0.09f), 0.03f, Wood);
                 c.Arc(x + 0.085f, y - 0.10f, 0.07f, 180f, 330f, Blade, 0.024f);
@@ -1434,6 +1481,38 @@ internal static class PersonPainter
                 c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
                 c.Ell(x0, -0.575f, 0.11f, 0.04f, col);
                 break;
+            case Goods.Apples:
+            case Goods.Pears:
+            case Goods.Cherries:
+            {
+                // fruit heaped in a basket, the handle over it
+                c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
+                float r = g == Goods.Cherries ? 0.022f : 0.034f;
+                foreach ((float fx2, float fy2) in new[] { (-0.07f, -0.565f), (0f, -0.575f), (0.07f, -0.565f), (-0.035f, -0.60f), (0.035f, -0.60f) })
+                {
+                    c.Ell(x0 + fx2, fy2, r, r * (g == Goods.Pears ? 1.25f : 1f), col);
+                }
+
+                c.Arc(x0, -0.56f, 0.11f, 200f, 340f, Basket.Shade(0.8f), 0.016f);
+                break;
+            }
+
+            case Goods.Honey:
+            {
+                // honey in a glazed crock, a cloth tied over its mouth
+                Rgb crock = Rgb.Hex("#8a5a2e"), cloth = Rgb.Hex("#e8dcc0");
+                float jx = pose == FigurePose.Side ? 0.15f : 0f;
+                c.Poly(new[] { (jx - 0.055f, -0.63f), (jx + 0.055f, -0.63f), (jx + 0.085f, -0.56f), (jx + 0.075f, -0.47f), (jx + 0.05f, -0.44f), (jx - 0.05f, -0.44f), (jx - 0.075f, -0.47f), (jx - 0.085f, -0.56f) }, crock);
+                c.Ell(jx, -0.635f, 0.065f, 0.024f, cloth);
+                c.Stroke((jx - 0.06f, -0.615f), (jx + 0.06f, -0.615f), Rgb.Hex("#b8402e"), 0.012f);
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.045f } : new[] { -0.075f, 0.075f })
+                {
+                    c.Ell(jx + s, -0.53f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+            }
+
             case Goods.Stone:
             case Goods.Iron:
                 c.Poly(new[] { (x0 - 0.10f, -0.62f), (x0 + 0.10f, -0.62f), (x0 + 0.10f, -0.45f), (x0 - 0.10f, -0.45f) }, col);

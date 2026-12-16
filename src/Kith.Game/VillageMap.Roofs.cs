@@ -52,6 +52,8 @@ internal enum RoofForm
     /// <summary>The church (A493): the chapel's plan in slate, a stone tower and spire at the west end in the bell-cote's place.</summary>
     Church,
 
+    Apiary,
+
     /// <summary>A trade whose building is a store (the market, the barn, the trading post): the store paints it.</summary>
     ByItsStore,
 }
@@ -227,7 +229,7 @@ public partial class VillageMap
         JobKind.Priest => new(RoofForm.Chapel, RoofMaterial.Shingle),
 
         // ⭐ 7C (`orchards-bees.md §8`) — a STAND-IN until the art lane draws the hives: a little thatched stand.
-        JobKind.Beekeeper => new(RoofForm.Roof, RoofMaterial.Thatch),
+        JobKind.Beekeeper => ApiaryLook,
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 
@@ -802,6 +804,9 @@ public partial class VillageMap
             case RoofForm.Church:
                 Nave(pieces, frame, wide, deep, facing, colour, door, doorAt, ppt, fallenIn, seed, look.Form == RoofForm.Church);
                 break;
+            case RoofForm.Apiary:
+                Apiary(pieces, frame, hw, hd, colour, fallenIn, yard, seed, doorIn.Out);
+                break;
             case RoofForm.Cloister:
                 Cloister(pieces, frame, look, wide, deep, facing, colour, door, doorAt, doorIn.Out, ppt, fallenIn, seed);
                 break;
@@ -1340,7 +1345,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold() + "\n" + TheSchoolYardAndTheWardHold() + "\n" + TheChapelAndItsBellHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold() + "\n" + TheSchoolYardAndTheWardHold() + "\n" + TheChapelAndItsBellHold() + "\n" + TheOrchardAndTheBeesHold();
 
     private string ThePaintedRoofsHold()
     {
