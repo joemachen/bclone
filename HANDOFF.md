@@ -283,8 +283,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   waits in the barns** (350–850 held): the herdsman carries it after the hay, a laborer once the barn is half full. **Yours:**
   recommended, the herdsman carries the milk before the hay once the barn holds a creamery's making (`kitchen.md §5.2`).
   Hollowmere ran 87 firewood short in a winter with the smokehouse lit (the homes keep theirs). ⚠️ **Left open:** the mill's and the oven's own cards don't yet say *"24, not 20"* (the
-  technique shows where every technique does). 🎨 **For the art lane — ✅ BUILT ON `art` (A509, `specs/kitchen-art.md`), NOT
-  PUSHED; every pick the recommendation under your overnight word (A508) — yours to overrule** (`kitchen.md §8`): the creamery a
+  technique shows where every technique does). 🎨 **For the art lane — ✅ BUILT ON `art` (A509, `specs/kitchen-art.md`) AND MERGED INTO `main` (A510,
+  `22fefce6`), NOT PUSHED; every pick the recommendation under your overnight word (A508) — yours to overrule** (`kitchen.md §8`): the creamery a
   cool stone-slab dairy with no chimney, its cheese press and board, and while it works the plunger churn, churns of milk and new
   wheels; the smokehouse a board shed with a louvre along its ridge, smoke seeping from both vents while it is lit, its drying rack
   hung with kippers or dark flitches by what its card smokes, its wood stacked by it; the tavern's pot on a tripod over embers in
