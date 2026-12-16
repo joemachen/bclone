@@ -165,6 +165,7 @@
 - A doc script's placeholder is a token no doc contains, filled in the new text only (A163).
 - A script that changes tracked files to try something retries its restore and confirms it with `git diff --quiet`: Windows refused one write back of `DESIGN.md` and left the test in the tree (D1075).
 - Under `re.I`, `(?<!not )pushed|PUSHED` matches "not pushed": the second branch has no lookbehind — one branch, with the flag (D1202).
+- `Path.write_text` on Windows writes `\r\n`: a doc edited with it no longer matches `check_habits.py`'s anchors — read and write bytes (A492).
 
 **The art lane**
 - Shoot anything that moves in Godot's movie mode, a fixed step a frame (A130); the game autosaves into the copy you render from (A139).
@@ -183,6 +184,8 @@
 - A share of ticks (15% of a sail) is never exact in floats: a probe compares its ends with a tolerance, never `== 0` (A439).
 - An audit's "stand-in" may be a note that outlived its call: grep the log for the value before repainting it (A442).
 - A mutant that moves a threshold the function's own clamp already covers is equivalent and scores zero: break the slope, not the guard (A442).
+- A roof piece's part name may be another building's already (the school's yard bell is `bell`): grep the parts before a rule keys on one (A493).
+- A trade's colour reaches a figure through `Pigment`, its value floored at 0.5: a figure meant to be dark needs its own cloth, set after the trade's (A493).
 - Settings has no watercolour tick since D995: the painted look is always on in the game — never send Joe to a setting for it (A441).
 - An inventory row can be wrong where its source comment was: read the piece's own art spec's status before mocking it again — the infirmary's beds had been in since A367 (A445).
 - A headless `--import` in the art worktree also writes a `.uid` beside every script and shader that lacks one: delete the untracked `.uid`s with the rewritten `.import`s before staging (A448).
@@ -218,7 +221,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
+- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** ✅ **built on `art`** (A493, `specs/chapel-art.md`: his picks as recommended, a bell that calls and tolls; ⏸️ his look in the game and the merge at his word); the chapel (a 3×2 timber nave, a
   small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
   colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,

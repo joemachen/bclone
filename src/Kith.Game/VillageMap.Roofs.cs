@@ -43,6 +43,15 @@ internal enum RoofForm
     /// </summary>
     Cloister,
 
+    /// <summary>
+    /// The chapel (A493, `chapel-art.md`): a shingled nave the long way of the ground, a lower chancel at one end, a porch over
+    /// the door on the long side, a bell-cote at the west gable with its bell (<see cref="VillageMap.Nave"/>).
+    /// </summary>
+    Chapel,
+
+    /// <summary>The church (A493): the chapel's plan in slate, a stone tower and spire at the west end in the bell-cote's place.</summary>
+    Church,
+
     /// <summary>A trade whose building is a store (the market, the barn, the trading post): the store paints it.</summary>
     ByItsStore,
 }
@@ -213,9 +222,9 @@ public partial class VillageMap
         // ⭐ W4 (D912): a cemetery is ground, not a roofed building.
         JobKind.Groundskeeper => new(RoofForm.Cemetery, RoofMaterial.Shingle),
 
-        // ⭐ 7B (`faith-chapel.md §8`) — a STAND-IN until the art lane draws the nave and its bell-cote: a thatched chapel. The
-        // church, the same trade raised in stone, is `ChurchLook` (`WorkplaceLookOf`).
-        JobKind.Priest => new(RoofForm.Roof, RoofMaterial.Thatch),
+        // ⭐ 7B: the chapel (A493, `chapel-art.md`; the stand-in until then a thatched roof). The church, the same trade raised in
+        // stone, is `ChurchLook` (`WorkplaceLookOf`).
+        JobKind.Priest => new(RoofForm.Chapel, RoofMaterial.Shingle),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 
@@ -271,10 +280,21 @@ public partial class VillageMap
             TurnTheSails(held, _millsWorked.Contains(seed));
         }
 
+        bool chapel = roof.Form is RoofForm.Chapel or RoofForm.Church;
+        if (chapel && !fallenIn)
+        {
+            // ⭐ The bell swings while it calls to a service or tolls for a burial (A493): its seed is its workplace's id.
+            SwingTheBell(held, seed);
+        }
+
         // ⭐ A249: a lit building's light on the ground by night, under its eaves.
         DrawTheGlow(roof.Yard, held, alpha);
         DrawRoofRuns(held, alpha * (fire?.Look.Roof ?? 1f));
         DrawWhatItWas(held, alpha * (fire?.Look.Roof ?? 1f));
+        if (chapel)
+        {
+            DrawTheBellRings(held, alpha);
+        }
         if (fire is FireNow over)
         {
             DrawTheFireOverTheRoof(over, centre, wide, deep, facing);
@@ -359,6 +379,21 @@ public partial class VillageMap
 
         /// <summary><inheritdoc cref="SailsAt"/></summary>
         public float SailSpeed { get; set; }
+
+        /// <summary>
+        /// A chapel's or church's bell (A493): how high it swings (0 still … 1 a call), where in its swing, and whether at a
+        /// toll's pace — carried frame to frame; its swing is drawn through <see cref="SailsAt"/> about its headstock, <see cref="Hub"/>.
+        /// </summary>
+        public float BellHeight { get; set; }
+
+        /// <summary><inheritdoc cref="BellHeight"/></summary>
+        public double BellPhase { get; set; }
+
+        /// <summary><inheritdoc cref="BellHeight"/></summary>
+        public bool BellTolls { get; set; }
+
+        /// <summary>The bell's size, laid with it: its rings spread in its own widths.</summary>
+        public float BellScale { get; init; } = 1f;
     }
 
     /// <summary>The painted buildings' meshes, one entry a building, keyed by where it stands.</summary>
@@ -394,6 +429,7 @@ public partial class VillageMap
             Signature = signature, Runs = RoofRuns(pieces.Where(p => !IsLamplight(p)).ToList(), _pixelsPerTile), Flues = FluesOf(pieces), Smoke = held?.Smoke ?? 0f,
             Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces), Steam = held?.Steam ?? 0f,
             Hub = HubOf(pieces), SailsAt = held?.SailsAt ?? 0f, SailSpeed = held?.SailSpeed ?? 0f,
+            BellHeight = held?.BellHeight ?? 0f, BellPhase = held?.BellPhase ?? 0.0, BellTolls = held?.BellTolls ?? false, BellScale = BellScaleOf(pieces),
         };
         if (held is not null)
         {
@@ -425,9 +461,9 @@ public partial class VillageMap
                 // ⭐ A86: fills and pen lines in one mesh, in their order — a yard alternates them thing by thing, and a run
                 // each was a draw call each (A85's cost). Laid for the zoom when it holds a line.
                 // ⭐ A mill's sails a run of their own (A145), so they can turn while the body over them stays still.
-                bool turns = TurnsWithTheSails(first);
+                bool turns = Swings(first);
                 var mixed = new List<RoofPiece>();
-                while (i < pieces.Count && pieces[i].Kind != RoofPieceKind.Textured && TurnsWithTheSails(pieces[i]) == turns)
+                while (i < pieces.Count && pieces[i].Kind != RoofPieceKind.Textured && Swings(pieces[i]) == turns)
                 {
                     mixed.Add(pieces[i++]);
                 }
@@ -759,6 +795,10 @@ public partial class VillageMap
                     Cemetery(pieces, gate, ghw, ghd, yard, seed);
                     break;
                 }
+            case RoofForm.Chapel:
+            case RoofForm.Church:
+                Nave(pieces, frame, wide, deep, facing, colour, door, doorAt, ppt, fallenIn, seed, look.Form == RoofForm.Church);
+                break;
             case RoofForm.Cloister:
                 Cloister(pieces, frame, look, wide, deep, facing, colour, door, doorAt, doorIn.Out, ppt, fallenIn, seed);
                 break;
@@ -909,14 +949,17 @@ public partial class VillageMap
     /// The roof's faces over the eaves' rectangle — a gable along the long side, or a hip (the nearest-eave partition) —
     /// each painted in its material, lit by its facing; then the ridge, the hips and the inked eave.
     /// </summary>
+    /// <remarks><paramref name="ridge"/> (A493): 0 as the shape says; 1 a gable with its ridge along x, 2 along y, whatever the shape
+    /// (a chapel's short nave and chancel are gabled the long way of the building, not hipped).</remarks>
     private static void RoofFaces(
-        List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Vector2 at, Color colour, RoofMaterial material, bool mirrored, bool fallenIn, string part, int seed = 0)
+        List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Vector2 at, Color colour, RoofMaterial material, bool mirrored, bool fallenIn, string part, int seed = 0,
+        int ridge = 0)
     {
         var pen = new List<RoofPiece>();
-        bool alongX = hw >= hd;
+        bool alongX = ridge == 0 ? hw >= hd : ridge == 1;
         float longHalf = alongX ? hw : hd;
         float shortHalf = alongX ? hd : hw;
-        bool gable = longHalf >= RoofGableRatio * shortHalf;
+        bool gable = ridge != 0 || longHalf >= RoofGableRatio * shortHalf;
 
         // Faces in a frame where the ridge runs along x; swap back at the end when it runs along y.
         Vector2 L(float x, float y) => alongX ? at + new Vector2(x, y) : at + new Vector2(y, x);
@@ -1294,7 +1337,7 @@ public partial class VillageMap
     /// <remarks>⚠️ Nothing is drawn headless (D340): the textures' look, the stripes and the shadows' softness are the renders'.</remarks>
     /// <remarks>⭐ The bridges' line rides on this one's return (A175, art trap 73: the list of lines is `Main.cs`'s), each in
     /// its own <c>try</c>, so a crash in one never loses the other.</remarks>
-    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold() + "\n" + TheSchoolYardAndTheWardHold();
+    internal string ThePaintedBuildingsHold() => ThePaintedRoofsHold() + "\n" + ThePaintedBridgesHold() + "\n" + TheFirePicturesHold() + "\n" + TheFountainPicturesHold() + "\n" + TheRockAndBoatPicturesHold() + "\n" + TheCarcassAndStoreGoodsHold() + "\n" + TheSchoolYardAndTheWardHold() + "\n" + TheChapelAndItsBellHold();
 
     private string ThePaintedRoofsHold()
     {
