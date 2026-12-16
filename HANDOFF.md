@@ -239,6 +239,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — 🔨 being built on `slice/farmyard`** (cut from `main` at `e3e9c83e`),
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the
+  coordinator, 2026-12-16): pigs fattened in the woods and killed before winter, hens for eggs and chicken, goats on the
+  steep ground, *selective breeding* the herdsman's second technique, and what turnips are. Every call decided on the
+  slice's own recommendation, his to overrule in the morning.
 - ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — ⭐ merged into `main` (`90e8db64`, D1247), NOT PUSHED (D1245–D1246, `specs/wild-split.md`)**, under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator, 2026-12-16). Your foragers bring **nuts** (the deep wood) and **roots** (its edge) in the autumn, berries and greens the rest of the year; your hunters bring **venison** from the deep wood, **boar** from its edge, **wildfowl** from the riverbank (the poultry group's first food) and, once a master hunter works out ***trapping***, **rabbits** by the fields. Nuts and roots count against the forage limit, the game against the meat limit. ⏸️ **Yours:** pushing is your word — merged under your overnight word (D1247); and the six calls (spec §0), each decided on the slice's own recommendation with the option passed over named — overrule any. ⚠️ **In your villages as they stand every lodge is deep in the woods**, so you will see venison and boar, not fowl or rabbits, until a lodge is placed by the river or the fields (spec §6). 🎨 **For the art lane:** the six icons (stand-in colours until then), the animals by kind, a hunter setting snares (spec §8).
 - ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
   `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in
