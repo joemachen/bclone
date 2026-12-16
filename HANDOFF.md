@@ -269,7 +269,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7H, BUILDING MATERIALS (`phase7-content.md §4`) — 🔨 built on `slice/materials`, unmerged at D1255 (`specs/materials.md`)**,
+- ⏸️ **7H, BUILDING MATERIALS (`phase7-content.md §4`) — ⭐ merged into `main` (`6ed79bb3`, D1257), NOT PUSHED (D1255, `specs/materials.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16), and *"Yes, keep going"*. **Four new buildings, learned by doing** (Lore, on existing lanes): the **sawpit** once
   3,000 logs have been felled (a sawyer saws 20 logs into 20 **planks**); the **mason's yard** the first spring a quarry stands (the
@@ -283,7 +283,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   mason's yard or a kiln stands, a building that can burn shows **Roof in slate (6) · Roof in roof tiles (6)** on its card (3 a
   tile); the builders lay it, and it **never burns again** — drawn in its new roof. A *better kiln* (the potter's technique) fires
   24 from 20. ⏸️ **Yours:** every call is the slice's recommendation (spec §0, eleven calls, the option passed over named in each),
-  and four answers the build found (spec status line). ⚠️ **Numbers to look at** (copies of your saves, the four raised, two years):
+  and six answers the build found (spec status line). ⚠️ **Numbers to look at** (copies of your saves, the four raised, two years):
   each chain **fills its limits in a year and stands down** — only the church and the manor ask for them (spec §12 item 2); firewood
   held fell 200–500 the first year with the kiln lit (none went short). ⚠️ **Left open (spec §12):** the forge may idle as the kiln
   did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane** (`materials.md
