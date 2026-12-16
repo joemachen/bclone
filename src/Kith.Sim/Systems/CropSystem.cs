@@ -82,6 +82,9 @@ public sealed class CropSystem : ISimSystem
         {
             // ⭐ W8 (`drought.md §5.1–§5.2`): the ripening counts toward drought's gate, and in a dry year the tiles out of reach
             // of water wither — after the ripening, before the farms record what they committed.
+            // ⭐ The trees bear with the fields' ripening (7C), and are never counted as fields: the dry year and blight read
+            // the ripened FIELDS, and an orchard is not one.
+            world.TheTreesBear();
             world.AtTheRipening(Ripen(world, current));
             RecordWhatEachFarmCommitted(world);
         }
@@ -141,7 +144,7 @@ public sealed class CropSystem : ISimSystem
         for (int i = 0; i < world.Workplaces.Count; i++)
         {
             Workplace farm = world.Workplaces[i];
-            if (farm.Kind == JobKind.Farmer && !farm.IsSite)
+            if (farm.Kind == JobKind.Farmer && !farm.IsSite && !SimWorld.IsOrchard(farm))
             {
                 farm.FieldSixteenthsSown = world.StandingCropSixteenths(farm);
                 farm.FieldHandsAtAutumn = farm.WorkerIds.Count < 1 ? 1 : farm.WorkerIds.Count;
@@ -208,6 +211,9 @@ public sealed class CropSystem : ISimSystem
     /// </remarks>
     private static void Rot(SimWorld world, SimClock clock)
     {
+        // ⭐ And the fruit nobody picked falls (7C) — the tree untouched, its own line.
+        world.TheFruitFalls();
+
         int lost = 0;
 
         for (int i = 0; i < world.Map.Tiles.Count; i++)

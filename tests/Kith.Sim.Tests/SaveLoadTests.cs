@@ -337,7 +337,7 @@ public sealed class SaveLoadTests : IDisposable
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
-            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
+            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
@@ -487,7 +487,7 @@ public sealed class SaveLoadTests : IDisposable
 
             // The tailor's pick (D1058, `sews_coat`) and how far across the pasture the shearing has got (D1059, `shear_frontier`) —
             // each written only when set (`WoolCoatTests.TheShopsPickIsHashedAndSavedSparsely`, `ShearingTests.TheShearingIsHashedAndSaved`).
-            "SewsCoat", "ShearFrontier",
+            "SewsCoat", "Brews", "ShearFrontier",
 
             // The building a workplace stands in when it is not its trade's own — a marketer's stall (W14, D854): `raised_as`,
             // written only when set (`MarketStandTests.AStallIsSavedAsAStall`).
@@ -520,7 +520,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(BuildingRecipe), Kept.Saved, new[] { "_materials", "WorkTicks" }),
         (typeof(GeneratedMap), Kept.Saved, new[]
         {
-            "_terrain", "_crop", "_youngSapling", "_laidBare", "Width", "Height", "MinX", "MinY", "FoundingSite",
+            "_terrain", "_crop", "_youngSapling", "_laidBare", "_planted", "Width", "Height", "MinX", "MinY", "FoundingSite",
             "_everWooded", "_height",
         }),
         // Each tile's steepness (D735): derived once from the heights, so rebuilt on load from the saved heights.

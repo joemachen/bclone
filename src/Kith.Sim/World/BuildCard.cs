@@ -32,6 +32,9 @@ public enum CardRule
     /// and the fires it puts out (<c>drought_well_reach_tiles</c>, D1099).
     /// </summary>
     Water,
+
+    /// <summary>○ The fields and orchards the bees reach (<c>bees_reach_tiles</c>) and what they add (<c>bees_bonus_percent</c>) — 7C.</summary>
+    Bees,
 }
 
 /// <summary>One line of a build card: which rule, whether a spot can break it, and its words.</summary>

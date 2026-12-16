@@ -32,7 +32,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return row.FromTheProduct || BatchFrom(row, choose: false) is not Batch own ? BatchFrom(row) : CoatBatchAt(hut, row, own);
+        return row.FromTheProduct || BatchFrom(row, choose: false) is not Batch own ? BatchFrom(row) : ChosenBatchAt(hut, row, own);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed partial class SimWorld
                 {
                     if (Workplaces[i] is { IsSite: false } shop && shop.Kind == row.Trade)
                     {
-                        return CoatBatchAt(shop, row, own);
+                        return ChosenBatchAt(shop, row, own);
                     }
                 }
             }
@@ -93,8 +93,17 @@ public sealed partial class SimWorld
     internal BatchWords WordsFor(JobKind trade, Workplace? hut = null)
     {
         BatchRow row = Batches.For(trade) ?? throw new ArgumentOutOfRangeException(nameof(trade), trade, "not a batch trade");
-        Goods made = (hut is null ? BatchFor(trade) : BatchAt(hut))?.Output ?? row.Output;
-        return new BatchWords(Worded(row.WalkTo, made), Worded(row.Working, made), row.StintWord, Worded(row.FirstBatch, made));
+        Batch? batch = hut is null ? BatchFor(trade) : BatchAt(hut);
+        Goods made = batch?.Output ?? row.Output;
+
+        // ⭐ {input} names what goes in (7C): "mashing the apples" at a brewery set to cider, the barley at one on ale.
+        string first = Worded(row.FirstBatch, made);
+        if (first.Contains("{input}", StringComparison.Ordinal))
+        {
+            first = first.Replace("{input}", GoodsCatalog.NameOf(batch?.Input ?? row.Input), StringComparison.Ordinal);
+        }
+
+        return new BatchWords(Worded(row.WalkTo, made), Worded(row.Working, made), row.StintWord, first);
     }
 
     /// <summary>Put a villager on a batch trade — whose batch it is and its words, together (W1, D792).</summary>

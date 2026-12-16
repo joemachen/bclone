@@ -289,6 +289,21 @@ public sealed record GoodRow
     public IReadOnlyList<MaterialCost> SewnFrom { get; init; } = new List<MaterialCost>();
 
     /// <summary>
+    /// ⭐ A drink (7C, `orchards-bees.md §5.5`): what a tavern pours of an evening — ale, cider, perry, mead, or a modder's. Never
+    /// food. The tavern is open while it holds any drink, and an evening drinks one cup of the one it holds most of.
+    /// </summary>
+    [JsonPropertyName("drink")]
+    public bool Drink { get; init; }
+
+    /// <summary>
+    /// ⭐ What a brewery brews one batch of this drink from (7C, §5.5) — ale's barley, cider's apples, perry's pears, mead's honey.
+    /// A batch has one input, so the first line is read. <b>Empty for anything not brewed</b>; only a drink may have one. The
+    /// brewery's card lists every drink whose input the village knows of.
+    /// </summary>
+    [JsonPropertyName("brewed_from")]
+    public IReadOnlyList<MaterialCost> BrewedFrom { get; init; } = new List<MaterialCost>();
+
+    /// <summary>
     /// What one forge of it takes from a store — <b>empty for anything no smith makes</b> (§9.3).
     /// </summary>
     /// <remarks>
@@ -532,6 +547,18 @@ public sealed class GoodsCatalog
             return winters != 0 ? winters : ((int)a).CompareTo((int)b);
         });
         CoatsBestFirst = coats;
+
+        // ⭐ The drinks, in id order (7C) — ale first, so where only ale is held the tavern pours what it always did.
+        var drinks = new List<Goods>();
+        for (int id = 0; id < _rows.Length; id++)
+        {
+            if (_rows[id] is { Drink: true })
+            {
+                drinks.Add((Goods)id);
+            }
+        }
+
+        Drinks = drinks;
     }
 
     /// <summary>How many goods exist.</summary>
@@ -640,4 +667,41 @@ public sealed class GoodsCatalog
 
     /// <summary>Every coat in the catalogue, the longest-lasting first (D659, `clothing.md §3.3`). Built once, in a fixed order, like <see cref="ToolsBestFirst"/>.</summary>
     public IReadOnlyList<Goods> CoatsBestFirst { get; }
+
+    /// <summary>Every drink in the catalogue, in id order (7C, `orchards-bees.md §5.5`). Built once, like <see cref="CoatsBestFirst"/>.</summary>
+    public IReadOnlyList<Goods> Drinks { get; }
+
+    /// <summary>How much drink, of every kind, a stockpile holds — the tavern's one number (7C).</summary>
+    public int DrinkIn(Stockpile store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        int held = 0;
+        for (int i = 0; i < Drinks.Count; i++)
+        {
+            held += store[Drinks[i]];
+        }
+
+        return held;
+    }
+
+    /// <summary>
+    /// The drink a stockpile holds most of, ties to the lower id — or null when it holds none (7C, §5.5): what an evening drinks and a
+    /// keeper carries. Ale where only ale is held, so a village with no other drink pours as it always did.
+    /// </summary>
+    public Goods? DrinkMostHeldIn(Stockpile store)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        Goods? most = null;
+        int held = 0;
+        for (int i = 0; i < Drinks.Count; i++)
+        {
+            if (store[Drinks[i]] > held)
+            {
+                held = store[Drinks[i]];
+                most = Drinks[i];
+            }
+        }
+
+        return most;
+    }
 }

@@ -476,6 +476,10 @@ public sealed partial class SimWorld
                 "That ground is sown — building here loses this year's crop from it.",
             Terrain.Ripe =>
                 "That ground is standing ripe — building here loses the harvest on it.",
+
+            // ⭐ 7C: a tree is twenty years — the warning says so before the stroke (`orchards-bees.md §9`).
+            Terrain.Orchard or Terrain.Fruiting =>
+                $"A fruit tree stands there, planted in Year {Map.PlantedYearAt(position)} — building here grubs it up.",
             _ => null,
         };
 }

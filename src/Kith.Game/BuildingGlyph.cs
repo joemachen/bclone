@@ -106,6 +106,10 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Infirmary => TradeGlyph.ColourOf(JobKind.Herbalist),
         BuildingKind.Chapel or BuildingKind.Church => TradeGlyph.ColourOf(JobKind.Priest),
 
+        // ⭐ 7C: the orchard in a fruit-tree green, the apiary in its beekeeper's colour — STAND-INS until the art lane paints them.
+        BuildingKind.Orchard => new Color("#5c8a3a"),
+        BuildingKind.Apiary => TradeGlyph.ColourOf(JobKind.Beekeeper),
+
         _ => Unchosen,
     };
 

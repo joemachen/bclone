@@ -446,6 +446,9 @@ spring opens on a village full of idle hands and the scarce kinds are matched fi
 
 ## 8. Orchards — deferred, with the reason
 
+> 🔨 **Built in Phase 7's 7C, on `slice/orchards-bees`, unmerged (D1235–D1236): `specs/orchards-bees.md`.** The reason below held:
+> an orchard is its own building, planted once and bearing after twenty years — a generation's planting, not a food source.
+
 The queue item was *"crops and orchards"*. **Orchards are a separate slice and should not ride
 along**, because their whole point is different: `buildings-plan.md` calls an orchard *"slow to
 mature — a planting whose payoff is a generation out, which is §1.5 in miniature."*

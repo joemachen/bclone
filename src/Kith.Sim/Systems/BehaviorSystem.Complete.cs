@@ -233,7 +233,7 @@ public sealed partial class BehaviorSystem
 
                 // ⭐ The ledger and barley's find through one door (W7, D824): `Foraged` records the food and learns
                 // barley where the count crosses `barley_unlock_forage`.
-                world.Foraged(yield);
+                world.Foraged(yield, villager);
                 world.MadeAt(patch, Goods.Produce, yield);
                 villager.TotalGathers++;
                 villager.GathersThisSeason++;
@@ -363,7 +363,13 @@ public sealed partial class BehaviorSystem
                 // triple says what STAGE the tile is at, the id says WHAT is growing on it,
                 // and exactly one crop is defined so far. A field remembers what it grows.
                 var sown = new GridPos(villager.ErrandX, villager.ErrandY);
-                if (SimWorld.IsSowable(world.Map.TerrainAt(sown)))
+
+                // ⭐ AT AN ORCHARD, A TREE (7C, `orchards-bees.md §5.2`): planted once, carrying its fruit and its year.
+                if (WorkplaceOf(world, villager) is Workplace planting && SimWorld.IsOrchard(planting))
+                {
+                    world.PlantFruitTree(sown, planting.Grows);
+                }
+                else if (SimWorld.IsSowable(world.Map.TerrainAt(sown)))
                 {
                     world.SetTerrain(sown, Terrain.Sown);
                     // ⭐ The crop is a ROW now (D348), and since W7 it is THE FARM'S CHOICE (`barley.md §4`):
@@ -394,7 +400,8 @@ public sealed partial class BehaviorSystem
                 villager.ErrandX = 0;
                 villager.ErrandY = 0;
 
-                if (world.Map.TerrainAt(reaped) != Terrain.Ripe)
+                Terrain standing = world.Map.TerrainAt(reaped);
+                if (!SimWorld.IsReapable(standing))
                 {
                     // Beaten to it, or built over between arriving and finishing. Not an error.
                     Decide(world, villager);
@@ -405,14 +412,16 @@ public sealed partial class BehaviorSystem
                 // only place the reaped good is decided (D348). It was `Goods.Produce` by name.
                 Goods grain = world.Crops.GoodOf(world.Map.CropAt(reaped));
 
-                world.SetTerrain(reaped, Terrain.Field);
+                // ⭐ A TREE IS PICKED, NOT CUT (7C): back to a standing tree, its year kept; a field back to bare ground.
+                bool picked = standing == Terrain.Fruiting;
+                world.SetTerrain(reaped, picked ? Terrain.Orchard : Terrain.Field);
 
                 // Vigour scales what a day's work brings home, the same way it scales a gather
                 // and a fell — so a farm run by an ageing household feeds fewer people, which
                 // is D12 arriving in the newest food source rather than being forgotten by it.
                 // ⛔ The ground does not (D395, built in D470): a tile of crop is worth the same
                 // everywhere in the valley.
-                int crop = world.WithTool(villager, JobKind.Farmer, world.CropYield())
+                int crop = world.WithTool(villager, JobKind.Farmer, picked ? world.FruitYield() : world.CropYield())
                     * villager.Vigour / 100;
 
                 // ⭐ AND THE PAINT SCALES IT (D352). A farm works every tile it has any paint on
@@ -426,6 +435,9 @@ public sealed partial class BehaviorSystem
                 {
                     crop = crop * quarters / SubTile.PerWholeTile;
                 }
+
+                // ⭐ AND THE BEES (7C, `orchards-bees.md §5.7`): a field or orchard tile within an open apiary's reach bears more.
+                crop = world.WithTheBees(reaped, crop);
 
                 villager.Carried.Receive(grain, crop < 1 ? 1 : crop);
                 world.RecordFoodProduced(grain, crop < 1 ? 1 : crop);
@@ -850,6 +862,11 @@ public sealed partial class BehaviorSystem
                 Decide(world, villager);
                 return;
 
+            // ⭐ A day at the hives (7C, `orchards-bees.md §5.6`): the honey in, an armful carried when there is one.
+            case VillagerState.TendingTheHives:
+                TendedADay(world, villager);
+                return;
+
             // ⭐ The priest's day led (7B): home, as the tavern keeper and the teacher go.
             case VillagerState.LeadingTheServices:
                 villager.State = VillagerState.TravelingHome;
@@ -858,7 +875,7 @@ public sealed partial class BehaviorSystem
             // The keeper's day kept: asked again — the ale may want fetching; otherwise home, as the teacher goes.
             case VillagerState.KeepingTheTavern:
                 if (WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } keeping
-                    && world.TavernWantsAle(keeping) && world.StoreHoldingAle(keeping.Tile) is not null && !villager.IsCarrying)
+                    && world.TavernWantsDrink(keeping) && world.StoreHoldingDrink(keeping.Tile) is not null && !villager.IsCarrying)
                 {
                     KeepTheTavern(world, villager, keeping);
                     return;

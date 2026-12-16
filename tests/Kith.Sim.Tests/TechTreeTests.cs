@@ -140,8 +140,11 @@ public sealed class TechTreeTests
 
             // ⭐ And wool and the wool coat wait on the first sheep (W10, call 8; D1043).
             bool fleeced = SimWorld.WaitsOnTheFirstSheep(goods);
+
+            // ⭐ And the fruit, honey and the three drinks wait on the orchard, a later forager's find (7C, D1236).
+            bool planted = goods is Goods.Apples or Goods.Pears or Goods.Cherries or Goods.Honey or Goods.Cider or Goods.Perry or Goods.Mead;
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -169,6 +172,10 @@ public sealed class TechTreeTests
         Assert.False(world.KnowsOf(Goods.Wool), "Wool was known before the first sheep.");
         Assert.False(world.KnowsOf(Goods.WoolCoat), "Wool coats were known before the first sheep.");
         world.WoolEverHeld = 1;
+        Assert.False(world.KnowsOf(Goods.Apples), "Apples were known before the orchard.");
+        Assert.False(world.KnowsOf(Goods.Honey), "Honey was known before the apiary.");
+        Assert.False(world.KnowsOf(Goods.Cider), "Cider was known before the orchard.");
+        world.OrchardLearned = true; // 7C (D1236): the fruit, honey and the three drinks with it
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }
 

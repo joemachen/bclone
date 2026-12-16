@@ -438,6 +438,30 @@ public partial class VillageMap
         }
     }
 
+    /// <summary>
+    /// ⭐ The bees' reach while an apiary is placed (7C, `orchards-bees.md §5.7`) — the well's ring of drops at the reach + ½, in honey's
+    /// amber; a STAND-IN for the art lane. In any year: the bees' share is not a dry year's.
+    /// </summary>
+    private void DrawTheBeesReach()
+    {
+        if (_building != BuildingKind.Apiary || _world is not SimWorld world || !world.Map.Contains(_hovered))
+        {
+            return;
+        }
+
+        Vector2 centre = ToScreen(world.FootprintOf(BuildingKind.Apiary, _hoveredPoint, _ghostFacing).Origin);
+        float radius = (world.Config.BeesReachTiles + 0.5f) * _pixelsPerTile;
+        int drops = Mathf.Max(28, (int)(Mathf.Tau * radius / (_pixelsPerTile * 0.6f)));
+        float size = Mathf.Max(1.3f, _pixelsPerTile * 0.06f);
+        Color honey = GoodsPalette.ColourOf(Goods.Honey);
+        for (int i = 0; i < drops; i++)
+        {
+            Vector2 at = centre + (Vector2.Right.Rotated(Mathf.Tau * i / drops) * radius);
+            DrawCircle(at, size + 0.6f, AtNight(ReachDropInk));
+            DrawCircle(at, size, AtNight(honey));
+        }
+    }
+
     /// <summary>The reach's drops: water blue, inked.</summary>
     private static readonly Color ReachDrop = new("#4f9ab8");
 

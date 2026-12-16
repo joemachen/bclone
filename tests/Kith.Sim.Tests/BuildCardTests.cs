@@ -296,7 +296,7 @@ public sealed class BuildCardTests
         SimConfig config = ShippedConfig.Load();
         string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
         Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
-        Assert.Equal(43, BarRows(config).Count()); // 44 until the medium cemetery was retired (D1232); 42 until the chapel and the church (7B, D1231); 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
+        Assert.Equal(45, BarRows(config).Count()); // 43 until the orchard and the apiary (7C, D1236); 44 until the medium cemetery was retired (D1232); 42 until the chapel and the church (7B, D1231); 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
     }
 
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>

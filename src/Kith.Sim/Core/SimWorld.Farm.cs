@@ -63,6 +63,12 @@ public sealed partial class SimWorld
                 + "take what is left.";
         }
 
+        // ⭐ An orchard's trees in fruit with nobody picking (7C): the fruit falls at winter; the trees stand.
+        if (MayReapToday() && IsOrchard(farm) && TreesInFruitOn(farm) > 0)
+        {
+            return $"{farm.Name} has fruit on its trees and nobody picking it — winter will drop what is left.";
+        }
+
         // Summer and winter are not faults, and neither is a farm that has finished.
         return null;
     }
@@ -216,7 +222,8 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(farm);
 
-        if (farm.Kind != JobKind.Farmer || farm.IsSite)
+        // An orchard sows nothing to learn from (7C): its trees are planted once.
+        if (farm.Kind != JobKind.Farmer || farm.IsSite || IsOrchard(farm))
         {
             return;
         }
@@ -480,9 +487,21 @@ public sealed partial class SimWorld
     /// to clear (<see cref="AfterGivingGround"/> marks it), and a seam is never farm ground at all
     /// (<see cref="CanPaintWorkGround"/>).
     /// </para>
+    /// <para>
+    /// ⭐ <b>An orchard's ground is never tilled</b> (Joe, playing 7C: <i>"is 'tilled soil' look the intention?"</i> — no; asked,
+    /// he chose <i>"Leave it grass"</i>, D1237): the trees go into turf, so a seedling there is pulled up to grass and grass stays
+    /// grass. The orchard is a farmer's workplace, so every door that ploughs a farm's ground comes through here and asks.
+    /// </para>
     /// </remarks>
-    public bool Plough(GridPos tile) =>
-        Map.TerrainAt(tile) is Terrain.Grass or Terrain.Sapling && SetTerrain(tile, Terrain.Field);
+    public bool Plough(GridPos tile)
+    {
+        if (Zones.WorkGroundOwner(tile) is int owner and not 0 && FindWorkplace(owner) is Workplace orchard && IsOrchard(orchard))
+        {
+            return Map.TerrainAt(tile) == Terrain.Sapling && SetTerrain(tile, Terrain.Grass);
+        }
+
+        return Map.TerrainAt(tile) is Terrain.Grass or Terrain.Sapling && SetTerrain(tile, Terrain.Field);
+    }
 
     /// <summary>
     /// How many of a farm's tiles still stand under trees for the laborers to clear (B4, D491) —
@@ -562,7 +581,7 @@ public sealed partial class SimWorld
         for (int i = 0; i < owned.Count; i++)
         {
             GridPos at = Zones.PositionOf(owned[i]);
-            if (Map.TerrainAt(at) == Terrain.Ripe && !limits.May(Map.CropAt(at)))
+            if (IsReapable(Map.TerrainAt(at)) && !limits.May(Map.CropAt(at)))
             {
                 return Crops.GoodOf(Map.CropAt(at));
             }
@@ -691,8 +710,9 @@ public sealed partial class SimWorld
 
                 // Bare ground in spring is a year waiting to be committed; a standing crop
                 // in any season is this year's food, and somebody has to be here to take it.
+                // ⭐ And a tree in fruit (7C): an orchard asks for its hands to plant and to pick, and none in the years between.
                 if ((sowing && IsSowable(here))
-                    || (IsStandingCrop(here) && limits.May(Map.CropAt(Zones.PositionOf(owned[t])))))
+                    || ((IsStandingCrop(here) || here == Terrain.Fruiting) && limits.May(Map.CropAt(Zones.PositionOf(owned[t])))))
                 {
                     seats += farm.Places;
                     break;
@@ -731,6 +751,12 @@ public sealed partial class SimWorld
         if (owned.Count == 0)
         {
             return null;
+        }
+
+        // ⭐ AN ORCHARD PLANTS ITS GROUND ONCE AND PICKS ITS TREES (7C, `orchards-bees.md §5.2`) — its own walk, no sowing cap.
+        if (IsOrchard(farm))
+        {
+            return NextTreeToWork(from, owned);
         }
 
         bool sowing = SeasonRules.IsSowing(Clock.Season);

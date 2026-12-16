@@ -44,7 +44,7 @@ public sealed class ModdedBuildingTests
     // ⚠️ 8, not 7 — `JobKind.Hunter` took 7 when hunting shipped.
     // ⚠️ 11 since the miner took 10 (D449); 13 since the miller and the baker took 11 and 12 (D522); 15 since the
     // herdsman and the merchant took 13 and 14 (D590, D591).
-    private static JobKind Boatman => (JobKind)23; // 22 until the priest took it (7B, D1231); 21 until the herbalist took it (D957); 20 until the groundskeeper took it (D908); 15 until the tailor took it (D661); 16 until the carpenter did (D678); 17 until the teacher (D755); 18 until the brewer and the tavern keeper (D836).
+    private static JobKind Boatman => (JobKind)24; // 23 until the beekeeper took it (7C, D1236); 22 until the priest took it (7B, D1231); 21 until the herbalist took it (D957); 20 until the groundskeeper took it (D908); 15 until the tailor took it (D661); 16 until the carpenter did (D678); 17 until the teacher (D755); 18 until the brewer and the tavern keeper (D836).
 
     /// <summary>
     /// A catalogue with an eleventh building and a seventh trade that staffs it.
@@ -74,7 +74,7 @@ public sealed class ModdedBuildingTests
         { "id": 2, "name": "woodcutter", "plural": "woodcutters", "doing": "splitting firewood", "works_at": "WoodcutterHut", "limited_by": "Firewood" },
         { "id": 3, "name": "marketer",   "plural": "traders",     "doing": "the market",         "works_at": "Market" },
         { "id": 4, "name": "builder",    "plural": "builders",    "doing": "building",           "works_at": "BuilderHut" },
-        { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "limited_by": "Produce" },
+        { "id": 5, "name": "farmer",     "plural": "farmers",     "doing": "farming",            "works_at": "Farmhouse",     "also_works_at": [ "Orchard" ], "limited_by": "Produce" },
 
         { "id": 6, "name": "fisher",     "plural": "fishers",     "doing": "fishing",            "works_at": "FishingHut",    "limited_by": "Fish" },
 
@@ -102,11 +102,12 @@ public sealed class ModdedBuildingTests
         { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": [ "CemeteryMedium", "CemeteryLarge" ] },
         { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": [ "Infirmary" ] },
         { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": [ "Church" ] },
+        { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
 
         // ⚠️ 9 → 10 WHEN THE QUARRIER SHIPPED (D434) — this row's job is to be an id the enum
         // cannot name, and 9 stopped being one. The fisherman's move, again; 15 → 16 when the tailor shipped (D661);
         // 16 → 17 when the carpenter did (D678); 18 → 20 when the brewer and the tavern keeper did (D836); 20 → 21 when the groundskeeper did (D908); 21 → 22 when the herbalist did (D957).
-        { "id": 23, "name": "boatman",   "plural": "boatmen",     "doing": "at the water",       "works_at": 10,              "limited_by": "Produce" }
+        { "id": 24, "name": "boatman",   "plural": "boatmen",     "doing": "at the water",       "works_at": 10,              "limited_by": "Produce" }
       ],
 
       "buildings": [
@@ -174,7 +175,9 @@ public sealed class ModdedBuildingTests
         { "id": 42, "name": "fountain", "draws_water": true, "midsummer": true, "singleton": true, "extent_width": 2, "extent_height": 2, "work_ticks": 60, "materials": [ { "goods": "Stone", "amount": 40 } ] },
         { "id": 43, "name": "Shining Rock", "monument": true, "singleton": true, "work_ticks": 30, "materials": [ { "goods": "Stone", "amount": 10 } ] },
         { "id": 44, "name": "chapel", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 10 } ] },
-        { "id": 45, "name": "church", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 80, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 60 } ] }
+        { "id": 45, "name": "church", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 80, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 60 } ] },
+        { "id": 46, "name": "orchard", "seats": 2, "local_store_cap": 100, "extent_width": 2, "extent_height": 1, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 } ] },
+        { "id": 47, "name": "apiary", "seats": 1, "local_store_cap": 50, "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 10 } ] }
       ]
     }
     """;
@@ -234,7 +237,7 @@ public sealed class ModdedBuildingTests
         // → 18 with the quarry (D434); → 21 with the mill and the bakery (D522); → 23 with the two
         // bridges (D546); → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the
         // tailor's shop (D661); → 28 with the workshop (D678); → 30 with the stone cottage and the manor (D720); → 31 with the school (D755). The modder's boathouse sits inside the range, at the library's id, on purpose.
-        Assert.Equal(46, catalog.Count); // → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the gravel and cobbled roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(48, catalog.Count); // → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the gravel and cobbled roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
 
         // ⭐ Everything the sim used to answer with a switch, answered for a building no switch has
         // ever named.
@@ -398,6 +401,8 @@ public sealed class ModdedBuildingTests
             { "id": 40, "name": "gravel road", "paves": 1, "work_ticks": 4, "materials": [ { "goods": "Stone", "amount": 2 } ] },
             { "id": 43, "name": "Shining Rock", "monument": true, "singleton": true, "work_ticks": 30, "materials": [ { "goods": "Stone", "amount": 10 } ] },
             { "id": 45, "name": "church", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 80, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 60 } ] },
+            { "id": 46, "name": "orchard", "seats": 2, "local_store_cap": 100, "extent_width": 2, "extent_height": 1, "work_ticks": 30, "materials": [ { "goods": "Logs", "amount": 20 } ] },
+            { "id": 47, "name": "apiary", "seats": 1, "local_store_cap": 50, "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 10 } ] },
             { "id": 44, "name": "chapel", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 10 } ] },
             { "id": 42, "name": "fountain", "draws_water": true, "midsummer": true, "singleton": true, "extent_width": 2, "extent_height": 2, "work_ticks": 60, "materials": [ { "goods": "Stone", "amount": 40 } ] },
             { "id": 28, "name": "stone cottage", "house_capacity": 5, "local_store_cap": 600, "winter_firewood": 12, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 30 } ] },
@@ -483,7 +488,7 @@ public sealed class ModdedBuildingTests
 
         SimConfig config = SimConfigLoader.Parse(without, "<retired>");
         var catalog = new BuildingsCatalog(config.BuildingRows, new JobsCatalog(config.JobsCatalog));
-        Assert.Equal(46, catalog.Count); // → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the two roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(48, catalog.Count); // → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the two roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
         Assert.False(catalog.Has((int)BuildingKind.Longhouse));
         Assert.True(catalog.Has((int)BuildingKind.Smithy));
 

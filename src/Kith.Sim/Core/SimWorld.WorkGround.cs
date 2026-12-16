@@ -155,7 +155,8 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(workplace);
 
-        if (!IsOverstretched(workplace))
+        // ⭐ An orchard is planted once (7C): its hands are not a ceiling on its ground — more ground is planted a spring later.
+        if (!IsOverstretched(workplace) || IsOrchard(workplace))
         {
             return null;
         }
@@ -464,7 +465,10 @@ public sealed partial class SimWorld
         }
 
         Terrain was = Map.TerrainAt(tile);
-        if (was == Terrain.Field || IsStandingCrop(was))
+
+        // ⭐ A fruit tree is grubbed up with its ground (7C, `orchards-bees.md §9`) — grass, the fruit and the year forgotten
+        // (`SetTerrain` clears the year). The stroke says how many and when they were planted (`VillageMap.PaintAround`).
+        if (was == Terrain.Field || IsStandingCrop(was) || IsFruitTree(was))
         {
             SetTerrain(tile, Terrain.Grass);
             Map.SetCrop(tile, 0);

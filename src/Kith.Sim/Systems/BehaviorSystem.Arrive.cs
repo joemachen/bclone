@@ -362,6 +362,13 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE HIVES (7C): a beekeeper at their apiary begins a day's tending.
+        if (onArrival == VillagerState.TendingTheHives)
+        {
+            WalkToTheHives(world, villager);
+            return;
+        }
+
         // ⭐ THE TAVERN (W3): an evening begun, or the keeper's legs — at the store, the armful taken; at the tavern, put in.
         if (onArrival is VillagerState.AtTheTavern or VillagerState.FetchingAle or VillagerState.CarryingAle
             or VillagerState.KeepingTheTavern)

@@ -36,6 +36,8 @@ public partial class VillageMap
 
         // ⭐ A service at the chapel, and its priest at work (7B): inside, under its roof.
         VillagerState.AtTheService or VillagerState.LeadingTheServices => true,
+
+        // ⛔ Not the beekeeper (7C): the hives are tended out of doors, among them.
         VillagerState.Resting => housed,
 
         // ⭐ Ill in bed (W6, `health.md §5.5`): at home, inside — the house's lit window says somebody is there (stand-in).

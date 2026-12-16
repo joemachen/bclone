@@ -1043,4 +1043,28 @@ public enum Goods
     /// 21.</b>
     /// </summary>
     WoolCoat = 21,
+
+    /// <summary>
+    /// ⭐ Apples (7C, `orchards-bees.md §5.3`) — an orchard's fruit, picked each autumn once its trees bear. Food, the forage
+    /// group: fruit is forage grown at home. <b>Appended at 22.</b>
+    /// </summary>
+    Apples = 22,
+
+    /// <summary>⭐ Pears (7C) — an orchard's fruit, as apples. Food, the forage group. <b>Appended at 23.</b></summary>
+    Pears = 23,
+
+    /// <summary>⭐ Cherries (7C) — an orchard's fruit, eaten only (Joe's call 5). Food, the forage group. <b>Appended at 24.</b></summary>
+    Cherries = 24,
+
+    /// <summary>⭐ Honey (7C) — the apiary's, a beekeeper's spring and summer. Food, the forage group; brewed as mead. <b>Appended at 25.</b></summary>
+    Honey = 25,
+
+    /// <summary>⭐ Cider (7C) — a drink brewed from apples at the brewery, poured at the tavern. Not food. <b>Appended at 26.</b></summary>
+    Cider = 26,
+
+    /// <summary>⭐ Perry (7C) — a drink brewed from pears, as cider is. Not food. <b>Appended at 27.</b></summary>
+    Perry = 27,
+
+    /// <summary>⭐ Mead (7C) — a drink brewed from honey, as cider is. Not food. <b>Appended at 28.</b></summary>
+    Mead = 28,
 }
