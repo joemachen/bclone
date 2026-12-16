@@ -289,7 +289,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   and six answers the build found (spec status line). ⚠️ **Numbers to look at** (copies of your saves, the four raised, two years):
   each chain **fills its limits in a year and stands down** — only the church and the manor ask for them (spec §12 item 2); firewood
   held fell 200–500 the first year with the kiln lit (none went short). ⚠️ **Left open (spec §12):** the forge may idle as the kiln
-  did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane — ✅ BUILT ON `art` (A512, `specs/materials-art.md`); every pick mine under your overnight word (A511) —
+  did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane — ✅ BUILT ON `art` (A512, `specs/materials-art.md`) AND MERGED INTO `main` (A513, `04578d81`), NOT PUSHED; every
+  pick mine under your overnight word (A511) —
   yours to overrule** (`materials.md §8`): the sawpit a shingled saw shed over the pit, the long saw through the log while it saws;
   the mason's yard a slated lean-to over the banker, a tooled block or a slab split into slates by what it makes; the clay pit a
   turf shelter on the bank over the wet cut, the spade and cut clay while it digs; the kiln a boards-brown shed and a brick dome

@@ -1,6 +1,6 @@
 # 7H's pictures — the sawpit, the mason's yard, the clay pit and the kiln, their four trades, the six goods, and the roof re-laid (A511)
 
-> **Status: ✅ BUILT ON `art` (A512) — every pick my own, made under Joe's overnight word (relayed by the coordinator, 2026-12-16:
+> **Status: ✅ BUILT ON `art` (A512) AND MERGED INTO `main` (A513, `04578d81`), NOT PUSHED — every pick my own, made under Joe's overnight word (relayed by the coordinator, 2026-12-16:
 > *"power through the rest of the content packs with your best judgment"*), his to overrule; mocked and built the same session, no
 > sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The request is `materials.md §8` (D1255–D1257).
 > Mocks outside git: `D:/Projects/brushes/materials/` (`game/` a scratch copy of `art` with the working files; `patch.py` and
