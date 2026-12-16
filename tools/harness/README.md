@@ -416,3 +416,8 @@ against a number from an older commit.
   good, eaten, field tiles, whether it was a dry year and the tiles it withered, the ale stored, and the hands by trade (sampled
   daily). Copy in, `-c Release --filter ZzOrchard --logger "console;verbosity=detailed"`, delete; `ZZ_YEARS=0` reads all 85
   saves in about a minute.
+- `ZzGarden.cs` — D1241's measurement for `specs/fields-garden.md §6` (7D): on Joe's saves (`ZZ_SAVES`, a folder of save
+  folders, a *copy*), the newest save of each read — homes by kind, the fenced yard's tiles per home, the forest left, field
+  tiles beyond every well's and the river's reach, plain diets — then `ZZ_YEARS` (6) stepped on, a ZZG line a year: food made
+  by good, eaten, a dry year and the tiles it withered by crop. Copy in, `-c Release --filter ZzGarden --logger
+  "console;verbosity=detailed"`, delete; about four minutes on eight villages.
