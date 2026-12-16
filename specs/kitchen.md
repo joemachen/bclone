@@ -249,7 +249,7 @@ come first and a busy tavern's cups are rarely full (the keepers spent 52–84 %
   latch: with it never set both pass; the smokehouse's alone moves nothing there), Phase Six's two (both latches: with both never
   set the old values pass, with either alone set they move). No other golden moved; no technique was worked out in either.
 
-## 8. For the art lane (D774) — a request, not drawn here
+## 8. For the art lane (D774) — a request, not drawn here; ✅ drawn on `art` (A508–A509, `specs/kitchen-art.md`)
 
 The **creamery** and the **smokehouse** (the smokehouse with smoke from its roof while lit); goods **milk, cheese, smoked meat,
 smoked fish** (icons, carried and piled; the hot meal is the tavern's pot, no good of its own); the dairy hand *churning*, the smoker *smoking*, the keeper *cooking*;

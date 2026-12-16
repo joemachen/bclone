@@ -95,6 +95,9 @@ internal enum FarmWork : byte
     None,
     Hens,
     Slaughter,
+
+    /// <summary>⭐ 7G (A508, `kitchen-art.md §2.4`): milking — crouched at a cow or a goat, the crook laid by for a wooden pail at the feet.</summary>
+    Milking,
 }
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
@@ -157,6 +160,7 @@ internal static class PersonPainter
     private static readonly Rgb HensGrain = Rgb.Hex("#d9b24a"), PorkSalt = Rgb.Hex("#f6f2ea");
 
     /// <summary>7F's goods carried (A506): the ham's fat rind, the dressed bird's pale skin, the eggs' cream and brown.</summary>
+    private static readonly Rgb FlitchFat = Rgb.Hex("#e2c9a6");
     private static readonly Rgb PorkRind = Rgb.Hex("#f4e6d2"), EggCream = Rgb.Hex("#efe6cf"), EggBrown = Rgb.Hex("#c89a6a");
     /// <summary>
     /// ⭐ The cloak's dyes (A143, <c>specs/villager-art.md §9</c>; Joe: <i>"clothes should be available in different colors so
@@ -255,6 +259,9 @@ internal static class PersonPainter
 
         /// <summary>The trapper's snares (A503): a coil of cord in hand; at the run, a peg driven and a noose drawn open beside it.</summary>
         Snare,
+
+        /// <summary>⭐ The herdsman's milking pail (A508): a staved wooden pail — set down at the beast and milked into, or hung from the hand.</summary>
+        MilkPail,
     }
 
     private enum Length
@@ -374,7 +381,10 @@ internal static class PersonPainter
     /// <summary>Carried on the shoulder or the back, leaving the hands free.</summary>
     internal static bool OnTheShoulder(Goods good) => good is Goods.Logs or Goods.Firewood or Goods.Wheat or Goods.Barley or Goods.Rye or Goods.Hay
         or Goods.Flour or Goods.Meat or Goods.Venison or Goods.Boar or Goods.Rabbit or Goods.Wildfowl or Goods.Pork or Goods.Chicken
-        or Goods.Tools or Goods.IronTools;
+        or Goods.Tools or Goods.IronTools
+
+        // ⭐ 7G (A508): milk on a yoke across both shoulders, the smoked goods hung from the shoulder — cheese is held in the arms.
+        or Goods.Milk or Goods.SmokedMeat or Goods.SmokedFish;
 
     /// <summary>Whether a trade has a tool to hold out at work.</summary>
     internal static bool HasATool(JobKind? trade, LifeStage stage) =>
@@ -502,7 +512,16 @@ internal static class PersonPainter
 
             // ⭐ The farmyard (A506, `farmyard-art.md §2`): feeding the hens, the crook laid by for a basket of grain; at the autumn's
             // slaughter, a linen apron and a basket of salt for the pork — the sower's reach and toss for both (the map's phrase).
-            if (f.Farm != FarmWork.None && f.Stage != LifeStage.Child)
+            // ⭐ The milking (A508, `kitchen-art.md §2.4`): the crook laid by for the pail, crouched at the beast while the hands draw.
+            if (f.Farm == FarmWork.Milking && f.Stage != LifeStage.Child)
+            {
+                Tool = Tool.MilkPail;
+                if (f.Hold == FigureHold.Tool && !f.Walking && f.Beat is MilkPull or MilkStrip)
+                {
+                    Stoop = MilkStoop;
+                }
+            }
+            else if (f.Farm != FarmWork.None && f.Stage != LifeStage.Child)
             {
                 Tool = Tool.Basket;
                 Holds = f.Farm == FarmWork.Hens ? HensGrain : PorkSalt;
@@ -1526,6 +1545,33 @@ internal static class PersonPainter
                 break;
             }
 
+            case Tool.MilkPail:
+            {
+                if (y > -0.30f)
+                {
+                    // at the beast: the pail set down before the knees, the milk in it, a thin white stream from the drawing hand
+                    // (A509, seen in the window: drawn half as big again, under the hands, the milk a full white top — at 0.11 wide it
+                    // read as a cup by the foot.)
+                    float px = x + 0.06f;
+                    c.Poly(new[] { (px - 0.08f, -0.16f), (px + 0.08f, -0.16f), (px + 0.065f, 0f), (px - 0.065f, 0f) }, PailWood);
+                    c.Stroke((px - 0.076f, -0.105f), (px + 0.076f, -0.105f), Iron, 0.012f);
+                    c.Stroke((px - 0.07f, -0.035f), (px + 0.07f, -0.035f), Iron, 0.012f);
+                    c.Ell(px, -0.16f, 0.077f, 0.028f, MilkInThePail);
+                    if (c.Detail)
+                    {
+                        c.Stroke((x + 0.01f, y + 0.03f), (px - 0.01f, -0.165f), MilkInThePail, 0.010f);
+                    }
+                }
+                else
+                {
+                    // on the way: the empty pail hung from the hand by its bail
+                    c.Arc(x + 0.01f, y + 0.07f, 0.045f, 180f, 360f, Iron, 0.009f, n: 12);
+                    c.Poly(new[] { (x - 0.04f, y + 0.07f), (x + 0.06f, y + 0.07f), (x + 0.05f, y + 0.16f), (x - 0.03f, y + 0.16f) }, PailWood);
+                }
+
+                break;
+            }
+
             case Tool.Sickle:
                 c.Limb((x, y + 0.03f), (x + 0.015f, y - 0.09f), 0.03f, Wood);
                 c.Arc(x + 0.085f, y - 0.10f, 0.07f, 180f, 330f, Blade, 0.024f);
@@ -1661,6 +1707,42 @@ internal static class PersonPainter
                 }
 
                 return;
+            // ⭐ 7G (A508, `kitchen-art.md §2.5`): milk on the milkmaid's yoke — the bar across both shoulders, a pail of milk hung from
+            // each end by its cord (never the household's water pail in one hand, A473's, which this would be mistaken for).
+            case Goods.Milk:
+            {
+                float reach = pose == FigurePose.Side ? 0.08f : 0.30f;
+                c.Limb((-reach, top - 0.01f), (reach, top - 0.01f), 0.026f, Wood);
+                foreach (float s in pose == FigurePose.Side ? new[] { 1f } : new[] { -1f, 1f })
+                {
+                    float px = s * reach;
+                    c.Stroke((px, top), (px - (s * 0.01f), top + 0.17f), Rgb.Hex("#c8a870"), 0.008f);
+                    c.Poly(new[] { (px - 0.06f, top + 0.17f), (px + 0.06f, top + 0.17f), (px + 0.05f, top + 0.30f), (px - 0.05f, top + 0.30f) }, PailWood);
+                    c.Stroke((px - 0.056f, top + 0.215f), (px + 0.056f, top + 0.215f), Iron, 0.010f);
+                    c.Ell(px, top + 0.17f, 0.058f, 0.018f, MilkInThePail);
+                }
+
+                return;
+            }
+
+            // ⭐ A flitch of smoked bacon hung down from the shoulder by a cord (A508): a flat dark slab, its pale band of fat along one edge.
+            case Goods.SmokedMeat:
+                c.Stroke((0.17f, top - 0.02f), (0.22f, top + 0.04f), Rgb.Hex("#c8a870"), 0.009f);
+                c.Poly(new[] { (0.14f, top + 0.03f), (0.30f, top + 0.05f), (0.28f, top + 0.27f), (0.12f, top + 0.25f) }, col);
+                c.Poly(new[] { (0.14f, top + 0.03f), (0.18f, top + 0.035f), (0.16f, top + 0.255f), (0.12f, top + 0.25f) }, FlitchFat, ink: false);
+                return;
+
+            // ⭐ Smoked fish (A508): a string of split kippers hung along a withy over the shoulder, golden-brown, their backs dark.
+            case Goods.SmokedFish:
+                c.Limb((0.04f, top - 0.01f), (0.36f, top - 0.07f), 0.016f, Wood);
+                foreach (float kx in new[] { 0.11f, 0.18f, 0.25f, 0.32f })
+                {
+                    float ky = top - 0.01f - ((kx - 0.04f) * 0.19f);
+                    c.Ell(kx, ky + 0.075f, 0.024f, 0.072f, col);
+                    c.Stroke((kx, ky + 0.02f), (kx, ky + 0.13f), col.Shade(0.6f), 0.008f);
+                }
+
+                return;
             case Goods.Tools:
             case Goods.IronTools:
                 c.Limb((-0.05f, top + 0.05f), (0.25f, top - 0.20f), 0.026f, Wood);
@@ -1750,6 +1832,26 @@ internal static class PersonPainter
                 foreach (float s in pose == FigurePose.Side ? new[] { 0.045f } : new[] { -0.075f, 0.075f })
                 {
                     c.Ell(jx + s, -0.53f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+            }
+
+            // ⭐ A wheel of cheese in both arms (A508): yellow, its rind darker round the edge, the hands at its sides.
+            case Goods.Cheese:
+            {
+                float cx = pose == FigurePose.Side ? 0.14f : 0f;
+                c.Ell(cx, -0.53f, 0.12f, 0.075f, col.Shade(0.86f));
+                c.Ell(cx, -0.555f, 0.115f, 0.05f, col);
+                if (c.Detail)
+                {
+                    c.Ell(cx - 0.03f, -0.565f, 0.012f, 0.008f, col.Shade(0.8f), ink: false);
+                    c.Ell(cx + 0.04f, -0.55f, 0.009f, 0.006f, col.Shade(0.8f), ink: false);
+                }
+
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.06f } : new[] { -0.12f, 0.12f })
+                {
+                    c.Ell(cx + s, -0.53f, 0.028f, 0.028f, w.Skin);
                 }
 
                 break;
@@ -2107,6 +2209,9 @@ internal static class PersonPainter
         // ⭐ The trapper (A503): reached down to the run, the peg pressed in — then the noose drawn open, the hand a little back.
         (Tool.Snare, SnareSet) => (0.08f, 0.36f, 0f),
         (Tool.Snare, SnarePull) => (0.03f, 0.30f, 0f),
+        // ⭐ The milking (A508): reached down to the udder by the pail, the hand drawing down — and up again for the next.
+        (Tool.MilkPail, MilkPull) => (0.07f, 0.32f, 0f),
+        (Tool.MilkPail, MilkStrip) => (0.07f, 0.37f, 0f),
         (Tool.Bow, 1) => (-0.03f, -0.18f, -60f),
         (Tool.Bow, 2) => (-0.03f, -0.20f, -80f),
         _ => null,
@@ -2147,8 +2252,17 @@ internal static class PersonPainter
     /// <summary>How far the trapper crouches to the run (A503): deeper than the shearer — a snare is set at the ground.</summary>
     internal const float SnareStoop = 0.15f;
 
+    /// <summary>The herdsman milking (A508): the hand up at the udder, and drawn down.</summary>
+    internal const int MilkPull = 31, MilkStrip = 32;
+
+    /// <summary>How far the milker crouches to the udder (A508): deeper than the trapper at the run — the udder is at the knee (0.15 read as standing in the window, A509).</summary>
+    internal const float MilkStoop = 0.22f;
+
+    /// <summary>The milking pail's staves, and the milk in it — the probe counts the milk as light pixels.</summary>
+    private static readonly Rgb PailWood = Rgb.Hex("#9a7448"), MilkInThePail = Rgb.Hex("#f8f6ef");
+
     /// <summary>The highest beat any person is painted in.</summary>
-    internal const int MostBeats = SnarePull;
+    internal const int MostBeats = MilkStrip;
 
     /// <summary>Pure (A356): how far the groundskeeper bends into a beat of the dig, the fill or the rake; 0 for any other beat.</summary>
     internal static float DigStoop(int beat) => beat switch

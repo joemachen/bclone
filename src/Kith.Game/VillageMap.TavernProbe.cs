@@ -62,9 +62,9 @@ public partial class VillageMap
 
             (StockRead bStock, StockRead bStock2, bool bWorking) = StockReadOf(YardKind.Brewery);
             (StockRead tStock, StockRead tStock2, bool tWorking) = StockReadOf(YardKind.Tavern);
-            if (bStock != StockRead.None || bStock2 != StockRead.None || !bWorking || tStock != StockRead.Ale || tStock2 != StockRead.None || tWorking)
+            if (bStock != StockRead.None || bStock2 != StockRead.None || !bWorking || tStock != StockRead.Ale || tStock2 != StockRead.Edible || tWorking)
             {
-                faults.Add($"the brewery reads {bStock}, {bStock2}, while working {bWorking}; the tavern {tStock}, {tStock2}, {tWorking} (want None, None, true; Ale, None, false)");
+                faults.Add($"the brewery reads {bStock}, {bStock2}, while working {bWorking}; the tavern {tStock}, {tStock2}, {tWorking} (want None, None, true; Ale, Edible, false — the pot's food, A509)");
             }
 
             var store = new Stockpile(Stockpile.Kinds);

@@ -32,6 +32,9 @@ public partial class VillageMap
     /// <summary>Pure: the phrase a trade at a state works in, or null — the trades this piece varies, at their outdoor work.</summary>
     private static Phrase? PhraseOf(JobKind? trade, VillagerState state, bool snaring = false) => (trade, state) switch
     {
+        // ⭐ The milking (A508, `kitchen-art.md §2.4`): crouched at the beast, the hands drawing down in turn, a steady pull — no breather's
+        // second motion. Only the farmyard's milking asks for it (<see cref="FarmPhraseOf"/>): a herdsman tending otherwise keeps the crook.
+        (JobKind.Herdsman, VillagerState.TendingTheHerd) when snaring => new Phrase(0.7f, 8, PersonPainter.MilkPull, PersonPainter.MilkStrip, 0f, 0f),
         // ⭐ The trapper at a run (A503, `wild-art.md §2.4`): the peg pressed in and the noose drawn open, slowly, crouched — and no
         // second motion: no arrow is loosed at a snare.
         (JobKind.Hunter, VillagerState.Hunting) when snaring => new Phrase(1.8f, 3, PersonPainter.SnareSet, PersonPainter.SnarePull, 0f, 0f),

@@ -24,8 +24,12 @@ public partial class VillageMap
     /// tending a kind that lays in spring or summer is <i>gathering the eggs</i> — drawn feeding the hens; culling a kind slaughtered in
     /// autumn, in autumn or winter, is <i>at the slaughter</i>. Anything else — a cattle barn's cull, a goat's tending — is none.
     /// </summary>
-    internal static FarmWork FarmWorkOf(VillagerState state, Season season, AnimalRow? animal) => animal switch
+    internal static FarmWork FarmWorkOf(VillagerState state, Season season, AnimalRow? animal, bool milkTaken = false) => animal switch
     {
+        // ⭐ 7G (A508, `kitchen-art.md §2.4`): a kind whose laid good is milked, tended in spring or summer while a creamery stands to take
+        // it — the card's "the herdsman is milking" — is drawn milking: crouched at the beast with the pail.
+        { Lays: not null, LaidWork: not (null or "") } when state == VillagerState.TendingTheHerd && season is Season.Spring or Season.Summer && milkTaken
+            => FarmWork.Milking,
         // ⭐ A laid good gathered, not milked (7G: cattle and goats lay milk, `laid_work` "milking") — the hens' feeding alone.
         { Lays: not null, LaidWork: "" } when state == VillagerState.TendingTheHerd && season is Season.Spring or Season.Summer => FarmWork.Hens,
         { SlaughteredInAutumn: true } when state == VillagerState.Culling && season is Season.Fall or Season.Winter => FarmWork.Slaughter,
@@ -33,14 +37,20 @@ public partial class VillageMap
     };
 
     /// <summary>A herdsman's farmyard work now: his barn's kind, the season.</summary>
-    private static FarmWork FarmWorkAt(SimWorld world, Villager villager) =>
+    private FarmWork FarmWorkAt(SimWorld world, Villager villager) =>
         world.FindWorkplace(villager.WorkplaceId) is { Kind: JobKind.Herdsman } barn
-            ? FarmWorkOf(villager.State, world.Clock.Season, world.AnimalOf(barn))
+            ? FarmWorkOf(villager.State, world.Clock.Season, world.AnimalOf(barn),
+                world.AnimalOf(barn) is { Lays: Goods laid, LaidWork: not (null or "") } && MilkIsTaken(world, laid))
             : FarmWork.None;
 
     /// <summary>Pure: the phrase the farmyard's work is drawn in — the sower's reach and toss, grain or salt; null for none.</summary>
-    internal static (JobKind Trade, VillagerState State)? FarmPhraseOf(FarmWork farm) =>
-        farm == FarmWork.None ? null : (JobKind.Farmer, VillagerState.Sowing);
+    /// <remarks>⭐ A508: milking is the herdsman's own phrase at the beast — the two hands drawing down in turn (<see cref="PhraseOf"/>).</remarks>
+    internal static (JobKind Trade, VillagerState State)? FarmPhraseOf(FarmWork farm) => farm switch
+    {
+        FarmWork.None => null,
+        FarmWork.Milking => (JobKind.Herdsman, VillagerState.TendingTheHerd),
+        _ => (JobKind.Farmer, VillagerState.Sowing),
+    };
 
     // ------------------------------------------------------------------ the beasts (A505)
 
