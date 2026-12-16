@@ -5685,7 +5685,10 @@ public partial class VillageMap : Control
             // that meet along tile edges inside it. The split is D345's harvest working/waiting
             // split, one set further. Cached on the terrain counter too: a sown tile moves a cell
             // from one set to another.
-            if (_world!.FindWorkplace(owners[i])?.Kind == JobKind.Farmer)
+            // ⛔ Not an orchard (A497): it is a farmer's seat too (D1236), but its ground is grass and trees, never a field stage — its
+            // field set came out empty, and the empty fill handed Godot a mesh of no vertices every time the fields were laid
+            // (`vertex_count == 0`, 2,601 times in one evening of Joe's play). Its trees are drawn on their own (`VillageMap.Orchard.cs`).
+            if (_world!.FindWorkplace(owners[i]) is { Kind: JobKind.Farmer } farm && !SimWorld.IsOrchard(farm))
             {
                 // ⚠️ The whole field in bare earth FIRST, and the sown and ripe parts over it.
                 // ⛔ A stage that covers the WHOLE field is smoothed like the field; a stage that
