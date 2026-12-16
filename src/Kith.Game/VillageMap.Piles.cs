@@ -201,7 +201,8 @@ public partial class VillageMap
                 HayRick(k, at, h * (0.4f + (0.55f * grow)));
                 break;
 
-            case Goods.Produce or Goods.Bread or Goods.Apples or Goods.Pears or Goods.Cherries:
+            // ⭐ 7E's autumn (A503): nuts and roots in baskets, as forage is, each heaped in its own colour.
+            case Goods.Produce or Goods.Bread or Goods.Apples or Goods.Pears or Goods.Cherries or Goods.Nuts or Goods.Roots:
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) => Basket(k, p, own, s));
                 break;
 
@@ -235,17 +236,36 @@ public partial class VillageMap
                 break;
 
             case Goods.Meat:
-            case Goods.Venison: // 7E's game: joints too, stand-ins until the art lane (`wild-split.md §8`)
+            case Goods.Venison: // ⭐ 7E (A503): venison's and boar's joints are meat's, each in its own meat — venison deep, boar darker
             case Goods.Boar:
-            case Goods.Rabbit:
-            case Goods.Wildfowl:
                 // Joints: a ham each, the bone's knuckle pale at the narrow end.
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
                 {
                     float a = turn + ((Hash01(s, 3, 305) - 0.5f) * 1.2f);
-                    k.Thing("joint", Oval(p, 0.07f, 0.05f, a, 12), Washed(MeatRed), 0.8f);
+                    k.Thing("joint", Oval(p, 0.07f, 0.05f, a, 12), goods == Goods.Meat ? Washed(MeatRed) : own, 0.8f);
                     k.Fill("joint fat", Oval(Tn(p, -0.015f, -0.012f, a), 0.04f, 0.025f, a, 10), new Color("#e8c9b0") with { A = 0.45f });
                     k.Thing("bone", Oval(Tn(p, 0.075f, 0f, a), 0.02f, 0.016f, a, 8), new Color("#efe3cc"), 0.6f);
+                });
+                break;
+
+            // ⭐ 7E (A503): the small game laid out in braces — two rabbits, ears back, or two fowl, the drake's green head at one end.
+            case Goods.Rabbit or Goods.Wildfowl:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 306) - 0.5f) * 0.8f);
+                    foreach (float side in new[] { -0.028f, 0.028f })
+                    {
+                        Vector2 c = Tn(p, 0f, side, a);
+                        k.Thing(goods == Goods.Rabbit ? "rabbit" : "fowl", Oval(c, 0.06f, 0.024f, a, 10), own, 0.7f);
+                        if (goods == Goods.Rabbit)
+                        {
+                            k.Line("rabbit ears", Tn(c, 0.055f, 0f, a), Tn(c, 0.095f, side * 0.4f, a), own.Darkened(0.2f), 1.5f);
+                        }
+                        else
+                        {
+                            k.Thing("fowl head", Oval(Tn(c, 0.07f, 0f, a), 0.02f, 0.016f, a, 8), new Color("#3f6b3a"), 0.6f);
+                        }
+                    }
                 });
                 break;
 

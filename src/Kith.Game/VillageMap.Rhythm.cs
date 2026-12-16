@@ -30,8 +30,11 @@ public partial class VillageMap
     private readonly record struct Phrase(float Period, int Strokes, int Up, int Down, float SecondSeconds, float SecondShare);
 
     /// <summary>Pure: the phrase a trade at a state works in, or null — the trades this piece varies, at their outdoor work.</summary>
-    private static Phrase? PhraseOf(JobKind? trade, VillagerState state) => (trade, state) switch
+    private static Phrase? PhraseOf(JobKind? trade, VillagerState state, bool snaring = false) => (trade, state) switch
     {
+        // ⭐ The trapper at a run (A503, `wild-art.md §2.4`): the peg pressed in and the noose drawn open, slowly, crouched — and no
+        // second motion: no arrow is loosed at a snare.
+        (JobKind.Hunter, VillagerState.Hunting) when snaring => new Phrase(1.8f, 3, PersonPainter.SnareSet, PersonPainter.SnarePull, 0f, 0f),
         // ⭐ The groundskeeper (A356, `cemetery-leftovers-art.md` calls 8–9): the spade driven in and a clod lifted, then tossed onto
         // the heap; filling (`GraveIsFilling`: the grave's last share), the heap scooped (the same two) and tipped back. Tending: the rake reached out and drawn in.
         (JobKind.Groundskeeper, VillagerState.Burying) => new Phrase(1.6f, 1, PersonPainter.DigDrive, PersonPainter.DigLift, 0.9f, 1f),
@@ -59,9 +62,9 @@ public partial class VillageMap
     /// ⭐ Pure: a person's moment in their trade's phrase on the people's <paramref name="clock"/>. A phrase is a breather (about one
     /// in six, its first 1.6 s), the strokes, then the second motion where the trade has one and this phrase draws it.
     /// </summary>
-    internal static RhythmMoment? RhythmAt(JobKind? trade, VillagerState state, int id, double clock, bool filling = false)
+    internal static RhythmMoment? RhythmAt(JobKind? trade, VillagerState state, int id, double clock, bool filling = false, bool snaring = false)
     {
-        if (PhraseOf(trade, state) is not Phrase p)
+        if (PhraseOf(trade, state, snaring) is not Phrase p)
         {
             return null;
         }

@@ -1,6 +1,6 @@
 # 7D's pictures — rye in the field, the kitchen garden's beds, the gardener, the vegetables carried and piled, and their icons (A499)
 
-> **Status: ✅ BUILT ON `art` (A500) — every pick my own recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A500) AND MERGED INTO `main` (A501, `c3444885`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule in the
 > morning; mocked and built the same night, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
 > request is `fields-garden.md §8` (D1241–D1244). Started at Joe's *"Start 7C's pictures and 7D, fields and kitchen garden,

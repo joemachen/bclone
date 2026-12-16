@@ -50,14 +50,9 @@ public partial class Main
         // ✅ 7D's rye and the kitchen garden's five vegetables (D1241–D1243, `fields-garden.md §8`) came off here at A500: the six goods
         // painted (`garden-art.md §3`) — rye's slender sheaf, the cabbage, the onions, the carrots, the turnip and the bean pods.
 
-        // ⏳ 7E's wild split (D1245, `wild-split.md §8`): the six kinds' icons (stand-in colours until then); the animals by kind and the
-        // hunter trapping are asked for in HANDOFF's art list, not checked here.
-        "goods/nuts",
-        "goods/roots",
-        "goods/venison",
-        "goods/boar",
-        "goods/rabbit",
-        "goods/wildfowl",
+        // ✅ 7E's wild split (D1245, `wild-split.md §8`) came off here at A503: the six kinds' icons painted (`wild-art.md §2.1`) — the
+        // hazelnuts, the dug roots, the leg of venison, the boar's head, the rabbit hung by its legs, the mallard. The animals by kind and
+        // the trapper are checked on `wild game:`.
     };
 
     private string TheIconsArePainted()
