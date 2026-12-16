@@ -232,6 +232,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — 🔨 being built on `slice/wild-split`** (cut from `main` at `4d7777e6`),
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the
+  coordinator, 2026-12-16): nuts and roots told apart from berries and greens; venison, boar, rabbit and wildfowl, each from
+  its own ground; *trapping* a hunter's technique; wildfowl the poultry group's first food. Every call decided on the slice's
+  own recommendation, his to overrule in the morning.
 - ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
   `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in
   the coordinator's session), and your seven calls all as recommended (D1241). **Rye** (D1242): crop 6, learned when the first dry
