@@ -218,7 +218,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** the chapel (a 3×2 timber nave, a
+- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** 🔨 **being built on `art`** (`specs/chapel-art.md`; mocked A492, ⏸️ his pick); the chapel (a 3×2 timber nave, a
   small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
   colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
