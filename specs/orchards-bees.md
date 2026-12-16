@@ -334,7 +334,9 @@ seven goods.
   ⚙️ **Read at build:** a pulled-down farm's field goes back to grass (D350, `Demolish` → `AfterTakingGround`), so **an
   orchard pulled down grubs up every tree with it** — and pulling down is one click with no confirmation, for any building.
   ⏸️ **Not built: a word before it, or after.** Open for Joe (HANDOFF): a twenty-year loss deserves the brush's sentence at
-  least. The brush itself says it once a stroke (`VillageMap.PaintAround`: *"3 apple trees grubbed up at Orchard 1 — planted
+  least. ⚙️ **Built at D1240 (`pull-down-word.md`), on `slice/fields-garden`:** at Joe's *"needs a warning - so do fields"*, Demolish
+  on an orchard with trees (or a farm with a crop or furrows) asks first, in the bridge's box, saying what is lost; the brush
+  is unchanged (his call 3). The brush itself says it once a stroke (`VillageMap.PaintAround`: *"3 apple trees grubbed up at Orchard 1 — planted
   in Year 4."*); the tooltip warning before the stroke is not built either.
 - **No farmer for an autumn** — the fruit falls at winter; the trees stand.
 - **A dry year** — the orchards bear whole; the dry year's moment and the farm's line name fields only.

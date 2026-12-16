@@ -1104,10 +1104,11 @@ public partial class VillageMap : Control
         _takingUp = tool == MapTool.TakingUpRoad;
         _moveFrom = null;
         _bridgeFrom = null;
-        if (_moveAsked is not null || _rebuildAsked is not null)
+        if (_moveAsked is not null || _rebuildAsked is not null || _pullDownAsked is not null)
         {
             _moveAsked = null;
             _rebuildAsked = null;
+            _pullDownAsked = null;
             MoveQuestionChanged?.Invoke(null);
         }
 
@@ -1662,10 +1663,15 @@ public partial class VillageMap : Control
         }
 
         // ⭐ A click on the map while the rebuild's question is up is "Not now" (D1197, Move's rule, D947): the question goes,
-        // nothing is marked, and the Stone bridge — if that is how it was asked — stays in hand.
-        if (_rebuildAsked is not null && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
+        // nothing is marked, and the Stone bridge — if that is how it was asked — stays in hand. A pull-down's is "Keep it" (D1240).
+        if ((_rebuildAsked is not null || _pullDownAsked is not null)
+            && @event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
         {
-            DeclineTheRebuild();
+            if (!DeclineTheRebuild())
+            {
+                DeclineThePullDown();
+            }
+
             AcceptEvent();
             return;
         }
@@ -2386,6 +2392,14 @@ public partial class VillageMap : Control
                 return;
             }
 
+            // ⭐ A FARM OR AN ORCHARD WHOSE GROUND WOULD LOSE SOMETHING ASKS FIRST (D1240, `pull-down-word.md`; Joe: *"pulling
+            // down an orchard: needs a warning - so do fields."*) — its trees, its standing crop or its furrows go back to grass
+            // when the builder finishes (D350). Nothing is marked until the answer; a bare one comes down unasked (his call 2).
+            if (AskBeforePullingDown(where))
+            {
+                return;
+            }
+
             // Anything that STANDS -- a hut, a store, a library, a house -- is marked, and a
             // builder comes to it. One call for all four kinds, because the sim knows what is on
             // a tile and this brush should not have to.
@@ -2538,7 +2552,9 @@ public partial class VillageMap : Control
 
         if (_demolishing)
         {
-            return "Click a building to pull it down. Right-click or Esc to stop.";
+            return _pullDownAsked is not null
+                ? "Pull it down, or Keep it — Esc or right-click keeps it standing."
+                : "Click a building to pull it down. Right-click or Esc to stop.";
         }
 
         if (_building is null)

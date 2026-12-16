@@ -48,7 +48,7 @@ public sealed class OrchardTests
         SimFactory.CreatePhase0(config, sink ?? new InMemoryLogSink());
 
     /// <summary>An orchard raised on clear ground near the village, the orchard learned first.</summary>
-    private static Workplace RaiseAnOrchard(SimWorld world)
+    internal static Workplace RaiseAnOrchard(SimWorld world)
     {
         world.OrchardLearned = true;
         GridPos where = FarmFixtures.ClearGroundNear(world);
@@ -69,7 +69,7 @@ public sealed class OrchardTests
     /// Every tile of the orchard's ground with a tree on it, planted in <paramref name="plantedIn"/> — those its farmers had
     /// planted already included, re-dated, so the list is every tree the orchard holds.
     /// </summary>
-    private static List<GridPos> PlantEveryTile(SimWorld world, Workplace orchard, int plantedIn, int crop = Apples)
+    internal static List<GridPos> PlantEveryTile(SimWorld world, Workplace orchard, int plantedIn, int crop = Apples)
     {
         var planted = new List<GridPos>();
         foreach (int index in world.Zones.WorkGroundOf(orchard.Id))
