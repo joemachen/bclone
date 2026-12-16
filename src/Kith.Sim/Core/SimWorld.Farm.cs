@@ -487,9 +487,21 @@ public sealed partial class SimWorld
     /// to clear (<see cref="AfterGivingGround"/> marks it), and a seam is never farm ground at all
     /// (<see cref="CanPaintWorkGround"/>).
     /// </para>
+    /// <para>
+    /// ⭐ <b>An orchard's ground is never tilled</b> (Joe, playing 7C: <i>"is 'tilled soil' look the intention?"</i> — no; asked,
+    /// he chose <i>"Leave it grass"</i>, D1237): the trees go into turf, so a seedling there is pulled up to grass and grass stays
+    /// grass. The orchard is a farmer's workplace, so every door that ploughs a farm's ground comes through here and asks.
+    /// </para>
     /// </remarks>
-    public bool Plough(GridPos tile) =>
-        Map.TerrainAt(tile) is Terrain.Grass or Terrain.Sapling && SetTerrain(tile, Terrain.Field);
+    public bool Plough(GridPos tile)
+    {
+        if (Zones.WorkGroundOwner(tile) is int owner and not 0 && FindWorkplace(owner) is Workplace orchard && IsOrchard(orchard))
+        {
+            return Map.TerrainAt(tile) == Terrain.Sapling && SetTerrain(tile, Terrain.Grass);
+        }
+
+        return Map.TerrainAt(tile) is Terrain.Grass or Terrain.Sapling && SetTerrain(tile, Terrain.Field);
+    }
 
     /// <summary>
     /// How many of a farm's tiles still stand under trees for the laborers to clear (B4, D491) —

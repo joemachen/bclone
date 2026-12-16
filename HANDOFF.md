@@ -103,6 +103,7 @@
 - Anything a mark does on the player's behalf must be undone where the mark is undone: a site called off left its D100 clearing (a standing order, D127, retired only on completion) felling that patch forever, and spent its gift (D1223).
 - A click that only sets a flag the sim reads next tick does nothing while paused and lags up to a tick and a half running: answer it in the call (D1223).
 - An orchard is a farmer's workplace raised as one (`RaisedAs`): every `Kind == JobKind.Farmer` reads it too — the plough on painting, the dry year's and blight's card lines, the farm card, demolition's un-ploughing (which grubs every tree): ask `IsOrchard` wherever a field is meant (D1236).
+- An orchard's ground is never tilled: `SimWorld.Plough` asks, and every plough goes through it (the brush, a felled tree, a pulled seedling). A new door that tills a farm's ground must call `Plough`, or it tills orchard turf (D1237).
 - A trade's walk must be in a state the tick's switch has a case for — one without falls to `Decide` every tick; the priest walks as `WalkingToTheService`, so a test counting churchgoers leaves the priest out (D1231).
 
 **The view**

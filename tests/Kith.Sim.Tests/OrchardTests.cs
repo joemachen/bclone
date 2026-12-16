@@ -118,6 +118,10 @@ public sealed class OrchardTests
         _output.WriteLine($"{learned.Title}: {learned.Body}");
         Assert.Contains(forager.FullName, learned.Body, StringComparison.Ordinal);
         Assert.Contains("graft cut from a wild apple tree", learned.Body, StringComparison.Ordinal);
+
+        // ⭐ And the apiary with it, and what the bees are worth, with the numbers (Joe, playing 7C: the window named the orchard alone).
+        Assert.Contains($"an apiary with a beekeeper makes honey, and fields and orchards within {world.Config.BeesReachTiles} tiles of it "
+            + $"bear {world.Config.BeesBonusPercent}% more", learned.Body, StringComparison.Ordinal);
         Assert.Contains("bear 20 years after", learned.Body, StringComparison.Ordinal);
 
         world.Foraged(10, forager);
@@ -330,6 +334,30 @@ public sealed class OrchardTests
         Assert.True(apples >= picked * 62, $"{picked} trees picked within the bees' reach gave {apples}, under {picked * 62}.");
     }
 
+    /// <summary>
+    /// ⭐ D1237 (Joe: <i>"is 'tilled soil' look the intention?"</i> — <i>"Leave it grass"</i>): an orchard's painted ground is never
+    /// ploughed — grass stays grass and a seedling on it is pulled up to grass — where a farm's beside it is tilled to field.
+    /// </summary>
+    [Fact]
+    public void AnOrchardsGroundIsNeverTilled()
+    {
+        SimWorld world = Loop(Config).World;
+        Workplace orchard = RaiseAnOrchard(world);
+        Assert.True(FarmFixtures.GiveItGround(world, orchard, reach: 2) > 0);
+        Workplace farm = FarmFixtures.RaiseAFarm(world);
+        Assert.True(FarmFixtures.GiveItGround(world, farm, reach: 2) > 0);
+
+        List<GridPos> ground = world.Zones.WorkGroundOf(orchard.Id).Select(world.Zones.PositionOf).Distinct().ToList();
+        Assert.All(ground, t => Assert.Equal(Terrain.Grass, world.Map.TerrainAt(t)));
+        Assert.Contains(world.Zones.WorkGroundOf(farm.Id).Select(world.Zones.PositionOf), t => world.Map.TerrainAt(t) == Terrain.Field);
+
+        // A seedling come up on it afterwards is pulled up to grass, not to field.
+        GridPos seedling = ground[0];
+        world.SetTerrain(seedling, Terrain.Sapling);
+        Assert.True(world.Plough(seedling));
+        Assert.Equal(Terrain.Grass, world.Map.TerrainAt(seedling));
+    }
+
     /// <summary>⛔ §5.2: a tree's yield takes no crop rotation — resting a field one year in three is not a tree's.</summary>
     [Fact]
     public void AFruitTreeTakesNoCropRotation()
@@ -411,8 +439,8 @@ public sealed class OrchardTests
         Workplace farm = FarmFixtures.RaiseAFarm(world);
         FarmFixtures.GiveItGround(world, farm, reach: 2);
 
-        // ⚠️ An orchard's painted ground is ploughed to field until its trees go in (the farmer's brush), so a dry year's line
-        // would count it as a farm's — posed here, before any tree, with the dry year under way for a moment (red-checked, D1236).
+        // ⚠️ An orchard's painted ground is grass until its trees go in (D1237: never tilled), so it holds no field tile for a dry
+        // year's line to count; the orchard's own guard is a second door, posed here before any tree with the dry year under way.
         world.NextDryYear = world.Clock.Year;
         world.DryYearToldFor = world.Clock.Year;
         Assert.True(world.DryYearNow);

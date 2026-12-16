@@ -62,7 +62,8 @@ public sealed partial class SimWorld
             "A forager brought home a graft",
             $"{who} came home from the woods with a graft cut from a wild apple tree. The village can plant an orchard now — "
             + "paint its ground, and the farmers plant it in spring; the trees bear "
-            + $"{TreeCropBearsAfter()} years after. {Clock.SeasonAndYear()}.");
+            + $"{TreeCropBearsAfter()} years after. And it can keep bees beside it: an apiary with a beekeeper makes honey, and fields "
+            + $"and orchards within {Config.BeesReachTiles} tiles of it bear {Config.BeesBonusPercent}% more. {Clock.SeasonAndYear()}.");
     }
 
     /// <summary>

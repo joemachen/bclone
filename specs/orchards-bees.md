@@ -1,6 +1,6 @@
 # Spec: 7C — Orchards and bees: the orchard, the apiary and the beekeeper; cider, perry and mead
 
-> Status: **🔨 BUILT ON `slice/orchards-bees`, UNMERGED (D1236) — the three parts in one commit; Joe's six calls answered
+> Status: **🔨 BUILT ON `slice/orchards-bees`, UNMERGED (D1236; two of Joe's play notes fixed, D1237) — the three parts in one commit; Joe's six calls answered
 > *"All as recommended"* (§0).** Started at Joe's *"Start both"* (typed in the coordinator's session, 2026-12-15, to *"Start
 > the chapel's pictures and 7C, orchards and bees, together?"*); specced at D1235. Where the build differs from the shape
 > first written, the section says so in a ⚙️ note — the shape below is what was built. The pictures are stand-ins until the
@@ -98,6 +98,10 @@ a hidden bonus — every number the bees add is on a card.
 
 1. **The moment** (about Year 25): *"Mira came home from the woods with a graft cut from a wild apple tree. The village can
    plant an orchard now — and keep bees beside it."* The orchard and the apiary join the build bar; Lore shows the two nodes.
+   ⚙️ *Built at D1236 naming the orchard alone — the bees were dropped from the moment's words, and Joe noticed (*"the unlock
+   window doesnt seem to mention the apiary and its value along with the orchard"*). Since D1237 it ends: "And it can keep bees
+   beside it: an apiary with a beekeeper makes honey, and fields and orchards within 12 tiles of it bear 15% more" — both numbers
+   read from the config, and `OrchardTests` holds the sentence.*
 2. **The orchard** — a small shed placed like a farmhouse; the ground painted beside it as a farm's field is. Its card:
    *Grows: apples ▾ / pears / cherries*; the trees (*"12 apple trees planted in Year 26 — they bear from Year 46, in 9
    years"*; when part is planted, the count of each); the bees' line; its farmers.
@@ -135,6 +139,11 @@ orchard (`WhyCannotGrow`'s sentence).
   painted quarters as a sowing is; the tile becomes `Orchard` with the orchard's fruit, and its **planting year** is kept
   (`GeneratedMap`, a tile at a time; 0 = none). Planted once: the tree stands until its ground is unpainted (grubbed up — the
   tile back to grass, said in the log) or the orchard is pulled down.
+  - ⚙️ **Into turf — an orchard's ground is never tilled** (D1237). Joe, playing it: *"when i paint the ground for the orchard,
+    it paints it as farmer tilled soil … is 'tilled soil' look the intention?"* It was not: the orchard is a farmer's workplace,
+    and the farmer's brush ploughed whatever it painted. Asked, he chose *"Leave it grass"*. `SimWorld.Plough` is the one door
+    every plough goes through (the brush, a felled tree, a seedling come up on farm ground), so it asks: on an orchard's ground a
+    seedling is pulled up to grass and grass stays grass. Grass is sowable, so the planting is unchanged.
 - **Bears** — at Fall's ripening (`CropSystem`), every `Orchard` tile whose tree has stood `bears_after_years` (call 1) becomes
   `Fruiting`; the first time an orchard bears, its moment (§4.5).
 - **Picked** — in autumn, a farmer of the orchard picks the nearest `Fruiting` tile whose fruit is under its stock limit
@@ -386,6 +395,9 @@ the end, the reds counted (D326); four scored zero first and are written down:**
 | the brewer's good is its brewery's drink (`GoodTheTradeMakes`) | 1 |
 | the tile's bees line on a crop only | 1 |
 | the tile's bees line needs the reach | **0**, then 1 — the test asked only about a reached tile; it now asks a field before the apiary |
+| ⚙️ D1237: an orchard's ground never tilled (`Plough` asks) | 1 |
+| ⚙️ D1237: the learning moment names the apiary and its worth | 1 |
+| ⚙️ D1237, re-run: the dry year's card line skips an orchard | **0 — kept, and written down.** With the ground left grass, an unplanted orchard holds no field tile for the line to count, so the guard has nothing left to catch on any ground the game makes; it stays as a second door |
 
 ## 11. Build order — a part a commit
 
