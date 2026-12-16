@@ -120,7 +120,7 @@ public partial class VillageMap
     /// at it, they face us and work.
     /// </summary>
     internal static FigureKey PersonKeyOf(int id, LifeStage stage, JobKind? trade, VillagerState state, Vector2 heading,
-        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false)
+        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false, bool traps = false)
     {
         bool working = AtWork(state);
         bool moving = heading.LengthSquared() > 1e-6f;
@@ -136,6 +136,9 @@ public partial class VillageMap
 
         // ⭐ At a bed the lift is set down beside them and the fork stays in hand (A500): they stood hugging the basket between beds.
         bool garden = InTheGardensWork(state) && stage != LifeStage.Child;
+
+        // ⭐ Trapping by the fields (A503, `wild-art.md §2.4`): the snares in the bow's place, out to the run and at it.
+        bool snare = traps && trade == JobKind.Hunter && stage != LifeStage.Child && TrappingWork(state);
         if (state == VillagerState.InTheGarden)
         {
             good = null;
@@ -175,8 +178,18 @@ public partial class VillageMap
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
         return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
-            Wool: coat && wool, Garden: garden);
+            Wool: coat && wool, Garden: garden, Snare: snare);
     }
+
+    /// <summary>Pure (A503): the hunter's states the snares are out for — walking out to the run and at it.</summary>
+    internal static bool TrappingWork(VillagerState state) => state is VillagerState.Hunting or VillagerState.TravelingToGame;
+
+    /// <summary>
+    /// Whether a hunter's errand is a run to snare (A503): the game the sim takes there is a trapped kind (<c>wild-split.md §5.2</c> —
+    /// the fields' rabbit, once trapping is known). Asked only of a hunter on the way or at it: nine tiles of terrain.
+    /// </summary>
+    private static bool TrapsAt(SimWorld world, Villager villager) =>
+        TrappingWork(villager.State) && world.GoodsCatalog[world.GameAt(new GridPos(villager.ErrandX, villager.ErrandY))].Trapped;
 
     /// <summary>
     /// ⭐ Pure (A425, `nomad-wave-art.md`; `nomads.md §4.3c`'s seam): the band's figures, standing facing us while the band waits to
@@ -210,7 +223,8 @@ public partial class VillageMap
         bool cart = villager.PushingACart && !world.TheWorksCartSleepsWith(villager);
         return PersonKeyOf(villager.Id, villager.LifeStage, trade, villager.State, heading, most, villager.CoatDays > 0, cart,
             CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State),
-            wool: villager.CoatGood == Goods.WoolCoat); // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
+            wool: villager.CoatGood == Goods.WoolCoat, // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
+            traps: trade == JobKind.Hunter && TrapsAt(world, villager));
     }
 
     /// <summary>
@@ -632,7 +646,7 @@ public partial class VillageMap
             (JobKind? phraseTrade, VillagerState phraseState) = GardenWorkOf(villager.State, world.Clock.Season) is (JobKind gt, VillagerState gs)
                 ? (gt, gs) : (still.Trade, villager.State);
             RhythmMoment? rhythm = villager.Alive && poses && still.Hold == FigureHold.Tool && !still.Walking
-                ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager)) : null;
+                ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager), still.Snare) : null;
             if (rhythm is RhythmMoment rm)
             {
                 key = still with { Beat = rm.Beat };
@@ -797,7 +811,7 @@ public partial class VillageMap
     private void KeepTheOtherPoses(FigureKey key, ulong frame)
     {
         int most = key.Trade is JobKind.Fisher or JobKind.Quarrier or JobKind.Miner or JobKind.Woodcutter or JobKind.Forester
-            or JobKind.Farmer or JobKind.Herdsman or JobKind.Groundskeeper ? PersonPainter.MostBeats : 2;
+            or JobKind.Farmer or JobKind.Herdsman or JobKind.Groundskeeper or JobKind.Hunter ? PersonPainter.MostBeats : 2;
         for (int b = 0; b <= most; b++)
         {
             if (b != key.Beat && _people.TryGetValue(key with { Beat = b }, out PersonCache? other))

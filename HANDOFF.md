@@ -236,6 +236,8 @@
 - A crop painting not yet imported draws the flat fill without a word (`ResourceLoader.Exists` is false): a scratch game copy needs its new pictures' `.import`s and their `.godot/imported` files before a field is judged in the window (A500).
 - A crop's parched look follows `DryYearNow` — the sim's clock and its dry year — not the season a rig shows: set `NextDryYear` and `DryYearToldFor` to this year to see it (A500).
 - A headless `--import` in a scratch copy can segfault on the fonts before it reaches a new picture: import in the worktree and copy the `.import`s and their imported files across (A500).
+- Comparing carried pictures: the whole pixels let a good drawn in another's shape in its own colour pass; the alpha is the body's outline for anything held in front (nuts, roots and produce one shape); an exact match of the good's own pixels breaks on soft edges in another colour — diff against the empty-handed figure and measure the overlap with a tolerance (A503).
+- The art worktree's `.cs` files are CRLF on disk: a mutant script's `\n` anchors match none of them — write anchors in the file's own line endings, and give a reverse anchor its own uniqueness check, or a restore halts part-way with mutants still in; a deleting mutant has no reverse anchor — put it back by hand and prove every file by its md5 (A503).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -261,8 +263,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
   🎨 **For the art lane** (`farmyard.md §8`) — the stand-ins it would replace: the barn drawn as a **coop** when it keeps hens and a
   **sty** when it keeps pigs (today the barn as it is); **pigs, hens and goats** on the pasture, side-on as the cows and sheep (today
-  a coloured disc a beast — pink, white, brown); icons for **pork, chicken and eggs** (today flat colours, on the probe's list of
-  pictures owed); the herdsman **gathering the eggs** and **at the slaughter** (today the tending and culling poses, the card's
+  a coloured disc a beast — pink, white, brown); icons for **pork, chicken and eggs** (today flat colours) and the trading post's
+  Beasts-tab pictures of **a pig, a hen and a goat** (today the barn's picture) — all six on the probe's list of pictures owed; the herdsman **gathering the eggs** and **at the slaughter** (today the tending and culling poses, the card's
   words saying which).
 - ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — ⭐ merged into `main` (`90e8db64`, D1247), NOT PUSHED (D1245–D1246, `specs/wild-split.md`)**, under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator, 2026-12-16). Your foragers bring **nuts** (the deep wood) and **roots** (its edge) in the autumn, berries and greens the rest of the year; your hunters bring **venison** from the deep wood, **boar** from its edge, **wildfowl** from the riverbank (the poultry group's first food) and, once a master hunter works out ***trapping***, **rabbits** by the fields. Nuts and roots count against the forage limit, the game against the meat limit. ⏸️ **Yours:** pushing is your word — merged under your overnight word (D1247); and the six calls (spec §0), each decided on the slice's own recommendation with the option passed over named — overrule any. ⚠️ **In your villages as they stand every lodge is deep in the woods**, so you will see venison and boar, not fowl or rabbits, until a lodge is placed by the river or the fields (spec §6). 🎨 **For the art lane:** the six icons (stand-in colours until then), the animals by kind, a hunter setting snares (spec §8).
 - ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
@@ -278,7 +280,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   (your call 4 gives it only to someone with no job), a bed lifts 8–9 after vigour, and the year's gardens made 68 food against
   about 7,000 eaten (spec §6, D1243). Say whether that is right, or a garden should pull someone off work for a few days, or
   lift more.
-  🎨 **For the art lane — ✅ BUILT ON `art` (A500, `specs/garden-art.md`), every pick the recommendation under your overnight word
+  🎨 **For the art lane — ✅ BUILT ON `art` (A500, `specs/garden-art.md`) AND MERGED INTO `main` (A501, `c3444885`), NOT PUSHED; every pick the recommendation under your overnight word
   (A499) — yours to overrule** (`fields-garden.md §8`): rye painted in four stages and parched; the beds wattle-edged with three
   drills, bare, sown, growing and ready in each vegetable's own look; the gardener with the farmer's fork whatever the trade,
   sowing in spring, lifting in autumn; the five carried and piled in baskets; six icons. ⏸️ **Yours to look at:** where the yard

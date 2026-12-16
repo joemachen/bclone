@@ -112,7 +112,17 @@ public partial class VillageMap
     /// <param name="LegW">The legs' pen, a share of the outline's.</param>
     internal sealed record BeastLook(
         float Len, float LegH, float Rx, float Ry, Color Hide, float Fleece, Color Face, Color Legs,
-        float HeadRx, float HeadRy, float NeckW, float HeadUp, float Tail, float LegW);
+        float HeadRx, float HeadRy, float NeckW, float HeadUp, float Tail, float LegW)
+    {
+        /// <summary>A bristled crest along the spine, in this colour (7E's boar, A503); none on a kind without one.</summary>
+        public Color? Crest { get; init; }
+
+        /// <summary>A snout's disc at the head's front, in this colour (A503).</summary>
+        public Color? Snout { get; init; }
+
+        /// <summary>A tusk curled up from the jaw, in this colour (A503).</summary>
+        public Color? Tusk { get; init; }
+    }
 
     /// <summary>
     /// ⭐ Joe's sheep (A398, look A at strength 1): a white fleece in curls, a black face and legs — smaller and rounder than the
@@ -178,6 +188,17 @@ public partial class VillageMap
         }
 
         DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
+        if (look.Crest is Color crest)
+        {
+            // ⭐ The boar's crest (A503): short bristles stood up along the spine, longest over the shoulder.
+            for (int c = 0; c < 6; c++)
+            {
+                float along = (c / 5f) - 0.45f;
+                Vector2 p = body + new Vector2(along * rx * 1.3f * facing, -ry * (0.95f - (0.1f * along * along)));
+                float tall = u * (0.02f + (0.012f * (1f - Mathf.Abs(along - 0.25f))));
+                DrawLine(p, p + new Vector2(0.006f * u * facing, -tall), AtNight(crest), line * 1.1f, true);
+            }
+        }
 
         Vector2 rump = body + new Vector2(-rx * facing, -ry * 0.2f);
         DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line, true);
@@ -193,6 +214,16 @@ public partial class VillageMap
         Vector2[] skull = Ellipse(head + new Vector2(0.01f * u * facing, 0f), look.HeadRx * u, look.HeadRy * u, 10);
         DrawColoredPolygon(skull, face);
         DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        if (look.Snout is Color snout)
+        {
+            Vector2 nose = head + new Vector2((0.01f + look.HeadRx) * u * facing, look.HeadRy * u * 0.2f);
+            DrawColoredPolygon(Ellipse(nose, look.HeadRy * u * 0.35f, look.HeadRy * u * 0.55f, 8), AtNight(snout));
+            if (look.Tusk is Color tusk)
+            {
+                Vector2 jaw = nose + new Vector2(-look.HeadRx * u * 0.45f * facing, look.HeadRy * u * 0.5f);
+                DrawLine(jaw, jaw + new Vector2(0.012f * u * facing, -0.03f * u), AtNight(tusk), Mathf.Max(1f, line * 1.2f), true);
+            }
+        }
     }
 
     /// <summary>

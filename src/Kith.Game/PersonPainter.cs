@@ -71,6 +71,10 @@ internal enum FigureHold
 /// In the household's kitchen garden or on the way to it (A500, <c>garden-art.md §2</c>): the garden fork in hand whatever their trade —
 /// the farmer's sowing basket and seed in spring, the fork's lift in autumn (<c>VillageMap.GardenWorkOf</c>).
 /// </param>
+/// <param name="Snare">
+/// A hunter out to the fields or at them (A503, <c>wild-art.md §2.4</c>; 7E's <i>trapping</i>): the bow laid by for the snares — a coil
+/// of them in hand on the way, crouched at the run to peg one down and draw its noose open.
+/// </param>
 /// <param name="Pail">
 /// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
 /// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
@@ -78,7 +82,7 @@ internal enum FigureHold
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
     Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
-    bool Pail = false, bool Garden = false);
+    bool Pail = false, bool Garden = false, bool Snare = false);
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -229,6 +233,9 @@ internal static class PersonPainter
 
         /// <summary>The herdsman's hand shears (A409, Joe's H2): a spring bow and two blades — swapped in for the crook to shear.</summary>
         Shears,
+
+        /// <summary>The trapper's snares (A503): a coil of cord in hand; at the run, a peg driven and a noose drawn open beside it.</summary>
+        Snare,
     }
 
     private enum Length
@@ -313,7 +320,7 @@ internal static class PersonPainter
         Goods.Carrots => Rgb.Hex("#e07a32"),
         Goods.Turnips => Rgb.Hex("#ebe0e6"),
         Goods.Beans => Rgb.Hex("#8fae52"),
-        Goods.Nuts => Rgb.Hex("#8a6236"), // 7E's wild kinds: stand-ins, GoodsPalette's (`wild-split.md §8`)
+        Goods.Nuts => Rgb.Hex("#8a6236"), // 7E's wild kinds (A503): their icons' own colours, GoodsPalette's
         Goods.Roots => Rgb.Hex("#b08a5e"),
         Goods.Venison => Rgb.Hex("#8e2f2a"),
         Goods.Boar => Rgb.Hex("#6a3e30"),
@@ -450,6 +457,16 @@ internal static class PersonPainter
             if (f.Garden && f.Stage != LifeStage.Child)
             {
                 Tool = Tool.Fork;
+            }
+
+            // ⭐ Trapping by the fields (A503, `wild-art.md §2.4`): the bow laid by for the snares, crouched at the run to set one.
+            if (f.Snare && f.Stage != LifeStage.Child)
+            {
+                Tool = Tool.Snare;
+                if (f.Hold == FigureHold.Tool && !f.Walking && f.Beat is SnareSet or SnarePull)
+                {
+                    Stoop = SnareStoop;
+                }
             }
 
             // An elder at the dock casts with the rod, not the stick (A277; the map keys them so only while fishing).
@@ -1445,6 +1462,27 @@ internal static class PersonPainter
                 break;
             }
 
+            case Tool.Snare:
+            {
+                Rgb cord = Rgb.Hex("#c8a870");
+                if (y > -0.30f)
+                {
+                    // at the run: the peg driven in beside the hand, the noose drawn open on the ground before it
+                    c.Limb((x + 0.07f, 0.012f), (x + 0.078f, -0.075f), 0.018f, Wood);
+                    c.Stroke((x, y), (x + 0.076f, -0.07f), cord, 0.008f);
+                    c.Arc(x + 0.15f, -0.012f, 0.05f, 0f, 360f, cord, 0.009f, n: 20);
+                    c.Stroke((x + 0.078f, -0.06f), (x + 0.10f, -0.015f), cord, 0.008f);
+                }
+                else
+                {
+                    // on the way: the snares coiled in the hand
+                    c.Arc(x + 0.02f, y + 0.07f, 0.045f, 0f, 360f, cord, 0.010f, n: 18);
+                    c.Arc(x + 0.03f, y + 0.08f, 0.035f, 0f, 360f, cord.Shade(0.85f), 0.009f, n: 16);
+                }
+
+                break;
+            }
+
             case Tool.Sickle:
                 c.Limb((x, y + 0.03f), (x + 0.015f, y - 0.09f), 0.03f, Wood);
                 c.Arc(x + 0.085f, y - 0.10f, 0.07f, 180f, 330f, Blade, 0.024f);
@@ -1528,11 +1566,42 @@ internal static class PersonPainter
                 c.Ell(0f, top - 0.10f, 0.025f, 0.03f, Vermilion);
                 return;
             case Goods.Meat:
-            case Goods.Venison: // 7E's game: the joint, a stand-in until the art lane (`wild-split.md §8`)
-            case Goods.Boar:
+            case Goods.Boar: // ⭐ 7E (A503): boar's joint is meat's, in its darker meat, the bristled rind along its top
+                c.Ell(0.19f, top, 0.085f, 0.06f, col);
+                if (g == Goods.Boar)
+                {
+                    c.Arc(0.19f, top + 0.01f, 0.075f, 200f, 330f, Rgb.Hex("#3e2e24"), 0.018f);
+                }
+
+                c.Limb((0.19f, top - 0.02f), (0.11f, top - 0.07f), 0.022f, Linen);
+                return;
+            case Goods.Venison:
+                // ⭐ A leg of venison over the shoulder (A503): the haunch, the tawny lower leg down the back, the dark hoof.
+                c.Ell(0.19f, top, 0.09f, 0.065f, col);
+                c.Limb((0.14f, top - 0.03f), (0.03f, top - 0.13f), 0.026f, Rgb.Hex("#a8743c"));
+                c.Ell(0.02f, top - 0.145f, 0.02f, 0.016f, Rgb.Hex("#2e2620"));
+                return;
             case Goods.Rabbit:
             case Goods.Wildfowl:
-            case Goods.Pork: // 7F's farmyard meat: the joint too, a stand-in (`farmyard.md §8`)
+                // ⭐ A brace hung from the shoulder (A503): two rabbits by the hind legs, ears down; or two fowl by the neck, the drake's
+                // green head at the knot.
+                foreach ((float hx, float hy) in new[] { (0.16f, 0.10f), (0.24f, 0.12f) })
+                {
+                    c.Stroke((0.19f, top - 0.01f), (hx, top + hy - 0.07f), Rgb.Hex("#c8a870"), 0.008f);
+                    c.Ell(hx, top + hy, g == Goods.Rabbit ? 0.033f : 0.04f, g == Goods.Rabbit ? 0.065f : 0.06f, col);
+                    if (g == Goods.Rabbit)
+                    {
+                        c.Limb((hx - 0.01f, top + hy + 0.06f), (hx - 0.016f, top + hy + 0.11f), 0.012f, col.Shade(0.9f));
+                        c.Limb((hx + 0.01f, top + hy + 0.06f), (hx + 0.016f, top + hy + 0.11f), 0.012f, col.Shade(0.9f));
+                    }
+                    else
+                    {
+                        c.Ell(hx, top + hy - 0.07f, 0.02f, 0.018f, Rgb.Hex("#3f6b3a"));
+                    }
+                }
+
+                return;
+            case Goods.Pork: // 7F's farmyard meat: the joint, a stand-in (`farmyard.md §8`)
             case Goods.Chicken:
                 c.Ell(0.19f, top, 0.085f, 0.06f, col);
                 c.Limb((0.19f, top - 0.02f), (0.11f, top - 0.07f), 0.022f, Linen);
@@ -1574,6 +1643,25 @@ internal static class PersonPainter
                 c.Arc(x0, -0.56f, 0.11f, 200f, 340f, Basket.Shade(0.8f), 0.016f);
                 break;
             }
+
+            // ⭐ 7E's autumn (A503): nuts heaped brown in the basket; dug roots, pale and long, out over its rim.
+            case Goods.Nuts:
+                c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
+                foreach ((float nx, float ny) in new[] { (-0.075f, -0.56f), (-0.025f, -0.575f), (0.025f, -0.57f), (0.075f, -0.56f), (-0.05f, -0.60f), (0f, -0.61f), (0.05f, -0.60f) })
+                {
+                    c.Ell(x0 + nx, ny, 0.025f, 0.022f, col);
+                }
+
+                break;
+            case Goods.Roots:
+                c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
+                foreach ((float rx, float lean) in new[] { (-0.06f, -0.04f), (0f, 0.01f), (0.06f, 0.05f) })
+                {
+                    c.Limb((x0 + rx, -0.54f), (x0 + rx + lean, -0.66f), 0.026f, col);
+                }
+
+                c.Ell(x0, -0.555f, 0.11f, 0.035f, col.Shade(0.8f));
+                break;
 
             // ⭐ 7D's garden (A500, `garden-art.md §2`): the lift heaped in a basket, each vegetable its own shape.
             case Goods.Cabbage:
@@ -1949,6 +2037,9 @@ internal static class PersonPainter
         (Tool.Saw, 2) => (-0.04f, 0.02f, 0f),
         (Tool.Peel, 1) => (0.03f, -0.04f, 10f),
         (Tool.Peel, 2) => (0.06f, 0f, -12f),
+        // ⭐ The trapper (A503): reached down to the run, the peg pressed in — then the noose drawn open, the hand a little back.
+        (Tool.Snare, SnareSet) => (0.08f, 0.36f, 0f),
+        (Tool.Snare, SnarePull) => (0.03f, 0.30f, 0f),
         (Tool.Bow, 1) => (-0.03f, -0.18f, -60f),
         (Tool.Bow, 2) => (-0.03f, -0.20f, -80f),
         _ => null,
@@ -1983,8 +2074,14 @@ internal static class PersonPainter
     /// <summary>How far the herdsman bends over the sheep (A409): deeper than the herbalist's cut — a sheep's back is lower than herbs' stems.</summary>
     internal const float ShearStoop = 0.13f;
 
+    /// <summary>The trapper at a run (A503): the peg pressed in, and the noose drawn open.</summary>
+    internal const int SnareSet = 29, SnarePull = 30;
+
+    /// <summary>How far the trapper crouches to the run (A503): deeper than the shearer — a snare is set at the ground.</summary>
+    internal const float SnareStoop = 0.15f;
+
     /// <summary>The highest beat any person is painted in.</summary>
-    internal const int MostBeats = ShearSnip;
+    internal const int MostBeats = SnarePull;
 
     /// <summary>Pure (A356): how far the groundskeeper bends into a beat of the dig, the fill or the rake; 0 for any other beat.</summary>
     internal static float DigStoop(int beat) => beat switch

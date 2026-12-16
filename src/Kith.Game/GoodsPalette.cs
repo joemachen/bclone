@@ -103,8 +103,8 @@ internal static class GoodsPalette
         Goods.Turnips => new Color("#d8c8d8"),
         Goods.Beans => new Color("#5e8a3a"),
 
-        // ⭐ 7E's wild kinds (`wild-split.md §8`) — STAND-INS until the art lane paints their icons and picks their colours: a hazelnut's
-        // brown, a dug root's earthy tan; venison's deep red, boar's darker brown-red, a rabbit's grey-fawn, a fowl's mottled olive.
+        // ⭐ 7E's wild kinds (`wild-split.md §8`; A503, `wild-art.md §2`): their icons' own colours, kept — a hazelnut's brown, a dug
+        // root's earthy tan; venison's deep red, boar's darker brown-red, a rabbit's grey-fawn, a mallard's olive back.
         Goods.Nuts => new Color("#8a6236"),
         Goods.Roots => new Color("#b08a5e"),
         Goods.Venison => new Color("#8e2f2a"),

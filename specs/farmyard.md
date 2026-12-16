@@ -222,7 +222,7 @@ hens no longer needs a lodge by the river for the group.
 ## 8. For the art lane (D774) — a request, not drawn here
 
 The barn drawn as **a coop** when it keeps hens and **a sty** when it keeps pigs (§4.2's *"on the barn's shape"*); **pigs, hens and
-goats** on the pasture (side-on, as the cows and sheep); icons for **pork, chicken and eggs** (on the probe's `ArtAwaited`); the
+goats** on the pasture (side-on, as the cows and sheep); icons for **pork, chicken and eggs** and the trading post's Beasts-tab pictures of **a pig, a hen and a goat** (all six on the probe's `ArtAwaited` — the beasts' three found missing by the probe at the merge, D1250); the
 herdsman *feeding the hens* (gathering the eggs) and *at the slaughter*. Stand-ins until then: the goods' colours, a coloured disc
 a beast, the tending and culling poses.
 
