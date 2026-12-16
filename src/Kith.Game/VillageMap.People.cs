@@ -649,7 +649,7 @@ public partial class VillageMap
             (JobKind? phraseTrade, VillagerState phraseState) = GardenWorkOf(villager.State, world.Clock.Season) is (JobKind gt, VillagerState gs)
                 ? (gt, gs) : FarmPhraseOf(still.Farm) is (JobKind ft, VillagerState fs) ? (ft, fs) : (still.Trade, villager.State);
             RhythmMoment? rhythm = villager.Alive && poses && still.Hold == FigureHold.Tool && !still.Walking
-                ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager), still.Snare) : null;
+                ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager), still.Snare || still.Farm == FarmWork.Milking) : null;
             if (rhythm is RhythmMoment rm)
             {
                 key = still with { Beat = rm.Beat };

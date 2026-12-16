@@ -283,11 +283,15 @@ public partial class VillageMap
                 (YardKind.Mill, StockRead.None, StockRead.None, true),
 
                 // W3's (A199, `tavern-and-brewery-art.md §3`): the tavern keeps its ale; a brewery's batch keeps nothing.
-                (YardKind.Tavern, StockRead.Ale, StockRead.None, false), (YardKind.Brewery, StockRead.None, StockRead.None, true),
+                // 7G's (A509, `kitchen-art.md §2.3`): the tavern's second stock is the pot's food — its edible goods.
+                (YardKind.Tavern, StockRead.Ale, StockRead.Edible, false), (YardKind.Brewery, StockRead.None, StockRead.None, true),
                 (YardKind.Herbalist, StockRead.Remedy, StockRead.None, false),
 
                 // A445 (§3.5): the school's stove's firewood, kept in its own pile since D764.
                 (YardKind.School, StockRead.Firewood, StockRead.None, false),
+
+                // 7G's (A509, `kitchen-art.md §2`): the creamery's and the smokehouse's batches keep nothing; their things show while working.
+                (YardKind.Creamery, StockRead.None, StockRead.None, true), (YardKind.Smokehouse, StockRead.None, StockRead.None, true),
             };
             foreach (YardKind y in Enum.GetValues<YardKind>())
             {

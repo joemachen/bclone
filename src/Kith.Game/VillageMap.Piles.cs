@@ -288,6 +288,51 @@ public partial class VillageMap
                 });
                 break;
 
+            // ⭐ 7G (A508, `kitchen-art.md §2.6`): milk in tin churns, open on the white milk.
+            case Goods.Milk:
+                Grid(at, hx, hy, count, 0.15f, seed, (p, s) =>
+                {
+                    k.Shade("milk churn shadow", Oval(p, 0.06f, 0.06f, 0f, 12), 0.4f);
+                    k.Thing("milk churn", Oval(p, 0.055f, 0.055f, 0f, 14), new Color("#a7aaa8"), 0.85f);
+                    k.Fill("milk", Oval(p, 0.034f, 0.034f, 0f, 10), new Color("#f4f1e8"));
+                });
+                break;
+
+            // ⭐ 7G (A508): cheese in wheels, the yellow top inside the darker rind.
+            case Goods.Cheese:
+                Grid(at, hx, hy, count, 0.15f, seed, (p, s) =>
+                {
+                    k.Shade("cheese shadow", Oval(p, 0.065f, 0.065f, 0f, 12), 0.35f);
+                    k.Thing("cheese wheel", Oval(p, 0.06f, 0.06f, 0f, 16), new Color("#d8a63c"), 0.8f);
+                    k.Fill("cheese top", Oval(p + new Vector2(-0.008f, -0.008f), 0.043f, 0.043f, 0f, 12), new Color("#f1d98a"));
+                });
+                break;
+
+            // ⭐ 7G (A508): flitches of smoked bacon, dark, a pale band of fat along each.
+            case Goods.SmokedMeat:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 317) - 0.5f) * 0.5f);
+                    k.Thing("flitch", Box(p, 0.13f, 0.08f, a), own, 0.8f);
+                    k.Fill("flitch fat", Box(Tn(p, 0f, -0.028f, a), 0.12f, 0.018f, a), new Color("#e2c9a6"));
+                });
+                break;
+
+            // ⭐ 7G (A508): smoked fish in bundles — split kippers in fours, tied on a withy.
+            case Goods.SmokedFish:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 318) - 0.5f) * 0.5f);
+                    for (int f = 0; f < 4; f++)
+                    {
+                        Vector2 c = Tn(p, (f - 1.5f) * 0.03f, 0.01f, a);
+                        k.Thing("kipper", Oval(c, 0.014f, 0.055f, a, 10), own, 0.6f);
+                    }
+
+                    k.Line("kipper withy", Tn(p, -0.07f, -0.045f, a), Tn(p, 0.07f, -0.045f, a), new Color("#8a6a48"), 1.4f);
+                });
+                break;
+
             // ⭐ 7E (A503): the small game laid out in braces — two rabbits, ears back, or two fowl, the drake's green head at one end.
             case Goods.Rabbit or Goods.Wildfowl:
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>

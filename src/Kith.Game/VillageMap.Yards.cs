@@ -51,6 +51,12 @@ internal enum YardKind
     School,
 
     Orchard,
+
+    /// <summary>7G's creamery (A508, `kitchen-art.md §2.1`): the cheese press and the board of wheels; the churns and pails while it works.</summary>
+    Creamery,
+
+    /// <summary>7G's smokehouse (A508, §2.2): the woodpile and the drying racks — hung with fish or with flitches while it smokes.</summary>
+    Smokehouse,
 }
 
 /// <summary>
@@ -174,7 +180,8 @@ public partial class VillageMap
         YardKind.Barn => (StockRead.Hay, StockRead.Wool, false),
 
         // ⭐ The tavern keeps its ale in its own store (A199, §3.2): casks by the door, by level.
-        YardKind.Tavern => (StockRead.Ale, StockRead.None, false),
+        // ⭐ 7G (A508, `kitchen-art.md §2.3`): and the pot's food, kept in the same store — the pot on its tripod while it holds any.
+        YardKind.Tavern => (StockRead.Ale, StockRead.Edible, false),
 
         // ⭐ The herbalist's remedies, kept at the hut (W6 piece 2, `health.md §6.2`): jars on the shelf by the door.
         YardKind.Herbalist => (StockRead.Remedy, StockRead.None, false),
@@ -183,7 +190,8 @@ public partial class VillageMap
         YardKind.School => (StockRead.Firewood, StockRead.None, false),
         YardKind.FoundersCart => (StockRead.Edible, StockRead.Tools, false),
         YardKind.Woodcutter or YardKind.Builder or YardKind.Forager or YardKind.Smith or YardKind.Quarry or YardKind.Mine
-            or YardKind.Bakery or YardKind.Tailor or YardKind.Mill or YardKind.Brewery => (StockRead.None, StockRead.None, true),
+            or YardKind.Bakery or YardKind.Tailor or YardKind.Mill or YardKind.Brewery
+            or YardKind.Creamery or YardKind.Smokehouse => (StockRead.None, StockRead.None, true), // 7G (A508): a batch keeps no stock
         _ => (StockRead.None, StockRead.None, false),
     };
 
@@ -221,6 +229,12 @@ public partial class VillageMap
         if (yard == YardKind.Orchard)
         {
             return OrchardYardOf(world, workplace);
+        }
+
+        // ⭐ 7G (A508): the smokehouse's racks are hung with what its card is set to smoke — fish, or a meat.
+        if (yard == YardKind.Smokehouse)
+        {
+            return SmokehouseYardOf(world, workplace);
         }
 
         if (workplace.Kind == JobKind.Beekeeper)
@@ -477,7 +491,7 @@ public partial class VillageMap
             }
 
             case YardKind.Smith or YardKind.Quarry or YardKind.Mine or YardKind.Workshop or YardKind.Bakery or YardKind.Tailor
-                or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery:
+                or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery or YardKind.Creamery or YardKind.Smokehouse:
             {
                 float roofHalf = longHalf * (yard == YardKind.Barn ? 0.68f : 0.8f);
                 float roofCentre = sx * (longHalf - roofHalf);
@@ -2033,6 +2047,14 @@ public partial class VillageMap
 
             case YardKind.School:
                 SchoolYard(k, l, s, seed);
+                break;
+
+            case YardKind.Creamery:
+                CreameryYard(k, l, s, seed);
+                break;
+
+            case YardKind.Smokehouse:
+                SmokehouseYard(k, l, s, seed);
                 break;
 
             case YardKind.Well:
