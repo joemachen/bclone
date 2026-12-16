@@ -451,7 +451,7 @@ public sealed partial class BehaviorSystem
             // hunted standing on the lodge and re-armed in place; now each hunt walks to a
             // forest tile of the range (`AGameTileFor`), hunts there, and carries the meat back
             // to the lodge. The errand remembers the tile; the lodge itself when there is none.
-            GridPos game = world.AGameTileFor(job!, villager);
+            GridPos game = world.AGameTileFor(job!, villager, forTheHides);
             villager.ErrandX = game.X;
             villager.ErrandY = game.Y;
             if (villager.Tile == game)

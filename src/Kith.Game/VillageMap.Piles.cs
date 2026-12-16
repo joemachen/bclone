@@ -235,6 +235,10 @@ public partial class VillageMap
                 break;
 
             case Goods.Meat:
+            case Goods.Venison: // 7E's game: joints too, stand-ins until the art lane (`wild-split.md §8`)
+            case Goods.Boar:
+            case Goods.Rabbit:
+            case Goods.Wildfowl:
                 // Joints: a ham each, the bone's knuckle pale at the narrow end.
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
                 {

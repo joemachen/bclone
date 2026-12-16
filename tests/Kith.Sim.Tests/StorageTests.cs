@@ -383,6 +383,17 @@ public sealed class StorageTests
     /// to optimise away.
     /// </para>
     /// </remarks>
+    private static void EmptyOfFood(SimWorld world, params Stockpile[] stores)
+    {
+        foreach (Stockpile store in stores)
+        {
+            foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+            {
+                store.TakeAll(goods);
+            }
+        }
+    }
+
     [Fact]
     public void AFetchCarriesFirewoodHomeIfTheArmfulHasRoomForIt()
     {
@@ -396,7 +407,8 @@ public sealed class StorageTests
 
         // A household short of a little of each, and a store standing at the villager's feet
         // holding both — the case Otto was in.
-        home.Stockpile.TryTake(Goods.Produce, home.Stockpile[Goods.Produce]);
+        // ⭐ Every edible good, not produce by name (7E, D1246): a year in, the larder and the market hold the autumn's nuts and roots.
+        EmptyOfFood(world, home.Stockpile, market.Store);
         home.Stockpile.TryTake(Goods.Firewood, home.Stockpile.Firewood);
         home.Stockpile.Receive(Goods.Produce, world.TargetFoodFor(home) - 5);
         market.Store.Receive(Goods.Produce, 200);
@@ -452,7 +464,7 @@ public sealed class StorageTests
         StoreBuilding market = world.AnyStoreOf(StoreKind.Market);
 
         // Short of far more food than one person can carry.
-        home.Stockpile.TryTake(Goods.Produce, home.Stockpile[Goods.Produce]);
+        EmptyOfFood(world, home.Stockpile, market.Store);
         home.Stockpile.TryTake(Goods.Firewood, home.Stockpile.Firewood);
         market.Store.Receive(Goods.Produce, 500);
         market.Store.Receive(Goods.Firewood, 200);

@@ -239,8 +239,9 @@ public sealed class Phase0SimTests
         // And what is in their arms (D386): a load picked on the last day of autumn is put down
         // in winter, and one load is more than a winter's eating for one — so the count that must
         // fall is everything the village has, carried included.
-        int atWinterStart = loop.World.Stockpile[Goods.Produce] + loop.World.FoodInGranaries()
-            + loop.World.Villager.Carried[Goods.Produce];
+        // ⭐ Every edible good, not produce by name (7E, D1246): an autumn armful is nuts or roots now.
+        int atWinterStart = loop.World.FoodIn(loop.World.Stockpile) + loop.World.FoodInGranaries()
+            + loop.World.FoodIn(loop.World.Villager.Carried);
 
         while (loop.World.Clock.IsWinter)
         {
@@ -256,8 +257,8 @@ public sealed class Phase0SimTests
 
         Assert.Equal(gathersAtWinterStart, loop.World.Villager.TotalGathers);
         Assert.True(
-            loop.World.Stockpile[Goods.Produce] + loop.World.FoodInGranaries()
-                + loop.World.Villager.Carried[Goods.Produce] < atWinterStart,
+            loop.World.FoodIn(loop.World.Stockpile) + loop.World.FoodInGranaries()
+                + loop.World.FoodIn(loop.World.Villager.Carried) < atWinterStart,
             "Winter should drain the village's food.");
     }
 

@@ -172,20 +172,27 @@ public sealed partial class SimWorld
         return FoodGroups.All[best];
     }
 
-    /// <summary>The other groups a village can raise today, as food — <i>"fish, meat or grain"</i>. Poultry is not offered until something is poultry.</summary>
+    /// <summary>The other groups a village can raise today, as food — <i>"fish, meat or grain"</i>. Poultry is offered since something is (7E's wildfowl).</summary>
     private string OtherFoods(FoodGroup plainOn) =>
         Listed(RaisedGroups().Where(g => g != plainOn).Select(FoodGroups.Word).ToList());
 
     /// <summary>The buildings that answer a diet on <paramref name="plainOn"/> — <i>"a fishery, a hunter's lodge or a farm"</i>.</summary>
-    private string Answers(FoodGroup plainOn) =>
-        Listed(RaisedGroups().Where(g => g != plainOn).Select(g => g switch
+    private string Answers(FoodGroup plainOn)
+    {
+        // ⭐ 7E (`wild-split.md §5.6`): wildfowl is the riverbank's, so poultry's answer is a lodge by the river — said as one item with
+        // the meat's lodge when both are answers, never "a hunter's lodge, a hunter's lodge by the river".
+        var groups = RaisedGroups().Where(g => g != plainOn).ToList();
+        bool both = groups.Contains(FoodGroup.Meat) && groups.Contains(FoodGroup.Poultry);
+        return Listed(groups.Where(g => !(both && g == FoodGroup.Poultry)).Select(g => g switch
         {
             FoodGroup.Forage => "a forager's hut",
             FoodGroup.Fish => "a fishery",
-            FoodGroup.Meat => "a hunter's lodge",
+            FoodGroup.Meat => both ? "a hunter's lodge (by the river, for fowl)" : "a hunter's lodge",
+            FoodGroup.Poultry => "a hunter's lodge by the river",
             FoodGroup.Grain => "a farm",
             _ => FoodGroups.Word(g),
         }).ToList());
+    }
 
     /// <summary>The groups some edible good of this game sits in, in the groups' order.</summary>
     private IEnumerable<FoodGroup> RaisedGroups() =>

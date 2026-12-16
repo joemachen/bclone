@@ -152,6 +152,8 @@ person-years had all four groups at 10 % or more, and none was one food. The six
 shape: a fact about the good lives on the good, so a modder's new food lands in its group without code). Wheat, barley and bread
 are **grain**; forage stands for fruit, nuts and herbs (D357's fourth group); the hunter's and the herd's meat are **meat**.
 **Nothing is poultry yet** — the group waits for chickens, pheasants or wildfowl, so today a village has four to vary among.
+⭐ **7E (D1245–D1246, `wild-split.md`): wildfowl is the first poultry** — a hunt on the riverbank, so a village whose lodge stands by
+the river has five to vary among; a plain diet's sentence names *"a hunter's lodge by the river"* for poultry.
 ⭐ A group is not a nutrition: beef and venison, if they ever part, are both *meat* and may be worth different amounts.
 
 ### 5.2 What a person ate this season

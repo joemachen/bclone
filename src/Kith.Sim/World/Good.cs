@@ -303,6 +303,45 @@ public sealed record GoodRow
     public bool Garden { get; init; }
 
     /// <summary>
+    /// ⭐ The good whose stock-limit row this one is held against (7E, `wild-split.md §5.4`; decided under Joe's overnight word, call
+    /// 3): venison, boar, rabbit and wildfowl against meat, nuts and roots against forage — one row, many goods, so the panel and a
+    /// trade's stop read one number. Null for a good with a row of its own. Refused on a good that has a limit of its own, or counted
+    /// as a good that is itself counted as another.
+    /// </summary>
+    [JsonPropertyName("counted_as")]
+    public Goods? CountedAs { get; init; }
+
+    /// <summary>
+    /// ⭐ Where in the valley this good is taken (7E, §5.2, §5.3): the deep wood, the wood's edge, the riverbank or the fields — a
+    /// hunted kind when it has no <see cref="ForagedIn"/>, a forager's when it has. <see cref="WildGround.None"/> for anything else.
+    /// </summary>
+    [JsonPropertyName("wild_ground")]
+    public WildGround WildGround { get; init; }
+
+    /// <summary>⭐ The season a forager takes this from its <see cref="WildGround"/> (7E, §5.3, call 4) — nuts and roots, autumn. Null: not forage.</summary>
+    [JsonPropertyName("foraged_in")]
+    public Season? ForagedIn { get; init; }
+
+    /// <summary>
+    /// ⭐ A hunt of this kind's worth before vigour and skill (7E, §5.2, call 2) — wildfowl's and rabbit's flat 300, which no felling
+    /// thins. Null: <c>meat_yield</c> thinned by the range's wood, the deer's and the boar's, today's hunt.
+    /// </summary>
+    [JsonPropertyName("catch")]
+    public int? Catch { get; init; }
+
+    /// <summary>⭐ A hunt of this kind brings <c>leather_yield</c> hides too (7E, §5.2) — the deer and the boar; the fowl and the rabbit none.</summary>
+    [JsonPropertyName("hides")]
+    public bool Hides { get; init; }
+
+    /// <summary>⭐ Hunted only while the village knows a technique that <c>traps</c> (7E, §0 call 5) — the rabbit.</summary>
+    [JsonPropertyName("trapped")]
+    public bool Trapped { get; init; }
+
+    /// <summary>Whether a hunter takes this (7E): ground of its own and no forager's season.</summary>
+    [JsonIgnore]
+    public bool IsGame => WildGround != WildGround.None && ForagedIn is null;
+
+    /// <summary>
     /// ⭐ What a brewery brews one batch of this drink from (7C, §5.5) — ale's barley, cider's apples, perry's pears, mead's honey.
     /// A batch has one input, so the first line is read. <b>Empty for anything not brewed</b>; only a drink may have one. The
     /// brewery's card lists every drink whose input the village knows of.
@@ -368,6 +407,28 @@ public sealed record GoodRow
     public const int KeepsTheColdOut = 2;
 }
 
+/// <summary>
+/// ⭐ The four grounds of the wild (7E, `wild-split.md §5.2`) — what a tile is to a hunter or a forager, read off the terrain.
+/// </summary>
+/// <remarks>⛔ Named in the data file (<c>wild_ground</c>): append, never rename.</remarks>
+public enum WildGround
+{
+    /// <summary>No game and no forage kind lives here.</summary>
+    None = 0,
+
+    /// <summary>A wooded tile wooded all round — the deer's, and the autumn's nuts.</summary>
+    DeepWood = 1,
+
+    /// <summary>A wooded tile beside open ground — the boar's, and the autumn's roots.</summary>
+    WoodsEdge = 2,
+
+    /// <summary>Any walkable tile beside the water, wooded or not — the wildfowl's.</summary>
+    Riverbank = 3,
+
+    /// <summary>A field, or open ground beside one — the rabbits', once the hunters trap.</summary>
+    Fields = 4,
+}
+
 /// <summary>The stock-limit headings, in the order the panel shows them (D409).</summary>
 /// <remarks>
 /// ⚠️ <b><see cref="Unset"/> is zero on purpose</b>: a row that forgets its category must fail at
@@ -403,7 +464,7 @@ public enum FoodGroup
     /// <summary>The hunter's and the herd's meat.</summary>
     Meat = 2,
 
-    /// <summary>Chickens, wildfowl — its own group (Joe, D935). Nothing is poultry yet.</summary>
+    /// <summary>Chickens, wildfowl — its own group (Joe, D935). Wildfowl the first (7E).</summary>
     Poultry = 3,
 
     /// <summary>The river's.</summary>
@@ -566,7 +627,90 @@ public sealed class GoodsCatalog
         }
 
         Drinks = drinks;
+
+        // ⭐ 7E (`wild-split.md §5.4`): each limit row's goods — the row's own and every good counted as it, in id order — and the
+        // hunted kinds, built once. A good with no counted_as heads its own row; a counted one's row is its head's.
+        _limitRow = new Goods[_rows.Length];
+        var heldWith = new List<Goods>[_rows.Length];
+        var game = new List<Goods>();
+        var foraged = new List<Goods>();
+        for (int id = 0; id < _rows.Length; id++)
+        {
+            _limitRow[id] = _rows[id]?.CountedAs ?? (Goods)id;
+            if (_rows[id] is { IsGame: true })
+            {
+                game.Add((Goods)id);
+            }
+
+            if (_rows[id] is { ForagedIn: not null, WildGround: not WildGround.None })
+            {
+                foraged.Add((Goods)id);
+            }
+        }
+
+        ForagedKinds = foraged;
+
+        for (int id = 0; id < _rows.Length; id++)
+        {
+            int head = (int)_limitRow[id];
+            if (head >= 0 && head < _rows.Length)
+            {
+                (heldWith[head] ??= new List<Goods>()).Add((Goods)id);
+            }
+        }
+
+        _heldWith = new IReadOnlyList<Goods>[_rows.Length];
+        for (int id = 0; id < _rows.Length; id++)
+        {
+            _heldWith[id] = heldWith[id] is { } list ? list : new[] { (Goods)id };
+        }
+
+        Game = game;
     }
+
+    private readonly Goods[] _limitRow;
+    private readonly IReadOnlyList<Goods>[] _heldWith;
+
+    /// <summary>
+    /// ⭐ The good whose stock-limit row this one is held against (7E, `wild-split.md §5.4`) — itself, or its <c>counted_as</c>.
+    /// </summary>
+    public Goods LimitRowOf(Goods goods) => (int)goods >= 0 && (int)goods < _limitRow.Length ? _limitRow[(int)goods] : goods;
+
+    /// <summary>
+    /// ⭐ Every good held against this row (7E, §5.4) — the row's own first, then each good counted as it, in id order; a good
+    /// counted as another holds only itself. What <c>HeldAgainstItsLimit</c> sums.
+    /// </summary>
+    public IReadOnlyList<Goods> HeldWith(Goods row) =>
+        (int)row >= 0 && (int)row < _heldWith.Length && _limitRow[(int)row] == row ? _heldWith[(int)row] : new[] { row };
+
+    /// <summary>
+    /// ⭐ A limit row's name, said with what it holds (7E, §5.4): <i>"meat and game"</i> where every good counted as it is hunted,
+    /// <i>"forage, nuts and roots"</i> otherwise; the good's own name for a row that holds only itself.
+    /// </summary>
+    public string LimitRowName(Goods row)
+    {
+        IReadOnlyList<Goods> held = HeldWith(row);
+        if (held.Count <= 1)
+        {
+            return NameOf(row);
+        }
+
+        var others = held.Where(g => g != row).ToList();
+        if (others.All(g => _rows[(int)g].IsGame))
+        {
+            return $"{NameOf(row)} and game";
+        }
+
+        var names = new List<string> { NameOf(row) };
+        names.AddRange(others.Select(NameOf));
+        return string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1];
+    }
+
+    /// <summary>⭐ The forager's kinds (7E, §5.3), in id order — every good with a wild ground and a season: nuts, roots.</summary>
+    public IReadOnlyList<Goods> ForagedKinds { get; private set; } = new List<Goods>();
+
+    /// <summary>⭐ The hunted kinds (7E, §5.2), in id order — every good with a wild ground and no forager's season.</summary>
+    public IReadOnlyList<Goods> Game { get; private set; } = new List<Goods>();
 
     /// <summary>How many goods exist.</summary>
     public int Count => _rows.Length;

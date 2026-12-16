@@ -181,7 +181,8 @@ public sealed class FoodConservationTests
         if (everySource)
         {
             Assert.True(
-                world.FoodEverProducedOf(Goods.Fish) > 0 && world.FoodEverProducedOf(Goods.Meat) > 0 && world.FoodEverProducedOf(Goods.Wheat) > 0,
+                world.FoodEverProducedOf(Goods.Fish) > 0 && world.GoodsCatalog.HeldWith(Goods.Meat).Sum(world.FoodEverProducedOf) > 0
+                    && world.FoodEverProducedOf(Goods.Wheat) > 0, // the meat row's (7E, D1246): a hunt brings venison or boar
                 "A source produced nothing, so the claim does not cover it.");
         }
     }
