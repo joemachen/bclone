@@ -77,7 +77,10 @@ public partial class VillageMap
         or VillagerState.GatheringHerbs
 
         // ⭐ The groundskeeper (A356, `cemetery-leftovers-art.md` calls 8–9): the spade at the grave, the rake keeping the cemetery.
-        or VillagerState.Burying or VillagerState.KeepingTheCemetery;
+        or VillagerState.Burying or VillagerState.KeepingTheCemetery
+
+        // ⭐ In the kitchen garden (A500, `garden-art.md §2`): sowing a bed or lifting it, the garden fork in hand.
+        or VillagerState.InTheGarden;
 
     /// <summary>On the way to the work: the tool carried along.</summary>
     internal static bool GoingToWork(VillagerState state) => state is VillagerState.TravelingToFood
@@ -87,7 +90,20 @@ public partial class VillageMap
         or VillagerState.TravelingToABatch
 
         // ⭐ Out to the herbs (A345, §6.6): the sickle in hand and the trug on the arm.
-        or VillagerState.WalkingToTheHerbs;
+        or VillagerState.WalkingToTheHerbs
+
+        // ⭐ Out through the gate to a bed (A500): the garden fork carried.
+        or VillagerState.WalkingToTheGarden;
+
+    /// <summary>Whether a state is the kitchen garden's errand (A500, `garden-art.md §2`): the garden fork in hand, whatever the trade.</summary>
+    internal static bool InTheGardensWork(VillagerState state) => state is VillagerState.InTheGarden or VillagerState.WalkingToTheGarden;
+
+    /// <summary>
+    /// ⭐ Pure (A500, `garden-art.md §2`): what a person at a bed is doing, as the farmer's own work — sowing in spring (the basket and the
+    /// seed tossed), lifting in autumn (the fork's stroke). Null for anyone not in the garden: their own trade's phrase.
+    /// </summary>
+    internal static (JobKind Trade, VillagerState State)? GardenWorkOf(VillagerState state, Season season) =>
+        state == VillagerState.InTheGarden ? (JobKind.Farmer, season == Season.Spring ? VillagerState.Sowing : VillagerState.Reaping) : null;
 
     /// <summary>
     /// ⭐ Pure: a household's cloak dye (A143, <c>villager-art.md §9</c>) — its place in the founding order round the seven, so
@@ -117,6 +133,14 @@ public partial class VillageMap
         {
             good = null;
         }
+
+        // ⭐ At a bed the lift is set down beside them and the fork stays in hand (A500): they stood hugging the basket between beds.
+        bool garden = InTheGardensWork(state) && stage != LifeStage.Child;
+        if (state == VillagerState.InTheGarden)
+        {
+            good = null;
+        }
+
         FigurePose pose = FigurePose.Front;
         bool flip = false;
         if (moving)
@@ -141,7 +165,8 @@ public partial class VillageMap
         bool posy = state is VillagerState.WalkingToTheGrave or VillagerState.AtTheGrave;
         // ⭐ An elder fishing holds the rod (A277): the stick everywhere else (A93), but a cast needs the rod, and an old fisher is
         // the commonest fisher there is.
-        bool hasTool = PersonPainter.HasATool(trade, stage) || (stage == LifeStage.Elder && state == VillagerState.Fishing && trade == JobKind.Fisher);
+        bool hasTool = PersonPainter.HasATool(trade, stage) || (stage == LifeStage.Elder && state == VillagerState.Fishing && trade == JobKind.Fisher)
+            || garden;
         FigureHold hold = cold ? FigureHold.Hug
             : mourning ? FigureHold.Mourn
             : good is Goods g && !PersonPainter.OnTheShoulder(g) ? FigureHold.Front
@@ -150,7 +175,7 @@ public partial class VillageMap
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
         return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
-            Wool: coat && wool);
+            Wool: coat && wool, Garden: garden);
     }
 
     /// <summary>
@@ -603,8 +628,11 @@ public partial class VillageMap
             }
 
             // ⭐ The other outdoor trades, in phrases (A297): strokes, a breather, a motion of their own.
+            // ⭐ In the kitchen garden (A500): the farmer's sowing in spring, the lift in autumn, whatever their own trade.
+            (JobKind? phraseTrade, VillagerState phraseState) = GardenWorkOf(villager.State, world.Clock.Season) is (JobKind gt, VillagerState gs)
+                ? (gt, gs) : (still.Trade, villager.State);
             RhythmMoment? rhythm = villager.Alive && poses && still.Hold == FigureHold.Tool && !still.Walking
-                ? RhythmAt(still.Trade, villager.State, villager.Id, _peopleClock, GraveFillingFor(world, villager)) : null;
+                ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager)) : null;
             if (rhythm is RhythmMoment rm)
             {
                 key = still with { Beat = rm.Beat };
@@ -692,7 +720,7 @@ public partial class VillageMap
             }
             if (rhythm is RhythmMoment rd)
             {
-                DrawTheRhythm(still.Trade, villager.State, rd, feet, tall, villager.Id);
+                DrawTheRhythm(phraseTrade, phraseState, rd, feet, tall, villager.Id);
             }
 
             if (cast is Cast over)
