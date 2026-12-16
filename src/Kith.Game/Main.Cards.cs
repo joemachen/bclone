@@ -4310,6 +4310,8 @@ public partial class Main
         _chapelKnown = true; // 7B: the priest is offered once the chapel is known
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
+        HashSet<Goods> wildHad = _wildHad;
+        _wildHad = world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game).ToHashSet(); // 7E: each kind as if had
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
         int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;
@@ -4328,6 +4330,7 @@ public partial class Main
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
+        _wildHad = wildHad;
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);

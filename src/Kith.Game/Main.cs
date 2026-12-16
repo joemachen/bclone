@@ -2643,9 +2643,22 @@ public partial class Main : Control
         {
             (_woolAskedOn, _woolAskedOf) = (day, world);
             bool wool = world.WoolIsKnown();
-            if (wool != _woolKnown)
+
+            // ⭐ AND THE WILD'S KINDS WITH THE FIRST ONE HAD (7E, `wild-split.md §5.5`): the first nuts of an autumn, the first venison home
+            // — the sim's own answer, latched here once a day as wool's is, so the lists show a kind the day it comes in.
+            var wild = new HashSet<Goods>();
+            foreach (Goods kind in world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game))
+            {
+                if (world.KnowsOf(kind))
+                {
+                    wild.Add(kind);
+                }
+            }
+
+            if (wool != _woolKnown || !wild.SetEquals(_wildHad))
             {
                 _woolKnown = wool;
+                _wildHad = wild;
                 RefreshTheStrip();
             }
         }
@@ -2744,6 +2757,9 @@ public partial class Main : Control
 
     /// <summary>Whether the lists show wool and the wool coat (W10, call 8) — <see cref="SimWorld.WoolIsKnown"/>, asked once a day.</summary>
     private bool _woolKnown;
+
+    /// <summary>The wild's kinds the village has had (7E) — <see cref="SimWorld.KnowsOf(Goods)"/>, asked once a day with wool.</summary>
+    private HashSet<Goods> _wildHad = new();
     private ulong _woolAskedOn = ulong.MaxValue;
     private SimWorld? _woolAskedOf;
     private bool _mineKnown;
@@ -6938,6 +6954,13 @@ public partial class Main : Control
             // ⛔ A tree crop's fruit waits on the orchard's flag, not barley's (7C): read off `_barleyKnown`, apples and cider were offered
             // from the forager's first find, years before the second (the probe's `spoilers:` line caught it).
             // ⛔ And rye waits on its own flag (7D): read off `_barleyKnown`, it was offered from barley's find, before any dry year.
+            // ⭐ A wild kind by the day's latch (7E), so the lists, the cart and the bar cannot disagree within a day.
+            if (world.GoodsCatalog[(Goods)g].WildGround != WildGround.None)
+            {
+                goods[g] = _wildHad.Contains((Goods)g);
+                continue;
+            }
+
             goods[g] = world.KnowsOf((Goods)g, kind => EarnedYet(kind),
                 crop => world.Crops[crop]?.IsTree == true ? EarnedYet(BuildingKind.Orchard)
                     : world.CropWaitsOnADryYear(crop) ? _ryeKnown

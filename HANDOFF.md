@@ -58,6 +58,7 @@
 - A technique added needs a shelf in the great library: its `shelves` in the data file and the C# copy, and `ModdedBuildingTests`' two JSON copies, or every test that loads the shipped config refuses (D1246).
 - A suite's failures are listed from the `Failed` lines whole: a theory's case is named `(shipped: True, …)`, with spaces, and a `\S+` match dropped three theories from the first count; and a file's second golden shows only once its first is re-taken — count again after (D1246).
 - A guard that two runs must differ is a hairline when mastery's speed is what differs: a share of ticks rounded down bites only when somebody's share takes a whole tick off a short action — the fifty years' guard first parted in year 20–25, then 50–55 after a content pack, and went green-to-red with nothing broken (D1246).
+- A good known from the sim's state rather than a building's flag needs the view's daily latch (wool's way, `_woolKnown`, `_wildHad`): the lists are redrawn only when a flag flips, so the kind stays hidden until something else is learned — and the probe's *all learned* pose sets the view's flags, not the sim's state (D1247).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
