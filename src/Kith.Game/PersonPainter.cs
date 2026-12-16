@@ -75,6 +75,11 @@ internal enum FigureHold
 /// A hunter out to the fields or at them (A503, <c>wild-art.md §2.4</c>; 7E's <i>trapping</i>): the bow laid by for the snares — a coil
 /// of them in hand on the way, crouched at the run to peg one down and draw its noose open.
 /// </param>
+/// <param name="Farm">
+/// A herdsman at the farmyard's work (A506, <c>farmyard-art.md §2</c>; 7F): <see cref="FarmWork.Hens"/> feeding the hens — the crook laid
+/// by for a basket of grain, the sower's reach and toss; <see cref="FarmWork.Slaughter"/> at the autumn's slaughter — a linen apron
+/// over the gown and a basket of salt for the pork, the same reach and toss (<c>VillageMap.FarmWorkOf</c>). Nothing is killed in sight.
+/// </param>
 /// <param name="Pail">
 /// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
 /// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
@@ -82,7 +87,15 @@ internal enum FigureHold
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
     Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
-    bool Pail = false, bool Garden = false, bool Snare = false);
+    bool Pail = false, bool Garden = false, bool Snare = false, FarmWork Farm = FarmWork.None);
+
+/// <summary>A herdsman's farmyard work (A506, 7F): none, feeding the hens, or salting at the autumn's slaughter.</summary>
+internal enum FarmWork : byte
+{
+    None,
+    Hens,
+    Slaughter,
+}
 
 /// <summary>A painted person: straight RGBA bytes, and where on them the feet stand.</summary>
 internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float FeetX, float FeetY);
@@ -139,6 +152,12 @@ internal static class PersonPainter
     internal static readonly Rgb Ink = Rgb.Hex("#2e221a");
     private static readonly Rgb Vermilion = Rgb.Hex("#c4432c");
     private static readonly Rgb Linen = Rgb.Hex("#f0ebdf");
+
+    /// <summary>The farmyard's baskets (A506): the hens' grain, gold; the slaughter's salt, white.</summary>
+    private static readonly Rgb HensGrain = Rgb.Hex("#d9b24a"), PorkSalt = Rgb.Hex("#f6f2ea");
+
+    /// <summary>7F's goods carried (A506): the ham's fat rind, the dressed bird's pale skin, the eggs' cream and brown.</summary>
+    private static readonly Rgb PorkRind = Rgb.Hex("#f4e6d2"), EggCream = Rgb.Hex("#efe6cf"), EggBrown = Rgb.Hex("#c89a6a");
     /// <summary>
     /// ⭐ The cloak's dyes (A143, <c>specs/villager-art.md §9</c>; Joe: <i>"clothes should be available in different colors so
     /// villagers aren't all green"</i> → <i>"Yes, as recommended"</i>): seven a valley could make, muted to sit in the wash —
@@ -326,7 +345,7 @@ internal static class PersonPainter
         Goods.Boar => Rgb.Hex("#6a3e30"),
         Goods.Rabbit => Rgb.Hex("#a8968a"),
         Goods.Wildfowl => Rgb.Hex("#7a7e4e"),
-        Goods.Pork => Rgb.Hex("#c06a62"), // 7F's farmyard goods: stand-ins, GoodsPalette's (`farmyard.md §8`)
+        Goods.Pork => Rgb.Hex("#c06a62"), // 7F's farmyard goods (A506): the icons' own colours, GoodsPalette's
         Goods.Chicken => Rgb.Hex("#d8b890"),
         Goods.Eggs => Rgb.Hex("#efe6cf"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
@@ -371,6 +390,9 @@ internal static class PersonPainter
 
         /// <summary>The household's dye (A143) — the cloak's colour, and the wool coat's cap when the coat itself is undyed (A400).</summary>
         internal Rgb Dyed;
+
+        /// <summary>What the basket holds (A506): the hens' grain or the slaughter's salt; null, the sower's green seed.</summary>
+        internal Rgb? Holds;
 
         /// <summary>A356: the posy in the hand, the head bowed at a grave, and a clod of earth on the spade.</summary>
         internal bool Posy, Bowed, Clod, ShearsOpen;
@@ -466,6 +488,18 @@ internal static class PersonPainter
                 if (f.Hold == FigureHold.Tool && !f.Walking && f.Beat is SnareSet or SnarePull)
                 {
                     Stoop = SnareStoop;
+                }
+            }
+
+            // ⭐ The farmyard (A506, `farmyard-art.md §2`): feeding the hens, the crook laid by for a basket of grain; at the autumn's
+            // slaughter, a linen apron and a basket of salt for the pork — the sower's reach and toss for both (the map's phrase).
+            if (f.Farm != FarmWork.None && f.Stage != LifeStage.Child)
+            {
+                Tool = Tool.Basket;
+                Holds = f.Farm == FarmWork.Hens ? HensGrain : PorkSalt;
+                if (f.Farm == FarmWork.Slaughter)
+                {
+                    Apron = Linen;
                 }
             }
 
@@ -1489,7 +1523,7 @@ internal static class PersonPainter
                 break;
             case Tool.Basket:
                 c.Ell(x + 0.02f, y + 0.04f, 0.085f, 0.06f, Basket);
-                c.Ell(x + 0.02f, y, 0.07f, 0.03f, Rgb.Hex("#5a9a3a"));
+                c.Ell(x + 0.02f, y, 0.07f, 0.03f, w.Holds ?? Rgb.Hex("#5a9a3a"));
                 c.Arc(x + 0.02f, y + 0.02f, 0.07f, 180f, 360f, Rgb.Hex("#7a5a32"), 0.012f);
                 break;
         }
@@ -1601,10 +1635,22 @@ internal static class PersonPainter
                 }
 
                 return;
-            case Goods.Pork: // 7F's farmyard meat: the joint, a stand-in (`farmyard.md §8`)
+            case Goods.Pork:
+                // ⭐ A ham over the shoulder (A506): the pink leg, its pale fat rind thick along the top, the hock tied with twine.
+                c.Ell(0.19f, top, 0.095f, 0.066f, col);
+                c.Arc(0.19f, top + 0.014f, 0.082f, 185f, 355f, PorkRind, 0.042f);
+                c.Limb((0.13f, top - 0.03f), (0.07f, top - 0.10f), 0.03f, col.Shade(0.92f));
+                c.Ell(0.085f, top - 0.08f, 0.02f, 0.012f, Rgb.Hex("#c8a870"));
+                return;
             case Goods.Chicken:
-                c.Ell(0.19f, top, 0.085f, 0.06f, col);
-                c.Limb((0.19f, top - 0.02f), (0.11f, top - 0.07f), 0.022f, Linen);
+                // ⭐ A brace of dressed birds hung from the shoulder by the legs (A506): plucked and pale, the legs up to the knot.
+                foreach ((float hx, float hy) in new[] { (0.15f, 0.10f), (0.25f, 0.115f) })
+                {
+                    c.Limb((0.20f, top - 0.01f), (hx, top + hy - 0.06f), 0.012f, col.Shade(0.82f));
+                    c.Ell(hx, top + hy, 0.045f, 0.055f, col);
+                    c.Ell(hx - 0.012f, top + hy + 0.012f, 0.018f, 0.022f, col.Shade(0.9f));
+                }
+
                 return;
             case Goods.Tools:
             case Goods.IronTools:
@@ -1643,6 +1689,18 @@ internal static class PersonPainter
                 c.Arc(x0, -0.56f, 0.11f, 200f, 340f, Basket.Shade(0.8f), 0.016f);
                 break;
             }
+
+            // ⭐ 7F (A506): the day's eggs in a basket, cream and brown, on a lining of straw.
+            case Goods.Eggs:
+                c.Ell(x0, -0.52f, 0.13f, 0.075f, Basket);
+                c.Ell(x0, -0.555f, 0.115f, 0.035f, Rgb.Hex("#d9bf68"));
+                foreach ((float ex, float ey, bool brown) in new[] { (-0.07f, -0.575f, false), (-0.02f, -0.585f, true), (0.035f, -0.58f, false), (0.08f, -0.57f, true), (0.005f, -0.62f, false), (-0.045f, -0.615f, false) })
+                {
+                    c.Ell(x0 + ex, ey, 0.024f, 0.031f, brown ? EggBrown : EggCream);
+                }
+
+                c.Arc(x0, -0.56f, 0.11f, 200f, 340f, Basket.Shade(0.8f), 0.016f);
+                break;
 
             // ⭐ 7E's autumn (A503): nuts heaped brown in the basket; dug roots, pale and long, out over its rim.
             case Goods.Nuts:

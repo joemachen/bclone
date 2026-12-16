@@ -239,6 +239,11 @@
 - A headless `--import` in a scratch copy can segfault on the fonts before it reaches a new picture: import in the worktree and copy the `.import`s and their imported files across (A500).
 - Comparing carried pictures: the whole pixels let a good drawn in another's shape in its own colour pass; the alpha is the body's outline for anything held in front (nuts, roots and produce one shape); an exact match of the good's own pixels breaks on soft edges in another colour — diff against the empty-handed figure and measure the overlap with a tolerance (A503).
 - The art worktree's `.cs` files are CRLF on disk: a mutant script's `\n` anchors match none of them — write anchors in the file's own line endings, and give a reverse anchor its own uniqueness check, or a restore halts part-way with mutants still in; a deleting mutant has no reverse anchor — put it back by hand and prove every file by its md5 (A503).
+- `PersonPainter` shades every colour it is given (linen comes out near 177,160,147): a probe looking for a colour exactly finds none — count light or dark pixels against the same figure without the thing (A506).
+- A barn's yard strip runs its long way across the barn (`YardShort` is the full run): a piece placed down the strip's "long" lands beside the hay rick, small and hidden — place it at the strip's far end, `l.P(0, ±0.6)`, and see it in the window (A506).
+- The Beasts tab found a kind's picture by its plural while the files are by name: cattle and sheep are spelled alike in both, so it showed only with 7F's kinds — test a lookup by name with a kind whose plural differs (A506).
+- Two mutants in one function can cancel: a guard that scores zero in a batch may be masked by its neighbour — run it alone before writing the zero down (A506).
+- Red-check in a scratch copy of the view code, refreshed from the worktree each batch with the hook taken out: the worktree is never mutated, so nothing needs restoring and no CRLF reverse anchors (A506).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -262,7 +267,16 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   whose meat is over your 2,500 limit, the pork can only leave the barn a load at a time, so one herdsman killed 9 of 16 by
   winter and the rest ate the hay laid in for 4 — the slaughter now goes on into winter, and in that run it still stalled there,
   not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
-  🎨 **For the art lane** (`farmyard.md §8`) — the stand-ins it would replace: the barn drawn as a **coop** when it keeps hens and a
+  🎨 **For the art lane — ✅ BUILT ON `art` (A506, `specs/farmyard-art.md`), NOT YET MERGED; every pick the recommendation under
+  your overnight word (A505) — yours to overrule** (`farmyard.md §8`): pigs pink and low, one in three spotted; hens russet, white
+  or grey, pecking; goats lean and long-legged, horned and bearded, in three coats; this year's piglets and chicks drawn young in
+  spring and summer (the heads above the winter stock); a sty (a muddy pen, lean-to and hurdles) or a coop (thatched, on legs,
+  with its ladder) or the goats' hay rack in the barn's yard, salt barrels or egg baskets while pork or eggs wait; the herdsman
+  feeding the hens from a basket of grain, and at the slaughter in a linen apron with a basket of salt — the salting, not the
+  blow; pork carried as a ham, chicken as a brace of dressed birds, eggs in a basket, and piled the same; six icons. ⏸️ **Yours to
+  look at:** pigs stand on the open grass of the pasture too, though only its wooded tiles feed them (where the sim scatters the
+  herd) — say if they should keep to the trees, which is a systems change; and the herdsman salting at the slaughter stands on
+  the barn's tile, so over its roof. The stand-ins it replaced: the barn drawn as a **coop** when it keeps hens and a
   **sty** when it keeps pigs (today the barn as it is); **pigs, hens and goats** on the pasture, side-on as the cows and sheep (today
   a coloured disc a beast — pink, white, brown); icons for **pork, chicken and eggs** (today flat colours) and the trading post's
   Beasts-tab pictures of **a pig, a hen and a goat** (today the barn's picture) — all six on the probe's list of pictures owed; the herdsman **gathering the eggs** and **at the slaughter** (today the tending and culling poses, the card's
