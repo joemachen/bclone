@@ -1568,12 +1568,27 @@ public partial class Main
                 foreach ((Goods goods, HBoxContainer row, Label name, Label amount, Button take) in c.Storage)
                 {
                     // ⭐ Not a good the village has not learned (D502) — unless this store holds some:
-                    // what is in a store is always shown (legibility over surprise).
+                    // what is in a store is always shown (legibility over surprise). ⚠️ Even a good its kind cannot keep
+                    // (D1256): the cart's founders' chest is remedies, and Joe's card read *"9 left to carry out"* over a
+                    // list of dashes because the row asked `CanEverHold` first. Such a row has no take toggle to offer.
                     int held = store.Store[goods];
-                    bool holdable = store.CanEverHold(goods) && (GoodKnown(goods) || held > 0);
+                    bool keeps = store.CanEverHold(goods);
+                    bool holdable = held > 0 || (keeps && GoodKnown(goods));
                     row.Visible = holdable;
                     if (!holdable)
                     {
+                        continue;
+                    }
+
+                    take.Disabled = !keeps;
+                    if (!keeps)
+                    {
+                        amount.Text = held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                        take.ButtonPressed = false;
+                        take.Text = "·";
+                        take.TooltipText = $"{GoodsName(world, goods)} is not kept here — nothing more comes in";
+                        UiLook.Tint(name, UiLook.Text);
+                        UiLook.Tint(amount, UiLook.Text);
                         continue;
                     }
 
@@ -2117,11 +2132,15 @@ public partial class Main
 
         int used = store.Store.Capacity - store.Store.FreeSpace;
 
-        // ⭐ The founders' remedy chest rides in the cart (W6, D990) — its line once health is shown, never a row of its own.
-        string chest = store.Kind == StoreKind.Cart && world.SayTheFoundersChest() is string said ? " " + said : string.Empty;
+        // ⭐ The founders' remedy chest rides in the cart (W6, D990) — its line once health is shown. ⭐ And whenever the cart is
+        // closed or emptying, what the chest does to that (D1256): it stays, and goes with the cart if the cart is pulled down.
+        string chest = store.Kind != StoreKind.Cart ? string.Empty
+            : world.SayTheChestStays(store) is string stays ? " " + stays
+            : world.SayTheFoundersChest() is string said ? " " + said
+            : string.Empty;
         if (store.Emptying)
         {
-            Status(card, working: false, $"Being emptied — {used} left to carry out; open again when it is.{chest}");
+            Status(card, working: false, $"Being emptied — {store.Cargo} left to carry out; open again when it is.{chest}");
         }
         else if (store.Stocking == Stocking.Closed)
         {

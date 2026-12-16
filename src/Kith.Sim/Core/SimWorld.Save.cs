@@ -321,6 +321,16 @@ public sealed partial class SimWorld
             StoreBuildings.Add(KnowItsGoods(StoreBuilding.FromSave(store, GoodsCatalog)));
         }
 
+        // ⭐ A store a save left emptying with nothing it can be emptied of is closed, as the last armful closes one (D1256): Joe's
+        // cart sat *being emptied* for years with only the founders' chest in it.
+        foreach (StoreBuilding stuck in StoreBuildings)
+        {
+            if (stuck.Emptying && stuck.Cargo <= 0)
+            {
+                stuck.Stocking = Stocking.Closed;
+            }
+        }
+
         foreach (SaveReader library in save.Objects("libraries"))
         {
             Libraries.Add(Library.FromSave(library));

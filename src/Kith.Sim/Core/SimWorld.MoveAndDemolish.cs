@@ -353,10 +353,11 @@ public sealed partial class SimWorld
         // *"demolishable once empty."* A wagon is unloaded and wheeled away, not dismantled.
         if (StoreAt(tile) is { Kind: StoreKind.Cart } cart)
         {
-            if (cart.Store.Held > 0)
+            // ⭐ Its cargo, never the founders' chest (D1256): no store keeps remedies, so "empty it first" could never be done.
+            if (cart.Cargo > 0)
             {
                 return PlacementVerdict.No(
-                    $"There are {cart.Store.Held} goods in {cart.Name}. Empty it first, or they "
+                    $"There are {cart.Cargo} goods in {cart.Name}. Empty it first, or they "
                     + "go with it.");
             }
 
@@ -711,6 +712,16 @@ public sealed partial class SimWorld
         // meant a refund vanished in a village that has only a storage pile — silently,
         // because `warehouse` was simply null and the logs went nowhere.
         string recovered = ReturnToStore(building.Tile, back);
+
+        // ⭐ The founders' chest goes with the cart (D1256), and says so — and, the herbs not learned yet, when they will be.
+        int chest = building.Kind == StoreKind.Cart ? building.Store[Goods.Remedy] : 0;
+        if (chest > 0)
+        {
+            string herbs = FoundersHealerId != 0 && FirstIllnessTick is null ? " The herbs will be learned when fever first comes." : string.Empty;
+            Narrate($"{Capitalised(building.Name)} was pulled down, and the founders' chest went with it — {CountWord(chest)} "
+                + $"{(chest == 1 ? "remedy" : "remedies")}.{herbs} {Clock.SeasonAndYear()}.", LogCategory.Building);
+            return;
+        }
 
         Narrate(held > 0
             ? $"{building.Name} was pulled down — {recovered} recovered, and the {held} " +

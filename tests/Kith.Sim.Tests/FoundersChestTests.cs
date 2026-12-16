@@ -314,4 +314,145 @@ public sealed class FoundersChestTests
         SimWorld oldBack = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(old))!.AsObject(), loop.World.Config).World;
         Assert.NotNull(oldBack.FirstFeverTick);
     }
+
+    // ---------------------------------------------------------------
+    //  ⭐ The chest is not cargo (D1256) — Joe, Willowdale Year 6: "it says there are 9 items in it so i cant demolish, but the
+    //  cart doesn't show any items in it. and its been like this for a few years." The 9 were the chest: remedies, which only a
+    //  herbalist's hut keeps, so no store would take them, the emptying never ended, and the card hid a row its kind cannot hold.
+    // ---------------------------------------------------------------
+
+    /// <summary>Take everything out of the cart but the chest, and put back <paramref name="firewood"/>.</summary>
+    private static StoreBuilding OnlyTheChest(SimWorld world, int firewood = 0)
+    {
+        StoreBuilding cart = world.TheCart!;
+        for (int g = 0; g < world.GoodsCatalog.Count; g++)
+        {
+            var goods = (Goods)g;
+            if (goods != Goods.Remedy && cart.Store[goods] > 0)
+            {
+                Assert.True(cart.Store.TryTake(goods, cart.Store[goods]));
+            }
+        }
+
+        cart.Store.Receive(Goods.Firewood, firewood);
+        return cart;
+    }
+
+    /// <summary>A storage pile raised beside the founding site, as a player would put one.</summary>
+    private static StoreBuilding StandAPile(SimWorld world)
+    {
+        GridPos centre = world.Map.FoundingSite;
+        for (int ring = 2; ring < 30; ring++)
+        {
+            for (int dy = -ring; dy <= ring; dy++)
+            {
+                for (int dx = -ring; dx <= ring; dx++)
+                {
+                    var at = new GridPos(centre.X + dx, centre.Y + dy);
+                    if (world.Map.Contains(at) && world.Map.TerrainAt(at) == Terrain.Grass && world.CanBuildAt(BuildingKind.Pile, at).Allowed)
+                    {
+                        world.Mark(BuildingKind.Pile, at);
+                        if (world.StoreAt(at) is StoreBuilding instant)
+                        {
+                            return instant;
+                        }
+
+                        Workplace site = world.Workplaces.Single(w => w.Tile == at && w.IsSite);
+                        foreach (MaterialCost owed in site.Construction!.Recipe.Materials)
+                        {
+                            site.Construction.Deliver(owed.Goods, owed.Amount);
+                        }
+
+                        while (!site.Construction.IsFinished)
+                        {
+                            site.Construction.Work();
+                        }
+
+                        world.Complete(site);
+                        return world.StoreAt(at)!;
+                    }
+                }
+            }
+        }
+
+        throw new InvalidOperationException("No buildable tile near the village.");
+    }
+
+    /// <summary>⭐ What a store can be emptied of is what its kind keeps: the chest is in the cart, never part of its cargo.</summary>
+    [Fact]
+    public void TheChestIsNotCargo()
+    {
+        SimWorld world = ColdStart().World;
+        StoreBuilding cart = world.TheCart!;
+        Assert.Equal(10, cart.Store[Goods.Remedy]);
+        Assert.Equal(cart.Store.Held - 10, cart.Cargo);
+        Assert.Equal(25, OnlyTheChest(world, firewood: 25).Cargo);
+    }
+
+    /// <summary>⭐ The emptying ends when the cargo is out: the cart closes with the chest still in it.</summary>
+    [Fact]
+    public void TheCartsEmptyingEndsWithTheChestLeftInIt()
+    {
+        SimLoop loop = ColdStart(Quiet);
+        SimWorld world = loop.World;
+        StandAPile(world);
+        StoreBuilding cart = OnlyTheChest(world, firewood: 25);
+        world.SetStocking(cart, Stocking.Emptying);
+        Assert.Equal(Stocking.Emptying, cart.Stocking);
+
+        for (int t = 0; t < world.Config.TicksPerSeason * 2 && cart.Stocking == Stocking.Emptying; t++)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.Equal((Stocking.Closed, 0, 10), (cart.Stocking, cart.Cargo, world.FoundersRemedies));
+
+        // And told to empty with only the chest in it, it is closed at once, as an empty store is (D413).
+        cart.Stocking = Stocking.Open;
+        world.SetStocking(cart, Stocking.Emptying);
+        Assert.Equal(Stocking.Closed, cart.Stocking);
+    }
+
+    /// <summary>⭐ The refusal counts the cargo; with only the chest left the cart comes down, and the log says the chest went with it.</summary>
+    [Fact]
+    public void TheCartComesDownWithTheChestAndSaysSo()
+    {
+        var sink = new InMemoryLogSink();
+        SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), sink).World;
+        StoreBuilding cart = OnlyTheChest(world, firewood: 7);
+        PlacementVerdict refused = world.MarkDemolition(cart.Tile);
+        Assert.False(refused.Allowed);
+        Assert.StartsWith("There are 7 goods in the cart", refused.Reason, StringComparison.Ordinal);
+
+        Assert.True(cart.Store.TryTake(Goods.Firewood, 7));
+        Assert.True(world.MarkDemolition(cart.Tile).Allowed);
+        Assert.Null(world.TheCart);
+        Assert.Equal(0, world.FoundersRemedies);
+        Assert.Contains(sink.Entries, e => e.Message.Contains("the founders' chest went with it — 10 remedies", StringComparison.Ordinal));
+    }
+
+    /// <summary>⭐ A cart a save left emptying with only the chest in it — Joe's — is closed when it loads.</summary>
+    [Fact]
+    public void ACartLeftEmptyingWithOnlyTheChestIsClosedOnLoad()
+    {
+        SimLoop loop = ColdStart();
+        StoreBuilding cart = OnlyTheChest(loop.World);
+        cart.Stocking = Stocking.Emptying; // as a save before D1256 kept it, for years
+        JsonObject doc = SaveGame.Capture(loop, "test", "now", "test");
+        SimWorld back = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(doc))!.AsObject(), loop.World.Config).World;
+        Assert.Equal((Stocking.Closed, 10), (back.TheCart!.Stocking, back.FoundersRemedies));
+    }
+
+    /// <summary>The cart's card says the chest stays, and what pulling it down does — once it is not open.</summary>
+    [Fact]
+    public void TheCartSaysTheChestStays()
+    {
+        SimWorld world = ColdStart().World;
+        StoreBuilding cart = OnlyTheChest(world);
+        Assert.Null(world.SayTheChestStays(cart));
+        cart.Stocking = Stocking.Closed;
+        Assert.Equal(
+            "The founders' chest stays in it — 10 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it.",
+            world.SayTheChestStays(cart));
+    }
 }
