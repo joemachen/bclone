@@ -262,6 +262,9 @@
 - Red-check in a scratch copy of the view code, refreshed from the worktree each batch with the hook taken out: the worktree is never mutated, so nothing needs restoring and no CRLF reverse anchors (A506).
 - A window mock runs paused: smoke and steam fade in by frame time and the fires are noted only on a tick, so a still shows none — the hook calls `NoteTheFires` and the scratch copy sets the level at once (A509).
 - A yard's stock reads are named in two probes' tables (`building yards:`, `tavern and brewery:`): widening one (the tavern's pot) reddens both on clean code — change both with the spec (A509).
+- A roof's colour is its trade's or kind's and its material only the texture: a home re-roofed in slate drew a slate texture washed thatch gold and read as thatch — a roof whose material changes takes that material's own colour (`RoofPaintOf`, A512).
+- A hut's choice between its two goods (`BatchAt(hut).Output`) counts the whole village's holding: asked per frame it is CLAUDE.md's per-frame rebuild — ask it once a sim tick per hut and keep it (`TwoGoodYardOf`, A512).
+- A Bash `cd` out of the art worktree moves the session's working folder to the main checkout, and the Write and Edit tools then refuse the art worktree as another session's: never `cd`; if it happens, write to scratch and `cp` in (A512).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -286,8 +289,13 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   and six answers the build found (spec status line). ⚠️ **Numbers to look at** (copies of your saves, the four raised, two years):
   each chain **fills its limits in a year and stands down** — only the church and the manor ask for them (spec §12 item 2); firewood
   held fell 200–500 the first year with the kiln lit (none went short). ⚠️ **Left open (spec §12):** the forge may idle as the kiln
-  did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane** (`materials.md
-  §8`, all on the probe's list of pictures owed): the four buildings, the six goods, the four trades' poses — stand-ins today.
+  did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane — ✅ BUILT ON `art` (A512, `specs/materials-art.md`); every pick mine under your overnight word (A511) —
+  yours to overrule** (`materials.md §8`): the sawpit a shingled saw shed over the pit, the long saw through the log while it saws;
+  the mason's yard a slated lean-to over the banker, a tooled block or a slab split into slates by what it makes; the clay pit a
+  turf shelter on the bank over the wet cut, the spade and cut clay while it digs; the kiln a boards-brown shed and a brick dome
+  smoking from its crown while it fires, bricks or tiles stacked by what it makes; a re-roofed building in its roof's own colour
+  (slate a dark grey, tiles terracotta); the six goods carried, piled and painted, the four trades' tools and icons, four cards.
+  ⏸️ **Still yours:** the seven kinds drawn in slate or tile that burn — not touched.
 - ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (`67c822bd`, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). **Milk:** a barn of cattle or goats with a herdsman teaches **the creamery** the next spring (a Lore node under
@@ -309,8 +317,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   waits in the barns** (350–850 held): the herdsman carries it after the hay, a laborer once the barn is half full. **Yours:**
   recommended, the herdsman carries the milk before the hay once the barn holds a creamery's making (`kitchen.md §5.2`).
   Hollowmere ran 87 firewood short in a winter with the smokehouse lit (the homes keep theirs). ⚠️ **Left open:** the mill's and the oven's own cards don't yet say *"24, not 20"* (the
-  technique shows where every technique does). 🎨 **For the art lane — ✅ BUILT ON `art` (A509, `specs/kitchen-art.md`), NOT
-  PUSHED; every pick the recommendation under your overnight word (A508) — yours to overrule** (`kitchen.md §8`): the creamery a
+  technique shows where every technique does). 🎨 **For the art lane — ✅ BUILT ON `art` (A509, `specs/kitchen-art.md`) AND MERGED INTO `main` (A510,
+  `22fefce6`), NOT PUSHED; every pick the recommendation under your overnight word (A508) — yours to overrule** (`kitchen.md §8`): the creamery a
   cool stone-slab dairy with no chimney, its cheese press and board, and while it works the plunger churn, churns of milk and new
   wheels; the smokehouse a board shed with a louvre along its ridge, smoke seeping from both vents while it is lit, its drying rack
   hung with kippers or dark flitches by what its card smokes, its wood stacked by it; the tavern's pot on a tripod over embers in

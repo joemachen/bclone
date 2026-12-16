@@ -251,12 +251,12 @@ public partial class VillageMap
         JobKind.DairyHand => CreameryLook,
         JobKind.Smoker => SmokehouseLook,
 
-        // ⭐ 7H (`materials.md §8`) — STAND-INS until the art lane draws them: the sawpit a shingled shed over the pit, the mason's yard an
-        // open lean-to of slate (it never burns), the clay pit a turf shelter on the bank, the kiln a thatched shed with its stack.
-        JobKind.Sawyer => new(RoofForm.Roof, RoofMaterial.Shingle),
-        JobKind.Mason => new(RoofForm.Roof, RoofMaterial.Slate),
-        JobKind.ClayDigger => new(RoofForm.Roof, RoofMaterial.Turf),
-        JobKind.Potter => new(RoofForm.Roof, RoofMaterial.Thatch, Chimneys: 1),
+        // ⭐ 7H (A511, `materials-art.md §2`): the sawpit a shingled saw shed over its pit, the mason's yard an open lean-to of slate (it
+        // never burns), the clay pit a turf shelter over its wet cut, the kiln a shingled potter's shed — its smoke from the kiln's crown.
+        JobKind.Sawyer => SawpitLook,
+        JobKind.Mason => MasonsYardLook,
+        JobKind.ClayDigger => ClayPitLook,
+        JobKind.Potter => KilnLook,
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 
@@ -1085,7 +1085,7 @@ public partial class VillageMap
 
     /// <summary>The flues among a building's pieces — the chimney's smallest square, its dark mouth (A139).</summary>
     internal static Vector2[] FluesOf(List<RoofPiece> pieces) =>
-        pieces.Where(p => p.Kind == RoofPieceKind.Fill && p.Part is "chimney" or LouvreVent && p.Colour == ChimneyFlue) // and a louvre's vents (A508)
+        pieces.Where(p => p.Kind == RoofPieceKind.Fill && p.Part is "chimney" or LouvreVent or KilnVent && p.Colour == ChimneyFlue) // and a louvre's vents (A508), a kiln's crown (A511)
             .Select(p => CentreOf(p.Points)).ToArray();
 
     private static void Chimney(List<RoofPiece> pieces, RoofFrame frame, Vector2 at)

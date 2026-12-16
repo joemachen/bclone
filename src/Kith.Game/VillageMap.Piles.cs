@@ -197,6 +197,75 @@ public partial class VillageMap
                 Heap(k, "ore", at, h * (0.35f + (0.6f * grow)), Ore, new Color("#4f2c1e"), seed);
                 break;
 
+            // ⭐ 7H (A511, `materials-art.md §2.7`): planks stacked flat on two bearers, board on board, longer with the size — square pale ends.
+            case Goods.Planks:
+            {
+                int boards = 2 + Mathf.Min(count, 6);
+                float length = Mathf.Min(hx * 1.85f, 0.6f) * (0.7f + (0.3f * grow));
+                float board = Mathf.Min(0.04f, hy * 1.8f / boards);
+                k.Shade("planks shadow", Box(at, length, board * boards, turn));
+                foreach (float b in new[] { -0.3f, 0.3f })
+                {
+                    k.Fill("planks bearer", Box(Tn(at, b * length, 0f, turn), 0.035f, (board * boards) + 0.03f, turn), TimberDark);
+                }
+
+                for (int i = 0; i < boards; i++)
+                {
+                    Vector2 c = Tn(at, (Hash01(seed, i, 321) - 0.5f) * 0.03f, (i - ((boards - 1) / 2f)) * board, turn);
+                    k.Thing("plank", Box(c, length, board * 0.9f, turn), (i & 1) == 0 ? own : own.Darkened(0.06f), 0.6f);
+                    k.Fill("plank end", Box(Tn(c, length / 2f, 0f, turn), 0.014f, board * 0.8f, turn), SawnEnd);
+                }
+
+                break;
+            }
+
+            // ⭐ 7H (A511): cut stone in squared blocks, pale, set in rows, a tooled line across each — never raw stone's mound.
+            case Goods.CutStone:
+                BlockStack(k, at, turn, Mathf.Min(9, 1 + count));
+                break;
+
+            // ⭐ 7H (A511): clay in wet mounds, dark, each with a spade-cut face and the wet's sheen on top.
+            case Goods.Clay:
+                Grid(at, hx, hy, count, 0.16f, seed, (p, s) =>
+                {
+                    k.Shade("clay shadow", Oval(p, 0.07f, 0.055f, 0f, 12), 0.35f);
+                    k.Thing("clay", Blob(p, 0.065f, 0.05f, Hash01(s, 3, 322) * 3f, s, 0.12f, 12), own, 0.7f);
+                    k.Fill("clay cut", Box(p + new Vector2(0.02f, 0.012f), 0.03f, 0.04f, 0.2f), ClayDark);
+                    k.Fill("clay sheen", Oval(p + new Vector2(-0.015f, -0.015f), 0.025f, 0.01f, 0.3f, 8), ClaySheen);
+                });
+                break;
+
+            // ⭐ 7H (A511): bricks in little square hacks, red, their courses lined.
+            case Goods.Bricks:
+                Grid(at, hx, hy, count, 0.15f, seed, (p, s) => BrickStack(k, p, turn, 1));
+                break;
+
+            // ⭐ 7H (A511): roof tiles in rows on edge, terracotta, their curves lit.
+            case Goods.RoofTiles:
+                Grid(at, hx, hy, count, 0.15f, seed, (p, s) =>
+                {
+                    foreach (float dy in new[] { -0.025f, 0.025f })
+                    {
+                        Vector2 c = Tn(p, 0f, dy, turn);
+                        k.Thing("tile row", Box(c, 0.12f, 0.04f, turn), TileRed, 0.7f);
+                        var curves = new List<Vector2>();
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float x = -0.04f + (i * 0.04f);
+                            curves.Add(Tn(c, x - 0.012f, 0.012f, turn));
+                            curves.Add(Tn(c, x, -0.014f, turn));
+                        }
+
+                        k.Strokes("tile curves", curves, TileLight, 0f, 1.2f);
+                    }
+                });
+                break;
+
+            // ⭐ 7H (A511): slates stood on edge in little racks, thin blue-grey leaves.
+            case Goods.Slate:
+                Grid(at, hx, hy, count, 0.16f, seed, (p, s) => SlateRack(k, p, turn, 3));
+                break;
+
             case Goods.Hay:
                 HayRick(k, at, h * (0.4f + (0.55f * grow)));
                 break;
