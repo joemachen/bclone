@@ -260,7 +260,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (MERGEHASH, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
+- ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (`67c822bd`, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). **Milk:** a barn of cattle or goats with a herdsman teaches **the creamery** the next spring (a Lore node under
   *Cloth and hide*); while a creamery stands, the herdsman milks in spring and summer, a head a day, and the barn's card says so —
