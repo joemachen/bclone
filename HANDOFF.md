@@ -63,6 +63,7 @@
 - A barn's buffer holds a few culls (`RoomForTheCull`): a test that kills a herd down in a row empties the store between kills, as the carrier would, or the cull refuses and the loop stops short (D1249).
 - A neighbour's `makes_herds` on the overland town is a dead row: it sends no boat, and beasts come only by boat (D1046) — 7F's spec gave it pigs until the build read the rule (D1249).
 - An ablation run that is killed leaves its edit in place: the ablating script keeps an on-disk copy of every file before it edits, and a run is never stopped mid-way without putting the copy back and `git diff`ing — D1249 found the data file still ablated, and a test host left running held the DLL (D1249).
+- A new `animals` row owes a picture too: the probe's `ui icons:` checks `beasts/<name>` for every kind (A418's trading post Beasts tab) — put it on `ArtAwaited` with the goods, or the merged tree's probe goes ⛔ (D1250).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -245,7 +246,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — 🔨 built on `slice/farmyard`, not yet merged (D1248–D1249, `specs/farmyard.md`)**,
+- ⏸️ **7F, THE FARMYARD (`phase7-content.md §4`) — ⭐ merged into `main` (`0211d85f`, D1250), NOT PUSHED (D1248–D1249, `specs/farmyard.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). A barn's card now offers **Keep: cattle · sheep · pigs · hens · goats**. **Pigs** live on the barn's *wooded*
   pasture only (three wooded tiles a head — open grass holds none), breed fast, and each autumn the herdsman kills all but a

@@ -147,7 +147,7 @@ wildfowl: the kind is the good, the species is the art's. **M.**
 
 ### 7F — The farmyard (after W10)
 
-> 🔨 **Built on `slice/farmyard` (D1248–D1249): `specs/farmyard.md` is the spec now.** Every call decided under Joe's overnight word,
+> ✅ **Built (D1248–D1249) and merged into `main` (D1250), not pushed: `specs/farmyard.md` is the spec now.** Every call decided under Joe's overnight word,
 > his to overrule: no new buildings — the barn keeps pigs, hens and goats as rows on W10's shape; pigs on the wooded tiles alone
 > (pannage), farrowing fast and killed but a quarter in autumn, for pork; hens a tile a head, laying every second spring and summer
 > day while a herdsman gathers, thinned by half in autumn, for chicken and eggs; goats the one kind whose pasture may be painted on
