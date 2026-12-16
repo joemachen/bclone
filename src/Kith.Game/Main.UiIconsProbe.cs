@@ -58,11 +58,9 @@ public partial class Main
         // with its rind, the dressed bird, the eggs in straw — and the Beasts tab's pig, hen and goat. The beasts on the pasture, the sty and
         // the coop, the herdsman's two works, carried and piled are checked on `farmyard:`.
 
-        // ⏳ 7G's kitchen (D1253, `kitchen.md §8`): the creamery and the smokehouse with their owed versions, the dairy hand and the
-        // smoker, and the four goods — stand-in glyphs and colours until the art lane paints them.
-        "buildings/creamery", "buildings/smokehouse",
-        "trades/dairy-hand", "trades/smoker",
-        "goods/milk", "goods/cheese", "goods/smoked-meat", "goods/smoked-fish",
+        // ✅ 7G's kitchen (D1253, `kitchen.md §8`) came off here at A509: the creamery and the smokehouse with their owed versions, the
+        // dairy hand's plunger churn and the smoker's kippers over smoke, and the four goods (`kitchen-art.md §4`) — the pail of milk, the
+        // cut cheese, the flitch on its hook, the kippers on a string. The buildings, the milking, carried and piled are checked on `kitchen:`.
 
         // ⏳ 7H's materials (D1255, `materials.md §8`): the sawpit, the mason's yard, the clay pit and the kiln, the four trades, and the six
         // goods — stand-in glyphs and colours until the art lane paints them.

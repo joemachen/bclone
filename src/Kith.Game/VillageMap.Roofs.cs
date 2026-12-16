@@ -246,10 +246,10 @@ public partial class VillageMap
         // ⭐ 7C (`orchards-bees.md §8`) — a STAND-IN until the art lane draws the hives: a little thatched stand.
         JobKind.Beekeeper => ApiaryLook,
 
-        // ⭐ 7G (`kitchen.md §8`) — STAND-INS until the art lane draws them: the creamery a cool thatched dairy with no fire, the
-        // smokehouse shingled with a chimney (its fire burns all stint).
-        JobKind.DairyHand => new(RoofForm.Roof, RoofMaterial.Thatch),
-        JobKind.Smoker => new(RoofForm.Roof, RoofMaterial.Shingle, Chimneys: 1),
+        // ⭐ 7G (A508, `kitchen-art.md §2`): the creamery a cool stone dairy, no fire, its press and churns in the yard; the
+        // smokehouse a board-roofed shed, no chimney — its smoke seeps from the louvre along its ridge (`SmokehouseOver`).
+        JobKind.DairyHand => CreameryLook,
+        JobKind.Smoker => SmokehouseLook,
 
         // ⭐ 7H (`materials.md §8`) — STAND-INS until the art lane draws them: the sawpit a shingled shed over the pit, the mason's yard an
         // open lean-to of slate (it never burns), the clay pit a turf shelter on the bank, the kiln a thatched shed with its stack.
@@ -344,6 +344,11 @@ public partial class VillageMap
         if (roof.Yard == YardKind.Brewery)
         {
             DrawTheSteam(held, _coppersBrewing.Contains(seed), alpha);
+        }
+        else if (roof.Yard == YardKind.Tavern)
+        {
+            // ⭐ A508: the tavern's pot steams while it holds food (`kitchen-art.md §2.3`).
+            DrawTheSteam(held, PotSteams(held.Signature.Yard), alpha);
         }
 
         return true;
@@ -459,7 +464,7 @@ public partial class VillageMap
         {
             Snowed = snowed.Count == 0 ? new List<RoofRun>() : RoofRuns(snowed, _pixelsPerTile), SnowRise = snowed.Count == 0 ? 0f : RiseAt(signature.At),
             Signature = signature, Runs = RoofRuns(pieces.Where(p => !IsLamplight(p)).ToList(), _pixelsPerTile), Flues = FluesOf(pieces), Smoke = held?.Smoke ?? 0f,
-            Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces), Steam = held?.Steam ?? 0f,
+            Lamps = pieces.Where(IsLamplight).ToArray(), Light = held?.Light ?? -1f, Copper = CopperOf(pieces) ?? PotOf(pieces), Steam = held?.Steam ?? 0f,
             Hub = HubOf(pieces), SailsAt = held?.SailsAt ?? 0f, SailSpeed = held?.SailSpeed ?? 0f,
             BellHeight = held?.BellHeight ?? 0f, BellPhase = held?.BellPhase ?? 0.0, BellTolls = held?.BellTolls ?? false, BellScale = BellScaleOf(pieces),
         };
@@ -898,6 +903,12 @@ public partial class VillageMap
                     InfirmaryOver(pieces, frame, yard, seed, ew, ed, roofAt, colour);
                 }
 
+                // ⭐ A508: the smokehouse's louvre along its ridge — two vents, where its smoke rises.
+                if (look.Yard == YardKind.Smokehouse)
+                {
+                    SmokehouseOver(pieces, frame, seed, ew, ed, roofAt, colour);
+                }
+
                 break;
         }
 
@@ -1074,7 +1085,7 @@ public partial class VillageMap
 
     /// <summary>The flues among a building's pieces — the chimney's smallest square, its dark mouth (A139).</summary>
     internal static Vector2[] FluesOf(List<RoofPiece> pieces) =>
-        pieces.Where(p => p.Kind == RoofPieceKind.Fill && p.Part == "chimney" && p.Colour == ChimneyFlue)
+        pieces.Where(p => p.Kind == RoofPieceKind.Fill && p.Part is "chimney" or LouvreVent && p.Colour == ChimneyFlue) // and a louvre's vents (A508)
             .Select(p => CentreOf(p.Points)).ToArray();
 
     private static void Chimney(List<RoofPiece> pieces, RoofFrame frame, Vector2 at)

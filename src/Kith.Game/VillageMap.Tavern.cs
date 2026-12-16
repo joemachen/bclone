@@ -125,6 +125,12 @@ public partial class VillageMap
             CaskLying(k, "ale", l.P(door - (roomy * (0.24f + (0.17f * (i % 2)))), 0.45f - (0.42f * (i / 2))), t, 0.17f, 0.055f);
         }
 
+        // ⭐ 7G (A508, `kitchen-art.md §2.3`): the pot on its tripod out front, between the door and the trestle, while it holds food.
+        if (s.Stock2 > 0)
+        {
+            PotOnTheFire(k, l.P(door + (roomy * 0.22f), -0.6f));
+        }
+
         // The door's way, out of the building into the yard (P's "across" points back at the building).
         Vector2 way = -new Vector2(-l.YardAlong.Y, l.YardAlong.X);
         HangingSign(k, l.P(door + (roomy * 0.12f), 0.92f), l.YardAlong * roomy, way);
