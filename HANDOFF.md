@@ -64,6 +64,8 @@
 - A neighbour's `makes_herds` on the overland town is a dead row: it sends no boat, and beasts come only by boat (D1046) — 7F's spec gave it pigs until the build read the rule (D1249).
 - An ablation run that is killed leaves its edit in place: the ablating script keeps an on-disk copy of every file before it edits, and a run is never stopped mid-way without putting the copy back and `git diff`ing — D1249 found the data file still ablated, and a test host left running held the DLL (D1249).
 - A new `animals` row owes a picture too: the probe's `ui icons:` checks `beasts/<name>` for every kind (A418's trading post Beasts tab) — put it on `ArtAwaited` with the goods, or the merged tree's probe goes ⛔ (D1250).
+- A harness picks a village's newest save by the file's time: copy save folders with `cp -rp` — a plain `cp -r` stamps them alike, and two runs of one pose loaded Y91 and Y93 (D1251).
+- `FoodReachesTheTableTests.ALaborer` has four hands in its village: asking for a fifth throws, which reads as a red the rule never earned — count the fixture's hands before trusting a first red (D1251).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -258,10 +260,12 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   hens come on the boats from downriver, goats from upriver, half the boats each, ordered at the post as sheep are. Pork, chicken
   and eggs appear in your lists the day the village first has one. ⏸️ **Yours:** every call is the slice's recommendation, yours to
   overrule (spec §0, eight calls, the option passed over named in each); pushing is your word. ⚠️ **Numbers to look at** (posed on copies of your saves, D1249):
-  Elderwood's barn kept as pigs would give some 2,500–4,000 pork a year on the 27 wooded tiles it already has; but at Hollowmere,
-  whose meat is over your 2,500 limit, the pork can only leave the barn a load at a time, so one herdsman killed 9 of 16 by
-  winter and the rest ate the hay laid in for 4 — the slaughter now goes on into winter, and in that run it still stalled there,
-  not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
+  Elderwood's barn kept as pigs would give some 2,500–3,500 pork a year on the 27 wooded tiles it already has. ⭐ **Hollowmere's
+  stall is traced and fixed (D1251):** it was not your meat limit — one carrier at a time emptied the barn (the herdsman, or one
+  laborer while 24 rested), so the kill waited on room and stood at 7 of 16 all winter. A pig or hen barn now takes a laborer for
+  each quarter of its room filled with food (four when full). Its third year's pork went from 1,000 to 3,000 and the herd no longer
+  falls to 2. ⚠️ Hollowmere's granary is about 15 tiles from that barn, though, so its kill still runs into winter (9 of 17 left
+  at one autumn's end, the 4 kept reached by spring): a granary by the barn is the answer in play. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
   🎨 **For the art lane** (`farmyard.md §8`) — the stand-ins it would replace: the barn drawn as a **coop** when it keeps hens and a
   **sty** when it keeps pigs (today the barn as it is); **pigs, hens and goats** on the pasture, side-on as the cows and sheep (today
   a coloured disc a beast — pink, white, brown); icons for **pork, chicken and eggs** (today flat colours) and the trading post's

@@ -1226,6 +1226,10 @@
   "hay_feed_ahead_days": 5,
   "hay_feed_ticks": 3,
   "cull_ticks": 8,
+  // D1251 (farmyard.md 5.3): the most laborers who carry a pig or hen barn at once -- one for each
+  // whole quarter of its room held. A slaughter fills a barn faster than D1184's one claim empties it
+  // (Joe's Hollowmere, posed with pigs, stalled at 7 of 16 with 24 laborers resting).
+  "slaughter_carriers": 4,
   // W10 (warm-clothing.md §5.3): a head shorn in a tick — out where each sheep grazes from D1059, at the fold
   // by the barn since D1064 (a full flock of 30, two hands, by the summer's 10th day on his Ashbourne; 20 in strips).
   "shear_ticks": 1,
