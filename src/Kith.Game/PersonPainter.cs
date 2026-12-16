@@ -161,6 +161,9 @@ internal static class PersonPainter
 
     /// <summary>7F's goods carried (A506): the ham's fat rind, the dressed bird's pale skin, the eggs' cream and brown.</summary>
     private static readonly Rgb FlitchFat = Rgb.Hex("#e2c9a6");
+
+    // ⭐ 7H (A511, `materials-art.md §2.6`): a plank's sawn end, wet clay's sheen, a roof tile's lit crown, a slate leaf's edge.
+    private static readonly Rgb PlankEnd = Rgb.Hex("#e8c992"), ClayShine = Rgb.Hex("#c4ab92"), TileShine = Rgb.Hex("#e09a6c"), SlateLeaf = Rgb.Hex("#8a95a0");
     private static readonly Rgb PorkRind = Rgb.Hex("#f4e6d2"), EggCream = Rgb.Hex("#efe6cf"), EggBrown = Rgb.Hex("#c89a6a");
     /// <summary>
     /// ⭐ The cloak's dyes (A143, <c>specs/villager-art.md §9</c>; Joe: <i>"clothes should be available in different colors so
@@ -329,11 +332,13 @@ internal static class PersonPainter
         JobKind.DairyHand => new(Rgb.Hex("#c9b27a"), Head.Coif, Tool.None, Length.Calf, Apron: Linen),
         JobKind.Smoker => new(Rgb.Hex("#6b5a4c"), Head.Felt, Tool.Stick, Length.Knee),
 
-        // ⭐ 7H's four (`materials.md §8`) — STAND-INS until the art lane draws them.
-        JobKind.Sawyer => new(Rgb.Hex("#b08a5a"), Head.Felt, Tool.Stick, Length.Knee),
-        JobKind.Mason => new(Rgb.Hex("#8d8a82"), Head.Coif, Tool.Stick, Length.Knee, Apron: Linen),
-        JobKind.ClayDigger => new(Rgb.Hex("#7d6248"), Head.Bare, Tool.Stick, Length.Knee),
-        JobKind.Potter => new(Rgb.Hex("#9c5638"), Head.Coif, Tool.None, Length.Calf, Apron: Linen),
+        // ⭐ 7H's four (A511, `materials-art.md §2.6`) in their trades' colours: the sawyer in a felt hat with the long saw over his
+        // shoulder; the mason in a coif and a leather apron with his mallet; the clay digger bare-headed, kilted short, with his spade;
+        // the potter in a coif and a clay-stained apron, his hands free. They work indoors (A139), so this is how they walk to it.
+        JobKind.Sawyer => new(Rgb.Hex("#b08a5a"), Head.Felt, Tool.Saw, Length.Knee),
+        JobKind.Mason => new(Rgb.Hex("#8d8a82"), Head.Coif, Tool.Hammer, Length.Knee, Apron: Rgb.Hex("#6a4a34")),
+        JobKind.ClayDigger => new(Rgb.Hex("#7d6248"), Head.Bare, Tool.Spade, Length.Knee),
+        JobKind.Potter => new(Rgb.Hex("#9c5638"), Head.Coif, Tool.None, Length.Calf, Apron: Rgb.Hex("#a8875e")),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -370,8 +375,8 @@ internal static class PersonPainter
         Goods.Cheese => Rgb.Hex("#e0b84a"),
         Goods.SmokedMeat => Rgb.Hex("#7a3b26"),
         Goods.SmokedFish => Rgb.Hex("#a8703a"),
-        Goods.Planks => Rgb.Hex("#c9a26b"), // 7H: stand-ins, as the palette's
-        Goods.CutStone => Rgb.Hex("#a9a59b"),
+        Goods.Planks => Rgb.Hex("#c9a26b"), // 7H (A511): the palette's colours
+        Goods.CutStone => Rgb.Hex("#d2ccbf"),
         Goods.Clay => Rgb.Hex("#8f6f52"),
         Goods.Bricks => Rgb.Hex("#a04a32"),
         Goods.RoofTiles => Rgb.Hex("#b8623c"),
@@ -396,7 +401,10 @@ internal static class PersonPainter
         or Goods.Tools or Goods.IronTools
 
         // ⭐ 7G (A508): milk on a yoke across both shoulders, the smoked goods hung from the shoulder — cheese is held in the arms.
-        or Goods.Milk or Goods.SmokedMeat or Goods.SmokedFish;
+        or Goods.Milk or Goods.SmokedMeat or Goods.SmokedFish
+
+        // ⭐ 7H (A511): planks on the shoulder, bricks in a hod on it — cut stone, clay, roof tiles and slate are held in the arms.
+        or Goods.Planks or Goods.Bricks;
 
     /// <summary>Whether a trade has a tool to hold out at work.</summary>
     internal static bool HasATool(JobKind? trade, LifeStage stage) =>
@@ -1633,6 +1641,25 @@ internal static class PersonPainter
 
         Rgb col = GoodColour(g);
         Rgb end = Rgb.Hex("#d8b480");
+
+        // ⭐ Planks on the shoulder (A511, `materials-art.md §2.6`): two long sawn boards, flat and pale — square ends, never a log's round one.
+        if (g == Goods.Planks)
+        {
+            float y = top - 0.035f;
+            float reach = pose == FigurePose.Side ? 0.40f : 0.42f;
+            foreach (float dy in new[] { 0f, -0.04f })
+            {
+                c.Poly(new[] { (-reach, y + dy - 0.017f), (reach, y + dy - 0.022f), (reach, y + dy + 0.017f), (-reach, y + dy + 0.022f) }, col);
+            }
+
+            if (pose != FigurePose.Back)
+            {
+                c.Poly(new[] { (reach - 0.02f, y - 0.06f), (reach + 0.005f, y - 0.06f), (reach + 0.005f, y + 0.02f), (reach - 0.02f, y + 0.02f) }, PlankEnd, ink: false);
+            }
+
+            return;
+        }
+
         if (g == Goods.Logs)
         {
             float y = top - 0.03f;
@@ -1755,6 +1782,16 @@ internal static class PersonPainter
                 }
 
                 return;
+            // ⭐ Bricks in a hod (A511): the bricklayer's open trough on the shoulder, red bricks stacked in it, its pole down in the hand.
+            case Goods.Bricks:
+                c.Limb((0.17f, top + 0.02f), (0.12f, top + 0.34f), 0.022f, Wood);
+                c.Poly(new[] { (0.02f, top - 0.04f), (0.32f, top - 0.10f), (0.33f, top + 0.0f), (0.05f, top + 0.05f) }, Wood);
+                foreach ((float bx, float by) in new[] { (0.09f, top - 0.05f), (0.17f, top - 0.07f), (0.25f, top - 0.09f), (0.13f, top - 0.11f), (0.21f, top - 0.13f) })
+                {
+                    c.Poly(new[] { (bx - 0.035f, by - 0.02f), (bx + 0.035f, by - 0.027f), (bx + 0.035f, by + 0.013f), (bx - 0.035f, by + 0.02f) }, col);
+                }
+
+                return;
             case Goods.Tools:
             case Goods.IronTools:
                 c.Limb((-0.05f, top + 0.05f), (0.25f, top - 0.20f), 0.026f, Wood);
@@ -1872,6 +1909,70 @@ internal static class PersonPainter
             case Goods.Stone:
             case Goods.Iron:
                 c.Poly(new[] { (x0 - 0.10f, -0.62f), (x0 + 0.10f, -0.62f), (x0 + 0.10f, -0.45f), (x0 - 0.10f, -0.45f) }, col);
+                break;
+
+            // ⭐ 7H (A511, `materials-art.md §2.6`): a dressed block in both arms — squared, pale, its top face lighter, a tooled line across
+            // its face — never raw stone's grey lump.
+            case Goods.CutStone:
+                c.Poly(new[] { (x0 - 0.10f, -0.58f), (x0 + 0.10f, -0.58f), (x0 + 0.10f, -0.44f), (x0 - 0.10f, -0.44f) }, col.Shade(0.88f));
+                c.Poly(new[] { (x0 - 0.10f, -0.58f), (x0 - 0.06f, -0.64f), (x0 + 0.13f, -0.64f), (x0 + 0.10f, -0.58f) }, col);
+                if (c.Detail)
+                {
+                    foreach (float tx in new[] { -0.05f, 0f, 0.05f })
+                    {
+                        c.Stroke((x0 + tx, -0.565f), (x0 + tx + 0.01f, -0.455f), col.Shade(0.7f), 0.007f);
+                    }
+                }
+
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.06f } : new[] { -0.105f, 0.105f })
+                {
+                    c.Ell(x0 + s, -0.51f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+
+            // ⭐ A wet lump of clay hugged in both arms (A511): a rounded heap, dark, a spade's flat cut on its face and the wet's sheen on top.
+            case Goods.Clay:
+                c.Ell(x0, -0.52f, 0.12f, 0.085f, col);
+                c.Poly(new[] { (x0 + 0.03f, -0.58f), (x0 + 0.11f, -0.55f), (x0 + 0.10f, -0.47f), (x0 + 0.03f, -0.46f) }, col.Shade(0.8f), ink: false);
+                c.Ell(x0 - 0.04f, -0.575f, 0.04f, 0.014f, ClayShine, ink: false);
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.06f } : new[] { -0.12f, 0.12f })
+                {
+                    c.Ell(x0 + s, -0.51f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+
+            // ⭐ Roof tiles in both arms (A511): a stack of curved tiles seen end on — three arches nested, terracotta, each lit along its crown.
+            case Goods.RoofTiles:
+                foreach (float dy in new[] { 0f, -0.045f, -0.09f })
+                {
+                    c.Arc(x0, -0.46f + dy, 0.085f, 180f, 360f, col, 0.032f);
+                    c.Arc(x0, -0.47f + dy, 0.085f, 230f, 310f, TileShine, 0.010f, ink: false);
+                }
+
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.06f } : new[] { -0.11f, 0.11f })
+                {
+                    c.Ell(x0 + s, -0.49f, 0.028f, 0.028f, w.Skin);
+                }
+
+                break;
+
+            // ⭐ Slates in both arms (A511): a bundle of thin blue-grey leaves edge on, their edges catching the light, tied round with cord.
+            case Goods.Slate:
+                c.Poly(new[] { (x0 - 0.11f, -0.60f), (x0 + 0.11f, -0.61f), (x0 + 0.11f, -0.45f), (x0 - 0.11f, -0.44f) }, col);
+                for (int i = 1; i < 6; i++)
+                {
+                    float y = -0.60f + (i * 0.027f);
+                    c.Stroke((x0 - 0.105f, y), (x0 + 0.105f, y - 0.004f), SlateLeaf, 0.008f);
+                }
+
+                c.Stroke((x0 + 0.02f, -0.61f), (x0 + 0.02f, -0.44f), Rgb.Hex("#c8a870"), 0.012f);
+                foreach (float s in pose == FigurePose.Side ? new[] { 0.06f } : new[] { -0.115f, 0.115f })
+                {
+                    c.Ell(x0 + s, -0.52f, 0.028f, 0.028f, w.Skin);
+                }
+
                 break;
             case Goods.Fish:
                 c.Ell(x0 + 0.13f, -0.33f, 0.026f, 0.10f, col);

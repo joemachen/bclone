@@ -62,11 +62,10 @@ public partial class Main
         // dairy hand's plunger churn and the smoker's kippers over smoke, and the four goods (`kitchen-art.md §4`) — the pail of milk, the
         // cut cheese, the flitch on its hook, the kippers on a string. The buildings, the milking, carried and piled are checked on `kitchen:`.
 
-        // ⏳ 7H's materials (D1255, `materials.md §8`): the sawpit, the mason's yard, the clay pit and the kiln, the four trades, and the six
-        // goods — stand-in glyphs and colours until the art lane paints them.
-        "buildings/sawpit", "buildings/masons-yard", "buildings/clay-pit", "buildings/kiln",
-        "trades/sawyer", "trades/mason", "trades/clay-digger", "trades/potter",
-        "goods/planks", "goods/cut-stone", "goods/clay", "goods/bricks", "goods/roof-tiles", "goods/slate",
+        // ✅ 7H's materials (D1255, `materials.md §8`) came off here at A512: the sawpit, the mason's yard, the clay pit and the kiln with
+        // their owed versions, the four trades (the pit saw, the mallet and chisel, the clay spade, the brick mould), and the six goods
+        // (`materials-art.md §5`) — the boards, the dressed block, the wet lump, the brick stack, the tiles in courses, the fan of slates.
+        // The yards, the two-good yards, the re-roofs, carried and piled are checked on `materials:`.
     };
 
     private string TheIconsArePainted()

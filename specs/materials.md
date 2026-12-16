@@ -1,6 +1,6 @@
 # Spec: 7H — Building materials: planks, cut stone and slate, clay fired to bricks and roof tiles, and the roof that answers fire
 
-> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, not pushed), under Joe's overnight word — every call his to overrule.** As built, six
+> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, not pushed), under Joe's overnight word — every call his to overrule.** 🎨 **Its pictures (§8) drawn on `art` (A511–A512, `materials-art.md`).** As built, six
 > answers the first draft did not have: a stand-in priced by a **standing maker**, not a learned latch (§5.4); a house never gated
 > (§5.4); a chapel's church rebuild asking only that the church is learned (§5.4); the kiln's firing **from the woodpile** (§5.3);
 > a roof offered only while it is **made**, and a waiting roofing giving way to a repair (§5.5); the clay pit and the kiln **one
@@ -254,7 +254,11 @@ fresh village, the latches set and the starting limits with them, three hearths 
   goods' limits — its hash moves. Each moved golden is explained by ablation: with the latch that moved it never set, the old
   value comes back (§10).
 
-## 8. For the art lane (D774) — a request, not drawn here
+## 8. For the art lane (D774) — ✅ drawn on `art` (A511–A512, `materials-art.md`)
+
+> ✅ **Drawn** (A512): the four buildings with their yards, the six goods carried, piled and as icons, the four trades' tools and
+> icons, the four build cards, and a re-roof in its roof's own colour. The trades work indoors, so their work is the building's
+> look (`materials-art.md §2`). ⏸️ **The roofs' open call below is not decided there** — Joe's (§12).
 
 - **Buildings:** the sawpit (a pit with a trestle and a long saw, the planks racked), the mason's yard (blocks and a banker, a
   slate stack), the clay pit (a wet cut in the bank), the kiln (a squat brick dome, smoke while it fires). Stand-ins until then.
