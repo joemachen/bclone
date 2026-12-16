@@ -17,6 +17,12 @@ namespace Kith.Sim.Tests;
 // task, mastered) and what the region's neighbours keep (ZZFN). ZZ_YEARS > 0 steps on and prints a ZZF line a year: food made by
 // good, each barn's head. ⭐ Since D1249, ZZ_POSE=<animal id> re-picks every standing barn to that kind with 4 head (as if a boat
 // had sold them) before stepping, and ZZ_YEARS prints each barn's head at every season's end (ZZFS) — 7F on his own ground.
+// ⭐ Since D1251 (the pig stall): ZZ_FINE prints the ZZFS line sixteen times a year rather than four; ZZ_TRACE=<year index>
+// prints a ZZFT line at every change in a barn herdsman's state through that year's autumn and winter — the head, the cull's two
+// questions, the barn's pork, hides, hay and room, whether laborers may carry it and how many are, and what every laborer is doing;
+// with ZZ_TRACE_YEAR set as well, one ZZFT a day the whole year instead. ⚠️ "Its newest save" is by the file's time: copy the
+// folder with `cp -rp` (D1251) — a plain `cp -r` stamps every autosave alike and the harness loads whichever, so two runs that
+// should agree start in different years.
 public sealed class ZzFarmyard
 {
     private readonly ITestOutputHelper _o;
@@ -138,6 +144,7 @@ public sealed class ZzFarmyard
             }
         }
 
+        var traced = new Dictionary<int, string>();
         for (int y = 0; y < years; y++)
         {
             var madeBefore = Enum.GetValues<Goods>().ToDictionary(g => g, g => world.FoodEverProducedOf(g));
@@ -145,6 +152,24 @@ public sealed class ZzFarmyard
             for (int t = 0; t < tpy; t++)
             {
                 loop.StepOnce();
+                // ⭐ ZZ_TRACE=<year index>: from that year's autumn to its winter's end, every change in a barn
+                // herdsman's state — the tick, the day, the state, the head, the work left, and the cull's two questions.
+                if (Environment.GetEnvironmentVariable("ZZ_TRACE") is string tr && int.Parse(tr, System.Globalization.CultureInfo.InvariantCulture) == y
+                    && (world.Clock.IsWinter || world.Clock.Season == Season.Fall || Environment.GetEnvironmentVariable("ZZ_TRACE_YEAR") is not null))
+                {
+                    foreach (Workplace b in world.Workplaces.Where(p => p.Kind == JobKind.Herdsman && !p.IsSite && p.WorkerIds.Count > 0))
+                    {
+                        Villager h = world.Villagers.First(v => v.Id == b.WorkerIds[0]);
+                        string now = Environment.GetEnvironmentVariable("ZZ_TRACE_YEAR") is not null
+                            ? $"day {world.Clock.Season} {world.Clock.DayOfSeason} x{b.HerdHead}"
+                            : $"{h.State} x{b.HerdHead} owed {world.CullIsOwed(b)} room {world.RoomForTheCull(b)}";
+                        if (!traced.TryGetValue(b.Id, out string? was) || was != now)
+                        {
+                            traced[b.Id] = now;
+                            _o.WriteLine($"ZZFT {name} t{world.Clock.Tick} {world.Clock.Season} d{world.Clock.DayOfSeason} {b.Name}: {now} left {h.ActionTicksRemaining} at {h.Tile} barn {b.Position} cold {h.Cold} '{h.WorkNote}'{$" | pork {b.Store[Goods.Pork]} hides {b.Store[Goods.Leather]} hay {b.Store[Goods.Hay]} free {b.Store.FreeSpace} swollen {world.BufferIsSwollen(b)} worth {world.GoodWorthClearing(b)} carriers {world.CarriersAt(b.Tile)}/{world.CarriersAllowedAt(b)} | laborers {string.Join(",", world.Villagers.Where(v => v.Alive && v.IsLaborer).GroupBy(v => v.State).Select(g => $"{g.Key}:{g.Count()}"))}")}");
+                        }
+                    }
+                }
                 if (!string.IsNullOrEmpty(pose) && (t + 1) % (tpy / (years > 0 && Environment.GetEnvironmentVariable("ZZ_FINE") is not null ? 16 : 4)) == 0)
                 {
                     _o.WriteLine($"ZZFS {name} Y{year} {world.Clock.Season} " + string.Join(' ', world.Workplaces.Where(p => p.Kind == JobKind.Herdsman && !p.IsSite)

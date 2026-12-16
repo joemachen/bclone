@@ -2076,6 +2076,20 @@ public sealed record SimConfig
     public int CullTicks { get; init; } = 8;
 
     /// <summary>
+    /// ⭐ The most laborers who carry a slaughtered kind's barn at once (D1251, `farmyard.md §5.3`): one for each whole part of its
+    /// room held, in this many parts — so a full pig or hen barn takes this many, a swollen one half as many, where every other
+    /// buffer keeps D1184's one claim. The village turns out for the killing.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Without it the slaughter stalled.</b> Joe's Hollowmere, posed with pigs: a pig slaughter puts some 3,000 pork into a
+    /// barn whose room is 2,700, and one carrier at a time — the herdsman, or one laborer while 24 others rested — drained it slower
+    /// than the year filled it; the backlog carried over, the next autumn's kill waited on room with 7 of 16 pigs left, and the
+    /// pigs above the stock ate the hay laid in for 4.
+    /// </remarks>
+    [JsonPropertyName("slaughter_carriers")]
+    public int SlaughterCarriers { get; init; } = 4;
+
+    /// <summary>
     /// Ticks to shear one head at the barn (W10, `warm-clothing.md §5.8`) — <b>1</b>: a flock one herdsman keeps (16) is four days
     /// of a summer.
     /// </summary>
@@ -8760,7 +8774,7 @@ public sealed record SimConfig
             ("logs_per_handcart", LogsPerHandcart), ("make_ticks", MakeTicks), ("makes_per_stint", MakesPerStint),
             ("workshop_capacity", WorkshopCapacity),
             ("hay_per_tile", HayPerTile), ("hay_feed_ahead_days", HayFeedAheadDays), ("hay_feed_ticks", HayFeedTicks),
-            ("cull_ticks", CullTicks), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
+            ("cull_ticks", CullTicks), ("slaughter_carriers", SlaughterCarriers), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),
