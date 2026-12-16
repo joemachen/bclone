@@ -1,6 +1,6 @@
 # 7F's pictures — pigs, hens and goats on the pasture, the sty and the coop, the herdsman feeding the hens and at the slaughter, pork, chicken and eggs (A505)
 
-> **Status: ✅ BUILT ON `art` (A506) — every pick my own recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A506) AND MERGED INTO `main` (A507, `95bdfca7`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule in the
 > morning; mocked and built the same night, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
 > request is `farmyard.md §8` (D1248–D1250). Mocks outside git: `D:/Projects/brushes/farmyard/` (`7f_farmyard_looks.jpg` the

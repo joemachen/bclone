@@ -267,7 +267,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   whose meat is over your 2,500 limit, the pork can only leave the barn a load at a time, so one herdsman killed 9 of 16 by
   winter and the rest ate the hay laid in for 4 — the slaughter now goes on into winter, and in that run it still stalled there,
   not traced yet. Hens start slow: 4 hens are 26 after two years. Goats need a barn placed by steep ground — none of yours is.
-  🎨 **For the art lane — ✅ BUILT ON `art` (A506, `specs/farmyard-art.md`), NOT YET MERGED; every pick the recommendation under
+  🎨 **For the art lane — ✅ BUILT ON `art` (A506, `specs/farmyard-art.md`) AND MERGED INTO `main` (A507, `95bdfca7`), NOT PUSHED; every pick the recommendation under
   your overnight word (A505) — yours to overrule** (`farmyard.md §8`): pigs pink and low, one in three spotted; hens russet, white
   or grey, pecking; goats lean and long-legged, horned and bearded, in three coats; this year's piglets and chicks drawn young in
   spring and summer (the heads above the winter stock); a sty (a muddy pen, lean-to and hurdles) or a coop (thatched, on legs,
