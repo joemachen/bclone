@@ -44,18 +44,8 @@ public partial class Main
         // ✅ 7B's chapel, church and priest (D1231, `faith-chapel.md §8`) came off here at A493: the two buildings' icons painted
         // with their owed versions, the priest's trade (a hand bell), and the two build cards.
 
-        // ⏳ 7C's orchard, apiary and beekeeper (D1236, `orchards-bees.md §8`): the art lane's to paint — the two buildings' icons with
-        // their owed versions, the beekeeper's trade and the seven goods. Their rows keep a glyph until then.
-        "buildings/orchard",
-        "buildings/apiary",
-        "trades/beekeeper",
-        "goods/apples",
-        "goods/pears",
-        "goods/cherries",
-        "goods/honey",
-        "goods/cider",
-        "goods/perry",
-        "goods/mead",
+        // ✅ 7C's orchard, apiary and beekeeper (D1236, `orchards-bees.md §8`) came off here at A497: the two buildings' icons painted
+        // with their owed versions, the beekeeper's trade (the veiled hat), the seven goods, and the two build cards.
     };
 
     private string TheIconsArePainted()

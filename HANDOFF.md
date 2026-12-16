@@ -188,6 +188,7 @@
 - A share of ticks (15% of a sail) is never exact in floats: a probe compares its ends with a tolerance, never `== 0` (A439).
 - An audit's "stand-in" may be a note that outlived its call: grep the log for the value before repainting it (A442).
 - A mutant that moves a threshold the function's own clamp already covers is equivalent and scores zero: break the slope, not the guard (A442).
+- In the art worktree `git diff main art` fails *ambiguous argument*: a folder there is named `art` — spell it `refs/heads/art` (A494).
 - A roof piece's part name may be another building's already (the school's yard bell is `bell`): grep the parts before a rule keys on one (A493).
 - A trade's colour reaches a figure through `Pigment`, its value floored at 0.5: a figure meant to be dark needs its own cloth, set after the trade's (A493).
 - Settings has no watercolour tick since D995: the painted look is always on in the game — never send Joe to a setting for it (A441).
@@ -218,6 +219,9 @@
 - `prove_open_archive.py` reads the working tree for a sweep not yet in `HEAD`'s history: mid-merge it can fault on an item the other lane archived — commit the merge, then prove (A487).
 - A windowed render at `--fixed-fps 30` on a copy of a save is byte-identical run to run: a 0 px before/after diff is a verdict once a mutant has gone red through the same rig (A489).
 - Deleting a shader branch moves the night probe's count of `night_of(` uses; and a uniform it alone read stays bound and probed by the map (`WatercolourUniforms`) — grep both before calling a shader edit inert (A489).
+- Photoshop's JavaScript (ExtendScript) is ES3: no `Array.map` or `forEach` — a script that uses one fails at that line only when run (*"half(...).map is not a function"*); loop by hand (A496).
+- After a headless `--import`, `git diff --name-only` lists none of the rewritten `.import`s (their diff is empty) though `git status` marks them `M`: list them with `git status --porcelain` before deleting and checking out (A497).
+- A render rig's film of anything on the people's clock must press the strip's `1×` button: the save opens paused and the pause button only toggles back to paused (A497).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -227,18 +231,13 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
-  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane, when you start it (`orchards-bees.md §8`) — stand-ins until then:** the fruit trees (apple, pear, cherry:
+  only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane — ✅ BUILT ON `art` (A497, `specs/orchard-art.md`), every call as recommended under your overnight word — yours to overrule** (`orchards-bees.md §8`) — the stand-ins it replaced: the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
   (a small packing shed, worn and ruined) and the apiary (straw skeps on a bench, worn and ruined) — today glyph colours under thatch;
   the beekeeper (a veiled hat; *tending the hives* at the skeps — today a pale smock `#d8cfae` and a chaperon, the trade's colour honey
   amber `#c8901e`); the seven goods' icons and carried looks (apples, pears, cherries, honey, cider, perry, mead — today
   `GoodsPalette` stand-ins and ale's cask); the bees' reach ring (today the well's dots in honey's colour); the build-bar, Professions
   and Lore faces for the orchard, the apiary and the beekeeper. All nine names are on the probe's `ArtAwaited`.
-- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** ✅ **built on `art`** (A493, `specs/chapel-art.md`: his picks as recommended, a bell that calls and tolls; ⏸️ his look in the game and the merge at his word); the chapel (a 3×2 timber nave, a
-  small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
-  end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
-  colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
-  on the probe's `ArtAwaited` until painted.
 - ⏸️ **NO GOLDEN REACHES SHEEP AND WOOL, THE FOUNTAIN OR THE SHINING ROCK — FOR PHASE 7 (your *"Yes, merge as is"*, D1221, asked *"Merge it as is, and cover sheep and the gifts later?"*).** The Phase 6 golden (D1218–D1219, `specs/phase-6-golden.md`) pins the school, diet, fever and its herbalist, the infirmary, the well and the river bank, drought, blight, fire and the carter; W10's flock and W12's two gifts are guarded by their own tests only. A posed golden that reaches them is Phase 7's; not claimed.
 - ⏸️ **FOR PHASE 7, FROM YOUR WALK (D1223) — not claimed:** (a) Tobin's beasts seen in tow behind his cart; (b) where bought beasts wait when no barn stands — a holding pen; (c) beasts walking from the cart or the trading post to the barn's pasture, and whether the trading post wants a bigger yard or a receiving pen for goods and beasts; (d) a pop-up for the unhoused — the top bar already says *N unhoused*, inked with a tooltip when the residential paint is full, and the log says once when a household has nowhere to build; first ask whether a louder count is enough.
 - ⏸️ *(Cut at D1202 — the map's drawing, three fixes (D1192–D1195): the whole item is in `docs/open-archive.md`, ⏸️ item 3 as at `b4cf2610`. What is left open, word for word:)* Left for later: the herds (6.6 ms), the stores and carts (~5 ms) and the HUD (5.2 ms) are now the largest of the frame. ⏸️ **Not in it, your word:** the season-turn hitch (550–620 ms ticks) and a Release build. *(Moved out to Phase 8 at Joe's word, D1214.)*

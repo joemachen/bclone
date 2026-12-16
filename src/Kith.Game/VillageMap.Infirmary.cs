@@ -32,7 +32,7 @@ public partial class VillageMap
     /// as an infirmary (<see cref="SimWorld.IsAnInfirmary"/>, the sim's own test). Before it the infirmary wore the hut's thatch and garden.
     /// </summary>
     internal static RoofLook WorkplaceLookOf(Workplace workplace) =>
-        SimWorld.IsAChurch(workplace) ? ChurchLook : WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
+        SimWorld.IsAChurch(workplace) ? ChurchLook : SimWorld.IsOrchard(workplace) ? OrchardLook : WorkplaceLookOf(workplace.Kind, SimWorld.IsAnInfirmary(workplace));
 
     /// <summary>
     /// ⭐ The church's look (7B; drawn A493, `chapel-art.md`): the chapel's plan in slate with a stone tower and spire where the

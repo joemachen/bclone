@@ -5141,6 +5141,7 @@ public partial class VillageMap : Control
         started = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawWear(minX, maxX, minY, maxY);
         DrawResidentialLand();
+        DrawTheFruitTrees(minX, maxX, minY, maxY);
         _zonesNow += Since(started);
 
         DrawRect(valley, AtNight(ValleyEdge), filled: false, width: 2f);
@@ -5685,7 +5686,10 @@ public partial class VillageMap : Control
             // that meet along tile edges inside it. The split is D345's harvest working/waiting
             // split, one set further. Cached on the terrain counter too: a sown tile moves a cell
             // from one set to another.
-            if (_world!.FindWorkplace(owners[i])?.Kind == JobKind.Farmer)
+            // ⛔ Not an orchard (A497): it is a farmer's seat too (D1236), but its ground is grass and trees, never a field stage — its
+            // field set came out empty, and the empty fill handed Godot a mesh of no vertices every time the fields were laid
+            // (`vertex_count == 0`, 2,601 times in one evening of Joe's play). Its trees are drawn on their own (`VillageMap.Orchard.cs`).
+            if (_world!.FindWorkplace(owners[i]) is { Kind: JobKind.Farmer } farm && !SimWorld.IsOrchard(farm))
             {
                 // ⚠️ The whole field in bare earth FIRST, and the sown and ripe parts over it.
                 // ⛔ A stage that covers the WHOLE field is smoothed like the field; a stage that
@@ -8522,7 +8526,8 @@ public partial class VillageMap : Control
             // ⚠️ 0.8 of a tile rather than the full tile, so neighbouring buildings still read as
             // separate things rather than one continuous slab.
             Condition worn = world.ConditionOf(workplace);
-            Color paint = Weathered(colour, worn);
+            // ⭐ The orchard's shed its own oak shingle, not the farmer's orange (A497, `orchard-art.md §2`).
+            Color paint = Weathered(SimWorld.IsOrchard(workplace) ? OrchardRoof : colour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): stock from its own store where it keeps one, else whether it is working.
             // ⭐ A367: an infirmary in its own look, its yard its beds and remedies (`infirmary-art.md §3`).
@@ -10407,6 +10412,7 @@ public partial class VillageMap : Control
         if (PaintsPeople)
         {
             DrawThePeople(world, stillAlive);
+            DrawTheBees(world);
             PruneTheDead(stillAlive);
             return;
         }
