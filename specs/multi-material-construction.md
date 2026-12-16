@@ -374,9 +374,15 @@ store holds. *Silent about what they do not reach, loud about what they do* (D15
 1. **One config key per (building, good) is a stopgop and is recorded as one.** 45 buildings × 4
    materials is not a flat key list. **`BuildingKind` becoming a row** is the real answer and is
    its own axis — `content-inventory.md` finding 1, `goods-catalog.md §9`.
-2. **Nothing dresses stone.** `TECH-EXAMPLE.md` prices ~15 buildings in *Cut Stone* and notes the
-   gap itself: *"the quarry extracts; nothing dresses."* Raw `Goods.Stone` is the material today.
-3. **No load-time validation that a priced good is obtainable.** See §6.
+2. ~~**Nothing dresses stone.**~~ ✅ **Answered by 7H (D1255, `materials.md`): the mason's yard dresses it** into cut stone (or
+   splits it into slate), and the church and the manor are priced in it. `TECH-EXAMPLE.md` prices ~15 buildings in *Cut Stone*; 7H
+   re-priced two (call 5) — the rest wait on a call of Joe's. *(Was: "the quarry extracts; nothing dresses." Raw `Goods.Stone`
+   was the material.)*
+3. **No load-time validation that a priced good is obtainable.** See §6. ⭐ **Half answered by 7H (D1255, call 6):** a building
+   priced in a good the village does not make yet cannot be marked, and the bar says which good and its maker's own reason
+   (`WhyNotYet` reads the recipe); a site the village raises by itself — a home, a house's rebuild, a fire's rebuild, the chapel's
+   church — is priced with each unmade good's `until_made` stand-in (planks are logs; cut stone, bricks and slate are stone), so
+   it never waits on a good nobody makes. Still no check at *load* that a modder's good has any maker.
 4. ~~**Should the huts pay?**~~ ✅ **Answered by Joe, D214: yes, a nominal amount.** 3 each, and
    the stone comes off the map (D215) — see §3.1 and §3.2 for the two measurements that had to be
    re-taken, and §3.3 for the priority rule that made a painted seam actually get worked.

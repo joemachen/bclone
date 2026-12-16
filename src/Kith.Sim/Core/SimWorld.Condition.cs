@@ -357,12 +357,14 @@ public sealed partial class SimWorld
     //  The repair site (`building-condition.md §4.3`) — the demolition site's shape, the other way round
     // ---------------------------------------------------------------
 
-    /// <summary>What mending a thing of this row costs: a share of its logs and its work, rounded up, no stone.</summary>
+    /// <summary>What mending a thing of this row costs: a share of its timber and its work, rounded up, in logs, no stone.</summary>
+    /// <remarks>⭐ Its timber is its logs and its planks (7H, `materials.md §5.4`): mending is rough work, so a church framed in sawn planks is
+    /// mended in logs as it was before 7H priced it in them.</remarks>
     public BuildingRecipe RepairRecipeOf(BuildingRecipe whole)
     {
         ArgumentNullException.ThrowIfNull(whole);
         int pct = Config.RepairCostPercent;
-        int logs = whole.Of(Goods.Logs);
+        int logs = whole.Of(Goods.Logs) + whole.Of(Goods.Planks);
         int logsOwed = logs > 0 ? Math.Max(1, ((logs * pct) + 99) / 100) : 0;
         int work = Math.Max(1, ((whole.WorkTicks * pct) + 99) / 100);
         return logsOwed > 0
@@ -416,6 +418,17 @@ public sealed partial class SimWorld
     internal void RaiseARepairIfNoneFor(BuildingKind kind, Point position, string name, Angle facing, BuildingRecipe whole)
     {
         GridPos tile = position.ToTile();
+
+        // ⭐ A roofing not yet begun gives way to the repair the building needs (7H, D1255): it is a repair's shape, so while it waited on
+        // a roof nobody made — the yard closed, or nobody seated at it — the season raised no repair, and the building wore on to a ruin
+        // under a card that said it was being roofed. Called off in words (nothing was delivered); the roof can be asked again.
+        if (_raiseRepairs && RepairSiteAt(tile) is { Construction: { RoofsIn: Goods waitingOn } roofing } waiting && !HasBeenStarted(roofing))
+        {
+            CancelConstruction(waiting);
+            Narrate($"{Capitalised(name)} needs mending before it can be roofed in {GoodsCatalog.NameOf(waitingOn)} — nobody had brought any, "
+                + $"so the roofing is called off and the repair raised. {Clock.SeasonAndYear()}.", LogCategory.Building);
+        }
+
         // ⭐ A chapel being rebuilt as a church is mended by the rebuild (7B), as a house's rebuild mends the house (D721).
         if (!_raiseRepairs || RepairSiteAt(tile) is not null || DemolitionSiteAt(tile) is not null || ChurchRebuildOn(tile) is not null)
         {

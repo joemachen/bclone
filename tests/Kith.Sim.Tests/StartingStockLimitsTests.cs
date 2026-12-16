@@ -122,6 +122,15 @@ public sealed class StartingStockLimitsTests
             [Goods.Cheese] = null,
             [Goods.SmokedMeat] = null,
             [Goods.SmokedFish] = null,
+
+            // ⭐ 7H (D1255, `materials.md §0` call 11): planks, cut stone and clay 300, bricks, roof tiles and slate 200 — set the day
+            // their maker is learned (`MaterialsTests`), so the founding holds none.
+            [Goods.Planks] = null,
+            [Goods.CutStone] = null,
+            [Goods.Clay] = null,
+            [Goods.Bricks] = null,
+            [Goods.RoofTiles] = null,
+            [Goods.Slate] = null,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

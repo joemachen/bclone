@@ -17,6 +17,7 @@ public sealed partial class SimWorld
     private Batch ChosenBatchAt(Workplace hut, BatchRow row, Batch own) =>
         hut.Brews is Goods drink && drink != own.Output && BrewBatch(row, drink) is Batch brewed ? brewed
         : hut.Smokes is Goods raw && raw != own.Input && SmokeBatch(row, raw) is Batch smoked ? smoked // 7G: the smokehouse's pick
+        : OtherOutputBatch(row, own) is Batch other ? other // 7H: the mason's yard's and the kiln's own choice
         : CoatBatchAt(hut, row, own);
 
     /// <summary>

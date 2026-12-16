@@ -542,6 +542,18 @@ public enum BuildingKind
     /// <b>Appended at 49.</b>
     /// </summary>
     Smokehouse = 49,
+
+    /// <summary>⭐ The sawpit (7H, `specs/materials.md §5.1`) — a sawyer saws logs into planks. <b>Appended at 50.</b></summary>
+    Sawpit = 50,
+
+    /// <summary>⭐ The mason's yard (7H) — a mason dresses stone, or splits it into slate. <b>Appended at 51.</b></summary>
+    MasonsYard = 51,
+
+    /// <summary>⭐ The clay pit (7H) — on the bank; a clay digger digs clay. <b>Appended at 52.</b></summary>
+    ClayPit = 52,
+
+    /// <summary>⭐ The kiln (7H) — a potter fires clay into bricks or roof tiles; keeps a fire. <b>Appended at 53.</b></summary>
+    Kiln = 53,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>
@@ -910,6 +922,12 @@ public sealed class ConstructionSite
     public bool AfterAFire { get; init; }
 
     /// <summary>
+    /// ⭐ A repair that lays a roof that never burns (7H, `materials.md §5.5`, call 7): the good it roofs the building in. Its recipe is that
+    /// good alone; its finish mends the building and lays the roof (<c>SimWorld.RoofsLaid</c>). Null for every other site; saved only when set.
+    /// </summary>
+    public Goods? RoofsIn { get; init; }
+
+    /// <summary>
     /// ⭐ For a stretch of road (W9, `paving.md §4.4`), the staked tiles it lays, in the order they are laid — the site stands
     /// in among them and each turns to stone as its share of the work is done. Null for every other site. Saved only when set.
     /// </summary>
@@ -1185,6 +1203,7 @@ public sealed class ConstructionSite
             ["fences_barn"] = FencesBarnId,
             ["repairing"] = Repairing,
             ["after_a_fire"] = AfterAFire ? true : null,
+            ["roofs_in"] = RoofsIn is Goods roof ? SaveWriter.Good(roof) : null,
             ["paves"] = PavesTiles is null ? null : SaveWriter.GridPositions(PavesTiles),
             ["clearing_asked"] = ClearingAsked.Count == 0 ? null : SaveWriter.GridPositions(ClearingAsked),
             ["gift"] = Gift == BuildingGift.None ? null : SaveWriter.Enum(Gift),
@@ -1219,6 +1238,7 @@ public sealed class ConstructionSite
             FencesBarnId = save.HasValue("fences_barn") ? save.Int("fences_barn") : 0,
             Repairing = save.Bool("repairing"),
             AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),
+            RoofsIn = save.HasValue("roofs_in") ? save.Good("roofs_in") : null,
             PavesTiles = save.HasValue("paves") ? save.GridPositions("paves") : null,
             ClearingAsked = save.HasValue("clearing_asked") ? save.GridPositions("clearing_asked") : Array.Empty<GridPos>(),
             Gift = save.HasValue("gift") ? save.Enum<BuildingGift>("gift") : BuildingGift.None,

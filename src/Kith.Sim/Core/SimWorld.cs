@@ -888,7 +888,8 @@ public sealed partial class SimWorld : IObstacles
             // `farmyard.md §5.7`; `FirstOfTheFarmyard`). And the kitchen's until the creamery or the smokehouse is learned (7G, `kitchen.md §7`).
             if (GoodsCatalog[id] is GoodRow row && config.StartingStockLimits.TryGetValue(row.Name, out int limit)
                 && !WaitsOnTheOrchardIn(config, (Goods)id) && !WaitsOnADryYearIn(config, (Goods)id) && !row.Garden
-                && !IsAFarmyardGoodIn(config, (Goods)id) && !WaitsOnTheKitchenIn(config, (Goods)id))
+                && !IsAFarmyardGoodIn(config, (Goods)id) && !WaitsOnTheKitchenIn(config, (Goods)id)
+                && !WaitsOnTheMaterialsIn(config, (Goods)id)) // 7H (`materials.md §0` call 11)
             {
                 StockLimits.Set((Goods)id, limit);
             }

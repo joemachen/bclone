@@ -314,6 +314,10 @@ public sealed class ChapelTests
         Assert.Equal(40, church);
         Assert.Contains($"buried {of} of the {church}", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
         world.GraveGeneration = church;
+        // 7H (D1255, `materials.md` call 6): learned, a fresh church still waits in the bar on what it is built of — a chapel's
+        // rebuild does not (it is priced for what the village makes).
+        Assert.Contains("built of planks, and nobody here makes it yet", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
+        (world.SawpitLearned, world.MasonsYardLearned) = (true, true);
         Assert.Null(world.WhyNotYet(BuildingKind.Church));
     }
 
@@ -512,6 +516,7 @@ public sealed class ChapelTests
         SimWorld world = SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World;
         world.GraveGeneration = world.Config.ChurchUnlockBurials;
         Assert.True(world.ChurchLearned);
+        (world.SawpitLearned, world.MasonsYardLearned) = (true, true); // its planks, cut stone and slate made (7H, D1255)
         Workplace church = FoodChainTests.RaiseA(world, BuildingKind.Church);
 
         Assert.Equal(JobKind.Priest, church.Kind);

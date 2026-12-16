@@ -61,6 +61,12 @@ public partial class Main
         // ✅ 7G's kitchen (D1253, `kitchen.md §8`) came off here at A509: the creamery and the smokehouse with their owed versions, the
         // dairy hand's plunger churn and the smoker's kippers over smoke, and the four goods (`kitchen-art.md §4`) — the pail of milk, the
         // cut cheese, the flitch on its hook, the kippers on a string. The buildings, the milking, carried and piled are checked on `kitchen:`.
+
+        // ⏳ 7H's materials (D1255, `materials.md §8`): the sawpit, the mason's yard, the clay pit and the kiln, the four trades, and the six
+        // goods — stand-in glyphs and colours until the art lane paints them.
+        "buildings/sawpit", "buildings/masons-yard", "buildings/clay-pit", "buildings/kiln",
+        "trades/sawyer", "trades/mason", "trades/clay-digger", "trades/potter",
+        "goods/planks", "goods/cut-stone", "goods/clay", "goods/bricks", "goods/roof-tiles", "goods/slate",
     };
 
     private string TheIconsArePainted()

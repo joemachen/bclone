@@ -337,7 +337,7 @@ public sealed class SaveLoadTests : IDisposable
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
             "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
-            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "CreameryLearned", "SmokehouseLearned", "HotMealLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
+            "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "CreameryLearned", "SawpitLearned", "MasonsYardLearned", "KilnLearned", "RoofsLaid", "SmokehouseLearned", "HotMealLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",
             "TradeKeep", "TradeBuy", "Boat", "BoatsEverCame", "NeighbourStocks", "RegionAwakeSince", "TradeBuyHead",
             // D1046: the post's orders for the kinds after cattle (`SheepOrderTests.TheSheepOrderAndTheFlocksAreHashedAndSaved`).
@@ -373,6 +373,8 @@ public sealed class SaveLoadTests : IDisposable
             "_gardenVegetables",
             // 7G (D1253): the goods some row is smoked from, read off the goods rows once.
             "_smokedFromGoods",
+            // 7H (D1255): a guard against a modder's loop of materials, counting down to 0 before any `WhyNotYet` returns.
+            "_materialsAsked",
             // D1134: the newest raise, kept per StandingGeneration — restates the workplaces' saved RaisedAtTick, asked again after a load.
             "_newestRaiseGeneration", "_newestRaiseAt",
             // The longest stride (D1029): worked out once from today's config and catalogue, the view's snap line.
@@ -524,6 +526,7 @@ public sealed class SaveLoadTests : IDisposable
             "Kind", "Name", "ForHouseholdId", "MovingFrom", "Facing", "Demolishing", "Recipe", "_delivered", "WorkDone",
             "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
             "RebuildsChapel", // a chapel rebuilt as a church (7B, D1231; `ChapelTests.TheRebuildAndTheChurchSurviveASave`)
+            "RoofsIn", // a re-roofing's good (7H, D1255; `MaterialsTests.TheMaterialsStateIsSavedHashedAndForgotten`)
             "PavesTiles", // a stretch of road's tiles, in the order they are laid (W9)
             "ClearingAsked", "Gift", // what a site called off gives back (D1223)
         }),

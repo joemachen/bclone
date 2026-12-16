@@ -173,6 +173,21 @@ public partial class VillageMap
     /// A store's look by what it was raised as (A429): a store built as a market stall is drawn as a stall, not as the full market
     /// its kind would give it; every other store by its kind.
     /// </summary>
+    /// <summary>
+    /// ⭐ A building re-roofed in a good that never burns (7H, `materials.md §5.5`) drawn in its new roof — slate, or tile for roof tiles —
+    /// whatever its kind's look; a look that is no pitched roof (a market, a yard, a well) is left as it is. Asked only while the village
+    /// has roofed anything, so a village that never has draws exactly as before.
+    /// </summary>
+    private static RoofLook RoofedAs(SimWorld world, RoofLook look, GridPos? site, BuildingKind? kind) =>
+        world.RoofsLaid.Count == 0 || look.Form != RoofForm.Roof || site is not GridPos at || kind is not BuildingKind k
+            ? look
+            : world.RoofAt(at, k) switch
+            {
+                null => look,
+                Goods.RoofTiles => look with { Material = RoofMaterial.Tile },
+                _ => look with { Material = RoofMaterial.Slate },
+            };
+
     internal static RoofLook? StoreLookOf(StoreKind kind, BuildingKind? raisedAs) =>
         raisedAs == BuildingKind.MarketStall ? RoofOf(BuildingKind.MarketStall) : RoofOf(kind);
 
@@ -235,6 +250,13 @@ public partial class VillageMap
         // smokehouse a board-roofed shed, no chimney — its smoke seeps from the louvre along its ridge (`SmokehouseOver`).
         JobKind.DairyHand => CreameryLook,
         JobKind.Smoker => SmokehouseLook,
+
+        // ⭐ 7H (`materials.md §8`) — STAND-INS until the art lane draws them: the sawpit a shingled shed over the pit, the mason's yard an
+        // open lean-to of slate (it never burns), the clay pit a turf shelter on the bank, the kiln a thatched shed with its stack.
+        JobKind.Sawyer => new(RoofForm.Roof, RoofMaterial.Shingle),
+        JobKind.Mason => new(RoofForm.Roof, RoofMaterial.Slate),
+        JobKind.ClayDigger => new(RoofForm.Roof, RoofMaterial.Turf),
+        JobKind.Potter => new(RoofForm.Roof, RoofMaterial.Thatch, Chimneys: 1),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 

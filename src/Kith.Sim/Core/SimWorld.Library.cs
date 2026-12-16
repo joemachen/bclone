@@ -499,6 +499,8 @@ public sealed partial class SimWorld
             throw new ArgumentException($"{library.Name} is not standing.", nameof(library));
         }
 
+        ForgetTheRoofAt(library.Position.ToTile()); // 7H: the roof comes down with it
+
         if (library.Records.Count == 0)
         {
             Narrate($"{Capitalised(library.Name)} was pulled down. Nothing was written in it. "

@@ -556,6 +556,29 @@ public sealed class StoreBuilding
     public bool CanEverHold(Goods goods) => KindAccepts(goods);
 
     /// <summary>
+    /// ⭐ What can be carried out of it: everything it holds of the goods its kind keeps (D1256). The founders' chest rides in the
+    /// cart — remedies, which only a herbalist's hut keeps — so no store would ever take it: counted as cargo, it held an emptying
+    /// open and a demolition refused for years in Joe's Willowdale (<i>"it says there are 9 items in it so i cant demolish"</i>).
+    /// Not a cached count: it is asked when a store is told to empty, when an armful leaves one, and when one is pulled down.
+    /// </summary>
+    public int Cargo
+    {
+        get
+        {
+            int cargo = 0;
+            for (int g = 0; g < Store.Slots; g++)
+            {
+                if (Store[(Goods)g] > 0 && CanEverHold((Goods)g))
+                {
+                    cargo += Store[(Goods)g];
+                }
+            }
+
+            return cargo;
+        }
+    }
+
+    /// <summary>
     /// Whether this building is somewhere the village <b>keeps</b> things, as opposed to
     /// somewhere it <b>hands them out</b> (D199).
     /// </summary>
@@ -1130,4 +1153,22 @@ public enum Goods
 
     /// <summary>⭐ Smoked fish (7G, `specs/kitchen.md §5.3`) — a smokehouse's, from fish; food worth 2, the fish group. <b>Appended at 47.</b></summary>
     SmokedFish = 47,
+
+    /// <summary>⭐ Planks (7H, `specs/materials.md §5.1`) — a sawpit's, sawn from logs. A material. <b>Appended at 48.</b></summary>
+    Planks = 48,
+
+    /// <summary>⭐ Cut stone (7H) — a mason's yard's, dressed from stone. A material. <b>Appended at 49.</b></summary>
+    CutStone = 49,
+
+    /// <summary>⭐ Clay (7H) — a clay pit's, dug from the bank. A material, fired in a kiln. <b>Appended at 50.</b></summary>
+    Clay = 50,
+
+    /// <summary>⭐ Bricks (7H) — a kiln's, fired from clay. A material. <b>Appended at 51.</b></summary>
+    Bricks = 51,
+
+    /// <summary>⭐ Roof tiles (7H) — a kiln's, fired from clay; a roof that never burns (`roof`). <b>Appended at 52.</b></summary>
+    RoofTiles = 52,
+
+    /// <summary>⭐ Slate (7H) — a mason's yard's, split from stone; a roof that never burns (`roof`). <b>Appended at 53.</b></summary>
+    Slate = 53,
 }

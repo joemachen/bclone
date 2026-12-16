@@ -1695,6 +1695,28 @@ public sealed record SimConfig
     [JsonPropertyName("smokehouse_unlock_food")]
     public int SmokehouseUnlockFood { get; init; } = 20000;
 
+    /// <summary>
+    /// ⭐ Logs felled, all told, before the village learns the sawpit (7H, `materials.md §0` call 4) — twice the workshop's 1,500. Measured on
+    /// his saves (`ZzMaterials.cs`): every village past Year 30 had felled 4,000 or more, so it learns it on the next fell.
+    /// </summary>
+    [JsonPropertyName("sawpit_unlock_logs")]
+    public int SawpitUnlockLogs { get; init; } = 3000;
+
+    /// <summary>
+    /// ⭐ Bread baked, all told, before the village learns the kiln and the clay pit (7H, call 4) — the clay at the oven's mouth baked hard.
+    /// His villages with a bakery had baked 5,000 to 9,500 (`ZzMaterials.cs`); a bakery bakes a few hundred a year.
+    /// </summary>
+    [JsonPropertyName("kiln_unlock_bread")]
+    public int KilnUnlockBread { get; init; } = 2000;
+
+    /// <summary>⭐ Slate or roof tiles a re-roofing takes for each tile of the building's footprint (7H, call 7): a cabin 6, a bakery 12.</summary>
+    [JsonPropertyName("reroof_per_tile")]
+    public int ReroofPerTile { get; init; } = 3;
+
+    /// <summary>⭐ Ticks of builders' work a re-roofing takes (7H, call 7) — about a repair's.</summary>
+    [JsonPropertyName("reroof_work_ticks")]
+    public int ReroofWorkTicks { get; init; } = 12;
+
     /// <summary>⭐ The most of each food group a tavern keeper carries for the pot in one armful (7G, `kitchen.md §5.4`) — two meals' worth.</summary>
     [JsonPropertyName("hot_meal_share")]
     public int HotMealShare { get; init; } = 12;
@@ -3199,10 +3221,6 @@ public sealed record SimConfig
     /// <summary>Logs an insulated manor takes to raise.</summary>
     [JsonPropertyName("manor_logs")]
     public int ManorLogs { get; init; } = 30;
-
-    /// <summary>Stone an insulated manor takes to raise.</summary>
-    [JsonPropertyName("manor_stone")]
-    public int ManorStone { get; init; } = 45;
 
     /// <summary>Ticks of work an insulated manor takes.</summary>
     [JsonPropertyName("manor_work_ticks")]
@@ -5102,6 +5120,68 @@ public sealed record SimConfig
             FoodGroup = World.FoodGroup.Fish,
             SmokedFrom = new[] { World.Goods.Fish },
         },
+        // ⭐ 7H (`materials.md §5.1`): the building materials. A site the village raises by itself asks a good's `until_made` in its
+        // place while nobody makes it (call 6) — planks are logs, the dressed and fired goods stone; slate and roof tiles are a roof that
+        // never burns (call 7). Thatch is a roof, not a good (call 1).
+        new GoodRow
+        {
+            Id = (int)World.Goods.Planks,
+            Category = World.GoodCategory.Materials,
+            Name = "planks",
+            SourceName = "the sawpit",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            TradeWorth = 2,
+            UntilMade = World.Goods.Logs,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.CutStone,
+            Category = World.GoodCategory.Materials,
+            Name = "cut stone",
+            SourceName = "the mason's yard",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            TradeWorth = 3,
+            UntilMade = World.Goods.Stone,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Clay,
+            Category = World.GoodCategory.Materials,
+            Name = "clay",
+            SourceName = "the clay pit",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Bricks,
+            Category = World.GoodCategory.Materials,
+            Name = "bricks",
+            SourceName = "the kiln",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            TradeWorth = 2,
+            UntilMade = World.Goods.Stone,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.RoofTiles,
+            Category = World.GoodCategory.Materials,
+            Name = "roof tiles",
+            SourceName = "the kiln",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            TradeWorth = 2,
+            Roof = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Slate,
+            Category = World.GoodCategory.Materials,
+            Name = "slate",
+            SourceName = "the mason's yard",
+            StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
+            TradeWorth = 3,
+            UntilMade = World.Goods.Stone,
+            Roof = true,
+        },
     };
 
     /// <summary>
@@ -5519,6 +5599,49 @@ public sealed record SimConfig
             LimitedBy = World.Goods.SmokedFish,
             UsesTool = true,
         },
+
+        // ⭐ 7H (`materials.md §5.1`): the materials' four. The mason's and the potter's limit row is their first good; the quota stands
+        // them down when their second is met too (their batch row's `or_output`).
+        new JobRow
+        {
+            Id = (int)JobKind.Sawyer,
+            Name = "sawyer",
+            Plural = "sawyers",
+            Doing = "sawing",
+            WorksAt = BuildingKind.Sawpit,
+            LimitedBy = World.Goods.Planks,
+            UsesTool = true,
+        },
+        new JobRow
+        {
+            Id = (int)JobKind.Mason,
+            Name = "mason",
+            Plural = "masons",
+            Doing = "dressing stone",
+            WorksAt = BuildingKind.MasonsYard,
+            LimitedBy = World.Goods.CutStone,
+            UsesTool = true,
+        },
+        new JobRow
+        {
+            Id = (int)JobKind.ClayDigger,
+            Name = "clay digger",
+            Plural = "clay diggers",
+            Doing = "digging clay",
+            WorksAt = BuildingKind.ClayPit,
+            LimitedBy = World.Goods.Clay,
+            UsesTool = true,
+        },
+        new JobRow
+        {
+            Id = (int)JobKind.Potter,
+            Name = "potter",
+            Plural = "potters",
+            Doing = "firing clay",
+            WorksAt = BuildingKind.Kiln,
+            LimitedBy = World.Goods.Bricks,
+            UsesTool = true,
+        },
     };
 
     /// <summary>
@@ -5725,6 +5848,42 @@ public sealed record SimConfig
             PerStint = 4, Verb = "smoke", OneOf = "a smoking", WalkTo = "the smokehouse", Working = "smoking {input}",
             StintWord = "smoking", FirstBatch = "lighting the smokehouse fire",
             Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone,
+        },
+
+        // ⭐ 7H (`materials.md §5.1`): the materials' four, the kitchen's shape — 20 in, 20 out, at every seat with work, after the smoker,
+        // and stood down in a famine (no food in a plank, call 9). The mason and the potter make whichever of their two the village holds
+        // fewer of (`or_output`, call 3); the clay pit's clay is dug from the bank (`dug`: nothing is taken from a store).
+        new BatchRow
+        {
+            Trade = JobKind.Sawyer, Input = World.Goods.Logs, InputPerBatch = 20,
+            Output = World.Goods.Planks, OutputPerBatch = 20, Ticks = 4,
+            PerStint = 4, Verb = "saw", OneOf = "a sawing of planks", WalkTo = "the sawpit", Working = "sawing planks",
+            StintWord = "sawing", FirstBatch = "setting the first log over the pit",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
+        },
+        new BatchRow
+        {
+            Trade = JobKind.Mason, Input = World.Goods.Stone, InputPerBatch = 20,
+            Output = World.Goods.CutStone, OutputPerBatch = 20, OrOutput = World.Goods.Slate, Ticks = 4,
+            PerStint = 4, Verb = "dress", OneOf = "a dressing of {products}", WalkTo = "the mason's yard", Working = "dressing stone",
+            StintWord = "dressing", FirstBatch = "marking out the first block",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
+        },
+        new BatchRow
+        {
+            Trade = JobKind.ClayDigger, Input = World.Goods.Clay, InputPerBatch = 20,
+            Output = World.Goods.Clay, OutputPerBatch = 20, Dug = true, Ticks = 4,
+            PerStint = 4, Verb = "dig", OneOf = "a dig of clay", WalkTo = "the clay pit", Working = "digging clay",
+            StintWord = "dig", FirstBatch = "cutting into the bank",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
+        },
+        new BatchRow
+        {
+            Trade = JobKind.Potter, Input = World.Goods.Clay, InputPerBatch = 20,
+            Output = World.Goods.Bricks, OutputPerBatch = 20, OrOutput = World.Goods.RoofTiles, Firing = 3, FiringFromTheWoodpile = true, Ticks = 4,
+            PerStint = 4, Verb = "fire", OneOf = "a firing of {products}", WalkTo = "the kiln", Working = "firing clay",
+            StintWord = "firing", FirstBatch = "stacking the kiln",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
         },
     };
 
@@ -5989,8 +6148,8 @@ public sealed record SimConfig
             },
             WorkTicks = GreatLibraryWorkTicks,
             // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210), 13 until trapping (7E, D1245), 14 until
-            // selective breeding (7F, D1249): a shelf for every technique.
-            Shelves = 17,
+            // selective breeding (7F, D1249), 17 until a better kiln (7H, D1255): a shelf for every technique.
+            Shelves = 18,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -6499,7 +6658,11 @@ public sealed record SimConfig
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, ManorLogs),
-                new MaterialCost(World.Goods.Stone, ManorStone),
+
+                // ⭐ 7H (`materials.md` call 5): built tight, in brick on a dressed-stone footing — was `manor_stone`'s 45 stone, a key
+                // retired with it (D1255).
+                new MaterialCost(World.Goods.CutStone, 15),
+                new MaterialCost(World.Goods.Bricks, 30),
             },
             WorkTicks = ManorWorkTicks,
 
@@ -6582,7 +6745,11 @@ public sealed record SimConfig
             Id = (int)BuildingKind.Church,
             Name = "church",
             Description = "The chapel grown in stone, its services reaching homes much further off; a chapel can be rebuilt as one where it stands.",
-            Materials = new[] { new MaterialCost(World.Goods.Logs, 20), new MaterialCost(World.Goods.Stone, 60) },
+            // ⭐ 7H (`materials.md` call 5): the same timber and stone, sawn and dressed — and roofed in slate (was 20 logs, 60 stone).
+            Materials = new[]
+            {
+                new MaterialCost(World.Goods.Planks, 20), new MaterialCost(World.Goods.CutStone, 40), new MaterialCost(World.Goods.Slate, 20),
+            },
             WorkTicks = 80,
             Seats = 1,
             ExtentWidth = 3,
@@ -6636,6 +6803,48 @@ public sealed record SimConfig
             WorkTicks = 40,
             Seats = 2,
             ExtentWidth = 2,
+        },
+
+        // ⭐ 7H (`materials.md §5.1`): the materials' four. The kiln is built of dressed stone — the first workplace whose price waits
+        // on a learned good (call 6).
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Sawpit,
+            Name = "sawpit",
+            Description = "Sawyers saw logs into planks over the pit, for the buildings that want sawn timber.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 30), new MaterialCost(World.Goods.Stone, 6) },
+            WorkTicks = 40,
+            Seats = 2,
+            ExtentWidth = 2,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.MasonsYard,
+            Name = "mason's yard",
+            Description = "Masons dress stone into cut stone, or split it into slate for roofs that never burn, by whichever the village has fewer of.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 25), new MaterialCost(World.Goods.Stone, 12) },
+            WorkTicks = 40,
+            Seats = 2,
+            ExtentWidth = 2,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.ClayPit,
+            Name = "clay pit",
+            Description = "Clay diggers dig clay from the bank it is cut into, for the kiln to fire.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 15) },
+            WorkTicks = 20,
+            MustTouch = Terrain.Water,
+            Seats = 2,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Kiln,
+            Name = "kiln",
+            Description = "Potters fire clay into bricks, or into roof tiles that never burn, by whichever the village has fewer of.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 20), new MaterialCost(World.Goods.CutStone, 20) },
+            WorkTicks = 40,
+            Seats = 2,
         },
 
         // ⛔ NO ROW 14. The longhouse (D320's three-tile store, D566's nomads' house) was removed after play (D571;
@@ -6696,9 +6905,10 @@ public sealed record SimConfig
                 or BuildingKind.StoneBridge or BuildingKind.Quarry or BuildingKind.Mine or BuildingKind.PastureFence
                 or BuildingKind.GravelRoad or BuildingKind.CobbledRoad
                 or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
-                or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile or BuildingKind.Church);
+                or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile or BuildingKind.Church
+                or BuildingKind.MasonsYard or BuildingKind.ClayPit); // 7H: open ground of stone and clay
             bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
-                or BuildingKind.Tavern or BuildingKind.School or BuildingKind.Smokehouse;
+                or BuildingKind.Tavern or BuildingKind.School or BuildingKind.Smokehouse or BuildingKind.Kiln;
             rows[i] = rows[i] with { Burns = burns, KeepsAFire = keepsAFire };
         }
     }
@@ -6948,6 +7158,40 @@ public sealed record SimConfig
             GrownBy = JobKind.Smoker,
             YearsPhrase = "as a smoker",
             MasteryLine = "{0} has kept the smokehouse for {1} years. The fire is read by the colour of its smoke.",
+        },
+
+        // ⭐ 7H (`materials.md §5.1`): the materials' four.
+        new SkillRow
+        {
+            Id = 26,
+            Name = "sawing",
+            GrownBy = JobKind.Sawyer,
+            YearsPhrase = "as a sawyer",
+            MasteryLine = "{0} has sawn the village's timber for {1} years. The saw runs true to the line without a mark.",
+        },
+        new SkillRow
+        {
+            Id = 27,
+            Name = "masonry",
+            GrownBy = JobKind.Mason,
+            YearsPhrase = "as a mason",
+            MasteryLine = "{0} has dressed the village's stone for {1} years. A block is read for its bed before the chisel touches it.",
+        },
+        new SkillRow
+        {
+            Id = 28,
+            Name = "digging clay",
+            GrownBy = JobKind.ClayDigger,
+            YearsPhrase = "as a clay digger",
+            MasteryLine = "{0} has dug the bank for {1} years. Good clay is known by the feel of it on the spade.",
+        },
+        new SkillRow
+        {
+            Id = 29,
+            Name = "pottery",
+            GrownBy = JobKind.Potter,
+            YearsPhrase = "as a potter",
+            MasteryLine = "{0} has fired the kiln for {1} years. The heat is judged by the colour through the spyhole.",
         },
     };
 
@@ -7381,6 +7625,17 @@ public sealed record SimConfig
             YieldBonusPercent = 20,
             DiscoveryLine = "{0} has baked the village's bread for enough winters to build the oven's heat right. The same flour gives more bread now.",
             LostLine = "The oven is fired anyhow again. {0} was the last who knew its heat.",
+        },
+
+        // ⭐ 7H (`materials.md §0` call 8): the potter's, at mastery as every other — a firing gives a fifth more from the same clay.
+        new TechniqueRow
+        {
+            Id = 17,
+            Name = "a better kiln",
+            Skill = 29,
+            YieldBonusPercent = 20,
+            DiscoveryLine = "{0} has fired the kiln long enough to know when to close it and when to let it breathe. The same clay gives more now.",
+            LostLine = "The kiln is fired anyhow again. {0} was the last who knew its breathing.",
         },
     };
 
@@ -9007,6 +9262,10 @@ public sealed record SimConfig
             ("barley_unlock_forage", BarleyUnlockForage),
             ("orchard_unlock_forage", OrchardUnlockForage),
             ("smokehouse_unlock_food", SmokehouseUnlockFood),
+            ("sawpit_unlock_logs", SawpitUnlockLogs),
+            ("kiln_unlock_bread", KilnUnlockBread),
+            ("reroof_per_tile", ReroofPerTile),
+            ("reroof_work_ticks", ReroofWorkTicks),
             ("hot_meal_share", HotMealShare),
             ("tavern_pot_helpings", TavernPotHelpings),
             ("tavern_supper_hunger", TavernSupperHunger),
@@ -9686,6 +9945,26 @@ public sealed record SimConfig
                         + $"good {input}; every input is more than nothing.");
                 }
             }
+
+            // 7H (`materials.md §5.4`): the stand-in is another good, and one every village can have — a stand-in that itself waits
+            // on a maker would be the strand it exists to prevent.
+            if (good.UntilMade is World.Goods raw)
+            {
+                GoodRow? stand = GoodsCatalog.FirstOrDefault(row => row.Id == (int)raw);
+                if (stand is null || (int)raw == good.Id || stand.UntilMade is not null)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') has an until_made of good {(int)raw}: it must be another good the catalogue has, "
+                        + "with no until_made of its own.");
+                }
+            }
+
+            // 7H: a roof is laid by builders from a store — a good no store keeps could never reach a roof.
+            if (good.Roof && (good.StoredBy.Count == 0 || good.Edible))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') is a roof, and a roof is a material some store keeps, never food.");
+            }
         }
 
         // ⛔ A starting limit names a good the catalogue has (D409). A misspelt key would be a limit
@@ -10230,6 +10509,31 @@ public sealed record SimConfig
                 throw new SimConfigException(
                     $"{at} needs an input and an output that are goods, and an input_per_batch of at least one "
                     + $"(got {row.Input}, {row.Output}, {row.InputPerBatch}).");
+            }
+
+            // 7H (`materials.md §5.1`): a second output is another good, made by a row that makes its own from the store — never the
+            // product's recipe (that hut's card already chooses) and never a dug row's (the ground gives one thing).
+            if (row.OrOutput is World.Goods other
+                && (!IsAGood(other) || other == row.Output || other == row.Input || row.FromTheProduct || row.Dug))
+            {
+                throw new SimConfigException(
+                    $"{at} has an or_output of {other}: it must be another good than its input and its output, on a row that takes "
+                    + "its input from a store (not from_the_product, not dug).");
+            }
+
+            // 7H: a dug row names its output as its input, so every reader of a batch stays whole — and keeps nothing at the hut
+            // and lights no fire, since nothing is taken from a store.
+            if (row.Dug && (row.Input != row.Output || row.FromTheProduct || row.KeptAtTheHut || row.Firing != 0))
+            {
+                throw new SimConfigException(
+                    $"{at} is dug: its input must be its output ({row.Input}, {row.Output}), with no firing, not kept at the hut and "
+                    + "not from_the_product — nothing is taken from a store.");
+            }
+
+            // 7H: a firing from the woodpile needs a firing.
+            if (row.FiringFromTheWoodpile && row.Firing <= 0)
+            {
+                throw new SimConfigException($"{at} fetches its firing from the woodpile but burns none: give it a firing, or drop the flag.");
             }
 
             if (row.Hands == BatchHands.ShortfallOverAYear

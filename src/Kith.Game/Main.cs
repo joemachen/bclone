@@ -1731,6 +1731,8 @@ public partial class Main : Control
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         (bool creamery, bool smokehouse) = (_creameryKnown, _smokehouseKnown);
         (_creameryKnown, _smokehouseKnown) = (true, true);
+        (bool sawpit, bool masonsYard, bool clayPit, bool kiln) = (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown);
+        (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown) = (true, true, true, true); // 7H: the materials' four trades
         bool barn = _barnKnown;
         _barnKnown = true;
         _chapelKnown = true;
@@ -1752,6 +1754,7 @@ public partial class Main : Control
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
         (_creameryKnown, _smokehouseKnown) = (creamery, smokehouse);
+        (_sawpitKnown, _masonsYardKnown, _clayPitKnown, _kilnKnown) = (sawpit, masonsYard, clayPit, kiln);
         _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
@@ -2466,6 +2469,12 @@ public partial class Main : Control
     // ⭐ The kitchen (7G, `kitchen.md §8`): the creamery and the smokehouse, each learned by doing.
     private Button? _creameryButton;
     private Button? _smokehouseButton;
+
+    // ⭐ The materials (7H, `materials.md §4`): the sawpit, the mason's yard, the clay pit and the kiln, each learned by doing.
+    private Button? _sawpitButton;
+    private Button? _masonsYardButton;
+    private Button? _clayPitButton;
+    private Button? _kilnButton;
     private Button? _marketStallButton;
 
     // ⭐ The cemeteries (W4, `cemetery.md §5`): the small learned at the first death, the gift; the large when a small cemetery's
@@ -2710,6 +2719,13 @@ public partial class Main : Control
         RefreshALearnedButton(world, BuildingKind.Creamery, JobKind.DairyHand, _creameryButton, ref _creameryKnown, ref _creameryTried);
         RefreshALearnedButton(world, BuildingKind.Smokehouse, JobKind.Smoker, _smokehouseButton, ref _smokehouseKnown, ref _smokehouseTried);
 
+        // ⭐ The materials' four (7H, `materials.md §4`) — each learned by doing, lit until marked. ⚠️ Known means markable: the kiln waits on
+        // cut stone as well as its own learning (`WhyNotYet`), so its button lights the day both are true.
+        RefreshALearnedButton(world, BuildingKind.Sawpit, JobKind.Sawyer, _sawpitButton, ref _sawpitKnown, ref _sawpitTried);
+        RefreshALearnedButton(world, BuildingKind.MasonsYard, JobKind.Mason, _masonsYardButton, ref _masonsYardKnown, ref _masonsYardTried);
+        RefreshALearnedButton(world, BuildingKind.ClayPit, JobKind.ClayDigger, _clayPitButton, ref _clayPitKnown, ref _clayPitTried);
+        RefreshALearnedButton(world, BuildingKind.Kiln, JobKind.Potter, _kilnButton, ref _kilnKnown, ref _kilnTried);
+
         // ⭐ The market stall, learned by the long walk (W14, `market-stand.md §5.4`) — lit until the first is marked. No trade:
         // the marketer already works at the market, so only a stall's own site marks it tried.
         RefreshALearnedButton(world, BuildingKind.MarketStall, null, _marketStallButton, ref _marketStallKnown, ref _marketStallTried);
@@ -2823,6 +2839,14 @@ public partial class Main : Control
     private bool _creameryTried;
     private bool _smokehouseKnown;
     private bool _smokehouseTried;
+    private bool _sawpitKnown;
+    private bool _sawpitTried;
+    private bool _masonsYardKnown;
+    private bool _masonsYardTried;
+    private bool _clayPitKnown;
+    private bool _clayPitTried;
+    private bool _kilnKnown;
+    private bool _kilnTried;
     private bool _marketStallKnown;
     private bool _marketStallTried;
     private bool _bridgeKnown;
@@ -5195,6 +5219,10 @@ public partial class Main : Control
         JobKind.Beekeeper => "a beekeeper tends the hives here, and the fields around bear more for the bees",
         JobKind.DairyHand => "milk is made into cheese here",
         JobKind.Smoker => "meat and fish are smoked here, over a wood fire",
+        JobKind.Sawyer => "logs are sawn into planks here", // 7H
+        JobKind.Mason => "stone is dressed into blocks, or split into slate, here",
+        JobKind.ClayDigger => "clay is dug from the bank here",
+        JobKind.Potter => "clay is fired into bricks, or roof tiles, here",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -9160,6 +9188,22 @@ public partial class Main : Control
             {
                 _smokehouseButton = button;
             }
+            else if (kind == BuildingKind.Sawpit)
+            {
+                _sawpitButton = button;
+            }
+            else if (kind == BuildingKind.MasonsYard)
+            {
+                _masonsYardButton = button;
+            }
+            else if (kind == BuildingKind.ClayPit)
+            {
+                _clayPitButton = button;
+            }
+            else if (kind == BuildingKind.Kiln)
+            {
+                _kilnButton = button;
+            }
             else if (kind == BuildingKind.MarketStall)
             {
                 _marketStallButton = button;
@@ -9385,6 +9429,11 @@ public partial class Main : Control
             // beside the quarry and the mine it was first filed with the smithy against (D662).
             BuildingKind.TailorShop => BuildCategory.Resources,
 
+            // ⭐ The materials (7H, `materials.md §4`): the sawpit and the mason's yard beside the woodcutter and the quarry whose logs and
+            // stone they work; the clay pit and the kiln under Works, with the smithy and the workshop that make things.
+            BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Resources,
+            BuildingKind.ClayPit or BuildingKind.Kiln => BuildCategory.Works,
+
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.
             BuildingKind.Bridge or BuildingKind.StoneBridge => BuildCategory.Works,
 
@@ -9586,6 +9635,12 @@ public partial class Main : Control
         // ⛔ The creamery's and the smokehouse's arms (7G) — without them `_ => true` offers both at the founding.
         BuildingKind.Creamery => _creameryKnown,
         BuildingKind.Smokehouse => _smokehouseKnown,
+
+        // ⛔ The materials' four arms (7H) — without them `_ => true` offers all four at the founding.
+        BuildingKind.Sawpit => _sawpitKnown,
+        BuildingKind.MasonsYard => _masonsYardKnown,
+        BuildingKind.ClayPit => _clayPitKnown,
+        BuildingKind.Kiln => _kilnKnown,
 
         // ⛔ The market stall's arm (W14) — without it `_ => true` offers a stall at the founding.
         BuildingKind.MarketStall => _marketStallKnown,

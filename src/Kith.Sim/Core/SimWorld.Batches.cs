@@ -166,6 +166,12 @@ public sealed partial class SimWorld
             return nobody;
         }
 
+        // ⭐ DUG AT THE HUT (7H, `materials.md §5.1`): the clay pit's clay comes out of the bank — no store, no input, no fire.
+        if (Batches.For(at.Kind) is { Dug: true })
+        {
+            return null;
+        }
+
         // ⭐ KEPT AT THE HUT (W6 piece 2): the herbs on the hut's own shelf, never a store's.
         if (Batches.For(at.Kind) is { KeptAtTheHut: true })
         {
@@ -291,6 +297,10 @@ public sealed partial class SimWorld
     /// from the nearest woodpile (<see cref="FiringForTheBatch"/>) — the second walk the stint does not price, said here.
     /// A store that can keep firewood still has to hold both, so the oven and the forge are as they were.
     /// </para>
+    /// <para>
+    /// ⭐ <b>And a row may say so for itself (7H, D1255):</b> <c>firing_from_the_woodpile</c> — the kiln's clay lies in a pile that
+    /// could keep firewood but never gets any, so its firing, too, comes from the nearest woodpile.
+    /// </para>
     /// </remarks>
     public StoreBuilding? StoreForTheBatch(GridPos from, Batch batch)
     {
@@ -303,7 +313,7 @@ public sealed partial class SimWorld
             batch.Input,
             store => HoldsABatchOf(store, batch)
                 && (store.Store[Goods.Firewood] >= batch.Firing
-                    || (!GoodsCatalog.StoredBy(Goods.Firewood, store.Kind) && AWoodpileHoldsTheFiring())));
+                    || ((!GoodsCatalog.StoredBy(Goods.Firewood, store.Kind) || FiredFromTheWoodpile(batch)) && AWoodpileHoldsTheFiring())));
     }
 
     /// <summary>
@@ -318,8 +328,11 @@ public sealed partial class SimWorld
             return source;
         }
 
-        return GoodsCatalog.StoredBy(Goods.Firewood, source.Kind) ? null : WoodpileFor(from, batch.Firing);
+        return GoodsCatalog.StoredBy(Goods.Firewood, source.Kind) && !FiredFromTheWoodpile(batch) ? null : WoodpileFor(from, batch.Firing);
     }
+
+    /// <summary>Whether the batch's row fetches its firing from the nearest woodpile wherever its input lies (7H: the kiln).</summary>
+    private bool FiredFromTheWoodpile(Batch batch) => Batches.For(batch.Trade) is { FiringFromTheWoodpile: true };
 
     /// <summary>The nearest store, never the market, holding <paramref name="firing"/> firewood.</summary>
     private StoreBuilding? WoodpileFor(GridPos from, int firing) =>
@@ -368,6 +381,7 @@ public sealed partial class SimWorld
         {
             BreadEverBaked += amount;
             RecordFoodProduced(Goods.Bread, amount);
+            TheKilnIsLearnedIfDue(); // 7H (`materials.md §5.2`): the clay at the oven's mouth
         }
         else if (GoodsCatalog.Edible(made) && GoodsCatalog[made].SmokedFrom.Count == 0)
         {

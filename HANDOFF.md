@@ -68,6 +68,7 @@
 - `FoodReachesTheTableTests.ALaborer` has four hands in its village: asking for a fifth throws, which reads as a red the rule never earned — count the fixture's hands before trusting a first red (D1251).
 - A technique posed `Known` in a test is forgotten by the next tick's knowledge pass unless somebody alive holds it: pose it every tick, as `BlightTests` does — 7G's better-mill test read 20 flour, not 24, and looked like a bug in the yield until it did (D1253).
 - A red-check script that puts the source back by substituting the mutant's text needs that text unique: D1253's mutant was a bare `)`, 189 in the file, the restore wrote nothing and the next two mutants ran on top of it — restore each file from a copy taken before, and hash the sim's files before and after the run (D1253).
+- `FarmFixtures.StepToTheStartOf(season)` returns at once when the world is already in that season: from a spring founding, step to summer first to reach the next spring — 7H's mason's-yard test read no spring at all until it did (D1255).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -125,6 +126,10 @@
 - A laid good that is not food (7G's milk) changed what `Lays` meant to the view: `FarmBeastOf` read any layer as a hen and drew the cattle as hens — a hen is a layer whose good is gathered (`laid_work` empty); grep every reader of a column whose meaning a pack widens (D1253).
 - A fixture's `Store.Add` puts any good in any store, so a test can pass on a granary holding firewood no real granary takes: 7G's smokehouse passed every test and never lit on Joe's saves (fish lives in granaries, firewood never). A batch whose input is in a store that can never keep firewood takes its firing from the nearest woodpile (D1253) — measure a new batch trade on his saves before believing its tests.
 - A villager's walk is asked again every tick from its state's own case: a fetching state that sends them back through the whole day's choice is turned back the tick after it sets out whenever a higher choice is open — 7G's keeper set out for the pot and went for ale instead, two years running on Elderwood. A leg once begun keeps its target in its own case (the grave's, the fountain's, the pot's since D1253).
+- *Both in one store* is met by luck when the input is carried to the nearest pile and nothing carries the firing after it: 7H's kiln idled in three villages of five beside 300 clay while every test passed on a fixture that put both in one store (7G's trap a second time) — a row may fetch its firing from the woodpile (`firing_from_the_woodpile`, D1255); the forge still asks both.
+- A site of a repair's shape that waits blocks the season's own repair on that building (`RaiseARepairIfNoneFor` asks `RepairSiteAt`): a roofing waiting on slate nobody made would have let a house wear to a ruin under a card that said it was being roofed — anything raised in a repair's shape must give way or finish (D1255).
+- A good *learned* is not a good *made*: a stand-in price keyed on `KnowsOf` flips the day a latch fires by itself (the mason's yard, the first spring a quarry stands) with no maker standing, and every house rebuild then waited on cut stone — key a price on a standing, open maker (`AMakerStands`, D1255).
+- A new gate in `WhyNotYet` reaches every reader of `IsUnlocked`, not only the build bar: the housing brush and the chapel's *Rebuild as a church* read it, so 7H's materials gate on the manor hid *Build homes as* and failed five house-tier tests — a building the village raises by itself is never gated on what it is built of (D1255).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -167,6 +172,8 @@
 - `BridgeCrossings` is the sim's to set: a probe learns stone on a copy read back from a save and hands the map the copy with `Present` (D1198, D1173).
 - Lore lays a lane's chains side by side, so a node's second child branches its lane into a new row — and at the dial's 150 % Lore stands within 3 px of its 80 % floor (608 tall of 611): a node that branches a lane fails `tech tree:`; put it where a lane has width (D1211).
 - Lore is at its floor at the dial's 150 %: a node on a new trunk adds a lane and fails the probe's `tech tree:` line (7G's two took it to 708 high against 611) — root a new node on an existing lane, which widens it instead (D1253).
+- A store can hold a good its kind never keeps — the founders' chest (remedies) rides in the cart, a hut's good — so `Store.Held` is not *what can be carried out*: ask `StoreBuilding.Cargo`. Counting `Held` held Joe's cart *being emptied* for years and refused its demolition; the clearing armful took every good, and set the chest on the ground (D1161, D1256). And the store card asked `CanEverHold` before what was held, so it hid the one row inside.
+- The shipped Lore nodes are the data file's `tech_nodes`, not `TechTree.DefaultNodes()`: a node changed in the C# copy alone leaves the game and the probe as they were (and `ShippedRowsTests` red) — 7H's fold of the clay pit into the kiln's chip ran a probe and half a suite on the C# copy before it was seen (D1255). And a new root on a lane costs a column: two roots on *Fire and materials* took Lore to 1354 wide against the 150 % floor's 1078.
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -262,6 +269,25 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **7H, BUILDING MATERIALS (`phase7-content.md §4`) — ⭐ merged into `main` (`6ed79bb3`, D1257), NOT PUSHED (D1255, `specs/materials.md`)**,
+  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
+  2026-12-16), and *"Yes, keep going"*. **Four new buildings, learned by doing** (Lore, on existing lanes): the **sawpit** once
+  3,000 logs have been felled (a sawyer saws 20 logs into 20 **planks**); the **mason's yard** the first spring a quarry stands (the
+  node fogged since D789 opens — a mason dresses 20 stone into **cut stone** or splits it into **slate**, whichever the village
+  holds fewer of, and the card says why); the **clay pit** and the **kiln** once the ovens have baked 2,000 bread (a clay digger
+  digs **clay** from the bank, a potter fires it into **bricks** or **roof tiles**, burning 3 firewood a firing from the nearest
+  woodpile). **Thatch is a roof, not a good** (your §8 row, folded; yours to put back). **The church** is now 20 planks, 40 cut
+  stone, 20 slate and **the manor** 30 logs, 15 cut stone, 30 bricks; the church waits in the bar until the sawpit and the mason's
+  yard are learned, saying why (marked then, its site waits for planks until you build a sawpit); **anything the village raises by itself** (homes, rebuilds, a fire's rebuild, a chapel's church) pays the
+  old logs and stone until a workshop that makes the good stands, so nothing strands. **⭐ The roof answers fire:** once a
+  mason's yard or a kiln stands, a building that can burn shows **Roof in slate (6) · Roof in roof tiles (6)** on its card (3 a
+  tile); the builders lay it, and it **never burns again** — drawn in its new roof. A *better kiln* (the potter's technique) fires
+  24 from 20. ⏸️ **Yours:** every call is the slice's recommendation (spec §0, eleven calls, the option passed over named in each),
+  and six answers the build found (spec status line). ⚠️ **Numbers to look at** (copies of your saves, the four raised, two years):
+  each chain **fills its limits in a year and stands down** — only the church and the manor ask for them (spec §12 item 2); firewood
+  held fell 200–500 the first year with the kiln lit (none went short). ⚠️ **Left open (spec §12):** the forge may idle as the kiln
+  did (*both in one store*) — not measured; the seven kinds drawn in slate or tile that burn. 🎨 **For the art lane** (`materials.md
+  §8`, all on the probe's list of pictures owed): the four buildings, the six goods, the four trades' poses — stand-ins today.
 - ⏸️ **7G, THE KITCHEN (`phase7-content.md §4`) — ⭐ merged into `main` (`67c822bd`, D1254), NOT PUSHED (D1253, `specs/kitchen.md`)**,
   under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator,
   2026-12-16). **Milk:** a barn of cattle or goats with a herdsman teaches **the creamery** the next spring (a Lore node under

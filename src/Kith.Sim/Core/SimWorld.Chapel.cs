@@ -319,7 +319,9 @@ public sealed partial class SimWorld
             return "It is being pulled down.";
         }
 
-        return WhyNotYet(BuildingKind.Church);
+        // ⭐ Learned is enough (7H, `materials.md §0` call 6): a chapel's church is priced for what the village makes
+        // (`PricedForTheVillage`), so it never waits on planks, cut stone or slate nobody makes — the build bar's fresh church does.
+        return WhyNotYetLearned(BuildingKind.Church);
     }
 
     /// <summary>
@@ -340,7 +342,7 @@ public sealed partial class SimWorld
         }
 
         RaiseSiteFor(BuildingKind.Church, chapel.Position, $"{chapel.Name}, rebuilt as a church",
-            BuildingRecipe.For(BuildingKind.Church, Config), forHouseholdId: 0, facing: chapel.Facing, rebuildsChapel: true);
+            PricedForTheVillage(BuildingRecipe.For(BuildingKind.Church, Config)), forHouseholdId: 0, facing: chapel.Facing, rebuildsChapel: true);
         Narrate($"{Capitalised(chapel.Name)} is to be rebuilt as a church where it stands — its services go on until the church "
             + $"is finished. {Clock.SeasonAndYear()}.", LogCategory.Building);
         return true;

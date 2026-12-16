@@ -114,6 +114,33 @@ public sealed record BatchRow
     /// </summary>
     [JsonPropertyName("kept_at_the_hut")]
     public bool KeptAtTheHut { get; init; }
+
+    /// <summary>
+    /// ⭐ A second good the trade makes from the same input (7H, `materials.md §5.3`): the mason's slate beside his cut stone, the
+    /// potter's roof tiles beside her bricks. A hut makes it instead of <see cref="Output"/> when the village holds fewer of it and it
+    /// is under its limit, or when the row's own output is at its limit — the hut's own choice, asked per batch, never the player's.
+    /// Null for a trade that makes one good.
+    /// </summary>
+    [JsonPropertyName("or_output")]
+    public Goods? OrOutput { get; init; }
+
+    /// <summary>
+    /// ⭐ True when a batch takes nothing from a store: what it makes is dug out of the ground at the hut (7H: the clay pit's clay).
+    /// The row names its output as its <see cref="Input"/> so every reader of a batch stays whole; nothing is taken, no store is
+    /// looked for and no carrier brings any.
+    /// </summary>
+    [JsonPropertyName("dug")]
+    public bool Dug { get; init; }
+
+    /// <summary>
+    /// ⭐ True when a batch's firing is fetched from the nearest woodpile wherever its input lies (7H, `materials.md §5.3`: the kiln).
+    /// The clay is dug at the bank and carried to the nearest pile, and nothing carries firewood after it, so "both in one store" was
+    /// met only where the two happened to share one — on copies of Joe's saves three kilns of five never fired beside 300 clay. The
+    /// smokehouse's answer (7G, a granary keeps no firewood), asked by the row rather than the store's kind. The forge keeps the old
+    /// rule: its row says nothing here.
+    /// </summary>
+    [JsonPropertyName("firing_from_the_woodpile")]
+    public bool FiringFromTheWoodpile { get; init; }
 }
 
 /// <summary>
