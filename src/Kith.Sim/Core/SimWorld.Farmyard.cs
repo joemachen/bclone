@@ -242,7 +242,7 @@ public sealed partial class SimWorld
     internal void LayTheDay(Workplace barn, AnimalRow animal)
     {
         if (animal.Lays is not Goods laid || barn.WorkerIds.Count == 0
-            || Clock.Season is not (Season.Spring or Season.Summer))
+            || Clock.Season is not (Season.Spring or Season.Summer) || !SomebodyTakesTheLaid(laid))
         {
             return;
         }
@@ -255,8 +255,14 @@ public sealed partial class SimWorld
         }
 
         barn.Store.Add(laid, eggs);
-        FirstOfTheFarmyard(laid);
-        RecordFoodProduced(laid, eggs);
+        if (GoodsCatalog.Edible(laid))
+        {
+            // ⭐ A milk is not food (7G, `kitchen.md §0` call 1): neither counted as food made nor a first of the farmyard — its limit
+            // is the creamery's, set when that is learned.
+            FirstOfTheFarmyard(laid);
+            RecordFoodProduced(laid, eggs);
+        }
+
         MadeAt(barn, laid, eggs);
     }
 
@@ -290,8 +296,9 @@ public sealed partial class SimWorld
         return villager.State switch
         {
             VillagerState.Culling when Clock.Season is Season.Fall or Season.Winter && animal.SlaughteredInAutumn => $"at the slaughter at {where}",
-            VillagerState.TendingTheHerd when animal.Lays is not null && Clock.Season is Season.Spring or Season.Summer
-                => $"gathering the eggs at {where}",
+            VillagerState.TendingTheHerd when animal.Lays is Goods laid && Clock.Season is Season.Spring or Season.Summer
+                && SomebodyTakesTheLaid(laid)
+                => string.IsNullOrEmpty(animal.LaidWork) ? $"gathering the {GoodsCatalog.NameOf(laid)} at {where}" : $"{animal.LaidWork} at {where}",
             _ => null,
         };
     }

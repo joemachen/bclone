@@ -30,12 +30,37 @@ public sealed partial class BehaviorSystem
             }
         }
 
+        // ⭐ An armful for the pot (7G, `kitchen.md §5.4`) — the ale's walk: into the tavern, or carried there.
+        if (world.HotMealLearned && world.FoodIn(villager.Carried) > 0)
+        {
+            if (villager.Tile == tavern.Tile)
+            {
+                PutTheFoodInThePot(world, villager, tavern);
+            }
+            else
+            {
+                villager.State = VillagerState.CarryingToThePot;
+                Travel(world, villager, tavern.Position, VillagerState.CarryingToThePot);
+                return;
+            }
+        }
+
         if (!villager.IsCarrying && world.TavernWantsDrink(tavern) && world.StoreHoldingDrink(tavern.Tile) is StoreBuilding store)
         {
             villager.ErrandX = store.Tile.X;
             villager.ErrandY = store.Tile.Y;
             villager.State = VillagerState.FetchingAle;
             Travel(world, villager, store.Position, VillagerState.FetchingAle);
+            return;
+        }
+
+        // ⭐ Then the pot (7G, §5.4): the cups first — a tavern without drink is shut, and a pot in a shut tavern feeds nobody.
+        if (!villager.IsCarrying && world.PotWantsFood(tavern) && world.StoreHoldingFoodForThePot(tavern.Tile) is StoreBuilding larder)
+        {
+            villager.ErrandX = larder.Tile.X;
+            villager.ErrandY = larder.Tile.Y;
+            villager.State = VillagerState.FetchingForThePot;
+            Travel(world, villager, larder.Position, VillagerState.FetchingForThePot);
             return;
         }
 
@@ -231,6 +256,27 @@ public sealed partial class BehaviorSystem
         }
     }
 
+    /// <summary>The keeper's armful into the pot — the tavern's own store, never the household's larder (the D513 trap), every food carried (7G).</summary>
+    private static void PutTheFoodInThePot(SimWorld world, Villager villager, Workplace tavern)
+    {
+        IReadOnlyList<Goods> edible = world.GoodsCatalog.EdibleGoods;
+        int put = 0;
+        for (int i = 0; i < edible.Count; i++)
+        {
+            int held = villager.Carried[edible[i]];
+            if (held > 0 && villager.Carried.TryTake(edible[i], held))
+            {
+                tavern.Store.Add(edible[i], held);
+                put += held;
+            }
+        }
+
+        if (put > 0 && world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "tavern", $"{villager.Name} put {put} food into the pot at {tavern.Name}.");
+        }
+    }
+
     /// <summary>
     /// ⭐ AN EVENING AT THE TAVERN (W3, `tavern.md §5.4b`) — offered where a rest at home would begin, after the water and the
     /// tend: a working-age adult at their door, empty-handed, whose home is within reach of an open tavern, and who has not
@@ -359,6 +405,17 @@ public sealed partial class BehaviorSystem
                     tavern.Store.TryTake(poured, 1);
                 }
 
+                // ⭐ And a hot meal for somebody who comes in hungry (7G, `kitchen.md §5.4`; §0 call 7): a helping of the pot, a share of
+                // every food group in it, worth hot_meal_nutrition a unit at least.
+                int cost = MealCostFor(villager, world.Config);
+                if (world.HotMealLearned && villager.Hunger >= world.Config.TavernSupperHunger
+                    && world.TakeAHotMeal(tavern, villager, cost, out int worth, out Goods best))
+                {
+                    Feed(villager, world.Config, cost, worth, best);
+                    villager.JustAte = false; // the evening is still to sit: the card says the tavern, not "eating"
+                    world.LogVillager(LogLevel.Debug, villager, "needs", $"ate a hot meal at {tavern.Name} (hunger now {villager.Hunger})");
+                }
+
                 tavern.EveningsThisSeason++;
                 villager.LastTavernDay = world.Today;
                 villager.TavernEveningsThisSeason++;
@@ -393,7 +450,25 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            case VillagerState.FetchingForThePot:
+            {
+                // ⭐ The pot's armful (7G, §5.4): a share of each food group the store holds, then on with the keeping.
+                StoreBuilding? larder = world.StoreAt(new GridPos(villager.ErrandX, villager.ErrandY));
+                villager.ErrandX = 0;
+                villager.ErrandY = 0;
+                if (larder is not null && WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } potted)
+                {
+                    world.FillAnArmfulForThePot(larder.Store, villager.Carried, potted);
+                    KeepTheTavern(world, villager, potted);
+                    return;
+                }
+
+                GoHome(world, villager);
+                return;
+            }
+
             case VillagerState.CarryingAle:
+            case VillagerState.CarryingToThePot:
             case VillagerState.KeepingTheTavern:
                 if (WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } kept)
                 {

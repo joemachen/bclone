@@ -1158,6 +1158,8 @@ public sealed class Villager
             VillagerState.AtTheTavern => "spending the evening at the tavern",
             VillagerState.FetchingAle => "fetching ale for the tavern",
             VillagerState.CarryingAle => "carrying ale to the tavern",
+            VillagerState.FetchingForThePot => "fetching food for the tavern's pot",
+            VillagerState.CarryingToThePot => "carrying food to the tavern's pot",
             VillagerState.KeepingTheTavern => $"keeping {where}",
             VillagerState.FetchingTheDead => "going to fetch one of the village's dead",
             VillagerState.CarryingTheDead => $"carrying one of the village's dead to {where}",

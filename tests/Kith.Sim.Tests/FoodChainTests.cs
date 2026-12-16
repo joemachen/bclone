@@ -437,6 +437,9 @@ public sealed class FoodChainTests
         SimConfig without = with with
         {
             Skills = with.Skills.Where(s => s.GrownBy is not (JobKind.Miller or JobKind.Baker)).ToList(),
+
+            // 7G (D1253): and their techniques, a better mill and a better oven, which name the two skills.
+            Techniques = with.Techniques.Where(t => t.Skill is not (7 or 8)).ToList(),
         };
         Assert.True(with.Skills.Count > without.Skills.Count, "The premise: the shipped skills include the new rows.");
 

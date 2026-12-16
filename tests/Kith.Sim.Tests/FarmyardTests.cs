@@ -79,12 +79,13 @@ public sealed class FarmyardTests
         Assert.Equal((2, 120, 300, Goods.Meat, true, 100), (goat.PastureTilesPerHead, goat.HeadDaysPerBirth, goat.MeatPerHead, goat.MeatGood,
             goat.GrazesSteep, goat.KeptOverWinterPercent));
 
-        // Cattle and sheep keep every default: nothing of theirs moves.
+        // Cattle and sheep keep every default: nothing of theirs moves — but the cattle's milk, 7G's (D1253, `kitchen.md §0` call 1).
         foreach (AnimalRow before in config.Animals.Take(2))
         {
-            Assert.Equal((Goods.Meat, Grazing.Any, false, 100, (Goods?)null), (before.MeatGood, before.Grazes, before.GrazesSteep,
-                before.KeptOverWinterPercent, before.Lays));
+            Assert.Equal((Goods.Meat, Grazing.Any, false, 100), (before.MeatGood, before.Grazes, before.GrazesSteep, before.KeptOverWinterPercent));
         }
+
+        Assert.Equal(((Goods?)Goods.Milk, (Goods?)null), (config.Animals[0].Lays, config.Animals[1].Lays));
 
         // Every new kind eats a sheep's winter, so the barn's room is the same building it was.
         Assert.All(config.Animals.Skip(2), a => Assert.Equal(1, a.HayPerHeadPerWinterDay));
@@ -130,7 +131,7 @@ public sealed class FarmyardTests
         {
             "a cull's meat nobody eats" => With(Pigs, animals[Pigs] with { MeatGood = Goods.Logs }),
             "a lay with no days" => With(Hens, animals[Hens] with { DaysPerLay = 0 }),
-            "days with no lay" => With(Goats, animals[Goats] with { DaysPerLay = 3 }),
+            "days with no lay" => With(Pigs, animals[Pigs] with { DaysPerLay = 3 }), // the goats lay milk since 7G (D1253)
             "a laid good nobody eats" => With(Hens, animals[Hens] with { Lays = Goods.Stone }),
             "nothing kept over winter" => With(Pigs, animals[Pigs] with { KeptOverWinterPercent = 0 }),
             "more than all kept over winter" => With(Pigs, animals[Pigs] with { KeptOverWinterPercent = 101 }),

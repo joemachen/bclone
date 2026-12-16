@@ -956,6 +956,16 @@
   // foragers have gathered this much -- about Year 25 across his 85 saves. A tree in fruit
   // gives a ripe field tile's 67 when picked (no rotation: resting a field is not a tree's).
   "orchard_unlock_forage": 20000,
+  // 7G (kitchen.md 0 calls 6-7). The smokehouse is learned once the village has brought in
+  // this much meat and fish all told (his villages of fifty pass it between Year 10 and 20).
+  // The tavern's pot: up to hot_meal_share of each food group an armful, tavern_pot_helpings
+  // helpings at most, eaten by a visitor at tavern_supper_hunger or hungrier, each unit worth
+  // hot_meal_nutrition (bread's 2).
+  "smokehouse_unlock_food": 20000,
+  "hot_meal_share": 12,
+  "tavern_pot_helpings": 20,
+  "tavern_supper_hunger": 40,
+  "hot_meal_nutrition": 2,
   "fruit_yield_per_tile": 67,
   // 7C (orchards-bees.md 5.6, 5.7; Joe's calls 4 and 6, D1236). Honey a tended day in spring and
   // summer -- some 300 a year; the bees' reach in tiles and what they add to a field or orchard
@@ -2241,6 +2251,12 @@
     "beans": 1000,
     // 7F (farmyard.md 5.7): eggs a row of their own at the garden's 1000 -- held back until a hen barn has laid.
     "eggs": 1000,
+    // 7G (kitchen.md 0 call 12): the kitchen's at bread's 1000, milk at 500 -- each held back until
+    // the village first has one, as eggs are.
+    "milk": 500,
+    "cheese": 1000,
+    "smoked meat": 1000,
+    "smoked fish": 1000,
     "bread": 1000,
     "flour": 200,
     "fish": 2500,
@@ -2303,8 +2319,8 @@
   // and the rows were built from them; since D1228 each row states every number it
   // has, and those keys are gone from this file. A good, a building or a trade is
   // changed HERE, in its row, and nowhere else. Ids are never renumbered and a
-  // retired id is never reissued (building 14 is retired; 48 is the next free
-  // building, 41 the next good). The rows the tests' village uses are still priced
+  // retired id is never reissued (building 14 is retired; 50 is the next free
+  // building, 48 the next good). The rows the tests' village uses are still priced
   // from those keys in SimConfig, and ShippedRowsTests holds the two equal but for
   // the one difference it names: the woodcutter's hut seats two here, three there.
   "goods": [
@@ -2458,6 +2474,14 @@
     { "id": 42, "name": "chicken", "source_name": "the hens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food",
       "counted_as": "Meat" },
     { "id": 43, "name": "eggs", "source_name": "the hens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food" },
+    // 7G (kitchen.md 5.1): milk the creamery's, not food; cheese and smoked meat the meat group, smoked fish the fish
+    // group, each worth 2 as bread. The hot meal is no good of its own: it is the tavern's pot.
+    { "id": 44, "name": "milk", "source_name": "the herd", "stored_by": ["Granary", "Cart"], "kept_with_food": true, "food_group": "None", "category": "FuelAndGoods" },
+    { "id": 45, "name": "cheese", "source_name": "the creamery", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Meat", "category": "Food" },
+    { "id": 46, "name": "smoked meat", "source_name": "the smokehouse", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Meat", "category": "Food",
+      "smoked_from": ["Meat", "Pork", "Venison", "Boar", "Rabbit"] },
+    { "id": 47, "name": "smoked fish", "source_name": "the smokehouse", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 2, "trade_worth": 2, "food_group": "Fish", "category": "Food",
+      "smoked_from": ["Fish"] },
   ],
 
   "buildings": [
@@ -2598,7 +2622,7 @@
       "description": "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
       "materials": [{ "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 }],
       "work_ticks": 110,
-      "shelves": 15,
+      "shelves": 17,
       "holds_every_technique": true,
       "singleton": true,
       "burns": true,
@@ -3082,6 +3106,35 @@
       "fails_in_years": 12,
       "ruined_in_years": 20,
     },
+    // 7G (kitchen.md 5.1): the creamery and the smokehouse, the brewery's price and footprint;
+    // the smokehouse keeps a fire.
+    {
+      "id": 48,
+      "name": "creamery",
+      "description": "A dairy hand makes cheese from the milk the barns' cattle and goats give.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
+    {
+      "id": 49,
+      "name": "smokehouse",
+      "description": "A smoker smokes fish or meat over a wood fire into food that goes twice as far.",
+      "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 }],
+      "work_ticks": 40,
+      "seats": 2,
+      "burns": true,
+      "keeps_a_fire": true,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+    },
   ],
 
   "batch_trades": [
@@ -3194,13 +3247,53 @@
       "quota_band": "AfterTools",
       "kept_at_the_hut": true,
     },
+    // 7G (kitchen.md 5.1): the oven's shape twice over -- 20 in, 20 out, worth 2. Milk is no meal,
+    // so the creamery never waits on the village's hunger; the smokehouse burns 3 firewood a stint,
+    // never the homes' (the oven's guard). Its input is the card's pick: fish here, or a meat.
+    {
+      "trade": "DairyHand",
+      "input": "Milk",
+      "input_per_batch": 20,
+      "output": "Cheese",
+      "output_per_batch": 20,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "make",
+      "one_of": "a making of cheese",
+      "walk_to": "the creamery",
+      "working": "making cheese",
+      "stint_word": "making",
+      "first_batch": "churning the milk",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+    },
+    {
+      "trade": "Smoker",
+      "input": "Fish",
+      "input_per_batch": 20,
+      "output": "SmokedFish",
+      "output_per_batch": 20,
+      "firing": 3,
+      "ticks": 4,
+      "per_stint": 4,
+      "verb": "smoke",
+      "one_of": "a smoking",
+      "walk_to": "the smokehouse",
+      "working": "smoking {input}",
+      "stint_word": "smoking",
+      "first_batch": "lighting the smokehouse fire",
+      "stop": "None",
+      "hands": "EverySeatWithWork",
+      "quota_band": "AfterStone",
+    },
   ],
 
   // The trades (jobs-catalog.md, D168) -- in HIRING order, which is the order the
   // labour pass offers seats, not id order. `works_at` names a building (a word for
   // the built-in ones, its number for a modder's); `limited_by` is the good whose
   // stock limit stands the trade down. Ids are never renumbered and a retired id is
-  // never reissued; a modder's trade takes the next free id (23 is the next).
+  // never reissued; a modder's trade takes the next free id (26 is the next).
   "jobs": [
     { "id": 0, "name": "forager", "plural": "foragers", "doing": "gathering", "works_at": "GathererHut", "limited_by": "Produce", "uses_tool": true },
     { "id": 1, "name": "forester", "plural": "foresters", "doing": "felling timber", "works_at": "ForesterHut", "limited_by": "Logs", "uses_tool": true },
@@ -3228,6 +3321,9 @@
     // 7B (faith-chapel.md 5.3): last in the file, its seats taken after the groundskeeper's.
     { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": ["Church"] },
     { "id": 23, "name": "beekeeper", "plural": "beekeepers", "doing": "tending the hives", "works_at": "Apiary" },
+    // 7G (kitchen.md 0 call 10): the creamery's and the smokehouse's, batch trades with a tool.
+    { "id": 24, "name": "dairy hand", "plural": "dairy hands", "doing": "making cheese", "works_at": "Creamery", "limited_by": "Cheese", "uses_tool": true },
+    { "id": 25, "name": "smoker", "plural": "smokers", "doing": "smoking", "works_at": "Smokehouse", "limited_by": "SmokedFish", "uses_tool": true },
   ],
 
   // The skills (skills-catalog.md, W5 D919-D931): one a trade, grown by the trade in
@@ -3257,6 +3353,9 @@
     { "id": 21, "name": "herbalism", "grown_by": "Herbalist", "years_phrase": "as a herbalist", "mastery_line": "{0} has kept the herbs for {1} years. There is no fever in the valley they have not seen." },
     { "id": 22, "name": "ministry", "grown_by": "Priest", "years_phrase": "as a priest", "mastery_line": "{0} has led the services for {1} years. Nobody here grieves alone." },
     { "id": 23, "name": "beekeeping", "grown_by": "Beekeeper", "years_phrase": "as a beekeeper", "mastery_line": "{0} has kept the village's bees for {1} years. The hives are read by their hum." },
+    // 7G (kitchen.md 0 call 10): the two new trades' skills.
+    { "id": 24, "name": "dairying", "grown_by": "DairyHand", "years_phrase": "as a dairy hand", "mastery_line": "{0} has made the village's cheese for {1} years. The curd is judged by its feel." },
+    { "id": 25, "name": "smoking", "grown_by": "Smoker", "years_phrase": "as a smoker", "mastery_line": "{0} has kept the smokehouse for {1} years. The fire is read by the colour of its smoke." },
   ],
 
   // The techniques (tech-tree.md §9, W5; D225's shape): what a master works out, who
@@ -3387,6 +3486,24 @@
       "births_sooner_percent": 25,
       "discovery_line": "{0} has kept the herd long enough to know which beasts to breed from. The herds increase faster now.",
       "lost_line": "The beasts are bred anyhow again. {0} was the last who knew which to keep.",
+    },
+    // 7G (kitchen.md 0 call 9): the miller's and the baker's, at mastery -- while known, a grind and a
+    // bake give a fifth more from the same.
+    {
+      "id": 15,
+      "name": "a better mill",
+      "skill": 7,
+      "yield_bonus_percent": 20,
+      "discovery_line": "{0} has ground the village's grain long enough to dress the stones true. The same wheat gives more flour now.",
+      "lost_line": "The stones are dressed anyhow again. {0} was the last who knew how.",
+    },
+    {
+      "id": 16,
+      "name": "a better oven",
+      "skill": 8,
+      "yield_bonus_percent": 20,
+      "discovery_line": "{0} has baked the village's bread for enough winters to build the oven's heat right. The same flour gives more bread now.",
+      "lost_line": "The oven is fired anyhow again. {0} was the last who knew its heat.",
     },
   ],
 
@@ -3523,6 +3640,10 @@
     },
     // 7D (fields-garden.md 5.1; Joe's call 1, D1241): rye, learned when the first dry year is told.
     { "id": "rye", "name": "Rye", "unlocks_crop": 6, "condition": "DryYearTold", "says": "When the first dry year is told, the old farmers remember rye — a grain that stands a dry summer better.", "trunk": "ground" },
+    // 7G (kitchen.md 0, call 6): each learned by doing - on Cloth and hide and on Fire, not on Herd and
+    // Keeping: a new lane took Lore past the smallest screen at the dial's 150 percent.
+    { "id": "creamery", "name": "The creamery", "unlocks": "Creamery", "condition": "MilkBeastsKept", "says": "Keep cattle or goats through a winter with a herdsman to milk them, and somebody thinks to set the milk for cheese.", "trunk": "cloth" },
+    { "id": "smokehouse", "name": "The smokehouse", "unlocks": "Smokehouse", "condition": "MeatAndFishBrought", "says": "Bring in enough meat and fish, and somebody hangs it over a slow fire: smoked, it is worth twice as much.", "trunk": "fire" },
     {
       "id": "market-stall",
       "name": "The market stall",
@@ -3593,7 +3714,9 @@
   ],
 
   "animals": [
-    { "id": 0, "name": "cattle", "plural": "cattle" },
+    // 7G (kitchen.md 0 call 1): cattle and goats give milk, a head a day in spring and summer, while a
+    // creamery stands to take it.
+    { "id": 0, "name": "cattle", "plural": "cattle", "lays": "Milk", "days_per_lay": 1, "laid_work": "milking" },
     {
       "id": 1,
       "name": "sheep",
@@ -3653,6 +3776,9 @@
       "trade_worth": 100,
       "boat_chance_percent": 50,
       "grazes_steep": true,
+      "lays": "Milk",
+      "days_per_lay": 1,
+      "laid_work": "milking",
     },
   ],
 

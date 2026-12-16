@@ -9421,8 +9421,8 @@ public partial class VillageMap : Control
     internal static (Color Colour, float Size)? FarmyardStandIn(AnimalRow? animal) => animal switch
     {
         { Grazes: Grazing.Wood } => (new Color("#d69a90"), 1.0f),
-        { Lays: not null } => (new Color("#f2ede0"), 0.55f),
         { GrazesSteep: true } => (new Color("#8a7a66"), 0.9f),
+        { Lays: not null, LaidWork: "" } => (new Color("#f2ede0"), 0.55f), // 7G: a milk beast lays too — a hen's is gathered
         _ => null,
     };
 
@@ -11050,8 +11050,8 @@ public partial class VillageMap : Control
             or JobKind.Brewer or JobKind.TavernKeeper or JobKind.Herbalist
             // ⭐ And the chapel (7B), in its priest's colour.
             or JobKind.Priest
-            // ⭐ And the apiary (7C), in its beekeeper's colour.
-            or JobKind.Beekeeper => TradeGlyph.ColourOf(kind),
+            // ⭐ And the apiary (7C), in its beekeeper's colour; and the creamery and the smokehouse (7G), in their trades'.
+            or JobKind.Beekeeper or JobKind.DairyHand or JobKind.Smoker => TradeGlyph.ColourOf(kind),
         _ => MarketColour,
     };
 

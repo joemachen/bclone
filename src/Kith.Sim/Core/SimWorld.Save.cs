@@ -176,6 +176,9 @@ public sealed partial class SimWorld
             // Only when learned (7C), so a save of a village before it reads as one from before orchards existed.
             ["orchard_learned"] = OrchardLearned ? true : null,
             ["rye_learned"] = RyeLearned ? true : null,
+            ["creamery_learned"] = CreameryLearned ? true : null,
+            ["smokehouse_learned"] = SmokehouseLearned ? true : null,
+            ["hot_meal_learned"] = HotMealLearned ? true : null,
             ["garden_learned"] = GardenLearned ? true : null,
             ["school_learned"] = SchoolLearned,
             ["schools_are_full"] = SchoolsAreFull,
@@ -531,6 +534,9 @@ public sealed partial class SimWorld
         BarleyLearned = save.HasValue("barley_learned") && save.Bool("barley_learned");
         OrchardLearned = save.HasValue("orchard_learned") && save.Bool("orchard_learned");
         RyeLearned = save.HasValue("rye_learned") && save.Bool("rye_learned");
+        CreameryLearned = save.HasValue("creamery_learned") && save.Bool("creamery_learned");
+        SmokehouseLearned = save.HasValue("smokehouse_learned") && save.Bool("smokehouse_learned");
+        HotMealLearned = save.HasValue("hot_meal_learned") && save.Bool("hot_meal_learned");
         GardenLearned = save.HasValue("garden_learned") && save.Bool("garden_learned");
 
         // ⚠️ A save from before the school (D754) has no key, and may already have a library standing: the latch is the

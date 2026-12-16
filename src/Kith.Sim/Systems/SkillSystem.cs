@@ -372,6 +372,8 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.WalkingToTheTavern => false,
         VillagerState.FetchingAle => true,
         VillagerState.CarryingAle => true,
+        VillagerState.FetchingForThePot => true, // 7G: the pot's legs are the keeper's, as the ale's
+        VillagerState.CarryingToThePot => true,
         VillagerState.KeepingTheTavern => true,
 
         // The groundskeeper (W4): their legs and their day are their trade's, and grow nothing — no skill row (D905).

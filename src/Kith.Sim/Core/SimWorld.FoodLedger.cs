@@ -57,6 +57,7 @@ public sealed partial class SimWorld
             FoodEverProduced += amount;
             _foodEverProducedOf[goods] = FoodEverProducedOf(goods) + amount;
             NoteFirstBroughtIn(goods);
+            TheSmokehouseIsLearnedIfDue(goods); // 7G (`kitchen.md §5.5`): learned by the meat and fish brought in
         }
     }
 

@@ -26,7 +26,8 @@ public partial class VillageMap
     /// </summary>
     internal static FarmWork FarmWorkOf(VillagerState state, Season season, AnimalRow? animal) => animal switch
     {
-        { Lays: not null } when state == VillagerState.TendingTheHerd && season is Season.Spring or Season.Summer => FarmWork.Hens,
+        // ⭐ A laid good gathered, not milked (7G: cattle and goats lay milk, `laid_work` "milking") — the hens' feeding alone.
+        { Lays: not null, LaidWork: "" } when state == VillagerState.TendingTheHerd && season is Season.Spring or Season.Summer => FarmWork.Hens,
         { SlaughteredInAutumn: true } when state == VillagerState.Culling && season is Season.Fall or Season.Winter => FarmWork.Slaughter,
         _ => FarmWork.None,
     };
@@ -53,11 +54,12 @@ public partial class VillageMap
     }
 
     /// <summary>Pure: which of the farmyard's kinds a row is drawn as — a pig lives on the woods, a hen lays, a goat grazes the steep.</summary>
+    /// <remarks>⭐ 7G: cattle and goats lay milk now (`laid_work` "milking") — a hen is a kind whose laid good is gathered, not milked.</remarks>
     internal static FarmBeast FarmBeastOf(AnimalRow? animal) => animal switch
     {
         { Grazes: Grazing.Wood } => FarmBeast.Pig,
-        { Lays: not null } => FarmBeast.Hen,
         { GrazesSteep: true } => FarmBeast.Goat,
+        { Lays: not null, LaidWork: "" } => FarmBeast.Hen,
         _ => FarmBeast.None,
     };
 

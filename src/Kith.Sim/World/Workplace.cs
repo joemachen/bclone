@@ -254,6 +254,17 @@ public enum JobKind
     /// <b>Appended at 23.</b>
     /// </summary>
     Beekeeper = 23,
+
+    /// <summary>
+    /// ⭐ The dairy hand (7G, `specs/kitchen.md §5.1`) — makes cheese from milk at a creamery, a batch trade. <b>Appended at 24.</b>
+    /// </summary>
+    DairyHand = 24,
+
+    /// <summary>
+    /// ⭐ The smoker (7G, `specs/kitchen.md §5.3`) — smokes fish or a meat at a smokehouse, a batch trade that burns firewood.
+    /// <b>Appended at 25.</b>
+    /// </summary>
+    Smoker = 25,
 }
 
 /// <summary>
@@ -567,6 +578,13 @@ public sealed class Workplace
     /// and saved only when set (<c>brews</c>), so a brewery nobody touched brews ale and mixes nothing new.
     /// </summary>
     public Goods? Brews { get; set; }
+
+    /// <summary>
+    /// ⭐ What a smokehouse smokes (7G, `kitchen.md §5.3`) — the player's pick on its card, <b>its row's own (fish) unless they say
+    /// otherwise</b>; null is fish. <see cref="Brews"/>'s shape: set through <c>SimWorld.SetSmokes</c>, which refuses a good no smoked
+    /// good is smoked from and one the village does not know of; never switched by the smokehouse. Hashed and saved only when set.
+    /// </summary>
+    public Goods? Smokes { get; set; }
 
     /// <summary>
     /// ⭐ What a farm sows — a crop row's id, the player's choice on its card, <b>wheat unless they say otherwise</b> (W7,
@@ -1116,6 +1134,7 @@ public sealed class Workplace
         ["grows"] = Grows == DefaultGrows ? null : Grows,
         ["sews_coat"] = SewsCoat is Goods coat ? SaveWriter.Good(coat) : null,
         ["brews"] = Brews is Goods drink ? SaveWriter.Good(drink) : null,
+        ["smokes"] = Smokes is Goods smoked ? SaveWriter.Good(smoked) : null,
         ["workers"] = SaveWriter.Ints(WorkerIds),
         ["construction"] = Construction?.ToSave(),
         ["store"] = Store.ToSave(),
@@ -1203,6 +1222,7 @@ public sealed class Workplace
             Grows = save.NullableInt("grows") ?? DefaultGrows,
             SewsCoat = save.HasValue("sews_coat") ? save.Good("sews_coat") : null,
             Brews = save.HasValue("brews") ? save.Good("brews") : null,
+            Smokes = save.HasValue("smokes") ? save.Good("smokes") : null,
             Construction = site is null ? null : ConstructionSite.FromSave(site),
             Store = Stockpile.FromSave(save.Object("store")),
             FieldSixteenthsSown = save.Int("field_sixteenths_sown"),

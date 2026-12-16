@@ -253,6 +253,14 @@ public partial class Main
         /// <summary>The Brews: dropdown's items, in order — the drinks the brewery can be set to, ale first.</summary>
         public List<Goods> BrewsGoods { get; } = new();
 
+        /// <summary>A smokehouse's <i>Smokes:</i> row (7G, `kitchen.md §5.3`): fish · meat · pork · venison · boar · rabbit, as known.</summary>
+        public VBoxContainer? SmokesRow { get; set; }
+        public Label? SmokesLabel { get; set; }
+        public OptionButton? Smokes { get; set; }
+
+        /// <summary>The Smokes: dropdown's items, in order — fish first, then every other good the smokehouse can be set to.</summary>
+        public List<Goods> SmokesGoods { get; } = new();
+
         /// <summary>A farm's <i>Grows:</i> row (W7, `barley.md §4`): the crop dropdown and the line saying when a change lands.</summary>
         public VBoxContainer? GrowsRow { get; set; }
         public Label? GrowsLabel { get; set; }
@@ -1333,6 +1341,13 @@ public partial class Main
                 c.Brews.ItemSelected += index => Act(card, () => SetSelectedBrews((int)index));
                 brewsControls.AddChild(c.Brews);
 
+                // ⭐ What a smokehouse smokes (7G, `kitchen.md §5.3`) — the Brews: dropdown's shape, shown once there is more than fish.
+                c.SmokesLabel = Muted("Smokes:");
+                (c.SmokesRow, HFlowContainer smokesControls) = InspectorRow(body, c.SmokesLabel);
+                c.Smokes = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+                c.Smokes.ItemSelected += index => Act(card, () => SetSelectedSmokes((int)index));
+                smokesControls.AddChild(c.Smokes);
+
                 // ⭐ What a farm sows (W7, `barley.md §4`; Joe, call 3, D823) — the Makes: dropdown's shape a third time,
                 // every crop row, a crop not yet learned greyed with its sentence; the note under it says when a change lands.
                 c.GrowsLabel = Muted("Grows:");
@@ -1560,6 +1575,12 @@ public partial class Main
                     FillBrews(world, c, place);
                 }
 
+                c.SmokesRow!.Visible = built && world.GoodsSmokedAt(place).Count > 1;
+                if (c.SmokesRow.Visible)
+                {
+                    FillSmokes(world, c, place);
+                }
+
                 c.GrowsRow!.Visible = built && place.Kind == JobKind.Farmer;
                 if (c.GrowsRow.Visible)
                 {
@@ -1767,6 +1788,30 @@ public partial class Main
         if (c.Brews!.Selected != selected)
         {
             c.Brews.Select(selected);
+        }
+    }
+
+    /// <summary>The smokehouse's dropdown (7G): what it can be set to smoke, fish first; the one it smokes selected. Refilled when it grows.</summary>
+    private static void FillSmokes(SimWorld world, CardControls c, Workplace smokehouse)
+    {
+        IReadOnlyList<Goods> goods = world.GoodsSmokedAt(smokehouse);
+        if (!c.SmokesGoods.SequenceEqual(goods))
+        {
+            c.Smokes!.Clear();
+            c.SmokesGoods.Clear();
+            foreach (Goods raw in goods)
+            {
+                c.Smokes.AddItem(Capitalise(world.GoodsCatalog.NameOf(raw)));
+                c.Smokes.SetItemTooltip(c.Smokes.ItemCount - 1,
+                    $"{Capitalise(world.GoodsCatalog.NameOf(raw))}: the smokehouse smokes only this, and waits when it has none to hand.");
+                c.SmokesGoods.Add(raw);
+            }
+        }
+
+        int selected = world.SmokedAt(smokehouse) is Goods smokes ? c.SmokesGoods.IndexOf(smokes) : -1;
+        if (c.Smokes!.Selected != selected)
+        {
+            c.Smokes.Select(selected);
         }
     }
 
@@ -2144,9 +2189,13 @@ public partial class Main
                 // ⭐ THE TAVERN SAYS WHETHER IT IS OPEN, AND WHY NOT (W3, `tavern.md §4` item 4) — one sentence, the sim's —
                 // and, open, how many homes it reaches (Joe, playing W3: his stood out of every home's reach and said "Open").
                 (bool working, string sentence) = world.SayTheTavern(place);
-                Status(card, working, sentence);
+                Status(card, working, world.SayThePot(place) is string pot ? $"{sentence} {pot}" : sentence); // 7G: the pot
                 Number(card, 0, $"{world.GoodsCatalog.DrinkIn(place.Store)}", "cups in"); // any drink (7C)
                 Number(card, 1, $"{place.EveningsThisSeason}", "evenings this season");
+                if (world.HotMealLearned)
+                {
+                    Number(card, 2, $"{world.FoodIn(place.Store) / System.Math.Max(1, world.Config.FoodPerMeal)}", "hot meals");
+                }
             }
             else if (place.Kind == JobKind.Priest)
             {
@@ -4311,6 +4360,8 @@ public partial class Main
         _chapelKnown = true; // 7B: the priest is offered once the chapel is known
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
+        (bool creamery, bool smokehouse) = (_creameryKnown, _smokehouseKnown);
+        (_creameryKnown, _smokehouseKnown) = (true, true); // 7G: milk, cheese, the smoked two, the dairy hand and the smoker
         HashSet<Goods> wildHad = _wildHad;
         _wildHad = KnownOnceHad(world).ToHashSet(); // 7E and 7F: each kind as if had
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
@@ -4331,6 +4382,7 @@ public partial class Main
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
+        (_creameryKnown, _smokehouseKnown) = (creamery, smokehouse);
         _wildHad = wildHad;
         RefreshTheStrip();
         RefreshCards(world);

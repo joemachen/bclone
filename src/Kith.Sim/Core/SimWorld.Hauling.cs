@@ -58,7 +58,8 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(workplace);
 
-        if (workplace.IsSite)
+        // ⭐ The tavern's cups and its pot are its own (7G, `kitchen.md §5.4`): nobody carries them off to a store.
+        if (workplace.IsSite || workplace.Kind == JobKind.TavernKeeper)
         {
             return null;
         }

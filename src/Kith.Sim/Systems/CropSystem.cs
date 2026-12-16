@@ -80,6 +80,9 @@ public sealed class CropSystem : ISimSystem
 
             // ⭐ 7D (`fields-garden.md §5.2`): the kitchen gardens are laid out for the year.
             world.TheGardensWake();
+
+            // ⭐ 7G (`kitchen.md §5.5`): a barn that kept milk beasts and a herdsman into the spring teaches the creamery.
+            world.TheCreameryIsLearnedIfDue();
         }
         else if (current.Season == Season.Fall)
         {

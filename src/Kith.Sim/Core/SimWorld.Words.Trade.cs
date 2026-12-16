@@ -90,9 +90,22 @@ public sealed partial class SimWorld
 
         if (AnimalOf(barn) is { Lays: Goods laid } layers && Clock.Season is Season.Spring or Season.Summer)
         {
-            grazing += barn.WorkerIds.Count == 0
-                ? $"; nobody gathers the {GoodsCatalog.NameOf(laid)} — a barn of {layers.Plural} needs a herdsman"
-                : $"; the herdsman is gathering the {GoodsCatalog.NameOf(laid)}";
+            // ⭐ A milk (7G, `kitchen.md §5.1`): "milking", and only while a creamery stands to take it — said once the creamery is
+            // known; before that a cattle barn's card reads as it always did. The hens' words are 7F's, unchanged.
+            bool gathered = string.IsNullOrEmpty(layers.LaidWork);
+            BuildingKind? takenAt = gathered ? null : WhereTheMilkGoes(laid);
+            if (!gathered && !SomebodyTakesTheLaid(laid))
+            {
+                grazing += takenAt is BuildingKind hut && WhyNotYet(hut) is null
+                    ? $"; nobody milks them — no {BuildingsCatalog.NameOf(hut)} stands to take the {GoodsCatalog.NameOf(laid)}"
+                    : string.Empty;
+            }
+            else
+            {
+                grazing += barn.WorkerIds.Count == 0
+                    ? (gathered ? $"; nobody gathers the {GoodsCatalog.NameOf(laid)}" : $"; nobody is {layers.LaidWork}") + $" — a barn of {layers.Plural} needs a herdsman"
+                    : gathered ? $"; the herdsman is gathering the {GoodsCatalog.NameOf(laid)}" : $"; the herdsman is {layers.LaidWork}";
+            }
         }
 
         // ⭐ The shearing (W10, §5.3): owed, then the summer's fleeces said; a summer gone unshorn said until the year turns.

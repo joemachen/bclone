@@ -155,8 +155,11 @@ public sealed class TechTreeTests
 
             // ⭐ And the farmyard's wait on the first culled or laid (7F, D1249): pork, chicken, eggs.
             bool farmed = world.IsAFarmyardGood(goods);
+
+            // ⭐ And the kitchen's wait on their buildings (7G, D1253): milk and cheese on the creamery, the smoked goods on the smokehouse.
+            bool kitchen = goods is Goods.Milk or Goods.Cheese or Goods.SmokedMeat or Goods.SmokedFish;
             _output.WriteLine($"day one: {world.GoodsCatalog.NameOf(goods)} {(world.KnowsOf(goods) ? "known" : "unknown")}");
-            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild && !farmed, world.KnowsOf(goods));
+            Assert.Equal((!forged || goods == Goods.Tools) && !milled && !barned && !sewn && !made && !found && !brewed && !kept && !fleeced && !planted && !remembered && !dug && !wild && !farmed && !kitchen, world.KnowsOf(goods));
         }
 
         world.IronEverDug = world.Config.SmithyUnlockIron;
@@ -197,6 +200,11 @@ public sealed class TechTreeTests
         {
             world.RecordFoodProduced(wild, 1); // 7E (D1246), 7F (D1249): each the first of its kind had
         }
+
+        Assert.False(world.KnowsOf(Goods.Milk), "Milk was known before the creamery.");
+        world.CreameryLearned = true; // 7G (D1253): milk and cheese with it
+        Assert.False(world.KnowsOf(Goods.SmokedFish), "Smoked fish was known before the smokehouse.");
+        world.SmokehouseLearned = true; // 7G (D1253): smoked meat and smoked fish with it
 
         Assert.All(Enumerable.Range(0, world.GoodsCatalog.Count), g => Assert.True(world.KnowsOf((Goods)g)));
     }

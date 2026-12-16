@@ -1115,4 +1115,19 @@ public enum Goods
 
     /// <summary>⭐ Eggs (7F, `farmyard.md §5.4`) — laid at a hen barn in spring and summer; poultry, a limit row of its own. <b>Appended at 43.</b></summary>
     Eggs = 43,
+
+    /// <summary>
+    /// ⭐ Milk (7G, `specs/kitchen.md §5.2`) — laid at a cattle or goat barn in spring and summer while a creamery stands to take it.
+    /// <b>Not food</b>: the creamery's, as flour is the oven's; kept in the granary beside the food. <b>Appended at 44.</b>
+    /// </summary>
+    Milk = 44,
+
+    /// <summary>⭐ Cheese (7G, `specs/kitchen.md §5.1`) — the creamery's, from milk; food worth 2, the meat group (the herd's). <b>Appended at 45.</b></summary>
+    Cheese = 45,
+
+    /// <summary>⭐ Smoked meat (7G, `specs/kitchen.md §5.3`) — a smokehouse's, from a meat; food worth 2, the meat group. <b>Appended at 46.</b></summary>
+    SmokedMeat = 46,
+
+    /// <summary>⭐ Smoked fish (7G, `specs/kitchen.md §5.3`) — a smokehouse's, from fish; food worth 2, the fish group. <b>Appended at 47.</b></summary>
+    SmokedFish = 47,
 }

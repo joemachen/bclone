@@ -890,8 +890,9 @@ public sealed partial class BehaviorSystem
 
             // The keeper's day kept: asked again — the ale may want fetching; otherwise home, as the teacher goes.
             case VillagerState.KeepingTheTavern:
-                if (WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } keeping
-                    && world.TavernWantsDrink(keeping) && world.StoreHoldingDrink(keeping.Tile) is not null && !villager.IsCarrying)
+                if (WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } keeping && !villager.IsCarrying
+                    && ((world.TavernWantsDrink(keeping) && world.StoreHoldingDrink(keeping.Tile) is not null)
+                        || (world.PotWantsFood(keeping) && world.StoreHoldingFoodForThePot(keeping.Tile) is not null))) // 7G: the pot
                 {
                     KeepTheTavern(world, villager, keeping);
                     return;
@@ -952,14 +953,18 @@ public sealed partial class BehaviorSystem
         // ⭐ The oven is lit once a stint, on its first bake (Joe, *"a little"*; §8.1 finding 6).
         int firing = villager.BatchesThisStint == 0 ? batch.Firing : 0;
         StoreBuilding? source = world.StoreForTheBatch(villager.Tile, batch);
+
+        // ⭐ 7G (D1253): the firing from the input's own store, or — where that is a granary — the nearest woodpile.
+        StoreBuilding? wood = source is null || firing == 0 ? source : world.FiringForTheBatch(villager.Tile, batch, source);
         bool took = source is not null
-            && source.Store[Goods.Firewood] >= firing
+            && wood is not null
+            && wood.Store[Goods.Firewood] >= firing
             && source.Store.TryTake(batch.Input, batch.InputPerBatch);
-        if (took && firing > 0 && !source!.Store.TryTake(Goods.Firewood, firing))
+        if (took && firing > 0 && !wood!.Store.TryTake(Goods.Firewood, firing))
         {
             // Unreachable — the store was found holding both and nothing moved between — but the
             // returns are read (D96, D144): put the input back rather than bake on a cold oven.
-            source.Store.Receive(batch.Input, batch.InputPerBatch);
+            source!.Store.Receive(batch.Input, batch.InputPerBatch);
             took = false;
         }
 
@@ -975,7 +980,10 @@ public sealed partial class BehaviorSystem
         // the valley; a mill or an oven brings nothing in, it turns one good into another — and 25 % more
         // flour out of the same wheat is grain made from nothing (measured on the first draft: 140 flour
         // baked into 160 bread). A tool and mastery make a batch QUICKER (`BeginWork`), never bigger.
-        int made = batch.OutputPerBatch;
+        // ⭐ BUT A TECHNIQUE MAY (7G, `kitchen.md §0` call 9, decided under Joe's overnight word): *a better mill* and *a better oven*
+        // are knowledge — the millstones dressed, the oven's heat held — and §2.7's own first example. 20 % more out of the same, set
+        // only by a technique's row (`yield_bonus_percent`), never by a tool or mastery; read through the one rule every trade's does.
+        int made = world.YieldWithTechnique(batch.Trade, batch.OutputPerBatch);
 
         StoreBuilding? shelf = world.StoreForTheOutput(villager.Tile, batch.Output, source);
         int shelved = shelf?.Put(batch.Output, made) ?? 0;

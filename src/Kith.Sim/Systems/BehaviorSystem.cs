@@ -155,6 +155,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.AtTheTavern => "at the tavern",
         VillagerState.FetchingAle => "fetching ale for the tavern",
         VillagerState.CarryingAle => "carrying ale to the tavern",
+        VillagerState.FetchingForThePot => "fetching food for the tavern's pot",
+        VillagerState.CarryingToThePot => "carrying food to the tavern's pot",
         VillagerState.KeepingTheTavern => "keeping the tavern",
         VillagerState.FetchingTheDead => "fetching one of the dead",
         VillagerState.CarryingTheDead => "carrying one of the dead to the cemetery",
@@ -640,8 +642,22 @@ public sealed partial class BehaviorSystem : ISimSystem
                 return;
             }
 
+            // ⭐ A LEG FOR THE POT, ONCE BEGUN, IS WALKED (7G, `kitchen.md §5.4`, D1253): asked again from scratch, the keeper's day puts the
+            // cups first, so a busy tavern's keeper turned back for ale the tick after he set out — measured on Joe's Elderwood, 14 and 36
+            // ticks a year on the pot's road and never one carrying food back; the pot stood empty two years. He walks on to the larder
+            // he chose while it still holds food and the pot still wants it, as a walk to the grave keeps its cemetery.
+            case VillagerState.FetchingForThePot
+                when WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } potted
+                    && world.PotWantsFood(potted)
+                    && world.StoreAt(new GridPos(villager.ErrandX, villager.ErrandY)) is StoreBuilding larder
+                    && world.FoodIn(larder.Store) > 0:
+                Travel(world, villager, larder.Position, VillagerState.FetchingForThePot);
+                return;
+
             case VillagerState.FetchingAle:
             case VillagerState.CarryingAle:
+            case VillagerState.FetchingForThePot:
+            case VillagerState.CarryingToThePot:
                 // The keeper's legs are asked again from where they stand: the store may have emptied, the tavern filled.
                 if (WorkplaceOf(world, villager) is { Kind: JobKind.TavernKeeper, IsSite: false } kept)
                 {
