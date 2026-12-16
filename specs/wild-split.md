@@ -2,7 +2,7 @@
 
 > Status: **🔨 BUILT on `slice/wild-split` (D1245 spec, D1246 build) — every call decided under Joe's overnight word (§0), his to
 > overrule in the morning; merged into `main` (`90e8db64`, D1247), NOT PUSHED.** *(Read "📝 SPECCED … 🔨 being built on the slice" until
-> D1246.)* The icons, the animals by kind and the trapping pose are the art lane's (§8); until then the goods wear stand-in colours. Started by the coordinator after 7D merged (D1244), under Joe's words as he went to bed
+> D1246.)* The icons, the animals by kind and the trapping pose are the art lane's (§8) — ✅ drawn on `art` (A502–A503, `specs/wild-art.md`); until then the goods wore stand-in colours. Started by the coordinator after 7D merged (D1244), under Joe's words as he went to bed
 > (typed in the coordinator's session, 2026-12-15, relayed): *"im going to bed now, but i want you to power through the rest of the
 > content packs with your best judgment. give me a clear write up when you're done and ill review in the morning and we can pick up
 > again."*
@@ -191,7 +191,7 @@ lodge's walk, `WildGroundAt`, agrees with the table — no riverbank and no fiel
 - A save from before 7E opens: its meat stays meat (the herd's good now and the old hunts'), and the next hunt is venison or boar.
 - **Goldens move** wherever a fixture forages through an autumn or hunts: each moved one explained by ablation in §7 of DESIGN.
 
-## 8. For the art lane (D774) — a request, not drawn here
+## 8. For the art lane (D774) — a request, not drawn here; ✅ drawn on `art` (A502–A503, `specs/wild-art.md`)
 
 Icons for nuts, roots, venison, boar, rabbit and wildfowl (on the probe's `ArtAwaited`); the animals in the woods by kind — deer
 in the deep wood, boar at the edge, fowl on the river, rabbits by the fields (§4.2: *deer, boar, rabbit, fowl*); the hunter

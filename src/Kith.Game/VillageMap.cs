@@ -9551,6 +9551,12 @@ public partial class VillageMap : Control
                 var tile = new GridPos(x, y);
                 if (!IsWoodland(tile))
                 {
+                    // ⭐ 7E (A503): the open ground's game — fowl on the water by the bank, a rabbit by the fields — painted only.
+                    if (PaintsPeople && OpenTileHasOne(x, y) && BeastOn(_world.WildGroundAt(tile)) is WildBeast open)
+                    {
+                        DrawTheWildOn(tile, open, Scramble(x, y), season);
+                    }
+
                     continue;
                 }
 
@@ -9562,16 +9568,18 @@ public partial class VillageMap : Control
                 // nothing.
                 if (seed % TilesPerAnimal == 0)
                 {
-                    Vector2 now = Roam(home, seed, season);
                     if (PaintsPeople)
                     {
-                        // ⭐ A deer, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it roams is unchanged.
-                        Vector2 then = Roam(home, seed, season + 1.0);
-                        DrawTheBeast(ToScreen(now), true, FacingOf(now, then, seed), Grazes(now.DistanceTo(then)), (float)(season * 0.4) + ((seed % 100) / 100f), seed);
+                        // ⭐ A deer, side-on (A298, the art lane's `VillageMap.Beasts.cs`): where it roams is unchanged. ⭐ 7E (A503,
+                        // `VillageMap.Wild.cs`): the kind is the ground's — a deer in the deep wood, a boar at its edge, fowl by the water.
+                        if (BeastOn(_world.WildGroundAt(tile)) is WildBeast beast)
+                        {
+                            DrawTheWildOn(tile, beast, seed, season);
+                        }
                     }
                     else
                     {
-                        DrawCircle(ToScreen(now), beastRadius, GameColour);
+                        DrawCircle(ToScreen(Roam(home, seed, season)), beastRadius, GameColour);
                     }
                 }
             }
