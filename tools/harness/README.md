@@ -409,3 +409,10 @@ against a number from an older commit.
   `ZZ_FROM=shipped` builds from the shipped file instead of a fresh config — how part 2 wrote goods, buildings and batch
   trades out from the file's own keys before they left it (D1228, §7b).
   Copy in, `--filter ZzRows`, delete.
+- `ZzOrchard.cs` — D1235's measurement for `specs/orchards-bees.md §6` (7C): on Joe's saves (`ZZ_SAVES`, a folder of save
+  folders, a *copy*; the newest of each), one ZZO0 line a village read without stepping — year, alive, a generation (the mean age
+  of a parent at a child's birth), the lifetime food made by good, the drought gate, the years crop rotation and *standing into
+  winter* were first known and the first master farmer — then a ZZO line a year for `ZZ_YEARS` (6) stepped on: food made by
+  good, eaten, field tiles, whether it was a dry year and the tiles it withered, the ale stored, and the hands by trade (sampled
+  daily). Copy in, `-c Release --filter ZzOrchard --logger "console;verbosity=detailed"`, delete; `ZZ_YEARS=0` reads all 85
+  saves in about a minute.
