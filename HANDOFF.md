@@ -225,7 +225,10 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* **pulling an orchard down grubs up every tree with it, in one click,
+- ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — 🔨 being built on `slice/fields-garden`**, at your *"Start
+  7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in the coordinator's session): rye, the kitchen
+  garden and its vegetables, turnips as fodder, the lane in front of a gate. Spec first, your calls before code.
+- ⏸️ *(Cut at D1239 — 7C orchards and bees (D1235–D1239), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `24fd60e9`. What is left open, word for word:)* 🔨 **The word before — being built on `slice/fields-garden`**, at your *"pulling down an orchard: needs a warning - so do fields."* (2026-12-15, typed in the coordinator's session). **pulling an orchard down grubs up every tree with it, in one click,
   with no word before** — a farm's field does the same (D350); say whether a twenty-year loss should ask first (a confirmation) or
   only say it after (a log line), or stay as the field's rule. … 🎨 **For the art lane, when you start it (`orchards-bees.md §8`) — stand-ins until then:** the fruit trees (apple, pear, cherry:
   young, growing, bearing with blossom, in fruit, bare in winter — today a flat green, russet in fruit, no tree drawn); the orchard
