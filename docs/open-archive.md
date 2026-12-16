@@ -1085,3 +1085,9 @@
   end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
   colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
   on the probe's `ArtAwaited` until painted.
+<!-- HANDOFF.md at 83e11ce5, ⏸️ item 1, verbatim -->
+- ⏸️ *(Cut at D1234 — 7B faith (D1231–D1234), merged and pushed: the whole item is in `docs/open-archive.md`, ⏸️ item 1 as at `49ec782c`. What is left open, word for word:)* 🎨 **For the art lane, when you start it (`faith-chapel.md §8`) — stand-ins until then:** ✅ **built** (A493, `specs/chapel-art.md`: his picks as recommended, a bell that calls and tolls) **and merged into `main` at his word** (A494, `3184aa5d`); ⏸️ the push at his word; the chapel (a 3×2 timber nave, a
+  small bell-cote, the door on the long side; worn and ruined stages); the church (the same ground in stone, a tower at one
+  end); the priest (a long dark robe, bare head — today a plain figure in a stand-in aubergine-black `#3b3548`, the trade's
+  colour too); the build-bar and Professions icons for the chapel, the church (each with its owed version) and the priest,
+  on the probe's `ArtAwaited` until painted.

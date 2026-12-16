@@ -1,8 +1,8 @@
 # 7B's pictures — the chapel, the church, the priest and their icons (A492)
 
 > **Status: ✅ BUILT (A493, 2026-12-15) — Joe's *"yes as recommended"* to every call, with a bell that swings — ⭐ MERGED INTO
-> `main` AT HIS WORD (A494, *"Merge art"*, `3184aa5d`); NOT PUSHED.** *(Read "✅ BUILT ON `art` … ⏸️ HIS LOOK AND THE MERGE AT
-> HIS WORD" until A494; "✍️ MOCKED (A492) — ⏸️ JOE'S PICK; nothing built" until A493.)* Art lane (CLAUDE.md *Two tracks*), branch `art`.
+> `main` AT HIS WORD (A494, *"Merge art"*, `3184aa5d`), PUSHED AND HIS PLAY FOLDER MOVED TO IT (A495).** *(Read "… NOT PUSHED"
+> until A495; "✅ BUILT ON `art` … ⏸️ HIS LOOK AND THE MERGE AT HIS WORD" until A494; "✍️ MOCKED (A492) — ⏸️ JOE'S PICK; nothing built" until A493.)* Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > The request is `faith-chapel.md §8` (D1231–D1234), cut into HANDOFF's ⏸️ list at D1234. Started at Joe's *"Start both"*
 > (typed in the coordinator's session, to *"Start the chapel's pictures and 7C, orchards and bees, together?"*) — the go-ahead
 > to start, not a look. Mocks outside git: `D:/Projects/brushes/chapel/` (`chapel_looks.jpg` the sheet; `game/` a scratch copy
