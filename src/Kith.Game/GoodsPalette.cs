@@ -103,6 +103,15 @@ internal static class GoodsPalette
         Goods.Turnips => new Color("#d8c8d8"),
         Goods.Beans => new Color("#5e8a3a"),
 
+        // ⭐ 7E's wild kinds (`wild-split.md §8`) — STAND-INS until the art lane paints their icons and picks their colours: a hazelnut's
+        // brown, a dug root's earthy tan; venison's deep red, boar's darker brown-red, a rabbit's grey-fawn, a fowl's mottled olive.
+        Goods.Nuts => new Color("#8a6236"),
+        Goods.Roots => new Color("#b08a5e"),
+        Goods.Venison => new Color("#8e2f2a"),
+        Goods.Boar => new Color("#6a3e30"),
+        Goods.Rabbit => new Color("#a8968a"),
+        Goods.Wildfowl => new Color("#7a7e4e"),
+
         // ⭐ THE CART COLOUR, CHOSEN ONCE (D678; `handcart.md §8` asks for one) and kept in one place since Slice H drew it
         // three ways: `VillageMap.HandcartColour` — the pushed cart, the parked chip, the founders' cart and this crate.
         Goods.Handcart => VillageMap.HandcartColour,

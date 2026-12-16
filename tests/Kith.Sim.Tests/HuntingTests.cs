@@ -237,7 +237,7 @@ public sealed class HuntingTests
         for (int tick = 0; tick < config.TicksPerYear * 2 && meat == 0; tick++)
         {
             loop.StepOnce();
-            meat = lodge.Store[Goods.Meat] + hunter!.Carried[Goods.Meat];
+            meat = Game(world, g => lodge.Store[g] + hunter!.Carried[g]);
             leather = LeatherEverywhere(world);
         }
 
@@ -290,7 +290,7 @@ public sealed class HuntingTests
             // ⚠️ THE LODGE, NOT THE HUNTER'S ARMS — D290's lesson, applied before it can bite.
             // With a buffer big enough the whole take goes into the lodge and the hunter carries
             // nothing, so a guard watching their hands can be reddened by a store being roomy.
-            taken = lodge.Store[Goods.Meat] + hunter.Carried[Goods.Meat];
+            taken = Game(world, g => lodge.Store[g] + hunter.Carried[g]);
         }
 
         _output.WriteLine($"in winter {hunter.Name}'s lodge had taken {taken} meat");
@@ -465,12 +465,12 @@ public sealed class HuntingTests
             world.Villagers.Any(v => v.Alive && v.WorkplaceId == lodge.Id),
             "Nobody was posted to the lodge, so this measures nothing.");
 
-        lodge.Store.TakeAll(Goods.Meat);
+        _ = Game(world, g => lodge.Store.TakeAll(g));
         int meat = 0;
         int huntTicks = 0;
         int forage = 0;
         int forageTicks = 0;
-        int meatHeld = lodge.Store[Goods.Meat] + CarriedBy(world, lodge, Goods.Meat);
+        int meatHeld = Game(world, g => lodge.Store[g] + CarriedBy(world, lodge, g));
         var was = new Dictionary<int, VillagerState>();
 
         for (int tick = 0; tick < config.TicksPerYear; tick++)
@@ -478,7 +478,7 @@ public sealed class HuntingTests
             loop.StepOnce();
 
             huntTicks += OnTheJobAt(world, lodge);
-            int meatNow = lodge.Store[Goods.Meat] + CarriedBy(world, lodge, Goods.Meat);
+            int meatNow = Game(world, g => lodge.Store[g] + CarriedBy(world, lodge, g));
             if (meatNow > meatHeld)
             {
                 meat += meatNow - meatHeld;
@@ -517,6 +517,21 @@ public sealed class HuntingTests
         world.Villagers.Count(v => v.Alive && v.WorkplaceId == workplace.Id && OnTheJob(v.State));
 
     /// <summary>What the people posted at a workplace have in their arms of one good.</summary>
+    /// <summary>
+    /// ⭐ 7E (`wild-split.md §5.2`): a hunt brings its kind — venison, boar, wildfowl, rabbit — never plain meat, so "the meat a hunter
+    /// took" is the meat row's every good, read the same way.
+    /// </summary>
+    private static int Game(SimWorld world, System.Func<Goods, int> read)
+    {
+        int all = 0;
+        foreach (Goods kind in world.GoodsCatalog.HeldWith(Goods.Meat))
+        {
+            all += read(kind);
+        }
+
+        return all;
+    }
+
     private static int CarriedBy(SimWorld world, Workplace workplace, Goods goods) =>
         world.Villagers.Where(v => v.Alive && v.WorkplaceId == workplace.Id).Sum(v => v.Carried[goods]);
 

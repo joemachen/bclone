@@ -2298,7 +2298,7 @@
   // has, and those keys are gone from this file. A good, a building or a trade is
   // changed HERE, in its row, and nowhere else. Ids are never renumbered and a
   // retired id is never reissued (building 14 is retired; 48 is the next free
-  // building, 35 the next good). The rows the tests' village uses are still priced
+  // building, 41 the next good). The rows the tests' village uses are still priced
   // from those keys in SimConfig, and ShippedRowsTests holds the two equal but for
   // the one difference it names: the woodcutter's hut seats two here, three there.
   "goods": [
@@ -2428,6 +2428,24 @@
     { "id": 32, "name": "carrots", "source_name": "the gardens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food", "garden": true },
     { "id": 33, "name": "turnips", "source_name": "the gardens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food", "garden": true },
     { "id": 34, "name": "beans", "source_name": "the gardens", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food", "garden": true },
+    // 7E (wild-split.md 5.1; decided under Joe's overnight word, his to overrule): the wild split. The forager's autumn --
+    // nuts from the deep wood, roots from its edge ("foraged_in"); the rest of the year is forage, berries and greens. The
+    // hunter's game by the ground the hunt walks to ("wild_ground"): venison the deep wood, boar the wood's edge (today's
+    // hunt, meat_yield thinned by the wood, and a hide), wildfowl the riverbank and rabbit the fields (a flat "catch" and no
+    // hide; rabbit only once the hunters know trapping). Each is held against its trade's one limit row ("counted_as"):
+    // nuts and roots against forage, the game against meat -- so they take no starting limit of their own.
+    { "id": 35, "name": "nuts", "source_name": "the deep wood", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food",
+      "counted_as": "Produce", "wild_ground": "DeepWood", "foraged_in": "Fall" },
+    { "id": 36, "name": "roots", "source_name": "the wood's edge", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Forage", "category": "Food",
+      "counted_as": "Produce", "wild_ground": "WoodsEdge", "foraged_in": "Fall" },
+    { "id": 37, "name": "venison", "source_name": "the deep wood", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Meat", "category": "Food",
+      "counted_as": "Meat", "wild_ground": "DeepWood", "hides": true },
+    { "id": 38, "name": "boar", "source_name": "the wood's edge", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Meat", "category": "Food",
+      "counted_as": "Meat", "wild_ground": "WoodsEdge", "hides": true },
+    { "id": 39, "name": "rabbit", "source_name": "the fields", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Meat", "category": "Food",
+      "counted_as": "Meat", "wild_ground": "Fields", "catch": 300, "trapped": true },
+    { "id": 40, "name": "wildfowl", "source_name": "the riverbank", "stored_by": ["Granary", "Market", "Cart"], "nutrition": 1, "food_group": "Poultry", "category": "Food",
+      "counted_as": "Meat", "wild_ground": "Riverbank", "catch": 300 },
   ],
 
   "buildings": [
@@ -2568,7 +2586,7 @@
       "description": "It keeps a shelf for every technique there is, so nothing the village learns is lost for want of room.",
       "materials": [{ "goods": "Logs", "amount": 70 }, { "goods": "Stone", "amount": 90 }],
       "work_ticks": 110,
-      "shelves": 13,
+      "shelves": 14,
       "holds_every_technique": true,
       "singleton": true,
       "burns": true,
@@ -3337,6 +3355,16 @@
       "unlocks": "CobbledRoad",
       "discovery_line": "{0} has raised the village's walls long enough to set stone true underfoot. The village can lay cobbled roads now.",
       "lost_line": "Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid until somebody works it out again.",
+    },
+    // 7E (wild-split.md, call 5): the hunter's second technique, at mastery as tracking is; while known, the hunters set
+    // snares by the fields -- the rabbit ("trapped") is hunted.
+    {
+      "id": 13,
+      "name": "trapping",
+      "skill": 13,
+      "traps": true,
+      "discovery_line": "{0} has hunted long enough to read a run through the hedge. The hunters set snares by the fields now.",
+      "lost_line": "Nobody sets a snare now. {0} was the last who knew the runs.",
     },
   ],
 

@@ -137,13 +137,17 @@ public sealed class WorkplaceStoreTests
         // there is a second building holding food and `FoodInGranaries` — which counts every
         // store that accepts food, not only granaries — read 75 instead of 0. **The claim was
         // never wrong; the fixture's premise was.**
+        // ⭐ Every edible good, not produce by name (7E, D1246): three autumns in, the stores hold nuts and roots too.
         int all = 0;
         foreach (StoreBuilding store in world.StoreBuildings)
         {
-            int held = store.Store[Goods.Produce];
-            if (held > 0 && store.Store.TryTake(Goods.Produce, held))
+            foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
             {
-                all += held;
+                int held = store.Store[goods];
+                if (held > 0 && store.Store.TryTake(goods, held))
+                {
+                    all += held;
+                }
             }
         }
 
@@ -206,7 +210,7 @@ public sealed class WorkplaceStoreTests
         int inLarders = 0;
         foreach (Household household in world.Households)
         {
-            inLarders += household.Stockpile[Goods.Produce];
+            inLarders += world.FoodIn(household.Stockpile); // every edible good (7E, D1246): a larder holds nuts and roots too
         }
 
         _output.WriteLine(

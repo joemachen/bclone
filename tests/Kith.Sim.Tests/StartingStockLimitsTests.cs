@@ -100,6 +100,15 @@ public sealed class StartingStockLimitsTests
             [Goods.Carrots] = null,
             [Goods.Turnips] = null,
             [Goods.Beans] = null,
+
+            // ⭐ 7E (D1246, `wild-split.md §5.4`, call 3): nuts and roots are held against the forage row, the game against the meat
+            // row — none of them has a limit of its own, and the load refuses one.
+            [Goods.Nuts] = null,
+            [Goods.Roots] = null,
+            [Goods.Venison] = null,
+            [Goods.Boar] = null,
+            [Goods.Rabbit] = null,
+            [Goods.Wildfowl] = null,
         };
 
         for (int id = 0; id < world.GoodsCatalog.Count; id++)
@@ -130,7 +139,9 @@ public sealed class StartingStockLimitsTests
         for (int id = 0; id < catalog.Count; id++)
         {
             string name = catalog[(Goods)id].Name;
-            if (!shipped.StartingStockLimits.ContainsKey(name))
+
+            // ⭐ A good held against another's row has no limit of its own (7E, D1246): its row's limit is the one shown.
+            if (!shipped.StartingStockLimits.ContainsKey(name) && catalog[(Goods)id].CountedAs is null)
             {
                 missing.Add(name);
             }

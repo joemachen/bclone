@@ -887,7 +887,7 @@ public sealed class HerbalistTests
             world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
     }
 
-    private const ulong FeverGoldenHash = 17627034357423744534UL; // 11311718500062901976 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; re-taken at D961 (a remedy fetched from home; D958, D960 before)
+    private const ulong FeverGoldenHash = 11311689629332571102UL; // 17627034357423744534 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 11311718500062901976 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; re-taken at D961 (a remedy fetched from home; D958, D960 before)
 
     /// <summary>
     /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the

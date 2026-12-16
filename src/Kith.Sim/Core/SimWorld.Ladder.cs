@@ -69,6 +69,15 @@ public sealed partial class SimWorld
         List<string> missing = others.Select(BuildingThatGives).OfType<(JobKind Kind, string Words)>()
             .Where(b => !Workplaces.Any(w => !w.IsSite && (w.Kind == b.Kind || (b.Kind == JobKind.Hunter && w.Kind == JobKind.Herdsman))))
             .Select(b => b.Words).ToList();
+
+        // ⭐ 7E (`wild-split.md §5.6`): the meat's lodge and the fowl's are one building — said once, never "a hunter's lodge, a
+        // hunter's lodge by the river" (`Answers`' rule, health's own list).
+        int meat = missing.IndexOf("a hunter's lodge");
+        if (meat >= 0 && missing.Remove("a hunter's lodge by the river"))
+        {
+            missing[meat] = "a hunter's lodge (by the river, for fowl)";
+        }
+
         return missing.Count > 0
             ? $"{Capitalised(Listed(missing))} would give them something else."
             : "No other food is coming in just now.";
@@ -138,7 +147,17 @@ public sealed partial class SimWorld
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace w = Workplaces[i];
-            int here = w.IsSite ? 0 : w.Store[food];
+            int here = 0;
+            if (!w.IsSite)
+            {
+                // ⭐ 7E: the row's every good (`wild-split.md §5.4`) — a lodge's venison and boar wait as meat.
+                IReadOnlyList<Goods> row = GoodsCatalog.HeldWith(food);
+                for (int k = 0; k < row.Count; k++)
+                {
+                    here += w.Store[row[k]];
+                }
+            }
+
             inBuffers += here;
             if (here > mostThere)
             {
@@ -156,6 +175,7 @@ public sealed partial class SimWorld
         FoodGroup.Forage => (JobKind.Forager, "a forager's hut"),
         FoodGroup.Fish => (JobKind.Fisher, "a fishery"),
         FoodGroup.Meat => (JobKind.Hunter, "a hunter's lodge"),
+        FoodGroup.Poultry => (JobKind.Hunter, "a hunter's lodge by the river"), // ⭐ 7E: wildfowl (`wild-split.md §5.6`)
         FoodGroup.Grain => (JobKind.Farmer, "a farm"),
         _ => null,
     };

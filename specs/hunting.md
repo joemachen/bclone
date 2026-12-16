@@ -75,6 +75,11 @@ later; it is not taken now only because two is not yet a pattern.*
 
 ## 4. Where game comes from
 
+> ⭐ **7E, the wild split (D1245–D1246, `specs/wild-split.md`):** a hunt now brings a kind — **venison** in the deep wood, **boar**
+> at its edge (both today's hunt, thinned by the wood, with a hide), **wildfowl** on the riverbank and **rabbit** by the fields once
+> the hunters know *trapping* (a flat 300 a hunt, no hide). The meat row's limit counts them all with the herd's meat. What follows
+> is the hunt as it stood, and is still the deer's and the boar's.
+
 **Game lives in the forest, and the standing wood is the whole of it** (Joe, 2026-09-05):
 
 > *"Foraging food should only deplete if the woodland around the hut is felled. The volume of
@@ -103,6 +108,9 @@ machinery was read.* `FellingTheWoodTakesTheFoodAndTheGameWithIt` is the guard t
 this section.
 
 ## 5. The goods
+
+> ⭐ **Since 7E (D1246), `Meat` is the herd's cull's good: a hunt brings venison, boar, wildfowl or rabbit, each counted as meat**
+> (`wild-split.md §5.1`), each nutrition 1, so D277's rule holds.
 
 | Good | Nutrition | Notes |
 |---|---|---|

@@ -4864,6 +4864,89 @@ public sealed record SimConfig
             FoodGroup = World.FoodGroup.Forage,
             Garden = true,
         },
+
+        // ⭐ THE WILD SPLIT (7E, `wild-split.md §5.1`; decided under Joe's overnight word): the forager's autumn told apart — nuts in
+        // the deep wood, roots at its edge — and the hunter's game by its ground, each held against its trade's one limit row
+        // (call 3). Venison and boar are today's hunt and its hide; wildfowl and rabbit a flat 300 and none (call 2).
+        new GoodRow
+        {
+            Id = (int)World.Goods.Nuts,
+            Category = World.GoodCategory.Food,
+            Name = "nuts",
+            SourceName = "the deep wood",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            CountedAs = World.Goods.Produce,
+            WildGround = World.WildGround.DeepWood,
+            ForagedIn = World.Season.Fall,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Roots,
+            Category = World.GoodCategory.Food,
+            Name = "roots",
+            SourceName = "the wood's edge",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Forage,
+            CountedAs = World.Goods.Produce,
+            WildGround = World.WildGround.WoodsEdge,
+            ForagedIn = World.Season.Fall,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Venison,
+            Category = World.GoodCategory.Food,
+            Name = "venison",
+            SourceName = "the deep wood",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Meat,
+            CountedAs = World.Goods.Meat,
+            WildGround = World.WildGround.DeepWood,
+            Hides = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Boar,
+            Category = World.GoodCategory.Food,
+            Name = "boar",
+            SourceName = "the wood's edge",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Meat,
+            CountedAs = World.Goods.Meat,
+            WildGround = World.WildGround.WoodsEdge,
+            Hides = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Rabbit,
+            Category = World.GoodCategory.Food,
+            Name = "rabbit",
+            SourceName = "the fields",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Meat,
+            CountedAs = World.Goods.Meat,
+            WildGround = World.WildGround.Fields,
+            Catch = 300,
+            Trapped = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Wildfowl,
+            Category = World.GoodCategory.Food,
+            Name = "wildfowl",
+            SourceName = "the riverbank",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 1,
+            FoodGroup = World.FoodGroup.Poultry,
+            CountedAs = World.Goods.Meat,
+            WildGround = World.WildGround.Riverbank,
+            Catch = 300,
+        },
     };
 
     /// <summary>
@@ -5706,8 +5789,9 @@ public sealed record SimConfig
                 new MaterialCost(World.Goods.Stone, GreatLibraryStone),
             },
             WorkTicks = GreatLibraryWorkTicks,
-            // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210): a shelf for every technique.
-            Shelves = 13,
+            // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210), 13 until trapping (7E, D1245): a shelf
+            // for every technique.
+            Shelves = 14,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -7013,6 +7097,18 @@ public sealed record SimConfig
                 + "The village can lay cobbled roads now.",
             LostLine = "Nobody can set cobbles now. {0} was the last — the cobbles laid stay, but no more will be laid "
                 + "until somebody works it out again.",
+        },
+
+        // ⭐ TRAPPING (7E, `wild-split.md §0` call 5; decided under Joe's overnight word): the hunter's second technique, worked out
+        // at mastery as tracking is, written down by a library. While known, the hunters set snares by the fields: the rabbit.
+        new TechniqueRow
+        {
+            Id = 13,
+            Name = "trapping",
+            Skill = 13,
+            Traps = true,
+            DiscoveryLine = "{0} has hunted long enough to read a run through the hedge. The hunters set snares by the fields now.",
+            LostLine = "Nobody sets a snare now. {0} was the last who knew the runs.",
         },
     };
 
@@ -9121,6 +9217,45 @@ public sealed record SimConfig
                     + "\"category\": \"Food\" and a nutrition, or take the mark away.");
             }
 
+            // ⭐ 7E (`wild-split.md §5.1`): a good counted as another is counted as a good the catalogue has, which is not itself
+            // counted as a third (one row, never a chain); the wild's columns sit on a food with a ground, and a catch is more than nothing.
+            if (good.CountedAs is World.Goods countedAs)
+            {
+                int head = (int)countedAs;
+                GoodRow? headRow = GoodsCatalog.FirstOrDefault(row => row.Id == head);
+                if (headRow is null || head == good.Id || headRow.CountedAs is not null)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') is counted as good {head}; that must be another good the catalogue has, which is "
+                        + "not itself counted as a third.");
+                }
+            }
+
+            if ((good.WildGround != World.WildGround.None || good.ForagedIn is not null)
+                && (good.WildGround == World.WildGround.None || good.Category != World.GoodCategory.Food || good.Nutrition <= 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a wild_ground or a foraged_in but is not food taken from a ground. A hunted or "
+                    + "foraged kind is food (\"category\": \"Food\", a nutrition) with a \"wild_ground\".");
+            }
+
+            if ((good.Catch is not null || good.Hides || good.Trapped) && !good.IsGame)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a catch, hides or trapped but is not game. Only a hunted kind (a wild_ground "
+                    + "and no foraged_in) has them.");
+            }
+
+            if (good.Catch is <= 0)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has catch {good.Catch}; a hunt brings more than nothing — leave it out for "
+                    + "meat_yield thinned by the wood.");
+            }
+
+            // ⚠️ A trapped good with no technique that traps is allowed (D1246): it is simply never hunted or known — the tests switch
+            // techniques off with an empty list, and a modder who drops trapping drops the rabbit with it.
+
             // ⭐ Only a drink is brewed (7C, `orchards-bees.md §5.5`), and from a good the catalogue has.
             if (good.BrewedFrom.Count > 0 && !good.Drink)
             {
@@ -9203,6 +9338,17 @@ public sealed record SimConfig
             {
                 throw new SimConfigException(
                     $"starting_stock_limits sets {limit.Key} to {limit.Value}; a limit is zero or more.");
+            }
+
+            // ⭐ 7E (`wild-split.md §5.4`): a good held against another's row has no row of its own to set.
+            for (int i = 0; i < goodsCatalog.Count; i++)
+            {
+                if (string.Equals(goodsCatalog[i].Name, limit.Key, StringComparison.Ordinal) && goodsCatalog[i].CountedAs is World.Goods row)
+                {
+                    throw new SimConfigException(
+                        $"starting_stock_limits sets {limit.Key}, which is counted as {row} (\"counted_as\"): it is held against that "
+                        + "good's limit and has none of its own. Set the limit there, or take the counted_as away.");
+                }
             }
         }
 

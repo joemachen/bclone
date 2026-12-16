@@ -884,12 +884,12 @@ public sealed class FoodReachesTheTableTests
 
         string note = world.WhyTheVillageWantsNoMoreOf(Goods.Meat)!;
         _output.WriteLine(note);
-        Assert.Equal($"you asked the village to keep 2,500 meat and it has 21,600 — 21,600 of it waits in {barn.Name}, not yet carried in", note);
+        Assert.Equal($"you asked the village to keep 2,500 meat and game and it has 21,600 — 21,600 of it waits in {barn.Name}, not yet carried in", note);
 
         barn.Store.TakeAll(Goods.Meat);
         barn.Store.Add(Goods.Meat, 1_000);
         int shelved = world.StoreBuildings.First(s => s.Kind == StoreKind.Granary).Store.Add(Goods.Meat, 3_000);
         Assert.True(shelved > 1_000 && 1_000 + shelved >= 2_500, $"the premise: the stores hold most of a met row ({shelved})");
-        Assert.Equal($"you asked the village to keep 2,500 meat and it has {(1_000 + shelved).Grouped()} stored", world.WhyTheVillageWantsNoMoreOf(Goods.Meat));
+        Assert.Equal($"you asked the village to keep 2,500 meat and game and it has {(1_000 + shelved).Grouped()} stored", world.WhyTheVillageWantsNoMoreOf(Goods.Meat));
     }
 }

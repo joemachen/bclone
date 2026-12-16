@@ -699,9 +699,9 @@ public static class TechTree
             case TechCondition.LogsFelled:
                 return (world.LogsEverFelled, world.Config.WorkshopUnlockLogs);
             case TechCondition.ForageGathered:
-                return (world.FoodEverProducedOf(Goods.Produce), world.Config.BarleyUnlockForage);
+                return (world.ForagedEver, world.Config.BarleyUnlockForage);
             case TechCondition.OrchardForage:
-                return (world.FoodEverProducedOf(Goods.Produce), world.Config.OrchardUnlockForage);
+                return (world.ForagedEver, world.Config.OrchardUnlockForage);
             case TechCondition.DryYearTold:
                 return (world.RyeLearned ? 1 : 0, 1);
             case TechCondition.EveryTechniqueKnown:

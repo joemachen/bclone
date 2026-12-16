@@ -41,7 +41,7 @@ public sealed partial class SimWorld
     /// </summary>
     private string WhyNoOrchardYet() =>
         "Nobody here has planted fruit trees yet — a forager may bring home a graft from a wild tree once the village has "
-        + $"gathered {Config.OrchardUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far).";
+        + $"gathered {Config.OrchardUnlockForage} from the wild ({ForagedEver} so far).";
 
     /// <summary>
     /// The forage count has moved: the orchard learned where it crosses <c>orchard_unlock_forage</c> (§5.4) — the moment said

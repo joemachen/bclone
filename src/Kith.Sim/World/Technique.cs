@@ -177,6 +177,13 @@ public sealed record TechniqueRow
     public int TendedDaysLeftPercent { get; init; }
 
     /// <summary>
+    /// ⭐ While known, the hunters set snares — a good marked <c>trapped</c> (the rabbit, by the fields) is hunted (7E, `wild-split.md`
+    /// §0 call 5). <i>Trapping</i>, the hunter's second technique. False: not this technique's.
+    /// </summary>
+    [JsonPropertyName("traps")]
+    public bool Traps { get; init; }
+
+    /// <summary>
     /// Years on the task — the calendar fact, <see cref="SkillProgress.Ticks"/> — before a home-grown master works this out,
     /// or null to work it out at mastery as every other technique does (W5, call 5: farming's second, at thirty).
     /// </summary>

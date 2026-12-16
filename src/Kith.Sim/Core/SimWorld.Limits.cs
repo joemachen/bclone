@@ -78,7 +78,12 @@ public sealed partial class SimWorld
     /// and the reason a mod-added good is limited the day it is added.
     /// </para>
     /// </remarks>
-    public bool MayTake(Goods goods) => !StockLimits.IsMet(goods, HeldAgainstItsLimit(goods));
+    /// <remarks>⭐ 7E (`wild-split.md §5.4`): a good counted as another asks that row — venison the meat row, nuts the forage row.</remarks>
+    public bool MayTake(Goods goods)
+    {
+        Goods row = GoodsCatalog.LimitRowOf(goods);
+        return !StockLimits.IsMet(row, HeldAgainstItsLimit(row));
+    }
 
     /// <summary>
     /// ⭐⭐ What a good's stock limit is met against — <b>one number per good, read by the rule, the
@@ -117,6 +122,27 @@ public sealed partial class SimWorld
     /// </para>
     /// </remarks>
     public int HeldAgainstItsLimit(Goods goods)
+    {
+        // ⭐ 7E (`wild-split.md §5.4`, call 3): ONE ROW, MANY GOODS — the meat row holds the herd's meat and the hunter's venison, boar,
+        // rabbit and wildfowl; the forage row holds nuts and roots. A row with nothing counted as it is its own good alone, as before.
+        // Asked of a counted good, it answers for that good's row — the limit it is met against, as `MayTake` reads it.
+        IReadOnlyList<Goods> row = GoodsCatalog.HeldWith(GoodsCatalog.LimitRowOf(goods));
+        if (row.Count == 1)
+        {
+            return HeldOfOneGood(row[0]);
+        }
+
+        int all = 0;
+        for (int k = 0; k < row.Count; k++)
+        {
+            all += HeldOfOneGood(row[k]);
+        }
+
+        return all;
+    }
+
+    /// <summary>One good's share of <see cref="HeldAgainstItsLimit"/>: the stores, the heaps, the buffers and the loads on their way.</summary>
+    private int HeldOfOneGood(Goods goods)
     {
         int held = InStores(goods) + OnTheGround(goods);
         for (int i = 0; i < Workplaces.Count; i++)
@@ -182,7 +208,7 @@ public sealed partial class SimWorld
         string paint = GoodsCatalog.YieldPerTileOf(goods) > 0
             ? $", and ground painted for harvest in {GoodsCatalog.SourceNameOf(goods)} is left standing"
             : string.Empty;
-        return $"At your limit of {limit.Grouped()} {GoodsCatalog.NameOf(goods)} ({HeldAgainstItsLimit(goods).Grouped()} stored, not counting home larders) — "
+        return $"At your limit of {limit.Grouped()} {GoodsCatalog.LimitRowName(goods)} ({HeldAgainstItsLimit(goods).Grouped()} stored, not counting home larders) — "
             + $"{who}{paint}. Raise it under Stock limits." + (goods == Goods.Firewood ? TheWinterOutgrewTheLimit() is string winter ? " " + winter : string.Empty : string.Empty);
     }
 

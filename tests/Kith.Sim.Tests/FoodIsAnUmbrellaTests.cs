@@ -134,12 +134,14 @@ public sealed class FoodIsAnUmbrellaTests
         int single = 0;
         foreach (StoreBuilding store in world.StoreBuildings)
         {
-            single += store.Store[Goods.Produce] + store.Store[Goods.Wheat];
+            // ⭐ And the autumn's nuts and roots (7E, D1246): an unattended village forages through every autumn.
+            single += store.Store[Goods.Produce] + store.Store[Goods.Wheat] + store.Store[Goods.Nuts] + store.Store[Goods.Roots];
         }
 
         foreach (Household household in world.Households)
         {
-            single += household.Stockpile[Goods.Produce] + household.Stockpile[Goods.Wheat];
+            single += household.Stockpile[Goods.Produce] + household.Stockpile[Goods.Wheat]
+                + household.Stockpile[Goods.Nuts] + household.Stockpile[Goods.Roots];
         }
 
         _output.WriteLine(

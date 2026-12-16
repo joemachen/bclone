@@ -63,15 +63,22 @@ public sealed class LodgeCarriersTests
             }
         }
 
+        // ⭐ 7E (D1246): a year's hunting brought venison, boar and wildfowl, held against the meat row with the meat — the pose
+        // is "the lodge holds this much meat", so the whole row is cleared, not the one good.
+        IReadOnlyList<Goods> meatRow = world.GoodsCatalog.HeldWith(Goods.Meat);
         foreach (StoreBuilding store in world.StoreBuildings)
         {
-            foreach (Goods goods in new[] { Goods.Produce, Goods.Logs, Goods.Firewood, Goods.Meat, Goods.Leather })
+            foreach (Goods goods in new[] { Goods.Produce, Goods.Logs, Goods.Firewood, Goods.Leather }.Concat(meatRow))
             {
                 store.Store.TryTake(goods, store.Store[goods] / 2);
             }
         }
 
-        lodge.Store.TakeAll(Goods.Meat);
+        foreach (Goods goods in meatRow)
+        {
+            lodge.Store.TakeAll(goods);
+        }
+
         lodge.Store.TakeAll(Goods.Leather);
         lodge.Store.Add(Goods.Meat, meat);
         Assert.Equal(meat, lodge.Store[Goods.Meat]);

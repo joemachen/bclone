@@ -51,7 +51,13 @@ public sealed class FoodInTheHutsTests
         Assert.Equal(put, granary.Put(Goods.Produce, put));
         Assert.Equal(put, world.FoodInGranaries());
 
-        lodge.Store.TakeAll(Goods.Meat);
+        // ⭐ 7E (D1246): a year's hunting left venison, boar or wildfowl in the lodge too — the pose is "the lodge holds this much
+        // meat", so every edible good is taken out of it first, as the stores' are above.
+        foreach (Goods goods in world.GoodsCatalog.EdibleGoods)
+        {
+            lodge.Store.TakeAll(goods);
+        }
+
         lodge.Store.Add(Goods.Meat, meat);
 
         Workplace market = world.Workplaces.First(w => w.Kind == JobKind.Marketer && !w.IsSite);
@@ -65,7 +71,8 @@ public sealed class FoodInTheHutsTests
         // Nobody walking to the lodge already: the marketer's claim is one a hut (D370).
         foreach (Villager villager in world.Villagers)
         {
-            if (villager.State == VillagerState.ClearingABuffer)
+            // ⭐ A marketer collecting at the lodge is a claim too (`SomebodyIsClearing`): after 7E's year one was walking there (D1246).
+            if (villager.State is VillagerState.ClearingABuffer or VillagerState.CollectingForMarket)
             {
                 villager.State = VillagerState.Idle;
                 villager.ErrandX = 0;

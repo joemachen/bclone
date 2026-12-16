@@ -116,7 +116,9 @@ public sealed class TradesVisiblyWorkTests
         int onTheLodge = 0;
         var seen = new HashSet<GridPos>();
         var wrong = new List<string>();
-        int meatBefore = lodge.Store[Goods.Meat];
+        // ⭐ 7E (D1246): a hunt brings its kind — venison, boar, wildfowl — so "the meat" is the meat row's every good.
+        IReadOnlyList<Goods> meatRow = world.GoodsCatalog.HeldWith(Goods.Meat);
+        int meatBefore = meatRow.Sum(g => lodge.Store[g]);
         int risesSeenFromTheLodge = 0;
         int risesSeenElsewhere = 0;
 
@@ -128,10 +130,13 @@ public sealed class TradesVisiblyWorkTests
             // stays, so the households go on eating and this stays a guard about hunting.
             for (int i = 0; i < world.StoreBuildings.Count; i++)
             {
-                world.StoreBuildings[i].Store.TakeAll(Goods.Meat);
+                foreach (Goods goods in meatRow)
+                {
+                    world.StoreBuildings[i].Store.TakeAll(goods);
+                }
             }
 
-            int meatNow = lodge.Store[Goods.Meat];
+            int meatNow = meatRow.Sum(g => lodge.Store[g]);
             if (meatNow > meatBefore)
             {
                 bool somebodyOnIt = false;
@@ -164,7 +169,9 @@ public sealed class TradesVisiblyWorkTests
                 }
 
                 seen.Add(at);
-                if (world.Map.TerrainAt(at) != Terrain.Forest || at.ManhattanDistanceTo(lodge.Tile) > Config.HuntWalkTiles)
+                // ⭐ 7E (D1246): ground some kind is hunted on — the wood's two, the riverbank, the fields once trapping is known —
+                // where until 7E it was a forest tile.
+                if (world.GameOn(world.WildGroundAt(at)) is null || at.ManhattanDistanceTo(lodge.Tile) > Config.HuntWalkTiles)
                 {
                     wrong.Add($"{villager.Name} hunting at {at}, {world.Map.TerrainAt(at)}, {at.ManhattanDistanceTo(lodge.Tile)} from the lodge");
                 }

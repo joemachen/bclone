@@ -132,6 +132,12 @@ front of a gate"* is *"harmless until the kitchen garden"* — so it is settled 
 
 ### 7E — The wild split
 
+> ⭐ **Built (D1245–D1246) and merged into `main` (`90e8db64`, D1247), not pushed: `specs/wild-split.md` is the spec now.** Every call
+> decided under Joe's overnight word, his to overrule: the ground decides the kind (deep wood venison, its edge boar, the riverbank
+> wildfowl, the fields rabbit); venison and boar today's hunt with a hide, fowl and rabbit a flat 300; one limit row per family; nuts
+> and roots the autumn's; *trapping* worked out at mastery; wildfowl the first poultry; a wild kind known once had. The text below
+> is the plan as it stood.
+
 **Job: the woods become a larder with kinds in it, so clearing them visibly costs more than logs** — §2.3's first machinery,
 forest exhaustion (D42), with a second cost. Forage told apart (**nuts, roots**, the berries and greens today's forage already
 is); game told apart (**venison, boar, rabbit, wildfowl**), each with a *where* — deep wood, wood's edge, field margin, river —

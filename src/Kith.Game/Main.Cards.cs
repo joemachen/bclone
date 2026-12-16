@@ -2083,11 +2083,19 @@ public partial class Main
             bool forTheHides = hides is not null && world.KeptWorkingForItsSecondGood(place.Kind);
             string? why = forTheHides ? null : hides ?? world.IdleNote(place) ?? nobody;
             bool swollen = why is null && !forTheHides && world.BufferIsSwollen(place);
+            // ⭐ 7E (`wild-split.md §4`): a lodge names its game by ground, a forager's hut its autumn — the sim's sentences.
+            string? wild = place.Kind switch
+            {
+                JobKind.Hunter => world.SayTheGame(place),
+                JobKind.Forager => world.SayTheForage(place),
+                _ => null,
+            };
             Status(card, working: why is null && !swollen,
                 forTheHides ? hides! : why ?? (swollen
                     ? world.SwollenBufferNote(place)
                     : $"Working — {place.WorkerIds.Count} of {place.Places} at it."
-                        + (world.SayWhichCoat(place) is string coat ? $" {Capitalise(coat)}." : string.Empty)));
+                        + (world.SayWhichCoat(place) is string coat ? $" {Capitalise(coat)}." : string.Empty)
+                        + (wild is not null ? $" {wild}" : string.Empty)));
 
             ShowTheWorkersRow(world, card, place, boundedBySeats: false);
 
@@ -2682,7 +2690,9 @@ public partial class Main
         bool hungry = villager.Hunger >= world.Config.EatThreshold;
         bool noted = !string.IsNullOrWhiteSpace(villager.WorkNote);
         // ⭐ "resting at Eastfield", not "resting at home", for a farmhand out at the steading (D511).
-        string doing = villager.DescribeState(job?.Name, world.RestsAtTheSteading(villager), unhoused: !world.HouseholdOf(villager).HasHome);
+        // ⭐ 7E (`wild-split.md §4`): a hunter's or a forager's errand named by its ground — the sim's words — before the general ones.
+        string doing = world.SayTheWildWork(villager, job?.Name)
+            ?? villager.DescribeState(job?.Name, world.RestsAtTheSteading(villager), unhoused: !world.HouseholdOf(villager).HasHome);
 
         // ⭐ "climbing home", not "walking home", while the leg crosses steep ground (D735, `heights.md §6`).
         if (world.IsClimbing(villager) && doing.StartsWith("walking", StringComparison.Ordinal))
@@ -4300,6 +4310,8 @@ public partial class Main
         _chapelKnown = true; // 7B: the priest is offered once the chapel is known
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
         (_orchardKnown, _apiaryKnown) = (true, true); // 7C: the fruit, honey, the three drinks and the beekeeper
+        HashSet<Goods> wildHad = _wildHad;
+        _wildHad = world.GoodsCatalog.ForagedKinds.Concat(world.GoodsCatalog.Game).ToHashSet(); // 7E: each kind as if had
         // W10 (call 8): wool is known from the sim's own state, not a flag — three fleeces in a store, taken back after.
         StoreBuilding? woolStore = world.StoreBuildings.FirstOrDefault(s => s.CanEverHold(Goods.Wool));
         int fleeces = woolStore?.Store.Add(Goods.Wool, world.GoodsCatalog[Goods.WoolCoat].SewnFrom.AmountOf(Goods.Wool)) ?? 0;
@@ -4318,6 +4330,7 @@ public partial class Main
         (_breweryKnown, _tavernKnown, _cemeteryKnown, _herbalistsHutKnown, _infirmaryKnown) = (brewery, tavern, cemetery, herbalist, infirmary);
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
+        _wildHad = wildHad;
         RefreshTheStrip();
         RefreshCards(world);
         bool putBack = !GoodKnown(Goods.IronTools) && !_selectedCard!.Person.KeepTrades.Contains(JobKind.Smith);
