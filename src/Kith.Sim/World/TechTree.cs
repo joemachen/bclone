@@ -148,6 +148,18 @@ public enum TechCondition
     /// does not introduce the map. Appended.
     /// </summary>
     DryYearTold,
+
+    /// <summary>
+    /// ⭐ Milk beasts kept (7G, `kitchen.md §0` call 6) — known on <see cref="SimWorld.CreameryLearned"/>, the latch set at a spring's
+    /// first day when a standing barn keeps a kind that gives milk with a herdsman seated. Learned by the hands. Appended.
+    /// </summary>
+    MilkBeastsKept,
+
+    /// <summary>
+    /// ⭐ Meat and fish brought in (7G, `kitchen.md §0` call 6) — <see cref="SimWorld.SmokeableEver"/> against
+    /// <c>smokehouse_unlock_food</c>, known on <see cref="SimWorld.SmokehouseLearned"/>, the latch set where the count crosses. Appended.
+    /// </summary>
+    MeatAndFishBrought,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -445,6 +457,21 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ 7G (`kitchen.md §0` call 6) — learned the spring a barn keeps milk beasts with a herdsman seated. ⚠️ On Cloth and hide,
+            // the herd's other goods, NOT on Herd: a new lane took Lore past the smallest screen at the dial's 150 % (the probe's
+            // `tech tree:` line, 708 high against 611) — a root on a lane widens it, a new lane deepens the map.
+            Id = "creamery", Trunk = "cloth", Name = "The creamery", Unlocks = BuildingKind.Creamery, Condition = TechCondition.MilkBeastsKept,
+            Says = "Keep cattle or goats through a winter with a herdsman to milk them, and somebody thinks to set the milk for cheese.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ 7G (`kitchen.md §0` call 6) — learned by the meat and fish the village has brought in. On Fire and materials, not
+            // Keeping, for the creamery's reason.
+            Id = "smokehouse", Trunk = "fire", Name = "The smokehouse", Unlocks = BuildingKind.Smokehouse, Condition = TechCondition.MeatAndFishBrought,
+            Says = "Bring in enough meat and fish, and somebody hangs it over a slow fire: smoked, it is worth twice as much.",
+        },
+        new TechNodeRow
+        {
             // ⭐ W14 (`market-stand.md §5.4`, Joe, D839: "The long walk") — learned by the far houses' own feet. One sentence:
             // Lore's band holds it (`tech tree:`).
             Id = "market-stall", Trunk = "gathering", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
@@ -511,6 +538,8 @@ public static class TechTree
             TechCondition.ForageGathered => world.BarleyLearned,
             TechCondition.OrchardForage => world.OrchardLearned,
             TechCondition.DryYearTold => world.RyeLearned,
+            TechCondition.MilkBeastsKept => world.CreameryLearned,
+            TechCondition.MeatAndFishBrought => world.SmokehouseLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
             TechCondition.VillageFindsItsMiddle => world.FountainLearned,
@@ -704,6 +733,10 @@ public static class TechTree
                 return (world.ForagedEver, world.Config.OrchardUnlockForage);
             case TechCondition.DryYearTold:
                 return (world.RyeLearned ? 1 : 0, 1);
+            case TechCondition.MilkBeastsKept:
+                return (world.CreameryLearned ? 1 : 0, 1);
+            case TechCondition.MeatAndFishBrought:
+                return (world.SmokeableEver, world.Config.SmokehouseUnlockFood);
             case TechCondition.EveryTechniqueKnown:
                 return (world.TechniquesKnown(), world.TechniquesCatalog.Count);
             case TechCondition.VillageFindsItsMiddle:
@@ -842,7 +875,8 @@ public static class TechTree
         condition is TechCondition.StoneDug or TechCondition.IronDug or TechCondition.IronToolsForged
             or TechCondition.WheatReaped or TechCondition.LeatherHeld or TechCondition.LogsFelled
             or TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree or TechCondition.ForageGathered
-            or TechCondition.LongWalk or TechCondition.OrchardForage;
+            or TechCondition.LongWalk or TechCondition.OrchardForage or TechCondition.MilkBeastsKept
+            or TechCondition.MeatAndFishBrought;
 
     /// <summary>How deep a node sits — the longest chain of <see cref="TechNodeRow.Requires"/> above it.</summary>
     public static int DepthOf(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)

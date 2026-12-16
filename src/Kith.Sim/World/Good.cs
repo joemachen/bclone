@@ -350,6 +350,14 @@ public sealed record GoodRow
     public IReadOnlyList<MaterialCost> BrewedFrom { get; init; } = new List<MaterialCost>();
 
     /// <summary>
+    /// ⭐ What a smokehouse smokes into this good (7G, `kitchen.md §5.3`): smoked meat from a meat, smoked fish from fish — the foods a
+    /// smokehouse's card may pick, a batch of any one of them coming out as this. <b>Empty for anything not smoked</b>; only food is
+    /// smoked, and from food.
+    /// </summary>
+    [JsonPropertyName("smoked_from")]
+    public IReadOnlyList<Goods> SmokedFrom { get; init; } = Array.Empty<Goods>();
+
+    /// <summary>
     /// What one forge of it takes from a store — <b>empty for anything no smith makes</b> (§9.3).
     /// </summary>
     /// <remarks>

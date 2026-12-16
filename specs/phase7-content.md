@@ -162,6 +162,13 @@ and give milk and meat. *Selective breeding* is the herdsman's second technique 
 
 ### 7G — The kitchen
 
+> ⭐ **Built (D1253) and merged into `main` (D1254), not pushed: `specs/kitchen.md` is the spec now.** Every call decided under
+> Joe's overnight word, his to overrule: cattle and goats give milk while a creamery stands (not food); the creamery's dairy hand
+> makes **cheese** (worth 2, the meat group) — butter folded into it; the smokehouse's smoker turns fish or a meat picked on its
+> card into **smoked fish** or **smoked meat** (worth 2), burning 3 firewood a stint; the **tavern keeper keeps a pot** of real
+> food from the stores and a hungry drinker eats a share of every group in it, worth 2 a unit — no `hot meal` good; *a better
+> mill* and *a better oven* give a fifth more a batch while known. The text below is the plan as it stood.
+
 **Job: every food group gets what bread gave grain — more from the same.** Milk from the cattle the barn already keeps (and
 7F's goats) goes to a **creamery** for **cheese and butter**; meat and fish to a **smokehouse**, which burns firewood — a new
 pull on the woods. ⚠️ **Never sold as keeping for winter: nothing rots (D37, D208).** The **cook and the hot meal** at the

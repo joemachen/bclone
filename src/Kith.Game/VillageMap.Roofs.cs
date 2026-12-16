@@ -230,6 +230,11 @@ public partial class VillageMap
 
         // ⭐ 7C (`orchards-bees.md §8`) — a STAND-IN until the art lane draws the hives: a little thatched stand.
         JobKind.Beekeeper => ApiaryLook,
+
+        // ⭐ 7G (`kitchen.md §8`) — STAND-INS until the art lane draws them: the creamery a cool thatched dairy with no fire, the
+        // smokehouse shingled with a chimney (its fire burns all stint).
+        JobKind.DairyHand => new(RoofForm.Roof, RoofMaterial.Thatch),
+        JobKind.Smoker => new(RoofForm.Roof, RoofMaterial.Shingle, Chimneys: 1),
         _ => new(RoofForm.Roof, RoofMaterial.Shingle),
     };
 

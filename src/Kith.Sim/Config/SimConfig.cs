@@ -1688,6 +1688,33 @@ public sealed record SimConfig
     public int OrchardUnlockForage { get; init; } = 20000;
 
     /// <summary>
+    /// ⭐ Meat and fish brought in, all told, before the village learns the smokehouse (7G, `kitchen.md §0` call 6) — by doing: every
+    /// good of the meat and the fish groups the village has ever brought in. Measured on his saves (`ZzKitchen.cs`): passed between
+    /// Year 10 and 20 in every village of fifty.
+    /// </summary>
+    [JsonPropertyName("smokehouse_unlock_food")]
+    public int SmokehouseUnlockFood { get; init; } = 20000;
+
+    /// <summary>⭐ The most of each food group a tavern keeper carries for the pot in one armful (7G, `kitchen.md §5.4`) — two meals' worth.</summary>
+    [JsonPropertyName("hot_meal_share")]
+    public int HotMealShare { get; init; } = 12;
+
+    /// <summary>⭐ The helpings a tavern's pot holds before its keeper stops fetching for it (7G, `kitchen.md §5.4`) — the tavern's 20 cups.</summary>
+    [JsonPropertyName("tavern_pot_helpings")]
+    public int TavernPotHelpings { get; init; } = 20;
+
+    /// <summary>
+    /// ⭐ How hungry somebody at the tavern must be to eat a helping there (7G, `kitchen.md §0` call 7) — under it they drink and go home,
+    /// and nothing is wasted on a full stomach. A meal is eaten at <c>eat_threshold</c> (85); this is a supper, nearer half.
+    /// </summary>
+    [JsonPropertyName("tavern_supper_hunger")]
+    public int TavernSupperHunger { get; init; } = 40;
+
+    /// <summary>⭐ What a unit of a helping is worth (7G, `kitchen.md §0` call 7) — bread's 2: a hot meal fills longer, as bread does.</summary>
+    [JsonPropertyName("hot_meal_nutrition")]
+    public int HotMealNutrition { get; init; } = 2;
+
+    /// <summary>
     /// ⭐ What a fruit tree in fruit gives when picked (7C, `orchards-bees.md §5.2`; Joe's call 6, D1236) — a ripe field tile's
     /// <see cref="CropYieldPerTile"/>, before the tool, the picker's vigour and the painted share. ⛔ No crop rotation: resting
     /// one field in three is not a tree's. An orchard's worth is that it needs no sowing and a dry year cannot touch it.
@@ -2213,7 +2240,8 @@ public sealed record SimConfig
     [JsonPropertyName("animals")]
     public IReadOnlyList<AnimalRow> Animals { get; init; } = new[]
     {
-        new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle" },
+        // ⭐ 7G (`kitchen.md §0` call 1): cattle give milk, a head a day in spring and summer while a creamery stands to take it.
+        new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle", Lays = World.Goods.Milk, DaysPerLay = 1, LaidWork = "milking" },
 
         // ⭐ Sheep (W10, `warm-clothing.md §5.8`): Joe's own numbers — 2 tiles a small ruminant, 1 feed a winter day,
         // a 45-day gestation of one or two lambs and 60 days to grow (about twice a cow's rate); a third of a cow's meat
@@ -2252,6 +2280,9 @@ public sealed record SimConfig
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
             MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
             GrazesSteep = true,
+
+            // ⭐ 7G (`kitchen.md §0` call 1): and milk, as cattle.
+            Lays = World.Goods.Milk, DaysPerLay = 1, LaidWork = "milking",
         },
     };
 
@@ -5023,6 +5054,54 @@ public sealed record SimConfig
             Nutrition = 1,
             FoodGroup = World.FoodGroup.Poultry,
         },
+
+        // ⭐ THE KITCHEN (7G, `kitchen.md §5.1`; decided under Joe's overnight word): milk the creamery's and not food (call 1), kept in
+        // the granary beside the food as ale is; cheese and smoked meat in the meat group (the herd's, call 3), smoked fish in the fish
+        // group, each worth 2 as bread — more from the same, never keeping (call 5). The hot meal is no good of its own: it is the tavern's pot.
+        new GoodRow
+        {
+            Id = (int)World.Goods.Milk,
+            Category = World.GoodCategory.FuelAndGoods,
+            Name = "milk",
+            SourceName = "the herd",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
+            KeptWithFood = true,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.Cheese,
+            Category = World.GoodCategory.Food,
+            Name = "cheese",
+            SourceName = "the creamery",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 2,
+            TradeWorth = 2,
+            FoodGroup = World.FoodGroup.Meat,
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.SmokedMeat,
+            Category = World.GoodCategory.Food,
+            Name = "smoked meat",
+            SourceName = "the smokehouse",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 2,
+            TradeWorth = 2,
+            FoodGroup = World.FoodGroup.Meat,
+            SmokedFrom = new[] { World.Goods.Meat, World.Goods.Pork, World.Goods.Venison, World.Goods.Boar, World.Goods.Rabbit },
+        },
+        new GoodRow
+        {
+            Id = (int)World.Goods.SmokedFish,
+            Category = World.GoodCategory.Food,
+            Name = "smoked fish",
+            SourceName = "the smokehouse",
+            StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
+            Nutrition = 2,
+            TradeWorth = 2,
+            FoodGroup = World.FoodGroup.Fish,
+            SmokedFrom = new[] { World.Goods.Fish },
+        },
     };
 
     /// <summary>
@@ -5416,6 +5495,30 @@ public sealed record SimConfig
             Doing = "tending the hives",
             WorksAt = BuildingKind.Apiary,
         },
+
+        // ⭐ 7G (`kitchen.md §0` call 10): the dairy hand at the creamery and the smoker at the smokehouse, each a batch trade with a
+        // tool, as the baker. The dairy hand stands down at a met cheese limit; the smoker at a met limit of what its smokehouses
+        // are set to smoke — the brewer's shape: the row names the row's own (smoked fish).
+        new JobRow
+        {
+            Id = (int)JobKind.DairyHand,
+            Name = "dairy hand",
+            Plural = "dairy hands",
+            Doing = "making cheese",
+            WorksAt = BuildingKind.Creamery,
+            LimitedBy = World.Goods.Cheese,
+            UsesTool = true,
+        },
+        new JobRow
+        {
+            Id = (int)JobKind.Smoker,
+            Name = "smoker",
+            Plural = "smokers",
+            Doing = "smoking",
+            WorksAt = BuildingKind.Smokehouse,
+            LimitedBy = World.Goods.SmokedFish,
+            UsesTool = true,
+        },
     };
 
     /// <summary>
@@ -5602,6 +5705,26 @@ public sealed record SimConfig
             FirstBatch = "steeping the herbs",
             Stop = BatchStop.None, Hands = BatchHands.EverySeatAllYear,
             QuotaBand = QuotaBand.AfterTools, StandsDownInFamine = false, KeptAtTheHut = true,
+        },
+
+        // ⭐ THE KITCHEN (7G, `kitchen.md §5.1`): the oven's shape twice over — 20 in, 20 out, worth 2. The creamery's milk is no meal
+        // (call 1), so it never waits on the village's hunger; the smokehouse turns food into better food, so neither does it, and it
+        // burns 3 firewood a stint (call 4) — never the homes' (the oven's guard). Hired at every seat with work, after the brewer.
+        new BatchRow
+        {
+            Trade = JobKind.DairyHand, Input = World.Goods.Milk, InputPerBatch = 20,
+            Output = World.Goods.Cheese, OutputPerBatch = 20, Ticks = 4,
+            PerStint = 4, Verb = "make", OneOf = "a making of cheese", WalkTo = "the creamery", Working = "making cheese",
+            StintWord = "making", FirstBatch = "churning the milk",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone,
+        },
+        new BatchRow
+        {
+            Trade = JobKind.Smoker, Input = World.Goods.Fish, InputPerBatch = 20,
+            Output = World.Goods.SmokedFish, OutputPerBatch = 20, Firing = 3, Ticks = 4,
+            PerStint = 4, Verb = "smoke", OneOf = "a smoking", WalkTo = "the smokehouse", Working = "smoking {input}",
+            StintWord = "smoking", FirstBatch = "lighting the smokehouse fire",
+            Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone,
         },
     };
 
@@ -5867,7 +5990,7 @@ public sealed record SimConfig
             WorkTicks = GreatLibraryWorkTicks,
             // 11 until the old remedies (W6 piece 2, D957), 12 until setting cobbles (D1210), 13 until trapping (7E, D1245), 14 until
             // selective breeding (7F, D1249): a shelf for every technique.
-            Shelves = 15,
+            Shelves = 17,
             HoldsEveryTechnique = true,
             Singleton = true,
             ExtentWidth = 3,
@@ -6493,6 +6616,28 @@ public sealed record SimConfig
             LocalStoreCap = 50,
         },
 
+        // ⭐ 7G (`kitchen.md §5.1`): the creamery and the smokehouse, the brewery's price and footprint.
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Creamery,
+            Name = "creamery",
+            Description = "A dairy hand makes cheese from the milk the barns' cattle and goats give.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 25), new MaterialCost(World.Goods.Stone, 12) },
+            WorkTicks = 40,
+            Seats = 2,
+            ExtentWidth = 2,
+        },
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Smokehouse,
+            Name = "smokehouse",
+            Description = "A smoker smokes fish or meat over a wood fire into food that goes twice as far.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 25), new MaterialCost(World.Goods.Stone, 12) },
+            WorkTicks = 40,
+            Seats = 2,
+            ExtentWidth = 2,
+        },
+
         // ⛔ NO ROW 14. The longhouse (D320's three-tile store, D566's nomads' house) was removed after play (D571;
         // Joe, D568: *"longhouse should be removed from the game"*). `BuildingKind.Longhouse = 14` is a RETIRED id:
         // it ships no row, is never renumbered and never reissued; a modder may type a row with it, which is then
@@ -6553,7 +6698,7 @@ public sealed record SimConfig
                 or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
                 or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile or BuildingKind.Church);
             bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
-                or BuildingKind.Tavern or BuildingKind.School;
+                or BuildingKind.Tavern or BuildingKind.School or BuildingKind.Smokehouse;
             rows[i] = rows[i] with { Burns = burns, KeepsAFire = keepsAFire };
         }
     }
@@ -6785,6 +6930,24 @@ public sealed record SimConfig
             YearsPhrase = "as a beekeeper",
             MasteryLine = "{0} has kept the village's bees for {1} years. "
                 + "The hives are read by their hum.",
+        },
+
+        // ⭐ 7G (`kitchen.md §0` call 10): the two new trades' skills — §8.6's *dairying* and *smoking*.
+        new SkillRow
+        {
+            Id = 24,
+            Name = "dairying",
+            GrownBy = JobKind.DairyHand,
+            YearsPhrase = "as a dairy hand",
+            MasteryLine = "{0} has made the village's cheese for {1} years. The curd is judged by its feel.",
+        },
+        new SkillRow
+        {
+            Id = 25,
+            Name = "smoking",
+            GrownBy = JobKind.Smoker,
+            YearsPhrase = "as a smoker",
+            MasteryLine = "{0} has kept the smokehouse for {1} years. The fire is read by the colour of its smoke.",
         },
     };
 
@@ -7197,6 +7360,27 @@ public sealed record SimConfig
             BirthsSoonerPercent = 25,
             DiscoveryLine = "{0} has kept the herd long enough to know which beasts to breed from. The herds increase faster now.",
             LostLine = "The beasts are bred anyhow again. {0} was the last who knew which to keep.",
+        },
+
+        // ⭐ 7G (`kitchen.md §0` call 9): the miller's and the baker's, at mastery as every other — while known, a grind and a bake give
+        // a fifth more from the same (the batch's output, `YieldWithTechnique`; a tool and mastery still only make it quicker).
+        new TechniqueRow
+        {
+            Id = 15,
+            Name = "a better mill",
+            Skill = 7,
+            YieldBonusPercent = 20,
+            DiscoveryLine = "{0} has ground the village's grain long enough to dress the stones true. The same wheat gives more flour now.",
+            LostLine = "The stones are dressed anyhow again. {0} was the last who knew how.",
+        },
+        new TechniqueRow
+        {
+            Id = 16,
+            Name = "a better oven",
+            Skill = 8,
+            YieldBonusPercent = 20,
+            DiscoveryLine = "{0} has baked the village's bread for enough winters to build the oven's heat right. The same flour gives more bread now.",
+            LostLine = "The oven is fired anyhow again. {0} was the last who knew its heat.",
         },
     };
 
@@ -8822,6 +9006,11 @@ public sealed record SimConfig
             ("mill_unlock_wheat", MillUnlockWheat),
             ("barley_unlock_forage", BarleyUnlockForage),
             ("orchard_unlock_forage", OrchardUnlockForage),
+            ("smokehouse_unlock_food", SmokehouseUnlockFood),
+            ("hot_meal_share", HotMealShare),
+            ("tavern_pot_helpings", TavernPotHelpings),
+            ("tavern_supper_hunger", TavernSupperHunger),
+            ("hot_meal_nutrition", HotMealNutrition),
             ("fruit_yield_per_tile", FruitYieldPerTile),
             ("honey_per_day", HoneyPerDay),
             ("bees_reach_tiles", BeesReachTiles),
@@ -8877,6 +9066,24 @@ public sealed record SimConfig
                 $"technique_carried_after_years cannot be negative (got {TechniqueCarriedAfterYears}); zero means only a master carries it.");
         }
         ValidateBatchRows();
+        ValidateWhatIsLaid();
+    }
+
+    /// <summary>
+    /// ⛔ 7F/7G: a laid good is food (the hens' eggs) or a batch trade's input (the cattle's and goats' milk, the creamery's) — never a
+    /// good nothing eats or makes anything of. Asked after the batch rows, which it reads.
+    /// </summary>
+    private void ValidateWhatIsLaid()
+    {
+        for (int i = 0; i < Animals.Count; i++)
+        {
+            if (Animals[i].Lays is Goods laid && !((int)laid >= 0 && (int)laid < GoodsCatalog.Count && GoodsCatalog[(int)laid].Edible)
+                && !BatchRows.Any(row => row.Input == laid))
+            {
+                throw new SimConfigException(
+                    $"animals[{i}] ({Animals[i].Name}) lays {laid}, which is neither food nor any batch trade's input; nobody would take it.");
+            }
+        }
     }
 
     /// <summary>Check the techniques catalogue says something the village can actually learn.</summary>
@@ -9045,9 +9252,11 @@ public sealed record SimConfig
             return $"keeps {animal.KeptOverWinterPercent} % over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
         }
 
-        if (animal.Lays is Goods laid && (!Edible(laid) || animal.DaysPerLay < 1))
+        // ⭐ 7G (`kitchen.md §5.2`): or a batch trade's input — milk, the creamery's — laid only while that trade's hut stands. Which
+        // good it may be is asked after the batch rows are (`ValidateWhatIsLaid`), so a bad batch row is refused for itself first.
+        if (animal.Lays is Goods laid && animal.DaysPerLay < 1)
         {
-            return $"lays {laid} every {animal.DaysPerLay} days; a laid good is food, laid every day or more.";
+            return $"lays {laid} every {animal.DaysPerLay} days; a laid good is laid every day or more.";
         }
 
         if (animal.Lays is null && animal.DaysPerLay != 0)
@@ -9409,6 +9618,35 @@ public sealed record SimConfig
                     throw new SimConfigException(
                         $"goods[{i}] ('{good.Name}') is brewed from {good.BrewedFrom[k].Amount} of good {input}; every input is a "
                         + "good the catalogue has, and more than nothing of it.");
+                }
+            }
+
+            // ⭐ Only food is smoked, and from food (7G, `kitchen.md §5.3`); and no food smoked into two goods.
+            if (good.SmokedFrom.Count > 0 && good.Nutrition <= 0)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') has a smoked_from list but is not food. Only food is smoked; give it a nutrition, "
+                    + "or take the list away.");
+            }
+
+            for (int k = 0; k < good.SmokedFrom.Count; k++)
+            {
+                int input = (int)good.SmokedFrom[k];
+                GoodRow? from = GoodsCatalog.FirstOrDefault(row => row.Id == input);
+                if (from is null || from.Nutrition <= 0 || input == good.Id)
+                {
+                    throw new SimConfigException(
+                        $"goods[{i}] ('{good.Name}') is smoked from good {input}; every input is another food the catalogue has.");
+                }
+
+                for (int j = 0; j < i; j++)
+                {
+                    if (GoodsCatalog[j].SmokedFrom.Contains(good.SmokedFrom[k]))
+                    {
+                        throw new SimConfigException(
+                            $"goods[{i}] ('{good.Name}') is smoked from {from.Name}, and so is goods[{j}] ('{GoodsCatalog[j].Name}'); a "
+                            + "food is smoked into one good.");
+                    }
                 }
             }
 

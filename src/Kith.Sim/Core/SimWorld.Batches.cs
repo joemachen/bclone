@@ -103,7 +103,14 @@ public sealed partial class SimWorld
             first = first.Replace("{input}", GoodsCatalog.NameOf(batch?.Input ?? row.Input), StringComparison.Ordinal);
         }
 
-        return new BatchWords(Worded(row.WalkTo, made), Worded(row.Working, made), row.StintWord, first);
+        // ⭐ And in what they are doing (7G): "smoking pork" at a smokehouse set to pork.
+        string working = Worded(row.Working, made);
+        if (working.Contains("{input}", StringComparison.Ordinal))
+        {
+            working = working.Replace("{input}", GoodsCatalog.NameOf(batch?.Input ?? row.Input), StringComparison.Ordinal);
+        }
+
+        return new BatchWords(Worded(row.WalkTo, made), working, row.StintWord, first);
     }
 
     /// <summary>Put a villager on a batch trade — whose batch it is and its words, together (W1, D792).</summary>
@@ -277,12 +284,46 @@ public sealed partial class SimWorld
     /// <remarks>
     /// The forge's question, one recipe over: a bake that found its flour in one store and its firewood
     /// in another would be two walks the stint does not price.
+    /// <para>
+    /// ⭐ <b>BUT A GRANARY KEEPS NO FIREWOOD (7G, `kitchen.md §5.2`, D1253).</b> The smokehouse's fish lives where only food
+    /// is kept, so "both in one store" could never be met outside a trading post — measured on Joe's saves, a smokehouse
+    /// beside 2,600 fish never lit. Where the input's store is of a kind that can never keep firewood, the firing comes
+    /// from the nearest woodpile (<see cref="FiringForTheBatch"/>) — the second walk the stint does not price, said here.
+    /// A store that can keep firewood still has to hold both, so the oven and the forge are as they were.
+    /// </para>
     /// </remarks>
-    public StoreBuilding? StoreForTheBatch(GridPos from, Batch batch) =>
-        NearestStoreAccepting(
+    public StoreBuilding? StoreForTheBatch(GridPos from, Batch batch)
+    {
+        // The woodpile asked only where it could matter — a store holding the input that can never keep firewood — so the oven's
+        // and the forge's lookups, asked every tick, pay nothing for it.
+        bool? woodpile = null;
+        bool AWoodpileHoldsTheFiring() => woodpile ??= WoodpileFor(from, batch.Firing) is not null;
+        return NearestStoreAccepting(
             from,
             batch.Input,
-            store => HoldsABatchOf(store, batch) && store.Store[Goods.Firewood] >= batch.Firing);
+            store => HoldsABatchOf(store, batch)
+                && (store.Store[Goods.Firewood] >= batch.Firing
+                    || (!GoodsCatalog.StoredBy(Goods.Firewood, store.Kind) && AWoodpileHoldsTheFiring())));
+    }
+
+    /// <summary>
+    /// Where a batch's firing comes from, its input found in <paramref name="source"/>: that store if it holds the firewood,
+    /// else — only where <paramref name="source"/> can never keep firewood (a granary, 7G) — the nearest woodpile.
+    /// </summary>
+    public StoreBuilding? FiringForTheBatch(GridPos from, Batch batch, StoreBuilding source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (source.Store[Goods.Firewood] >= batch.Firing)
+        {
+            return source;
+        }
+
+        return GoodsCatalog.StoredBy(Goods.Firewood, source.Kind) ? null : WoodpileFor(from, batch.Firing);
+    }
+
+    /// <summary>The nearest store, never the market, holding <paramref name="firing"/> firewood.</summary>
+    private StoreBuilding? WoodpileFor(GridPos from, int firing) =>
+        NearestStoreAccepting(from, Goods.Firewood, store => store.Kind != StoreKind.Market && store.Store[Goods.Firewood] >= firing);
 
     /// <summary>
     /// The nearest store holding one batch's <b>input</b>, firewood aside — the half of <see cref="StoreForTheBatch"/> that
@@ -328,6 +369,13 @@ public sealed partial class SimWorld
             BreadEverBaked += amount;
             RecordFoodProduced(Goods.Bread, amount);
         }
+        else if (GoodsCatalog.Edible(made) && GoodsCatalog[made].SmokedFrom.Count == 0)
+        {
+            // ⭐ Food made from what was not food (7G, `kitchen.md §5.2`): cheese from milk — new food, as bread is from flour. ⛔ A
+            // smoked good is NOT: its meat or fish was food already, counted when it came in, so the ledger (D397) would see 20
+            // made out of nothing. It moves from one food to another, and is worth more.
+            RecordFoodProduced(made, amount);
+        }
         else if (made == Goods.Clothing)
         {
             CoatsEverSewn += amount;
@@ -345,5 +393,7 @@ public sealed partial class SimWorld
 
             HandcartsEverMade += amount;
         }
+
+        TheKitchenMade(made); // 7G: the first cheese or smoked food puts a pot on at the tavern
     }
 }

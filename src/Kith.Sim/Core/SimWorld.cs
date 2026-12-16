@@ -885,10 +885,10 @@ public sealed partial class SimWorld : IObstacles
             // brewed from them: a limit is mixed, and a village that never learns the orchard holds none (`SetTheOrchardsStartingLimits`).
             // And rye's until a dry year is told (7D, `fields-garden.md §7`; `SetTheDryYearsStartingLimits`), and the garden's five until
             // the garden is learned (`SetTheGardensStartingLimits`). And the farmyard's eggs until the first is laid (7F,
-            // `farmyard.md §5.7`; `FirstOfTheFarmyard`).
+            // `farmyard.md §5.7`; `FirstOfTheFarmyard`). And the kitchen's until the creamery or the smokehouse is learned (7G, `kitchen.md §7`).
             if (GoodsCatalog[id] is GoodRow row && config.StartingStockLimits.TryGetValue(row.Name, out int limit)
                 && !WaitsOnTheOrchardIn(config, (Goods)id) && !WaitsOnADryYearIn(config, (Goods)id) && !row.Garden
-                && !IsAFarmyardGoodIn(config, (Goods)id))
+                && !IsAFarmyardGoodIn(config, (Goods)id) && !WaitsOnTheKitchenIn(config, (Goods)id))
             {
                 StockLimits.Set((Goods)id, limit);
             }

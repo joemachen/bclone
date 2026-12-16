@@ -15,7 +15,9 @@ public sealed partial class SimWorld
     /// A hut's chosen batch: the drink its brewery is set to, else the coat its shop is set to, else the row's own (D1057, 7C).
     /// </summary>
     private Batch ChosenBatchAt(Workplace hut, BatchRow row, Batch own) =>
-        hut.Brews is Goods drink && drink != own.Output && BrewBatch(row, drink) is Batch brewed ? brewed : CoatBatchAt(hut, row, own);
+        hut.Brews is Goods drink && drink != own.Output && BrewBatch(row, drink) is Batch brewed ? brewed
+        : hut.Smokes is Goods raw && raw != own.Input && SmokeBatch(row, raw) is Batch smoked ? smoked // 7G: the smokehouse's pick
+        : CoatBatchAt(hut, row, own);
 
     /// <summary>
     /// One brew of <paramref name="drink"/> on a brewing row — the row's pace and its batch, the drink's <c>brewed_from</c> in, the drink

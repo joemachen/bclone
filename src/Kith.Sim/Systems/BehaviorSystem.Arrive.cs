@@ -378,7 +378,7 @@ public sealed partial class BehaviorSystem
 
         // ⭐ THE TAVERN (W3): an evening begun, or the keeper's legs — at the store, the armful taken; at the tavern, put in.
         if (onArrival is VillagerState.AtTheTavern or VillagerState.FetchingAle or VillagerState.CarryingAle
-            or VillagerState.KeepingTheTavern)
+            or VillagerState.KeepingTheTavern or VillagerState.FetchingForThePot or VillagerState.CarryingToThePot)
         {
             ArriveAtTheTavernsErrand(world, villager, onArrival);
             return;

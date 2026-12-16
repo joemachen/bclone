@@ -531,6 +531,12 @@ public enum VillagerState
 
     /// <summary>⭐ Sowing a garden bed in spring, or lifting one in autumn (7D, §5.2). Appended.</summary>
     InTheGarden,
+
+    /// <summary>⭐ A tavern keeper walking to a store for the pot, empty-handed (7G, `kitchen.md §5.4`) — <see cref="FetchingAle"/>'s shape. Appended.</summary>
+    FetchingForThePot,
+
+    /// <summary>⭐ A tavern keeper carrying an armful of food to the tavern's pot (7G, §5.4). Appended.</summary>
+    CarryingToThePot,
 }
 
 /// <summary>

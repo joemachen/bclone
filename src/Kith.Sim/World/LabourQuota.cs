@@ -1125,6 +1125,9 @@ public readonly record struct LabourQuota
         // `limited_by` is ale, and a met ale limit says nothing to a brewery the player set to cider.
         JobKind.Brewer => EveryBreweryIsAtItsLimit(world),
 
+        // ⭐ And a smoker by what the smokehouses are set to smoke (7G, `kitchen.md §5.3`) — the brewer's shape.
+        JobKind.Smoker => EverySmokehouseIsAtItsLimit(world),
+
         // ⭐ ANYTHING ELSE — INCLUDING A TRADE A MOD ADDED — IS STOPPED BY ITS ROW'S LIMIT IF IT
         // NAMES ONE, AND NEVER OTHERWISE (D218). This arm used to be a flat `false`, which meant
         // a trade the sim had not been taught about could not be capped at all: the player sets a
@@ -1179,6 +1182,30 @@ public readonly record struct LabourQuota
         }
 
         return anyStanding || StoppedByItsOwnLimit(world, JobKind.Brewer);
+    }
+
+    /// <summary>
+    /// Whether every standing smokehouse's smoked good is at its limit — the row's limit when none stands yet (7G, the brewer's shape).
+    /// </summary>
+    private static bool EverySmokehouseIsAtItsLimit(SimWorld world)
+    {
+        bool anyStanding = false;
+        for (int i = 0; i < world.Workplaces.Count; i++)
+        {
+            Workplace smokehouse = world.Workplaces[i];
+            if (smokehouse.Kind != JobKind.Smoker || smokehouse.IsSite)
+            {
+                continue;
+            }
+
+            anyStanding = true;
+            if (world.BatchAt(smokehouse) is not Batch batch || !world.LimitIsMet(batch.Output))
+            {
+                return false;
+            }
+        }
+
+        return anyStanding || StoppedByItsOwnLimit(world, JobKind.Smoker);
     }
 
     /// <summary>
@@ -1277,6 +1304,18 @@ public readonly record struct LabourQuota
                 if (world.Workplaces[i] is { Kind: JobKind.Brewer, IsSite: false } brewery && world.DrinkBrewedAt(brewery) is Goods drink)
                 {
                     return drink;
+                }
+            }
+        }
+
+        // ⭐ And a smoker's is what the smokehouses are set to smoke (7G) — the brewer's shape.
+        if (kind == JobKind.Smoker)
+        {
+            for (int i = 0; i < world.Workplaces.Count; i++)
+            {
+                if (world.Workplaces[i] is { Kind: JobKind.Smoker, IsSite: false } smokehouse && world.BatchAt(smokehouse) is Batch batch)
+                {
+                    return batch.Output;
                 }
             }
         }

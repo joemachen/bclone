@@ -65,6 +65,10 @@ public sealed partial class SimWorld
         // ⭐ The apiary is learned with the orchard (7C, `orchards-bees.md §5.4`; Joe's call 2): hives among the blossom.
         BuildingKind.Apiary when !OrchardLearned => $"Hives come with the orchard. {WhyNoOrchardYet()}",
 
+        // ⭐ THE KITCHEN'S TWO FINDS (7G, `kitchen.md §5.5`) — the latches, never the counts.
+        BuildingKind.Creamery when !CreameryLearned => WhyNoCreameryYet(),
+        BuildingKind.Smokehouse when !SmokehouseLearned => WhyNoSmokehouseYet(),
+
         BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
             "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
             + $"({ForagedEver} of the {Config.BarleyUnlockForage} gathered).",
@@ -223,6 +227,19 @@ public sealed partial class SimWorld
         if (GoodsCatalog[goods].WildGround != WildGround.None)
         {
             return FoodEverProducedOf(goods) > 0;
+        }
+
+        // ⭐ A milk waits on its creamery (7G, `kitchen.md §7`): it is laid only while one stands. Before the farmyard's rule, whose
+        // count is food's and a milk is not food.
+        if (IsAMilk(goods))
+        {
+            return WhereTheMilkGoes(goods) is BuildingKind creamery && known(creamery);
+        }
+
+        // ⭐ And a smoked good on its smokehouse (7G) — smoked meat as well as the row's own smoked fish.
+        if (GoodsCatalog[goods].SmokedFrom.Count > 0)
+        {
+            return known(BuildingKind.Smokehouse);
         }
 
         // ⭐ And the farmyard's (7F, `farmyard.md §0` call 8): pork, chicken and eggs once a barn keeping the kind has culled or laid one.

@@ -1729,6 +1729,8 @@ public partial class Main : Control
         bool herbalist = _herbalistsHutKnown;
         bool chapel = _chapelKnown;
         (bool orchard, bool apiary) = (_orchardKnown, _apiaryKnown);
+        (bool creamery, bool smokehouse) = (_creameryKnown, _smokehouseKnown);
+        (_creameryKnown, _smokehouseKnown) = (true, true);
         bool barn = _barnKnown;
         _barnKnown = true;
         _chapelKnown = true;
@@ -1749,6 +1751,7 @@ public partial class Main : Control
         _herbalistsHutKnown = herbalist;
         _chapelKnown = chapel;
         (_orchardKnown, _apiaryKnown) = (orchard, apiary);
+        (_creameryKnown, _smokehouseKnown) = (creamery, smokehouse);
         _barnKnown = barn;
         RefreshTheStrip();
         float founding = _professionsScroll.GetCombinedMinimumSize().Y;
@@ -2459,6 +2462,10 @@ public partial class Main : Control
     private Button? _apiaryButton;
     private Button? _herbalistsHutButton;
     private Button? _infirmaryButton;
+
+    // ⭐ The kitchen (7G, `kitchen.md §8`): the creamery and the smokehouse, each learned by doing.
+    private Button? _creameryButton;
+    private Button? _smokehouseButton;
     private Button? _marketStallButton;
 
     // ⭐ The cemeteries (W4, `cemetery.md §5`): the small learned at the first death, the gift; the large when a small cemetery's
@@ -2699,6 +2706,10 @@ public partial class Main : Control
         // already works at the hut, so only an infirmary's own site marks it tried (the market stall's way).
         RefreshALearnedButton(world, BuildingKind.Infirmary, null, _infirmaryButton, ref _infirmaryKnown, ref _infirmaryTried);
 
+        // ⭐ The creamery and the smokehouse (7G, `kitchen.md §5.5`) — each learned by doing, lit until marked.
+        RefreshALearnedButton(world, BuildingKind.Creamery, JobKind.DairyHand, _creameryButton, ref _creameryKnown, ref _creameryTried);
+        RefreshALearnedButton(world, BuildingKind.Smokehouse, JobKind.Smoker, _smokehouseButton, ref _smokehouseKnown, ref _smokehouseTried);
+
         // ⭐ The market stall, learned by the long walk (W14, `market-stand.md §5.4`) — lit until the first is marked. No trade:
         // the marketer already works at the market, so only a stall's own site marks it tried.
         RefreshALearnedButton(world, BuildingKind.MarketStall, null, _marketStallButton, ref _marketStallKnown, ref _marketStallTried);
@@ -2808,6 +2819,10 @@ public partial class Main : Control
     private bool _herbalistsHutTried;
     private bool _infirmaryKnown;
     private bool _infirmaryTried;
+    private bool _creameryKnown;
+    private bool _creameryTried;
+    private bool _smokehouseKnown;
+    private bool _smokehouseTried;
     private bool _marketStallKnown;
     private bool _marketStallTried;
     private bool _bridgeKnown;
@@ -5178,6 +5193,8 @@ public partial class Main : Control
         JobKind.TavernKeeper => "the village spends an evening here over a cup of ale",
         JobKind.Priest => "a priest leads a service here, and it eases a worry for those who come",
         JobKind.Beekeeper => "a beekeeper tends the hives here, and the fields around bear more for the bees",
+        JobKind.DairyHand => "milk is made into cheese here",
+        JobKind.Smoker => "meat and fish are smoked here, over a wood fire",
         _ => kind.ToString().ToLowerInvariant(),
     };
 
@@ -6645,6 +6662,20 @@ public partial class Main : Control
         }
 
         Warn(_loop.World.SetBrews(brewery, goods[index]));
+        RefreshInspector(_loop.World);
+    }
+
+    /// <summary>Set what the selected smokehouse smokes, from its card's dropdown (7G, `kitchen.md §5.3`) — the brewery's twin.</summary>
+    private void SetSelectedSmokes(int index)
+    {
+        if (SelectedWorkplace() is not { IsSite: false } smokehouse
+            || _selectedCard?.Controls.SmokesGoods is not { } goods
+            || index < 0 || index >= goods.Count)
+        {
+            return;
+        }
+
+        Warn(_loop.World.SetSmokes(smokehouse, goods[index]));
         RefreshInspector(_loop.World);
     }
 
@@ -9121,6 +9152,14 @@ public partial class Main : Control
             {
                 _infirmaryButton = button;
             }
+            else if (kind == BuildingKind.Creamery)
+            {
+                _creameryButton = button;
+            }
+            else if (kind == BuildingKind.Smokehouse)
+            {
+                _smokehouseButton = button;
+            }
             else if (kind == BuildingKind.MarketStall)
             {
                 _marketStallButton = button;
@@ -9365,6 +9404,9 @@ public partial class Main : Control
             // ⭐ The brewery beside the mill and the oven (W3): barley in, ale out — a food chain's workshop.
             BuildingKind.Brewery => BuildCategory.Food,
 
+            // ⭐ The kitchen beside them (7G): milk to cheese, meat and fish smoked — the food chain's workshops.
+            BuildingKind.Creamery or BuildingKind.Smokehouse => BuildCategory.Food,
+
             BuildingKind.ForesterHut or BuildingKind.WoodcutterHut
                 or BuildingKind.Quarry or BuildingKind.Mine => BuildCategory.Resources,
 
@@ -9540,6 +9582,10 @@ public partial class Main : Control
 
         // ⛔ The infirmary's arm (W6 piece 3) — without it `_ => true` offers it at the founding.
         BuildingKind.Infirmary => _infirmaryKnown,
+
+        // ⛔ The creamery's and the smokehouse's arms (7G) — without them `_ => true` offers both at the founding.
+        BuildingKind.Creamery => _creameryKnown,
+        BuildingKind.Smokehouse => _smokehouseKnown,
 
         // ⛔ The market stall's arm (W14) — without it `_ => true` offers a stall at the founding.
         BuildingKind.MarketStall => _marketStallKnown,

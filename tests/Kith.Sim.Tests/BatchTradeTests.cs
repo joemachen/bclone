@@ -160,7 +160,7 @@ public sealed class BatchTradeTests
             }
         }
 
-        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer, JobKind.Herbalist }.Order(), batched.Order());
+        Assert.Equal(new[] { JobKind.Tailor, JobKind.Carpenter, JobKind.Miller, JobKind.Baker, JobKind.Brewer, JobKind.Herbalist, JobKind.DairyHand, JobKind.Smoker }.Order(), batched.Order());
     }
 
     // ---------------------------------------------------------------
@@ -530,6 +530,10 @@ public sealed class BatchTradeTests
 
                 // W6 piece 2 (D957): every seat all year, kept at the hut, never stood down — a need, not a comfort (Joe's call 8).
                 "Herbalist: None, EverySeatAllYear, AfterTools, famine works",
+
+                // 7G (D1253): the oven's shape twice over — milk is no meal and a smoking makes no less food, so neither stands down.
+                "DairyHand: None, EverySeatWithWork, AfterStone, famine works",
+                "Smoker: None, EverySeatWithWork, AfterStone, famine works",
             },
             Config.BatchRows.Select(Rule));
     }
@@ -655,7 +659,9 @@ public sealed class BatchTradeTests
         Assert.Equal(At(JobKind.Miner) + 1, At(JobKind.Miller));
         Assert.Equal(At(JobKind.Miller) + 1, At(JobKind.Baker));
         Assert.Equal(At(JobKind.Baker) + 1, At(JobKind.Brewer));
-        Assert.Equal(At(JobKind.Brewer) + 1, At(JobKind.Herdsman));
+        Assert.Equal(At(JobKind.Brewer) + 1, At(JobKind.DairyHand)); // 7G's two after the brewer (D1253) — the herdsman until then
+        Assert.Equal(At(JobKind.DairyHand) + 1, At(JobKind.Smoker));
+        Assert.Equal(At(JobKind.Smoker) + 1, At(JobKind.Herdsman));
     }
 
     /// <summary>
