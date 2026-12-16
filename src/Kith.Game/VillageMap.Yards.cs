@@ -64,9 +64,11 @@ internal enum YardKind
 /// </summary>
 /// ⭐ A home's kitchen garden (7D, `fields-garden.md §8`, a stand-in): <c>Garden</c> is its vegetable's id, a colon, then a letter
 /// a bed — <c>B</c>are, <c>S</c>own, <c>G</c>rowing, <c>R</c>eady — so the yard is laid again only when a bed changes.
+/// ⭐ A barn's farmyard (7F, A505): <c>Herd</c> is the kind it keeps as its yard draws it — 0 none of the farmyard's, 1 the pigs' sty,
+/// 2 the hens' coop, 3 the goats' rack — and <c>Stock2</c> then the herd's buffer: the pork salted in barrels, the eggs in baskets.
 internal readonly record struct YardState(
     byte Stock = 0, byte Stock2 = 0, bool Working = false, sbyte Water = -1, int Ground = 0, string? Piles = null,
-    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0, string? Garden = null);
+    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0, string? Garden = null, byte Herd = 0);
 
 /// <remarks>
 /// ⭐⭐ THE YARDS AND THE PEN (A86, `specs/building-yards.md`; Joe: *"a 'yard' for each building to add some visual
@@ -246,12 +248,18 @@ public partial class VillageMap
 
         // ⭐ W10 (A400): the barn on the map is its store (the hay), and the shorn fleeces wait in its herd's buffer on the same
         // ground until carried away — so a barn's yard reads both.
+        byte farmyard = 0;
         if (stock2 == StockRead.Wool && HerdOfBarn(building) is Workplace herd)
         {
             second += Read(herd.Store, stock2, edible);
+
+            // ⭐ 7F (A505, `farmyard-art.md §3`): a pig barn's sty, a hen barn's coop, a goat barn's rack — and their buffer: the
+            // slaughter's pork salted in barrels, the eggs gathered in baskets, waiting by the barn until carried away.
+            farmyard = FarmyardYardOf(FarmBeastOf(_world.AnimalOf(herd)));
+            second += FarmyardStock(herd.Store, farmyard);
         }
 
-        return new YardState(Stock: YardLevel(Read(building.Store, stock, edible)), Stock2: YardLevel(second));
+        return new YardState(Stock: YardLevel(Read(building.Store, stock, edible)), Stock2: YardLevel(second), Herd: farmyard);
     }
 
     private readonly Dictionary<int, Workplace> _barnHerds = new();
@@ -1400,6 +1408,155 @@ public partial class VillageMap
         k.Fill("trough water", Box(at, length - 0.05f, 0.085f, turn), YardWater);
     }
 
+    // ------------------------------------------------------------------ 7F's farmyard (A505, `farmyard-art.md §3`)
+
+    /// <summary>A barn's farmyard as its yard draws it (<see cref="YardState.Herd"/>).</summary>
+    internal const byte FarmyardSty = 1, FarmyardCoop = 2, FarmyardRack = 3;
+
+    /// <summary>Pure: the yard a farmyard kind gets — the pigs' sty, the hens' coop, the goats' rack; 0 for cattle and sheep.</summary>
+    internal static byte FarmyardYardOf(FarmBeast kind) => kind switch
+    {
+        FarmBeast.Pig => FarmyardSty,
+        FarmBeast.Hen => FarmyardCoop,
+        FarmBeast.Goat => FarmyardRack,
+        _ => 0,
+    };
+
+    /// <summary>Pure: what of a farmyard barn's buffer waits in its yard — a sty's pork, a coop's eggs and chicken; nothing else.</summary>
+    internal static int FarmyardStock(Stockpile buffer, byte farmyard) => farmyard switch
+    {
+        FarmyardSty => buffer[Goods.Pork],
+        FarmyardCoop => buffer[Goods.Eggs] + buffer[Goods.Chicken],
+        _ => 0,
+    };
+
+    private static readonly Color MuddyGround = new("#8c7458"), PorkPink = new("#c06a62"), EggShell = new("#efe6cf");
+
+    /// <summary>
+    /// ⭐ The pigs' sty (A505): a wattle pen on churned mud, a low lean-to of boards in one corner for the pigs to lie up in, and a
+    /// trough along the far side — drawn from above as the yard is.
+    /// </summary>
+    private static void Sty(YardKit k, Vector2 at, float turn, int seed)
+    {
+        const float w = 0.7f, d = 0.62f;
+        k.Fill("sty mud", Blob(at, w * 0.5f, d * 0.5f, turn, seed + 7, 0.12f, 16), Washed(MuddyGround));
+        k.Thing("sty shelter", Box(Tn(at, -w * 0.22f, -d * 0.2f, turn), w * 0.42f, d * 0.42f, turn), TimberLight, 0.85f);
+        k.Strokes("sty shelter", new List<Vector2>
+        {
+            Tn(at, -w * 0.42f, -d * 0.3f, turn), Tn(at, -w * 0.02f, -d * 0.3f, turn),
+            Tn(at, -w * 0.42f, -d * 0.18f, turn), Tn(at, -w * 0.02f, -d * 0.18f, turn),
+            Tn(at, -w * 0.42f, -d * 0.06f, turn), Tn(at, -w * 0.02f, -d * 0.06f, turn),
+        }, TimberDark with { A = 0.6f });
+        Trough(k, Tn(at, w * 0.15f, d * 0.36f, turn), turn, 0.3f);
+        Hurdles(k, at, w, d, turn);
+    }
+
+    /// <summary>A pen's wattle all round (A505): woven hurdles, short strokes across a line, a gap for the gate.</summary>
+    private static void Hurdles(YardKit k, Vector2 at, float w, float d, float turn)
+    {
+        Vector2[] corners = { Tn(at, -w / 2, -d / 2, turn), Tn(at, w / 2, -d / 2, turn), Tn(at, w / 2, d / 2, turn), Tn(at, -w / 2, d / 2, turn) };
+        for (int side = 0; side < 4; side++)
+        {
+            Vector2 a = corners[side], b = corners[(side + 1) % 4];
+            float to = side == 2 ? 0.6f : 1f; // the gate's gap in the near side
+            k.Line("wattle", a, a.Lerp(b, to), Wattle, 3f);
+            var weave = new List<Vector2>();
+            int n = Mathf.Max(3, Mathf.RoundToInt(a.DistanceTo(b) * to / 0.05f));
+            Vector2 across = (b - a).Normalized().Orthogonal() * 0.014f;
+            for (int i = 0; i <= n; i++)
+            {
+                Vector2 p = a.Lerp(b, to * i / n);
+                weave.Add(p - across);
+                weave.Add(p + across);
+            }
+
+            k.Strokes("wattle", weave, WattleRod with { A = 0.8f });
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The hens' coop (A505): a little house of boards raised on legs, thatched, a ladder down to the ground and a patch of
+    /// scratched earth before it — drawn from above as the yard is.
+    /// </summary>
+    private static void Coop(YardKit k, Vector2 at, float turn, int seed)
+    {
+        k.Fill("coop run", Blob(Tn(at, 0.08f, 0.03f, turn), 0.36f, 0.27f, turn, seed + 11, 0.18f, 16), Washed(TroddenEarth));
+        k.Shade("coop shadow", Box(Tn(at, -0.02f, 0.0f, turn), 0.38f, 0.3f, turn), 0.5f);
+        k.Thing("coop", Box(Tn(at, -0.08f, -0.06f, turn), 0.38f, 0.3f, turn), TimberLight, 0.9f);
+        k.Thing("coop thatch", Box(Tn(at, -0.08f, -0.06f, turn), 0.33f, 0.21f, turn), Straw, 0.7f);
+        k.Line("coop ridge", Tn(at, -0.24f, -0.06f, turn), Tn(at, 0.08f, -0.06f, turn), new Color("#a68a3c"), 1.6f);
+        // the ladder: two rails and three rungs, down to the run
+        Vector2 top = Tn(at, 0.11f, 0.0f, turn), foot = Tn(at, 0.29f, 0.09f, turn);
+        Vector2 side = (foot - top).Normalized().Orthogonal() * 0.022f;
+        k.Line("coop ladder", top - side, foot - side, TimberDark, 1.3f);
+        k.Line("coop ladder", top + side, foot + side, TimberDark, 1.3f);
+        for (int r = 1; r <= 3; r++)
+        {
+            Vector2 p = top.Lerp(foot, r / 4f);
+            k.Line("coop rung", p - side, p + side, TimberDark, 1.1f);
+        }
+
+        // grain scattered on the run
+        for (int i = 0; i < 6; i++)
+        {
+            Vector2 g = Tn(at, 0.16f + (Hash01(seed, i, 501) * 0.2f), -0.1f + (Hash01(seed, i, 502) * 0.28f), turn);
+            k.Fill("grain", Oval(g, 0.011f, 0.008f, 0f, 5), new Color("#d9b24a"));
+        }
+    }
+
+    /// <summary>The goats' hay rack (A505): a slatted manger on posts, hay showing through.</summary>
+    private static void HayRack(YardKit k, Vector2 at, float turn)
+    {
+        k.Thing("hay rack", Box(at, 0.42f, 0.13f, turn), Timber, 0.85f);
+        k.Fill("hay rack hay", Box(at, 0.37f, 0.08f, turn), Straw);
+        var slats = new List<Vector2>();
+        for (int i = 0; i < 8; i++)
+        {
+            float x = -0.18f + (i * 0.051f);
+            slats.Add(Tn(at, x, -0.065f, turn));
+            slats.Add(Tn(at, x, 0.065f, turn));
+        }
+
+        k.Strokes("hay rack slats", slats, TimberDark with { A = 0.8f });
+    }
+
+    /// <summary>The slaughter's pork salted down (A505): a barrel a stock level, hooped, the lid off one to show the pink and the salt.</summary>
+    private static void SaltBarrels(YardKit k, Vector2 at, float turn, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 c = Tn(at, ((i % 2) * 0.2f) - 0.1f, ((i / 2) * 0.18f) - 0.09f, turn);
+            k.Shade("barrel shadow", Oval(c + new Vector2(0.015f, 0.02f), 0.075f, 0.075f, 0f, 12), 0.35f);
+            k.Thing("salt barrel", Oval(c, 0.07f, 0.07f, 0f, 14), Timber, 0.85f);
+            k.Outline("barrel hoop", Oval(c, 0.055f, 0.055f, 0f, 14), 0.6f);
+            if (i == 0)
+            {
+                k.Fill("pork in salt", Oval(c, 0.045f, 0.045f, 0f, 12), new Color("#f6f2ea"));
+                k.Fill("pork", Oval(Tn(c, 0.008f, 0.004f, turn), 0.028f, 0.02f, turn, 10), PorkPink);
+            }
+            else
+            {
+                k.Fill("barrel lid", Oval(c, 0.045f, 0.045f, 0f, 12), TimberLight);
+            }
+        }
+    }
+
+    /// <summary>The day's eggs gathered (A505): baskets lined with straw, the eggs heaped in them, one a stock level.</summary>
+    private static void EggBaskets(YardKit k, Vector2 at, float turn, int count, int seed)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 c = Tn(at, ((i % 2) * 0.2f) - 0.1f, ((i / 2) * 0.18f) - 0.09f, turn);
+            k.Thing("egg basket", Oval(c, 0.075f, 0.075f, 0f, 12), Wicker, 0.8f);
+            k.Fill("egg straw", Oval(c, 0.058f, 0.058f, 0f, 12), Straw);
+            for (int e = 0; e < 5; e++)
+            {
+                Vector2 p = c + new Vector2((Hash01(seed + i, e, 503) - 0.5f) * 0.06f, (Hash01(seed + i, e, 504) - 0.5f) * 0.06f);
+                k.Thing("egg", Oval(p, 0.016f, 0.012f, Hash01(seed + i, e, 505) * Mathf.Pi, 8), e % 3 == 1 ? new Color("#c89a6a") : EggShell, 0.4f);
+            }
+        }
+    }
+
     private static void Barrow(YardKit k, Vector2 at, float turn, Color? load)
     {
         k.Thing("barrow", new[] { Tn(at, -0.13f, -0.08f, turn), Tn(at, 0.08f, -0.08f, turn), Tn(at, 0.12f, 0, turn), Tn(at, 0.08f, 0.08f, turn), Tn(at, -0.13f, 0.08f, turn) }, TimberLight, 0.85f);
@@ -1808,10 +1965,39 @@ public partial class VillageMap
                     HayRick(k, l.P(-0.35f, 0f), 0.14f + (0.04f * s.Stock));
                 }
 
-                Trough(k, l.P(0.55f, 0f), t + (Mathf.Pi / 2f));
+                // ⭐ 7F (A505): the sty or the coop at the strip's far end from the stock, in the trough's place (the sty keeps its own
+                // trough); the goats get a hay rack there. The yard's long run is across it (a barn's strip, A86 §3).
+                switch (s.Herd)
+                {
+                    case FarmyardSty:
+                        Sty(k, l.P(0f, 0.6f), t, seed);
+                        break;
+                    case FarmyardCoop:
+                        Coop(k, l.P(0f, 0.6f), t, seed);
+                        break;
+                    case FarmyardRack:
+                        Trough(k, l.P(0.55f, 0f), t + (Mathf.Pi / 2f));
+                        HayRack(k, l.P(0f, 0.6f), t + (Mathf.Pi / 2f));
+                        break;
+                    default:
+                        Trough(k, l.P(0.55f, 0f), t + (Mathf.Pi / 2f));
+                        break;
+                }
+
                 if (s.Stock2 > 0)
                 {
-                    Fleeces(k, l.P(0.05f, -0.45f), t, s.Stock2, seed);
+                    switch (s.Herd)
+                    {
+                        case FarmyardSty:
+                            SaltBarrels(k, l.P(0.05f, -0.45f), t, s.Stock2);
+                            break;
+                        case FarmyardCoop:
+                            EggBaskets(k, l.P(0.05f, -0.45f), t, s.Stock2, seed);
+                            break;
+                        default:
+                            Fleeces(k, l.P(0.05f, -0.45f), t, s.Stock2, seed);
+                            break;
+                    }
                 }
 
                 break;

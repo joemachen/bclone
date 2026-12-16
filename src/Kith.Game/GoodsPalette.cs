@@ -112,7 +112,7 @@ internal static class GoodsPalette
         Goods.Rabbit => new Color("#a8968a"),
         Goods.Wildfowl => new Color("#7a7e4e"),
 
-        // ⭐ 7F's farmyard goods (`farmyard.md §8`) — STAND-INS until the art lane: pork's pink-red, chicken's pale buff, an egg's cream.
+        // ⭐ 7F's farmyard goods (`farmyard.md §8`): pork's pink-red, chicken's pale buff, an egg's cream — the icons' own colours since A506.
         Goods.Pork => new Color("#c06a62"),
         Goods.Chicken => new Color("#d8b890"),
         Goods.Eggs => new Color("#efe6cf"),

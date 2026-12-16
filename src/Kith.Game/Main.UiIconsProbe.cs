@@ -54,15 +54,9 @@ public partial class Main
         // hazelnuts, the dug roots, the leg of venison, the boar's head, the rabbit hung by its legs, the mallard. The animals by kind and
         // the trapper are checked on `wild game:`.
 
-        // ⏳ 7F's farmyard (D1249, `farmyard.md §8`): the three goods' icons (stand-in colours until then) and the three beasts' pictures
-        // for the trading post's Beasts tab (the barn's picture until then); pigs, hens and goats on the pasture, the coop and the sty,
-        // and the herdsman gathering the eggs and at the slaughter are asked for in HANDOFF's art list.
-        "goods/pork",
-        "goods/chicken",
-        "goods/eggs",
-        "beasts/pig",
-        "beasts/hen",
-        "beasts/goat",
+        // ✅ 7F's farmyard (D1249, `farmyard.md §8`) came off here at A506: the three goods' icons painted (`farmyard-art.md §5`) — the ham
+        // with its rind, the dressed bird, the eggs in straw — and the Beasts tab's pig, hen and goat. The beasts on the pasture, the sty and
+        // the coop, the herdsman's two works, carried and piled are checked on `farmyard:`.
     };
 
     private string TheIconsArePainted()

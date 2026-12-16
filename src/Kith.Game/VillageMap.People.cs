@@ -120,7 +120,8 @@ public partial class VillageMap
     /// at it, they face us and work.
     /// </summary>
     internal static FigureKey PersonKeyOf(int id, LifeStage stage, JobKind? trade, VillagerState state, Vector2 heading,
-        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false, bool traps = false)
+        Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false, bool traps = false,
+        FarmWork farm = FarmWork.None)
     {
         bool working = AtWork(state);
         bool moving = heading.LengthSquared() > 1e-6f;
@@ -178,7 +179,7 @@ public partial class VillageMap
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
         return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
-            Wool: coat && wool, Garden: garden, Snare: snare);
+            Wool: coat && wool, Garden: garden, Snare: snare, Farm: stage == LifeStage.Child ? FarmWork.None : farm);
     }
 
     /// <summary>Pure (A503): the hunter's states the snares are out for — walking out to the run and at it.</summary>
@@ -224,7 +225,8 @@ public partial class VillageMap
         return PersonKeyOf(villager.Id, villager.LifeStage, trade, villager.State, heading, most, villager.CoatDays > 0, cart,
             CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State),
             wool: villager.CoatGood == Goods.WoolCoat, // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
-            traps: trade == JobKind.Hunter && TrapsAt(world, villager));
+            traps: trade == JobKind.Hunter && TrapsAt(world, villager),
+            farm: trade == JobKind.Herdsman ? FarmWorkAt(world, villager) : FarmWork.None);
     }
 
     /// <summary>
@@ -643,8 +645,9 @@ public partial class VillageMap
 
             // ⭐ The other outdoor trades, in phrases (A297): strokes, a breather, a motion of their own.
             // ⭐ In the kitchen garden (A500): the farmer's sowing in spring, the lift in autumn, whatever their own trade.
+            // ⭐ At the farmyard's work (A506): the sower's reach and toss — grain to the hens, salt for the pork.
             (JobKind? phraseTrade, VillagerState phraseState) = GardenWorkOf(villager.State, world.Clock.Season) is (JobKind gt, VillagerState gs)
-                ? (gt, gs) : (still.Trade, villager.State);
+                ? (gt, gs) : FarmPhraseOf(still.Farm) is (JobKind ft, VillagerState fs) ? (ft, fs) : (still.Trade, villager.State);
             RhythmMoment? rhythm = villager.Alive && poses && still.Hold == FigureHold.Tool && !still.Walking
                 ? RhythmAt(phraseTrade, phraseState, villager.Id, _peopleClock, GraveFillingFor(world, villager), still.Snare) : null;
             if (rhythm is RhythmMoment rm)

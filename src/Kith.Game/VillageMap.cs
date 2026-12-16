@@ -9338,6 +9338,9 @@ public partial class VillageMap : Control
 
             List<Vector2> spots = HerdSpots(barn, season);
             bool sheep = _world.AnimalOf(barn) is { FleecePerHead: > 0 };
+            // ⭐ 7F (A505): the farmyard's kinds by their row, and the head kept through winter — every head above it is this year's young.
+            FarmBeast farmBeast = FarmBeastOf(_world.AnimalOf(barn));
+            int keptStock = _world.AnimalOf(barn) is { SlaughteredInAutumn: true } ? _world.WinterStock(barn) : int.MaxValue;
             bool summer = _world.Clock.Season == Season.Summer;
             List<Vector2>? next = PaintsPeople ? HerdSpots(barn, season + 1.0) : null;
 
@@ -9356,8 +9359,17 @@ public partial class VillageMap : Control
                 float? turned = held is not null && held.TryGetValue(b, out var tender) && !tender.Shearing
                     ? (DrawnTile(tender.Herdsman).X >= spots[b].X ? 1f : -1f)
                     : null;
-                // ⭐ 7F's farmyard (`farmyard.md §8`): pigs, hens and goats as STAND-IN discs, each its colour and size, until the art
-                // lane draws them side-on as the cows and sheep are.
+                // ⭐ 7F's farmyard (A505, `farmyard-art.md §2`): pigs, hens and goats side-on as the cows and sheep are, the year's young
+                // drawn young. With the watercolour tick off, 7F's discs, each its colour and size.
+                if (farmBeast != FarmBeast.None && next is not null && b < next.Count)
+                {
+                    uint farmSeed = SimWorld.HerdScatter(barn.Id, b);
+                    float pace = spots[b].DistanceTo(next[b]);
+                    DrawAFarmyardBeast(at, farmBeast, turned ?? FacingOf(spots[b], next[b], farmSeed), Grazes(pace),
+                        (float)(season * 0.35) + ((farmSeed % 100) / 100f), farmSeed, GrownShare(b, keptStock, _world.Clock.Season));
+                    continue;
+                }
+
                 if (FarmyardStandIn(_world.AnimalOf(barn)) is (Color beast, float size))
                 {
                     DrawCircle(at, radius * size, AtNight(beast));
@@ -9402,8 +9414,9 @@ public partial class VillageMap : Control
     private static readonly Color Fleece = new("#ece6d6"), ShornFleece = new("#d8c4b0"), SheepFace = new("#2e2620");
 
     /// <summary>
-    /// ⭐ A farmyard beast's stand-in (7F, `farmyard.md §8`) — by its row's columns, not its id: a pig (lives on the woods) pink and
-    /// round, a hen (lays) small and pale, a goat (grazes the steep) brown-grey; null for cattle and sheep, drawn as they always were.
+    /// ⭐ A farmyard beast's disc with the watercolour tick off (7F, `farmyard.md §8`; side-on with it on since A505, <see cref="DrawAFarmyardBeast"/>)
+    /// — by its row's columns, not its id: a pig (lives on the woods) pink and round, a hen (lays) small and pale, a goat (grazes the
+    /// steep) brown-grey; null for cattle and sheep, drawn as they always were.
     /// </summary>
     internal static (Color Colour, float Size)? FarmyardStandIn(AnimalRow? animal) => animal switch
     {

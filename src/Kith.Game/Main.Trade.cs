@@ -256,6 +256,10 @@ public partial class Main
                 : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"
                 : w.Heads.Count != world.Config.Animals.Count || w.Heads.Any(h => !h.On.ButtonPressed || h.Kept.Text != "7 head kept")
                     ? "an order for beasts is not shown, one a kind (D1046)"
+                // ⭐ A506: each kind's tile shows its own painted beast, found by its name — asked by the plural, the pig, hen and goat
+                // were never found and showed the barn.
+                : w.Heads.Where((h, k) => h.On.GetParent()?.GetParent()?.GetChild(0) is not UiIcon { Of: var of } || of != world.Config.Animals[k].Name).Any()
+                    ? "a kind's tile on the Beasts tab does not show its own painted beast (A506)"
                 : null;
             if (posed is not null)
             {

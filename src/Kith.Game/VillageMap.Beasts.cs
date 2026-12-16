@@ -122,6 +122,18 @@ public partial class VillageMap
 
         /// <summary>A tusk curled up from the jaw, in this colour (A503).</summary>
         public Color? Tusk { get; init; }
+
+        /// <summary>A tail in a curl at the rump, in this colour, in the straight tail's place (7F's pig, A505).</summary>
+        public Color? CurlTail { get; init; }
+
+        /// <summary>A dark patch on the flank, in this colour (A505: one pig in three).</summary>
+        public Color? Spot { get; init; }
+
+        /// <summary>Horns swept back from the crown, in this colour (7F's goat, A505).</summary>
+        public Color? Horns { get; init; }
+
+        /// <summary>A beard hung from the chin, in this colour (A505).</summary>
+        public Color? Beard { get; init; }
     }
 
     /// <summary>
@@ -187,6 +199,11 @@ public partial class VillageMap
             }
         }
 
+        if (look.Spot is Color spot)
+        {
+            DrawColoredPolygon(Ellipse(body + new Vector2(rx * 0.15f * facing, -ry * 0.2f), rx * 0.35f, ry * 0.45f, 10), AtNight(spot));
+        }
+
         DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
         if (look.Crest is Color crest)
         {
@@ -201,7 +218,16 @@ public partial class VillageMap
         }
 
         Vector2 rump = body + new Vector2(-rx * facing, -ry * 0.2f);
-        DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line, true);
+        if (look.CurlTail is Color curl)
+        {
+            // ⭐ The pig's curl (A505): a small loop at the rump.
+            float r = Mathf.Max(1.2f, len * 0.05f);
+            DrawArc(rump + new Vector2(-r * facing, -r * 0.3f), r, 0f, Mathf.Tau * 0.85f, 10, AtNight(curl.Darkened(0.25f)), Mathf.Max(1f, line * 1.1f), true);
+        }
+        else
+        {
+            DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line, true);
+        }
 
         Vector2 shoulder = body + new Vector2(rx * 0.85f * facing, -ry * 0.2f);
         Vector2 head = grazing
@@ -214,6 +240,21 @@ public partial class VillageMap
         Vector2[] skull = Ellipse(head + new Vector2(0.01f * u * facing, 0f), look.HeadRx * u, look.HeadRy * u, 10);
         DrawColoredPolygon(skull, face);
         DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        if (look.Horns is Color horns)
+        {
+            // ⭐ The goat's horns (A505): up from the crown and swept back over the neck, in two strokes.
+            Vector2 root = head + new Vector2(-look.HeadRx * u * 0.2f * facing, -look.HeadRy * u * 0.8f);
+            Vector2 bend = root + new Vector2(-0.02f * u * facing, -0.045f * u);
+            DrawLine(root, bend, AtNight(horns), Mathf.Max(1f, line * 1.3f), true);
+            DrawLine(bend, bend + new Vector2(-0.035f * u * facing, 0.01f * u), AtNight(horns), Mathf.Max(1f, line * 1.1f), true);
+        }
+
+        if (look.Beard is Color beard)
+        {
+            Vector2 chin = head + new Vector2(look.HeadRx * u * 0.55f * facing, look.HeadRy * u * 0.7f);
+            DrawLine(chin, chin + new Vector2(-0.005f * u * facing, 0.035f * u), AtNight(beard), Mathf.Max(1f, line * 1.4f), true);
+        }
+
         if (look.Snout is Color snout)
         {
             Vector2 nose = head + new Vector2((0.01f + look.HeadRx) * u * facing, look.HeadRy * u * 0.2f);
