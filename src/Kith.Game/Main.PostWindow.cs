@@ -403,8 +403,10 @@ public partial class Main
             AnimalRow animal = world.Config.Animals[kind];
             var tile = new VBoxContainer { CustomMinimumSize = new Vector2(PostBeastTileWidth, 0) };
             tile.AddThemeConstantOverride("separation", 4);
-            // ⭐ The art lane's cow and sheep (T5, `textures/ui/icons/beasts/`); until they merge, the barn's picture.
-            tile.AddChild(UiIcons.Or("beasts", animal.Plural, () => UiIcons.Or("buildings", "barn", () => Chip(UiLook.Faint), PostBeastPicture), PostBeastPicture));
+            // ⭐ The art lane's beasts (T5, `textures/ui/icons/beasts/`), found by the kind's NAME as the probe asks for them (A506: asked by
+            // the plural, the pig's, hen's and goat's pictures were never found — the cow's and sheep's plurals are their names); the barn's
+            // picture for a kind not painted.
+            tile.AddChild(UiIcons.Or("beasts", animal.Name, () => UiIcons.Or("buildings", "barn", () => Chip(UiLook.Faint), PostBeastPicture), PostBeastPicture));
             tile.AddChild(Body(Capitalise(animal.Plural)));
             var order = new HBoxContainer();
             order.AddThemeConstantOverride("separation", 4);

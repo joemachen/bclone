@@ -238,8 +238,6 @@ public partial class VillageMap
             case Goods.Meat:
             case Goods.Venison: // ⭐ 7E (A503): venison's and boar's joints are meat's, each in its own meat — venison deep, boar darker
             case Goods.Boar:
-            case Goods.Pork: // 7F's farmyard meat: joints too, stand-ins (`farmyard.md §8`)
-            case Goods.Chicken:
                 // Joints: a ham each, the bone's knuckle pale at the narrow end.
                 Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
                 {
@@ -247,6 +245,46 @@ public partial class VillageMap
                     k.Thing("joint", Oval(p, 0.07f, 0.05f, a, 12), goods == Goods.Meat ? Washed(MeatRed) : own, 0.8f);
                     k.Fill("joint fat", Oval(Tn(p, -0.015f, -0.012f, a), 0.04f, 0.025f, a, 10), new Color("#e8c9b0") with { A = 0.45f });
                     k.Thing("bone", Oval(Tn(p, 0.075f, 0f, a), 0.02f, 0.016f, a, 8), new Color("#efe3cc"), 0.6f);
+                });
+                break;
+
+            // ⭐ 7F (A506, `farmyard-art.md §4`): hams of pork, each its pink with the fat rind thick and pale along one side, the hock tied.
+            case Goods.Pork:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 312) - 0.5f) * 1.2f);
+                    k.Thing("ham", Oval(p, 0.075f, 0.052f, a, 12), own, 0.8f);
+                    k.Fill("ham rind", Oval(Tn(p, -0.01f, -0.03f, a), 0.06f, 0.018f, a, 10), new Color("#f4e6d2"));
+                    k.Thing("ham hock", Oval(Tn(p, 0.08f, 0.005f, a), 0.024f, 0.018f, a, 8), own.Darkened(0.1f), 0.6f);
+                    k.Line("ham twine", Tn(p, 0.095f, -0.015f, a), Tn(p, 0.095f, 0.02f, a), new Color("#c8a870"), 1.4f);
+                });
+                break;
+
+            // ⭐ 7F (A506): the dressed birds laid in pairs, plump and pale, the drumsticks' knuckles at one end.
+            case Goods.Chicken:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    float a = turn + ((Hash01(s, 3, 313) - 0.5f) * 0.8f);
+                    foreach (float side in new[] { -0.03f, 0.03f })
+                    {
+                        Vector2 c = Tn(p, 0f, side, a);
+                        k.Thing("dressed bird", Oval(c, 0.05f, 0.03f, a, 10), own, 0.7f);
+                        k.Thing("drumstick", Oval(Tn(c, 0.06f, side * 0.25f, a), 0.012f, 0.01f, a, 6), new Color("#efe3cc"), 0.5f);
+                    }
+                });
+                break;
+
+            // ⭐ 7F (A506): the eggs in baskets lined with straw, cream and brown.
+            case Goods.Eggs:
+                Grid(at, hx, hy, count, 0.17f, seed, (p, s) =>
+                {
+                    k.Thing("egg basket", Oval(p, 0.085f, 0.085f, 0f, 12), Wicker, 0.8f);
+                    k.Fill("egg straw", Oval(p, 0.066f, 0.066f, 0f, 12), Straw);
+                    for (int e = 0; e < 6; e++)
+                    {
+                        Vector2 q = p + new Vector2((Hash01(s, e, 314) - 0.5f) * 0.07f, (Hash01(s, e, 315) - 0.5f) * 0.07f);
+                        k.Thing("egg", Oval(q, 0.017f, 0.013f, Hash01(s, e, 316) * Mathf.Pi, 8), e % 3 == 1 ? new Color("#c89a6a") : own, 0.4f);
+                    }
                 });
                 break;
 
