@@ -327,7 +327,8 @@ public sealed partial class SimWorld
     /// </summary>
     internal BuildingRecipe HomeRecipeWithFence(int yardTiles, BuildingKind dwelling = BuildingKind.Home)
     {
-        BuildingRecipe house = BuildingRecipe.For(dwelling, Config);
+        // 7H (`materials.md` call 6): at what the village can pay today — a manor's bricks are stone until a kiln is known.
+        BuildingRecipe house = PricedForTheVillage(BuildingRecipe.For(dwelling, Config));
         int fence = yardTiles < 0 ? 0 : yardTiles * Config.FenceLogsPerTile;
         if (fence <= 0)
         {

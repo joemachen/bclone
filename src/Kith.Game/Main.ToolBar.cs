@@ -611,7 +611,7 @@ public partial class Main
                 main._bakeryKnown, main._tailorKnown, main._workshopKnown, main._schoolKnown, main._breweryKnown, main._tavernKnown,
                 main._marketStallKnown, main._bridgeKnown, main._stoneBridgeKnown, main._hallTradeKnown, main._cemeteryKnown,
                 main._herbalistsHutKnown, main._infirmaryKnown, main._gravelRoadKnown, main._cobbledRoadKnown, main._barnKnown,
-                main._creameryKnown, main._smokehouseKnown };
+                main._creameryKnown, main._smokehouseKnown, main._sawpitKnown, main._masonsYardKnown, main._clayPitKnown, main._kilnKnown };
             Set(main, Enumerable.Repeat(true, _was.Length).ToArray());
             main.RefreshTheStrip();
             Button other = main._categoryButtons.Find(c => c.Category == BuildCategory.Other).Button;
@@ -623,9 +623,10 @@ public partial class Main
             (m._literacy, m._foundersGone, m._quarryKnown, m._mineKnown, m._smithyKnown, m._millKnown, m._bakeryKnown, m._tailorKnown,
                 m._workshopKnown, m._schoolKnown, m._breweryKnown, m._tavernKnown, m._marketStallKnown, m._bridgeKnown,
                 m._stoneBridgeKnown, m._hallTradeKnown, m._cemeteryKnown, m._herbalistsHutKnown, m._infirmaryKnown, m._gravelRoadKnown,
-                m._cobbledRoadKnown, m._barnKnown, m._creameryKnown, m._smokehouseKnown) =
+                m._cobbledRoadKnown, m._barnKnown, m._creameryKnown, m._smokehouseKnown, m._sawpitKnown, m._masonsYardKnown, m._clayPitKnown,
+                m._kilnKnown) =
             (v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15], v[16], v[17], v[18],
-                v[19], v[20], v[21], v[22], v[23]);
+                v[19], v[20], v[21], v[22], v[23], v[24], v[25], v[26], v[27]);
 
         public void Dispose()
         {

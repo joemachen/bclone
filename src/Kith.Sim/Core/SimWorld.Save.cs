@@ -179,6 +179,14 @@ public sealed partial class SimWorld
             ["creamery_learned"] = CreameryLearned ? true : null,
             ["smokehouse_learned"] = SmokehouseLearned ? true : null,
             ["hot_meal_learned"] = HotMealLearned ? true : null,
+
+            // Only when learned or laid (7H), so a save of a village before it reads as one from before the materials existed.
+            ["sawpit_learned"] = SawpitLearned ? true : null,
+            ["masons_yard_learned"] = MasonsYardLearned ? true : null,
+            ["kiln_learned"] = KilnLearned ? true : null,
+            ["roofs"] = RoofsLaid.Count > 0
+                ? All(RoofsLaid, r => (JsonNode)new JsonArray(r.Site.X, r.Site.Y, (int)r.Kind, (int)r.Roof)) // by id: a modder's has no name
+                : null,
             ["garden_learned"] = GardenLearned ? true : null,
             ["school_learned"] = SchoolLearned,
             ["schools_are_full"] = SchoolsAreFull,
@@ -537,6 +545,18 @@ public sealed partial class SimWorld
         CreameryLearned = save.HasValue("creamery_learned") && save.Bool("creamery_learned");
         SmokehouseLearned = save.HasValue("smokehouse_learned") && save.Bool("smokehouse_learned");
         HotMealLearned = save.HasValue("hot_meal_learned") && save.Bool("hot_meal_learned");
+        SawpitLearned = save.HasValue("sawpit_learned") && save.Bool("sawpit_learned");
+        MasonsYardLearned = save.HasValue("masons_yard_learned") && save.Bool("masons_yard_learned");
+        KilnLearned = save.HasValue("kiln_learned") && save.Bool("kiln_learned");
+        if (save.HasValue("roofs"))
+        {
+            foreach (JsonNode? roof in save.Array("roofs"))
+            {
+                RoofsLaid.Add(new RoofMark(
+                    new GridPos((int)roof![0]!, (int)roof[1]!),
+                    (BuildingKind)(int)roof[2]!, (Goods)(int)roof[3]!));
+            }
+        }
         GardenLearned = save.HasValue("garden_learned") && save.Bool("garden_learned");
 
         // ⚠️ A save from before the school (D754) has no key, and may already have a library standing: the latch is the

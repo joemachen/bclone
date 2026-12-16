@@ -599,6 +599,13 @@ public static class StateHash
                 hash = MixByte(hash, 0xC9);
             }
 
+            // A re-roofing (7H, `materials.md §7`) and the good it lays — sparse, so no other site mixes a byte.
+            if (workplace.Construction is { RoofsIn: Goods roof })
+            {
+                hash = MixByte(hash, 0xD5);
+                hash = MixUInt32(hash, (uint)roof);
+            }
+
             // The herd on a barn (D590) — sparse, so a workplace with no herd mixes nothing.
             if (workplace.HerdHead != 0 || workplace.HerdGrowth != 0)
             {
@@ -1133,6 +1140,38 @@ public static class StateHash
         if (world.HotMealLearned)
         {
             hash = MixByte(hash, 0xD0);
+        }
+
+        // ⭐ And the materials' three (7H, `materials.md §7`) — a tag byte each when learned. The counts beneath them (the logs felled,
+        // the bread baked) are statistics, unmixed, as the workshop's are; a quarry standing is mixed with the quarry.
+        if (world.SawpitLearned)
+        {
+            hash = MixByte(hash, 0xD1);
+        }
+
+        if (world.MasonsYardLearned)
+        {
+            hash = MixByte(hash, 0xD2);
+        }
+
+        if (world.KilnLearned)
+        {
+            hash = MixByte(hash, 0xD3);
+        }
+
+        // ⭐ And the roofs laid (7H, call 7) — behind a tag byte when there are any, in the order they were laid.
+        if (world.RoofsLaid.Count > 0)
+        {
+            hash = MixByte(hash, 0xD4);
+            hash = MixUInt32(hash, (uint)world.RoofsLaid.Count);
+            for (int i = 0; i < world.RoofsLaid.Count; i++)
+            {
+                RoofMark roof = world.RoofsLaid[i];
+                hash = MixUInt32(hash, (uint)roof.Site.X);
+                hash = MixUInt32(hash, (uint)roof.Site.Y);
+                hash = MixUInt32(hash, (uint)roof.Kind);
+                hash = MixUInt32(hash, (uint)roof.Roof);
+            }
         }
 
         // ⭐ The houses the family tree has taught, and what the village builds its homes as (`house-tiers.md §7`, D721) —

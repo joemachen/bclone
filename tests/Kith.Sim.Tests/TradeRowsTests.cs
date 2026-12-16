@@ -106,7 +106,8 @@ public sealed class TradeRowsTests
         // ⏳ And 7D's rye likewise (`fields-garden.md §5.1`, D1241). ⏳ And 7E's nuts, roots and game (`wild-split.md §0` call 6, D1245).
         // ⏳ And 7F's pork, chicken and eggs (`farmyard.md §0` call 7, D1249): the neighbours sell the live beasts, not their meat.
         // ⏳ And 7G's milk, cheese and the smoked goods (`kitchen.md §0` call 11, D1253): a creamery is built, never bought.
-        var notTradedYet = new[] { Goods.Milk, Goods.Cheese, Goods.SmokedMeat, Goods.SmokedFish, Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead, Goods.Rye,
+        // ⏳ And 7H's materials (`materials.md §0` call 10, D1255): the village dresses and fires its own.
+        var notTradedYet = new[] { Goods.Planks, Goods.CutStone, Goods.Clay, Goods.Bricks, Goods.RoofTiles, Goods.Slate, Goods.Milk, Goods.Cheese, Goods.SmokedMeat, Goods.SmokedFish, Goods.Apples, Goods.Pears, Goods.Cherries, Goods.Honey, Goods.Cider, Goods.Perry, Goods.Mead, Goods.Rye,
             Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans,
             Goods.Nuts, Goods.Roots, Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl, Goods.Pork, Goods.Chicken, Goods.Eggs };
         for (int id = 0; id < world.GoodsCatalog.Count; id++)

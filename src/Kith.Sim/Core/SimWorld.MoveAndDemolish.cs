@@ -557,6 +557,7 @@ public sealed partial class SimWorld
             family.HomeRepairedAtTick = 0;
             family.WhyHere = "";
             BuildingKind was = family.HomeKind;
+            ForgetTheRoofAt(tile); // 7H: the roof comes down with the house
             SetHomeKind(family, BuildingKind.Home);
             family.KeepsItsHouse = false;
             ReleasePlotOf(family.Id);
@@ -692,6 +693,7 @@ public sealed partial class SimWorld
 
         StandingChanged();
         StoreBuildings.Remove(building);
+        ForgetTheRoofAt(building.Position.ToTile()); // 7H: the roof comes down with it
 
         // Any workplace that is part of it goes too — the market's stall, the barn's herdsmen, the post's merchant: none
         // can outlive the building it is part of. ⚠️ This asked for the marketer by name until D598, so a barn or a
@@ -770,6 +772,7 @@ public sealed partial class SimWorld
 
         string name = workplace.Name;
         RetireWorkplace(workplace);
+        ForgetTheRoofAt(workplace.Tile); // 7H: the roof comes down with it
 
         // ANYWHERE THAT TAKES IT, not a warehouse by name (D132). Asking for the kind
         // meant a refund vanished in a village that has only a storage pile — silently,

@@ -194,6 +194,10 @@ merged before the next.
    **unless that one has a well within reach**, and **no further**: one step, never a chain. **A one-tile gap is a firebreak.**
 5. **Stone** (call 10): **a stone cottage or a manor does not burn** — a house tier's third payoff (after warmth and wear). As a
    data flag on the building row (`burns`), false also for the well, bridges, the quarry, the mine, fences and cemeteries.
+   ⭐ **And the roof (7H, D1255, `materials.md §5.5`):** a building that would burn, re-roofed by the builders in **slate or roof
+   tiles**, never burns again — no fire starts there, none leaps to it, and no dry spring marks it at risk. The second answer
+   beside the well; *thatch* is every roof that has not been re-roofed. The roof is forgotten when the building comes down, and
+   carried with it when it is moved.
 6. **The family** (call 11): **nobody dies in a fire**, and a family whose house burns is **taken in by the nearest household
    with a bed free** — they eat from its larder and sleep under its roof — until their own is raised again; with no room
    anywhere, the village's stores feed them where they lie and the hearth beside them warms them. ⛔ Never cold, never hungry, for

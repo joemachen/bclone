@@ -134,7 +134,8 @@ public sealed partial class SimWorld
         for (int i = 0; i < Workplaces.Count; i++)
         {
             Workplace shop = Workplaces[i];
-            if (shop.IsSite || Batches.For(shop.Kind) is null)
+            // ⭐ A dug batch (7H) takes nothing from a store, so nothing is carried to one for it.
+            if (shop.IsSite || Batches.For(shop.Kind) is null or { Dug: true })
             {
                 continue;
             }

@@ -443,8 +443,8 @@ public sealed partial class SimWorld
         BuildingKind to = HomesBuiltAs;
         string becomes = WithArticle(BuildingsCatalog.NameOf(to));
         string name = $"the {household.Name} household's house, rebuilt as {becomes}";
-        RaiseSiteFor(to, house.Origin, name, BuildingRecipe.For(to, Config), forHouseholdId: 0, facing: house.Facing,
-            rebuildsHome: true);
+        RaiseSiteFor(to, house.Origin, name, PricedForTheVillage(BuildingRecipe.For(to, Config)), forHouseholdId: 0, facing: house.Facing,
+            rebuildsHome: true); // 7H (`materials.md` call 6): at what the village can pay today
 
         // ⭐ The rebuild's start, in the log (§7, D722) — the finish says the rest.
         Narrate($"{Capitalised(TheHouseOf(household))} is to be rebuilt as {becomes} where it stands — the family lives in "

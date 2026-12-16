@@ -24,8 +24,20 @@ public sealed partial class SimWorld
     /// so the button and the placement cannot disagree. The quarry waits on stone dug by hand
     /// (D434). ⚠️ The library is still gated in the view (`Main.EarnedYet`) — moving it here is its own change. The town
     /// hall came here with W13 (`town-hall.md §12.7`), so <c>Mark</c> refuses it while a founder lives, as the bar does.
+    /// <para>
+    /// ⭐ 7H (`materials.md §0` call 6): <b>and on what it is built of</b> — a building priced in a good nobody here makes waits. ⛔ Never
+    /// a house: a home is raised by the village (the housing brush, a rebuild), never marked, and is priced for what the village makes
+    /// (<see cref="PricedForTheVillage"/>) — gated here, the manor's <i>Build homes as</i> would wait on the kiln for a price it never pays.
+    /// </para>
     /// </remarks>
-    public string? WhyNotYet(BuildingKind kind) => kind switch
+    public string? WhyNotYet(BuildingKind kind) =>
+        WhyNotYetLearned(kind) ?? (BuildingKinds.IsDwelling(kind) ? null : WhyTheMaterialsAreNotMade(kind));
+
+    /// <summary>
+    /// Why the village has not learned this building yet — <see cref="WhyNotYet"/> before its materials are asked (7H: the
+    /// building known, then what it is built of).
+    /// </summary>
+    private string? WhyNotYetLearned(BuildingKind kind) => kind switch
     {
         // ⭐ A RETIRED ROW IS NEVER PLACED (D1232, the medium cemetery) — first, so no unlock of its own can let it through.
         _ when BuildingsCatalog[kind]?.Retired == true =>
@@ -68,6 +80,11 @@ public sealed partial class SimWorld
         // ⭐ THE KITCHEN'S TWO FINDS (7G, `kitchen.md §5.5`) — the latches, never the counts.
         BuildingKind.Creamery when !CreameryLearned => WhyNoCreameryYet(),
         BuildingKind.Smokehouse when !SmokehouseLearned => WhyNoSmokehouseYet(),
+
+        // ⭐ THE MATERIALS' THREE FINDS (7H, `materials.md §5.2`) — the latches, never the counts. The clay pit comes with the kiln.
+        BuildingKind.Sawpit when !SawpitLearned => WhyNoSawpitYet(),
+        BuildingKind.MasonsYard when !MasonsYardLearned => WhyNoMasonsYardYet(),
+        BuildingKind.Kiln or BuildingKind.ClayPit when !KilnLearned => WhyNoKilnYet(),
 
         BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
             "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
@@ -266,7 +283,8 @@ public sealed partial class SimWorld
 
             // The row's own recipe (W10): the tailor's coat choice is not what a village knows of — wool and the wool coat are
             // hidden by their own rule.
-            if (BatchFrom(row, choose: false) is Batch batch && batch.Output == goods
+            // ⭐ And its second good (7H): the mason's slate, the potter's roof tiles.
+            if (((BatchFrom(row, choose: false) is Batch batch && batch.Output == goods) || row.OrOutput == goods)
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
                 return known(maker);
@@ -579,5 +597,7 @@ public sealed partial class SimWorld
                 + "a bed on it. Build a workshop, and a carpenter there makes a household's handcart from the village's "
                 + $"logs. {Clock.SeasonAndYear()}.");
         }
+
+        TheSawpitIsLearnedIfDue(); // 7H (`materials.md §5.2`): the same count, twice as far
     }
 }

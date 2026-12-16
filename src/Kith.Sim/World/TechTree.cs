@@ -160,6 +160,24 @@ public enum TechCondition
     /// <c>smokehouse_unlock_food</c>, known on <see cref="SimWorld.SmokehouseLearned"/>, the latch set where the count crosses. Appended.
     /// </summary>
     MeatAndFishBrought,
+
+    /// <summary>
+    /// ⭐ Logs felled for the sawpit (7H, `materials.md §0` call 4) — <see cref="SimWorld.LogsEverFelled"/> against <c>sawpit_unlock_logs</c>,
+    /// known on <see cref="SimWorld.SawpitLearned"/>, the latch set where the count crosses. Learned by the hands. Appended.
+    /// </summary>
+    SawpitLogs,
+
+    /// <summary>
+    /// ⭐ A quarry kept (7H, call 4) — known on <see cref="SimWorld.MasonsYardLearned"/>, the latch set on a spring's first day while a quarry
+    /// stands. Learned by the hands. Appended.
+    /// </summary>
+    QuarryKept,
+
+    /// <summary>
+    /// ⭐ Bread baked (7H, call 4) — <see cref="SimWorld.BreadEverBaked"/> against <c>kiln_unlock_bread</c>, known on
+    /// <see cref="SimWorld.KilnLearned"/>, the latch set where the count crosses: the clay pit and the kiln together. Appended.
+    /// </summary>
+    BreadBaked,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -335,8 +353,9 @@ public static class TechTree
         },
         new TechNodeRow
         {
-            Id = "mason", Name = "The mason's yard", Condition = TechCondition.NotYet, Requires = new[] { "quarry" },
-            Says = "Cut stone dressed into blocks — what every lasting building stands on.",
+            // ⭐ 7H (`materials.md §0` call 4): out of the fog since D789 call 2 — learned the first spring a quarry stands.
+            Id = "mason", Name = "The mason's yard", Unlocks = BuildingKind.MasonsYard, Condition = TechCondition.QuarryKept, Requires = new[] { "quarry" },
+            Says = "Keep a quarry into a spring, and somebody dresses its stone into blocks — and splits slate for roofs that never burn.",
         },
         // ⭐ THE FAMILY TREE, BOTH RUNGS (`house-tiers.md §4.4`, D721) — no longer hung from the mason: Joe, D717, *"i dont
         // want it to be stone related. it should feel earned"*. One sentence each: Lore's band holds it (`tech tree:`).
@@ -472,6 +491,20 @@ public static class TechTree
         },
         new TechNodeRow
         {
+            // ⭐ 7H (`materials.md §0` call 4) — the workshop's count, twice as far. On Woods, beside it.
+            Id = "sawpit", Trunk = "woods", Name = "The sawpit", Unlocks = BuildingKind.Sawpit, Condition = TechCondition.SawpitLogs,
+            Says = "Fell timber enough, and somebody saws a log into boards over a pit — planks, for the buildings that want them.",
+        },
+        new TechNodeRow
+        {
+            // ⭐ 7H (call 4) — the clay pit and the kiln, learned together on the bread baked, in ONE chip (D1255): two chips, the clay
+            // pit and the kiln behind it, took *Fire and materials* to seven columns, and Lore to 1354 wide at the dial's 150 % against
+            // the floor's 1078 (the probe's `tech tree:`); hung under the quarry instead, a second row past the floor's 611 high.
+            Id = "kiln", Trunk = "fire", Name = "The kiln and the clay pit", Unlocks = BuildingKind.Kiln, Condition = TechCondition.BreadBaked,
+            Says = "Bake bread enough, and somebody sees the clay at the oven's mouth bake hard: dig the bank, fire it into bricks or roof tiles that never burn.",
+        },
+        new TechNodeRow
+        {
             // ⭐ W14 (`market-stand.md §5.4`, Joe, D839: "The long walk") — learned by the far houses' own feet. One sentence:
             // Lore's band holds it (`tech tree:`).
             Id = "market-stall", Trunk = "gathering", Name = "The market stall", Unlocks = BuildingKind.MarketStall, Condition = TechCondition.LongWalk,
@@ -540,6 +573,9 @@ public static class TechTree
             TechCondition.DryYearTold => world.RyeLearned,
             TechCondition.MilkBeastsKept => world.CreameryLearned,
             TechCondition.MeatAndFishBrought => world.SmokehouseLearned,
+            TechCondition.SawpitLogs => world.SawpitLearned,
+            TechCondition.QuarryKept => world.MasonsYardLearned,
+            TechCondition.BreadBaked => world.KilnLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
             TechCondition.VillageFindsItsMiddle => world.FountainLearned,
@@ -737,6 +773,12 @@ public static class TechTree
                 return (world.CreameryLearned ? 1 : 0, 1);
             case TechCondition.MeatAndFishBrought:
                 return (world.SmokeableEver, world.Config.SmokehouseUnlockFood);
+            case TechCondition.SawpitLogs:
+                return (world.LogsEverFelled, world.Config.SawpitUnlockLogs);
+            case TechCondition.QuarryKept:
+                return (world.MasonsYardLearned ? 1 : 0, 1);
+            case TechCondition.BreadBaked:
+                return (world.BreadEverBaked, world.Config.KilnUnlockBread);
             case TechCondition.EveryTechniqueKnown:
                 return (world.TechniquesKnown(), world.TechniquesCatalog.Count);
             case TechCondition.VillageFindsItsMiddle:
@@ -876,7 +918,7 @@ public static class TechTree
             or TechCondition.WheatReaped or TechCondition.LeatherHeld or TechCondition.LogsFelled
             or TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree or TechCondition.ForageGathered
             or TechCondition.LongWalk or TechCondition.OrchardForage or TechCondition.MilkBeastsKept
-            or TechCondition.MeatAndFishBrought;
+            or TechCondition.MeatAndFishBrought or TechCondition.SawpitLogs or TechCondition.QuarryKept or TechCondition.BreadBaked;
 
     /// <summary>How deep a node sits — the longest chain of <see cref="TechNodeRow.Requires"/> above it.</summary>
     public static int DepthOf(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)

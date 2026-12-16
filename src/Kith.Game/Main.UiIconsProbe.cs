@@ -63,6 +63,12 @@ public partial class Main
         "buildings/creamery", "buildings/smokehouse",
         "trades/dairy-hand", "trades/smoker",
         "goods/milk", "goods/cheese", "goods/smoked-meat", "goods/smoked-fish",
+
+        // ⏳ 7H's materials (D1255, `materials.md §8`): the sawpit, the mason's yard, the clay pit and the kiln, the four trades, and the six
+        // goods — stand-in glyphs and colours until the art lane paints them.
+        "buildings/sawpit", "buildings/masons-yard", "buildings/clay-pit", "buildings/kiln",
+        "trades/sawyer", "trades/mason", "trades/clay-digger", "trades/potter",
+        "goods/planks", "goods/cut-stone", "goods/clay", "goods/bricks", "goods/roof-tiles", "goods/slate",
     };
 
     private string TheIconsArePainted()

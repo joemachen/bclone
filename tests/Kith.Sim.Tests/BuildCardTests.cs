@@ -95,6 +95,7 @@ public sealed class BuildCardTests
         {
             [BuildingKind.FishingHut] = new[] { CardRule.MustTouch },
             [BuildingKind.TradingPost] = new[] { CardRule.MustTouch },
+            [BuildingKind.ClayPit] = new[] { CardRule.MustTouch }, // dug from a bank (7H, D1255)
             [BuildingKind.Quarry] = new[] { CardRule.MustBeNear },
             [BuildingKind.Mine] = new[] { CardRule.MustBeNear },
             [BuildingKind.HunterLodge] = new[] { CardRule.Hunts },
@@ -296,7 +297,7 @@ public sealed class BuildCardTests
         SimConfig config = ShippedConfig.Load();
         string[] without = BarRows(config).Where(r => r.Description.Length == 0).Select(r => r.Name).ToArray();
         Assert.True(without.Length == 0, $"no sentence: {string.Join(", ", without)}");
-        Assert.Equal(47, BarRows(config).Count()); // 45 until the creamery and the smokehouse (7G, D1253); 43 until the orchard and the apiary (7C, D1236); 44 until the medium cemetery was retired (D1232); 42 until the chapel and the church (7B, D1231); 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
+        Assert.Equal(51, BarRows(config).Count()); // 47 until 7H's four (D1255); 45 until the creamery and the smokehouse (7G, D1253); 43 until the orchard and the apiary (7C, D1236); 44 until the medium cemetery was retired (D1232); 42 until the chapel and the church (7B, D1231); 40 until the fountain and the Shining Rock (W12, D1115); 37 until the infirmary (D984); 38 until the two roads (W9, D1026) — their sentences assumed overnight
     }
 
     /// <summary>A modder's row states its own sentence in the data; one without it loads as before, with none.</summary>

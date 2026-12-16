@@ -114,6 +114,12 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Creamery => TradeGlyph.ColourOf(JobKind.DairyHand),
         BuildingKind.Smokehouse => TradeGlyph.ColourOf(JobKind.Smoker),
 
+        // ⭐ 7H: the materials' four in their trades' colours — STAND-INS until the art lane paints them.
+        BuildingKind.Sawpit => TradeGlyph.ColourOf(JobKind.Sawyer),
+        BuildingKind.MasonsYard => TradeGlyph.ColourOf(JobKind.Mason),
+        BuildingKind.ClayPit => TradeGlyph.ColourOf(JobKind.ClayDigger),
+        BuildingKind.Kiln => TradeGlyph.ColourOf(JobKind.Potter),
+
         _ => Unchosen,
     };
 

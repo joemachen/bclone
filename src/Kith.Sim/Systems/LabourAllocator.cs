@@ -1204,6 +1204,9 @@ internal static class LabourAllocator
         // The dairy hand and the smoker after the brewer (7G, `kitchen.md §5.2`): the stone band, in its rows' order.
         JobKind.DairyHand, JobKind.Smoker,
 
+        // The materials' four after the smoker (7H, `materials.md §5.1`): the stone band, in its rows' order.
+        JobKind.Sawyer, JobKind.Mason, JobKind.ClayDigger, JobKind.Potter,
+
         // The herdsman after the baker, then the beekeeper (7C, `orchards-bees.md §5.6`) — a source — then the merchant, as the quota
         // takes hands (D593, D594).
         JobKind.Herdsman, JobKind.Beekeeper, JobKind.Merchant,

@@ -321,6 +321,12 @@ internal static class PersonPainter
         // in a felt hat with a stick for the fire.
         JobKind.DairyHand => new(Rgb.Hex("#c9b27a"), Head.Coif, Tool.None, Length.Calf, Apron: Linen),
         JobKind.Smoker => new(Rgb.Hex("#6b5a4c"), Head.Felt, Tool.Stick, Length.Knee),
+
+        // ⭐ 7H's four (`materials.md §8`) — STAND-INS until the art lane draws them.
+        JobKind.Sawyer => new(Rgb.Hex("#b08a5a"), Head.Felt, Tool.Stick, Length.Knee),
+        JobKind.Mason => new(Rgb.Hex("#8d8a82"), Head.Coif, Tool.Stick, Length.Knee, Apron: Linen),
+        JobKind.ClayDigger => new(Rgb.Hex("#7d6248"), Head.Bare, Tool.Stick, Length.Knee),
+        JobKind.Potter => new(Rgb.Hex("#9c5638"), Head.Coif, Tool.None, Length.Calf, Apron: Linen),
         _ => new(Rgb.Hex("#a89a80"), Head.Bare, Tool.None, Length.Knee),
     };
 
@@ -357,6 +363,12 @@ internal static class PersonPainter
         Goods.Cheese => Rgb.Hex("#e0b84a"),
         Goods.SmokedMeat => Rgb.Hex("#7a3b26"),
         Goods.SmokedFish => Rgb.Hex("#a8703a"),
+        Goods.Planks => Rgb.Hex("#c9a26b"), // 7H: stand-ins, as the palette's
+        Goods.CutStone => Rgb.Hex("#a9a59b"),
+        Goods.Clay => Rgb.Hex("#8f6f52"),
+        Goods.Bricks => Rgb.Hex("#a04a32"),
+        Goods.RoofTiles => Rgb.Hex("#b8623c"),
+        Goods.Slate => Rgb.Hex("#56606b"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
         Goods.Flour => Linen,
         Goods.Bread => Rgb.Hex("#b87a3a"),

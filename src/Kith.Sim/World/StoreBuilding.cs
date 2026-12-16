@@ -1130,4 +1130,22 @@ public enum Goods
 
     /// <summary>⭐ Smoked fish (7G, `specs/kitchen.md §5.3`) — a smokehouse's, from fish; food worth 2, the fish group. <b>Appended at 47.</b></summary>
     SmokedFish = 47,
+
+    /// <summary>⭐ Planks (7H, `specs/materials.md §5.1`) — a sawpit's, sawn from logs. A material. <b>Appended at 48.</b></summary>
+    Planks = 48,
+
+    /// <summary>⭐ Cut stone (7H) — a mason's yard's, dressed from stone. A material. <b>Appended at 49.</b></summary>
+    CutStone = 49,
+
+    /// <summary>⭐ Clay (7H) — a clay pit's, dug from the bank. A material, fired in a kiln. <b>Appended at 50.</b></summary>
+    Clay = 50,
+
+    /// <summary>⭐ Bricks (7H) — a kiln's, fired from clay. A material. <b>Appended at 51.</b></summary>
+    Bricks = 51,
+
+    /// <summary>⭐ Roof tiles (7H) — a kiln's, fired from clay; a roof that never burns (`roof`). <b>Appended at 52.</b></summary>
+    RoofTiles = 52,
+
+    /// <summary>⭐ Slate (7H) — a mason's yard's, split from stone; a roof that never burns (`roof`). <b>Appended at 53.</b></summary>
+    Slate = 53,
 }

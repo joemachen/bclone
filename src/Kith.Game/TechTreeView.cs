@@ -645,6 +645,9 @@ public partial class TechTreeView : Control
         TechCondition.DryYearTold => "Not yet — no dry year has been told", // 7D: rye, remembered at the first warning
         TechCondition.MilkBeastsKept => "Not yet — no barn has kept cattle or goats with a herdsman into a spring", // 7G
         TechCondition.MeatAndFishBrought => $"{progress} of {of} meat and fish brought in", // 7G: the smokehouse
+        TechCondition.SawpitLogs => $"{progress} of {of} logs felled", // 7H: the sawpit
+        TechCondition.QuarryKept => "Not yet — no quarry has stood into a spring", // 7H: the mason's yard
+        TechCondition.BreadBaked => $"{progress} of {of} bread baked", // 7H: the clay pit and the kiln
         TechCondition.WheatReaped => $"{progress} of {of} wheat reaped",
         TechCondition.IronToolsForged => $"{progress} of {of} iron tools forged",
         TechCondition.VillageSize => $"{progress} of {of} people at once",
