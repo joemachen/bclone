@@ -7109,7 +7109,8 @@ public partial class Main : Control
 
             foreach (Goods goods in StockLimits.Kinds)
             {
-                if (world.GoodsCatalog.CategoryOf(goods) == category)
+                // ⭐ 7E (`wild-split.md §5.4`): a good held against another's row has no row of its own — venison is the meat row's.
+                if (world.GoodsCatalog.CategoryOf(goods) == category && world.GoodsCatalog[goods].CountedAs is null)
                 {
                     AddStockLimitRow(table, goods);
                 }
@@ -8619,6 +8620,14 @@ public partial class Main : Control
     {
         Control chip = UiIcons.Or("goods", _loop.World.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods)));
         Label name = Body(GoodsName(_loop.World, goods));
+
+        // ⭐ 7E (`wild-split.md §5.4`): a row that holds goods counted as it says so — the name stays short for the panel's width.
+        if (_loop.World.GoodsCatalog.HeldWith(goods).Count > 1)
+        {
+            name.TooltipText = $"Counts {_loop.World.GoodsCatalog.LimitRowName(goods)} together — one limit for them all.";
+            name.MouseFilter = MouseFilterEnum.Stop;
+        }
+
         table.AddChild(chip);
         table.AddChild(name);
 

@@ -55,6 +55,9 @@
 - A red-check runner reads each guard's own words in the output and catches every build error, `IDE` as well as `CS`: a mutant that leaves a private method unused fails the build on `IDE0051`, no test runs, and a runner watching only `CS` prints a zero; a coverage test with one assert a guard hides every guard behind the first that fails — read them all, then fail (D1218).
 - `EverySavedFieldComesBackAsItWas` compares types too: a field saved as an empty `List` loads as an empty array and fails — keep empty as `Array.Empty` where it is set (D1223).
 - `Household.FencedTiles` is the whole plot, the house's own tiles too: a yard is the fence less `PlotFor(...).House` — D1241 measured yards with the house in (D1243).
+- A technique added needs a shelf in the great library: its `shelves` in the data file and the C# copy, and `ModdedBuildingTests`' two JSON copies, or every test that loads the shipped config refuses (D1246).
+- A suite's failures are listed from the `Failed` lines whole: a theory's case is named `(shipped: True, …)`, with spaces, and a `\S+` match dropped three theories from the first count; and a file's second golden shows only once its first is re-taken — count again after (D1246).
+- A guard that two runs must differ is a hairline when mastery's speed is what differs: a share of ticks rounded down bites only when somebody's share takes a whole tick off a short action — the fifty years' guard first parted in year 20–25, then 50–55 after a content pack, and went green-to-red with nothing broken (D1246).
 
 **Measuring, and Joe's saves**
 - A harness is not a player: measure with his saves and his hands, and follow one good to where it stops (D447, D643, D1044).
@@ -232,11 +235,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — 🔨 being built on `slice/wild-split`** (cut from `main` at `4d7777e6`),
-  under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the
-  coordinator, 2026-12-16): nuts and roots told apart from berries and greens; venison, boar, rabbit and wildfowl, each from
-  its own ground; *trapping* a hunter's technique; wildfowl the poultry group's first food. Every call decided on the slice's
-  own recommendation, his to overrule in the morning.
+- ⏸️ **7E, THE WILD SPLIT (`phase7-content.md §4`) — 🔨 BUILT on `slice/wild-split` (D1245–D1246, `specs/wild-split.md`), unmerged at this commit**, under your overnight word, *"power through the rest of the content packs with your best judgment"* (relayed by the coordinator, 2026-12-16). Your foragers bring **nuts** (the deep wood) and **roots** (its edge) in the autumn, berries and greens the rest of the year; your hunters bring **venison** from the deep wood, **boar** from its edge, **wildfowl** from the riverbank (the poultry group's first food) and, once a master hunter works out ***trapping***, **rabbits** by the fields. Nuts and roots count against the forage limit, the game against the meat limit. ⏸️ **Yours:** the six calls (spec §0), each decided on the slice's own recommendation with the option passed over named — overrule any. ⚠️ **In your villages as they stand every lodge is deep in the woods**, so you will see venison and boar, not fowl or rabbits, until a lodge is placed by the river or the fields (spec §6). 🎨 **For the art lane:** the six icons (stand-in colours until then), the animals by kind, a hunter setting snares (spec §8).
 - ⏸️ **7D, THE FIELDS AND THE KITCHEN GARDEN (`phase7-content.md §4`) — ⭐ merged into `main` (`e9267b24`, D1244), NOT PUSHED (D1241–D1243,
   `specs/fields-garden.md`)**, at your *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (2026-12-15, typed in
   the coordinator's session), and your seven calls all as recommended (D1241). **Rye** (D1242): crop 6, learned when the first dry

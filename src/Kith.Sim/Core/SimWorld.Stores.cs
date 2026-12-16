@@ -162,7 +162,7 @@ public sealed partial class SimWorld
         int armfuls = ArmfulsWaitingIn(workplace);
         if (JobsCatalog.LimitedBy(workplace.Kind) is Goods limited && LimitIsMet(limited) && StockLimits.For(limited) is int limit)
         {
-            return $"The village has its {limit.Grouped()} {GoodsCatalog.NameOf(limited)} ({HeldAgainstItsLimit(limited).Grouped()} stored), "
+            return $"The village has its {limit.Grouped()} {GoodsCatalog.LimitRowName(limited)} ({HeldAgainstItsLimit(limited).Grouped()} stored), "
                 + $"so the {JobsCatalog.PluralOf(workplace.Kind)} are carrying it in rather than {JobsCatalog.DoingOf(workplace.Kind)} — "
                 + $"{food.Grouped()} waiting, {armfuls} armfuls.";
         }

@@ -641,8 +641,9 @@ public sealed class SchoolTests
         }
 
         loop.Step(config.TicksPerYear * 5);
-        int food = world.HouseholdOf(world.Villager).Stockpile.Produced(Goods.Produce)
-            + world.StoreBuildings.Sum(s => s.Store.Produced(Goods.Produce));
+        // ⭐ Every forage kind (7E, D1246): an autumn's gathers bring nuts and roots, not forage by name.
+        int food = world.GoodsCatalog.ForagedKinds.Append(Goods.Produce).Sum(kind => world.HouseholdOf(world.Villager).Stockpile.Produced(kind)
+            + world.StoreBuildings.Sum(s => s.Store.Produced(kind)));
         Assert.True(world.Villager.TotalGathers > 0, "the pose wanted somebody gathering");
         return (double)food / world.Villager.TotalGathers;
     }

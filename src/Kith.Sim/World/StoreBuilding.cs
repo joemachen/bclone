@@ -1088,4 +1088,22 @@ public enum Goods
 
     /// <summary>⭐ Beans (7D, `fields-garden.md §5.2`) — a kitchen garden's vegetable, eaten as forage (Joe's call 6, D1241). <b>Appended at 34.</b></summary>
     Beans = 34,
+
+    /// <summary>⭐ Nuts (7E, `wild-split.md §5.3`) — a forager's autumn from the deep wood, eaten as forage, held against the forage row. <b>Appended at 35.</b></summary>
+    Nuts = 35,
+
+    /// <summary>⭐ Roots (7E, `wild-split.md §5.3`) — a forager's autumn from the wood's edge, eaten as forage, held against the forage row. <b>Appended at 36.</b></summary>
+    Roots = 36,
+
+    /// <summary>⭐ Venison (7E, `wild-split.md §5.2`) — the deep wood's game, elk and moose too; meat, held against the meat row. <b>Appended at 37.</b></summary>
+    Venison = 37,
+
+    /// <summary>⭐ Boar (7E, `wild-split.md §5.2`) — the wood's edge's game; meat, held against the meat row. <b>Appended at 38.</b></summary>
+    Boar = 38,
+
+    /// <summary>⭐ Rabbit (7E, `wild-split.md §5.2`) — trapped by the fields once the hunters know how; meat, held against the meat row. <b>Appended at 39.</b></summary>
+    Rabbit = 39,
+
+    /// <summary>⭐ Wildfowl (7E, `wild-split.md §5.2`) — the riverbank's, pheasant and grouse too; the poultry group's first food (D935). <b>Appended at 40.</b></summary>
+    Wildfowl = 40,
 }

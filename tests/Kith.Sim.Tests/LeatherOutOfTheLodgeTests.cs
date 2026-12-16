@@ -50,15 +50,22 @@ public sealed class LeatherOutOfTheLodgeTests
             }
         }
 
+        // ⭐ 7E (D1246): the year's hunting left venison, boar or wildfowl too — the pose is Joe's lodge of meat and hides, so the
+        // whole meat row is cleared, not the one good.
+        IReadOnlyList<Goods> meatRow = world.GoodsCatalog.HeldWith(Goods.Meat);
         foreach (StoreBuilding store in world.StoreBuildings)
         {
-            foreach (Goods goods in new[] { Goods.Produce, Goods.Logs, Goods.Firewood, Goods.Meat, Goods.Leather })
+            foreach (Goods goods in new[] { Goods.Produce, Goods.Logs, Goods.Firewood, Goods.Leather }.Concat(meatRow))
             {
                 store.Store.TryTake(goods, store.Store[goods] / 2);
             }
         }
 
-        lodge.Store.TakeAll(Goods.Meat);
+        foreach (Goods goods in meatRow)
+        {
+            lodge.Store.TakeAll(goods);
+        }
+
         lodge.Store.TakeAll(Goods.Leather);
         lodge.Store.Add(Goods.Meat, meat);
         lodge.Store.Add(Goods.Leather, leather);

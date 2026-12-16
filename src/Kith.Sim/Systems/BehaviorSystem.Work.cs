@@ -197,12 +197,24 @@ public sealed partial class BehaviorSystem
     {
         if (WorkplaceOf(world, villager) is Workplace lodge)
         {
-            int intoTheLodge = lodge.Store.Add(Goods.Meat, villager.Carried[Goods.Meat]);
-            villager.Carried.TryTake(Goods.Meat, intoTheLodge);
+            // ⭐ 7E (`wild-split.md §5.2`): FOOD FIRST, whatever the kind — venison, boar, rabbit, wildfowl or the old meat — then the
+            // rest. Until 7E it was `Goods.Meat` by name, the one food a catch could be.
+            int intoTheLodge = 0;
             for (int g = 0; g < villager.Carried.Slots; g++)
             {
                 var goods = (Goods)g;
-                int into = goods == Goods.Meat ? 0 : lodge.Store.Add(goods, villager.Carried[goods]);
+                if (villager.Carried[goods] > 0 && world.GoodsCatalog.Edible(goods))
+                {
+                    int food = lodge.Store.Add(goods, villager.Carried[goods]);
+                    villager.Carried.TryTake(goods, food);
+                    intoTheLodge += food;
+                }
+            }
+
+            for (int g = 0; g < villager.Carried.Slots; g++)
+            {
+                var goods = (Goods)g;
+                int into = world.GoodsCatalog.Edible(goods) ? 0 : lodge.Store.Add(goods, villager.Carried[goods]);
                 villager.Carried.TryTake(goods, into);
             }
 
@@ -211,7 +223,7 @@ public sealed partial class BehaviorSystem
                 // To a store, never home (D385) — the forager's rule, one trade over.
                 villager.State = VillagerState.HaulingToStore;
                 world.Log(LogLevel.Debug, "behavior",
-                    $"{villager.Name} put {intoTheLodge} meat down at {lodge.Name}, "
+                    $"{villager.Name} put {intoTheLodge} of the catch down at {lodge.Name}, "
                     + $"{villager.Carried.Held} carried on — {world.Clock}.");
                 return;
             }

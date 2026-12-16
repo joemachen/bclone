@@ -422,3 +422,10 @@ against a number from an older commit.
   tiles beyond every well's and the river's reach, plain diets — then `ZZ_YEARS` (6) stepped on, a ZZG line a year: food made
   by good, eaten, a dry year and the tiles it withered by crop. Copy in, `-c Release --filter ZzGarden --logger
   "console;verbosity=detailed"`, delete; about four minutes on eight villages.
+- `ZzWild.cs` — D1245's measurement for `specs/wild-split.md §6` (7E): on Joe's saves (`ZZ_SAVES`, a *copy*), the newest save of
+  each read — the valley's woods split into the deep wood and its edge, the open riverbank and the field margin (ZZW0); each
+  lodge's range and hunt's walk by those grounds and its hunt today, with the river and the margins counted in (ZZWL); since
+  D1246 the sim's own reading too — `WildGroundAt` within the walk (a wooded tile by the water is the bank), whether trapping is
+  known, and the lodge card's sentence (ZZWG) and the forager hut's (ZZWS); each forager's walk (ZZWF); the hunters' years on the
+  task and mastery (ZZWH). `ZZ_YEARS` > 0 steps on, a ZZW line a year: food made by good, plain diets. Copy in, `-c Release
+  --filter ZzWild --logger "console;verbosity=detailed"`, delete.

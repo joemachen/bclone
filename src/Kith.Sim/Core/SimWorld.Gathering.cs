@@ -350,7 +350,7 @@ public sealed partial class SimWorld
     /// next. ⛔ Never an <c>Rng</c> draw. The yield is still the range's
     /// (<see cref="HuntYieldAt"/>): the tile is where the hunter is seen.
     /// </remarks>
-    public GridPos AGameTileFor(Workplace lodge, Villager villager)
+    public GridPos AGameTileFor(Workplace lodge, Villager villager, bool forTheHides = false)
     {
         ArgumentNullException.ThrowIfNull(lodge);
         ArgumentNullException.ThrowIfNull(villager);
@@ -368,8 +368,10 @@ public sealed partial class SimWorld
             int span = reach - Math.Abs(dy);
             for (int dx = -span; dx <= span; dx++)
             {
+                // ⭐ 7E (`wild-split.md §5.2`): every tile some hunted kind lives on — the wood's two, the riverbank, the fields once
+                // the hunters trap — and only the wood's while the hunt is for the hides (D708). Until 7E, forest tiles alone.
                 var at = new GridPos(lodge.Tile.X + dx, lodge.Tile.Y + dy);
-                if (Map.Contains(at) && Map.TerrainAt(at) == Terrain.Forest && !StandsOn(at))
+                if (Map.Contains(at) && GameOn(WildGroundAt(at), forTheHides) is not null && !StandsOn(at))
                 {
                     candidates.Add(at);
                 }

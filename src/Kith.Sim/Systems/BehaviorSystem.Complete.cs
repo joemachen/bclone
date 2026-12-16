@@ -125,7 +125,12 @@ public sealed partial class BehaviorSystem
                 // wood is a real question and it belongs to slice 2**, where game depletes — what
                 // they would share is the ABUNDANCE, and that number does not exist yet.
                 Workplace? lodge = WorkplaceOf(world, villager);
-                int meat = lodge is null ? 0 : world.HuntYieldAt(lodge);
+
+                // ⭐ 7E (`wild-split.md §5.2`; decided under Joe's overnight word): THE KIND IS THE GROUND THE HUNT ENDED ON — the deep
+                // wood's venison, the edge's boar, the riverbank's wildfowl, the fields' rabbit — and its catch the kind's: the deer's
+                // and the boar's today's hunt, thinned by the wood; the fowl's and the rabbit's a flat catch no felling thins.
+                Goods kind = world.GameAt(new GridPos(villager.ErrandX, villager.ErrandY));
+                int meat = lodge is null ? 0 : world.CatchOf(lodge, kind);
                 meat = meat * villager.Vigour / 100;
                 meat = world.YieldFor(villager, JobKind.Hunter, meat);
                 meat = meat < 1 ? 1 : meat;
@@ -134,9 +139,9 @@ public sealed partial class BehaviorSystem
                 // was chosen over livestock (D3057): *"hides for clothing."* Nothing spends leather
                 // yet — the tailor does, and does not exist — so it piles up, visibly, which is the
                 // honest half of a dependency `specs/clothing.md` has carried since it was written.
-                int hide = world.Config.LeatherYield * villager.Vigour / 100;
-                hide = hide < 1 ? 1 : hide;
-
+                // ⭐ 7E: and only off a kind that has one — the deer and the boar; a duck or a rabbit brings none (call 2).
+                int hide = world.GoodsCatalog[kind].Hides ? world.Config.LeatherYield * villager.Vigour / 100 : 0;
+                hide = hide < 1 && world.GoodsCatalog[kind].Hides ? 1 : hide;
 
                 // The lodge's own store first and the walk only when it will not fit — the
                 // fishery's rule, which is the farmhouse's rule, and the reason all three exist:
@@ -150,9 +155,12 @@ public sealed partial class BehaviorSystem
                 // it is put down — one visible tick on the building (D373) — before the next
                 // hunt, or home when the lodge is full. The hide stays in their arms until they
                 // pass a store, as it always did.
-                villager.Carried.Receive(Goods.Leather, hide);
-                world.HeldLeather(hide);
-                world.MadeAt(lodge, Goods.Leather, hide);
+                if (hide > 0)
+                {
+                    villager.Carried.Receive(Goods.Leather, hide);
+                    world.HeldLeather(hide);
+                    world.MadeAt(lodge, Goods.Leather, hide);
+                }
 
                 // ⭐ A HUNT FOR THE HIDE LEAVES THE MEAT WHERE IT FELL (D1004; Joe: *"they should still hunt for leather and
                 // discard the meat if the leather cap isn't reached"*). The meat row is met and the leather row is not — the
@@ -161,13 +169,13 @@ public sealed partial class BehaviorSystem
                 {
                     world.LeaveACarcass(villager.Tile, meat);
                     world.Log(LogLevel.Debug, "behavior",
-                        $"Took {hide} leather in the woods and left {meat} meat where it fell — the village has its meat. {world.Clock}.");
+                        $"Took {hide} leather in the woods and left {meat} {world.GoodsCatalog.NameOf(kind)} where it fell — the village has its meat. {world.Clock}.");
                 }
                 else
                 {
-                    villager.Carried.Receive(Goods.Meat, meat);
-                    world.RecordFoodProduced(Goods.Meat, meat);
-                    world.MadeAt(lodge, Goods.Meat, meat);
+                    villager.Carried.Receive(kind, meat);
+                    world.RecordFoodProduced(kind, meat);
+                    world.MadeAt(lodge, kind, meat);
                 }
 
                 if (lodge is null)
@@ -177,7 +185,7 @@ public sealed partial class BehaviorSystem
                 }
 
                 world.Log(LogLevel.Debug, "behavior",
-                    $"Took {meat} meat and {hide} leather in the woods, bound for {lodge.Name} "
+                    $"Took {meat} {world.GoodsCatalog.NameOf(kind)} and {hide} leather in the {world.GoodsCatalog.SourceNameOf(kind)}, bound for {lodge.Name} "
                     + $"— {world.Clock}.");
                 villager.State = VillagerState.HaulingToFarm;
                 Travel(world, villager, lodge.Position, VillagerState.HaulingToFarm);
@@ -229,12 +237,15 @@ public sealed partial class BehaviorSystem
                 // keeping their own families full read as a hungry village with an empty
                 // granary. The forager's household shops like every other now, at half a larder
                 // (D372), and inequality is distance and hands, as D32 asked.
-                villager.Carried.Receive(Goods.Produce, yield);
+                // ⭐ 7E (`wild-split.md §5.3`, call 4): the autumn's kinds — nuts off the deep wood, roots off its edge — and berries
+                // and greens the rest of the year. The yield is the hut's, as before; only what it is changes.
+                Goods foraged = world.ForageAt(new GridPos(villager.ErrandX, villager.ErrandY), world.Clock.Season);
+                villager.Carried.Receive(foraged, yield);
 
                 // ⭐ The ledger and barley's find through one door (W7, D824): `Foraged` records the food and learns
                 // barley where the count crosses `barley_unlock_forage`.
-                world.Foraged(yield, villager);
-                world.MadeAt(patch, Goods.Produce, yield);
+                world.Foraged(yield, villager, foraged);
+                world.MadeAt(patch, foraged, yield);
                 villager.TotalGathers++;
                 villager.GathersThisSeason++;
 

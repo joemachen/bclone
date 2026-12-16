@@ -56,6 +56,15 @@ public partial class Main
         "goods/carrots",
         "goods/turnips",
         "goods/beans",
+
+        // ⏳ 7E's wild split (D1245, `wild-split.md §8`): the six kinds' icons (stand-in colours until then); the animals by kind and the
+        // hunter trapping are asked for in HANDOFF's art list, not checked here.
+        "goods/nuts",
+        "goods/roots",
+        "goods/venison",
+        "goods/boar",
+        "goods/rabbit",
+        "goods/wildfowl",
     };
 
     private string TheIconsArePainted()

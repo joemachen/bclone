@@ -309,6 +309,12 @@ internal static class PersonPainter
         Goods.Carrots => Rgb.Hex("#e07a32"),
         Goods.Turnips => Rgb.Hex("#d8c8d8"),
         Goods.Beans => Rgb.Hex("#5e8a3a"),
+        Goods.Nuts => Rgb.Hex("#8a6236"), // 7E's wild kinds: stand-ins, GoodsPalette's (`wild-split.md §8`)
+        Goods.Roots => Rgb.Hex("#b08a5e"),
+        Goods.Venison => Rgb.Hex("#8e2f2a"),
+        Goods.Boar => Rgb.Hex("#6a3e30"),
+        Goods.Rabbit => Rgb.Hex("#a8968a"),
+        Goods.Wildfowl => Rgb.Hex("#7a7e4e"),
         Goods.IronTools => Rgb.F(0.50f, 0.52f, 0.58f),
         Goods.Flour => Linen,
         Goods.Bread => Rgb.Hex("#b87a3a"),
@@ -325,7 +331,7 @@ internal static class PersonPainter
 
     /// <summary>Carried on the shoulder or the back, leaving the hands free.</summary>
     internal static bool OnTheShoulder(Goods good) => good is Goods.Logs or Goods.Firewood or Goods.Wheat or Goods.Barley or Goods.Rye or Goods.Hay
-        or Goods.Flour or Goods.Meat or Goods.Tools or Goods.IronTools;
+        or Goods.Flour or Goods.Meat or Goods.Venison or Goods.Boar or Goods.Rabbit or Goods.Wildfowl or Goods.Tools or Goods.IronTools;
 
     /// <summary>Whether a trade has a tool to hold out at work.</summary>
     internal static bool HasATool(JobKind? trade, LifeStage stage) =>
@@ -1456,6 +1462,10 @@ internal static class PersonPainter
                 c.Ell(0f, top - 0.10f, 0.025f, 0.03f, Vermilion);
                 return;
             case Goods.Meat:
+            case Goods.Venison: // 7E's game: the joint, a stand-in until the art lane (`wild-split.md §8`)
+            case Goods.Boar:
+            case Goods.Rabbit:
+            case Goods.Wildfowl:
                 c.Ell(0.19f, top, 0.085f, 0.06f, col);
                 c.Limb((0.19f, top - 0.02f), (0.11f, top - 0.07f), 0.022f, Linen);
                 return;

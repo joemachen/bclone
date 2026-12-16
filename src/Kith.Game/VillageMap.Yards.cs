@@ -189,7 +189,7 @@ public partial class VillageMap
     internal static int Read(Stockpile store, StockRead read, IReadOnlyList<Goods> edible) => read switch
     {
         StockRead.Fish => store[Goods.Fish],
-        StockRead.Meat => store[Goods.Meat],
+        StockRead.Meat => store[Goods.Meat] + store[Goods.Venison] + store[Goods.Boar] + store[Goods.Rabbit] + store[Goods.Wildfowl], // and the game (7E)
         StockRead.Leather => store[Goods.Leather],
         // The farmhouse's grain — wheat and barley both since W7, so a barley farm's yard fills as a wheat farm's does.
         StockRead.Wheat => store[Goods.Wheat] + store[Goods.Barley] + store[Goods.Rye] // and rye (7D)

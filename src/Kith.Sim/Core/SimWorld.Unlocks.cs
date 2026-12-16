@@ -67,7 +67,7 @@ public sealed partial class SimWorld
 
         BuildingKind.Brewery or BuildingKind.Tavern when !BarleyLearned =>
             "Nobody here brews yet — it comes with barley, once the foragers find it growing wild "
-            + $"({FoodEverProducedOf(Goods.Produce)} of the {Config.BarleyUnlockForage} gathered).",
+            + $"({ForagedEver} of the {Config.BarleyUnlockForage} gathered).",
 
         BuildingKind.Mill or BuildingKind.Bakery when WheatEverReaped < Config.MillUnlockWheat =>
             $"Nobody here mills or bakes yet — the village has reaped {WheatEverReaped} of the "
@@ -217,6 +217,14 @@ public sealed partial class SimWorld
             return gardenKnown?.Invoke() ?? GardenLearned;
         }
 
+        // ⭐ The wild's kinds are known once the village has had one (7E, `wild-split.md §5.5`, D1246): the first nuts of the first
+        // autumn, the first venison home — the rabbit, so, only after trapping. Until then no store, market or panel sets room aside
+        // for a good nobody has seen (a market keeps a share of its room for every known good, `StoreBuilding.Keeps`).
+        if (GoodsCatalog[goods].WildGround != WildGround.None)
+        {
+            return FoodEverProducedOf(goods) > 0;
+        }
+
         // ⭐ Honey waits on the apiary (7C, `orchards-bees.md §5.6`), learned with the orchard: nothing else makes it.
         if (goods == Goods.Honey)
         {
@@ -321,15 +329,17 @@ public sealed partial class SimWorld
     /// ⭐ <b>The one door a forager's load comes through</b>, and the latch is set here and only here — checked where the
     /// counter moves, never per tick (CLAUDE.md's rule).
     /// </remarks>
-    internal void Foraged(int amount, Villager? forager = null)
+    internal void Foraged(int amount, Villager? forager = null, Goods kind = Goods.Produce)
     {
         if (amount <= 0)
         {
             return;
         }
 
-        RecordFoodProduced(Goods.Produce, amount);
-        int gathered = FoodEverProducedOf(Goods.Produce);
+        // ⭐ 7E (`wild-split.md §5.3`): what the trip was — forage, nuts or roots — recorded as itself, and the finds read the
+        // whole forage row, so no find comes later for the autumn's kinds.
+        RecordFoodProduced(kind, amount);
+        int gathered = ForagedEver;
 
         // ⭐ And the orchard, a later find on the same count (7C, `orchards-bees.md §5.4`; Joe's call 2, D1236).
         LearnTheOrchardIfDue(gathered, forager);
@@ -435,7 +445,7 @@ public sealed partial class SimWorld
             {
                 TechCondition.ForageGathered =>
                     $"Nobody here has sown {crop.Name} yet — a forager may find it growing wild once the village has "
-                    + $"gathered {Config.BarleyUnlockForage} from the wild ({FoodEverProducedOf(Goods.Produce)} so far).",
+                    + $"gathered {Config.BarleyUnlockForage} from the wild ({ForagedEver} so far).",
 
                 // ⭐ 7D (`fields-garden.md §5.1`; Joe's call 1, D1241): remembered when the first dry year is told.
                 TechCondition.DryYearTold =>
