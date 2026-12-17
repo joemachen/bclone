@@ -1138,6 +1138,14 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
   it."* — before the first fever too: what is in the cart, not a health sign. ⏸️ Joe's to overrule: the chest lost with the cart
   (passed over: the chest carried to the healer's home — every reader of the chest asks the cart; a cart that cannot come down
   until a hut stands — his 4-adult village may wait years for its first fever).
+- ⭐ **Empty on a store with nothing to carry out answers** (D1258, Joe: *"Willowdale cart, clicking "empty" doesnt have any effect.
+  open/closed buttons work. empty doesnt."*). D1256 closed his cart, and an Empty on a closed store with no cargo was swallowed — no
+  change, no word. `SetStocking` now closes it (as an emptied store is, D413) and returns the reason as the verdict's warning, which
+  the card's Empty and the Removal tab's Empty tool both say in the village log: *"Nothing in the cart goes to a store: what is left
+  is the founders' chest — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it."*; an empty
+  store, *"… is already empty — there is nothing to carry out. It stays closed until you open it."* The tool had said *"… is back in
+  use"* of a store it had just closed. ⏸️ Joe's to overrule: a sentence in the log (passed over: the Empty button disabled with the
+  reason in its tooltip — a tooltip is not seen until hovered, and the map tool has no button to disable).
 - **An old save**: no founder who knows herbs (piece 2's rules); a fever on record counts as its first fever.
 - **⚠️ The defaults in code are 0** and the shipped data sets 10 and 10, so the derived test fixture is as it was (D955's rule — it keeps
   fever off for the same reason).

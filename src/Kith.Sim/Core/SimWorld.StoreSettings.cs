@@ -53,10 +53,18 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(store);
 
-        // ⭐ Nothing to carry out is nothing to empty (D1256): the founders' chest is in the cart, never its cargo.
+        // ⭐ Nothing to carry out is nothing to empty (D1256): the founders' chest is in the cart, never its cargo. ⭐ And the click
+        // is answered (D1258, Joe: *"clicking "empty" doesnt have any effect"*) — the store closed, as an emptied one is (D413), and
+        // why nothing will be carried, which the card and the Removal tab's Empty tool both say in the log.
         if (state == Stocking.Emptying && store.Cargo <= 0)
         {
-            state = Stocking.Closed;
+            string why = WhyNothingIsCarriedOutOf(store);
+            if (store.Stocking != Stocking.Closed)
+            {
+                SetStocking(store, Stocking.Closed);
+            }
+
+            return PlacementVerdict.Yes(why);
         }
 
         if (store.Stocking == state)
@@ -72,6 +80,25 @@ public sealed partial class SimWorld
             _ => $"{store.Name} takes deliveries again. {Clock.SeasonAndYear()}.",
         }, LogCategory.Building);
         return PlacementVerdict.Fine;
+    }
+
+    /// <summary>
+    /// Why an Empty on a store with no cargo carries nothing (D1258): the founders' chest, which only a hut keeps; an empty store; or
+    /// goods no other store keeps.
+    /// </summary>
+    private string WhyNothingIsCarriedOutOf(StoreBuilding store)
+    {
+        int chest = store.Kind == StoreKind.Cart ? store.Store[Goods.Remedy] : 0;
+        if (chest > 0)
+        {
+            return $"Nothing in {store.Name} goes to a store: what is left is the founders' chest — "
+                + $"{(chest == 1 ? "one remedy" : CountWord(chest) + " remedies")}, which only a herbalist's hut keeps. "
+                + $"Pull {store.Name} down and the chest goes with it.";
+        }
+
+        return store.Store.Held <= 0
+            ? $"{Capitalised(store.Name)} is already empty — there is nothing to carry out. It stays closed until you open it."
+            : $"Nothing in {store.Name} goes to another store — what it holds is kept nowhere else. It stays closed until you open it.";
     }
 
     /// <summary>

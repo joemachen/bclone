@@ -2269,11 +2269,13 @@ public partial class VillageMap : Control
             // The same control as the card's (D389): Emptying, or Open again on a second click.
             // ⚠️ An emptied store is Closed (D413), so a second click on one opens it — the
             // player's word, which is the only thing that opens an emptied store now.
-            _world.SetStocking(store, store.Emptying ? Stocking.Open : Stocking.Emptying);
-            PlacementMessageChanged?.Invoke(store.Emptying
-                ? $"{store.Name} is being cleared out — its {store.Store.Held} goods will be "
-                    + "carried to the other stores."
-                : $"{store.Name} is back in use.");
+            // ⭐ D1258 (Joe: *"clicking "empty" doesnt have any effect"*): a store with nothing to carry out answers with the sim's
+            // own sentence — before, this said *"… is back in use"* of a store that had just been closed.
+            PlacementVerdict said = _world.SetStocking(store, store.Emptying ? Stocking.Open : Stocking.Emptying);
+            PlacementMessageChanged?.Invoke(said.HasWarning ? said.Warning
+                : store.Emptying
+                    ? $"{store.Name} is being cleared out — its {store.Cargo} goods will be carried to the other stores."
+                    : $"{store.Name} is back in use.");
 
             QueueRedraw();
             return;
