@@ -298,8 +298,9 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 - ⏸️ **FIRE, WEAR, WARMTH — the materials made different from each other (your Ravenscar queue, item 3): slate a roof that never
   burns, roof tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood (the manor keeps its bricks,
   cut stone stays for the church, manor and kiln); and your answer to `materials.md §12` call 1, *"yes, forge does burn firewood"* —
-  🔨 built on `slice/fire-wear-warmth` (D1274), not merged. ⏸️ **Yours: the merge, and the numbers** — tiles wear a third as fast
-  and still burn; a hearth is 10 bricks and burns a third less (`materials.md §13.6`, each with the option passed over).**
+  ⭐ merged into `main` at your word (`6e2a2d23`, D1275), NOT PUSHED — ⏸️ yours: pushing, and the numbers if you want them
+  otherwise** — tiles wear a third as fast and still burn; a hearth is 10 bricks and burns a third less (`materials.md §13.6`, each
+  with the option passed over); they stand unless you say.
 - ⏸️ **GROUPED STORE TOGGLES — your Ravenscar note, round two (`joe-r2-5-granary7-list.png`): *"the granary window needs an all on/off
   toggle and logical category grouping with its own on/off toggle for each category. same with market and warehouse and stores (the
   same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* — ⭐ merged into `main` at your word (`a476c11d`,

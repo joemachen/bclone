@@ -9,8 +9,8 @@
 > (call 4, §5.2), and cut stone and slate start at **40 and 20** (call 11).** Phase 7's last
 > pack (`phase7-content.md §4`, 7H). Owner: Joe + Claude. Format per `METHODOLOGY.md §2`.
 >
-> 🔨 **§13, fire, wear and warmth (Joe's Ravenscar queue, item 3, D1274) — BUILT on `slice/fire-wear-warmth`, not merged; every number
-> his to overrule:** slate a roof that never burns, roof tiles a roof that wears a third as fast, bricks a brick hearth that burns a third
+> ⭐ **§13, fire, wear and warmth (Joe's Ravenscar queue, item 3, D1274) — BUILT, merged into `main` at his word (D1275), not pushed;
+> every number his to overrule:** slate a roof that never burns, roof tiles a roof that wears a third as fast, bricks a brick hearth that burns a third
 > less firewood; and the forge's firing from the woodpile (§12 call 1, his *"yes, forge does burn firewood"*).
 >
 > Neighbours: `multi-material-construction.md` (the recipe this prices in new goods; its §6 *"a cost nobody can ever pay"* is
