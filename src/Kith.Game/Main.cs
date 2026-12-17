@@ -632,6 +632,7 @@ public partial class Main : Control
         GD.Print(TheBuildingsAreListed());
         PoseTheRosterOpen(false);
         GD.Print(TheBuildQueueReadsTheQueue());
+        GD.Print(TheStoresFitTheScreen());
         GD.Print(TheHillsAreShadedAndSaid());
         GD.Print(TheHomeCardSaysTheShopWalk());
         GD.Print(AProfessionRowKeepsTheNumberItFinds());
@@ -6894,9 +6895,72 @@ public partial class Main : Control
         _stockLimitsPanel.Visible = false;
         _windows[^1].Wanted = false;
 
-        body.AddChild(Caption("How much to keep before the work stops."));
-        body.AddChild(BuildStockLimitTable());
+        // ⛔ ONE LINE, NOT WRAPPED (D1260): a wrapped label is as tall as its width allows, and a window never yet shown has
+        // no width — the caption measured 728 tall, a letter a line, and the scroll below it was fitted to the 80 left.
+        Label caption = Caption("How much to keep before the work stops.");
+        caption.AutowrapMode = TextServer.AutowrapMode.Off;
+        body.AddChild(caption);
+
+        // ⭐ A SCROLL, AS TALL AS THE SCREEN LETS IT BE (D1260, Joe, playing Ravenscar: *"the stores list is too tall for
+        // the window - needs a scroll bar and/or a redesign"*). Phase 7's goods took the list past Cut stone and off the
+        // bottom of a 1,070-high screen. As tall as its rows up to the room the screen gives it, then it scrolls — the
+        // professions' shape (Joe's ceiling, 2026-11-22), with the ceiling the screen's rather than a number.
+        // ⛔ Reserve, not Auto: the bar appearing would take its width from a panel that has none to give (W4, D908).
+        _stockLimitsBody = body;
+        _stockLimitsScroll = new ScrollContainer
+        {
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            VerticalScrollMode = ScrollContainer.ScrollMode.Reserve,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        _stockLimitsTable = BuildStockLimitTable();
+        _stockLimitsScroll.AddChild(_stockLimitsTable);
+        body.AddChild(_stockLimitsScroll);
+        Resized += FitTheStoresScroll;
+
+        // And as it is opened: the tool bar has its height by then, which it may not have had at the first fit.
+        _stockLimitsPanel.VisibilityChanged += FitTheStoresScroll;
     }
+
+    private VBoxContainer? _stockLimitsBody;
+    private ScrollContainer? _stockLimitsScroll;
+    private GridContainer? _stockLimitsTable;
+
+    /// <summary>
+    /// ⭐ The Stores list as tall as its shown rows, up to the room the screen gives it (D1260): the screen above the tool
+    /// bar, less the window's own title and caption, in the panel's units at the dial's scale — Lore's room
+    /// (<see cref="FitTheTree"/>), so the window drawn at the top of the screen ends above the bar.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ Not per frame (CLAUDE.md): called where one of its three inputs changes — the window resized
+    /// (<c>Resized</c>), the dial turned (<see cref="SetUiScale"/>), a row shown or hidden (<see cref="ShowTheKnownGoods"/>).
+    /// <paramref name="screen"/> is the probe's: the smallest screen the game lays out on, whatever window it has.
+    /// </remarks>
+    private void FitTheStoresScroll(Vector2? screen)
+    {
+        if (_stockLimitsScroll is null || _stockLimitsTable is null || _stockLimitsBody is null)
+        {
+            return;
+        }
+
+        Vector2 on = screen ?? Size;
+        float bar = _toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale;
+
+        // The window less the scroll: its title, the caption, the skin's margins. Measured with the scroll at nothing, so
+        // what it held last time is not counted twice; a rolled-up window still counts the body it would show.
+        _stockLimitsScroll.CustomMinimumSize = Vector2.Zero;
+        float chrome = _stockLimitsPanel.GetCombinedMinimumSize().Y - _stockLimitsScroll.GetCombinedMinimumSize().Y;
+        if (!_stockLimitsBody.Visible)
+        {
+            chrome += _stockLimitsBody.GetCombinedMinimumSize().Y - _stockLimitsScroll.GetCombinedMinimumSize().Y + 4f;
+        }
+
+        float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
+        float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
+        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, tall);
+    }
+
+    private void FitTheStoresScroll() => FitTheStoresScroll(null);
 
     /// <summary>
     /// ⭐ The professions table — <b>type, what you asked for against what there is room for, and
@@ -7049,13 +7113,21 @@ public partial class Main : Control
             _knownGeneration++;
         }
 
+        bool flipped = false;
         foreach ((Goods good, Control[] cells) in _goodRows)
         {
             bool known = GoodKnown(good);
+            flipped |= cells[0].Visible != known;
             foreach (Control cell in cells)
             {
                 cell.Visible = known;
             }
+        }
+
+        // A row shown or hidden changes the Stores list's height: its scroll follows it — only then (D1260).
+        if (flipped)
+        {
+            FitTheStoresScroll();
         }
     }
 
