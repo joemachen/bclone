@@ -8,6 +8,8 @@
 > except for who runs the tavern. B: a tavern keeper"*, and the three follow-ups the keeper raised, *"All as
 > recommended"* (§10.1). Built: ale, the brewery, the tavern and its keeper, the evening, the comfort, the find's clause and
 > the cards (D836); the gate's golden (D841). Next: Joe's play.
+> 🔨 **The gate's guard pointed at the people the tavern can comfort (D1277, §8.2), on `slice/tavern-guard`, unmerged** — Joe:
+> *"Point the guard (a)"*. A test change only; no golden moved.
 > 🔨 **Any drink since 7C (D1236, `orchards-bees.md §5.5`), on `slice/orchards-bees`, unmerged:** the keeper fetches and puts
 > in cider, perry and mead as ale, an evening drinks the one the tavern holds most of (ties to the lower id), and the tavern is
 > shut only when it holds no drink at all — *"The tavern is dry — no store within reach has ale, cider, perry or mead."* Ale is
@@ -312,8 +314,15 @@ leaving** sorted by who it was that season and whether they had an evening:
   tavern cannot touch — not the tavern's hold on anybody it can. Its other two households stand 7 tiles from the tavern as
   the crow flies and beyond the 12-tile walk.
 - So the guard's sums carry 22 seasons no comfort can move, and its margin (46 < 47) is theirs, not the comfort's.
-  ⏸️ **Joe's to call** (HANDOFF) — whether the guard should count only the people the tavern can comfort, or the keeper
-  should be comforted by keeping it.
+  ~~⏸️ **Joe's to call** (HANDOFF) — whether the guard should count only the people the tavern can comfort, or the keeper
+  should be comforted by keeping it.~~
+- ⭐ **Answered (D1277, Joe: *"Point the guard (a)"*, his to overrule):** the guard
+  (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks the halving of **adult-seasons thinking of leaving whose home is
+  within the tavern's walk and who do not keep it** — the people an evening can reach at all. Read at the season's end, by
+  `SimWorld.TavernWithinReachOf` (the one copy of "within reach") and the keeper's `WorkplaceId`. It reads **1 against 20**;
+  the whole valley's sums (23 against 47) are written out beside it, no longer asserted. The tavern, the comfort and every
+  golden are as they were. Passed over: **(b)** letting the keeper's working evenings count as their own comfort (moves the
+  tavern's golden; W3 called it a bookkeeping trick, §5.4a), and **(c)** leaving the guard at its edge.
 
 ## 9. For the art lane (D774) — to HANDOFF's 🅿️ ART section, as a request, not drawn here
 
