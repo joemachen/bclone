@@ -563,6 +563,7 @@ public partial class VillageMap
         Rid canvas = GetCanvasItem();
         foreach ((GroundStack heap, Rect2 box) in EveryHeapChip())
         {
+            _pilesDrawn.Add((heap, box)); // ⭐ A516: the tags over the leaves read them after the canopy
             if (box.Size.X < SmallestPilePixels)
             {
                 DrawRect(box, GoodsPalette.ColourOf(heap.Goods));

@@ -3694,11 +3694,12 @@ public partial class VillageMap : Control
         // there was nowhere on screen to find the twelve.
         // ⭐ Under the painted canopy everything waits, but a heap waits until after it (A159, Joe's call 4: goods on the ground
         // mean a store is full — the one thing the player must find, D134, D371). With the trees off, or the tick, as before.
-        bool heapsOverTheTrees = _paintedTrees && _treesShown;
-        if (!heapsOverTheTrees)
-        {
-            DrawHeaps();
-        }
+        // ⭐⭐ A516 (Joe's Ravenscar note, his "B"): the piles themselves now lie under the leaves, drawn here with the buildings;
+        // the marks drawn with them (a carcass, the well's reach, the fire's seals) still wait for the canopy, and a tag over the
+        // leaves says what lies hidden (`VillageMap.HeapTags.cs`). With no canopy, both here, as before.
+        bool heapsUnderACanopy = _paintedTrees && _treesShown;
+        (bool pilesFirst, bool marksFirst) = HeapsBeforeTheCanopy(heapsUnderACanopy);
+        DrawHeaps(pilesFirst, marksFirst);
 
         // The households' handcarts, parked beside their doors (Slice H) — a chip in the heaps' geometry, over the
         // houses and under the people, as the heaps are.
@@ -3728,10 +3729,8 @@ public partial class VillageMap : Control
         if (canopyOver)
         {
             DrawThePaintedCanopy();
-            if (heapsOverTheTrees)
-            {
-                DrawHeaps();
-            }
+            DrawHeaps(!pilesFirst, !marksFirst);
+            DrawTheHeapTags();
 
             // ⭐ A building site shows through the leaves as a dashed outline (A53): placement must never be lost under a tree.
             DrawTheSitesThroughTheCanopy();
@@ -9720,16 +9719,27 @@ public partial class VillageMap : Control
     /// chip in the overview and the heap in the valley are one fact.
     /// </para>
     /// </remarks>
-    private void DrawHeaps()
+    /// <remarks>⭐ A516: in two passes with the painted canopy — the piles under it, the marks after it (<see cref="HeapsBeforeTheCanopy"/>).</remarks>
+    private void DrawHeaps(bool piles = true, bool marks = true)
     {
         if (_world is null)
         {
             return;
         }
 
-        DrawCarcasses();
-        DrawWellCoverage();
-        DrawTheFire();
+        if (marks)
+        {
+            DrawCarcasses();
+            DrawWellCoverage();
+            DrawTheFire();
+        }
+
+        if (!piles)
+        {
+            return;
+        }
+
+        _pilesDrawn.Clear();
 
         // ⭐ With the watercolour on, each heap is its good's pile (A159, `stock-piles.md §7`).
         if (PaintsBuildings)
@@ -9740,6 +9750,7 @@ public partial class VillageMap : Control
 
         foreach ((GroundStack heap, Rect2 box) in EveryHeapChip())
         {
+            _pilesDrawn.Add((heap, box));
             DrawRect(box, GoodsPalette.ColourOf(heap.Goods));
             DrawRect(box, HeapEdge, filled: false, width: 2f);
         }
