@@ -335,7 +335,7 @@ public sealed class SaveLoadTests : IDisposable
             "VillageSharesOutWork", "Workplaces", "StoreBuildings", "GroundStacks", "Carcasses", "CarcassesLeftThisSeason", "_waitingOnTheGround",
             "ShownTheTechTree", "_saidThereIsNowhereFor", "_saidKnowledgeIsAtRisk", "_saidSiteIsWaiting",
             "_nextWorkplaceId", "NeedsMoreResidentialLand", "WorkIsGoingUndone", "WorkSeenUndoneOnce", "_buildingsNamed",
-            "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
+            "LogsEverFelled", "LogsEverSplit", "StoneEverDug", "StoneEverLaid", "IronEverDug", "ToolsEverForged", "IronToolsEverForged",
             "ToolsEverTaken", "WorkActionsBegun", "Seed", "WheatEverReaped", "FlourEverGround", "BreadEverBaked", "LeatherEverHeld", "WoolEverHeld", "CoatsEverSewn",
             "HandcartsEverMade", "WorkshopLearned", "MarketStallLearned", "HouseholdsThatWalkedFar", "BarleyLearned", "OrchardLearned", "RyeLearned", "GardenLearned", "CreameryLearned", "SawpitLearned", "MasonsYardLearned", "KilnLearned", "RoofsLaid", "SmokehouseLearned", "HotMealLearned", "SchoolLearned", "SchoolsAreFull", "CottageLearned", "ManorLearned", "HomesBuiltAs", "RebuildsOlderHomes",
             "Bridges", "BridgeCrossings", "BandsEverKnocked", "BandComing", "CropStandsUntilDay", "NextKnockYear", "Refoundings", "NomadsEnabled", "LettersEnabled",

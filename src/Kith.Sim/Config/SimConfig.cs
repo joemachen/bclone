@@ -1703,6 +1703,15 @@ public sealed record SimConfig
     public int SawpitUnlockLogs { get; init; } = 3000;
 
     /// <summary>
+    /// ⭐ Stone laid in buildings, all told, before the village learns the mason's yard (D1266, Joe: <i>"All five, as recommended"</i>) —
+    /// the stone, cut stone and slate carried into every site that stands. It was a quarry standing into a spring (7H, D1255), and
+    /// Ravenscar learned it at Year 34 with 30 stone laid that year. Measured on his saves (`ZzStoneLaid.cs`): his villages pass 1,000
+    /// between Year 35 and 76, at 43 to 83 people; Ravenscar's pine-timber stood at 986, a cottage short.
+    /// </summary>
+    [JsonPropertyName("masons_yard_unlock_stone")]
+    public int MasonsYardUnlockStone { get; init; } = 1000;
+
+    /// <summary>
     /// ⭐ Bread baked, all told, before the village learns the kiln and the clay pit (7H, call 4) — the clay at the oven's mouth baked hard.
     /// His villages with a bakery had baked 5,000 to 9,500 (`ZzMaterials.cs`); a bakery bakes a few hundred a year.
     /// </summary>
@@ -9263,6 +9272,7 @@ public sealed record SimConfig
             ("orchard_unlock_forage", OrchardUnlockForage),
             ("smokehouse_unlock_food", SmokehouseUnlockFood),
             ("sawpit_unlock_logs", SawpitUnlockLogs),
+            ("masons_yard_unlock_stone", MasonsYardUnlockStone),
             ("kiln_unlock_bread", KilnUnlockBread),
             ("reroof_per_tile", ReroofPerTile),
             ("reroof_work_ticks", ReroofWorkTicks),

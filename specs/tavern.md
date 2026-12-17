@@ -246,7 +246,7 @@ and `TheGoldenThatSeesATavernSettleAValley`: the fixture's seed 9 (W2's departur
 keeper the village's hire, its ale topped up each season, fifteen years — with the comfort 1 adult-season thinking of
 leaving against 12 without it, and 13 alive against 10. ⚠️ **Nobody leaves that valley in either arm, even in thirty
 years** (partners hold each other), so a departure *prevented* is not shown — written down, not claimed. Red-checked: the
-comfort's easing zeroed, 1 mutant, 2 reds. *(What this line said before D841:)* ⏸️ **Not built:** step 4's village-level anti-vacuity (a
+comfort's easing zeroed, 1 mutant, 2 reds. ⚠️ **The anti-vacuity reads seeds 1–12 summed since D1264–D1267, seed 9 alone until then** (Joe: *"Re-set and merge"*, his to overrule): seed 9's hold had worn to 6 against 13, and once a builder's load went to the site first it read 12 against 15 (57 against 57 by Year 30); across the twelve, 23 against 47 — at the guard's edge, 46 < 47. The golden stays on seed 9. Seed 9's wearing away is open in HANDOFF. Red-checked again: the off arm run with the comfort, 1 mutant, 1 red. *(What this line said before D841:)* ⏸️ **Not built:** step 4's village-level anti-vacuity (a
 posed village W2 empties keeps a person with a tavern) and step 6's posed golden — both the gate's, next. ⚠️ The firewood
 stove of §5.4b is the school's (`school_winter_firewood`); the brewery burns none (§5.2).
 

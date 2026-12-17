@@ -4111,7 +4111,7 @@ public partial class Main : Control
             if (inHeaps > 0)
             {
                 onTheGround += inHeaps;
-                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods)} — {WhyItIsOnTheGround(world, goods)}");
+                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods)} — {world.WhyItLiesOnTheGround(goods)}");
             }
 
             // ⭐ AMBER WHILE THE VILLAGE IS SHORT OF IT (D378) — by the trade's own reckoning, so
@@ -4621,7 +4621,7 @@ public partial class Main : Control
             foreach (GroundStack heap in world.GroundStacksAt(tile))
             {
                 lines.Add($"On the ground: {heap.Amount.Grouped()} {GoodsName(world, heap.Goods)} — "
-                    + $"{WhyItIsOnTheGround(world, heap.Goods)}.");
+                    + $"{world.WhyItLiesOnTheGround(heap.Goods)}.");
             }
 
             if (lines.Count == 0)
@@ -4683,7 +4683,7 @@ public partial class Main : Control
         foreach (GroundStack heap in world.GroundStacksAt(tile))
         {
             lines.Add($"On the ground: {heap.Amount.Grouped()} {GoodsName(world, heap.Goods)} — "
-                + $"{WhyItIsOnTheGround(world, heap.Goods)}.");
+                + $"{world.WhyItLiesOnTheGround(heap.Goods)}.");
         }
 
         lines.AddRange(CarcassLines(world, tile));
@@ -9016,38 +9016,6 @@ public partial class Main : Control
     {
         string name = world.GoodsCatalog.ShownNameOf(goods); // W10, call 10: "Leather coats" beside "Wool coats"; the icon keeps the name
         return name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
-    }
-
-
-    /// <summary>Why a good is lying in the open, asked rather than assumed.</summary>
-    /// <remarks>
-    /// <b>Three states, and they have different remedies.</b> Nothing will take it (build or
-    /// re-filter a store); something would but is full (empty one, or build another); or
-    /// somewhere has room right now and it simply has not been carried yet, which after a
-    /// clearing is the ordinary case and not a problem at all. Reporting all three as
-    /// <em>"no room in store"</em> sent Joe looking for space he already had.
-    /// </remarks>
-    private static string WhyItIsOnTheGround(SimWorld world, Goods goods)
-    {
-        bool anyWilling = false;
-        for (int i = 0; i < world.StoreBuildings.Count; i++)
-        {
-            StoreBuilding store = world.StoreBuildings[i];
-            if (!store.Accepts(goods))
-            {
-                continue;
-            }
-
-            anyWilling = true;
-            if (!store.Store.IsFull)
-            {
-                return "still to be carried in";
-            }
-        }
-
-        return anyWilling
-            ? "no room in store"
-            : "nothing in the village will take it";
     }
 
     // ---------------------------------------------------------------

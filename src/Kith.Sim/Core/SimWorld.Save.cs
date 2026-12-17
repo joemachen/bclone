@@ -155,6 +155,7 @@ public sealed partial class SimWorld
             ["logs_ever_felled"] = LogsEverFelled,
             ["logs_ever_split"] = LogsEverSplit,
             ["stone_ever_dug"] = StoneEverDug,
+            ["stone_ever_laid"] = StoneEverLaid, // ⚠️ always written, nought too: a save without it is an older one, back-filled (D1266)
             ["iron_ever_dug"] = IronEverDug,
             ["iron_ever_mined"] = IronEverMined,
             ["tools_ever_forged"] = ToolsEverForged,
@@ -537,6 +538,7 @@ public sealed partial class SimWorld
         LogsEverFelled = save.Int("logs_ever_felled");
         LogsEverSplit = save.Int("logs_ever_split");
         StoneEverDug = save.Int("stone_ever_dug");
+        StoneEverLaid = save.HasValue("stone_ever_laid") ? save.Int("stone_ever_laid") : -1; // back-filled below, once the buildings are in
         IronEverDug = save.Int("iron_ever_dug");
         IronEverMined = save.HasValue("iron_ever_mined") ? save.Int("iron_ever_mined") : -1; // seeded below, once the stores are in
         ToolsEverForged = save.Int("tools_ever_forged");
@@ -659,6 +661,13 @@ public sealed partial class SimWorld
         {
             int ironPerTool = GoodsCatalog[Goods.IronTools].ForgedFrom.AmountOf(Goods.Iron); // 7A (D1228): the recipe, not iron_per_tool
             IronEverMined = Math.Max(IronEverDug, InStores(Goods.Iron) + (ironPerTool * IronToolsEverForged));
+        }
+
+        // ⭐ D1266 (`materials.md §5.2`): a save from before the stone laid was counted is back-filled from the buildings standing.
+        // The yard is not learned here — no moment is raised in a load — but on the next spring's first day, or the next site to stand.
+        if (StoneEverLaid < 0)
+        {
+            StoneEverLaid = StoneInTheBuildingsStanding();
         }
 
         // The bridges came in after anything that might have asked: the deck index is rebuilt on the next ask.
