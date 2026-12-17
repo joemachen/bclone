@@ -101,11 +101,16 @@ public partial class Main
         new("work_ground", "shade ground a workplace has claimed", true, "On the map"),
         new("harvest", "shade ground marked for harvest", true, "On the map"),
         new(WellCoverageToggle, "show well coverage", false, "On the map"),
+        new(HeapTagsToggle, "tag goods on the ground under the trees", true, "On the map"),
         new(AlertSpeedToggle, "go back to my speed after an alert", false, "Alerts"),
     };
 
     /// <summary>The well-coverage tick's key (D1022): every standing well's reach ringed — off unless the player ticks it.</summary>
     internal const string WellCoverageToggle = "well_coverage";
+
+    /// <summary>The heap tags' tick key (A518, Joe: <i>"it's a settings toggle on/off for all of the 'resources on the ground'
+    /// alerts"</i>): the tags over the leaves for goods lying under them (A516) — on unless the player clears it.</summary>
+    internal const string HeapTagsToggle = "heap_tags";
 
     /// <summary>The ticks D995 took out of Settings — an older file may still hold them; nothing applies them.</summary>
     internal static readonly string[] RetiredTicks = { "watercolour", "before_after", "trees", "moving_water", "animals", "berries" };

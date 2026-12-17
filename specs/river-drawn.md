@@ -12,6 +12,9 @@ filled — inked bank, two echo lines, a darker channel, flow strokes drifting d
 moving dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the
 mock, built (A371), played and merged into `main` (A372).**
 
+**A518 (2026-12-16, on `art`, not merged): 🔨 §11, the water parts round the posts — the ripples bend round each post and none
+passes through it, eddies shed below it by turns, the wake's straight arms kept short. Joe's note from his Ravenscar.**
+
 ---
 
 ## 1. What this is, and what it is not
@@ -286,3 +289,45 @@ boats and the bridge itself are drawn on the map above the valley.
 - **The four checks** (`CLAUDE.md`); Joe's eyes, running at 1× and 20× and paused; merged only at his word.
 
 **As built (A371):** the probe's `bridge wake:` ✅ — eight piles for a wooden span over five tiles of water, a stone span's pier longer along the flow, the two tables boxed and in corner space, this world handed over once, off at a strength of 0. Red-checked 11 mutants, 10 red; the zero is the wake drawn nowhere (draw-time). ⚠️ The founding world has no bridge, so the strength-0 guard asks that no table was built, not only that `wake_on` is false (HANDOFF art trap 113). Built differs from today only round the posts (`brushes\river-edge\built\diff_*.png`).
+
+## 11. The water parts round the posts (A518, 2026-12-16) — 🔨 BUILT ON `art`, NOT MERGED
+
+**Joe's note** (Ravenscar, round two): *"where the bridge supports in the water make the currents change, we shouldn't see the
+typical, normal flow currents - the 'physics' of the water flow should be respected - or at least be seen to be respected"*.
+What he saw: §10's ripples ran right up to both sides of a pier, and its wake's two long straight arms of dashes read as
+more of the river's own current lines.
+
+### 11.1 What is drawn
+
+1. **The ripples part round each post.** A ripple's *across* is replaced near a post by the stream function of flow past
+   an ellipse a tenth of a tile larger than the post, ψ = da·(1 − r²^−0.6): a line that would have met the post is drawn
+   along its flank, the lines beside it bow out and close up again below. The ripple keeps its width on screen where the
+   lines are squeezed or spread (`gain`, the slope of ψ). Inside the ellipse nothing is drawn: no line passes through a
+   post. Faded out well inside the wake's reach, so it never steps where the next post takes over.
+2. **Eddies below each post** — four a post, shed off its two sides by turns, drifting down the wake a little slower than
+   the ripples, spreading out and growing as they go; each a curl of ink, faint at its eye, the two sides winding and
+   turning opposite ways. In over the first eighth of a life, out over its last half. On the ripples' clock, so still
+   when paused.
+3. **The wake's straight arms are kept short** — drawn only down the first `WakeArmShare` of the wake, where they read as the
+   shear off the post's sides rolling up into the eddies, not as a current line.
+
+Everything else of §10 stands: the crescent upstream, the lee, the echo break, the posts handed over only when a bridge
+changes. Per pixel, only near a post: the same skip as §10 (a post farther than its reach is not asked).
+
+| value (`looks/valley_watercolour.tres`) | value | what it is |
+|---|---|---|
+| `WakePart` | 1 | how far the ripples bend round a post, 0 (straight past, as §10) to 1 |
+| `WakeEddies` | 0.6 | the eddies' ink, 0 none |
+| `WakeArmShare` | 0.4 | the share of the wake its straight arms are drawn down (1 the whole wake, as §10) |
+
+### 11.2 How it is proven
+
+- **The probe's `bridge wake:` line** now also asks that the three values reach the layer, and that the look parts the
+  water (above 0, at most 1), sheds eddies (the same) and keeps the arms short of the whole wake (below 1). The valley
+  shader declares the new uniforms (`WatercolourUniforms`).
+- **What the probe cannot see** (D340): the drawing itself. **Seen** windowed on screen 1 on a copy of Ravenscar (Winter
+  Y70): before and after at the near bridge (`art2-piers-close-before-after.jpg`, `art2-piers-wide-before-above-after-below.jpg`),
+  and the parting alone, `WakePart` 0 against 1 (`art2-piers-parting-off-on.jpg`) — the bend is gentle and shows only where a
+  ripple happens to pass a post; the eddies and the short arms are the change the eye sees first.
+- ⚠️ **No GPU A/B was run** for this change. The added cost is a `pow` a post and four short eddy tests a post, for water
+  pixels within a post's reach only.
