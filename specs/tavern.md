@@ -292,6 +292,29 @@ build it among them."* (`SimWorld.SayTheTavern`, `HomesWithinReachOf`; the reach
 offer and the count.) ✅ **12 kept at his word (D847, *"Keep 12"*)** — the tavern is placed among the homes, and the card says
 when it is not.
 
+### 8.2 Why the gate's guard wore away on seed 9 (D1276) — `tools/harness/ZzTavernHold.cs`
+
+Measured on the gate's own pose (§8 step 4: seeds 1–12, fifteen years, comfort on and off), every adult-season **thinking of
+leaving** sorted by who it was that season and whether they had an evening:
+
+| | Comfort on | Comfort off |
+|---|---|---|
+| **The tavern's keeper** (never offered an evening at their own tavern, §5.4a) | 10 | 15 |
+| **Out of reach** (home beyond the 12-tile walk) | 12 | 12 |
+| **Within reach, not the keeper** | 1 | 20 |
+| **All — what the guard sums** | 23 | 47 |
+
+- **The comfort works on everybody it can reach: 20 → 1.** Of the 23 left, 22 are people no evening can reach by rule —
+  the keeper and the homes beyond the walk. Every thinker, either arm, held a cold winter and a dry jar (two causes, the line).
+- **Seed 9 is the keeper's.** 10 of its 12 thinking seasons with the comfort are Otbrook's, who has kept its tavern 44
+  seasons of 60. At D841 (`722f22a5`, the same harness) Otbrook kept it 56 seasons and was unsettled 12 and thinking 0; on
+  `main` now, unsettled 27 and thinking 10. What wore away is the keeper's own year at home (a colder, drier one), which the
+  tavern cannot touch — not the tavern's hold on anybody it can. Its other two households stand 7 tiles from the tavern as
+  the crow flies and beyond the 12-tile walk.
+- So the guard's sums carry 22 seasons no comfort can move, and its margin (46 < 47) is theirs, not the comfort's.
+  ⏸️ **Joe's to call** (HANDOFF) — whether the guard should count only the people the tavern can comfort, or the keeper
+  should be comforted by keeping it.
+
 ## 9. For the art lane (D774) — to HANDOFF's 🅿️ ART section, as a request, not drawn here
 
 - **Buildings:** the **brewery** (a workshop with a copper/kettle, a chimney — it burns firewood) and the **tavern**
