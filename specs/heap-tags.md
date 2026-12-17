@@ -1,6 +1,7 @@
 # Heap tags — goods on the ground under the leaves, and a tag over them that says what lies there (A514, A516)
 
-> **Status: ✅ BUILT ON `art` (A516), NOT MERGED — Joe's look first, then his word.** Art lane (CLAUDE.md *Two tracks*),
+> **Status: ✅ BUILT ON `art` (A516) AND MERGED INTO `main` AT JOE'S WORD (*"Merge B"*, A517, `69492802`), NOT PUSHED.
+> 🔨 A518 ON `art`, NOT MERGED: the Settings tick that turns every tag off (§6), and no heap or cart drawn on the water (§7).** Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. View only: nothing in the sim, `data/` or `tests/` changes; nothing is kept, saved or hashed. His note from
 > his Ravenscar play, verbatim: *"the forage on the ground should be below the canopies of trees - is there a better,
 > different, novel, or innovative way we can tell the player that those goods are on the ground?"* Three options were mocked
@@ -63,3 +64,41 @@
 record their boxes), `VillageMap.PeopleProbe.cs` (the line). Rendered windowed on screen 1 on a copy of Ravenscar (Fall
 Y36, tick 17048): the hut's piles under the leaves with the tag reading 741 · 137 · 216 over them; the fishery's 2,453 fish
 by the river, in the open, with no tag.
+
+## 6. The tick that turns them off (A518)
+
+**Joe's note** (Ravenscar, round two): *"the 'on the ground' notifications need to be dismissable and have a hover message or
+something. do we even need to call it out? oh! it's a settings toggle on/off for all of the 'resources on the ground' alerts.
+yes, lets do that."*
+
+- **One row in `PlayerTicks`** (`Main.Settings.cs`): key `heap_tags`, *"tag goods on the ground under the trees"*, under
+  *On the map*. Its tick in the Settings window turns every tag on the map on or off at once; the title screen lists the
+  same row. **A view preference**: kept in the player's settings file like every tick there (`_viewToggles`), never in the sim
+  and never in a save.
+- ⭐ **On by default** — A159's reason: a full store's overflow is goods lying out under the leaves, and the tag is how the player
+  finds them. **That default is Joe's to overrule** (DESIGN §7, A518).
+- The piles themselves are always drawn; only the tags go. Nothing is rebuilt: `HeapTagsToDraw` asks the same boxes as
+  before, or answers an empty list when the tick is off.
+- **The probe, `heap tags tick:`** — the row's default is on; the tick is built and the map on with it; pressing the tick
+  off, on and off gives one posed hidden pile's tag, then none, then one, and the map follows; the settings file captures
+  `heap_tags`; a settings file with it off reads off (the tick, the map, no tags), and applying the file back turns it on.
+
+## 7. Nothing on the ground drawn on the water (A518)
+
+**Joe's note:** *"cart and fish on the water in summer year 43 - review and correct"*. **The view's fault, not the sim's:**
+in his save the 3,568 fish lie on the grass tile (−9, 11) and the fishing hut's cart stands at its door tile (−7, 11), and
+both were drawn on the river. A heap is drawn at its tile's lower right (D370's chip, A159's piles), a parked cart a chip
+below that — so on a shore whose water lies south or east of the tile, the view drew them past the bank.
+
+- **The rule:** a heap's or a cart's place is mirrored about what it lies beside — the tile's centre, or the building at a
+  door — to the **first side where neither its middle nor any of its four corners is on a water tile**: lower right as
+  always where that is dry, then lower left, upper right, upper left. Where every side is wet, the side with the least
+  water. `DrySpot` is pure; `KeptDry` asks the terrain for a handful of points a heap a frame and keeps nothing.
+- **Where the goods lie is the sim's.** Only the drawing moves, and a click finds a heap where it is drawn (`HeapUnder` asks
+  the same boxes).
+- **The probe, `dry heaps:`** — made-up shores: water south and east sends the box to the upper left, water south to the
+  upper right, no water leaves it as it was, all water still lands it on one of the four sides; and on the probe's valley,
+  every land tile with water east and south and no building has its heap and its cart wholly dry wherever a dry side
+  exists (a fault if the valley has no such tile to ask).
+- **Seen** windowed on screen 1 on a copy of Ravenscar (Winter Y70, tick 33569): the fish now on the grass above the bank,
+  the cart beside the hut on land (`art2-fish-and-cart-before-after.jpg` in the session's notes).

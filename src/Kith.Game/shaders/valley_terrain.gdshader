@@ -317,6 +317,13 @@ uniform float wake_length_tiles = 1.8;
 uniform float wake_pillow = 1.0;
 uniform float wake_lee = 1.0;
 uniform float wake_echo_break = 1.0;
+// ⭐ The water parts round each post (A518, `river-drawn.md §11`; Joe: "where the bridge supports in the water make the currents
+// change, we shouldn't see the typical, normal flow currents"): the ripples follow streamlines that part at a post's nose and hug
+// its flanks (wake_part, 0 to 1); below it eddies are shed off each side by turns and drift away turning (wake_eddies, their ink);
+// and the wake's straight arms are kept to the first wake_arm_share of its length, so they no longer read as the river's own lines.
+uniform float wake_part = 0.0;
+uniform float wake_eddies = 0.0;
+uniform float wake_arm_share = 1.0;
 uniform float ripple_strength = 0.0;
 uniform float ripple_width_px = 1.0;
 uniform vec2 ripple_cell_tiles = vec2(1.6, 0.6);
@@ -389,7 +396,9 @@ float valley_ink_stroke(vec2 tile, float px_away) {
 // river's own coordinates — `down` the river and `across` it, in tiles — that drifts downstream with the clock. Each cell
 // holds a ripple for a life of `ripple_life_s`, fading in over its first third and out over its last, drawn anew each
 // life, so the water is never a conveyor belt. One cell is asked: a ripple never leaves its own.
-float valley_ripples(float down, float across, float water) {
+// `gain` (A518): how fast `across` changes against the river's own across here — 1 on open water, more or less where the water
+// parts round a post — so a ripple is drawn the same width on screen however the streamlines are squeezed.
+float valley_ripples(float down, float across, float water, float gain) {
     float u = down - ripple_drift * flow_seconds;
     float ci = floor(u / ripple_cell_tiles.x);
     float cj = floor(across / ripple_cell_tiles.y);
@@ -417,7 +426,7 @@ float valley_ripples(float down, float across, float water) {
     }
 
     float rise = 1.0 - x * x;
-    float px_away = abs(local.y - (cw + bow * rise)) * px_per_tile;
+    float px_away = abs(local.y - (cw + bow * rise)) * px_per_tile / gain;
     float edge = 0.5 * ripple_width_px * sqrt(rise);
     float body = 1.0 - smoothstep(edge - 0.5, edge + 0.5, px_away);
     float f = fract(age);
@@ -430,7 +439,9 @@ float valley_ripples(float down, float across, float water) {
 // `across` there: x the wake's dashes, y the lee (how much of the ripples to clear), z the crescent upstream, w the echo lines'
 // share kept beside a deck. Each post's own down and across are read from the table exactly as the pixel's are, so the wake
 // bends with the river. Only the bridges whose box holds the pixel are asked, and only their posts.
-vec4 valley_wake(vec2 corner, float down, float across) {
+// ⭐ A518: `part` gathers how the posts part the water here — x what to add to the ripples' `across`, yz how that addition changes
+// with down and across — and the eddies shed below each post go into x with the wake's dashes.
+vec4 valley_wake(vec2 corner, float down, float across, inout vec3 part) {
     vec4 w = vec4(0.0, 0.0, 0.0, 1.0);
     for (int b = 0; b < wake_bridge_count; b++) {
         vec4 box = texelFetch(wake_bridges, ivec2(3 * b, 0), 0);
@@ -450,23 +461,71 @@ vec4 valley_wake(vec2 corner, float down, float across) {
         for (int i = first; i < last; i++) {
             vec4 post = texelFetch(wake_posts, ivec2(i, 0), 0);
             float len = wake_length_tiles * (0.55 + post.w);
-            if (distance(corner, post.xy) > len + post.w + 0.6) {
+            float reach = len + post.w + 0.6;
+            if (distance(corner, post.xy) > reach) {
                 continue;
             }
 
             vec4 row = textureLod(river_table, vec2((dot(post.xy, river_along) + river_offset) / river_rows, 0.5), 0.0);
             float da = across - (dot(post.xy, river_across) - row.x) * row.w;
             float dd = down - row.z - post.z;
+
+            // ⭐ A518: the streamlines round the post — the ripples' across becomes ψ = da (1 − r²^−k) about an ellipse a tenth of a
+            // tile round the post (r² ≥ 1 outside it): a line that would meet the post is drawn along its flank, the rest bow out
+            // and close again below. k under 1 so the parting reaches a little way out, not only the post's skin; faded out well
+            // inside the reach, so nothing steps where the next post's pixels stop asking this one.
+            if (wake_part > 0.0) {
+                float dc = dd + post.z;
+                float ea = post.z + 0.1;
+                float eb = post.w + 0.1;
+                float r2 = (dc / ea) * (dc / ea) + (da / eb) * (da / eb);
+                float k = 0.6;
+                float inv = pow(max(r2, 1.0), -k);
+                float slope = r2 > 1.0 ? da * k * inv / r2 : 0.0;
+                float near = wake_part * (1.0 - smoothstep(0.35 * reach, 0.75 * reach, length(vec2(dc, da))));
+                part.x += near * (-da * inv);
+                part.yz += near * vec2(slope * 2.0 * dc / (ea * ea), -inv + slope * 2.0 * da / (eb * eb));
+                // Inside the ellipse every streamline has closed onto the post: no ripple drawn there at all (into the lee).
+                w.y = max(w.y, near * (1.0 - smoothstep(0.8, 1.0, r2)));
+            }
+
             // Two arms opening downstream from the post's sides, wider for a wider post; dashes sliding on the ripples' clock.
+            // ⭐ A518: drawn only down the first wake_arm_share of the wake; the eddies take it on from there.
             float arm = 0.8 * post.w + mix(0.2, 0.32, clamp(post.w * 2.5, 0.0, 1.0)) * max(dd, 0.0);
             if (dd > 0.0 && dd < len) {
                 float fade = pow(1.0 - dd / len, 0.8) * smoothstep(0.0, 0.08, dd);
+                float kept = 1.0 - smoothstep(0.7 * wake_arm_share * len, wake_arm_share * len, dd);
                 float half_px = 0.8 * ripple_width_px * (1.0 - 0.4 * dd / len);
                 float body = 1.0 - smoothstep(half_px - 0.5, half_px + 0.5, abs(abs(da) - arm) * px_per_tile);
                 float phase = fract((dd - ripple_drift * flow_seconds) / 0.45 + 0.37 * float(i));
                 float dash = smoothstep(0.0, 0.08, phase) * (1.0 - smoothstep(0.62, 0.72, phase));
-                w.x = max(w.x, body * dash * fade);
+                w.x = max(w.x, body * dash * fade * kept);
                 w.y = max(w.y, (1.0 - smoothstep(0.6 * arm, arm + 0.1, abs(da))) * (1.0 - smoothstep(0.0, 0.8 * len, dd)));
+            }
+
+            // ⭐ A518: the eddies — four a post, shed off its sides by turns at its tail, drifting down the wake a little slower than
+            // the ripples, spreading out and growing as they go, each a curl of ink, wound and turning the opposite way to its partner off the other side, faint at its eye; in over
+            // the first eighth of a life, out over its last half. On the ripples' clock: still when the game is paused.
+            if (wake_eddies > 0.0 && dd > -0.3 && dd < len + 0.4) {
+                for (int e = 0; e < 4; e++) {
+                    float life = fract(0.8 * ripple_drift * flow_seconds / len + 0.25 * float(e) + 0.13 * float(i));
+                    float s = life * len;
+                    float side = (e % 2 == 0) ? 1.0 : -1.0;
+                    float rr = (0.55 * post.w + 0.05) * (0.8 + 0.7 * life);
+                    vec2 rel = vec2(dd - s, da - side * (post.w + 0.04 + 0.16 * s));
+                    float rho = length(rel);
+                    if (rho > 1.15 * rr) {
+                        continue;
+                    }
+
+                    float turn = fract((side * atan(rel.y, rel.x) - 2.2 * flow_seconds) / 6.2831853 + 0.37 * float(e));
+                    float coil = rr * (0.3 + 0.7 * turn);
+                    float half_px = 0.5 * ripple_width_px;
+                    float line = 1.0 - smoothstep(half_px - 0.5, half_px + 0.5, abs(rho - coil) * px_per_tile);
+                    float drawn = smoothstep(0.1, 0.4, turn) * (1.0 - smoothstep(0.86, 0.96, turn));
+                    float lived = smoothstep(0.0, 0.12, life) * (1.0 - smoothstep(0.5, 1.0, life));
+                    w.x = max(w.x, wake_eddies * line * drawn * lived);
+                }
             }
 
             // The crescent: a thin arc just upstream, bowed into the current.
@@ -1058,7 +1117,9 @@ void fragment() {
         // The river drawn (A45): the echo lines and the ripples, in the same ink, under the bank's own stroke.
         if (on_river && weights.a > 0.5) {
             // The water round a bridge's posts (A370): asked once here, used by the echoes, the ripples and its own marks.
-            vec4 wake = wake_on ? valley_wake(tile + 0.5 * ground_map_tiles, river_down, river_across_tiles) : vec4(0.0, 0.0, 0.0, 1.0);
+            // ⭐ A518: and how the posts part the water here, for the ripples (`part`).
+            vec3 part = vec3(0.0);
+            vec4 wake = wake_on ? valley_wake(tile + 0.5 * ground_map_tiles, river_down, river_across_tiles, part) : vec4(0.0, 0.0, 0.0, 1.0);
             if (echo_strength > 0.0) {
                 // Two contours of the raw water weight, each at the weight a straight bank has at its depth (§4.1), held
                 // still; each fades out where it would lie within echo_fade_px of the bank (the wide zoom).
@@ -1074,7 +1135,8 @@ void fragment() {
             if (ripple_strength > 0.0) {
                 float seen = smoothstep(ripple_fade_px * (2.0 / 3.0), ripple_fade_px, px_per_tile);
                 if (seen > 0.0) {
-                    float ripple = valley_ripples(river_down, river_across_tiles, weights.a) * (1.0 - wake_lee * wake.y);
+                    float gain = max(length(vec2(part.y, 1.0 + part.z)), 0.5);
+                    float ripple = valley_ripples(river_down, river_across_tiles + part.x, weights.a, gain) * (1.0 - wake_lee * wake.y);
                     colour = mix(colour, ink_srgb, ripple_strength * seen * ripple * kinds.a);
                 }
             }

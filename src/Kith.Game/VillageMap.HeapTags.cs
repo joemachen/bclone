@@ -130,11 +130,35 @@ public partial class VillageMap
         return new Rect2(x, y, wide, high);
     }
 
+    /// <summary>
+    /// ⭐ THE PLAYER'S SWITCH FOR THE TAGS (A518; Joe, of A516's tags in his Ravenscar: <i>"it's a settings toggle on/off for all of
+    /// the 'resources on the ground' alerts. yes, lets do that."</i>). Settings' <i>tag goods on the ground under the trees</i> tick
+    /// (<c>heap_tags</c>), on by default so a full store's overflow can still be found under the leaves (A159's reason) — his to
+    /// overrule. A view preference, kept in the player's settings file with the other ticks, never in the sim or the save. Off, no
+    /// tag is drawn; the piles stay where they lie, under the leaves.
+    /// </summary>
+    private bool _showHeapTags = true;
+
+    /// <summary>Whether the tags over the leaves are drawn (A518).</summary>
+    public bool HeapTagsShown => _showHeapTags;
+
+    /// <summary>Show or hide every tag over the leaves (A518) — the Settings tick's handler.</summary>
+    public void ShowHeapTags(bool on)
+    {
+        _showHeapTags = on;
+        QueueRedraw();
+    }
+
+    /// <summary>The tags to draw for <paramref name="piles"/> (A518): <see cref="HeapTagsOf"/>'s, or none while the player has them
+    /// off. The draw asks this, so the probe asks what the draw is given.</summary>
+    internal List<HeapTag> HeapTagsToDraw(IReadOnlyList<(GroundStack Heap, Rect2 Box)> piles, Func<Rect2, bool> hidden) =>
+        _showHeapTags ? HeapTagsOf(piles, hidden) : new List<HeapTag>();
+
     /// <summary>The tags over the leaves for the piles drawn under them this frame (A516). Called after the canopy.</summary>
     private void DrawTheHeapTags()
     {
         SimWorld world = _world!;
-        List<HeapTag> tags = HeapTagsOf(_pilesDrawn, box => UnderTheLeaves(ToTile(box.GetCenter()), IsWoodland));
+        List<HeapTag> tags = HeapTagsToDraw(_pilesDrawn, box => UnderTheLeaves(ToTile(box.GetCenter()), IsWoodland));
         if (tags.Count == 0)
         {
             return;
