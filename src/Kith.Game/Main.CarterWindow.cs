@@ -178,6 +178,7 @@ public partial class Main
         close.Pressed += () => panel.Visible = false;
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
+        FitBelowTheHead(panel, column, "the carter", dialed: false); // D1262: never taller than the game's window
         _carterWindow = new CarterWindow { Panel = panel, Title = title, Recalls = recalls, Wares = wares, Foot = foot };
         return _carterWindow;
     }

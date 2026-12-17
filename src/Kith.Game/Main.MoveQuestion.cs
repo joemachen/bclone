@@ -55,6 +55,7 @@ public partial class Main
 
         panel.AddChild(box);
         AddChild(panel);
+        FitBelowTheHead(panel, box, "the move question", dialed: false); // D1262
         _moveBox = panel;
 
         _map.MoveQuestionChanged += ShowTheMoveQuestion;

@@ -591,6 +591,7 @@ public partial class Main
         close.Pressed += () => panel.Visible = false;
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
+        FitBelowTheHead(panel, column, "the records", dialed: false); // D1262: never taller than the game's window
         _recordsWindow = w;
         return w;
 

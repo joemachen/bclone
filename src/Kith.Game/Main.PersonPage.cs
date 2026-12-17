@@ -161,6 +161,7 @@ public partial class Main
         close.Pressed += () => panel.Visible = false;
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
+        FitBelowTheHead(panel, column, "a person's page", dialed: false); // D1262: never taller than the game's window
         _personPage = page;
         return page;
     }

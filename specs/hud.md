@@ -16,6 +16,7 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merging at Joe's word.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
@@ -297,6 +298,15 @@ name read as a number. **A row clicked goes there** and opens its card (the trad
 Shut on a new village. One building, one row: a market and a stall are the store's row, a barn and a post the workplace's, as a
 click on the map opens them; a site has none. Read while it is shown, once a day and when a building is raised, pulled down or
 renamed; rebuilt only when a row differs.
+
+### 9.7 No window taller than the game's window (D1260, D1262)
+
+*"all windows should never be taller than the game's window"* (Joe, playing Ravenscar). Every window and card is as tall as it
+holds up to the game's window less its two edges, at the scale it is drawn at; past that, what is below its title bar scrolls and
+the title bar stays. One mechanism, `FitBelowTheHead` (`Main.WindowFit.cs`), called where a window is built — every titled floater,
+every card, every window of its own. A card whose foot would be below the screen moves up onto it. **Stores and Lore fit
+themselves, above the tool bar** (D1260; `lore-panel.md §3.5`). The scroll is not scrolling while its window fits and shows its
+bar while it does not — never Auto (D1262's trap). Held by the probe's `windows fit:`, `stores:` and `tech tree:` lines.
 
 ## 10. Red, lapis and gold
 

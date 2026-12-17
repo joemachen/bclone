@@ -738,6 +738,9 @@ public partial class Main : Control
         // warehouses stand — so the rule the draw obeys is read on every kind that exists.
         GD.Print(_map.EveryStoreShowsItsStock());
 
+        // ⭐ And every window and card no taller than the game's window (D1262), twelve years in, when every kind that has a card stands.
+        GD.Print(EveryWindowFitsTheGame());
+
         // ⭐ The fences (D712), twelve years in: whatever the village has built by now is counted.
         GD.Print(_map.FencesShowWhateverTheShading());
 
@@ -3253,7 +3256,7 @@ public partial class Main : Control
     private void BuildTheTreePanel()
     {
         VBoxContainer body = Floating(
-            Edge + DefaultPanelWidth + 16f, Edge + 40f, TreeWidth, 0f, Corner.TopLeft, LoreTitle, startOpen: true);
+            Edge + DefaultPanelWidth + 16f, Edge + 40f, TreeWidth, 0f, Corner.TopLeft, LoreTitle, startOpen: true, fitsItself: true);
 
         _treePanel = _panels[^1];
         _treePanel.Visible = false;
@@ -3625,6 +3628,7 @@ public partial class Main : Control
         panel.AddChild(box);
         AddChild(panel);
         _passingPanel = panel;
+        FitBelowTheHead(panel, box, "the passing moment", dialed: false); // D1262
     }
 
     /// <summary>
@@ -3759,6 +3763,7 @@ public partial class Main : Control
         panel.AddChild(box);
         AddChild(panel);
         _momentPanel = panel;
+        FitBelowTheHead(panel, box, "the moment", dialed: false); // D1262
     }
 
     private Button _passingGood = null!;
@@ -6888,7 +6893,7 @@ public partial class Main : Control
     private void BuildStockLimitsPanel()
     {
         VBoxContainer body = Floating(
-            Edge + DefaultPanelWidth + 16f, Edge, StockLimitsWidth, 0f, Corner.TopLeft, StoresTitle, startOpen: true);
+            Edge + DefaultPanelWidth + 16f, Edge, StockLimitsWidth, 0f, Corner.TopLeft, StoresTitle, startOpen: true, fitsItself: true);
 
         _docked.Add((_panels[^1], false));
         _stockLimitsPanel = _panels[^1];
@@ -6917,6 +6922,7 @@ public partial class Main : Control
         _stockLimitsScroll.AddChild(_stockLimitsTable);
         body.AddChild(_stockLimitsScroll);
         Resized += FitTheStoresScroll;
+        Resized += FitEveryWindow; // D1262
 
         // And as it is opened: the tool bar has its height by then, which it may not have had at the first fit.
         _stockLimitsPanel.VisibilityChanged += FitTheStoresScroll;
@@ -7661,7 +7667,8 @@ public partial class Main : Control
         Corner corner,
         string? title = null,
         bool startOpen = true,
-        bool spanWidth = false)
+        bool spanWidth = false,
+        bool fitsItself = false)
     {
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
 
@@ -7720,7 +7727,7 @@ public partial class Main : Control
 
         panel.GrowVertical = bottom ? GrowDirection.Begin : GrowDirection.End;
 
-        VBoxContainer floated = Dress(panel, title, startOpen, right);
+        VBoxContainer floated = Dress(panel, title, startOpen, right, fitsItself);
         AddChild(panel);
 
         // ⭐ Registered so `FitColumns` can scale it with everything else. Before this the side
@@ -7939,7 +7946,7 @@ public partial class Main : Control
         }
     }
 
-    private VBoxContainer Dress(PanelContainer panel, string? title, bool startOpen, bool right)
+    private VBoxContainer Dress(PanelContainer panel, string? title, bool startOpen, bool right, bool fitsItself = false)
     {
         var body = new VBoxContainer();
         body.AddThemeConstantOverride("separation", 4);
@@ -8028,6 +8035,14 @@ public partial class Main : Control
         }
 
         body.AddChild(contents);
+
+        // ⭐ Never taller than the game's window (D1262): what is below the title scrolls when it would be. A window with no
+        // title is the furniture — the tool bar, the strip, the flyouts — and a window that fits itself says so.
+        if (title is not null && !fitsItself)
+        {
+            WindowFit fit = FitBelowTheHead(panel, body, title, dialed: true);
+            contents.VisibilityChanged += () => FitTheWindow(fit, null, null); // folded or opened, fitted the same frame
+        }
         _panels.Add(panel);
 
         // Every titled panel is something the player can switch off from Settings (Joe:

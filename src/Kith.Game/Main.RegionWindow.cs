@@ -87,6 +87,7 @@ public partial class Main
         close.Pressed += () => panel.Visible = false;
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
+        FitBelowTheHead(panel, column, "the region", dialed: false); // D1262: never taller than the game's window
         _regionWindow = new RegionWindow { Panel = panel, Column = column, Asleep = asleep };
         return _regionWindow;
     }
