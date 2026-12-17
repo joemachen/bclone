@@ -385,9 +385,10 @@ public sealed class TavernTests
     /// The posed village (D841): the fixture's seed 9 — W2's departure golden's valley — with barley known, a tavern raised
     /// by the founding at once, its keeper the village's own hire, and its ale topped up to 40 each season (no harness village
     /// brews), fifteen years. <paramref name="comforts"/> false empties <c>contentment_comforts</c>, so the tavern stands and is
-    /// walked to in both arms and only the comfort differs.
+    /// walked to in both arms and only the comfort differs. <c>Reachable</c> is the part of <c>Thinking</c> the tavern can
+    /// comfort at all (D1277): adult-seasons thinking of leaving whose home is within its walk and who do not keep it.
     /// </summary>
-    private static (SimWorld World, int Comforted, int Thinking, int Evenings) ASettledValley(bool comforts, ulong seed = 9UL)
+    private static (SimWorld World, int Comforted, int Thinking, int Reachable, int Evenings) ASettledValley(bool comforts, ulong seed = 9UL)
     {
         // ⚠️ Health off (D941): this valley eats forage alone, so with W6 its people go run down and take to bed now and then —
         // days the comparison below is not about. The guard is the comfort's, one cause one system (D797); health has its own
@@ -398,7 +399,7 @@ public sealed class TavernTests
         SimWorld world = loop.World;
         world.BarleyLearned = true;
         Workplace tavern = RaiseATavernNearTheFounding(world) ?? throw new InvalidOperationException($"no tavern could stand in seed {seed}");
-        int comforted = 0, thinking = 0;
+        int comforted = 0, thinking = 0, reachable = 0;
         var wentAt = new HashSet<(int, int)>();
         for (int season = 0; season < 15 * 4; season++)
         {
@@ -420,21 +421,33 @@ public sealed class TavernTests
             }
 
             comforted += world.Villagers.Count(v => v.ContentmentComforts != 0);
-            thinking += world.Villagers.Count(v => v.Alive && v.SeasonsUnsettled >= config.ContentmentThinkingOfLeavingSeasons);
+            foreach (Villager v in world.Villagers)
+            {
+                if (v.Alive && v.SeasonsUnsettled >= config.ContentmentThinkingOfLeavingSeasons)
+                {
+                    thinking++;
+                    // ⚠️ The keeper is never offered an evening at their own tavern (§5.4a), and a home beyond the walk is never
+                    // offered one at all: neither is the comfort's to settle (D1276).
+                    if (v.WorkplaceId != tavern.Id && world.TavernWithinReachOf(v) is not null)
+                    {
+                        reachable++;
+                    }
+                }
+            }
         }
 
-        return (world, comforted, thinking, wentAt.Count);
+        return (world, comforted, thinking, reachable, wentAt.Count);
     }
 
-    private static readonly Lazy<(SimWorld World, int Comforted, int Thinking, int Evenings)> Settled = new(() => ASettledValley(true));
+    private static readonly Lazy<(SimWorld World, int Comforted, int Thinking, int Reachable, int Evenings)> Settled = new(() => ASettledValley(true));
 
     /// <summary>The settled valley's pose on seeds 1–12, both arms, in parallel: the sums of each arm (D1268).</summary>
-    private static (int Comforted, int ThinkingOn, int EveningsOn, int None, int ThinkingOff, int EveningsOff) TwelveSettledValleys()
+    private static (int Comforted, int ThinkingOn, int ReachableOn, int EveningsOn, int None, int ThinkingOff, int ReachableOff, int EveningsOff) TwelveSettledValleys()
     {
-        var runs = new System.Collections.Concurrent.ConcurrentBag<((SimWorld, int, int, int) On, (SimWorld, int, int, int) Off)>();
+        var runs = new System.Collections.Concurrent.ConcurrentBag<((SimWorld, int, int, int, int) On, (SimWorld, int, int, int, int) Off)>();
         Parallel.ForEach(Enumerable.Range(1, 12), seed => runs.Add((ASettledValley(true, (ulong)seed), ASettledValley(false, (ulong)seed))));
-        return (runs.Sum(r => r.On.Item2), runs.Sum(r => r.On.Item3), runs.Sum(r => r.On.Item4),
-            runs.Sum(r => r.Off.Item2), runs.Sum(r => r.Off.Item3), runs.Sum(r => r.Off.Item4));
+        return (runs.Sum(r => r.On.Item2), runs.Sum(r => r.On.Item3), runs.Sum(r => r.On.Item4), runs.Sum(r => r.On.Item5),
+            runs.Sum(r => r.Off.Item2), runs.Sum(r => r.Off.Item3), runs.Sum(r => r.Off.Item4), runs.Sum(r => r.Off.Item5));
     }
 
     /// <summary>
@@ -448,21 +461,26 @@ public sealed class TavernTests
     /// Seed 9's hold had been wearing away — 1 against 12 at D841, 6 against 13 on the eve of D1264 — and when a builder's load
     /// went to the site before the family's errand (D1264, A) it read 12 against 15 (57 against 57 by Year 30). Across the
     /// twelve the comfort still halves it: 23 against 47 with A, 25 against 49 without — ⚠️ <b>at the guard's very edge</b>
-    /// (46 &lt; 47), which is written down, not hidden. Seed 9's own wearing away is an open item in HANDOFF. The golden below
-    /// stays on seed 9.
+    /// (46 &lt; 47), which is written down, not hidden. The golden below stays on seed 9.
+    /// ⭐ <b>Pointed at the people the tavern can comfort since D1277</b> (Joe: <i>"Point the guard (a)"</i>, his to overrule;
+    /// `tavern.md §8.2`): the thinking left at the edge was never the comfort's — of the 23 seasons, 10 were the keeper's (never
+    /// offered an evening at their own tavern, §5.4a) and 12 were homes beyond the walk; among everyone else it settles
+    /// <b>1 against 20</b>. So the guard is that count, and the whole valley's is written out beside it, not asserted. Passed
+    /// over: letting the keeper's working evenings count as their own (moves this golden; W3 called it a bookkeeping trick),
+    /// and leaving the guard at the edge.
     /// </summary>
     [Fact]
     public void ATavernSettlesWhatContentmentUnsettled()
     {
-        (int comforted, int thinkingOn, int eveningsOn, int none, int thinkingOff, int eveningsOff) = TwelveSettledValleys();
-        _output.WriteLine($"comfort on, 12 valleys: {eveningsOn} evenings, {comforted} comforted adult-seasons, {thinkingOn} thinking of leaving");
-        _output.WriteLine($"comfort off, 12 valleys: {eveningsOff} evenings, {none} comforted, {thinkingOff} thinking of leaving");
+        (int comforted, int thinkingOn, int reachableOn, int eveningsOn, int none, int thinkingOff, int reachableOff, int eveningsOff) = TwelveSettledValleys();
+        _output.WriteLine($"comfort on, 12 valleys: {eveningsOn} evenings, {comforted} comforted adult-seasons, {thinkingOn} thinking of leaving, {reachableOn} of them within its reach and not its keeper");
+        _output.WriteLine($"comfort off, 12 valleys: {eveningsOff} evenings, {none} comforted, {thinkingOff} thinking of leaving, {reachableOff} of them within its reach and not its keeper");
 
         Assert.True(eveningsOn > 0 && eveningsOff > 0, "the tavern was not walked to in both arms");
         Assert.True(comforted > 0, "no evening ever eased a cause");
         Assert.Equal(0, none);
-        Assert.True(thinkingOff > 0, "the premise: without the comfort somebody thinks of leaving");
-        Assert.True(thinkingOn * 2 < thinkingOff, $"the comfort settled too little: {thinkingOn} seasons thinking of leaving against {thinkingOff}");
+        Assert.True(reachableOff > 0, "the premise: without the comfort somebody the tavern could reach thinks of leaving");
+        Assert.True(reachableOn * 2 < reachableOff, $"the comfort settled too little among those it can reach: {reachableOn} seasons thinking of leaving against {reachableOff}");
     }
 
     /// <summary>
@@ -473,7 +491,7 @@ public sealed class TavernTests
     [Fact]
     public void TheGoldenThatSeesATavernSettleAValley()
     {
-        (SimWorld world, int comforted, _, int evenings) = Settled.Value;
+        (SimWorld world, int comforted, _, _, int evenings) = Settled.Value;
         Assert.True(evenings > 0 && comforted > 0, "the golden's valley never reached an evening and a comfort");
         Assert.Contains(world.Workplaces, w => w.Kind == JobKind.TavernKeeper && w.WorkerIds.Count > 0);
         _output.WriteLine($"hash {StateHash.Compute(world)}");
