@@ -66,7 +66,7 @@ public sealed class MaterialsTests
         Assert.Equal((Goods.Clay, Goods.Clay), (digger.Input, digger.Output));
 
         Assert.Equal(("a better kiln", 29, 20), config.Techniques.Where(t => t.Id == 17).Select(t => (t.Name, t.Skill, t.YieldBonusPercent)).Single());
-        Assert.Equal((3_000, 2_000, 3, 12), (config.SawpitUnlockLogs, config.KilnUnlockBread, config.ReroofPerTile, config.ReroofWorkTicks));
+        Assert.Equal((3_000, 1_000, 2_000, 3, 12), (config.SawpitUnlockLogs, config.MasonsYardUnlockStone, config.KilnUnlockBread, config.ReroofPerTile, config.ReroofWorkTicks));
     }
 
     // ---------------------------------------------------------------
@@ -82,7 +82,7 @@ public sealed class MaterialsTests
     {
         SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), new InMemoryLogSink()).World;
         Assert.Contains("of the 3,000 logs", world.WhyNotYet(BuildingKind.Sawpit), StringComparison.Ordinal);
-        Assert.Contains("a quarry stands", world.WhyNotYet(BuildingKind.MasonsYard), StringComparison.Ordinal);
+        Assert.Contains("of the 1,000 stone", world.WhyNotYet(BuildingKind.MasonsYard), StringComparison.Ordinal);
         Assert.Contains("of the 2,000 bread", world.WhyNotYet(BuildingKind.Kiln), StringComparison.Ordinal);
         Assert.Contains("of the 2,000 bread", world.WhyNotYet(BuildingKind.ClayPit), StringComparison.Ordinal);
         foreach (Goods good in new[] { Goods.Planks, Goods.CutStone, Goods.Clay, Goods.Bricks, Goods.RoofTiles, Goods.Slate })
@@ -114,23 +114,28 @@ public sealed class MaterialsTests
     }
 
     /// <summary>
-    /// ⭐ The mason's yard is learned on a spring's first day with a quarry standing (call 4: a quarry, never stone cut — Joe's saves cut
-    /// next to none). Both its goods' limits are set. Red with the check out of <c>CropSystem</c>.
+    /// ⭐ A quarry standing into a spring no longer teaches the mason's yard (D1266, Joe: <i>"All five, as recommended"</i> — D: the yard at
+    /// 1,000 stone laid in buildings). Ravenscar learned it at Year 34 with 30 stone laid in a year, and its masons dressed 200 of the 225
+    /// quarried while its cottage waited for stone. A spring still learns it for a count already past the knob — an older save, back-filled
+    /// at load — and both its goods' limits are set, at their new, low numbers (E). Red with the quarry's check left in.
     /// </summary>
     [Fact]
-    public void ASpringWithAQuarryStandingTeachesTheMasonsYard()
+    public void AQuarryAloneNoLongerTeachesTheMasonsYard()
     {
         SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Load(), new InMemoryLogSink());
         SimWorld world = loop.World;
-        world.TheMasonsYardIsLearnedIfDue();
-        Assert.False(world.MasonsYardLearned); // no quarry yet
         QuarryTests.RaiseAQuarry(world, QuarryTests.TheNearestReachableRock(world));
+        FarmFixtures.StepToTheStartOf(loop, Season.Summer);
+        FarmFixtures.StepToTheStartOf(loop, Season.Spring);
+        Assert.False(world.MasonsYardLearned); // a quarry into a spring, and too little stone laid
+
+        world.StoneEverLaid = world.Config.MasonsYardUnlockStone; // an older save's count, back-filled past the knob
         FarmFixtures.StepToTheStartOf(loop, Season.Summer);
         Assert.False(world.MasonsYardLearned); // not until the spring
         FarmFixtures.StepToTheStartOf(loop, Season.Spring);
         Assert.True(world.MasonsYardLearned);
         Assert.Null(world.WhyNotYet(BuildingKind.MasonsYard));
-        Assert.Equal((300, 200), (world.StockLimits.For(Goods.CutStone), world.StockLimits.For(Goods.Slate)));
+        Assert.Equal((40, 20), (world.StockLimits.For(Goods.CutStone), world.StockLimits.For(Goods.Slate)));
         Assert.True(world.KnowsOf(Goods.CutStone) && world.KnowsOf(Goods.Slate));
     }
 
@@ -154,7 +159,7 @@ public sealed class MaterialsTests
         string? kiln = world.WhyNotYet(BuildingKind.Kiln);
         _output.WriteLine(kiln);
         Assert.Contains("built of cut stone, and nobody here makes it yet", kiln, StringComparison.Ordinal);
-        Assert.Contains("a quarry stands", kiln, StringComparison.Ordinal); // the mason's yard's reason
+        Assert.Contains("of the 1,000 stone", kiln, StringComparison.Ordinal); // the mason's yard's reason (D1266)
         Assert.False(world.Mark(BuildingKind.Kiln, world.Map.FoundingSite).Allowed);
 
         world.MasonsYardLearned = true;
@@ -319,7 +324,7 @@ public sealed class MaterialsTests
         Assert.Equal((30, 45, 0, 0), (manor.Of(Goods.Logs), manor.Of(Goods.Stone), manor.Of(Goods.CutStone), manor.Of(Goods.Bricks)));
         Assert.Equal(church.WorkTicks, BuildingRecipe.For(BuildingKind.Church, world.Config).WorkTicks);
 
-        // ⛔ Learned is not made: the mason's yard is learned the first spring a quarry stands, with nobody to build one but the
+        // ⛔ Learned is not made: the mason's yard is learned by the stone laid (D1266), with nobody to build one but the
         // player — priced in cut stone then, every house rebuild would wait on it (found building these tests).
         world.MasonsYardLearned = true;
         church = world.PricedForTheVillage(BuildingRecipe.For(BuildingKind.Church, world.Config));

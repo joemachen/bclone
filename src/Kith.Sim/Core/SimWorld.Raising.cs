@@ -474,6 +474,10 @@ public sealed partial class SimWorld
             return;
         }
 
+        // ⭐ THE STONE LAID IN IT IS COUNTED (D1266, `materials.md §5.2`): what teaches the mason's yard. Every site that stands — a
+        // repair, a rebuild, a bridge — but not a road's stretch or a pulling-down, above, which lay no building.
+        StoneWasLaid(plan.Delivered(Goods.Stone) + plan.Delivered(Goods.CutStone) + plan.Delivered(Goods.Slate));
+
         // ⭐ A REPAIR FINISHES BY MENDING WHAT STANDS THERE (`building-condition.md §4.3`, D555) — it raises nothing.
         if (plan.Repairing)
         {

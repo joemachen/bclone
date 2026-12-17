@@ -168,7 +168,26 @@ public sealed partial class BehaviorSystem
         // ⭐ AND IT ASKS THE SITE WHAT IT WANTS (D213). `NextMaterialWanted` walks the recipe in
         // good order, so a granary short of both timber and stone is filled in a fixed sequence
         // — two runs of one seed send the builder to the same store for the same thing.
-        Goods wantedGood = site.NextMaterialWanted() ?? Goods.Logs;
+        // ⭐⭐ AND WHAT IT STILL OWES ONCE THE ARMS ON THEIR WAY TO IT ARE COUNTED (D1264, Joe: *"All five, as recommended"* — B).
+        // Asked of `NextMaterialWanted` alone, a second builder fetched what the first was already carrying: in Ravenscar both
+        // fetched cottage #173's 22 logs, and the second 22 were walked back over 11 days. Everything it wants on its way, there is
+        // nothing to fetch for it — the day goes to a site that can be worked, or to the errands below.
+        if (world.NextMaterialOwed(standing) is not Goods wantedGood)
+        {
+            Workplace? workable = world.NextBuildableSite();
+            if (workable is not null && workable.Id != standing.Id)
+            {
+                villager.WorkNote = $"Everything {site.Name} still wants is on its way, so {workable.Construction!.Name} is getting the day.";
+                villager.ServingSiteId = workable.Id;
+                SetOffToBuild(world, villager, workable.Tile);
+                return true;
+            }
+
+            villager.WorkNote = $"Everything {site.Name} still wants is on its way with another builder.";
+            villager.ServingSiteId = 0;
+            return false;
+        }
+
         StoreBuilding? warehouse = world.NearestStoreAccepting(
             villager.Tile, wantedGood, store => store.Store[wantedGood] > 0);
 
@@ -222,6 +241,30 @@ public sealed partial class BehaviorSystem
         return true;
     }
 
+    /// <summary>
+    /// ⭐ A builder at their hut, carrying something the site they serve still wants, works the sites (D1264, A) — ahead of every
+    /// errand of the house in <c>Decide</c>, so the load is never walked home.
+    /// </summary>
+    /// <remarks>
+    /// ⚠️ <b>Where the load goes is still <see cref="WorkTheSite"/>'s to say</b>, the queue's one ordering (D157): the first build sent
+    /// the builder to the site they set out for, and in <c>MovingASiteToTheFrontIsWhatTheVillageBuildsFirst</c> a load fetched for
+    /// the warehouse behind went there instead of to the granary at the head — the one-builder race read the warehouse first.
+    /// </remarks>
+    private static bool TryCarryToTheSite(SimWorld world, Villager villager)
+    {
+        if (!villager.CanWork
+            || !villager.IsCarrying
+            || villager.ServingSiteId == 0
+            || WorkplaceOf(world, villager) is not { Kind: JobKind.Builder, IsSite: false }
+            || world.FindWorkplace(villager.ServingSiteId) is not { Construction: { IsFinished: false } plan }
+            || !CarryingSomethingFor(plan, villager))
+        {
+            return false;
+        }
+
+        return WorkTheSite(world, villager);
+    }
+
     /// <summary>Whether anything in somebody's arms is something this site still wants.</summary>
     /// <remarks>
     /// <b>The question the timber test was standing in for</b> (D213). A builder holding an
@@ -270,22 +313,23 @@ public sealed partial class BehaviorSystem
         // D157's shape for half the bugs here; there is one.
         // ⭐ AND SINCE D602, THE SITE THEY SET OUT FOR: other builders' choices move the queue's answer under them, so a
         // fresh ask could load for a site somebody else is serving. Re-asked only if that site has gone.
-        ConstructionSite? site = world.FindWorkplace(villager.ServingSiteId)?.Construction is { IsFinished: false } set
+        Workplace? serving = world.FindWorkplace(villager.ServingSiteId) is { Construction: { IsFinished: false } } set
             ? set
-            : world.NextSiteToServe(villager)?.Construction;
-
-        if (site is null)
-        {
-            villager.State = VillagerState.Idle;
-            return;
-        }
+            : world.NextSiteToServe(villager);
 
         // ⭐ WHATEVER THE SITE IS SHORT OF, NOT TIMBER BY NAME (D213). `WorkTheSite` chose the
         // store for this good, so asking the site again here is the same question getting the
         // same answer — and if the queue moved under them mid-errand, picking up for the site
         // they now want is the right outcome anyway (see the remarks above).
-        Goods wanted = site.NextMaterialWanted() ?? Goods.Logs;
-        int room = Math.Min(site.StillNeeded(wanted), SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity));
+        // ⭐ AND ONLY WHAT IT STILL OWES ONCE THE ARMS ON THEIR WAY ARE COUNTED (D1264, B): two builders who set off for the same
+        // store come back with the logs and the stone, never the logs twice.
+        if (serving is null || world.NextMaterialOwed(serving) is not Goods wanted)
+        {
+            villager.State = VillagerState.Idle;
+            return;
+        }
+
+        int room = Math.Min(world.StillOwed(serving, wanted), SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity));
 
         for (int i = 0; i < world.StoreBuildings.Count && room > 0; i++)
         {

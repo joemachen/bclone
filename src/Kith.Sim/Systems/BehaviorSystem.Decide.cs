@@ -62,6 +62,16 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐⭐ A BUILDER CARRYING WHAT THEIR SITE STILL WANTS TAKES IT THERE FIRST (D1264, Joe: *"All five, as recommended"* — A).
+        // `LoadMaterials` ends a fetch Idle, so the next decision is a fresh one, and every errand of the house below came before
+        // the builder's branch: in Ravenscar (Year 36) Evley loaded 9 logs for the market and was sent on her family's food fetch
+        // with them in her arms — home, then the store, then the site, and the market's logs took 31 days. The family's errand
+        // waits for one walk; the site's goods never go home.
+        if (TryCarryToTheSite(world, villager))
+        {
+            return;
+        }
+
         // ⭐ AT HOME WITH NOTHING IN HAND, THE JAR IS ASKED BEFORE ANY WORK IS (D782). Until D782 it was asked only where a
         // rest spell began — when the villager had run out of work — and a village whose every adult always had work never
         // went at all: Joe's two families ran dry in year 1 and stayed dry for five years, coming home forty times each.

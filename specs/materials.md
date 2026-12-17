@@ -4,7 +4,9 @@
 > answers the first draft did not have: a stand-in priced by a **standing maker**, not a learned latch (§5.4); a house never gated
 > (§5.4); a chapel's church rebuild asking only that the church is learned (§5.4); the kiln's firing **from the woodpile** (§5.3);
 > a roof offered only while it is **made**, and a waiting roofing giving way to a repair (§5.5); the clay pit and the kiln **one
-> Lore chip** (call 4). Phase 7's last
+> Lore chip** (call 4). ⭐ **Amended on Joe's Ravenscar (D1266–D1267, his *"All five, as recommended"*, 2026-12-16), merged into
+> `main` (D1268), not pushed: the mason's yard is learned at **1,000 stone laid in buildings**, no longer a quarry into a spring
+> (call 4, §5.2), and cut stone and slate start at **40 and 20** (call 11).** Phase 7's last
 > pack (`phase7-content.md §4`, 7H). Owner: Joe + Claude. Format per `METHODOLOGY.md §2`.
 >
 > Neighbours: `multi-material-construction.md` (the recipe this prices in new goods; its §6 *"a cost nobody can ever pay"* is
@@ -37,13 +39,20 @@ again."* — and, this morning, *"Yes, keep going"*. **Every call below is his t
    flips back and forth (§1.2); firing what an open site wants first — a second reason to read.
 4. **Learned by doing — four Lore nodes, all on existing lanes:**
    - **the sawpit** (*Woods*) once the village has felled **3,000** logs (`sawpit_unlock_logs`; the workshop is 1,500);
-   - **the mason's yard** (*Fire and materials* — the node fogged since D789 call 2 opens) **the first season a quarry stands**;
+   - **the mason's yard** (*Fire and materials* — the node fogged since D789 call 2 opens) ~~the first season a quarry stands~~
+     ⭐ **once the village has laid 1,000 stone in buildings** (`masons_yard_unlock_stone`; D1266, Joe's *"All five, as
+     recommended"* on Ravenscar): stone, cut stone and slate carried into every site that stands — a quarry alone taught
+     Ravenscar the yard at Year 34 with 30 stone laid that year, and its masons dressed 200 of the 225 quarried while its cottage
+     waited for stone. An older save is back-filled from the buildings standing (§5.2);
    - **the kiln and the clay pit** (*Fire and materials*) once the ovens have baked **2,000** bread (`kiln_unlock_bread`) — the
      clay at the oven's mouth baked hard. **One chip, *the kiln and the clay pit*** (as built, D1255: two chips took *Fire and
      materials* to seven columns and Lore past the probe's floor at 150 %, 1354 wide against 1078; hung under the quarry, a
      second row past its 611 high).
    *Passed over:* the mason's yard at a count of stone quarried — a quarry cuts only while stone is under its limit, and on
    his saves most quarries cut nothing for two years (§6); the kiln for every village — a village with no oven has slate (§5.4).
+   *(D1266 passed over 750 — Years 29–34, a decade before anything needs cut stone — and 1,500 — Ashbourne Year 55, Willowdale
+   57, with Elderwood, Ravenscar's sloe-vale and Hollowmere not there yet, and Hollowmere, which knows the manor and has the
+   bread for a kiln, left waiting on cut stone; and learning it with the manor, one more thing gated on the family tree.)*
 5. **The later buildings are priced in them — the church and the insulated manor**, and nothing else changes price:
    - **the church**: 20 planks, 40 cut stone, 20 slate (was 20 logs, 60 stone — the same timber and stone, dressed);
    - **the insulated manor**: 30 logs, 15 cut stone, 30 bricks (was 30 logs, 45 stone — *"built tight"*, in brick).
@@ -52,7 +61,7 @@ again."* — and, this morning, *"Yes, keep going"*. **Every call below is his t
    under his feet; the cottage — the village's first stone house, and the tier most homes are rebuilt as.
 6. **⭐ What the village can build follows what it has learned to make.** A building priced in a good the village does not make
    yet **waits in the build bar** with a sentence: *"The church is built of cut stone — nobody here dresses stone yet: the mason's
-   yard comes once a quarry stands."* One rule, read off the recipe (`WhyNotYet`), so a modder's building priced in planks
+   yard comes once the village has built with more stone"* (D1266). One rule, read off the recipe (`WhyNotYet`), so a modder's building priced in planks
    waits on the sawpit with no line of code. ⭐ **And nothing can strand on it:** the sites the village raises itself — a home
    by the housing brush, a house's rebuild, a fire's rebuild, a chapel's church — ask the good's **raw stand-in** while it is
    not made (`until_made`: planks → logs, cut stone, bricks and slate → stone), so a village that chose manors before the kiln
@@ -73,8 +82,10 @@ again."* — and, this morning, *"Yes, keep going"*. **Every call below is his t
 9. **Four trades, four skills** — the sawyer (*sawing*, 26), the mason (*masonry*, 27), the clay digger (*digging clay*, 28), the
    potter (*pottery*, 29) — hired at every seat with work, after the smoker; **stood down in a famine** (no food in a plank).
 10. **Neighbours neither sell nor want them.** *Passed over:* a neighbour who sells slate — a fireproof roof bought, not learned.
-11. **Known with their building**, their starting limits set that day (300 planks, cut stone and clay; 200 bricks, roof tiles
-    and slate), never at the founding (a limit is hashed) — 7G's rule.
+11. **Known with their building**, their starting limits set that day (300 planks and clay; 200 bricks and roof tiles; ⭐ **40 cut
+    stone and 20 slate** — D1267, Joe's *"All five, as recommended"*: a church's worth, so a yard stops when nothing needs them;
+    300 and 200 until then, and Ravenscar's masons dressed 200 of its 225 stone into them), never at the founding (a limit is
+    hashed) — 7G's rule. A save that already holds the old limits keeps them: they are the player's, in Stores.
 
 ## 1. Goal
 
@@ -126,8 +137,8 @@ a second answer beside the well — a roof that will not catch.
 | Skills | 26 sawing · 27 masonry · 28 digging clay · 29 pottery |
 | Techniques | 17 *a better kiln* (pottery, `yield_bonus_percent` 20); the great library's shelves 17 → 18 |
 | Tech nodes | `sawpit` (woods), `mason` (opened: unlocks the mason's yard), `kiln` (fire — *the kiln and the clay pit*, one chip as built, D1255: two took Lore to 1354 wide against the 150 % floor's 1078) |
-| Keys | `sawpit_unlock_logs` 3000 · `kiln_unlock_bread` 2000 · `reroof_per_tile` 3 · `reroof_work_ticks` 12 |
-| Starting limits | planks, cut stone, clay 300; bricks, roof tiles, slate 200 — held back until known |
+| Keys | `sawpit_unlock_logs` 3000 · `masons_yard_unlock_stone` 1000 (D1266) · `kiln_unlock_bread` 2000 · `reroof_per_tile` 3 · `reroof_work_ticks` 12 |
+| Starting limits | planks, clay 300; bricks, roof tiles 200; cut stone 40, slate 20 (D1267) — held back until known |
 
 **Two new batch-row columns:** `or_output` — a second good the trade makes from the same input, chosen by the hut when the village
 holds fewer of it than the row's own (call 3); `dug` — a batch that takes nothing: what it makes is dug out of the ground at the hut
@@ -135,9 +146,18 @@ holds fewer of it than the row's own (call 3); `dug` — a batch that takes noth
 
 ### 5.2 Learning (call 4) — latches, saved and hashed sparsely
 
-`SawpitLearned` (set where `LogsEverFelled` crosses the key, the workshop's shape), `MasonsYardLearned` (a season's turn with a
-quarry standing), `KilnLearned` (set where the bread the village has ever made crosses the key — the clay pit and the kiln both
-read it). Each raises a moment (`LearnedByDoing`) and sets its goods' starting limits.
+`SawpitLearned` (set where `LogsEverFelled` crosses the key, the workshop's shape), `MasonsYardLearned` (~~a season's turn with a
+quarry standing~~ ⭐ set where `StoneEverLaid` crosses `masons_yard_unlock_stone`, D1266), `KilnLearned` (set where the bread the
+village has ever made crosses the key — the clay pit and the kiln both read it). Each raises a moment (`LearnedByDoing`) and sets
+its goods' starting limits.
+
+⭐ **`StoneEverLaid` (D1266)** — the stone, cut stone and slate delivered to every site that stands, counted in `Complete` (a repair,
+a rebuild and a bridge count; a road's stretch and a pulling-down do not). A statistic, unmixed, the workshop's shape: the latch is
+the state. Saved always as `stone_ever_laid`, nought too, so a save **without** it is an older one: **back-filled at load** from
+the buildings standing (`StoneInTheBuildingsStanding`: each one's stone, cut stone, slate, bricks and roof tiles by its row, for
+what stood in for them was stone; the gifts free, D1223). A load raises no moment, so an older save past 1,000 learns the yard on
+the next spring's first day (`CropSystem`) or at the next site to stand. Its chip reads *"n of 1,000 stone laid in buildings"*,
+and the build bar *"Nobody here dresses stone yet — the village has built with n of the 1,000 stone it takes to learn."*
 
 ### 5.3 The two-good workshops (call 3)
 
@@ -249,8 +269,8 @@ fresh village, the latches set and the starting limits with them, three hearths 
 
 - Integer only. The three latches mixed as tag bytes when set; `Roofs` behind its own tag when not empty, in site order; a site's
   `RoofsIn` in the workplace's construction mix when set. Saves: `sawpit_learned`, `masons_yard_learned`, `kiln_learned`, `roofs`,
-  `roofs_in` — optional keys, no format bump (drought's shape, D1011).
-- **Goldens:** a golden village that fells 3,000 logs, keeps a quarry a season or bakes 2,000 bread learns a node and sets its
+  `roofs_in` — optional keys, no format bump (drought's shape, D1011); `stone_ever_laid` (D1266), always written, back-filled when absent.
+- **Goldens:** a golden village that fells 3,000 logs, lays 1,000 stone (D1266; it was keeping a quarry a season) or bakes 2,000 bread learns a node and sets its
   goods' limits — its hash moves. Each moved golden is explained by ablation: with the latch that moved it never set, the old
   value comes back (§10).
 

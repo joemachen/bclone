@@ -603,6 +603,54 @@ public sealed partial class SimWorld
         return served;
     }
 
+    /// <summary>
+    /// ⭐ How much of a good a site still owes once what the builders serving it carry is counted (D1264, Joe: <i>"All five, as
+    /// recommended"</i> — B): its shortfall, less every armful of it in the arms of somebody serving it. What a builder fetches.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Not an index, and it need not be one</b> — asked where a builder decides or loads, a pass over the villagers, as
+    /// <see cref="SitesOtherBuildersServe"/> is (`multi-material-construction.md §4.1`).
+    /// </remarks>
+    public int StillOwed(Workplace site, Goods goods)
+    {
+        ArgumentNullException.ThrowIfNull(site);
+        int owed = site.Construction?.StillNeeded(goods) ?? 0;
+        for (int i = 0; i < Villagers.Count && owed > 0; i++)
+        {
+            Villager carrier = Villagers[i];
+            if (carrier.Alive && carrier.ServingSiteId == site.Id)
+            {
+                owed -= carrier.Carried[goods];
+            }
+        }
+
+        return owed < 0 ? 0 : owed;
+    }
+
+    /// <summary>
+    /// ⭐ The first good, in recipe order, a site still owes once the arms on their way to it are counted (D1264) — or null when it
+    /// owes nothing more than they carry. <see cref="ConstructionSite.NextMaterialWanted"/>'s order, so a fetch is the same for one seed.
+    /// </summary>
+    public Goods? NextMaterialOwed(Workplace site)
+    {
+        ArgumentNullException.ThrowIfNull(site);
+        if (site.Construction is not ConstructionSite plan)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < plan.Recipe.Materials.Count; i++)
+        {
+            Goods goods = plan.Recipe.Materials[i].Goods;
+            if (StillOwed(site, goods) > 0)
+            {
+                return goods;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>How much of a good the stores a builder fetches from hold between them (D602).</summary>
     private int HeldForBuilding(Goods goods)
     {

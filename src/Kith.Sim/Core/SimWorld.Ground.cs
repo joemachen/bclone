@@ -199,6 +199,76 @@ public sealed partial class SimWorld
     /// village that has never dropped anything pays one integer compare.
     /// </para>
     /// </remarks>
+    /// <summary>
+    /// ⭐ Why a good lies on the ground, in the player's words (D1265, Joe: <i>"All five, as recommended"</i> — C): still to be carried
+    /// in, or no room — and whether the stores set to take it are full or the ones with room are set not to take it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// ⛔ <b>Storage only, never a market — the carrying's own question</b> (<see cref="SomewhereToPut"/>, D199). The view asked every
+    /// store that accepts the good, a market's counter included, so Ravenscar's ground read <i>"still to be carried in"</i> over 741
+    /// roots while its one granary set to take them was full and four others with room were set not to (Year 36). Nobody carries a
+    /// heap to a market; the sentence said they would.
+    /// </para>
+    /// <para>
+    /// The view's own reason before it (D367's panel) had three states for their three remedies — nothing will take it (build or
+    /// re-filter a store), something would but is full (empty one, or build another), or somewhere has room and it has not been
+    /// carried yet; reporting all three as <i>"no room in store"</i> had sent Joe looking for space he already had.
+    /// </para>
+    /// <para>
+    /// ⚠️ <b>The wording is this session's, under Joe's word, and his to overrule</b> (D1265). Full and unwilling stay apart, as D367's
+    /// panel kept them: their remedies differ — empty a store, or change what it takes.
+    /// </para>
+    /// </remarks>
+    public string WhyItLiesOnTheGround(Goods goods)
+    {
+        int willing = 0;
+        int full = 0;
+        int unwilling = 0;
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            StoreBuilding store = StoreBuildings[i];
+            if (!store.IsStorage)
+            {
+                continue;
+            }
+
+            if (store.Accepts(goods))
+            {
+                willing++;
+                if (!store.HasRoomFor(goods))
+                {
+                    full++;
+                }
+            }
+            else if (store.CanEverHold(goods) && !store.Closed)
+            {
+                unwilling++;
+            }
+        }
+
+        if (willing > full)
+        {
+            return "still to be carried in";
+        }
+
+        string setNotTo = unwilling switch
+        {
+            0 => string.Empty,
+            1 => "; one more could take it but is set not to",
+            _ => $"; {unwilling} more could take it but are set not to",
+        };
+
+        return (willing, unwilling) switch
+        {
+            (1, _) => "no room: the one store set to take it is full" + setNotTo,
+            ( > 1, _) => $"no room: all {willing} stores set to take it are full" + setNotTo,
+            (_, 1) => "no store is set to take it: one could, but is set not to",
+            (_, > 1) => $"no store is set to take it: {unwilling} could, but each is set not to",
+            _ => "nothing in the village will take it",
+        };
+    }
+
     /// <summary>Whether a reachable storage building has room for this stack's good — the one question a heap fetch asks (D371).</summary>
     public bool HasAShelf(GroundStack stack)
     {

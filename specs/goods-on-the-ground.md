@@ -224,7 +224,13 @@ guarded anyway.
 Joe, playing: *"piles of resources on the ground should be clickable and show in the 'what's here'
 window."* `SimWorld.GroundStacksAt(tile)` lists every heap on a tile, and *What's here* says each
 with the reason the overview bar gives per good (*still to be carried in* / *no store will take
-it*). A heap is not selectable as a thing of its own — it is not a building (§4.1) — the tile is,
+it*). ⭐ **Since D1265 the reason is the sim's, `SimWorld.WhyItLiesOnTheGround`, and reads storage only** —
+a market was counted, so Ravenscar's ground said *still to be carried in* over 741 roots while its one
+granary set to take them was full (Joe's *"All five, as recommended"*). It says *still to be carried in*;
+*no room: the one store set to take it is full* (or *all n stores…*), with *; n more could take it but
+are set not to* when there are; *no store is set to take it: n could, but each is set not to*; or
+*nothing in the village will take it*. The wording is his to overrule. Guard:
+`TheGroundSaysWhyItLiesThereAndNeverCountsAMarket`. A heap is not selectable as a thing of its own — it is not a building (§4.1) — the tile is,
 and the window says what lies on it. Guard: `TheHeapsOnATileAreWhatWasSetDownThere`.
 
 ### 4.5 Hashing

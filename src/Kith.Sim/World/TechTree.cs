@@ -168,10 +168,11 @@ public enum TechCondition
     SawpitLogs,
 
     /// <summary>
-    /// ⭐ A quarry kept (7H, call 4) — known on <see cref="SimWorld.MasonsYardLearned"/>, the latch set on a spring's first day while a quarry
-    /// stands. Learned by the hands. Appended.
+    /// ⭐ Stone laid (D1266) — <see cref="SimWorld.StoneEverLaid"/> against <c>masons_yard_unlock_stone</c>, known on
+    /// <see cref="SimWorld.MasonsYardLearned"/>, the latch set where the count crosses. Learned by the hands. Appended (7H, call 4, as
+    /// <c>QuarryKept</c>: a quarry standing into a spring, until D1266).
     /// </summary>
-    QuarryKept,
+    StoneLaid,
 
     /// <summary>
     /// ⭐ Bread baked (7H, call 4) — <see cref="SimWorld.BreadEverBaked"/> against <c>kiln_unlock_bread</c>, known on
@@ -353,9 +354,9 @@ public static class TechTree
         },
         new TechNodeRow
         {
-            // ⭐ 7H (`materials.md §0` call 4): out of the fog since D789 call 2 — learned the first spring a quarry stands.
-            Id = "mason", Name = "The mason's yard", Unlocks = BuildingKind.MasonsYard, Condition = TechCondition.QuarryKept, Requires = new[] { "quarry" },
-            Says = "Keep a quarry into a spring, and somebody dresses its stone into blocks — and splits slate for roofs that never burn.",
+            // ⭐ 7H (`materials.md §0` call 4): out of the fog since D789 call 2 — learned at 1,000 stone laid in buildings (D1266).
+            Id = "mason", Name = "The mason's yard", Unlocks = BuildingKind.MasonsYard, Condition = TechCondition.StoneLaid, Requires = new[] { "quarry" },
+            Says = "Build with a thousand stone, and somebody dresses it into blocks — and splits slate for roofs that never burn.",
         },
         // ⭐ THE FAMILY TREE, BOTH RUNGS (`house-tiers.md §4.4`, D721) — no longer hung from the mason: Joe, D717, *"i dont
         // want it to be stone related. it should feel earned"*. One sentence each: Lore's band holds it (`tech tree:`).
@@ -574,7 +575,7 @@ public static class TechTree
             TechCondition.MilkBeastsKept => world.CreameryLearned,
             TechCondition.MeatAndFishBrought => world.SmokehouseLearned,
             TechCondition.SawpitLogs => world.SawpitLearned,
-            TechCondition.QuarryKept => world.MasonsYardLearned,
+            TechCondition.StoneLaid => world.MasonsYardLearned,
             TechCondition.BreadBaked => world.KilnLearned,
             TechCondition.LongWalk => world.MarketStallLearned,
             TechCondition.EveryTechniqueKnown => world.GreatLibraryLearned,
@@ -775,8 +776,8 @@ public static class TechTree
                 return (world.SmokeableEver, world.Config.SmokehouseUnlockFood);
             case TechCondition.SawpitLogs:
                 return (world.LogsEverFelled, world.Config.SawpitUnlockLogs);
-            case TechCondition.QuarryKept:
-                return (world.MasonsYardLearned ? 1 : 0, 1);
+            case TechCondition.StoneLaid:
+                return (world.StoneEverLaid, world.Config.MasonsYardUnlockStone);
             case TechCondition.BreadBaked:
                 return (world.BreadEverBaked, world.Config.KilnUnlockBread);
             case TechCondition.EveryTechniqueKnown:
@@ -918,7 +919,7 @@ public static class TechTree
             or TechCondition.WheatReaped or TechCondition.LeatherHeld or TechCondition.LogsFelled
             or TechCondition.CottageFamilyTree or TechCondition.ManorFamilyTree or TechCondition.ForageGathered
             or TechCondition.LongWalk or TechCondition.OrchardForage or TechCondition.MilkBeastsKept
-            or TechCondition.MeatAndFishBrought or TechCondition.SawpitLogs or TechCondition.QuarryKept or TechCondition.BreadBaked;
+            or TechCondition.MeatAndFishBrought or TechCondition.SawpitLogs or TechCondition.StoneLaid or TechCondition.BreadBaked;
 
     /// <summary>How deep a node sits — the longest chain of <see cref="TechNodeRow.Requires"/> above it.</summary>
     public static int DepthOf(IReadOnlyList<TechNodeRow> nodes, TechNodeRow node)
