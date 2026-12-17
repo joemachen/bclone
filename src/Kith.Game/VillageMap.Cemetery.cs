@@ -607,6 +607,9 @@ public partial class VillageMap
         }
     }
 
+    /// <summary>A waiting body's cloth, in tiles: its length and its width (A287) — the click's too (D1270, <see cref="OnTheCloth"/>).</summary>
+    private const float ClothLong = 0.55f, ClothWide = 0.22f;
+
     /// <summary>
     /// ⭐ The dead waiting, under plain linen (A287, `cemetery-art.md §2`; Joe: "All as recommended" — cozy, never grim): a person's
     /// length, rounded at both ends, a soft shadow, three soft folds.
@@ -614,8 +617,8 @@ public partial class VillageMap
     /// <remarks>A356: <paramref name="along"/> lays it along a bier or a gate; across the screen when not given, as before.</remarks>
     private void DrawTheCloth(Vector2 at, float scale, Vector2? along = null)
     {
-        float w = _pixelsPerTile * 0.55f * scale;
-        float h = _pixelsPerTile * 0.22f * scale;
+        float w = _pixelsPerTile * ClothLong * scale;
+        float h = _pixelsPerTile * ClothWide * scale;
         Vector2 u = along is Vector2 a0 && a0.LengthSquared() > 1e-8f ? a0.Normalized() : new Vector2(1f, 0f);
         Vector2 v = new(-u.Y, u.X);
         float turned = Mathf.Atan2(u.Y, u.X);

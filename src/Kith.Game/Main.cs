@@ -586,6 +586,7 @@ public partial class Main : Control
         GD.Print(ThePersonsCardHoldsItsShape());
         GD.Print(ThePersonPageOpens());
         GD.Print(VillageMap.TheStonesArePicked());
+        GD.Print(VillageMap.TheClothIsPicked());
         GD.Print(TheChronicleOpens());
         GD.Print(TheCardSaysTheCoat());
         GD.Print(TheWoolWaitsOnTheFirstSheep());
@@ -5648,6 +5649,7 @@ public partial class Main : Control
         _map.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _map.BuildingClicked += OnBuildingClicked;
         _map.StoneClicked += id => OpenThePersonPage(id);
+        _map.WaitingDeadClicked += id => OpenThePersonPage(id);
         _map.WhatsHereAsked += OnWhatsHereAsked;
         _map.HeapClicked += OnHeapClicked;
         _map.VillagerClicked += OnVillagerClicked;

@@ -1312,6 +1312,48 @@ public sealed class CemeteryTests
         Assert.Contains(cemetery.Id, new[] { b.GraveAt });
     }
 
+    /// <summary>
+    /// ⭐ D1270 (Joe's Ravenscar: <i>"when the player clicks on a wrapped up body, it should say what/who they are clicking"</i>): the page a
+    /// click on the cloth opens ends with where they lie and why nobody has buried them yet — no cemetery, the number set to none, nobody
+    /// keeping it, every grave taken — and says nothing more while they wait their turn; carried, then buried, it says so.
+    /// </summary>
+    [Fact]
+    public void AWaitingBodysPageSaysWhereTheyLieAndWhyNobodyHasBuriedThem()
+    {
+        SimConfig tiny = Config with
+        {
+            Buildings = Config.BuildingRows.Select(r => r.Id == (int)BuildingKind.CemeterySmall
+                ? r with { ExtentWidth = 1, ExtentHeight = 1, Graves = 1 } : r).ToArray(),
+        };
+        SimLoop loop = SimFactory.CreatePhase0(tiny, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        (Villager dead, _, Villager stranger) = AFamily(world);
+        string Ends(Villager v) => world.LifeOf(v)[^1];
+        Assert.DoesNotContain("grave", Ends(dead), StringComparison.Ordinal);
+
+        Dies(loop, dead);
+        dead.Position = Point.CentreOf(new GridPos(world.HomePlaceOf(dead).X + 3, world.HomePlaceOf(dead).Y));
+        Assert.EndsWith(" Lies where they fell, waiting for a grave — the village has no cemetery yet.", Ends(dead), StringComparison.Ordinal);
+        dead.Position = Point.CentreOf(world.HomePlaceOf(dead));
+        Assert.EndsWith(" Lies at home, waiting for a grave — the village has no cemetery yet.", Ends(dead), StringComparison.Ordinal);
+
+        Workplace cemetery = StandACemetery(loop);
+        Assert.EndsWith(" waiting for a grave — nobody keeps the cemetery.", Ends(dead), StringComparison.Ordinal);
+        world.SetJobLimit(JobKind.Groundskeeper, 0);
+        Assert.EndsWith(" waiting for a grave — the number of groundskeepers is set to none.", Ends(dead), StringComparison.Ordinal);
+        world.SetJobLimit(JobKind.Groundskeeper, null);
+
+        Villager keeper = Keep(world, cemetery, world.Villagers.First(v => v.Alive && v.CanTakeAJob && v.HouseholdId != dead.HouseholdId && v != stranger));
+        Assert.EndsWith(" Lies at home, waiting for a grave.", Ends(dead), StringComparison.Ordinal); // their turn is coming: nothing more
+        StepUntil(loop, () => keeper.CarryingTheDead == dead.Id);
+        Assert.EndsWith(" Is being carried to the cemetery.", Ends(dead), StringComparison.Ordinal);
+        StepUntil(loop, () => dead.BuriedAtTick is not null);
+        Assert.EndsWith(" Lies in the cemetery.", Ends(dead), StringComparison.Ordinal);
+
+        Dies(loop, stranger);
+        Assert.EndsWith(" waiting for a grave — every grave is taken.", Ends(stranger), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void AHouseholdsCardSaysWhoOfTheirsWaitsAndWhenTheyAreCarried()
     {
