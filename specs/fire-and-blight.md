@@ -197,7 +197,8 @@ merged before the next.
    ⭐ **And the roof (7H, D1255, `materials.md §5.5`):** a building that would burn, re-roofed by the builders in **slate or roof
    tiles**, never burns again — no fire starts there, none leaps to it, and no dry spring marks it at risk. The second answer
    beside the well; *thatch* is every roof that has not been re-roofed. The roof is forgotten when the building comes down, and
-   carried with it when it is moved.
+   carried with it when it is moved. ⭐ **Since D1274 (`materials.md §13.1`) only slate never burns** (`roof_never_burns`): a roof
+   of tiles wears a third as fast instead, and burns as thatch does.
 6. **The family** (call 11): **nobody dies in a fire**, and a family whose house burns is **taken in by the nearest household
    with a bed free** — they eat from its larder and sleep under its roof — until their own is raised again; with no room
    anywhere, the village's stores feed them where they lie and the hearth beside them warms them. ⛔ Never cold, never hungry, for

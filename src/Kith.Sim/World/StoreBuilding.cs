@@ -1166,9 +1166,9 @@ public enum Goods
     /// <summary>⭐ Bricks (7H) — a kiln's, fired from clay. A material. <b>Appended at 51.</b></summary>
     Bricks = 51,
 
-    /// <summary>⭐ Roof tiles (7H) — a kiln's, fired from clay; a roof that never burns (`roof`). <b>Appended at 52.</b></summary>
+    /// <summary>⭐ Roof tiles (7H) — a kiln's, fired from clay; a roof that wears a third as fast (`roof_lasts_percent`, `materials.md §13.1`). <b>Appended at 52.</b></summary>
     RoofTiles = 52,
 
-    /// <summary>⭐ Slate (7H) — a mason's yard's, split from stone; a roof that never burns (`roof`). <b>Appended at 53.</b></summary>
+    /// <summary>⭐ Slate (7H) — a mason's yard's, split from stone; a roof that never burns (`roof_never_burns`). <b>Appended at 53.</b></summary>
     Slate = 53,
 }

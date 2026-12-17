@@ -1726,6 +1726,18 @@ public sealed record SimConfig
     [JsonPropertyName("reroof_work_ticks")]
     public int ReroofWorkTicks { get; init; } = 12;
 
+    /// <summary>⭐ Bricks a brick hearth takes (`materials.md §13.2`) — a kiln's twentieth of its limit.</summary>
+    [JsonPropertyName("hearth_bricks")]
+    public int HearthBricks { get; init; } = 10;
+
+    /// <summary>⭐ Ticks of builders' work a brick hearth takes (§13.2) — a re-roofing's.</summary>
+    [JsonPropertyName("hearth_work_ticks")]
+    public int HearthWorkTicks { get; init; } = 12;
+
+    /// <summary>⭐ How much less firewood a house with a brick hearth burns a winter, in percent (§13.2): a cabin's 24 → 16, a cottage's 12 → 8.</summary>
+    [JsonPropertyName("hearth_saves_percent")]
+    public int HearthSavesPercent { get; init; } = 33;
+
     /// <summary>⭐ The most of each food group a tavern keeper carries for the pot in one armful (7G, `kitchen.md §5.4`) — two meals' worth.</summary>
     [JsonPropertyName("hot_meal_share")]
     public int HotMealShare { get; init; } = 12;
@@ -4682,6 +4694,7 @@ public sealed record SimConfig
             ForgedFrom = Recipe(
                 new MaterialCost(World.Goods.Iron, IronPerTool),
                 new MaterialCost(World.Goods.Firewood, FirewoodPerTool)),
+            FiringFromTheWoodpile = true, // `materials.md §13.4`: the iron where it lies, the firewood from the woodpile
         },
         new GoodRow
         {
@@ -5257,6 +5270,7 @@ public sealed record SimConfig
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             TradeWorth = 2,
             Roof = true,
+            RoofLastsPercent = 300, // §13.1: a third as fast — never fireproof
         },
         new GoodRow
         {
@@ -5269,6 +5283,7 @@ public sealed record SimConfig
             TradeWorth = 3,
             UntilMade = World.Goods.Stone,
             Roof = true,
+            RoofNeverBurns = true, // §13.1
         },
     };
 
@@ -6929,7 +6944,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Kiln,
             Name = "kiln",
-            Description = "Potters fire clay into bricks, or into roof tiles that never burn, by whichever the village has fewer of.",
+            Description = "Potters fire clay into bricks for hearths that save firewood, or into roof tiles that wear slowly, by whichever the village has fewer of.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, 20), new MaterialCost(World.Goods.CutStone, 20) },
             WorkTicks = 40,
             Seats = 2,
@@ -9355,6 +9370,9 @@ public sealed record SimConfig
             ("kiln_unlock_bread", KilnUnlockBread),
             ("reroof_per_tile", ReroofPerTile),
             ("reroof_work_ticks", ReroofWorkTicks),
+            ("hearth_bricks", HearthBricks),
+            ("hearth_work_ticks", HearthWorkTicks),
+            ("hearth_saves_percent", HearthSavesPercent),
             ("hot_meal_share", HotMealShare),
             ("tavern_pot_helpings", TavernPotHelpings),
             ("tavern_supper_hunger", TavernSupperHunger),
@@ -9373,6 +9391,13 @@ public sealed record SimConfig
                 throw new SimConfigException($"{key} cannot be negative (got {value}).");
             }
         }
+        // §13.2: a hearth that saves everything would burn no firewood at all — the winter is still a winter.
+        if (HearthSavesPercent >= 100 || HearthBricks < 1)
+        {
+            throw new SimConfigException(
+                $"hearth_saves_percent must be under 100 and hearth_bricks at least 1 (got {HearthSavesPercent}, {HearthBricks}).");
+        }
+
         ValidateSkills();
         ValidateTechniques();
         for (int t = 0; t < Techniques.Count; t++)
@@ -10005,6 +10030,28 @@ public sealed record SimConfig
                             + "food is smoked into one good.");
                     }
                 }
+            }
+
+            // §13.4: a forge fired from the woodpile burns firewood.
+            if (good.FiringFromTheWoodpile && !good.ForgedFrom.Any(c => c.Goods == World.Goods.Firewood))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') fetches its firing from the woodpile but forges from no firewood: give its forged_from "
+                    + "firewood, or drop the flag.");
+            }
+
+            // §13.1: a roof does something — never burns, or lasts longer — and only a roof says either.
+            if (good.Roof && !good.RoofNeverBurns && good.RoofLastsPercent <= 100)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') is a roof that does nothing: give it roof_never_burns, or a roof_lasts_percent above 100.");
+            }
+
+            if (!good.Roof && (good.RoofNeverBurns || good.RoofLastsPercent != 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') says what its roof does but is no roof: give it roof: true, or drop roof_never_burns and "
+                    + "roof_lasts_percent.");
             }
 
             if (good.ForgedFrom.Count > 0 && !good.IsTool)

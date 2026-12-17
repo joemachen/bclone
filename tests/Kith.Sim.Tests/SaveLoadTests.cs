@@ -484,6 +484,7 @@ public sealed class SaveLoadTests : IDisposable
             "HomeRaisedAtTick", "HomeRepairedAtTick", "HomeClosed", "HandcartUses", "HomeKind", "KeepsItsHouse", "WalkedFar",
             "FireOutHeldUntil", "DryDaysThisSeason", "LettersWritten", "LastLetterDay", "KinId", "LetterWriterId", "KinAnswered", "AnswerWaiting",
             "Garden", // 7D (D1243): saved only when there is one
+            "BrickHearth", // a brick hearth (D1274, `materials.md §13.2`; `MaterialsTests.ABrickHearthBurnsAThirdLessFirewood`)
         }),
 
         // ⭐ The kitchen garden (7D, D1243): every field saved.
@@ -527,6 +528,7 @@ public sealed class SaveLoadTests : IDisposable
             "BridgeTo", "RebuildsBridge", "Repairing", "FencesBarnId", "RebuildsHome", "AfterAFire",
             "RebuildsChapel", // a chapel rebuilt as a church (7B, D1231; `ChapelTests.TheRebuildAndTheChurchSurviveASave`)
             "RoofsIn", // a re-roofing's good (7H, D1255; `MaterialsTests.TheMaterialsStateIsSavedHashedAndForgotten`)
+            "BuildsAHearth", // a brick hearth's site (D1274; `MaterialsTests.ABrickHearthBurnsAThirdLessFirewood`)
             "PavesTiles", // a stretch of road's tiles, in the order they are laid (W9)
             "ClearingAsked", "Gift", // what a site called off gives back (D1223)
         }),

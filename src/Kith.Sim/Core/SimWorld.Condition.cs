@@ -35,14 +35,20 @@ public sealed partial class SimWorld
         BuildingKindOf(store) is BuildingKind kind ? BuildingsCatalog[kind] : null;
 
     public Condition ConditionOf(Workplace workplace) =>
-        RowOf(workplace) is BuildingRow row ? ConditionRules.Of(workplace.RaisedAtTick, workplace.RepairedAtTick, Tick, row, Config) : Condition.Sound;
+        RowOf(workplace) is BuildingRow row
+            ? ConditionRules.Of(workplace.RaisedAtTick, workplace.RepairedAtTick, Tick, row, Config, RoofLastsAt(workplace.Tile, (BuildingKind)row.Id))
+            : Condition.Sound;
 
     public Condition ConditionOf(StoreBuilding store) =>
-        RowOf(store) is BuildingRow row ? ConditionRules.Of(store.RaisedAtTick, store.RepairedAtTick, Tick, row, Config) : Condition.Sound;
+        RowOf(store) is BuildingRow row
+            ? ConditionRules.Of(store.RaisedAtTick, store.RepairedAtTick, Tick, row, Config, RoofLastsAt(store.Tile, (BuildingKind)row.Id))
+            : Condition.Sound;
 
     /// <summary>⚠️ A library carries no kind; the shipped library's row is read (`building-condition.md §4.5`).</summary>
     public Condition ConditionOf(Library library) =>
-        BuildingsCatalog[library.Kind] is BuildingRow row ? ConditionRules.Of(library.RaisedAtTick, library.RepairedAtTick, Tick, row, Config) : Condition.Sound;
+        BuildingsCatalog[library.Kind] is BuildingRow row
+            ? ConditionRules.Of(library.RaisedAtTick, library.RepairedAtTick, Tick, row, Config, RoofLastsAt(library.Tile, library.Kind))
+            : Condition.Sound;
 
     public Condition ConditionOf(Well well) =>
         BuildingsCatalog[well.Kind] is BuildingRow row ? ConditionRules.Of(well.RaisedAtTick, well.RepairedAtTick, Tick, row, Config) : Condition.Sound;
@@ -53,8 +59,12 @@ public sealed partial class SimWorld
     /// <summary>The family's house, or sound for a family with no house.</summary>
     public Condition ConditionOf(Household household) =>
         household.HasHome
-            ? ConditionRules.Of(household.HomeRaisedAtTick, household.HomeRepairedAtTick, Tick, HomeRowOf(household), Config)
+            ? ConditionRules.Of(household.HomeRaisedAtTick, household.HomeRepairedAtTick, Tick, HomeRowOf(household), Config, RoofLastsOf(household))
             : Condition.Sound;
+
+    /// <summary>What the house's roof spares its wear (`materials.md §13.1`) — 100 for a house with none laid.</summary>
+    private int RoofLastsOf(Household household) =>
+        RoofsLaid.Count > 0 && FireSiteOf(household) is GridPos at ? RoofLastsAt(at, BuildingKind.Home) : 100;
 
     public Condition ConditionOf(Bridge bridge) =>
         BuildingsCatalog[bridge.Kind] is BuildingRow row ? ConditionRules.Of(bridge.RaisedAtTick, bridge.RepairedAtTick, Tick, row, Config) : Condition.Sound;
@@ -67,13 +77,17 @@ public sealed partial class SimWorld
     // ---------------------------------------------------------------
 
     public WearReport? WearOf(Workplace workplace) =>
-        RowOf(workplace) is BuildingRow row ? Report(workplace.RaisedAtTick, workplace.RepairedAtTick, row) : null;
+        RowOf(workplace) is BuildingRow row
+            ? Report(workplace.RaisedAtTick, workplace.RepairedAtTick, row, RoofLastsAt(workplace.Tile, (BuildingKind)row.Id))
+            : null;
 
     public WearReport? WearOf(StoreBuilding store) =>
-        RowOf(store) is BuildingRow row ? Report(store.RaisedAtTick, store.RepairedAtTick, row) : null;
+        RowOf(store) is BuildingRow row ? Report(store.RaisedAtTick, store.RepairedAtTick, row, RoofLastsAt(store.Tile, (BuildingKind)row.Id)) : null;
 
     public WearReport? WearOf(Library library) =>
-        BuildingsCatalog[library.Kind] is BuildingRow row ? Report(library.RaisedAtTick, library.RepairedAtTick, row) : null;
+        BuildingsCatalog[library.Kind] is BuildingRow row
+            ? Report(library.RaisedAtTick, library.RepairedAtTick, row, RoofLastsAt(library.Tile, library.Kind))
+            : null;
 
     public WearReport? WearOf(Well well) =>
         BuildingsCatalog[well.Kind] is BuildingRow row ? Report(well.RaisedAtTick, well.RepairedAtTick, row) : null;
@@ -84,15 +98,17 @@ public sealed partial class SimWorld
     /// <summary>The family's house, or null for a family with none.</summary>
     public WearReport? WearOf(Household household) =>
         household.HasHome
-            ? Report(household.HomeRaisedAtTick, household.HomeRepairedAtTick, HomeRowOf(household))
+            ? Report(household.HomeRaisedAtTick, household.HomeRepairedAtTick, HomeRowOf(household), RoofLastsOf(household))
             : null;
 
     public WearReport? WearOf(Bridge bridge) =>
         BuildingsCatalog[bridge.Kind] is BuildingRow row ? Report(bridge.RaisedAtTick, bridge.RepairedAtTick, row) : null;
 
-    private WearReport Report(ulong raisedAt, ulong repairedAt, BuildingRow row)
+    private WearReport Report(ulong raisedAt, ulong repairedAt, BuildingRow row, int lastsPercent = 100)
     {
-        ulong wear = WearTicksOf(raisedAt, repairedAt);
+        // ⚠️ "About N years" under a tiled roof counts the slowed wear against ordinary years, so it reads short — honest about the state,
+        // cautious about the time (`materials.md §13.1`).
+        ulong wear = ConditionRules.Slowed(WearTicksOf(raisedAt, repairedAt), lastsPercent);
         Condition state = ConditionRules.Of(wear, row, Config);
         Condition next = state switch
         {
@@ -145,7 +161,7 @@ public sealed partial class SimWorld
             BuildingRow row = HomeRowOf(household);
 
             Condition now = ConditionOf(household);
-            Condition before = ConditionRules.Of(household.HomeRaisedAtTick, household.HomeRepairedAtTick, aSeasonAgo, row, Config);
+            Condition before = ConditionRules.Of(household.HomeRaisedAtTick, household.HomeRepairedAtTick, aSeasonAgo, row, Config, RoofLastsOf(household));
             string name = $"the {household.Name} household's house";
             SayWhatTurned(name, before, now);
             if (now >= Condition.Worn)
@@ -179,7 +195,8 @@ public sealed partial class SimWorld
             }
 
             Condition now = ConditionOf(workplace);
-            Condition before = ConditionRules.Of(workplace.RaisedAtTick, workplace.RepairedAtTick, aSeasonAgo, row, Config);
+            Condition before = ConditionRules.Of(workplace.RaisedAtTick, workplace.RepairedAtTick, aSeasonAgo, row, Config,
+                RoofLastsAt(workplace.Tile, (BuildingKind)row.Id));
 
             // ⭐ A CEMETERY IS KEPT BY ITS GROUNDSKEEPER, NOT MENDED BY THE BUILDERS (W4, `cemetery.md §5.2`; Joe's call 9): a season's
             // keeping makes it sound, no logs and no repair site; and it is never closed — wild, it still holds its dead and takes more.
@@ -213,7 +230,7 @@ public sealed partial class SimWorld
             }
 
             Condition now = ConditionOf(store);
-            Condition before = ConditionRules.Of(store.RaisedAtTick, store.RepairedAtTick, aSeasonAgo, row, Config);
+            Condition before = ConditionRules.Of(store.RaisedAtTick, store.RepairedAtTick, aSeasonAgo, row, Config, RoofLastsAt(store.Tile, (BuildingKind)row.Id));
             SayWhatTurned(store.Name, before, now);
             if (now >= Condition.Worn)
             {
@@ -236,7 +253,7 @@ public sealed partial class SimWorld
             }
 
             Condition now = ConditionOf(library);
-            Condition before = ConditionRules.Of(library.RaisedAtTick, library.RepairedAtTick, aSeasonAgo, row, Config);
+            Condition before = ConditionRules.Of(library.RaisedAtTick, library.RepairedAtTick, aSeasonAgo, row, Config, RoofLastsAt(library.Tile, library.Kind));
             SayWhatTurned(library.Name, before, now);
             if (now >= Condition.Worn)
             {
@@ -427,6 +444,14 @@ public sealed partial class SimWorld
             CancelConstruction(waiting);
             Narrate($"{Capitalised(name)} needs mending before it can be roofed in {GoodsCatalog.NameOf(waitingOn)} — nobody had brought any, "
                 + $"so the roofing is called off and the repair raised. {Clock.SeasonAndYear()}.", LogCategory.Building);
+        }
+
+        // ⭐ And a brick hearth not yet begun, the same way (`materials.md §13.2`).
+        if (_raiseRepairs && RepairSiteAt(tile) is { Construction: { BuildsAHearth: true } hearth } waitingHearth && !HasBeenStarted(hearth))
+        {
+            CancelConstruction(waitingHearth);
+            Narrate($"{Capitalised(name)} needs mending before its brick hearth is built — nobody had brought the bricks, so the hearth is "
+                + $"called off and the repair raised. {Clock.SeasonAndYear()}.", LogCategory.Building);
         }
 
         // ⭐ A chapel being rebuilt as a church is mended by the rebuild (7B), as a house's rebuild mends the house (D721).

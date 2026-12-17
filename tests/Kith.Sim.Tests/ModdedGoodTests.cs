@@ -97,7 +97,7 @@ public sealed class ModdedGoodTests
         { "id": 9, "name": "wheat", "category": "Food", "food_group": "Grain",    "source_name": "the fields",   "nutrition": 1, "stored_by": ["Granary", "Market", "Cart"] },
         { "id": 10, "name": "iron tools", "category": "FuelAndGoods", "stored_by": ["Warehouse", "Cart"],
           "tool_uses": 250, "tool_speed_bonus_percent": 50, "tool_yield_bonus_percent": 35,
-          "forged_from": [{ "goods": "Iron", "amount": 4 }, { "goods": "Firewood", "amount": 4 }] },
+          "forged_from": [{ "goods": "Iron", "amount": 4 }, { "goods": "Firewood", "amount": 4 }], "firing_from_the_woodpile": true },
         { "id": 11, "name": "flour", "category": "Materials",   "stored_by": ["Warehouse", "Cart"] },
         { "id": 12, "name": "bread", "category": "Food", "food_group": "Grain",        "nutrition": 2, "stored_by": ["Granary", "Market", "Cart"] },
         { "id": 13, "name": "hay",   "category": "Materials",   "stored_by": ["Barn"] },
@@ -144,8 +144,8 @@ public sealed class ModdedGoodTests
           { "id": 49, "name": "cut stone", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone" },
           { "id": 50, "name": "clay", "source_name": "the clay pit", "stored_by": ["Warehouse", "Cart", "Pile"], "food_group": "None", "category": "Materials" },
           { "id": 51, "name": "bricks", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "until_made": "Stone" },
-          { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "roof": true },
-          { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone", "roof": true },
+          { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "roof": true, "roof_lasts_percent": 300 },
+          { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone", "roof": true, "roof_never_burns": true },
 
         // The modder's own good, above every built-in. Nothing in the sim has heard of it. 18 → 20 when herbs and remedy took 18
         // and 19 (W6 piece 2, D957) — the eighth time; 20 → 22 when wool and the wool coat took 20 and 21 (D1042) — the ninth; 30 → 35 when 7D's garden took 30–34 (D1243); 22 → 29 when 7C's fruit, honey and drinks took 22–28 (D1236) — the tenth; 29 → 30 when 7D's rye took 29 (D1241) — the eleventh; 35 → 41 when 7E's nuts, roots and game took 35–40 (D1246) — the twelfth; 41 → 44 when 7F's pork, chicken and eggs took 41–43 (D1249) — the thirteenth; 44 → 48 when 7G's milk, cheese and smoked goods took 44–47 (D1253) — the fourteenth.

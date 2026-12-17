@@ -378,6 +378,14 @@ public sealed record GoodRow
     public IReadOnlyList<MaterialCost> ForgedFrom { get; init; } = new List<MaterialCost>();
 
     /// <summary>
+    /// ⭐ The forge's firewood fetched from the nearest woodpile, its other inputs from the nearest store holding them (`materials.md
+    /// §13.4`, Joe's *"yes, forge does burn firewood"*) — the kiln's <c>firing_from_the_woodpile</c> one row over. False: the whole
+    /// recipe from one store, as before. A row that says it must forge from firewood.
+    /// </summary>
+    [JsonPropertyName("firing_from_the_woodpile")]
+    public bool FiringFromTheWoodpile { get; init; }
+
+    /// <summary>
     /// What one make of it takes from a store at the workshop — <b>empty for anything no carpenter makes</b>
     /// (D678, `workshop-and-the-carpenter.md §4.3`).
     /// </summary>
@@ -422,11 +430,25 @@ public sealed record GoodRow
     public Goods? UntilMade { get; init; }
 
     /// <summary>
-    /// ⭐ True for a good a roof is laid in that never burns (7H, `materials.md §5.5`, call 7): slate and roof tiles. A building that
-    /// burns can be re-roofed in it from its card, and once it is, no fire starts there or leaps to it.
+    /// ⭐ True for a good a roof is laid in (7H, `materials.md §5.5`, call 7): slate and roof tiles. A building that burns can be re-roofed
+    /// in it from its card; what the roof does is <see cref="RoofNeverBurns"/> and <see cref="RoofLastsPercent"/> (§13.1).
     /// </summary>
     [JsonPropertyName("roof")]
     public bool Roof { get; init; }
+
+    /// <summary>
+    /// ⭐ A roof laid in this good never burns (`materials.md §13.1`): no fire starts there, none leaps to it, no dry summer marks it.
+    /// Slate's.
+    /// </summary>
+    [JsonPropertyName("roof_never_burns")]
+    public bool RoofNeverBurns { get; init; }
+
+    /// <summary>
+    /// ⭐ A roof laid in this good makes the building last this much longer (`materials.md §13.1`): its wear is counted at 100 / this,
+    /// so 300 wears a third as fast. 100 (or 0, unset): no slower. Roof tiles'.
+    /// </summary>
+    [JsonPropertyName("roof_lasts_percent")]
+    public int RoofLastsPercent { get; init; }
 
     /// <summary>Whether this is a tool a hand can hold. Derived, so there is one fact and not two.</summary>
     [JsonIgnore]

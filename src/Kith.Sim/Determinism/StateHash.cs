@@ -314,6 +314,12 @@ public static class StateHash
                 {
                     hash = MixByte(hash, 0x86);
                 }
+
+                // A brick hearth (`materials.md §13.2`) — only when set, so a village with none hashes as it did.
+                if (household.BrickHearth)
+                {
+                    hash = MixByte(hash, 0xD6);
+                }
             }
 
             // 0x68 was `Household.LodgedIn` (D566; retired with the longhouse, D571) — sparse, so a family that never
@@ -604,6 +610,12 @@ public static class StateHash
             {
                 hash = MixByte(hash, 0xD5);
                 hash = MixUInt32(hash, (uint)roof);
+            }
+
+            // A brick hearth's site (§13.2) — sparse.
+            if (workplace.Construction is { BuildsAHearth: true })
+            {
+                hash = MixByte(hash, 0xD7);
             }
 
             // The herd on a barn (D590) — sparse, so a workplace with no herd mixes nothing.

@@ -146,6 +146,13 @@ public sealed class Household
     public bool KeepsItsHouse { get; internal set; }
 
     /// <summary>
+    /// ⭐ A brick hearth built in the house (`materials.md §13.2`): it burns <c>hearth_saves_percent</c> less firewood a winter. The
+    /// house's, like <see cref="KeepsItsHouse"/> — it goes with the house to a family that moves in, is kept through a rebuild into a
+    /// house not built of bricks, and is cleared when the house comes down. Saved and hashed only when set.
+    /// </summary>
+    public bool BrickHearth { get; internal set; }
+
+    /// <summary>
     /// Whether this household has made the long walk to shop (W14, `market-stand.md §5.4`) — once, so a household counts once
     /// toward <c>SimWorld.HouseholdsThatWalkedFar</c> however often it walks. A statistic: saved only when set, never hashed.
     /// </summary>
@@ -1410,6 +1417,7 @@ public sealed class Household
 
         // Only when set (D723) — so a save without it, every format-13 save before piece 5, reads a house the rebuilds may take.
         ["keeps_its_house"] = KeepsItsHouse ? true : null,
+        ["brick_hearth"] = BrickHearth ? true : null, // §13.2, only when set
         ["walked_far"] = WalkedFar ? true : null,
         ["why_here"] = WhyHere,
         ["fenced"] = SaveWriter.GridPositions(FencedTiles),
@@ -1446,6 +1454,7 @@ public sealed class Household
             HomeClosed = save.HasValue("home_closed") && save.Bool("home_closed"),
             HomeKind = save.Enum<BuildingKind>("home_kind"),
             KeepsItsHouse = save.HasValue("keeps_its_house") && save.Bool("keeps_its_house"),
+            BrickHearth = save.HasValue("brick_hearth") && save.Bool("brick_hearth"),
             WalkedFar = save.HasValue("walked_far") && save.Bool("walked_far"),
             WhyHere = save.String("why_here"),
             FencedTiles = save.GridPositions("fenced"),

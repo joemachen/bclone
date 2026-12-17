@@ -736,10 +736,14 @@ public sealed partial class BehaviorSystem
                 Goods made = smithy.ForgeGood;
                 IReadOnlyList<MaterialCost> recipe = world.GoodsCatalog[made].ForgedFrom;
                 StoreBuilding? ironmonger = world.NearestStoreForTheForge(villager.Tile, made);
-                bool tookItAll = ironmonger is not null;
+
+                // ⭐ The firewood from the ironmonger, or — for a row fired from the woodpile — the nearest woodpile (`materials.md §13.4`).
+                StoreBuilding? woodpile = ironmonger is null ? null : world.FiringForTheForge(villager.Tile, made, ironmonger);
+                bool tookItAll = ironmonger is not null && woodpile is not null;
                 for (int i = 0; tookItAll && i < recipe.Count; i++)
                 {
-                    tookItAll = ironmonger!.Store.TryTake(recipe[i].Goods, recipe[i].Amount);
+                    StoreBuilding takenFrom = recipe[i].Goods == Goods.Firewood ? woodpile! : ironmonger!;
+                    tookItAll = takenFrom.Store.TryTake(recipe[i].Goods, recipe[i].Amount);
                 }
 
                 if (!tookItAll)
