@@ -228,6 +228,15 @@ public sealed record GoodRow
     public GoodCategory Category { get; init; }
 
     /// <summary>
+    /// ⭐ The group it is shown under — on a store's card, where the group's toggle takes or refuses the lot, in the Stores window, at
+    /// the trading post and under <i>more ▾</i> (D1272). One of <c>SimConfig.GoodsGroups</c>, or the load refuses it. Finer than
+    /// <see cref="Category"/>, which the stock limits' food warning still adds up by. Empty is shown under <c>Other</c>, last
+    /// (<see cref="GoodsCatalog.GroupOf"/>), so a modder's good written before the groups still loads.
+    /// </summary>
+    [JsonPropertyName("group")]
+    public string Group { get; init; } = string.Empty;
+
+    /// <summary>
     /// Work actions one of these lasts in a pair of hands — <b>0 for anything that is not a tool</b>
     /// (`tools-and-the-smith.md §9.2`, D434).
     /// </summary>
@@ -542,6 +551,41 @@ public sealed class GoodsCatalog
 {
     private readonly GoodRow[] _rows;
     private readonly int[] _storedBy;
+
+    /// <summary>The group a good with none is shown under, after every named group (D1272).</summary>
+    public const string OtherGroup = "Other";
+
+    /// <summary>The group a good is shown under (D1272): its row's, or <see cref="OtherGroup"/> when it names none.</summary>
+    public string GroupOf(Goods goods) => _rows[(int)goods].Group is { Length: > 0 } group ? group : OtherGroup;
+
+    /// <summary>
+    /// ⭐ The goods in their groups, in the order every list shows them (D1272): <paramref name="groups"/> (the config's
+    /// <c>goods_groups</c>) in order, then <see cref="OtherGroup"/> if any good names none; inside a group, id order. A group no good
+    /// names is left out. Derived from the rows and the list; a view builds it once.
+    /// </summary>
+    public IReadOnlyList<(string Group, IReadOnlyList<Goods> Goods)> InGroups(IReadOnlyList<string> groups)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        var laid = new List<(string, IReadOnlyList<Goods>)>();
+        foreach (string group in groups.Append(OtherGroup))
+        {
+            var members = new List<Goods>();
+            for (int id = 0; id < _rows.Length; id++)
+            {
+                if (_rows[id] is not null && GroupOf((Goods)id) == group)
+                {
+                    members.Add((Goods)id);
+                }
+            }
+
+            if (members.Count > 0)
+            {
+                laid.Add((group, members));
+            }
+        }
+
+        return laid;
+    }
 
     /// <summary>Build the catalogue from config rows, ordered and indexed by id.</summary>
     /// <remarks>

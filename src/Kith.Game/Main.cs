@@ -587,6 +587,7 @@ public partial class Main : Control
         GD.Print(ThePersonPageOpens());
         GD.Print(VillageMap.TheStonesArePicked());
         GD.Print(VillageMap.TheClothIsPicked());
+        GD.Print(TheGoodsAreInGroups());
         GD.Print(TheChronicleOpens());
         GD.Print(TheCardSaysTheCoat());
         GD.Print(TheWoolWaitsOnTheFirstSheep());
@@ -5916,24 +5917,48 @@ public partial class Main : Control
         _morePopup.AddThemeStyleboxOverride("panel", PanelSkin());
         more.AddChild(_morePopup);
 
-        var table = new GridContainer { Columns = 3 };
-        table.AddThemeConstantOverride("h_separation", 10);
-        table.AddThemeConstantOverride("v_separation", 2);
-        _morePopup.AddChild(table);
-
-        for (int id = 0; id < world.GoodsCatalog.Count; id++)
+        // ⭐ In the goods' groups (D1272), a heading over each — the same groups as every store's card and the Stores list — and laid
+        // out in three columns of whole groups, a group never split: one column of 54 goods and 14 headings stood taller than the
+        // game's window (D1262), seen on a copy of Joe's Ravenscar save. A column starts a new group once it holds its third.
+        var columns = new HBoxContainer();
+        columns.AddThemeConstantOverride("separation", 24);
+        _morePopup.AddChild(columns);
+        IReadOnlyList<(string Group, IReadOnlyList<Goods> Goods)> groups = GoodsInGroups(world);
+        int third = (groups.Sum(g => g.Goods.Count + 1) + 1 + MoreColumns - 1) / MoreColumns; // + the "on the ground" row
+        GridContainer table = MoreColumn(columns);
+        int rows = 0;
+        foreach ((string group, IReadOnlyList<Goods> members) in groups)
         {
-            var goods = (Goods)id;
-            // ⭐ EVERY GOOD, the front's too (hud.md §6.2): a good at zero leaves the strip's front, so `more ▾` is where every
-            // good the village knows stays with its zero (D502 still hides what it does not know).
-            Control chip = UiIcons.Or("goods", world.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods)));
-            Label name = Muted(world.GoodsCatalog.ShownNameOf(goods));
-            table.AddChild(chip);
-            table.AddChild(name);
-            Label held = Amount();
-            table.AddChild(held);
-            _goodsReadouts.Add((goods, held));
-            _goodRows.Add((goods, new Control[] { chip, name, held }));
+            if (rows > 0 && rows + ((members.Count + 1) / 2) > third && columns.GetChildCount() < MoreColumns)
+            {
+                table = MoreColumn(columns);
+                rows = 0;
+            }
+
+            rows += members.Count + 1;
+            Control[] head = { new Control(), Muted(group.ToUpperInvariant()), new Control() };
+            foreach (Control cell in head)
+            {
+                table.AddChild(cell);
+            }
+
+            var firsts = new List<Control>();
+            foreach (Goods goods in members)
+            {
+                // ⭐ EVERY GOOD, the front's too (hud.md §6.2): a good at zero leaves the strip's front, so `more ▾` is where every
+                // good the village knows stays with its zero (D502 still hides what it does not know).
+                Control chip = UiIcons.Or("goods", world.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods)));
+                Label name = Muted(world.GoodsCatalog.ShownNameOf(goods));
+                table.AddChild(chip);
+                table.AddChild(name);
+                Label held = Amount();
+                table.AddChild(held);
+                _goodsReadouts.Add((goods, held));
+                _goodRows.Add((goods, new Control[] { chip, name, held }));
+                firsts.Add(chip);
+            }
+
+            _goodHeads.Add((head, firsts));
         }
 
         table.AddChild(new Control());
@@ -5952,7 +5977,19 @@ public partial class Main : Control
         };
 
         return more;
+
+        static GridContainer MoreColumn(HBoxContainer columns)
+        {
+            var column = new GridContainer { Columns = 3, SizeFlagsVertical = SizeFlags.ShrinkBegin };
+            column.AddThemeConstantOverride("h_separation", 10);
+            column.AddThemeConstantOverride("v_separation", 2);
+            columns.AddChild(column);
+            return column;
+        }
     }
+
+    /// <summary>How many columns <c>more ▾</c> lays its groups out in (D1272).</summary>
+    private const int MoreColumns = 3;
 
     private PopupPanel _morePopup = null!;
     private Label _onTheGround = null!;
@@ -7083,6 +7120,9 @@ public partial class Main : Control
     /// <summary>Every good row in the stock limits and the bar's <i>more ▾</i>, hidden whole while unknown.</summary>
     private readonly List<(Goods Goods, Control[] Cells)> _goodRows = new();
 
+    /// <summary>The goods' groups' headings on the Stores list and under more ▾ (D1272): the heading's cells and each good's first cell under it.</summary>
+    private readonly List<(Control[] Head, List<Control> Firsts)> _goodHeads = new();
+
     /// <summary>
     /// Recompute what is known from the bar's flags and hide or show the rows that ask (D502). Called from
     /// <see cref="RefreshTheStrip"/>, where every flag lands when it flips — the gates are monotonic.
@@ -7132,6 +7172,16 @@ public partial class Main : Control
             foreach (Control cell in cells)
             {
                 cell.Visible = known;
+            }
+        }
+
+        // ⭐ A group's heading (D1272) while any good under it shows — on the Stores list and under more ▾.
+        foreach ((Control[] head, List<Control> firsts) in _goodHeads)
+        {
+            bool any = firsts.Exists(f => f.Visible);
+            foreach (Control cell in head)
+            {
+                cell.Visible = any;
             }
         }
 
@@ -7245,50 +7295,42 @@ public partial class Main : Control
         table.AddThemeConstantOverride("h_separation", 6);
         table.AddThemeConstantOverride("v_separation", 1);
 
+        // ⭐ The food limits' ⚠ (D409) in the head row's last cell since the groups (D1272): it adds up every food, and no one
+        // group's heading is all the food any more.
+        _foodCeiling = Muted(string.Empty);
         table.AddChild(new Control());
         table.AddChild(Muted("RESOURCE"));
         table.AddChild(Muted("LIMIT"));
-        table.AddChild(new Control());
+        table.AddChild(_foodCeiling);
 
-        // ⭐ GROUPED BY THE GOOD'S OWN CATEGORY (D409, Joe: *"group like categories together in the
-        // stock limits menu"*). The heading a good sits under is its catalogue row's, so a modded
-        // good lands in its group with no line here.
+        // ⭐ IN THE GOODS' GROUPS (D1272, Joe's Ravenscar: *"the same category grouping"* on every list), the data file's, so a modded
+        // good lands under a heading with no line here. *(Until D1272 by the good's category, D409: FOOD, MATERIALS, FUEL & GOODS.)*
         SimWorld world = _loop.World;
-        foreach (GoodCategory category in Enum.GetValues<GoodCategory>())
+        foreach ((string group, IReadOnlyList<Goods> members) in GoodsInGroups(world))
         {
-            if (category == GoodCategory.Unset)
-            {
-                continue;
-            }
-
-            // The FOOD heading's ⚠ sits in the LIMIT column, just past the heading's name.
-            Control limitCell = new Control();
-            if (category == GoodCategory.Food)
-            {
-                _foodCeiling = Muted(string.Empty);
-                limitCell = _foodCeiling;
-            }
-
             // ⚠️ THE HEADING IN A PLAIN CONTROL, WHICH TAKES NO SIZE FROM ITS CHILD. In the name
             // column as a label it set that column's width — "FUEL & GOODS" is wider than any
             // good's name — and the panel widened past its 360 (the probe's ⛔, 379 then 385). The
             // row's LIMIT and clear cells are empty, so the heading simply draws across them.
             var heading = new Control { CustomMinimumSize = new Vector2(0f, 18f), MouseFilter = MouseFilterEnum.Ignore };
-            heading.AddChild(Muted(CategoryName(category)));
+            heading.AddChild(Muted(group.ToUpperInvariant()));
+            Control[] head = { new Control(), heading, new Control(), new Control() };
+            foreach (Control cell in head)
+            {
+                table.AddChild(cell);
+            }
 
-            table.AddChild(new Control());
-            table.AddChild(heading);
-            table.AddChild(limitCell);
-            table.AddChild(new Control());
-
-            foreach (Goods goods in StockLimits.Kinds)
+            var firsts = new List<Control>();
+            foreach (Goods goods in members)
             {
                 // ⭐ 7E (`wild-split.md §5.4`): a good held against another's row has no row of its own — venison is the meat row's.
-                if (world.GoodsCatalog.CategoryOf(goods) == category && world.GoodsCatalog[goods].CountedAs is null)
+                if (StockLimits.Kinds.Contains(goods) && world.GoodsCatalog[goods].CountedAs is null)
                 {
-                    AddStockLimitRow(table, goods);
+                    firsts.Add(AddStockLimitRow(table, goods));
                 }
             }
+
+            _goodHeads.Add((head, firsts));
         }
 
         return table;
@@ -8790,24 +8832,16 @@ public partial class Main : Control
         return name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
     }
 
-    /// <summary>The "have N" labels, refreshed with everything else.</summary>
-    /// <summary>Four cells for one good's limit.</summary>
-    /// <remarks>
-    /// The controls are unchanged from the two-line rows this replaced — same <c>SpinBox</c>, same
-    /// defaults, same <c>SetStockLimit</c> call, same clear button. **Only the layout moved.**
-    /// </remarks>
-    private static string CategoryName(GoodCategory category) => category switch
-    {
-        GoodCategory.Food => "FOOD",
-        GoodCategory.Materials => "MATERIALS",
-        GoodCategory.FuelAndGoods => "FUEL & GOODS",
-        _ => category.ToString(),
-    };
 
     /// <summary>The Food heading's ⚠ when the food limits would stop births (D409).</summary>
     private Label? _foodCeiling;
 
-    private void AddStockLimitRow(GridContainer table, Goods goods)
+    /// <summary>Four cells for one good's limit; the first returned, for its group's heading (D1272).</summary>
+    /// <remarks>
+    /// The controls are unchanged from the two-line rows this replaced — same <c>SpinBox</c>, same
+    /// defaults, same <c>SetStockLimit</c> call, same clear button. **Only the layout moved.**
+    /// </remarks>
+    private Control AddStockLimitRow(GridContainer table, Goods goods)
     {
         Control chip = UiIcons.Or("goods", _loop.World.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods)));
         Label name = Body(GoodsName(_loop.World, goods));
@@ -8857,6 +8891,7 @@ public partial class Main : Control
 
         // ⭐ Hidden whole while the village does not know the good (D502); a limit already set still holds.
         _goodRows.Add((goods, new Control[] { chip, name, amount, clear }));
+        return chip;
     }
 
     /// <summary>

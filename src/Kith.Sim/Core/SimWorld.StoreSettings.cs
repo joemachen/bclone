@@ -123,6 +123,28 @@ public sealed partial class SimWorld
         }
     }
 
+    /// <summary>
+    /// ⭐ A group's toggle, or the card's <i>All</i> (D1272, Joe's Ravenscar: <i>"an all on/off toggle and logical category grouping with
+    /// its own on/off toggle for each category"</i>): every good in the list this store can ever hold, taken or refused at once; one it can
+    /// never hold is passed over, never refused. The last good's verdict is the act's — <i>"will take nothing now"</i> when all are off.
+    /// </summary>
+    public PlacementVerdict SetStoreAccepts(StoreBuilding store, IReadOnlyList<Goods> goods, bool accepted)
+    {
+        ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(goods);
+        PlacementVerdict said = PlacementVerdict.Yes(string.Empty);
+        foreach (Goods good in goods)
+        {
+            if (store.CanEverHold(good))
+            {
+                said = SetStoreAccepts(store, good, accepted);
+            }
+        }
+
+        return said;
+    }
+
+    /// <summary>Take or refuse one good at this store — the row's toggle (D141, D393).</summary>
     public PlacementVerdict SetStoreAccepts(StoreBuilding store, Goods goods, bool accepted)
     {
         ArgumentNullException.ThrowIfNull(store);

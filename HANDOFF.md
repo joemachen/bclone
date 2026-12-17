@@ -155,6 +155,7 @@
 - A good no store building takes is set down by any hauler and never tidied (`HasAShelf` passes it): give it its keeper's own errand — the founders' remedies lay by a warehouse forty years (D1161).
 - Two buildings on one view latch go wrong the day the sim unlocks one alone: the barn read the post's latch, and the carter's barn never reached the bar — give each gate its own latch from `IsUnlocked` (D1160).
 - A pose turned 0.6/0.8 is too near flat to tell a turned shape from an unturned one: the click's mutant that ignored the turn scored zero until the probe posed a square turn — pose 90° when the turn is what is guarded (D1270).
+- The post window's lines are indexed by goods id (`w.Keep[(int)Goods.Firewood]`, `OrderFacts`): lay a list out in another order, keep the lines in id order — the probe's `post:` went ❌ on the groups' order. And the probe's founding has no granary or warehouse, only the cart: pose a card on what is there (D1272).
 - A probe line that drives a control by its field passes for a control nobody can see: ask `IsVisibleInTree()` and its place under the bar first — the nomads box was off the screen for five days, its line green (D1158).
 - A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows' own minimum — a card's name buttons are taller than the people list's `RowSize * 1.45` a row, and the window cut the mill's one name in half in his Year-55 village (D1091, D1174).
 - The hall's records are saved and not hashed: a feature that makes the sim read one hashes that part in the same commit — Remove reading where a technique was worked out moved five goldens (D1179).
@@ -293,6 +294,16 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **GROUPED STORE TOGGLES — your Ravenscar note, round two (`joe-r2-5-granary7-list.png`): *"the granary window needs an all on/off
+  toggle and logical category grouping with its own on/off toggle for each category. same with market and warehouse and stores (the
+  same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* — 🔨 built on `slice/store-groups` (D1272), NOT
+  MERGED — ⏸️ yours: whether to merge, and the calls below.** Every store's card now opens with **All** and lists its goods under
+  fourteen headings, each with its own toggle (✓ all taken, ✕ none, – some; a click takes the lot, or refuses it when all are taken).
+  The same headings on the Stores list, the trading post's Keep and Buy in, and *more ▾*. The groups live in the data file
+  (`goods_groups` and each good's `group`), so a modded good gets a heading without code. **Your calls, as I set them (D1272):** the
+  fourteen groups and their names (Grain and bread · Meat · Poultry and eggs · Fish · Dairy · Garden · Fruit and honey · Gathered ·
+  Drink · Fuel · Building · For the trades · Tools and clothing · Healing); headings that **don't fold away** (folding passed over);
+  the groups **replace** FOOD / MATERIALS / FUEL & GOODS on the Stores list, its food ⚠ moving to the head row. Spec: `hud.md §9.8`.
 - ⏸️ **A WRAPPED BODY SAYS WHO IT IS — your Ravenscar note, round two (`joe-r2-2-wrapped-body.webp`, the notes folder): *"when the
   player clicks on a wrapped up body, it should say what/who they are clicking"* — ⭐ merged into `main` at your word (`87bf4357`, D1271),
   NOT PUSHED — ⏸️ yours: pushing.** A click on the cloth now opens that person's page, as a grave's stone does, and the page ends with where they lie
