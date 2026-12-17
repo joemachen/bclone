@@ -1,6 +1,7 @@
 # Food in the huts — carrying it in before a family starves beside it
 
-**Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** *(Read "🔨 BEING
+**Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** 🔨 **§5a, a hut
+emptied only as far as the stores have room (D1280, Joe: *"Build (A)"*), on `slice/hut-cart-room`, unmerged.** *(Read "🔨 BEING
 BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT on `slice/w6-fever` (Joe: *"4 + 7 + warning"*, then *"(a) The hut's own cart"*, 2026-11-28).
 ✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). ✅ Piece B (§5 the hut's cart) BUILT — D965 (13 mutants, 21 reds; measured with the real code: starved 44 → 5, alive 1,072 → 1,155). Unplayed.**
 
@@ -109,13 +110,41 @@ hut own a handcart as the market and the post do.
   owner is a new combination of old fields. **Save format stands.** A golden run with a lodge or fishing hut and a handcart
   on a shelf moves; proven by ablation if so.
 
+## 5a. Emptied only as far as the stores have room (D1280, Joe: *"Build (A)"*)
+
+**Why.** Joe's Ravenscar, Year 70 (D1279): a fish heap of 3,647 on the tile of granary 6 — the one granary of seven set to take
+fish, and nearly always full of other food. Every fish on it came out of the fishing hut: the clearing starts when
+`SomewhereToPut` finds *any* room, and the cart then takes **240 whatever room there is** — the granary took the 20 or so it
+had and the rest was set down at its door (D370's last resort). Fish in the hut were counted, safe and fetchable by a marketer;
+on the ground they were none of those, drawn under a roof, and still counted against the limit (D407), so the fishers stood
+down while the stores held 20–200.
+
+**The rule.** Whoever takes from a workplace's store to carry it to storage — its own worker (`TakeFromTheBuffer`, armful or
+cart), a laborer at a swollen buffer, a marketer collecting (`TakeTheArmfulThatSentThem`, the one door all three use) — takes
+of each good **no more than the storage has room for it, all of it together**: Σ `RoomFor` over the storage buildings that
+`HasRoomFor` it, the very set `SomewhereToPut` asks, so the decision to go and the load taken never disagree. What does not
+fit **stays in the hut**, where it was. The load then goes by `HaulOrSetDown` as before, onward store to store while any has
+room (D407), so all of it fits somewhere.
+
+- **The cart is still taken** for more than an armful in the hut; it carries what fits. A cart taken for 20 is a short trip,
+  not a wrong one.
+- **Nothing else changes:** a producer's own fresh catch with the hut full (`Complete`'s `Fishing` overflow, the hunter's
+  and farmer's), a felled tree's remainder, a store emptied by the player — those are D96's and D370's last resorts and
+  stay so. The rule is about goods that already sit counted in a hut.
+- ⚠️ **Two carriers at once can still meet one gap:** both see 30 of room, both take 30, the second finds it gone and sets
+  that down. Loads in transit are not subtracted from the room — one more read of every villager per take, for an overlap a
+  claim a hut (D370, D1189) already keeps rare. Written down, not hidden.
+- *Passed over (D1279):* (B) a heap carried to a market with room — undoes D199's *"never the market"*; (C) nothing in the sim.
+
 ## 6. Tests — `tests/Kith.Sim.Tests/FoodInTheHutsTests.cs`
 
 Piece A: the marketer goes to a swollen hut first while the shelves are thin, and to the counter first otherwise; the rule off
 at 0; never a hut somebody is clearing; never a hut holding no food. The warning's predicate on and off at the line, the card
 sentence, the season's log line once a season and not at 0. Piece B: the hut fetches a cart; the worker takes it at the door
 and carries three armfuls; it is pushed back and parked, a use worn; never taken for one armful; one pusher a hut; never taken
-hunting; the seat lost leaves it at the hut; `HandcartsWanted` counts a hut without one. Every guard red-checked (D326).
+hunting; the seat lost leaves it at the hut; `HandcartsWanted` counts a hut without one. §5a: a swollen lodge, its cart parked,
+the one storage that takes meat with room for 30 — the hunter carries 30, nothing goes on the ground, the rest stays in the lodge.
+Every guard red-checked (D326).
 
 ## 7. Definition of done
 
