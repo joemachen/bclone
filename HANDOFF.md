@@ -134,6 +134,7 @@
 - A site's `NextMaterialWanted` counts what was delivered, never what is in somebody's arms: two builders on one site fetched the same 22 logs — a builder's fetch asks `NextMaterialOwed` / `StillOwed` (D1264).
 - A count back-filled at load when its key is absent is written always, nought too: the absent key is how an older save is told, and an omitted nought would back-fill a new save (`stone_ever_laid`, D1266).
 - A guard posed on one seed wears away unseen until a fair change tips it: the tavern's seed 9 went 1/12 → 6/13 → 12/15 before anybody looked — when a seed guard fails, measure it across seeds before calling the change wrong (D1264–D1267).
+- Python's text mode on Windows writes CRLF into this repo's LF files, and Git Bash's `grep`/`sed` here do not see the CRs: the docs checkers read raw and lost their headings — count and strip `\r\n` on bytes, in Python (D1268).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -286,7 +287,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **RAVENSCAR'S BUILDERS, THE GOODS ON THE GROUND, AND THE MASON'S YARD — 🔨 being built on `slice/builders-and-yard`.**
+- ⏸️ **RAVENSCAR'S BUILDERS, THE GOODS ON THE GROUND, AND THE MASON'S YARD — ⭐ merged into `main` at your word (`a1417a82`, D1268), NOT PUSHED.**
   Your words on the write-up (`ravenscar-builders-mason.md` in the notes folder): *"All five, as recommended"* — A, a builder
   carrying a site's goods is never sent on a family errand; B, a second builder fetches what the site still owes, never a
   duplicate; C, the ground message says why the goods lie there; D, the mason's yard learned at 1,000 stone laid in buildings;
