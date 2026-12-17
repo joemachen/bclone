@@ -1353,7 +1353,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — Joe's Ravenscar queue, item 2 of 5 merged (D1273); item 3, fire, wear and warmth, next. *(Read "🔨 `slice/store-groups`" until D1273.)*
+**Systems now:** 🔨 `slice/fire-wear-warmth` — Joe's Ravenscar queue, item 3 of 5: slate never burns, roof tiles wear slowly, a brick hearth cuts winter firewood; the forge fetches its firing (D1274). *(Read "✅ no slice open" until D1274.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
