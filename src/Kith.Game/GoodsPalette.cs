@@ -124,10 +124,10 @@ internal static class GoodsPalette
         Goods.SmokedMeat => new Color("#7a3b26"),
         Goods.SmokedFish => new Color("#a8703a"),
 
-        // ⭐ 7H's goods (`materials.md §8`) — STAND-INS until the art lane paints their icons: sawn pale timber, dressed grey stone, wet
+        // ⭐ 7H's goods (`materials.md §8`; A511 painted their icons): sawn pale timber, dressed pale stone, wet
         // river clay, fired brick red, roof-tile terracotta, blue-grey slate.
         Goods.Planks => new Color("#c9a26b"),
-        Goods.CutStone => new Color("#a9a59b"),
+        Goods.CutStone => new Color("#d2ccbf"),
         Goods.Clay => new Color("#8f6f52"),
         Goods.Bricks => new Color("#a04a32"),
         Goods.RoofTiles => new Color("#b8623c"),

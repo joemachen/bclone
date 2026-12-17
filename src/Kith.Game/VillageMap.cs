@@ -4422,7 +4422,8 @@ public partial class VillageMap : Control
             // works the day a modder types one rather than being the class that ignores its own
             // `extent` column. One tile today, so this draws exactly what the rect did.
             Condition worn = world.ConditionOf(library);
-            Color paint = Weathered(LibraryColour, worn);
+            // ⭐ A511: a re-roofed library in its new roof's own colour (`materials-art.md §2.5`).
+            Color paint = Weathered(RoofedColour(world, LibraryColour, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             if (!DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
             {
@@ -4642,7 +4643,8 @@ public partial class VillageMap : Control
             // warehouses' worth — so the extent reached the building and only the drawing never
             // learned it. *A feature can be correct in the sim and absent from the game.*
             Condition worn = world.ConditionOf(building);
-            colour = Weathered(colour, worn);
+            // ⭐ A511: a re-roofed store in its new roof's own colour (`materials-art.md §2.5`).
+            colour = Weathered(RoofedColour(world, colour, StoreLookOf(building.Kind, world.BuildingKindOf(building)), building.Position.ToTile(), world.BuildingKindOf(building)), worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): its stock read from its own store, in levels.
             RoofLook? storeLook = StoreLookOf(building.Kind, world.BuildingKindOf(building)) is RoofLook plainStore
@@ -8547,7 +8549,8 @@ public partial class VillageMap : Control
             // separate things rather than one continuous slab.
             Condition worn = world.ConditionOf(workplace);
             // ⭐ The orchard's shed its own oak shingle, not the farmer's orange (A497, `orchard-art.md §2`).
-            Color paint = Weathered(SimWorld.IsOrchard(workplace) ? OrchardRoof : colour, worn);
+            // ⭐ A511: a re-roofed workplace in its new roof's own colour (`materials-art.md §2.5`).
+            Color paint = Weathered(RoofedColour(world, SimWorld.IsOrchard(workplace) ? OrchardRoof : colour, WorkplaceLookOf(workplace), workplace.Tile, world.BuildingKindOf(workplace)), worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
             // ⭐ With its yard (A86, `building-yards.md`): stock from its own store where it keeps one, else whether it is working.
             // ⭐ A367: an infirmary in its own look, its yard its beds and remedies (`infirmary-art.md §3`).
@@ -9164,7 +9167,9 @@ public partial class VillageMap : Control
             // ⭐ With its yard on its own plot (A86, `building-yards.md §4`): its firewood and its food in levels.
             bool roofed = DrawPaintedBuilding(
                 world.RoofsLaid.Count == 0 ? RoofOf(kind) : RoofedAs(world, RoofOf(kind), world.FireSiteOf(household), BuildingKind.Home), // 7H
-                centre, wide, deep, facing, Weathered(DwellingRoofColourOf(kind), worn), worn, world.DoorOf(household), household.Id, alpha,
+                centre, wide, deep, facing,
+                Weathered(world.RoofsLaid.Count == 0 ? DwellingRoofColourOf(kind) : RoofedColour(world, DwellingRoofColourOf(kind), RoofOf(kind), world.FireSiteOf(household), BuildingKind.Home), worn), // A511
+                worn, world.DoorOf(household), household.Id, alpha,
                 PaintsBuildings ? YardStateOf(household) : default, at => HomeYardTiles(household, at, facing, wide, deep),
                 burning: HearthBurns(SeasonOnScreen(world), occupied, household.Stockpile.Firewood));
             if (!roofed)
@@ -11057,7 +11062,14 @@ public partial class VillageMap : Control
             or JobKind.Priest
             // ⭐ And the apiary (7C), in its beekeeper's colour; and the creamery and the smokehouse (7G), in their trades'.
             or JobKind.Beekeeper or JobKind.DairyHand or JobKind.Smoker
-            or JobKind.Sawyer or JobKind.Mason or JobKind.ClayDigger or JobKind.Potter => TradeGlyph.ColourOf(kind), // 7H's four
+            or JobKind.Sawyer or JobKind.Mason => TradeGlyph.ColourOf(kind), // 7H's two
+
+        // ⭐ The clay pit's shelter in its turf's own green-brown (A511, `materials-art.md §2.3`): the digger's clay brown on turf read as boards.
+        JobKind.ClayDigger => ClayPitTurfColour,
+
+        // ⭐ The kiln's shed in weathered boards (A511, `materials-art.md §2.4`), not the potter's brick red: a shingle washed red reads
+        // as a tile roof, and the kiln burns — the very lie 7H's seven slate-and-tile buildings tell (D1255).
+        JobKind.Potter => KilnShedColour,
         _ => MarketColour,
     };
 

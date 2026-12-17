@@ -57,6 +57,18 @@ internal enum YardKind
 
     /// <summary>7G's smokehouse (A508, §2.2): the woodpile and the drying racks — hung with fish or with flitches while it smokes.</summary>
     Smokehouse,
+
+    /// <summary>7H's sawpit (A511, `materials-art.md §2.1`): the pit, the log over it, the pit saw and the sawdust while it saws; planks stacked.</summary>
+    Sawpit,
+
+    /// <summary>7H's mason's yard (A511, §2.2): the banker and its block, dressed blocks and racked slates; mallet, chisel and chips while it works.</summary>
+    MasonsYard,
+
+    /// <summary>7H's clay pit (A511, §2.3): the wet cut into the bank; the spade, the cut blocks and a plank across while it digs.</summary>
+    ClayPit,
+
+    /// <summary>7H's kiln (A511, §2.4): the brick kiln, smoking from its crown while it fires; green bricks drying, the fired stacked.</summary>
+    Kiln,
 }
 
 /// <summary>
@@ -192,6 +204,7 @@ public partial class VillageMap
         YardKind.Woodcutter or YardKind.Builder or YardKind.Forager or YardKind.Smith or YardKind.Quarry or YardKind.Mine
             or YardKind.Bakery or YardKind.Tailor or YardKind.Mill or YardKind.Brewery
             or YardKind.Creamery or YardKind.Smokehouse => (StockRead.None, StockRead.None, true), // 7G (A508): a batch keeps no stock
+        YardKind.Sawpit or YardKind.MasonsYard or YardKind.ClayPit or YardKind.Kiln => (StockRead.None, StockRead.None, true), // 7H (A511): nor these
         _ => (StockRead.None, StockRead.None, false),
     };
 
@@ -235,6 +248,12 @@ public partial class VillageMap
         if (yard == YardKind.Smokehouse)
         {
             return SmokehouseYardOf(world, workplace);
+        }
+
+        // ⭐ 7H (A511): the mason's yard and the kiln show which of their two goods they are making now.
+        if (yard is YardKind.MasonsYard or YardKind.Kiln)
+        {
+            return TwoGoodYardOf(world, workplace);
         }
 
         if (workplace.Kind == JobKind.Beekeeper)
@@ -482,7 +501,9 @@ public partial class VillageMap
 
         switch (yard)
         {
-            case YardKind.Woodcutter or YardKind.Builder or YardKind.Hunter or YardKind.Orchard:
+            // ⭐ 7H (A511): the sawpit and the mason's yard too — the yard is their work, half the ground.
+            case YardKind.Woodcutter or YardKind.Builder or YardKind.Hunter or YardKind.Orchard
+                or YardKind.Sawpit or YardKind.MasonsYard:
             {
                 float roofHalf = longHalf / 2f;
                 Vector2 roofAt = longAxis * sx * roofHalf;
@@ -491,9 +512,11 @@ public partial class VillageMap
             }
 
             case YardKind.Smith or YardKind.Quarry or YardKind.Mine or YardKind.Workshop or YardKind.Bakery or YardKind.Tailor
-                or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery or YardKind.Creamery or YardKind.Smokehouse:
+                or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery or YardKind.Creamery or YardKind.Smokehouse
+                or YardKind.ClayPit or YardKind.Kiln:
             {
-                float roofHalf = longHalf * (yard == YardKind.Barn ? 0.68f : 0.8f);
+                // ⭐ 7H (A511): the clay pit's shelter and the kiln's shed a narrow strip at the door's end — on one tile the yard is the work.
+                float roofHalf = longHalf * (yard == YardKind.Barn ? 0.68f : yard is YardKind.ClayPit or YardKind.Kiln ? 0.4f : 0.8f);
                 float roofCentre = sx * (longHalf - roofHalf);
                 float inner = roofCentre - (sx * (roofHalf + gap));
                 float yardLong = (Mathf.Abs(inner - (-sx * fullLong))) / 2f;
@@ -2055,6 +2078,22 @@ public partial class VillageMap
 
             case YardKind.Smokehouse:
                 SmokehouseYard(k, l, s, seed);
+                break;
+
+            case YardKind.Sawpit:
+                SawpitYard(k, l, s, seed);
+                break;
+
+            case YardKind.MasonsYard:
+                MasonsYardYard(k, l, s, seed);
+                break;
+
+            case YardKind.ClayPit:
+                ClayPitYard(k, l, s, seed);
+                break;
+
+            case YardKind.Kiln:
+                KilnYard(k, l, s, seed);
                 break;
 
             case YardKind.Well:

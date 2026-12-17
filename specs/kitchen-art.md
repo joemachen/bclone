@@ -1,6 +1,6 @@
 # 7G's pictures — the creamery and the smokehouse, the tavern's pot, the herdsman milking, milk, cheese, smoked meat and smoked fish (A508)
 
-> **Status: ✅ BUILT ON `art` (A509), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A509) AND MERGED INTO `main` (A510, `22fefce6`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*; and this morning *"Yes, keep
 > going"*), his to overrule; mocked and built the same session, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. The request is `kitchen.md §8` (D1253–D1254). Mocks outside git: `D:/Projects/brushes/kitchen/`

@@ -26,6 +26,7 @@
 | `A0200-A0299.md` | 100 | 200–299 |
 | `A0300-A0399.md` | 100 | 300–399 |
 | `A0400-A0499.md` | 6 | 400–405 |
+| `A0500-A0599.md` | rolled from §7 since A510 | 500– |
 
 The log's rule as it stood at the head of §7 until D1069, verbatim:
 

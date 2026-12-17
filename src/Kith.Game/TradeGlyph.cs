@@ -117,7 +117,7 @@ public sealed partial class TradeGlyph : Control
         JobKind.DairyHand => new Color("#c9b27a"),
         JobKind.Smoker => new Color("#6b5a4c"),
 
-        // ⭐ 7H's four (`materials.md §8`) — STAND-INS, the art lane's to choose: sawdust, dressed stone, river clay, fired brick.
+        // ⭐ 7H's four (`materials.md §8`), kept by the art lane (A511): sawdust, dressed stone, river clay, fired brick.
         JobKind.Sawyer => new Color("#b08a5a"),
         JobKind.Mason => new Color("#8d8a82"),
         JobKind.ClayDigger => new Color("#7d6248"),

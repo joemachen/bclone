@@ -292,6 +292,10 @@ public partial class VillageMap
 
                 // 7G's (A509, `kitchen-art.md §2`): the creamery's and the smokehouse's batches keep nothing; their things show while working.
                 (YardKind.Creamery, StockRead.None, StockRead.None, true), (YardKind.Smokehouse, StockRead.None, StockRead.None, true),
+
+                // 7H's (A511, `materials-art.md §2`): the materials' four batches keep nothing; their things show while working.
+                (YardKind.Sawpit, StockRead.None, StockRead.None, true), (YardKind.MasonsYard, StockRead.None, StockRead.None, true),
+                (YardKind.ClayPit, StockRead.None, StockRead.None, true), (YardKind.Kiln, StockRead.None, StockRead.None, true),
             };
             foreach (YardKind y in Enum.GetValues<YardKind>())
             {
