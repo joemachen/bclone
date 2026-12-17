@@ -325,6 +325,22 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   D1265); the numbers 40 cut stone and 20 slate (E, D1267) — a save that already holds 300 and 200 keeps them, yours to lower in
   Stores; and the three guards A moved, re-set at your *"Re-set and merge"* (D1267's checks): the neglected-valley departure
   guard at 25 years (was 15), its golden at 20 (was 15), the tavern's guard on seeds 1–12 summed (was seed 9 alone).
+- ⏸️ **RAVENSCAR'S FISH HEAP AND THE HALF-DROWNED HUT — your Ravenscar queue item 5; measured (D1279), nothing built, yours to
+  call.** Your note: a fish heap at (−9, 11) grew from 2,453 to 3,568 by Year 70 with nobody carrying it, and the fishing hut is
+  drawn half over the water. Read from copies of `ravenscar-pine-timber-15` (`tools/harness/ZzFishHeap.cs`, and the save opened
+  in a window). **The heap lies on the tile of granary 6, the one granary by the river — the only store of seven set to take
+  fish** (the other six are set not to; the village's *"why"* says so). **Every fish added to it came off a hut's store:** a
+  fisher empties the hut with its cart, **three armfuls (240) whatever room the granary has** — it is nearly always full of
+  other food, takes the 20 or so it has room for, and the rest is set down at its door (D370's rule for a load with nowhere
+  to go). Year 70 replayed: six such trips put 662 on the heap (759 went in off it); every fish taken off it went in an armful at a time, when the
+  granary had room. **And the heap stops the fishing:** it counts against your fish limit of 2,500 (D407), so the fishers
+  stand down while the village eats from 20–200 fish in its stores — the catch is on the ground, under the granary's roof,
+  where nobody sees it. **The hut:** it stands on a grass tile, as placed; the river's drawn edge curves through that tile,
+  so half its roof is painted over water (the granary beside it too) — 🎨 **the art lane's: the shore drawn under a
+  building's own tile.** ⏸️ **Yours, my recommendation first:** (A) ⭐ a hut's store is carried out only as far as a store has
+  room — the cart takes what the granary will hold and the rest waits in the hut, counted and fetchable by a marketer, never
+  set on the ground; (B) also let the heap be carried to a market with room (undoes D199's *"never the market"* for a heap);
+  (C) change nothing in the sim — tick fish on another granary in Stores, which fixes this village today either way.
 - ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267.** 🔨 **being built on `slice/tavern-guard`** — your
   answer, *"Point the guard (a)"*. The tavern's guard
   (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks that the comfort at least halve the seasons seed 9's people spend
