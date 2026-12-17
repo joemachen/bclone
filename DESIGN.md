@@ -1352,7 +1352,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — a wrapped body says who it is, merged into `main` at Joe's word, **not pushed** (D1270–D1271); next his Ravenscar queue's item 2. *(Read "🔨 `slice/wrapped-body`" until D1271.)*
+**Systems now:** 🔨 `slice/store-groups` — Joe's Ravenscar queue, item 2 of 5: the goods in groups, an all and a group toggle on every store (D1272). *(Read "✅ no slice open" until D1272.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
