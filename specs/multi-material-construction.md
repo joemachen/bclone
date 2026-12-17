@@ -1,7 +1,7 @@
 # Spec: Multi-material construction — a building can ask for more than one thing
 
 > Status: **✅ BUILT (D213 → D215, 2026-08-25), in four commits: the machinery as a provable
-> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** · ✅ **§3.4, the woodcutter's hut free of stone, every cabin after the founders' own 6 stone (Joe's Thornfield, 2026-12-10), BUILT (D1133–D1134) on `slice/builders-and-firewood`, merged into `main` at Joe's word (D1135, `4f855cc3`) and pushed (D1136)** *(read "unmerged" until D1220, Phase 6's gate)* Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
+> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** · ✅ **§4.2, a builder's load goes to the site first and is never fetched twice (Joe's Ravenscar, 2026-12-16), BUILT (D1264) and merged into `main` (D1268), not pushed** · ✅ **§3.4, the woodcutter's hut free of stone, every cabin after the founders' own 6 stone (Joe's Thornfield, 2026-12-10), BUILT (D1133–D1134) on `slice/builders-and-firewood`, merged into `main` at Joe's word (D1135, `4f855cc3`) and pushed (D1136)** *(read "unmerged" until D1220, Phase 6's gate)* Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
 > (systemic pressure traceable to a player decision) · Format per `METHODOLOGY.md §2`.
 >
 > Neighbours: `content-inventory.md` **finding 2** (which scheduled this),
@@ -310,6 +310,32 @@ begun-site-first, D135's starved-head fallback.
 
 **Guarded by** `BuilderSpreadTests` — two builders, two affordable sites: the second is begun before the first stands;
 the head is taken first; a site behind a head that would eat the last of the timber is not served.
+
+### 4.2 ✅ The goods in a builder's arms — Joe's Ravenscar, 2026-12-16 (D1264)
+
+> Joe, on the write-up of his Year-36 Ravenscar (`ravenscar-builders-mason.md`): *"All five, as recommended."*
+
+**Why (measured on his save, a year from Spring Y36):** two builders spent 39 % of their time carrying to sites, 30 % walking
+to the one warehouse that held the village's logs and stone, and 8 % on family errands. Two of those errands were the bug:
+
+- **A — a loaded builder sent home.** `LoadMaterials` ends Idle, and every errand of the house in `Decide` came before the
+  builder's branch. Evley loaded 9 logs for the market and was sent on her family's food fetch with them in her arms; the
+  market's logs took 31 days. ⭐ **Now a builder at their hut carrying something the site they serve still wants works the
+  sites first** (`TryCarryToTheSite`), after only the works' cart and illness. An armful the site does not want is no such reason.
+  ⚠️ **Which site is still `WorkTheSite`'s — the queue's (D157), not the errand's:** sending them to the site they set out for
+  let a load fetched for a site behind the head jump it, and `MovingASiteToTheFrontIsWhatTheVillageBuildsFirst` read
+  *"warehouse first"*.
+- **B — two builders fetched the same logs.** With every site served, the second doubles up at the head (§4.1) and asked
+  `NextMaterialWanted`, which counts only what has been *delivered*: both fetched cottage #173's 22 logs, and the second 22 were
+  walked back over 11 days. ⭐ **Now a builder fetches what the site still owes once the arms on their way to it are counted**
+  (`SimWorld.StillOwed`, `NextMaterialOwed`: its shortfall, less what every living villager serving it carries), in recipe
+  order; and with everything on its way, the day goes to a site that can be worked (`NextBuildableSite`) or the errands below.
+  `LoadMaterials` asks the same question at the store, so two who set off together come back with the logs and the stone.
+
+⛔ **Not an index** — a pass over the villagers where a builder decides or loads, as §4.1's served set is.
+
+**Guarded by** `BuildersAndYardTests` — a loaded builder goes to the site, not the family's fetch; an armful the site does not
+want does not; a second builder loads stone, not the logs on their way; nothing is fetched for a site whose every good is coming.
 
 ---
 

@@ -24,7 +24,10 @@ public sealed partial class SimWorld
     /// <summary>⭐ Whether the village has learned the sawpit (§0 call 4) — set in <see cref="Felled"/> where the count crosses <c>sawpit_unlock_logs</c>.</summary>
     public bool SawpitLearned { get; internal set; }
 
-    /// <summary>⭐ Whether the village has learned the mason's yard (§0 call 4) — set on a spring's first day while a quarry stands.</summary>
+    /// <summary>
+    /// ⭐ Whether the village has learned the mason's yard (§0 call 4) — set where the stone laid in buildings crosses
+    /// <c>masons_yard_unlock_stone</c> (D1266; a quarry standing into a spring until then).
+    /// </summary>
     public bool MasonsYardLearned { get; internal set; }
 
     /// <summary>
@@ -95,12 +98,29 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// Spring's first day (<c>CropSystem</c>): the mason's yard learned if a quarry stands — its stone a year in the village's hands.
-    /// ⚠️ A quarry standing, never stone cut: a quarry cuts only under its limit, and on Joe's saves most cut none for two years (§6).
+    /// ⭐ Stone has been laid in a building that now stands (<see cref="Complete"/>): counted, and the mason's yard learned where the
+    /// count crosses <c>masons_yard_unlock_stone</c> (D1266, Joe: <i>"All five, as recommended"</i>).
+    /// </summary>
+    private void StoneWasLaid(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        StoneEverLaid += amount;
+        TheMasonsYardIsLearnedIfDue();
+    }
+
+    /// <summary>
+    /// The mason's yard learned if the stone laid in buildings has crossed <c>masons_yard_unlock_stone</c> — asked where the count
+    /// moves, and on a spring's first day (<c>CropSystem</c>) for an older save whose back-filled count already stood past it (D1266).
+    /// ⚠️ Until D1266 a quarry standing into a spring taught it: Ravenscar learned it at Year 34 with 30 stone laid that year, and its
+    /// masons dressed 200 of the 225 quarried while its cottage waited for stone (`ravenscar-builders-mason.md`).
     /// </summary>
     internal void TheMasonsYardIsLearnedIfDue()
     {
-        if (MasonsYardLearned || !AQuarryStands())
+        if (MasonsYardLearned || StoneEverLaid < Config.MasonsYardUnlockStone)
         {
             return;
         }
@@ -109,9 +129,64 @@ public sealed partial class SimWorld
         SetTheMaterialsStartingLimits(JobKind.Mason);
         LearnedByDoing(
             "Stone dressed true",
-            "The quarry's stone has been in the village's hands a year, and somebody has squared a block with a chisel and split a slate "
-            + "along its bed. Build a mason's yard, and its masons dress stone into cut stone, or split it into slate for roofs that "
-            + $"never burn. {Clock.SeasonAndYear()}.");
+            $"The village has built with {StoneEverLaid.Grouped()} stone, and somebody has squared a block with a chisel and split a "
+            + "slate along its bed. Build a mason's yard, and its masons dress stone into cut stone, or split it into slate for roofs "
+            + $"that never burn. {Clock.SeasonAndYear()}.");
+    }
+
+    /// <summary>
+    /// ⭐ The stone in every building standing, by its row — stone, cut stone, slate, bricks and roof tiles, for what stood in for
+    /// each was stone (`until_made`) — what an older save's <see cref="StoneEverLaid"/> is back-filled from (D1266). The gifts are free
+    /// (D1223): the town hall and the fountain are not counted, nor the great library.
+    /// </summary>
+    public int StoneInTheBuildingsStanding()
+    {
+        int laid = 0;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (!Workplaces[i].IsSite && BuildingKindOf(Workplaces[i]) is BuildingKind kind)
+            {
+                laid += StoneInTheRowOf(kind);
+            }
+        }
+
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            if (BuildingKindOf(StoreBuildings[i]) is BuildingKind kind)
+            {
+                laid += StoneInTheRowOf(kind);
+            }
+        }
+
+        for (int i = 0; i < Households.Count; i++)
+        {
+            if (Households[i].HasHome)
+            {
+                laid += StoneInTheRowOf(Households[i].HomeKind);
+            }
+        }
+
+        laid += Wells.Count * StoneInTheRowOf(BuildingKind.Well);
+        for (int i = 0; i < Libraries.Count; i++)
+        {
+            if (Libraries[i].Kind != BuildingKind.GreatLibrary)
+            {
+                laid += StoneInTheRowOf(Libraries[i].Kind);
+            }
+        }
+
+        return laid;
+    }
+
+    private int StoneInTheRowOf(BuildingKind kind)
+    {
+        if (BuildingsCatalog[kind] is null)
+        {
+            return 0;
+        }
+
+        BuildingRecipe row = BuildingRecipe.For(kind, Config);
+        return row.Of(Goods.Stone) + row.Of(Goods.CutStone) + row.Of(Goods.Slate) + row.Of(Goods.Bricks) + row.Of(Goods.RoofTiles);
     }
 
     /// <summary>Bread has come out of an oven (<see cref="Batched"/>): the kiln and the clay pit learned where the count crosses.</summary>
@@ -136,9 +211,10 @@ public sealed partial class SimWorld
         $"Nobody here saws timber yet — the village has felled {LogsEverFelled.Grouped()} of the {Config.SawpitUnlockLogs.Grouped()} "
         + "logs it takes to learn.";
 
-    /// <summary>Why a mason's yard cannot be marked yet (§5.2).</summary>
-    private static string WhyNoMasonsYardYet() =>
-        "Nobody here dresses stone yet — a mason's yard comes the first spring a quarry stands.";
+    /// <summary>Why a mason's yard cannot be marked yet (§5.2), with the count and the knob (D1266).</summary>
+    private string WhyNoMasonsYardYet() =>
+        $"Nobody here dresses stone yet — the village has built with {StoneEverLaid.Grouped()} of the "
+        + $"{Config.MasonsYardUnlockStone.Grouped()} stone it takes to learn.";
 
     /// <summary>Why a kiln or a clay pit cannot be marked yet (§5.2), with the count and the knob.</summary>
     private string WhyNoKilnYet() =>

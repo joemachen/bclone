@@ -31,7 +31,7 @@ short posed goldens, each for its own system:
 | `shipped50-noskill` | the same | `ShippedConfig.Established()`, mastery off | 50 |
 | `farm20` | `FarmGoldenTests.AVillageThatFarmsAndClearsAtOnceRunsTheSameWayEveryTime` | the fixture, a posed farm | 20 |
 | `phase5` | `PhaseFiveGoldenTests` | shipped, Phase 5's pose (D648) | 20 |
-| `departure` | `ContentmentTests.TheGoldenThatSeesADeparture` (D808) | the fixture, seed 9 | 15 |
+| `departure` | `ContentmentTests.TheGoldenThatSeesADeparture` (D808; Year 20 since D1264–D1267, 15 until then) | the fixture, seed 9 | 20 |
 | `rundown` | `HealthTests.TheGoldenThatSeesAVillageRunDown` (D941) | the fixture, the played opening | 6 |
 | `fever` | `HerbalistTests.TheGoldenThatSeesAFeverTended` | the fixture, a hut, everyone posed plain | 2 |
 | `fetch` | `HerbalistTests.TheGoldenThatSeesARemedyFetched` (D961) | the fixture, a hut, a fever given | 16 days |

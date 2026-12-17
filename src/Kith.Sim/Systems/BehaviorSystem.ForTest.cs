@@ -69,6 +69,9 @@ public sealed partial class BehaviorSystem
     /// <summary>A builder asking the queue for a site, posed directly (D614) — what their note says when none can be reached.</summary>
     internal static bool WorkTheSiteForTest(SimWorld world, Villager villager) => WorkTheSite(world, villager);
 
+    /// <summary>A builder at a store, loading for the site they serve (D1264), posed directly — who carries what is the case.</summary>
+    internal static void LoadMaterialsForTest(SimWorld world, Villager villager) => LoadMaterials(world, villager);
+
     /// <summary>A villager reaching a hearth to thaw, posed directly.</summary>
     /// <remarks>
     /// <b>The same seam as <see cref="RaiseForTest"/>, for the same reason and off the same

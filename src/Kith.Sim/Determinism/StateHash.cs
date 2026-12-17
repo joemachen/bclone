@@ -1143,7 +1143,7 @@ public static class StateHash
         }
 
         // ⭐ And the materials' three (7H, `materials.md §7`) — a tag byte each when learned. The counts beneath them (the logs felled,
-        // the bread baked) are statistics, unmixed, as the workshop's are; a quarry standing is mixed with the quarry.
+        // the bread baked, and since D1266 the stone laid in buildings) are statistics, unmixed, as the workshop's are.
         if (world.SawpitLearned)
         {
             hash = MixByte(hash, 0xD1);

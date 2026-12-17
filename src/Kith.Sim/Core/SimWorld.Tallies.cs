@@ -35,6 +35,17 @@ public sealed partial class SimWorld
     /// </remarks>
     public int StoneEverDug { get; internal set; }
 
+    /// <summary>
+    /// ⭐ Stone laid in buildings — the stone, cut stone and slate carried into every site that has stood, counted the day it stands
+    /// (D1266, `materials.md §5.2`). What teaches the mason's yard at <c>masons_yard_unlock_stone</c>.
+    /// </summary>
+    /// <remarks>
+    /// A statistic, not hashed — the workshop's shape (D678): the yard's latch is the state, set from this where it moves
+    /// (<see cref="Complete"/>), and the latch is hashed. An older save carries none, so it is back-filled at load from the buildings
+    /// standing (<see cref="StoneInTheBuildingsStanding"/>).
+    /// </remarks>
+    public int StoneEverLaid { get; internal set; }
+
     /// <summary>Iron ever dug out of a seam by hand — what the smithy gift counts (D395, D434).</summary>
     /// <remarks>Hashed sparsely, for <see cref="StoneEverDug"/>'s reason.</remarks>
     public int IronEverDug { get; internal set; }
