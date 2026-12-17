@@ -154,6 +154,7 @@
 - What's here reads one layer a line: a tile with a new layer over it (a laid road over the wear it keeps) needs its own sentence and the old line taken off — gravel said "packed trail" (D1162).
 - A good no store building takes is set down by any hauler and never tidied (`HasAShelf` passes it): give it its keeper's own errand — the founders' remedies lay by a warehouse forty years (D1161).
 - Two buildings on one view latch go wrong the day the sim unlocks one alone: the barn read the post's latch, and the carter's barn never reached the bar — give each gate its own latch from `IsUnlocked` (D1160).
+- A pose turned 0.6/0.8 is too near flat to tell a turned shape from an unturned one: the click's mutant that ignored the turn scored zero until the probe posed a square turn — pose 90° when the turn is what is guarded (D1270).
 - A probe line that drives a control by its field passes for a control nobody can see: ask `IsVisibleInTree()` and its place under the bar first — the nomads box was off the screen for five days, its line green (D1158).
 - A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows' own minimum — a card's name buttons are taller than the people list's `RowSize * 1.45` a row, and the window cut the mill's one name in half in his Year-55 village (D1091, D1174).
 - The hall's records are saved and not hashed: a feature that makes the sim read one hashes that part in the same commit — Remove reading where a technique was worked out moved five goldens (D1179).
@@ -292,6 +293,12 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **A WRAPPED BODY SAYS WHO IT IS — your Ravenscar note, round two (`joe-r2-2-wrapped-body.webp`, the notes folder): *"when the
+  player clicks on a wrapped up body, it should say what/who they are clicking"* — 🔨 built on `slice/wrapped-body` (D1270), NOT MERGED —
+  ⏸️ yours: the merge.** A click on the cloth now opens that person's page, as a grave's stone does, and the page ends with where they lie
+  and why nobody has come for them: *"Lies where they fell, waiting for a grave — the village has no cemetery yet."* (or *"the number of
+  groundskeepers is set to none"*, *"every grave is taken"*, *"nobody keeps the cemetery"*; nothing more while a keeper is on the way).
+  ⏸️ **Yours to overrule:** the page rather than a line in the ground's *What's here* naming them.
 - ⏸️ **RAVENSCAR'S BUILDERS, THE GOODS ON THE GROUND, AND THE MASON'S YARD — ⭐ merged into `main` at your word (`a1417a82`, D1268), NOT PUSHED.**
   Your words on the write-up (`ravenscar-builders-mason.md` in the notes folder): *"All five, as recommended"* — A, a builder
   carrying a site's goods is never sent on a family errand; B, a second builder fetches what the site still owes, never a
