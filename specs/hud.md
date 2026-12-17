@@ -17,8 +17,8 @@
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
 > ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), not pushed.**
-> 🔨 **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
-> trading post's Keep and Buy in, and *more ▾* — built on `slice/store-groups` (D1272), unmerged.**
+> ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
+> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), not pushed.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against

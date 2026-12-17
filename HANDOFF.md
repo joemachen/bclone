@@ -296,11 +296,11 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **GROUPED STORE TOGGLES — your Ravenscar note, round two (`joe-r2-5-granary7-list.png`): *"the granary window needs an all on/off
   toggle and logical category grouping with its own on/off toggle for each category. same with market and warehouse and stores (the
-  same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* — 🔨 built on `slice/store-groups` (D1272), NOT
-  MERGED — ⏸️ yours: whether to merge, and the calls below.** Every store's card now opens with **All** and lists its goods under
+  same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* — ⭐ merged into `main` at your word (`a476c11d`,
+  D1273), NOT PUSHED — ⏸️ yours: pushing.** Every store's card now opens with **All** and lists its goods under
   fourteen headings, each with its own toggle (✓ all taken, ✕ none, – some; a click takes the lot, or refuses it when all are taken).
   The same headings on the Stores list, the trading post's Keep and Buy in, and *more ▾*. The groups live in the data file
-  (`goods_groups` and each good's `group`), so a modded good gets a heading without code. **Your calls, as I set them (D1272):** the
+  (`goods_groups` and each good's `group`), so a modded good gets a heading without code. **Your calls, as I set them (D1272) — they stand unless you say otherwise:** the
   fourteen groups and their names (Grain and bread · Meat · Poultry and eggs · Fish · Dairy · Garden · Fruit and honey · Gathered ·
   Drink · Fuel · Building · For the trades · Tools and clothing · Healing); headings that **don't fold away** (folding passed over);
   the groups **replace** FOOD / MATERIALS / FUEL & GOODS on the Stores list, its food ⚠ moving to the head row. Spec: `hud.md §9.8`.
