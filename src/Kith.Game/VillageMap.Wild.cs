@@ -59,27 +59,162 @@ public partial class VillageMap
         DrakeHead = new("#3f6b3a"), DrakeBody = new("#9a9478"), DrakeBreast = new("#8a5a3e"), DuckBody = new("#8a6a48"),
         DuckHead = new("#7a5a3a"), FowlBill = new("#d8a83a"), FowlNeckRing = new("#f4f0e6"), Ripple = new("#e8eef0");
 
-    /// <summary>How far a pair of fowl drift on the water from their place by the bank, in tiles.</summary>
-    internal const float FowlDrift = 0.7f;
+    /// <summary>How far a pair of fowl swim up or down the river from the water by their bank, in whole tiles each way (A514).</summary>
+    internal const int FowlReachTiles = 3;
+
+    /// <summary>The sim ticks one leg of a pair's swim takes — the glide and the rest after it (A514; about 21 s at 1×, 2 s at 10×).</summary>
+    internal const double FowlLegTicks = 16.0;
+
+    /// <summary>The share of a leg the pair glide; the rest they sit on the water, dabbling (A514).</summary>
+    internal const float FowlGlideShare = 0.65f;
+
+    /// <summary>How far behind the drake the duck swims, in legs — so she follows him round a turn instead of jumping past him (A514).</summary>
+    internal const double FowlDuckLag = 0.06;
 
     /// <summary>How far a rabbit hops about its place by the fields, in tiles.</summary>
     internal const float RabbitRange = 0.9f;
 
+    /// <summary>One hop in this many is led by a run of tiny hops before the big one (A514, Joe's note).</summary>
+    internal const float RabbitShuffleShare = 0.35f;
+
+    /// <summary>The tiny hops in a run, how far they go together in tiles (never more than <see cref="RabbitTinyMostShare"/> of the
+    /// way to the next spot), and how high each lifts against the big hop's 1 (A514). In tiles, not a share of the hop: a share of a
+    /// short hop moved a pixel at the closest zoom, and the window showed nothing.</summary>
+    internal const int RabbitTinyHops = 4;
+
+    internal const float RabbitTinyTiles = 0.3f, RabbitTinyMostShare = 0.6f, RabbitTinyLift = 0.5f;
+
+    /// <summary>Pure: whether a rabbit's hop number <paramref name="n"/> is led by a run of tiny hops — off its seed, never rolled.</summary>
+    internal static bool RabbitShuffles(uint seed, long n) => Hash01((int)seed, (int)n, 7703) < RabbitShuffleShare;
+
     /// <summary>
     /// Pure: where a rabbit is on its hop clock — sitting at one spot for most of a hop's time, then the hop to the next, lifted off the
-    /// ground in an arc. <paramref name="hop"/> counts hops; returns the share of the way along and the lift, both 0 while it sits.
+    /// ground in an arc. <paramref name="hop"/> counts hops; returns the share of the way along and the lift (0 while it sits).
+    /// ⭐ A514 (Joe: <i>"would like to see an additional animation sprinkled in with a few tiny hops"</i>): about one hop in three
+    /// (<see cref="RabbitShuffles"/>) it sits a while, scampers <see cref="RabbitTinyHops"/> tiny hops a third of the way, sits again,
+    /// and then makes the big hop as before. Every hop still starts at 0 and lands at 1, so nothing jumps between them.
+    /// <paramref name="tiles"/> is how far this hop goes, so the tiny ones go <see cref="RabbitTinyTiles"/> whatever its length.
     /// </summary>
-    internal static (float Along, float Lift) RabbitHop(double hop)
+    internal static (float Along, float Lift) RabbitHop(double hop, uint seed, float tiles)
     {
-        float within = (float)(hop - Math.Floor(hop));
+        double n = Math.Floor(hop);
+        float within = (float)(hop - n);
         const float Sits = 0.82f;
-        if (within < Sits)
+        bool shuffles = RabbitShuffles(seed, (long)n);
+        float tinyReach = Mathf.Min(RabbitTinyMostShare, RabbitTinyTiles / Mathf.Max(tiles, 1e-3f));
+        float from = shuffles ? tinyReach : 0f;
+        if (within >= Sits)
+        {
+            float t = (within - Sits) / (1f - Sits);
+            return (from + ((1f - from) * Smooth(t)), Mathf.Sin(Mathf.Pi * t));
+        }
+
+        const float TinyFrom = 0.34f, TinyEach = 0.05f, TinyAir = 0.7f;
+        if (!shuffles || within < TinyFrom)
         {
             return (0f, 0f);
         }
 
-        float t = (within - Sits) / (1f - Sits);
-        return (t * t * (3f - (2f * t)), Mathf.Sin(Mathf.Pi * t));
+        float into = (within - TinyFrom) / TinyEach;
+        if (into >= RabbitTinyHops)
+        {
+            return (tinyReach, 0f);
+        }
+
+        int i = (int)into;
+        float f = into - i;
+        float step = tinyReach / RabbitTinyHops;
+        if (f >= TinyAir)
+        {
+            return (step * (i + 1), 0f);
+        }
+
+        float a = f / TinyAir;
+        return (step * (i + Smooth(a)), RabbitTinyLift * Mathf.Sin(Mathf.Pi * a));
+    }
+
+    /// <summary>
+    /// Pure: the reach of river a pair of fowl swim (A514) — the longest straight run of water through <paramref name="water"/>, along
+    /// a row, a column or a diagonal, up to <paramref name="most"/> tiles each way; every tile on it is water, so the pair can glide
+    /// its whole length and never be stepped back off the bank. Both ends are <paramref name="water"/> where it is a pool of one.
+    /// </summary>
+    internal static (Vector2 A, Vector2 B) FowlReach(GridPos water, Func<GridPos, bool> isWater, int most)
+    {
+        (int, int) best = (1, 0);
+        int bestBack = 0, bestOn = 0;
+        foreach ((int dx, int dy) in new[] { (1, 0), (0, 1), (1, 1), (1, -1) })
+        {
+            int on = 0, back = 0;
+            while (on < most && isWater(new GridPos(water.X + (dx * (on + 1)), water.Y + (dy * (on + 1)))))
+            {
+                on++;
+            }
+
+            while (back < most && isWater(new GridPos(water.X - (dx * (back + 1)), water.Y - (dy * (back + 1)))))
+            {
+                back++;
+            }
+
+            if (on + back > bestOn + bestBack)
+            {
+                (best, bestOn, bestBack) = ((dx, dy), on, back);
+            }
+        }
+
+        var w = new Vector2(water.X, water.Y);
+        var d = new Vector2(best.Item1, best.Item2);
+        return (w - (d * bestBack), w + (d * bestOn));
+    }
+
+    /// <summary>Pure: where along its reach a pair's leg <paramref name="leg"/> ends — mostly up then down the river, by varying lengths.</summary>
+    private static float FowlSpot(uint seed, long leg)
+    {
+        float h = 0.05f + (0.9f * Hash01((int)seed, (int)leg, 5521));
+        return (leg & 1) == 0 ? h : 1f - h;
+    }
+
+    /// <summary>
+    /// Pure: a fowl on its swim clock (A514) — <paramref name="clock"/> in legs. Each leg glides, easing off and easing in, from the last
+    /// spot on the reach to the next (<see cref="FowlGlideShare"/> of it), then sits. Returns the share along the reach, which way it
+    /// is going (+1 toward B, −1 toward A, 0 when the leg is no move) and whether it is gliding. Continuous: no leg starts where the
+    /// last did not end.
+    /// </summary>
+    internal static (float Along, int Heading, bool Gliding) FowlGlide(double clock, uint seed)
+    {
+        double k = Math.Floor(clock);
+        float within = (float)(clock - k);
+        float from = FowlSpot(seed, (long)k), to = FowlSpot(seed, (long)k + 1);
+        int heading = Math.Abs(to - from) < 1e-4f ? 0 : Math.Sign(to - from);
+        if (within >= FowlGlideShare)
+        {
+            return (to, heading, false);
+        }
+
+        float t = within / FowlGlideShare;
+        float eased = t * t * t * ((t * ((t * 6f) - 15f)) + 10f); // smootherstep: no lurch at either end
+        return (from + ((to - from) * eased), heading, heading != 0);
+    }
+
+    /// <summary>Each bank tile's reach of river, kept until the terrain changes (CLAUDE.md: never rebuilt a frame) (A514).</summary>
+    private readonly Dictionary<GridPos, (Vector2 A, Vector2 B)> _fowlReaches = new();
+
+    private (SimWorld? World, int Terrain) _fowlReachesFor = (null, -1);
+
+    private (Vector2 A, Vector2 B) FowlReachBy(GridPos bank, GridPos water)
+    {
+        if (_fowlReachesFor.World != _world || _fowlReachesFor.Terrain != _world!.TerrainGeneration)
+        {
+            _fowlReaches.Clear();
+            _fowlReachesFor = (_world, _world!.TerrainGeneration);
+        }
+
+        if (!_fowlReaches.TryGetValue(bank, out (Vector2 A, Vector2 B) reach))
+        {
+            reach = FowlReach(water, IsWater, FowlReachTiles);
+            _fowlReaches[bank] = reach;
+        }
+
+        return reach;
     }
 
     /// <summary>The water tile beside a bank tile that its fowl swim on: the first of the four sides, then the corners; null if none.</summary>
@@ -154,16 +289,16 @@ public partial class VillageMap
                     break;
                 }
 
-                // On the water, near the bank: drifting slowly, the drake leading and the duck a little behind.
-                Vector2 pond = new Vector2(water.X, water.Y) + ((home - new Vector2(water.X, water.Y)) * 0.3f);
-                double clock = season * 0.006;
-                Vector2 now = Wander(pond, seed, clock, FowlDrift, IsWater);
-                Vector2 then = Wander(pond, seed, clock + 0.05, FowlDrift, IsWater);
-                float facing = FacingOf(now, then, seed);
-                bool moving = now.DistanceSquaredTo(then) > 1e-4f;
+                // ⭐ A514 (Joe: "ducks should swim/move up and down the river more smoothly"): up and down a straight reach of the
+                // river, every tile of it water, gliding and resting by turns — the drake leading, the duck on his line a little behind,
+                // so she follows him round a turn. (A503's drift crept 0.003 tiles a second and was stepped back a third of its reach at
+                // once wherever it crossed the bank: still, then a jump.)
+                (Vector2 a, Vector2 b) = FowlReachBy(tile, water);
+                double clock = (season / FowlLegTicks) + ((seed % 997) / 61.0);
                 float bob = Mathf.Sin((float)(season * 0.05) + (seed % 13)) * 0.006f;
-                DrawAFowl(ToScreen(now + new Vector2(0f, bob)), facing, drake: true, moving);
-                DrawAFowl(ToScreen(now + new Vector2(-0.17f * facing, 0.07f - bob)), facing, drake: false, moving);
+                float side = (seed & 2) == 0 ? 0.12f : -0.12f;
+                DrawAFowlOn(a, b, clock - FowlDuckLag, seed, new Vector2(side, 0.1f - bob), drake: false);
+                DrawAFowlOn(a, b, clock, seed, new Vector2(0f, bob), drake: true);
                 break;
             }
 
@@ -174,13 +309,24 @@ public partial class VillageMap
                 double n = Math.Floor(hop);
                 Vector2 from = Wander(home, seed, n * 0.9, RabbitRange, RabbitMaySit);
                 Vector2 to = Wander(home, seed, (n + 1) * 0.9, RabbitRange, RabbitMaySit);
-                (float along, float lift) = RabbitHop(hop);
+                (float along, float lift) = RabbitHop(hop, seed, from.DistanceTo(to));
                 Vector2 at = from.Lerp(to, along);
                 float facing = FacingOf(from, to, seed);
                 DrawARabbit(ToScreen(at), facing, lift, seed);
                 break;
             }
         }
+    }
+
+    /// <summary>One of a pair on its reach at <paramref name="clock"/> (A514): side-on, facing the way its leg goes, rippling while it glides.</summary>
+    private void DrawAFowlOn(Vector2 a, Vector2 b, double clock, uint seed, Vector2 offset, bool drake)
+    {
+        (float along, int heading, bool gliding) = FowlGlide(clock, seed);
+        Vector2 run = b - a;
+        float across = Mathf.Abs(run.X) > 1e-4f ? Mathf.Sign(run.X) : Mathf.Sign(run.Y);
+        float facing = heading != 0 && across != 0f ? heading * across : ((seed & 1) == 0 ? 1f : -1f);
+        bool rippling = gliding && run.Length() > 0.5f;
+        DrawAFowl(ToScreen(a + (run * along) + offset), facing, drake, rippling);
     }
 
     /// <summary>

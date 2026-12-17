@@ -1,6 +1,6 @@
 # 7E's pictures — the game by kind on the map, the hunter trapping, the six wild goods carried and piled, and their icons (A502)
 
-> **Status: ✅ BUILT ON `art` (A503) AND MERGED INTO `main` (A504, `38cf83d3`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A503) AND MERGED INTO `main` (A504, `38cf83d3`), NOT PUSHED; ⭐ THE DUCKS' SWIM AND THE RABBIT'S TINY HOPS (§5, A514, Joe's Ravenscar notes) BUILT ON `art`, NOT MERGED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule in the
 > morning; mocked and built the same night, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
 > request is `wild-split.md §8` (D1245–D1247). Mocks outside git: `D:/Projects/brushes/wild/` (`7e_wild_looks.jpg` the sheet;
@@ -40,9 +40,9 @@ not the woods' tiles). A tile with no game ground draws nothing new.
 - **Boar** on the sheep's frame (`DrawTheLook`): low (leg 0.07), dark brown, a bristled crest along the spine, a pale snout
   disc and a tusk — three new optional parts of `BeastLook`, null for the sheep.
 - **Fowl** as a mallard pair on the water: the drake's green head and white ring, the duck brown, each with its reflection and
-  a ripple; drifting slowly on the season's clock and bobbing.
+  a ripple; drifting slowly on the season's clock and bobbing. *(Superseded by §5, A514: they swim up and down a reach of the river.)*
 - **Rabbits** brown with a pale belly, long inked ears and a white scut, sitting 0.82 of a hop and then hopping, within 0.9 of a
-  tile of home, never on water, rock, iron, forest or a building.
+  tile of home, never on water, rock, iron, forest or a building. *(A514, §5: about one hop in three is led by a run of tiny hops.)*
 - With the watercolour off, the woods' discs as before — byte for byte.
 
 ### 2.2 The hunter trapping
@@ -107,7 +107,7 @@ tusk), rabbit (hung by the hind legs from a peg), wildfowl (a mallard drake).
 - **Probe** `wild game:` (`VillageMap.WildProbe.cs`, on the people's line after `animals:`). Every expectation is named here:
   - the four grounds each their animal, none for none;
   - the open tiles' rate measured over 120² between one in 13 and one in 25 (18.3 measured);
-  - a rabbit sits 0.7–0.92 of a hop and lifts in it;
+  - a rabbit sits 0.7–0.92 of a hop and lifts in it *(0.6–0.92 since A514, §5, with its runs of tiny hops)*;
   - the boar low, darker than the deer, with crest, snout and tusk; the sheep with none;
   - the snare for an adult hunter trapping, on the way and at the run, holding it; none for a bow hunt, for one coming home
     with the rabbits, for a child or a forager;
@@ -125,3 +125,46 @@ tusk), rabbit (hung by the hind legs from a peg), wildfowl (a mallard drake).
 - **Red-checks** (D326): 20 mutants in five batches, 20 red, counted in A503 — two zeros found on the way and mended (the
   carried check's exact match and its rind threshold). ⚠️ The draw calls themselves cannot be probed (no probe draws a frame, D340); the
   window is their proof.
+
+## 5. Joe's Ravenscar notes — the ducks' swim and the rabbit's tiny hops (A514)
+
+His words (2026-12-16, relayed by the coordinator): *"ducks should swim/move up and down the river more smoothly. they dont seem
+to move often and maybe jump when they do?"* and *"the rabbit's hop is cute af - would like to see an additional animation
+sprinkled in with a few tiny hops"*.
+
+**Why the ducks looked still, then jumped** (read off A503's code): their drift ran on `season × 0.006`, about 0.003 tiles a
+second at 1× — still, to the eye — and `Wander`'s step-back moved them a third of their reach at once wherever the drift's
+point crossed onto the bank: a jump. The duck sat at `−0.17 × facing` from the drake, so every turn jumped her 0.34 tiles too.
+
+**The ducks now** (`VillageMap.Wild.cs`):
+- **A reach of river** (`FowlReach`): the longest straight run of water through the tile beside their bank — a row, a column or
+  a diagonal — up to `FowlReachTiles` (3) each way. Every tile on it is water, so nothing is ever stepped back. A pool of one
+  is a reach of nought: the pair sit still and bob. Kept per bank tile until `TerrainGeneration` moves (CLAUDE.md: never
+  rebuilt a frame).
+- **Legs** (`FowlGlide`): one leg every `FowlLegTicks` (16) sim ticks — about 21 s at 1×, 2 s at 10×. The pair glide for
+  `FowlGlideShare` (0.65) of a leg, easing off and easing in (smootherstep), then sit, dabbling. Each leg ends at a spot off a
+  hash of the seed and the leg's number, alternately in the reach's two halves, so they go up and down the river by varying
+  lengths. Continuous: a leg starts where the last ended.
+- **The duck** follows the drake on his own line `FowlDuckLag` (0.06) of a leg behind, sitting 0.12 tiles beside and 0.1 below
+  him — so she trails him round a turn instead of jumping past, and they read as two birds when they rest.
+- Facing: the way the leg goes along the reach (left or right on screen; for a reach straight up the screen, down is right).
+  The ripple shows only while gliding.
+
+**The rabbit now**: about one hop in three (`RabbitShuffles`, `RabbitShuffleShare` 0.35, off the seed and the hop's number) it
+sits a while, makes `RabbitTinyHops` (4) tiny hops, sits again, then makes the big hop as before. The tiny hops go
+`RabbitTinyTiles` (0.3) tiles together — never more than `RabbitTinyMostShare` (0.6) of the way to the next spot — and lift
+`RabbitTinyLift` (0.5) of the big hop's height, so the stretch and the laid-back ears show in each. ⚠️ **First built as a share
+of the hop (0.3 of the way): on a short hop that was a pixel at the closest zoom, and the window showed nothing** — so in tiles.
+
+**Probe** (`wild game:`): the rabbit sits 0.6–0.92 of the time (77% measured); over 60 hops, every hop meant to be led by a run
+is led by three or more low arcs (22 of 60), between 10 and 35 of them, and no step along jumps (largest 0.017 of a hop); the
+tiny hops go 0.3 tiles on a long hop and most but not all of a short one; a reach of a bending two-wide river is six tiles of
+water, a pool of one is still; the ducks glide 50–80% of the time (65%), never more than 0.01 of the reach in 0.001 of a leg,
+over the whole reach, turning at least once in three legs (24 in 40). **Red-checks** (D326): 7 mutants in two batches on scratch
+copies (the worktree never mutated), **7 red, no zero**: the tiny hops a share again, the reach unchecked for water forward,
+the glide snapping half way, the big hop from 0 after the run (a 0.3 jump), nine hops in ten led by a run, a glide share of
+0.1, the shortest reach picked.
+
+**Seen** windowed (`--screen 1`) on a copy of his Ravenscar `pine-timber-15` quicksave (Fall Y36) through a temporary uncommitted
+hook, the animals' clock stepped 0.375 ticks a frame: the before/after GIF and the rabbit's frames are in the notes folder
+(`ravenscar-ducks-before-after.gif`, `ravenscar-rabbit-tiny-hops.gif`, `ravenscar-rabbit-frames.jpg`).

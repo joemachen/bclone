@@ -41,21 +41,91 @@ public partial class VillageMap
             float oneIn = 14400f / Mathf.Max(1, carry);
             Want(oneIn is > 13f and < 25f, $"one open tile in {oneIn:F1} carries an animal (want about 18)");
 
-            // §2.3: the rabbit sits most of a hop's time, then hops in an arc to the next spot.
-            int sits = 0, n = 0;
-            float highest = 0f;
+            // §2.3: the rabbit sits most of a hop's time, then hops in an arc to the next spot. ⭐ A514: about one hop in three is led by a
+            // run of tiny hops (Joe: "a few tiny hops") — a few low arcs, a short way, then the big hop as before; never a jump between.
+            int sits = 0, n = 0, runs = 0, hopsWithRuns = 0;
+            float highest = 0f, worstStep = 0f;
             bool landed = true;
-            for (double h = 0; h < 20; h += 0.01)
+            const uint Bunny = 2_654_435_761u;
+            for (int hopNo = 0; hopNo < 60; hopNo++)
             {
-                (float along, float lift) = RabbitHop(h);
-                sits += along == 0f && lift == 0f ? 1 : 0;
-                highest = Mathf.Max(highest, lift);
-                landed &= along is >= 0f and <= 1f;
-                n++;
+                int tinies = 0;
+                float peak = 0f;
+                (float lastAlong, _) = RabbitHop(hopNo, Bunny, 1f);
+                landed &= lastAlong == 0f;
+                for (double h = hopNo; h < hopNo + 1; h += 0.002)
+                {
+                    (float along, float lift) = RabbitHop(h, Bunny, 1f);
+                    sits += lift == 0f ? 1 : 0;
+                    highest = Mathf.Max(highest, lift);
+                    landed &= along is >= 0f and <= 1f;
+                    worstStep = Mathf.Max(worstStep, Mathf.Abs(along - lastAlong));
+                    lastAlong = along;
+                    if (lift > 0f)
+                    {
+                        peak = Mathf.Max(peak, lift);
+                    }
+                    else if (peak > 0f)
+                    {
+                        tinies += peak is > 0.2f and < 0.7f ? 1 : 0;
+                        peak = 0f;
+                    }
+                    n++;
+                }
+
+                (float end, _) = RabbitHop(hopNo + 0.99999, Bunny, 1f);
+                landed &= end > 0.999f;
+                runs += tinies >= 3 ? 1 : 0;
+                hopsWithRuns += RabbitShuffles(Bunny, hopNo) ? 1 : 0;
             }
 
             float sitting = sits / (float)n;
-            Want(sitting is > 0.7f and < 0.92f && highest > 0.9f && landed, $"a rabbit sits {sitting:P0} of the time and lifts {highest:F2} (want most of it sitting, a full arc between)");
+            Want(sitting is > 0.6f and < 0.92f && highest > 0.9f && landed, $"a rabbit sits {sitting:P0} of the time and lifts {highest:F2} (want most of it sitting, a full arc between, each hop from its spot to the next)");
+            Want(runs == hopsWithRuns && runs is >= 10 and <= 35 && worstStep < 0.05f,
+                $"{runs} of 60 hops led by a run of three or more tiny hops ({hopsWithRuns} meant to be), the largest step along {worstStep:F3} (want about one in three, no jump)");
+
+            // A514: the tiny hops go a third of a tile whatever the hop's length (a share of a short hop moved a pixel in the window),
+            // but never past most of the way to the next spot.
+            int shuffler = Enumerable.Range(0, 60).First(k => RabbitShuffles(Bunny, k));
+            float onLong = RabbitHop(shuffler + 0.7, Bunny, 1.5f).Along * 1.5f, onShort = RabbitHop(shuffler + 0.7, Bunny, 0.2f).Along;
+            Want(Mathf.Abs(onLong - RabbitTinyTiles) < 0.01f && onShort is > 0.4f and < 0.7f,
+                $"the tiny hops go {onLong:F2} tiles on a long hop and {onShort:P0} of a short one (want {RabbitTinyTiles} tiles, and most but not all of a short one)");
+
+            // ⭐ A514: the ducks swim up and down a straight reach of the river, every tile of it water, gliding and resting by turns — never
+            // still for long, and never a jump (A503's drift crept and was stepped back off the bank at once). A river two wide, bending.
+            bool River(GridPos t) => t.Y >= 0 && t.Y <= 1 && t.X is >= -4 and <= 4 || t.X >= 4 && t.X <= 5 && t.Y is >= -4 and <= 1;
+            (Vector2 ra, Vector2 rb) = FowlReach(new GridPos(1, 1), River, FowlReachTiles);
+            bool wet = true;
+            for (float s = 0f; s <= 1f; s += 0.01f)
+            {
+                Vector2 p = ra.Lerp(rb, s);
+                wet &= River(new GridPos(Mathf.RoundToInt(p.X), Mathf.RoundToInt(p.Y)));
+            }
+
+            (Vector2 pa, Vector2 pb) = FowlReach(new GridPos(9, 9), t => t == new GridPos(9, 9), FowlReachTiles);
+            Want(wet && ra.DistanceTo(rb) >= 5.9f && pa == pb, $"a reach of river {ra}→{rb} {(wet ? "on the water" : "crosses the bank")}, a pool of one {pa}→{pb} (want six tiles, all water; a pool still)");
+
+            const int legs = 40;
+            int gliding = 0, turns = 0, swims = 0;
+            float worstGlide = 0f, lowest = 1f, furthest = 0f;
+            int lastHeading = 0;
+            (float was, _, _) = FowlGlide(0, Bunny);
+            for (double c = 0; c < legs; c += 0.001)
+            {
+                (float along, int heading, bool glides) = FowlGlide(c, Bunny);
+                gliding += glides ? 1 : 0;
+                worstGlide = Mathf.Max(worstGlide, Mathf.Abs(along - was));
+                lowest = Mathf.Min(lowest, along);
+                furthest = Mathf.Max(furthest, along);
+                turns += heading != 0 && lastHeading != 0 && heading != lastHeading ? 1 : 0;
+                lastHeading = heading == 0 ? lastHeading : heading;
+                was = along;
+                swims++;
+            }
+
+            float glideShare = gliding / (float)swims;
+            Want(glideShare is > 0.5f and < 0.8f && worstGlide < 0.01f && lowest < 0.2f && furthest > 0.8f && turns >= legs / 3,
+                $"the ducks glide {glideShare:P0} of the time, the largest step {worstGlide:F4} of the reach, from {lowest:F2} to {furthest:F2}, turning {turns} times in {legs} legs (want most of it gliding, no jump, the whole reach, up and down)");
 
             // §2.2: the boar low, long and dark beside the deer — shorter legs, a darker hide, the crest, the snout and the tusk; the sheep unchanged.
             Color deerHide = new("#a8743c");
@@ -215,7 +285,7 @@ public partial class VillageMap
                 "rabbits and fowl are not laid out as themselves, or piled as joints");
 
             return faults.Count == 0
-                ? $"[widths] wild game: ✅ deer in the deep wood, boar at its edge, fowl by the water, rabbits by the fields (one open tile in {oneIn:F1}); a rabbit sits {sitting:P0} of the time and hops in an arc; the boar low and dark with its crest, snout and tusk, the sheep unchanged; the snares out for a hunter walking out to a run and at it, none in the woods, going home, for a child or a forager; the peg and the noose two beats and no arrow loosed; the six carried each its own shape, the closest, {closestTwo}, {closest:P0} apart, the boar's rind {rind} px (the game on the shoulder, nuts and roots in a basket); nuts and roots piled in baskets, venison and boar in their own meat, rabbits and fowl in braces"
+                ? $"[widths] wild game: ✅ deer in the deep wood, boar at its edge, fowl by the water, rabbits by the fields (one open tile in {oneIn:F1}); a rabbit sits {sitting:P0} of the time and hops in an arc, {runs} of 60 hops led by a run of tiny hops; the ducks glide {glideShare:P0} of the time up and down a reach of water, turning {turns} times in {legs} legs, never a jump; the boar low and dark with its crest, snout and tusk, the sheep unchanged; the snares out for a hunter walking out to a run and at it, none in the woods, going home, for a child or a forager; the peg and the noose two beats and no arrow loosed; the six carried each its own shape, the closest, {closestTwo}, {closest:P0} apart, the boar's rind {rind} px (the game on the shoulder, nuts and roots in a basket); nuts and roots piled in baskets, venison and boar in their own meat, rabbits and fowl in braces"
                 : $"[widths] wild game: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)

@@ -1,6 +1,6 @@
 # Spec: 7H — Building materials: planks, cut stone and slate, clay fired to bricks and roof tiles, and the roof that answers fire
 
-> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, not pushed), under Joe's overnight word — every call his to overrule.** 🎨 **Its pictures (§8) drawn on `art` (A511–A512, `materials-art.md`).** As built, six
+> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, not pushed), under Joe's overnight word — every call his to overrule.** 🎨 **Its pictures (§8) drawn on `art` (A511–A512, `materials-art.md`) and merged into `main` (A513, `04578d81`), not pushed.** As built, six
 > answers the first draft did not have: a stand-in priced by a **standing maker**, not a learned latch (§5.4); a house never gated
 > (§5.4); a chapel's church rebuild asking only that the church is learned (§5.4); the kiln's firing **from the woodpile** (§5.3);
 > a roof offered only while it is **made**, and a waiting roofing giving way to a repair (§5.5); the clay pit and the kiln **one
