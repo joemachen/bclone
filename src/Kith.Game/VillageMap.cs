@@ -3669,6 +3669,9 @@ public partial class VillageMap : Control
         // mistaken for a villager or hide a building, so it goes down with the terrain.
         DrawTheWoods();
 
+        // ⭐ The crows on the fields at harvest and the fish jumping (A520, `skies.md`): scenery on the ground, with the game.
+        DrawTheSkyOnTheGround();
+
         // ⭐ The herds graze their pastures with the woods' game, under the buildings (D596).
         DrawTheHerds();
 
@@ -3718,6 +3721,10 @@ public partial class VillageMap : Control
         }
 
         DrawVillagers();
+        if (!canopyOver)
+        {
+            DrawTheSkyAloft(); // A520: the birds in the air over everything on the ground
+        }
 
         // ⭐⭐ THE PAINTED CANOPY OVER THE WHOLE VILLAGE (A36, Joe: *"buildings should be covered by trees"*, and asked
         // what should stay above the canopy, *"Everything under"*). With the watercolour tick on, the trees are drawn
@@ -3730,6 +3737,9 @@ public partial class VillageMap : Control
         {
             DrawThePaintedCanopy();
             DrawHeaps(!pilesFirst, !marksFirst);
+
+            // ⭐ The birds in the air, over the leaves they lift from (A520); under the tags, the marks and the selection.
+            DrawTheSkyAloft();
             DrawTheHeapTags();
 
             // ⭐ A building site shows through the leaves as a dashed outline (A53): placement must never be lost under a tree.
