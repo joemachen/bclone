@@ -151,7 +151,7 @@ exactly while its goods are. With the watercolour off the map is today's to the 
 4. **Goods on the ground under trees.** Today the canopy covers them (your *"everything under"*, A36): at Hollowmere
    year 72, 1,472 food, 129 meat and 295 fish lie hidden. Goods on the ground mean a store is full — the one thing the
    player most needs to find (D134, D371). Draw ground heaps above the trees? ⭐ **Yes** — only the heaps; stockpiles
-   and buildings stay under. ✅ **Yes** — with the painted trees on, the heaps are drawn after the canopy.
+   and buildings stay under. ✅ **Yes** — with the painted trees on, the heaps are drawn after the canopy. *(Overturned A516, Joe's *"B"* of A514's mocks: with the canopy drawn the piles lie under it again, and a parchment tag over the leaves says what lies there — `specs/heap-tags.md`.)*
 5. **Three small edits in `VillageMap.cs`** (the stockpile's bars, the heap draw, the heap's place) — the systems lane's
    file by the lane table. OK to touch them? ✅ **Yes.**
 

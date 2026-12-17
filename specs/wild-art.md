@@ -1,6 +1,6 @@
 # 7E's pictures — the game by kind on the map, the hunter trapping, the six wild goods carried and piled, and their icons (A502)
 
-> **Status: ✅ BUILT ON `art` (A503) AND MERGED INTO `main` (A504, `38cf83d3`), NOT PUSHED; ⭐ THE DUCKS' SWIM AND THE RABBIT'S TINY HOPS (§5, A514, Joe's Ravenscar notes) BUILT ON `art`, NOT MERGED — every pick my own recommendation, made under Joe's overnight word (relayed by the
+> **Status: ✅ BUILT ON `art` (A503) AND MERGED INTO `main` (A504, `38cf83d3`), NOT PUSHED; ⭐ THE DUCKS' SWIM AND THE RABBIT'S TINY HOPS (§5, A514, Joe's Ravenscar notes) BUILT ON `art` AND MERGED INTO `main` AT JOE'S WORD (A515, `58a637fc`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule in the
 > morning; mocked and built the same night, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
 > request is `wild-split.md §8` (D1245–D1247). Mocks outside git: `D:/Projects/brushes/wild/` (`7e_wild_looks.jpg` the sheet;
