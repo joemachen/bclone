@@ -8,8 +8,8 @@
 > except for who runs the tavern. B: a tavern keeper"*, and the three follow-ups the keeper raised, *"All as
 > recommended"* (§10.1). Built: ale, the brewery, the tavern and its keeper, the evening, the comfort, the find's clause and
 > the cards (D836); the gate's golden (D841). Next: Joe's play.
-> 🔨 **The gate's guard pointed at the people the tavern can comfort (D1277, §8.2), on `slice/tavern-guard`, unmerged** — Joe:
-> *"Point the guard (a)"*. A test change only; no golden moved.
+> ⭐ **The gate's guard pointed at the people the tavern can comfort (D1277, §8.2) — merged into `main` at Joe's word (D1278)**
+> — Joe: *"Point the guard (a)"*. A test change only; no golden moved.
 > 🔨 **Any drink since 7C (D1236, `orchards-bees.md §5.5`), on `slice/orchards-bees`, unmerged:** the keeper fetches and puts
 > in cider, perry and mead as ale, an evening drinks the one the tavern holds most of (ties to the lower id), and the tavern is
 > shut only when it holds no drink at all — *"The tavern is dry — no store within reach has ale, cider, perry or mead."* Ale is
