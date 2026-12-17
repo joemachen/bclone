@@ -272,6 +272,8 @@ public partial class Main
         {
             _scaleReading.Text = $"{_uiScalePercent}%";
         }
+
+        FitTheStoresScroll(); // the room a window has is the screen's over the dial's scale (D1260)
     }
 
     /// <summary>
