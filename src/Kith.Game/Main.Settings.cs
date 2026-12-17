@@ -274,6 +274,7 @@ public partial class Main
         }
 
         FitTheStoresScroll(); // the room a window has is the screen's over the dial's scale (D1260)
+        FitEveryWindow(); // and every other window's (D1262)
     }
 
     /// <summary>
