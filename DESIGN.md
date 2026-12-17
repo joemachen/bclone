@@ -1085,6 +1085,41 @@ spec, its calls go to Joe, and it moves into the phase list above with a §7 ent
      first, tended, killing only when nobody tends it. A draft spec is in the coordinator's notes (`deaths-and-hazards-draft.md`,
      outside the repo); his two calls on it (that shape against a pure low roll; whether bad water may be a child's cause) not asked.
    - *(Moved out to Phase 7 at Joe's word, D1214: it adds a pressure, and Phase 6's gate item 6 would have to cover it.)*
+9. **His list of 2026-12-17, in the order he took (D1270).** His words: *"Flags/sigils for households/family lines, community
+   bonfire event , fences/walls, rain effect, minstrels, Gallows, bailiff (and therefore crime - although we could make it
+   nonserious/light if its too complex to add?), Wax, candles, & villagers carry them at night when they walk - maybe that is what
+   unlocks night mode for the player. add a cobbler - better footwear = faster walking/further walking, a king/lord visit event to
+   give "village status" and recognize the efforts of the people with some kind of buff for the village?"* — and on the order
+   offered: *"yes go with your suggested order."* **They come after the systems queue of his Ravenscar notes (the wrapped body,
+   grouped store toggles, fire/wear/warmth, the tavern's guard, the fish heap), unless he reorders them. Nothing here is built.**
+   - **(a) The visuals** — birds, fish jumping, rain, a cloud frame at the farthest zoom: the art lane's (A520–A522; the birds and
+     fish merged, the rain and the cloud frame on hold at his look).
+   - **(b) Family sigils.** One sigil a family line, painted on the door and carried down the generations, shown in the chronicle
+     and the village tree. *To settle:* what a line is when two pair (the chronicle keeps both parents; whose sigil the child
+     takes), and whether nomads and kin bring their own.
+   - **(c) Minstrels and the community bonfire, together** (the gathering shape). A minstrel is a wandering visitor in Tobin's
+     shape (W11) who plays at the tavern, eases a worry and sings songs drawn from the chronicle; the bonfire a midwinter gathering
+     in the fountain's midsummer shape, burning firewood and easing the cold-winter worry. *To settle:* one comfort each or one
+     between them (contentment's rule, D797: one cause, one system), and what the songs may say.
+   - **(d) Wax, candles and night.** The apiary's wax and tallow go to a chandler, who makes candles; villagers carry lights at
+     night; candles unlock the night view for the player. *To settle:* the chandler's row (a batch trade, W1), and what "night"
+     is in a sim of four ticks a day.
+   - **(e) The king's visit, as a charter.** His words: *"kings visit sounds good. i like it"*. A generational milestone that
+     brings a charter hung in the town hall, a market day (more traders and nomads) and a title. **No hidden stat buff, no taxes
+     or tithes** (§1.1). *To settle:* its trigger (a generation, a size, a record) and what the market day changes.
+   - **(f) Fences and walls the player places** — after the charter, his answer to *"after the sigils or after the charter?"*: *"After
+     the charter"*. *"I want manually placeable fencing (wood, stone) like in the attached screenshot. gates should be automatically
+     added if the circuit closes - user can pick the side the gate shows up on."* Free lines post to post, wood or stone; a closed
+     loop gets a gate, its side his to pick. ⚠️ His screenshot is another game's: the mechanic only, never its look. *To settle:*
+     how it meets the fences the sim already lays (yards, fields, pastures — `specs/fences-as-walls.md`, D404–D406), and whether it
+     blocks walking, which is the one shared cost field (§2.6, D15).
+   - **(g) Boots, last.** *"i agree with tailor making boots -> so it will need to be an unlock for tailor? we'll need to figure the
+     trigger - and if the game is about reducing walking distance, then yeah it would be a big boost that will shift the numbers."*
+     A tailor's good; the cobbler stays folded into the tailor (`phase7-content.md`). *To settle:* the unlock (a tailor's
+     technique?) and its trigger; he accepts that boots move many numbers.
+   - **⛔ Crime is out, for now.** *"i didnt mean gallows, i meant stocks! haha gallows certainly couldnt be light haha"*, then *"i dont
+     know if we want a public stocks or not. doesnt feel right - and to your point, the crime system is a lot."* — so no crime, no
+     bailiff, no stocks. A lighter "disputes settled by the eldest at the town hall" was offered and not taken up: not chosen.
 
 ### What maturity looks like (a proposal, Joe's to schedule — D963)
 
@@ -1316,7 +1351,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — Ravenscar's builders, the ground's reason and the mason's yard, merged into `main` at Joe's word, **not pushed** (D1264–D1268); §6's stale lines fixed (D1269). *(Read "🔨 `slice/builders-and-yard`" until D1268.)*
+**Systems now:** 🔨 `slice/wrapped-body` — Joe's Ravenscar queue, item 1 of 5: a wrapped body says who it is (D1270). *(Read "✅ no slice open" until D1270.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 

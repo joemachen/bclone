@@ -292,6 +292,8 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **A WRAPPED BODY SAYS WHO IT IS — your Ravenscar note, round two (`joe-r2-2-wrapped-body.webp`, the notes folder): *"when the
+  player clicks on a wrapped up body, it should say what/who they are clicking"* — 🔨 being built on `slice/wrapped-body` (D1270).**
 - ⏸️ **RAVENSCAR'S BUILDERS, THE GOODS ON THE GROUND, AND THE MASON'S YARD — ⭐ merged into `main` at your word (`a1417a82`, D1268), NOT PUSHED.**
   Your words on the write-up (`ravenscar-builders-mason.md` in the notes folder): *"All five, as recommended"* — A, a builder
   carrying a site's goods is never sent on a family errand; B, a second builder fetches what the site still owes, never a
