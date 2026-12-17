@@ -877,6 +877,7 @@ public partial class Main
         };
 
         AddChild(panel);
+        FitBelowTheHead(panel, column, "a card", dialed: true); // D1262: never taller than the game's window
         return card;
     }
 
@@ -1053,13 +1054,25 @@ public partial class Main
     /// ⭐ D998 — the card as tall as the tallest it has needed while its subject and its shown rows stay the same; a row
     /// shown or hidden, or a new subject, and it finds its height again. Never shorter than what it holds now.
     /// </summary>
-    private static void FitTheCardsHeight(Card card)
+    private void FitTheCardsHeight(Card card)
     {
         string shape = TheCardsShape(card);
         float needed = card.Panel.GetCombinedMinimumSize().Y;
         card.Tallest = shape == card.HeldFor ? Mathf.Max(card.Tallest, needed) : needed;
         card.HeldFor = shape;
+
+        // ⭐ Never taller than the game's window (D1262, Joe: *"all windows should never be taller than the game's window"*):
+        // what is below the head scrolls (`FitBelowTheHead`), so the height it holds is held no taller than the room either —
+        // and a card whose foot would be below the screen goes up until it is on it, as a window of its own opens wholly on it.
+        float room = Mathf.Max(needed, (Size.Y - (2f * Edge)) / _uiScale);
+        card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
+
+        float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
+        if (Size.Y > 0f && foot > Size.Y - Edge)
+        {
+            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - Edge - (card.Tallest * _uiScale)));
+        }
     }
 
     /// <summary>The card's subject and which of its controls are shown — what may change its height for a reason.</summary>
