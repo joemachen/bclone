@@ -455,4 +455,45 @@ public sealed class FoundersChestTests
             "The founders' chest stays in it — 10 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it.",
             world.SayTheChestStays(cart));
     }
+
+    /// <summary>
+    /// ⭐ Empty on a store with nothing to carry out answers (D1258) — Joe: <i>"Willowdale cart, clicking "empty" doesnt have any
+    /// effect. open/closed buttons work. empty doesnt."</i> D1256 closed his cart, and an Empty on a closed store with no cargo was
+    /// swallowed: no change, no word. The card and the Removal tab's Empty tool both say the verdict's sentence.
+    /// </summary>
+    [Fact]
+    public void EmptyOnACartHoldingOnlyTheChestSaysWhy()
+    {
+        SimWorld world = ColdStart().World;
+        StoreBuilding cart = OnlyTheChest(world);
+        cart.Stocking = Stocking.Closed;
+        PlacementVerdict said = world.SetStocking(cart, Stocking.Emptying);
+        Assert.Equal(Stocking.Closed, cart.Stocking);
+        Assert.Equal(
+            "Nothing in the cart goes to a store: what is left is the founders' chest — 10 remedies, which only a herbalist's hut keeps. "
+                + "Pull the cart down and the chest goes with it.",
+            said.Warning);
+    }
+
+    /// <summary>⭐ An empty store told to empty says it is empty — and is closed, as before (D413).</summary>
+    [Fact]
+    public void EmptyOnAnEmptyStoreSaysItIsEmpty()
+    {
+        SimWorld world = ColdStart().World;
+        StoreBuilding cart = OnlyTheChest(world);
+        Assert.True(cart.Store.TryTake(Goods.Remedy, 10));
+        PlacementVerdict said = world.SetStocking(cart, Stocking.Emptying);
+        Assert.Equal(Stocking.Closed, cart.Stocking);
+        Assert.Equal("The cart is already empty — there is nothing to carry out. It stays closed until you open it.", said.Warning);
+    }
+
+    /// <summary>A store with cargo is emptied with no warning: the log's own line says it (D389).</summary>
+    [Fact]
+    public void EmptyOnAStoreWithCargoNeedsNoAnswer()
+    {
+        SimWorld world = ColdStart().World;
+        StoreBuilding cart = OnlyTheChest(world, firewood: 5);
+        PlacementVerdict said = world.SetStocking(cart, Stocking.Emptying);
+        Assert.Equal((Stocking.Emptying, false), (cart.Stocking, said.HasWarning));
+    }
 }
