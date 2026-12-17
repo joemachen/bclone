@@ -1097,6 +1097,9 @@ public partial class VillageMap
         material.SetShaderParameter("wake_pillow", watercolour.WakePillow);
         material.SetShaderParameter("wake_lee", watercolour.WakeLee);
         material.SetShaderParameter("wake_echo_break", watercolour.WakeEchoBreak);
+        material.SetShaderParameter("wake_part", watercolour.WakePart);
+        material.SetShaderParameter("wake_eddies", watercolour.WakeEddies);
+        material.SetShaderParameter("wake_arm_share", watercolour.WakeArmShare);
         material.SetShaderParameter("hill_full_tilt_levels", watercolour.HillFullTiltLevels);
         material.SetShaderParameter("green_on", watercolour.GreenOn);
         material.SetShaderParameter("green_deep", Srgb(watercolour.GreenDeep));
@@ -2138,7 +2141,8 @@ public partial class VillageMap
         "echo_lifts", "echo_dash_tiles", "echo_fade_px", "ripple_strength", "ripple_width_px", "ripple_cell_tiles",
         "ripple_share", "ripple_length_tiles", "ripple_bow_tiles", "ripple_bank_tiles", "ripple_bank_level", "ripple_drift", "ripple_life_s",
         "ripple_fade_px", "ripple_repeat_cells", "flow_seconds", "flow_period_s", "wake_on", "wake_posts", "wake_bridges",
-        "wake_bridge_count", "wake_strength", "wake_length_tiles", "wake_pillow", "wake_lee", "wake_echo_break", "hills_on", "heights_map",
+        "wake_bridge_count", "wake_strength", "wake_length_tiles", "wake_pillow", "wake_lee", "wake_echo_break", "wake_part", "wake_eddies",
+        "wake_arm_share", "hills_on", "heights_map",
         "hill_full_tilt_levels", "hill_lip_strength", "hill_lip_width_share",
         "green_on", "green_deep", "green_low", "green_mid", "green_high", "green_crest", "green_warm", "green_cool",
         "green_spring", "green_summer", "green_autumn", "green_winter", "green_levels", "green_flat_level", "green_wander",
@@ -2592,6 +2596,20 @@ public partial class VillageMap
                 || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_echo_break").AsSingle(), look.WakeEchoBreak))
             {
                 faults.Add("the layer does not hold the look file's wake strength, length, crescent, lee and echo break");
+            }
+
+            // ⭐ A518 (Joe: "the 'physics' of the water flow should be respected"): the parting, the eddies and the arms' share reach
+            // the layer, and the look has the water parting and eddies at all, the arms kept short of the whole wake.
+            if (!Mathf.IsEqualApprox(material.GetShaderParameter("wake_part").AsSingle(), look.WakePart)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_eddies").AsSingle(), look.WakeEddies)
+                || !Mathf.IsEqualApprox(material.GetShaderParameter("wake_arm_share").AsSingle(), look.WakeArmShare))
+            {
+                faults.Add("the layer does not hold the look file's parting, eddies and arms' share (A518)");
+            }
+
+            if (look.WakePart <= 0f || look.WakePart > 1f || look.WakeEddies <= 0f || look.WakeEddies > 1f || look.WakeArmShare <= 0f || look.WakeArmShare >= 1f)
+            {
+                faults.Add($"the look parts the water {look.WakePart}, sheds eddies {look.WakeEddies} and draws the arms down {look.WakeArmShare} of the wake (want the first two above 0 and at most 1, the arms short of the whole: A518)");
             }
 
             var spare = new ShaderMaterial { Shader = material.Shader };

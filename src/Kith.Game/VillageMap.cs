@@ -9966,22 +9966,27 @@ public partial class VillageMap : Control
     /// <summary>Where a works' cart sleeping at a home is drawn (`handcart.md §13.2b`): the household's chip's place, or one chip lower when the household's own cart stands there.</summary>
     private Rect2 OvernightCartChipRectOf(GridPos door, bool belowTheHouseholds)
     {
-        Rect2 box = CartChipRectOf(door);
+        Rect2 box = CartPlaceOf(door, out Vector2 pivot);
         if (belowTheHouseholds)
         {
             box.Position += new Vector2(0f, box.Size.Y * 1.15f);
         }
 
-        return box;
+        return KeptDry(box, pivot); // ⭐ A518: never on the water.
     }
 
     /// <summary>
     /// Where a household's parked cart is drawn: the heap chip's place beside the home (<see cref="HeapRectOf"/>), a
     /// chip's width further down — so a heap at the same door and the cart never sit on each other.
     /// </summary>
-    private Rect2 CartChipRectOf(GridPos door)
+    /// <remarks>⭐ A518 (Joe's Ravenscar note, <i>"cart and fish on the water"</i>): kept off the water (<see cref="KeptDry"/>) — the fishing
+    /// hut's cart was drawn a chip below its door, on the river.</remarks>
+    private Rect2 CartChipRectOf(GridPos door) => KeptDry(CartPlaceOf(door, out Vector2 pivot), pivot);
+
+    /// <summary>The cart's place before it is kept dry: the heap's, a chip lower; <paramref name="pivot"/> what it lies beside.</summary>
+    private Rect2 CartPlaceOf(GridPos door, out Vector2 pivot)
     {
-        Rect2 box = HeapRectOf(door);
+        Rect2 box = HeapPlaceOf(door, HeapSize, 0f, out pivot);
         box.Position += new Vector2(0f, box.Size.Y * 1.15f);
         return box;
     }
@@ -10245,11 +10250,19 @@ public partial class VillageMap : Control
     /// <paramref name="further"/> (pixels, A159): how far past the heaps before it on the same tile a painted heap lies —
     /// beside them on open ground, further out from the building at a door, so a second pile never steps back over the roof.
     /// </remarks>
-    private Rect2 HeapRectOf(GridPos tile, float sizeInTiles = HeapSize, float further = 0f)
+    /// <remarks>⭐ A518 (Joe's Ravenscar note, <i>"cart and fish on the water"</i>): kept off the water (<see cref="KeptDry"/>) — his 3,568
+    /// fish lay on a land tile by the river, drawn at its lower right corner, on the water.</remarks>
+    private Rect2 HeapRectOf(GridPos tile, float sizeInTiles = HeapSize, float further = 0f) =>
+        KeptDry(HeapPlaceOf(tile, sizeInTiles, further, out Vector2 pivot), pivot);
+
+    /// <summary>A heap's place before it is kept dry (<see cref="HeapRectOf"/>); <paramref name="pivot"/> is what it lies beside — the
+    /// tile's centre on open ground, the building's at a door.</summary>
+    private Rect2 HeapPlaceOf(GridPos tile, float sizeInTiles, float further, out Vector2 pivot)
     {
         float size = Mathf.Max(3f, _pixelsPerTile * sizeInTiles);
         Vector2 tileCentre = ToScreen(tile);
         Vector2 centre = tileCentre + (Vector2.One * (_pixelsPerTile * HeapOffset));
+        pivot = tileCentre;
 
         // ⚠️ A FREE-PLACED BUILDING STRADDLES ITS TILE (D329), so a fixed corner of the tile can
         // still be under it — the cart at (−0.5, −0.5) covers the lower-right corner of (−1, −1).
@@ -10268,6 +10281,7 @@ public partial class VillageMap : Control
             float toEdgeY = Mathf.Abs(away.Y) < 1e-6f ? float.MaxValue : (box.Size.Y / 2f) / Mathf.Abs(away.Y);
             float toEdge = Mathf.Min(toEdgeX, toEdgeY);
             centre = buildingCentre + (away * (toEdge + (size * 0.75f) + further));
+            pivot = buildingCentre;
         }
         else
         {

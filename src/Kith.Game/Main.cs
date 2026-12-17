@@ -670,6 +670,7 @@ public partial class Main : Control
         GD.Print(_map.TheDemolishFindsWhatIsDrawn());
         GD.Print(_map.TheDemolishTakesTheNearerDrawing());
         GD.Print(TheWellCoverageIsThePlayersAlone());
+        GD.Print(TheHeapTagsAreThePlayers());
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
         GD.Print(_map.TheDryYearIsPainted());
@@ -8502,6 +8503,14 @@ public partial class Main : Control
         wellReach.Toggled += on => _map.ShowWellCoverage(on);
         body.AddChild(wellReach);
         _viewToggles.Add((WellCoverageToggle, "well coverage", wellReach, () => _map.WellCoverageShown));
+
+        // ⭐ THE HEAP TAGS, THE PLAYER'S (A518, Joe: *"it's a settings toggle on/off for all of the 'resources on the ground' alerts"*):
+        // the tags over the leaves that say what lies under them (A516). On by default, so a full store's overflow can be found.
+        var heapTags = Tick(HeapTagsToggle);
+        heapTags.AddThemeFontSizeOverride("font_size", 12);
+        heapTags.Toggled += on => _map.ShowHeapTags(on);
+        body.AddChild(heapTags);
+        _viewToggles.Add((HeapTagsToggle, "heap tags", heapTags, () => _map.HeapTagsShown));
 
         // ⭐ THE ALERTS' SPEED (Joe, D578): every pop-up brings the village to 1×, and by default it stays there. The
         // player's own preference — under its own heading, not *How the village runs*, which is the village's rules.

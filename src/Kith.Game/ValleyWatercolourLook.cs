@@ -193,6 +193,21 @@ public sealed partial class ValleyWatercolourLook : Resource
     [Export]
     public float WakeEchoBreak { get; set; }
 
+    /// <summary>
+    /// ⭐ The water parts round each post (A518, <c>river-drawn.md §11</c>; Joe: <i>"the 'physics' of the water flow should be
+    /// respected"</i>): how far the ripples bend round a post onto its streamlines, 0 (straight past, as A370) to 1.
+    /// </summary>
+    [Export]
+    public float WakePart { get; set; }
+
+    /// <summary>The eddies shed below each post, by turns off each side (A518): their ink, 0 to 1 (0 none).</summary>
+    [Export]
+    public float WakeEddies { get; set; }
+
+    /// <summary>The share of the wake's length its two straight arms are drawn down (A518; 1 the whole wake, as A370).</summary>
+    [Export]
+    public float WakeArmShare { get; set; }
+
     /// <summary>The hills (A66, <c>hill-edges.md</c>): a slope of this many height levels a tile is drawn as a 45° tilt.</summary>
     [Export]
     public float HillFullTiltLevels { get; set; }
