@@ -556,6 +556,7 @@ public sealed partial class SimWorld
             family.HomeFacing = Angle.Zero;
             family.HomeRaisedAtTick = 0;
             family.HomeRepairedAtTick = 0;
+            family.BrickHearth = false; // §13.2: the hearth comes down with the house
             family.WhyHere = "";
             BuildingKind was = family.HomeKind;
             ForgetTheRoofAt(tile); // 7H: the roof comes down with the house

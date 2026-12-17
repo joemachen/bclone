@@ -140,9 +140,10 @@ public sealed partial class SimWorld
         all.RemoveAll(b => DemolitionSiteAt(b.Site) is not null);
 
         // ⭐ A roof that never burns (7H, `materials.md §5.5`, call 7): no fire starts there, none leaps to it, no dry summer marks it.
+        // Slate's, not every roof's (§13.1): a tiled building burns as thatch does.
         if (RoofsLaid.Count > 0)
         {
-            all.RemoveAll(b => RoofAt(b.Site, b.Kind) is not null);
+            all.RemoveAll(b => RoofNeverBurnsAt(b.Site, b.Kind));
         }
         return all;
     }

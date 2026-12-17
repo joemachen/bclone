@@ -91,15 +91,28 @@ public sealed partial class SimWorld
     /// asked of the whole recipe at once, because a forge that found its iron in one store and its
     /// firewood in another would be two walks the stint does not price.
     /// </summary>
-    /// <remarks>Null for a good with no recipe: nothing forges it.</remarks>
+    /// <remarks>
+    /// Null for a good with no recipe: nothing forges it.
+    /// <para>
+    /// ⭐ <b>BUT A ROW MAY FETCH ITS FIRING FROM THE WOODPILE (`materials.md §13.4`, Joe: <i>"yes, forge does burn firewood"</i>).</b>
+    /// Measured on his Ravenscar: every iron in a warehouse that kept no firewood, 1,096 firewood in the others, and the smithy cold 93
+    /// days of 120. For such a row this is the nearest store holding the rest of the recipe, its firewood there or in the nearest
+    /// woodpile (<see cref="FiringForTheForge"/>) — the kiln's answer (D1255), one row over.
+    /// </para>
+    /// </remarks>
     public StoreBuilding? NearestStoreForTheForge(GridPos from, Goods tool)
     {
-        IReadOnlyList<MaterialCost> recipe = GoodsCatalog[tool].ForgedFrom;
+        GoodRow row = GoodsCatalog[tool];
+        IReadOnlyList<MaterialCost> recipe = row.ForgedFrom;
         if (recipe.Count == 0)
         {
             return null;
         }
 
+        // The woodpile asked once, and only where it could matter — a store holding the rest of the recipe without the firing.
+        int firing = row.FiringFromTheWoodpile ? FiringOf(recipe) : 0;
+        bool? woodpile = null;
+        bool AWoodpileHoldsTheFiring() => woodpile ??= WoodpileFor(from, firing) is not null;
         return NearestStoreAccepting(
             from,
             recipe[0].Goods,
@@ -107,14 +120,51 @@ public sealed partial class SimWorld
             {
                 for (int i = 0; i < recipe.Count; i++)
                 {
+                    if (recipe[i].Goods == Goods.Firewood && firing > 0)
+                    {
+                        continue;
+                    }
+
                     if (store.Store[recipe[i].Goods] < recipe[i].Amount)
                     {
                         return false;
                     }
                 }
 
-                return true;
+                return firing == 0 || store.Store[Goods.Firewood] >= firing || AWoodpileHoldsTheFiring();
             });
+    }
+
+    /// <summary>
+    /// Where a forge's firewood comes from, the rest of its recipe found in <paramref name="source"/> (§13.4): that store if it holds
+    /// the firing — or the recipe burns none — else, for a row fired from the woodpile, the nearest woodpile; null when nowhere does.
+    /// </summary>
+    public StoreBuilding? FiringForTheForge(GridPos from, Goods tool, StoreBuilding source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        GoodRow row = GoodsCatalog[tool];
+        int firing = FiringOf(row.ForgedFrom);
+        if (firing == 0 || source.Store[Goods.Firewood] >= firing)
+        {
+            return source;
+        }
+
+        return row.FiringFromTheWoodpile ? WoodpileFor(from, firing) : null;
+    }
+
+    /// <summary>The firewood one forge of a recipe burns.</summary>
+    private static int FiringOf(IReadOnlyList<MaterialCost> recipe)
+    {
+        int firing = 0;
+        for (int i = 0; i < recipe.Count; i++)
+        {
+            if (recipe[i].Goods == Goods.Firewood)
+            {
+                firing += recipe[i].Amount;
+            }
+        }
+
+        return firing;
     }
 
     /// <summary>

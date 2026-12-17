@@ -502,7 +502,7 @@ public static class TechTree
             // pit and the kiln behind it, took *Fire and materials* to seven columns, and Lore to 1354 wide at the dial's 150 % against
             // the floor's 1078 (the probe's `tech tree:`); hung under the quarry instead, a second row past the floor's 611 high.
             Id = "kiln", Trunk = "fire", Name = "The kiln and the clay pit", Unlocks = BuildingKind.Kiln, Condition = TechCondition.BreadBaked,
-            Says = "Bake bread enough, and somebody sees the clay at the oven's mouth bake hard: dig the bank, fire it into bricks or roof tiles that never burn.",
+            Says = "Bake bread enough, and somebody sees the clay at the oven's mouth bake hard: dig the bank, fire it into bricks for a warmer hearth, or roof tiles that wear slowly.",
         },
         new TechNodeRow
         {

@@ -471,6 +471,10 @@ public sealed partial class SimWorld
         string was = TheHouseOf(family);
         StandingChanged();
         SetHomeKind(family, plan.Kind);
+        if (BuiltWithItsHearth(plan.Kind))
+        {
+            family.BrickHearth = false; // §13.2: a house built of bricks has its own hearth (the manor)
+        }
         family.HomeRaisedAtTick = Tick;
         family.HomeRepairedAtTick = 0;
         family.HomeClosed = false;

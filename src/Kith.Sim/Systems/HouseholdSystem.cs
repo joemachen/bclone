@@ -171,6 +171,8 @@ public sealed class HouseholdSystem : ISimSystem
                 world.SetHomeKind(standingEmpty, BuildingKind.Home);
                 household.KeepsItsHouse = standingEmpty.KeepsItsHouse;
                 standingEmpty.KeepsItsHouse = false;
+                household.BrickHearth = standingEmpty.BrickHearth; // §13.2: the house's hearth with the house
+                standingEmpty.BrickHearth = false;
                 household.WhyHere = standingEmpty.WhyHere;
                 household.FencedTiles = standingEmpty.FencedTiles;
                 standingEmpty.HomePosition = null;

@@ -202,8 +202,8 @@ public sealed partial class SimWorld
         LearnedByDoing(
             "Clay baked hard",
             $"The ovens have baked {BreadEverBaked.Grouped()} bread, and somebody has seen the clay at an oven's mouth bake as hard as "
-            + "stone. Dig a clay pit on the bank and build a kiln, and the potters fire the clay into bricks, or into roof tiles that "
-            + $"never burn. {Clock.SeasonAndYear()}.");
+            + "stone. Dig a clay pit on the bank and build a kiln, and the potters fire the clay into bricks for a hearth that saves "
+            + $"firewood, or into roof tiles that wear for years. {Clock.SeasonAndYear()}.");
     }
 
     /// <summary>Why a sawpit cannot be marked yet (§5.2), with the count and the knob.</summary>
@@ -388,8 +388,8 @@ public sealed partial class SimWorld
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ Every building re-roofed in a good that never burns, in the order they were roofed (the hash's order). Fire leaves them out:
-    /// no fire starts there, none leaps to them, no dry summer marks them. Forgotten when the building comes down.
+    /// ⭐ Every building re-roofed, in the order they were roofed (the hash's order) — what each roof does is its good's (§13.1): slate's
+    /// never burns (fire leaves the building out), tiles' wear slowly. Forgotten when the building comes down.
     /// </summary>
     public List<RoofMark> RoofsLaid { get; } = new();
 
@@ -406,6 +406,35 @@ public sealed partial class SimWorld
 
         return null;
     }
+
+    /// <summary>Whether the building on <paramref name="site"/> is roofed in a good that never burns (§13.1) — slate.</summary>
+    public bool RoofNeverBurnsAt(GridPos site, BuildingKind kind) =>
+        RoofsLaid.Count > 0 && RoofAt(site, kind) is Goods roof && GoodsCatalog[roof].RoofNeverBurns;
+
+    /// <summary>
+    /// What the roof on <paramref name="site"/> spares the building's wear (§13.1): its good's <c>roof_lasts_percent</c>, or 100 — no
+    /// roof laid, or one that only never burns. Read by every condition of a building a roof can be laid on.
+    /// </summary>
+    public int RoofLastsAt(GridPos site, BuildingKind kind) =>
+        RoofsLaid.Count > 0 && RoofAt(site, kind) is Goods roof ? Math.Max(100, GoodsCatalog[roof].RoofLastsPercent) : 100;
+
+    /// <summary>What a roof of this good does, in the card's words (§13.1) — the end of its sentence.</summary>
+    public string WhatTheRoofDoes(Goods roof) => GoodsCatalog[roof] switch
+    {
+        { RoofNeverBurns: true, RoofLastsPercent: > 100 } row => $"it will never burn, and it wears {LastsWords(row.RoofLastsPercent)}",
+        { RoofNeverBurns: true } => "it will never burn",
+        { RoofLastsPercent: > 100 } row => $"it wears {LastsWords(row.RoofLastsPercent)}, but it would burn in a dry summer",
+        _ => "it would burn in a dry summer",
+    };
+
+    /// <summary>"a third as fast" for 300, "half as fast" for 200 — else "N% as fast".</summary>
+    private static string LastsWords(int lastsPercent) => lastsPercent switch
+    {
+        200 => "half as fast",
+        300 => "a third as fast",
+        400 => "a quarter as fast",
+        _ => $"{10000 / lastsPercent}% as fast",
+    };
 
     /// <summary>Whatever roof was laid on <paramref name="site"/> is gone with the building (a demolition, a pull-down).</summary>
     internal void ForgetTheRoofAt(GridPos site)
@@ -476,23 +505,25 @@ public sealed partial class SimWorld
     public int ReroofCost(Footprint footprint) => Config.ReroofPerTile * footprint.Width * footprint.Height;
 
     /// <summary>
-    /// The goods the building on <paramref name="site"/> may be roofed in now, in id order — empty when it may not: it does not burn, it is
-    /// roofed already, something else is being done to it (a repair, a rebuild, a demolition, a fire's mending), or the village makes no
-    /// roof good yet. <paramref name="kind"/> is the kind fire knows it as (a house is a home).
+    /// The goods the building on <paramref name="site"/> may be roofed in now, in id order — empty when it may not: it does not burn,
+    /// something else is being done to it (a repair, a rebuild, a demolition, a fire's mending), or the village makes no roof good yet.
+    /// A roofed building is offered the other roofs, never its own again (§13.1: tiles to slate to stop the fire, slate to tiles to slow
+    /// the wear). <paramref name="kind"/> is the kind fire knows it as (a house is a home).
     /// </summary>
     public IReadOnlyList<Goods> RoofingFor(GridPos site, BuildingKind kind)
     {
-        if (BuildingThatCouldBurnAt(site, kind) is null || RoofAt(site, kind) is not null || RepairSiteAt(site) is not null
+        if (BuildingThatCouldBurnAt(site, kind) is null || RepairSiteAt(site) is not null
             || DemolitionSiteAt(site) is not null || ChurchRebuildOn(site) is not null || HouseRebuildOn(site)
             || FireMarkAt(site))
         {
             return Array.Empty<Goods>();
         }
 
+        Goods? laid = RoofAt(site, kind);
         var roofs = new List<Goods>();
         for (int id = 0; id < GoodsCatalog.Count; id++)
         {
-            if (GoodsCatalog[id] is { Roof: true } && AMakerStands((Goods)id)) // made, not only known (see KnowsOfARoof)
+            if (GoodsCatalog[id] is { Roof: true } && (Goods)id != laid && AMakerStands((Goods)id)) // made, not only known (see KnowsOfARoof)
             {
                 roofs.Add((Goods)id);
             }
@@ -535,12 +566,12 @@ public sealed partial class SimWorld
                 RoofsIn = roof,
             },
         });
-        Narrate($"{Capitalised(name)} is to be roofed in {GoodsCatalog.NameOf(roof)} — once it is, it will never burn. "
+        Narrate($"{Capitalised(name)} is to be roofed in {GoodsCatalog.NameOf(roof)} — once it is, {WhatTheRoofDoes(roof)}. "
             + $"{Clock.SeasonAndYear()}.", LogCategory.Building);
         return PlacementVerdict.Fine;
     }
 
-    /// <summary>A re-roofing finished (<c>Complete</c>, a repair's finish): the roof is laid, and fire will leave the building be.</summary>
+    /// <summary>A re-roofing finished (<c>Complete</c>, a repair's finish): the roof is laid, doing what its good does (§13.1).</summary>
     private void LayTheRoof(GridPos site, ConstructionSite plan)
     {
         if (plan.RoofsIn is not Goods roof)
@@ -551,21 +582,21 @@ public sealed partial class SimWorld
         RoofsLaid.RemoveAll(r => r.Site == site && r.Kind == plan.Kind);
         RoofsLaid.Add(new RoofMark(site, plan.Kind, roof));
         StandingChanged();
-        Narrate($"{Capitalised(plan.Name)} is roofed in {GoodsCatalog.NameOf(roof)} now — it will never burn. {Clock.SeasonAndYear()}.",
+        Narrate($"{Capitalised(plan.Name)} is roofed in {GoodsCatalog.NameOf(roof)} now — {WhatTheRoofDoes(roof)}. {Clock.SeasonAndYear()}.",
             LogCategory.Building);
     }
 
     /// <summary>The card's line for a building fire could take (§4), or null for one that never burns.</summary>
     public string? RoofLineAt(GridPos site, BuildingKind kind)
     {
-        if (RoofAt(site, kind) is Goods roof)
-        {
-            return $"Roofed in {GoodsCatalog.NameOf(roof)} — it will never burn.";
-        }
-
         if (ReroofingAt(site) is { Construction.RoofsIn: Goods coming })
         {
-            return $"Being roofed in {GoodsCatalog.NameOf(coming)} — once it is, it will never burn.";
+            return $"Being roofed in {GoodsCatalog.NameOf(coming)} — once it is, {WhatTheRoofDoes(coming)}.";
+        }
+
+        if (RoofAt(site, kind) is Goods roof)
+        {
+            return $"Roofed in {GoodsCatalog.NameOf(roof)} — {WhatTheRoofDoes(roof)}.";
         }
 
         return BuildingThatCouldBurnAt(site, kind) is null ? null : "Thatched — it would burn in a dry summer.";

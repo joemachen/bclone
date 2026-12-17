@@ -824,7 +824,7 @@ public sealed class WorkshopTests
         { "id": 9, "name": "wheat", "category": "Food", "food_group": "Grain",    "source_name": "the fields",   "nutrition": 1, "stored_by": ["Granary", "Market", "Cart"] },
         { "id": 10, "name": "iron tools", "category": "FuelAndGoods", "stored_by": ["Warehouse", "Cart", "Pile"],
           "tool_uses": 250, "tool_speed_bonus_percent": 50, "tool_yield_bonus_percent": 35,
-          "forged_from": [{ "goods": "Iron", "amount": 4 }, { "goods": "Firewood", "amount": 4 }] },
+          "forged_from": [{ "goods": "Iron", "amount": 4 }, { "goods": "Firewood", "amount": 4 }], "firing_from_the_woodpile": true },
         { "id": 11, "name": "flour", "category": "Materials",   "stored_by": ["Warehouse", "Cart"] },
         { "id": 12, "name": "bread", "category": "Food", "food_group": "Grain",        "nutrition": 2, "stored_by": ["Granary", "Market", "Cart"] },
         { "id": 13, "name": "hay",   "category": "Materials",   "stored_by": ["Barn"] },
@@ -868,8 +868,8 @@ public sealed class WorkshopTests
           { "id": 49, "name": "cut stone", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone" },
           { "id": 50, "name": "clay", "source_name": "the clay pit", "stored_by": ["Warehouse", "Cart", "Pile"], "food_group": "None", "category": "Materials" },
           { "id": 51, "name": "bricks", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "until_made": "Stone" },
-          { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "roof": true },
-          { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone", "roof": true },
+          { "id": 52, "name": "roof tiles", "source_name": "the kiln", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 2, "food_group": "None", "category": "Materials", "roof": true, "roof_lasts_percent": 300 },
+          { "id": 53, "name": "slate", "source_name": "the mason's yard", "stored_by": ["Warehouse", "Cart", "Pile"], "trade_worth": 3, "food_group": "None", "category": "Materials", "until_made": "Stone", "roof": true, "roof_never_burns": true },
         { "id": 54, "name": "boards", "category": "Materials", "trade_worth": 4, "source_name": "the workshop", "stored_by": ["Warehouse", "Pile"],
           "made_from": {{{madeFrom}}} }
       ]
