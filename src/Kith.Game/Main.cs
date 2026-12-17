@@ -682,8 +682,6 @@ public partial class Main : Control
         GD.Print(_map.TheSnowfallHolds());
         GD.Print(_map.TheBirdsHold());       // A520, `skies.md §7`
         GD.Print(_map.TheFishJumpsHold());
-        GD.Print(_map.TheRainHolds());
-        GD.Print(_map.TheCloudFrameHolds());
         GD.Print(_map.ThePaintedBuildingsHold());
         GD.Print(_map.TheCemeteryHolds());
         GD.Print(_map.ThePaintedPeopleHold());

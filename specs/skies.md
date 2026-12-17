@@ -1,7 +1,8 @@
 # Spec: The skies — birds by the season, fish jumping, rain, and a cloud frame at the farthest zoom
 
-**Status:** ✅ **BUILT on `art` (A520, 2026-12-17), NOT MERGED — Joe's look first, then his word.** Every look pick below is the art
-lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
+**Status:** ✅ **BUILT on `art` (A520, 2026-12-17). Joe's look (A521): *"birds & fish = yes"* — §2–§3 kept, and merged into `main`
+at his word; *"clouds & rain - put on hold for now. not sure if i want to pursue."* — ⏸️ §4–§5 ON HOLD, taken out of the code
+(whole at `32780d8c`, A520).** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
 Neighbours: `snowfall.md` (the snowfalls' schedule and layer, which the rain copies — Joe's call 2 there, *"Snow first, rain later"*),
 `wild-art.md` (the people's clock, the animals' hashes), `drought.md` (the dry year, the one weather fact the sim keeps), A67 (the
 cloud shadows Joe disliked — the frame is not them).
@@ -63,7 +64,9 @@ shown (A189's preview), that season's birds.
   the worker's vigour), with no stock, no per-water richness and nothing that runs low. **So the jumps are the same everywhere on
   the water**, and no sim state was added (the brief's word). If a fish stock ever comes to the sim, this is where it would show.
 
-## 4. Rain (`VillageMap.Rain.cs`, `shaders/rain.gdshader`)
+## 4. Rain (`VillageMap.Rain.cs`, `shaders/rain.gdshader`) — ⏸️ ON HOLD, NOT IN THE GAME
+
+⏸️ **ON HOLD at Joe's word (A521, 2026-12-17: *"clouds & rain - put on hold for now. not sure if i want to pursue."*) — taken out of the code; built and seen whole at `32780d8c` (A520), where it can be had back from.** What follows is what was built, kept as the record.
 
 ### 4.1 When it rains
 
@@ -95,7 +98,9 @@ moment the tick goes off:
   (0.5 + 0.4 did not: the probe caught it).
 - **Tinted at night** as the flakes are (`FlakeLift`).
 
-## 5. The cloud frame (`VillageMap.CloudFrame.cs`, `shaders/cloud_frame.gdshader`)
+## 5. The cloud frame (`VillageMap.CloudFrame.cs`, `shaders/cloud_frame.gdshader`) — ⏸️ ON HOLD, NOT IN THE GAME
+
+⏸️ **ON HOLD at Joe's word (A521, 2026-12-17: *"clouds & rain - put on hold for now. not sure if i want to pursue."*) — taken out of the code; built and seen whole at `32780d8c` (A520), where it can be had back from.** What follows is what was built, kept as the record.
 
 - **At the farthest zoom, painted clouds gather round the view's edges** like the border of a manuscript map — soft watercolour
   heaps with a pooled edge, the paper's tooth, a faint ink line at their rim, drifting slowly.
@@ -120,6 +125,8 @@ moment the tick goes off:
 - **Measured** on a copy of Joe's Ravenscar (Y70): nothing at play zoom; about 7 ms at the farthest zoom, the frame's (§8).
 
 ## 7. What proves it — the probe's four lines (`VillageMap.SkiesProbe.cs`)
+
+⏸️ **Two lines now** (A521): `birds:` and `fish jumps:`; the `rain:` and `cloud frame:` lines went with what they proved, on hold.
 
 - **`birds:`** the geese by season (north in spring, south in autumn, none in summer or winter, none at a window's edge; every skein
   over ten minutes of each heading its way with 7–11 geese); the V behind its leader, the sides by turns; **the caps** — 4 skeins
@@ -181,7 +188,14 @@ own edge, where it drew nothing anyway (§5; the output is unchanged — beyond 
 were) — ⚠️ **that saving is not measured:** Joe's second monitor had gone off, and a window may not open on his primary (his
 rule), so the 7 ms is the frame's cost at most.
 
+⏸️ **With the rain and the frame taken out (A521)** the table's *after* rows are no longer this build. Play zoom stands: nothing
+moved with all four in, so nothing moves with two. The farthest zoom's 7 ms was measured with the frame in — the birds, crows and
+fish are drawn there too (13.3 px a tile is over their 12 px floor), so how much of it went with the frame is **not measured**
+(one screen, no window).
+
 ## 9. The picks — the art lane's, Joe's to overrule
+
+⏸️ Picks 1, 2 and 4 (the rain and the frame) are on hold with them (A521); the rest stand, his to overrule.
 
 | # | The pick (⭐ recommended, built) | Passed over |
 |---|---|---|

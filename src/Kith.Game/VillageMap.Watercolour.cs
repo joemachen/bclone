@@ -577,12 +577,6 @@ public partial class VillageMap
             _snowfallLayer.Visible = false;
         }
 
-        // The rain and the cloud frame (A520) likewise: hidden the moment the tick goes off.
-        if (!on)
-        {
-            HideTheSkies();
-        }
-
         // The trees' ink (A28): the canopies are meshed once and kept, so a change of ink re-meshes every chunk — once, on
         // the next refresh, by forgetting which map was meshed.
         ValleyWatercolourLook? look = on ? ValleyWatercolourLook.Current : null;
@@ -1191,8 +1185,6 @@ public partial class VillageMap
         _watercolourLayer = layer;
         BuildTheFieldsLayer(watercolour);
         BuildTheSnowfallLayer();
-        BuildTheRainLayer();       // A520: over the flakes
-        BuildTheCloudFrameLayer(); // A520: over everything the map draws
     }
 
     /// <summary>
@@ -1224,9 +1216,6 @@ public partial class VillageMap
 
         // ⭐ The snow from its snowfalls (A76, `snowfall.md`), not the calendar's one ramp: lying to the ground, falling to the flakes.
         HandTheSnowOver(material, TheSnowNow(), TheSnowYear());
-
-        // ⭐ The rain from its showers, and the cloud frame near the farthest zoom (A520, `skies.md`).
-        HandTheSkiesOver();
 
         HandTheFieldsTheValley(valley, config);
         HandTheNightOver(material);
