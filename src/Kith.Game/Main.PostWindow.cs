@@ -77,6 +77,9 @@ public partial class Main
         public required GridContainer KeepGrid { get; init; }
         public List<KeepLine> Keep { get; } = new();
 
+        /// <summary>The Keep list's groups' headings (D1272).</summary>
+        public List<GridGroup> KeepGroups { get; } = new();
+
         // ---- Trade ----
         public required Label BoatLine { get; init; }
         public required Button SendOn { get; init; }
@@ -103,6 +106,9 @@ public partial class Main
         public required GridContainer BuyGrid { get; init; }
         public required Label BuyWaits { get; init; }
         public List<BuyLine> Buy { get; } = new();
+
+        /// <summary>The Buy in list's groups' headings (D1272).</summary>
+        public List<GridGroup> BuyGroups { get; } = new();
 
         // ---- Beasts ----
         public List<BeastTile> Heads { get; } = new();
@@ -350,52 +356,69 @@ public partial class Main
             w.Pages.Add(pages[t]);
         }
 
-        for (int g = 0; g < world.GoodsCatalog.Count; g++)
+        // ⭐ In the goods' groups (D1272), a heading over each on Keep and Buy in; the trade's two sides in the same order. The lines
+        // are put back in id order after, so a line's index is still its good's (`OrderFacts`, the probe's `w.Keep[(int)Goods.Firewood]`).
+        foreach ((string group, IReadOnlyList<Goods> members) in GoodsInGroups(world))
         {
-            var goods = (Goods)g;
-            string name = GoodsName(world, goods);
-
-            // Keep: the tick, its number, the village's and the post's.
-            HBoxContainer keepRow = GoodsRow(world, goods, out Label keepName);
-            var sells = new CheckBox { TooltipText = $"Sell {name} above the number beside it — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
-            var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"how much {name} the village keeps; the rest goes to the post to sell" };
-            Label village = Amount(PostHeldWidth);
-            village.TooltipText = $"what the village holds of {name}, not counting the post";
-            Label atPost = Amount(PostHeldWidth);
-            atPost.TooltipText = $"{name} at the post";
-            keepRow.AddChild(sells);
-            keepRow.AddChild(keep);
-            keepRow.AddChild(village);
-            keepRow.AddChild(atPost);
-            sells.Toggled += on => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeKeep(goods, on ? (int)keep.Value : null)));
-            keep.ValueChanged += value => ActInThePostsWindow(() =>
+            GridGroup keepGroup = StartAGridGroup(keepGrid, group), buyGroup = StartAGridGroup(buyGrid, group);
+            foreach (Goods goods in members)
             {
-                if (_loop.World.TradeKeep.For(goods) is not null)
+                string name = GoodsName(world, goods);
+
+                // Keep: the tick, its number, the village's and the post's.
+                HBoxContainer keepRow = GoodsRow(world, goods, out Label keepName);
+                var sells = new CheckBox { TooltipText = $"Sell {name} above the number beside it — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
+                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"how much {name} the village keeps; the rest goes to the post to sell" };
+                Label village = Amount(PostHeldWidth);
+                village.TooltipText = $"what the village holds of {name}, not counting the post";
+                Label atPost = Amount(PostHeldWidth);
+                atPost.TooltipText = $"{name} at the post";
+                keepRow.AddChild(sells);
+                keepRow.AddChild(keep);
+                keepRow.AddChild(village);
+                keepRow.AddChild(atPost);
+                sells.Toggled += on => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeKeep(goods, on ? (int)keep.Value : null)));
+                keep.ValueChanged += value => ActInThePostsWindow(() =>
                 {
-                    SayTheVerdict(_loop.World.SetTradeKeep(goods, (int)value));
-                }
-            });
-            keepGrid.AddChild(keepRow);
-            w.Keep.Add(new KeepLine(goods, keepRow, keepName, sells, keep, village, atPost));
+                    if (_loop.World.TradeKeep.For(goods) is not null)
+                    {
+                        SayTheVerdict(_loop.World.SetTradeKeep(goods, (int)value));
+                    }
+                });
+                keepGrid.AddChild(keepRow);
+                keepGroup.Rows.Add(keepRow);
+                w.Keep.Add(new KeepLine(goods, keepRow, keepName, sells, keep, village, atPost));
 
-            // Buy in: the number (0, never) and what is held.
-            HBoxContainer buyRow = GoodsRow(world, goods, out Label buyName);
-            var upTo = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"buy {name} until the village holds this many — 0, never" };
-            Label held = Amount(PostHeldWidth);
-            held.TooltipText = $"what the village holds of {name}, not counting the post";
-            Label buyWaitsMark = Muted("⚠");
-            buyWaitsMark.MouseFilter = MouseFilterEnum.Stop;
-            buyRow.AddChild(upTo);
-            buyRow.AddChild(held);
-            buyRow.AddChild(buyWaitsMark);
-            upTo.ValueChanged += value => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeBuy(goods, value > 0 ? (int)value : null)));
-            buyGrid.AddChild(buyRow);
-            w.Buy.Add(new BuyLine(goods, buyRow, buyName, upTo, held, buyWaitsMark));
+                // Buy in: the number (0, never) and what is held.
+                HBoxContainer buyRow = GoodsRow(world, goods, out Label buyName);
+                var upTo = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"buy {name} until the village holds this many — 0, never" };
+                Label held = Amount(PostHeldWidth);
+                held.TooltipText = $"what the village holds of {name}, not counting the post";
+                Label buyWaitsMark = Muted("⚠");
+                buyWaitsMark.MouseFilter = MouseFilterEnum.Stop;
+                buyRow.AddChild(upTo);
+                buyRow.AddChild(held);
+                buyRow.AddChild(buyWaitsMark);
+                upTo.ValueChanged += value => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeBuy(goods, value > 0 ? (int)value : null)));
+                buyGrid.AddChild(buyRow);
+                buyGroup.Rows.Add(buyRow);
+                w.Buy.Add(new BuyLine(goods, buyRow, buyName, upTo, held, buyWaitsMark));
 
-            // Trade: a row a side, hidden until the good is aboard or for sale.
-            w.Take.Add(TradeRow(world, goods, takeRows, w));
-            w.Give.Add(TradeRow(world, goods, giveRows, w));
+                // Trade: a row a side, hidden until the good is aboard or for sale.
+                w.Take.Add(TradeRow(world, goods, takeRows, w));
+                w.Give.Add(TradeRow(world, goods, giveRows, w));
+            }
+
+            EndAGridGroup(keepGrid, keepGroup);
+            EndAGridGroup(buyGrid, buyGroup);
+            w.KeepGroups.Add(keepGroup);
+            w.BuyGroups.Add(buyGroup);
         }
+
+        w.Keep.Sort((x, y) => x.Goods.CompareTo(y.Goods));
+        w.Buy.Sort((x, y) => x.Goods.CompareTo(y.Goods));
+        w.Take.Sort((x, y) => x.Goods.CompareTo(y.Goods));
+        w.Give.Sort((x, y) => x.Goods.CompareTo(y.Goods));
 
         // Beasts: a tile a kind — its picture, its order, the head kept, how often a boat carries them (6.5).
         for (int kind = 0; kind < world.Config.Animals.Count; kind++)
@@ -824,6 +847,10 @@ public partial class Main
             tile.Amount.Editable = b.Order is not null;
             tile.Kept.Text = $"{b.Kept} head kept";
         }
+
+        // ⭐ The groups' headings (D1272) — a goods row tall, so seven rows are still seven whole rows (D1091).
+        ShowGridGroups(w.KeepGroups, w.Keep.Find(l => l.Row.Visible)?.Row);
+        ShowGridGroups(w.BuyGroups, w.Buy.Find(l => l.Row.Visible)?.Row);
 
         // The lists take their own height up to seven rows of goods (D662): no blank band while few goods are known, and no
         // growth past the window's limit once every good is — and whole rows, never part of one (D1091).

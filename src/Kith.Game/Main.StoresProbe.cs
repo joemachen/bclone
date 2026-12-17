@@ -38,6 +38,16 @@ public partial class Main
             }
         }
 
+        // And every group's heading over them (D1272).
+        var headsShown = _goodHeads.ConvertAll(h => h.Head[0].Visible);
+        foreach ((Control[] head, _) in _goodHeads)
+        {
+            foreach (Control cell in head)
+            {
+                cell.Visible = true;
+            }
+        }
+
         if (_stockLimitsTable.GetChild(_stockLimitsTable.GetChildCount() - 1) is not Control lastCell
             || !_stockLimitsScroll.IsAncestorOf(lastCell))
         {
@@ -98,6 +108,14 @@ public partial class Main
             foreach (Control cell in _goodRows[i].Cells)
             {
                 cell.Visible = wereShown[i];
+            }
+        }
+
+        for (int i = 0; i < _goodHeads.Count; i++)
+        {
+            foreach (Control cell in _goodHeads[i].Head)
+            {
+                cell.Visible = headsShown[i];
             }
         }
 

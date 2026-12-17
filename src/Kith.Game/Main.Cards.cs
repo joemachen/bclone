@@ -194,6 +194,12 @@ public partial class Main
         public Button? FullMarker { get; set; }
         public List<(Goods Goods, HBoxContainer Row, Label Name, Label Amount, Button Take)> Storage { get; } = new();
 
+        /// <summary>
+        /// ⭐ The storage list's groups (D1272): each heading's row and its toggle, and the goods under it; the first is the card's
+        /// <i>All</i>, over every good.
+        /// </summary>
+        public List<(HBoxContainer Row, Button Take, IReadOnlyList<Goods> Goods)> StorageGroups { get; } = new();
+
         /// <summary>The one stocking control (D389): Open / Closed / Emptying.</summary>
         public VBoxContainer? StockingRow { get; set; }
 
@@ -1249,33 +1255,25 @@ public partial class Main
                 // described in one place (D139: two rows for one good is two ways to say one thing).
                 // Every row is the same width whatever it holds: the amount is an `Amount()` cell
                 // (D367), so `+12,345` and `—` measure alike.
-                for (int g = 0; g < world.GoodsCatalog.Count; g++)
+                // ⭐ IN GROUPS, WITH AN ALL AND A TOGGLE A GROUP (D1272, Joe's Ravenscar: *"the granary window needs an all on/off
+                // toggle and logical category grouping with its own on/off toggle for each category"*): the goods' groups, the data
+                // file's, the same on every list; a heading's toggle takes or refuses every good of its group this store keeps.
+                IReadOnlyList<(string Group, IReadOnlyList<Goods> Goods)> groups = GoodsInGroups(world);
+                AddAStorageHead(card, c, "All", groups.SelectMany(g => g.Goods).ToList());
+                foreach ((string group, IReadOnlyList<Goods> members) in groups)
                 {
-                    var goods = (Goods)g;
-                    var row = new HBoxContainer { Visible = false };
-                    row.AddThemeConstantOverride("separation", 6);
-                    row.AddChild(UiIcons.Or("goods", world.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods))));
-                    Label name = Body(GoodsName(world, goods));
-                    name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                    name.ClipText = true;
-                    name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                    row.AddChild(name);
-                    Label amount = Amount();
-                    amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-                    row.AddChild(amount);
-                    var take = new Button { Text = "✓", ToggleMode = true, CustomMinimumSize = new Vector2(30, 0) };
-                    take.Pressed += () => Act(card, () => ToggleSelectedAccepts(goods));
-                    row.AddChild(take);
-                    card.Storage.AddChild(row);
-                    c.Storage.Add((goods, row, name, amount, take));
+                    AddAStorageHead(card, c, group, members);
+                    foreach (Goods goods in members)
+                    {
+                        AddAStorageRow(world, card, c, goods);
+                    }
                 }
 
                 // How much this counter keeps, per good (Joe, D372) — markets only.
                 c.LimitCaption = Muted("Keeps up to:");
                 (c.LimitRow, HFlowContainer limitControls) = InspectorRow(body, c.LimitCaption);
-                for (int g = 0; g < world.GoodsCatalog.Count; g++)
+                foreach (Goods goods in groups.SelectMany(g => g.Goods)) // D1272: in the groups' order
                 {
-                    var goods = (Goods)g;
                     if (!world.GoodsCatalog.StoredBy(goods, StoreKind.Market))
                     {
                         continue;
@@ -1586,7 +1584,7 @@ public partial class Main
                     // list of dashes because the row asked `CanEverHold` first. Such a row has no take toggle to offer.
                     int held = store.Store[goods];
                     bool keeps = store.CanEverHold(goods);
-                    bool holdable = held > 0 || (keeps && GoodKnown(goods));
+                    bool holdable = StorageRowShows(store, goods);
                     row.Visible = holdable;
                     if (!holdable)
                     {
@@ -1614,6 +1612,8 @@ public partial class Main
                     UiLook.Tint(name, tone);
                     UiLook.Tint(amount, tone);
                 }
+
+                ShowTheStorageHeads(world, store, c);
 
                 c.LimitRow!.Visible = store.Kind == StoreKind.Market;
                 if (store.Kind == StoreKind.Market)

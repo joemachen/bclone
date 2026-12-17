@@ -78,8 +78,13 @@ GoodRow
   YieldPerTile  int      what one tile of its source gives. 0 for goods nothing harvests
   StoredBy      flags    which StoreKinds accept it
   Nutrition     int      0 for anything nobody eats (D277)
-  Category      enum     the stock-limit heading: Food | Materials | FuelAndGoods (D409).
-                         Unset fails at load; anything edible must be Food
+  Category      enum     Food | Materials | FuelAndGoods (D409) — the stock limits' heading until
+                         D1272; the food warning still sums it. Unset fails at load; anything
+                         edible must be Food
+  Group         string   the heading it is shown under on every goods list — a store's card, the
+                         Stores list, the post, more ▾ (D1272, `hud.md §9.8`). One of the config's
+                         `goods_groups`, in that list's order, or empty: shown under "Other", last.
+                         A name not in the list fails at load
   ToolUses      int      actions one lasts in a pair of hands; 0 = not a tool (D446)
   ToolSpeedBonusPercent / ToolYieldBonusPercent
                 int      what the tool takes off an action's ticks / adds to its yield (D446)
