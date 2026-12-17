@@ -16,7 +16,7 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
-> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merging at Joe's word.**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), not pushed.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
