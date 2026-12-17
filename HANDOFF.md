@@ -325,7 +325,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   D1265); the numbers 40 cut stone and 20 slate (E, D1267) — a save that already holds 300 and 200 keeps them, yours to lower in
   Stores; and the three guards A moved, re-set at your *"Re-set and merge"* (D1267's checks): the neglected-valley departure
   guard at 25 years (was 15), its golden at 20 (was 15), the tavern's guard on seeds 1–12 summed (was seed 9 alone).
-- ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267, yours to call; nothing built.** The tavern's guard
+- ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267.** 🔨 **being built on `slice/tavern-guard`** — your
+  answer, *"Point the guard (a)"*. The tavern's guard
   (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks that the comfort at least halve the seasons seed 9's people spend
   thinking of leaving, by Year 15. It read **1 against 12** when it was set (D841), **6 against 13** on `main` before Ravenscar's
   builders, and **12 against 15** once a builder's load went to the site first (A) — by Year 30, 57 against 57: in that valley
