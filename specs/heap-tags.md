@@ -1,6 +1,6 @@
 # Heap tags — goods on the ground under the leaves, and a tag over them that says what lies there (A514, A516)
 
-> **Status: ✅ BUILT ON `art` (A516), NOT MERGED — Joe's look first, then his word.** Art lane (CLAUDE.md *Two tracks*),
+> **Status: ✅ BUILT ON `art` (A516) AND MERGED INTO `main` AT JOE'S WORD (*"Merge B"*, A517, `69492802`), NOT PUSHED.** Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. View only: nothing in the sim, `data/` or `tests/` changes; nothing is kept, saved or hashed. His note from
 > his Ravenscar play, verbatim: *"the forage on the ground should be below the canopies of trees - is there a better,
 > different, novel, or innovative way we can tell the player that those goods are on the ground?"* Three options were mocked
