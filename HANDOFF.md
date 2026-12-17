@@ -294,8 +294,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
 - ⏸️ **A WRAPPED BODY SAYS WHO IT IS — your Ravenscar note, round two (`joe-r2-2-wrapped-body.webp`, the notes folder): *"when the
-  player clicks on a wrapped up body, it should say what/who they are clicking"* — 🔨 built on `slice/wrapped-body` (D1270), NOT MERGED —
-  ⏸️ yours: the merge.** A click on the cloth now opens that person's page, as a grave's stone does, and the page ends with where they lie
+  player clicks on a wrapped up body, it should say what/who they are clicking"* — ⭐ merged into `main` at your word (`87bf4357`, D1271),
+  NOT PUSHED — ⏸️ yours: pushing.** A click on the cloth now opens that person's page, as a grave's stone does, and the page ends with where they lie
   and why nobody has come for them: *"Lies where they fell, waiting for a grave — the village has no cemetery yet."* (or *"the number of
   groundskeepers is set to none"*, *"every grave is taken"*, *"nobody keeps the cemetery"*; nothing more while a keeper is on the way).
   ⏸️ **Yours to overrule:** the page rather than a line in the ground's *What's here* naming them.
