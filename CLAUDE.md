@@ -88,12 +88,16 @@ exempted by hand: it is skipped only when that diff is empty. The view build, th
 every time. ⚠️ **A `data/` edit is not art** — a palette or icon row there runs the suite.
 
 ```bash
-dotnet test Kith.sln --nologo -v q          # the suite, including determinism
+dotnet test Kith.sln -c Release --nologo -v q   # the suite, including determinism, in Release as CI runs it
 dotnet build src/Kith.Game/Kith.Game.csproj
 KITH_PROBE_WIDTHS=1 "$GODOT" --headless --path src/Kith.Game
 grep -rn "[0-9]\{15,\}" tests/Kith.Sim.Tests/*.cs   # the goldens, before and after
 ```
 
+- ⭐ **The suite runs in Release, as CI does** (`.github/workflows/ci.yml`; D1309, Joe: *"switch the local tests to release"*).
+  Proven before the switch on one commit (`ea1d6224`): 3,218 / 0 / 5 in both, the ten determinism tests green in both, no
+  golden moved — Release 12m35s, Debug 17m33s. ⚠️ A `--no-build` run after it needs `-c Release` too, or it runs the last
+  Debug DLL. The view build and the probe are unchanged: they are their own commands.
 - ⛔ **`dotnet build Kith.sln` does NOT compile the game** (D11), and `dotnet test` already builds
   the solution — so the second line is the one that matters and it is not optional.
 - ⚠️ **READ the view's build output; do not trust its silence.** `src/Kith.Game` sets

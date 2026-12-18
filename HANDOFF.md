@@ -148,6 +148,7 @@
 - The chapel and village tests run on `VillageFixtures.Village`, which starts from `SimConfig`'s built-in defaults, not `data/sim.config.json`: a change to a shipped number needs a `ShippedConfig.Load()` line of its own, or its red scores zero (D806's trap, paid again at D1298).
 - Before a red-check's mutant goes in, count its *new* text too: a mutant whose new text already stands elsewhere in the file is restored there as well, by the reverse edit — D1300's red 3 turned a `};` into its old line and the next three reds ran on a build that failed, the probe reading the old DLL. Make the new text unique, or refuse it.
 - A test that a hut "was carried in" passes on anyone's carrying: a hut over half full is swollen, and laborers carry a swollen buffer (D1184). Assert the worker's own state or card, not the stores' total — D1304's red 4 scored zero until the test said the fisher never stood down waiting. And a fixture's day is a few ticks: size a test's loop in fractions of `TicksPerYear`.
+- The suite runs in Release (D1309): a `dotnet test --no-build` after it needs `-c Release` too, or it runs the last Debug DLL — and a red-check script that builds one configuration and tests the other scores the old code.
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
