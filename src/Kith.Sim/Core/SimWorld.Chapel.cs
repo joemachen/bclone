@@ -31,7 +31,7 @@ public sealed partial class SimWorld
     /// </summary>
     public bool ChapelLearned => BurialsEver >= SmallCemeteryHolds;
 
-    /// <summary>The church is known: the chapel known, and <c>church_unlock_burials</c> (40) buried — D1232; until then 80 people.</summary>
+    /// <summary>The church is known: the chapel known, and <c>church_unlock_burials</c> (30) buried — D1298, Joe: <i>"church only, at 30"</i>; 40 from D1232; until then 80 people.</summary>
     public bool ChurchLearned => ChapelLearned && BurialsEver >= Config.ChurchUnlockBurials;
 
     /// <summary>
@@ -67,6 +67,7 @@ public sealed partial class SimWorld
     private static string Said(int count) => count switch
     {
         20 => "twenty",
+        30 => "thirty",
         40 => "forty",
         _ => count.ToString(System.Globalization.CultureInfo.InvariantCulture),
     };
@@ -78,7 +79,7 @@ public sealed partial class SimWorld
             $"Nobody here has asked for a chapel yet — it comes once a small cemetery is full, and the village has buried "
             + $"{BurialsEver} of the {SmallCemeteryHolds} a small cemetery holds.",
         BuildingKind.Church when !ChurchLearned =>
-            $"A church waits until the village has buried as many again — it has buried {BurialsEver} of the "
+            $"A church waits until the village has buried half as many again — it has buried {BurialsEver} of the "
             + $"{Config.ChurchUnlockBurials} it takes.",
         _ => null,
     };

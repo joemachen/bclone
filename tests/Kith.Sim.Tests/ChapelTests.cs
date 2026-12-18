@@ -311,8 +311,8 @@ public sealed class ChapelTests
         Assert.Equal(TechState.Known, TechTree.StateOf(world, chapelNode).State);
 
         int church = world.Config.ChurchUnlockBurials;
-        Assert.Equal(40, church);
-        Assert.Contains($"buried {of} of the {church}", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
+        Assert.Equal(30, church); // D1298, Joe (F13): "church only, at 30" — 40 until then; the chapel's count, above, unchanged
+        Assert.Contains($"buried half as many again — it has buried {of} of the {church}", world.WhyNotYet(BuildingKind.Church), StringComparison.Ordinal);
         world.GraveGeneration = church;
         // 7H (D1255, `materials.md` call 6): learned, a fresh church still waits in the bar on what it is built of — a chapel's
         // rebuild does not (it is priced for what the village makes).
@@ -391,6 +391,28 @@ public sealed class ChapelTests
         Moment said = Assert.Single(world.Moments, m => m.Title == "The village could build a church");
         Assert.StartsWith("The village has buried 3 of its own. A church can be built", said.Body, StringComparison.Ordinal);
         Assert.DoesNotContain(world.Moments, m => m.Title == "A large cemetery, and a chapel");
+    }
+
+    /// <summary>
+    /// ⭐ The shipped church, at thirty (D1298, Joe on the economy review's F13: <i>"church only, at 30"</i>): the thirtieth burial says
+    /// it in words, and the twenty-ninth does not — the chapel's twenty is the small cemetery's and does not move.
+    /// </summary>
+    [Fact]
+    public void TheShippedChurchComesAtTheThirtiethBurial()
+    {
+        // The file and the built-in default both: this fixture starts from the default, so the file needs its own line (red 1, D1298).
+        Assert.Equal(30, ShippedConfig.Load().ChurchUnlockBurials);
+        Assert.Equal(30, new SimConfig().ChurchUnlockBurials);
+        int at = Config.ChurchUnlockBurials;
+        SimWorld before = BuryOneInASmallOf(graves: 2, buriedBefore: at - 2, churchAt: at);
+        Assert.False(before.ChurchLearned);
+        Assert.DoesNotContain(before.Moments, m => m.Title == "The village could build a church");
+        Assert.Equal(20, SimFactory.CreatePhase0(Config, new InMemoryLogSink()).World.SmallCemeteryHolds); // the fixture's small is two
+
+        SimWorld world = BuryOneInASmallOf(graves: 2, buriedBefore: at - 1, churchAt: at);
+        Assert.True(world.ChurchLearned);
+        Moment said = Assert.Single(world.Moments, m => m.Title == "The village could build a church");
+        Assert.StartsWith("The village has buried thirty of its own. A church can be built", said.Body, StringComparison.Ordinal);
     }
 
     /// <summary>A small cemetery of <paramref name="graves"/> standing, <paramref name="buriedBefore"/> posed as buried already, and one

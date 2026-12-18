@@ -2027,13 +2027,14 @@ public sealed record SimConfig
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// Burials it takes the village to learn the church (7B, `faith-chapel.md §0`; Joe, D1232) — <b>40</b>: the large cemetery's
-    /// twentieth grave, <i>the village has buried as many again</i>. Measured on his saves: about year 85–88 in the two that bury
-    /// fastest. The chapel and the large cemetery need no key: they are learned at the small cemetery's own <c>graves</c> (20).
+    /// Burials it takes the village to learn the church (7B, `faith-chapel.md §0`) — <b>30</b> since D1298, Joe on the economy
+    /// review's F13: <i>"church only, at 30"</i>: the large cemetery's tenth grave, half as many again as the chapel's. Measured on
+    /// copies of his saves: years 77–87 (Elderwood y77, Ashbourne y80, Ravenscar y87), six to ten years before the fortieth.
+    /// <i>(40 from D1232 to D1298 — the large's twentieth grave, about year 85–88 in the two that bury fastest.)</i> The chapel and the large cemetery need no key: they are learned at the small cemetery's own <c>graves</c> (20).
     /// <i>(Until D1232: <c>chapel_unlock_burials</c> 5 and <c>church_unlock_population</c> 80.)</i>
     /// </summary>
     [JsonPropertyName("church_unlock_burials")]
-    public int ChurchUnlockBurials { get; init; } = 40;
+    public int ChurchUnlockBurials { get; init; } = 30;
 
     /// <summary>
     /// How far a home may be from a chapel, in tiles of the one cost field, for its adults to go to a service (7B, §5.4) — the

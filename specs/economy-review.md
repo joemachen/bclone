@@ -50,6 +50,8 @@ found.** On the Brewer's row it bought no ale and turned the households' barley 
 - **F11, rye.** The review: let the mill grind rye. He picked rye eaten as grain, not milled (D1241, option A).
 - **F13, the chapel and the church.** The review: count deaths since the founding, or lower the numbers. He set them with the years
   measured from his saves in front of him (D1232).
+  ✅ **Answered 2026-12-18, Joe: *"church only, at 30"*** — the chapel stays at a small cemetery full (20); `church_unlock_burials`
+  40 → 30 (D1298, `faith-chapel.md §0`). The church lands years 77–87 on copies of his saves, six to ten years sooner.
 
 ## ⏸️ F5 — Joe's to call
 **A village-wide order for brick hearths and new roofs**, in the shape of *Build homes as*, in place of a click a house. Not built:
