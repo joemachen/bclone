@@ -5891,7 +5891,7 @@ public sealed record SimConfig
             Trade = JobKind.Miller, Input = World.Goods.Wheat, InputPerBatch = WheatPerGrind,
             Output = World.Goods.Flour, OutputPerBatch = FlourPerGrind, Ticks = GrindTicks, PerStint = GrindsPerStint,
             Verb = "grind", OneOf = "a grind", WalkTo = "the mill", Working = "grinding wheat", StintWord = "grind",
-            FirstBatch = "grinding wheat at the stones", FromTheCounter = true, // the economy review's F2 (D1292)
+            FirstBatch = "grinding wheat at the stones",
             Stop = BatchStop.FedFirst | BatchStop.OvensSupplied, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone,
         },
@@ -5917,7 +5917,7 @@ public sealed record SimConfig
             Trade = JobKind.Brewer, Input = World.Goods.Barley, InputPerBatch = BarleyPerBrew,
             Output = World.Goods.Ale, OutputPerBatch = AlePerBrew, Ticks = BrewTicks,
             PerStint = BrewsPerStint, Verb = "brew", OneOf = "a brew", WalkTo = "the brewery", Working = "brewing {products}",
-            StintWord = "brew", FirstBatch = "mashing the {input}", FromTheCounter = true, // the economy review's F3 (D1292)
+            StintWord = "brew", FirstBatch = "mashing the {input}",
             Stop = BatchStop.FedFirst, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
         },

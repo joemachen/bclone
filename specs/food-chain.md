@@ -201,8 +201,8 @@ That is a fixture renumbering, not a balance change, and the commit says so.
 ### 4.3 The grind is the woodcutter's stint
 
 `VillagerState.TravelingToMill` → `Grinding`. A grind takes `wheat_per_grind` wheat from the nearest
-store holding it (~~never the market's counter~~ ⭐ **a market's counter too since D1292**, `from_the_counter` on the Miller's row:
-the economy review's F2, wheat eaten as grain before 20 pooled in a granary — `economy-review.md`), spends `grind_ticks` at the mill, and puts
+store holding it (never the market's counter — ⏸️ **a row flag, `from_the_counter`, lets it take from the counter too since D1292,
+shipped off and Joe's to call**: the economy review's F2, `economy-review.md`), spends `grind_ticks` at the mill, and puts
 `flour_per_grind` flour into the store it came from if that takes flour, else the nearest that does.
 What will not fit goes on the ground beside the mill (D96, D134). Up to `grinds_per_stint` a day.
 

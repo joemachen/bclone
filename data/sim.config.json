@@ -3296,8 +3296,6 @@
       "working": "grinding wheat",
       "stint_word": "grind",
       "first_batch": "grinding wheat at the stones",
-      // The economy review's F2 (D1292): the wheat from a market's counter too, where it waits to be eaten as grain.
-      "from_the_counter": true,
       "stop": "FedFirst, OvensSupplied",
       "hands": "EverySeatWithWork",
       "quota_band": "AfterStone",
@@ -3336,8 +3334,6 @@
       "working": "brewing {products}",
       "stint_word": "brew",
       "first_batch": "mashing the {input}",
-      // F3 (D1292): the barley from a market's counter too, as the mill's wheat.
-      "from_the_counter": true,
       "stop": "FedFirst",
       "hands": "EverySeatWithWork",
       "quota_band": "AfterStone",

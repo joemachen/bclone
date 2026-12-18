@@ -59,17 +59,21 @@ public sealed class FoodChainTests
     }
 
     /// <summary>
-    /// ⭐ The mill takes its wheat from a market's counter too (<c>from_the_counter</c>, the economy review's F2, D1292): on Joe's saves the
-    /// wheat was carried to the counter and eaten as grain before 20 pooled in a granary, and Ashbourne's mill stood idle 101 days of 120.
-    /// Here the only wheat is at the counter, and the mill grinds it. Red with the flag off the Miller's row.
+    /// ⭐ A row with <c>from_the_counter</c> takes its batch from a market's counter too (the economy review's F2, D1292): on Joe's saves
+    /// the wheat was carried to the counter and eaten as grain before 20 pooled in a granary, and Ashbourne's mill stood idle 101 days of
+    /// 120. ⏸️ Shipped off on every row, Joe's to call (it cost Ashbourne two farm-years nobody has explained); here it is set on the
+    /// Miller's row, the only wheat is at the counter, and the mill grinds it. Red with the flag ignored in <c>HoldsABatchOf</c>.
     /// </summary>
     [Fact]
-    public void TheMillGrindsWheatFromTheCounter()
+    public void AMillWithTheFlagGrindsWheatFromTheCounter()
     {
-        SimConfig config = Config;
+        SimConfig config = Config with
+        {
+            BatchTrades = Config.BatchRows.Select(r => r.Trade == JobKind.Miller ? r with { FromTheCounter = true } : r).ToArray(),
+        };
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         SimWorld world = loop.World;
-        Assert.True(world.Batches.For(JobKind.Miller)!.FromTheCounter);
+        Assert.DoesNotContain(ShippedConfig.Load().BatchRows, r => r.FromTheCounter); // ⏸️ off on every shipped row until Joe says (D1292)
         Assert.False(world.Batches.For(JobKind.Baker)!.FromTheCounter); // the counter stays the households' shop for the rest
 
         Workplace mill = RaiseA(world, BuildingKind.Mill);
