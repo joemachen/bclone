@@ -570,7 +570,7 @@ public partial class Main
         float drawnWas = _uiScale;
         if (_uiScalePercent != 100 || !Mathf.IsEqualApprox(_uiScale, 0.75f))
         {
-            faults.Add($"the game opens at {_uiScalePercent} % drawn at {_uiScale:F3} (want 100 % at 0.750)");
+            faults.Add($"the game opens at {_uiScalePercent}% drawn at {_uiScale:F3} (want 100% at 0.750)");
         }
 
         if (!Mathf.IsEqualApprox(_topBar.Scale.X, _uiScale))
@@ -650,7 +650,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] ui scale: ✅ opens at 100 % drawn at 0.75; a version-1 75 reads 100 at 0.75, 55 → 75 and 115 → 150; its "
+            ? $"[widths] ui scale: ✅ opens at 100% drawn at 0.75; a version-1 75 reads 100 at 0.75, 55 → 75 and 115 → 150; its "
               + $"{RosterTitle} forgets shown and keeps its fold and place; written back as version 2, read again unmoved; the dial runs 75–150"
             : $"[widths] ui scale: ⛔ {string.Join("; ", faults)}";
     }

@@ -322,7 +322,7 @@ public partial class VillageMap
             {
                 var reach = Enumerable.Range(0, 64).Select(k => PuffEdgeAt(v, k * Mathf.Tau / 64f)).ToList();
                 float ragged = (reach.Max() - reach.Min()) / reach.Average();
-                Want(ragged > 0.12f, $"puff {v}'s edge is a circle (its reach varies {ragged:P0}; want over 12 %)");
+                Want(ragged > 0.12f, $"puff {v}'s edge is a circle (its reach varies {ragged:P0}; want over 12%)");
             }
 
             // Granulation: the pigment changes from one pixel to the next in the middle — the bloom and the tint change slowly.

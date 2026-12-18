@@ -9040,8 +9040,8 @@ public sealed record SimConfig
                 $"heights: height_levels must be 1-256, the bowl's tiles per level, the lattice and the river ramp at least 1, "
                 + $"the rest not negative, hill_scale_percent 0-1000, and 1 <= slope_gentle_at < slope_steep_at (got levels "
                 + $"{HeightLevels}, bowl {HeightBowlRisePerTile}/{HeightBowlMaxLevels}, from the water {HeightRiseFromWaterPerTile}, lattice {HeightHillLatticeTiles}, "
-                + $"hills {HeightHillMaxLevels} at {HillScalePercent} %, ramp {HeightRiverRampTiles}, founding "
-                + $"{HeightFoundingFlatTiles}, slopes {SlopeGentleAt}/{SlopeSteepAt} at {SlopeGentleCostPercent}/{SlopeSteepCostPercent} %; "
+                + $"hills {HeightHillMaxLevels} at {HillScalePercent}%, ramp {HeightRiverRampTiles}, founding "
+                + $"{HeightFoundingFlatTiles}, slopes {SlopeGentleAt}/{SlopeSteepAt} at {SlopeGentleCostPercent}/{SlopeSteepCostPercent}%; "
                 + "the slope costs run 100 <= gentle <= steep <= 250).");
         }
 
@@ -9667,7 +9667,7 @@ public sealed record SimConfig
 
         if (animal.KeptOverWinterPercent is < 1 or > 100)
         {
-            return $"keeps {animal.KeptOverWinterPercent} % over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
+            return $"keeps {animal.KeptOverWinterPercent}% over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
         }
 
         // ⭐ 7G (`kitchen.md §5.2`): or a batch trade's input — milk, the creamery's — laid only while that trade's hut stands. Which

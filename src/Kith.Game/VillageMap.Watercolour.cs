@@ -843,7 +843,7 @@ public partial class VillageMap
         float coniferShare = trees == 0 ? 0f : conifers / (float)trees;
         if (misplaced > 0 || willows == 0 || birches == 0 || coniferShare < 0.08f || coniferShare > 0.40f)
         {
-            faults.Add($"{misplaced} trees out of their place (first: {firstMisplaced}); {willows} willows, {birches} birches, conifers {coniferShare:P0} of the trees (want 0, some, some, 8–40 %)");
+            faults.Add($"{misplaced} trees out of their place (first: {firstMisplaced}); {willows} willows, {birches} birches, conifers {coniferShare:P0} of the trees (want 0, some, some, 8–40%)");
         }
 
         // The trees tick (A36): off, no painted tree; back on, every one.
@@ -2307,7 +2307,7 @@ public partial class VillageMap
         Year(1.5, 1f, 0f, "mid-summer: summer, bare");
         Year(2.0 + (5.0 / 6.0), 2.5f, 0.5f, "five-sixths into autumn: half turned to winter, half snow");
         Year(3.25, 3f, 1f, "a quarter into winter: white");
-        Year(3.9, 3.7f, 0.3f, "nine-tenths into winter: 70 % turned to spring, the snow 30 %");
+        Year(3.9, 3.7f, 0.3f, "nine-tenths into winter: 70% turned to spring, the snow 30%");
         Year(0.1, 0f, 0f, "early spring: bare");
 
         // Off, the map is as it was before the watercolour: the layer hidden, no ink on the trees (A28).
@@ -3484,7 +3484,7 @@ public partial class VillageMap
 
             if (wet == 0 || Math.Abs((tableHalves / wet) - (rawHalves / wet)) > 0.05 * (rawHalves / wet))
             {
-                faults.Add($"the table's mean half-width {tableHalves / Math.Max(1, wet):F2} against the tiles' {rawHalves / Math.Max(1, wet):F2} (want within 5 %)");
+                faults.Add($"the table's mean half-width {tableHalves / Math.Max(1, wet):F2} against the tiles' {rawHalves / Math.Max(1, wet):F2} (want within 5%)");
             }
 
             for (int r = 1; r < table.Rows; r++)

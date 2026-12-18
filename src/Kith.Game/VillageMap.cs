@@ -2972,7 +2972,7 @@ public partial class VillageMap : Control
         }
 
         return faults.Count == 0
-            ? $"[widths] dashes: ✅ {loops} traced outlines at 14 zooms end, each in at most its segments plus its dashes ({worst} % of that at worst), half drawn"
+            ? $"[widths] dashes: ✅ {loops} traced outlines at 14 zooms end, each in at most its segments plus its dashes ({worst}% of that at worst), half drawn"
             : $"[widths] dashes: ⛔ {string.Join("; ", faults)}";
     }
 

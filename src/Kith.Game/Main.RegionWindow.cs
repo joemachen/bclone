@@ -66,14 +66,15 @@ public partial class Main
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
         head.AddThemeConstantOverride("separation", 6);
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
-        Label title = Body("the region — the neighbours on the river and beyond");
+        Label title = Body("The region — the neighbours on the river and beyond"); // a title's capital (D1290)
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.MouseFilter = MouseFilterEnum.Stop;
         head.AddChild(title);
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
         column.AddChild(head);
 

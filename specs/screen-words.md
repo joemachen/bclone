@@ -1,8 +1,9 @@
 # The screen's words — what the screens review found the screen saying twice, or saying wrong
 
 **Status:** ⭐ B1 (the words) merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1286, merged `d504bb1d`
-(D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; B3 (the style rules) to come. *(Read
-"🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on `slice/review-windows`" until D1289.)*
+(D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; 🔨 B3 (the style rules) built on
+`slice/review-style` (D1290). *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
+`slice/review-windows`" until D1289; "B3 … to come" until D1290.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
 window, card and tooltip on a copy of Joe's Ravenscar (Winter, Year 70, 75 villagers). It found 35 faults, 27 of them the systems
@@ -49,7 +50,25 @@ these changes the sim's behaviour; the goldens hold that.
 above the tool bar on its own (not by the game's `BarFor`) and keeps a card's foot above the bar. **Red-checks 2 / 2 lines** (three
 mutants: the 60 px handle; and a card's height and its fit not counting the bar, which were in together and score as one red line).
 
-## B3 — the style rules (to come)
-One header for every window, the ✕'s words and the titles' capitals (15; the grip's glyph is the art lane's); column headings and
-one word each for *Trade* and *Good* (16); capitals (17, 18); one number and percent formatter (24); the *"1"* after a building
-there is only one of (25); the tool bar's categories (20); and the store card's dash for *none* (9).
+## B3 — the style rules (🔨 built on `slice/review-style`, D1290; not merged, not pushed)
+
+| # | What the player saw | Now |
+|---|---|---|
+| 24 | Percents two ways: *"2 % worn"*, *"+10 % to foraging"* beside *"larder at 92%"*, *"50% quicker"*. | **One way: `92%`**, the number against its sign, in every string the sim or the view writes (64 places). `WordsTests` holds it. A store's *"714 of 1000 used"* is grouped like every other count. |
+| 18 | *"barn 1 is working."*, under *"Barn 1's pasture…"* | Every card status starts with a capital, in the one place it is written (`Status`). |
+| 15 | Two families of header: ✕ *"Close"* against *"Close this window"*; a ⋮⋮ grip with no tooltip; titles *"the records of town hall 1"*, *"trading post 1"*. | Every ✕ says *Close this window*, and every grip *Drag to move this window*. Every title starts with a capital: card titles shown capitalised, while the rename field still starts from the name as named (clicking away commits it). |
+| 16 | *TYPE · ASSIGNED / MAX*, *RESOURCE · LIMIT* in capitals; *good · sell above* in lowercase; *Name · Age · Trade* in sentence case. | **Sentence case for every heading**, and one word each: *Trade* (was TYPE), *Good* (was RESOURCE). Professions' tooltip says *Asked for*, the spec's words, not *Wants*. |
+| 17 | A household's list read *Forester* beside *student*; the on-the-ground tooltip *"28 Firewood — …"*. | **Lowercase inside a sentence or a list, a capital only at a row's head.** Both now lowercase. |
+| 9 | A good with none held read **—**, a hair from the group toggle's **–** for *some*. | None reads a dimmed **0**, so a dash means only *some*. |
+| 23 | Category tooltips said nothing new (*"Works: the buildings the village knows"*). | Each says what its group is for. No building is named, so a tooltip never tells of one the village has yet to learn (D502). |
+
+**Guards.** `WordsTests` (a test) holds the percent. The probe's *school:* line poses one card, and wants *"Town hall 1"*, a rename
+from *"town hall 1"*, and *"Barn 1 is working."*.
+
+**Left for Joe:**
+- **20, the tool bar's categories.** The review's rule (raw sources in Resources, workshops in Works) would move the tailor's shop
+  back to Works, where Joe moved it out (D665: *"move the tailor from the works menu into the resources"*).
+- **25, the "1" after a building there is only one of.** The number is part of the stored, saved name that every sentence, the log
+  and a player's rename use. Dropping it while only one stands means renaming a building when a second goes up.
+- **15's rest:** one header builder for every window, with a fold on each, is a refactor of its own. The grip's glyph (⠿ against
+  ⋮⋮) is the art lane's.

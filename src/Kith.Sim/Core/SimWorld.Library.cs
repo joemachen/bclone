@@ -30,12 +30,12 @@ public sealed partial class SimWorld
         var gifts = new List<string>();
         if (row.YieldBonusPercent != 0)
         {
-            gifts.Add($"+{row.YieldBonusPercent} % to {trade}");
+            gifts.Add($"+{row.YieldBonusPercent}% to {trade}");
         }
 
         if (row.ToolUsesBonusPercent != 0)
         {
-            gifts.Add($"{trade} — tools last {row.ToolUsesBonusPercent} % longer");
+            gifts.Add($"{trade} — tools last {row.ToolUsesBonusPercent}% longer");
         }
 
         if (row.StandsIntoWinterDays != 0)
@@ -45,7 +45,7 @@ public sealed partial class SimWorld
 
         if (row.TendedDaysLeftPercent != 0)
         {
-            gifts.Add($"{trade} — a tended fever keeps {row.TendedDaysLeftPercent} % of its days left");
+            gifts.Add($"{trade} — a tended fever keeps {row.TendedDaysLeftPercent}% of its days left");
         }
 
         // ⭐ AND THE TWO 7E/7F GIFTS (the screens review, finding 13, D1286): Trapping's shelf read "hunting · Holdyl, Year 28"
@@ -57,7 +57,7 @@ public sealed partial class SimWorld
 
         if (row.BirthsSoonerPercent != 0)
         {
-            gifts.Add($"{trade} — a herd breeds {row.BirthsSoonerPercent} % sooner");
+            gifts.Add($"{trade} — a herd breeds {row.BirthsSoonerPercent}% sooner");
         }
 
         // ⭐ A technique that teaches a building says which (D1286 — the guard's second silent shelf: *setting cobbles*).

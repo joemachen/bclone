@@ -3172,12 +3172,12 @@ public partial class Main : Control
         Vector2 natural = _treeView.Natural;
         if (natural.X * atUsual > roomUsual.X + 1f || natural.Y * atUsual > roomUsual.Y + 1f)
         {
-            faults.Add($"at the dial's {PlayerSettings.DefaultUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atUsual:P0} against a room of {roomUsual.X:F0}×{roomUsual.Y:F0}");
+            faults.Add($"at the dial's {PlayerSettings.DefaultUiScalePercent}% it needs {natural.X:F0}×{natural.Y:F0} at {atUsual:P0} against a room of {roomUsual.X:F0}×{roomUsual.Y:F0}");
         }
 
         if (natural.X * atWorst > roomWorst.X + 1f || natural.Y * atWorst > roomWorst.Y + 1f)
         {
-            faults.Add($"at the dial's {PlayerSettings.LargestUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atWorst:P0} against a room of {roomWorst.X:F0}×{roomWorst.Y:F0} — past the floor");
+            faults.Add($"at the dial's {PlayerSettings.LargestUiScalePercent}% it needs {natural.X:F0}×{natural.Y:F0} at {atWorst:P0} against a room of {roomWorst.X:F0}×{roomWorst.Y:F0} — past the floor");
         }
 
         _uiScale = dial;
@@ -3186,7 +3186,7 @@ public partial class Main : Control
 
         return faults.Count == 0
             ? $"[widths] tech tree: ✅ {chips.Count} chips in {lanes.Length} lanes ({string.Join(", ", lanes)}); {natural.X:F0}×{natural.Y:F0}; on {smallest.X:F0}×{smallest.Y:F0} "
-                + $"at the dial's {PlayerSettings.DefaultUiScalePercent} % drawn at {atUsual:P0} (room {roomUsual.X:F0}×{roomUsual.Y:F0}), at its {PlayerSettings.LargestUiScalePercent} % at {atWorst:P0} "
+                + $"at the dial's {PlayerSettings.DefaultUiScalePercent}% drawn at {atUsual:P0} (room {roomUsual.X:F0}×{roomUsual.Y:F0}), at its {PlayerSettings.LargestUiScalePercent}% at {atWorst:P0} "
                 + $"(room {roomWorst.X:F0}×{roomWorst.Y:F0}; floor {TechTreeView.Floor:P0}); the chips need {chipNeeds:F0} of {TechTreeView.ChipHeight:F0}; "
                 + $"the band needs {bandNeeds:F0} of {TechTreeView.BandHeight:F0} ({longest}), below every lane; no label trims"
             : $"[widths] tech tree: ⛔ {string.Join("; ", faults)}";
@@ -4138,7 +4138,7 @@ public partial class Main : Control
             if (inHeaps > 0)
             {
                 onTheGround += inHeaps;
-                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods)} — {world.WhyItLiesOnTheGround(goods)}");
+                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods).ToLowerInvariant()} — {world.WhyItLiesOnTheGround(goods)}");
             }
 
             // ⭐ AMBER WHILE THE VILLAGE IS SHORT OF IT (D378) — by the trade's own reckoning, so
@@ -4250,7 +4250,7 @@ public partial class Main : Control
             // seats appear and vanish as the player raises buildings and pulls them down.
             maximum.Text = $"/ {seats}";
 
-            string row = $"Wants: {quota.For(kind)}";
+            string row = $"Asked for: {quota.For(kind)}"; // the spec's words, as the column says Assigned (finding 16, D1290)
 
             // ⭐⭐ HOW MANY ARE ACTUALLY WORKING, AND ONLY WHEN IT DIFFERS FROM WHAT WAS ASKED (Joe,
             // 2026-09-05). His mockup dropped this number, and it is the one he has already had to
@@ -7329,8 +7329,8 @@ public partial class Main : Control
         // group's heading is all the food any more.
         _foodCeiling = Muted(string.Empty);
         table.AddChild(new Control());
-        table.AddChild(Muted("RESOURCE"));
-        table.AddChild(Muted("LIMIT"));
+        table.AddChild(Muted("Good")); // one heading style, sentence case, and one word for a good (the screens review, finding 16, D1290)
+        table.AddChild(Muted("Limit"));
         table.AddChild(_foodCeiling);
 
         // ⭐ IN THE GOODS' GROUPS (D1272, Joe's Ravenscar: *"the same category grouping"* on every list), the data file's, so a modded
