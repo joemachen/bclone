@@ -1357,7 +1357,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — the reviews' bundle B2 merged under Joe's overnight word (D1289); B3, the style rules, next. *(Read 🔨 `slice/review-windows` until D1289; read ✅ no slice open — B1 merged (D1287) until B2's claim; read 🔨 `slice/review-words` until D1287; read 🔨 `slice/review-speed` until D1285.)*
+**Systems now:** ✅ no slice open — the reviews' bundle B2 merged under Joe's overnight word (D1289); B3, the style rules, next. *(Read 🔨 `slice/review-windows` until D1289; earlier states in D1282–D1288.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
