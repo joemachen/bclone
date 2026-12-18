@@ -605,6 +605,7 @@ public partial class Main : Control
         GD.Print(TheIconsArePainted());
         GD.Print(TheWorkshopSaysWhatItMakes());
         GD.Print(TheFarmSaysWhatItGrows());
+        GD.Print(TheDropdownSaysWhatIsNew());
         GD.Print(TheTreeHoldsItsShape());
         GD.Print(TheBarsHoldTheirShape());
         GD.Print(TheStripKeepsItsTallest());

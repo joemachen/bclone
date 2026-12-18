@@ -297,6 +297,9 @@ public partial class Main
 
         /// <summary>Whether the Grows: items are an orchard's (its tree crops) rather than a farm's — refilled when it changes (7C).</summary>
         public bool GrowsOrchard { get; set; }
+
+        /// <summary>What each dropdown last showed as learned (D1300, `hud.md §8.3a`) — seen, for its kind, when it is opened.</summary>
+        public Dictionary<OptionButton, string[]> OptionsOffered { get; } = new();
         public VBoxContainer? QueueRow { get; set; }
         public Label? QueueLabel { get; set; }
 
@@ -1365,6 +1368,8 @@ public partial class Main
                 (c.SewsRow, HFlowContainer sewsControls) = InspectorRow(body, c.SewsLabel);
                 c.Sews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Sews.ItemSelected += index => Act(card, () => SetSelectedSewsCoat((int)index));
+                OptionButton sewsBox = c.Sews;
+                c.Sews.Pressed += () => SeeTheOptions(card, sewsBox); // the new mark, until opened (D1300)
                 sewsControls.AddChild(c.Sews);
 
                 // ⭐ Which drink a brewery brews (7C, `orchards-bees.md §5.5`) — the Sews: dropdown's shape, shown once there is more
@@ -1373,6 +1378,8 @@ public partial class Main
                 (c.BrewsRow, HFlowContainer brewsControls) = InspectorRow(body, c.BrewsLabel);
                 c.Brews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Brews.ItemSelected += index => Act(card, () => SetSelectedBrews((int)index));
+                OptionButton brewsBox = c.Brews;
+                c.Brews.Pressed += () => SeeTheOptions(card, brewsBox); // the new mark, until opened (D1300)
                 brewsControls.AddChild(c.Brews);
 
                 // ⭐ What a smokehouse smokes (7G, `kitchen.md §5.3`) — the Brews: dropdown's shape, shown once there is more than fish.
@@ -1380,6 +1387,8 @@ public partial class Main
                 (c.SmokesRow, HFlowContainer smokesControls) = InspectorRow(body, c.SmokesLabel);
                 c.Smokes = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Smokes.ItemSelected += index => Act(card, () => SetSelectedSmokes((int)index));
+                OptionButton smokesBox = c.Smokes;
+                c.Smokes.Pressed += () => SeeTheOptions(card, smokesBox); // the new mark, until opened (D1300)
                 smokesControls.AddChild(c.Smokes);
 
                 // ⭐ What a farm sows (W7, `barley.md §4`; Joe, call 3, D823) — the Makes: dropdown's shape a third time,
@@ -1388,6 +1397,8 @@ public partial class Main
                 (c.GrowsRow, HFlowContainer growsControls) = InspectorRow(body, c.GrowsLabel);
                 c.Grows = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Grows.ItemSelected += index => Act(card, () => SetSelectedGrows((int)index));
+                OptionButton growsBox = c.Grows;
+                c.Grows.Pressed += () => SeeTheOptions(card, growsBox); // the new mark, until opened (D1300)
                 growsControls.AddChild(c.Grows);
                 c.GrowsNote = Wrapped(Muted(string.Empty));
                 c.GrowsNote.Visible = false;
@@ -1746,6 +1757,8 @@ public partial class Main
                 {
                     FillGrows(world, c, place);
                 }
+
+                MarkTheNewOptions(world, card, place); // D1300: a learned option not yet opened
 
                 c.QueueRow!.Visible = place.IsSite;
                 if (place.IsSite)
@@ -5201,6 +5214,108 @@ public partial class Main
         return faults.Count == 0
             ? $"barley: ✅ Grows: reads Wheat ({offered} crops), barley greyed with its sentence until the find and lit after, the note fits a {wants:F0} card"
             : $"barley: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ The probe's <c>new options:</c> line (<c>hud.md §8.3a</c>, D1300): a farm's card before barley is learned wears no mark on
+    /// its Grows: dropdown; on a copy of the village with barley learned (the barley line's pose) it wears the bar's — the red word
+    /// over the red stroke, at the plain dropdown's height; opening it clears it; the opened set goes out in the save's view section
+    /// and comes back the same; a section without it (every save before D1300) shows the mark again, and a new village shows none.
+    /// Every pose is undone.
+    /// </summary>
+    private string TheDropdownSaysWhatIsNew()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        Workplace? place = world.Workplaces.Count > 0 ? world.Workplaces[0] : null;
+        if (place is null)
+        {
+            return "new options: ⛔ no workplace to pose the card on";
+        }
+
+        string[] seenWas = _optionsSeen.ToArray();
+        OpenCard(new CardSubject(CardKind.Workplace, place.Id));
+        Card card = _selectedCard!;
+        CardControls c = card.Controls;
+        card.SettingsToggle.ButtonPressed = true;
+        card.Settings.Visible = true;
+        c.GrowsRow!.Visible = true;
+        OptionButton grows = c.Grows!;
+        bool Marked() => grows.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && StrokeOn(grows, "normal") && StrokeOn(grows, "hover");
+        bool Plain() => !grows.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && !StrokeOn(grows, "normal") && !StrokeOn(grows, "hover");
+
+        _optionsSeen.Clear();
+        FillGrows(world, c, place);
+        MarkTheNewOptions(world, card, place);
+        float plainHeight = grows.GetCombinedMinimumSize().Y;
+        if (!Plain())
+        {
+            faults.Add("the dropdown is marked before anything is learned");
+        }
+
+        System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
+        document["world"]!["barley_learned"] = true;
+        SimWorld learned = Kith.Sim.Persistence.SaveGame.Load(
+            System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config, null).World;
+        Workplace there = learned.Workplaces.Single(w => w.Id == place.Id);
+        FillGrows(learned, c, there);
+        MarkTheNewOptions(learned, card, there);
+        float markedHeight = grows.GetCombinedMinimumSize().Y;
+        if (!Marked())
+        {
+            faults.Add("barley learned, the dropdown is not marked");
+        }
+
+        if (Math.Abs(markedHeight - plainHeight) > 0.5f)
+        {
+            faults.Add($"the mark makes the dropdown {markedHeight:F0} tall where it was {plainHeight:F0}");
+        }
+
+        // ⭐ Per kind of building (his reading): the key names the kind and the item, never the building.
+        string key = OptionKey(learned, there, 7);
+        string kindKey = $"option:{(learned.BuildingKindOf(there) is BuildingKind k ? (int)k : -1)}:7";
+        if (key != kindKey)
+        {
+            faults.Add($"an option's key is '{key}', not its kind's '{kindKey}'");
+        }
+
+        System.Text.Json.Nodes.JsonObject before = TheViewSection();
+        grows.EmitSignal(BaseButton.SignalName.Pressed);
+        c.GrowsRow.Visible = true; // the press refreshes the card on the running village, where this workplace is no farm
+        FillGrows(learned, c, there);
+        MarkTheNewOptions(learned, card, there);
+        bool cleared = Plain();
+        System.Text.Json.Nodes.JsonObject after = TheViewSection();
+        if (!cleared || after["options"] is not System.Text.Json.Nodes.JsonArray { Count: 1 })
+        {
+            faults.Add($"opening it cleared it {cleared}; the view section holds {after["options"]?.ToJsonString() ?? "no options"}");
+        }
+
+        // Through the save: kept; the section before it, new again; a section from before D1300, new; a new village, nothing learned.
+        bool MarkedAfter(System.Text.Json.Nodes.JsonObject? view, SimWorld from, Workplace at)
+        {
+            StartTheOptionsSeen(view);
+            c.GrowsRow.Visible = true;
+            FillGrows(from, c, at);
+            MarkTheNewOptions(from, card, at);
+            return Marked();
+        }
+
+        bool kept = !MarkedAfter(System.Text.Json.Nodes.JsonNode.Parse(after.ToJsonString())!.AsObject(), learned, there);
+        bool newKept = MarkedAfter(System.Text.Json.Nodes.JsonNode.Parse(before.ToJsonString())!.AsObject(), learned, there);
+        bool olderShows = MarkedAfter(new System.Text.Json.Nodes.JsonObject { ["seen"] = new System.Text.Json.Nodes.JsonArray() }, learned, there);
+        bool freshQuiet = !MarkedAfter(null, world, place);
+        if (!kept || !newKept || !olderShows || !freshQuiet)
+        {
+            faults.Add($"through the save: opened kept {kept}, new kept {newKept}; a section from before shows it {olderShows}; a new village shows none {freshQuiet}");
+        }
+
+        _optionsSeen.Clear();
+        _optionsSeen.UnionWith(seenWas);
+        CloseCard(card);
+        return faults.Count == 0
+            ? $"new options: ✅ Grows: plain before barley, marked after at its plain {plainHeight:F0} px, cleared when opened, kept through the save; an older save shows it"
+            : $"new options: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
