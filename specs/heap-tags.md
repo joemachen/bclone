@@ -1,7 +1,8 @@
 # Heap tags — goods on the ground under the leaves, and a tag over them that says what lies there (A514, A516)
 
 > **Status: ✅ BUILT ON `art` (A516) AND MERGED INTO `main` AT JOE'S WORD (*"Merge B"*, A517, `69492802`), NOT PUSHED.
-> 🔨 A518 ON `art`, NOT MERGED: the Settings tick that turns every tag off (§6), and no heap or cart drawn on the water (§7).** Art lane (CLAUDE.md *Two tracks*),
+> ⭐ A518, MERGED INTO `main` AT JOE'S WORD (A519, `a60af082`) AND SINCE PUSHED: the Settings tick that turns every tag off (§6), on by
+> default as he kept it, and no heap or cart drawn on the water (§7).** Art lane (CLAUDE.md *Two tracks*),
 > branch `art`. View only: nothing in the sim, `data/` or `tests/` changes; nothing is kept, saved or hashed. His note from
 > his Ravenscar play, verbatim: *"the forage on the ground should be below the canopies of trees - is there a better,
 > different, novel, or innovative way we can tell the player that those goods are on the ground?"* Three options were mocked

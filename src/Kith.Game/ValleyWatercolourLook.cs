@@ -208,6 +208,13 @@ public sealed partial class ValleyWatercolourLook : Resource
     [Export]
     public float WakeArmShare { get; set; }
 
+    /// <summary>
+    /// ⭐ No building on painted water (A524, <c>river-drawn.md §12</c>): how much of the water under a building with a dry anchor is
+    /// drawn as land, 0 (as before) to 1.
+    /// </summary>
+    [Export]
+    public float DryUnderBuildings { get; set; }
+
     /// <summary>The hills (A66, <c>hill-edges.md</c>): a slope of this many height levels a tile is drawn as a 45° tilt.</summary>
     [Export]
     public float HillFullTiltLevels { get; set; }

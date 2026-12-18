@@ -12,6 +12,10 @@ uniform sampler2D ground_map : hint_default_white, filter_linear, repeat_disable
 uniform sampler2D ground_map_from : hint_default_white, filter_linear, repeat_disable;
 uniform float ground_fade = 1.0;
 uniform vec2 ground_map_tiles = vec2(120.0, 80.0);
+// ⭐ The ground under the buildings (A524, VillageMap.DryBanks.cs): four points a tile, white where a building with a dry anchor
+// stands, and how much of its water is given to the land there. The lab never sets either: 0, nothing moves.
+uniform sampler2D ground_dry : hint_default_black, filter_linear, repeat_disable;
+uniform float ground_dry_strength = 0.0;
 // Which seam B is (A20): white iron, black stone. The fifth kind rides on the seam's weight, so splat, bleed and the
 // water's contour stay four-way; the map flips only midway between seams, on grass. Black until baked: all stone.
 uniform sampler2D ground_map_iron : hint_default_black, filter_linear, repeat_disable;
@@ -111,6 +115,15 @@ vec4 terrain_weights(vec2 tile) {
     vec4 now = texture(ground_map, at);
     if (ground_fade < 1.0) {
         now = mix(texture(ground_map_from, at), now, ground_fade);
+    }
+    // ⭐ A524: no building on painted water — under one, the water's weight goes to the land, from a little past the mask's
+    // half-way (its rectangle's edge) inward, so the bank, its ink and the ripples all go round the building together.
+    if (ground_dry_strength > 0.0) {
+        // Read a little off true, by two octaves-free value noises, so the new bank wanders as the bake's own does (its warp).
+        vec2 wobble = (vec2(at_value_noise(tile * 1.7, 81u), at_value_noise(tile * 1.7 + 5.3, 82u)) - 0.5) * 0.2;
+        float dry = ground_dry_strength * smoothstep(0.05, 0.45, texture(ground_dry, (tile + wobble) / ground_map_tiles + 0.5).r);
+        now.x += now.w * dry;
+        now.w *= 1.0 - dry;
     }
     return now;
 }
