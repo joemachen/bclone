@@ -249,6 +249,16 @@ public sealed partial class SimWorld
 
         long day = (long)(Tick / (ulong)Config.TicksPerDay);
         int eggs = Math.Min(LayingToday(day, barn.HerdHead, animal.DaysPerLay), barn.Store.FreeSpace);
+
+        // ⭐ A MILK NEVER TAKES THE CULL'S ROOM (the economy review's F6, D1292): the cows are milked while less than an armful of it
+        // waits in the barn. On Elderwood with a creamery, 1,246 milk filled a barn the herdsman carries from after the hay (D1044),
+        // a full barn made the cull wait (D1184), and the beef went 2,700 → 0 → 0 while the cheese made up half of it. The milk
+        // past an armful is the milk nobody had carried yet; the herdsman's day is unchanged.
+        if (IsAMilk(laid))
+        {
+            eggs = Math.Min(eggs, Math.Max(0, Config.CarryCapacity - barn.Store[laid]));
+        }
+
         if (eggs <= 0)
         {
             return;

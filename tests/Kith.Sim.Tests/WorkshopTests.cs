@@ -613,8 +613,9 @@ public sealed class WorkshopTests
 
         // A shipped starting limit of 50 since D697 (Joe, 2026-11-06: "unlocked items should start at 50 by default"); none from D675
         // call 2 to D697, for D660's reason, and the panel showed that as 0.
-        Assert.Equal(50, shipped.StartingStockLimits["handcarts"]);
-        Assert.Equal(50, world.StockLimits.For(Goods.Handcart));
+        // ⭐ 10 since D1292 (`economy-review.md` F12): the shelf's spares, and 50 held 500 logs on every big village's.
+        Assert.Equal(10, shipped.StartingStockLimits["handcarts"]);
+        Assert.Equal(10, world.StockLimits.For(Goods.Handcart));
 
         Assert.Contains(shipped.Skills, s => s.GrownBy == JobKind.Carpenter && s.Name == "carpentry" && s.Id == 10);
         Assert.Contains(shipped.TechNodeRows, n => n.Id == "workshop" && n.Unlocks == BuildingKind.Workshop && n.Condition == TechCondition.LogsFelled);
@@ -677,7 +678,7 @@ public sealed class WorkshopTests
         Assert.Equal((int)Goods.SmokedFish + 1, (int)Goods.Planks); // 7H's six after the smoked fish (D1255)
         Assert.Equal((int)Goods.Slate, world.GoodsCatalog.Count - 1); // and slate last since 7H (smoked fish until D1255, eggs until D1253, wildfowl until D1249, beans until D1246)
         Assert.Null(world.StockLimits.For(Goods.Apples)); // ⭐ 7C's goods' limits wait for the orchard — a founding mixes none (D1236)
-        Assert.Equal(50, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so
+        Assert.Equal(10, world.StockLimits.For(Goods.Handcart)); // D697: a set limit, hashed — the shipped goldens moved for it and say so (10 since D1292)
         Assert.Equal(0, world.InStores(Goods.Handcart));
         Assert.All(world.Workplaces, w => Assert.Equal(Goods.Handcart, w.MakeGood));
 

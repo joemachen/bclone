@@ -988,7 +988,9 @@
   // 7C (orchards-bees.md 5.6, 5.7; Joe's calls 4 and 6, D1236). Honey a tended day in spring and
   // summer -- some 300 a year; the bees' reach in tiles and what they add to a field or orchard
   // tile in it, while the apiary has a beekeeper.
-  "honey_per_day": 5,
+  // 10, not 5 (the economy review's F9, D1292): "some 300" assumed a day's tending every warm day, and a beekeeper
+  // tends a quarter of the year -- 40 to 125 honey on Joe's saves; 180 to 200 at 10 with the apiary's store an armful.
+  "honey_per_day": 10,
   "bees_reach_tiles": 12,
   "bees_bonus_percent": 15,
   // 7D, THE KITCHEN GARDEN (specs/fields-garden.md 5.2, 6; Joe's calls 3-6, D1241 -- all as
@@ -1039,7 +1041,9 @@
   "tavern_reach_tiles": 12,
   "tavern_every_days": 5,
   "tavern_sit_ticks": 2,
-  "tavern_stock": 20,
+  // An armful (the economy review's F3, D1292; 20 until then): the keeper fetched whenever the tavern held under 20 and took only
+  // the room, so it ran dry between trips -- 60 days of 120 at Elderwood, 7 with 80, and none the year after.
+  "tavern_stock": 80,
 
   // 7B, THE CHAPEL (specs/faith-chapel.md 0, 5-6, D1231-D1232; Joe's call 1, D1033, and his
   // word, D1232). Learned with the large cemetery when the village has buried as many as a
@@ -2277,11 +2281,13 @@
     "smoked fish": 1000,
     // 7H (materials.md 0 call 11): the materials' -- each held back until its building is learned.
     // Cut stone and slate low (D1267): a church's 40 and 20, so a yard stops when nothing needs them.
-    "planks": 300,
+    // Planks and roof tiles at the one building's need, D1267's rule for cut stone and slate (the economy review's F4, D1292;
+    // 300 and 200 until then): a church's 20 planks, three cabin roofs of tiles. Ravenscar held 300 and 200 nothing bought.
+    "planks": 20,
     "cut stone": 40,
     "clay": 300,
     "bricks": 200,
-    "roof tiles": 200,
+    "roof tiles": 20,
     "slate": 20,
     "bread": 1000,
     "flour": 200,
@@ -2303,15 +2309,19 @@
     // trades (LabourQuota.ClothingWanted, HandcartsWanted); 50 is the ceiling
     // over them, as every row here is.
     "clothing": 50,
-    "handcarts": 50,
+    // 10, not D697's 50 (the economy review's F12, D1292): the shelf's spares, not the carts in use -- households take theirs
+    // off it and the bench refills it. 50 held 500 logs on every big village's shelf.
+    "handcarts": 10,
     // ALE 50 (W3, D834): D697's number for an unlocked good -- and THE brewery's
     // demand (Joe, D838: "i want ale to have a stock limit - not be determined by
     // the tavern"): the brewer brews to it, tavern or not, as the oven bakes to bread's.
-    "ale": 50,
-    // 7C: the three new drinks at ale's 50 (D697) -- held back with the fruit until the orchard is learned.
-    "cider": 50,
-    "perry": 50,
-    "mead": 50,
+    // 150, not D697's 50 (the economy review's F3, D1292): about a year's pouring at Elderwood's size -- its brewer stood 50 to
+    // 63 days of 120 at 50 while the tavern was dry.
+    "ale": 150,
+    // 7C: the three new drinks at ale's (D697, then D1292) -- held back with the fruit until the orchard is learned.
+    "cider": 150,
+    "perry": 150,
+    "mead": 150,
     // W6 piece 2 (Joe's call 10): a hut keeps up to 10 remedies and 20 herbs --
     // the worst winter of a village under 50 wanted 7 (D952). Raise them for a
     // second hut.
@@ -3146,7 +3156,8 @@
       "materials": [{ "goods": "Logs", "amount": 10 }],
       "work_ticks": 20,
       "seats": 1,
-      "local_store_cap": 50,
+      // An armful (D1292; 50 until then), so the beekeeper carries a full one -- fewer walks from the hives.
+      "local_store_cap": 80,
       "burns": true,
       "wears_in_years": 8,
       "fails_in_years": 12,

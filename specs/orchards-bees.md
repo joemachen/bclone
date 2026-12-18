@@ -220,7 +220,8 @@ logs), though no village holds any until it has an orchard or an apiary.
 
 ### 5.6 The apiary, the beekeeper and honey
 
-- **`BuildingKind.Apiary`** (47) — a 1×1 hive stand, 10 logs, 20 work ticks, 1 seat, a store of 50, burns, wears 8 / 12 / 20.
+- **`BuildingKind.Apiary`** (47) — a 1×1 hive stand, 10 logs, 20 work ticks, 1 seat, a store of 80 (⭐ an armful since D1292; 50
+  until then), burns, wears 8 / 12 / 20.
 - **`JobKind.Beekeeper`** (23), skill 23 *beekeeping* (*"{0} has kept the village's bees for {1} years. The hives are read by
   their hum."*), uses no tool. One a standing apiary, asked after the herdsman (a source, before the comforts); stands down in
   famine? **No** — honey is food.
@@ -228,7 +229,8 @@ logs), though no village holds any until it has an orchard or an apiary.
   the bees. In autumn and winter the beekeeper works as a laborer from the seat (the groundskeeper's fallback, the work note
   *"the hives are left for the cold months"*), so the seat — and with it the bees' reach — holds at the autumn reaping.
 - **Their day:** in spring and summer at the apiary a day at a time, *"tending the hives"* (`TendingTheHives`); each day tended
-  puts `honey_per_day` (5) in the apiary's store, under honey's stock limit; when the store holds an armful, the beekeeper
+  puts `honey_per_day` (⭐ **10** since D1292; 5 until then, `economy-review.md` F9: *"some 300"* assumed a day's tending every warm
+  day, and a beekeeper tends a quarter of the year — 40 to 125 a year on Joe's saves, 150 to 200 at 10) in the apiary's store, under honey's stock limit; when the store holds an armful, the beekeeper
   carries it to the nearest granary (the farm's haul). In autumn and winter the hives are left; the beekeeper is a laborer then
   (the farmer's winter).
 - **Open** while a beekeeper is seated — the bees' reach (§5.7) holds only then: *"No beekeeper — the hives are untended, and
@@ -267,7 +269,7 @@ the lifetime forage of every one of his 85 saves read without stepping):
 - **A master farmer** (who would carry a farmer's technique): rotation first known at Year 50 in Willowdale (Ashbourne's before
   its records); none yet in Elderwood (Y51) or Ravenscar (Y46) — call 2's other way.
 - **What follows, recommended:** `orchard_unlock_forage` 20,000; `bears_after_years` 20 on each fruit's crop row;
-  `fruit_yield_per_tile` 67 (a ripe field tile's); `honey_per_day` 5 (60 tended days ≈ 300 a year); `bees_reach_tiles` 12;
+  `fruit_yield_per_tile` 67 (a ripe field tile's); `honey_per_day` 10 (D1292; 5 until then, and 60 tended days ≈ 300 a year was the reading that set it); `bees_reach_tiles` 12;
   `bees_bonus_percent` 15. In Elderwood, 154 field tiles under the bees would bear about 360–720 more a year at its 2,400–4,800.
 - **Buildings:** the orchard 2×1, 20 logs, 30 work ticks, 2 seats, store 100; the apiary 1×1, 10 logs, 20 work ticks, 1 seat,
   store 50; both wear 8 / 12 / 20. Stock limits: the fruits and honey 2000 (barley's, a food beside wheat), the three drinks 50

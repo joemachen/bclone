@@ -309,7 +309,8 @@ batch trade's is.
 - ~~No `starting_stock_limits` row for handcarts~~ — **clothing's precedent (D660): a typed starting limit is hashed and
   would move every shipped golden** (D446's one golden moved for `"iron tools": 200` alone). ✅ **Joe, D675 call 2:
   none.** ⭐ **Superseded, D697 (Joe, 2026-11-06, after playing with the panel: *"clothing starts at 0 stock limit. unlocked items
-  should start at 50 by default"*): `"handcarts": 50` and `"clothing": 50`** — the panel showed the unset row as **0**, which he read as a
+  should start at 50 by default"*): `"handcarts": 50` and `"clothing": 50`** (⭐ handcarts **10** since D1292, the economy review's F12:
+  the limit is the shelf's spares, and 50 held 500 logs on every big village's — `economy-review.md`) — the panel showed the unset row as **0**, which he read as a
   limit of nought; the derived stop (one a household and a spare) still drives the carpenter, 50 is the ceiling over it, and the
   goldens that moved are named in D697. The config comment as it stood from D675 to D697, in its own voice:
 
