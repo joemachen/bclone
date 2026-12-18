@@ -140,6 +140,8 @@
 - Time a slow sim before indexing a review's guess: the code review named four loops for the 2× slowdown, and a timer on every method found 85 % of behaviour in a fifth (`KnowsOf` under a market's plan) — and a property given a backing field renames its field in `SaveLoadTests.Fields` (D1284).
 - A tooltip set at build on a tool-bar strip button is blanked by the bar's relight every frame it is not in hand: keep its words in `_restingTips`, or it reads nothing (D1286).
 - A card's title label is a display copy: the rename field must start from `Card.Named`, never `Title.Text` — it commits on focus loss, so a capitalised label would rename the building by a click elsewhere (D1290).
+- Test a harness "noise" verdict before writing it: nudge two unrelated numbers and rerun — Ashbourne's barley fell with the mill's counter flag in every run, and an hour went on calling it chance (D1292).
+- A save keeps its own stock limits: a `starting_stock_limits` change reaches new games only — measure it on a save by posing the limit, not by loading it (D1292).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
