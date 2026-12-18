@@ -296,6 +296,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
+  things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
+  three reports).** 🔨 **A being built on `slice/review-quick-fixes`** — the bakery fired from the woodpile, a blocklist of joined
+  names, the docs' drift, and the dead code. D, B and C not claimed. ⏸️ **Yours, not touched by A:** whether Phase 7 is closed and
+  what its gate is; whether the local suite runs in Release (CLAUDE.md's first check).
 - ⏸️ **FIRE, WEAR, WARMTH — the materials made different from each other (your Ravenscar queue, item 3): slate a roof that never
   burns, roof tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood (the manor keeps its bricks,
   cut stone stays for the church, manor and kiln); and your answer to `materials.md §12` call 1, *"yes, forge does burn firewood"* —
