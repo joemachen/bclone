@@ -9620,10 +9620,11 @@ public partial class Main : Control
             // things — and the sawpit and the mason's yard with them since D1296 (Joe, the screens review's finding 20: *"use the rule for
             // the sawpit and mason's yard, but leave the tailor where i put it"*). The rule: Resources is where a good comes from the land,
             // Works is where one good is made into another. They sat under Resources beside the woodcutter and the quarry whose logs and
-            // stone they work. ⚠️ The clay pit breaks the rule the other way (it digs clay out of the bank, no input) and stays here: his to
-            // call, not this change's.
+            // stone they work. ⭐ The clay pit, which digs clay out of the bank with no input, goes the other way under the same rule: to
+            // Resources with the quarry and the mine since D1302 (Joe: *"move it"*); the kiln, which fires it, stays here.
             BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Works,
-            BuildingKind.ClayPit or BuildingKind.Kiln => BuildCategory.Works,
+            BuildingKind.Kiln => BuildCategory.Works,
+            BuildingKind.ClayPit => BuildCategory.Resources,
 
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.
             BuildingKind.Bridge or BuildingKind.StoneBridge => BuildCategory.Works,
