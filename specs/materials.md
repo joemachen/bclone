@@ -147,7 +147,7 @@ a second answer beside the well — a roof that will not catch.
 | Techniques | 17 *a better kiln* (pottery, `yield_bonus_percent` 20); the great library's shelves 17 → 18 |
 | Tech nodes | `sawpit` (woods), `mason` (opened: unlocks the mason's yard), `kiln` (fire — *the kiln and the clay pit*, one chip as built, D1255: two took Lore to 1354 wide against the 150 % floor's 1078) |
 | Keys | `sawpit_unlock_logs` 3000 · `masons_yard_unlock_stone` 1000 (D1266) · `kiln_unlock_bread` 2000 · `reroof_per_tile` 3 · `reroof_work_ticks` 12 |
-| Starting limits | planks, clay 300; bricks, roof tiles 200; cut stone 40, slate 20 (D1267) — held back until known |
+| Starting limits | clay 300; bricks 200; cut stone 40, slate 20 (D1267); ⭐ **planks 20, roof tiles 20 (D1292, D1267's rule: a church's 20 planks, three cabin roofs; 300 and 200 until then, `economy-review.md` F4)** — held back until known |
 
 **Two new batch-row columns:** `or_output` — a second good the trade makes from the same input, chosen by the hut when the village
 holds fewer of it than the row's own (call 3); `dug` — a batch that takes nothing: what it makes is dug out of the ground at the hut

@@ -1770,7 +1770,7 @@ public sealed record SimConfig
     /// about 60 tended days, some 300 a year: a forager's season, not a farm's.
     /// </summary>
     [JsonPropertyName("honey_per_day")]
-    public int HoneyPerDay { get; init; } = 5;
+    public int HoneyPerDay { get; init; } = 10;
 
     /// <summary>
     /// ⭐ How far the bees reach, in tiles centre to centre (7C, §5.7; Joe's call 4, D1236): a field or orchard tile this near an apiary
@@ -2020,7 +2020,7 @@ public sealed record SimConfig
 
     /// <summary>Ale a keeper keeps in the tavern before the carrying stops — two brews, a fortnight of evenings for ten.</summary>
     [JsonPropertyName("tavern_stock")]
-    public int TavernStock { get; init; } = 20;
+    public int TavernStock { get; init; } = 80;
 
     // ---------------------------------------------------------------
     //  THE CHAPEL AND THE CHURCH (7B, `specs/faith-chapel.md`; Joe, D1031–D1033)
@@ -5891,7 +5891,7 @@ public sealed record SimConfig
             Trade = JobKind.Miller, Input = World.Goods.Wheat, InputPerBatch = WheatPerGrind,
             Output = World.Goods.Flour, OutputPerBatch = FlourPerGrind, Ticks = GrindTicks, PerStint = GrindsPerStint,
             Verb = "grind", OneOf = "a grind", WalkTo = "the mill", Working = "grinding wheat", StintWord = "grind",
-            FirstBatch = "grinding wheat at the stones",
+            FirstBatch = "grinding wheat at the stones", FromTheCounter = true, // the economy review's F2 (D1292)
             Stop = BatchStop.FedFirst | BatchStop.OvensSupplied, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone,
         },
@@ -5917,7 +5917,7 @@ public sealed record SimConfig
             Trade = JobKind.Brewer, Input = World.Goods.Barley, InputPerBatch = BarleyPerBrew,
             Output = World.Goods.Ale, OutputPerBatch = AlePerBrew, Ticks = BrewTicks,
             PerStint = BrewsPerStint, Verb = "brew", OneOf = "a brew", WalkTo = "the brewery", Working = "brewing {products}",
-            StintWord = "brew", FirstBatch = "mashing the {input}",
+            StintWord = "brew", FirstBatch = "mashing the {input}", FromTheCounter = true, // the economy review's F3 (D1292)
             Stop = BatchStop.FedFirst, Hands = BatchHands.EverySeatWithWork,
             QuotaBand = QuotaBand.AfterStone, StandsDownInFamine = true,
         },
@@ -6885,7 +6885,7 @@ public sealed record SimConfig
             Materials = new[] { new MaterialCost(World.Goods.Logs, 10) },
             WorkTicks = 20,
             Seats = 1,
-            LocalStoreCap = 50,
+            LocalStoreCap = 80, // an armful (D1292)
         },
 
         // ⭐ 7G (`kitchen.md §5.1`): the creamery and the smokehouse, the brewery's price and footprint.

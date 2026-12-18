@@ -354,8 +354,13 @@ public sealed partial class SimWorld
     public StoreBuilding? StoreHoldingABatchOf(GridPos from, Batch batch) =>
         NearestStoreAccepting(from, batch.Input, store => HoldsABatchOf(store, batch));
 
-    private static bool HoldsABatchOf(StoreBuilding store, Batch batch) =>
-        store.Kind != StoreKind.Market && store.Store[batch.Input] >= batch.InputPerBatch;
+    /// <summary>
+    /// A store holding one batch's input — never a market's counter, the households' shop (§14.9), unless the batch's row takes
+    /// from it (<c>from_the_counter</c>, D1292: the mill's wheat and the brewery's barley, food eaten raw before a batch pooled).
+    /// </summary>
+    private bool HoldsABatchOf(StoreBuilding store, Batch batch) =>
+        (store.Kind != StoreKind.Market || Batches.For(batch.Trade) is { FromTheCounter: true })
+        && store.Store[batch.Input] >= batch.InputPerBatch;
 
     /// <summary>
     /// Where a batch's output goes: the store it came from if that takes it, else the nearest store

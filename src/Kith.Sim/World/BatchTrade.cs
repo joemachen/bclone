@@ -141,6 +141,16 @@ public sealed record BatchRow
     /// </summary>
     [JsonPropertyName("firing_from_the_woodpile")]
     public bool FiringFromTheWoodpile { get; init; }
+
+    /// <summary>
+    /// ⭐ True when a batch may take its input from a market's counter as well as from storage (the economy review's F2 and F3,
+    /// D1292): the mill's wheat and the brewery's barley are food, and on Joe's saves they were carried to the counter and eaten
+    /// before 20 pooled in one granary — Ashbourne's mill stood idle 101 days of 120 beside 876 wheat grown, and a quarter became
+    /// bread. Taken from the counter, a grind turns food worth 1 into bread worth 2; the marketers restock the counter as for
+    /// anything a household takes. Every other batch keeps the rule that the counter is the households' shop (§14.9).
+    /// </summary>
+    [JsonPropertyName("from_the_counter")]
+    public bool FromTheCounter { get; init; }
 }
 
 /// <summary>

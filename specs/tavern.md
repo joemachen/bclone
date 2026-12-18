@@ -279,7 +279,10 @@ every adult's home, summed, is least** (the medoid in the one cost field — not
   → 10 ale** a brew (brewing boils away; the mill's batch of 20 in), that is 240 barley — **an eighth of one farm's ~2,000**
   (`food-chain.md §8`, a farm's two seats). A stint is the mill's, 4 brews of 4 ticks: **40 ale a stint**, so one brewer
   makes a year's drinking for ten in three stints — the 2:1 margin many times over, and the rest of the barley is eaten.
-- **`tavern_stock` 20** — what the keeper keeps in: two brews, a fortnight of evenings for ten; **`tavern_sit_ticks` 2** —
+- **`tavern_stock` 80** (⭐ D1292; **20** until then — two brews, a fortnight of evenings for ten) — an armful: at 20 the keeper
+  fetched whenever the tavern held under 20 and took only the room, and it ran dry between trips, 60 days of 120 at Elderwood
+  (the economy review's F3, `economy-review.md`). **Ale, cider, perry and mead start at 150** (D697's 50 until then). The brewery
+  takes its barley from a market's counter too (`from_the_counter`); **`tavern_sit_ticks` 2** —
   half a day, a rest spell's length less one, so an evening out is shorter than a night in.
 
 ⏸️ **Joe's to tune in play** (his call 5, *"measure first"*): reach 12, every 5 days, `at` 1, 20 → 10 a brew, a stock of

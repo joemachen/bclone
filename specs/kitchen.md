@@ -159,6 +159,9 @@ barn as eggs are.
 milk all year (1,410 at worst on an earlier run) while the stores held under a hundred, and the creamery, staffed only while a
 making's 20 was in a store, made 240 cheese and then 660 against the 840 a year its cattle can give. Not changed overnight: the herdsman's day is shaped by Joe's own calls (D1044, D1060, D1065). His to decide —
 the recommendation is that the herdsman carry the milk before the hay once the barn holds a creamery's making.
+⭐ **And it took the cull's room (the economy review's F6, D1292):** on Elderwood with a creamery 1,246 milk filled the barn, the cull
+waited (D1184), and the beef went 2,700 → 0 → 0. **A barn is milked now while less than an armful (`carry_capacity`) of milk waits
+in it** — the herdsman's day untouched: beef 2,700 / 1,800 / 900, cheese 200 / 380 / 380 (`economy-review.md`).
 
 **The smokehouse's firing comes from the nearest woodpile** where its fish or meat is in a granary (D1253). The batch trades' rule
 is *both in one store* (the forge's question: two walks the stint does not price) — but a granary keeps no firewood, so outside a
