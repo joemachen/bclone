@@ -136,6 +136,7 @@
 - A guard posed on one seed wears away unseen until a fair change tips it: the tavern's seed 9 went 1/12 → 6/13 → 12/15 before anybody looked — when a seed guard fails, measure it across seeds before calling the change wrong (D1264–D1267).
 - Python's text mode on Windows writes CRLF into this repo's LF files, and Git Bash's `grep`/`sed` here do not see the CRs: the docs checkers read raw and lost their headings — count and strip `\r\n` on bytes, in Python (D1268).
 - A roof laid is no longer a roof that never burns: `RoofAt is not null` says only that one was laid — ask `RoofNeverBurnsAt` for fire and `RoofLastsAt` for wear, as the good's row says (D1274: tiles burn and wear slowly, slate never burns).
+- `LogVillager` checks the level only after its message is built: a `$"…"` passed to it is paid with nobody listening — guard it as a `Log` is; `LoggingTests.EveryDebugLineIsGuarded` fails either unguarded (D1282).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -201,6 +202,7 @@
 - `progress-archive.md` must end with the D1069 §6 body: a new archived piece goes before its marker, never after (D1202).
 - A digest line is a summary written for the digest and is copied nowhere else: before merging one away, give it a verbatim home — `docs/digest-archive.md` (D1205).
 - A "no lesson lost" guard that asks whether any line cites an old line's number scores zero when another line cites it too: ask the line that took its place (D1205).
+- A ⏸️ sweep and an in-place edit of the list go in two commits: `prove_open_archive.py` reads HANDOFF at the commit that first wrote the sweep's markers, and an item edited there is neither kept nor archived (D1282).
 
 **Scripts on Windows**
 - A heredoc eats `\n` and backslashes: write edit scripts to a file, run `python -X utf8 -I`, count every anchor; Windows paths as raw strings (D538, D577, D632, A267, A277).
@@ -298,8 +300,10 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
-  three reports).** 🔨 **A being built on `slice/review-quick-fixes`** — the bakery fired from the woodpile, a blocklist of joined
-  names, the docs' drift, and the dead code. D, B and C not claimed. ⏸️ **Yours, not touched by A:** whether Phase 7 is closed and
+  three reports).** 🔨 **A built on `slice/review-quick-fixes`, NOT MERGED (D1282) — ⏸️ yours: whether to merge it** — the bakery
+  fired from the woodpile, a blocklist of joined names, the docs' drift, and the dead code; its calls stand unless you say:
+  *Jesus* blocked with the four *Pen-*/*Pin-* names, matched whole (not as a substring, which would rename the Ranalds). D, B
+  and C not claimed. *(Read "A being built" until D1282's checks.)* ⏸️ **Yours, not touched by A:** whether Phase 7 is closed and
   what its gate is; whether the local suite runs in Release (CLAUDE.md's first check).
 - ⏸️ **FIRE, WEAR, WARMTH — the materials made different from each other (your Ravenscar queue, item 3): slate a roof that never
   burns, roof tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood (the manor keeps its bricks,
