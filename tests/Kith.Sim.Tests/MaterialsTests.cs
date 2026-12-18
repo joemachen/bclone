@@ -108,7 +108,7 @@ public sealed class MaterialsTests
         Assert.True(world.SawpitLearned);
         Assert.Null(world.WhyNotYet(BuildingKind.Sawpit));
         Assert.True(world.KnowsOf(Goods.Planks));
-        Assert.Equal(300, world.StockLimits.For(Goods.Planks));
+        Assert.Equal(20, world.StockLimits.For(Goods.Planks)); // a church's 20 since D1292 (D1267's rule; 300 until then)
         Assert.Null(world.StockLimits.For(Goods.CutStone)); // the mason's, not yet learned
         Assert.Contains(world.Moments, m => m.Title == "A log sawn into boards");
     }
@@ -154,7 +154,7 @@ public sealed class MaterialsTests
         world.Batched(mill, Goods.Bread, 20);
         Assert.True(world.KilnLearned);
         Assert.Null(world.WhyNotYet(BuildingKind.ClayPit));
-        Assert.Equal((300, 200, 200), (world.StockLimits.For(Goods.Clay), world.StockLimits.For(Goods.Bricks), world.StockLimits.For(Goods.RoofTiles)));
+        Assert.Equal((300, 200, 20), (world.StockLimits.For(Goods.Clay), world.StockLimits.For(Goods.Bricks), world.StockLimits.For(Goods.RoofTiles))); // tiles 20 since D1292 (200 until then)
 
         string? kiln = world.WhyNotYet(BuildingKind.Kiln);
         _output.WriteLine(kiln);
