@@ -12,8 +12,11 @@ filled — inked bank, two echo lines, a darker channel, flow strokes drifting d
 moving dashes below it, the ripples cleared in its lee, the echo lines broken at the deck; Joe's pick (the light wake) from the
 mock, built (A371), played and merged into `main` (A372).**
 
-**A518 (2026-12-16, on `art`, not merged): 🔨 §11, the water parts round the posts — the ripples bend round each post and none
+**A518 (2026-12-16; merged into `main` at Joe's word, A519, `a60af082`, since pushed): ⭐ §11, the water parts round the posts — the ripples bend round each post and none
 passes through it, eddies shed below it by turns, the wake's straight arms kept short. Joe's note from his Ravenscar.**
+
+**A524 (2026-12-17, on `art`, not merged): 🔨 §12, no building on painted water — the bank drawn round a building that stands
+beside the river, so a roof is never painted over water the sim never put under it. Joe's word, *"Yes, send it"*.**
 
 ---
 
@@ -290,7 +293,7 @@ boats and the bridge itself are drawn on the map above the valley.
 
 **As built (A371):** the probe's `bridge wake:` ✅ — eight piles for a wooden span over five tiles of water, a stone span's pier longer along the flow, the two tables boxed and in corner space, this world handed over once, off at a strength of 0. Red-checked 11 mutants, 10 red; the zero is the wake drawn nowhere (draw-time). ⚠️ The founding world has no bridge, so the strength-0 guard asks that no table was built, not only that `wake_on` is false (HANDOFF art trap 113). Built differs from today only round the posts (`brushes\river-edge\built\diff_*.png`).
 
-## 11. The water parts round the posts (A518, 2026-12-16) — 🔨 BUILT ON `art`, NOT MERGED
+## 11. The water parts round the posts (A518, 2026-12-16) — ⭐ MERGED INTO `main` AT JOE'S WORD (A519, `a60af082`), SINCE PUSHED
 
 **Joe's note** (Ravenscar, round two): *"where the bridge supports in the water make the currents change, we shouldn't see the
 typical, normal flow currents - the 'physics' of the water flow should be respected - or at least be seen to be respected"*.
@@ -331,3 +334,43 @@ changes. Per pixel, only near a post: the same skip as §10 (a post farther than
   ripple happens to pass a post; the eddies and the short arms are the change the eye sees first.
 - ⚠️ **No GPU A/B was run** for this change. The added cost is a `pow` a post and four short eddy tests a post, for water
   pixels within a post's reach only.
+
+## 12. No building on painted water (A524, 2026-12-17) — 🔨 BUILT ON `art`, NOT MERGED
+
+**What Joe saw** (his Ravenscar, `joe-r2-4-cart-fish-on-water-summer-y43.webp`; sent at his word, *"Yes, send it"*): the fishing hut
+and the granary beside it drawn half over the river. **Found by the systems lane** (D1280's notes): both stand legally on
+grass, the hut on (−7, 11) with water on three sides. The bank is the 0.5 contour of the bake's smoothed water weight
+(D342), so it curves into a shore tile; and a free-placed building's rectangle can overhang the water tile beside its own
+(the hut's, a sixth of a tile into (−8, 11); the granary's, an eighth into the row below). Nothing in the sim to change.
+
+### 12.1 What is drawn
+
+- **The ground under a building is drawn dry.** Where a building stands whose anchor tile is land, the water weight there
+  goes to the land, so the bank, its ink, the shallows, the ripples and the echo lines all go round the building together —
+  one weight, read once (`terrain_weights`).
+- **Its rectangle, not its tile:** four points a tile, each marked when the sim's own shapes (`WhatStandsUnder`; a bridge's
+  site is not one) have a dry-anchored building over it — so an overhang onto the water tile is dry too.
+- **Softened:** each point the share of its 3 × 3 neighbours marked, and the mask read a fifth of a tile off true by value
+  noise — so the new bank has rounded corners, runs a little past the building, and wanders as the bake's own bank does.
+  Square, it went round a roof in straight lines and sharp corners (seen, then softened).
+- **Only the building:** the hut's jetty and boat, drawn beside it, stay on the water; a building anchored on water is left
+  on its water; bridges are untouched.
+- `DryUnderBuildings` in `looks/valley_watercolour.tres`, **1** (0 is as before).
+
+### 12.2 Kept, not rebuilt
+
+The shore (every tile with a neighbour of the other kind) is listed when the terrain changes (`TerrainGeneration`); the mask
+is rebuilt only when a building appears, moves or goes (`StandingGeneration`), asked only on the shore, and handed to the
+layer as one small texture. The view's only: the sim's water is where it was. ⚠️ The plain (non-watercolour) map is not
+changed.
+
+### 12.3 How it is proven
+
+- **The probe, `dry banks:`** (on the river's line): a made-up shore and a hut whose rectangle overhangs a quarter into the
+  water marked as it should be, softened to the values it should have, nothing marked where there is no water; a tile's
+  sixteen points its own in the sim's space (tile T covers T to T + 1 — counted as the view counts, the first build put the
+  land half a tile below and right of every roof); this world's mask agreeing point by point with the sim's buildings,
+  handed once, the look's strength on the layer, off at 0.
+- **Seen** windowed on screen 1 on a copy of Ravenscar (Winter Y70): `art3-hut-granary-close-before-after.jpg`, and the
+  wider `art3-hut-granary-mid-…` and `art3-town-wide-…` (before above, after below) — the hut and the granary on land, the
+  jetty and the boat on the water, the rest of the river unchanged.

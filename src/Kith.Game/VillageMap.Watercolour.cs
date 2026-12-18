@@ -1209,6 +1209,7 @@ public partial class VillageMap
         material.SetShaderParameter("px_per_tile", _pixelsPerTile);
         HandTheRiverOver(material, config);
         HandTheWakesOver(material, config);
+        HandTheDryBanksOver(material, config);
         HandTheHillsOver(material, config);
 
         (float season, float _) = TheYearAt(SeasonTick(), config.TicksPerSeason);
@@ -2142,7 +2143,7 @@ public partial class VillageMap
         "ripple_share", "ripple_length_tiles", "ripple_bow_tiles", "ripple_bank_tiles", "ripple_bank_level", "ripple_drift", "ripple_life_s",
         "ripple_fade_px", "ripple_repeat_cells", "flow_seconds", "flow_period_s", "wake_on", "wake_posts", "wake_bridges",
         "wake_bridge_count", "wake_strength", "wake_length_tiles", "wake_pillow", "wake_lee", "wake_echo_break", "wake_part", "wake_eddies",
-        "wake_arm_share", "hills_on", "heights_map",
+        "wake_arm_share", "ground_dry", "ground_dry_strength", "hills_on", "heights_map",
         "hill_full_tilt_levels", "hill_lip_strength", "hill_lip_width_share",
         "green_on", "green_deep", "green_low", "green_mid", "green_high", "green_crest", "green_warm", "green_cool",
         "green_spring", "green_summer", "green_autumn", "green_winter", "green_levels", "green_flat_level", "green_wander",
@@ -3662,7 +3663,7 @@ public partial class VillageMap
             : $"[widths] river drawn: ⛔ {string.Join("; ", faults)}";
 
         // A370: the field's edge at the bank and the water round a bridge's posts are read from the river too.
-        return river + "\n" + TheFieldBankHolds() + "\n" + TheBridgeWakeHolds();
+        return river + "\n" + TheFieldBankHolds() + "\n" + TheBridgeWakeHolds() + "\n" + TheDryBanksHold();
 
         void Near(string uniform, float want)
         {
