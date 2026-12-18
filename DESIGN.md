@@ -1347,18 +1347,18 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - ✅ Ravenscar's builders, the ground's reason, the mason's yard at 1,000 stone laid, cut stone and slate at 40 and 20 — merged and pushed (D1264–D1268, `materials.md`).
 - ✅ A wrapped body says who it is — a click on the cloth opens their page, which says where they lie and why nobody has come; merged and pushed (D1270–D1271, `cemetery.md §6.3`).
 - ✅ The goods in groups — an All and a toggle a group on every store's card, the same groups on the Stores list, the post and more ▾; merged and pushed (D1272–D1273, `hud.md §9.8`).
-- ✅ New on a card's dropdown — the bar's red mark on a learned option (wool coats, cider, smoked meat, barley) until opened, per kind of building; merged, not pushed (D1300–D1301, `hud.md §8.3a`).
+- ✅ New on a card's dropdown — the bar's red mark on a learned option (wool coats, cider, smoked meat, barley) until opened, per kind of building; merged, pushed (D1300–D1301, `hud.md §8.3a`).
 - ✅ Fire, wear and warmth — slate never burns, roof tiles wear a third as fast, a brick hearth burns a third less firewood, the forge's firing from the woodpile; merged and pushed (D1274–D1275, `materials.md §13`).
 - ✅ The tavern's guard pointed at the people it can comfort (Ravenscar queue, item 4) — merged and pushed (D1276–D1278, `tavern.md §8.2`).
 - ✅ A hut emptied only as far as the stores have room — Ravenscar's fish heap (item 5); merged and pushed (D1279–D1281, `food-in-the-huts.md §5a`).
-- ✅ The three reviews' fixes, Joe's order A, D, B, C — A (the oven, names, docs, dead code) D (the suite 37½ → 15¼ minutes) B (words, windows, style) C (tavern, milk, honey, limits; F5 his) merged overnight, pushed (D1282–D1293); *Herder*, B3's 20 and 25, the church at 30 at his word (D1294–D1298).
+- ✅ The three reviews' fixes, his order A, D, B, C — A (oven, names, docs, dead code) D (suite 37½ → 15¼ min) B (words, windows, style) C (tavern, milk, honey, limits) merged, pushed (D1282–D1293); *Herder*, B3's 20 and 25, the church at 30, F5 parked, the clay pit to Resources (D1294–D1302).
 
 **Between the W items** (Joe's play notes and fixes, each merged at his word): Oakmont's bounce (D771–D772); the
 established line (D784–D785); the Kith rename (D812–D813); play notes (D814–D820); the HUD (D873–D885) and its note 1
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open. Merged at Joe's word, not pushed: the dropdown's new mark (D1301), the church at 30 (D1299), B3's 20 and 25 (D1297), *Herder* (D1295). *(Read 🔨 `slice/dropdown-new` until D1301; earlier states in D1288–D1300.)*
+**Systems now:** 🔨 `slice/claypit-resources` — the clay pit to Resources (Joe: *"move it"*), F5 parked at his *"yes"* (D1302). Pushed to `4d1209f6` (2026-12-18). Next: iron tools marked on the smithy's list, then the fish heap (F8). *(Earlier states in D1292–D1301.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 

@@ -1,6 +1,6 @@
 # The economy review's fixes (bundle C)
 
-**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); ⏸️ F5 is his.
+**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); F5 parked at his *"yes"* (D1302).
 The review is `review-economy.md` (2026-12-17, read-only), in the coordinator's notes. Every number here was measured on copies of
 Joe's saves before it was typed, with the review's own harness (`ZzEconomy`, untracked), and each is his to overrule.
 
@@ -53,9 +53,15 @@ found.** On the Brewer's row it bought no ale and turned the households' barley 
   ✅ **Answered 2026-12-18, Joe: *"church only, at 30"*** — the chapel stays at a small cemetery full (20); `church_unlock_burials`
   40 → 30 (D1298, `faith-chapel.md §0`). The church lands years 77–87 on copies of his saves, six to ten years sooner.
 
-## ⏸️ F5 — Joe's to call
-**A village-wide order for brick hearths and new roofs**, in the shape of *Build homes as*, in place of a click a house. Not built:
-it is a new control on his screen, and whether it reaches houses already standing and where the bricks queue are his to say.
+## ✅ F5 — parked; Joe, 2026-12-18: *"yes"* (D1302)
+**A village-wide order for brick hearths and new roofs**, in the shape of *Build homes as*, in place of a click a house. Not built.
+Asked *"keep the hearth and roof order parked?"* after a read-only check (`fire-firewood-check.md`, the coordinator's notes), he
+said *"yes"*. **What the check found:** 30 years on copies of Ashbourne, Elderwood and Ravenscar, nobody at the controls — 12 fires,
+no home burned (every home in a village of 30 or more is stone), three workshops burned down at Ashbourne for want of a well beside
+them; firewood never ran out and sat at its limit 89–96 % of days. A hearth in every house moved the cold deaths of 400 unattended
+fresh valleys by 3–5 %.
+**Reopen it if** a played village of his **loses a home to fire**, or **runs out of firewood while its woodcutters work** — either
+shows in his saves; rerun the check's harness (`fire-firewood-harness.cs.txt`) then.
 
 ## Not in this bundle
 **F8, the fish heap** (a fresh catch onto the grass when the hut is full) was not in the brief. It is the review's, for Joe to order.
