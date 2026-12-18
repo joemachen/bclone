@@ -2524,10 +2524,10 @@ public partial class Main
         // from the name as named — clicking away commits it, so a capitalised title there would rename the building.
         if (WithAPosedCard(card =>
             {
-                Title(card, "town hall 1", renamable: true);
+                Title(card, "trading post 1", renamable: true); // a town hall has no number since D1296
                 Status(card, working: true, "barn 1 is working.");
-                return card.Title.Text != "Town hall 1" ? $"a title reads '{card.Title.Text}'"
-                    : card.Named != "town hall 1" ? $"the rename would start from '{card.Named}'"
+                return card.Title.Text != "Trading post 1" ? $"a title reads '{card.Title.Text}'"
+                    : card.Named != "trading post 1" ? $"the rename would start from '{card.Named}'"
                     : card.Status.Text != "Barn 1 is working." ? $"a status reads '{card.Status.Text}'"
                     : null;
             }) is string capitalFault)

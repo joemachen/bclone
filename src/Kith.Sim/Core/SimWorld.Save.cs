@@ -292,7 +292,7 @@ public sealed partial class SimWorld
 
         foreach (SaveReader workplace in save.Objects("workplaces"))
         {
-            Workplaces.Add(Workplace.FromSave(workplace, Tick));
+            Workplaces.Add(Workplace.FromSave(workplace, Tick, BuildingsCatalog));
         }
 
         // ⭐ A BUFFER SAVED WITH NO ROOM TAKES ITS ROW'S (D1184, `food-reaches-the-table.md §3.1`): every barn until now. ⛔ Nothing in
@@ -334,20 +334,20 @@ public sealed partial class SimWorld
 
         foreach (SaveReader library in save.Objects("libraries"))
         {
-            Libraries.Add(Library.FromSave(library));
+            Libraries.Add(Library.FromSave(library, BuildingsCatalog));
         }
 
-        TownHall = save.NullableObject("town_hall") is SaveReader hall ? TownHall.FromSave(hall) : null;
+        TownHall = save.NullableObject("town_hall") is SaveReader hall ? TownHall.FromSave(hall, BuildingsCatalog) : null;
         foreach (SaveReader well in save.Objects("wells"))
         {
-            Wells.Add(Well.FromSave(well));
+            Wells.Add(Well.FromSave(well, BuildingsCatalog));
         }
 
         if (save.HasValue("monuments"))
         {
             foreach (SaveReader monument in save.Objects("monuments"))
             {
-                Monuments.Add(Monument.FromSave(monument));
+                Monuments.Add(Monument.FromSave(monument, BuildingsCatalog));
             }
         }
 

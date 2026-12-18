@@ -468,12 +468,16 @@ public partial class Main
             && CategoryOf(BuildingKind.Well, known: true) == BuildCategory.Civic
             && CategoryOf(BuildingKind.GravelRoad, known: true) == BuildCategory.Works
             && CategoryOf(BuildingKind.CobbledRoad, known: true) == BuildCategory.Works
+            // ⭐ D1296 (Joe, finding 20): the sawpit and the mason's yard with the workshops, the tailor's shop where he put it (D665).
+            && CategoryOf(BuildingKind.Sawpit, known: true) == BuildCategory.Works
+            && CategoryOf(BuildingKind.MasonsYard, known: true) == BuildCategory.Works
+            && CategoryOf(BuildingKind.TailorShop, known: true) == BuildCategory.Resources
             && FirstBuildingIn(BuildCategory.Works) == BuildingKind.BuilderHut
             && FirstBuildingIn(BuildCategory.Homes) == BuildingKind.Home && FirstBuildingIn(BuildCategory.Civic) == BuildingKind.TownHall;
         string pictures = $"Homes wears the {FirstBuildingIn(BuildCategory.Homes)}'s picture, Civic the {FirstBuildingIn(BuildCategory.Civic)}'s";
         GD.Print(rightAtTheFounding
-            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic, the roads in Works; {pictures}"
-            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}, the roads in {CategoryOf(BuildingKind.GravelRoad, known: true)} and {CategoryOf(BuildingKind.CobbledRoad, known: true)}, Works wears the {FirstBuildingIn(BuildCategory.Works)}'s; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic, the roads in Works, D1098), Works the builder's hut's picture, Homes the cabin's picture and Civic the hall's");
+            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic, the roads, the sawpit and the mason's yard in Works, the tailor's shop in Resources; {pictures}"
+            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}, the roads in {CategoryOf(BuildingKind.GravelRoad, known: true)} and {CategoryOf(BuildingKind.CobbledRoad, known: true)}, the sawpit in {CategoryOf(BuildingKind.Sawpit, known: true)}, the mason's yard in {CategoryOf(BuildingKind.MasonsYard, known: true)}, the tailor's shop in {CategoryOf(BuildingKind.TailorShop, known: true)}, Works wears the {FirstBuildingIn(BuildCategory.Works)}'s; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic, the roads in Works, D1098; the sawpit and the mason's yard in Works and the tailor's shop in Resources, D1296), Works the builder's hut's picture, Homes the cabin's picture and Civic the hall's");
 
         using PosedEarned posed = PoseEveryCategoryEarned();
         var faults = new List<string>();

@@ -68,13 +68,27 @@ mutants: the 60 px handle; and a card's height and its fit not counting the bar,
 | 9 | A good with none held read **—**, a hair from the group toggle's **–** for *some*. | None reads a dimmed **0**, so a dash means only *some*. |
 | 23 | Category tooltips said nothing new (*"Works: the buildings the village knows"*). | Each says what its group is for. No building is named, so a tooltip never tells of one the village has yet to learn (D502). |
 
-**Guards.** `WordsTests` (a test) holds the percent. The probe's *school:* line poses one card, and wants *"Town hall 1"*, a rename
-from *"town hall 1"*, and *"Barn 1 is working."*.
+**Guards.** `WordsTests` (a test) holds the percent. The probe's *school:* line poses one card, and wants *"Trading post 1"*, a rename
+from *"trading post 1"*, and *"Barn 1 is working."* (*"town hall 1"* until D1296, when the hall lost its number).
 
 **Left for Joe:**
 - **20, the tool bar's categories.** The review's rule (raw sources in Resources, workshops in Works) would move the tailor's shop
-  back to Works, where Joe moved it out (D665: *"move the tailor from the works menu into the resources"*).
+  back to Works, where Joe moved it out (D665: *"move the tailor from the works menu into the resources"*). ⭐ **Joe, 2026-12-18:
+  *"use the rule for the sawpit and mason's yard, but leave the tailor where i put it"* — built on `slice/bar-and-names` (D1296).**
+  The sawpit and the mason's yard moved from Resources to Works; the tailor's shop stays in Resources. The probe's *categories:*
+  line holds all three. ⏸️ **One building breaks the rule the other way, left for him:** the clay pit (a raw source: it digs clay
+  out of the bank, no input) is under Works. The Food tab's mill, bakery, brewery, creamery and smokehouse are workshops too, but
+  the rule is Resources against Works, and Food keeps its chains by design (D522).
 - **25, the "1" after a building there is only one of.** The number is part of the stored, saved name that every sentence, the log
-  and a player's rename use. Dropping it while only one stands means renaming a building when a second goes up.
+  and a player's rename use. Dropping it while only one stands means renaming a building when a second goes up. ⭐ **Joe, 2026-12-18:
+  *"drop the "1" only for buildings a village can have just one of, like the town hall"* — built on `slice/bar-and-names` (D1296).**
+  The kinds the data marks `singleton` are named without a number: **the town hall, the great library, the fountain and the Shining
+  Rock** — no second of them can stand, so no name ever changes when one goes up. Every other kind keeps its number (wells,
+  libraries, cemeteries, barns). **The stored name:** a new one is born *"town hall"* (its site *"town hall (building)"*); a save
+  from before stored *"town hall 1"*, and loading rewrites exactly that — the row's word, a space and digits, with the site's
+  suffix — to the word alone (`BuildingsCatalog.NameAsItReadsToday`), for the hall, the great library, the fountain, the Rock and a
+  singleton's site. Anything else is kept word for word. None of the four takes a rename today; a site's rename is stored apart
+  from its born name and never rewritten. The log's old lines keep *"town hall 1"*: they are history. Names are not hashed (a
+  workplace's rename is, and it is untouched), so no golden moves. Guards: `OnlyOneNameTests`.
 - **15's rest:** one header builder for every window, with a fold on each, is a refactor of its own. The grip's glyph (⠿ against
   ⋮⋮) is the art lane's.
