@@ -256,6 +256,45 @@ public sealed class MaterialsTests
     }
 
     /// <summary>
+    /// ⭐ The oven fetches its firing from the nearest woodpile too (the economy review's F1, D1282): Joe's Ravenscar baked 96 loaves and
+    /// then none, its flour in one warehouse and its firewood in the other, and with the row's flag 576 and 696. Here the flour sits in a
+    /// warehouse that could keep firewood but holds none, the firewood on another store — and it bakes. Red with the flag off the Baker's
+    /// row, in the file and in the built-in copy.
+    /// </summary>
+    [Fact]
+    public void ABakeryFetchesItsFiringFromTheWoodpile()
+    {
+        SimConfig config = VillageFixtures.Village;
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        Workplace bakery = FoodChainTests.RaiseA(world, BuildingKind.Bakery);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        StoreBuilding woodpile = world.StoreBuildings.First(s => s.Kind != StoreKind.Market && world.GoodsCatalog.StoredBy(Goods.Firewood, s.Kind));
+        StoreBuilding flourStore = WorkshopTests.RaiseAStoreBeside(world, BuildingKind.Warehouse, bakery.Tile);
+        Assert.NotSame(woodpile, flourStore);
+        Assert.True(world.GoodsCatalog.StoredBy(Goods.Firewood, flourStore.Kind)); // it could keep firewood — it holds none
+        flourStore.Store.TryTake(Goods.Firewood, flourStore.Store[Goods.Firewood]);
+        foreach (StoreBuilding store in world.StoreBuildings.Where(s => s != flourStore))
+        {
+            store.Store.TakeAll(Goods.Flour);
+        }
+
+        flourStore.Store.Add(Goods.Flour, 200);
+        woodpile.Store.Add(Goods.Firewood, 400);
+        Assert.Equal(0, woodpile.Store[Goods.Flour]);
+
+        int baked = 0;
+        for (int tick = 0; tick < 2 * config.TicksPerSeason && baked == 0; tick++)
+        {
+            loop.StepOnce();
+            baked = world.Workplaces.Where(w => w.Kind == JobKind.Baker).Sum(w => w.MadeEverOf(Goods.Bread));
+        }
+
+        _output.WriteLine($"baked {baked}; the flour in a {flourStore.Kind}, the firewood in a {woodpile.Kind}");
+        Assert.True(baked > 0, "The bakery never baked: its flour in one store and its firewood in another.");
+    }
+
+    /// <summary>
     /// ⭐ A trade that makes two goods is stood down only when both are at their limits (§5.3): a met cut-stone limit leaves the slate to
     /// split. Red with the two-good arm out of <c>LabourQuota.StoppedByAStockLimit</c>.
     /// </summary>

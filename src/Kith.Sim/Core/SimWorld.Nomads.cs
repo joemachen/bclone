@@ -532,7 +532,7 @@ public sealed partial class SimWorld
         for (int attempt = 0; attempt < attempts; attempt++)
         {
             string candidate = NameHash.FirstName(Seed, key, attempt, prefixes, suffixes);
-            if (!IsNameInUse(candidate) && taken.Add(candidate))
+            if (!IsNameInUse(candidate) && !Config.IsABlockedFirstName(candidate) && taken.Add(candidate))
             {
                 return candidate;
             }

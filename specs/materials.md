@@ -418,3 +418,14 @@ where none stood, **every house asking a hearth the season it may** — against 
 5. **The forge's firing flag is on the good's row** (`firing_from_the_woodpile` on iron tools' `forged_from`), the forge having no
    batch row; the kiln's flag kept on its batch row.
 6. ⚠️ **His saves' tiled roofs burn again**, without a word in the log; their cards say so.
+
+### 13.7 The oven fired from the woodpile too (the economy review's F1, D1282)
+
+The bakery was the last fired workshop still on the old rule, *the flour and the firewood in one store*. On a copy of Joe's
+Ravenscar (`ravenscar-pine-timber-15`, Year 70, played layout, the review's `ZzEconomy` harness) it baked **96 loaves, then none**:
+warehouse 2 held 203 flour and no firewood, warehouse 1 held 773 firewood and 13 flour, and with firewood at its limit no woodcutter
+refilled warehouse 2. With `firing_from_the_woodpile` on the Baker's row (the file and the built-in copy, held equal by
+`ShippedRowsTests`) the same two years baked **576 and 696**, the miller grinding 480 and 696 behind it. The oven's waiting sentence
+now names whichever half is missing (*"has the 20 flour a bake takes"*, or *"the 1 firewood to light the oven"*), never "both" — the
+kiln's sentence the same. Guard: `MaterialsTests.ABakeryFetchesItsFiringFromTheWoodpile`, red with the flag off both rows. Passed
+over: a bakery that keeps a store of its own firewood — a second walk, and a second rule, where the kiln's already works.
