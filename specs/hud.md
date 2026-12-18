@@ -1,6 +1,6 @@
 # Spec: The HUD — give the map back
 
-> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
+> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** 🔨 **§8.3a, the new mark on a card's dropdown, built on `slice/dropdown-new` (D1300), unmerged.** *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
@@ -218,6 +218,27 @@ without the section lit everything it had learned (found D894; his Millbrook's a
   `Main.Cards.cs:413`, pressed in the theme's rubric — no painted pin is worn anywhere yet), and may then delete `checkbox-ticked*.png`,
   `pin-pinned.png` and `underline.png` if nothing else wears them. ✅ **Wired at step 1 (D874)**, and `ui colours:` checks each of the five loads at its master size with mipmaps.
   ⚠️ The main checkout had never imported them — the probe read *"does not load"* until `--import` ran (HANDOFF's trap).
+
+### 8.3a New on a card's dropdown, until opened (D1300)
+
+Joe, 2026-12-18, to the coordinator's reading (*"a marker on the dropdown, in the build bar's style, cleared the first time it is
+opened, per kind of building, shown on old saves for options never opened"*): *"your reading of the drop down is right"*.
+
+- **What lights it:** an option the village has *learned* on a workplace card's dropdown — the tailor's *Sews:* (wool coats), the
+  brewery's *Brews:* (cider, perry, mead), the smokehouse's *Smokes:* (meat, pork, venison, boar, rabbit), a farm's or an
+  orchard's *Grows:* (a crop a Lore node unlocks: barley). An item is learned when it is offered beyond the list's first — the
+  row's own (leather coats, ale, fish) is never new — or, on *Grows:*, when a node unlocks it and it may now be sown.
+- ⛔ **Not the smithy's *Forges:* nor the workshop's *Makes:*:** every item there is offered from the first day, so nothing in them
+  is learned (the iron tools are listed, and waited on, from the smithy's founding). Should he want a mark there, it is a call.
+- **The mark is the bar's** (§8.3): the word in the rubric's red over the title menu's red stroke, on the dropdown itself.
+- **Cleared when the player opens the dropdown**, and ⭐ **per kind of building**: opening one tailor's list clears it on every
+  tailor's card, as picking a building clears it on the bar. Keyed `option:<building kind>:<item>`.
+- ⛔ **Nothing is switched:** the mark says the option is there; choosing it is still the player's (wool stays manual, D1057).
+- **Remembered in the save's view section** (`"options"`, beside `"seen"` and `"shown"`), never hashed (D335). ⚠️ **The reverse of
+  the bar's rule for an older save:** a save without `"options"` has opened nothing, so an option it already knows shows the mark
+  once — his current saves show it on the tailor's wool coats. A new village knows none of them, so nothing shows.
+- **Guard:** the probe's `new options:` line — a card's *Grows:* plain before barley, marked on a copy of the village with barley
+  learned (at the plain dropdown's height), cleared when opened, kept through the save, shown again for a section from before.
 
 ### 8.4 Cancel, the brush shape and the hotkeys
 

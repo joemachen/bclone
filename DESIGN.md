@@ -1347,6 +1347,7 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - ✅ Ravenscar's builders, the ground's reason, the mason's yard at 1,000 stone laid, cut stone and slate at 40 and 20 — merged and pushed (D1264–D1268, `materials.md`).
 - ✅ A wrapped body says who it is — a click on the cloth opens their page, which says where they lie and why nobody has come; merged and pushed (D1270–D1271, `cemetery.md §6.3`).
 - ✅ The goods in groups — an All and a toggle a group on every store's card, the same groups on the Stores list, the post and more ▾; merged and pushed (D1272–D1273, `hud.md §9.8`).
+- 🔨 New on a card's dropdown — the bar's red mark on a learned option (wool coats, cider, smoked meat, barley) until opened, per kind of building; on `slice/dropdown-new` (D1300, `hud.md §8.3a`).
 - ✅ Fire, wear and warmth — slate never burns, roof tiles wear a third as fast, a brick hearth burns a third less firewood, the forge's firing from the woodpile; merged and pushed (D1274–D1275, `materials.md §13`).
 - ✅ The tavern's guard pointed at the people it can comfort (Ravenscar queue, item 4) — merged and pushed (D1276–D1278, `tavern.md §8.2`).
 - ✅ A hut emptied only as far as the stores have room — Ravenscar's fish heap (item 5); merged and pushed (D1279–D1281, `food-in-the-huts.md §5a`).
@@ -1357,7 +1358,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — the church at 30 burials merged at Joe's word (D1299); the dropdown's new mark next. Merged, not pushed: also B3's 20 and 25 (D1297), *Herder* (D1295). *(Read 🔨 `slice/church-30` until D1299; earlier states in D1288–D1298.)*
+**Systems now:** 🔨 `slice/dropdown-new` — the new mark on a card's dropdown, at Joe's word (D1300). Merged, not pushed: the church at 30 (D1299), B3's 20 and 25 (D1297), *Herder* (D1295). *(Read ✅ no slice open until D1300; earlier states in D1288–D1299.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
