@@ -327,8 +327,9 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   guard at 25 years (was 15), its golden at 20 (was 15), the tavern's guard on seeds 1–12 summed (was seed 9 alone).
 - ⏸️ **RAVENSCAR'S FISH HEAP AND THE HALF-DROWNED HUT — your Ravenscar queue item 5; measured (D1279).** ⭐ **Built on `slice/hut-cart-room` (D1280)**, your *"Build (A)"*: a hut is emptied only as far as the
   stores have room, and a fisher's or hunter's food that finds the room gone goes back into the hut, not onto the ground —
-  Year 70 replayed, 123 fish onto the heap (one fresh catch with the hut full) against 662. **NOT MERGED.** ⏸️ **Yours:**
-  merging. **Was: nothing built, yours to
+  Year 70 replayed, 123 fish onto the heap (one fresh catch with the hut full) against 662. ⭐ **Merged into `main` at your
+  word (`28149a61`, D1281), NOT PUSHED.** ⏸️ **Yours:** pushing; and the heap already on the ground waits for the granary's
+  room — tick fish on a second granary to clear it at once. **Was: nothing built, yours to
   call.** Your note: a fish heap at (−9, 11) grew from 2,453 to 3,568 by Year 70 with nobody carrying it, and the fishing hut is
   drawn half over the water. Read from copies of `ravenscar-pine-timber-15` (`tools/harness/ZzFishHeap.cs`, and the save opened
   in a window). **The heap lies on the tile of granary 6, the one granary by the river — the only store of seven set to take
