@@ -1,6 +1,6 @@
 # The sim's speed — indexes and holds for what Phase 7 made dear
 
-**Status:** 🔨 built on `slice/review-speed` (D1284), under Joe's overnight word (2026-12-17 23:35). Not merged, not pushed.
+**Status:** ⭐ merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1284, merged `3b445231` (D1285). Not pushed. *(Read "🔨 built on `slice/review-speed`… Not merged" until D1285.)*
 
 **Why this exists:** the code review of 2026-12-17 (`review-code-upkeep.md`, findings 2 and 5–12) measured the village sim at
 about twice Dec 15's cost per tick. Phase 7 took the goods from 22 to 54, and many everyday loops run over every good. CLAUDE.md's

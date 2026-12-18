@@ -304,8 +304,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
   fired from the woodpile, a blocklist of joined names, the docs' drift, and the dead code; its calls stand unless you say:
-  *Jesus* blocked with the four *Pen-*/*Pin-* names, matched whole (not as a substring, which would rename the Ranalds). 🔨 **D
-  being built on `slice/review-speed`**; B and C not claimed. *(Read "D, B and C not claimed" until D1284's claim; read "A being built" until D1282's checks, and "NOT MERGED — whether to merge it" until D1283.)* ⏸️ **Yours, not touched by A:** whether Phase 7 is closed and
+  *Jesus* blocked with the four *Pen-*/*Pin-* names, matched whole (not as a substring, which would rename the Ranalds). ⭐ **D merged into `main` under your overnight word (`3b445231`, D1285), NOT PUSHED** — the suite 37½ → 15¼ minutes
+  (`sim-speed.md`); its calls stand unless you say. B and C not claimed. *(Read "D, B and C not claimed" until D1284's claim, and "D being built" until D1285; read "A being built" until D1282's checks, and "NOT MERGED — whether to merge it" until D1283.)* ⏸️ **Yours, not touched by A:** whether Phase 7 is closed and
   what its gate is; whether the local suite runs in Release (CLAUDE.md's first check).
 - ⏸️ **FIRE, WEAR, WARMTH — the materials made different from each other (your Ravenscar queue, item 3): slate a roof that never
   burns, roof tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood (the manor keeps its bricks,
