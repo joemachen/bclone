@@ -2850,7 +2850,7 @@
     {
       "id": 26,
       "name": "tailor's shop",
-      "description": "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
+      "description": "The tailor sews leather or wool into coats, and a coat keeps a villager outdoors as warm as a roof would; a wool coat keeps out more of the cold.",
       "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
       "work_ticks": 40,
       "seats": 2,
@@ -2964,7 +2964,7 @@
     {
       "id": 23,
       "name": "barn",
-      "description": "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
+      "description": "The herdsman keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
       "materials": [{ "goods": "Logs", "amount": 40 }],
       "work_ticks": 40,
       "stores": "Barn",

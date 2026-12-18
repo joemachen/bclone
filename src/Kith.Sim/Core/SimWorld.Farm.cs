@@ -49,7 +49,7 @@ public sealed partial class SimWorld
         if (MayReapToday() && GrainHeldBackAt(farm) is Goods grown)
         {
             return $"{farm.Name} has stopped reaping — you asked the village to keep "
-                + $"{StockLimits.For(grown)} {GoodsCatalog.NameOf(grown)} and it has {HeldAgainstItsLimit(grown)} stored. "
+                + $"{StockLimits.For(grown)?.Grouped()} {GoodsCatalog.NameOf(grown)} and it has {HeldAgainstItsLimit(grown).Grouped()} stored. "
                 + "The crop stands until the village eats into it, and winter takes the rest.";
         }
 

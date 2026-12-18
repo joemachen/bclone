@@ -155,6 +155,9 @@ public sealed partial class SimWorld
     /// seated and the meat row met, and he asked whether there were not enough hunters. The reason is the limit, and
     /// the card names it; the top bar's ⚠ says the same thing from anywhere (<see cref="WhyTheLimitIsMet"/>).
     /// </remarks>
+    /// <summary>"1 armful", "3 armfuls" — the screens review, finding 29 (D1286): it read "1 armfuls".</summary>
+    internal static string Armfuls(int armfuls) => armfuls == 1 ? "1 armful" : $"{armfuls.Grouped()} armfuls";
+
     public string SwollenBufferNote(Workplace workplace)
     {
         ArgumentNullException.ThrowIfNull(workplace);
@@ -164,11 +167,11 @@ public sealed partial class SimWorld
         {
             return $"The village has its {limit.Grouped()} {LimitRowNameOf(limited)} ({HeldAgainstItsLimit(limited).Grouped()} stored), "
                 + $"so the {JobsCatalog.PluralOf(workplace.Kind)} are carrying it in rather than {JobsCatalog.DoingOf(workplace.Kind)} — "
-                + $"{food.Grouped()} waiting, {armfuls} armfuls.";
+                + $"{food.Grouped()} waiting, {Armfuls(armfuls)}.";
         }
 
         // ⭐ The warning first while it holds (`food-in-the-huts.md §4`, D964): the shelves thin, and the food here.
-        return FoodWaitingNote(workplace) ?? $"Working — {food.Grouped()} waiting to be carried in, {armfuls} armfuls.";
+        return FoodWaitingNote(workplace) ?? $"Working — {food.Grouped()} waiting to be carried in, {Armfuls(armfuls)}.";
     }
 
     /// <summary>

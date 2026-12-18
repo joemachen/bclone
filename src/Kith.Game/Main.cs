@@ -4005,6 +4005,20 @@ public partial class Main : Control
         _inSchoolCell.GetParent<Control>().Visible = pupils > 0;
         _eldersCell.GetParent<Control>().Visible = elders > 0;
         _adultsCell.GetParent<Control>().Visible = children > 0 || pupils > 0 || elders > 0;
+
+        // ⭐ EACH HEADCOUNT SAYS WHAT IT COUNTS (the screens review, finding 7, D1286): the students are among the children, the
+        // elders are not among the adults, and Professions' "able adults" is a third count — on the strip with no word for any.
+        int able = world.AbleAdults;
+        _populationCell.GetParent<Control>().TooltipText =
+            $"{world.Population} villagers: {adults} adults, {elders} {(elders == 1 ? "elder" : "elders")} and {children} {(children == 1 ? "child" : "children")}.";
+        _adultsCell.GetParent<Control>().TooltipText =
+            $"{adults} adults, not counting the {elders} {(elders == 1 ? "elder" : "elders")} — {able} of the village are able to work (Professions).";
+        _childrenCell.GetParent<Control>().TooltipText =
+            pupils > 0 ? $"{children} {(children == 1 ? "child" : "children")}, {pupils} of them at school." : $"{children} {(children == 1 ? "child" : "children")}, none at school.";
+        _inSchoolCell.GetParent<Control>().TooltipText =
+            $"{pupils} of the {children} {(children == 1 ? "child" : "children")} are at school — counted among the children, not beside them.";
+        _eldersCell.GetParent<Control>().TooltipText =
+            $"{elders} {(elders == 1 ? "elder" : "elders")}, counted apart from the {adults} adults; they still work while they are able.";
         RefreshTheFoodFigure(world, adults + elders, children);
 
         // Counted by household, not by villager: a roofless family is rare and `HouseholdOf` is a scan per call.
@@ -4113,6 +4127,13 @@ public partial class Main : Control
             // updates."* The heaps go to the permanent row under `more ▾`; the sentence is its tooltip.
             int inHeaps = world.OnTheGround(goods);
             held.Text = inStores.Grouped();
+
+            // ⭐ THE NUMBER SAYS WHAT IT COUNTS (the screens review, finding 1, D1286): the strip read firewood 971 while its ⚠ and
+            // the woodcutter's card said 1,002 — the stores against everything held. The tooltip names both.
+            int inAll = world.HeldAgainstItsLimit(goods);
+            string counts = inAll == inStores
+                ? $"{inStores.Grouped()} {GoodsName(world, goods)} in the stores."
+                : $"{inStores.Grouped()} {GoodsName(world, goods)} in the stores; {inAll.Grouped()} held in all, with what lies on the ground, waits at the huts and is being carried.";
             if (inHeaps > 0)
             {
                 onTheGround += inHeaps;
@@ -4126,12 +4147,12 @@ public partial class Main : Control
                 case Goods.Firewood:
                     int woodcutters = LabourQuota.WoodcuttersWanted(world);
                     ShowShortfall(held, woodcutters > 0,
-                        $"the village is short of firewood — {woodcutters} on splitting it would cover the winter");
+                        $"the village is short of firewood — {woodcutters} on splitting it would cover the winter", counts);
                     break;
                 case Goods.Logs:
                     int foresters = LabourQuota.ForestersWanted(world);
                     ShowShortfall(held, foresters > 0,
-                        $"the village is short of logs — {foresters} on felling would cover what is waiting to be built");
+                        $"the village is short of logs — {foresters} on felling would cover what is waiting to be built", counts);
                     break;
                 case Goods.Tools:
                     // ⭐ Tools have a quota since D391 (they had none when D378 ruled *"stone and
@@ -4139,14 +4160,18 @@ public partial class Main : Control
                     // each, outnumber what the stores and the hands hold.
                     int smiths = LabourQuota.SmithsWanted(world);
                     ShowShortfall(held, smiths > 0,
-                        $"the village is short of tools — {smiths} at a forge would cover the hands that use them");
+                        $"the village is short of tools — {smiths} at a forge would cover the hands that use them", counts);
                     break;
                 case Goods.Handcart:
                     // ⭐ Handcarts have a quota since D678 (`workshop-and-the-carpenter.md §4.4`): amber while households
                     // lack a cart and a workshop could make one — the tools' shape, one good over.
                     int carpenters = LabourQuota.CarpentersWanted(world);
                     ShowShortfall(held, carpenters > 0,
-                        $"the village wants a carpenter — {LabourQuota.HandcartsShortfall(world)} households are short of a handcart");
+                        $"the village wants a carpenter — {LabourQuota.HandcartsShortfall(world)} households are short of a handcart", counts);
+                    break;
+                default:
+                    held.TooltipText = counts;
+                    held.MouseFilter = MouseFilterEnum.Pass;
                     break;
             }
         }
@@ -5574,7 +5599,7 @@ public partial class Main : Control
         // Empty for a seasonal summary, which dates itself; see this method's remarks.
         when = entry.Category == LogCategory.Season
             ? string.Empty
-            : $"Y{at.Year} {at.Season.ToString()[..3]}";
+            : $"Y{at.Year} {SeasonRules.Named(at.Season)[..3]}";
 
         string prose = $" {at.SeasonAndYear()}.";
         if (!entry.Message.EndsWith(prose, StringComparison.Ordinal))
@@ -6204,18 +6229,22 @@ public partial class Main : Control
     /// A founding village is short of all three, so the bar opens amber. That is honest: it is.
     /// </para>
     /// </remarks>
-    private static void ShowShortfall(Label number, bool wanting, string why)
+    private static void ShowShortfall(Label number, bool wanting, string why, string? counts = null)
     {
         if (wanting)
         {
             number.AddThemeColorOverride("font_color", LightStopped);
-            number.TooltipText = why;
+            number.TooltipText = counts is null ? why : $"{counts} {Capitalise(why)}.";
             number.MouseFilter = MouseFilterEnum.Pass;
         }
         else
         {
             number.RemoveThemeColorOverride("font_color");
-            number.TooltipText = string.Empty;
+            number.TooltipText = counts ?? string.Empty;
+            if (counts is not null)
+            {
+                number.MouseFilter = MouseFilterEnum.Pass; // a good's number always says what it counts (D1286)
+            }
         }
     }
 
@@ -9825,7 +9854,7 @@ public partial class Main : Control
             bool lit = (entry.Kind is not null && entry.Kind == building)
                 || (entry.Mark is not null && entry.Mark == mark);
             entry.Button.SetPressedNoSignal(lit);
-            entry.Button.TooltipText = lit ? sentence : string.Empty;
+            entry.Button.TooltipText = lit ? sentence : _restingTips.GetValueOrDefault(entry.Button, string.Empty);
         }
 
         // Build homes as (D721): the choice is lit, whatever is in the hand.

@@ -92,7 +92,7 @@ founding. `bars:` poses every cell at `+12,345`. `windows:` wants Professions sh
 | **The valley** | top right, as today | the minimap | open by default |
 | **Village log** | right, under the minimap, as today (its 190 px list, its seven filters) | the stories | open by default |
 | **Professions** | top left, under the strip | able adults and labourers, then a row for each trade whose building can be built (§9.2, D887; *a trade with a workplace* until then) | open by default |
-| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Log · Valley · Settings (Records once the hall stands), under a grip (§9.3, D897) | always |
+| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Village log · Chronicle · The valley · Settings (D1286: the windows' own titles) (Records once the hall stands), under a grip (§9.3, D897) | always |
 | **The tool bar** | bottom centre | the categories with anything earned, then Paint land, Move, Remove ▴, Harvest ▴ | always |
 | **A flyout** | above the tool bar, over its button | one category's buildings, or Remove's / Harvest's tools | while open |
 | **Tool options** | beside the tool bar | Brush: square · round, and *Esc* to put the tool down | while a tool is in hand |

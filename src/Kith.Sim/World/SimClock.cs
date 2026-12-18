@@ -48,8 +48,8 @@ public readonly record struct SimClock(
     public bool IsWinter => Season == Season.Winter;
 
     /// <summary>"Day 4, Spring, Year 12"</summary>
-    public override string ToString() => $"Day {DayOfSeason}, {Season}, Year {Year}";
+    public override string ToString() => $"Day {DayOfSeason}, {SeasonRules.Named(Season)}, Year {Year}";
 
     /// <summary>"Spring, Year 12" — for season-level narration.</summary>
-    public string SeasonAndYear() => $"{Season}, Year {Year}";
+    public string SeasonAndYear() => $"{SeasonRules.Named(Season)}, Year {Year}";
 }

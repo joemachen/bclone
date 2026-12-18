@@ -151,12 +151,20 @@ public partial class Main
             row.Place.Text = (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
             row.Name.Text = place.Name;
             string doing = site.Repairing ? "being repaired" : site.RebuildsHome ? "being rebuilt" : "being built";
-            row.Name.TooltipText = $"{place.Name}, {doing} — open its card";
+            // ⭐ SAID ONCE (the screens review, finding 30, D1286): a repair's name already says "(being repaired)".
+            row.Name.TooltipText = place.Name.Contains(doing, StringComparison.Ordinal) ? $"{place.Name} — open its card" : $"{place.Name}, {doing} — open its card";
             row.Materials.Text = MaterialsOf(world, site);
             row.Materials.TooltipText = site.HasMaterials
                 ? "Everything is delivered."
                 : $"Still wants {site.DescribeWhatIsMissing(world.GoodsCatalog)}.";
             row.Work.Text = $"{site.WorkDone}/{site.Recipe.WorkTicks}";
+
+            // ⭐ AND WHAT THE NUMBER COUNTS (finding 30, D1286): "0/12" had no unit and no tooltip.
+            int perDay = Math.Max(1, world.Config.TicksPerDay);
+            int daysLeft = (Math.Max(0, site.Recipe.WorkTicks - site.WorkDone) + perDay - 1) / perDay;
+            row.Work.TooltipText = !site.HasMaterials && site.WorkDone == 0
+                ? $"Work: {site.Recipe.WorkTicks} shifts of a builder's work once the materials are in — {perDay} make a builder's day."
+                : $"Work: {site.WorkDone} of {site.Recipe.WorkTicks} shifts of a builder's work done — about {daysLeft} of a builder's days to go.";
 
             // ⛔ Disabled exactly where `MoveInBuildQueue` refuses: the ends, and a house's rebuild either way (D721).
             bool upToRebuild = i > 0 && queue[i - 1].Construction is { RebuildsHome: true };
@@ -219,6 +227,7 @@ public partial class Main
         UiLook.Figures(work);
         work.HorizontalAlignment = HorizontalAlignment.Right;
         work.CustomMinimumSize = new Vector2(BuildQueueWorkWidth, 0);
+        work.MouseFilter = MouseFilterEnum.Pass; // its tooltip says what the number counts (D1286)
 
         var row = new BuildQueueRow
         {

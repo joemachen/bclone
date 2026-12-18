@@ -145,13 +145,13 @@ public sealed class ClockSystem : ISimSystem
             Villager only = world.Villagers[0];
             world.Narrate(
                 $"{only.Name} survived winter {only.WintersSurvived} " +
-                $"({stored.Grouped()} food left). {current.Season} of Year {current.Year} begins.", LogCategory.Season);
+                $"({stored.Grouped()} food left). {SeasonRules.Named(current.Season)} of Year {current.Year} begins.", LogCategory.Season);
         }
         else
         {
             world.Narrate(
                 $"The village came through winter with {stored.Grouped()} food left — " +
-                $"{world.Population} alive. {current.Season} of Year {current.Year} begins.", LogCategory.Season);
+                $"{world.Population} alive. {SeasonRules.Named(current.Season)} of Year {current.Year} begins.", LogCategory.Season);
         }
     }
 
@@ -164,11 +164,11 @@ public sealed class ClockSystem : ISimSystem
             // The trip count is where declining vigour becomes visible: the same
             // season's food costs four trips at thirty and seven at fifty.
             string effort = only.Stage == VigourStage.Prime ? string.Empty : $" (vigour {only.Vigour}%)";
-            return $"{previous.Season} of Year {previous.Year} — {only.Name} foraged {foraged} times{effort}. " +
+            return $"{SeasonRules.Named(previous.Season)} of Year {previous.Year} — {only.Name} foraged {foraged} times{effort}. " +
                    $"{stored.Grouped()} food stored.";
         }
 
-        return $"{previous.Season} of Year {previous.Year} — the village foraged {foraged} times. " +
+        return $"{SeasonRules.Named(previous.Season)} of Year {previous.Year} — the village foraged {foraged} times. " +
                $"{stored.Grouped()} food stored.";
     }
 

@@ -1090,17 +1090,36 @@ public sealed class Household
         string behind = chosen.RoundTheYard > 0 ? $"; the work lies behind it, {chosen.RoundTheYard} round the yard" : "";
 
         // ⭐ The well, only once the valley has one (D427) — with none, the sentence is D412's.
-        if (world.Wells.Count == 0)
+        // ⭐ THE WALKS AS THEY WERE MEASURED (the screens review, finding 4, D1286): "2 to the granary" sat under the card's
+        // "they shop at granary 2, 14 tiles away" — the chooser measured the NEAREST granary on the day, and a household shops
+        // where the stock is. And a zero is a term with nothing to measure (no gatherer's hut, no granary — D72's fallback),
+        // so it is left unsaid rather than read as "0 tiles to work" under a house of two workers.
+        var walks = new List<string>(3);
+        if (chosen.ToWork > 0)
         {
-            return $"{chosen.ToWork} tiles to work and {chosen.ToStore} to the granary, "
-                + $"{toward}, {beside}{crowd}{yard}{behind}{road}.";
+            walks.Add($"{chosen.ToWork} tiles to work");
         }
 
-        return chosen.ToWell != int.MaxValue
-            ? $"{chosen.ToWork} tiles to work, {chosen.ToStore} to the granary and {chosen.ToWell} to the well, "
-                + $"{toward}, {beside}{crowd}{yard}{behind}{road}."
-            : $"{chosen.ToWork} tiles to work and {chosen.ToStore} to the granary, "
-                + $"{toward}, {beside}{crowd}{yard}{behind}{road}; no well near.";
+        if (chosen.ToStore > 0)
+        {
+            walks.Add(walks.Count == 0 ? $"{chosen.ToStore} tiles to the nearest granary" : $"{chosen.ToStore} to the nearest granary");
+        }
+
+        bool wellNear = world.Wells.Count > 0 && chosen.ToWell != int.MaxValue;
+        if (wellNear)
+        {
+            walks.Add(walks.Count == 0 ? $"{chosen.ToWell} tiles to the well" : $"{chosen.ToWell} to the well");
+        }
+
+        string measured = walks.Count switch
+        {
+            0 => string.Empty,
+            1 => walks[0] + ", ",
+            2 => $"{walks[0]} and {walks[1]}, ",
+            _ => $"{walks[0]}, {walks[1]} and {walks[2]}, ",
+        };
+        string noWell = world.Wells.Count > 0 && !wellNear ? "; no well near" : string.Empty;
+        return $"{measured}{toward}, {beside}{crowd}{yard}{behind}{road}{noWell}.";
     }
 
     /// <summary>

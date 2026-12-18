@@ -419,8 +419,8 @@ public sealed partial class SimWorld
         Goods good = GoodOfTheFace(face);
         if (LimitIsMet(good))
         {
-            return $"Nothing to dig — you asked the village to keep {StockLimits.For(good)} "
-                + $"{GoodsCatalog.NameOf(good)} and it has {HeldAgainstItsLimit(good)} stored.";
+            return $"Nothing to dig — you asked the village to keep {StockLimits.For(good)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(good)} and it has {HeldAgainstItsLimit(good).Grouped()} stored.";
         }
 
         if (Zones.WorkGroundTiles(workplace.Id) == 0)

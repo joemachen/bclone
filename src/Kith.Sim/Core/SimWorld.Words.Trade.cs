@@ -296,6 +296,7 @@ public sealed partial class SimWorld
     public IReadOnlyList<(string Name, string Words)> SayTheRegion()
     {
         var said = new List<(string Name, string Words)>();
+        bool toldHowToOrder = false;
         if (RegionAwakeSince == 0UL)
         {
             return said;
@@ -367,13 +368,22 @@ public sealed partial class SimWorld
             }
 
             bool ordered = TradeKeep.AnySet && TradeBuy.AnySet;
-            words.Add(row.Direction == NeighbourDirection.Overland
+
+            // ⭐ HOW TO GET RATES, SAID ONCE (the screens review, finding 31, D1286): every river neighbour's paragraph ended with
+            // the same sentence. The first says it; the others say nothing until the village orders.
+            string? last = row.Direction == NeighbourDirection.Overland
                 ? "No trader of its own comes to the village — only the wandering carter's road passes through it." // W11, §5.7
                 : !ordered
-                    ? "Set what the village sells and what it buys at the post, and its rates are said here."
+                    ? toldHowToOrder ? null : "Set what the village sells and what it buys at the post, and each neighbour's rates are said here."
                     : rates.Count == 0
                         ? "It wants none of what the village sells, or makes none of what it buys."
-                        : string.Join(" ", rates));
+                        : string.Join(" ", rates);
+            toldHowToOrder |= row.Direction != NeighbourDirection.Overland && !ordered;
+            if (last is not null)
+            {
+                words.Add(last);
+            }
+
             said.Add((NeighbourName(n), string.Join(" ", words)));
         }
 
