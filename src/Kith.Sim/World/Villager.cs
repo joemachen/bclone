@@ -65,7 +65,29 @@ public sealed class Villager
     public required int LifespanYears { get; init; }
 
     /// <summary>Which household they belong to — where they live and whose food they eat.</summary>
-    public int HouseholdId { get; set; }
+    public int HouseholdId
+    {
+        get => _householdId;
+        set
+        {
+            _householdId = value;
+            Interlocked.Increment(ref s_membershipEdits);
+        }
+    }
+
+    private int _householdId;
+    private bool _alive = true;
+
+    /// <summary>
+    /// ⭐ Every setting of <see cref="HouseholdId"/> or <see cref="Alive"/>, in every world — what tells
+    /// <see cref="SimWorld.LivingMembersOf"/> that its counts may be stale (D1284, the code review's finding 6). A signal for a
+    /// derived index and nothing else: never hashed, never read by a rule. ⚠️ Static and so shared by the worlds the tests
+    /// run side by side — another world's death only makes this one count again, which is the old cost and the same answer;
+    /// <see cref="Interlocked"/> keeps it rising, so a count is never believed after a change.
+    /// </summary>
+    private static long s_membershipEdits;
+
+    internal static long MembershipEdits => Interlocked.Read(ref s_membershipEdits);
 
     /// <summary>
     /// The villager they founded a household with, or 0 if unpaired.
@@ -633,7 +655,15 @@ public sealed class Villager
     /// </summary>
     public bool JustAte { get; set; }
 
-    public bool Alive { get; set; } = true;
+    public bool Alive
+    {
+        get => _alive;
+        set
+        {
+            _alive = value;
+            Interlocked.Increment(ref s_membershipEdits);
+        }
+    }
 
     public CauseOfDeath CauseOfDeath { get; set; } = CauseOfDeath.None;
 

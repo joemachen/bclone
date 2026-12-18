@@ -201,7 +201,85 @@ public sealed partial class SimWorld
     /// rows and <see cref="IsUnlocked"/>, so a modded forged good hides with no line here. ⭐ And a
     /// good only a mill or an oven makes — flour, bread — is unknown until that building is (D522).
     /// </remarks>
-    public bool KnowsOf(Goods goods) => KnowsOf(goods, IsUnlocked);
+    public bool KnowsOf(Goods goods) => _knowledgeHolds > 0 ? HeldKnowsOf(goods) : KnowsOf(goods, IsUnlocked);
+
+    /// <summary>
+    /// ⭐ What the village knows, held still for one planning pass (D1284, the code review's finding 11, measured): a market's
+    /// room for a good (<c>StoreBuilding.Keeps</c>) asks <see cref="KnowsOf(Goods)"/> of every good, and the marketer's restock
+    /// asked that room of every good of every market — about 15,000 <see cref="KnowsOf(Goods)"/> a decision, each building its
+    /// unlocks' sentences to test them for null. Profiled on the clean playthrough, <b>85 % of the behaviour system's time</b>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Inside a hold each good is asked once and the answer kept until the hold ends; outside one nothing is kept. ⛔ <b>A hold
+    /// is only for a pass that changes nothing the village knows</b> — a read-only plan, or a reading loop that writes only
+    /// on its way out. It is held where it is taken (<c>using</c>), nested holds share one memory, and the memory is cleared
+    /// when the outermost begins. A derived memo, never hashed.
+    /// </para>
+    /// <para>
+    /// ⭐ <see cref="CheckHeldKnowledge"/> asks every held answer afresh and throws on a difference — what
+    /// <c>KnowledgeHoldTests</c> runs a village with, so a hold placed around a pass that does change what is known goes red.
+    /// </para>
+    /// </remarks>
+    internal KnowledgeHold HoldWhatTheVillageKnows()
+    {
+        if (_knowledgeHolds++ == 0)
+        {
+            if (_knownHeld is null || _knownHeld.Length != GoodsCatalog.Count)
+            {
+                _knownHeld = new sbyte[GoodsCatalog.Count];
+            }
+            else
+            {
+                Array.Clear(_knownHeld);
+            }
+        }
+
+        return new KnowledgeHold(this);
+    }
+
+    /// <summary>Ask every held <see cref="KnowsOf(Goods)"/> afresh and throw on a difference (D1284) — for the hold's guard test.</summary>
+    internal bool CheckHeldKnowledge { get; set; }
+
+    /// <summary>How many held answers <see cref="CheckHeldKnowledge"/> has asked afresh — the guard test's proof it looked.</summary>
+    internal long HeldAnswersChecked { get; private set; }
+
+    private int _knowledgeHolds;
+
+    /// <summary>Per good: 0 not asked in this hold, 1 known, −1 not.</summary>
+    private sbyte[]? _knownHeld;
+
+    private bool HeldKnowsOf(Goods goods)
+    {
+        int g = (int)goods;
+        if (_knownHeld is null || g < 0 || g >= _knownHeld.Length)
+        {
+            return KnowsOf(goods, IsUnlocked);
+        }
+
+        if (_knownHeld[g] == 0)
+        {
+            _knownHeld[g] = KnowsOf(goods, IsUnlocked) ? (sbyte)1 : (sbyte)-1;
+        }
+        else if (CheckHeldKnowledge && ++HeldAnswersChecked > 0 && KnowsOf(goods, IsUnlocked) != (_knownHeld[g] > 0))
+        {
+            throw new InvalidOperationException(
+                $"Tick {Tick}: {GoodsCatalog.NameOf(goods)} was held as {(_knownHeld[g] > 0 ? "known" : "unknown")} and is now "
+                + $"{(_knownHeld[g] > 0 ? "unknown" : "known")} — a hold of what the village knows was taken round a pass that changes it (D1284).");
+        }
+
+        return _knownHeld[g] > 0;
+    }
+
+    /// <summary>The end of a <see cref="HoldWhatTheVillageKnows"/>, at the end of its <c>using</c>.</summary>
+    internal readonly struct KnowledgeHold : IDisposable
+    {
+        private readonly SimWorld _world;
+
+        public KnowledgeHold(SimWorld world) => _world = world;
+
+        public void Dispose() => _world._knowledgeHolds--;
+    }
 
     /// <summary>
     /// <see cref="KnowsOf(Goods)"/> with the gates given — the view passes the flags its build bar
@@ -284,7 +362,10 @@ public sealed partial class SimWorld
             // The row's own recipe (W10): the tailor's coat choice is not what a village knows of — wool and the wool coat are
             // hidden by their own rule.
             // ⭐ And its second good (7H): the mason's slate, the potter's roof tiles.
-            if (((BatchFrom(row, choose: false) is Batch batch && batch.Output == goods) || row.OrOutput == goods)
+            // ⭐ A row's own recipe makes the row's own output (D1284): no batch is built to read it but the carpenter's, whose
+            // product is the first workshop's (`BatchFrom`) — 159 million batches built in one playthrough to be read for this.
+            if (((row.FromTheProduct ? BatchFrom(row, choose: false) is Batch batch && batch.Output == goods : row.Output == goods)
+                    || row.OrOutput == goods)
                 && JobsCatalog.WorksAt(row.Trade) is BuildingKind maker)
             {
                 return known(maker);

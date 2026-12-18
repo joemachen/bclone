@@ -349,6 +349,8 @@ public sealed partial class SimWorld
             return false;
         }
 
+        // ⭐ A read: what the village knows is held still through it (D1284).
+        using KnowledgeHold held = HoldWhatTheVillageKnows();
         for (int id = 0; id < GoodsCatalog.Count; id++)
         {
             var goods = (Goods)id;

@@ -126,7 +126,10 @@ public sealed partial class SimWorld
     /// </remarks>
     public bool AStandingShopIsShortOf(Goods goods, int held)
     {
-        if (GoodsCatalog.Edible(goods))
+        // ⭐ Nothing held is never a batch's worth (every batch takes at least one, refused at load otherwise) — so the
+        // shops are not walked for a good the buffer has none of (D1284, the code review's finding 2: `GoodWorthClearing`
+        // asked every one of 54 goods of every shop, and since D1255 each shop's batch is built afresh).
+        if (held <= 0 || GoodsCatalog.Edible(goods))
         {
             return false;
         }
