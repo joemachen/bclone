@@ -137,6 +137,7 @@
 - Python's text mode on Windows writes CRLF into this repo's LF files, and Git Bash's `grep`/`sed` here do not see the CRs: the docs checkers read raw and lost their headings — count and strip `\r\n` on bytes, in Python (D1268).
 - A roof laid is no longer a roof that never burns: `RoofAt is not null` says only that one was laid — ask `RoofNeverBurnsAt` for fire and `RoofLastsAt` for wear, as the good's row says (D1274: tiles burn and wear slowly, slate never burns).
 - `LogVillager` checks the level only after its message is built: a `$"…"` passed to it is paid with nobody listening — guard it as a `Log` is; `LoggingTests.EveryDebugLineIsGuarded` fails either unguarded (D1282).
+- Time a slow sim before indexing a review's guess: the code review named four loops for the 2× slowdown, and a timer on every method found 85 % of behaviour in a fifth (`KnowsOf` under a market's plan) — and a property given a backing field renames its field in `SaveLoadTests.Fields` (D1284).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
