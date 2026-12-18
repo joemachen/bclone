@@ -39,7 +39,7 @@ public partial class Main
     {
         _seen.Clear();
         _shown.Clear();
-        StartTheOptionsSeen(view); // D1300: a card's dropdowns, opened
+        StartTheOptionsSeen(view, _loop.World); // D1300: a card's dropdowns, opened; D1306: and what the smithies are set to
         if (view?["seen"] is JsonArray seen)
         {
             Keep(seen, _seen);

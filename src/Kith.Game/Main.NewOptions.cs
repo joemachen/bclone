@@ -14,8 +14,10 @@ namespace Kith.Game;
 /// not per building</b>, as the bar's mark is: opening one tailor's list clears it for every tailor. ⛔ <b>Nothing is switched</b>:
 /// the mark says the option is there; choosing it is still the player's (wool stays manual, D1057).
 /// <para>What counts as learned: an item beyond a list's first (the row's own — leather, ale, fish — never new), and a crop a Lore node
-/// unlocks, once it may be sown. ⛔ <b>Not the smithy's <i>Forges:</i> nor the workshop's <i>Makes:</i></b>: every item there is
-/// offered from the first day, so nothing in them is ever learned.</para>
+/// unlocks, once it may be sown. ⭐ <b>And the smithy's <i>Forges:</i> since D1306</b> (Joe: <i>"From the first smithy"</i>): iron
+/// tools, offered from the day the first smithy stands, marked on its list until opened. The mine is learned by forging them, so a
+/// mark at the mine would always come after the choice (D1302's report). ⛔ Not the workshop's <i>Makes:</i>: handcarts only, from
+/// the first day.</para>
 /// <para>⛔ The view's, never the sim's (D335, as the bar's): the opened set rides in the save's <c>"view"</c> section as
 /// <c>"options"</c>, never hashed. A save without it — every save before D1300 — has opened nothing, so an option it already knows
 /// shows the mark once (his: wool coats on his current saves); a new village knows none of them, so nothing shows.</para>
@@ -43,9 +45,39 @@ public partial class Main
         yield return (c.Sews, c.SewsRow is { Visible: true } ? world.CoatsSewnAt(place).Skip(1).Select(g => (int)g) : Enumerable.Empty<int>());
         yield return (c.Brews, c.BrewsRow is { Visible: true } ? world.DrinksBrewedAt(place).Skip(1).Select(g => (int)g) : Enumerable.Empty<int>());
         yield return (c.Smokes, c.SmokesRow is { Visible: true } ? world.GoodsSmokedAt(place).Skip(1).Select(g => (int)g) : Enumerable.Empty<int>());
+        yield return (c.Forge, c.ForgeRow is { Visible: true } ? ForgedWorstFirst(world).Skip(1).Select(g => (int)g) : Enumerable.Empty<int>());
         yield return (c.Grows, c.GrowsRow is { Visible: true }
             ? c.GrowsCrops.Where(id => world.WhyCannotGrow(id) is null && ANodeUnlocks(world, id)).ToArray()
             : Enumerable.Empty<int>());
+    }
+
+    /// <summary>The smithy's list in its order (D446): every tool row with a recipe, worst first, so stone — the default — leads.</summary>
+    private static IEnumerable<Goods> ForgedWorstFirst(SimWorld world)
+    {
+        IReadOnlyList<Goods> best = world.GoodsCatalog.ToolsBestFirst;
+        for (int i = best.Count - 1; i >= 0; i--)
+        {
+            if (world.GoodsCatalog[best[i]].ForgedFrom.Count > 0)
+            {
+                yield return best[i];
+            }
+        }
+    }
+
+    /// <summary>
+    /// ⭐ A smithy already set to a learned tool has had its list opened (D1306, Joe's answer): on a load, what each of these is set to
+    /// counts as seen, so an old save set to iron tools shows no mark and one still on stone shows it once.
+    /// </summary>
+    private void SeeWhatTheForgesAreSetTo(SimWorld world, IEnumerable<Workplace> smithies)
+    {
+        Goods first = ForgedWorstFirst(world).First();
+        foreach (Workplace smithy in smithies)
+        {
+            if (smithy.ForgeGood != first)
+            {
+                _optionsSeen.Add(OptionKey(world, smithy, (int)smithy.ForgeGood));
+            }
+        }
     }
 
     /// <summary>Whether a Lore node unlocks this crop — barley's forager's find; wheat, sown from the founding, is never new.</summary>
@@ -91,10 +123,14 @@ public partial class Main
         }
     }
 
-    /// <summary>The save's opened options, or none — a save from before D1300 has opened nothing (his: wool coats show once).</summary>
-    private void StartTheOptionsSeen(JsonObject? view)
+    /// <summary>
+    /// The save's opened options, or none — a save from before D1300 has opened nothing (his: wool coats show once) — and what the
+    /// village's standing smithies are set to (D1306).
+    /// </summary>
+    private void StartTheOptionsSeen(JsonObject? view, SimWorld world)
     {
         _optionsSeen.Clear();
+        SeeWhatTheForgesAreSetTo(world, world.Workplaces.Where(w => w.Kind == JobKind.Smith && !w.IsSite));
         if (view?["options"] is JsonArray options)
         {
             foreach (JsonNode? key in options)
