@@ -101,13 +101,15 @@ public sealed class TownHall
         ["repaired_at"] = SaveWriter.Hex(RepairedAtTick),
     };
 
-    internal static TownHall FromSave(SaveReader save) => new()
+    /// <param name="save">The hall's object in the save.</param>
+    /// <param name="buildings">Today's catalogue — a hall saved as <i>"town hall 1"</i> reads <i>"town hall"</i> (D1296).</param>
+    internal static TownHall FromSave(SaveReader save, BuildingsCatalog buildings) => new()
     {
         Position = save.Point("at"),
         Facing = save.Angle("facing"),
         ExtentWidth = save.Int("width"),
         ExtentHeight = save.Int("height"),
-        Name = save.String("name"),
+        Name = buildings.NameAsItReadsToday(BuildingKind.TownHall, save.String("name")),
         RaisedAtTick = save.ULong("raised_at"),
         RepairedAtTick = save.ULong("repaired_at"),
     };

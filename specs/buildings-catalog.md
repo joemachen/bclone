@@ -47,7 +47,7 @@ tests), plus **one ceiling nobody had counted**. They decide six things.
 
 | Surface | Where | Becomes |
 |---|---|---|
-| Its name — *"granary"*, *"warehouse"*, *"woodcutter's hut"* | `SimWorld.NameFor` | `Name` |
+| Its name — *"granary"*, *"warehouse"*, *"woodcutter's hut"* (a building takes the word and a number, *"granary 2"*; ⭐ a `singleton` kind the word alone, *"town hall"*, since D1296 — `BuildingsCatalog.NameFor`) | `SimWorld.NameFor` | `Name` |
 | What it costs and how long it takes | `BuildingRecipe.For` | `Materials` + `WorkTicks` |
 | Which store it becomes, if any | `SimWorld.RaiseStore`, `SimWorld.Demolish` | `Stores` |
 | How much that store holds | `SimWorld.RaiseStore` → `VillageEconomy` | `StoreCapacity` — **or null, see §2.2** |

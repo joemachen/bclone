@@ -605,6 +605,50 @@ public sealed class BuildingsCatalog
     /// <summary>What it costs to raise.</summary>
     public BuildingRecipe RecipeOf(BuildingKind kind) => RecipeOf((int)kind);
 
+    /// <summary>
+    /// What a building of <paramref name="kind"/> is called when it is raised: the row's word and a number — <i>"barn 2"</i> — or
+    /// the word alone for a kind the village may have only one of (<see cref="BuildingRow.Singleton"/>): <i>"town hall"</i>.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ D1296, Joe (the screens review's finding 25): <i>"drop the "1" only for buildings a village can have just one of, like the
+    /// town hall."</i> The rule reads the data's column, so a modder's singleton is named the same way. The number is still counted
+    /// (<c>buildings_named</c>), so nothing about a save's counts changes.
+    /// </remarks>
+    public string NameFor(BuildingKind kind, int number) =>
+        this[kind].Singleton ? this[kind].Name : $"{this[kind].Name} {number}";
+
+    /// <summary>
+    /// The name a save stored for a building of <paramref name="kind"/>, as it reads today: a singleton's number taken off the name
+    /// it was born with before D1296 — <i>"town hall 1"</i>, or its site's <i>"town hall 1 (building)"</i> — and anything else kept
+    /// word for word.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>Only the born name is read here, never a player's.</b> A town hall, a great library, a fountain and the Shining Rock take
+    /// no rename today; a site's own rename (<c>given_name</c>) is kept apart from its born name and is not passed through this. A
+    /// name that is not exactly the row's word, a space and digits (with the site's suffix) is left alone, so a modder's or a
+    /// player's name that happens to start with the word survives.
+    /// </remarks>
+    public string NameAsItReadsToday(BuildingKind kind, string saved)
+    {
+        ArgumentNullException.ThrowIfNull(saved);
+        if (!Has((int)kind) || !this[kind].Singleton)
+        {
+            return saved;
+        }
+
+        const string site = " (building)";
+        bool isSite = saved.EndsWith(site, StringComparison.Ordinal);
+        string born = isSite ? saved[..^site.Length] : saved;
+        string word = this[kind].Name;
+        if (born.Length <= word.Length + 1 || !born.StartsWith(word + " ", StringComparison.Ordinal)
+            || !born[(word.Length + 1)..].All(char.IsAsciiDigit))
+        {
+            return saved;
+        }
+
+        return isSite ? word + site : word;
+    }
+
     /// <summary>What it costs to raise, by id.</summary>
     public BuildingRecipe RecipeOf(int id)
     {

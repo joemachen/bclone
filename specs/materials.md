@@ -125,7 +125,11 @@ a second answer beside the well — a roof that will not catch.
 
 1. Lore gains *the sawpit*, *the clay pit* and *the kiln*, and *the mason's yard* comes out of the fog. Each is a moment when
    learned, as every building learned by doing.
-2. The build bar's **Industry** tab offers the four as they are learned.
+2. The build bar's **Industry** tab offers the four as they are learned. *(As built: the sawpit and the mason's yard under
+   **Resources** beside the woodcutter and the quarry, the clay pit and the kiln under **Works**. ⭐ Since D1296 the sawpit and the
+   mason's yard are under **Works** too — Joe, the screens review's finding 20: *"use the rule for the sawpit and mason's yard, but
+   leave the tailor where i put it"*. The clay pit, which digs clay out of the bank with no input, breaks the rule the other way and
+   stays under Works: his to call.)*
 3. A sawpit near a woodpile turns logs to planks; a mason's yard near the stone turns it to cut stone and slate, by which is
    fewer; a clay pit on the bank digs clay; a kiln fires it, burning firewood.
 4. The church waits in the bar until the village makes what it is built of, saying so. The manor is no button on the bar (the

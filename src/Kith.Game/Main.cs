@@ -9615,9 +9615,13 @@ public partial class Main : Control
             // beside the quarry and the mine it was first filed with the smithy against (D662).
             BuildingKind.TailorShop => BuildCategory.Resources,
 
-            // ⭐ The materials (7H, `materials.md §4`): the sawpit and the mason's yard beside the woodcutter and the quarry whose logs and
-            // stone they work; the clay pit and the kiln under Works, with the smithy and the workshop that make things.
-            BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Resources,
+            // ⭐ The materials (7H, `materials.md §4`): the clay pit and the kiln under Works, with the smithy and the workshop that make
+            // things — and the sawpit and the mason's yard with them since D1296 (Joe, the screens review's finding 20: *"use the rule for
+            // the sawpit and mason's yard, but leave the tailor where i put it"*). The rule: Resources is where a good comes from the land,
+            // Works is where one good is made into another. They sat under Resources beside the woodcutter and the quarry whose logs and
+            // stone they work. ⚠️ The clay pit breaks the rule the other way (it digs clay out of the bank, no input) and stays here: his to
+            // call, not this change's.
+            BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Works,
             BuildingKind.ClayPit or BuildingKind.Kiln => BuildCategory.Works,
 
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.

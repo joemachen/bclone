@@ -69,13 +69,15 @@ public sealed class Monument
         ["raised_at"] = SaveWriter.Hex(RaisedAtTick),
     };
 
-    internal static Monument FromSave(SaveReader save) => new()
+    /// <param name="save">The object in the save.</param>
+    /// <param name="buildings">Today's catalogue — the Shining Rock saved as <i>"Shining Rock 1"</i> reads <i>"Shining Rock"</i> (D1296).</param>
+    internal static Monument FromSave(SaveReader save, BuildingsCatalog buildings) => new()
     {
         Position = save.Point("at"),
         Facing = save.Angle("facing"),
         ExtentWidth = save.Int("width"),
         ExtentHeight = save.Int("height"),
-        Name = save.String("name"),
+        Name = buildings.NameAsItReadsToday(save.Enum<BuildingKind>("kind"), save.String("name")),
         Kind = save.Enum<BuildingKind>("kind"),
         RaisedAtTick = save.ULong("raised_at"),
     };

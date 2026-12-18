@@ -111,14 +111,16 @@ public sealed class Well
         ["closed"] = Closed,
     };
 
-    internal static Well FromSave(SaveReader save) => new()
+    /// <param name="save">The object in the save.</param>
+    /// <param name="buildings">Today's catalogue — a fountain saved as <i>"fountain 1"</i> reads <i>"fountain"</i> (D1296).</param>
+    internal static Well FromSave(SaveReader save, BuildingsCatalog buildings) => new()
     {
         Position = save.Point("at"),
         Facing = save.Angle("facing"),
         ExtentWidth = save.Int("width"),
         ExtentHeight = save.Int("height"),
         Border = save.HasValue("border") ? save.Int("border") : 0,
-        Name = save.String("name"),
+        Name = buildings.NameAsItReadsToday(save.Enum<BuildingKind>("kind"), save.String("name")),
         Kind = save.Enum<BuildingKind>("kind"),
         Draws = save.Int("draws"),
         RaisedAtTick = save.ULong("raised_at"),

@@ -1214,14 +1214,16 @@ public sealed class Workplace
 
     /// <param name="save">The workplace's object in the save.</param>
     /// <param name="loadTick">The tick the save was written at — where an older save's history begins (D1172).</param>
-    internal static Workplace FromSave(SaveReader save, ulong loadTick)
+    /// <param name="buildings">Today's catalogue — a singleton's site saved as <i>"town hall 1 (building)"</i> reads <i>"town hall (building)"</i> (D1296).</param>
+    internal static Workplace FromSave(SaveReader save, ulong loadTick, BuildingsCatalog buildings)
     {
         SaveReader? site = save.NullableObject("construction");
+        string bornAs = site is null ? save.String("born_as") : buildings.NameAsItReadsToday(site.Enum<BuildingKind>("kind"), save.String("born_as"));
         var workplace = new Workplace
         {
             Id = save.Int("id"),
             Kind = save.Enum<JobKind>("kind"),
-            Name = save.String("born_as"),
+            Name = bornAs,
             Position = save.Point("at"),
             Facing = save.Angle("facing"),
             ExtentWidth = save.Int("width"),
@@ -1235,7 +1237,7 @@ public sealed class Workplace
             SewsCoat = save.HasValue("sews_coat") ? save.Good("sews_coat") : null,
             Brews = save.HasValue("brews") ? save.Good("brews") : null,
             Smokes = save.HasValue("smokes") ? save.Good("smokes") : null,
-            Construction = site is null ? null : ConstructionSite.FromSave(site),
+            Construction = site is null ? null : ConstructionSite.FromSave(site, buildings),
             Store = Stockpile.FromSave(save.Object("store")),
             FieldSixteenthsSown = save.Int("field_sixteenths_sown"),
             FieldHandsAtAutumn = save.Int("field_hands_at_autumn"),
