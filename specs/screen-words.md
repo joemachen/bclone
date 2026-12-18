@@ -4,7 +4,7 @@
 (D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; ⭐ B3 (the style rules) merged too —
 built D1290, merged `477358a8` (D1291), not pushed. All of it pushed 2026-12-18 (`5d91bd93`). ⭐ Finding 34, *Herder*, built at Joe's word
 on `slice/herder` (D1294). *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
-`slice/review-windows`" until D1289; "B3 … to come" until D1290; "🔨 B3 built on `slice/review-style`" until D1291.)*
+`slice/review-windows`" until D1289; "B3 … to come" until D1290; "🔨 B3 built on `slice/review-style`" until D1291.)* *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
 window, card and tooltip on a copy of Joe's Ravenscar (Winter, Year 70, 75 villagers). It found 35 faults, 27 of them the systems

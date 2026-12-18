@@ -15,6 +15,7 @@ BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT
 > aside; **D370's rule stands: a hut is emptied by its own worker and by the marketer, nobody else.**
 >
 > *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
+> *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 
 ## 1. What the trace found (Ravenscar, Spring → Fall Year 26)
 

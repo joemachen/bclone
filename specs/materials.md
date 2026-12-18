@@ -21,6 +21,7 @@
 > trade is), `tech-tree.md` (the four nodes), `kitchen.md` (7G, whose shape this copies).
 >
 > *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
+> *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 
 ---
 

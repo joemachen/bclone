@@ -31,6 +31,7 @@
 > windows cut from that capture, everything else is the game's painted sheets, icons and fonts (`mock_hud.py`).
 >
 > *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
+> *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 
 ---
 

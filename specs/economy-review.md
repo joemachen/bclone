@@ -1,6 +1,6 @@
 # The economy review's fixes (bundle C)
 
-**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); F5 parked at his *"yes"* (D1302); F8 built at his *"yes"* (D1304).
+**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); F5 parked at his *"yes"* (D1302); F8 built at his *"yes"* (D1304). *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 The review is `review-economy.md` (2026-12-17, read-only), in the coordinator's notes. Every number here was measured on copies of
 Joe's saves before it was typed, with the review's own harness (`ZzEconomy`, untracked), and each is his to overrule.
 
