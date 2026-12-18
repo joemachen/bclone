@@ -98,6 +98,17 @@ public static class ConditionRules
     public static Condition Of(ulong raisedAt, ulong repairedAt, ulong now, BuildingRow row, SimConfig config) =>
         Of(WearTicks(raisedAt, repairedAt, now, config), row, config);
 
+    /// <summary>The same under a roof that lasts <paramref name="lastsPercent"/> (`materials.md §13.1`): its wear slowed.</summary>
+    public static Condition Of(ulong raisedAt, ulong repairedAt, ulong now, BuildingRow row, SimConfig config, int lastsPercent) =>
+        Of(Slowed(WearTicks(raisedAt, repairedAt, now, config), lastsPercent), row, config);
+
+    /// <summary>
+    /// ⭐ Wear under a roof that lasts <paramref name="lastsPercent"/> (`materials.md §13.1`): counted at 100 / that, so 300 is a third.
+    /// 100 or less: the wear as it is. Integer, and floored, as every wear count is.
+    /// </summary>
+    public static ulong Slowed(ulong wearTicks, int lastsPercent) =>
+        lastsPercent <= 100 ? wearTicks : wearTicks * 100UL / (ulong)lastsPercent;
+
     /// <summary>
     /// About how many years until a thing at this much wear reaches <paramref name="target"/> — the card's
     /// "fails in about N years" — or null for a row that never gets there. Rounded up; a winter's extra is

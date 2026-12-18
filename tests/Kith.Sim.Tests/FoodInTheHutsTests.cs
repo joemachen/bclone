@@ -460,6 +460,135 @@ public sealed class FoodInTheHutsTests
         Assert.Equal(world.Config.HandcartUses, lodge.HandcartUses);
     }
 
+    /// <summary>
+    /// ⭐⭐ §5a (D1280, Joe: <i>"Build (A)"</i>): Ravenscar's fish heap in miniature. The lodge swollen and its cart parked, the one
+    /// storage that takes meat with room for 30 — nobody empties the lodge of more than the stores have room for at that moment,
+    /// and the rest stays in the lodge. It took the cart's 240 and set 210 down at the granary's door. No marketers: theirs is
+    /// the counter's errand, which §5a leaves as it was. ⚠️ The ground is written out, not asserted: two carriers can still
+    /// meet one gap (a laborer's armful and the cart, §5a), which the next test's carry-back covers for the hut's own workers.
+    /// </summary>
+    [Fact]
+    public void AHutIsEmptiedOnlyAsFarAsTheStoresHaveRoom()
+    {
+        (SimLoop loop, Workplace lodge, Villager marketer, StoreBuilding granary) = APose(Config, Swollen, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        lodge.HandcartUses = world.Config.HandcartUses;
+        Assert.True(world.SetJobLimit(JobKind.Marketer, 0).Allowed);
+        foreach (Workplace market in world.Workplaces.Where(w => w.Kind == JobKind.Marketer))
+        {
+            market.WorkerIds.Clear();
+        }
+
+        marketer.WorkplaceId = 0;
+        foreach (StoreBuilding store in world.StoreBuildings.Where(s => s.IsStorage && !ReferenceEquals(s, granary)))
+        {
+            Assert.True(world.SetStoreAccepts(store, Goods.Meat, false).Allowed, $"{store.Kind} set not to take meat");
+        }
+
+        const int room = 30;
+        granary.Put(Goods.Produce, granary.RoomFor(Goods.Meat) - room);
+        Assert.Equal(room, granary.RoomFor(Goods.Meat));
+        Assert.Equal(0, world.OnTheGround(Goods.Meat));
+
+        int mostOnTheGround = 0, loads = 0, overRoom = 0, mostTaken = 0;
+        for (int t = 0; t < 480; t++)
+        {
+            int roomBefore = world.StorageRoomFor(Goods.Meat); // room can open within the tick (a family takes food out first)
+            int inTheLodgeBefore = lodge.Store[Goods.Meat];
+            var heldBefore = world.Villagers.ToDictionary(v => v.Id, v => v.Carried[Goods.Meat]);
+            loop.Step(1);
+            mostOnTheGround = Math.Max(mostOnTheGround, world.OnTheGround(Goods.Meat));
+            foreach (Villager v in world.Villagers.Where(v => v.Alive && v.Tile == lodge.Tile && heldBefore.GetValueOrDefault(v.Id) == 0))
+            {
+                int taken = v.Carried[Goods.Meat];
+                if (taken > 0 && lodge.Store[Goods.Meat] < inTheLodgeBefore)
+                {
+                    loads++;
+                    mostTaken = Math.Max(mostTaken, taken);
+                    overRoom += taken > Math.Max(roomBefore, world.StorageRoomFor(Goods.Meat)) ? 1 : 0;
+                }
+            }
+        }
+
+        _output.WriteLine($"{loads} loads out of the lodge, the biggest {mostTaken}, {overRoom} over the room storage had; most meat on the "
+            + $"ground {mostOnTheGround}; in the granary {granary.Store[Goods.Meat]}, left in the lodge {lodge.Store[Goods.Meat]} of {Swollen}");
+        Assert.True(loads > 0 && granary.Store[Goods.Meat] > 0, "the premise: the lodge was emptied into the granary");
+        Assert.Equal(0, overRoom);
+        Assert.True(lodge.Store[Goods.Meat] > 0, $"the rest stays in the lodge ({lodge.Store[Goods.Meat]})");
+    }
+
+    /// <summary>
+    /// ⭐⭐ §5a's other half (D1280): a hunter clears an armful from the lodge while the granary has room for it, and the room is
+    /// gone before they arrive — the granary filled on the way, as Ravenscar's tidiers filled it, so they find it full at its door;
+    /// or set not to take meat at all, so they learn it on the walk — and the load goes back into the lodge, not onto the ground
+    /// (D96/D370's last resort, kept for laborers). At the turn it is still counted against the limit, and the card says why.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHutWorkersLoadWithNowhereToGoGoesBackIntoTheHut(bool noStoreTakesIt)
+    {
+        (SimLoop loop, Workplace lodge, _, StoreBuilding granary) = APose(Config, 0, w => JustUnder(w, 15));
+        SimWorld world = loop.World;
+        Assert.True(world.SetJobLimit(JobKind.Marketer, 0).Allowed);
+        foreach (StoreBuilding store in world.StoreBuildings.Where(s => s.IsStorage && !ReferenceEquals(s, granary)))
+        {
+            Assert.True(world.SetStoreAccepts(store, Goods.Meat, false).Allowed);
+        }
+
+        int armful = world.Config.CarryCapacity;
+        lodge.Store.Add(Goods.Meat, armful);
+        Villager hunter = HuntersOf(world, lodge)[0];
+        hunter.State = VillagerState.ClearingABuffer;
+        hunter.ErrandX = lodge.Tile.X;
+        hunter.ErrandY = lodge.Tile.Y;
+
+        bool tookIt = false, setNot = false, atTheDoor = false, turned = false, sawItSaid = false, countedAtTheTurn = false;
+        int mostOnTheGround = 0, broughtBack = 0;
+        for (int t = 0; t < 360 && !(tookIt && lodge.Store[Goods.Meat] > 0 && !hunter.IsCarrying); t++)
+        {
+            VillagerState was = hunter.State;
+            int heldBefore = world.HeldAgainstItsLimit(Goods.Meat), carriedBefore = hunter.Carried[Goods.Meat];
+            loop.Step(1);
+            tookIt |= hunter.Carried[Goods.Meat] > 0;
+            if (noStoreTakesIt && !setNot && tookIt && hunter.Tile != lodge.Tile)
+            {
+                setNot = true; // on the walk, out of the lodge's door
+                Assert.True(world.SetStoreAccepts(granary, Goods.Meat, false).Allowed);
+            }
+
+            if (tookIt)
+            {
+                granary.Put(Goods.Produce, granary.RoomFor(Goods.Produce)); // the room is gone while they walk, and stays gone
+            }
+
+            atTheDoor |= tookIt && hunter.Tile == granary.Tile;
+            mostOnTheGround = Math.Max(mostOnTheGround, world.OnTheGround(Goods.Meat));
+            if (hunter.State == VillagerState.ClearingABuffer && hunter.Carried[Goods.Meat] > 0)
+            {
+                sawItSaid |= hunter.DescribeState() == "taking it back to the hut — no store has room";
+                broughtBack = hunter.Carried[Goods.Meat]; // a hungry hunter may eat from it on the way (D10)
+                if (was == VillagerState.HaulingToStore)
+                {
+                    // The turn: the one tick the load changes errand. Whatever they ate is gone; the rest is still held.
+                    turned = true;
+                    countedAtTheTurn = world.HeldAgainstItsLimit(Goods.Meat) == heldBefore - (carriedBefore - broughtBack);
+                }
+            }
+        }
+
+        _output.WriteLine($"no store takes it {noStoreTakesIt}: took it {tookIt}, at the granary's door {atTheDoor}, turned {turned}, most on the "
+            + $"ground {mostOnTheGround}, brought back {broughtBack}, back in the lodge {lodge.Store[Goods.Meat]}, the hunter {hunter.State} "
+            + $"holding {hunter.Carried[Goods.Meat]}");
+        Assert.True(tookIt && turned, "the premise: the hunter took the armful, set off with it and turned back");
+        Assert.True(noStoreTakesIt || atTheDoor, "the premise: with the granary full, they found it so at its door");
+        Assert.Equal(0, mostOnTheGround);
+        Assert.True(broughtBack > 0, "the premise: they walked back holding it");
+        Assert.Equal(broughtBack, lodge.Store[Goods.Meat]);
+        Assert.True(sawItSaid, "the walk back says why");
+        Assert.True(countedAtTheTurn, "the load turned back still counts against the limit");
+    }
+
     /// <summary>§5: a pusher who loses the seat leaves the cart where it counts — back at the lodge, its trips untouched.</summary>
     [Fact]
     public void ASeatLostLeavesTheCartAtTheHut()

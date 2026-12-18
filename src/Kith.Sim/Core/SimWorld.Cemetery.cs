@@ -632,6 +632,57 @@ public sealed partial class SimWorld
         return AtTheirOwnHome(dead) ? "at home" : NameOfTheBuildingOver(dead.Tile) is string building ? $"in {building}" : "where they fell";
     }
 
+    /// <summary>
+    /// ⭐ The end of a waiting one's page (D1270, Joe's Ravenscar: <i>"when the player clicks on a wrapped up body, it should say what/who
+    /// they are clicking"</i> — a click on the cloth opens the page): <i>"Lies where they fell, waiting for a grave — the village has no
+    /// cemetery yet."</i>, why nobody has come said after the dash, nothing more while they wait their turn; <i>"Is being carried to the
+    /// cemetery."</i> in a groundskeeper's arms. Null for anybody not waiting.
+    /// </summary>
+    public string? TheWaitSays(Villager dead)
+    {
+        ArgumentNullException.ThrowIfNull(dead);
+        if (!AwaitsBurial(dead))
+        {
+            return null;
+        }
+
+        return IsBeingCarried(dead)
+            ? "Is being carried to the cemetery."
+            : $"Lies {WhereTheyWait(dead)}, waiting for a grave{WhyNobodyHasCome()}.";
+    }
+
+    /// <summary>
+    /// Why nobody has come for the waiting (D1270), after a dash — or nothing while a kept cemetery has a free grave, their turn coming.
+    /// The cemetery card's reasons (§6.4), in the same order: none standing, the number set to none, every grave taken, nobody keeping.
+    /// </summary>
+    private string WhyNobodyHasCome()
+    {
+        bool standing = false, room = false;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Workplace cemetery = Workplaces[i];
+            if (cemetery.Kind != JobKind.Groundskeeper || cemetery.IsSite)
+            {
+                continue;
+            }
+
+            standing = true;
+            if (FreeGraves(cemetery) > 0)
+            {
+                room = true;
+                if (cemetery.WorkerIds.Count > 0)
+                {
+                    return string.Empty;
+                }
+            }
+        }
+
+        return !standing ? " — the village has no cemetery yet"
+            : JobLimits.For(JobKind.Groundskeeper) == 0 ? " — the number of groundskeepers is set to none"
+            : !room ? " — every grave is taken"
+            : " — nobody keeps the cemetery";
+    }
+
     private bool AtTheirOwnHome(Villager dead) => FindHousehold(dead.HouseholdId) is { HasHome: true } && dead.Tile == HomePlaceOf(dead);
 
     /// <summary>

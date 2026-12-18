@@ -458,7 +458,9 @@ public sealed partial class SimWorld
             string death = v.Epitaph.Length > 0 ? v.Epitaph : $"Died {how} in {SeasonAndYearOf(died)}, at {v.AgeYears}.";
             string lies = FindWorkplace(v.GraveAt) is Workplace cemetery
                 ? (BesideWhom(cemetery, v, v.GravePlace) is Villager kin ? $" Lies beside {kin.Name} in the cemetery." : " Lies in the cemetery.")
-                : v.BuriedAtTick is null && died < BurialsFromTick ? " Lies where they fell, before there was a cemetery." : string.Empty;
+                : v.BuriedAtTick is null && died < BurialsFromTick ? " Lies where they fell, before there was a cemetery."
+                : TheWaitSays(v) is string waits ? $" {waits}" // D1270: the page a click on their cloth opens
+                : string.Empty;
             return $"{(v.WintersSurvived > 0 ? winters + " " : string.Empty)}{death}{lies}";
         }
 

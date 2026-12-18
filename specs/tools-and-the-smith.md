@@ -485,7 +485,8 @@ holding at least 50, and **the village starts with stone tools**. Specced with t
   `WhyTheForgeIsCold` reads the chosen kind's limit and recipe; the winter-firewood refusal applies
   only when the recipe takes firewood, so a stone forge (no fire) never asks it; the input refusal
   names the recipe (*"…the 2 stone and 1 logs a stone tool takes"*). The `Forging` arm takes the
-  recipe from the one store holding all of it and racks the chosen good.
+  recipe from the one store holding all of it and racks the chosen good. ⭐ **Since D1274 (`materials.md §13.4`) a row with
+  `firing_from_the_woodpile` — iron tools — takes its firewood from the nearest woodpile** when the iron's store holds none.
 
 ### 9.4 Measured before typed
 

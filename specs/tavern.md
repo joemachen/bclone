@@ -8,6 +8,8 @@
 > except for who runs the tavern. B: a tavern keeper"*, and the three follow-ups the keeper raised, *"All as
 > recommended"* (§10.1). Built: ale, the brewery, the tavern and its keeper, the evening, the comfort, the find's clause and
 > the cards (D836); the gate's golden (D841). Next: Joe's play.
+> ⭐ **The gate's guard pointed at the people the tavern can comfort (D1277, §8.2) — merged into `main` at Joe's word (D1278)**
+> — Joe: *"Point the guard (a)"*. A test change only; no golden moved.
 > 🔨 **Any drink since 7C (D1236, `orchards-bees.md §5.5`), on `slice/orchards-bees`, unmerged:** the keeper fetches and puts
 > in cider, perry and mead as ale, an evening drinks the one the tavern holds most of (ties to the lower id), and the tavern is
 > shut only when it holds no drink at all — *"The tavern is dry — no store within reach has ale, cider, perry or mead."* Ale is
@@ -291,6 +293,36 @@ and says *"Open, but no home is within a 12-tile walk, so nobody comes of an eve
 build it among them."* (`SimWorld.SayTheTavern`, `HomesWithinReachOf`; the reach is `WalkToTheTavern`, one copy for the
 offer and the count.) ✅ **12 kept at his word (D847, *"Keep 12"*)** — the tavern is placed among the homes, and the card says
 when it is not.
+
+### 8.2 Why the gate's guard wore away on seed 9 (D1276) — `tools/harness/ZzTavernHold.cs`
+
+Measured on the gate's own pose (§8 step 4: seeds 1–12, fifteen years, comfort on and off), every adult-season **thinking of
+leaving** sorted by who it was that season and whether they had an evening:
+
+| | Comfort on | Comfort off |
+|---|---|---|
+| **The tavern's keeper** (never offered an evening at their own tavern, §5.4a) | 10 | 15 |
+| **Out of reach** (home beyond the 12-tile walk) | 12 | 12 |
+| **Within reach, not the keeper** | 1 | 20 |
+| **All — what the guard sums** | 23 | 47 |
+
+- **The comfort works on everybody it can reach: 20 → 1.** Of the 23 left, 22 are people no evening can reach by rule —
+  the keeper and the homes beyond the walk. Every thinker, either arm, held a cold winter and a dry jar (two causes, the line).
+- **Seed 9 is the keeper's.** 10 of its 12 thinking seasons with the comfort are Otbrook's, who has kept its tavern 44
+  seasons of 60. At D841 (`722f22a5`, the same harness) Otbrook kept it 56 seasons and was unsettled 12 and thinking 0; on
+  `main` now, unsettled 27 and thinking 10. What wore away is the keeper's own year at home (a colder, drier one), which the
+  tavern cannot touch — not the tavern's hold on anybody it can. Its other two households stand 7 tiles from the tavern as
+  the crow flies and beyond the 12-tile walk.
+- So the guard's sums carry 22 seasons no comfort can move, and its margin (46 < 47) is theirs, not the comfort's.
+  ~~⏸️ **Joe's to call** (HANDOFF) — whether the guard should count only the people the tavern can comfort, or the keeper
+  should be comforted by keeping it.~~
+- ⭐ **Answered (D1277, Joe: *"Point the guard (a)"*, his to overrule):** the guard
+  (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks the halving of **adult-seasons thinking of leaving whose home is
+  within the tavern's walk and who do not keep it** — the people an evening can reach at all. Read at the season's end, by
+  `SimWorld.TavernWithinReachOf` (the one copy of "within reach") and the keeper's `WorkplaceId`. It reads **1 against 20**;
+  the whole valley's sums (23 against 47) are written out beside it, no longer asserted. The tavern, the comfort and every
+  golden are as they were. Passed over: **(b)** letting the keeper's working evenings count as their own comfort (moves the
+  tavern's golden; W3 called it a bookkeeping trick, §5.4a), and **(c)** leaving the guard at its edge.
 
 ## 9. For the art lane (D774) — to HANDOFF's 🅿️ ART section, as a request, not drawn here
 

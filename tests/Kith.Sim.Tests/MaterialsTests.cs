@@ -545,4 +545,198 @@ public sealed class MaterialsTests
         world.Demolish(world.FindWorkplace(pit.Id)!);
         Assert.Empty(world.RoofsLaid);
     }
+    // ---------------------------------------------------------------
+    //  §13 — fire, wear and warmth (D1274): each material its own job
+    // ---------------------------------------------------------------
+
+    /// <summary>Finish a repair-shaped site at once: its goods brought, its work done, completed.</summary>
+    private static void Finish(SimWorld world, Workplace site)
+    {
+        BuildFixtures.StockTheSite(site);
+        for (int i = 0; i <= site.Construction!.Recipe.WorkTicks; i++)
+        {
+            site.Construction.Work();
+        }
+
+        world.Complete(site);
+    }
+
+    /// <summary>
+    /// ⭐ A house roofed in tiles (§13.1) wears a third as fast and still burns: nine years on, the tiled cabin is sound where its
+    /// thatched neighbour of the same age is worn, its card says both, and a fire may start there. Then it may be roofed again in slate.
+    /// Red with the roof's wear unslowed (<c>RoofLastsAt</c> 100), and with every roof left out of fire again.
+    /// </summary>
+    [Fact]
+    public void ATiledRoofWearsAThirdAsFastAndStillBurns()
+    {
+        SimWorld world = AVillageWithFire().World;
+        Household[] homes = world.Households.Where(h => h.HasHome && world.LivingMembersOf(h) > 0).Take(2).ToArray();
+        Assert.Equal(2, homes.Length);
+        (Household tiled, Household thatched) = (homes[0], homes[1]);
+        GridPos site = world.FireSiteOf(tiled)!.Value;
+
+        (world.MasonsYardLearned, world.KilnLearned) = (true, true);
+        FoodChainTests.RaiseA(world, BuildingKind.Kiln);
+        Assert.Equal(new[] { Goods.RoofTiles }, world.RoofingFor(site, BuildingKind.Home));
+        Assert.True(world.Reroof(site, BuildingKind.Home, Goods.RoofTiles).Allowed);
+        Assert.Contains("once it is, it wears a third as fast, but it would burn", world.RoofLineAt(site, BuildingKind.Home), StringComparison.Ordinal);
+        Finish(world, world.ReroofingAt(site)!);
+        Assert.Equal((Goods?)Goods.RoofTiles, world.RoofAt(site, BuildingKind.Home));
+        Assert.Equal("Roofed in roof tiles — it wears a third as fast, but it would burn in a dry summer.", world.RoofLineAt(site, BuildingKind.Home));
+        Assert.False(world.RoofNeverBurnsAt(site, BuildingKind.Home));
+        Assert.Equal(300, world.RoofLastsAt(site, BuildingKind.Home));
+
+        // Nine years of wear from the roofing's mending, on both houses alike.
+        ulong mended = tiled.HomeRepairedAtTick;
+        thatched.HomeRaisedAtTick = mended;
+        thatched.HomeRepairedAtTick = 0;
+        world.Tick = mended + (9UL * (ulong)world.Config.TicksPerYear);
+        Assert.Equal(Condition.Worn, world.ConditionOf(thatched));
+        Assert.Equal(Condition.Sound, world.ConditionOf(tiled));
+        Assert.True(world.WearOf(tiled)!.Value.Percent < world.WearOf(thatched)!.Value.Percent);
+
+        // Tiles to slate, once a yard stands: the roof it has is never offered again.
+        Assert.Empty(world.RoofingFor(site, BuildingKind.Home));
+        world.MasonsYardLearned = true;
+        FoodChainTests.RaiseA(world, BuildingKind.MasonsYard);
+        Assert.Equal(new[] { Goods.Slate }, world.RoofingFor(site, BuildingKind.Home));
+
+        world.StartAFire(site); // a tiled house is something a fire may start in
+        Assert.Contains(world.FireMarks, m => m.Site == site);
+    }
+
+    /// <summary>
+    /// ⭐ A brick hearth (§13.2): offered on a cabin once a kiln stands, built of 10 bricks as a repair is, and then the house burns 16
+    /// firewood a winter, not 24 — the woodcutters' quota with it (both read <c>WinterFirewoodOf</c>). Saved, loaded and hashed. The manor,
+    /// built of bricks, is never offered one. Red with <c>BuildTheHearth</c> out of the repair's finish, and with the hearth unhashed.
+    /// </summary>
+    [Fact]
+    public void ABrickHearthBurnsAThirdLessFirewood()
+    {
+        SimWorld world = AVillageWithFire().World;
+        Household family = world.Households.First(h => h.HasHome && world.LivingMembersOf(h) > 0);
+        Assert.Equal(24, world.WinterFirewoodOf(family));
+        Assert.False(world.HearthOffered(family)); // nobody makes bricks
+        Assert.Null(world.HearthLineOf(family));
+        Assert.False(world.BuildAHearth(family).Allowed);
+
+        (world.MasonsYardLearned, world.KilnLearned) = (true, true);
+        FoodChainTests.RaiseA(world, BuildingKind.Kiln);
+        Assert.True(world.HearthOffered(family));
+        Assert.Equal("An open fire — 24 firewood a winter; a brick hearth would burn 16.", world.HearthLineOf(family));
+        ulong open = StateHash.Compute(world);
+
+        Assert.True(world.BuildAHearth(family).Allowed);
+        Workplace site = world.HearthSiteOf(family)!;
+        Assert.Equal(10, site.Construction!.Recipe.Of(Goods.Bricks));
+        Assert.False(world.HearthOffered(family)); // one at a time
+        Assert.Equal("A brick hearth is being built — then 16 a winter, not 24.", world.HearthLineOf(family));
+        Assert.True(Reloaded(world).HearthSiteOf(Reloaded(world).FindHousehold(family.Id)!) is { Construction.BuildsAHearth: true });
+
+        Finish(world, site);
+        Assert.True(family.BrickHearth);
+        Assert.Null(world.HearthSiteOf(family));
+        Assert.Equal(16, world.WinterFirewoodOf(family));
+        Assert.Equal("A brick hearth — 16 firewood a winter.", world.HearthLineOf(family));
+        Assert.False(world.HearthOffered(family));
+
+        ulong hearthed = StateHash.Compute(world);
+        SimWorld loaded = Reloaded(world);
+        Assert.True(loaded.FindHousehold(family.Id)!.BrickHearth);
+        Assert.Equal(hearthed, StateHash.Compute(loaded));
+        family.BrickHearth = false;
+        Assert.NotEqual(hearthed, StateHash.Compute(world));
+        Assert.NotEqual(open, hearthed);
+
+        // The manor keeps its bricks: it is built of them, and has its hearth.
+        Assert.True(world.BuiltWithItsHearth(BuildingKind.Manor));
+        Assert.False(world.BuiltWithItsHearth(BuildingKind.Cottage));
+        Assert.False(world.BuiltWithItsHearth(BuildingKind.Home));
+    }
+
+    /// <summary>
+    /// ⭐ A hearth not yet begun gives way to the repair its house needs (§13.2), as a roofing does: asked while a kiln stood, the kiln
+    /// closed, the house worn — and at the season's walk the hearth is called off and the repair raised. Red with the hearth's arm out
+    /// of <c>RaiseARepairIfNoneFor</c>.
+    /// </summary>
+    [Fact]
+    public void AWaitingHearthGivesWayToTheRepair()
+    {
+        SimWorld world = AVillageWithFire().World;
+        Household family = world.Households.First(h => h.HasHome && world.LivingMembersOf(h) > 0);
+        GridPos site = world.FireSiteOf(family)!.Value;
+        (world.MasonsYardLearned, world.KilnLearned) = (true, true);
+        Workplace kiln = FoodChainTests.RaiseA(world, BuildingKind.Kiln);
+        Assert.True(world.BuildAHearth(family).Allowed);
+        kiln.Closed = true; // nobody fires bricks now — the hearth will wait
+
+        world.Tick += 9UL * (ulong)world.Config.TicksPerYear;
+        family.HomeRaisedAtTick = world.Tick - (9UL * (ulong)world.Config.TicksPerYear);
+        family.HomeRepairedAtTick = 0;
+        Assert.Equal(Condition.Worn, world.ConditionOf(family));
+        Assert.NotNull(world.HearthSiteOf(family));
+        world.TendWhatStands();
+
+        Assert.Null(world.HearthSiteOf(family));
+        Assert.Equal(new { Repairing = true, BuildsAHearth = false },
+            world.RepairSiteAt(site)?.Construction is { } plan ? new { plan.Repairing, plan.BuildsAHearth } : null);
+    }
+
+    /// <summary>
+    /// ⭐ The forge fetches its firing from the nearest woodpile (§13.4, Joe's <i>"yes, forge does burn firewood"</i>): the iron in a
+    /// warehouse that keeps no firewood, the firewood in another store, and the smith forges — the iron from the one, the firewood from
+    /// the other. Red with <c>firing_from_the_woodpile</c> off the iron tools' row (the old "both in one store").
+    /// </summary>
+    [Fact]
+    public void TheForgeFetchesItsFiringFromTheWoodpile()
+    {
+        SimConfig config = VillageFixtures.Village;
+        Assert.True(config.GoodsCatalog[(int)Goods.IronTools]!.FiringFromTheWoodpile);
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        Workplace smithy = ToolsTests.RaiseASmithy(world);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        ToolsTests.OnlyASmithWorks(world);
+        Assert.True(world.SetForgeGood(smithy, Goods.IronTools).Allowed);
+
+        StoreBuilding woodpile = world.StoreBuildings.First(s => s.Kind != StoreKind.Market && world.GoodsCatalog.StoredBy(Goods.Firewood, s.Kind));
+        StoreBuilding ironmonger = WorkshopTests.RaiseAStoreBeside(world, BuildingKind.Warehouse, smithy.Tile);
+        Assert.NotSame(woodpile, ironmonger);
+        ironmonger.Store.TryTake(Goods.Firewood, ironmonger.Store[Goods.Firewood]); // it could keep firewood — it holds none
+        ironmonger.Store.Add(Goods.Iron, 40);
+        woodpile.Store.Add(Goods.Firewood, 400);
+
+        Assert.Null(world.WhyTheForgeIsCold(smithy));
+        Assert.Same(ironmonger, world.NearestStoreForTheForge(smithy.Tile, Goods.IronTools));
+        Assert.Same(woodpile, world.FiringForTheForge(smithy.Tile, Goods.IronTools, ironmonger));
+
+        for (int tick = 0; tick < 2 * config.TicksPerSeason && world.ToolsEverForged == 0; tick++)
+        {
+            loop.StepOnce();
+        }
+
+        Assert.True(world.ToolsEverForged > 0, "The smith forged nothing with the iron and the firewood in two stores.");
+        Assert.True(ironmonger.Store[Goods.Iron] < 40);
+    }
+
+    /// <summary>
+    /// A roof does something, and only a roof says what (§13.1); a forge fired from the woodpile burns firewood (§13.4). Red with
+    /// each refusal out of <c>SimConfig.Validate</c>.
+    /// </summary>
+    [Fact]
+    public void ARoofThatDoesNothingOrAForgeWithNoFireIsRefused()
+    {
+        SimConfig shipped = ShippedConfig.Load();
+        GoodRow[] With(Goods goods, Func<GoodRow, GoodRow> change) =>
+            shipped.GoodsCatalog.Select(r => r.Id == (int)goods ? change(r) : r).ToArray();
+
+        var idle = Assert.Throws<SimConfigException>(() => (shipped with { GoodsList = With(Goods.RoofTiles, r => r with { RoofLastsPercent = 100 }) }).Validate());
+        Assert.Contains("a roof that does nothing", idle.Message, StringComparison.Ordinal);
+        var notARoof = Assert.Throws<SimConfigException>(() => (shipped with { GoodsList = With(Goods.Bricks, r => r with { RoofNeverBurns = true }) }).Validate());
+        Assert.Contains("is no roof", notARoof.Message, StringComparison.Ordinal);
+        var cold = Assert.Throws<SimConfigException>(() => (shipped with { GoodsList = With(Goods.Tools, r => r with { FiringFromTheWoodpile = true }) }).Validate());
+        Assert.Contains("forges from no firewood", cold.Message, StringComparison.Ordinal);
+        var warm = Assert.Throws<SimConfigException>(() => (shipped with { HearthSavesPercent = 100 }).Validate());
+        Assert.Contains("hearth_saves_percent", warm.Message, StringComparison.Ordinal);
+    }
 }

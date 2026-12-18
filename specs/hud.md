@@ -17,6 +17,8 @@
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
 > ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), not pushed.**
+> ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
+> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), not pushed.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
@@ -307,6 +309,36 @@ the title bar stays. One mechanism, `FitBelowTheHead` (`Main.WindowFit.cs`), cal
 every card, every window of its own. A card whose foot would be below the screen moves up onto it. **Stores and Lore fit
 themselves, above the tool bar** (D1260; `lore-panel.md §3.5`). The scroll is not scrolling while its window fits and shows its
 bar while it does not — never Auto (D1262's trap). Held by the probe's `windows fit:`, `stores:` and `tech tree:` lines.
+
+### 9.8 The goods in groups (D1272)
+
+*"the granary window needs an all on/off toggle and logical category grouping with its own on/off toggle for each category. same
+with market and warehouse and stores (the same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* (Joe,
+playing Ravenscar, `joe-r2-5-granary7-list.png`: a granary's 54 goods in one column, each with its own ✓).
+
+- **One grouping, the data file's.** `goods_groups` in `data/sim.config.json` names the groups in the order every list shows them;
+  each good's row names its `group`. A group not in the list is refused at load, naming the list; a good with none is shown under
+  **Other**, last — so a modder's good written before the groups still loads. Fourteen groups: Grain and bread · Meat · Poultry and
+  eggs · Fish · Dairy · Garden · Fruit and honey · Gathered · Drink · Fuel · Building · For the trades · Tools and clothing ·
+  Healing. *(The goods' `category` — Food, Materials, Fuel & goods — stays: the market, the food warning and the stock limits' food
+  sum read it. It is no longer a heading anywhere.)*
+- **A store's card** (granary, warehouse, market, stall, post's yard, cart — every store): **All** first, then each group's heading
+  in capitals with its own toggle, the goods under it. A heading shows while any good under it shows (the rows' own rule, D502,
+  D1256). Its toggle reads **✓** when the store takes every good of the group it shows and can keep, **✕** when none, **–** when
+  some; a click refuses the lot when all are taken and takes the lot otherwise. A good the store can never keep is passed over,
+  never refused (`SimWorld.SetStoreAccepts(store, goods, accepted)`, the list form). The market's *Keeps up to* follows the groups'
+  order.
+- **The Stores list** (stock limits): the groups' headings replace FOOD · MATERIALS · FUEL & GOODS (D409). The food limits' ⚠
+  moves to the head row's last cell — it adds up every food, and no one heading is all the food now.
+- **The trading post's Keep and Buy in:** a heading row over each group, as tall as a goods row so a list still shows seven whole
+  rows (D1091), and empty cells after a group's last good so the next heading starts a row whatever is hidden. The trade's two
+  sides list in the groups' order, without headings — they hold what one boat carries.
+- **more ▾:** the same headings over the same goods, in **three columns of whole groups** — one column of 54 goods and 14
+  headings stood taller than the game's window (§9.7), seen on a copy of Joe's Ravenscar save; three stand 648 tall at 150 % on
+  the smallest screen, in a room of 686.
+- **Not collapsible.** A heading is a label and a toggle; folding a group away is passed over (Joe's to ask for — legibility
+  favours a list that shows what it holds). The windows still fit the game's window (§9.7): the card and the Stores list scroll.
+- Held by the probe's `groups:` line and `StoreGroupsTests`.
 
 ## 10. Red, lapis and gold
 

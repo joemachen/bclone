@@ -9,6 +9,10 @@
 > (call 4, §5.2), and cut stone and slate start at **40 and 20** (call 11).** Phase 7's last
 > pack (`phase7-content.md §4`, 7H). Owner: Joe + Claude. Format per `METHODOLOGY.md §2`.
 >
+> ⭐ **§13, fire, wear and warmth (Joe's Ravenscar queue, item 3, D1274) — BUILT, merged into `main` at his word (D1275), not pushed;
+> every number his to overrule:** slate a roof that never burns, roof tiles a roof that wears a third as fast, bricks a brick hearth that burns a third
+> less firewood; and the forge's firing from the woodpile (§12 call 1, his *"yes, forge does burn firewood"*).
+>
 > Neighbours: `multi-material-construction.md` (the recipe this prices in new goods; its §6 *"a cost nobody can ever pay"* is
 > closed here for the new goods), `fire-and-blight.md §5.2` (what a roof now answers), `batch-trade.md` (the shape every new
 > trade is), `tech-tree.md` (the four nodes), `kitchen.md` (7G, whose shape this copies).
@@ -317,12 +321,100 @@ roofs, stand-ins, `ArtAwaited`) → the pinned tests and the goldens → the mea
 
 ## 12. Left open — Joe's to call
 
-1. **The forge's firing.** The smithy asks *both in one store* as the kiln did before `firing_from_the_woodpile` (§5.3); its iron
-   lies in a warehouse that can keep firewood but may never get any. Not measured here. Recommended: measure his smithies; if
-   they idle beside iron, set the flag on the forge's row (one line of data, and the goldens that forge move).
+1. ✅ **The forge's firing — answered** (Joe, *"yes, forge does burn firewood"*): measured and set, §13.4.
 2. **What asks for the materials.** Only the church and the manor are priced in them (call 5), so each chain fills its limits
    in a year and stands down (§6.1). Pricing more buildings is his call — passed over in call 5 for the reasons it gives.
 3. **The roofs drawn in slate or tile that burn** (§3, ⚠️): the library, the great library, the smithy, the bakery, the tailor's
    shop, the trading post and the barn — the art lane's and his (§8).
 4. **A site keeps the price it was raised at** (§9): a maker pulled down strands its village-raised sites until another stands.
 
+## 13. Fire, wear and warmth — each material its own job (Joe's Ravenscar queue, item 3, D1274)
+
+Joe, through the coordinator: the kiln's roof tiles and the mason's slate did the same job — **slate a roof that never burns, roof
+tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood; the manor keeps its bricks; cut stone
+stays for the church, the manor and the kiln.** The numbers are mine, measured on copies of his saves (§13.5), his to overrule.
+
+### 13.1 The roof's job is its good's row
+
+Two columns on a good's row say what a roof laid in it does — **`roof_never_burns`** (fire leaves the building be: no fire starts
+there, none leaps to it, no dry summer marks it) and **`roof_lasts_percent`** (the building wears this much more slowly: its wear is
+counted at 100 / that, so 300 is worn at three times the years). **Slate** never burns; **roof tiles** last 300. A good with
+`roof: true` must say one of the two, or the file is refused — a roof that does nothing is a mistake, not a choice.
+
+- A tiled building **still burns**: the fire's day, its leap and the risk marks see it as thatch. Its card says so: *"Roofed in roof
+  tiles — it wears a third as fast, but it would burn in a dry summer."* A slated one: *"Roofed in slate — it will never burn."*
+- A roofed building may be **roofed again in the other good** (tiles to slate to stop the fire; slate to tiles to slow the wear) —
+  `RoofingFor` offers every roof good that is made except the one laid.
+- Offered on the same buildings as before: every building that could burn (the thatched ones).
+- A tiled roof's wear reads through `WearTicksAt` for every building the roof map can hold (workplaces, stores, libraries, homes):
+  the condition, the card's percentage and *"about N years"*, and the season's repair sweep. The roofing's finish is a repair's,
+  so the slowed count starts from a mended building.
+- ⚠️ **A roof of tiles laid before this** (his saves) now burns again and wears slowly. Nothing is said in the log; the card says it.
+
+### 13.2 The brick hearth
+
+A house may have **a brick hearth** built — **10 bricks** and **12 ticks** of a builder's work (`hearth_bricks`, `hearth_work_ticks`),
+a repair-shaped site as a roofing is, so its finish mends the house too. Built, the household burns **a third less firewood a winter**
+(`hearth_saves_percent` 33, floored: a cabin's 24 → 16, a cottage's 12 → 8), and the woodcutters' quota with it (it reads
+`WinterFirewoodOf`). `hearth_saves_percent` must be under 100 and `hearth_bricks` at least 1.
+
+- Offered on a home whose **own recipe holds no bricks** — **the manor keeps its bricks**: built of 30, it has its hearth, and burns 5.
+  Offered once a standing, open workshop makes bricks (the roof's rule, §5.5), with no site on the house and no hearth already.
+- Kept through a cabin's rebuild as a cottage; **gone** when the house comes down, or is rebuilt as a manor (its own bricks); a
+  family that moves into a standing empty house takes the hearth with it, as *keep this house as it is* goes (`Household.BrickHearth`).
+- A hearth not yet begun gives way to the repair its house needs, as a roofing does (§5.5).
+- `Household.BrickHearth`, saved as `brick_hearth` and hashed only when set; the site's `builds_a_hearth`.
+- The house card's *Hearth:* row: *"An open fire — 24 firewood a winter."* · *"A brick hearth — 16 firewood a winter."* · *"A brick
+  hearth is being built — then 16 a winter."*, and *Build a brick hearth (10)*.
+
+### 13.3 Cut stone
+
+Unchanged: the church, the manor and the kiln are priced in it.
+
+### 13.4 The forge's firing (§12 call 1)
+
+A good's row may say **`firing_from_the_woodpile`** of its `forged_from` (iron tools do): the forge's iron is taken from the nearest
+store holding it, and its firewood from the nearest woodpile — the kiln's answer, one row over. A row that says it must burn firewood
+in its recipe. **Measured** (`tools/harness/ZzForge.cs`, copies of his ten newest save folders, two years): in his current Ravenscar
+(`pine-timber-15`) the smithy stood cold **93 days of 120** in Y71 — every iron, 248, in a warehouse holding no firewood, 1,096
+firewood in the others; in his other four villages with a smithy the iron's warehouse happened to keep firewood, and the forge was
+cold only for its limit.
+
+### 13.5 The numbers, measured (`tools/harness/ZzWarmth.cs`, `ZzForge.cs`)
+
+Copies (`cp -rp`) of his ten newest save folders; his six with more than ten alive stepped two years, a clay pit and a kiln raised
+where none stood, **every house asking a hearth the season it may** — against a control run with none:
+
+| Village | Houses at the start | Hearths built (2 y) | Bricks fired (2 y), hearths · control | A winter's burn at the end, hearths · control | Alive, hearths · control |
+|---|---|---|---|---|---|
+| Ashbourne | 37 cottages | 37 | 580 · 200 | **308 · 456** | 90 · 93 |
+| Elderwood | 24 cottages | 27 | 480 · 200 | **216 · 324** | 98 · 98 |
+| Hollowmere | 17 manors, 1 cottage, 6 cabins | 12 | 320 · 200 | **293 · 385** | 81 · 82 |
+| Ravenscar (kinggreen) | 14 cottages | 16 | 360 · 200 | **128 · 192** | 55 · 55 |
+| Ravenscar (pine-timber, his current) | 10 manors, 12 cottages | 7 | 260 · 240 | **131 · 145** | 74 · 75 |
+| Willowdale | 28 cottages, 11 manors | 24 | 580 · 420 | **277 · 359** | 142 · 142 |
+
+- **The burn falls 24–33 %** where every house asks; the woodcutters' quota reads it, so the saving shows as logs not felled
+  (Ashbourne 30 against 132 in two years), the firewood held staying near the control's. Nobody went short; the alive counts part
+  by a birth or a death either way.
+- **The kiln keeps up**: 10 bricks a hearth, the kiln's 200 limit refilled as the sites take them — the biggest village's 37 hearths
+  done in two years, the others' in one. *(Pine-timber built 7: its cottages are rebuilt as manors as the two years run, and a manor
+  has its hearth.)*
+- **The forge, re-measured on this build:** pine-timber's smithy, cold 93 days of 120 in Y71 before, forged 5 iron tools that year
+  and was cold only for its limit; the other four villages' smithies did as they did (their iron's warehouse kept firewood).
+- **Tiles' wear** is proven by the suite (`ATiledRoofWearsAThirdAsFastAndStillBurns`: nine years on, sound where thatch is worn); two
+  years on his saves would show nothing, the first repair being eight years off.
+
+### 13.6 The calls, each his to overrule
+
+1. **Slate never burns; tiles wear a third as fast and burn** (`roof_lasts_percent` 300). Passed over: tiles half as fast (200),
+   which a repair at 16 years in place of 8 would barely show in a village's lifetime.
+2. **A roofed building may be roofed again in the other good.** Passed over: one roof for ever — a tiled house in a dry summer would
+   have had no way to slate.
+3. **The hearth: 10 bricks, a third less firewood, on any house not built of bricks** (cabins and cottages). Passed over: cabins only
+   — his villages past Year 30 are cottages, where the queue's words would have done nothing.
+4. **The hearth mends the house as it is built**, as a roofing does: one repair-shaped site, one rule. Passed over: a site that
+   mends nothing, a second shape for the builders.
+5. **The forge's firing flag is on the good's row** (`firing_from_the_woodpile` on iron tools' `forged_from`), the forge having no
+   batch row; the kiln's flag kept on its batch row.
+6. ⚠️ **His saves' tiled roofs burn again**, without a word in the log; their cards say so.

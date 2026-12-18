@@ -422,7 +422,8 @@ public sealed partial class SimWorld : IObstacles
     /// Firewood the family's house burns in a winter (`house-tiers.md §4.2`) — its row's <c>winter_firewood</c>. For the
     /// cabin it is <see cref="VillageEconomy.FirewoodPerHouseholdPerWinter"/> to the log.
     /// </summary>
-    public int WinterFirewoodOf(Household household) => HomeRowOf(household).WinterFirewood;
+    /// ⭐ Through a brick hearth, a third less (`materials.md §13.2`) — the hearths' burn and the woodcutters' quota both read it here.
+    public int WinterFirewoodOf(Household household) => ThroughTheHearth(household, HomeRowOf(household).WinterFirewood);
 
     /// <summary>
     /// What the family keeps at home against a winter — a winter's burn and the buffer over it, the household's own

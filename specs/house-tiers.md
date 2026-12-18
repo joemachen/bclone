@@ -127,6 +127,8 @@ Today the burn is two global keys whose product, on a 30-day winter, can only la
 - **`VillageEconomy` keeps deriving the survival floor against the Wooden Cabin** — the worst house a village can live in,
   which is the novice-floor shape (D174): nobody is ever worse than today, a better house is headroom. So
   `firewood_per_split`, the woodcutter seats and every derived fuel number **do not move** for this slice.
+- ⭐ **Through a brick hearth (D1274, `materials.md §13.2`)** a house burns `hearth_saves_percent` (33) less — `WinterFirewoodOf` is
+  the one read, so the hearths' burn, the quota and the top-up target below all see it. The manor, built of bricks, has none.
 - **`LabourQuota`'s firewood demand reads each home's own row** (`demand += Σ winter_firewood` over standing homes, where
   it is `homes × FirewoodPerHouseholdPerWinter` today) — so a stone village stops its woodcutters sooner and the saving is
   real hands. Same for the household's own top-up target (`FirewoodStoreWantedPerHousehold` → per household).

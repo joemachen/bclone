@@ -101,6 +101,12 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            // ⭐ A FISHER'S OR HUNTER'S FOOD WITH NOWHERE TO GO GOES BACK INTO THEIR OWN HUT, NOT ONTO THE GROUND (§5a, D1280).
+            if (TookItBackToTheHut(world, villager))
+            {
+                return;
+            }
+
             if (villager.IsCarrying)
             {
                 SetDownWhereTheyStand(world, villager);

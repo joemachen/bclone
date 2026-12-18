@@ -928,6 +928,12 @@ public sealed class ConstructionSite
     public Goods? RoofsIn { get; init; }
 
     /// <summary>
+    /// ⭐ A repair that builds a brick hearth in the house (`materials.md §13.2`): its recipe is the hearth's bricks; its finish mends the
+    /// house and gives it the hearth (<c>Household.BrickHearth</c>). Saved only when set.
+    /// </summary>
+    public bool BuildsAHearth { get; init; }
+
+    /// <summary>
     /// ⭐ For a stretch of road (W9, `paving.md §4.4`), the staked tiles it lays, in the order they are laid — the site stands
     /// in among them and each turns to stone as its share of the work is done. Null for every other site. Saved only when set.
     /// </summary>
@@ -1204,6 +1210,7 @@ public sealed class ConstructionSite
             ["repairing"] = Repairing,
             ["after_a_fire"] = AfterAFire ? true : null,
             ["roofs_in"] = RoofsIn is Goods roof ? SaveWriter.Good(roof) : null,
+            ["builds_a_hearth"] = BuildsAHearth ? true : null,
             ["paves"] = PavesTiles is null ? null : SaveWriter.GridPositions(PavesTiles),
             ["clearing_asked"] = ClearingAsked.Count == 0 ? null : SaveWriter.GridPositions(ClearingAsked),
             ["gift"] = Gift == BuildingGift.None ? null : SaveWriter.Enum(Gift),
@@ -1239,6 +1246,7 @@ public sealed class ConstructionSite
             Repairing = save.Bool("repairing"),
             AfterAFire = save.HasValue("after_a_fire") && save.Bool("after_a_fire"),
             RoofsIn = save.HasValue("roofs_in") ? save.Good("roofs_in") : null,
+            BuildsAHearth = save.HasValue("builds_a_hearth") && save.Bool("builds_a_hearth"),
             PavesTiles = save.HasValue("paves") ? save.GridPositions("paves") : null,
             ClearingAsked = save.HasValue("clearing_asked") ? save.GridPositions("clearing_asked") : Array.Empty<GridPos>(),
             Gift = save.HasValue("gift") ? save.Enum<BuildingGift>("gift") : BuildingGift.None,

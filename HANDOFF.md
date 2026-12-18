@@ -135,6 +135,7 @@
 - A count back-filled at load when its key is absent is written always, nought too: the absent key is how an older save is told, and an omitted nought would back-fill a new save (`stone_ever_laid`, D1266).
 - A guard posed on one seed wears away unseen until a fair change tips it: the tavern's seed 9 went 1/12 → 6/13 → 12/15 before anybody looked — when a seed guard fails, measure it across seeds before calling the change wrong (D1264–D1267).
 - Python's text mode on Windows writes CRLF into this repo's LF files, and Git Bash's `grep`/`sed` here do not see the CRs: the docs checkers read raw and lost their headings — count and strip `\r\n` on bytes, in Python (D1268).
+- A roof laid is no longer a roof that never burns: `RoofAt is not null` says only that one was laid — ask `RoofNeverBurnsAt` for fire and `RoofLastsAt` for wear, as the good's row says (D1274: tiles burn and wear slowly, slate never burns).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -154,6 +155,8 @@
 - What's here reads one layer a line: a tile with a new layer over it (a laid road over the wear it keeps) needs its own sentence and the old line taken off — gravel said "packed trail" (D1162).
 - A good no store building takes is set down by any hauler and never tidied (`HasAShelf` passes it): give it its keeper's own errand — the founders' remedies lay by a warehouse forty years (D1161).
 - Two buildings on one view latch go wrong the day the sim unlocks one alone: the barn read the post's latch, and the carter's barn never reached the bar — give each gate its own latch from `IsUnlocked` (D1160).
+- A pose turned 0.6/0.8 is too near flat to tell a turned shape from an unturned one: the click's mutant that ignored the turn scored zero until the probe posed a square turn — pose 90° when the turn is what is guarded (D1270).
+- The post window's lines are indexed by goods id (`w.Keep[(int)Goods.Firewood]`, `OrderFacts`): lay a list out in another order, keep the lines in id order — the probe's `post:` went ❌ on the groups' order. And the probe's founding has no granary or warehouse, only the cart: pose a card on what is there (D1272).
 - A probe line that drives a control by its field passes for a control nobody can see: ask `IsVisibleInTree()` and its place under the bar first — the nomads box was off the screen for five days, its line green (D1158).
 - A list capped in pixels cuts a row in half and reads as clipped, not scrolled: cap it in whole rows, measured from the rows' own minimum — a card's name buttons are taller than the people list's `RowSize * 1.45` a row, and the window cut the mill's one name in half in his Year-55 village (D1091, D1174).
 - The hall's records are saved and not hashed: a feature that makes the sim read one hashes that part in the same commit — Remove reading where a technique was worked out moved five goldens (D1179).
@@ -292,6 +295,28 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **FIRE, WEAR, WARMTH — the materials made different from each other (your Ravenscar queue, item 3): slate a roof that never
+  burns, roof tiles a roof that wears much more slowly, bricks a brick hearth that cuts winter firewood (the manor keeps its bricks,
+  cut stone stays for the church, manor and kiln); and your answer to `materials.md §12` call 1, *"yes, forge does burn firewood"* —
+  ⭐ merged into `main` at your word (`6e2a2d23`, D1275), NOT PUSHED — ⏸️ yours: pushing, and the numbers if you want them
+  otherwise** — tiles wear a third as fast and still burn; a hearth is 10 bricks and burns a third less (`materials.md §13.6`, each
+  with the option passed over); they stand unless you say.
+- ⏸️ **GROUPED STORE TOGGLES — your Ravenscar note, round two (`joe-r2-5-granary7-list.png`): *"the granary window needs an all on/off
+  toggle and logical category grouping with its own on/off toggle for each category. same with market and warehouse and stores (the
+  same category grouping, that is), trading post, etc, and the 'more' dropdown menu"* — ⭐ merged into `main` at your word (`a476c11d`,
+  D1273), NOT PUSHED — ⏸️ yours: pushing.** Every store's card now opens with **All** and lists its goods under
+  fourteen headings, each with its own toggle (✓ all taken, ✕ none, – some; a click takes the lot, or refuses it when all are taken).
+  The same headings on the Stores list, the trading post's Keep and Buy in, and *more ▾*. The groups live in the data file
+  (`goods_groups` and each good's `group`), so a modded good gets a heading without code. **Your calls, as I set them (D1272) — they stand unless you say otherwise:** the
+  fourteen groups and their names (Grain and bread · Meat · Poultry and eggs · Fish · Dairy · Garden · Fruit and honey · Gathered ·
+  Drink · Fuel · Building · For the trades · Tools and clothing · Healing); headings that **don't fold away** (folding passed over);
+  the groups **replace** FOOD / MATERIALS / FUEL & GOODS on the Stores list, its food ⚠ moving to the head row. Spec: `hud.md §9.8`.
+- ⏸️ **A WRAPPED BODY SAYS WHO IT IS — your Ravenscar note, round two (`joe-r2-2-wrapped-body.webp`, the notes folder): *"when the
+  player clicks on a wrapped up body, it should say what/who they are clicking"* — ⭐ merged into `main` at your word (`87bf4357`, D1271),
+  NOT PUSHED — ⏸️ yours: pushing.** A click on the cloth now opens that person's page, as a grave's stone does, and the page ends with where they lie
+  and why nobody has come for them: *"Lies where they fell, waiting for a grave — the village has no cemetery yet."* (or *"the number of
+  groundskeepers is set to none"*, *"every grave is taken"*, *"nobody keeps the cemetery"*; nothing more while a keeper is on the way).
+  ⏸️ **Yours to overrule:** the page rather than a line in the ground's *What's here* naming them.
 - ⏸️ **RAVENSCAR'S BUILDERS, THE GOODS ON THE GROUND, AND THE MASON'S YARD — ⭐ merged into `main` at your word (`a1417a82`, D1268), NOT PUSHED.**
   Your words on the write-up (`ravenscar-builders-mason.md` in the notes folder): *"All five, as recommended"* — A, a builder
   carrying a site's goods is never sent on a family errand; B, a second builder fetches what the site still owes, never a
@@ -300,13 +325,45 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   D1265); the numbers 40 cut stone and 20 slate (E, D1267) — a save that already holds 300 and 200 keeps them, yours to lower in
   Stores; and the three guards A moved, re-set at your *"Re-set and merge"* (D1267's checks): the neglected-valley departure
   guard at 25 years (was 15), its golden at 20 (was 15), the tavern's guard on seeds 1–12 summed (was seed 9 alone).
-- ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267, yours to call; nothing built.** The tavern's guard
+- ⏸️ **RAVENSCAR'S FISH HEAP AND THE HALF-DROWNED HUT — your Ravenscar queue item 5; measured (D1279).** ⭐ **Built on `slice/hut-cart-room` (D1280)**, your *"Build (A)"*: a hut is emptied only as far as the
+  stores have room, and a fisher's or hunter's food that finds the room gone goes back into the hut, not onto the ground —
+  Year 70 replayed, 123 fish onto the heap (one fresh catch with the hut full) against 662. ⭐ **Merged into `main` at your
+  word (`28149a61`, D1281), NOT PUSHED.** ⏸️ **Yours:** pushing; and the heap already on the ground waits for the granary's
+  room — tick fish on a second granary to clear it at once. **Was: nothing built, yours to
+  call.** Your note: a fish heap at (−9, 11) grew from 2,453 to 3,568 by Year 70 with nobody carrying it, and the fishing hut is
+  drawn half over the water. Read from copies of `ravenscar-pine-timber-15` (`tools/harness/ZzFishHeap.cs`, and the save opened
+  in a window). **The heap lies on the tile of granary 6, the one granary by the river — the only store of seven set to take
+  fish** (the other six are set not to; the village's *"why"* says so). **Every fish added to it came off a hut's store:** a
+  fisher empties the hut with its cart, **three armfuls (240) whatever room the granary has** — it is nearly always full of
+  other food, takes the 20 or so it has room for, and the rest is set down at its door (D370's rule for a load with nowhere
+  to go). Year 70 replayed: six such trips put 662 on the heap (759 went in off it); every fish taken off it went in an armful at a time, when the
+  granary had room. **And the heap stops the fishing:** it counts against your fish limit of 2,500 (D407), so the fishers
+  stand down while the village eats from 20–200 fish in its stores — the catch is on the ground, under the granary's roof,
+  where nobody sees it. **The hut:** it stands on a grass tile, as placed; the river's drawn edge curves through that tile,
+  so half its roof is painted over water (the granary beside it too) — 🎨 **the art lane's: the shore drawn under a
+  building's own tile.** ⏸️ **Yours, my recommendation first:** (A) ⭐ a hut's store is carried out only as far as a store has
+  room — the cart takes what the granary will hold and the rest waits in the hut, counted and fetchable by a marketer, never
+  set on the ground; (B) also let the heap be carried to a market with room (undoes D199's *"never the market"* for a heap);
+  (C) change nothing in the sim — tick fish on another granary in Stores, which fixes this village today either way.
+- ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267.** 🔨 **being built on `slice/tavern-guard`** — your
+  answer, *"Point the guard (a)"*. The tavern's guard
   (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks that the comfort at least halve the seasons seed 9's people spend
   thinking of leaving, by Year 15. It read **1 against 12** when it was set (D841), **6 against 13** on `main` before Ravenscar's
   builders, and **12 against 15** once a builder's load went to the site first (A) — by Year 30, 57 against 57: in that valley
   the comfort no longer settles anybody. Every thinker there holds a cold winter and a dry jar. Across all twelve valleys it still
-  halves it (23 against 47), so the guard moved there at your word — **at its very edge, 46 < 47.** The question is the tavern's,
-  not the builders': whether an evening at the tavern should ease more than it does where the jar and the hearth are both empty.
+  halves it (23 against 47), so the guard moved there at your word — **at its very edge, 46 < 47.** ~~The question is the tavern's,
+  not the builders': whether an evening at the tavern should ease more than it does where the jar and the hearth are both empty.~~
+  **⭐ Found (D1276, your Ravenscar queue item 4, `tavern.md §8.2`): easing more would change nothing — no thinker had had an
+  evening.** Of the 23 thinking seasons left with the comfort, **10 are the tavern keeper's** (never offered an evening at their
+  own tavern, §5.4a) and **12 are homes beyond the 12-tile walk**; among everyone the tavern can reach it settles **20 → 1**.
+  Seed 9 is its keeper's: 10 of its 12 (at D841 the same keeper was never thinking — their year at home has grown colder and
+  drier since, which no tavern touches). ⏸️ **Yours:** (a) ⭐ recommended — keep the tavern as it is and point the guard at the
+  people it can comfort (within reach, not its keeper: 1 against 20, no golden moves); or (b) let the keeper's working evenings
+  count as their own (moves the tavern's golden; the spec called it a bookkeeping trick at W3); or (c) leave it at the edge.
+  **⭐ Built (D1277), your (a), and ⭐ merged into `main` at your word (`63888f39`, D1278), NOT PUSHED:** the guard now asks
+  the comfort to halve the thinking among the people it can reach who don't keep it — **1 against 20** — and writes the whole
+  valley's 23 against 47 beside it. A test change only: the tavern, the comfort and every golden are as they were.
+  ⏸️ **Yours:** pushing.
 - ⏸️ **NO WINDOW TALLER THAN THE GAME'S WINDOW (D1262) — ⭐ merged into `main` at your word (`dc9e1b2c`, D1263), NOT PUSHED.** Your note: *"same fix needs to happen for the granary window. all windows should never be taller than the game's window."* Every window and card now stops at the screen's height and scrolls below its title bar — one mechanism, so a new window gets it too; a card that would run off the bottom moves up onto the screen. ⏸️ **Yours:** pushing; and the options passed over — capping every window above the tool bar (as Stores and Lore are), stopping a dragged window from hanging off the bottom (today only cards are put back), or the scroll bar shown only when needed with the window widening for it.
 - ⏸️ **THE STORES WINDOW SCROLLS (D1260) — ⭐ merged into `main` at your word (`4ed7e29f`, D1261), NOT PUSHED.** Your note: *"the stores list is too tall for the window - needs a scroll bar and/or a redesign"*. The list is now as tall as your screen allows above the tool bar, then it scrolls; every row is reachable at any window size and at the largest text size. ⏸️ **Yours:** pushing; and the options passed over — collapsible headings (Food, Materials…), two columns, or hiding goods the village has never had (not taken: a good you can make must be settable before you have any). Say if you want one of them instead.
 - ⏸️ **EMPTY ON THE CART NOW SAYS WHY (D1258) — ⭐ merged into `main` at your word (`a1840d46`, D1259), NOT PUSHED.** Your note: *"Willowdale cart, clicking "empty" doesnt have any effect."* The cart was already closed (the chest isn't cargo, D1256), so the click changed nothing and said nothing. Now Empty on it says, in the village log: *"Nothing in the cart goes to a store: what is left is the founders' chest — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it."* An empty store says it's already empty. The Removal tab's Empty tool says the same (it had said *"back in use"*). ⏸️ **Yours:** pushing, and whether a line in the log is the right answer (the other option was greying the button out with the reason on hover).

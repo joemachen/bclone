@@ -228,6 +228,15 @@ public sealed record GoodRow
     public GoodCategory Category { get; init; }
 
     /// <summary>
+    /// ⭐ The group it is shown under — on a store's card, where the group's toggle takes or refuses the lot, in the Stores window, at
+    /// the trading post and under <i>more ▾</i> (D1272). One of <c>SimConfig.GoodsGroups</c>, or the load refuses it. Finer than
+    /// <see cref="Category"/>, which the stock limits' food warning still adds up by. Empty is shown under <c>Other</c>, last
+    /// (<see cref="GoodsCatalog.GroupOf"/>), so a modder's good written before the groups still loads.
+    /// </summary>
+    [JsonPropertyName("group")]
+    public string Group { get; init; } = string.Empty;
+
+    /// <summary>
     /// Work actions one of these lasts in a pair of hands — <b>0 for anything that is not a tool</b>
     /// (`tools-and-the-smith.md §9.2`, D434).
     /// </summary>
@@ -369,6 +378,14 @@ public sealed record GoodRow
     public IReadOnlyList<MaterialCost> ForgedFrom { get; init; } = new List<MaterialCost>();
 
     /// <summary>
+    /// ⭐ The forge's firewood fetched from the nearest woodpile, its other inputs from the nearest store holding them (`materials.md
+    /// §13.4`, Joe's *"yes, forge does burn firewood"*) — the kiln's <c>firing_from_the_woodpile</c> one row over. False: the whole
+    /// recipe from one store, as before. A row that says it must forge from firewood.
+    /// </summary>
+    [JsonPropertyName("firing_from_the_woodpile")]
+    public bool FiringFromTheWoodpile { get; init; }
+
+    /// <summary>
     /// What one make of it takes from a store at the workshop — <b>empty for anything no carpenter makes</b>
     /// (D678, `workshop-and-the-carpenter.md §4.3`).
     /// </summary>
@@ -413,11 +430,25 @@ public sealed record GoodRow
     public Goods? UntilMade { get; init; }
 
     /// <summary>
-    /// ⭐ True for a good a roof is laid in that never burns (7H, `materials.md §5.5`, call 7): slate and roof tiles. A building that
-    /// burns can be re-roofed in it from its card, and once it is, no fire starts there or leaps to it.
+    /// ⭐ True for a good a roof is laid in (7H, `materials.md §5.5`, call 7): slate and roof tiles. A building that burns can be re-roofed
+    /// in it from its card; what the roof does is <see cref="RoofNeverBurns"/> and <see cref="RoofLastsPercent"/> (§13.1).
     /// </summary>
     [JsonPropertyName("roof")]
     public bool Roof { get; init; }
+
+    /// <summary>
+    /// ⭐ A roof laid in this good never burns (`materials.md §13.1`): no fire starts there, none leaps to it, no dry summer marks it.
+    /// Slate's.
+    /// </summary>
+    [JsonPropertyName("roof_never_burns")]
+    public bool RoofNeverBurns { get; init; }
+
+    /// <summary>
+    /// ⭐ A roof laid in this good makes the building last this much longer (`materials.md §13.1`): its wear is counted at 100 / this,
+    /// so 300 wears a third as fast. 100 (or 0, unset): no slower. Roof tiles'.
+    /// </summary>
+    [JsonPropertyName("roof_lasts_percent")]
+    public int RoofLastsPercent { get; init; }
 
     /// <summary>Whether this is a tool a hand can hold. Derived, so there is one fact and not two.</summary>
     [JsonIgnore]
@@ -542,6 +573,41 @@ public sealed class GoodsCatalog
 {
     private readonly GoodRow[] _rows;
     private readonly int[] _storedBy;
+
+    /// <summary>The group a good with none is shown under, after every named group (D1272).</summary>
+    public const string OtherGroup = "Other";
+
+    /// <summary>The group a good is shown under (D1272): its row's, or <see cref="OtherGroup"/> when it names none.</summary>
+    public string GroupOf(Goods goods) => _rows[(int)goods].Group is { Length: > 0 } group ? group : OtherGroup;
+
+    /// <summary>
+    /// ⭐ The goods in their groups, in the order every list shows them (D1272): <paramref name="groups"/> (the config's
+    /// <c>goods_groups</c>) in order, then <see cref="OtherGroup"/> if any good names none; inside a group, id order. A group no good
+    /// names is left out. Derived from the rows and the list; a view builds it once.
+    /// </summary>
+    public IReadOnlyList<(string Group, IReadOnlyList<Goods> Goods)> InGroups(IReadOnlyList<string> groups)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        var laid = new List<(string, IReadOnlyList<Goods>)>();
+        foreach (string group in groups.Append(OtherGroup))
+        {
+            var members = new List<Goods>();
+            for (int id = 0; id < _rows.Length; id++)
+            {
+                if (_rows[id] is not null && GroupOf((Goods)id) == group)
+                {
+                    members.Add((Goods)id);
+                }
+            }
+
+            if (members.Count > 0)
+            {
+                laid.Add((group, members));
+            }
+        }
+
+        return laid;
+    }
 
     /// <summary>Build the catalogue from config rows, ordered and indexed by id.</summary>
     /// <remarks>

@@ -455,7 +455,12 @@ public sealed partial class BehaviorSystem : ISimSystem
                 if (StoreForTheLoad(world, villager) is not StoreBuilding bound)
                 {
                     // Nowhere left to carry it — it goes down here, and somebody comes
-                    // back for it when there is room (D96).
+                    // back for it when there is room (D96). A hut worker's food goes back into the hut (§5a, D1280).
+                    if (TookItBackToTheHut(world, villager))
+                    {
+                        return;
+                    }
+
                     SetDownWhereTheyStand(world, villager);
                     GoHome(world, villager);
                     return;

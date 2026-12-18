@@ -194,6 +194,12 @@ public partial class Main
         public Button? FullMarker { get; set; }
         public List<(Goods Goods, HBoxContainer Row, Label Name, Label Amount, Button Take)> Storage { get; } = new();
 
+        /// <summary>
+        /// ⭐ The storage list's groups (D1272): each heading's row and its toggle, and the goods under it; the first is the card's
+        /// <i>All</i>, over every good.
+        /// </summary>
+        public List<(HBoxContainer Row, Button Take, IReadOnlyList<Goods> Goods)> StorageGroups { get; } = new();
+
         /// <summary>The one stocking control (D389): Open / Closed / Emptying.</summary>
         public VBoxContainer? StockingRow { get; set; }
 
@@ -268,6 +274,14 @@ public partial class Main
         public VBoxContainer? RoofRow { get; set; }
         public Label? RoofLine { get; set; }
         public List<(Goods Roof, Button Button)> RoofButtons { get; } = new();
+
+        /// <summary>
+        /// ⭐ The <i>Hearth:</i> row (`materials.md §13.2`) on a house's card: an open fire or a brick hearth, what it burns a winter, and
+        /// the button to build one. Shown while there is a hearth to have — a house not built of bricks, once a kiln stands.
+        /// </summary>
+        public VBoxContainer? HearthRow { get; set; }
+        public Label? HearthLine { get; set; }
+        public Button? HearthButton { get; set; }
 
         /// <summary>A farm's <i>Grows:</i> row (W7, `barley.md §4`): the crop dropdown and the line saying when a change lands.</summary>
         public VBoxContainer? GrowsRow { get; set; }
@@ -1249,33 +1263,25 @@ public partial class Main
                 // described in one place (D139: two rows for one good is two ways to say one thing).
                 // Every row is the same width whatever it holds: the amount is an `Amount()` cell
                 // (D367), so `+12,345` and `—` measure alike.
-                for (int g = 0; g < world.GoodsCatalog.Count; g++)
+                // ⭐ IN GROUPS, WITH AN ALL AND A TOGGLE A GROUP (D1272, Joe's Ravenscar: *"the granary window needs an all on/off
+                // toggle and logical category grouping with its own on/off toggle for each category"*): the goods' groups, the data
+                // file's, the same on every list; a heading's toggle takes or refuses every good of its group this store keeps.
+                IReadOnlyList<(string Group, IReadOnlyList<Goods> Goods)> groups = GoodsInGroups(world);
+                AddAStorageHead(card, c, "All", groups.SelectMany(g => g.Goods).ToList());
+                foreach ((string group, IReadOnlyList<Goods> members) in groups)
                 {
-                    var goods = (Goods)g;
-                    var row = new HBoxContainer { Visible = false };
-                    row.AddThemeConstantOverride("separation", 6);
-                    row.AddChild(UiIcons.Or("goods", world.GoodsCatalog.NameOf(goods), () => Chip(ChipColour(goods))));
-                    Label name = Body(GoodsName(world, goods));
-                    name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-                    name.ClipText = true;
-                    name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-                    row.AddChild(name);
-                    Label amount = Amount();
-                    amount.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
-                    row.AddChild(amount);
-                    var take = new Button { Text = "✓", ToggleMode = true, CustomMinimumSize = new Vector2(30, 0) };
-                    take.Pressed += () => Act(card, () => ToggleSelectedAccepts(goods));
-                    row.AddChild(take);
-                    card.Storage.AddChild(row);
-                    c.Storage.Add((goods, row, name, amount, take));
+                    AddAStorageHead(card, c, group, members);
+                    foreach (Goods goods in members)
+                    {
+                        AddAStorageRow(world, card, c, goods);
+                    }
                 }
 
                 // How much this counter keeps, per good (Joe, D372) — markets only.
                 c.LimitCaption = Muted("Keeps up to:");
                 (c.LimitRow, HFlowContainer limitControls) = InspectorRow(body, c.LimitCaption);
-                for (int g = 0; g < world.GoodsCatalog.Count; g++)
+                foreach (Goods goods in groups.SelectMany(g => g.Goods)) // D1272: in the groups' order
                 {
-                    var goods = (Goods)g;
                     if (!world.GoodsCatalog.StoredBy(goods, StoreKind.Market))
                     {
                         continue;
@@ -1481,13 +1487,32 @@ public partial class Main
                 Goods roof = (Goods)id;
                 var button = new Button
                 {
-                    TooltipText = $"The builders roof it in {world.GoodsCatalog.NameOf(roof)}, carried from the stores — and then it never burns, "
-                        + "in any dry summer.",
+                    TooltipText = $"The builders roof it in {world.GoodsCatalog.NameOf(roof)}, carried from the stores — and then "
+                        + $"{world.WhatTheRoofDoes(roof)}.",
                 };
                 button.Pressed += () => Act(card, () => Warn(RoofTheSubject(card, roof)));
                 roofControls.AddChild(button);
                 c.RoofButtons.Add((roof, button));
             }
+        }
+
+        // ⭐ THE HEARTH (`materials.md §13.2`) — on a house's card, one button: a brick hearth built, and a third less firewood a winter.
+        if (card.Subject.Kind == CardKind.Household)
+        {
+            c.HearthLine = Wrapped(Muted(string.Empty));
+            (c.HearthRow, HFlowContainer hearthControls) = InspectorRow(body, Muted("Hearth:"));
+            c.HearthRow.AddChild(c.HearthLine);
+            c.HearthRow.MoveChild(c.HearthLine, 1);
+            c.HearthButton = new Button
+            {
+                Text = $"Build a brick hearth ({world.Config.HearthBricks} bricks)",
+                TooltipText = $"The builders build a brick hearth, of {world.Config.HearthBricks} bricks carried from the stores — and then "
+                    + $"the house burns {world.Config.HearthSavesPercent}% less firewood a winter.",
+            };
+            c.HearthButton.Pressed += () => Act(card, () => Warn(_loop.World.FindHousehold(card.Subject.Id) is Household home
+                ? _loop.World.BuildAHearth(home)
+                : PlacementVerdict.No("There is no house here.")));
+            hearthControls.AddChild(c.HearthButton);
         }
 
         card.SettingsToggle.Visible = card.Settings.GetChildCount() > 0;
@@ -1586,7 +1611,7 @@ public partial class Main
                     // list of dashes because the row asked `CanEverHold` first. Such a row has no take toggle to offer.
                     int held = store.Store[goods];
                     bool keeps = store.CanEverHold(goods);
-                    bool holdable = held > 0 || (keeps && GoodKnown(goods));
+                    bool holdable = StorageRowShows(store, goods);
                     row.Visible = holdable;
                     if (!holdable)
                     {
@@ -1614,6 +1639,8 @@ public partial class Main
                     UiLook.Tint(name, tone);
                     UiLook.Tint(amount, tone);
                 }
+
+                ShowTheStorageHeads(world, store, c);
 
                 c.LimitRow!.Visible = store.Kind == StoreKind.Market;
                 if (store.Kind == StoreKind.Market)
@@ -1756,6 +1783,30 @@ public partial class Main
         }
 
         ShowTheRoof(world, card, RoofSiteOf(world, card)); // 7H
+        ShowTheHearth(world, card); // §13.2
+    }
+
+    /// <summary>The <i>Hearth:</i> row as the house stands (§13.2): its line, and the button while one may be built; hidden with nothing to say.</summary>
+    private static void ShowTheHearth(SimWorld world, Card card)
+    {
+        CardControls c = card.Controls;
+        if (c.HearthRow is null || c.HearthLine is null || c.HearthButton is null)
+        {
+            return;
+        }
+
+        Household? home = world.FindHousehold(card.Subject.Id);
+        string? line = home is null ? null : world.HearthLineOf(home);
+        c.HearthRow.Visible = line is not null;
+        if (line is null)
+        {
+            return;
+        }
+
+        c.HearthLine.Text = line;
+        c.HearthButton.Visible = world.HearthOffered(home!);
+        card.SettingsToggle.Visible = true;
+        card.Settings.Visible = card.SettingsToggle.ButtonPressed;
     }
 
     /// <summary>The smithy's dropdown: every tool a forge makes, stone first; the item this smithy is set to selected (D446).</summary>
@@ -2657,10 +2708,12 @@ public partial class Main
         // without a fire — and, while the builders rebuild it, the bridge's sentence (D704) on the status, which wraps.
         BuildingRow houseRow = world.HomeRowOf(home);
         BuildingRow cabin = world.BuildingsCatalog[BuildingKind.Home] ?? houseRow;
+        // ⭐ What it burns is the house's, through its hearth (`materials.md §13.2`): "a wooden cabin with a brick hearth — burns 16…".
         HouseLine(card, home.HomePosition is null ? null
-            : HouseSentence(TierWordOf(home.HomeKind, houseRow), houseRow.WinterFirewood, cabin.WinterFirewood,
+            : HouseSentence(TierWordOf(home.HomeKind, houseRow) + (home.BrickHearth ? " with a brick hearth" : string.Empty),
+                world.WinterFirewoodOf(home), cabin.WinterFirewood,
                 houseRow.ExposureDaysSheltered > 0 ? houseRow.ExposureDaysSheltered : world.Config.ExposureDaysSheltered,
-                isTheCabin: home.HomeKind == BuildingKind.Home));
+                isTheCabin: home.HomeKind == BuildingKind.Home && !home.BrickHearth));
         string? rebuilding = world.RebuildOf(home) is Workplace site && site.Construction is { IsFinished: false } plan
             ? RebuildSentence(world, site, plan, $"rebuilt as {TierWordOf(plan.Kind, world.BuildingsCatalog[plan.Kind] ?? houseRow)}").Sentence
             : null;

@@ -484,6 +484,7 @@ public sealed partial class SimWorld
             GridPos mended = site.Tile;
             RetireWorkplace(site);
             LayTheRoof(mended, plan); // 7H (`materials.md §5.5`): a re-roofing's roof, laid as it mends
+            BuildTheHearth(mended, plan); // §13.2: a brick hearth, built as it mends
             Mend(mended, plan.Name);
             return;
         }
@@ -575,6 +576,7 @@ public sealed partial class SimWorld
                 family.HomeFacing = plan.Facing;
                 family.HomeRaisedAtTick = Tick;
                 family.HomeRepairedAtTick = 0;
+                family.BrickHearth = false; // a new house, an open fire (§13.2)
                 NeedsMoreResidentialLand = false;
 
                 // The row it was marked as (D721) — a cabin for a village that never chose, which it already was.

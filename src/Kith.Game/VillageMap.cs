@@ -1909,6 +1909,15 @@ public partial class VillageMap : Control
                 return;
             }
 
+            // ⭐ A waiting body's cloth says who lies under it (D1270, Joe's Ravenscar): their page, as a grave's stone opens — the
+            // living first, since a groundskeeper stooping to lift them is who you meant; before the heaps and the ground.
+            if (WaitingDeadUnder(click.Position) is int waiting)
+            {
+                WaitingDeadClicked?.Invoke(waiting);
+                AcceptEvent();
+                return;
+            }
+
             // ⭐ A HEAP'S CHIP BEFORE THE BUILDING UNDER IT (D396). The chip is drawn just past
             // the building's square, so it is over ground the building's rectangle may also
             // claim — the tile-first resolve (D390) opened the store's card for a click on its

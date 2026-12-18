@@ -1726,6 +1726,18 @@ public sealed record SimConfig
     [JsonPropertyName("reroof_work_ticks")]
     public int ReroofWorkTicks { get; init; } = 12;
 
+    /// <summary>⭐ Bricks a brick hearth takes (`materials.md §13.2`) — a kiln's twentieth of its limit.</summary>
+    [JsonPropertyName("hearth_bricks")]
+    public int HearthBricks { get; init; } = 10;
+
+    /// <summary>⭐ Ticks of builders' work a brick hearth takes (§13.2) — a re-roofing's.</summary>
+    [JsonPropertyName("hearth_work_ticks")]
+    public int HearthWorkTicks { get; init; } = 12;
+
+    /// <summary>⭐ How much less firewood a house with a brick hearth burns a winter, in percent (§13.2): a cabin's 24 → 16, a cottage's 12 → 8.</summary>
+    [JsonPropertyName("hearth_saves_percent")]
+    public int HearthSavesPercent { get; init; } = 33;
+
     /// <summary>⭐ The most of each food group a tavern keeper carries for the pot in one armful (7G, `kitchen.md §5.4`) — two meals' worth.</summary>
     [JsonPropertyName("hot_meal_share")]
     public int HotMealShare { get; init; } = 12;
@@ -4468,6 +4480,31 @@ public sealed record SimConfig
     [JsonPropertyName("goods")]
     public IReadOnlyList<GoodRow>? GoodsList { get; init; }
 
+    /// <summary>
+    /// ⭐ The goods' groups, in the order every list shows them (D1272, Joe's Ravenscar: <i>"logical category grouping with its own on/off
+    /// toggle for each category … the same category grouping"</i> on every store, the Stores window, the trading post and <i>more ▾</i>).
+    /// Each good names one in its row's <c>group</c>, so a modder's good lands under a heading without a line of view code; a modder may
+    /// add a group here. Nothing in the sim reads it: it is how the goods are shown, never hashed.
+    /// </summary>
+    [JsonPropertyName("goods_groups")]
+    public IReadOnlyList<string> GoodsGroups { get; init; } = new[]
+    {
+        "Grain and bread",
+        "Meat",
+        "Poultry and eggs",
+        "Fish",
+        "Dairy",
+        "Garden",
+        "Fruit and honey",
+        "Gathered",
+        "Drink",
+        "Fuel",
+        "Building",
+        "For the trades",
+        "Tools and clothing",
+        "Healing",
+    };
+
     /// <summary>The goods this config describes — its own list, or the built-in rows priced from its keys.</summary>
     /// <remarks>
     /// ⚠️ Built on every read, as <see cref="BuildingRows"/> is: read it once into a local where it
@@ -4487,6 +4524,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Produce,
             Category = World.GoodCategory.Food,
+            Group = "Gathered",
             // ⭐ "FORAGE", NOT "PRODUCE" (Joe, 2026-09-26, D409): *"I no longer want it to be called
             // Produce. I want it to be called Forage."* What a forager brings in. The enum keeps
             // `Goods.Produce` — the player never sees it, and the id (0) is what every golden is
@@ -4506,6 +4544,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Logs,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "logs",
             SourceName = "woodland",
             YieldPerTile = 12,
@@ -4519,6 +4558,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Firewood,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Fuel",
             Name = "firewood",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Market, StoreKind.Cart, StoreKind.Pile },
         },
@@ -4526,6 +4566,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Stone,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "stone",
             TradeWorth = 2,
             SourceName = "a stone seam",
@@ -4542,6 +4583,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Tools,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Tools and clothing",
 
             // ⭐ "STONE TOOLS" (Joe, 2026-10-01): the founders' tool, and today's tool to the unit —
             // priced from the three keys that priced every tool before iron (§9.2), so a village
@@ -4562,6 +4604,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Iron,
             Category = World.GoodCategory.Materials,
+            Group = "For the trades",
             Name = "iron",
             TradeWorth = 3,
             SourceName = "an iron seam",
@@ -4577,6 +4620,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Fish,
             Category = World.GoodCategory.Food,
+            Group = "Fish",
             Name = "fish",
             SourceName = "the river",
 
@@ -4595,6 +4639,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Meat,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "meat",
             SourceName = "the woods",
 
@@ -4608,6 +4653,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Leather,
             Category = World.GoodCategory.Materials,
+            Group = "For the trades",
             Name = "leather",
             TradeWorth = 3,
             SourceName = "the woods",
@@ -4620,6 +4666,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Wheat,
             Category = World.GoodCategory.Food,
+            Group = "Grain and bread",
             Name = "wheat",
             SourceName = "the fields",
 
@@ -4634,6 +4681,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.IronTools,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Tools and clothing",
             Name = "iron tools",
             TradeWorth = 20,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -4646,11 +4694,13 @@ public sealed record SimConfig
             ForgedFrom = Recipe(
                 new MaterialCost(World.Goods.Iron, IronPerTool),
                 new MaterialCost(World.Goods.Firewood, FirewoodPerTool)),
+            FiringFromTheWoodpile = true, // `materials.md §13.4`: the iron where it lies, the firewood from the woodpile
         },
         new GoodRow
         {
             Id = (int)World.Goods.Flour,
             Category = World.GoodCategory.Materials,
+            Group = "For the trades",
             Name = "flour",
             TradeWorth = 2,
 
@@ -4663,6 +4713,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Bread,
             Category = World.GoodCategory.Food,
+            Group = "Grain and bread",
             Name = "bread",
             TradeWorth = 2,
 
@@ -4678,6 +4729,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Hay,
             Category = World.GoodCategory.Materials,
+            Group = "For the trades",
             Name = "hay",
 
             // ⛔ ONLY A BARN (D590, `livestock.md §0`): D52 is the argument — a good that shares the warehouse is a
@@ -4688,6 +4740,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Clothing,
             Category = World.GoodCategory.Materials,
+            Group = "Tools and clothing",
             Name = "clothing",
 
             // Two leather's worth and a tailor's day (`clothing.md §3.4`, D666): leather is 3.
@@ -4708,6 +4761,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Handcart,
             Category = World.GoodCategory.Materials,
+            Group = "Tools and clothing",
             Name = "handcarts",
 
             // Sized from the logs it takes, as clothing's 8 was from leather — a log's worth × `logs_per_handcart`,
@@ -4730,6 +4784,7 @@ public sealed record SimConfig
             // (Joe, call 2, D823), not what it is worth on a plate.
             Id = (int)World.Goods.Barley,
             Category = World.GoodCategory.Food,
+            Group = "Grain and bread",
             Name = "barley",
             SourceName = "the fields",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4745,6 +4800,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Ale,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Drink",
             Name = "ale",
             TradeWorth = 2,
             SourceName = "the brewery",
@@ -4765,6 +4821,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Herbs,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Healing",
             Name = "herbs",
             TradeWorth = 1,
             SourceName = "the herbalist's hut",
@@ -4774,6 +4831,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Remedy,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Healing",
             Name = "remedy",
             TradeWorth = 3,
             SourceName = "the herbalist's hut",
@@ -4786,6 +4844,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Wool,
             Category = World.GoodCategory.Materials,
+            Group = "For the trades",
             Name = "wool",
             TradeWorth = 2,
             SourceName = "the barn",
@@ -4799,6 +4858,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.WoolCoat,
             Category = World.GoodCategory.Materials,
+            Group = "Tools and clothing",
             Name = "wool coats",
             TradeWorth = 8,
             SourceName = "the tailor's shop",
@@ -4816,6 +4876,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Apples,
             Category = World.GoodCategory.Food,
+            Group = "Fruit and honey",
             Name = "apples",
             SourceName = "the orchards",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4826,6 +4887,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Pears,
             Category = World.GoodCategory.Food,
+            Group = "Fruit and honey",
             Name = "pears",
             SourceName = "the orchards",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4836,6 +4898,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Cherries,
             Category = World.GoodCategory.Food,
+            Group = "Fruit and honey",
             Name = "cherries",
             SourceName = "the orchards",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4848,6 +4911,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Honey,
             Category = World.GoodCategory.Food,
+            Group = "Fruit and honey",
             Name = "honey",
             SourceName = "the apiary",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4861,6 +4925,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Cider,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Drink",
             Name = "cider",
             TradeWorth = 2,
             SourceName = "the brewery",
@@ -4873,6 +4938,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Perry,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Drink",
             Name = "perry",
             TradeWorth = 2,
             SourceName = "the brewery",
@@ -4885,6 +4951,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Mead,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Drink",
             Name = "mead",
             TradeWorth = 2,
             SourceName = "the brewery",
@@ -4899,6 +4966,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Rye,
             Category = World.GoodCategory.Food,
+            Group = "Grain and bread",
             Name = "rye",
             SourceName = "the fields",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4912,6 +4980,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Cabbage,
             Category = World.GoodCategory.Food,
+            Group = "Garden",
             Name = "cabbage",
             SourceName = "the gardens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4923,6 +4992,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Onions,
             Category = World.GoodCategory.Food,
+            Group = "Garden",
             Name = "onions",
             SourceName = "the gardens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4934,6 +5004,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Carrots,
             Category = World.GoodCategory.Food,
+            Group = "Garden",
             Name = "carrots",
             SourceName = "the gardens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4945,6 +5016,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Turnips,
             Category = World.GoodCategory.Food,
+            Group = "Garden",
             Name = "turnips",
             SourceName = "the gardens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4956,6 +5028,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Beans,
             Category = World.GoodCategory.Food,
+            Group = "Garden",
             Name = "beans",
             SourceName = "the gardens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4971,6 +5044,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Nuts,
             Category = World.GoodCategory.Food,
+            Group = "Gathered",
             Name = "nuts",
             SourceName = "the deep wood",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4984,6 +5058,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Roots,
             Category = World.GoodCategory.Food,
+            Group = "Gathered",
             Name = "roots",
             SourceName = "the wood's edge",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4997,6 +5072,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Venison,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "venison",
             SourceName = "the deep wood",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5010,6 +5086,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Boar,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "boar",
             SourceName = "the wood's edge",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5023,6 +5100,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Rabbit,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "rabbit",
             SourceName = "the fields",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5037,6 +5115,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Wildfowl,
             Category = World.GoodCategory.Food,
+            Group = "Poultry and eggs",
             Name = "wildfowl",
             SourceName = "the riverbank",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5053,6 +5132,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Pork,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "pork",
             SourceName = "the pigs",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5064,6 +5144,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Chicken,
             Category = World.GoodCategory.Food,
+            Group = "Poultry and eggs",
             Name = "chicken",
             SourceName = "the hens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5075,6 +5156,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Eggs,
             Category = World.GoodCategory.Food,
+            Group = "Poultry and eggs",
             Name = "eggs",
             SourceName = "the hens",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5089,6 +5171,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Milk,
             Category = World.GoodCategory.FuelAndGoods,
+            Group = "Dairy",
             Name = "milk",
             SourceName = "the herd",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
@@ -5098,6 +5181,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Cheese,
             Category = World.GoodCategory.Food,
+            Group = "Dairy",
             Name = "cheese",
             SourceName = "the creamery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5109,6 +5193,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.SmokedMeat,
             Category = World.GoodCategory.Food,
+            Group = "Meat",
             Name = "smoked meat",
             SourceName = "the smokehouse",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5121,6 +5206,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.SmokedFish,
             Category = World.GoodCategory.Food,
+            Group = "Fish",
             Name = "smoked fish",
             SourceName = "the smokehouse",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -5136,6 +5222,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Planks,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "planks",
             SourceName = "the sawpit",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -5146,6 +5233,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.CutStone,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "cut stone",
             SourceName = "the mason's yard",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -5156,6 +5244,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Clay,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "clay",
             SourceName = "the clay pit",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -5164,6 +5253,7 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.Bricks,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "bricks",
             SourceName = "the kiln",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -5174,22 +5264,26 @@ public sealed record SimConfig
         {
             Id = (int)World.Goods.RoofTiles,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "roof tiles",
             SourceName = "the kiln",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             TradeWorth = 2,
             Roof = true,
+            RoofLastsPercent = 300, // §13.1: a third as fast — never fireproof
         },
         new GoodRow
         {
             Id = (int)World.Goods.Slate,
             Category = World.GoodCategory.Materials,
+            Group = "Building",
             Name = "slate",
             SourceName = "the mason's yard",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             TradeWorth = 3,
             UntilMade = World.Goods.Stone,
             Roof = true,
+            RoofNeverBurns = true, // §13.1
         },
     };
 
@@ -6850,7 +6944,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Kiln,
             Name = "kiln",
-            Description = "Potters fire clay into bricks, or into roof tiles that never burn, by whichever the village has fewer of.",
+            Description = "Potters fire clay into bricks for hearths that save firewood, or into roof tiles that wear slowly, by whichever the village has fewer of.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, 20), new MaterialCost(World.Goods.CutStone, 20) },
             WorkTicks = 40,
             Seats = 2,
@@ -9276,6 +9370,9 @@ public sealed record SimConfig
             ("kiln_unlock_bread", KilnUnlockBread),
             ("reroof_per_tile", ReroofPerTile),
             ("reroof_work_ticks", ReroofWorkTicks),
+            ("hearth_bricks", HearthBricks),
+            ("hearth_work_ticks", HearthWorkTicks),
+            ("hearth_saves_percent", HearthSavesPercent),
             ("hot_meal_share", HotMealShare),
             ("tavern_pot_helpings", TavernPotHelpings),
             ("tavern_supper_hunger", TavernSupperHunger),
@@ -9294,6 +9391,13 @@ public sealed record SimConfig
                 throw new SimConfigException($"{key} cannot be negative (got {value}).");
             }
         }
+        // §13.2: a hearth that saves everything would burn no firewood at all — the winter is still a winter.
+        if (HearthSavesPercent >= 100 || HearthBricks < 1)
+        {
+            throw new SimConfigException(
+                $"hearth_saves_percent must be under 100 and hearth_bricks at least 1 (got {HearthSavesPercent}, {HearthBricks}).");
+        }
+
         ValidateSkills();
         ValidateTechniques();
         for (int t = 0; t < Techniques.Count; t++)
@@ -9760,6 +9864,15 @@ public sealed record SimConfig
                     + "sits under: Food, Materials or FuelAndGoods.");
             }
 
+            // ⭐ D1272: a good is shown under one of the goods' groups, named in `goods_groups` — a misspelt one is refused; none at all
+            // is shown under "Other", last, so a modder's good written before the groups still loads (every shipped good names one).
+            if (good.Group.Length > 0 && !GoodsGroups.Contains(good.Group))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') names group '{good.Group}', which is not in goods_groups. Say which heading it is "
+                    + $"shown under: {string.Join(", ", GoodsGroups)} — or add a group to goods_groups, or leave it out to show it under Other.");
+            }
+
             // ⭐ W6 (`health.md §5.1`): a food counts toward one of the five groups, and only a food does.
             if (good.Edible != (good.FoodGroup != World.FoodGroup.None)
                 || !System.Enum.IsDefined(good.FoodGroup))
@@ -9917,6 +10030,28 @@ public sealed record SimConfig
                             + "food is smoked into one good.");
                     }
                 }
+            }
+
+            // §13.4: a forge fired from the woodpile burns firewood.
+            if (good.FiringFromTheWoodpile && !good.ForgedFrom.Any(c => c.Goods == World.Goods.Firewood))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') fetches its firing from the woodpile but forges from no firewood: give its forged_from "
+                    + "firewood, or drop the flag.");
+            }
+
+            // §13.1: a roof does something — never burns, or lasts longer — and only a roof says either.
+            if (good.Roof && !good.RoofNeverBurns && good.RoofLastsPercent <= 100)
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') is a roof that does nothing: give it roof_never_burns, or a roof_lasts_percent above 100.");
+            }
+
+            if (!good.Roof && (good.RoofNeverBurns || good.RoofLastsPercent != 0))
+            {
+                throw new SimConfigException(
+                    $"goods[{i}] ('{good.Name}') says what its roof does but is no roof: give it roof: true, or drop roof_never_burns and "
+                    + "roof_lasts_percent.");
             }
 
             if (good.ForgedFrom.Count > 0 && !good.IsTool)
