@@ -325,7 +325,10 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   D1265); the numbers 40 cut stone and 20 slate (E, D1267) — a save that already holds 300 and 200 keeps them, yours to lower in
   Stores; and the three guards A moved, re-set at your *"Re-set and merge"* (D1267's checks): the neglected-valley departure
   guard at 25 years (was 15), its golden at 20 (was 15), the tavern's guard on seeds 1–12 summed (was seed 9 alone).
-- ⏸️ **RAVENSCAR'S FISH HEAP AND THE HALF-DROWNED HUT — your Ravenscar queue item 5; measured (D1279).** 🔨 **being built on `slice/hut-cart-room`** — your answer, *"Build (A)"*. **Was: nothing built, yours to
+- ⏸️ **RAVENSCAR'S FISH HEAP AND THE HALF-DROWNED HUT — your Ravenscar queue item 5; measured (D1279).** ⭐ **Built on `slice/hut-cart-room` (D1280)**, your *"Build (A)"*: a hut is emptied only as far as the
+  stores have room, and a fisher's or hunter's food that finds the room gone goes back into the hut, not onto the ground —
+  Year 70 replayed, 123 fish onto the heap (one fresh catch with the hut full) against 662. **NOT MERGED.** ⏸️ **Yours:**
+  merging. **Was: nothing built, yours to
   call.** Your note: a fish heap at (−9, 11) grew from 2,453 to 3,568 by Year 70 with nobody carrying it, and the fishing hut is
   drawn half over the water. Read from copies of `ravenscar-pine-timber-15` (`tools/harness/ZzFishHeap.cs`, and the save opened
   in a window). **The heap lies on the tile of granary 6, the one granary by the river — the only store of seven set to take

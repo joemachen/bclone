@@ -1,7 +1,8 @@
 # Food in the huts — carrying it in before a family starves beside it
 
-**Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** 🔨 **§5a, a hut
-emptied only as far as the stores have room (D1280, Joe: *"Build (A)"*), on `slice/hut-cart-room`, unmerged.** *(Read "🔨 BEING
+**Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** ⭐ **§5a, a hut
+emptied only as far as the stores have room, and food that finds the room gone back into the hut (D1280, Joe: *"Build (A)"*),
+BUILT on `slice/hut-cart-room` — 2 tests, 8 mutants, 7 red; NOT MERGED.** *(Read "🔨 BEING
 BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT on `slice/w6-fever` (Joe: *"4 + 7 + warning"*, then *"(a) The hut's own cart"*, 2026-11-28).
 ✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). ✅ Piece B (§5 the hut's cart) BUILT — D965 (13 mutants, 21 reds; measured with the real code: starved 44 → 5, alive 1,072 → 1,155). Unplayed.**
 
