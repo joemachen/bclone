@@ -1,11 +1,13 @@
 # Spec: the word before pulling down an orchard or a farm
 
-> Status: **⭐ BUILT (D1240) AND MERGED INTO `main` (`e9267b24`, D1244), NOT PUSHED.** Joe's three calls answered as recommended, in this session
+> Status: **⭐ BUILT (D1240) AND MERGED INTO `main` (`e9267b24`, D1244), PUSHED.** Joe's three calls answered as recommended, in this session
 > (2026-12-15), to the words and the three choices put to him (§1). ⏸️ Merging is his word.
 >
 > Neighbours: `orchards-bees.md §9` (*"the orchard pulled down"* — the open item this closes), `sub-tile-zones.md §3.1` and
 > D350 (a farm's ground un-ploughed when the farm goes), `bridges.md §5.3a` (the rebuild's question, D1197 — the box this
 > reuses), `move-revamp.md §2.2` (the move's question, D947 — where the box began).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

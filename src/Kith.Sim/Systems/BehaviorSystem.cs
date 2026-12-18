@@ -69,8 +69,11 @@ public sealed partial class BehaviorSystem : ISimSystem
 
             if (villager.State != before)
             {
-                world.LogVillager(LogLevel.Debug, villager, "behavior",
-                    $"{Describe(before, villager)} -> {Describe(villager.State, villager)} at {villager.Tile}");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.LogVillager(LogLevel.Debug, villager, "behavior",
+                        $"{Describe(before, villager)} -> {Describe(villager.State, villager)} at {villager.Tile}");
+                }
             }
             else if (villager.Tile != wasAt)
             {
@@ -261,7 +264,10 @@ public sealed partial class BehaviorSystem : ISimSystem
             }
         }
 
-        world.LogVillager(LogLevel.Debug, villager, "goods", change.ToString());
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.LogVillager(LogLevel.Debug, villager, "goods", change.ToString());
+        }
     }
 
     private static void ActOne(SimWorld world, Villager villager)

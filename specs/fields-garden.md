@@ -1,6 +1,6 @@
 # Spec: 7D — The fields and the kitchen garden: rye, and a garden in every cottage's yard
 
-> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); ⭐ BUILT — RYE (D1242), THE KITCHEN GARDEN (D1243) — AND MERGED INTO `main` (`e9267b24`, D1244), NOT PUSHED; ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
+> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); ⭐ BUILT — RYE (D1242), THE KITCHEN GARDEN (D1243) — AND MERGED INTO `main` (`e9267b24`, D1244), PUSHED; ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
 > *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (typed in the coordinator's session, 2026-12-15). The
 > same slice carries the word before pulling down an orchard or a field (D1240, `pull-down-word.md`), built first.
 >
@@ -11,6 +11,8 @@
 > `organic-housing.md` §3 and `fences-as-walls.md` §9 (the plot, the yard, its one gate); `house-tiers.md` §4.6 (the kitchen
 > garden in the perk table: *cottage and manor, later, its own slice*); `storage-and-distribution.md` (D385, D399: every load
 > to a store, nobody produces food for their own larder).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

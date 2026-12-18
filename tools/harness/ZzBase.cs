@@ -107,7 +107,7 @@ public sealed class ZzBase
 
             loop.StepOnce();
             peak = Math.Max(peak, world.Population);
-            householdTicks += world.OccupiedHouseholds();
+            householdTicks += world.Households.Count(h => world.LivingMembersOf(h) > 0); // SimWorld.OccupiedHouseholds until D1282 deleted it (nothing else read it)
             foreach (Villager v in world.Villagers)
             {
                 if (!v.Alive) { continue; }

@@ -87,12 +87,6 @@ public partial class VillageMap
     /// </summary>
     internal const int RippleRepeatCells = 256;
 
-    /// <summary>Whether the river's ripples move — the Settings tick's state.</summary>
-    public bool MovingWaterShown => _waterMoves;
-
-    /// <summary>The Settings tick <i>moving water</i> (A45 call 4): off, the ripples are drawn but hold still.</summary>
-    public void ShowMovingWater(bool on) => _waterMoves = on;
-
     /// <summary>
     /// ⭐ The river keeps the game's speed (A46, Joe: <i>"Keep the game's speed"</i>, reversing A45's call 1 after he saw
     /// both): how many seconds of flow a real second gives — the game's speed multiplier, set by <c>Main</c> on every

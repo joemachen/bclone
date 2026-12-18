@@ -292,20 +292,13 @@ public sealed class ZoneMap
     /// what lets the renderer collapse a whole tile into one rectangle.
     /// </para>
     /// </remarks>
-    public int ResidentialSubTilesOn(GridPos tile)
-    {
-        int index = IndexOf(tile);
-        return index < 0 ? 0 : _residentialCount[index];
-    }
-
-    /// <inheritdoc cref="ResidentialSubTilesOn"/>
     public int WorkGroundSubTilesOn(GridPos tile)
     {
         int index = IndexOf(tile);
         return index < 0 ? 0 : _workGroundCount[index];
     }
 
-    /// <inheritdoc cref="ResidentialSubTilesOn"/>
+    /// <inheritdoc cref="WorkGroundSubTilesOn"/>
     public int HarvestSubTilesOn(GridPos tile)
     {
         int index = IndexOf(tile);
@@ -729,9 +722,6 @@ public sealed class ZoneMap
     /// <summary>The tiles of a household's plot, as indices into <see cref="PositionOf"/>'s space.</summary>
     public IReadOnlyList<int> PlotOf(int ownerId) =>
         _plotByOwner.TryGetValue(ownerId, out List<int>? tiles) ? tiles : Array.Empty<int>();
-
-    /// <summary>The plot layer per tile — for the renderer's fence, which is this owner ∩ the paint.</summary>
-    public IReadOnlyList<int> Plot => _plot;
 
     /// <summary>
     /// Give a household its plot — these tiles, and the lane it fronts. A tile already in

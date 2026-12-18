@@ -237,7 +237,16 @@ public sealed partial class SimWorld
 
         if (StoreForTheBatch(at.Tile, batch) is null)
         {
-            string firing = batch.Firing > 0
+            // ⭐ A row fired from the woodpile (the kiln, D1255; the oven, D1282) wants its input in one store and its firing in any:
+            // the sentence names whichever is missing, never "both", which is not what it waits for.
+            bool fromTheWoodpile = batch.Firing > 0 && FiredFromTheWoodpile(batch);
+            if (fromTheWoodpile && StoreHoldingABatchOf(at.Tile, batch) is not null)
+            {
+                return $"{nothing} — no store within reach of {at.Name} has the {batch.Firing} "
+                    + $"{GoodsCatalog.NameOf(Goods.Firewood)} to light the oven {batch.OneOf} takes.";
+            }
+
+            string firing = batch.Firing > 0 && !fromTheWoodpile
                 ? $" and the {batch.Firing} {GoodsCatalog.NameOf(Goods.Firewood)} to light the oven"
                 : string.Empty;
             return $"{nothing} — no store within reach of {at.Name} has the {batch.InputPerBatch} "

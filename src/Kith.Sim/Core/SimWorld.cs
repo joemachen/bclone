@@ -1333,7 +1333,10 @@ public sealed partial class SimWorld : IObstacles
         ulong seed = seedOverride ?? config.Seed;
         var world = new SimWorld(config, logger ?? NullSimLogger.Instance, seed);
 
-        world.Log(LogLevel.Debug, "sim", $"World created (seed={seed}).");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "sim", $"World created (seed={seed}).");
+        }
 
         // ⭐ THE FOUNDING LINE SAYS WHAT THE STORES HOLD (`hud.md §14` step 9, D882; A207): it read "no food stored" while the
         // cart held 1,200 food — a hard-coded sentence the strip's food figure now contradicts. "No food stored" only when

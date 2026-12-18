@@ -620,7 +620,7 @@ proposal moves to 2 a stint; the number is his after play.
 4. ~~The carpenter's rank?~~ ✅ **After Tailor, before Quarrier.**
 5. ~~The numbers?~~ ✅ **Agreed: every one a proposal until §10's table is filled** — `workshop_logs` 25, `workshop_stone`
    12, `workshop_capacity` 2, `logs_per_handcart` 10, `make_ticks` 20, `makes_per_stint` 1, the spare 1, `trade_worth` 20,
-   and `workshop_unlock_logs` 2,500 (his, D676 — the one number in this spec that is not a proposal).
+   and `workshop_unlock_logs` 2,500 *(now 1,500, D682)* (his, D676 — the one number in this spec that is not a proposal).
 
 ## 12. Acceptance — Slice W is done when
 

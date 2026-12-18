@@ -1,21 +1,26 @@
 # Spec: 7H — Building materials: planks, cut stone and slate, clay fired to bricks and roof tiles, and the roof that answers fire
 
-> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, not pushed), under Joe's overnight word — every call his to overrule.** 🎨 **Its pictures (§8) drawn on `art` (A511–A512, `materials-art.md`) and merged into `main` (A513, `04578d81`), not pushed.** As built, six
+> Status: **✅ BUILT (D1255) AND MERGED INTO `main` (`6ed79bb3`, D1257, pushed), under Joe's overnight word — every call his to overrule.** 🎨 **Its pictures (§8) drawn on `art` (A511–A512, `materials-art.md`) and merged into `main` (A513, `04578d81`), pushed.** As built, six
 > answers the first draft did not have: a stand-in priced by a **standing maker**, not a learned latch (§5.4); a house never gated
 > (§5.4); a chapel's church rebuild asking only that the church is learned (§5.4); the kiln's firing **from the woodpile** (§5.3);
 > a roof offered only while it is **made**, and a waiting roofing giving way to a repair (§5.5); the clay pit and the kiln **one
 > Lore chip** (call 4). ⭐ **Amended on Joe's Ravenscar (D1266–D1267, his *"All five, as recommended"*, 2026-12-16), merged into
-> `main` (D1268), not pushed: the mason's yard is learned at **1,000 stone laid in buildings**, no longer a quarry into a spring
+> `main` (D1268), pushed: the mason's yard is learned at **1,000 stone laid in buildings**, no longer a quarry into a spring
 > (call 4, §5.2), and cut stone and slate start at **40 and 20** (call 11).** Phase 7's last
 > pack (`phase7-content.md §4`, 7H). Owner: Joe + Claude. Format per `METHODOLOGY.md §2`.
 >
-> ⭐ **§13, fire, wear and warmth (Joe's Ravenscar queue, item 3, D1274) — BUILT, merged into `main` at his word (D1275), not pushed;
+> ⭐ **§13, fire, wear and warmth (Joe's Ravenscar queue, item 3, D1274) — BUILT, merged into `main` at his word (D1275), pushed;
 > every number his to overrule:** slate a roof that never burns, roof tiles a roof that wears a third as fast, bricks a brick hearth that burns a third
 > less firewood; and the forge's firing from the woodpile (§12 call 1, his *"yes, forge does burn firewood"*).
+>
+> ⭐ **§13.7, the oven fired from the woodpile too (the economy review's F1, D1282) — BUILT on `slice/review-quick-fixes`, not
+> merged:** Ravenscar's bakery 96 then 0 loaves a year → 576 and 696.
 >
 > Neighbours: `multi-material-construction.md` (the recipe this prices in new goods; its §6 *"a cost nobody can ever pay"* is
 > closed here for the new goods), `fire-and-blight.md §5.2` (what a roof now answers), `batch-trade.md` (the shape every new
 > trade is), `tech-tree.md` (the four nodes), `kitchen.md` (7G, whose shape this copies).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 
@@ -418,3 +423,14 @@ where none stood, **every house asking a hearth the season it may** — against 
 5. **The forge's firing flag is on the good's row** (`firing_from_the_woodpile` on iron tools' `forged_from`), the forge having no
    batch row; the kiln's flag kept on its batch row.
 6. ⚠️ **His saves' tiled roofs burn again**, without a word in the log; their cards say so.
+
+### 13.7 The oven fired from the woodpile too (the economy review's F1, D1282)
+
+The bakery was the last fired workshop still on the old rule, *the flour and the firewood in one store*. On a copy of Joe's
+Ravenscar (`ravenscar-pine-timber-15`, Year 70, played layout, the review's `ZzEconomy` harness) it baked **96 loaves, then none**:
+warehouse 2 held 203 flour and no firewood, warehouse 1 held 773 firewood and 13 flour, and with firewood at its limit no woodcutter
+refilled warehouse 2. With `firing_from_the_woodpile` on the Baker's row (the file and the built-in copy, held equal by
+`ShippedRowsTests`) the same two years baked **576 and 696**, the miller grinding 480 and 696 behind it. The oven's waiting sentence
+now names whichever half is missing (*"has the 20 flour a bake takes"*, or *"the 1 firewood to light the oven"*), never "both" — the
+kiln's sentence the same. Guard: `MaterialsTests.ABakeryFetchesItsFiringFromTheWoodpile`, red with the flag off both rows. Passed
+over: a bakery that keeps a store of its own firewood — a second walk, and a second rule, where the kiln's already works.

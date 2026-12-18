@@ -3296,6 +3296,7 @@
       "output": "Bread",
       "output_per_batch": 20,
       "firing": 1,
+      "firing_from_the_woodpile": true,
       "ticks": 4,
       "per_stint": 4,
       "verb": "bake",
@@ -4076,6 +4077,13 @@
     "ith", "ael", "iel", "th", "lan", "ret", "ron", "tis", "ver", "tris", "dyl", "fin", "gan", "his", "kin",
     "lis", "mir", "nis", "pris", "ris", "van", "wis", "xis", "yan", "zis", "bert", "dram", "frith", "mund",
     "red",
+  ],
+
+  // Joined first names the name maker never gives (D1282): a prefix and a suffix that meet as a word
+  // nobody should be called -- Joe's Ravenscar had a "Penis Weaver" (Pen + is). Matched whole, any case;
+  // skipped as a name in use is, so a seed is unchanged but for those it renames. Add what your syllables make.
+  "blocked_first_names": [
+    "Penis", "Pennis", "Penus", "Pinis", "Jesus",
   ],
 
   // ---- Numbers that lived only in code until 7A (D1226) ----------

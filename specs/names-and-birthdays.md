@@ -10,6 +10,8 @@ not a list a draw may range over*), D335 (a derived value is never hashed), D376
 **Status:** ✅ **BUILT — §3 FIRST NAMES (D466), §4 SURNAMES (D467), §5 BIRTHDAYS (D468) AND EACH
 HOUSEHOLD'S OWN DAY FOR A CHILD (D469)**; D466–D468 played by Joe (*"looks great after playing"*);
 merged to `main` and pushed at his word (D469). Owner: Joe + Claude Code.
+⭐ **§3's blocklist of joined names (`blocked_first_names`, D1282, Joe's Ravenscar *Penis Weaver*) — BUILT on
+`slice/review-quick-fixes`, not merged.**
 
 ---
 
@@ -67,6 +69,13 @@ holds**. Plain concatenation — *Ag + nes* is Agnes, *Mab + bel* is Mabbel; it 
 - **Bounded:** after `P × S` attempts the first attempt's name is used — a repeated name is a
   blemish, a crash is a bug (the old rule).
 - **Founders and newborns the same way.** Nothing else reads the id-to-name mapping.
+- ⭐ **A blocked name is skipped as a name in use is (D1282, the screens review of 2026-12-17).** Joe's Ravenscar had a
+  *Penis Weaver*, from *Pen* + *is*. `blocked_first_names` in the data file lists joined names the maker never gives —
+  matched whole, any case — and the next attempt is taken, still a hash and never a draw, so a seed is unchanged but for
+  the villagers who would have had one (and a nomad or kin come up the valley the same way, `NomadNameFor`). Every one of
+  the 9,801 pairs was read for a rude or jarring word: *Penis*, *Pennis*, *Penus*, *Pinis*, and *Jesus* (a name in many
+  places, jarring in this valley — his to take off). Words only inside a longer name (*Ashith*, *Branus*) were left. A
+  modder who adds syllables adds here what they make. Guard: `NameTests.ABlockedNameIsNeverGiven`.
 
 **⚠️ What it costs: one `Rng` draw fewer per founder and per birth.** The stream shifts, so **every
 seed replays as a different valley's history** — every golden moves once, and Joe's familiar seeds

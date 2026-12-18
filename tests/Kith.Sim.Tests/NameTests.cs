@@ -39,6 +39,28 @@ public sealed class NameTests
     }
 
     /// <summary>
+    /// ⛔ The name maker never gives a name on <c>blocked_first_names</c> (D1282 — Joe's Ravenscar had a <i>Penis Weaver</i>, from
+    /// <i>Pen</i> + <i>is</i>). For every blocked name, an id whose first attempt is that name is named something else, and the next
+    /// attempt, as a name in use is skipped. Red with the blocklist unread in <c>NameFor</c>.
+    /// </summary>
+    [Fact]
+    public void ABlockedNameIsNeverGiven()
+    {
+        SimConfig config = ShippedConfig.Load();
+        Assert.Contains("Penis", config.BlockedFirstNames);
+        SimWorld world = Build(config);
+
+        foreach (string blocked in config.BlockedFirstNames)
+        {
+            int id = Enumerable.Range(1, 2_000_000).First(i =>
+                string.Equals(NameHash.FirstName(world.Seed, i, 0, config.FirstNamePrefixes, config.FirstNameSuffixes), blocked, StringComparison.Ordinal));
+            string named = world.NameFor(id);
+            _output.WriteLine($"id {id} of seed {world.Seed}: attempt 0 is {blocked}, named {named}");
+            Assert.False(config.IsABlockedFirstName(named), $"villager {id} was named {named}");
+        }
+    }
+
+    /// <summary>
     /// A name is a function of the seed and the id, not of the order people were named in — the
     /// claim that lets a list grow without reshuffling anybody already in a valley.
     /// </summary>

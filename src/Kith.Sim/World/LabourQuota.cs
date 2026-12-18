@@ -184,30 +184,6 @@ public readonly record struct LabourQuota
     /// </summary>
     public int StallKeepers { get; }
 
-    /// <summary>Hands the village wants forging tools (D391).</summary>
-    public int Smiths => _byJob[(int)JobKind.Smith];
-
-    /// <summary>Tailors the village wants (D659).</summary>
-    public int Tailors => _byJob[(int)JobKind.Tailor];
-
-    /// <summary>Carpenters the village wants (D678).</summary>
-    public int Carpenters => _byJob[(int)JobKind.Carpenter];
-
-    /// <summary>Millers the village wants (D522).</summary>
-    public int Millers => _byJob[(int)JobKind.Miller];
-
-    /// <summary>Bakers the village wants (D522).</summary>
-    public int Bakers => _byJob[(int)JobKind.Baker];
-
-    /// <summary>Herdsmen the village keeps (D593).</summary>
-    public int Herdsmen => _byJob[(int)JobKind.Herdsman];
-
-    /// <summary>Merchants the village keeps at its trading posts (D594).</summary>
-    public int Merchants => _byJob[(int)JobKind.Merchant];
-
-    /// <summary>Quarriers the village wants (D434).</summary>
-    public int Quarriers => _byJob[(int)JobKind.Quarrier];
-
     /// <summary>Miners the village wants (D449).</summary>
     public int Miners => _byJob[(int)JobKind.Miner];
 

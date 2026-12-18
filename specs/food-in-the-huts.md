@@ -2,7 +2,7 @@
 
 **Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** ⭐ **§5a, a hut
 emptied only as far as the stores have room, and food that finds the room gone back into the hut (D1280, Joe: *"Build (A)"*),
-BUILT — 2 tests, 8 mutants, 7 red — and ⭐ MERGED INTO `main` AT JOE'S WORD (`28149a61`, D1281); NOT PUSHED.** *(Read "🔨 BEING
+BUILT — 2 tests, 8 mutants, 7 red — and ⭐ MERGED INTO `main` AT JOE'S WORD (`28149a61`, D1281); PUSHED.** *(Read "🔨 BEING
 BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT on `slice/w6-fever` (Joe: *"4 + 7 + warning"*, then *"(a) The hut's own cart"*, 2026-11-28).
 ✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). ✅ Piece B (§5 the hut's cart) BUILT — D965 (13 mutants, 21 reds; measured with the real code: starved 44 → 5, alive 1,072 → 1,155). Unplayed.**
 
@@ -11,6 +11,8 @@ BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT
 > 38 of his saves (§2) and he chose three. Joe, after the trace: *"the problem is not enough bodies, villagers. can we brainstorm
 > some innovative solutions before choosing b?"* — **(b)**, a hungry household taking an armful straight from a hut, was set
 > aside; **D370's rule stands: a hut is emptied by its own worker and by the marketer, nobody else.**
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ## 1. What the trace found (Ravenscar, Spring → Fall Year 26)
 

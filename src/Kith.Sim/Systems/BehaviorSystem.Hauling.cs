@@ -199,9 +199,12 @@ public sealed partial class BehaviorSystem
         // village whose stores are all full is a village with a PROBLEM, not a broken
         // world — D80's own words, one level further down than it applied them. Said out
         // loud rather than swallowed (METHODOLOGY §4); the heap is on the map either way.
-        world.Log(LogLevel.Debug, "goods",
-            $"{villager.Name} has {load} and nowhere in the village will take it — "
-            + $"setting it down at {villager.Tile}. {world.Clock}.");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "goods",
+                $"{villager.Name} has {load} and nowhere in the village will take it — "
+                + $"setting it down at {villager.Tile}. {world.Clock}.");
+        }
 
         return null;
     }

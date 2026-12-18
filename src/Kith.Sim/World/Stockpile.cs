@@ -208,9 +208,6 @@ public sealed class Stockpile
     /// </remarks>
     public int Firewood => _held[(int)Goods.Firewood];
 
-    /// <summary>Total food ever gathered here, for the epitaph.</summary>
-    public int LifetimeGathered => _produced[(int)Goods.Produce];
-
     /// <summary>
     /// Everything edible this stockpile ever took in — <b>the obituary's number, once there
     /// was more than one food</b> (D348).

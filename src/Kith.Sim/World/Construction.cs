@@ -1050,9 +1050,6 @@ public sealed class ConstructionSite
         return 0;
     }
 
-    /// <summary>Logs still wanted here.</summary>
-    public int LogsStillNeeded => StillNeeded(Goods.Logs);
-
     /// <summary>
     /// The next material this site is short of, or null when it has everything.
     /// </summary>

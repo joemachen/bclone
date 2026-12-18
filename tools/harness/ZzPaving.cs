@@ -85,7 +85,7 @@ public sealed class ZzPaving
         }
 
         _o.WriteLine($"ZZS {label} Y{w.Clock.Year} pop {w.Population} worn {worn} packed {packed} pavablePacked {pavable} pavableWorn {anyWorn} "
-            + $"quarry {(w.GravelKnown ? 1 : 0)} master {(w.HasAMasterBuilder() ? 1 : 0)} stone {w.InStores(Goods.Stone)} "
+            + $"quarry {(w.GravelKnown ? 1 : 0)} cobble {(w.CobbleKnown ? 1 : 0)} stone {w.InStores(Goods.Stone)} "
             + $"builders {w.Workplaces.Where(x => x.Kind == JobKind.Builder && x.Construction is null).Sum(x => x.WorkerIds.Count)} gravelStone {pavable * w.Config.GravelRoadStonePerTile} "
             + $"cobbleStone {pavable * w.Config.CobbledRoadStonePerTile}");
     }
