@@ -15,7 +15,10 @@ mock, built (A371), played and merged into `main` (A372).**
 **A518 (2026-12-16; merged into `main` at Joe's word, A519, `a60af082`, since pushed): ⭐ §11, the water parts round the posts — the ripples bend round each post and none
 passes through it, eddies shed below it by turns, the wake's straight arms kept short. Joe's note from his Ravenscar.**
 
-**A524 (2026-12-17, on `art`, not merged): 🔨 §12, no building on painted water — the bank drawn round a building that stands
+**A526 (2026-12-17, on `art`, not merged): 🔨 §12.2, the dry banks rebuilt only when a building or the water changes, not at
+every crop and tree — the code review's finding, Joe's *"Yes, that order"*.**
+
+**A524 (2026-12-17; merged into `main` at Joe's word, A525, `9d170821`, since pushed): ⭐ §12, no building on painted water — the bank drawn round a building that stands
 beside the river, so a roof is never painted over water the sim never put under it. Joe's word, *"Yes, send it"*.**
 
 ---
@@ -335,7 +338,7 @@ changes. Per pixel, only near a post: the same skip as §10 (a post farther than
 - ⚠️ **No GPU A/B was run** for this change. The added cost is a `pow` a post and four short eddy tests a post, for water
   pixels within a post's reach only.
 
-## 12. No building on painted water (A524, 2026-12-17) — 🔨 BUILT ON `art`, NOT MERGED
+## 12. No building on painted water (A524, 2026-12-17) — ⭐ MERGED INTO `main` AT JOE'S WORD (A525, `9d170821`), SINCE PUSHED; §12.2 REBUILT LESS (A526) 🔨 ON `art`, NOT MERGED
 
 **What Joe saw** (his Ravenscar, `joe-r2-4-cart-fish-on-water-summer-y43.webp`; sent at his word, *"Yes, send it"*): the fishing hut
 and the granary beside it drawn half over the river. **Found by the systems lane** (D1280's notes): both stand legally on
@@ -359,10 +362,19 @@ grass, the hut on (−7, 11) with water on three sides. The bank is the 0.5 cont
 
 ### 12.2 Kept, not rebuilt
 
-The shore (every tile with a neighbour of the other kind) is listed when the terrain changes (`TerrainGeneration`); the mask
-is rebuilt only when a building appears, moves or goes (`StandingGeneration`), asked only on the shore, and handed to the
-layer as one small texture. The view's only: the sim's water is where it was. ⚠️ The plain (non-watercolour) map is not
-changed.
+The shore (every tile with a neighbour of the other kind) is listed when the water changes; the mask is rebuilt only when a
+building appears, moves or goes (`StandingGeneration`) or the water changes, and handed to the layer as one small texture.
+The view's only: the sim's water is where it was. ⚠️ The plain (non-watercolour) map is not changed.
+
+- ⚠️ **Not on `TerrainGeneration` alone** (A526, the code review's finding): every sowing, ripening and felling moves it,
+  and A524 rebuilt on each. A move of it now only diffs a shadow of which tiles are water (`WaterMoved`, `ValleyTexture`'s
+  shape: no new sim API, and it cannot miss a change). **A played year of Ravenscar** (Winter Y70 to Y71, one tick a frame):
+  the ground moved on 80 ticks and the buildings on 11; **89 rebuilds before (50 s in all, the dearest 0.7 s), 11 after
+  (0.9 s, the dearest 87 ms)**, the shore listed once; every picture, at the start and after the year, the same to the byte,
+  and the mask too.
+- **Only the shore tiles a building stands on or beside are asked** point by point (`StandsOn`, the sim's tile index; a
+  rectangle reaching into a tile stands on one of the eight round it, D1163) — on Ravenscar 96 of 739, the same mask as
+  asking all of them, 668 ms → 82 ms.
 
 ### 12.3 How it is proven
 

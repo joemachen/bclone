@@ -1127,3 +1127,5 @@
   the comfort to halve the thinking among the people it can reach who don't keep it — **1 against 20** — and writes the whole
   valley's 23 against 47 beside it. A test change only: the tavern, the comfort and every golden are as they were.
   ⏸️ **Yours:** pushing.
+<!-- HANDOFF.md at ead0dc8f, ⏸️ item 15, verbatim -->
+- ⏸️ 🎨 **NO BUILDING ON PAINTED WATER (A524) — your Ravenscar fishing hut and granary, drawn half over the river; sent at your word (*"Yes, send it"*); BUILT ON `art` AND MERGED INTO `main` AT YOUR WORD (*"merge"*, `9d170821`, A525), NOT PUSHED — ⏸️ yours: pushing.** Both stand legally on grass beside the water (the systems lane's finding, D1280); the drawn bank curved under them. Now the ground under a building that stands on land is drawn dry — the bank, its ink and the ripples go round it, softened so it wanders like the rest of the river; the hut's jetty and boat stay on the water (`river-drawn.md §12`). Pictures `art3-*.jpg` in the notes folder, note `ravenscar-art-3.md`.
