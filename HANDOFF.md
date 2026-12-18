@@ -306,7 +306,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
-  three reports).** ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
+  three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — 🔨 being built on `slice/herder`; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
   fired from the woodpile, a blocklist of joined names, the docs' drift, and the dead code; its calls stand unless you say:
   *Jesus* blocked with the four *Pen-*/*Pin-* names, matched whole (not as a substring, which would rename the Ranalds). ⭐ **D merged into `main` under your overnight word (`3b445231`, D1285), NOT PUSHED** — the suite 37½ → 15¼ minutes
   (`sim-speed.md`); its calls stand unless you say. ⭐ **B1, the screen's words, merged under your overnight word (`d504bb1d`, D1287), NOT PUSHED** — its calls stand
