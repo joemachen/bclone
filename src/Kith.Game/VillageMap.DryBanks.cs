@@ -18,10 +18,17 @@ namespace Kith.Game;
 /// landing) is left on its water.
 /// </para>
 /// <para>
-/// ⛔ Only the shore is asked: the tiles on either side of a bank — a dry tile beside water, or a water tile beside land — listed when
-/// the terrain changes (<see cref="SimWorld.TerrainGeneration"/>). The mask is rebuilt only when a building appears, moves or goes
-/// (<see cref="SimWorld.StandingGeneration"/>), never per frame (CLAUDE.md). The view's only: the sim's water is where it was, and
-/// the plain (non-watercolour) map is unchanged.
+/// ⛔ Only the shore is asked: the tiles on either side of a bank — a dry tile beside water, or a water tile beside land — and of
+/// those only the ones a building stands on or beside (<see cref="SimWorld.StandsOn"/>, the sim's tile index: a rectangle reaching
+/// into a tile stands on one of the eight round it, D1163). The mask is rebuilt only when a building appears, moves or goes
+/// (<see cref="SimWorld.StandingGeneration"/>) or the water itself moves, never per frame or per tick (CLAUDE.md). The view's only:
+/// the sim's water is where it was, and the plain (non-watercolour) map is unchanged.
+/// </para>
+/// <para>
+/// ⚠️ <b>NOT on <see cref="SimWorld.TerrainGeneration"/> alone</b> (A526, from the review): every sowing, ripening and felling moves
+/// it — 80 ticks of Ravenscar's 480 in a year — and A524 rebuilt the mask on each, 89 rebuilds a year at up to half a second apiece
+/// there. Now a move of it only diffs a shadow of which tiles are water (<see cref="WaterMoved"/>, <see cref="ValleyTexture"/>'s
+/// shape: a few thousand comparisons, no new sim API, and it cannot miss a change the way a counter of its own could).
 /// </para>
 /// </remarks>
 public partial class VillageMap
@@ -33,6 +40,7 @@ public partial class VillageMap
     private int _dryAtStanding = -1;
     private int _dryAtTerrain = -1;
     private List<int>? _dryShore;
+    private bool[]? _dryWater;
     private byte[]? _dryBytes;
     private Image? _dryImage;
     private ImageTexture? _dryTexture;
@@ -40,11 +48,17 @@ public partial class VillageMap
     /// <summary>How many times the mask has been rebuilt, and the last rebuild's cost — for the probe.</summary>
     internal (int Rebuilds, double LastMs, int Marked) DryHanded { get; private set; }
 
+    /// <summary>How many times the shore has been listed (A526): at the first hand-over, and when a tile's water changed since.</summary>
+    internal int DryShoreListed { get; private set; }
+
     /// <summary>
     /// ⭐ The layer's ground under the buildings (A524): its strength from the look every frame (a uniform), the mask rebuilt only
     /// when the shore or the standing buildings change.
     /// </summary>
-    private void HandTheDryBanksOver(ShaderMaterial material, SimConfig config)
+    /// <param name="material">The valley layer.</param>
+    /// <param name="config">The world's config.</param>
+    /// <param name="terrainAt">The terrain generation to key on — the world's own unless the probe asks at another (A526).</param>
+    private void HandTheDryBanksOver(ShaderMaterial material, SimConfig config, int terrainAt = -1)
     {
         float strength = ValleyWatercolourLook.Current.DryUnderBuildings;
         material.SetShaderParameter("ground_dry_strength", strength);
@@ -57,11 +71,30 @@ public partial class VillageMap
         int wide = config.MapWidth;
         int tall = config.MapHeight;
         bool fresh = !ReferenceEquals(_dryOf, world) || _dryBytes is null || _dryBytes.Length != wide * tall * DryPerTile * DryPerTile;
-        if (fresh || _dryAtTerrain != world.TerrainGeneration)
+        int terrainNow = terrainAt < 0 ? world.TerrainGeneration : terrainAt;
+        if (fresh || _dryAtTerrain != terrainNow)
         {
-            _dryShore = ShoreTilesOf(wide, tall, (x, y) => world.Map.TerrainAt(new GridPos(config.MapMinX + x, config.MapMinY + y)) == Terrain.Water);
-            _dryAtTerrain = world.TerrainGeneration;
-            _dryAtStanding = -1;
+            // ⭐ The ground moved — almost always a crop or a tree, which no bank goes round. Only a change of water lists the shore
+            // again and rebuilds the mask (A526).
+            IReadOnlyList<Terrain> tiles = world.Map.Tiles;
+            if (fresh || _dryWater is null || _dryWater.Length != wide * tall)
+            {
+                _dryWater = new bool[wide * tall];
+                for (int i = 0; i < _dryWater.Length; i++)
+                {
+                    _dryWater[i] = tiles[i] == Terrain.Water;
+                }
+            }
+
+            if (fresh || WaterMoved(_dryWater, i => tiles[i] == Terrain.Water))
+            {
+                bool[] water = _dryWater;
+                _dryShore = ShoreTilesOf(wide, tall, (x, y) => water[(y * wide) + x]);
+                DryShoreListed++;
+                _dryAtStanding = -1;
+            }
+
+            _dryAtTerrain = terrainNow;
         }
 
         if (!fresh && _dryAtStanding == world.StandingGeneration)
@@ -80,7 +113,7 @@ public partial class VillageMap
             Array.Clear(_dryBytes!);
         }
 
-        int marked = DryMaskOf(_dryBytes!, wide, tall, _dryShore!, (x, y, i, j) => UnderADryBuilding(world, config, x, y, i, j));
+        int marked = DryMaskOf(_dryBytes!, wide, tall, _dryShore!, (x, y) => ABuildingStandsBy(world, config, x, y), (x, y, i, j) => UnderADryBuilding(world, config, x, y, i, j));
         int texelsWide = wide * DryPerTile;
         int texelsTall = tall * DryPerTile;
         if (fresh)
@@ -114,13 +147,66 @@ public partial class VillageMap
         return KeptDryUnder(world.WhatStandsUnder(DryPointOf(tx, ty, i, j)), t => world.Map.TerrainAt(t) == Terrain.Water);
     }
 
+    /// <summary>
+    /// Whether a building stands on tile (<paramref name="x"/>, <paramref name="y"/>) — counted from the map's corner — or one of the
+    /// eight round it: off the sim's tile index, so only those tiles' points ask every building what stands over them (A526). A
+    /// rectangle reaching into a tile it does not stand on stands on one of the eight round it (D1163).
+    /// </summary>
+    private static bool ABuildingStandsBy(SimWorld world, SimConfig config, int x, int y)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (world.StandsOn(new GridPos(config.MapMinX + x + dx, config.MapMinY + y + dy)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Pure (A526): whether any tile's water has changed since <paramref name="shadow"/> was taken, bringing the shadow up to date. A
+    /// few thousand comparisons, asked only when the ground has moved.
+    /// </summary>
+    internal static bool WaterMoved(bool[] shadow, Func<int, bool> wetNow)
+    {
+        bool moved = false;
+        for (int i = 0; i < shadow.Length; i++)
+        {
+            bool wet = wetNow(i);
+            if (wet != shadow[i])
+            {
+                shadow[i] = wet;
+                moved = true;
+            }
+        }
+
+        return moved;
+    }
+
     /// <summary>Pure (A524): whether the building standing over a point (its anchor, if any) keeps it dry — only one anchored on land.</summary>
     internal static bool KeptDryUnder(GridPos? anchor, Func<GridPos, bool> wet) => anchor is GridPos at && !wet(at);
 
-    /// <summary>Pure (A524): the whole mask — the shore's points under buildings marked, then softened. How many were marked.</summary>
-    internal static int DryMaskOf(byte[] mask, int wide, int tall, IReadOnlyList<int> shore, Func<int, int, int, int, bool> underABuilding)
+    /// <summary>
+    /// Pure (A524): the whole mask — the shore's points under buildings marked, then softened. How many were marked. Only shore tiles
+    /// <paramref name="nearABuilding"/> allows are asked point by point (A526).
+    /// </summary>
+    internal static int DryMaskOf(byte[] mask, int wide, int tall, IReadOnlyList<int> shore, Func<int, int, bool> nearABuilding, Func<int, int, int, int, bool> underABuilding)
     {
-        int marked = MarkTheGroundUnderBuildings(mask, wide, shore, underABuilding);
+        var asked = new List<int>();
+        foreach (int tile in shore)
+        {
+            if (nearABuilding(tile % wide, tile / wide))
+            {
+                asked.Add(tile);
+            }
+        }
+
+        int marked = MarkTheGroundUnderBuildings(mask, wide, asked, underABuilding);
         SoftenTheMask(mask, wide, tall, shore);
         return marked;
     }
@@ -251,7 +337,32 @@ public partial class VillageMap
             && mask[(1 * DryPerTile * stride) + (3 * DryPerTile)] == 0;
         // Softened, the hut's own tile stays whole inside, its edge points part-marked, a point beyond them a third, two beyond none.
         var soft = new byte[mask.Length];
-        DryMaskOf(soft, 6, 4, shore, Hut);
+        static bool ByTheHut(int x, int y) => x is >= 1 and <= 3 && y is >= 0 and <= 2;
+        DryMaskOf(soft, 6, 4, shore, ByTheHut, Hut);
+        // Only the tiles a building stands by are asked (A526): asked everywhere the mask is the same, asked only far off it is empty.
+        var everywhere = new byte[mask.Length];
+        DryMaskOf(everywhere, 6, 4, shore, (_, _) => true, Hut);
+        var farOff = new byte[mask.Length];
+        int farMarked = DryMaskOf(farOff, 6, 4, shore, (x, _) => x == 5, Hut);
+        if (!soft.AsSpan().SequenceEqual(everywhere) || farMarked != 0)
+        {
+            faults.Add($"the tiles a building stands by: asked only there the mask differs from asking everywhere ({!soft.AsSpan().SequenceEqual(everywhere)}), or asked far from the hut it marked {farMarked} (want 0)");
+        }
+
+        // The water's shadow (A526): unchanged, nothing moved; one tile turned, it moved and the shadow follows; asked again, still.
+        var shadow = new bool[24];
+        for (int i = 0; i < shadow.Length; i++)
+        {
+            shadow[i] = Wet(i % 6, i / 6);
+        }
+
+        bool quietGround = !WaterMoved(shadow, i => Wet(i % 6, i / 6));
+        bool turned = WaterMoved(shadow, i => i == 3 || Wet(i % 6, i / 6)) && shadow[3];
+        bool settled = !WaterMoved(shadow, i => i == 3 || Wet(i % 6, i / 6));
+        if (!quietGround || !turned || !settled)
+        {
+            faults.Add($"the water's shadow: unchanged ground moved it ({!quietGround}), a tile turned to water missed ({!turned}), asked again moved ({!settled})");
+        }
         int Soft(int px, int py) => soft[(py * stride) + px];
         bool softRight = Soft(9, 5) == 255 && Soft(8, 5) == 170 && Soft(7, 5) == 85 && Soft(6, 5) == 0 && Soft(7, 4) == 56;
         hutRight &= softRight;
@@ -302,6 +413,27 @@ public partial class VillageMap
                 faults.Add("the mask was rebuilt again with nothing built, or not handed to the layer");
             }
 
+            // ⭐ THE REBUILD COUNT (A526): the ground moving — a crop, a tree, 80 ticks of Ravenscar's 480 a year — rebuilds nothing;
+            // the water moving lists the shore again and rebuilds once; asked again, nothing. Asked at generations of its own, so
+            // the world is never changed.
+            int listed = DryShoreListed;
+            int ground = _world.TerrainGeneration + 1_000_000;
+            HandTheDryBanksOver(material, config, ground);
+            int groundRebuilds = DryHanded.Rebuilds - rebuilds;
+            int groundListed = DryShoreListed - listed;
+            int poked = (_dryShore?.Count ?? 0) > 0 ? _dryShore![0] : 0;
+            _dryWater![poked] = !_dryWater[poked];
+            HandTheDryBanksOver(material, config, ground + 1);
+            int waterRebuilds = DryHanded.Rebuilds - rebuilds - groundRebuilds;
+            int waterListed = DryShoreListed - listed - groundListed;
+            bool shadowTrue = _dryWater[poked] == (_world.Map.Tiles[poked] == Terrain.Water);
+            HandTheDryBanksOver(material, config, ground + 1);
+            int againRebuilds = DryHanded.Rebuilds - rebuilds - groundRebuilds - waterRebuilds;
+            if (groundRebuilds != 0 || groundListed != 0 || waterRebuilds != 1 || waterListed != 1 || !shadowTrue || againRebuilds != 0)
+            {
+                faults.Add($"the rebuild count: the ground moving rebuilt {groundRebuilds} and listed the shore {groundListed} (want 0, 0); the water moving rebuilt {waterRebuilds} and listed {waterListed} (want 1, 1), its shadow true again {shadowTrue}; asked again rebuilt {againRebuilds} (want 0)");
+            }
+
             // Asked afresh of the sim, point by point: every point under a dry-anchored building is land in the mask, and every point
             // with no such building among its eight neighbours or itself is untouched.
             int disagree = 0;
@@ -310,7 +442,7 @@ public partial class VillageMap
             List<int> shoreHere = _dryShore ?? new List<int>();
             int under = MarkTheGroundUnderBuildings(asked, config.MapWidth, shoreHere, (x, y, i, j) => UnderADryBuilding(_world, config, x, y, i, j));
             var softened = new byte[asked.Length];
-            DryMaskOf(softened, config.MapWidth, config.MapHeight, shoreHere, (x, y, i, j) => UnderADryBuilding(_world, config, x, y, i, j));
+            DryMaskOf(softened, config.MapWidth, config.MapHeight, shoreHere, (_, _) => true, (x, y, i, j) => UnderADryBuilding(_world, config, x, y, i, j));
             foreach (int tile in shoreHere)
             {
                 int x0 = (tile % config.MapWidth) * DryPerTile;
@@ -357,7 +489,7 @@ public partial class VillageMap
 
             if (faults.Count == 0)
             {
-                faults.Add($"OK {_dryShore!.Count} shore tiles, {under} points under buildings, rebuilt in {DryHanded.LastMs:0.0} ms");
+                faults.Add($"OK {_dryShore!.Count} shore tiles, {under} points under buildings, rebuilt in {DryHanded.LastMs:0.0} ms; the ground moving rebuilds 0, the water 1");
             }
         }
         else
@@ -372,7 +504,7 @@ public partial class VillageMap
 
         string ok = faults.Count == 1 && faults[0].StartsWith("OK ", StringComparison.Ordinal) ? faults[0][3..] : "";
         return ok.Length > 0
-            ? $"[widths] dry banks: ✅ a made-up shore marked under its hut and a quarter into the water, nothing where there is no water; this world's {ok}, handed once, the look's strength on the layer, off at 0"
+            ? $"[widths] dry banks: ✅ a made-up shore marked under its hut and a quarter into the water, nothing where there is no water, only the tiles a building stands by asked; this world's {ok}, handed once, the look's strength on the layer, off at 0"
             : "[widths] dry banks: ⛔ " + string.Join("; ", faults);
     }
 }
