@@ -2,7 +2,9 @@
 
 **Status: ✅ BOTH PIECES MERGED INTO `main` WITH `slice/w6-fever` AT JOE'S WORD (D967) AND PUSHED (D968).** ⭐ **§5a, a hut
 emptied only as far as the stores have room, and food that finds the room gone back into the hut (D1280, Joe: *"Build (A)"*),
-BUILT — 2 tests, 8 mutants, 7 red — and ⭐ MERGED INTO `main` AT JOE'S WORD (`28149a61`, D1281); PUSHED.** *(Read "🔨 BEING
+BUILT — 2 tests, 8 mutants, 7 red — and ⭐ MERGED INTO `main` AT JOE'S WORD (`28149a61`, D1281); PUSHED.** ⭐ **§5b, a fisher casts
+only what the hut can take (the economy review's F8, D1304; Joe: *"yes"* to fixing the fish heap), BUILT on `slice/fish-heap` — 1
+test of 4 cases, 5 mutants, 5 red.** *(Read "🔨 BEING
 BUILT … Unplayed" until D1220, Phase 6's gate.)* **History:** 🔨 BEING BUILT on `slice/w6-fever` (Joe: *"4 + 7 + warning"*, then *"(a) The hut's own cart"*, 2026-11-28).
 ✅ Piece A (§3 the marketers first, §4 the warning) BUILT — D964 (`FoodInTheHutsTests`, 14 mutants, 17 reds). ✅ Piece B (§5 the hut's cart) BUILT — D965 (13 mutants, 21 reds; measured with the real code: starved 44 → 5, alive 1,072 → 1,155). Unplayed.**
 
@@ -144,10 +146,55 @@ room (D407), so all of it fits somewhere.
   against the limit on the way as any carried load is. At the hut it goes on the shelf and nobody takes it out again until
   there is room.
 - ⚠️ **Still to the door:** a laborer's load (they have no hut), a hut worker's non-food (hides, or logs tidied off the
-  ground — a lodge is no woodpile), a fresh catch with the hut full (above), and anything when the hut is full too. Loads in
+  ground — a lodge is no woodpile), a fresh catch with the hut full (above — ⭐ a fisher's no longer cast at all since §5b; a
+  hunter's still), and anything when the hut is full too. Loads in
   transit are not subtracted from the room — one more read of every villager per take, for an overlap the carry-back now
   mostly catches. Written down, not hidden.
 - *Passed over (D1279):* (B) a heap carried to a market with room — undoes D199's *"never the market"*; (C) nothing in the sim.
+
+## 5b. A fisher casts only what the hut can take (the economy review's F8, D1304; Joe: *"yes"*)
+
+**Why.** §5a kept the hut's own emptying off the ground but left a fresh catch with the hut full going to a store in the
+fisher's arms, and to the grass when no store had room on arrival. The economy review (2026-12-17, `review-economy.md` F8) found
+the heap still growing on the D1280 build. Traced on a copy of Ashbourne (Y73, `ZzFishHeap`): four fishers at a catch of 280 fill
+an 840 hut in three casts. The fisher whose catch did not fit carried 376 to the one granary set to take fish, which the others'
+carts had filled meanwhile; 289 went down at its door. The hut was full too, so §5a's carry-back had nowhere to put it back. At
+Ravenscar there was no room at all. And a heap counts against the limit (D407), so it then stood the fishers down anyway.
+
+**The rule.** A fisher casts only when the hut can take **the whole of the next catch** (`SimWorld.TheNextCatchWillNotFit`,
+asked of `NextCatchOf`: vigour, then technique, then tool — the cast's own arithmetic, no dice, so the hut is asked about the
+catch it will really get). When it cannot:
+- **the hut is carried in first** if any store has room (`TryClearOwnBuffer`, asked whether or not the hut is "full" by a
+  load's measure — a tool lifts a catch over `fish_yield`);
+- **otherwise the fisher stands down**, says why on the card (`WhyTheCatchWaits`: *"The hut is full and the catch has nowhere
+  to go — no room: the one store set to take it is full; 6 more could take it but are set not to."*, the ground's own reason;
+  or *"The hut is full — waiting for it to be carried in."* while somebody else is carrying it), and falls through to tidying
+  the ground, a harvest's help, or home.
+- ⭐ **And straight from a catch, too.** A catch that fit was followed by the next cast without passing `Decide`; it now goes back
+  to `Decide` when the next catch will not fit.
+- ⚠️ **Fishers only.** A hunter's fresh kill with the lodge full still goes by §5a's door; no village measured shows a meat heap
+  worth the change (Ravenscar's meat on the ground 28–169 over two years). Written down, not hidden.
+- ⚠️ **What is already on the ground** is carried in as before, by the tidiers, an armful at a time, while a store set to take
+  fish has room. Nothing new reaches the heap, so it shrinks as the village eats. At Ravenscar the one granary set to take
+  fish is always full of other food, so the heap shrinks slowly and still counts against the limit; ticking fish on a second
+  granary (Joe's own fix, D1279's (C)) clears it in two years.
+
+**Measured** (`tools/harness/ZzFishF8.cs`, copies of his newest saves, two years on with nobody at the controls; one run is one
+trajectory):
+
+| | Ashbourne Y73–74, before | after | Ravenscar Y70–71, before | after | Ravenscar, after, fish ticked on every granary |
+|---|---|---|---|---|---|
+| Fish on the ground (start → year 1 → year 2) | 876 → 56 → 779 | 876 → 814 → 382 | 3,647 → 2,562 → 2,501 | 3,647 → 2,435 → 2,333 | 3,647 → 1,952 → **0** |
+| The heap ever grew | yes (+289, +723) | **never** | no | no | no |
+| Fish caught (a year) | 3,640, 5,061 | 3,615, 3,407 | 945, 933 | 630, 403 | 1,041, 2,549 |
+| Fish in the stores, mean | 2,395, 2,420 | 2,525, 2,434 | 98, 107 | 98, 121 | 121, 1,291 |
+| Days the fish limit was met | 113, 106 | 113, 113 | 116, 118 | 116, 116 | 115, 92 |
+| Smokehouse idle days | — (none) | — | 69, 73 (no 20 fish in reach) | 69, 71 | 57, 88 (36 + 35 at his 1,000 smoked-fish limit) |
+| Food eaten | 12,846, 12,807 | 12,747, 12,855 | 8,361, 8,340 | 8,361, 8,331 | 8,415, 8,316 |
+
+The fewer fish caught are fish the heap would have taken: both villages' fish limit was met most days either way, and nobody
+ate less. **The smokehouse is not this rule's to fix:** at Ravenscar it waits on a store within reach holding 20 fish, and the
+one granary set to take fish is full. Ticking fish on a second granary feeds it.
 
 ## 6. Tests — `tests/Kith.Sim.Tests/FoodInTheHutsTests.cs`
 
@@ -158,7 +205,10 @@ and carries three armfuls; it is pushed back and parked, a use worn; never taken
 hunting; the seat lost leaves it at the hut; `HandcartsWanted` counts a hut without one. §5a: a swollen lodge, its cart parked,
 the one storage that takes meat with room for 30 — no load out of the lodge is bigger than the room storage had, and the rest
 stays in the lodge; a hunter's armful that finds the granary full goes back into the lodge, nothing on the ground, said on the
-card and counted on the way.
+card and counted on the way. §5b (`AFisherCastsOnlyWhatTheHutCanTake`, four cases): the hut unable to take the next catch and no
+store set to take fish — never cast, said on the card, nothing on the ground; a store with room — the hut carried in by the
+fisher, never stood down waiting, and so with an iron tool lifting the catch over a load; an empty hut — fished into, filled to
+the brim, then stood down.
 Every guard red-checked (D326).
 
 ## 7. Definition of done

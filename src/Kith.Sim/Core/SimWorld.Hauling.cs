@@ -226,6 +226,36 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
+    /// The fish a fisher brings in at a cast — the Phase 1 fishery's flat catch (Joe: <i>"a consistent source of food that does not
+    /// run out"</i>), scaled by vigour, then the village's technique and the fisher's tool; never under one. Deterministic, so a cast
+    /// can be asked about before it is made (F8, D1304).
+    /// </summary>
+    public int NextCatchOf(Villager fisher)
+    {
+        ArgumentNullException.ThrowIfNull(fisher);
+        int caught = YieldFor(fisher, JobKind.Fisher, Config.FishYield * fisher.Vigour / 100);
+        return caught < 1 ? 1 : caught;
+    }
+
+    /// <summary>
+    /// ⭐ Whether the hut cannot take the whole of this fisher's next catch (the economy review's F8, `food-in-the-huts.md §5b`,
+    /// D1304) — when it cannot, the fisher carries the hut in or stands down, and never casts a catch that would go on the grass.
+    /// </summary>
+    public bool TheNextCatchWillNotFit(Workplace hut, Villager fisher)
+    {
+        ArgumentNullException.ThrowIfNull(hut);
+        return !hut.IsSite && hut.Store.FreeSpace < NextCatchOf(fisher);
+    }
+
+    /// <summary>
+    /// What a fisher stood down by a full hut says (F8, D1304): the hut being carried in, or the catch with nowhere to go and the
+    /// ground's own reason why (<see cref="WhyItLiesOnTheGround"/> — the one store set to take it full, the others set not to).
+    /// </summary>
+    public string WhyTheCatchWaits() => SomewhereToPut(Goods.Fish)
+        ? "The hut is full — waiting for it to be carried in."
+        : $"The hut is full and the catch has nowhere to go — {WhyItLiesOnTheGround(Goods.Fish)}.";
+
+    /// <summary>
     /// Whether somebody is already on their way to clear this hut's buffer — <b>a positional
     /// claim, no new state</b> (D370).
     /// </summary>

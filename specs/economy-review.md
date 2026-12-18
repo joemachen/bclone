@@ -1,6 +1,6 @@
 # The economy review's fixes (bundle C)
 
-**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); F5 parked at his *"yes"* (D1302).
+**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); F5 parked at his *"yes"* (D1302); F8 built at his *"yes"* (D1304).
 The review is `review-economy.md` (2026-12-17, read-only), in the coordinator's notes. Every number here was measured on copies of
 Joe's saves before it was typed, with the review's own harness (`ZzEconomy`, untracked), and each is his to overrule.
 
@@ -63,5 +63,10 @@ fresh valleys by 3–5 %.
 **Reopen it if** a played village of his **loses a home to fire**, or **runs out of firewood while its woodcutters work** — either
 shows in his saves; rerun the check's harness (`fire-firewood-harness.cs.txt`) then.
 
-## Not in this bundle
-**F8, the fish heap** (a fresh catch onto the grass when the hut is full) was not in the brief. It is the review's, for Joe to order.
+## ✅ F8, the fish heap — Joe, 2026-12-18: *"yes"* to fixing it (D1304)
+**A fresh catch onto the grass when the hut is full** — not in bundle C's brief; ordered on its own. **Built**
+(`food-in-the-huts.md §5b`): a fisher casts only when the hut can take the whole next catch; when it cannot, the hut is carried in
+first, or, with no store to take fish, the fisher stands down and the card says why. Two years on copies of his saves: Ashbourne's
+heap never grew (it had grown by 289 and 723), Ravenscar's shrank a little more (2,501 → 2,333) and still counts against the limit,
+because its one granary set to take fish is full. His own fix, fish ticked on a second granary, cleared it in two years and fed
+the smokehouse.

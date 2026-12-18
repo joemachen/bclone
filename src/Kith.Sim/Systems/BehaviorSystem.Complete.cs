@@ -65,10 +65,7 @@ public sealed partial class BehaviorSystem
                 // back less than a young one, and the floor of one is on the PERSON — there is no
                 // second condition here the way a bald ring is for a gatherer, because a river is
                 // never bald.
-                int caught = world.Config.FishYield * villager.Vigour / 100;
-                caught = world.YieldFor(villager, JobKind.Fisher, caught);
-
-                caught = caught < 1 ? 1 : caught;
+                int caught = world.NextCatchOf(villager);
 
                 // ⭐⭐ THE HUT'S OWN STORE FIRST, AND THE WALK ONLY WHEN IT WILL NOT FIT (Joe,
                 // 2026-09-03: *"the fishing hut should have 300 storage space … the fisherman also
@@ -83,6 +80,14 @@ public sealed partial class BehaviorSystem
                 world.MadeAt(at, Goods.Fish, caught);
                 int intoTheHut = at is null ? 0 : at.Store.Add(Goods.Fish, caught);
                 int leftOver = caught - intoTheHut;
+
+                // ⭐ F8 (D1304, `food-in-the-huts.md §5b`): and only while the hut can take the whole next catch — otherwise back to
+                // `Decide`, which carries the hut in or stands the fisher down. A cast straight from here never asked.
+                if (leftOver <= 0 && world.TheNextCatchWillNotFit(at!, villager))
+                {
+                    villager.State = VillagerState.Idle;
+                    return;
+                }
 
                 if (leftOver <= 0)
                 {
