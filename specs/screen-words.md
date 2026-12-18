@@ -1,8 +1,8 @@
 # The screen's words — what the screens review found the screen saying twice, or saying wrong
 
 **Status:** ⭐ B1 (the words) merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1286, merged `d504bb1d`
-(D1287). Not pushed. 🔨 B2 (the windows) built on `slice/review-windows` (D1288); B3 (the style rules) to come. *(Read "🔨 B1
-built… Not merged" until D1287; "B2 … to come" until D1288.)*
+(D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; B3 (the style rules) to come. *(Read
+"🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on `slice/review-windows`" until D1289.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
 window, card and tooltip on a copy of Joe's Ravenscar (Winter, Year 70, 75 villagers). It found 35 faults, 27 of them the systems
@@ -36,7 +36,7 @@ these changes the sim's behaviour; the goldens hold that.
 - One spelling for *labourer* (19): the game says *Laborer* in Joe's own words (D188); left for him.
 - *Herder* for *Herdsman* (34): the review said *"if Joe wants it"*; left for him.
 
-## B2 — the windows (🔨 built on `slice/review-windows`, D1288; not merged, not pushed)
+## B2 — the windows (⭐ merged under Joe's overnight word, `8bb70b65`, D1288–D1289; not pushed)
 
 | # | What the player saw | Now |
 |---|---|---|
