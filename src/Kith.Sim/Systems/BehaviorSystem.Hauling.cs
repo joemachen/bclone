@@ -514,12 +514,12 @@ public sealed partial class BehaviorSystem
     /// exactly no meat (Joe's Year-54 village, two years). D371's lesson, found again: <i>approve the load you will
     /// actually pick up.</i>
     /// </remarks>
-    private static void TakeTheArmfulThatSentThem(SimWorld world, Villager villager, Workplace workplace, int room)
+    private static void TakeTheArmfulThatSentThem(SimWorld world, Villager villager, Workplace workplace, int room, bool intoStorage)
     {
         // ⭐ The hides (or any non-food good) the test named: a whole armful of them, and nothing else (D664).
         if (world.GoodWorthClearing(workplace) is Goods named && !world.GoodsCatalog.Edible(named))
         {
-            int hides = Smallest(room, room, workplace.Store[named]);
+            int hides = Smallest(room, Fits(named), workplace.Store[named]);
             if (hides > 0 && workplace.Store.TryTake(named, hides))
             {
                 villager.Carried.Receive(named, hides);
@@ -535,13 +535,20 @@ public sealed partial class BehaviorSystem
         for (int g = 0; g < edible.Count && room > 0; g++)
         {
             int held = workplace.Store[edible[g]];
-            int take = held < room ? held : room;
+            int take = Smallest(held, room, Fits(edible[g]));
             if (take > 0 && workplace.Store.TryTake(edible[g], take))
             {
                 villager.Carried.Receive(edible[g], take);
                 room -= take;
             }
         }
+
+        // ⭐ EMPTIED INTO STORAGE ONLY AS FAR AS STORAGE HAS ROOM (`food-in-the-huts.md §5a`, D1280, Joe: "Build (A)"). Ravenscar's
+        // fishing hut, Year 70: its cart took 240 to the one granary set to take fish, which had room for 20, and the rest went
+        // down at the door — 3,647 fish on the ground, under the roof, counted against the limit, the fishers stood down. What
+        // does not fit stays in the hut, counted and fetchable. ⚠️ Not the marketer's (`intoStorage` false): their load goes
+        // to a counter first (D358), which storage's room does not measure.
+        int Fits(Goods goods) => intoStorage ? world.StorageRoomFor(goods) : int.MaxValue;
     }
 
     /// <summary>
@@ -551,6 +558,54 @@ public sealed partial class BehaviorSystem
     private static bool MoreThanAnArmfulToClear(SimWorld world, Workplace hut, int armful) =>
         world.GoodWorthClearing(hut) is Goods good
         && (world.GoodsCatalog.Edible(good) ? world.FoodIn(hut.Store) : hut.Store[good]) > armful;
+
+    /// <summary>
+    /// ⭐ A FISHER'S OR HUNTER'S FOOD WITH NOWHERE TO GO GOES BACK INTO THEIR OWN HUT, NOT ONTO THE GROUND (`food-in-the-huts.md
+    /// §5a`, D1280, Joe: "Build (A)"). The room a load was taken for can be gone by the time it arrives — Ravenscar's tidiers filled
+    /// the granary with the heap itself — and the door (D96, D370) was the last resort. A hut is a store: counted, fetchable by a
+    /// marketer, and drawn. ⚠️ Food only, and only while the hut has room: a hunter who tidied logs or hides off the ground keeps
+    /// the door, and so does a laborer, who has no hut. True when they set off back.
+    /// </summary>
+    private static bool TookItBackToTheHut(SimWorld world, Villager villager)
+    {
+        if (!villager.IsCarrying || WorkplaceOf(world, villager) is not { IsAHutCartOwner: true } hut || hut.Store.FreeSpace <= 0)
+        {
+            return false;
+        }
+
+        for (int g = 0; g < villager.Carried.Slots; g++)
+        {
+            if (villager.Carried[(Goods)g] > 0 && !world.GoodsCatalog.Edible((Goods)g))
+            {
+                return false;
+            }
+        }
+
+        ReturnTheHutsCart(world, villager, hut);
+        return true;
+    }
+
+    /// <summary>
+    /// The load back on the hut's shelf (§5a, D1280) — every good, as far as it fits, and what will not set down at the hut's door,
+    /// D96's rule. Nothing made, nothing recorded: the goods only move.
+    /// </summary>
+    private static void PutItBackInTheHut(SimWorld world, Villager villager, Workplace hut)
+    {
+        for (int g = 0; g < villager.Carried.Slots; g++)
+        {
+            var goods = (Goods)g;
+            int held = villager.Carried[goods];
+            if (held > 0)
+            {
+                villager.Carried.TryTake(goods, hut.Store.Add(goods, held));
+            }
+        }
+
+        if (villager.IsCarrying)
+        {
+            SetDownWhereTheyStand(world, villager);
+        }
+    }
 
     /// <summary>
     /// ⭐ The hut's cart goes back to the hut (`food-in-the-huts.md §5`, D965): the clearing walk with empty arms, whose arrival
@@ -578,6 +633,13 @@ public sealed partial class BehaviorSystem
         // than an armful, as the market's is taken at its door (`TakeTheWorksCart`: one pusher a hut).
         Workplace? own = WorkplaceOf(world, villager);
         bool atOwnHut = own is { IsAHutCartOwner: true } && villager.Tile == own.Tile;
+
+        // ⭐ A load brought back because no store had room goes into the hut first (§5a, D1280); what will not fit goes down here.
+        if (atOwnHut && villager.IsCarrying)
+        {
+            PutItBackInTheHut(world, villager, own!);
+        }
+
         if (atOwnHut && villager.CartForTheWorks && villager.PushingACart)
         {
             ParkTheWorksCart(world, villager, own!);
@@ -601,7 +663,7 @@ public sealed partial class BehaviorSystem
             }
 
             bool carted = atOwnHut && villager.CartForTheWorks && villager.PushingACart;
-            TakeTheArmfulThatSentThem(world, villager, workplace, carted ? armful * world.Config.CartArmfuls : armful);
+            TakeTheArmfulThatSentThem(world, villager, workplace, carted ? armful * world.Config.CartArmfuls : armful, intoStorage: true);
         }
 
         if (!villager.IsCarrying)

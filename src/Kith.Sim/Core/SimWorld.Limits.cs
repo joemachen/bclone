@@ -153,7 +153,8 @@ public sealed partial class SimWorld
         for (int i = 0; i < Villagers.Count; i++)
         {
             Villager villager = Villagers[i];
-            if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm
+            // ⭐ And a load going back into its hut (§5a, D1280): `ClearingABuffer` is otherwise the walk out with empty arms.
+            if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm or VillagerState.ClearingABuffer
                 or VillagerState.CarryingAle or VillagerState.CarryingToThePot or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick
                 or VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
             {

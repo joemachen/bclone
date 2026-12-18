@@ -1018,7 +1018,7 @@ public sealed partial class BehaviorSystem
             }
 
             // ⭐ The good that sent the marketer (D664): a food, or the hides — one kind of store per armful (D420).
-            TakeTheArmfulThatSentThem(world, villager, workplace, load);
+            TakeTheArmfulThatSentThem(world, villager, workplace, load, intoStorage: false);
             break;
         }
 

@@ -184,6 +184,26 @@ public sealed partial class SimWorld
         return false;
     }
 
+    /// <summary>
+    /// ⭐ How much of a good the storage has room for, all of it together — Σ <c>RoomFor</c> over the storage buildings
+    /// <see cref="SomewhereToPut"/> says yes to, so the two never disagree (`food-in-the-huts.md §5a`, D1280). What a hut is
+    /// emptied by when the load goes to storage: Ravenscar's fishing hut sent its cart of 240 to a granary with room for 20, and
+    /// the rest was set down at the door. Asked once a carry, never per tick.
+    /// </summary>
+    public int StorageRoomFor(Goods goods)
+    {
+        int room = 0;
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            if (StoreBuildings[i].IsStorage && StoreBuildings[i].HasRoomFor(goods))
+            {
+                room += StoreBuildings[i].RoomFor(goods);
+            }
+        }
+
+        return room;
+    }
+
     /// <summary>The nearest storage building with room for the good, by travel cost — or null. See <see cref="SomewhereToPut"/>.</summary>
     public StoreBuilding? NearestStorageWithRoomFor(GridPos from, Goods goods) =>
         NearestStoreAccepting(from, goods, store => store.IsStorage && store.HasRoomFor(goods));
