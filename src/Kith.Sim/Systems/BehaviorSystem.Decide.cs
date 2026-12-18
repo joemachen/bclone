@@ -498,12 +498,26 @@ public sealed partial class BehaviorSystem
             return;
         }
 
-        if (canFish && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood))
+        // ⭐⭐ A CAST ONLY WHEN THE HUT CAN TAKE THE WHOLE CATCH (the economy review's F8, `food-in-the-huts.md §5b`, D1304; Joe: *"yes"*
+        // to fixing the fish heap). A catch that did not fit went to a store in the fisher's arms, and when that store had filled
+        // meanwhile — four fishers at 280 a cast and one granary set to take fish, Ashbourne; or none with room at all, Ravenscar —
+        // onto the grass at its door, counted against the limit (D407), which then stood the fishers down anyway. Now a catch that
+        // will not fit is never cast: the hut is carried in first, whether or not it is "full" by an armful's measure, and when no
+        // store can take it the fisher stands down and says why (`WhyTheCatchWaits`). ⚠️ The catch is the cast's own number
+        // (`NextCatchOf`: vigour, technique and tool, no dice), so the hut is asked about the catch it will really get.
+        bool theCatchWillNotFit = canFish && world.TheNextCatchWillNotFit(job!, villager);
+
+        if (canFish && TryClearOwnBuffer(world, villager, job!, onlyWhenFull: theVillageNeedsFood && !theCatchWillNotFit))
         {
             return;
         }
 
-        if (theVillageNeedsFood && canFish)
+        if (theVillageNeedsFood && theCatchWillNotFit)
+        {
+            // Stood down: nothing cast, nothing set on the grass. Falls through to the ground's tidying, a harvest's help, or home.
+            villager.WorkNote = world.WhyTheCatchWaits();
+        }
+        else if (theVillageNeedsFood && canFish)
         {
             if (villager.Tile == job!.Tile)
             {
