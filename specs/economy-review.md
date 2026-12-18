@@ -1,6 +1,6 @@
 # The economy review's fixes (bundle C)
 
-**Status:** 🔨 C1 built on `slice/review-economy` (D1292) under Joe's overnight word (2026-12-17 23:35); not merged, not pushed.
+**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); not pushed. ⏸️ F2's switch (built, shipped off) and F5 are Joe's.
 The review is `review-economy.md` (2026-12-17, read-only), in the coordinator's notes. Every number here was measured on copies of
 Joe's saves before it was typed, with the review's own harness (`ZzEconomy`, untracked), and each is his to overrule.
 
@@ -51,8 +51,9 @@ found.** On the Brewer's row it bought no ale and turned the households' barley 
 - **F13, the chapel and the church.** The review: count deaths since the founding, or lower the numbers. He set them with the years
   measured from his saves in front of him (D1232).
 
-## C2 — to come
-**F5:** a village-wide order for brick hearths and new roofs, in the shape of *Build homes as*, in place of a click a house.
+## ⏸️ F5 — Joe's to call
+**A village-wide order for brick hearths and new roofs**, in the shape of *Build homes as*, in place of a click a house. Not built:
+it is a new control on his screen, and whether it reaches houses already standing and where the bricks queue are his to say.
 
 ## Not in this bundle
 **F8, the fish heap** (a fresh catch onto the grass when the hut is full) was not in the brief. It is the review's, for Joe to order.
