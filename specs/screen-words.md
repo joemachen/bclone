@@ -37,7 +37,7 @@ these changes the sim's behaviour; the goldens hold that.
 - The category tooltips (23): naming a category's buildings would spoil unlocks (D502) unless it read what is known. That's B3.
 - One spelling for *labourer* (19): the game says *Laborer* in Joe's own words (D188); left for him.
 - *Herder* for *Herdsman* (34): the review said *"if Joe wants it"*; left for him. ⭐ **Joe, 2026-12-18: *"herder instead of heardsman"* — built on
-  `slice/herder` (D1294).** The trade's name and plural (*herder*, *herders*: Professions, the cards, the villager's panel), its years
+  `slice/herder` (D1294), merged at his word (`2e1c3296`, D1295), not pushed.** The trade's name and plural (*herder*, *herders*: Professions, the cards, the villager's panel), its years
   (*"as a herder"*), the barn's build card, the creamery's lore line and every sentence the sim says of him; the trade's icon is
   `trades/herder.png`, since the view finds it by the trade's name. **The key a save writes stays `Herdsman`** (`JobKind.Herdsman`, 13,
   and the data's `grown_by`): a save names the trade by it, so renaming it would refuse every save. Guarded by `HerderTests`. The
