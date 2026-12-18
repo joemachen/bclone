@@ -496,7 +496,8 @@ fever warning he named had come every autumn of his walk, 28 times.
 - **A passing warning carries a *Tell me no more of this* box.** Ticked, that kind of warning (`Moment.Key` — the title,
   unless its raiser names it: the blight warning's title changes with who reads it, so its key is *Blight coming*) raises no
   more cards this playthrough; **its line still goes to the village log**. Unticked on the same card, it speaks again. A
-  moment that stops the village is never silenced. Saved with the game (`silenced_moments`).
+  moment that stops the village is never silenced. Saved with the game (`silenced_moments`). ⭐ **And a way back (D1288):**
+  *Settings → Alerts* lists every kind told no more of, a tick each — untick one to have its banner again.
 
 **Guards:** `MomentToneTests` (seven), `SaveLoadTests`' field table, and the probe's passing-banner lines — *Good* with no box,
 *Heeded* with the box, ticking silences and unticking restores, *So be it* with no box.

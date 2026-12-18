@@ -221,6 +221,15 @@ public partial class Main
             faults.Add("the whole-on-screen rule is wrong at one of its three posed corners");
         }
 
+        // ⭐ AND THE MENU'S WINDOWS KEEP IT (D1288): Build queue posed at the right edge, as Joe's remembered x 1077 put it, comes
+        // back wholly on — it kept only a 60 px handle on until D1288.
+        Vector2 queueDrawn = _buildQueuePanel.Size * _uiScale;
+        Vector2 kept = ClampToWindow(_buildQueuePanel, new Vector2(Size.X - 40f, Size.Y - 40f));
+        if (kept.X + queueDrawn.X > Size.X + 0.5f || kept.Y + Mathf.Min(queueDrawn.Y, Size.Y) > Size.Y + 0.5f || kept.X < 0f || kept.Y < 0f)
+        {
+            faults.Add($"Build queue posed at the right edge is kept at {kept.X:F0},{kept.Y:F0}, {queueDrawn.X:F0} wide, on a window {Size.X:F0} wide");
+        }
+
         return faults.Count == 0
             ? "[widths] menu: ✅ the bar reads Works … Homes | Move Remove Harvest | Menu; Menu's word on Remove's line, no mark; no Take back; Paint land in Homes' flyout; the corner empty at rest; Menu opens the windows' words on the bar's top, inside the window, held while open; a category, Menu again, a word picked and Esc each close it"
             : $"[widths] menu: ⛔ {string.Join("; ", faults)}";

@@ -3614,6 +3614,7 @@ public partial class Main : Control
             if (_passingKey.Length > 0)
             {
                 _loop.World.SilenceMoment(_passingKey, on);
+                ShowTheSilenced(); // Settings → Alerts lists it at once (D1288)
             }
         };
         // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
@@ -7958,28 +7959,21 @@ public partial class Main : Control
             panel.Position.Y + (panel.PivotOffset.Y > 0.5f ? shrunk.Y : 0f));
     }
 
-    /// <summary>Nudge a wanted corner back until enough of the window is reachable.</summary>
-    /// <remarks>
-    /// ⚠️ <b>The title strip is what has to stay on screen, not the whole panel.</b> A window
-    /// hanging half off the right edge is a legitimate thing to want; a window whose only handle is
-    /// past the edge is one the player cannot get back.
-    /// </remarks>
     /// <summary>A corner moved until all of something this size is inside the window, its head kept where it cannot all fit.</summary>
     private static Vector2 WhollyOnScreen(Vector2 corner, Vector2 drawn, Vector2 window) => new(
         Mathf.Clamp(corner.X, 0f, Mathf.Max(0f, window.X - drawn.X)),
         Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, window.Y - drawn.Y)));
 
-    private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner)
-    {
-        const float Handle = 60f;
-
-        float wide = panel.Size.X * _uiScale;
-        float tall = panel.Size.Y * _uiScale;
-
-        return new Vector2(
-            Mathf.Clamp(corner.X, Handle - wide, Size.X - Handle),
-            Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, Size.Y - Mathf.Min(Handle, tall))));
-    }
+    /// <summary>A Menu window's wanted corner, moved until the whole window is on the screen.</summary>
+    /// <remarks>
+    /// ⛔ <b>WHOLLY ON SCREEN, AS THE WINDOWS OF THEIR OWN ARE</b> (the screens review, finding 5, D1288). Until D1288 the Menu's
+    /// windows kept only a 60 px handle on, on the reading that a window half off an edge was a thing to want — and Build
+    /// queue opened at Joe's remembered x 1077, 405 wide in a 1422 room, its ✕ and ▲▼ off the screen at both his sizes.
+    /// Joe's own words, the rule's: <i>"all windows/panels can still be moved outside of the game window — they should not be
+    /// able to."</i> Lore, Records, the Chronicle and the post were already held wholly on (<see cref="WhollyOnScreen"/>).
+    /// </remarks>
+    private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner) =>
+        WhollyOnScreen(corner, panel.Size * _uiScale, Size);
 
     /// <summary>
     /// Shove every window back inside the screen — <b>every frame, not only while dragging</b>.
@@ -8256,6 +8250,40 @@ public partial class Main : Control
     /// <summary>How tall Settings stands before it scrolls — on screen at the default scale, centred.</summary>
     private const float SettingsHeight = 600f;
 
+    /// <summary>Settings → Alerts' list of the warnings told no more of (D1288): its heading and one tick a kind.</summary>
+    private Label? _silencedHeading;
+
+    /// <summary>The ticks themselves, rebuilt by <see cref="ShowTheSilenced"/>.</summary>
+    private VBoxContainer? _silencedList;
+
+    /// <summary>
+    /// Write the silenced list afresh from the world's set (D1288) — called on opening Settings and when a banner's tick changes.
+    /// A row unticked lets its warning speak again at once and stays until the list is next written, so a slip can be ticked back.
+    /// </summary>
+    private void ShowTheSilenced()
+    {
+        if (_silencedList is null || _silencedHeading is null)
+        {
+            return;
+        }
+
+        foreach (Node row in _silencedList.GetChildren())
+        {
+            _silencedList.RemoveChild(row);
+            row.QueueFree();
+        }
+
+        IReadOnlyCollection<string> silenced = _loop.World.SilencedMoments;
+        _silencedHeading.Visible = silenced.Count > 0;
+        foreach (string key in silenced)
+        {
+            var tick = new CheckBox { Text = key, ButtonPressed = true, TooltipText = $"Ticked: no banner for \"{key}\" this game. Untick to be told again." };
+            tick.AddThemeFontSizeOverride("font_size", 12);
+            tick.Toggled += on => _loop.World.SilenceMoment(key, on);
+            _silencedList.AddChild(tick);
+        }
+    }
+
     /// <summary>
     /// ⭐ Open Settings in the middle of the screen — <b>where the player is looking</b>
     /// (D340).
@@ -8288,6 +8316,10 @@ public partial class Main : Control
     private void ToggleSettings()
     {
         bool opening = !_settingsPanel.Visible;
+        if (opening)
+        {
+            ShowTheSilenced();
+        }
 
         _settingsPanel.Visible = opening;
         _centreSettingsWhenItHasASize = opening && !_settingsWasDragged;
@@ -8360,37 +8392,29 @@ public partial class Main : Control
         // with what we're doing"*): five groups under one style of heading — Windows, Size, On
         // the map, How the village runs, About this run — the same controls, less prose. The
         // hint line the control bar already carries is not repeated here.
-        body.AddChild(Muted("Windows"));
+        // ⭐ THE WINDOW FIRST, AS ON THE TITLE (the screens review, finding 21, D1288): full screen sat under *On the map* and the
+        // UI size under *Size*, where the title's Settings files both under *The window* — one place for each, the title's.
+        body.AddChild(Muted("The window"));
+        // ⭐ FULL SCREEN, ON BY DEFAULT (Joe's play note 1, D816: "a full-screen option in Settings, on by default"). The
+        // tick starts pressed and the window is set with it here — a tick pressed in its initializer never fires its handler
+        // (the watercolour's rule, below) — and a settings file that says off is applied after. Borderless full screen, not
+        // exclusive: the desktop is an Alt-Tab away, as it is in a window.
+        var fullScreen = Tick(FullScreenToggle);
+        fullScreen.AddThemeFontSizeOverride("font_size", 12);
 
-        // ⛔ THE WINDOW TICKS HAVE GONE TO THE WINDOWS' COLUMN (D876, `hud.md §9.3`, A215): one word a window in the
-        // bottom-left corner shows or hides it, held in lapis while shown. Settings keeps display and game settings only —
-        // and the reset below, which is about where windows sit, not whether.
-
-        // ⭐ Joe: *"'reset all panels' could maybe be a settings button."* Under Windows, because
-        // it is about windows; run once after the first layout pass and then never automatically.
-        // Since D504 it also forgets every place the player dragged a window to.
-        var reset = new Button { Text = "Reset window positions", Flat = true, Alignment = HorizontalAlignment.Left };
-        reset.AddThemeFontSizeOverride("font_size", 12);
-        reset.Pressed += ResetWindowPositions;
-        body.AddChild(reset);
+        // ⭐ As the player left it, not the row's default (A187, Joe: *"even with fullscreen deselected in the settings, the game
+        // goes full screen for a second when founding a new village before reverting back to windowed"*): built at its default
+        // it asked for full screen here, and the settings applied a frame later asked for the window back. The title has
+        // already set the window from the same value (A180), so this asks for the mode the window is in.
+        fullScreen.ButtonPressed = FullScreenAtTheBuild();
+        fullScreen.Toggled += SetFullScreen;
+        SetFullScreen(fullScreen.ButtonPressed);
+        body.AddChild(fullScreen);
+        _viewToggles.Add((FullScreenToggle, "full screen", fullScreen, () => _fullScreen));
 
         // ⭐ THE ONE DIAL JOE ASKED FOR: *"smaller please. give me more room to see the game
         // map."* It reaches every panel, every card and the control bar, so the whole furniture
         // shrinks together rather than four font sizes drifting apart.
-        // ⭐ KEYS (hud.md §8.4, D879): the hotkey line left the bar; a key with a button is in its tooltip, and the keys with
-        // none are here, one a line.
-        _keysList = new VBoxContainer();
-        body.AddChild(Muted("Keys"));
-        foreach (string line in KeysWithNoButton)
-        {
-            Label key = Muted(line);
-            key.AddThemeFontSizeOverride("font_size", 12);
-            _keysList.AddChild(key);
-        }
-
-        body.AddChild(_keysList);
-        body.AddChild(Muted("Size"));
-
         var sizing = new HBoxContainer();
         sizing.AddThemeConstantOverride("separation", 4);
 
@@ -8424,6 +8448,31 @@ public partial class Main : Control
         sizing.AddChild(bigger);
         body.AddChild(sizing);
         SetUiScale(_uiScalePercent);
+
+        // ⭐ Joe: *"'reset all panels' could maybe be a settings button."* Under The window, because
+        // it is about windows; run once after the first layout pass and then never automatically.
+        // Since D504 it also forgets every place the player dragged a window to.
+        var reset = new Button { Text = "Reset window positions", Flat = true, Alignment = HorizontalAlignment.Left };
+        reset.AddThemeFontSizeOverride("font_size", 12);
+        reset.Pressed += ResetWindowPositions;
+        body.AddChild(reset);
+
+        // ⛔ THE WINDOW TICKS HAVE GONE TO THE WINDOWS' COLUMN (D876, `hud.md §9.3`, A215): one word a window in the
+        // bottom-left corner shows or hides it, held in lapis while shown. Settings keeps display and game settings only —
+        // and the reset above, which is about where windows sit, not whether.
+
+        // ⭐ KEYS (hud.md §8.4, D879): the hotkey line left the bar; a key with a button is in its tooltip, and the keys with
+        // none are here, one a line.
+        _keysList = new VBoxContainer();
+        body.AddChild(Muted("Keys"));
+        foreach (string line in KeysWithNoButton)
+        {
+            Label key = Muted(line);
+            key.AddThemeFontSizeOverride("font_size", 12);
+            _keysList.AddChild(key);
+        }
+
+        body.AddChild(_keysList);
 
         // ⭐ THE GLOBAL HALF OF THE FULL-STORE MARKER (Joe, D140): *"visibility of which should
         // be able to be disabled by building or globally."* The per-building half lives on the
@@ -8497,22 +8546,6 @@ public partial class Main : Control
         // should be off. it is presently on."*). ⚠️ **TWO DEFAULTS, AND THEY HAVE TO
         // MOVE TOGETHER**: this tick and `VillageMap._showGrid`. Changing one leaves the checkbox
         // lying about the map, which is worse than either state.
-        // ⭐ FULL SCREEN, ON BY DEFAULT (Joe's play note 1, D816: "a full-screen option in Settings, on by default"). The
-        // tick starts pressed and the window is set with it here — a tick pressed in its initializer never fires its handler
-        // (the watercolour's rule, below) — and a settings file that says off is applied after. Borderless full screen, not
-        // exclusive: the desktop is an Alt-Tab away, as it is in a window.
-        var fullScreen = Tick(FullScreenToggle);
-        fullScreen.AddThemeFontSizeOverride("font_size", 12);
-
-        // ⭐ As the player left it, not the row's default (A187, Joe: *"even with fullscreen deselected in the settings, the game
-        // goes full screen for a second when founding a new village before reverting back to windowed"*): built at its default
-        // it asked for full screen here, and the settings applied a frame later asked for the window back. The title has
-        // already set the window from the same value (A180), so this asks for the mode the window is in.
-        fullScreen.ButtonPressed = FullScreenAtTheBuild();
-        fullScreen.Toggled += SetFullScreen;
-        SetFullScreen(fullScreen.ButtonPressed);
-        body.AddChild(fullScreen);
-        _viewToggles.Add((FullScreenToggle, "full screen", fullScreen, () => _fullScreen));
 
         var grid = Tick("grid");
         grid.AddThemeFontSizeOverride("font_size", 12);
@@ -8597,6 +8630,15 @@ public partial class Main : Control
         _viewToggles.Add((AlertSpeedToggle, "go back to my speed after an alert", speedBack, () => _alertsGiveTheSpeedBack));
         body.AddChild(Caption("Off: every alert slows the village to 1×, and it stays at 1× once you have read it."));
 
+        // ⭐ THE WAY BACK FOR A SILENCED WARNING (the screens review, finding 6, D1288): "Tell me no more of this" could only be
+        // unticked on the banner itself, before it went (D1223). Every kind told no more of, this game, a tick each — untick
+        // to be told again. Rebuilt when Settings opens and when a banner's tick changes, never per frame.
+        _silencedHeading = Caption("Told no more of, this game — untick one to have its banner again (it is always said in the log):");
+        body.AddChild(_silencedHeading);
+        _silencedList = new VBoxContainer();
+        _silencedList.AddThemeConstantOverride("separation", 2);
+        body.AddChild(_silencedList);
+
         // ⭐ THE SHARE-OUT SWITCH (Joe, 2026-09-03): *"give the user the option to toggle the
         // 'work share' function on/off."* Every three years the village tears every allocation
         // down and rebuilds it, which is how a fifteen-year woodcutter ends up pushing a cart —
@@ -8637,12 +8679,24 @@ public partial class Main : Control
         // a bug report quoting a seed and a log is worth much less if nobody can say which build
         // produced them. The tick joined them here when it left the villagers bar — which is why it
         // does not belong on a bar the player reads every minute.
-        body.AddChild(Muted("About this run"));
+        // ⭐ FOLDED SHUT, FOR A BUG REPORT (the screens review, finding 21, D1288): a tick number, a seed and three paths were the
+        // last thing on the player's Settings — code-speak, wanted only when something has gone wrong. One click shows them.
+        var aboutTheRun = new VBoxContainer { Visible = false };
+        var forABugReport = new Button { Text = "For a bug report ▸", Flat = true, Alignment = HorizontalAlignment.Left, ToggleMode = true };
+        forABugReport.AddThemeFontSizeOverride("font_size", 12);
+        forABugReport.TooltipText = "The build, the valley, the seed and where the logs are — what a bug report quotes";
+        forABugReport.Toggled += on =>
+        {
+            aboutTheRun.Visible = on;
+            forABugReport.Text = on ? "For a bug report ▾" : "For a bug report ▸";
+        };
+        body.AddChild(forABugReport);
         _seedLabel = Wrapped(Muted(TheRunLine(_loop.World)));
-        body.AddChild(_seedLabel);
-        body.AddChild(Wrapped(Muted(_settingsPath is null
+        aboutTheRun.AddChild(_seedLabel);
+        aboutTheRun.AddChild(Wrapped(Muted(_settingsPath is null
             ? "settings: not read or written (the probe)"
             : $"settings: {_settingsPath}")));
+        body.AddChild(aboutTheRun);
 
         // ⭐ The roadmap of goods not here yet went with W13 (`town-hall.md §12.7`): ale, medicine, health and cloth had all
         // shipped (W3, W6, W10), and coal was ruled out of a medieval valley (D1031) — every row it held was untrue.

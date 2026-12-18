@@ -891,7 +891,7 @@ public partial class Main
         };
 
         AddChild(panel);
-        FitBelowTheHead(panel, column, "a card", dialed: true); // D1262: never taller than the game's window
+        FitBelowTheHead(panel, column, "a card", dialed: true, aboveTheBar: true); // D1262, and above the tool bar (D1288)
         return card;
     }
 
@@ -1078,14 +1078,17 @@ public partial class Main
         // ⭐ Never taller than the game's window (D1262, Joe: *"all windows should never be taller than the game's window"*):
         // what is below the head scrolls (`FitBelowTheHead`), so the height it holds is held no taller than the room either —
         // and a card whose foot would be below the screen goes up until it is on it, as a window of its own opens wholly on it.
-        float room = Mathf.Max(needed, (Size.Y - (2f * Edge)) / _uiScale);
+        // ⭐ AND ABOVE THE TOOL BAR (the screens review, finding 22, D1288): a store card 772 tall ran its foot over the bar —
+        // Stores and Lore fit the room above it (D1260); a card now does too.
+        float bar = _toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale;
+        float room = Mathf.Max(needed, (Size.Y - bar - (2f * Edge)) / _uiScale);
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
 
         float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
-        if (Size.Y > 0f && foot > Size.Y - Edge)
+        if (Size.Y > 0f && foot > Size.Y - bar - Edge)
         {
-            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - Edge - (card.Tallest * _uiScale)));
+            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - bar - Edge - (card.Tallest * _uiScale)));
         }
     }
 
