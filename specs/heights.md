@@ -167,7 +167,7 @@ that the bank guard said was fine. Built now:
   real distance is twelve tiles, on every seed"* sentences (`SimConfig.cs` ~2905) assumed flat ground: each
   is re-read and re-measured, not assumed.
 - ⭐ **The code's default is flat; the shipped data has hills** (`height_levels`: 1 in `SimConfig`, 16 in
-  `data/sim.config.json`) — `river_course`'s precedent, a new generator key whose code default is the valley as it
+  `data/sim.config.json` *(now 256, D737)*) — `river_course`'s precedent, a new generator key whose code default is the valley as it
   was. Measured why: with the code default at 16, 21 tests failed, 14 of them posed villages that are about something
   other than hills (the Phase 0 pinned clock, a √5 diagonal leg, lane-keeping, the hunters' lodge under a met limit)
   and broke only because their year now played out on a slope. Flat by default, those keep the ground they were written

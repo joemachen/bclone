@@ -526,7 +526,7 @@ Joe: *"Fuller loads + old age"*.
 peak 20.1, alive at the century 11.6, born 43.3, dead valleys 12; B trims the winter's shelter days 2,214 → 2,009 (−9 %),
 as it did alone. About 4 % of the village's strength-weighted work: a school worth building, paid for up front, never
 free. ⏸️ **Joe's: type it as shipped, and the winter call.** ✅ **Typed (D763, Joe: *"Yes, ship it"*):**
-`school_starting_age` 11, `school_leaving_age` 13, `school_carry_percent` 25, `school_old_age_percent` 20,
+`school_starting_age` 11, `school_leaving_age` 13 *(now 5 and 12, D767; §12.9)*, `school_carry_percent` 25, `school_old_age_percent` 20,
 `school_heed_percent` 80 in `data/sim.config.json`; the C# defaults stay at nought and 12–16, which the guards pose. The
 tree's line no longer says *"four years"*. ⏸️ The winter call is still his. *(✅ D764 — warm, §12.6.)*
 

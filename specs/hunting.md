@@ -6,7 +6,7 @@ livestock and is the argument for everything below.
 **Status:** ✅ **ALL THREE SLICES SHIPPED** (slice 2 was built and then deleted on Joe's call — D297). ✅ **And the
 stalled lodge is fixed (D683, 2026-11-04; merged into `main` D685, unplayed): under a met meat
 limit a swollen lodge keeps every one of its seats and the hunters carry it in, all at once** — §6a.
-The lodge is placeable, staffable and worked; `Meat` and `Leather` are real; the buffer holds three hunts and a marketer runs it dry. **Available game is a function of standing woodland and nothing else** (§4). **The animals are drawn** (§9) — derived from forest tiles, no sim state, so felling a wood visibly empties it. `meat_yield` is **600**.
+The lodge is placeable, staffable and worked; `Meat` and `Leather` are real; the buffer holds three hunts and a marketer runs it dry. **Available game is a function of standing woodland and nothing else** (§4). **The animals are drawn** (§9) — derived from forest tiles, no sim state, so felling a wood visibly empties it. `meat_yield` is **600** *(now 900 in the data file)*.
 **Owner:** Joe + Claude Code
 
 ---

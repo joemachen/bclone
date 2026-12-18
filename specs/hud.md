@@ -16,9 +16,9 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
-> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), not pushed.**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed.**
 > ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
-> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), not pushed.**
+> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), pushed.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
@@ -29,6 +29,8 @@
 > brush in hand). Built on the game's own capture of a new village at 2560 × 1440 and the default size
 > (`render_hud.gd`, `run_hud.sh`, a fresh `APPDATA` so the settings are the defaults); the minimap and the log are the real
 > windows cut from that capture, everything else is the game's painted sheets, icons and fonts (`mock_hud.py`).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

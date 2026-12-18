@@ -1,6 +1,6 @@
 # Spec: 7G — The kitchen: milk and the creamery, the smokehouse, the cook's hot meal, a better mill and a better oven
 
-> Status: **✅ BUILT on `slice/kitchen` (D1253) and merged into `main` locally (D1254), not pushed — every call decided under Joe's
+> Status: **✅ BUILT on `slice/kitchen` (D1253) and merged into `main` locally (D1254), pushed — every call decided under Joe's
 > overnight word (§0), his to overrule in the morning.** What is left open is at §11's foot. Started by the coordinator after 7F's pig stall merged (D1252), under Joe's words as he went to bed
 > (typed in the coordinator's session, 2026-12-15, relayed): *"im going to bed now, but i want you to power through the rest of the
 > content packs with your best judgment. give me a clear write up when you're done and ill review in the morning and we can pick up
@@ -11,6 +11,8 @@
 > (D522: the mill and the oven, bread worth 2, the oven's firing); `farmyard.md` (7F: laying, known once had, the first's limit);
 > `tavern.md` (W3: the keeper, the evening, the drink); `health.md` §5 (the five groups, the plate, §5.7's meal rule — built at
 > D1185); `food-catalog.md` §7 (meals abstract, no recipes); DESIGN §4 *Joe's ideas* 5 (D935: the cook and the hot meal).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

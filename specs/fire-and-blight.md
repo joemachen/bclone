@@ -6,7 +6,7 @@
 > **History:** 📏📝 MEASURED AND SPECCED (D1015, 2026-12-01) ON `slice/w8-fire-blight` (claimed D1014, cut from `main` at
 > `2e471c0b`); ✅ JOE'S TWELVE CALLS ALL AS RECOMMENDED (D1016, 2026-12-01, *"All as recommended"*, typed in this
 > session); ✅ A, BLIGHT, BUILT (D1017, §10) — the real code on his saves, nobody starves; ⭐ MERGED INTO `main` AT HIS WORD (D1018,
-> 2026-12-02, *"merge"*, `a324a79b`), not pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his
+> 2026-12-02, *"merge"*, `a324a79b`), pushed; 🔨 B, FIRE, CLAIMED ON `slice/w8-fire` (D1020, *"proceed with fire"*); ✅ B, FIRE, BUILT (D1021, §11) — the real code on his
 > saves, nobody dies of it; ✅ PLAYED, his two finds done (D1022); ⭐ MERGED INTO `main` AT HIS WORD (D1023, 2026-12-02,
 > *"Merge"*, `d812d5d9`); ⬆️ PUSHED AT HIS WORD (D1024, *"Push"*). W8 IS DONE.** ✅ **§12 (D1096): What's here on a spoiled field — built on `slice/play-notes-1206`, not merged.** ⭐ **The well's reach 6 → 12 (D1099, `drought.md §5.3a`) — the same slice, not merged.** *(Read "▶️ HIS PLAY (`fire-hollowmere`, `fire-hollowmere-well`)" until D1023.)* *(Read "🔨 B, FIRE, CLAIMED" until D1021.)* *(Read "B, FIRE, NOT STARTED — on a new slice at his word" until D1020.)* *(Read "▶️ HIS PLAY
 > (`blight-millbrook`); B, FIRE, NOT STARTED UNTIL A IS PLAYED AND MERGED" until D1018.)* *(Read "🔨 BUILDING A, BLIGHT, FIRST" until D1017.)* *(Read "⏸️ TWELVE
@@ -17,6 +17,8 @@
 > `systems-complete.md §5.1` (W8's row), DESIGN §4 Phase 6 (*Fire and blight*; gate item 6), `barley.md` (W7 — *"blight waits
 > for barley"*, §9.1), `building-condition.md` (the ruin, the repair site, *closed*), `house-tiers.md` (the stone cottage and
 > manor), `tech-tree.md §5` (*"the library burns"*), `health.md §7.11` (W6's lesson), `school-and-education.md §11.4` B(ii).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ## 0. Joe's words
 

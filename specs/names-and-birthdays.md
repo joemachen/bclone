@@ -10,6 +10,8 @@ not a list a draw may range over*), D335 (a derived value is never hashed), D376
 **Status:** ✅ **BUILT — §3 FIRST NAMES (D466), §4 SURNAMES (D467), §5 BIRTHDAYS (D468) AND EACH
 HOUSEHOLD'S OWN DAY FOR A CHILD (D469)**; D466–D468 played by Joe (*"looks great after playing"*);
 merged to `main` and pushed at his word (D469). Owner: Joe + Claude Code.
+⭐ **§3's blocklist of joined names (`blocked_first_names`, D1282, Joe's Ravenscar *Penis Weaver*) — BUILT on
+`slice/review-quick-fixes`, not merged.**
 
 ---
 

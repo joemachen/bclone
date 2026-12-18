@@ -5,10 +5,12 @@ with phase 5 exit gate"*), D744 (this spec). Neighbours: D169 (Phase 2 closed th
 checked against the suite, not themselves), D642–D649 (`phase-5-golden.md`, item 2), METHODOLOGY §3 (QA and the
 played log).
 **Status:** ⛳ **PHASE 5 CLOSED — `slice/phase5-gate` MERGED INTO `main` AT JOE'S WORD (D748, 2026-11-14: *"Merge"*), the four
-checks green on the merged tree; NOT PUSHED.** *(As it stood before the merge:)* ✅ **ALL FIVE HOLD ON `slice/phase5-gate` (D747, 2026-11-14), UNMERGED.** Items 1–4 ✅ — Joe walked the
+checks green on the merged tree; PUSHED.** *(As it stood before the merge:)* ✅ **ALL FIVE HOLD ON `slice/phase5-gate` (D747, 2026-11-14), UNMERGED.** Items 1–4 ✅ — Joe walked the
 checklist (*"All fine"*, *"Top-up items all look good"*), which played house tiers' piece 5; item 5 ✅ on the slice (the
 four checks, D746; the walk's logs 0 `ERROR`) and **re-run on the merged tree at the merge**. **Phase 5 ends when all five
 hold, and not before** (D641) — **it ends at the merge, at Joe's word.**
+
+*(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

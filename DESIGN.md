@@ -1334,20 +1334,23 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - ✅ 7A the rows into the data file — merged and pushed: every list and row in the file, the price keys out, Joe's calls *"Yes to both"* (D1226–D1230, `specs/rows-into-data.md`).
 - ✅ 7B faith, the chapel and the priest — merged into `main` and pushed (D1233–D1234): the service eases any one worry; learned with the large cemetery at a small's 20 burials, the church at 40; the medium retired (D1231–D1234, `specs/faith-chapel.md`). Its pictures merged (A492–A494).
 - ✅ 7C orchards and bees — merged into `main` and pushed (D1238–D1239): the orchard, the apiary and the beekeeper, cider, perry and mead, the bees' 15 %; Joe's calls *"All as recommended"*; two play notes fixed (D1235–D1239, `specs/orchards-bees.md`). Its pictures merged (A496–A498).
-- ⭐ The word before pulling down an orchard or a field — merged into `main`, not pushed; his three calls as recommended (D1240, D1244, `specs/pull-down-word.md`).
-- ⭐ 7D the fields and the kitchen garden — merged into `main`, not pushed (D1244): Joe's seven calls all as recommended (D1241), rye (D1242), the cottage garden (D1243); the garden's yield and who works it put back to him (`specs/fields-garden.md §6`).
-- ⭐ 7E the wild split — merged into `main`, not pushed (D1247): nuts and roots, venison, boar, rabbit and wildfowl by their ground, *trapping*, the first poultry; six calls his to overrule (D1245–D1246, `specs/wild-split.md`). Its pictures merged (A502–A504).
-- ⭐ 7F the farmyard — merged into `main`, not pushed (D1250–D1252): pigs on the woods and killed but a quarter in autumn, hens for eggs and chicken, goats on steep ground, *selective breeding*; eight calls his to overrule (D1248–D1249, `specs/farmyard.md`). Its pictures merged (A505–A507).
-- ⭐ 7G the kitchen — merged into `main`, not pushed (D1254): creamery and cheese, the smokehouse, the tavern's pot, a better mill and oven; thirteen calls his to overrule (D1253, `specs/kitchen.md`). Its pictures merged (A508–A510).
-- ⭐ 7H building materials — merged into `main`, not pushed (D1257): the sawpit, the mason's yard, the clay pit and the kiln; the church and the manor priced in their goods; slate never burns, tiles wear (D1274); calls his to overrule (D1255, `specs/materials.md`). Its pictures merged (A511–A513).
-- ⭐ The cart that could not be emptied — the founders' chest of remedies; fixed on 7H's slice, merged with it, not pushed (D1256).
-- ⭐ Empty on a store with nothing to carry out says why — merged, not pushed (D1258–D1259).
-- ⭐ The Stores window scrolls — merged, not pushed (D1260–D1261).
-- ⭐ No window taller than the game's window — merged, not pushed (D1262–D1263).
-- ⭐ Ravenscar's builders, the ground's reason, the mason's yard at 1,000 stone laid, cut stone and slate at 40 and 20 — merged, not pushed (D1264–D1268, `materials.md`).
-- ⭐ A wrapped body says who it is — a click on the cloth opens their page, which says where they lie and why nobody has come; merged, not pushed (D1270–D1271, `cemetery.md §6.3`).
-- ⭐ The goods in groups — an All and a toggle a group on every store's card, the same groups on the Stores list, the post and more ▾; merged, not pushed (D1272–D1273, `hud.md §9.8`).
-- ⭐ Fire, wear and warmth — slate never burns, roof tiles wear a third as fast, a brick hearth burns a third less firewood, the forge's firing from the woodpile; merged, not pushed (D1274–D1275, `materials.md §13`).
+- ✅ The word before pulling down an orchard or a field — merged into `main` and pushed; his three calls as recommended (D1240, D1244, `specs/pull-down-word.md`).
+- ✅ 7D the fields and the kitchen garden — merged into `main` and pushed (D1244): Joe's seven calls all as recommended (D1241), rye (D1242), the cottage garden (D1243); the garden's yield and who works it put back to him (`specs/fields-garden.md §6`).
+- ✅ 7E the wild split — merged into `main` and pushed (D1247): nuts and roots, venison, boar, rabbit and wildfowl by their ground, *trapping*, the first poultry; six calls his to overrule (D1245–D1246, `specs/wild-split.md`). Its pictures merged (A502–A504).
+- ✅ 7F the farmyard — merged into `main` and pushed (D1250–D1252): pigs on the woods and killed but a quarter in autumn, hens for eggs and chicken, goats on steep ground, *selective breeding*; eight calls his to overrule (D1248–D1249, `specs/farmyard.md`). Its pictures merged (A505–A507).
+- ✅ 7G the kitchen — merged into `main` and pushed (D1254): creamery and cheese, the smokehouse, the tavern's pot, a better mill and oven; thirteen calls his to overrule (D1253, `specs/kitchen.md`). Its pictures merged (A508–A510).
+- ✅ 7H building materials — merged into `main` and pushed (D1257): the sawpit, the mason's yard, the clay pit and the kiln; the church and the manor priced in their goods; slate never burns, tiles wear (D1274); calls his to overrule (D1255, `specs/materials.md`). Its pictures merged (A511–A513).
+- ✅ The cart that could not be emptied — the founders' chest of remedies; fixed on 7H's slice, merged with it and pushed (D1256).
+- ✅ Empty on a store with nothing to carry out says why — merged and pushed (D1258–D1259).
+- ✅ The Stores window scrolls — merged and pushed (D1260–D1261).
+- ✅ No window taller than the game's window — merged and pushed (D1262–D1263).
+- ✅ Ravenscar's builders, the ground's reason, the mason's yard at 1,000 stone laid, cut stone and slate at 40 and 20 — merged and pushed (D1264–D1268, `materials.md`).
+- ✅ A wrapped body says who it is — a click on the cloth opens their page, which says where they lie and why nobody has come; merged and pushed (D1270–D1271, `cemetery.md §6.3`).
+- ✅ The goods in groups — an All and a toggle a group on every store's card, the same groups on the Stores list, the post and more ▾; merged and pushed (D1272–D1273, `hud.md §9.8`).
+- ✅ Fire, wear and warmth — slate never burns, roof tiles wear a third as fast, a brick hearth burns a third less firewood, the forge's firing from the woodpile; merged and pushed (D1274–D1275, `materials.md §13`).
+- ✅ The tavern's guard pointed at the people it can comfort (Ravenscar queue, item 4) — merged and pushed (D1276–D1278, `tavern.md §8.2`).
+- ✅ A hut emptied only as far as the stores have room — Ravenscar's fish heap (item 5); merged and pushed (D1279–D1281, `food-in-the-huts.md §5a`).
+- 🔨 The three reviews' fixes, Joe's order A, D, B, C — A (the oven, the names, the docs' drift, dead code) built on `slice/review-quick-fixes` (D1282).
 
 **Between the W items** (Joe's play notes and fixes, each merged at his word): Oakmont's bounce (D771–D772); the
 established line (D784–D785); the Kith rename (D812–D813); play notes (D814–D820); the HUD (D873–D885) and its note 1
