@@ -1,6 +1,6 @@
 # Spec: The HUD — give the map back
 
-> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
+> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* 🔨 **The smithy's *Forges:* added, iron tools from the first smithy (D1306), on `slice/forge-new`.** *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
@@ -228,8 +228,12 @@ opened, per kind of building, shown on old saves for options never opened"*): *"
   brewery's *Brews:* (cider, perry, mead), the smokehouse's *Smokes:* (meat, pork, venison, boar, rabbit), a farm's or an
   orchard's *Grows:* (a crop a Lore node unlocks: barley). An item is learned when it is offered beyond the list's first — the
   row's own (leather coats, ale, fish) is never new — or, on *Grows:*, when a node unlocks it and it may now be sown.
-- ⛔ **Not the smithy's *Forges:* nor the workshop's *Makes:*:** every item there is offered from the first day, so nothing in them
-  is learned (the iron tools are listed, and waited on, from the smithy's founding). Should he want a mark there, it is a call.
+- ⭐ **The smithy's *Forges:* since D1306** (Joe: *"From the first smithy"*): iron tools, beyond stone (the list's first), are
+  marked from the day the first smithy stands until a smithy's list is opened. *(Not "when the mine is learned": the mine is learned
+  by forging the first iron tool, so that mark would always come after the choice — D1302's report.)* ⭐ **An old save:** a smithy
+  already set to iron tools has seen it — on a load, what each standing smithy forges, if not stone, counts as opened — so a save
+  shows it once only while every smithy is still on stone. ⛔ **Not the workshop's *Makes:*:** handcarts only, from the first day.
+  *(Until D1306 this bullet said neither list could be learned.)*
 - **The mark is the bar's** (§8.3): the word in the rubric's red over the title menu's red stroke, on the dropdown itself.
 - **Cleared when the player opens the dropdown**, and ⭐ **per kind of building**: opening one tailor's list clears it on every
   tailor's card, as picking a building clears it on the bar. Keyed `option:<building kind>:<item>`.
@@ -238,7 +242,10 @@ opened, per kind of building, shown on old saves for options never opened"*): *"
   the bar's rule for an older save:** a save without `"options"` has opened nothing, so an option it already knows shows the mark
   once — his current saves show it on the tailor's wool coats. A new village knows none of them, so nothing shows.
 - **Guard:** the probe's `new options:` line — a card's *Grows:* plain before barley, marked on a copy of the village with barley
-  learned (at the plain dropdown's height), cleared when opened, kept through the save, shown again for a section from before.
+  learned (at the plain dropdown's height), cleared when opened, kept through the save, shown again for a section from before;
+  and *Forges:* — iron tools marked at first, cleared and seen when opened, a smithy set to them has seen it, one on stone shows it.
+  ⚠️ The load's own call is not reached by it (the posed workplace is no smithy; red 4 of D1306 scored zero) — D1306's window check
+  on three of his saves is what covers it.
 
 ### 8.4 Cancel, the brush shape and the hotkeys
 

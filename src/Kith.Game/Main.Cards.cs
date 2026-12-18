@@ -1351,6 +1351,8 @@ public partial class Main
                 (c.ForgeRow, HFlowContainer forgeControls) = InspectorRow(body, c.ForgeLabel);
                 c.Forge = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Forge.ItemSelected += index => Act(card, () => SetSelectedForgeGood((int)index));
+                OptionButton forgeBox = c.Forge;
+                c.Forge.Pressed += () => SeeTheOptions(card, forgeBox); // the new mark on iron tools, until opened (D1306)
                 forgeControls.AddChild(c.Forge);
 
                 // ⭐ What a workshop makes (D678, `workshop-and-the-carpenter.md §4.3`) — the Forges: dropdown's twin, every
@@ -1850,18 +1852,12 @@ public partial class Main
     {
         if (c.ForgeGoods.Count == 0)
         {
-            IReadOnlyList<Goods> best = world.GoodsCatalog.ToolsBestFirst;
-            for (int i = best.Count - 1; i >= 0; i--)
+            foreach (Goods tool in ForgedWorstFirst(world)) // the order the new mark reads too (D1306)
             {
-                GoodRow row = world.GoodsCatalog[best[i]];
-                if (row.ForgedFrom.Count == 0)
-                {
-                    continue;
-                }
-
+                GoodRow row = world.GoodsCatalog[tool];
                 c.Forge!.AddItem(Capitalise(row.Name));
                 c.Forge.SetItemTooltip(c.Forge.ItemCount - 1, $"{Capitalise(row.Name)}: {row.ToolUses} uses, {WhatAToolIsWorth(row)}.");
-                c.ForgeGoods.Add(best[i]);
+                c.ForgeGoods.Add(tool);
             }
         }
     }
@@ -5294,7 +5290,7 @@ public partial class Main
         // Through the save: kept; the section before it, new again; a section from before D1300, new; a new village, nothing learned.
         bool MarkedAfter(System.Text.Json.Nodes.JsonObject? view, SimWorld from, Workplace at)
         {
-            StartTheOptionsSeen(view);
+            StartTheOptionsSeen(view, from);
             c.GrowsRow.Visible = true;
             FillGrows(from, c, at);
             MarkTheNewOptions(from, card, at);
@@ -5310,11 +5306,48 @@ public partial class Main
             faults.Add($"through the save: opened kept {kept}, new kept {newKept}; a section from before shows it {olderShows}; a new village shows none {freshQuiet}");
         }
 
+        // ⭐ D1306 (Joe: "From the first smithy"): the smithy's list marks iron tools until it is opened, and a smithy already set to
+        // them has seen it — the load's rule, asked of the posed workplace set to iron tools a moment and put back.
+        OptionButton forge = c.Forge!;
+        bool ForgeMarked() => forge.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && StrokeOn(forge, "normal");
+        bool ForgePlain() => !forge.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && !StrokeOn(forge, "normal");
+        void PoseTheForge()
+        {
+            c.GrowsRow.Visible = false;
+            c.ForgeRow!.Visible = true;
+            FillForge(world, c, place);
+            MarkTheNewOptions(world, card, place);
+        }
+
+        _optionsSeen.Clear();
+        PoseTheForge();
+        bool forgeNew = ForgeMarked();
+        string ironKey = OptionKey(world, place, (int)Goods.IronTools);
+        forge.EmitSignal(BaseButton.SignalName.Pressed);
+        PoseTheForge();
+        bool forgeOpened = ForgePlain() && _optionsSeen.Contains(ironKey);
+        _optionsSeen.Clear();
+        Goods setTo = place.ForgeGood;
+        place.ForgeGood = Goods.IronTools;
+        SeeWhatTheForgesAreSetTo(world, new[] { place });
+        place.ForgeGood = setTo;
+        PoseTheForge();
+        bool setIsSeen = ForgePlain();
+        _optionsSeen.Clear();
+        SeeWhatTheForgesAreSetTo(world, new[] { place });
+        PoseTheForge();
+        bool stoneShows = ForgeMarked();
+        c.ForgeRow!.Visible = false;
+        if (!forgeNew || !forgeOpened || !setIsSeen || !stoneShows)
+        {
+            faults.Add($"Forges: iron tools marked at first {forgeNew}, cleared and seen when opened {forgeOpened}; a smithy set to them has seen it {setIsSeen}, one on stone still shows it {stoneShows}");
+        }
+
         _optionsSeen.Clear();
         _optionsSeen.UnionWith(seenWas);
         CloseCard(card);
         return faults.Count == 0
-            ? $"new options: ✅ Grows: plain before barley, marked after at its plain {plainHeight:F0} px, cleared when opened, kept through the save; an older save shows it"
+            ? $"new options: ✅ Grows: plain before barley, marked after at its plain {plainHeight:F0} px, cleared when opened, kept through the save; an older save shows it; Forges: iron tools marked until opened, a smithy set to them has seen it"
             : $"new options: ⛔ {string.Join("; ", faults)}";
     }
 
