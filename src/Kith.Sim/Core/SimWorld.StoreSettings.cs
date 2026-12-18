@@ -266,7 +266,7 @@ public sealed partial class SimWorld
 
         if (market.Kind != StoreKind.Market)
         {
-            return PlacementVerdict.No($"{market.Name} is not a market; its limits are the village's (the stock limits panel).");
+            return PlacementVerdict.No($"{market.Name} is not a market; its limits are the village's (the Stores window).");
         }
 
         if (!market.CanEverHold(goods))

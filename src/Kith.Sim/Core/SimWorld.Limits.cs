@@ -278,7 +278,7 @@ public sealed partial class SimWorld
             ? $", and ground painted for harvest in {GoodsCatalog.SourceNameOf(goods)} is left standing"
             : string.Empty;
         return $"At your limit of {limit.Grouped()} {LimitRowNameOf(goods)} ({HeldAgainstItsLimit(goods).Grouped()} stored, not counting home larders) — "
-            + $"{who}{paint}. Raise it under Stock limits." + (goods == Goods.Firewood ? TheWinterOutgrewTheLimit() is string winter ? " " + winter : string.Empty : string.Empty);
+            + $"{who}{paint}. Raise it in Stores." + (goods == Goods.Firewood ? TheWinterOutgrewTheLimit() is string winter ? " " + winter : string.Empty : string.Empty);
     }
 
     /// <summary>

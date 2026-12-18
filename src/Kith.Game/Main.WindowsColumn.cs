@@ -4,7 +4,7 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE WINDOWS' COLUMN (<c>hud.md §9.3</c>, D876; Joe, A215: <i>"stack the window buttons as a narrow column"</i>): one
-/// word a line in the bottom-left corner — Centre, People, Professions, Stores, Build queue, Lore, Log, Valley, Settings, and
+/// word a line in the bottom-left corner — Centre, People, Professions, Stores, Build queue, Lore, Village log, The valley, Settings, and
 /// Records once the hall stands. Each word shows or hides its window and is held in lapis while it is shown (§10). It
 /// replaced Settings' window ticks (D306) and took Centre, Settings, Records and Lore off the control bar: the column is the
 /// one thing always on screen now, so a window switched off is always one click back (D103).
@@ -79,11 +79,12 @@ public partial class Main
 
         _treeButton.Pressed += ToggleTheTree;
 
-        WindowWord("Log", _villageLogPanel, "The village's story, as it happens");
+        // ⭐ The Menu's words are the windows' own titles (the screens review, finding 8, D1286): it said Log and Valley.
+        WindowWord("Village log", _villageLogPanel, "The village's story, as it happens");
 
         // ⭐ THE CHRONICLE, FROM YEAR 1 (`chronicle.md §3.5`, D1150) — never behind the town hall, which comes after two generations.
         Word("Chronicle", "The valley's people and its story, told back", toggles: false).Pressed += () => OpenTheChronicle();
-        WindowWord("Valley", _minimapPanel, "The whole valley, small — click to look there");
+        WindowWord("The valley", _minimapPanel, "The whole valley, small — click to look there");
 
         // Settings is not a window (it lists itself out of nothing to switch off), but it is held while open.
         _settingsWord = Word("Settings", "The window, the map's ticks, the UI size and the run", toggles: true);
@@ -275,7 +276,7 @@ public partial class Main
             wrong.Add("Professions should start unfolded");
         }
 
-        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Log", "Chronicle", "Valley", "Settings", "Records" };
+        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Village log", "Chronicle", "The valley", "Settings", "Records" };
         string[] words = _columnWords.Select(w => w.Word).ToArray();
         if (!words.SequenceEqual(order))
         {

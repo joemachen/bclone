@@ -48,6 +48,12 @@ public partial class Main
     /// <summary>Whether the windows' menu is up — a flyout of its own, never with a build flyout (D998).</summary>
     private bool _menuOpen;
 
+    /// <summary>
+    /// A tool's own words while it is not in hand — Move's and Paint land's. ⚠️ The relight blanked every unlit button's
+    /// tooltip, so the two read nothing until held (the screens review, finding 23, D1286).
+    /// </summary>
+    private readonly Dictionary<Button, string> _restingTips = new();
+
     /// <summary>Move: a tool on the bar itself, never in a flyout (§8.1; Paint land was one until D998).</summary>
     private readonly HashSet<Button> _barTools = new();
 
@@ -111,6 +117,7 @@ public partial class Main
             if (mark is ToolMark.PaintLand)
             {
                 button.TooltipText = "Paint land: where the village may build its homes — right-click or Esc to put it down";
+                _restingTips[button] = button.TooltipText;
             }
 
             if (mark is ToolMark.Move)
@@ -118,7 +125,8 @@ public partial class Main
                 _stripRow.RemoveChild(button);
                 _toolBarRow.AddChild(button);
                 _barTools.Add(button);
-                button.TooltipText = "Move a building — right-click or Esc to put it down";
+                button.TooltipText = "Move: pick a building up and set it down elsewhere — R turns it; right-click or Esc to put the tool down";
+                _restingTips[button] = button.TooltipText;
             }
             else
             {
@@ -165,7 +173,7 @@ public partial class Main
             _menuButton.AddThemeConstantOverride("icon_max_width", _removeButton.GetThemeConstant("icon_max_width"));
         }
 
-        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the log, the valley and Settings";
+        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the village log, the Chronicle, the valley, Settings and, once the hall stands, Records"; // D1286: Chronicle and Records were missing
         _toolBarRow.AddChild(_menuButton);
 
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.

@@ -156,8 +156,8 @@ public sealed partial class SimWorld
         string nothing = $"Nothing to {batch.Verb}";
         if (LimitIsMet(batch.Output))
         {
-            return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)} "
-                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output)} stored.";
+            return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output).Grouped()} stored.";
         }
 
         // ⭐ A shop set to the warmer coat (D1057) stops when every grown villager has one, or one on the shelf.

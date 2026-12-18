@@ -229,14 +229,14 @@ public sealed class BirthdayTests
         Villager founder = world.Villagers.First(v => v.Founder);
 
         string said = world.BirthdayOf(founder);
-        Assert.Matches(@"^Day \d+, (Spring|Summer|Fall|Winter), 20 years before the founding$", said);
+        Assert.Matches(@"^Day \d+, (Spring|Summer|Autumn|Winter), 20 years before the founding$", said);
 
         var child = new Villager
         {
             Id = 999, Name = "posed", LifespanYears = 60, Carried = world.NewStockpile(),
             BirthTick = config.TicksPerYear * 9L + config.TicksPerDay * (config.DaysPerSeason * 2 + 19),
         };
-        Assert.Equal("Day 20, Fall, Year 10", world.BirthdayOf(child));
+        Assert.Equal("Day 20, Autumn, Year 10", world.BirthdayOf(child));
         _output.WriteLine($"{founder.FullName}: born {said}; posed: born {world.BirthdayOf(child)}");
     }
 }

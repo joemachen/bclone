@@ -248,7 +248,10 @@ public sealed class TradeWordsTests
         Assert.StartsWith("Up the river.", words, StringComparison.Ordinal);
         Assert.Contains($"Has plenty of {world.GoodsCatalog.NameOf(row.Makes[0].Goods)}", words, StringComparison.Ordinal);
         Assert.Contains("Short of", words, StringComparison.Ordinal);
-        Assert.EndsWith("its rates are said here.", words, StringComparison.Ordinal);
+        Assert.EndsWith("each neighbour's rates are said here.", words, StringComparison.Ordinal);
+
+        // ⭐ Said once (D1286): no other neighbour repeats it.
+        Assert.Single(region, r => r.Words.Contains("Set what the village sells", StringComparison.Ordinal));
 
         // And in brief, a line a neighbour, for the top of the post's window (D607).
         IReadOnlyList<string> brief = world.SayTheRegionInBrief();

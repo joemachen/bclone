@@ -45,7 +45,7 @@ public sealed partial class SimWorld
             // ⭐ And when it is the player's own limit that keeps the village short, the forge says so (D600) — the
             // smithy was the place Joe looked, and *"needs its firewood for the winter"* did not name his limit.
             return TheWinterOutgrewTheLimit() is string limitIsWhy
-                ? $"Nothing to forge — the firewood limit is too low. {limitIsWhy} Raise it under Stock limits, or set the smithy to stone tools, which take no fire."
+                ? $"Nothing to forge — the firewood limit is too low. {limitIsWhy} Raise it in Stores, or set the smithy to stone tools, which take no fire."
                 : "Nothing to forge — the village needs its firewood for the winter.";
         }
 

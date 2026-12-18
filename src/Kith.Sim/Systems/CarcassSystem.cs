@@ -36,7 +36,7 @@ public sealed class CarcassSystem : ISimSystem
         int left = world.CarcassesLeftThisSeason;
         world.CarcassesLeftThisSeason = 0;
         world.Narrate(
-            $"The hunters left {left} {(left == 1 ? "carcass" : "carcasses")} in the woods this {before.Season.ToString().ToLowerInvariant()} "
+            $"The hunters left {left} {(left == 1 ? "carcass" : "carcasses")} in the woods this {SeasonRules.Named(before.Season).ToLowerInvariant()} "
             + $"— the village had its meat, and wanted the hides. {before.SeasonAndYear()}.",
             LogCategory.Season);
     }

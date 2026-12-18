@@ -56,6 +56,13 @@ public static class SeasonRules
     /// </remarks>
     public static bool IsReaping(Season season) => season == Season.Fall;
 
+    /// <summary>
+    /// The season as the player reads it: <i>Autumn</i>, never the enum's <i>Fall</i> (the screens review, finding 19,
+    /// D1286) — the build cards and the wild said autumn while every date said Fall. The enum keeps its name: saves and
+    /// the season icons are keyed by it.
+    /// </summary>
+    public static string Named(Season season) => season == Season.Fall ? "Autumn" : season.ToString();
+
     /// <summary>Every season but winter — a forester's saplings go into ground that is not frozen (D728).</summary>
     /// <remarks>
     /// <para>

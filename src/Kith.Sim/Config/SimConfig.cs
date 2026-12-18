@@ -6523,7 +6523,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.TailorShop,
             Name = "tailor's shop",
-            Description = "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
+            Description = "The tailor sews leather or wool into coats, and a coat keeps a villager outdoors as warm as a roof would; a wool coat keeps out more of the cold.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HutLogs),
@@ -6668,7 +6668,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Barn,
             Name = "barn",
-            Description = "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
+            Description = "The herdsman keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, BarnLogs) },
             WorkTicks = BarnWorkTicks,
             Seats = BarnCapacity,

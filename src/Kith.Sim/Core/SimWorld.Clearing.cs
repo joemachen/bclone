@@ -544,8 +544,8 @@ public sealed partial class SimWorld
     {
         int hands = HandsOutFelling(enough, asking);
         string onTheWay = hands switch { 0 => string.Empty, 1 => ", with a laborer out felling", _ => $", with {hands} laborers out felling" };
-        return $"Nothing left to clear — you asked the village to keep {StockLimits.For(enough)} {GoodsCatalog.NameOf(enough)} "
-            + $"and it has {InStores(enough)}{onTheWay}, so the ground it has painted for that is left standing.";
+        return $"Nothing left to clear — you asked the village to keep {StockLimits.For(enough)?.Grouped()} {GoodsCatalog.NameOf(enough)} "
+            + $"and it has {HeldAgainstItsLimit(enough).Grouped()}{onTheWay}, so the ground it has painted for that is left standing.";
     }
 
     private GridPos? NextFootprintToClear(GridPos from, HashSet<GridPos>? spokenFor)

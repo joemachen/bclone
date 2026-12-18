@@ -131,8 +131,8 @@ public sealed partial class SimWorld
         }
 
         return LimitIsMet(Goods.Honey)
-            ? (true, $"The hives are tended, but you asked the village to keep {StockLimits.For(Goods.Honey)} honey and it has "
-                + $"{HeldAgainstItsLimit(Goods.Honey)}. {bees}")
+            ? (true, $"The hives are tended, but you asked the village to keep {StockLimits.For(Goods.Honey)?.Grouped()} honey and it has "
+                + $"{HeldAgainstItsLimit(Goods.Honey).Grouped()}. {bees}")
             : (true, $"The hives are tended through spring and summer. {bees}");
     }
 

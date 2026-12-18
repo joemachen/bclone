@@ -1665,7 +1665,12 @@ public partial class Main
                 c.IdleRow!.Visible = built;
                 if (built)
                 {
-                    c.IdleLabel!.Text = world.IdleNote(place) is string why ? why : $"{place.Name} is working.";
+                    // ⭐ THE FOLD SPEAKS OF THE MARKER, NEVER OF THE WORK (the screens review, finding 2, D1286): it read
+                    // "chapel 1 is working." under "No priest — the chapel holds no services", and the woodcutter's stop twice.
+                    // The card's status line says how the work goes; this row says only what the map's idle ring will do.
+                    c.IdleLabel!.Text = world.IdleNote(place) is not null
+                        ? "Stopped — the map rings it while its marker is on."
+                        : "If it stops, the map rings it while its marker is on.";
                     c.IdleMarker!.Text = _map.IdleMarkerShownFor(place.Id) ? "Marker: ON" : "Marker: off";
                 }
 
@@ -2821,7 +2826,7 @@ public partial class Main
         string named = world.HouseNameOf(home) ?? "a wooden cabin";
         card.Caption.Text = home.HomePosition is null
             ? "no house"
-            : home.WhyHere.Length > 0 ? $"{named} — {home.WhyHere}" : named;
+            : home.WhyHere.Length > 0 ? $"{named} — its plot picked for {home.WhyHere}" : named; // the day it was sited (D1286)
         card.Caption.TooltipText = home.HomePosition is null ? string.Empty : card.Caption.Text;
         return true;
     }
@@ -3009,7 +3014,10 @@ public partial class Main
             hungry ? $"{villager.Name} is hungry and will stop to eat." : full ?? $"{villager.Name} has eaten.");
         int threshold = world.Config.ExposureThreshold;
         int cold = threshold > 0 ? villager.Cold * 100 / threshold : 0;
-        SetNeed(p.Needs[1], villager.Cold == 0, villager.Cold == 0 ? "Warm" : "Cold",
+        // ⭐ THE CHIP SAYS THE STATE (the screens review, finding 3, D1286): a villager a tenth of the way to freezing read
+        // "Cold", amber — the need's name, not how they are. Chilled below half the way, plain; Cold, amber, from half.
+        bool chilled = villager.Cold > 0 && cold < 50;
+        SetNeed(p.Needs[1], villager.Cold == 0 || chilled, villager.Cold == 0 ? "Warm" : chilled ? "Chilled" : "Cold",
             villager.Cold == 0 ? $"{villager.Name} is warm." : $"{cold}% of the way to freezing — a hearth warms them, a roof slows the cold.");
         bool housed = home.HomePosition is not null;
         SetNeed(p.Needs[2], housed, housed ? "Housed" : "No roof",
@@ -3018,7 +3026,7 @@ public partial class Main
         // ⭐ WATER (`water-need.md §5` step 6): the household's jar, the household card's own sentence as the tooltip. Amber
         // while it is dry — a want, said (Joe, D780: "Say it, don't rush"); nobody is harmed by it (call 3A).
         bool watered = home.Water > 0;
-        SetNeed(p.Needs[3], watered, watered ? "Water" : "No water", WaterSentence(world, home) ?? string.Empty);
+        SetNeed(p.Needs[3], watered, watered ? "Watered" : "No water", WaterSentence(world, home) ?? string.Empty);
 
         // ⭐ CONTENTMENT (W2, `morale.md §6`, step 3): the last season's read, an adult's only (a child is never read, D798).
         // Amber past the line; the sim's sentence is the tooltip — what is wearing on them, never the number.
@@ -3084,6 +3092,14 @@ public partial class Main
         }
 
         p.Work.Disabled = job is null;
+
+        // ⭐ A GREYED BUTTON SAYS WHY (the screens review, finding 10, D1286): it said "Open their workplace's card" for a
+        // child at school.
+        p.Work.TooltipText = job is not null
+            ? "Open their workplace's card"
+            : !villager.CanWork ? $"{villager.Name} is too young to work"
+            : villager.IsPupil ? $"{villager.Name} is at school"
+            : $"{villager.Name} has no workplace — a laborer goes where the village needs hands";
         return true;
     }
 
@@ -3141,7 +3157,9 @@ public partial class Main
             p.Keep.Select(selected);
         }
 
-        p.Keep.Disabled = !villager.CanWork;
+        // ⭐ NO TRADE TO KEEP A CHILD ON (the screens review, finding 10, D1286): the card said "too young to work" over a
+        // dropdown offering one, greyed. Hidden under working age; it comes back the day they grow up.
+        p.Keep.Visible = villager.CanWork;
         p.Keep.TooltipText = villager.PinnedTrade is null
             ? $"The village decides where {villager.Name} works — pick a trade to keep them on it."
             : $"{villager.Name} is kept on {world.JobsCatalog.NameOf(villager.PinnedTrade.Value)} — pick \"The village decides\" to hand them back.";
@@ -5014,10 +5032,9 @@ public partial class Main
         // The four idle sentences (§6), the longest posed: the derived stop names a count, the input refusal a store and the recipe.
         string longest = $"{place.Name}: Nothing to make — every household has a handcart, and the shelves hold one for the next (12 stored).";
         string refusal = $"{place.Name}: Nothing to make — no store within reach of {place.Name} has the {world.GoodsCatalog[Goods.Handcart].MadeFrom.AmountOf(Goods.Logs)} logs a handcart takes.";
-        c.IdleRow!.Visible = true;
         foreach (string sentence in new[] { longest, refusal })
         {
-            c.IdleLabel!.Text = sentence;
+            card.Status.Text = sentence; // the status line says the stop since D1286; the fold no longer repeats it
             ForceUpdateTransform();
             float wants = card.Panel.GetCombinedMinimumSize().X;
             if (wants > CardWidth + 1f)
@@ -5673,7 +5690,7 @@ public partial class Main
 
             home.Water = jar;
             RefreshCards(world);
-            if (text.Text != "Water" || pill.TooltipText != full)
+            if (text.Text != "Watered" || pill.TooltipText != full)
             {
                 faults.Add($"a full household's member reads \"{text.Text}\" — \"{pill.TooltipText}\"");
             }

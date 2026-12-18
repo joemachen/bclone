@@ -547,7 +547,7 @@ public sealed partial class SimWorld
         long years = before / ticksPerYear;
         SimClock day = SimClock.FromTick((ulong)((ticksPerYear - (before % ticksPerYear)) % ticksPerYear), Config);
         string ago = years == 1 ? "a year" : $"{years} years";
-        return $"Day {day.DayOfSeason}, {day.Season}, {ago} before the founding";
+        return $"Day {day.DayOfSeason}, {SeasonRules.Named(day.Season)}, {ago} before the founding";
     }
 
     /// <summary>
