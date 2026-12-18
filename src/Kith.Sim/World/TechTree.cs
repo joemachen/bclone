@@ -533,7 +533,7 @@ public static class TechTree
             // ⭐ 7B (§5.6; Joe, D1232) — the chapel grown, at the fortieth burial.
             Id = "church", Trunk = "gathering", Name = "The church", Unlocks = BuildingKind.Church, Condition = TechCondition.Burials,
             Requires = new[] { "chapel" },
-            Says = "Bury as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
+            Says = "Bury half as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
         },
         new TechNodeRow
         {

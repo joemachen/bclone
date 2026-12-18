@@ -1332,7 +1332,7 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 
 **Phase 7, in the order built** (§4, `specs/phase7-content.md §4`):
 - ✅ 7A the rows into the data file — merged and pushed: every list and row in the file, the price keys out, Joe's calls *"Yes to both"* (D1226–D1230, `specs/rows-into-data.md`).
-- ✅ 7B faith, the chapel and the priest — merged into `main` and pushed (D1233–D1234): the service eases any one worry; learned with the large cemetery at a small's 20 burials, the church at 40; the medium retired (D1231–D1234, `specs/faith-chapel.md`). Its pictures merged (A492–A494).
+- ✅ 7B faith, the chapel and the priest — merged into `main` and pushed (D1233–D1234): the service eases any one worry; learned with the large cemetery at a small's 20 burials, the church at 30 (D1298); the medium retired (D1231–D1234, `specs/faith-chapel.md`). Its pictures merged (A492–A494).
 - ✅ 7C orchards and bees — merged into `main` and pushed (D1238–D1239): the orchard, the apiary and the beekeeper, cider, perry and mead, the bees' 15 %; Joe's calls *"All as recommended"*; two play notes fixed (D1235–D1239, `specs/orchards-bees.md`). Its pictures merged (A496–A498).
 - ✅ The word before pulling down an orchard or a field — merged into `main` and pushed; his three calls as recommended (D1240, D1244, `specs/pull-down-word.md`).
 - ✅ 7D the fields and the kitchen garden — merged into `main` and pushed (D1244): Joe's seven calls all as recommended (D1241), rye (D1242), the cottage garden (D1243); the garden's yield and who works it put back to him (`specs/fields-garden.md §6`).
@@ -1350,14 +1350,14 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - ✅ Fire, wear and warmth — slate never burns, roof tiles wear a third as fast, a brick hearth burns a third less firewood, the forge's firing from the woodpile; merged and pushed (D1274–D1275, `materials.md §13`).
 - ✅ The tavern's guard pointed at the people it can comfort (Ravenscar queue, item 4) — merged and pushed (D1276–D1278, `tavern.md §8.2`).
 - ✅ A hut emptied only as far as the stores have room — Ravenscar's fish heap (item 5); merged and pushed (D1279–D1281, `food-in-the-huts.md §5a`).
-- ✅ The three reviews' fixes, Joe's order A, D, B, C — A (the oven, names, docs, dead code) D (the suite 37½ → 15¼ minutes) B (words, windows, style) C (tavern, milk, honey, limits; F5 his) merged overnight, pushed (D1282–D1293); *Herder*, B3's 20 and 25 at his word (D1294–D1296).
+- ✅ The three reviews' fixes, Joe's order A, D, B, C — A (the oven, names, docs, dead code) D (the suite 37½ → 15¼ minutes) B (words, windows, style) C (tavern, milk, honey, limits; F5 his) merged overnight, pushed (D1282–D1293); *Herder*, B3's 20 and 25, the church at 30 at his word (D1294–D1298).
 
 **Between the W items** (Joe's play notes and fixes, each merged at his word): Oakmont's bounce (D771–D772); the
 established line (D784–D785); the Kith rename (D812–D813); play notes (D814–D820); the HUD (D873–D885) and its note 1
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** ✅ no slice open — B3's findings 20 and 25 merged at Joe's word (D1297), *Herder* (D1295); neither pushed. *(Read 🔨 `slice/bar-and-names` until D1297; earlier states in D1288–D1296.)*
+**Systems now:** 🔨 `slice/church-30` — the church at 30 burials, Joe's F13 (D1298); then the dropdown's new mark. Merged, not pushed: B3's 20 and 25 (D1297), *Herder* (D1295). *(Read ✅ no slice open until D1298; earlier states in D1288–D1297.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
