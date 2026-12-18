@@ -374,7 +374,7 @@ public static class PlayerSettingsFile
             {
                 // ⭐ hud.md §11 (A213): version 1's dial read 55–115 at 75; this one reads 75–150 at 100, drawing the same.
                 scale = PlayerSettings.FromVersionOne(read);
-                moved.Add($"its UI size {read} % is {scale} % on this build's dial, drawn the same");
+                moved.Add($"its UI size {read}% is {scale}% on this build's dial, drawn the same");
             }
             else if (TryInt(scaleNode, out read))
             {

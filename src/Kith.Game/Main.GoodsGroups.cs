@@ -294,7 +294,7 @@ public partial class Main
         float room = screen - (Edge + (_topBar.GetCombinedMinimumSize().Y * scale) + 2f) - Edge;
         if (popupTall * scale > room + 1f)
         {
-            faults.Add($"more ▾ stands {popupTall * scale:F0} tall at {PlayerSettings.LargestUiScalePercent} % below the strip, in a room of {room:F0} on an {screen:F0}-high screen");
+            faults.Add($"more ▾ stands {popupTall * scale:F0} tall at {PlayerSettings.LargestUiScalePercent}% below the strip, in a room of {room:F0} on an {screen:F0}-high screen");
         }
 
         for (int i = 0; i < _goodRows.Count; i++)
@@ -314,7 +314,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] groups: ✅ {warehouse.Name}'s card in the data file's groups under an All, each good under its own; a group's toggle refuses the lot and leaves the rest, and takes it back; the post's headings start their rows; more ▾ {popupTall * scale:F0} tall in {room:F0} at {PlayerSettings.LargestUiScalePercent} %"
+            ? $"[widths] groups: ✅ {warehouse.Name}'s card in the data file's groups under an All, each good under its own; a group's toggle refuses the lot and leaves the rest, and takes it back; the post's headings start their rows; more ▾ {popupTall * scale:F0} tall in {room:F0} at {PlayerSettings.LargestUiScalePercent}%"
             : $"[widths] groups: ⛔ {string.Join("; ", faults)}";
     }
 }

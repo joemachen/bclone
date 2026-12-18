@@ -1142,16 +1142,16 @@ public sealed class TechniqueTests
             _output.WriteLine($"{row.Name}: {line}");
             Assert.Contains(trade, line);
             Assert.EndsWith(" · Agward, Year 27", line);
-            Assert.DoesNotContain("+0 %", line); // a technique whose gift is not yield says its own (below)
+            Assert.DoesNotContain("+0%", line); // a technique whose gift is not yield says its own (below)
             Assert.NotEqual($"{trade} · Agward, Year 27", line); // and every technique says a gift (D1286: Trapping said none)
         }
 
-        Assert.Equal("+15 % to hunting", Line("tracking"));
-        Assert.Equal("smithing — tools last 25 % longer", Line("tempering"));
+        Assert.Equal("+15% to hunting", Line("tracking"));
+        Assert.Equal("smithing — tools last 25% longer", Line("tempering"));
         Assert.Equal("farming — a crop stands 5 days into winter", Line("standing into winter"));
-        Assert.Equal("herbalism — a tended fever keeps 25 % of its days left", Line("the old remedies"));
+        Assert.Equal("herbalism — a tended fever keeps 25% of its days left", Line("the old remedies"));
         Assert.Equal("hunting — snares set by the fields", Line("trapping"));
-        Assert.Equal("herding — a herd breeds 25 % sooner", Line("selective breeding"));
+        Assert.Equal("herding — a herd breeds 25% sooner", Line("selective breeding"));
         Assert.Equal("building — teaches the cobbled road", Line("setting cobbles"));
 
         string Line(string name)

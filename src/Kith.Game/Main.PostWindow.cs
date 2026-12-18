@@ -177,6 +177,7 @@ public partial class Main
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
         head.AddThemeConstantOverride("separation", 6);
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -210,7 +211,7 @@ public partial class Main
         // The post's card — its merchant's seat and its settings — since a click on the post opens this window (D607).
         var card = new Button { Text = "Card", TooltipText = "The post's card: its merchant and its settings." };
         head.AddChild(card);
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
         column.AddChild(head);
 
@@ -529,7 +530,7 @@ public partial class Main
         row.AddThemeConstantOverride("separation", 4);
         foreach ((string text, float width) in heads)
         {
-            Label head = Muted(text);
+            Label head = Muted(Capitalise(text)); // one heading style, sentence case (the screens review, finding 16, D1290)
             head.CustomMinimumSize = new Vector2(width, 0);
             row.AddChild(head);
         }
@@ -760,7 +761,7 @@ public partial class Main
     private static void WriteThePostsWindow(PostWindow w, PostFacts f)
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
-        w.Title.Text = f.Title;
+        w.Title.Text = Capitalise(f.Title); // a title's capital (D1290)
         w.Staffed.Text = $"{f.Staff.Workers} of {f.Staff.Places}";
         w.Works.Text = f.Staff.Idle is null ? "works" : "stands idle";
         w.Works.TooltipText = f.Staff.Idle ?? $"{f.Staff.Workers} of {f.Staff.Places} at work.";

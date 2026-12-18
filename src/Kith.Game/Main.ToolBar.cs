@@ -67,11 +67,18 @@ public partial class Main
 
     private VBoxContainer? _keysList;
 
-    private static readonly (BuildCategory Category, string Label)[] Categories =
+    // ⭐ Each says what its group is for (the screens review, finding 23, D1290): *"Works: the buildings the village knows"* said
+    // nothing the button did not. No building is named, so a tooltip never tells of one the village has yet to learn (D502).
+    private static readonly (BuildCategory Category, string Label, string Holds)[] Categories =
     {
-        (BuildCategory.Works, "Works"), (BuildCategory.Food, "Food"), (BuildCategory.Resources, "Resources"),
-        (BuildCategory.Storage, "Storage & trade"), (BuildCategory.Knowledge, "Knowledge"), (BuildCategory.Civic, "Civic"),
-        (BuildCategory.Homes, "Homes"), (BuildCategory.Other, "Other"),
+        (BuildCategory.Works, "Works", "the builders' own work, and the workshops that make things"),
+        (BuildCategory.Food, "Food", "fields, herds, the hunt and the kitchens"),
+        (BuildCategory.Resources, "Resources", "where the village's wood, stone and the wild's gifts come from"),
+        (BuildCategory.Storage, "Storage & trade", "where goods are kept, and where they come and go"),
+        (BuildCategory.Knowledge, "Knowledge", "where the village learns, and keeps what it knows"),
+        (BuildCategory.Civic, "Civic", "the buildings the whole village shares"),
+        (BuildCategory.Homes, "Homes", "where the families live, and the land painted for them"),
+        (BuildCategory.Other, "Other", "buildings this build has no group for"),
     };
 
     /// <summary>The bar, its flyout floater and the tool options — built once.</summary>
@@ -94,7 +101,7 @@ public partial class Main
         flyBody.AddChild(_stripRow);
 
         BuildingsCatalog catalogue = _loop.World.BuildingsCatalog;
-        foreach ((BuildCategory category, string label) in Categories)
+        foreach ((BuildCategory category, string label, string holds) in Categories)
         {
             BuildingKind? first = FirstBuildingIn(category);
             Control mark = first is BuildingKind kind
@@ -102,7 +109,7 @@ public partial class Main
                 : new BuildingGlyph(BuildingKind.Pile, known: false);
             BuildCategory captured = category;
             Button button = StripButton(label, mark, () => ToggleTheFlyout(BuildTab.Build, captured));
-            button.TooltipText = $"{label}: the buildings the village knows";
+            button.TooltipText = $"{label}: {holds}";
             _categoryButtons.Add((category, button));
             _toolBarRow.AddChild(button);
         }

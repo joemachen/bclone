@@ -76,6 +76,9 @@ public partial class Main
         public required VillagerParts Person { get; init; }
         public bool Pinned { get; set; }
         public required Label Title { get; init; }
+
+        /// <summary>The subject's name as the village holds it — the rename field's start, the title shown capitalised (D1290).</summary>
+        public string Named { get; set; } = string.Empty;
         public required LineEdit Rename { get; init; }
         public required Button Edit { get; init; }
         public required Button Pin { get; init; }
@@ -535,6 +538,7 @@ public partial class Main
         // The same cursor the panels' grip shows (`Dress`), so the handle says what it does
         // before it is tried (D379, Joe: *"it does for the static panels"*).
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -563,7 +567,7 @@ public partial class Main
         head.AddChild(pin);
         WearThePaintedPin(pin);
 
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
 
         // ---- a person's subtitle (D431) ----
@@ -856,7 +860,7 @@ public partial class Main
         };
         edit.Pressed += () =>
         {
-            rename.Text = card.Title.Text;
+            rename.Text = card.Named; // as named, never the capitalised title (D1290): clicking away commits the field
             title.Visible = false;
             rename.Visible = true;
             rename.GrabFocus();
@@ -1634,7 +1638,7 @@ public partial class Main
                     }
 
                     bool allowed = store.PlayerAllows(goods);
-                    amount.Text = held > 0 ? held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "—";
+                    amount.Text = held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); // none reads a dimmed 0, so a dash means only "some" (finding 9, D1290)
                     take.ButtonPressed = allowed;
                     take.Text = allowed ? "✓" : "✕";
                     take.TooltipText = allowed ? $"takes {GoodsName(world, goods)} — click to refuse" : $"refuses {GoodsName(world, goods)} — click to take";
@@ -2216,15 +2220,15 @@ public partial class Main
         }
         else if (store.Stocking == Stocking.Closed)
         {
-            Status(card, working: false, $"Closed to deliveries — holds {used}; households still fetch from it.{chest}");
+            Status(card, working: false, $"Closed to deliveries — holds {used.Grouped()}; households still fetch from it.{chest}");
         }
         else if (store.Store.IsFull)
         {
-            Status(card, working: false, $"Full — {used} of {store.Store.Capacity}. Nothing more fits until something leaves.{chest}");
+            Status(card, working: false, $"Full — {used.Grouped()} of {store.Store.Capacity.Grouped()}. Nothing more fits until something leaves.{chest}");
         }
         else
         {
-            Status(card, working: true, $"{used} of {store.Store.Capacity} used.{chest}");
+            Status(card, working: true, $"{used.Grouped()} of {store.Store.Capacity.Grouped()} used.{chest}"); // grouped, as every count is (finding 24, D1290)
         }
 
         // ⭐ A market's marketers and a stall's keeper, as the school's teachers (Joe's play note 12, D895).
@@ -2516,6 +2520,21 @@ public partial class Main
             faults.Add("the school's card: " + schoolFault);
         }
 
+        // ⭐ A title and a status start with a capital (the screens review, findings 15 and 18, D1290), and the rename field starts
+        // from the name as named — clicking away commits it, so a capitalised title there would rename the building.
+        if (WithAPosedCard(card =>
+            {
+                Title(card, "town hall 1", renamable: true);
+                Status(card, working: true, "barn 1 is working.");
+                return card.Title.Text != "Town hall 1" ? $"a title reads '{card.Title.Text}'"
+                    : card.Named != "town hall 1" ? $"the rename would start from '{card.Named}'"
+                    : card.Status.Text != "Barn 1 is working." ? $"a status reads '{card.Status.Text}'"
+                    : null;
+            }) is string capitalFault)
+        {
+            faults.Add("the capitals: " + capitalFault);
+        }
+
         Villager? adult = world.Villagers.FirstOrDefault(v => v.Alive && v.CanWork && !v.IsPupil);
         if (adult is null)
         {
@@ -2552,7 +2571,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] school: ✅ the school's card reads 14 / 20 places and 3 waiting, and fits; a graduate's card says \"{graduate}\"; one who never went shows no SCHOOL"
+            ? $"[widths] school: ✅ the school's card reads 14 / 20 places and 3 waiting, and fits; a graduate's card says \"{graduate}\"; one who never went shows no SCHOOL; a card's title and status start with a capital, its rename from the name as named"
             : $"[widths] school: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -3739,8 +3758,8 @@ public partial class Main
         int total = System.Math.Max(1, plan.Recipe.TotalMaterials + plan.Recipe.WorkTicks);
         int percent = (plan.TotalDelivered + plan.WorkDone) * 100 / total;
         return (
-            $"Being {setting} — {Ordinal(world.QueuePositionOf(site))} in the queue, {delivered}, {percent} % done.",
-            $"being {setting} — {percent} % done");
+            $"Being {setting} — {Ordinal(world.QueuePositionOf(site))} in the queue, {delivered}, {percent}% done.",
+            $"being {setting} — {percent}% done");
     }
 
     /// <summary>The bridge card from plain facts — so the probe can pose one where none stands.</summary>
@@ -3948,14 +3967,17 @@ public partial class Main
 
     private static void Title(Card card, string text, bool renamable)
     {
-        card.Title.Text = text;
-        card.Title.TooltipText = renamable ? "✎ renames it" : text;
+        // ⭐ A TITLE STARTS WITH A CAPITAL (the screens review, findings 15 and 18, D1290): "town hall 1", "trading post 1" — a
+        // building's name is lowercase inside a sentence and capitalised at a window's head, as the Menu's windows are.
+        card.Named = text;
+        card.Title.Text = Capitalise(text);
+        card.Title.TooltipText = renamable ? "✎ renames it" : card.Title.Text;
     }
 
     private static void Status(Card card, bool working, string sentence)
     {
         card.Light.Color = working ? LightWorking : LightStopped;
-        card.Status.Text = sentence;
+        card.Status.Text = Capitalise(sentence); // every status sentence starts with a capital, here, once (the screens review, finding 18, D1290)
         UiLook.Tint(card.Status, working ? UiLook.Text : LightStopped);
     }
 
@@ -4163,10 +4185,10 @@ public partial class Main
         ? null
         : r.State switch
         {
-            Condition.Sound => ($"Kept · {percent} % worn.", false),
-            Condition.Worn => ($"Untidy · {percent} % — a season's keeping makes it sound again.", true),
-            Condition.Failing => ($"Overgrown · {percent} % — a season's keeping makes it sound again.", true),
-            _ => ($"Wild · {percent} % — its dead are still there, under the grass; a season's keeping makes it sound again.", true),
+            Condition.Sound => ($"Kept · {percent}% worn.", false),
+            Condition.Worn => ($"Untidy · {percent}% — a season's keeping makes it sound again.", true),
+            Condition.Failing => ($"Overgrown · {percent}% — a season's keeping makes it sound again.", true),
+            _ => ($"Wild · {percent}% — its dead are still there, under the grass; a season's keeping makes it sound again.", true),
         };
 
     internal static (string Text, bool Warn)? WearLine(
@@ -4188,21 +4210,21 @@ public partial class Main
         return r.State switch
         {
             Condition.Sound => (
-                $"Sound · {percent} % worn — {(r.Mended ? "mended" : "raised")} {SimClock.FromTick(r.Since, config).SeasonAndYear()}.",
+                $"Sound · {percent}% worn — {(r.Mended ? "mended" : "raised")} {SimClock.FromTick(r.Since, config).SeasonAndYear()}.",
                 false),
             Condition.Worn => (
-                $"Worn · {percent} % — the builders will see to it; it fails in {About(r.YearsToNext, "year")} without repair.",
+                $"Worn · {percent}% — the builders will see to it; it fails in {About(r.YearsToNext, "year")} without repair.",
                 true),
             Condition.Failing => (
                 isABridge
-                    ? $"Failing · {percent} % — it slows the crossing, and closes within {toRuin} without repair."
-                    : $"Failing · {percent} % — it falls in within {toRuin} without repair.",
+                    ? $"Failing · {percent}% — it slows the crossing, and closes within {toRuin} without repair."
+                    : $"Failing · {percent}% — it falls in within {toRuin} without repair.",
                 true),
             _ => (
-                !isABridge ? $"Fallen in · {percent} % — closed until it is mended or pulled down."
-                    : closed ? $"Fallen in · {percent} % — closed to crossing until it is mended."
-                    : keptOpenBecause is string why ? $"Fallen in · {percent} % — {why}"
-                    : $"Fallen in · {percent} % — it closes at the season's turn unless somebody is on it.",
+                !isABridge ? $"Fallen in · {percent}% — closed until it is mended or pulled down."
+                    : closed ? $"Fallen in · {percent}% — closed to crossing until it is mended."
+                    : keptOpenBecause is string why ? $"Fallen in · {percent}% — {why}"
+                    : $"Fallen in · {percent}% — it closes at the season's turn unless somebody is on it.",
                 true),
         };
     }
@@ -4241,7 +4263,7 @@ public partial class Main
 
             if (ConditionRules.PercentWorn(at, row, config) != years * 100 / row.RuinedInYears)
             {
-                faults.Add($"{state} reads {ConditionRules.PercentWorn(at, row, config)} %, not {years * 100 / row.RuinedInYears}");
+                faults.Add($"{state} reads {ConditionRules.PercentWorn(at, row, config)}%, not {years * 100 / row.RuinedInYears}");
             }
         }
 
@@ -4278,7 +4300,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] worn: ✅ worn / failing / fallen in begin on their tick at {row.WearsInYears} / {row.FailsInYears} / {row.RuinedInYears} years and read {row.WearsInYears * 100 / row.RuinedInYears} / {row.FailsInYears * 100 / row.RuinedInYears} / 100 %, a winter adds {extra} ticks, a repair resets, stone never wears, and each state draws darker than the last"
+            ? $"[widths] worn: ✅ worn / failing / fallen in begin on their tick at {row.WearsInYears} / {row.FailsInYears} / {row.RuinedInYears} years and read {row.WearsInYears * 100 / row.RuinedInYears} / {row.FailsInYears * 100 / row.RuinedInYears} / 100%, a winter adds {extra} ticks, a repair resets, stone never wears, and each state draws darker than the last"
             : $"[widths] worn: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -4303,8 +4325,10 @@ public partial class Main
             return villager.LifeStage == LifeStage.Child ? "child" : "elder";
         }
 
+        // Lowercase, as the roster says it (`TradeOf`) — the household's list read *Forester* beside *student* (the screens review,
+        // finding 17, D1290); the subtitle capitalises it at its head.
         return world.FindWorkplace(villager.WorkplaceId) is Workplace job
-            ? ProfessionName(world, job.Kind)
+            ? ProfessionName(world, job.Kind).ToLowerInvariant()
             : "laborer";
     }
 
@@ -5598,7 +5622,7 @@ public partial class Main
         }
 
         string longest = $"Being rebuilt as {TierWordOf(BuildingKind.Manor, world.BuildingsCatalog[BuildingKind.Manor]!)} — 12th in "
-            + "the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31 % done.";
+            + "the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31% done.";
         // The longest the household line can be since D744: the hungry sentence names the shop and calls the walk long.
         Status(card, working: true, $"Nearly out of food — larder at 12%; somebody is going to Granary 12, 144 tiles away — a long walk. {longest}");
         ForceUpdateTransform();
@@ -6571,7 +6595,7 @@ public partial class Main
         var fullShelves = new List<(string What, string FoundBy)>();
         for (int i = 0; i < 5; i++)
         {
-            fullShelves.Add((new string('W', SimWorld.NameLengthLimit), $"+15 % to woodcutting · {new string('M', SimWorld.NameLengthLimit)}, Year 158"));
+            fullShelves.Add((new string('W', SimWorld.NameLengthLimit), $"+15% to woodcutting · {new string('M', SimWorld.NameLengthLimit)}, Year 158"));
         }
 
         WriteLibraryCard(posed, new string('L', SimWorld.NameLengthLimit), 5, fullShelves, 1, 1, 0);
@@ -6689,9 +6713,9 @@ public partial class Main
         // ⭐ AND A WOODEN BRIDGE WITH ITS STONE REBUILD QUEUED (2026-11-07, Joe: "note of the transition and its
         // progress"): the longest line the sim can say — a 40-letter name, the widest span, a queue in the teens and two
         // materials in the thousands — inside the width, and the status is where it was put, not the clipped caption.
-        const string longestRebuild = "Being set in stone — 12th in the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31 % done.";
+        const string longestRebuild = "Being set in stone — 12th in the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31% done.";
         WriteBridgeCard(posed, new string('B', SimWorld.NameLengthLimit), "wooden bridge", world.Config.BridgeMaxLengthTiles,
-            world.Config.BridgeMaxLengthTiles - 2, 12_345, 1_234_567, "being set in stone — 31 % done", false, longestRebuild);
+            world.Config.BridgeMaxLengthTiles - 2, 12_345, 1_234_567, "being set in stone — 31% done", false, longestRebuild);
         ForceUpdateTransform();
         float rebuildingBridge = posed.Panel.GetCombinedMinimumSize().X;
         if (rebuildingBridge > CardWidth + 1f)

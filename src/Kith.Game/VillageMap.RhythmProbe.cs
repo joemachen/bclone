@@ -44,7 +44,7 @@ public partial class VillageMap
                 float restShare = n == 0 ? 0f : rest / (float)n, secondShare = n == 0 ? 0f : second / (float)n;
                 if (n == 0 || restShare is < 0.01f or > 0.12f || work < n / 2 || (hasSecond ? secondShare < 0.02f : second > 0))
                 {
-                    faults.Add($"{name}: {restShare:P0} resting, {work * 100 / Math.Max(1, n)} % at work, {secondShare:P0} its own motion (want a little rest, mostly work{(hasSecond ? ", some of its own" : ", none")})");
+                    faults.Add($"{name}: {restShare:P0} resting, {work * 100 / Math.Max(1, n)}% at work, {secondShare:P0} its own motion (want a little rest, mostly work{(hasSecond ? ", some of its own" : ", none")})");
                 }
             }
 

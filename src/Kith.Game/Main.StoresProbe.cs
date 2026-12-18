@@ -62,8 +62,8 @@ public partial class Main
         var screens = new List<(string Name, Vector2 On, float Scale)>
         {
             ("this window", Size, dial),
-            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.DefaultUiScalePercent} %", smallest, DrawnScale(PlayerSettings.DefaultUiScalePercent)),
-            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.LargestUiScalePercent} %", smallest, DrawnScale(PlayerSettings.LargestUiScalePercent)),
+            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.DefaultUiScalePercent}%", smallest, DrawnScale(PlayerSettings.DefaultUiScalePercent)),
+            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.LargestUiScalePercent}%", smallest, DrawnScale(PlayerSettings.LargestUiScalePercent)),
         };
 
         var said = new List<string>();

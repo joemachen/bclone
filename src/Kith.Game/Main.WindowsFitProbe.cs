@@ -103,8 +103,8 @@ public partial class Main
         var screens = new List<(string Name, Vector2 On, float Scale)>
         {
             ("this window", Size, dial),
-            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.DefaultUiScalePercent} %", smallest, DrawnScale(PlayerSettings.DefaultUiScalePercent)),
-            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.LargestUiScalePercent} %", smallest, DrawnScale(PlayerSettings.LargestUiScalePercent)),
+            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.DefaultUiScalePercent}%", smallest, DrawnScale(PlayerSettings.DefaultUiScalePercent)),
+            ($"{smallest.X:F0}×{smallest.Y:F0} at {PlayerSettings.LargestUiScalePercent}%", smallest, DrawnScale(PlayerSettings.LargestUiScalePercent)),
         };
 
         int asked = 0;
@@ -181,7 +181,7 @@ public partial class Main
             + (missing.Count > 0 ? $"; no {string.Join(", ", missing)} in this village" : string.Empty);
         return faults.Count == 0
             ? $"[widths] windows fit: ✅ {asked} windows and cards, each as it is and posed {TallestPosed:F0} tall, no taller than the game's window "
-                + $"on this window, and on 1280×800 at 100 % and 150 % (the tallest {tallestDrawn:P0} of its room); a card posed tallest keeps its foot on the screen; {kinds}"
+                + $"on this window, and on 1280×800 at 100% and 150% (the tallest {tallestDrawn:P0} of its room); a card posed tallest keeps its foot on the screen; {kinds}"
             : $"[widths] windows fit: ⛔ {faults.Count} — {string.Join("; ", faults.Take(8))}{(faults.Count > 8 ? " …" : string.Empty)}";
 
         void AddIf(bool there, string name, CardKind kind)
