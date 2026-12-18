@@ -2338,6 +2338,8 @@ public readonly record struct LabourQuota
         // ⭐ THE COUNTER FIRST (D372): a market short of a good, under its limit, with a
         // storehouse holding some — the restock leg was never counted here, so a village with a
         // bare counter and content households staffed nobody to fill it.
+        // ⭐ A count, writing nothing: what the village knows is held still through it (D1284).
+        using SimWorld.KnowledgeHold held = world.HoldWhatTheVillageKnows();
         for (int i = 0; i < world.StoreBuildings.Count; i++)
         {
             if (world.CounterWantsStocking(world.StoreBuildings[i]))

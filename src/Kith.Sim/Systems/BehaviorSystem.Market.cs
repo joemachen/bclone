@@ -142,6 +142,10 @@ public sealed partial class BehaviorSystem
         // village's 620 firewood, and no meat, with 2,500 in the granaries.
         int bestShare = int.MaxValue;
 
+        // ⭐ A plan, writing nothing: what the village knows is held still through it (D1284) — this was 85 % of the behaviour
+        // system's time on the clean playthrough, every market's room for every good asking what the village knows of every good.
+        using SimWorld.KnowledgeHold held = world.HoldWhatTheVillageKnows();
+
         // ⭐⭐ THEIR OWN COUNTER FIRST (W14, `market-stand.md §5.2`, Joe's call 1, D852). While the counter of the market
         // this marketer works at wants stocking, only its shelves are offered; once it is at its limits, every market's
         // are, as D601 had it. ⛔ Without it a stall out among the far houses stood with its keeper seated and its shelf
@@ -255,6 +259,8 @@ public sealed partial class BehaviorSystem
         int load = SchoolGives.Load(world.Config, villager, armful) * (villager.CartForTheWorks ? world.Config.CartArmfuls : 1);
 
         Goods[] carried = MarketGoodsIn(world);
+        // ⭐ Held still through the reading (D1284): the loop's one write, the take, is its last step — it returns after it.
+        using SimWorld.KnowledgeHold held = world.HoldWhatTheVillageKnows();
         for (int g = 0; g < carried.Length; g++)
         {
             Goods goods = carried[g];

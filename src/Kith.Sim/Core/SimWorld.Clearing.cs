@@ -239,9 +239,12 @@ public sealed partial class SimWorld
         {
             enoughOf = new bool[GoodsCatalog.Count];
             int[]? handsOut = HandsOutFelling(spokenFor);
+            // ⭐ One sweep for every good, and a good with no limit never met (D1284, the code review's finding 7).
+            int[] heldOfEach = HeldOfEveryGood();
             for (int g = 0; g < enoughOf.Length; g++)
             {
-                enoughOf[g] = StockLimits.IsMet((Goods)g, HeldAgainstItsLimit((Goods)g) + ((handsOut?[g] ?? 0) * Config.CarryCapacity));
+                enoughOf[g] = StockLimits.For((Goods)g) is not null
+                    && StockLimits.IsMet((Goods)g, HeldAgainstItsLimitFrom((Goods)g, heldOfEach) + ((handsOut?[g] ?? 0) * Config.CarryCapacity));
             }
         }
 

@@ -206,11 +206,15 @@ public sealed partial class BehaviorSystem
         // a 'food' overall limit + individual limits for each sub category"*); a hunter reads the
         // meat row, a fisher the fish row, a forager the forage row — the good the job's
         // `limited_by` names. With that row unset it is the village's derived need, as before.
-        bool theVillageNeedsFood = job is not null
-            && world.JobsCatalog.LimitedBy(job.Kind) is Goods made
-            && world.GoodsCatalog.Edible(made)
-                ? world.WantsMoreOf(made)
-                : world.TheVillageWantsMoreFood();
+        // ⭐ Asked only of the three trades whose branches below read it — the hunter, the fisher, the forager — at the same place
+        // as before (D1284, the code review's finding 5): every other decision worked it out, larders and households and all,
+        // and never looked at it.
+        bool theVillageNeedsFood = job?.Kind is JobKind.Hunter or JobKind.Fisher or JobKind.Forager
+            && (job is not null
+                && world.JobsCatalog.LimitedBy(job.Kind) is Goods made
+                && world.GoodsCatalog.Edible(made)
+                    ? world.WantsMoreOf(made)
+                    : world.TheVillageWantsMoreFood());
 
         // ⭐ A HAND WITH A JOB KEEPS A TOOL (D391, `tools-and-the-smith.md §3.5`). Before any
         // trade's own branch, so the rule is one line rather than one per trade: somebody holding
