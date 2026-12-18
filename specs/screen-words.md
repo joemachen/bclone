@@ -1,9 +1,9 @@
 # The screen's words — what the screens review found the screen saying twice, or saying wrong
 
 **Status:** ⭐ B1 (the words) merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1286, merged `d504bb1d`
-(D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; 🔨 B3 (the style rules) built on
-`slice/review-style` (D1290). *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
-`slice/review-windows`" until D1289; "B3 … to come" until D1290.)*
+(D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; ⭐ B3 (the style rules) merged too —
+built D1290, merged `477358a8` (D1291), not pushed. *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
+`slice/review-windows`" until D1289; "B3 … to come" until D1290; "🔨 B3 built on `slice/review-style`" until D1291.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
 window, card and tooltip on a copy of Joe's Ravenscar (Winter, Year 70, 75 villagers). It found 35 faults, 27 of them the systems
@@ -50,7 +50,7 @@ these changes the sim's behaviour; the goldens hold that.
 above the tool bar on its own (not by the game's `BarFor`) and keeps a card's foot above the bar. **Red-checks 2 / 2 lines** (three
 mutants: the 60 px handle; and a card's height and its fit not counting the bar, which were in together and score as one red line).
 
-## B3 — the style rules (🔨 built on `slice/review-style`, D1290; not merged, not pushed)
+## B3 — the style rules (⭐ merged under Joe's overnight word, `477358a8`, D1290–D1291; not pushed)
 
 | # | What the player saw | Now |
 |---|---|---|
