@@ -93,8 +93,11 @@ public sealed partial class BehaviorSystem
                     villager.ActionTicksRemaining =
                         world.BeginWork(villager, JobKind.Fisher, world.Config.FishTicks);
 
-                    world.Log(LogLevel.Debug, "behavior",
-                        $"Caught {caught} fish, put down at {at!.Name} — {world.Clock}.");
+                    if (world.Logs(LogLevel.Debug))
+                    {
+                        world.Log(LogLevel.Debug, "behavior",
+                            $"Caught {caught} fish, put down at {at!.Name} — {world.Clock}.");
+                    }
                     return;
                 }
 
@@ -105,10 +108,13 @@ public sealed partial class BehaviorSystem
                 // To a store, never home (D385) — the forager's rule, one trade over.
                 villager.State = VillagerState.HaulingToStore;
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Caught {caught} fish, {intoTheHut} put down and {leftOver} bound for "
-                    + $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}"
-                    + $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Caught {caught} fish, {intoTheHut} put down and {leftOver} bound for "
+                        + $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}"
+                        + $" — {world.Clock}.");
+                }
                 return;
             }
 
@@ -168,8 +174,11 @@ public sealed partial class BehaviorSystem
                 if (world.KeptWorkingForItsSecondGood(JobKind.Hunter))
                 {
                     world.LeaveACarcass(villager.Tile, meat);
-                    world.Log(LogLevel.Debug, "behavior",
-                        $"Took {hide} leather in the woods and left {meat} {world.GoodsCatalog.NameOf(kind)} where it fell — the village has its meat. {world.Clock}.");
+                    if (world.Logs(LogLevel.Debug))
+                    {
+                        world.Log(LogLevel.Debug, "behavior",
+                            $"Took {hide} leather in the woods and left {meat} {world.GoodsCatalog.NameOf(kind)} where it fell — the village has its meat. {world.Clock}.");
+                    }
                 }
                 else
                 {
@@ -184,9 +193,12 @@ public sealed partial class BehaviorSystem
                     return;
                 }
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Took {meat} {world.GoodsCatalog.NameOf(kind)} and {hide} leather in the {world.GoodsCatalog.SourceNameOf(kind)}, bound for {lodge.Name} "
-                    + $"— {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Took {meat} {world.GoodsCatalog.NameOf(kind)} and {hide} leather in the {world.GoodsCatalog.SourceNameOf(kind)}, bound for {lodge.Name} "
+                        + $"— {world.Clock}.");
+                }
                 villager.State = VillagerState.HaulingToFarm;
                 Travel(world, villager, lodge.Position, VillagerState.HaulingToFarm);
                 return;
@@ -272,10 +284,13 @@ public sealed partial class BehaviorSystem
                 // handful of lines that actually tell the story — the seasons
                 // turning, the winters surviving, the death. ClockSystem sums them
                 // up per season instead.
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Gathered {yield} food, bound for " +
-                    $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}" +
-                    $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Gathered {yield} food, bound for " +
+                        $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}" +
+                        $" — {world.Clock}.");
+                }
                 return;
 
             case VillagerState.GatheringHerbs:
@@ -487,8 +502,11 @@ public sealed partial class BehaviorSystem
                     villager.ErrandY = 0;
                     if (world.Destroy(cleared))
                     {
-                        world.Log(LogLevel.Debug, "behavior",
-                            $"{villager.Name} destroyed what stood at {cleared} — {world.Clock}.");
+                        if (world.Logs(LogLevel.Debug))
+                        {
+                            world.Log(LogLevel.Debug, "behavior",
+                                $"{villager.Name} destroyed what stood at {cleared} — {world.Clock}.");
+                        }
                     }
 
                     villager.State = VillagerState.Idle;
@@ -554,10 +572,13 @@ public sealed partial class BehaviorSystem
                 int left = amount - taken;
                 LeaveTheRestOnTheGround(world, cleared, goods, left);
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"{villager.Name} cleared {cleared} for {taken} {goods}"
-                    + (left > 0 ? $", leaving {left} on the ground" : string.Empty)
-                    + $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"{villager.Name} cleared {cleared} for {taken} {goods}"
+                        + (left > 0 ? $", leaving {left} on the ground" : string.Empty)
+                        + $" — {world.Clock}.");
+                }
 
                 villager.State = VillagerState.HaulingToStore;
                 HaulOrSetDown(world, villager);
@@ -849,7 +870,10 @@ public sealed partial class BehaviorSystem
                     world.SayTheFeverHasBroken(villager);
                 }
 
-                world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
+                }
                 Decide(world, villager);
                 return;
 

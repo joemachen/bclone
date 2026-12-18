@@ -272,18 +272,6 @@ internal sealed class ValleyTexture
     /// <summary>How long the last bake spent handing the mix to the GPU — the cost a felling adds (§5.2, call 1).</summary>
     internal double LastWeightsUploadMs { get; private set; }
 
-    /// <summary>Bake <paramref name="world"/> whole, as if for the first time — the preview's refresh.</summary>
-    /// <remarks>
-    /// The incremental <see cref="Refresh"/> repaints a margin round every changed tile, which for a
-    /// whole new valley is more work than painting it once.
-    /// </remarks>
-    internal void BakeAfresh(SimWorld world)
-    {
-        System.ArgumentNullException.ThrowIfNull(world);
-        _image = null;
-        FirstBake(world);
-    }
-
     /// <summary>The baked valley, or null until the first refresh — its pixels up to date (a change waiting is uploaded first).</summary>
     internal ImageTexture? Texture
     {

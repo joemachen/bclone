@@ -39,8 +39,11 @@ public sealed class SimLoop
             }
         }
 
-        World.Log(LogLevel.Debug, "sim",
-            $"SimLoop initialised with {_systems.Length} system(s): {DescribeSystems()}");
+        if (World.Logs(LogLevel.Debug))
+        {
+            World.Log(LogLevel.Debug, "sim",
+                $"SimLoop initialised with {_systems.Length} system(s): {DescribeSystems()}");
+        }
     }
 
     /// <summary>The world this loop advances.</summary>

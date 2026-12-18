@@ -163,8 +163,8 @@ public partial class Main
             }
         }
 
-        bool AllOn() => _map.WatercolourShown && _map.TreesShown && _map.MovingWaterShown && _map.GameShown && _map.ForageShown;
-        string Shown() => $"watercolour {_map.WatercolourShown}, trees {_map.TreesShown}, water moving {_map.MovingWaterShown}, "
+        bool AllOn() => _map.WatercolourShown && _map.TreesShown && _map.GameShown && _map.ForageShown;
+        string Shown() => $"watercolour {_map.WatercolourShown}, trees {_map.TreesShown}, "
             + $"animals {_map.GameShown}, berries {_map.ForageShown}";
         if (!AllOn())
         {
@@ -186,7 +186,7 @@ public partial class Main
 
         ApplySettings(now);
         return faults.Count == 0
-            ? $"[widths] retired ticks: ✅ none of the {RetiredTicks.Length} D995 took out is in Settings or the title's table; the watercolour, the trees, the water moving, the animals and the berries on at a founding, and still on with an older file that says off"
+            ? $"[widths] retired ticks: ✅ none of the {RetiredTicks.Length} D995 took out is in Settings or the title's table; the watercolour, the trees, the animals and the berries on at a founding, and still on with an older file that says off (the water always moves: its tick went with D995, A46)"
             : $"[widths] retired ticks: ⛔ {string.Join("; ", faults)}";
     }
 

@@ -413,7 +413,10 @@ public sealed partial class BehaviorSystem
                 {
                     Feed(villager, world.Config, cost, worth, best);
                     villager.JustAte = false; // the evening is still to sit: the card says the tavern, not "eating"
-                    world.LogVillager(LogLevel.Debug, villager, "needs", $"ate a hot meal at {tavern.Name} (hunger now {villager.Hunger})");
+                    if (world.Logs(LogLevel.Debug))
+                    {
+                        world.LogVillager(LogLevel.Debug, villager, "needs", $"ate a hot meal at {tavern.Name} (hunger now {villager.Hunger})");
+                    }
                 }
 
                 tavern.EveningsThisSeason++;

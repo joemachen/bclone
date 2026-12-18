@@ -343,8 +343,11 @@ public sealed partial class BehaviorSystem
         {
             world.TakeAMealFrom(villager.Carried, mealCost, villager, out int armsWorth, out Goods armsBest);
             Feed(villager, config, mealCost, armsWorth, armsBest);
-            world.LogVillager(LogLevel.Debug, villager, "needs",
-                $"ate {mealCost} from their own arms (hunger was {villager.Hunger})");
+            if (world.Logs(LogLevel.Debug))
+            {
+                world.LogVillager(LogLevel.Debug, villager, "needs",
+                    $"ate {mealCost} from their own arms (hunger was {villager.Hunger})");
+            }
             return true;
         }
 
@@ -369,9 +372,12 @@ public sealed partial class BehaviorSystem
         // instead of the several thousand a villager actually eats. A log that reports
         // the rare path and not the common one is worse than none — it invites exactly
         // the wrong conclusion about how often people eat.
-        world.LogVillager(LogLevel.Debug, villager, "needs",
-            $"ate {mealCost} from the {world.HouseKeptBy(villager).Name} larder " +
-            $"(hunger was {villager.Hunger}, {world.FoodIn(world.HouseKeptBy(villager).Stockpile)} left)");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.LogVillager(LogLevel.Debug, villager, "needs",
+                $"ate {mealCost} from the {world.HouseKeptBy(villager).Name} larder " +
+                $"(hunger was {villager.Hunger}, {world.FoodIn(world.HouseKeptBy(villager).Stockpile)} left)");
+        }
 
         Feed(villager, config, mealCost, worth, best);
         return true;

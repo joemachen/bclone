@@ -437,20 +437,6 @@ public sealed partial class SimWorld
         return (true, parts.Count == 0 ? lends + "." : $"{lends} — {string.Join(", ", parts)}.");
     }
 
-    /// <summary>Whether any standing library has a shelf free.</summary>
-    public bool AnyShelfFree()
-    {
-        for (int i = 0; i < Libraries.Count; i++)
-        {
-            if (!Libraries[i].Closed && Libraries[i].HasRoom)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>
     /// Write a technique down, if there is a shelf for it. Returns the library that took it.
     /// </summary>

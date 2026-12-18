@@ -329,21 +329,6 @@ public sealed partial class SimWorld
         return store;
     }
 
-    /// <summary>Households with somebody living in them — what the derived market stock is sized to.</summary>
-    public int OccupiedHouseholds()
-    {
-        int occupied = 0;
-        for (int i = 0; i < Households.Count; i++)
-        {
-            if (LivingMembersOf(Households[i]) > 0)
-            {
-                occupied++;
-            }
-        }
-
-        return occupied;
-    }
-
     /// <summary>
     /// Whether this counter is short of a good by at least an armful, under its limit, with a
     /// storehouse somewhere holding some — <b>a restock errand exists</b> (D372).
