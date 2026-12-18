@@ -142,6 +142,8 @@
 - A card's title label is a display copy: the rename field must start from `Card.Named`, never `Title.Text` — it commits on focus loss, so a capitalised label would rename the building by a click elsewhere (D1290).
 - Test a harness "noise" verdict before writing it: nudge two unrelated numbers and rerun — Ashbourne's barley fell with the mill's counter flag in every run, and an hour went on calling it chance (D1292).
 - A save keeps its own stock limits: a `starting_stock_limits` change reaches new games only — measure it on a save by posing the limit, not by loading it (D1292).
+- `git mv` stages at once: commit anything else after it — a claim, a record — and the move rides along, however carefully the rest is staged by name. Claim first, then move (D1294).
+- A trade's name is its icon's file name (`UiIcons.Find("trades", NameOf(kind))`): renaming a trade means renaming `textures/ui/icons/trades/<name>.png` and re-importing, or the probe reads *"no file for trades/…"* (D1294).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
