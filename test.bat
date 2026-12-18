@@ -13,7 +13,8 @@ set LOGFILE=logs\test_!STAMP!.log
 REM ---- Stack: C# / .NET 8 + Godot 4 (DESIGN.md decision D1) ----
 REM Runs the whole solution, which is the sim library and its tests.
 REM The determinism suite is part of this run - see METHODOLOGY.md §3.
-set CMD=dotnet test Kith.sln --nologo
+REM In Release, as CI runs it (D1309).
+set CMD=dotnet test Kith.sln -c Release --nologo
 REM --------------------------------------------------------------
 
 echo ================================================================

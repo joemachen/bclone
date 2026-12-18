@@ -34,7 +34,7 @@ Testing is not optional and not an afterthought.
 - **Golden/replay tests:** record an input sequence + expected end-state; replay to catch behavioral drift.
 - **Prefer TDD for sim systems:** write the failing test from the spec, then implement.
 - **QA pass per phase:** before merging a phase, do a manual playthrough against a written QA checklist for that phase (does it stay legible? can you read *why* things happen? does it hold the meditative pace?). Legibility is a QA criterion, not just a design goal.
-- Tests run locally via `dotnet test Kith.sln` (`test.bat` wraps it for Joe — it ends in `pause`, so never from a session) and in CI on every push/PR.
+- Tests run locally via `dotnet test Kith.sln -c Release` (`test.bat` wraps it for Joe — it ends in `pause`, so never from a session) and in CI on every push/PR — in Release both, so the local suite and CI's are the same build (D1309, Joe: *"switch the local tests to release"*).
 
 **Assert against the shipped config, not only the fixture.** `VillageFixtures.Village` derives its numbers; `data/sim.config.json` is typed in by hand and is what the game actually loads. The two drift, and the gap is where bugs live — it has produced D48 (a timber leak four times worse in the shipped file), D50 (three woodcutter seats where the economy needed eight), and D49 (thirty-day seasons that reached the game and not the tests, for four commits). `ShippedConfigTests` runs a real village on the real file; anything the economy depends on gets a guard there as well as against the fixture.
 
