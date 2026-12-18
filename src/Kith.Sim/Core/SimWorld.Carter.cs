@@ -995,7 +995,7 @@ public sealed partial class SimWorld
                     // ⭐ And a barn nobody keeps says so the day they land (D1223): no herdsman, no hay, and the first snow kills them.
                     Narrate($"The {Config.Animals[kind].Plural.ToLowerInvariant()} bought of {Config.CarterName} are in {barn.Name}'s pasture"
                         + (barn.WorkerIds.Count == 0
-                            ? " — nobody is seated at the barn yet: put a herdsman there to cut their hay before winter."
+                            ? " — nobody is seated at the barn yet: put a herder there to cut their hay before winter."
                             : "."),
                         LogCategory.Life);
                 }

@@ -2,7 +2,8 @@
 
 **Status:** ⭐ B1 (the words) merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1286, merged `d504bb1d`
 (D1287). Not pushed. ⭐ B2 (the windows) merged too — built D1288, merged `8bb70b65` (D1289), not pushed; ⭐ B3 (the style rules) merged too —
-built D1290, merged `477358a8` (D1291), not pushed. *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
+built D1290, merged `477358a8` (D1291), not pushed. All of it pushed 2026-12-18 (`5d91bd93`). ⭐ Finding 34, *Herder*, built at Joe's word
+on `slice/herder` (D1294). *(Read "🔨 B1 built… Not merged" until D1287; "B2 … to come" until D1288; "🔨 B2 built on
 `slice/review-windows`" until D1289; "B3 … to come" until D1290; "🔨 B3 built on `slice/review-style`" until D1291.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
@@ -35,7 +36,12 @@ these changes the sim's behaviour; the goldens hold that.
 **Not done in B1, and why:**
 - The category tooltips (23): naming a category's buildings would spoil unlocks (D502) unless it read what is known. That's B3.
 - One spelling for *labourer* (19): the game says *Laborer* in Joe's own words (D188); left for him.
-- *Herder* for *Herdsman* (34): the review said *"if Joe wants it"*; left for him.
+- *Herder* for *Herdsman* (34): the review said *"if Joe wants it"*; left for him. ⭐ **Joe, 2026-12-18: *"herder instead of heardsman"* — built on
+  `slice/herder` (D1294).** The trade's name and plural (*herder*, *herders*: Professions, the cards, the villager's panel), its years
+  (*"as a herder"*), the barn's build card, the creamery's lore line and every sentence the sim says of him; the trade's icon is
+  `trades/herder.png`, since the view finds it by the trade's name. **The key a save writes stays `Herdsman`** (`JobKind.Herdsman`, 13,
+  and the data's `grown_by`): a save names the trade by it, so renaming it would refuse every save. Guarded by `HerderTests`. The
+  specs' history, the probe's own lines and the code's names keep *herdsman*; this note and `livestock.md`'s say which word is shown.
 
 ## B2 — the windows (⭐ merged under Joe's overnight word, `8bb70b65`, D1288–D1289; not pushed)
 

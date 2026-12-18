@@ -195,7 +195,7 @@ Joe's list, with what is true today. **Status is about the code, not the design.
 | **Farmer** | farmhouse | painted fields | wheat → farm store → granary | 100 (`farm_store_cap`) | ✅ **BUILT** (D162, `crops-and-orchards.md`); rests at the steading (D513) |
 | **Quarrier** | quarry | **by a stone seam** (claims it, D613) | stone → warehouse | — | ✅ **BUILT** (D438, `quarry.md`) — learned from 200 stone dug by hand (D500) |
 | **Miner** | iron mine | **by an iron seam** (claims it, D613) | iron → warehouse | — | ✅ **BUILT** (D450, `iron-mine.md`) — learned from the smith's first iron tool |
-| **Herdsman** | barn | a pasture (fenced, §0.2) | cattle → meat, leather; cuts and carries hay | — | ✅ **BUILT** (D593, `livestock.md`) — animals come only by trade |
+| **Herder** (*herdsman* until D1294) | barn | a pasture (fenced, §0.2) | cattle → meat, leather; cuts and carries hay | — | ✅ **BUILT** (D593, `livestock.md`) — animals come only by trade |
 | **Merchant** | trading post | **on the river bank** | carries goods to and from the boat | 800 | ✅ **BUILT** (D594, `trade.md`; named D591) |
 | **Woodcutter** | woodcutter's hut | — | firewood → warehouse | 50 firewood | ✅ built. Local store new. |
 | **Forager** | forager's hut | forest nearby | food → granary | 100 food | ✅ **BUILT** (D112–D130). Forage sites retired; named "forager" since D188/D240. §6.1 below is spent |

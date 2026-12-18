@@ -149,7 +149,7 @@ public sealed record BatchRow
     /// bread. Taken from the counter, a grind turns food worth 1 into bread worth 2; the marketers restock the counter as for
     /// anything a household takes. Every other batch keeps the rule that the counter is the households' shop (§14.9).
     /// <para>
-    /// ⏸️ <b>SHIPPED OFF ON EVERY ROW, JOE'S TO CALL (D1292).</b> On the Miller's row it nearly doubled the bread, but over four
+    /// <b>SHIPPED OFF ON EVERY ROW (D1292), AND KEPT OFF AT JOE'S WORD (D1294: <i>"leave it off"</i>).</b> On the Miller's row it nearly doubled the bread, but over four
     /// years at Ashbourne it cost two farm-years nobody has explained (barley 132 against 462 in one, wheat 532 against 1,021 in
     /// another), the food eaten fell 1.5%, and it bought no net food; on the Brewer's row it bought no ale and turned the households'
     /// barley into drink. Set it on a row in the data to try it (`economy-review.md` F2).

@@ -481,7 +481,7 @@ public static class TechTree
             // the herd's other goods, NOT on Herd: a new lane took Lore past the smallest screen at the dial's 150 % (the probe's
             // `tech tree:` line, 708 high against 611) — a root on a lane widens it, a new lane deepens the map.
             Id = "creamery", Trunk = "cloth", Name = "The creamery", Unlocks = BuildingKind.Creamery, Condition = TechCondition.MilkBeastsKept,
-            Says = "Keep cattle or goats through a winter with a herdsman to milk them, and somebody thinks to set the milk for cheese.",
+            Says = "Keep cattle or goats through a winter with a herder to milk them, and somebody thinks to set the milk for cheese.",
         },
         new TechNodeRow
         {
