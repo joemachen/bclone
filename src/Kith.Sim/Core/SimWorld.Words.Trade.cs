@@ -82,7 +82,7 @@ public sealed partial class SimWorld
                 return barn.WorkerIds.Count == 0
                     ? grazing + $"; nobody is seated to kill them for the winter — all {barn.HerdHead} will eat hay through it, "
                       + $"and the hay is laid in for {stock}."
-                    : grazing + $"; the herdsman is killing them for the winter — {stock} to keep.";
+                    : grazing + $"; the herder is killing them for the winter — {stock} to keep.";
             }
 
             grazing += $"; killed for the winter — {stock} kept for the spring";
@@ -103,8 +103,8 @@ public sealed partial class SimWorld
             else
             {
                 grazing += barn.WorkerIds.Count == 0
-                    ? (gathered ? $"; nobody gathers the {GoodsCatalog.NameOf(laid)}" : $"; nobody is {layers.LaidWork}") + $" — a barn of {layers.Plural} needs a herdsman"
-                    : gathered ? $"; the herdsman is gathering the {GoodsCatalog.NameOf(laid)}" : $"; the herdsman is {layers.LaidWork}";
+                    ? (gathered ? $"; nobody gathers the {GoodsCatalog.NameOf(laid)}" : $"; nobody is {layers.LaidWork}") + $" — a barn of {layers.Plural} needs a herder"
+                    : gathered ? $"; the herder is gathering the {GoodsCatalog.NameOf(laid)}" : $"; the herder is {layers.LaidWork}";
             }
         }
 
@@ -117,8 +117,8 @@ public sealed partial class SimWorld
             }
 
             return barn.WorkerIds.Count == 0
-                ? grazing + $"; {barn.ShornThisYear} of {barn.HerdHead} shorn — nobody is shearing the flock; a barn needs a herdsman."
-                : grazing + $"; the herdsman is shearing — {barn.ShornThisYear} of {barn.HerdHead} shorn.";
+                ? grazing + $"; {barn.ShornThisYear} of {barn.HerdHead} shorn — nobody is shearing the flock; a barn needs a herder."
+                : grazing + $"; the herder is shearing — {barn.ShornThisYear} of {barn.HerdHead} shorn.";
         }
 
         if (Clock.Season == Season.Fall && AnimalOf(barn) is { FleecePerHead: > 0 } && barn.ShornThisYear == 0)
@@ -133,19 +133,19 @@ public sealed partial class SimWorld
 
         if (barn.WorkerIds.Count == 0)
         {
-            return grazing + "; nobody is cutting hay — a barn needs a herdsman.";
+            return grazing + "; nobody is cutting hay — a barn needs a herder.";
         }
 
         if (OneHerdsmanIsNotEnough(barn, days))
         {
             int seated = barn.WorkerIds.Count;
-            string who = seated == 1 ? "one herdsman isn't" : $"{NumberWord(seated)} herdsmen aren't";
+            string who = seated == 1 ? "one herder isn't" : $"{NumberWord(seated)} herders aren't";
             return grazing + $"; {who} getting the winter's hay in for {barn.HerdHead} head — {barn.Name} has a place for another: "
-                + "raise Herdsmen in Professions.";
+                + "raise Herders in Professions.";
         }
 
         return HayIsShort(barn)
-            ? grazing + "; the herdsman is cutting the pasture."
+            ? grazing + "; the herder is cutting the pasture."
             : grazing + "; the pasture has been cut over this year.";
     }
 

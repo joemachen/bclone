@@ -314,7 +314,7 @@ public sealed class HerdTests
         else
         {
             Assert.True(Narrated(sink, told), $"not told: {told}");
-            Assert.True(Narrated(sink, "put a herdsman there before the snow, or they will starve"), "told, but not what answers it");
+            Assert.True(Narrated(sink, "put a herder there before the snow, or they will starve"), "told, but not what answers it");
         }
     }
 

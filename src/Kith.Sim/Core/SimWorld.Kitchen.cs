@@ -193,7 +193,7 @@ public sealed partial class SimWorld
             LearnedByDoing(
                 "Milk set for cheese",
                 $"The {animal.Plural} at {barn.Name} came through the winter, and somebody there thought to set their milk for cheese. "
-                + "The village can build a creamery now: while one stands, the herdsmen milk in spring and summer, and its dairy hands "
+                + "The village can build a creamery now: while one stands, the herders milk in spring and summer, and its dairy hands "
                 + $"make the milk into cheese — worth twice as much as plain food, and in the meat group. {Clock.SeasonAndYear()}.");
             return;
         }
@@ -221,7 +221,7 @@ public sealed partial class SimWorld
 
     /// <summary>Why a creamery cannot be marked yet (§5.5).</summary>
     private static string WhyNoCreameryYet() =>
-        "Nobody here makes cheese yet — keep cattle or goats in a barn with a herdsman into a spring, and somebody will think to.";
+        "Nobody here makes cheese yet — keep cattle or goats in a barn with a herder into a spring, and somebody will think to.";
 
     /// <summary>Why a smokehouse cannot be marked yet (§5.5), with the count and the knob.</summary>
     private string WhyNoSmokehouseYet() =>

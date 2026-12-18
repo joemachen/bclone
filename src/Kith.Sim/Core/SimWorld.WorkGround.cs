@@ -181,10 +181,10 @@ public sealed partial class SimWorld
         {
             int perHead = AnimalOf(workplace)?.PastureTilesPerHead ?? 1;
             return hands == 0
-                ? $"{name}'s pasture has room for {tiles / perHead} head and no herdsman, so no hay will be cut for them. "
-                  + "Put a herdsman on, or paint less."
+                ? $"{name}'s pasture has room for {tiles / perHead} head and no herder, so no hay will be cut for them. "
+                  + "Put a herder on, or paint less."
                 : $"{name}'s pasture has room for {tiles / perHead} head, and {Hands(hands)} can cut the hay for "
-                  + $"{allowance / perHead}. A herd grown past that runs short in winter — put another herdsman on, "
+                  + $"{allowance / perHead}. A herd grown past that runs short in winter — put another herder on, "
                   + "or paint less.";
         }
 

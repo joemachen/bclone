@@ -5626,8 +5626,8 @@ public sealed record SimConfig
         new JobRow
         {
             Id = (int)JobKind.Herdsman,
-            Name = "herdsman",
-            Plural = "herdsmen",
+            Name = "herder",
+            Plural = "herders",
             Doing = "keeping the herd",
             WorksAt = BuildingKind.Barn,
 
@@ -6668,7 +6668,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Barn,
             Name = "barn",
-            Description = "The herdsman keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
+            Description = "The herder keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, BarnLogs) },
             WorkTicks = BarnWorkTicks,
             Seats = BarnCapacity,
@@ -7181,7 +7181,7 @@ public sealed record SimConfig
             Id = 17,
             Name = "herding",
             GrownBy = JobKind.Herdsman,
-            YearsPhrase = "as a herdsman",
+            YearsPhrase = "as a herder",
             MasteryLine = "{0} has kept the herd for {1} years. "
                 + "Every beast is known by its walk.",
         },

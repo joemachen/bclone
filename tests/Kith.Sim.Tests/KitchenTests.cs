@@ -141,7 +141,7 @@ public sealed class KitchenTests
         Assert.Equal(barn.HerdHead, barn.Store[Goods.Milk]); // a head a day
         Assert.Equal(foodBefore, world.FoodEverProduced); // milk is not food
         Assert.True(world.KnowsOf(Goods.Milk));
-        Assert.Contains("the herdsman is milking", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.Contains("the herder is milking", world.SayTheHerd(barn), StringComparison.Ordinal);
     }
 
     /// <summary>

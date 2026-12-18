@@ -576,7 +576,7 @@ public sealed partial class SimWorld
             ? "no hay for the winter"
             : $"hay for only {days} of winter's {Config.DaysPerSeason} days";
         Narrate(
-            $"The {animal.Plural} at {barn.Name} have {lasts}, and nobody is seated at the barn to cut more — put a herdsman "
+            $"The {animal.Plural} at {barn.Name} have {lasts}, and nobody is seated at the barn to cut more — put a herder "
             + $"there before the snow, or they will starve. {Clock.SeasonAndYear()}.",
             LogCategory.Warning);
     }

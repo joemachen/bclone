@@ -1,6 +1,6 @@
 # The economy review's fixes (bundle C)
 
-**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); not pushed. ⏸️ F2's switch (built, shipped off) and F5 are Joe's.
+**Status:** ✅ C1 built (D1292) and merged into `main` under Joe's overnight word (2026-12-17 23:35, `d82cd0a0`, D1293); pushed 2026-12-18 (`5d91bd93`). F2's switch stays off at Joe's word, *"leave it off"* (D1294); ⏸️ F5 is his.
 The review is `review-economy.md` (2026-12-17, read-only), in the coordinator's notes. Every number here was measured on copies of
 Joe's saves before it was typed, with the review's own harness (`ZzEconomy`, untracked), and each is his to overrule.
 
@@ -26,7 +26,7 @@ red with it ignored in `HoldsABatchOf`; it also holds the flag off every shipped
 `KitchenTests.AMilkNeverTakesTheCullsRoom` (red with the armful's cap out); `EconomyReviewTests.TheReviewsNumbersShip` (red with
 handcarts back at 50).
 
-## ⏸️ F2, the mill — built, shipped off, Joe's to call
+## ✅ F2, the mill — built, shipped off; Joe's call, 2026-12-18: *"leave it off"* (D1294)
 The mill can't gather a batch: wheat is carried to the counter and eaten as grain before 20 pool in a granary (Ashbourne's mill
 idle 101 days of 120). **Built:** a row flag, `from_the_counter`, lets a batch come from a market's counter too. **Shipped off on
 every row**, because over four years at Ashbourne the Miller's flag was a trade, not a gain:

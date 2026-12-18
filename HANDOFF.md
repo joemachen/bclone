@@ -142,6 +142,8 @@
 - A card's title label is a display copy: the rename field must start from `Card.Named`, never `Title.Text` — it commits on focus loss, so a capitalised label would rename the building by a click elsewhere (D1290).
 - Test a harness "noise" verdict before writing it: nudge two unrelated numbers and rerun — Ashbourne's barley fell with the mill's counter flag in every run, and an hour went on calling it chance (D1292).
 - A save keeps its own stock limits: a `starting_stock_limits` change reaches new games only — measure it on a save by posing the limit, not by loading it (D1292).
+- `git mv` stages at once: commit anything else after it — a claim, a record — and the move rides along, however carefully the rest is staged by name. Claim first, then move (D1294).
+- A trade's name is its icon's file name (`UiIcons.Find("trades", NameOf(kind))`): renaming a trade means renaming `textures/ui/icons/trades/<name>.png` and re-importing, or the probe reads *"no file for trades/…"* (D1294).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -306,7 +308,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
-  three reports).** ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
+  three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — 🔨 being built on `slice/herder`; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
   fired from the woodpile, a blocklist of joined names, the docs' drift, and the dead code; its calls stand unless you say:
   *Jesus* blocked with the four *Pen-*/*Pin-* names, matched whole (not as a substring, which would rename the Ranalds). ⭐ **D merged into `main` under your overnight word (`3b445231`, D1285), NOT PUSHED** — the suite 37½ → 15¼ minutes
   (`sim-speed.md`); its calls stand unless you say. ⭐ **B1, the screen's words, merged under your overnight word (`d504bb1d`, D1287), NOT PUSHED** — its calls stand

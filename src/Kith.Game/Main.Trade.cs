@@ -101,7 +101,7 @@ public partial class Main
         }
 
         // The barn's card, posed through its writer on the first workplace's card.
-        string sentence = "5 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; the herdsman is cutting the pasture.";
+        string sentence = "5 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; the herder is cutting the pasture.";
         if (WithAPosedCard(card =>
             {
                 WriteBarnCard(card, new BarnFacts(sentence, true, 5, 8, 40, 300, 30));
@@ -764,7 +764,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] quarry claim: ✅ a posed seam of {seam.Count} tiles staked round, a closed ring round each of its two pieces, within half a tile of its edge, no corner past 45°, a post a tile; the quarrier's and the miner's cards offer no brush, the farmer's, forester's and herdsman's keep it"
+            ? $"[widths] quarry claim: ✅ a posed seam of {seam.Count} tiles staked round, a closed ring round each of its two pieces, within half a tile of its edge, no corner past 45°, a post a tile; the quarrier's and the miner's cards offer no brush, the farmer's, forester's and herder's keep it"
             : $"[widths] quarry claim: ❌ {string.Join("; ", faults)}";
     }
 

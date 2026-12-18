@@ -74,7 +74,7 @@ holds**. Plain concatenation — *Ag + nes* is Agnes, *Mab + bel* is Mabbel; it 
   matched whole, any case — and the next attempt is taken, still a hash and never a draw, so a seed is unchanged but for
   the villagers who would have had one (and a nomad or kin come up the valley the same way, `NomadNameFor`). Every one of
   the 9,801 pairs was read for a rude or jarring word: *Penis*, *Pennis*, *Penus*, *Pinis*, and *Jesus* (a name in many
-  places, jarring in this valley — his to take off). Words only inside a longer name (*Ashith*, *Branus*) were left. A
+  places, jarring in this valley — his to take off; ⭐ Joe, 2026-12-18: *"sure, leave it blocked"*, D1294). Words only inside a longer name (*Ashith*, *Branus*) were left. A
   modder who adds syllables adds here what they make. Guard: `NameTests.ABlockedNameIsNeverGiven`.
 
 **⚠️ What it costs: one `Rng` draw fewer per founder and per birth.** The stream shifts, so **every

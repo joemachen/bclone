@@ -215,7 +215,7 @@ the systems lane's one line, A93). Shown on the Professions table, a person's ca
 | `woodcutter.png` | an axe | `miner.png` | a pick and a lamp |
 | `marketer.png` | a hand cart of wares | `miller.png` | a millstone |
 | `builder.png` | a mallet and a square | `baker.png` | a peel with a loaf |
-| `farmer.png` | a sickle | `herdsman.png` | a crook |
+| `farmer.png` | a sickle | `herder.png` (`herdsman.png` until D1294, the trade renamed) | a crook |
 | `fisher.png` | a fish on a line | `merchant.png` | a balance |
 | `hunter.png` | a bow | `tailor.png` | shears and thread |
 | `carpenter.png` | a cartwheel | `teacher.png` | a slate and stylus |
