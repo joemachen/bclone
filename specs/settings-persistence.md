@@ -34,7 +34,7 @@ its rows open at the config's values, not the valley the player last chose.
   remembered — both belong to one valley, not to the player.
 - **The file lives in Godot's user directory**: `user://settings.json`, which on Windows is
   `%APPDATA%\Godot\app_userdata\bclone\settings.json` — it survives a repo clean and a shipped `.exe`
-  in a read-only folder can still write it. Its path is shown under *Settings → About this run*.
+  in a read-only folder can still write it. Its path is shown under *Settings → For a bug report* (*About this run* until D1288, which folded it shut).
 
 ## 3. ⛔ The line: a setting is the player's, never the village's
 

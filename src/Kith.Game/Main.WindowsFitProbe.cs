@@ -124,7 +124,11 @@ public partial class Main
                     FitTheWindow(fit, screen, scale);
                     float drawnAt = fit.Dialed ? scale : 1f;
                     float drawn = fit.Panel.GetCombinedMinimumSize().Y * drawnAt;
-                    float room = screen.Y - (2f * Edge);
+                    // A card's room is above the tool bar (D1288) — worked out here, not by the game's own `BarFor`, so a card fitted
+                    // to the whole screen again is caught.
+                    bool aCard = opened.Exists(o => o.Panel == fit.Panel);
+                    float bar = aCard && _toolBarPanel is not null ? _toolBarPanel.Size.Y * drawnAt : 0f;
+                    float room = screen.Y - bar - (2f * Edge);
                     tallestDrawn = Mathf.Max(tallestDrawn, drawn / room);
                     if (drawn > room + 1f)
                     {
@@ -156,7 +160,8 @@ public partial class Main
             FitTheWindow(fit, null, null);
             FitTheCardsHeight(card);
             float foot = card.Panel.Position.Y + (card.Panel.Size.Y * _uiScale);
-            if (foot > Size.Y - Edge + 1f || card.Panel.Position.Y < Edge - 1f)
+            float barTop = Size.Y - (_toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale); // D1288: above the tool bar
+            if (foot > barTop - Edge + 1f || card.Panel.Position.Y < Edge - 1f)
             {
                 faults.Add($"{subjects[opened.IndexOf(card)].Name} posed tallest runs {card.Panel.Position.Y:F0} to {foot:F0} on a window {Size.Y:F0} high");
             }

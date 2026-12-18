@@ -1,7 +1,8 @@
 # The screen's words — what the screens review found the screen saying twice, or saying wrong
 
 **Status:** ⭐ B1 (the words) merged into `main` under Joe's overnight word (2026-12-17 23:35) — built D1286, merged `d504bb1d`
-(D1287). Not pushed. B2 (the windows) and B3 (the style rules) to come. *(Read "🔨 B1 built… Not merged" until D1287.)*
+(D1287). Not pushed. 🔨 B2 (the windows) built on `slice/review-windows` (D1288); B3 (the style rules) to come. *(Read "🔨 B1
+built… Not merged" until D1287; "B2 … to come" until D1288.)*
 
 **Why this exists:** the screens review of 2026-12-17 (`review-screens-words.md`, in the coordinator's notes folder) opened every
 window, card and tooltip on a copy of Joe's Ravenscar (Winter, Year 70, 75 villagers). It found 35 faults, 27 of them the systems
@@ -35,10 +36,20 @@ these changes the sim's behaviour; the goldens hold that.
 - One spelling for *labourer* (19): the game says *Laborer* in Joe's own words (D188); left for him.
 - *Herder* for *Herdsman* (34): the review said *"if Joe wants it"*; left for him.
 
-## B2 — the windows (to come)
-Build queue opening off the screen (5), a list of silenced warnings (6), cards fitting between the strip and the tool bar (22), one
-header for every window (15), and Settings' groups (21).
+## B2 — the windows (🔨 built on `slice/review-windows`, D1288; not merged, not pushed)
+
+| # | What the player saw | Now |
+|---|---|---|
+| 5 | Build queue opened at Joe's remembered x 1077, 405 wide in a 1422 room, with its ✕ and ▲▼ off the screen. The Menu's windows kept only a 60 px handle on; the windows of their own were kept wholly on. | Every Menu window is kept **wholly** on screen, by the same rule (`WhollyOnScreen`), every frame and on every drag. Joe's rule: *"all windows/panels … should not be able to"* leave the game's window. A remembered place off the edge comes back on at the next frame. |
+| 6 | *"Tell me no more of this"* had no way back once its banner went. | *Settings → Alerts* lists every kind told no more of, this game, a tick each. Untick one to have its banner again. It is rebuilt when Settings opens and when a banner's tick changes. |
+| 21 | Full screen sat under *On the map* and the UI size under *Size*, where the title's Settings has both under *The window*. *About this run* (tick, seed, three paths) was the last thing on the player's Settings. | *The window* comes first: full screen, UI size, reset window positions. *About this run* folds shut as *For a bug report ▸*. |
+| 22 | A store card 772 tall covered the tool bar with its foot. | A card fits the room above the tool bar, as Stores and Lore do (D1260), and its foot is kept above the bar. It may still lie over the top strip while it is read, as Stores and Lore may. |
+
+**Guards (the probe):** *menu:* poses Build queue at the right edge and wants it kept wholly on. *windows fit:* works a card's room out
+above the tool bar on its own (not by the game's `BarFor`) and keeps a card's foot above the bar. **Red-checks 2 / 2 lines** (three
+mutants: the 60 px handle; and a card's height and its fit not counting the bar, which were in together and score as one red line).
 
 ## B3 — the style rules (to come)
-Column headings and one word each for *Trade* and *Good* (16), capitals (17, 18), one number and percent formatter (24), the
-*"1"* after a building there is only one of (25), the tool bar's categories (20), and the store card's dash for *none* (9).
+One header for every window, the ✕'s words and the titles' capitals (15; the grip's glyph is the art lane's); column headings and
+one word each for *Trade* and *Good* (16); capitals (17, 18); one number and percent formatter (24); the *"1"* after a building
+there is only one of (25); the tool bar's categories (20); and the store card's dash for *none* (9).

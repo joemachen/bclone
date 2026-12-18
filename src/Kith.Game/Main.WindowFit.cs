@@ -39,6 +39,12 @@ public partial class Main
 
         /// <summary>Drawn at the UI dial's scale (the floaters and the cards), or at full size (the windows of their own).</summary>
         public required bool Dialed { get; init; }
+
+        /// <summary>
+        /// Fitted to the room above the tool bar, as Stores and Lore are (D1260) — the cards (the screens review, finding 22,
+        /// D1288): a store card 772 tall ran its foot over the tool bar. Every other window keeps D1262's whole screen.
+        /// </summary>
+        public bool AboveTheBar { get; init; }
     }
 
     /// <summary>Every window fitted, the cards among them while they are open.</summary>
@@ -51,7 +57,7 @@ public partial class Main
     /// Put everything in <paramref name="column"/> after its head into a scroll that keeps <paramref name="panel"/> no taller
     /// than the game's window, and keep it so.
     /// </summary>
-    private WindowFit FitBelowTheHead(Control panel, VBoxContainer column, string name, bool dialed)
+    private WindowFit FitBelowTheHead(Control panel, VBoxContainer column, string name, bool dialed, bool aboveTheBar = false)
     {
         var below = new VBoxContainer
         {
@@ -77,7 +83,7 @@ public partial class Main
         scroll.AddChild(below);
         column.AddChild(scroll);
 
-        var fit = new WindowFit { Name = name, Panel = panel, Scroll = scroll, Below = below, Dialed = dialed };
+        var fit = new WindowFit { Name = name, Panel = panel, Scroll = scroll, Below = below, Dialed = dialed, AboveTheBar = aboveTheBar };
         _fits.Add(fit);
         below.MinimumSizeChanged += () => FitTheWindow(fit, null, null);
         panel.TreeExiting += () => _fits.Remove(fit);
@@ -103,7 +109,7 @@ public partial class Main
         fit.Scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Disabled;
         fit.Scroll.CustomMinimumSize = Vector2.Zero;
         float chrome = fit.Panel.GetCombinedMinimumSize().Y - fit.Scroll.GetCombinedMinimumSize().Y;
-        float room = Mathf.Max(FitFloor, ((high - (2f * Edge)) / scale) - chrome);
+        float room = Mathf.Max(FitFloor, ((high - BarFor(fit, scale) - (2f * Edge)) / scale) - chrome);
 
         // ⛔ DISABLED WHILE IT FITS, THE BAR SHOWN WHILE IT DOES NOT — NEVER AUTO (D1262). An Auto scroll asks its own laid-out
         // size whether to count the bar, and before a layout pass that size is stale: the first run's probe found a panel 4px
@@ -117,6 +123,10 @@ public partial class Main
 
         return room;
     }
+
+    /// <summary>The tool bar's drawn height at this dial, for a fit kept above it — nothing for the rest (D1288).</summary>
+    private float BarFor(WindowFit fit, float scale) =>
+        fit.AboveTheBar && _toolBarPanel is not null ? _toolBarPanel.Size.Y * (fit.Dialed ? scale : _uiScale) : 0f;
 
     /// <summary>Every window fitted again — the game's window resized, the dial turned.</summary>
     private void FitEveryWindow()
