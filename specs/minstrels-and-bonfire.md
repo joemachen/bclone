@@ -42,8 +42,8 @@ count of something that comes and goes (an empty house, an open patch) is a floo
 | **C** | **The green nobody built on.** An open patch of grass with homes on all four sides | Closest to the town square: a shape on the map that you make by leaving it alone | A patch 3 by 3 with four homes round it: **11 of 17**, so too common. 5 by 5 with six homes: **1 of 17**. In Elderwood, 3 by 3 only |
 | **D** | **The quiet night.** Everybody in a village of twenty or more is at home at once, one winter's daybreak | The prettiest on paper | **Never.** In 8 villages over 8 winters the fewest out at daybreak was 11 |
 
-**Recommended: A.** It is the only one that turns a sad thing the game already does into a warm one, it hands the fire its first wood, and
-the worry the fire eases is the sort that empties houses. It comes late (none of the three villages under Year 60 that were played on had a
+**Recommended: A.** It is the only one that turns a sad thing the game already does into a warm one, and it hands the fire its
+first wood. It comes late (none of the three villages under Year 60 that were played on had a
 house dark for a whole year), it cannot be planned, and it explains itself in one sentence.
 
 Tried and dropped: *the founders' cart still standing when the last founder dies* (pulled down in **all 17**); *somebody
