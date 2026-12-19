@@ -35,6 +35,7 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheBeast(Vector2 feet, bool deer, float facing, bool grazing, float step, uint seed)
     {
+        using Picture picture = APicture();
         float u = _pixelsPerTile;
         float len = (deer ? 0.46f : 0.52f) * u;
         float legH = (deer ? 0.16f : 0.12f) * u;
@@ -44,41 +45,41 @@ public partial class VillageMap
         float line = Mathf.Max(1f, u * 0.025f);
 
         // The shadow on the ground.
-        DrawColoredPolygon(Ellipse(feet + new Vector2(0f, u * 0.01f), rx * 1.05f, u * 0.035f, 12), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f)));
+        PenFill(Ellipse(feet + new Vector2(0f, u * 0.01f), rx * 1.05f, u * 0.035f, 12), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f)));
 
         // The legs: the near and far pair swing against each other while it walks.
         float swing = grazing ? 0f : Mathf.Sin(step * Mathf.Tau) * 0.035f * u;
         foreach ((float x, float s) in new[] { (-0.62f, 1f), (-0.42f, -1f), (0.42f, 1f), (0.62f, -1f) })
         {
             Vector2 top = body + new Vector2(x * rx * facing, ry * 0.6f);
-            DrawLine(top, top + new Vector2(swing * s * facing, legH + (ry * 0.4f)), ink, line * (deer ? 0.9f : 1.2f), true);
+            PenLine(top, top + new Vector2(swing * s * facing, legH + (ry * 0.4f)), ink, line * (deer ? 0.9f : 1.2f));
         }
 
         // The body, the cow's patches or the deer's white rump, the ink round it.
         Vector2[] torso = Ellipse(body, rx, ry, 16);
-        DrawColoredPolygon(torso, hide);
+        PenFill(torso, hide);
         if (deer)
         {
-            DrawColoredPolygon(Ellipse(body + new Vector2(-rx * 0.82f * facing, -ry * 0.1f), ry * 0.55f, ry * 0.6f, 10), AtNight(DeerRump));
+            PenFill(Ellipse(body + new Vector2(-rx * 0.82f * facing, -ry * 0.1f), ry * 0.55f, ry * 0.6f, 10), AtNight(DeerRump));
         }
         else
         {
-            DrawColoredPolygon(Ellipse(body + new Vector2((((seed >> 3) & 3) - 1.5f) * rx * 0.25f * facing, -ry * 0.15f), rx * 0.32f, ry * 0.55f, 10), AtNight(CowPatch));
+            PenFill(Ellipse(body + new Vector2((((seed >> 3) & 3) - 1.5f) * rx * 0.25f * facing, -ry * 0.15f), rx * 0.32f, ry * 0.55f, 10), AtNight(CowPatch));
         }
 
-        DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
+        PenStroke(torso.Append(torso[0]).ToArray(), ink, line);
 
         // The tail behind, the neck and head before: the head down at the grass while it grazes.
         Vector2 rump = body + new Vector2(-rx * facing, -ry * 0.2f);
-        DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * 1.1f), ink, line, true);
+        PenLine(rump, rump + new Vector2(-0.04f * u * facing, ry * 1.1f), ink, line);
         Vector2 shoulder = body + new Vector2(rx * 0.8f * facing, -ry * 0.3f);
         Vector2 head = grazing
             ? feet + new Vector2((rx + (0.06f * u)) * facing, -0.03f * u)
             : shoulder + new Vector2(0.09f * u * facing, (deer ? -0.16f : -0.06f) * u);
-        DrawLine(shoulder, head, hide, (deer ? 0.05f : 0.09f) * u, true);
+        PenLine(shoulder, head, hide, (deer ? 0.05f : 0.09f) * u);
         Vector2[] skull = Ellipse(head, (deer ? 0.055f : 0.07f) * u, (deer ? 0.035f : 0.05f) * u, 10);
-        DrawColoredPolygon(skull, hide);
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        PenFill(skull, hide);
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
         if (deer && !grazing && seed % 3 == 0)
         {
             // a hart: two branched antlers
@@ -86,8 +87,8 @@ public partial class VillageMap
             {
                 Vector2 b = head + new Vector2(-0.01f * u * facing + (side * 0.012f * u), -0.03f * u);
                 Vector2 t = b + new Vector2(side * 0.03f * u, -0.09f * u);
-                DrawLine(b, t, AtNight(Antler), line, true);
-                DrawLine(b + ((t - b) * 0.5f), b + ((t - b) * 0.5f) + new Vector2(0.03f * u * facing, -0.02f * u), AtNight(Antler), line, true);
+                PenLine(b, t, AtNight(Antler), line);
+                PenLine(b + ((t - b) * 0.5f), b + ((t - b) * 0.5f) + new Vector2(0.03f * u * facing, -0.02f * u), AtNight(Antler), line);
             }
         }
     }
@@ -155,6 +156,7 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheLook(Vector2 feet, BeastLook look, float facing, bool grazing, float step, uint seed)
     {
+        using Picture picture = APicture();
         float u = _pixelsPerTile;
         float len = look.Len * u;
         float legH = look.LegH * u;
@@ -163,13 +165,13 @@ public partial class VillageMap
         Color hide = AtNight(look.Hide), ink = AtNight(BeastInk with { A = 0.75f });
         float line = Mathf.Max(1f, u * 0.025f);
 
-        DrawColoredPolygon(Ellipse(feet + new Vector2(0f, u * 0.01f), rx * 1.05f, u * 0.035f, 12), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f)));
+        PenFill(Ellipse(feet + new Vector2(0f, u * 0.01f), rx * 1.05f, u * 0.035f, 12), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f)));
 
         float swing = grazing ? 0f : Mathf.Sin(step * Mathf.Tau) * 0.03f * u;
         foreach ((float x, float s) in new[] { (-0.55f, 1f), (-0.35f, -1f), (0.40f, 1f), (0.60f, -1f) })
         {
             Vector2 top = body + new Vector2(x * rx * facing, ry * 0.5f);
-            DrawLine(top, top + new Vector2(swing * s * facing, legH + (ry * 0.4f)), AtNight(look.Legs), line * look.LegW, true);
+            PenLine(top, top + new Vector2(swing * s * facing, legH + (ry * 0.4f)), AtNight(look.Legs), line * look.LegW);
         }
 
         // The body: smooth, or an edge in curls (a fleece, or a shorn stubble).
@@ -182,12 +184,12 @@ public partial class VillageMap
             torso[i] = body + new Vector2(rx * bump * Mathf.Cos(a), ry * bump * Mathf.Sin(a));
         }
 
-        DrawColoredPolygon(torso, hide);
+        PenFill(torso, hide);
         if (look.Fleece > 0.1f)
         {
             // the fleece's shade underneath and its light on top (the valley's light is from the upper left)
-            DrawColoredPolygon(Ellipse(body + new Vector2(0f, ry * 0.45f), rx * 0.82f, ry * 0.42f, 14), AtNight(look.Hide.Darkened(0.12f)));
-            DrawColoredPolygon(Ellipse(body + new Vector2(-rx * 0.18f, -ry * 0.35f), rx * 0.5f, ry * 0.3f, 12), AtNight(look.Hide.Lightened(0.12f)));
+            PenFill(Ellipse(body + new Vector2(0f, ry * 0.45f), rx * 0.82f, ry * 0.42f, 14), AtNight(look.Hide.Darkened(0.12f)));
+            PenFill(Ellipse(body + new Vector2(-rx * 0.18f, -ry * 0.35f), rx * 0.5f, ry * 0.3f, 12), AtNight(look.Hide.Lightened(0.12f)));
         }
         else if (look.Fleece > 0f)
         {
@@ -195,16 +197,16 @@ public partial class VillageMap
             for (int c = 0; c < 4; c++)
             {
                 Vector2 p = body + new Vector2(((c * 0.29f) - 0.45f) * rx, -ry * 0.1f);
-                DrawLine(p, p + new Vector2(u * 0.012f, -u * 0.008f), ink with { A = 0.35f }, line * 0.6f, true);
+                PenLine(p, p + new Vector2(u * 0.012f, -u * 0.008f), ink with { A = 0.35f }, line * 0.6f);
             }
         }
 
         if (look.Spot is Color spot)
         {
-            DrawColoredPolygon(Ellipse(body + new Vector2(rx * 0.15f * facing, -ry * 0.2f), rx * 0.35f, ry * 0.45f, 10), AtNight(spot));
+            PenFill(Ellipse(body + new Vector2(rx * 0.15f * facing, -ry * 0.2f), rx * 0.35f, ry * 0.45f, 10), AtNight(spot));
         }
 
-        DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
+        PenStroke(torso.Append(torso[0]).ToArray(), ink, line);
         if (look.Crest is Color crest)
         {
             // ⭐ The boar's crest (A503): short bristles stood up along the spine, longest over the shoulder.
@@ -213,7 +215,7 @@ public partial class VillageMap
                 float along = (c / 5f) - 0.45f;
                 Vector2 p = body + new Vector2(along * rx * 1.3f * facing, -ry * (0.95f - (0.1f * along * along)));
                 float tall = u * (0.02f + (0.012f * (1f - Mathf.Abs(along - 0.25f))));
-                DrawLine(p, p + new Vector2(0.006f * u * facing, -tall), AtNight(crest), line * 1.1f, true);
+                PenLine(p, p + new Vector2(0.006f * u * facing, -tall), AtNight(crest), line * 1.1f);
             }
         }
 
@@ -222,11 +224,11 @@ public partial class VillageMap
         {
             // ⭐ The pig's curl (A505): a small loop at the rump.
             float r = Mathf.Max(1.2f, len * 0.05f);
-            DrawArc(rump + new Vector2(-r * facing, -r * 0.3f), r, 0f, Mathf.Tau * 0.85f, 10, AtNight(curl.Darkened(0.25f)), Mathf.Max(1f, line * 1.1f), true);
+            PenArc(rump + new Vector2(-r * facing, -r * 0.3f), r, 0f, Mathf.Tau * 0.85f, 10, AtNight(curl.Darkened(0.25f)), Mathf.Max(1f, line * 1.1f));
         }
         else
         {
-            DrawLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line, true);
+            PenLine(rump, rump + new Vector2(-0.04f * u * facing, ry * look.Tail), ink, line);
         }
 
         Vector2 shoulder = body + new Vector2(rx * 0.85f * facing, -ry * 0.2f);
@@ -234,35 +236,35 @@ public partial class VillageMap
             ? feet + new Vector2((rx + (0.05f * u)) * facing, -0.025f * u)
             : shoulder + new Vector2(0.07f * u * facing, look.HeadUp * u);
         Color face = AtNight(look.Face);
-        DrawLine(shoulder, head, look.Fleece > 0.1f ? face : hide, look.NeckW * u, true);
+        PenLine(shoulder, head, look.Fleece > 0.1f ? face : hide, look.NeckW * u);
         Vector2 ear = head + new Vector2(-0.02f * u * facing, -look.HeadRy * u * 0.6f);
-        DrawLine(ear, ear + new Vector2(-0.035f * u * facing, -0.01f * u), face, line * 1.6f, true);
+        PenLine(ear, ear + new Vector2(-0.035f * u * facing, -0.01f * u), face, line * 1.6f);
         Vector2[] skull = Ellipse(head + new Vector2(0.01f * u * facing, 0f), look.HeadRx * u, look.HeadRy * u, 10);
-        DrawColoredPolygon(skull, face);
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        PenFill(skull, face);
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
         if (look.Horns is Color horns)
         {
             // ⭐ The goat's horns (A505): up from the crown and swept back over the neck, in two strokes.
             Vector2 root = head + new Vector2(-look.HeadRx * u * 0.2f * facing, -look.HeadRy * u * 0.8f);
             Vector2 bend = root + new Vector2(-0.02f * u * facing, -0.045f * u);
-            DrawLine(root, bend, AtNight(horns), Mathf.Max(1f, line * 1.3f), true);
-            DrawLine(bend, bend + new Vector2(-0.035f * u * facing, 0.01f * u), AtNight(horns), Mathf.Max(1f, line * 1.1f), true);
+            PenLine(root, bend, AtNight(horns), Mathf.Max(1f, line * 1.3f));
+            PenLine(bend, bend + new Vector2(-0.035f * u * facing, 0.01f * u), AtNight(horns), Mathf.Max(1f, line * 1.1f));
         }
 
         if (look.Beard is Color beard)
         {
             Vector2 chin = head + new Vector2(look.HeadRx * u * 0.55f * facing, look.HeadRy * u * 0.7f);
-            DrawLine(chin, chin + new Vector2(-0.005f * u * facing, 0.035f * u), AtNight(beard), Mathf.Max(1f, line * 1.4f), true);
+            PenLine(chin, chin + new Vector2(-0.005f * u * facing, 0.035f * u), AtNight(beard), Mathf.Max(1f, line * 1.4f));
         }
 
         if (look.Snout is Color snout)
         {
             Vector2 nose = head + new Vector2((0.01f + look.HeadRx) * u * facing, look.HeadRy * u * 0.2f);
-            DrawColoredPolygon(Ellipse(nose, look.HeadRy * u * 0.35f, look.HeadRy * u * 0.55f, 8), AtNight(snout));
+            PenFill(Ellipse(nose, look.HeadRy * u * 0.35f, look.HeadRy * u * 0.55f, 8), AtNight(snout));
             if (look.Tusk is Color tusk)
             {
                 Vector2 jaw = nose + new Vector2(-look.HeadRx * u * 0.45f * facing, look.HeadRy * u * 0.5f);
-                DrawLine(jaw, jaw + new Vector2(0.012f * u * facing, -0.03f * u), AtNight(tusk), Mathf.Max(1f, line * 1.2f), true);
+                PenLine(jaw, jaw + new Vector2(0.012f * u * facing, -0.03f * u), AtNight(tusk), Mathf.Max(1f, line * 1.2f));
             }
         }
     }
@@ -441,6 +443,7 @@ public partial class VillageMap
     /// </summary>
     private void DrawAFleeceOnTheGrass(Vector2 at, float grown)
     {
+        using Picture picture = APicture();
         float u = _pixelsPerTile;
         float size = Mathf.Max(0.3f, grown);
         float rx = 0.15f * u * size, ry = 0.08f * u * size;
@@ -453,10 +456,10 @@ public partial class VillageMap
         }
 
         float shown = Mathf.Clamp(grown * 1.5f, 0f, 1f);
-        DrawColoredPolygon(Ellipse(at + new Vector2(u * 0.012f, u * 0.018f), rx * 1.05f, ry * 1.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shown)));
-        DrawColoredPolygon(mat, AtNight(FleeceLaidOut) with { A = shown });
-        DrawColoredPolygon(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
-        DrawPolyline(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f), true);
+        PenFill(Ellipse(at + new Vector2(u * 0.012f, u * 0.018f), rx * 1.05f, ry * 1.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shown)));
+        PenFill(mat, AtNight(FleeceLaidOut) with { A = shown });
+        PenFill(Ellipse(at + new Vector2(-rx * 0.15f, -ry * 0.2f), rx * 0.55f, ry * 0.45f, 12), AtNight(FleeceLaidOut.Lightened(0.12f)) with { A = shown });
+        PenStroke(mat.Append(mat[0]).ToArray(), AtNight(BeastInk with { A = 0.75f * shown }), Mathf.Max(1f, u * 0.025f));
     }
 
     private static Vector2[] Ellipse(Vector2 c, float rx, float ry, int n)

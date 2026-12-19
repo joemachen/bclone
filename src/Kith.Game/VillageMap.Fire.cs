@@ -147,7 +147,7 @@ public partial class VillageMap
         }
 
         var key = new HashCode();
-        key.Add(world.StandingGeneration);
+        key.Add(world.SettledStandingGeneration);
         key.Add(world.BuildingGeneration);
         foreach (FireMark mark in world.FireMarks)
         {

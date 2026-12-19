@@ -322,7 +322,18 @@ public partial class Main : Control
         }
 
         long refreshStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-        Refresh();
+        if (TheWordsAreDue(ticks, _handsOn, _framesUnread) || ProbingTheWidths)
+        {
+            _framesUnread = 0;
+            Refresh();
+        }
+        else
+        {
+            _framesUnread++;
+            RefreshTheMapAlone();
+        }
+
+        _handsOn = System.Math.Max(0, _handsOn - 1);
         _frameWatch.Refreshed(System.Diagnostics.Stopwatch.GetElapsedTime(refreshStarted).TotalMilliseconds);
 
         WriteTheSettingsIfChanged();
@@ -514,6 +525,60 @@ public partial class Main : Control
 
     private int _titleProbeFrames;
 
+    private static readonly bool ProbingTheWidths = System.Environment.GetEnvironmentVariable("KITH_PROBE_WIDTHS") is not null;
+
+    /// <summary>Frames since the panels were last read afresh, and how many more to read them every frame after the player's hand moved.</summary>
+    private int _framesUnread;
+    private int _handsOn;
+
+    /// <summary>How many frames a click, a key or a drag keeps the panels read every frame.</summary>
+    internal const int HandsOnFrames = 20;
+
+    /// <summary>The panels are read afresh at least this often while nothing has happened.</summary>
+    internal const int FramesUnreadAtMost = 3;
+
+    /// <summary>
+    /// ⭐ Whether the panels' words are read again this frame (D1313, <c>view-speed.md §3</c>): always when the village has stepped or
+    /// the player has just done something, and otherwise every fourth frame — at 10× four frames in five step nothing, and every
+    /// figure, tooltip and button was asked of the world again in each.
+    /// </summary>
+    internal static bool TheWordsAreDue(int ticks, int handsOn, int framesUnread) =>
+        ticks > 0 || handsOn > 0 || framesUnread >= FramesUnreadAtMost;
+
+    /// <summary>When the panels are read again — a probe line (D1313).</summary>
+    private string TheWordsAreReadWhenTheyAreDue()
+    {
+        bool stepped = TheWordsAreDue(1, 0, 0), touched = TheWordsAreDue(0, 1, 0);
+        int unread = 0;
+        while (unread < 100 && !TheWordsAreDue(0, 0, unread))
+        {
+            unread++;
+        }
+
+        int was = _handsOn;
+        _handsOn = 0;
+        NoteTheHand(new InputEventMouseMotion());
+        int passing = _handsOn;
+        NoteTheHand(new InputEventMouseMotion { ButtonMask = MouseButtonMask.Left });
+        int dragging = _handsOn;
+        _handsOn = 0;
+        NoteTheHand(new InputEventKey());
+        int typing = _handsOn;
+        _handsOn = was;
+        return stepped && touched && unread == FramesUnreadAtMost && passing == 0 && dragging == HandsOnFrames && typing == HandsOnFrames
+            ? $"[widths] the panels' words: ✅ read every frame the village steps or for {HandsOnFrames} after a click, a key or a drag, otherwise every {FramesUnreadAtMost + 1}th"
+            : $"[widths] the panels' words: ⛔ on a step {stepped}, with a hand on {touched}, left {unread} frames, the mouse passing holds {passing}, dragging {dragging}, a key {typing} (want true, true, {FramesUnreadAtMost}, 0, {HandsOnFrames}, {HandsOnFrames})";
+    }
+
+    /// <summary>A click, a key, a wheel or a drag: anything but the mouse passing over.</summary>
+    private void NoteTheHand(InputEvent given)
+    {
+        if (given is not InputEventMouseMotion { ButtonMask: 0 })
+        {
+            _handsOn = HandsOnFrames;
+        }
+    }
+
     /// <summary>
     /// Print what every control in the two panel columns is claiming as a minimum width,
     /// then quit. Off unless <c>KITH_PROBE_WIDTHS</c> is set.
@@ -542,7 +607,7 @@ public partial class Main : Control
     /// </remarks>
     private void ProbeColumnWidths()
     {
-        if (_probed || System.Environment.GetEnvironmentVariable("KITH_PROBE_WIDTHS") is null)
+        if (_probed || !ProbingTheWidths)
         {
             return;
         }
@@ -699,6 +764,9 @@ public partial class Main : Control
         GD.Print(_map.TheDepositsAreScatteredAndOverhang());
         GD.Print(_map.TheSceneryIsMeshed());
         GD.Print(_map.TheFacesAreWorked());
+        GD.Print(_map.WhatIsKeptIsWhatItWas());                  // D1313, `view-speed.md §3`
+        GD.Print(ValleyTexture.AFieldsYearRepaintsNothing(_loop.World));
+        GD.Print(TheWordsAreReadWhenTheyAreDue());
         GD.Print(_map.AHeapAtADoorIsSeen());
         GD.Print(_map.EveryStoreShowsItsStock());
         GD.Print(_map.TheFieldsStayInsideTheirFences());
@@ -3925,28 +3993,7 @@ public partial class Main : Control
     private void Refresh()
     {
         SimWorld world = _loop.World;
-
-        // ⭐ THE NOMADS' WALK-IN IS NOTICED HERE, BEFORE ANY MOMENT (D573): a walk that begins holds the village at 1×
-        // as an alert does, and the arrival moment raised in the same tick shows this same frame (D732, Joe). The
-        // walk's clock is set AFTER the moment, so the frame the panel goes up the band already stands still.
-        _map.SetFlowPace(_driver.SpeedMultiplier); // A46: the river keeps the game's speed
-        if (_map.WatchForArrivals(world))
-        {
-            SlowDownForAnAlert();
-        }
-
-        ShowAnyMoment(world);
-        _map.Paused = _driver.IsPaused;
-        _map.WalkInHeld = TheWalkInStandsStill();
-
-        // A walk that ended with no moment behind it (there always is one) hands the speed back itself.
-        bool walkInUnderway = _map.WalkInUnderway;
-        if (_walkInWasUnderway && !walkInUnderway)
-        {
-            LetTheVillageBackUpToSpeed();
-        }
-
-        _walkInWasUnderway = walkInUnderway;
+        WatchTheWalkIn(world);
 
         RefreshTheLibraryButton(world);
         RefreshTheTownHallButton(world);
@@ -4311,6 +4358,43 @@ public partial class Main : Control
         RefreshInspector(world);
         AppendNewLogLines();
 
+        PresentTheVillage(world);
+    }
+
+    /// <summary>What every frame does, its words read again or not (D1313): the walk-in watched, the windows kept in their places, the map moved on.</summary>
+    private void RefreshTheMapAlone()
+    {
+        WatchTheWalkIn(_loop.World);
+        PresentTheVillage(_loop.World);
+    }
+
+    private void WatchTheWalkIn(SimWorld world)
+    {
+        // ⭐ THE NOMADS' WALK-IN IS NOTICED HERE, BEFORE ANY MOMENT (D573): a walk that begins holds the village at 1×
+        // as an alert does, and the arrival moment raised in the same tick shows this same frame (D732, Joe). The
+        // walk's clock is set AFTER the moment, so the frame the panel goes up the band already stands still.
+        _map.SetFlowPace(_driver.SpeedMultiplier); // A46: the river keeps the game's speed
+        if (_map.WatchForArrivals(world))
+        {
+            SlowDownForAnAlert();
+        }
+
+        ShowAnyMoment(world);
+        _map.Paused = _driver.IsPaused;
+        _map.WalkInHeld = TheWalkInStandsStill();
+
+        // A walk that ended with no moment behind it (there always is one) hands the speed back itself.
+        bool walkInUnderway = _map.WalkInUnderway;
+        if (_walkInWasUnderway && !walkInUnderway)
+        {
+            LetTheVillageBackUpToSpeed();
+        }
+
+        _walkInWasUnderway = walkInUnderway;
+    }
+
+    private void PresentTheVillage(SimWorld world)
+    {
         // After the panels have been filled, because how tall a column wants to be depends on
         // what was just put in it — an alert that grew to six lines this tick included.
         FitColumns();

@@ -338,10 +338,10 @@ public partial class VillageMap
         {
             Vector2 elbow = at + (side * s * span * 0.24f * open) + (way * span * (0.04f + (0.08f * lift)));
             Vector2 tip = at + (side * s * span * 0.5f * open) - (way * span * (0.12f - (0.08f * lift)));
-            DrawPolyline([at, elbow, tip], ink, width, true);
+            PenStroke([at, elbow, tip], ink, width);
         }
 
-        DrawLine(at - (way * span * 0.16f), at + (way * span * (neck ? 0.32f : 0.12f)), ink, width * 1.3f, true);
+        PenLine(at - (way * span * 0.16f), at + (way * span * (neck ? 0.32f : 0.12f)), ink, width * 1.3f);
     }
 
     /// <summary>
@@ -350,6 +350,7 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheSkyOnTheGround()
     {
+        using Picture picture = APicture();
         if (_world is null || !PaintsPeople || _pixelsPerTile < SmallBirdsZoomFloor || IsAPreview)
         {
             return;
@@ -364,6 +365,7 @@ public partial class VillageMap
     /// <summary>⭐ What flies (§2.1, §2.2): the small birds between the trees and the geese high over them — over the leaves.</summary>
     private void DrawTheSkyAloft()
     {
+        using Picture picture = APicture();
         if (_world is null || !PaintsPeople || IsAPreview)
         {
             return;

@@ -325,9 +325,9 @@ public partial class VillageMap
         return _barnHerds.GetValueOrDefault(barn.Id);
     }
 
-    /// <summary>A household's yard state (§2, §4): its firewood, its food, and the plot's edits.</summary>
+    /// <summary>A household's yard state (§2, §4): its firewood, its food, and its own plot's tiles (<see cref="_plotVersions"/>).</summary>
     private YardState YardStateOf(Household household) =>
-        new(Stock: YardLevel(household.Stockpile.Firewood), Stock2: YardLevel(EdibleIn(household.Stockpile, _world!.GoodsCatalog.EdibleGoods)), Ground: _world!.Zones.Edits,
+        new(Stock: YardLevel(household.Stockpile.Firewood), Stock2: YardLevel(EdibleIn(household.Stockpile, _world!.GoodsCatalog.EdibleGoods)), Ground: _plotVersions.GetValueOrDefault(household.Id),
             Garden: GardenBedsOf(household, _world!.Clock.Season));
 
     /// <summary>
@@ -448,6 +448,29 @@ public partial class VillageMap
 
     /// <summary>Each household's plot tiles, in the order the outline pass met them; rebuilt with the outlines (on the plots' edits).</summary>
     private readonly Dictionary<int, List<GridPos>> _plotTilesByOwner = new();
+
+    /// <summary>
+    /// ⭐ How many times each household's plot has come out with other tiles (D1313) — what its yard is laid again on. It was
+    /// <c>Zones.Edits</c>, which every stroke, fence and field moves: one family's fence laid all 39 of Joe's homes again.
+    /// </summary>
+    private readonly Dictionary<int, int> _plotVersions = new();
+
+    /// <summary>The plots as just read, each one's version moved if its tiles are not what they were; a plot gone moves its own too.</summary>
+    private void TakeThePlots(Dictionary<int, List<GridPos>> was)
+    {
+        foreach ((int owner, List<GridPos> tiles) in _plotTilesByOwner)
+        {
+            if (!was.Remove(owner, out List<GridPos>? before) || !before.SequenceEqual(tiles))
+            {
+                _plotVersions[owner] = _plotVersions.GetValueOrDefault(owner) + 1;
+            }
+        }
+
+        foreach (int gone in was.Keys)
+        {
+            _plotVersions[gone] = _plotVersions.GetValueOrDefault(gone) + 1;
+        }
+    }
 
     // ------------------------------------------------------------------ the layouts (§3)
 

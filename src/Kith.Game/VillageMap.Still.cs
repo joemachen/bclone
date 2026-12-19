@@ -13,6 +13,9 @@ public sealed partial class VillageMap
     /// <summary>Where the camera is: the tile at the map's centre, and pixels a tile — what <see cref="LookAt"/> was given (A236).</summary>
     internal (Vector2 Centre, float Ppt) Camera => (_centreTile, _pixelsPerTile);
 
+    /// <summary>The tick this map last drew, so a still can wait for the moment it is to borrow (D1313).</summary>
+    internal ulong? DrewAtTick { get; private set; }
+
     /// <summary>Whether every figure this map drew last was drawn in its own look — the rest are painted off the main thread (D1192).</summary>
     internal bool EveryoneIsPainted => _peopleWaitingLastFrame == 0 && _bakesThisFrame < PersonBakesPerFrame;
 
@@ -79,6 +82,22 @@ public sealed partial class VillageMap
         {
             _plotTilesByOwner[owner] = plot;
         }
+
+        // What the homes' yards were laid on, and the dry ground under the buildings (D1313): without them every home and the whole shore
+        // were made again for the picture.
+        foreach ((int owner, int version) in live._plotVersions)
+        {
+            _plotVersions[owner] = version;
+        }
+
+        _dryOf = live._dryOf;
+        _dryAtStanding = live._dryAtStanding;
+        _dryAtTerrain = live._dryAtTerrain;
+        _dryShore = live._dryShore;
+        _dryWater = live._dryWater;
+        _dryBytes = live._dryBytes;
+        _dryImage = live._dryImage;
+        _dryTexture = live._dryTexture;
 
         _outlinesTracedAt = live._outlinesTracedAt;
         _outlinesTracedAtTerrain = live._outlinesTracedAtTerrain;

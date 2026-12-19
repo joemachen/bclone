@@ -3640,6 +3640,8 @@ public partial class VillageMap : Control
             return;
         }
 
+        DrewAtTick = _world.Tick;
+
         if (!_framed)
         {
             CentreOnTheVillage();
@@ -5260,12 +5262,12 @@ public partial class VillageMap : Control
         // ⚠️ And on the buildings since D350, because a site's own clearing mark is left undrawn
         // (see `underASite` below) and a site can arrive on, or leave, ground the paint counter
         // never saw change.
-        // ⚠️ And on the walls and the standing since D599: a pasture's fence goes up at its finishing and comes down at a
+        // ⚠️ And on the walls and the standing since D599 (as it settles, D1313: a family pricing plots stands a trial house on each): a pasture's fence goes up at its finishing and comes down at a
         // take-down — neither moves the paint counter at the moment the fence changes.
         bool paintSame = _outlinesTracedAt == zones.Edits
             && _outlinesTracedAtBuildings == _world!.BuildingGeneration
             && _outlinesTracedAtWalls == zones.WallGeneration
-            && _outlinesTracedAtStanding == _world.StandingGeneration
+            && _outlinesTracedAtStanding == _world.SettledStandingGeneration
             && _outlinesTracedAtDry == DryState;
         bool groundSame = _outlinesTracedAtTerrain == _world!.TerrainGeneration;
         if (paintSame && groundSame)
@@ -5291,7 +5293,7 @@ public partial class VillageMap : Control
         _outlinesTracedAtTerrain = _world!.TerrainGeneration;
         _outlinesTracedAtBuildings = _world.BuildingGeneration;
         _outlinesTracedAtWalls = zones.WallGeneration;
-        _outlinesTracedAtStanding = _world.StandingGeneration;
+        _outlinesTracedAtStanding = _world.SettledStandingGeneration;
         _outlinesTracedAtDry = DryState;
         // ⭐ A387: the fields' looks begin again — the old dry edges kept, to fade out (`VillageMap.FieldFade.cs`).
         var witheredWas = new List<Vector2[]>(_witheredEdges);
@@ -5300,6 +5302,7 @@ public partial class VillageMap : Control
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
+        var plotsWere = new Dictionary<int, List<GridPos>>(_plotTilesByOwner);
         _plotTilesByOwner.Clear();
         _fenceRuns = null;
         _zoneFills.Clear();
@@ -5352,27 +5355,26 @@ public partial class VillageMap : Control
         // set of quarter-tiles**, which is what stops them disagreeing at the edge.
         // ⚠️ Sixteen times the cells, and it is affordable for exactly one reason: it runs on a
         // brush stroke, never on a frame. *`ZoneMap.Edits` is what buys that.*
-        for (int y = config.MapMinY * SubTile.PerTile;
-            y < (config.MapMaxY + 1) * SubTile.PerTile; y++)
+        // ⭐ The layers taken once and the index counted along the row, and a plot — whole tiles — asked once a tile (D1313).
+        IReadOnlyList<bool> homes = zones.ResidentialSub, marked = zones.HarvestSub, doomed = zones.DestroySub;
+        IReadOnlyList<int> worked = zones.WorkGroundSub;
+        int firstX = config.MapMinX * SubTile.PerTile, firstY = config.MapMinY * SubTile.PerTile;
+        int subTall = homes.Count / zones.SubWidth;
+        for (int row = 0; row < subTall; row++)
         {
-            for (int x = config.MapMinX * SubTile.PerTile;
-                x < (config.MapMaxX + 1) * SubTile.PerTile; x++)
+            for (int column = 0; column < zones.SubWidth; column++)
             {
-                int index = IndexOfSub(zones, new SubTile(x, y));
-                if (index < 0)
-                {
-                    continue;
-                }
-
+                int index = (row * zones.SubWidth) + column;
+                int x = firstX + column, y = firstY + row;
                 var at = new Vector2I(x, y);
 
-                if (zones.ResidentialSub[index])
+                if (homes[index])
                 {
                     residential.Add(at);
                 }
 
                 GridPos tile = new SubTile(x, y).Tile;
-                int plot = zones.PlotOwner(tile);
+                int plot = row % SubTile.PerTile == 0 && column % SubTile.PerTile == 0 ? zones.PlotOwner(tile) : 0;
                 if (plot != 0)
                 {
                     if (!plotsByOwner.TryGetValue(plot, out HashSet<GridPos>? fenced))
@@ -5385,17 +5387,17 @@ public partial class VillageMap : Control
                     fenced.Add(tile);
                 }
 
-                if (zones.HarvestSub[index] && !underASite.Contains(new SubTile(x, y).Tile))
+                if (marked[index] && !underASite.Contains(tile))
                 {
                     harvest.Add(at);
                 }
 
-                if (zones.DestroySub[index])
+                if (doomed[index])
                 {
                     destroy.Add(at);
                 }
 
-                int owner = zones.WorkGroundSub[index];
+                int owner = worked[index];
                 if (owner == 0)
                 {
                     continue;
@@ -5456,6 +5458,8 @@ public partial class VillageMap : Control
                 AddFenceSide(tile, -1, 0, 8, ground, walls, edge, tier, standing);
             }
         }
+
+        TakeThePlots(plotsWere);
 
         // ⭐ THE PASTURES' FENCES (D599, `livestock.md §0.2`) — faint while the site is being built, as a yard's fence is
         // while its house is a site. With the work-ground layer: a barn's ground is work ground.
@@ -6040,54 +6044,22 @@ public partial class VillageMap : Control
     /// </summary>
     private void DrawTheZoneOutlines()
     {
-        (int, Transform2D) cameraNow = (_zoneTraceVersion, TileToScreen());
-        if (_outlinesOnScreenAt != cameraNow || _outlinesOnScreen.Count != _zoneOutlines.Count)
+        // ⭐ Cut once for a trace, a zoom and the layers shown, and laid again as they are (D1313): the housing edge alone is
+        // 2,743 dashes on Joe's Year 74 valley, each sent one by one, every frame. A pan moves them, the night colours them.
+        (int, int, float, (bool, bool, bool, bool, bool)) now = (
+            _zoneTraceVersion, _zoneOutlines.Count, _pixelsPerTile,
+            (Showing(Layer.Residential), Showing(Layer.WorkGround), Showing(Layer.Harvest), Showing(Layer.Destroy), PaintsBuildings));
+        if (_outlinesCutAt != now)
         {
-            _outlinesOnScreenAt = cameraNow;
-            _outlinesOnScreen.Clear();
-            _outlineDashes.Clear();
-            for (int i = 0; i < _zoneOutlines.Count; i++)
-            {
-                _outlinesOnScreen.Add(null);
-                _outlineDashes.Add(null);
-            }
+            _outlinesCutAt = now;
+            LetGo(_outlinesCut);
+            _outlinesCut = TheZoneOutlinesCut();
         }
 
-        for (int i = 0; i < _zoneOutlines.Count; i++)
+        var place = new Transform2D(0f, TileToScreen().Origin);
+        foreach ((ArrayMesh run, Color edge) in _outlinesCut)
         {
-            (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
-            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop)))
-            {
-                continue;
-            }
-
-            Vector2[]? onScreen = _outlinesOnScreen[i];
-            if (onScreen is null)
-            {
-                onScreen = new Vector2[loop.Length];
-                for (int p = 0; p < loop.Length; p++)
-                {
-                    onScreen[p] = ToScreen(InTileSpace(loop[p], SubTile.PerTile));
-                }
-
-                _outlinesOnScreen[i] = onScreen;
-            }
-
-            float width = Mathf.Max(1.5f, _pixelsPerTile * 0.07f);
-            if (edge == ResidentialEdge)
-            {
-                // Dashed: on parchment the housing and clearing edges darken to nearly one brown (D637).
-                List<(Vector2 From, Vector2 To)> dashes = _outlineDashes[i] ??= DashesAlong(onScreen, Mathf.Max(4f, _pixelsPerTile * 0.25f));
-                Color dashed = AtNight(edge);
-                foreach ((Vector2 from, Vector2 to) in dashes)
-                {
-                    DrawLine(from, to, dashed, width, antialiased: true);
-                }
-            }
-            else
-            {
-                DrawPolyline(onScreen, AtNight(edge), width, antialiased: true);
-            }
+            RenderingServer.CanvasItemAddMesh(GetCanvasItem(), run.GetRid(), place, AtNight(edge));
         }
 
         // ⭐ A86 §4.3: with the watercolour, the household fences by tier — wattle, post and rail, dry stone.
@@ -6103,6 +6075,78 @@ public partial class VillageMap : Control
             {
                 DrawCircle(ToScreen(InTileSpace(at, SubTile.PerTile)), Mathf.Max(1.5f, _pixelsPerTile * 0.09f), edge);
             }
+        }
+    }
+
+    /// <summary>
+    /// The borders at this zoom, in their order, from the valley's own corner: one mesh a run of one colour, white, its colour
+    /// given as it is laid.
+    /// </summary>
+    private List<(ArrayMesh Run, Color Edge)> TheZoneOutlinesCut()
+    {
+        var runs = new List<(ArrayMesh, Color)>();
+        float width = Mathf.Max(1.5f, _pixelsPerTile * 0.07f);
+        Vector2 from = TileToScreen().Origin;
+        Color? last = null;
+        _penDepth++;
+        for (int i = 0; i < _zoneOutlines.Count; i++)
+        {
+            (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
+            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop)))
+            {
+                continue;
+            }
+
+            if (last is Color was && was != edge)
+            {
+                Finish(was);
+            }
+
+            last = edge;
+            var onScreen = new Vector2[loop.Length];
+            for (int p = 0; p < loop.Length; p++)
+            {
+                onScreen[p] = ToScreen(InTileSpace(loop[p], SubTile.PerTile)) - from;
+            }
+
+            if (edge == ResidentialEdge)
+            {
+                // Dashed: on parchment the housing and clearing edges darken to nearly one brown (D637).
+                foreach ((Vector2 a, Vector2 b) in DashesAlong(onScreen, Mathf.Max(4f, _pixelsPerTile * 0.25f)))
+                {
+                    PenLine(a, b, Colors.White, width);
+                }
+            }
+            else
+            {
+                PenStroke(onScreen, Colors.White, width);
+            }
+        }
+
+        if (last is Color end)
+        {
+            Finish(end);
+        }
+
+        _penDepth--;
+        return runs;
+
+        void Finish(Color edge)
+        {
+            (int[] corners, Vector2[] points, Color[] colours) = LiftThePen();
+            if (corners.Length == 0)
+            {
+                return;
+            }
+
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = points;
+            arrays[(int)Mesh.ArrayType.Color] = colours;
+            arrays[(int)Mesh.ArrayType.Index] = corners;
+            var mesh = new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            runs.Add((mesh, edge));
         }
     }
 
@@ -6317,16 +6361,12 @@ public partial class VillageMap : Control
     private int _zoneFillMeshesAt = -1;
 
     /// <summary>
-    /// ⭐ Each outline's points on the screen, and a dashed one's dashes — <b>kept while neither the trace nor the camera
-    /// moves</b> (D1192). At 20× the camera mostly stands still, and every frame stepped every outline's points through
-    /// <c>InTileSpace</c> and <c>ToScreen</c> and re-cut the housing's dashes, to draw the same lines. The lines themselves
-    /// are drawn as ever, the same calls with the same numbers.
+    /// ⭐ The borders as last cut, and what they were cut at — <b>kept while neither the trace, the zoom nor the layers shown
+    /// move</b> (D1192, D1313).
     /// </summary>
-    private readonly List<Vector2[]?> _outlinesOnScreen = new();
+    private List<(ArrayMesh Run, Color Edge)> _outlinesCut = new();
 
-    private readonly List<List<(Vector2 From, Vector2 To)>?> _outlineDashes = new();
-
-    private (int Version, Transform2D Camera) _outlinesOnScreenAt = (-1, default);
+    private (int Version, int Count, float Zoom, (bool, bool, bool, bool, bool) Shown) _outlinesCutAt;
 
     /// <summary>
     /// Draw triangles that are ALREADY triangles — three points each, no triangulation.
@@ -9606,6 +9646,7 @@ public partial class VillageMap : Control
         float beastRadius = Mathf.Max(2f, _pixelsPerTile * 0.13f);
         double season = _world.Tick + _alpha;
 
+        using Picture animals = APicture();
         for (int y = minY; y <= maxY; y++)
         {
             for (int x = minX; x <= maxX; x++)
@@ -9641,7 +9682,7 @@ public partial class VillageMap : Control
                     }
                     else
                     {
-                        DrawCircle(ToScreen(Roam(home, seed, season)), beastRadius, GameColour);
+                        PenDisc(ToScreen(Roam(home, seed, season)), beastRadius, GameColour);
                     }
                 }
             }
@@ -10314,34 +10355,35 @@ public partial class VillageMap : Control
     private (Vector2, Rect2)? BuildingBoxOn(GridPos tile)
     {
         SimWorld world = _world!;
-        if (world.StoreAt(tile) is StoreBuilding store)
+        object? here = WhatIsDrawnOver(tile);
+        if (here is StoreBuilding store)
         {
             return BoxOf(ToScreen(store.Position), store.ExtentWidth * 0.8f, store.ExtentHeight * 0.8f, store.Facing.Raw);
         }
 
-        if (world.WorkplaceCovering(tile) is Workplace workplace)
+        if (here is Workplace workplace)
         {
             return BoxOf(ToScreen(workplace.Position), workplace.ExtentWidth * 0.8f, workplace.ExtentHeight * 0.8f, workplace.Facing.Raw);
         }
 
-        if (world.HouseholdAt(tile) is Household household && household.HomePosition is Point home)
+        if (here is Household household && household.HomePosition is Point home)
         {
             BuildingRow row = world.HomeRowOf(household);
             float share = DrawnShareOf(household.HomeKind);
             return BoxOf(ToScreen(home), row.ExtentWidth * share, row.ExtentHeight * share, household.HomeFacing.Raw);
         }
 
-        if (world.LibraryCovering(tile) is Library library)
+        if (here is Library library)
         {
             return BoxOf(ToScreen(library.Position), 0.8f, 0.8f, 0);
         }
 
-        if (world.WellCovering(tile) is Well well)
+        if (here is Well well)
         {
             return BoxOf(ToScreen(well.Position), well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw);
         }
 
-        if (world.MonumentCovering(tile) is Monument monument)
+        if (here is Monument monument)
         {
             return BoxOf(ToScreen(monument.Position), monument.ExtentWidth * 0.75f, monument.ExtentHeight * 0.75f, monument.Facing.Raw);
         }
@@ -10363,6 +10405,38 @@ public partial class VillageMap : Control
             return (centre, new Rect2(left, top, right - left, bottom - top));
         }
     }
+
+    /// <summary>
+    /// What <see cref="BuildingBoxOn"/> draws its box round, by tile — kept until anything stands, moves or goes (D1313): every
+    /// parked cart and heap asked it of every building in the village, every frame.
+    /// </summary>
+    private readonly Dictionary<GridPos, object?> _drawnOver = new();
+    private (SimWorld? World, int Standing, int Building) _drawnOverAt;
+
+    private object? WhatIsDrawnOver(GridPos tile)
+    {
+        SimWorld world = _world!;
+        (SimWorld?, int, int) now = (world, world.SettledStandingGeneration, world.BuildingGeneration);
+        if (_drawnOverAt != now)
+        {
+            _drawnOver.Clear();
+            _drawnOverAt = now;
+        }
+
+        // ⚠️ A family moving into a standing house takes it over with nothing raised (`HouseholdSystem`): the old holder kept here has
+        // no house any more, and is looked up again.
+        if (!_drawnOver.TryGetValue(tile, out object? here) || here is Household { HomePosition: null })
+        {
+            _drawnOver[tile] = here = LookUpWhatIsDrawnOver(world, tile);
+        }
+
+        return here;
+    }
+
+    /// <summary>The building a box is drawn round on a tile, asked of every building.</summary>
+    internal static object? LookUpWhatIsDrawnOver(SimWorld world, GridPos tile) =>
+        (object?)world.StoreAt(tile) ?? (object?)world.WorkplaceCovering(tile) ?? (object?)world.HouseholdAt(tile)
+        ?? (object?)world.LibraryCovering(tile) ?? (object?)world.WellCovering(tile) ?? world.MonumentCovering(tile);
 
     /// <summary>A heap's side, in tiles.</summary>
     private const float HeapSize = 0.28f;

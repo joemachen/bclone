@@ -457,6 +457,8 @@ public sealed class TerrainCostField
             ring[i].Clear();
         }
 
+        int tiles = width * height;
+        bool fenced = walls.Length != 0;
         ring[0].Add(start);
         int pending = 1;
         int settling = 0;
@@ -473,34 +475,24 @@ public sealed class TerrainCostField
                     continue;
                 }
 
+                // ⭐ The four ways out, worked out once for the tile (D1313): the edge bits are `ZoneMap.EdgeBit`'s — 2 east, 8 west, 4 south,
+                // 1 north — and were asked afresh, with two divisions, for every step; a season's turn re-prices every route at once.
                 int x = current % width;
-                int y = current / width;
-                Relax(x + 1, y, current);
-                Relax(x - 1, y, current);
-                Relax(x, y + 1, current);
-                Relax(x, y - 1, current);
+                byte shut = fenced ? walls[current] : (byte)0;
+                if (x + 1 < width && (shut & 2) == 0) { Relax(current + 1); }
+                if (x > 0 && (shut & 8) == 0) { Relax(current - 1); }
+                if (current + width < tiles && (shut & 4) == 0) { Relax(current + width); }
+                if (current >= width && (shut & 1) == 0) { Relax(current - width); }
             }
 
             bucket.Clear();
             settling++;
 
-            void Relax(int nx, int ny, int from)
+            // ⭐ A FENCE IS A WALL (D404), read on the tile being left — the same edge, and `ZoneMap.Wall` writes both sides in
+            // one statement.
+            void Relax(int index)
             {
-                if (nx < 0 || nx >= width || ny < 0 || ny >= height)
-                {
-                    return;
-                }
-
-                int index = (ny * width) + nx;
                 if (!passable[index])
-                {
-                    return;
-                }
-
-                // ⭐ A FENCE IS A WALL (D404), read on the tile being left — the same edge, and
-                // `ZoneMap.Wall` writes both sides in one statement.
-                if (walls.Length != 0
-                    && (walls[from] & ZoneMap.EdgeBit(nx - (from % width), ny - (from / width))) != 0)
                 {
                     return;
                 }

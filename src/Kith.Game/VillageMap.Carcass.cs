@@ -43,6 +43,7 @@ public partial class VillageMap
     /// <summary>Every carcass, painted, at its tile's corner (where D1004's disc lay).</summary>
     private void DrawPaintedCarcasses()
     {
+        using Picture picture = APicture();
         SimWorld world = _world!;
         if (world.Carcasses.Count == 0)
         {
@@ -60,7 +61,7 @@ public partial class VillageMap
             uint seed = (uint)((carcass.Position.X * 73856093) ^ (carcass.Position.Y * 19349663));
             float facing = (seed & 1) == 0 ? 1f : -1f;
 
-            DrawColoredPolygon(Ellipse(at + new Vector2(0f, 0.02f * u), 0.3f * u, 0.13f * u, 16), AtNight(CarcassGround with { A = 0.28f * shows * (1f - (0.4f * rot)) }));
+            PenFill(Ellipse(at + new Vector2(0f, 0.02f * u), 0.3f * u, 0.13f * u, 16), AtNight(CarcassGround with { A = 0.28f * shows * (1f - (0.4f * rot)) }));
             if (rot >= BonesFrom)
             {
                 DrawTheBones(at, facing, shows, seed);
@@ -93,31 +94,31 @@ public partial class VillageMap
         float rx = 0.15f * u, ry = 0.075f * u * sink;
         Vector2 body = at + new Vector2(0f, -0.01f * u);
 
-        DrawColoredPolygon(Ellipse(at + new Vector2(u * 0.02f, u * 0.05f), u * 0.24f, u * 0.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shows)));
+        PenFill(Ellipse(at + new Vector2(u * 0.02f, u * 0.05f), u * 0.24f, u * 0.05f, 14), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * shows)));
         foreach ((float x, float dx, float dy) in new[] { (-0.6f, -0.13f, 0.035f), (-0.4f, -0.11f, 0.075f), (0.42f, 0.12f, 0.07f), (0.62f, 0.14f, 0.03f) })
         {
             Vector2 top = body + new Vector2(x * rx * facing, ry * 0.6f);
             Vector2 hoof = top + new Vector2(dx * u * facing, dy * u);
-            DrawLine(top, hoof, AtNight(CarcassLegs with { A = 0.9f * shows }), line * 1.25f, true);
-            DrawCircle(hoof, line * 0.9f, AtNight(BeastInk with { A = shows }));
+            PenLine(top, hoof, AtNight(CarcassLegs with { A = 0.9f * shows }), line * 1.25f);
+            PenDisc(hoof, line * 0.9f, AtNight(BeastInk with { A = shows }));
         }
 
         Vector2[] torso = Ellipse(body, rx, ry, 16);
-        DrawColoredPolygon(torso, hide);
-        DrawColoredPolygon(Ellipse(body + new Vector2(0f, ry * 0.45f), rx * 0.7f, ry * 0.4f, 12), AtNight(DeerRump.Lerp(CarcassRotten, rot * 0.7f) with { A = 0.7f * shows }));
-        DrawColoredPolygon(Ellipse(body + new Vector2(-rx * 0.86f * facing, -ry * 0.05f), ry * 0.45f, ry * 0.55f, 10), AtNight(DeerRump.Lerp(CarcassRotten, rot * 0.6f) with { A = shows }));
-        DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
+        PenFill(torso, hide);
+        PenFill(Ellipse(body + new Vector2(0f, ry * 0.45f), rx * 0.7f, ry * 0.4f, 12), AtNight(DeerRump.Lerp(CarcassRotten, rot * 0.7f) with { A = 0.7f * shows }));
+        PenFill(Ellipse(body + new Vector2(-rx * 0.86f * facing, -ry * 0.05f), ry * 0.45f, ry * 0.55f, 10), AtNight(DeerRump.Lerp(CarcassRotten, rot * 0.6f) with { A = shows }));
+        PenStroke(torso.Append(torso[0]).ToArray(), ink, line);
 
         Vector2 shoulder = body + new Vector2(rx * 0.8f * facing, -ry * 0.15f);
         Vector2 head = shoulder + new Vector2(0.12f * u * facing, 0.075f * u);
-        DrawLine(shoulder, head, hide, 0.05f * u, true);
-        DrawLine(shoulder + new Vector2(0f, -0.025f * u), head + new Vector2(-0.01f * u * facing, -0.02f * u), ink, line * 0.8f, true);
+        PenLine(shoulder, head, hide, 0.05f * u);
+        PenLine(shoulder + new Vector2(0f, -0.025f * u), head + new Vector2(-0.01f * u * facing, -0.02f * u), ink, line * 0.8f);
         Vector2[] skull = Ellipse(head + new Vector2(0.02f * u * facing, 0f), 0.05f * u, 0.03f * u, 10);
-        DrawColoredPolygon(skull, hide);
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        PenFill(skull, hide);
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
         Vector2 ear = head + new Vector2(-0.015f * u * facing, -0.025f * u);
-        DrawLine(ear, ear + new Vector2(-0.035f * u * facing, -0.03f * u), hide, line * 1.8f, true);
-        DrawCircle(head + new Vector2(0.065f * u * facing, 0.005f * u), line * 0.8f, AtNight(BeastInk with { A = shows }));
+        PenLine(ear, ear + new Vector2(-0.035f * u * facing, -0.03f * u), hide, line * 1.8f);
+        PenDisc(head + new Vector2(0.065f * u * facing, 0.005f * u), line * 0.8f, AtNight(BeastInk with { A = shows }));
         if (seed % 3 == 0)
         {
             DrawTheAntlers(head + new Vector2(-0.01f * u * facing, -0.02f * u), facing, shows, line);
@@ -132,20 +133,20 @@ public partial class VillageMap
         Color ink = AtNight(BeastInk with { A = 0.75f * shows });
         Color bone = AtNight(CarcassBone with { A = shows });
         Vector2 a = at + new Vector2(-0.18f * u * facing, 0f), b = at + new Vector2(0.12f * u * facing, -0.01f * u);
-        DrawLine(a, b, ink, line * 2.6f, true);
-        DrawLine(a, b, bone, line * 1.7f, true);
+        PenLine(a, b, ink, line * 2.6f);
+        PenLine(a, b, bone, line * 1.7f);
         for (int i = 0; i < 5; i++)
         {
             Vector2 p = a.Lerp(b, 0.25f + (i * 0.14f));
-            DrawLine(p, p + new Vector2(-0.015f * u * facing, 0.085f * u), ink, line * 2.2f, true);
-            DrawLine(p, p + new Vector2(-0.015f * u * facing, 0.085f * u), bone, line * 1.3f, true);
-            DrawLine(p, p + new Vector2(-0.01f * u * facing, -0.05f * u), bone, line * 1.1f, true);
+            PenLine(p, p + new Vector2(-0.015f * u * facing, 0.085f * u), ink, line * 2.2f);
+            PenLine(p, p + new Vector2(-0.015f * u * facing, 0.085f * u), bone, line * 1.3f);
+            PenLine(p, p + new Vector2(-0.01f * u * facing, -0.05f * u), bone, line * 1.1f);
         }
 
         Vector2 skullAt = b + new Vector2(0.09f * u * facing, 0.02f * u);
         Vector2[] skull = Ellipse(skullAt, 0.05f * u, 0.03f * u, 10);
-        DrawColoredPolygon(skull, bone);
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line * 0.8f, true);
+        PenFill(skull, bone);
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line * 0.8f);
         if (seed % 3 == 0)
         {
             DrawTheAntlers(skullAt, facing, shows, line);
@@ -154,7 +155,7 @@ public partial class VillageMap
         foreach (float x in new[] { -0.2f, -0.14f, 0.1f, 0.16f })
         {
             Vector2 p = at + new Vector2(x * u * facing, 0.04f * u);
-            DrawLine(p, p + new Vector2(0.05f * u * facing, 0.035f * u), bone with { A = shows * 0.8f }, line, true);
+            PenLine(p, p + new Vector2(0.05f * u * facing, 0.035f * u), bone with { A = shows * 0.8f }, line);
         }
     }
 
@@ -162,8 +163,8 @@ public partial class VillageMap
     {
         float u = _pixelsPerTile;
         Color antler = AtNight(Antler with { A = shows });
-        DrawLine(crown, crown + new Vector2(-0.02f * u * facing, -0.09f * u), antler, line, true);
-        DrawLine(crown + new Vector2(-0.01f * u * facing, -0.045f * u), crown + new Vector2(0.03f * u * facing, -0.07f * u), antler, line, true);
+        PenLine(crown, crown + new Vector2(-0.02f * u * facing, -0.09f * u), antler, line);
+        PenLine(crown + new Vector2(-0.01f * u * facing, -0.045f * u), crown + new Vector2(0.03f * u * facing, -0.07f * u), antler, line);
     }
 
     /// <summary>A crow at the carcass, pecking on the people's clock.</summary>
@@ -172,10 +173,10 @@ public partial class VillageMap
         float u = _pixelsPerTile;
         float peck = Mathf.Max(0f, Mathf.Sin(t * 3f)) * 0.025f * u;
         Color c = AtNight(CrowInk with { A = shows });
-        DrawColoredPolygon(Ellipse(at, 0.065f * u, 0.035f * u, 10), c);
+        PenFill(Ellipse(at, 0.065f * u, 0.035f * u, 10), c);
         Vector2 head = at + new Vector2(0.06f * u * facing, (-0.03f * u) + peck);
-        DrawCircle(head, 0.024f * u, c);
-        DrawLine(head, head + new Vector2(0.035f * u * facing, 0.01f * u), AtNight(CrowBeak with { A = shows }), Mathf.Max(1f, u * 0.012f), true);
-        DrawLine(at + new Vector2(-0.05f * u * facing, -0.005f * u), at + new Vector2(-0.1f * u * facing, 0.012f * u), c, Mathf.Max(1f, u * 0.028f), true);
+        PenDisc(head, 0.024f * u, c);
+        PenLine(head, head + new Vector2(0.035f * u * facing, 0.01f * u), AtNight(CrowBeak with { A = shows }), Mathf.Max(1f, u * 0.012f));
+        PenLine(at + new Vector2(-0.05f * u * facing, -0.005f * u), at + new Vector2(-0.1f * u * facing, 0.012f * u), c, Mathf.Max(1f, u * 0.028f));
     }
 }
