@@ -65,6 +65,10 @@ timers on, so a little high:
 | a season's turn, average | 619 ms | 154 ms |
 | a season's turn, worst (the year's) | 752 ms | 215 ms |
 
+**Taken again on a quiet machine** (2026-12-19; GPU at 0–4 % and processor at 4 % before each pair, no game running; before and after back to
+back, twice, 2560×1440): 26.3 and 27.8 → **86.8 and 85.6** a second; a season's turn 647 and 625 → **144 and 158 ms** on average, the worst
+835 → 294. The load was not noted beside the table above.
+
 **The optimised build (Godot's `ExportRelease` C#, in the same engine), same runs:** 26.9 a second before and **101.2** after; its season turns are no
 shorter (1,049 and 179 ms on average). ⚠️ It is not an exported game — no export templates are installed — so the engine is the
 same one. `run.bat` is unchanged: switching it is Joe's call, and it is worth about 8 %.

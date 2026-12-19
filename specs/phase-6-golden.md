@@ -142,7 +142,8 @@ tests in `InfirmaryTests`).
 
 `tests/Kith.Sim.Tests/PhaseSixGoldenTests.cs`, on `ShippedConfig.Established()` at seed 12345, **35 years**.
 
-**The pose:** Phase 5's, line for line. On top of it: the school learned at tick 0. The school marked near the founding the
+**The pose:** Phase 5's, line for line. *(Since D1314, when dry years went from four to two in these 35 — 6 and 24: one hand kept as the
+builder from fifteen people, or neither dry summer has a fire.)* On top of it: the school learned at tick 0. The school marked near the founding the
 first tick a living child is of school age (`school_starting_age` to `school_leaving_age`), with a job limit of one teacher.
 A second farmhouse marked the tick the first farm stands, on the nearest clear ground whose field (four tiles round) no well
 or the river waters; its ground painted (reach 2) when it stands. The herbalist's hut marked the tick it is learned. The

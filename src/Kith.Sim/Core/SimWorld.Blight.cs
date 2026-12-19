@@ -20,8 +20,8 @@ namespace Kith.Sim.Core;
 /// with its crop id kept, listed until Winter's turn for the view to draw.
 /// </para>
 /// <para>
-/// ⛔ <b>Never in a dry year, never two running</b> (call 6): a blight that would fall in drought's year is put off a year before
-/// it is told, so a blight once told always comes. Measured on Joe's 44 villages (D1015): the whole of the main crop, once, twice
+/// ⛔ <b>Never within <see cref="SimConfig.BadYearsApart"/> years of a dry one, never two running</b> (call 6, widened at D1314): a
+/// blight that would is put off before it is told, so a blight once told always comes. Measured on Joe's 44 villages (D1015): the whole of the main crop, once, twice
 /// running or on a dry year, starved nobody.
 /// </para>
 /// </remarks>
@@ -288,7 +288,7 @@ public sealed partial class SimWorld
     private string FarmName(int owner) => Workplaces.FirstOrDefault(w => w.Id == owner)?.Name ?? "a farm";
 
     /// <summary>
-    /// Blight's frost (after drought's): a blight year ends — its blackened tiles forgotten, the next set 8–12 years on — and next
+    /// Blight's frost (after drought's): a blight year ends — its blackened tiles forgotten, the next set 16–24 years on (D1314) — and next
     /// year's is told now, at Winter's first day, if no graduate told it at the Fall turn.
     /// </summary>
     private void BlightAtTheFrost()
@@ -312,23 +312,34 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⛔ Call 6: a blight about to be told for drought's dry year is put off a year instead — before it is told, so a told blight
-    /// always comes. Dry years are six or more apart, so the year after is never dry.
+    /// ⛔ Call 6, widened at D1314: a blight about to be told within <see cref="SimConfig.BadYearsApart"/> years of a dry one — the last,
+    /// which <see cref="DryYearToldFor"/> still names, or the next — waits until it is that far past it. Before it is told, so a told
+    /// blight always comes; and the dry year keeps its place, so nothing already decided about the rain moves.
     /// </summary>
     private bool PutOffForADryYear()
     {
-        if (NextBlightYear != NextDryYear)
+        int was = NextBlightYear;
+        KeepClearOf(DryYearToldFor);
+        KeepClearOf(NextDryYear); // second: clear of the last may be too near the next
+        if (NextBlightYear == was)
         {
             return false;
         }
 
-        NextBlightYear++;
         if (Logs(LogLevel.Debug))
         {
-            Log(LogLevel.Debug, "crops", $"{NextDryYear} is a dry year; the blight is put off to {NextBlightYear}.");
+            Log(LogLevel.Debug, "crops", $"{was} is too near a dry year ({DryYearToldFor}, {NextDryYear}); the blight is put off to {NextBlightYear}.");
         }
 
         return true;
+
+        void KeepClearOf(int dry)
+        {
+            if (dry > 0 && Math.Abs(NextBlightYear - dry) < Config.BadYearsApart)
+            {
+                NextBlightYear = dry + Config.BadYearsApart;
+            }
+        }
     }
 
     /// <summary>The warning (§5.1.3): the crop named, the other crop as the answer, and rotation's half where it is known.</summary>

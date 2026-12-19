@@ -204,6 +204,8 @@
 - A diff that compares what a thing IS, not what it is DRAWN AS, repaints the same bytes: sown, ripe and bare fields are all grass to the ground's picture (D1313).
 - `StandingGeneration` moves for the site chooser's trial houses; a view that keeps a picture keys on `SettledStandingGeneration` (D1313).
 - While a picture is open (`VillageMap.APicture`) draw only with the pen: anything else drawn then lands under it (D1313).
+- The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
+- A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -323,8 +325,10 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   whether your own placing is refused there too (it is); and in your own village, moving the Greens' house off stone bridge 1.
   ✅ The season's-turn hang and the frame rate are built on `slice/play-1218-speed` (D1313, `view-speed.md`; cut from the faults' tip), NOT
   MERGED, NOT PUSHED: 27 → 93 frames a second on your Year 74 at 10×, a season's turn 0.62 → 0.15 s. ⏸️ Yours: playing it and the word to
-  merge; whether `run.bat` runs the optimised build (about 8 % more, the hitch no shorter). ⏸️ How often bad years come (your valley's are in D1313), and
-  the windmill's sails, are not started.
+  merge; whether `run.bat` runs the optimised build (about 8 % more, the hitch no shorter). ✅ Bad years are rarer,
+  built on `slice/bad-years-rarer` (D1314; cut from the speed's tip), NOT MERGED, NOT PUSHED: 7 in your valley's first eighty years where
+  there were 15. ⏸️ Yours: the word to merge, and the gap between any two bad years, which the lane set at four. The windmill's sails are
+  the art lane's.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

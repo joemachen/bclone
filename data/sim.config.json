@@ -1827,14 +1827,15 @@
   // Spring's first day, at Winter's with a living graduate. None until the
   // village's fields have ripened drought_after_harvests autumns (W6's lesson:
   // nothing hard, and nothing shown, at the start); the first 1 to
-  // drought_first_within_years after, then 6-10 years apart (floor + a hashed
-  // share of the spread). MEASURED (D1008, his 46 villages): a dry year on the
+  // drought_first_within_years after, then 12-20 years apart (floor + a hashed
+  // share of the spread; 6-10 until D1314, Joe: "they should be rarer" - his
+  // Elderwood's first eighty years had fifteen bad ones). MEASURED (D1008, his 46 villages): a dry year on the
   // fields kills nobody - they hold three years of food - and costs a harvest,
   // some bread and a few per cent of the stores. 0 for the gate turns it off.
   "drought_after_harvests": 3,
   "drought_first_within_years": 3,
-  "drought_years_between_floor": 6,
-  "drought_years_between_spread": 4,
+  "drought_years_between_floor": 12,
+  "drought_years_between_spread": 8,
   "drought_withers_percent": 50,
   "drought_well_reach_tiles": 12,
   "drought_river_reach_tiles": 2,
@@ -1842,16 +1843,20 @@
   // calls, D1016: "All as recommended"): none - and nothing of it shown -
   // until the village knows barley and its fields have ripened
   // blight_after_harvests autumns (drought's gate; never below it). Then the
-  // first 2-4 years on (floor + a hashed spread), each next 8-12 after the last,
-  // never in a dry year, never two running. Told at Winter's first day (the Fall
-  // turn with a living graduate), naming the crop most farms are set to grow; at
+  // first 2-4 years on (floor + a hashed spread), each next 16-24 after the
+  // last (8-12 until D1314), never two running, never within bad_years_apart of
+  // a dry year: the blight waits until it is that far past, so three ordinary
+  // harvests stand between any two bad years (Joe's villages hold about three
+  // years of food, D1008). 1 would be the old rule, never the same year. Told at
+  // Winter's first day (the Fall turn with a living graduate), naming the crop most farms are set to grow; at
   // the ripening every ripe tile of it blackens and gives nothing - where crop
   // rotation is known, blight_rotation_spares_percent of them hold. 0: off.
   "blight_after_harvests": 3,
   "blight_first_floor_years": 2,
   "blight_first_spread_years": 2,
-  "blight_years_between_floor": 8,
-  "blight_years_between_spread": 4,
+  "blight_years_between_floor": 16,
+  "blight_years_between_spread": 8,
+  "bad_years_apart": 4,
   "blight_rotation_spares_percent": 50,
   // FIRE (W8 piece 2, build B, specs/fire-and-blight.md 5.2; Joe's twelve calls,
   // D1016): one fire in each dry year's summer, on a hashed day, at a hashed
