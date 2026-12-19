@@ -328,10 +328,10 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
+- ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED AND MERGED INTO `main` (`db6356c1`, A535), NOT PUSHED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No
-  placeholder is left. ⏸️ Yours: any picture to redo, and the word to merge (`sigils-painted.md` and its pictures, in the notes folder).
+  placeholder is left. ⏸️ Yours: the word to push and to move your play folder; any picture to redo (`sigils-painted.md` and its pictures, in the notes folder).
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

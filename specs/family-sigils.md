@@ -2,7 +2,7 @@
 
 > Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); played. The solid faded shield
 > of §6 is in too (`42d66788`, D1321–D1322). The frame, the
-> five partings and all 60 pictures are painted on `art` (A533, A534), not merged (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
+> five partings and all 60 pictures are painted (A533, A534) and merged (`db6356c1`, A535), not yet pushed (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
 > let's pause. sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* So nothing is
 > drawn on the houses, there is no Settings tick, and nobody's clothes change.
 >
@@ -166,8 +166,8 @@ painted frame, the picture over them, with mipmaps. Nothing is drawn while the w
 **Systems (this slice):** the rows and their checks, the shield's outline and partings drawn from the colours *(painted files since A533)*, placeholder pictures, the
 five places in the windows, call 4's name rule, the tests (`FamilySigilTests`) and the probe's `family shields:` line.
 
-**Art:** it can be done a few at a time, and each file replaces the placeholder of the same name. ✅ **All painted on
-`art`: the shield and eight for his eye (A533), the other 52 at his *"Yes, paint them"* (A534).**
+**Art:** it can be done a few at a time, and each file replaces the placeholder of the same name. ✅ **All painted
+and merged (A535): the shield and eight for his eye (A533), the other 52 at his *"Yes, paint them"* (A534).**
 
 | Piece | How many | Size |
 |---|---:|---|
@@ -198,7 +198,7 @@ The game lays them in that order: field, parting, frame, picture. A modder may r
 
 ## 11. Steps
 
-1. ✅ The rows and their checks. 2. ✅ The name rule. 3. ⛔ The house: not built (§7). 4. ✅ The windows. 5. ✅ Painted pictures (§10), all 60 (A533, A534), on `art`.
+1. ✅ The rows and their checks. 2. ✅ The name rule. 3. ⛔ The house: not built (§7). 4. ✅ The windows. 5. ✅ Painted pictures (§10), all 60 (A533–A535).
 
 ## 12. Joe's calls
 
