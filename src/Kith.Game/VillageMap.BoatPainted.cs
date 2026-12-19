@@ -13,10 +13,9 @@ namespace Kith.Game;
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⭐ <b>Where it is stays the sim's</b> (<see cref="BoatRoute.Where"/>, derived from its three ticks). The view only turns it in at the
-/// end: over the last <see cref="BoatTurnInShare"/> of its sail it eases from the line to its berth — along the river's course at the
-/// mooring, <see cref="BoatMooredOff"/> tiles off the post's middle, so it lies beside the bank instead of nosing into the post as the
-/// stand-in did — and eases back out the same way as it leaves.
+/// ⭐ <b>Where it is stays the sim's</b> (<see cref="BoatRoute.Where"/>, derived from its three ticks), and since A528 its berth is on
+/// the line it sails: until then the view moved it to a fixed distance off the post's middle, which in a cove was the grass (Joe:
+/// <i>"The boat seems to have docked onm land"</i>). It comes in alongside, slowing, and lies tied to two stakes on the bank.
 /// </para>
 /// <para>
 /// ⭐ <b>Meditative pace</b> (Non-Negotiable 2): the rocking and the wake's breathing run on the people's clock — still while paused.
@@ -31,11 +30,10 @@ public partial class VillageMap
     /// <summary>The paintings are 128 px a tile (the hull 2.1 tiles long); the boat is drawn at this share of that.</summary>
     internal const float BoatScale = 0.8f;
 
-    /// <summary>How far the boat lies off the post's middle when tied up, in tiles; and the share of its sail it takes to turn in.</summary>
-    internal const float BoatMooredOff = 1.3f, BoatTurnInShare = 0.15f;
+    /// <summary>The share of its sail over which the wake dies away as it comes in to its berth, and gathers again as it leaves.</summary>
+    internal const float BoatTurnInShare = 0.15f;
 
-    /// <summary>The river's course at the mooring is read this many tiles either side of it.</summary>
-    private const float BoatCourseReach = 3f;
+    private static readonly Color RopeColour = new("#cbb287"), RopeEdge = new("#4a3a26"), StakeColour = new("#7a5a38");
 
     private static readonly Color BoatShadowWash = new(0.1f, 0.13f, 0.2f, 0.22f);
 
@@ -60,42 +58,8 @@ public partial class VillageMap
         return held;
     }
 
-    /// <summary>Pure: the point <paramref name="along"/> tiles down a line of <paramref name="points"/> whose running lengths are <paramref name="lengths"/>.</summary>
-    private static Vector2 BoatPointAlong(Vector2[] points, float[] lengths, float along)
-    {
-        along = Mathf.Clamp(along, 0f, lengths[^1]);
-        int k = 1;
-        while (k < lengths.Length - 1 && lengths[k] < along)
-        {
-            k++;
-        }
-
-        float span = lengths[k] - lengths[k - 1];
-        return points[k - 1].Lerp(points[k], span > 1e-6f ? (along - lengths[k - 1]) / span : 0f);
-    }
-
     /// <summary>
-    /// Pure: the boat's berth — the mooring point moved along its normal to lie <see cref="BoatMooredOff"/> tiles off the post's middle,
-    /// facing along the river's course there, the way it came in (downriver from upriver, upriver from downriver).
-    /// </summary>
-    internal static (Vector2 At, Vector2 Heading) BoatBerth(Vector2[] points, float[] lengths, float dockAt, Vector2 post, bool fromUpriver)
-    {
-        Vector2 at = BoatPointAlong(points, lengths, dockAt);
-        Vector2 course = BoatPointAlong(points, lengths, dockAt + BoatCourseReach) - BoatPointAlong(points, lengths, dockAt - BoatCourseReach);
-        course = course.LengthSquared() > 1e-8f ? course.Normalized() : Vector2.Right;
-        var normal = new Vector2(-course.Y, course.X);
-        float off = normal.Dot(at - post);
-        if (off < 0f)
-        {
-            normal = -normal;
-            off = -off;
-        }
-
-        return (at + (normal * (BoatMooredOff - off)), fromUpriver ? course : -course);
-    }
-
-    /// <summary>
-    /// Pure: how far the boat has turned in to its berth at <paramref name="now"/> — 0 on the line, 1 tied up; it eases over the last
+    /// Pure: how far the boat has come to rest at <paramref name="now"/> — 0 under way, 1 tied up; it eases over the last
     /// <see cref="BoatTurnInShare"/> of the sail in, and back over the first of the sail out.
     /// </summary>
     internal static float BoatAtBerth(double now, ulong docks, ulong leaves, ulong sail)
@@ -107,7 +71,7 @@ public partial class VillageMap
     }
 
     /// <summary>The boat painted — true when drawn; false (draw the stand-in) with the watercolour off or a painting missing.</summary>
-    private bool DrawPaintedBoat(SimWorld world, TradeBoat boat, BoatRoute route, bool fromUpriver, Vector2 at, Vector2 heading)
+    private bool DrawPaintedBoat(SimWorld world, TradeBoat boat, Vector2 at, Vector2 heading)
     {
         if (!PaintsBuildings || BoatPainting("hull") is not { } hull || BoatPainting("tilt") is not { } tilt || BoatPainting("open") is not { } open
             || BoatPainting("wake") is not { } wake)
@@ -118,13 +82,6 @@ public partial class VillageMap
         double now = world.Tick + _alpha;
         bool tied = now >= boat.DocksAtTick && now <= boat.LeavesAtTick;
         float berth = BoatAtBerth(now, boat.DocksAtTick, boat.LeavesAtTick, world.BoatSailTicks);
-        if (berth > 0f && ThePostStanding(world) is Vector2 post)
-        {
-            (Vector2 berthAt, Vector2 berthHeading) = BoatBerth(route.Points, route.Along, route.DockAt, post, fromUpriver);
-            at = at.Lerp(berthAt, berth);
-            heading = heading.Normalized().Slerp(berthHeading, berth);
-        }
-
         float u = _pixelsPerTile * BoatScale;
         double t = _peopleClock;
         float turn = Mathf.Atan2(heading.Y, heading.X) + (float)(tied ? Math.Sin(t * 0.55) * 0.02 : Math.Sin(t * 0.9) * 0.025);
@@ -151,20 +108,33 @@ public partial class VillageMap
         DrawSetTransform(centre, turn, scale);
         DrawTextureRect(over, picture, false);
         DrawSetTransformMatrix(Transform2D.Identity);
+        if (tied)
+        {
+            DrawTheBoatsRopes();
+        }
+
         return true;
     }
 
-    /// <summary>The standing trading post's middle, in tiles — the berth is laid off it; null when none stands.</summary>
-    private Vector2? ThePostStanding(SimWorld world)
+    /// <summary>The ropes that tie the boat up, each slack in the middle, and the stakes on the bank they are made fast to (A528).</summary>
+    private void DrawTheBoatsRopes()
     {
-        for (int i = 0; i < world.Workplaces.Count; i++)
+        foreach ((Vector2 from, Vector2 stake) in _boatRopes)
         {
-            if (world.Workplaces[i] is { Kind: JobKind.Merchant, IsSite: false, Closed: false } post)
+            Vector2 a = ToScreen(from), b = ToScreen(stake);
+            Vector2 slack = ((a + b) / 2f) + (new Vector2(0f, 0.12f) * a.DistanceTo(b));
+            var rope = new Vector2[7];
+            for (int k = 0; k < rope.Length; k++)
             {
-                return InViewTiles(post.Position);
+                rope[k] = a.Lerp(slack, k / 6f).Lerp(slack.Lerp(b, k / 6f), k / 6f);
             }
-        }
 
-        return null;
+            float width = Mathf.Max(1f, 0.035f * _pixelsPerTile);
+            DrawPolyline(rope, RopeEdge with { A = 0.75f }, width * 1.9f, true);
+            DrawPolyline(rope, RopeColour, width, true);
+            DrawCircle(b + (new Vector2(0.03f, 0.04f) * _pixelsPerTile), 0.085f * _pixelsPerTile, BoatShadowWash);
+            DrawCircle(b, 0.085f * _pixelsPerTile, RopeEdge);
+            DrawCircle(b, 0.06f * _pixelsPerTile, StakeColour);
+        }
     }
 }

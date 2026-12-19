@@ -8,7 +8,8 @@ field), D122 (the last time the route chain moved by a tile it froze nineteen pe
 NOT BUILT — his newest save showed it would not reach what he saw (§4.E); his call: E. ✅ OPTION E BUILT (D581) — view
 only, `TrailNetwork` (`desire-paths.md` slice 2 says how). ✅ Played: *"what do you think?"* — the ladders, rings and
 blob gone; one lane drawn across a one-tile store — D582 cut it at the walls, and Joe: *"the path should go around the
-building"* — D583 routes it round on the worn ground. ✅ Joe looked and approved (*"merge and push"*, D584). C stays here for villages of many homes.** · ✅ **§4.F — fences, the plaza, doorsteps (D605), built; PLAYED AND APPROVED (Joe, D606: *"everything looks good. proceed."*).** · ✅ **§4.G — spurs to the walls, rings opened (D607), built, PLAYED (D608) AND MERGED WITH TRADE (D608).** `tools/harness/ZzPathShape.cs` + `pathshape.py`. The two sim prototypes in §3 lived
+building"* — D583 routes it round on the worn ground. ✅ Joe looked and approved (*"merge and push"*, D584). C stays here for villages of many homes.** · ✅ **§4.F — fences, the plaza, doorsteps (D605), built; PLAYED AND APPROVED (Joe, D606: *"everything looks good. proceed."*).** · ✅ **§4.G — spurs to the walls, rings opened (D607), built, PLAYED (D608) AND MERGED WITH TRADE (D608).** · 🔨 **§4.H — a slanted
+lane drawn to its end, and straight (A529), built on `art`, NOT MERGED.** `tools/harness/ZzPathShape.cs` + `pathshape.py`. The two sim prototypes in §3 lived
 in a throwaway worktree and are gone.
 Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 
@@ -223,3 +224,29 @@ side posed only worn), Y23 0. ⚠️ The rings in his screenshots were at a year
 ⚠️ A ring drawn by hand thinned to one arc, and one round a 2 × 2 thinned into a plaza: both red checks scored zero
 until the probe carried his own ring. A ring that thins into a plaza is drawn as the plaza's tree and a lane round it —
 not handled here. Probe `trails:` gains a spur and his ring.
+
+## 4.H A slanted lane drawn to its end, and straight (A529) — Joe's *"staircasing"*
+
+Joe, playing `elderwood-oak-ash-50` (2026-12-18): *"looks like theres some staircasing happening with paths occasionally"*,
+on a path to the fishing hut in Year 7 with two S-bends and a right angle in it.
+
+**The walkers were right and the drawing was not.** His Year 7 was replayed from his log and drew the same path to the bend.
+The wear under it is an even slant, two tiles wide, straight from the houses to the hut. A lane worn at a slant is a stair of
+tiles; its free end is a tile with two touching neighbours, which the thinning (Zhang–Suen) takes for a bump on the outline and
+removes, and then the next, back to the nearest junction. The lane was gone, and the doorstep's spur (§4.F, §4.G), which runs
+four ways from tile to tile, stood in for it: that was the staircase. View only; nothing in the sim or in `data/` changes.
+
+1. **The ends are given back** (`GiveBackTheEndsItAte`). A line pixel stands for the worn ground within its own half width and
+   one tile more. Worn ground that no pixel stands for has lost its lane, and a line is run back to the rest from its furthest
+   tile. A broad square is stood for by its middle, so nothing grows into its corners.
+2. **A clump only two lanes come to is one lane** (`JoinWhereOnlyTwoMeet`), not a junction: a wide stair made such clumps.
+3. **Straight where the walk was straight** (`Straightened`): a run that strays no more than 0.3 of a tile from the straight line
+   between its ends is drawn as that line (0.65 for a doorstep's spur), never where the line would cross a building or a fence.
+   It is done before the valley's wander, so the line still wanders. 0.65 for the lanes too was tried, and drew the old lanes of
+   his town as straight legs and corners.
+4. **A doorstep starts from the lane as it is drawn**, runs along the middle of the worn ground, and is called reached only
+   when a drawn lane comes within 0.75 of it.
+
+**Measured on his villages:** Year 7, the path turns 49° in all on its way down where it turned 324°, and every worn tile has a
+lane by it; his town at Year 74 has 204 lanes for 205, the same shapes, its odd kinks gone. The network is still read once
+a collection, never a frame. Probe `trails:` gains the staircase drawn to its ends three ways up, a shallow slant, and Joe's own path.

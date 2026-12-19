@@ -15,7 +15,7 @@ mock, built (A371), played and merged into `main` (A372).**
 **A518 (2026-12-16; merged into `main` at Joe's word, A519, `a60af082`, since pushed): ⭐ §11, the water parts round the posts — the ripples bend round each post and none
 passes through it, eddies shed below it by turns, the wake's straight arms kept short. Joe's note from his Ravenscar.**
 
-**A526 (2026-12-17, on `art`, not merged): 🔨 §12.2, the dry banks rebuilt only when a building or the water changes, not at
+**A526 (2026-12-17; merged into `main` under Joe's overnight word, A527, `4a26261c`, not pushed): ⭐ §12.2, the dry banks rebuilt only when a building or the water changes, not at
 every crop and tree — the code review's finding, Joe's *"Yes, that order"*.**
 
 **A524 (2026-12-17; merged into `main` at Joe's word, A525, `9d170821`, since pushed): ⭐ §12, no building on painted water — the bank drawn round a building that stands
@@ -338,7 +338,7 @@ changes. Per pixel, only near a post: the same skip as §10 (a post farther than
 - ⚠️ **No GPU A/B was run** for this change. The added cost is a `pow` a post and four short eddy tests a post, for water
   pixels within a post's reach only.
 
-## 12. No building on painted water (A524, 2026-12-17) — ⭐ MERGED INTO `main` AT JOE'S WORD (A525, `9d170821`), SINCE PUSHED; §12.2 REBUILT LESS (A526) 🔨 ON `art`, NOT MERGED
+## 12. No building on painted water (A524, 2026-12-17) — ⭐ MERGED INTO `main` AT JOE'S WORD (A525, `9d170821`), SINCE PUSHED; §12.2 REBUILT LESS (A526) ⭐ MERGED UNDER HIS OVERNIGHT WORD (A527, `4a26261c`), NOT PUSHED
 
 **What Joe saw** (his Ravenscar, `joe-r2-4-cart-fish-on-water-summer-y43.webp`; sent at his word, *"Yes, send it"*): the fishing hut
 and the granary beside it drawn half over the river. **Found by the systems lane** (D1280's notes): both stand legally on
