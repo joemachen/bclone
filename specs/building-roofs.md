@@ -127,7 +127,7 @@ order, the lines laid for the zoom, a face's vertex colour its piece's × 0.8; w
 ⚠️ Draw-time only, so a render's evidence: the texture's look, the stripes, the shadows' softness, a draw site that ignored
 the tick, the lines laid again when the zoom moves.
 
-## 6a. The windmill's sails turn slowly in the wind, and faster while it is worked (A530, merged into `main` at his word, A531, `bd814788`, not pushed; A145's rule before it)
+## 6a. The windmill's sails turn slowly in the wind, and faster while it is worked (A530, merged into `main` at his word, A531, `bd814788`, and pushed, A532; A145's rule before it)
 
 Joe, playing, 2026-12-18: *"I wish the windmills turned for longer. they rarely seem to run :("*, and *"everything else i agree
 with"* to the answer: slowly in the wind all the time, faster while the miller grinds. The economy review had found the mill
