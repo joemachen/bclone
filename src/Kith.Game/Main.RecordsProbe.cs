@@ -144,6 +144,11 @@ public partial class Main
                 faults.Add($"round tops read {RecordsLineChart.RoundTop(78f)}, {RecordsLineChart.RoundTop(7_416f)}, {RecordsLineChart.RoundTop(3_169f)} — not 80, 8,000, 4,000");
             }
 
+            if (TheShadeIsFilled() is string unfilled)
+            {
+                faults.Add(unfilled);
+            }
+
             if (faults.Count > 0)
             {
                 return $"[widths] records: ❌ {string.Join("; ", faults)}";
@@ -161,6 +166,40 @@ public partial class Main
             ShowTheRecordsTab(w, FoundersTab);
             w.Panel.Visible = wasOpen;
         }
+    }
+
+    /// <summary>
+    /// Null when every stretch between two charted lines is a shape Godot can fill and none worth seeing is left out; else what is
+    /// not (D1312). Asked of <c>Geometry2D</c>, the triangulation the draw uses — the probe draws nothing.
+    /// </summary>
+    private static string? TheShadeIsFilled()
+    {
+        // Lines that meet at a count, run together, part again, cross, cross a hair from a count, and two counts at one x.
+        var brought = new List<Vector2> { new(0, 50), new(8, 20), new(16, 20), new(24, 40), new(32, 10), new(40, 30), new(48, 30.001f), new(48, 12), new(56, 12) };
+        var eaten = new List<Vector2> { new(0, 50), new(8, 60), new(16, 20), new(24, 40), new(32, 30), new(40, 10), new(48, 30), new(48, 12), new(56, 80) };
+
+        // And whole counts a day apart on a chart 96 high, as a village's are: they meet often, and a tick is a fraction of a pixel.
+        var dice = new System.Random(1218);
+        for (int i = 1; i <= 4000; i++)
+        {
+            brought.Add(new Vector2(56f + (i * 0.17f), 92f - (dice.Next(0, 40) * 0.37f)));
+            eaten.Add(new Vector2(56f + (i * 0.17f), 92f - (dice.Next(0, 40) * 0.37f)));
+        }
+
+        List<(Vector2[] Shape, bool FirstLeads)> pieces = RecordsLineChart.ShadedPieces(brought.ToArray(), eaten.ToArray());
+        int unfilled = pieces.Count(p => Geometry2D.TriangulatePolygon(p.Shape).Length == 0);
+
+        // The whole shade's area, worked out from the gap between the lines rather than from the pieces.
+        double wanted = 0d;
+        for (int i = 0; i + 1 < brought.Count; i++)
+        {
+            double wide = brought[i + 1].X - brought[i].X, d0 = eaten[i].Y - brought[i].Y, d1 = eaten[i + 1].Y - brought[i + 1].Y;
+            wanted += wide * (d0 * d1 >= 0 ? Math.Abs(d0 + d1) / 2d : ((d0 * d0) + (d1 * d1)) / (2d * (Math.Abs(d0) + Math.Abs(d1))));
+        }
+
+        double drawn = pieces.Sum(p => Enumerable.Range(1, p.Shape.Length - 2).Sum(i => Math.Abs((p.Shape[i] - p.Shape[0]).Cross(p.Shape[i + 1] - p.Shape[0])) / 2d));
+        return unfilled > 0 ? $"{unfilled} of {pieces.Count} shaded stretches cannot be filled"
+            : Math.Abs(drawn - wanted) > wanted * 0.005 ? $"the shade covers {drawn:F0} of {wanted:F0} square pixels" : null;
     }
 
     /// <summary>

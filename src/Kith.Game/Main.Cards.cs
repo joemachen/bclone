@@ -69,6 +69,12 @@ public partial class Main
         /// <summary>The subject and which rows were shown when <see cref="Tallest"/> was taken; a change lets the card shrink.</summary>
         public string HeldFor { get; set; } = string.Empty;
 
+        /// <summary>
+        /// The player has dragged it: from then on it stays where it was put, over the tool bar too, and only the screen's own
+        /// edge moves it (D1312). Until then it is kept above the bar.
+        /// </summary>
+        public bool PlacedByHand { get; set; }
+
         /// <summary>A person's line under the name — trade · age · household (D431). Hidden on buildings.</summary>
         public required Label Subtitle { get; init; }
 
@@ -1091,6 +1097,14 @@ public partial class Main
         float room = Mathf.Max(needed, (Size.Y - bar - (2f * Edge)) / _uiScale);
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
+
+        // ⛔ ONLY A CARD NOBODY HAS DRAGGED (D1312, Joe: *"the cart window is locked from being dragged below the bottom red line"*):
+        // this runs every frame, so the rule above put a dragged card back over the bar on the frame after each step of the drag.
+        if (card.PlacedByHand)
+        {
+            card.Panel.Position = ClampToWindow(card.Panel, card.Panel.Position);
+            return;
+        }
 
         float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
         if (Size.Y > 0f && foot > Size.Y - bar - Edge)
@@ -3703,7 +3717,7 @@ public partial class Main
                         + $"({world.BridgeCrossings:N0} so far).";
         int water = bridge.Tiles().Count(t => world.Map.TerrainAt(t) == Terrain.Water);
         WriteBridgeCard(card, bridge.Name, world.BuildingsCatalog.NameOf(bridge.Kind), bridge.Length, water,
-            bridge.CrossingsThisYear, bridge.Crossings, next, stone, rebuild?.Sentence);
+            bridge.CrossingsThisYear, bridge.Crossings, next, stone, rebuild?.Sentence, world.WhatShuts(bridge));
         Wear(card, world.WearOf(bridge), world.Config, isABridge: true, bridge.Closed, bridge.KeptOpenBecause);
         if (canRebuild.Allowed)
         {
@@ -3780,7 +3794,7 @@ public partial class Main
     /// </remarks>
     private void WriteBridgeCard(
         Card card, string name, string kind, int length, int water, int thisYear, int crossings, string next, bool stone,
-        string? rebuilding = null)
+        string? rebuilding = null, string? shut = null)
     {
         Title(card, name, renamable: false);
         card.Numbers.Visible = true;
@@ -3792,7 +3806,9 @@ public partial class Main
             ? $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water, crossed {thisYear:N0} "
                 + $"{(thisYear == 1 ? "time" : "times")} this year."
             : $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water. Nobody has crossed it this year.";
-        Status(card, working: thisYear > 0, rebuilding is null ? crossed : $"{crossed} {rebuilding}");
+        // ⭐ An end something stands across is said first (D1312): it is why nobody has crossed.
+        string said = rebuilding is null ? crossed : $"{crossed} {rebuilding}";
+        Status(card, working: thisYear > 0 && shut is null, shut is null ? said : $"{shut} {said}");
 
         Number(card, 0, $"{length}", length == 1 ? "tile long" : "tiles long");
         Number(card, 1, $"{thisYear:N0}", "crossings this year");
@@ -6874,6 +6890,16 @@ public partial class Main
         if (!posed.Status.Text.EndsWith(longestRebuild, StringComparison.Ordinal))
         {
             faults.Add("a queued rebuild's progress is not on the bridge card's status line");
+        }
+
+        // ⭐ AND WITH AN END SHUT (D1312), under the longest name a house can have: said, and inside the width.
+        string shutEnd = $"Nobody can step off its end — the {new string('W', SimWorld.NameLengthLimit)} house is in the way.";
+        WriteBridgeCard(posed, "stone bridge 1", "stone bridge", 8, 4, 0, 0, "Set in stone — the quicker crossing.", true, shut: shutEnd);
+        ForceUpdateTransform();
+        float shutBridge = posed.Panel.GetCombinedMinimumSize().X;
+        if (shutBridge > CardWidth + 1f || !posed.Status.Text.StartsWith(shutEnd, StringComparison.Ordinal))
+        {
+            faults.Add($"a bridge with an end shut is {shutBridge:F0} wide and reads \"{posed.Status.Text}\"");
         }
 
         // ⭐ AND EVERY CONDITION (D556), posed on that card: the four states, the bridge's own failing and fallen-in

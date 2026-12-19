@@ -2583,6 +2583,13 @@ public sealed record SimConfig
     [JsonPropertyName("bridge_max_length_tiles")]
     public int BridgeMaxLengthTiles { get; init; } = 12;
 
+    /// <summary>
+    /// How many tiles beyond each end of a bridge are kept clear of houses, fences and buildings, three tiles wide (D1312,
+    /// `bridges.md §4.2`). 0 keeps only the bridge's own tiles, as before.
+    /// </summary>
+    [JsonPropertyName("bridge_approach_tiles")]
+    public int BridgeApproachTiles { get; init; } = 2;
+
     // ---------------------------------------------------------------
     //  Condition and maintenance (D552, D553 — `specs/building-condition.md`)
     // ---------------------------------------------------------------
@@ -8622,6 +8629,11 @@ public sealed record SimConfig
                 "stone_house_lasts_percent must be 100 or more; cottage_ and manor_winter_firewood and _exposure_days_sheltered "
                 + $"zero or more; cottage_ and manor_store_cap above zero (got {StoneHouseLastsPercent}, {CottageWinterFirewood}, "
                 + $"{ManorWinterFirewood}, {CottageExposureDaysSheltered}, {ManorExposureDaysSheltered}, {CottageStoreCap}, {ManorStoreCap}).");
+        }
+
+        if (BridgeApproachTiles is < 0 or > 6)
+        {
+            throw new SimConfigException($"bridge_approach_tiles must be 0 to 6 (got {BridgeApproachTiles}).");
         }
 
         if (BridgeMaxLengthTiles < 2 || BridgeUnlockPopulation < 0 || StoneBridgeUnlockCrossings < 0)

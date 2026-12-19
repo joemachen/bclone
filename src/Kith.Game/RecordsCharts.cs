@@ -174,25 +174,61 @@ internal sealed partial class RecordsLineChart : Control
             return;
         }
 
-        (ulong Tick, float Value)[] a = Lines[0].Points, b = Lines[1].Points;
+        Vector2 At((ulong Tick, float Value) p) => new(X(p.Tick), y(p.Value));
         var leads = new Color(UiLook.Known, 0.28f);
         var falls = new Color(UiLook.Refused, 0.28f);
+        foreach ((Vector2[] shape, bool firstLeads) in ShadedPieces(Lines[0].Points.Select(At).ToArray(), Lines[1].Points.Select(At).ToArray()))
+        {
+            DrawColoredPolygon(shape, firstLeads ? leads : falls);
+        }
+    }
+
+    /// <summary>
+    /// The stretches between two lines as polygons Godot can fill, each with whether the first line leads there (is higher on the
+    /// screen). Both lines have a point at the same x.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ <b>NEVER A SHAPE WITH NO ROOM IN IT</b> (D1312): where the two lines run together, or all but, there is nothing between
+    /// them to fill, and Godot printed <i>Invalid polygon data, triangulation failed</i> for it — 16 times in one evening of Joe's
+    /// (A433's trap). A stretch that only meets at one end is a triangle with a corner said twice, which it fills.
+    /// </remarks>
+    internal static List<(Vector2[] Shape, bool FirstLeads)> ShadedPieces(Vector2[] a, Vector2[] b)
+    {
+        var pieces = new List<(Vector2[], bool)>();
         for (int i = 0; i + 1 < a.Length; i++)
         {
-            float xa = X(a[i].Tick), xb = X(a[i + 1].Tick);
-            float d0 = a[i].Value - b[i].Value, d1 = a[i + 1].Value - b[i + 1].Value;
+            float d0 = b[i].Y - a[i].Y, d1 = b[i + 1].Y - a[i + 1].Y;
             if (d0 * d1 >= 0)
             {
-                DrawColoredPolygon(new[] { new Vector2(xa, y(a[i].Value)), new Vector2(xb, y(a[i + 1].Value)), new Vector2(xb, y(b[i + 1].Value)), new Vector2(xa, y(b[i].Value)) }, d0 + d1 >= 0 ? leads : falls);
+                Add(d0 + d1 >= 0, a[i], a[i + 1], b[i + 1], b[i]);
                 continue;
             }
 
             // The lines cross between two counts: each side of the crossing takes its own shade.
-            float t = d0 / (d0 - d1), xc = xa + ((xb - xa) * t), yc = y(a[i].Value + ((a[i + 1].Value - a[i].Value) * t));
-            DrawColoredPolygon(new[] { new Vector2(xa, y(a[i].Value)), new Vector2(xc, yc), new Vector2(xa, y(b[i].Value)) }, d0 >= 0 ? leads : falls);
-            DrawColoredPolygon(new[] { new Vector2(xc, yc), new Vector2(xb, y(a[i + 1].Value)), new Vector2(xb, y(b[i + 1].Value)) }, d1 >= 0 ? leads : falls);
+            Vector2 cross = a[i].Lerp(a[i + 1], d0 / (d0 - d1));
+            Add(d0 >= 0, a[i], cross, b[i]);
+            Add(d1 >= 0, cross, a[i + 1], b[i + 1]);
+        }
+
+        return pieces;
+
+        void Add(bool firstLeads, params Vector2[] shape)
+        {
+            float twice = 0f;
+            for (int i = 0; i < shape.Length; i++)
+            {
+                twice += (shape[i] - shape[0]).Cross(shape[(i + 1) % shape.Length] - shape[0]);
+            }
+
+            if (Mathf.Abs(twice) / 2f >= NoRoom)
+            {
+                pieces.Add((shape, firstLeads));
+            }
         }
     }
+
+    /// <summary>A shape smaller than this, in square pixels, is nothing to see.</summary>
+    private const float NoRoom = 0.02f;
 
     /// <summary>The most drawn, rounded up to a plain number — 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8 or 10 of its power of ten.</summary>
     internal static float RoundTop(float most)

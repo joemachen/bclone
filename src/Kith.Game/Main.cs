@@ -7896,16 +7896,25 @@ public partial class Main : Control
             Vector2 by = now - last;
             last = now;
             moved = true;
-
-            // ⚠️ Set HERE rather than in `MovePanel`, because the centring goes through
-            // `MovePanel` too and would otherwise mark the panel as dragged the first time it
-            // opened — which would make the setting work exactly once.
-            _settingsWasDragged |= panel == _settingsPanel;
-            _whatsHereWasDragged |= panel == _whatsHerePanel;
-
-            MovePanel(panel, by);
+            DragPanel(panel, by);
             grip.AcceptEvent();
         };
+    }
+
+    /// <summary>A drag's step: the panel is the player's to place from now on, and it moves.</summary>
+    private void DragPanel(PanelContainer panel, Vector2 by)
+    {
+        // ⚠️ Set HERE rather than in `MovePanel`, because the centring goes through
+        // `MovePanel` too and would otherwise mark the panel as dragged the first time it
+        // opened — which would make the setting work exactly once.
+        _settingsWasDragged |= panel == _settingsPanel;
+        _whatsHereWasDragged |= panel == _whatsHerePanel;
+        if (_cards.Find(c => c.Panel == panel) is Card card)
+        {
+            card.PlacedByHand = true;
+        }
+
+        MovePanel(panel, by);
     }
 
     /// <summary>Shift a floating panel by a screen-space delta, keeping its handle reachable.</summary>

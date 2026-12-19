@@ -648,6 +648,7 @@ public sealed class Household
                 || !world.Zones.WholeResidentialTiles.Contains(tile)
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
+                || world.OnABridgesApproach(tile)
                 || world.Zones.PlotOwner(tile) != 0
                 || world.Zones.IsLane(tile))
             {
@@ -694,7 +695,8 @@ public sealed class Household
                 || world.Map.TerrainAt(tile) == Terrain.Water
                 || !world.Zones.IsResidential(tile)
                 || world.SomethingStandsAt(tile)
-                || world.BesideAWell(tile))
+                || world.BesideAWell(tile)
+                || world.OnABridgesApproach(tile))
             {
                 clipped++;
             }

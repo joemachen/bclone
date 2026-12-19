@@ -257,6 +257,7 @@ public sealed partial class SimWorld
                     && !SomethingStandsAt(tile)
                     && !ABuildingReachesInto(tile)
                     && !BesideAWell(tile)
+                    && !OnABridgesApproach(tile)
                     && Zones.PlotOwner(tile) == 0
                     && !Zones.IsLane(tile)))
             {

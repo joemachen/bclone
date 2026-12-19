@@ -1386,6 +1386,11 @@
   // the cap is about how far a bridge may run, not about whether a valley can
   // be crossed.
   "bridge_max_length_tiles": 12,
+  // How many tiles beyond each end of a bridge nothing is built on, three tiles
+  // wide (Joe, after a house was raised across a bridge's mouth and nobody could
+  // step off it: "how can we prevent houses from being built in front of
+  // bridges"). Walked, painted and paved as before. 0 keeps only its own tiles.
+  "bridge_approach_tiles": 2,
 
   // CONDITION AND MAINTENANCE (D552, D553, specs/building-condition.md). The D65
   // reversal: a timber building wears on a derived clock (two stamps and the

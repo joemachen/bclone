@@ -167,6 +167,18 @@ public partial class Main
             }
 
             fit.Below.CustomMinimumSize = Vector2.Zero;
+
+            // ⭐ And dragged down, it stays over the bar where it was let go, whole on the screen (D1312) — through the drag's own
+            // step, and after the refresh that used to lift it back every frame.
+            FitTheWindow(fit, null, null);
+            FitTheCardsHeight(card);
+            DragPanel(card.Panel, new Vector2(0f, Size.Y));
+            RefreshCards(world);
+            foot = card.Panel.Position.Y + (card.Panel.Size.Y * _uiScale);
+            if (Mathf.Abs(foot - Size.Y) > 1f)
+            {
+                faults.Add($"{subjects[opened.IndexOf(card)].Name} dragged to the foot of a window {Size.Y:F0} high rests with its foot at {foot:F0}");
+            }
         }
 
         foreach (Card card in opened)
@@ -181,7 +193,7 @@ public partial class Main
             + (missing.Count > 0 ? $"; no {string.Join(", ", missing)} in this village" : string.Empty);
         return faults.Count == 0
             ? $"[widths] windows fit: ✅ {asked} windows and cards, each as it is and posed {TallestPosed:F0} tall, no taller than the game's window "
-                + $"on this window, and on 1280×800 at 100% and 150% (the tallest {tallestDrawn:P0} of its room); a card posed tallest keeps its foot on the screen; {kinds}"
+                + $"on this window, and on 1280×800 at 100% and 150% (the tallest {tallestDrawn:P0} of its room); a card posed tallest keeps its foot on the screen, and dragged low stays over the tool bar; {kinds}"
             : $"[widths] windows fit: ⛔ {faults.Count} — {string.Join("; ", faults.Take(8))}{(faults.Count > 8 ? " …" : string.Empty)}";
 
         void AddIf(bool there, string name, CardKind kind)

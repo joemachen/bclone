@@ -198,6 +198,8 @@
 - The shipped Lore nodes are the data file's `tech_nodes`, not `TechTree.DefaultNodes()`: a node changed in the C# copy alone leaves the game and the probe as they were (and `ShippedRowsTests` red) — 7H's fold of the clay pit into the kiln's chip ran a probe and half a suite on the C# copy before it was seen (D1255). And a new root on a lane costs a column: two roots on *Fire and materials* took Lore to 1354 wide against the 150 % floor's 1078.
 - A wrapped label (`Caption` wraps) in a window never yet shown has no width and measures a letter a line — 728 tall for one line: a height fitted from `GetCombinedMinimumSize` must not stand on one (D1260).
 - An `Auto` ScrollContainer asks its own laid-out size whether to count its bar, and before a layout pass that size is stale: a card would not shrink, folded windows kept their height, a panel grew 4 px. Disabled while it fits, ShowAlways past it (D1262).
+- A rule that runs every frame undoes a drag a step at a time, and the clamp it is blamed on is innocent: log where the panel rests after each step (D1312).
+- A mutant run in a scratch copy that does not compile probes the last good build and reads all green: stop on the build's own word (D1312).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -311,9 +313,12 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **YOUR PLAY NOTES OF 2026-12-18 (Elderwood `oak-ash-50` to Year 73), THE SYSTEMS HALF — 🔨 being built on `slice/play-1218-faults`:**
-  the faults first — a card that will not be dragged low, a house in front of a bridge, the Records chart's error — then, on a slice of its own,
-  the season's-turn hang and the frame rate. ⏸️ Yours, not being built: how often bad years come, and the windmill's sails.
+- ⏸️ **YOUR PLAY NOTES OF 2026-12-18 (Elderwood `oak-ash-50` to Year 73), THE SYSTEMS HALF.** ✅ The faults are built on
+  `slice/play-1218-faults` (D1312), NOT MERGED, NOT PUSHED: a dragged card stays where you put it, the way onto a bridge is kept
+  clear, the Records chart's error. ⏸️ Yours: playing it and the word to merge; how deep the clear ground is (3 wide, 2 deep) and
+  whether your own placing is refused there too (it is); and in your own village, moving the Greens' house off stone bridge 1.
+  Next, on a slice of its own: the season's-turn hang and the frame rate. ⏸️ How often bad years come, and the windmill's sails,
+  are not started.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
