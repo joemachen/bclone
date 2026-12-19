@@ -271,13 +271,47 @@ public partial class VillageMap
             int smith = Flues(RoofOf(JobKind.Smith)), school = Flues(RoofOf(JobKind.Teacher)), manor = Flues(RoofOf(BuildingKind.Manor)), forager = Flues(RoofOf(JobKind.Forager));
             Want(smith == 1 && school == 1 && manor == 2 && forager == 0, $"flues: smithy {smith}, school {school}, manor {manor}, forager's hut {forager} (want 1, 1, 2, 0)");
 
-            // ⭐ The windmill's sails (A145): gather way and come to rest, never jump, still while paused; a run of their own,
+            // ⭐ The windmill's sails (A145, A530): slow in the wind, fast while worked, standing once fallen in; they pick up and
+            // come to rest, never jump, and hold while paused, an old look fading over them turned alike; a run of their own,
             // under the body, turned about the hub; a cottage has nothing that turns.
-            Want(Mathf.IsEqualApprox(SailSpeedOn(0f, true, SailSpinUpSeconds), 1f) && Mathf.IsEqualApprox(SailSpeedOn(1f, false, SailSpinDownSeconds), 0f),
-                "the sails do not reach speed, or come to rest, in their seconds");
-            float gathering = SailSpeedOn(0f, true, 1.0);
-            Want(gathering > 0f && gathering < 1f, $"the sails jump to speed ({gathering:F2} after a second; want between)");
-            Want(Mathf.IsEqualApprox(SailSpeedOn(0.5f, true, 0.0), 0.5f) && Mathf.IsEqualApprox(SailSpeedOn(0.5f, false, 0.0), 0.5f), "the sails change while paused");
+            RoofCache MillStanding(bool fallen, RoofCache? was = null) => new()
+            {
+                Signature = new RoofSignature(RoofOf(JobKind.Miller), Vector2.Zero, 1.6f, 1.6f, 0, Colors.White, fallen, null, Vector2.Zero, 1, default),
+                Runs = new List<RoofRun>(), Was = was,
+            };
+            // How far a mill's sails turn in so many seconds, at sixty frames of them a second.
+            float TurnedIn(RoofCache of, bool worked, double seconds, double frameSeconds = 1.0 / 60.0)
+            {
+                float turned = 0f;
+                for (int f = 0; f < seconds * 60.0; f++)
+                {
+                    float from = of.SailsAt;
+                    TurnTheSails(of, worked, frameSeconds);
+                    turned += Mathf.Abs(Mathf.AngleDifference(from, of.SailsAt));
+                }
+
+                return turned;
+            }
+
+            RoofCache fading = MillStanding(false), turner = MillStanding(false, fading);
+            TurnedIn(turner, worked: false, 10.0);
+            float idle = TurnedIn(turner, worked: false, 10.0);
+            float slowest = turner.SailSpeed;
+            TurnTheSails(turner, worked: true, 1.0);
+            float gathering = turner.SailSpeed;
+            TurnedIn(turner, worked: true, 10.0);
+            float grinding = TurnedIn(turner, worked: true, 10.0), heldAt = turner.SailsAt;
+            Want(idle > 1.5f, $"a mill nobody works turns {Mathf.RadToDeg(idle):F0}° in ten seconds (want over 86: it turns in the wind)");
+            Want(grinding > 2.5f * idle, $"a mill at work turns {Mathf.RadToDeg(grinding):F0}° in ten seconds and one in the wind {Mathf.RadToDeg(idle):F0}° (want over two and a half times as far, to be told at a glance)");
+            Want(gathering > slowest && gathering < 1f, $"the sails jump to speed ({slowest:F2} to {gathering:F2} in a second; want between)");
+            Want(TurnedIn(turner, worked: true, 2.0, frameSeconds: 0.0) == 0f && turner.SailsAt == heldAt, "the sails turn while the game is paused");
+            TurnTheSails(turner, worked: false, 1.0);
+            Want(turner.SailSpeed < 1f && turner.SailSpeed > slowest, $"the sails drop at once when the miller stops ({turner.SailSpeed:F2} after a second)");
+            TurnedIn(turner, worked: false, 10.0);
+            Want(Mathf.IsEqualApprox(turner.SailSpeed, slowest), $"the sails do not settle back to the wind's speed ({turner.SailSpeed:F2}, want {slowest:F2})");
+            Want(fading.SailsAt == turner.SailsAt, "a mill's old look fades over it with its sails at another turn");
+            RoofCache fell = MillStanding(true);
+            Want(TurnedIn(fell, worked: false, 10.0) == 0f, "a mill fallen in turns its sails");
             List<RoofPiece> mill = RoofDrawing(RoofOf(JobKind.Miller), Vector2.Zero, 1.6f, 1.6f, 0, Colors.White, 1f, null, Vector2.Zero, 1, false);
             List<RoofRun> millRuns = RoofRuns(mill, 40f);
             int turning = millRuns.Count(r => r.Turns), sailPieces = mill.Count(TurnsWithTheSails);
@@ -346,7 +380,7 @@ public partial class VillageMap
 
             // ⭐ A321: the sick on the map, its own line (`sickbed-art.md §9`).
             return (faults.Count == 0
-                ? "[widths] indoors and smoke: ✅ resting at home, warming by a fire, the smith and the batch trades at work indoors once inside a door; resting in the open and fishers seen; seen walking up to the door and gone on reaching it (within 0.15 tiles); errands into a store in at its door, on the road or at a pile seen (A141); taking paper inside the library, seen walking up to it (A246); a west door's wall at (2.4, -8); a home smokes in winter, lived in, with firewood, and not otherwise; smoke comes and goes over a second, holds while paused; a puff rises and swells from nothing; two chimneys out of step; flues: smithy 1, school 1, manor 2, forager's hut 0; the sails gather way and come to rest, held while paused, a run of their own under the body turned about the hub, nothing turns on a cottage (A145); the smoke darker than A139's, four paintings, a ragged edge, grain in the wash (A145)"
+                ? "[widths] indoors and smoke: ✅ resting at home, warming by a fire, the smith and the batch trades at work indoors once inside a door; resting in the open and fishers seen; seen walking up to the door and gone on reaching it (within 0.15 tiles); errands into a store in at its door, on the road or at a pile seen (A141); taking paper inside the library, seen walking up to it (A246); a west door's wall at (2.4, -8); a home smokes in winter, lived in, with firewood, and not otherwise; smoke comes and goes over a second, holds while paused; a puff rises and swells from nothing; two chimneys out of step; flues: smithy 1, school 1, manor 2, forager's hut 0; the sails turn slowly in the wind and over two and a half times as fast worked, never jump, held while paused, still once fallen in (A530), a run of their own under the body turned about the hub, nothing turns on a cottage (A145); the smoke darker than A139's, four paintings, a ragged edge, grain in the wash (A145)"
                 : $"[widths] indoors and smoke: ⛔ {string.Join("; ", faults)}") + "\n" + TheSickOnTheMapHolds();
         }
         catch (Exception e)
