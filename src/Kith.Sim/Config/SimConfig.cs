@@ -2583,6 +2583,13 @@ public sealed record SimConfig
     [JsonPropertyName("bridge_max_length_tiles")]
     public int BridgeMaxLengthTiles { get; init; } = 12;
 
+    /// <summary>
+    /// How many tiles beyond each end of a bridge are kept clear of houses, fences and buildings, three tiles wide (D1312,
+    /// `bridges.md §4.2`). 0 keeps only the bridge's own tiles, as before.
+    /// </summary>
+    [JsonPropertyName("bridge_approach_tiles")]
+    public int BridgeApproachTiles { get; init; } = 2;
+
     // ---------------------------------------------------------------
     //  Condition and maintenance (D552, D553 — `specs/building-condition.md`)
     // ---------------------------------------------------------------
@@ -4058,13 +4065,14 @@ public sealed record SimConfig
     [JsonPropertyName("drought_first_within_years")]
     public int DroughtFirstWithinYears { get; init; } = 3;
 
-    /// <summary>Each next dry year at least this many years after the last — <b>6</b>; never two running (call 5).</summary>
+    /// <summary>Each next dry year at least this many years after the last — <b>12</b> (6 until D1314, Joe: <i>"they should be rarer"</i>);
+    /// never two running (call 5).</summary>
     [JsonPropertyName("drought_years_between_floor")]
-    public int DroughtYearsBetweenFloor { get; init; } = 6;
+    public int DroughtYearsBetweenFloor { get; init; } = 12;
 
-    /// <summary>…and a hashed 0 to this many more — <b>4</b>, so 6 to 10 years apart: about one year in eight (call 5).</summary>
+    /// <summary>…and a hashed 0 to this many more — <b>8</b>, so 12 to 20 years apart: about one year in sixteen (4, so 6 to 10, until D1314).</summary>
     [JsonPropertyName("drought_years_between_spread")]
-    public int DroughtYearsBetweenSpread { get; init; } = 4;
+    public int DroughtYearsBetweenSpread { get; init; } = 8;
 
     /// <summary>The share of a dry year's unwatered ripe tiles that wither, on a hash — <b>50</b> (calls 2–3).</summary>
     [JsonPropertyName("drought_withers_percent")]
@@ -4099,13 +4107,21 @@ public sealed record SimConfig
     [JsonPropertyName("blight_first_spread_years")]
     public int BlightFirstSpreadYears { get; init; } = 2;
 
-    /// <summary>Each next blight at least this many years after the last — <b>8</b>; never two running (call 6)…</summary>
+    /// <summary>Each next blight at least this many years after the last — <b>16</b> (8 until D1314); never two running (call 6)…</summary>
     [JsonPropertyName("blight_years_between_floor")]
-    public int BlightYearsBetweenFloor { get; init; } = 8;
+    public int BlightYearsBetweenFloor { get; init; } = 16;
 
-    /// <summary>…and a hashed 0 to this many more — <b>4</b>, so 8 to 12 years apart: about one year in ten.</summary>
+    /// <summary>…and a hashed 0 to this many more — <b>8</b>, so 16 to 24 years apart: about one year in twenty.</summary>
     [JsonPropertyName("blight_years_between_spread")]
-    public int BlightYearsBetweenSpread { get; init; } = 4;
+    public int BlightYearsBetweenSpread { get; init; } = 8;
+
+    /// <summary>
+    /// A blight and a dry year are never nearer than this — <b>4</b>, so three ordinary harvests always stand between any two bad years
+    /// (D1314; Joe agreed to a gap, the number is the lane's and his to overrule). The blight is the one that waits, and only before it is
+    /// told. 1 is the rule as it was: never the same year.
+    /// </summary>
+    [JsonPropertyName("bad_years_apart")]
+    public int BadYearsApart { get; init; } = 4;
 
     /// <summary>Where crop rotation is known, the share of the struck crop's ripe tiles the rested fields hold, on a hash — <b>50</b> (call 5).</summary>
     [JsonPropertyName("blight_rotation_spares_percent")]
@@ -8624,6 +8640,11 @@ public sealed record SimConfig
                 + $"{ManorWinterFirewood}, {CottageExposureDaysSheltered}, {ManorExposureDaysSheltered}, {CottageStoreCap}, {ManorStoreCap}).");
         }
 
+        if (BridgeApproachTiles is < 0 or > 6)
+        {
+            throw new SimConfigException($"bridge_approach_tiles must be 0 to 6 (got {BridgeApproachTiles}).");
+        }
+
         if (BridgeMaxLengthTiles < 2 || BridgeUnlockPopulation < 0 || StoneBridgeUnlockCrossings < 0)
         {
             throw new SimConfigException(
@@ -8925,6 +8946,14 @@ public sealed record SimConfig
                 + "blight_first_floor_years at least 1; blight_years_between_floor at least 2, so no two blights run; the spreads not "
                 + $"negative; blight_rotation_spares_percent 0 to 100 (got {BlightAfterHarvests} against drought's {DroughtAfterHarvests}, "
                 + $"{BlightFirstFloorYears}, {BlightFirstSpreadYears}, {BlightYearsBetweenFloor}, {BlightYearsBetweenSpread}, {BlightRotationSparesPercent}).");
+        }
+
+        // D1314: room between any two dry years for a blight that keeps its distance from both, or it could be put off for ever.
+        if (BadYearsApart < 1 || (BlightAfterHarvests > 0 && DroughtAfterHarvests > 0 && DroughtYearsBetweenFloor < 2 * BadYearsApart))
+        {
+            throw new SimConfigException(
+                "bad_years_apart must be at least 1, and drought_years_between_floor at least twice it while both are on, so a blight "
+                + $"always finds a year between two dry ones (got {BadYearsApart} against {DroughtYearsBetweenFloor}).");
         }
 
         // `food-in-the-huts.md §3–§4` (D964): nought turns each off; below it is meaningless.

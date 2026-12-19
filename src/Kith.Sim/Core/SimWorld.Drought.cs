@@ -255,7 +255,7 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// Drought's frost: a dry year ends (its withered tiles forgotten, the next set 6–10 years on), and a village with a living
+    /// Drought's frost: a dry year ends (its withered tiles forgotten, the next set 12–20 years on, D1314), and a village with a living
     /// graduate is told of next year's a season early (call 7).
     /// </summary>
     private void DroughtAtTheFrost()

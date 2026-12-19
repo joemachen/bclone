@@ -212,10 +212,16 @@ public partial class VillageMap
     internal static byte[] LerpPathField(byte[] from, byte[] to, float t)
     {
         var mixed = new byte[to.Length];
-        for (int i = 0; i < to.Length; i++)
+        // ⭐ Every core a band, and a byte the same on both sides is itself at any t (D1313): the ground's mix is 3.7 MB of mostly that.
+        const int band = 1 << 17;
+        System.Threading.Tasks.Parallel.For(0, (to.Length + band - 1) / band, b =>
         {
-            mixed[i] = (byte)Math.Clamp(MathF.Round(from[i] + ((to[i] - from[i]) * t)), 0f, 255f);
-        }
+            int last = Math.Min(to.Length, (b + 1) * band);
+            for (int i = b * band; i < last; i++)
+            {
+                mixed[i] = from[i] == to[i] ? to[i] : (byte)Math.Clamp(MathF.Round(from[i] + ((to[i] - from[i]) * t)), 0f, 255f);
+            }
+        });
 
         return mixed;
     }
@@ -257,7 +263,8 @@ public partial class VillageMap
     /// as the mesh's does.
     /// </remarks>
     internal static byte[] PathField(
-        IReadOnlyList<TrailNetwork.Lane> lanes, IReadOnlyList<(Vector2 At, byte Grade)> junctions, int minX, int minY, int width, int height)
+        IReadOnlyList<TrailNetwork.Lane> lanes, IReadOnlyList<(Vector2 At, byte Grade)> junctions, int minX, int minY, int width, int height,
+        int rows = PathTexelsPerTile * 4)
     {
         int m = PathTexelsPerTile, bw = width * m, bh = height * m;
         var best = new float[bw * bh];
@@ -268,6 +275,7 @@ public partial class VillageMap
             bytes[i * 3] = 255;
         }
 
+        var features = new List<(Vector2 A, Vector2 B, float Ha, float Hb, bool Packed)>();
         foreach (TrailNetwork.Lane lane in lanes)
         {
             Vector2[] p = lane.Points;
@@ -307,17 +315,29 @@ public partial class VillageMap
             Feature(at, at, half, half, packed);
         }
 
+        // ⭐ Laid in bands of rows, every core a band (D1313): each band takes every feature in its order over its own rows alone, so
+        // the bytes are the ones a single pass lays.
+        System.Threading.Tasks.Parallel.For(0, (bh + rows - 1) / rows, band =>
+        {
+            foreach ((Vector2 a, Vector2 b, float ha, float hb, bool packed) in features)
+            {
+                Lay(a, b, ha, hb, packed, band * rows, Math.Min(bh, (band + 1) * rows) - 1);
+            }
+        });
+
         return bytes;
 
+        void Feature(Vector2 a, Vector2 b, float ha, float hb, bool packed) => features.Add((a, b, ha, hb, packed));
+
         // A capsule from a to b whose half-width runs from ha to hb, over the texels within reach of it.
-        void Feature(Vector2 a, Vector2 b, float ha, float hb, bool packed)
+        void Lay(Vector2 a, Vector2 b, float ha, float hb, bool packed, int firstRow, int lastRow)
         {
             float reach = Math.Max(ha, hb) + PathFieldFar;
             // Texel (tx, ty)'s centre is at tile minX − ½ + (tx + ½) / m.
             int x0 = Math.Max(0, (int)MathF.Floor((Math.Min(a.X, b.X) - reach - minX + 0.5f) * m));
             int x1 = Math.Min(bw - 1, (int)MathF.Ceiling((Math.Max(a.X, b.X) + reach - minX + 0.5f) * m));
-            int y0 = Math.Max(0, (int)MathF.Floor((Math.Min(a.Y, b.Y) - reach - minY + 0.5f) * m));
-            int y1 = Math.Min(bh - 1, (int)MathF.Ceiling((Math.Max(a.Y, b.Y) + reach - minY + 0.5f) * m));
+            int y0 = Math.Max(firstRow, (int)MathF.Floor((Math.Min(a.Y, b.Y) - reach - minY + 0.5f) * m));
+            int y1 = Math.Min(lastRow, (int)MathF.Ceiling((Math.Max(a.Y, b.Y) + reach - minY + 0.5f) * m));
             Vector2 ab = b - a;
             float length2 = ab.LengthSquared();
             for (int ty = y0; ty <= y1; ty++)

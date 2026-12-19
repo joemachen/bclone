@@ -114,16 +114,16 @@ public partial class VillageMap
             var across = new Vector2(-way.Y, way.X);
             float len = 0.09f * u, deep = 0.028f * u;
             Vector2 nose = c + (way * len), tail = c - (way * len);
-            DrawColoredPolygon([nose, c + (across * deep), tail, c - (across * deep)], AtNight(FishBelly));
-            DrawLine(nose, tail, AtNight(FishBack with { A = 0.9f }), Mathf.Max(1f, deep * 0.8f), true);
-            DrawColoredPolygon([tail, tail - (way * len * 0.45f) + (across * deep * 1.4f), tail - (way * len * 0.45f) - (across * deep * 1.4f)], AtNight(FishBack));
+            PenFill([nose, c + (across * deep), tail, c - (across * deep)], AtNight(FishBelly));
+            PenLine(nose, tail, AtNight(FishBack with { A = 0.9f }), Mathf.Max(1f, deep * 0.8f));
+            PenFill([tail, tail - (way * len * 0.45f) + (across * deep * 1.4f), tail - (way * len * 0.45f) - (across * deep * 1.4f)], AtNight(FishBack));
             if (t > 0.82f)
             {
                 float s = (t - 0.82f) / 0.18f;
                 Vector2 e = ToScreen(jump.Enters);
                 foreach (float side in new[] { -1f, 1f })
                 {
-                    DrawCircle(e + new Vector2(side * s * 0.09f * u, -Mathf.Sin(Mathf.Pi * s) * 0.07f * u), Mathf.Max(1f, 0.012f * u), ripple);
+                    PenDisc(e + new Vector2(side * s * 0.09f * u, -Mathf.Sin(Mathf.Pi * s) * 0.07f * u), Mathf.Max(1f, 0.012f * u), ripple);
                 }
             }
         }
@@ -139,6 +139,6 @@ public partial class VillageMap
 
         float r = (0.04f + (0.2f * t)) * u;
         Color c = colour with { A = colour.A * (1f - t) * (1f - t) };
-        DrawPolyline(Ellipse(at, r, r * 0.55f, 20).Append(at + new Vector2(r, 0f)).ToArray(), c, line, true);
+        PenStroke(Ellipse(at, r, r * 0.55f, 20).Append(at + new Vector2(r, 0f)).ToArray(), c, line);
     }
 }

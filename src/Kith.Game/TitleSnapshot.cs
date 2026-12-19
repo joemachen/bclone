@@ -36,6 +36,9 @@ public sealed partial class TitleSnapshot : Node
     /// <summary>The most frames the map is drawn for; a village's figures are nearly all borrowed, so it is two or three.</summary>
     private const int MostFrames = 60;
 
+    /// <summary>Frames to wait for the live map to draw the moment, before drawing it anyway — a caller may be closing the game.</summary>
+    private const int MostWaited = 30;
+
     private const float JpgQuality = 0.9f;
 
     private readonly string _path = string.Empty;
@@ -46,6 +49,7 @@ public sealed partial class TitleSnapshot : Node
     private SimWorld _world = null!;
     private Vector2 _heart;
     private int _frames;
+    private int _waited;
     private int _drawnAtPresent;
     private Task? _writing;
 
@@ -137,6 +141,13 @@ public sealed partial class TitleSnapshot : Node
     {
         if (_view is null)
         {
+            // ⭐ Not in the same breath as a tick the live map has yet to draw (D1313): at the year's turn every path, fence and shore had
+            // just moved, and both maps made them all again in one frame.
+            if (_live.DrewAtTick != _world.Tick && ++_waited < MostWaited)
+            {
+                return;
+            }
+
             Draw();
             return;
         }

@@ -4,7 +4,7 @@
 building. Wood bridges first, stone upgrades later"*), D546 (Joe's calls, 2026-10-10), D547 (measured), D548 (built),
 D549 (placed by drag, at any angle — Joe, after playing it), D1196–D1198 (the card's *Rebuild in stone* and the question
 before it — Joe's Willowdale notes 3 and 4, §5.3a).
-**Status:** ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
+**Status:** 🔨 **§4.2, the way on and off kept clear, built on `slice/play-1218-faults` (D1312), not played, not merged**; ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
 built on `slice/bridge-upgrade` (D1198), view only, not yet played or merged** — ✅ **played, merged into `main` and pushed at his word (D1199–D1200)** *(read "not yet played or merged" until D1220, Phase 6's gate)* — — sim and view; Joe played both the first placement (D548) and the
 drag (D549: *"everything is good except let bridges be longer than 8 tiles. 12 max."*, D550). `BridgeTests` (16) green and red-checked — 25 mutants, 37 reds, no zeros (§11); the probe's `bridge:` line
 red-checked (3 of 3). No golden moved. Slice 3 of
@@ -169,6 +169,8 @@ The two points are where the press and the release land, snapped to tile centres
 7. Nothing else may be built or sited on a bridge's ground while it stands or is planned (`SomethingStandsAt` answers
    true there, and `CanBuildAt` says *"A bridge lands there — it would close the crossing."*). ⚠️ Painting is not
    refused: a field, a forest or a quarry face is still walkable ground, so it cannot close the crossing.
+8. **Nor against a wall** (D1312): an end whose only ways off are built across is refused — *"Nobody can step off its end — the
+   Green house is in the way."* One open side is a way off.
 
 **Any angle, because the tiles are the line's** (D549): a bridge covers `LineOfSight.TilesCrossed` of its segment — the
 exact grid walk that at a grid corner lists *both* tiles beside it — so its tiles always join edge to edge and the
@@ -185,6 +187,30 @@ approach costs more and the narrows are still worth looking for. `Bridge.LengthO
 | stone bridge | **12 stone + 4 logs, 15 ticks** | 60 stone + 20 logs, 75 ticks | a smithy: 25 logs + 36 stone, 40 ticks |
 
 *(Starting numbers, written down so they can be argued with; nothing in the survival floor depends on them.)*
+
+### 4.2 The way on and off is kept clear (D1312)
+
+Joe, playing Elderwood: *"how can we prevent houses from being built in front of bridges like in the screenshot? (the bridge was
+there first)"*. Item 7 kept only the bridge's own tiles. His stone bridge 1 lands on a spit three tiles wide, the chooser put the
+Greens' house on the one tile its end led onto, and **nobody had crossed it since it was set in stone** (0 crossings to bridge 2's
+6,491; homes on that bank stood 50 to 57 tiles from their work). Pulled down on a copy of his save, the bridge carried 104 in the
+next year.
+
+- **The ground:** three tiles wide — the bridge's line and one each side — from the end tile's own row to **`bridge_approach_tiles`
+  (2)** beyond it, at both ends and at any angle, on dry land. Kept for a bridge standing, fallen in or only marked out.
+- **Who keeps off it:** a house and its fence (the chooser refuses the house's tiles and clips the yard, `TilesClippedOff` and
+  `FencedTilesFor` agreeing); the player's own placing and moving — *"That is the way onto stone bridge 1 — it would stand in front
+  of it."* — as a doorstep and the lane at a gate already refuse him; and a pasture's fence.
+- **What stays as it was:** it is open ground. People walk it, and it may be painted, paved, planted and felled.
+- **A building already standing there is left**, and the bridge's card says it in red while an end is shut by it (`WhatShuts`):
+  *"Nobody can step off its end — the Green house is in the way."* *Move* or *Remove* the building and it opens.
+- **Derived, never hashed:** one flag a tile, laid with the deck index when something is built or pulled down, never per tick.
+
+*Passed over, each Joe's to overrule:* **pulling down or moving a house that already stands there by itself** (a family's home goes
+only at the player's word); **letting the player build there with a warning** (the refusal is the doorstep's, and a village that will
+not build there itself should not be handed the same trap); **a wider or deeper square** (a fence line one tile further out still
+leaves a lane to turn in; the dial is one number); **keeping a path open all the way to the village** (the chooser already prices a
+house that bends the daily walks, and this is about the bridge's mouth).
 
 ---
 
@@ -410,6 +436,7 @@ the far bank, and an 8×8 patch beyond it painted for homes.
 - **A deck pulled down under a walker** — refused (§5.4).
 - **A village stranded by its own demolition** — refused (§5.4).
 - **A house sited on an abutment** — closes the crossing it stands on. Refused (§4.7).
+- **A house sited in front of one** — closes it as surely. Refused, its yard too (§4.2, D1312).
 - **Stale routes** — the deck changes only through `DeckGeneration`, the way a wall does; no caller has to remember
   to forget.
 - **Determinism** — the index is derived from the hashed bridges in a stated order; the crossings counter moves on
@@ -441,6 +468,11 @@ the far bank, and an 8×8 patch beyond it painted for homes.
     nothing; *Not now* and a click on the map mark nothing; *Rebuild it* marks the rebuild and the button goes; the Stone
     bridge clicked on the bridge asks too, a step back keeps the tool, and the yes marks it; a fresh stone bridge dragged
     over open water is marked without asking.
+
+13. *(§4.2, `BridgeApproachTests`)* a far bank painted and filled with families puts no house and no yard in front of the bridge,
+    square or slanted — with the dial at 0 as the twin, where somebody does; the ground is three by three at each end and given
+    back with the bridge; the player's placing is refused by the bridge's name, a marked one's too; a yard stops short and is
+    counted short; an end built across is said and not bridged to; a pasture is not fenced across it.
 
 ---
 

@@ -249,10 +249,17 @@ internal sealed class ValleyTexture
     private Image? _sharesImage;
     private ImageTexture? _sharesTexture;
 
-    internal ValleyTexture(int pixelsPerTile = PixelsPerTile, bool withWeights = false)
+    /// <summary>
+    /// Whether the colour is painted with every refresh, or only when somebody asks for it (D1313). The map in watercolour draws the
+    /// mix and never the colour — its shader samples no colour since A489 — so painting it was most of what a change of ground cost.
+    /// </summary>
+    private readonly bool _colourWithTheBake;
+
+    internal ValleyTexture(int pixelsPerTile = PixelsPerTile, bool withWeights = false, bool colourToo = false)
     {
         _perTile = Mathf.Clamp(pixelsPerTile, 1, PixelsPerTile);
         _withWeights = withWeights;
+        _colourWithTheBake = colourToo || !withWeights;
     }
 
     /// <summary>The ground's mix (<see cref="_weights"/>), or null for a bake that did not ask for it.</summary>
@@ -272,7 +279,7 @@ internal sealed class ValleyTexture
     /// <summary>How long the last bake spent handing the mix to the GPU — the cost a felling adds (§5.2, call 1).</summary>
     internal double LastWeightsUploadMs { get; private set; }
 
-    /// <summary>The baked valley, or null until the first refresh — its pixels up to date (a change waiting is uploaded first).</summary>
+    /// <summary>The baked valley, or null until the first refresh — what waits is painted and uploaded first.</summary>
     internal ImageTexture? Texture
     {
         get
@@ -282,27 +289,71 @@ internal sealed class ValleyTexture
         }
     }
 
-    /// <summary>
-    /// ⭐ The baked valley's texture as an object to bind, <b>its pixels as last asked for</b> (D1192): for the watercolour
-    /// layer, whose shader reads <c>valley_colour</c> only left of <c>split_u</c>, a comparison split that play never sets
-    /// (−1). Uploading the 9.8 MB colour at every felling was the largest share of the watercolour's per-change cost in
-    /// Joe's Year 65 frame, for a picture nothing showed. ⚠️ A binding that SAMPLES the colour asks <see cref="Texture"/>.
-    /// </summary>
-    internal ImageTexture? TextureAsBound => _texture;
+    /// <summary>The map last refreshed from, and the tiles whose colour it has not been asked for since they changed (D1313).</summary>
+    private GeneratedMap? _map;
+    private readonly List<int> _colourDue = new();
+    private bool[]? _isColourDue;
 
-    /// <summary>A refresh repainted pixels the texture does not hold yet; <see cref="Texture"/> uploads them when asked.</summary>
+    /// <summary>The colour's bytes hold what the texture does not yet (D1192).</summary>
     private bool _colourStale;
 
     private void UploadTheColourIfStale()
     {
-        if (!_colourStale || _image is null || _texture is null || _pixels is null)
+        PaintTheColourDue();
+        if (!_colourStale || _pixels is null)
         {
             return;
         }
 
         _colourStale = false;
-        _image.SetData(_image.GetWidth(), _image.GetHeight(), false, Image.Format.Rgba8, _pixels);
+        int wide = _width * _perTile, tall = _height * _perTile;
+        if (_image is null || _texture is null)
+        {
+            _image = Image.CreateFromData(wide, tall, false, Image.Format.Rgba8, _pixels);
+            _texture = ImageTexture.CreateFromImage(_image);
+            return;
+        }
+
+        _image.SetData(wide, tall, false, Image.Format.Rgba8, _pixels);
         _texture.Update(_image);
+    }
+
+    /// <summary>The colour of every tile changed since it was last painted.</summary>
+    private void PaintTheColourDue()
+    {
+        if (_map is not GeneratedMap map || _colourDue.Count == 0)
+        {
+            return;
+        }
+
+        _pixels ??= new byte[_width * _perTile * _height * _perTile * 4];
+        ForEachTile(_colourDue, (tx, ty) => PaintOneTile(map, tx, ty));
+        foreach (int tile in _colourDue)
+        {
+            _isColourDue![tile] = false;
+        }
+
+        _colourDue.Clear();
+        _colourStale = true;
+    }
+
+    /// <summary>
+    /// A pure painter over a list of tiles, on every core when there are enough of them (D1313): a tile writes only its own bytes
+    /// and reads only the map, which stands still while the view draws, so the order cannot matter.
+    /// </summary>
+    private void ForEachTile(List<int> tiles, System.Action<int, int> paint)
+    {
+        if (tiles.Count < 8)
+        {
+            foreach (int tile in tiles)
+            {
+                paint(tile % _width, tile / _width);
+            }
+
+            return;
+        }
+
+        System.Threading.Tasks.Parallel.For(0, tiles.Count, i => paint(tiles[i] % _width, tiles[i] / _width));
     }
 
     /// <summary>How long the last bake took, and how much of the valley it touched.</summary>
@@ -312,7 +363,7 @@ internal sealed class ValleyTexture
     internal int LastBakedTiles { get; private set; }
 
     /// <summary>How many pixels the image holds, for the probe to report.</summary>
-    internal int PixelCount => _pixels is null ? 0 : _pixels.Length / 4;
+    internal int PixelCount => _width * _perTile * _height * _perTile;
 
     /// <summary>
     /// ⛔⛔ Bring the texture up to date — <b>incrementally, which is a standing rule</b>.
@@ -336,7 +387,7 @@ internal sealed class ValleyTexture
 
         int now = generation < 0 ? world.TerrainGeneration : generation;
 
-        if (_image is null)
+        if (_shadowTerrain is null)
         {
             FirstBake(world);
             return;
@@ -353,44 +404,51 @@ internal sealed class ValleyTexture
         int repainted = 0;
 
         System.Collections.Generic.IReadOnlyList<Terrain> tiles = world.Map.Tiles;
-        Terrain[] shadowTerrain = _shadowTerrain!;
+        Terrain[] shadowTerrain = _shadowTerrain;
 
         // ⚠️ TERRAIN ONLY, AND `YoungSaplings` DELIBERATELY NOT. A sapling's AGE changes
         // nothing the bake draws — mature woodland and saplings differ by `Terrain`, which is
         // diffed here, and how far along a sapling is only ever shows in the live canopies, which
         // are redrawn every frame anyway. *Diffing it would be a comparison whose answer nothing
         // reads.*
+        // ⭐⭐ AND AS IT IS PAINTED, NOT AS IT IS NAMED (D1313): a field sown, ripe or bare is grass to every line below, so a
+        // farm's year repainted 25 tiles round every tile of it, byte for byte as they were — 682 of the 1,090 ms Joe's season
+        // turned in. ⭐ And each tile once, however many of its neighbours changed.
+        _map = world.Map;
+        _due.Clear();
+        _isDue ??= new bool[shadowTerrain.Length];
         for (int i = 0; i < shadowTerrain.Length; i++)
         {
-            if (shadowTerrain[i] == tiles[i])
+            Terrain painted = AsPainted(tiles[i]);
+            if (shadowTerrain[i] == painted)
             {
                 continue;
             }
 
-            shadowTerrain[i] = tiles[i];
+            shadowTerrain[i] = painted;
+            repainted++;
 
             int x = i % _width;
             int y = i / _width;
-
-            PaintTiles(
-                world,
-                x - TilesOfInfluence,
-                y - TilesOfInfluence,
-                x + TilesOfInfluence,
-                y + TilesOfInfluence);
-
-            repainted++;
+            for (int ty = Mathf.Max(0, y - TilesOfInfluence); ty <= Mathf.Min(_height - 1, y + TilesOfInfluence); ty++)
+            {
+                for (int tx = Mathf.Max(0, x - TilesOfInfluence); tx <= Mathf.Min(_width - 1, x + TilesOfInfluence); tx++)
+                {
+                    int tile = (ty * _width) + tx;
+                    if (!_isDue[tile])
+                    {
+                        _isDue[tile] = true;
+                        _due.Add(tile);
+                    }
+                }
+            }
         }
 
         if (repainted > 0)
         {
-            // ⚠️ The whole block goes up, not the patch. Godot has no partial-region
-            // texture update on `ImageTexture`, and a 9.8 MB memcpy plus one upload is cheap
-            // beside the per-pixel interop this replaced. *If felling ever measures dear, the
-            // answer is per-chunk textures — measure before building that.*
-            // ⭐ Measured dear (D1192), and the colour is now uploaded when it is next asked for (`Texture`), not here: the
-            // watercolour layer never asks.
-            _colourStale = true;
+            PaintWhatIsDue();
+
+            // ⚠️ The whole block goes up, not the patch: Godot has no partial-region texture update on `ImageTexture`.
             UploadTheWeights(fresh: false);
         }
 
@@ -407,10 +465,6 @@ internal sealed class ValleyTexture
         _minX = config.MapMinX;
         _minY = config.MapMinY;
 
-        int wide = _width * _perTile;
-        int tall = _height * _perTile;
-        _pixels = new byte[wide * tall * 4];
-
         if (_withWeights)
         {
             _weights = new byte[_width * WeightsPerTile * _height * WeightsPerTile * 4];
@@ -421,15 +475,19 @@ internal sealed class ValleyTexture
 
         for (int i = 0; i < _shadowTerrain.Length; i++)
         {
-            _shadowTerrain[i] = world.Map.Tiles[i];
+            _shadowTerrain[i] = AsPainted(world.Map.Tiles[i]);
         }
 
         long started = Stopwatch.GetTimestamp();
-        PaintTiles(world, 0, 0, _width - 1, _height - 1);
+        _map = world.Map;
+        _isDue = new bool[_shadowTerrain.Length];
+        for (int i = 0; i < _shadowTerrain.Length; i++)
+        {
+            _isDue[i] = true;
+            _due.Add(i);
+        }
 
-        _image = Image.CreateFromData(wide, tall, false, Image.Format.Rgba8, _pixels);
-        _texture = ImageTexture.CreateFromImage(_image);
-        _colourStale = false;
+        PaintWhatIsDue();
         UploadTheWeights(fresh: true);
 
         LastBakeMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
@@ -471,20 +529,34 @@ internal sealed class ValleyTexture
         LastWeightsUploadMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 
-    /// <summary>Repaint every pixel of a rectangle of tiles, clipped to the valley.</summary>
-    private void PaintTiles(SimWorld world, int fromX, int fromY, int toX, int toY)
-    {
-        fromX = Mathf.Max(0, fromX);
-        fromY = Mathf.Max(0, fromY);
-        toX = Mathf.Min(_width - 1, toX);
-        toY = Mathf.Min(_height - 1, toY);
+    /// <summary>The tiles a refresh repaints, each once (D1313), and which of them are listed.</summary>
+    private readonly List<int> _due = new();
+    private bool[]? _isDue;
 
-        for (int ty = fromY; ty <= toY; ty++)
+    /// <summary>The mix of every tile listed, and their colour now or when it is asked for.</summary>
+    private void PaintWhatIsDue()
+    {
+        GeneratedMap map = _map!;
+        if (_weights is not null)
         {
-            for (int tx = fromX; tx <= toX; tx++)
+            ForEachTile(_due, (tx, ty) => PaintTheMix(map, tx, ty));
+        }
+
+        _isColourDue ??= new bool[_width * _height];
+        foreach (int tile in _due)
+        {
+            _isDue![tile] = false;
+            if (!_isColourDue[tile])
             {
-                PaintOneTile(world, tx, ty);
+                _isColourDue[tile] = true;
+                _colourDue.Add(tile);
             }
+        }
+
+        _due.Clear();
+        if (_colourWithTheBake)
+        {
+            PaintTheColourDue();
         }
     }
 
@@ -498,16 +570,9 @@ internal sealed class ValleyTexture
     /// and of the woods — so the expensive per-pixel path only runs along the edges, which is
     /// where the whole point of this is.
     /// </remarks>
-    private void PaintOneTile(SimWorld world, int tx, int ty)
+    private void PaintOneTile(GeneratedMap map, int tx, int ty)
     {
-        GeneratedMap map = world.Map;
-        var tile = new GridPos(_minX + tx, _minY + ty);
-        Terrain here = map.TerrainAt(tile);
-
-        // ⚠️ Worked ground is not part of the field and is drawn per-tile over the top, so the
-        // bake leaves plain earth under it rather than smearing a field into a farm.
-        Terrain painted = IsWorked(here) ? Terrain.Grass : here;
-        bool flat = !_neverFlat && NeighbourhoodIsFlat(map, tile, painted);
+        (Terrain painted, bool flat) = HowATileIsPainted(map, tx, ty);
 
         for (int y = 0; y < _perTile; y++)
         {
@@ -531,10 +596,17 @@ internal sealed class ValleyTexture
             }
         }
 
-        if (_weights is not null)
-        {
-            PaintTheMix(map, tx, ty, painted, flat);
-        }
+    }
+
+    /// <summary>The kind a tile is painted as, and whether all it can be reached by is that kind too.</summary>
+    private (Terrain Painted, bool Flat) HowATileIsPainted(GeneratedMap map, int tx, int ty)
+    {
+        var tile = new GridPos(_minX + tx, _minY + ty);
+
+        // ⚠️ Worked ground is not part of the field and is drawn per-tile over the top, so the
+        // bake leaves plain earth under it rather than smearing a field into a farm.
+        Terrain painted = AsPainted(map.TerrainAt(tile));
+        return (painted, !_neverFlat && NeighbourhoodIsFlat(map, tile, painted));
     }
 
     /// <summary>
@@ -545,8 +617,9 @@ internal sealed class ValleyTexture
     /// A flat tile is its own kind whole, as the colour's fast path paints it; the reach that makes that sound for the
     /// colour makes it sound here, and the self-check's slow bake compares the two for the mix too.
     /// </remarks>
-    private void PaintTheMix(GeneratedMap map, int tx, int ty, Terrain painted, bool flat)
+    private void PaintTheMix(GeneratedMap map, int tx, int ty)
     {
+        (Terrain painted, bool flat) = HowATileIsPainted(map, tx, ty);
         Span<Terrain> kinds = stackalloc Terrain[9];
         Span<float> weights = stackalloc float[9];
         Span<float> mix = stackalloc float[6];
@@ -941,10 +1014,10 @@ internal sealed class ValleyTexture
         // in the same breath; `plain` is the game's bake as it is today, with no mix, to prove the mix touches no colour.
         // ⚠️ `plain` third, not first: its time is the line's "whole valley", and the first bake of a run pays the warm-up —
         // timed first it read 1,374–1,430 ms against the 1,202 the old line's fourth bake read (A23).
-        var first = new ValleyTexture(withWeights: true);
+        var first = new ValleyTexture(withWeights: true, colourToo: true);
         first.Refresh(world);
 
-        var second = new ValleyTexture(withWeights: true);
+        var second = new ValleyTexture(withWeights: true, colourToo: true);
         second.Refresh(world);
 
         var plain = new ValleyTexture();
@@ -977,7 +1050,7 @@ internal sealed class ValleyTexture
         // looks uniform is painted a flat colour without consulting the field at all — and
         // that is only sound if the reach is genuinely as far as a warped sample can travel.
         // **Paint the whole valley the slow way and require it to be byte-identical.**
-        var slowly = new ValleyTexture(withWeights: true) { _neverFlat = true };
+        var slowly = new ValleyTexture(withWeights: true, colourToo: true) { _neverFlat = true };
         slowly.Refresh(world);
 
         if (!SamePixels(first._pixels!, slowly._pixels!))
@@ -1034,7 +1107,7 @@ internal sealed class ValleyTexture
         double patchMs = first.LastBakeMs;
         double uploadMs = first.LastWeightsUploadMs;
 
-        var fromScratch = new ValleyTexture(withWeights: true);
+        var fromScratch = new ValleyTexture(withWeights: true, colourToo: true);
         fromScratch.Refresh(world);
 
         for (int i = 0; i < moved.Count; i++)
@@ -1463,6 +1536,57 @@ internal sealed class ValleyTexture
     /// <summary>Ground the village has worked — square by intent, so it is not smoothed.</summary>
     private static bool IsWorked(Terrain kind) =>
         kind is Terrain.Field or Terrain.Sown or Terrain.Ripe;
+
+    /// <summary>
+    /// ⭐ A field's year repaints nothing, and a colour painted when it is asked for is the colour painted at once (D1313) — a probe
+    /// line. A tile sown, ripe and bare again draws as the grass it was; a wood raised there is repainted, and its colour with it.
+    /// </summary>
+    internal static string AFieldsYearRepaintsNothing(SimWorld world)
+    {
+        GeneratedMap map = world.Map;
+        GridPos? open = null;
+        for (int i = 0; i < map.Tiles.Count && open is null; i++)
+        {
+            open = map.Tiles[i] == Terrain.Grass ? new GridPos(map.MinX + (i % map.Width), map.MinY + (i / map.Width)) : null;
+        }
+
+        if (open is not GridPos at)
+        {
+            return "[widths] a field's year: ⛔ no grass to sow, so nothing was checked";
+        }
+
+        var asked = new ValleyTexture(withWeights: true);
+        asked.Refresh(world);
+        bool unasked = asked._pixels is null;
+        int generation = world.TerrainGeneration, inTheField = 0;
+        try
+        {
+            foreach (Terrain next in new[] { Terrain.Field, Terrain.Sown, Terrain.Ripe, Terrain.Field, Terrain.Grass })
+            {
+                map.SetTerrain(at, next);
+                asked.Refresh(world, generation: ++generation);
+                inTheField += asked.LastBakedTiles;
+            }
+
+            map.SetTerrain(at, Terrain.Forest);
+            asked.Refresh(world, generation: ++generation);
+            int wooded = asked.LastBakedTiles;
+            var atOnce = new ValleyTexture(withWeights: true, colourToo: true);
+            atOnce.Refresh(world);
+            _ = asked.Texture;
+            bool same = asked._pixels is byte[] late && SamePixels(late, atOnce._pixels!) && SameMix(asked, atOnce);
+            return unasked && inTheField == 0 && wooded == 1 && same
+                ? "[widths] a field's year: ✅ sown, ripe and bare again repaints no tile; a wood raised there one; the colour, not painted until it was asked for, is then the colour painted at once"
+                : $"[widths] a field's year: ⛔ {inTheField} tiles repainted through a field's year and {wooded} for a wood raised (want 0 and 1), the colour left until asked {unasked}, then as painted at once {same}";
+        }
+        finally
+        {
+            map.SetTerrain(at, Terrain.Grass);
+        }
+    }
+
+    /// <summary>The kind the bake paints a tile as: worked ground is grass under its field.</summary>
+    private static Terrain AsPainted(Terrain kind) => IsWorked(kind) ? Terrain.Grass : kind;
 
     /// <summary>
     /// Value noise in [−1, 1] — <b>deterministic from the pixel, and from nothing else</b>.

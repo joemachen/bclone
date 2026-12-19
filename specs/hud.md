@@ -337,7 +337,9 @@ renamed; rebuilt only when a row differs.
 *"all windows should never be taller than the game's window"* (Joe, playing Ravenscar). Every window and card is as tall as it
 holds up to the game's window less its two edges, at the scale it is drawn at; past that, what is below its title bar scrolls and
 the title bar stays. One mechanism, `FitBelowTheHead` (`Main.WindowFit.cs`), called where a window is built — every titled floater,
-every card, every window of its own. A card whose foot would be below the screen moves up onto it. **Stores and Lore fit
+every card, every window of its own. A card whose foot would be below the screen moves up onto it.
+⭐ **A card the player has dragged stays where it was put**, over the tool bar too; only the screen's own edge stops it (D1312 — Joe:
+*"the cart window is locked from being dragged below the bottom red line"*). Until it is dragged it opens above the bar. **Stores and Lore fit
 themselves, above the tool bar** (D1260; `lore-panel.md §3.5`). The scroll is not scrolling while its window fits and shows its
 bar while it does not — never Auto (D1262's trap). Held by the probe's `windows fit:`, `stores:` and `tech tree:` lines.
 

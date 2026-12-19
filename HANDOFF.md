@@ -198,6 +198,14 @@
 - The shipped Lore nodes are the data file's `tech_nodes`, not `TechTree.DefaultNodes()`: a node changed in the C# copy alone leaves the game and the probe as they were (and `ShippedRowsTests` red) — 7H's fold of the clay pit into the kiln's chip ran a probe and half a suite on the C# copy before it was seen (D1255). And a new root on a lane costs a column: two roots on *Fire and materials* took Lore to 1354 wide against the 150 % floor's 1078.
 - A wrapped label (`Caption` wraps) in a window never yet shown has no width and measures a letter a line — 728 tall for one line: a height fitted from `GetCombinedMinimumSize` must not stand on one (D1260).
 - An `Auto` ScrollContainer asks its own laid-out size whether to count its bar, and before a layout pass that size is stale: a card would not shrink, folded windows kept their height, a panel grew 4 px. Disabled while it fits, ShowAlways past it (D1262).
+- A rule that runs every frame undoes a drag a step at a time, and the clamp it is blamed on is innocent: log where the panel rests after each step (D1312).
+- A mutant run in a scratch copy that does not compile probes the last good build and reads all green: stop on the build's own word (D1312).
+- One kept slot asked by two owners at one place is no cache: each throws the other out every frame, and the crossfade drew both. Count the layings on a paused redraw: it must be 0 (D1313).
+- A diff that compares what a thing IS, not what it is DRAWN AS, repaints the same bytes: sown, ripe and bare fields are all grass to the ground's picture (D1313).
+- `StandingGeneration` moves for the site chooser's trial houses; a view that keeps a picture keys on `SettledStandingGeneration` (D1313).
+- While a picture is open (`VillageMap.APicture`) draw only with the pen: anything else drawn then lands under it (D1313).
+- The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
+- A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -315,6 +323,16 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **YOUR PLAY NOTES OF 2026-12-18 (Elderwood `oak-ash-50` to Year 73), THE SYSTEMS HALF.** ✅ The faults are built on
+  `slice/play-1218-faults` (D1312), NOT MERGED, NOT PUSHED: a dragged card stays where you put it, the way onto a bridge is kept
+  clear, the Records chart's error. ⏸️ Yours: playing it and the word to merge; how deep the clear ground is (3 wide, 2 deep) and
+  whether your own placing is refused there too (it is); and in your own village, moving the Greens' house off stone bridge 1.
+  ✅ The season's-turn hang and the frame rate are built on `slice/play-1218-speed` (D1313, `view-speed.md`; cut from the faults' tip), NOT
+  MERGED, NOT PUSHED: 27 → 93 frames a second on your Year 74 at 10×, a season's turn 0.62 → 0.15 s. ⏸️ Yours: playing it and the word to
+  merge; whether `run.bat` runs the optimised build (about 8 % more, the hitch no shorter). ✅ Bad years are rarer,
+  built on `slice/bad-years-rarer` (D1314; cut from the speed's tip), NOT MERGED, NOT PUSHED: 7 in your valley's first eighty years where
+  there were 15. ⏸️ Yours: the word to merge, and the gap between any two bad years, which the lane set at four. The windmill's sails are
+  the art lane's.
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
@@ -513,7 +531,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 - ⏸️ *(Cut at D1202 — 🎨 the fountain painted, its water moving (A437–A438): the whole item is in `docs/open-archive.md`, ⏸️ item 21 as at `b4cf2610`. What is left open, word for word:)* Open, his if he wants it: the water on the people's clock (capped 1.5×) where the river keeps the game's speed (A46).
 - ⏸️ *(Cut at D1202 — the trade window that ran off his screen (D1083–D1085): the whole item is in `docs/open-archive.md`, ⏸️ item 28 as at `b4cf2610`. What is left open, word for word:)* The region's window, whole on his screen, can still run off a game under about 1,270 wide.
 - ⏸️ *(Cut at A489 — W6, health, its art-lane half done (`split_u` deleted from both shaders): the whole line is in `docs/open-archive.md`, ⏸️ item 8 as at `93f47f19`. What is left open, word for word:)* ⏸️ His play of piece 2's fever saves (*first-illness*, *autumn-warning*) asked too. *(D1220: those two no longer show it on today's build — `first-illness` is under D993's 15-person gate, `autumn-warning` warns a year late; the Phase 6 checklist uses Ashbourne and Ravenscar instead.)*
-- ⏸️ ⚙️ **FOR THE SYSTEMS LANE, FROM THE ART LANE'S TIDY-UP (A489) — not claimed:** `split_u` is gone from both valley shaders, so `valley_colour` is sampled nowhere: the map still binds it (`VillageMap.Watercolour.cs:1199`), lists it in `WatercolourUniforms`, and the probe's `watercolour:` line asks its width; `ValleyTexture.TextureAsBound`'s summary (`ValleyTexture.cs:299`) and the comment at `VillageMap.Watercolour.cs:1198` still name `split_u`. Theirs to drop together — the uniform then leaves `valley_terrain.gdshader` with them — or to keep as it stands; nothing on screen either way.
+- ⏸️ ⚙️ **FOR THE SYSTEMS LANE, FROM THE ART LANE'S TIDY-UP (A489)** — ✅ the systems half built (D1313, `slice/play-1218-speed`, not merged): the binding, the list's line, the probe's question and `TextureAsBound` are gone, and the colour is painted only when asked for. ⏸️ 🎨 Left, the art lane's: the `valley_colour` uniform in `valley_terrain.gdshader:30`, and `terrain-shader.md`'s line that says it is bound. *As asked:* `split_u` is gone from both valley shaders, so `valley_colour` is sampled nowhere: the map still binds it (`VillageMap.Watercolour.cs:1199`), lists it in `WatercolourUniforms`, and the probe's `watercolour:` line asks its width; `ValleyTexture.TextureAsBound`'s summary (`ValleyTexture.cs:299`) and the comment at `VillageMap.Watercolour.cs:1198` still name `split_u`. Theirs to drop together — the uniform then leaves `valley_terrain.gdshader` with them — or to keep as it stands; nothing on screen either way.
 - ⏸️ *(Cut at D1225 — 🎨 W10's pictures, the herdsman's pose approved (A397–A415, D1225): the whole item is in `docs/open-archive.md`, ⏸️ item 16 as at `a5c9f59c`. What is left open, word for word:)* A398's *a fleece on the grass for a day* waits on a per-head shorn time
 - ⏸️ *(Cut at D1202 — 🎨 animations, the art queue's piece 3 (A275–A303): the whole item is in `docs/open-archive.md`, ⏸️ item 51 as at `b4cf2610`. What is left open, word for word:)* a true crossfade needs an offscreen layer, his call
 - ⏸️ **A SOUND PASS — NEW, UNSCHEDULED (D963, §4 5).** The repo has no audio files; a third kind of work beside systems and art. Proposed alongside the chronicle. Phase 8's *audio bridge* is the plumbing, not this. Joe's to schedule.

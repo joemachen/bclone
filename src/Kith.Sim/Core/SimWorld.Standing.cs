@@ -240,7 +240,7 @@ public sealed partial class SimWorld
     /// and is not thrown away twice a candidate — the doors were, and a subset of the suite went from minutes to twenty
     /// (D622, Joe's rule). Not hashed: bookkeeping about a cache.
     /// </remarks>
-    internal int SettledStandingGeneration => StandingGeneration - _trialBumps;
+    public int SettledStandingGeneration => StandingGeneration - _trialBumps;
 
     /// <summary>
     /// Whether a building stands on this tile — read off the index, not off every building.
@@ -387,6 +387,12 @@ public sealed partial class SimWorld
         int index = IndexOfTile(tile);
         return index >= 0 && _plaza![index];
     }
+
+    /// <summary>
+    /// Everything standing, its shape and the tile it is filed under, in <see cref="WhatStandsUnder"/>'s order (D1313) — for a
+    /// caller with thousands of points to ask, which would walk every building once a point.
+    /// </summary>
+    public IReadOnlyList<(Footprint Shape, GridPos Anchor)> EverythingStanding() => new List<(Footprint, GridPos)>(StandingShapes());
 
     /// <summary>
     /// ⛔⛔ Every standing building's rectangle and the tile it is filed under —

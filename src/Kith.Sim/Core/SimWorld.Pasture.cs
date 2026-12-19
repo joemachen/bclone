@@ -245,6 +245,15 @@ public sealed partial class SimWorld
             return why;
         }
 
+        // ⛔ A fence across the way onto a bridge shuts it as surely as a house does (D1312).
+        for (int i = 0; i < plan.Tiles.Count; i++)
+        {
+            if (OnABridgesApproach(plan.Tiles[i]))
+            {
+                return $"It would fence in the way onto {NameOfTheBridgeLedOntoAt(plan.Tiles[i])} — take the pasture off that ground first.";
+            }
+        }
+
         return WhatAFenceWouldWallOff(TrialWalls(plan.Edges), plan.Gate);
     }
 

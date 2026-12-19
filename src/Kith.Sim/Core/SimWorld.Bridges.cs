@@ -238,10 +238,12 @@ public sealed partial class SimWorld
         _bridgeLands ??= new bool[tiles];
         _deckSlow ??= new bool[tiles];
         _deckWalls ??= new byte[tiles];
+        _bridgeApproach ??= new bool[tiles];
         System.Array.Clear(_deckCost);
         System.Array.Clear(_bridgeLands);
         System.Array.Clear(_deckSlow);
         System.Array.Clear(_deckWalls);
+        System.Array.Clear(_bridgeApproach);
 
         for (int i = 0; i < Bridges.Count; i++)
         {
@@ -250,6 +252,7 @@ public sealed partial class SimWorld
             byte cost = (byte)(BuildingsCatalog[Bridges[i].Kind]?.DeckTileCost ?? TravelCostField.BaseTileCost);
             bool closed = Bridges[i].Closed;
             bool slow = !closed && ConditionOf(Bridges[i]) == Condition.Failing;
+            KeepTheApproaches(Bridges[i].Near, Bridges[i].Far);
             IReadOnlyList<GridPos> under = Bridges[i].Tiles();
             for (int t = 0; t < under.Count; t++)
             {
@@ -273,6 +276,7 @@ public sealed partial class SimWorld
         {
             if (Workplaces[i].Construction is { BridgeTo: Point far })
             {
+                KeepTheApproaches(Workplaces[i].Position, far);
                 List<GridPos> under = Bridge.TilesUnder(Workplaces[i].Position, far);
                 for (int t = 0; t < under.Count; t++)
                 {
@@ -394,6 +398,12 @@ public sealed partial class SimWorld
             {
                 return No(why);
             }
+        }
+
+        // ⛔ AND NOT AGAINST A WALL (D1312): a bridge whose end opens onto nothing but somebody's house carries nobody.
+        if ((WhatShutsTheEnd(under, fromTheStart: true) ?? WhatShutsTheEnd(under, fromTheStart: false)) is string shut)
+        {
+            return No(shut);
         }
 
         // ⭐ THE NEAR END IS THE ONE THE VILLAGE CAN WALK TO — the far one need not be; that is the point.

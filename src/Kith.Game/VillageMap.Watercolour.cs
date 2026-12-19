@@ -1191,9 +1191,8 @@ public partial class VillageMap
         ShaderMaterial material = _watercolourMaterial!;
         SimConfig config = _world!.Config;
 
-        // After a refresh all three exist: this bake keeps the mix (BuildTheWatercolourLayer).
-        // ⭐ Bound as it stands, not uploaded at every felling (D1192): this shader reads it only left of `split_u`, never set in play.
-        material.SetShaderParameter("valley_colour", _valley.TextureAsBound!);
+        // After a refresh both exist: this bake keeps the mix (BuildTheWatercolourLayer). The bake's colour is not handed over, nor
+        // painted: the shader samples none (A489, D1313).
         material.SetShaderParameter("ground_map", _valley.WeightsTexture!);
         material.SetShaderParameter("ground_map_shares", _valley.SharesTexture!);
         FadeTheGround(material, _world.Tick + _alpha);
@@ -1266,7 +1265,7 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ THE BRIDGE IN THE STREAM (A370, <c>river-drawn.md §10</c>): every bridge's posts to the layer, for the crescent, the
     /// wake and the lee round each — <b>again only when a bridge is built, rebuilt or comes down</b>
-    /// (<see cref="SimWorld.StandingGeneration"/>), or for a new world. Never per frame.
+    /// (<see cref="SimWorld.SettledStandingGeneration"/>), or for a new world. Never per frame.
     /// </summary>
     private void HandTheWakesOver(ShaderMaterial material, SimConfig config)
     {
@@ -1277,13 +1276,13 @@ public partial class VillageMap
         }
 
         SimWorld world = _world!;
-        if (ReferenceEquals(_wakesOf, world) && _wakesAt == world.StandingGeneration)
+        if (ReferenceEquals(_wakesOf, world) && _wakesAt == world.SettledStandingGeneration)
         {
             return;
         }
 
         _wakesOf = world;
-        _wakesAt = world.StandingGeneration;
+        _wakesAt = world.SettledStandingGeneration;
         var signatures = new List<BridgeSignature>(world.Bridges.Count);
         foreach (Bridge bridge in world.Bridges)
         {
@@ -2127,7 +2126,7 @@ public partial class VillageMap
         "grain_amount", "coverage_fade", "splat_sharpness", "bleed_reach_tiles", "bleed_scale_tiles", "grain_scale_tiles",
         "snow_srgb", "snow_blend", "snow_patchiness", "snow_patch_tiles", "ground_tex_tiles", "ground_tex_antitile",
         "beyond_srgb", "ground_srgb", "kind_wood", "kind_young", "kind_stone", "kind_iron", "kind_water", "kind_shallows",
-        "ground_wood", "ground_stone", "ground_iron", "ground_water", "valley_colour", "ground_map", "ground_map_shares",
+        "ground_wood", "ground_stone", "ground_iron", "ground_water", "ground_map", "ground_map_shares",
         "ground_map_tiles", "valley_origin_px", "valley_size_px", "px_per_tile", "grass_season", "snow_amount",
         "ink_srgb", "ink_strength", "ink_width_px", "ink_pressure", "ink_pressure_tiles", "ink_lifts", "ink_feather_px",
         "pool_strength", "pool_width_px", "snow_peak", "snow_shadow_srgb", "snow_shadow_strength", "ice_srgb",
@@ -2289,12 +2288,10 @@ public partial class VillageMap
         PaintTheWatercolour(valley);
 
         Texture2D? mix = material.GetShaderParameter("ground_map").As<Texture2D>();
-        Texture2D? colour = material.GetShaderParameter("valley_colour").As<Texture2D>();
-        if (mix is null || colour is null || material.GetShaderParameter("ground_map_shares").As<Texture2D>() is null
-            || mix.GetWidth() != config.MapWidth * ValleyTexture.WeightsPerTile
-            || colour.GetWidth() != config.MapWidth * ValleyTexture.PixelsPerTile)
+        if (mix is null || material.GetShaderParameter("ground_map_shares").As<Texture2D>() is null
+            || mix.GetWidth() != config.MapWidth * ValleyTexture.WeightsPerTile)
         {
-            faults.Add($"the valley's turn hands the layer a mix of {mix?.GetWidth()} and a colour of {colour?.GetWidth()} px wide (want {config.MapWidth * ValleyTexture.WeightsPerTile} and {config.MapWidth * ValleyTexture.PixelsPerTile}, both, and the shares)");
+            faults.Add($"the valley's turn hands the layer a mix of {mix?.GetWidth()} px wide (want {config.MapWidth * ValleyTexture.WeightsPerTile}), and the shares");
         }
 
         Same("valley_origin_px", material.GetShaderParameter("valley_origin_px").AsVector2() == valley.Position);
@@ -2335,7 +2332,7 @@ public partial class VillageMap
         return Said();
 
         string Said() => faults.Count == 0
-            ? $"[widths] watercolour: ✅ opens on, the layer showing (A58); on, valley_terrain.gdshader declares all {WatercolourUniforms.Length} uniforms the map sets, every value the look files' and the palette's, the mix and the colour handed over, the year's snow on five days, the trees inked; the fields on their own layer after the valley's, valley_fields.gdshader declaring all {FieldsUniforms.Length} of its uniforms, the look's cut and the valley's path field handed over (A126); off, as it was, the fields the map's"
+            ? $"[widths] watercolour: ✅ opens on, the layer showing (A58); on, valley_terrain.gdshader declares all {WatercolourUniforms.Length} uniforms the map sets, every value the look files' and the palette's, the mix handed over, the year's snow on five days, the trees inked; the fields on their own layer after the valley's, valley_fields.gdshader declaring all {FieldsUniforms.Length} of its uniforms, the look's cut and the valley's path field handed over (A126); off, as it was, the fields the map's"
             : $"[widths] watercolour: ⛔ {string.Join("; ", faults)}";
 
         void Near(string uniform, float want)
