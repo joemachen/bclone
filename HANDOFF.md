@@ -324,11 +324,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **FAMILY SIGILS — 🔨 BUILT ON `slice/family-sigils` (cut from `main` at `442a45cc`), IN THE WINDOWS ONLY; NOT MERGED (D1318, `specs/family-sigils.md`).**
+- ⏸️ **FAMILY SIGILS — ✅ BUILT IN THE WINDOWS ONLY AND MERGED INTO `main` (`4bbf896a`, D1318–D1319, `specs/family-sigils.md`); NOT PUSHED.**
   Your words, 2026-12-19: *"sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* A shield
   a family on the family trees, the chronicle's People, a person's page and the two cards; nothing on the houses or the clothes. Newcomers are
   given a surname nobody in the valley has ever had. Pictures of it in the notes folder (`sigils/built-1` to `built-4`).
-  ⏸️ Yours: a look in the game, and the word to merge. 🎨 The 60 pictures are placeholders; painting them is an art session's (§10).
+  ⏸️ Yours: a look in the game, the word to push, and the word to move your play folder. 🎨 The 60 pictures are placeholders; painting them is an art session's (§10).
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
