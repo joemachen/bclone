@@ -1083,7 +1083,7 @@ public sealed class Household
         string facing = Compass[((chosen.Facing.Raw + 0x1000) & 0xFFFF) >> 13];
         string toward = chosen.FacesAPath ? $"facing the path to the {facing}" : $"facing the village, to the {facing}";
         string beside = chosen.NeighbourId != 0 && world.FindHousehold(chosen.NeighbourId) is Household neighbour
-            ? (chosen.Crowd > 0 ? $"close by the {neighbour.Name}s" : $"near the {neighbour.Name}s")
+            ? (chosen.Crowd > 0 ? $"close by {FamilyWords.TheFamily(neighbour.Name)}" : $"near {FamilyWords.TheFamily(neighbour.Name)}")
             : "on its own";
 
         string road = detour > 0 ? $"; the road bends {detour} for it" : "";

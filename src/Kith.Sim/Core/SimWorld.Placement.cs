@@ -131,7 +131,7 @@ public sealed partial class SimWorld
             // garden will. One more lane tile the player may not build on, said in words.
             if (Zones.GateOwnerFacing(onTheGround[i]) is int gated and not 0)
             {
-                string whose = FindHousehold(gated) is Household family ? $"the {family.Name}s'" : "a family's";
+                string whose = FindHousehold(gated) is Household family ? FamilyWords.TheFamilys(family.Name) : "a family's";
                 return PlacementVerdict.No($"That is the lane in front of {whose} gate — it would shut their yard.");
             }
 

@@ -191,7 +191,7 @@ public sealed class VillageTreeTests
         Assert.Same(valley.Bethan, stub.Person);
         Assert.Same(valley.Anna, stub.StubWith);
         Assert.Empty(stub.Children);
-        Assert.Equal($"→ with the {valley.Founder.Surname}s", SimWorld.WithTheFamily(stub.StubWith!));
+        Assert.Equal($"→ with {FamilyWords.TheFamily(valley.Founder.Surname)}", SimWorld.WithTheFamily(stub.StubWith!));
 
         TreePlace coras = PlaceOf(tree, valley.Cora);
         Assert.Same(valley.Cora, coras.Person);                                  // Hale is older, but his parents were not recorded

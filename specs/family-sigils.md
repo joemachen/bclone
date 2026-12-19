@@ -1,6 +1,7 @@
 # Spec: Family sigils
 
-> Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); not played. The pictures
+> Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); played. The solid faded shield
+> of §6 is built on `slice/dead-shields` (D1321), not merged. The pictures
 > are placeholders (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
 > let's pause. sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* So nothing is
 > drawn on the houses, there is no Settings tick, and nobody's clothes change.
@@ -135,6 +136,9 @@ The 60 pictures, all drawn as placeholders.
 | A person's card | by the line that names their household. ⚠️ Not at the head: the longest name has no room beside it (the probe said so) |
 | A household's card | at the head; faded on a house nobody is left in |
 
+**A faded shield is solid** (D1321): its colours go 45% of the way to the dead ribbons' `#b4aa98` and every pixel stays as solid as it was.
+It was see-through first, and the ribbon's edge and tail showed through it (Joe: *"it looks weird to see both layers"*).
+
 ## 7. Not on the map
 
 ⛔ **Nothing of it is drawn on the map**, at Joe's word (2026-12-19): *"sigils on the map are too much visual clutter. let's keep it to a
@@ -169,7 +173,7 @@ five places in the windows, call 4's name rule, the tests (`FamilySigilTests`) a
 | The pictures, cream with the ink line, clear ground, readable at 20 pixels wide | 60 | 320×384 masters |
 | The shield's frame and its slight shade | 1 | 320×384 |
 | How the five partings' lines are inked | 5 | 320×384 |
-| A faint version | 0 | a tint |
+| A faint version | 0 | made from the painted one (§6) |
 
 ## 11. Steps
 

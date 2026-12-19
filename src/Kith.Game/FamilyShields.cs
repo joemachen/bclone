@@ -25,12 +25,15 @@ internal static class FamilyShields
     /// <summary>The outline, in a box 100 × 120, and its ink.</summary>
     private const string Outline = "M7,7 H93 V58 C93,88 72,106 50,115 C28,106 7,88 7,58 Z", Ink = "#1e140c";
 
-    /// <summary>How a family with nobody left is drawn: their shield faded, as their names are.</summary>
-    internal static readonly Color Gone = new(0.85f, 0.83f, 0.8f, 0.5f);
+    /// <summary>
+    /// How far the shield of the dead goes toward the ribbons' own <see cref="PersonTree.FadeTo"/>. ⛔ Its colours fade and it stays solid:
+    /// made see-through, the ribbon's edge and tail showed through it (Joe: <i>"it looks weird to see both layers"</i>, D1321).
+    /// </summary>
+    internal const float Fading = 0.45f;
 
     private static readonly Dictionary<string, FamilySigilRow> Rows = new(StringComparer.Ordinal);
     private static readonly Dictionary<string, SigilColourRow> Colours = new(StringComparer.Ordinal);
-    private static readonly Dictionary<string, Texture2D> Made = new(StringComparer.Ordinal);
+    private static readonly Dictionary<(string Surname, bool Gone), Texture2D> Made = new();
     private static IReadOnlyList<SigilColourRow> _colours = Array.Empty<SigilColourRow>();
 
     /// <summary>Take the village's rows — called once, as a village starts.</summary>
@@ -70,14 +73,14 @@ internal static class FamilyShields
         return _colours[(int)(h % (uint)_colours.Count)].Paint;
     }
 
-    /// <summary>The family's shield, 160 × 192 with mipmaps.</summary>
-    internal static Texture2D Of(string surname)
+    /// <summary>The family's shield, 160 × 192 with mipmaps — faded for somebody <paramref name="gone"/>, or a family with nobody left.</summary>
+    internal static Texture2D Of(string surname, bool gone = false)
     {
-        if (!Made.TryGetValue(surname, out Texture2D? made))
+        if (!Made.TryGetValue((surname, gone), out Texture2D? made))
         {
-            using Image shield = Make(surname);
+            using Image shield = Make(surname, gone);
             made = ImageTexture.CreateFromImage(shield);
-            Made[surname] = made;
+            Made[(surname, gone)] = made;
         }
 
         return made;
@@ -98,17 +101,16 @@ internal static class FamilyShields
     internal static TextureRect Put(TextureRect slot, string? surname, bool gone = false)
     {
         slot.Visible = !string.IsNullOrEmpty(surname);
-        slot.Texture = string.IsNullOrEmpty(surname) ? null : Of(surname);
+        slot.Texture = string.IsNullOrEmpty(surname) ? null : Of(surname, gone);
         slot.TooltipText = slot.Visible ? $"The {surname} family's shield" : string.Empty;
-        slot.Modulate = gone ? Gone : Colors.White;
         return slot;
     }
 
     /// <summary>The shield drawn on a tree's canvas at <paramref name="at"/>, <paramref name="high"/> tall. ⚠️ The canvas must filter with mipmaps.</summary>
     internal static void Draw(CanvasItem on, string surname, Vector2 at, float high, bool gone = false) =>
-        on.DrawTextureRect(Of(surname), new Rect2(at, new Vector2(high * Wide / High, high)), false, gone ? Gone : Colors.White);
+        on.DrawTextureRect(Of(surname, gone), new Rect2(at, new Vector2(high * Wide / High, high)), false);
 
-    private static Image Make(string surname)
+    private static Image Make(string surname, bool gone)
     {
         Rows.TryGetValue(surname, out FamilySigilRow? row);
         var shield = new Image();
@@ -129,8 +131,25 @@ internal static class FamilyShields
             shield.BlendRect(charge, new Rect2I(0, 0, Wide, High), Vector2I.Zero);
         }
 
-        shield.GenerateMipmaps();
-        return shield;
+        Image made = gone ? Faded(shield) : shield;
+        made.GenerateMipmaps();
+        return made;
+    }
+
+    /// <summary>The same picture with its colours gone <see cref="Fading"/> of the way to the dead ribbons' — every pixel as solid as it was.</summary>
+    private static Image Faded(Image shield)
+    {
+        byte[] pixels = shield.GetData();
+        Color to = PersonTree.FadeTo;
+        (float r, float g, float b) = (to.R * 255f, to.G * 255f, to.B * 255f);
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            pixels[i] = (byte)Mathf.Round(Mathf.Lerp(pixels[i], r, Fading));
+            pixels[i + 1] = (byte)Mathf.Round(Mathf.Lerp(pixels[i + 1], g, Fading));
+            pixels[i + 2] = (byte)Mathf.Round(Mathf.Lerp(pixels[i + 2], b, Fading));
+        }
+
+        return Image.CreateFromData(shield.GetWidth(), shield.GetHeight(), false, Image.Format.Rgba8, pixels);
     }
 
     /// <summary>The shield without its picture: the field, the second colour as it is parted, a few pen strokes of shade, the inked outline. Pure.</summary>

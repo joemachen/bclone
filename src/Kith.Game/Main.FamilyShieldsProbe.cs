@@ -63,6 +63,28 @@ public partial class Main
             }
         }
 
+        // The dead's is the same shape, every pixel as solid, its colours faded (D1321).
+        using (Image whole = FamilyShields.Of(rows[0].Name).GetImage())
+        using (Image faded = FamilyShields.Of(rows[0].Name, gone: true).GetImage())
+        {
+            int seeThrough = 0, unfaded = 0;
+            for (int y = 2; y < FamilyShields.High; y += 4)
+            {
+                for (int x = 2; x < FamilyShields.Wide; x += 4)
+                {
+                    (Color was, Color now) = (whole.GetPixel(x, y), faded.GetPixel(x, y));
+                    seeThrough += Mathf.Abs(was.A - now.A) > 0.01f ? 1 : 0;
+                    unfaded += was.A > 0.99f && was.Lerp(PersonTree.FadeTo, FamilyShields.Fading) is Color want
+                        && Mathf.Abs(now.R - want.R) + Mathf.Abs(now.G - want.G) + Mathf.Abs(now.B - want.B) > 0.03f ? 1 : 0;
+                }
+            }
+
+            if (seeThrough > 0 || unfaded > 0)
+            {
+                faults.Add($"the dead's shield has {seeThrough} points not as solid as the living's and {unfaded} not faded");
+            }
+        }
+
         if (FamilyShields.Of("Nobody's Name").GetWidth() != FamilyShields.Wide)
         {
             faults.Add("a name with no row has no shield");
@@ -70,7 +92,7 @@ public partial class Main
 
         bool Wears(TextureRect slot, string? family, bool gone = false) => family is null
             ? !slot.Visible
-            : slot.Visible && slot.Texture == FamilyShields.Of(family) && slot.Modulate == (gone ? FamilyShields.Gone : Colors.White);
+            : slot.Visible && slot.Texture == FamilyShields.Of(family, gone) && slot.Modulate == Colors.White;
 
         PersonPage page = EnsureThePersonPage();
         ChronicleWindow chronicle = EnsureTheChronicle();
@@ -166,7 +188,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] family shields: ✅ {rows.Count} names, {seen.Count} different shields, a plain one for a name with no row; on a person's and a household's card, "
+            ? $"[widths] family shields: ✅ {rows.Count} names, {seen.Count} different shields, a plain one for a name with no row, the dead's faded and solid; on a person's and a household's card, "
                 + "the person's page with the family they were born to, the chronicle's families and the village tree's banners; none on a building's card"
             : $"[widths] family shields: ⛔ {string.Join("; ", faults)}";
     }
