@@ -317,7 +317,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   `slice/play-1218-faults` (D1312), NOT MERGED, NOT PUSHED: a dragged card stays where you put it, the way onto a bridge is kept
   clear, the Records chart's error. ⏸️ Yours: playing it and the word to merge; how deep the clear ground is (3 wide, 2 deep) and
   whether your own placing is refused there too (it is); and in your own village, moving the Greens' house off stone bridge 1.
-  Next, on a slice of its own: the season's-turn hang and the frame rate. ⏸️ How often bad years come, and the windmill's sails,
+  🔨 The season's-turn hang and the frame rate: being built on `slice/play-1218-speed` (cut from the faults' tip). ⏸️ How often bad years come, and the windmill's sails,
   are not started.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
