@@ -1,0 +1,229 @@
+# Spec: The midwinter fire and the minstrel
+
+> Status: **📝 SPECCED, NOTHING BUILT (D1323, `slice/minstrels-bonfire`). Joe's calls are open (§12): which trigger each takes, and the
+> three choices under them. No game code until he answers.**
+>
+> Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
+> and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
+> easter egg-y."* And 2026-12-08: *"more innovative and novel triggers ... when multiple conditions are met"* (`gifts.md`).
+>
+> Neighbours: `gifts.md` (the boxes, the fountain and midsummer), `caravan.md` (Tobin, the visitor's shape), `tavern.md`, `morale.md`
+> (worries and comforts), `chronicle.md` (the facts a song may use), `fire-and-blight.md`, `shelter-and-exposure.md`.
+
+---
+
+## 1. What they are
+
+- **The midwinter fire.** For five nights in the middle of winter the village lights one fire on open ground, and the families near it come
+  and stand round it. It is midsummer at the fountain, turned over to the dark half of the year. There is no building and no button.
+- **The minstrel.** A traveller who walks in once in a long while, plays at the tavern for ten evenings, and walks on. The songs are about
+  this village, made from its own chronicle.
+
+Neither can be ordered. Each begins because of something the player did not set out to do (§3), and says afterwards exactly what it was.
+
+## 2. What was measured, and on what
+
+`tools/harness/ZzEggs.cs`, 2026-12-19, over copies of the newest save in each of his 254 folders. 70 of those are from a build too old to
+open. The rest are **31 different villages of Year 10 or more, and 17 past Year 30**; "of 17" below always means those. Eight of the long ones were
+also played on by eight years with nobody at the controls.
+
+Two limits. **Parents and who-worked-where are complete only in five of the 17**, begun on recent builds: Elderwood (Year 74), Ravenscar
+(70), Willowdale (66), Elderwood Wold (51), Ravenscar Kinggreen (35). And a save shows how things stand, not every day behind it, so a
+count of something that comes and goes (an empty house, an open patch) is a floor, or is taken from the eight played on.
+
+## 3. The triggers
+
+### 3.1 For the fire
+
+| | What sets it off | How it feels | In his villages |
+|---|---|---|---|
+| **A** ⭐ | **The woodpile nobody came back for.** A house has stood dark since before the winter, and the family's firewood is still stacked in it | Something left undone. Families do leave this game unhappy, and until now nothing ever came of the house | In **5 of the 8** played on, within eight years; in three of them a house stood dark for years. In Elderwood now: the Holts' (dark since Year 59), the Smiths' (63) and the Tanners' (66). **It would light this winter** |
+| **B** | **Born on the longest night.** A child is born here on the middle day of winter, and every fire after is lit on that birthday | Pure luck, and a person to hang it on | **6 of 17**, the first child between Year 7 and Year 42. In Elderwood: Cypstone, Year 40 (and a younger brother or sister, Holvan, Year 52) |
+| **C** | **The green nobody built on.** An open patch of grass with homes on all four sides | Closest to the town square: a shape on the map that you make by leaving it alone | A patch 3 by 3 with four homes round it: **11 of 17**, so too common. 5 by 5 with six homes: **1 of 17**. In Elderwood, 3 by 3 only |
+| **D** | **The quiet night.** Everybody in a village of twenty or more is at home at once, one winter's daybreak | The prettiest on paper | **Never.** In 8 villages over 8 winters the fewest out at daybreak was 11 |
+
+**Recommended: A.** It is the only one that turns a sad thing the game already does into a warm one, it hands the fire its first wood, and
+the worry the fire eases is the sort that empties houses. It comes late (none of the three villages under Year 60 that were played on had a
+house dark for a whole year), it cannot be planned, and it explains itself in one sentence.
+
+Tried and dropped: *the founders' cart still standing when the last founder dies* (pulled down in **all 17**); *somebody
+frozen within sight of a door* (1 of 17, and a cruel way to get a party).
+
+### 3.2 For the minstrel
+
+| | What sets it off | How it feels | In his villages |
+|---|---|---|---|
+| **A** ⭐ | **The name that fits the work.** Somebody has done the work their surname was first given for, five years in all: a Smith at the smithy, a Baker at the oven. And there is a tavern to sing in | A joke the game has been sitting on since the first Baker was sent to mine iron. The new family shields already picture the trade | **6 of 17**, from about Year 25 on: Kynoth Mason quarrying, Yanfast Carpenter, Eveth Smith, Jesren Wood splitting wood. At three years it would be 9 of 17, but three years is one ordinary turn at a trade. Elderwood: **not yet**. Kenron Weaver was 15 years a smith |
+| **B** | **Three generations at one trade.** A grandchild puts in five years at the work a parent and a grandparent each did | Slow, and about a family | **2 of the 5** whose family records are whole |
+| **C** | **A tavern with a name.** You have called the tavern something of its own | The most easter-egg of them: one thing you never thought to do | **None of the 13 that have a tavern** has renamed it, though he does rename granaries and farms, and one barn is *Ranch Dressing*. It would never happen until a hint sent him to it |
+| **D** | **The pair who went together.** A couple who grew old here die of old age within two seasons of each other | A ballad, and the saddest | **1 of 17** (Penron and Darwyn Potter, 34 days apart) |
+
+**Recommended: A.** It makes the player look twice at names they have read a thousand times. It needs two things at once (somebody at the
+right work, and a tavern), as he asked. The old words are explained when it happens: *"A hayward is the old word for whoever minds the herd."*
+
+Tried and dropped as triggers: *a child of all four founders* (**all 5** villages that can show it, always in Year 22 or 23: not a
+surprise); *died on their birthday* (everybody who dies of old age does; it is how the game counts years). The first, with B and D, makes good songs instead.
+
+**The names that count**, a word on each surname's row, so a modder may add to it. The trade's own word: Baker, Brewer, Carpenter,
+Forester, Mason, Miller, Potter, Sawyer, Smith. The old word for it: Mason (quarrier too), Wright and Wainwright (carpenter), Weaver and
+Draper (tailor), Hayward (herder), Thatcher (builder), Fletcher (hunter), Clark (teacher), Wood (woodcutter), Field (farmer), Rivers
+(fisher). Either the name they carry or the one they were born with. The five years are the years the person's own page shows.
+
+### 3.3 Linked, or separate
+
+**Separate.** If the fire had to come before the minstrel, the second would stop being a surprise. They meet in one place only: a minstrel
+who comes after a fire may sing about it.
+
+### 3.4 A hidden thing in a game that hides nothing
+
+`DESIGN.md` §1.1 says the player can always see why. The fountain keeps that by showing its list on Lore from the start. An easter egg
+cannot. Three ways:
+
+1. ⭐ **A riddle.** Each has one line on Lore's *Gifts* band from the start, marked with *?*. The fire's: *"The wood is cut already. Nobody is
+   coming back for it."* The minstrel's: *"A name, and somebody doing the work it was first given for."* You know there is something to
+   find and roughly where to look, and not what it gives.
+2. **Nothing at all** until it happens. The purest surprise. A player who never meets one never knows, and he might take it for a fault.
+3. **The whole list**, as the fountain does. The clearest, and no longer an egg.
+
+**Recommended: the riddle.** With any of the three, once it happens the game is as plain as it is anywhere: the message names the person, the house and
+the years; the Lore entry then shows what did it for good; the chronicle records it. Nothing is rolled: the same village gets the same
+thing on the same day. It never gives anything *secretly*, so the rule that holds is "always traceable", a little later than usual (D91).
+⚠️ This is an exception to the letter of §1.1, his to allow. The riddle is as far from it as the spec would go unasked.
+
+## 4. The midwinter fire
+
+- **When.** The middle five days of winter (days 13 to 17), every winter once it has been found. The first is the first midwinter the
+  trigger holds.
+- **Where.** The village chooses: the open 3 by 3 patch of grass with the most homes close by, looked for once a year, on the day. All 31
+  villages have one today. It is never marked off: build there, and next winter's fire is somewhere else. No open patch near enough: no fire.
+- **Who comes.** Every adult whose home is within twenty steps, as at midsummer: 21 of Elderwood's 36 homes (twelve steps would give 13).
+  They go when they would have rested at home, stand for a day, and go once each winter. No work is dropped for it.
+- **Nobody catches cold.** The fire counts as a lit hearth for whoever stands at it. They come home no colder than they left.
+- **What it burns.** Forty firewood in all, under two cabins' winter. **The dark houses' stacks first**, then the stores.
+- **⛔ It can never cost a warm home.** The stores' part uses the forge's rule: if any home is still short of its winter wood the stores give nothing, and
+  with no stack to burn either there is no fire that year. His villages hold about a thousand firewood at midwinter and not one home was
+  short in the 64 midwinters played on, so this will be rare. Nothing is said when it is skipped except on the Lore entry: *"No fire last winter: the homes needed the wood."*
+- **It cannot spread.** Fires here start at a hearth in a dry summer. This is open ground in the snow.
+- **The stack.** Burned only from a house dark since before the winter began, and never while somebody lies there waiting for a grave. A couple who later move into the
+  house stock it from the stores, as now.
+
+**What is said**, the first time, with the game stopped once so it is not missed at 4×:
+
+> **A fire at midwinter.** The Holts left the valley in Year 59, and their wood was still stacked where they left it. Tonight the neighbours carried it out to the
+> open ground and lit it. Karfast Grove, the oldest here at 73, put the first light to it. They mean to do it again next winter.
+
+After that a fire never stops the game and never sends a message.
+
+## 5. The minstrel
+
+- **The first visit** comes the spring after the name fits. The game stops once, as for Tobin. The message says who drew them: *"They heard in three villages of a
+  Smith who is really a smith, and walked over to see."*
+- **They stay ten days and play each evening the tavern is open.** Whoever spends an evening there hears them. People go about every five days, so nearly
+  everybody within the tavern's reach (about nine in ten adults) hears them once.
+- **They ask for nothing**: an ale and a place by the fire, which the tavern already pours. No trade, no price, no greeting to remember.
+- **They come again** every 6 to 10 years, the gap fixed by the village's seed as Tobin's is. That is five or six visits in a village's long life.
+  Never in a season when Tobin is here.
+- **No tavern, or nobody to pour:** they wait for one. The visit is not lost and nothing counts down; they come the first spring there is a tavern open.
+- **Not a settler.** They come whether or not bands are switched off, never count in the village, never fall ill, never age, as with Tobin. One traveller, always the same, with a name of
+  their own from the config (*Perrin*, until he says otherwise).
+
+## 6. What each eases
+
+A comfort takes one worry off somebody who has one, for a year. It is never stored up, never shown as a score and never touches work (`morale.md`).
+
+**Recommended: one comfort each, and each eases any one worry**, as the tavern, midsummer and the chapel do. He has ruled on this once: *"the chapel
+should do more than ease grief"* (D1232). The alternatives: the fire eases only the cold winter; or the two share one comfort between them.
+
+There is something to ease. In Elderwood today 10 of 72 adults are unsettled; 13 carry a cold winter, 15 a long walk, 14 an empty remedy jar. In Willowdale 34 of 89 carry a cold winter.
+
+⚠️ **The risk:** with five comforts a village might never lose anybody, and then worries mean nothing. The build must count the unsettled and the leavers
+over eight years on these eight villages, before and after, and bring him the numbers before he is asked to merge.
+
+## 7. What the songs may say
+
+**The rules.**
+
+1. **Only what the chronicle holds.** Names, years, trades, pairs, children, what was worked out, what was built, dry years. Nothing is invented.
+2. **Kind.** A song may tease a name. It never mocks a person.
+3. **The dead are sung by name** once they have been gone a year, for what they did. How they died is said only if it was old age or illness, and gently.
+4. **Never sung:** the death of a child; anybody who starved, froze or burned; a family that left unhappy; a body waiting for a grave.
+   The hungry year itself may be sung, without its dead.
+5. **Four lines each.** The verses are written by hand, one for each kind of thing, with the names and years set in. The first song of the first visit is
+   about whoever drew them. After that, the newest thing not yet sung. Never the same song twice.
+6. The songs are kept on the chronicle's page under the visit, to read again. On the map, only a small note over the tavern while they play.
+
+**From his own Elderwood, Year 74.** Every line can be checked against its chronicle.
+
+> *Four came up the valley with a cart and little more,*
+> *Mabtie, Ashstone, Elstead, Alddale, and a winter at the door.*
+> *The last to go was Mabtie, after five-and-fifty snows.*
+> *There's ninety-five by firesides now, and that's how a village grows.*
+
+> *One-and-twenty years went Ashstone Green to gather in the wood,*
+> *And came home with a way to make the patches come back good.*
+> *So when you fill a basket where a basket's filled before,*
+> *It's Ashstone Green you're thanking, and there's always a little more.*
+
+> *Kynbel came by letter, and by letter Silan came,*
+> *Two summers in between them, and they took a single name.*
+> *One worked out the remedies, one set the cobbles down,*
+> *So it's thanks to both the Chandlers you walk well about the town.*
+
+> *In the winter of Year Forty there were two new cradles rocking,*
+> *Cypstone's with the Marshes, and the Carters had another.*
+> *Come Fifty-nine the two of them were at one door, and knocking,*
+> *And three have used a cradle since, the one and then the other.*
+
+And the one that draws the minstrel, from Ravenscar (Year 70), where it has already happened:
+
+> *There's Bakers never baked a loaf and Millers with no mill,*
+> *And half the Masons I have met could never lay a stone,*
+> *But Eveth Smith's the smith here, and is at the anvil still,*
+> *So I walked the valley over for a name that fits its own.*
+
+## 8. Keeping the pace (§1.2)
+
+Nothing expires, counts down or asks to be kept up. A missed fire costs nothing and is not reported. The minstrel waits for a tavern for ever. Each stops the game once
+in a village's life. No alert, no goal, no progress bar.
+
+**On the map, as little as can be** (he cut the family shields from it: *"too much visual clutter"*): the fire for five days a year, and a ring of scorched ground that fades by spring.
+One walker for ten days every several years.
+
+## 9. When a village dies
+
+Both customs go with the last person; a visit under way ends. A band that settles the empty valley starts with neither found, and may find both again. Houses already dark when
+the band arrives do not count as a woodpile left behind.
+
+## 10. Saved state, old saves, determinism
+
+- **Saved and hashed, sparsely** (a village that has found neither hashes as today): the fire found, its year, the house and family that gave it, this winter's spot and wood burned; the minstrel drawn,
+  by whom, next visit's year, the visit under way, which songs are sung. **Two new comforts, appended** (3 and 4), in the held-comforts mask.
+- **Asked seldom:** the fire once a year, on the first of the five days; the name once a season, where the gifts' boxes are asked; the patch once a year. Nothing per tick.
+- ⛔ **Anything the sim now decides by must be hashed in the same commit.** Years at a trade are (the skills). When a family left, and the birth name, must be checked before they are used.
+- **Switches** `midwinter_fire` and `minstrel_comes`: off in the code's defaults, on in the shipped config, as `carter_comes` is. **Goldens:** the fixtures run the defaults and must not move. The shipped-config goldens may; each
+  move is explained in the log.
+- **Old saves** load with neither found. The past counts where the save knows it: a house dark for years lights the next midwinter, and somebody with five years at the work of their name draws the minstrel next spring.
+
+## 11. Build steps, when he has answered
+
+1. The fire: the trigger, the spot, the five nights, the wood, the comfort; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
+2. The minstrel: the names' column, the trigger, the visit, the calendar, the comfort; words. Placeholder: an ordinary villager figure.
+3. The songs: the verses, the order, the chronicle page.
+4. The eight-village count of §6, and a look in a window on a copy of his save.
+
+**Tests first**, each red-checked: the trigger fires on the state and not one short of it; the same seed gives the same day; no home is ever short for the fire, and no villager ends it colder; a body in the house keeps the
+stack; building on the spot moves the fire; no tavern holds the visit for ever; never beside Tobin; every fact in every verse traces to a record; the never-sung list; save and reload mid-fire and mid-visit; an empty valley; an old save; determinism.
+
+**Art, later and its own session:** the fire and its ring, the minstrel's figure and instrument, the note over the tavern.
+
+## 12. Joe's calls
+
+| | The call | Recommended |
+|---|---|---|
+| 1 | What lights the first fire (§3.1) | **A**, the woodpile nobody came back for |
+| 2 | What draws the minstrel (§3.2) | **A**, the name that fits the work |
+| 3 | What Lore shows beforehand (§3.4) | a one-line riddle |
+| 4 | What each eases (§6) | one comfort each, any one worry |
+| 5 | Whether the songs sound right, and the never-sung list (§7) | as written |
+
+Defaults he may overrule at any time: five nights, twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.

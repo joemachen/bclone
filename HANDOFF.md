@@ -207,6 +207,7 @@
 - The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
 - A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
 - A probe that asks only that pictures DIFFER passes with half of each left off: ask that its own colours are on it (D1318).
+- A map's corner is `Map.MinX`/`MinY`, not 0: a scan from 0 reads half the village and reports nothing there (D1323).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -326,7 +327,12 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - 🔨 **MINSTRELS AND THE BONFIRE — being built on `slice/minstrels-bonfire` (cut from `main` at `fc9b5a65`).** Your word, 2026-12-19: *"start minstrels and
   bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost easter egg-y."* Your list of
-  2026-12-17 (`DESIGN.md` §4, item 9(c), D1270). The spec and your choices first; no game code until you answer.
+  2026-12-17 (`DESIGN.md` §4, item 9(c), D1270). ⏸️ **The spec is written and nothing is built; five choices are yours (D1323,
+  `specs/minstrels-and-bonfire.md §12`):** (1) what lights the first fire: the woodpile nobody came back for (my pick), a child born on
+  the longest night, or a green nobody built on; (2) what draws the minstrel: somebody doing the work their surname names (my pick), three
+  generations at one trade, a tavern you have named, or a couple gone together; (3) what Lore shows before either happens: a one-line
+  riddle (my pick), nothing, or the whole list; (4) one comfort each, easing any one worry (my pick), or one between them; (5) whether the songs in §7 sound right, and
+  the list of what is never sung.
 - ⏸️ 🎨 **FAMILY SIGILS: THE 60 PICTURES ARE PLACEHOLDERS — an art session's to paint (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). ⏸️ Yours: when the art session starts.

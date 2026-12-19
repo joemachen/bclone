@@ -452,3 +452,11 @@ against a number from an older commit.
   full…"* on the card, meat on the ground, food eaten, deaths), F8F (the fishers' ticks by state, `/full` when the next catch would
   not fit) and F8I per smokehouse (idle days and the two commonest reasons). Copy in, `--filter ZzFishF8 --logger
   "console;verbosity=detailed"`, delete.
+- `ZzEggs.cs` — D1323's measurement for `specs/minstrels-and-bonfire.md §3`: how often each trigger thought of for the midwinter fire
+  and the minstrel would have happened. Over `ZZ_SAVES` (a *copy*, a folder a save), one valley a seed, the latest year of it. `Read`
+  (never stepped) prints ZZE lines a candidate (names that fit, couples, founders' descent, renamed buildings, three of a trade,
+  births on winter's middle day, dark houses, the cart, open greens, where a fire could stand, worries held). `Quiet` steps the
+  valleys of `ZZ_PICK` (comma-separated) `ZZ_YEARS` on: ZZM a midwinter (firewood, homes short, dark houses' stacks), ZZW a season
+  (worries, unsettled), ZZQ the fewest people out at a winter daybreak. `Tell` prints the chronicle and every life, `Draw` the village in
+  letters, both of `ZZ_PICK`. ⚠️ The map's corner is `MinX`/`MinY`, not 0: the first run read half of each village and said there
+  were no greens. Copy in, `-c Release --filter ZzEggs --logger "console;verbosity=detailed"`, delete.
