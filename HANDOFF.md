@@ -324,6 +324,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- 🔨 **MINSTRELS AND THE BONFIRE — being built on `slice/minstrels-bonfire` (cut from `main` at `fc9b5a65`).** Your word, 2026-12-19: *"start minstrels and
+  bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost easter egg-y."* Your list of
+  2026-12-17 (`DESIGN.md` §4, item 9(c), D1270). The spec and your choices first; no game code until you answer.
 - ⏸️ 🎨 **FAMILY SIGILS: THE 60 PICTURES ARE PLACEHOLDERS — an art session's to paint (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). ⏸️ Yours: when the art session starts.
