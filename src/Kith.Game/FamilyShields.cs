@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Godot;
 using Kith.Sim.Config;
 using Kith.Sim.World;
@@ -8,7 +6,7 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ The families' shields (<c>specs/family-sigils.md</c>, D1318): each surname's, made from its row (<c>family_sigils</c>) — the
-/// colours and the way they part drawn here, the picture painted over — and the family's colour for the ribbons and the banner.
+/// painted field and parting in its colours, the painted frame, its picture over them (A533) — and the family's colour for the ribbons and the banner.
 /// </summary>
 /// <remarks>
 /// ⛔ <b>In the windows only</b> (Joe: <i>"sigils on the map are too much visual clutter. let's keep it to a flavour accent in
@@ -17,13 +15,14 @@ namespace Kith.Game;
 /// </remarks>
 internal static class FamilyShields
 {
+    /// <summary>Where the pictures are; the field, the partings and the frame are in <c>shield/</c> beneath it.</summary>
     private const string PicturesAt = "res://textures/sigils/";
 
     /// <summary>The shield's size in pixels as it is made; a window draws it smaller, through its mipmaps.</summary>
     internal const int Wide = 160, High = 192;
 
-    /// <summary>The outline, in a box 100 × 120, and its ink.</summary>
-    private const string Outline = "M7,7 H93 V58 C93,88 72,106 50,115 C28,106 7,88 7,58 Z", Ink = "#1e140c";
+    /// <summary>The pen's ink, in every picture and the frame.</summary>
+    internal const string Ink = "#1e140c";
 
     /// <summary>
     /// How far the shield of the dead goes toward the ribbons' own <see cref="PersonTree.FadeTo"/>. ⛔ Its colours fade and it stays solid:
@@ -113,27 +112,57 @@ internal static class FamilyShields
     private static Image Make(string surname, bool gone)
     {
         Rows.TryGetValue(surname, out FamilySigilRow? row);
-        var shield = new Image();
-        shield.LoadSvgFromString(FieldSvg(PaintOf(surname), row?.Second is string second ? Colours[second].Paint : null, row?.Parting ?? SigilParting.Plain), Wide / 100f);
-        shield.Convert(Image.Format.Rgba8);
-        string picture = PicturesAt + row?.Picture + ".png";
-        if (row is not null && ResourceLoader.Exists(picture))
+        Image shield = Coloured("field", PaintOf(surname));
+        if (row?.Second is string second)
         {
-            using Image charge = GD.Load<Texture2D>(picture).GetImage();
-            charge.Decompress();
-            charge.ClearMipmaps();
-            charge.Convert(Image.Format.Rgba8);
-            if (charge.GetWidth() != Wide || charge.GetHeight() != High)
-            {
-                charge.Resize(Wide, High, Image.Interpolation.Lanczos);
-            }
+            Lay(shield, Coloured(row.Parting.ToString().ToLowerInvariant(), Colours[second].Paint));
+        }
 
-            shield.BlendRect(charge, new Rect2I(0, 0, Wide, High), Vector2I.Zero);
+        Lay(shield, Painted("shield/frame"));
+        if (row is not null && ResourceLoader.Exists(PicturesAt + row.Picture + ".png"))
+        {
+            Lay(shield, Painted(row.Picture));
         }
 
         Image made = gone ? Faded(shield) : shield;
         made.GenerateMipmaps();
         return made;
+    }
+
+    private static void Lay(Image on, Image over)
+    {
+        on.BlendRect(over, new Rect2I(0, 0, Wide, High), Vector2I.Zero);
+        over.Dispose();
+    }
+
+    /// <summary>A painted file as pixels, at the size a shield is made — a modder's may be any size of that shape.</summary>
+    private static Image Painted(string file)
+    {
+        Image painted = GD.Load<Texture2D>(PicturesAt + file + ".png").GetImage();
+        painted.Decompress();
+        painted.ClearMipmaps();
+        painted.Convert(Image.Format.Rgba8);
+        if (painted.GetWidth() != Wide || painted.GetHeight() != High)
+        {
+            painted.Resize(Wide, High, Image.Interpolation.Lanczos);
+        }
+
+        return painted;
+    }
+
+    /// <summary>A sheet of the shield painted in greys — the field, or a parting with its inked line — in a colour: white is the paint, black the ink.</summary>
+    private static Image Coloured(string sheet, string paint)
+    {
+        using Image grey = Painted("shield/" + sheet);
+        byte[] pixels = grey.GetData();
+        (Color ink, Color to) = (new Color(Ink), new Color(paint));
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            Color at = ink.Lerp(to, pixels[i] / 255f);
+            (pixels[i], pixels[i + 1], pixels[i + 2]) = ((byte)at.R8, (byte)at.G8, (byte)at.B8);
+        }
+
+        return Image.CreateFromData(Wide, High, false, Image.Format.Rgba8, pixels);
     }
 
     /// <summary>The same picture with its colours gone <see cref="Fading"/> of the way to the dead ribbons' — every pixel as solid as it was.</summary>
@@ -150,33 +179,5 @@ internal static class FamilyShields
         }
 
         return Image.CreateFromData(shield.GetWidth(), shield.GetHeight(), false, Image.Format.Rgba8, pixels);
-    }
-
-    /// <summary>The shield without its picture: the field, the second colour as it is parted, a few pen strokes of shade, the inked outline. Pure.</summary>
-    internal static string FieldSvg(string field, string? second, SigilParting parting)
-    {
-        string inner = parting switch
-        {
-            SigilParting.Halved => $"<rect x='50' width='50' height='120' fill='{second}'/>{Line("M50,0 V120")}",
-            SigilParting.Slanted => $"<path d='M0,0 L100,104 V120 H0 Z' fill='{second}'/>{Line("M0,0 L100,104")}",
-            SigilParting.Band => $"<rect width='100' height='30' fill='{second}'/>{Line("M0,30 H100")}",
-            SigilParting.Foot => $"<rect y='74' width='100' height='46' fill='{second}'/>{Line("M0,74 H100")}",
-            SigilParting.Border => $"<path d='{Outline}' fill='none' stroke='{second}' stroke-width='26'/>"
-                + $"<path d='{Outline}' fill='none' stroke='{Ink}' stroke-width='2.5' transform='translate(50 57) scale(0.74) translate(-50 -57)'/>",
-            _ => string.Empty,
-        };
-        var shade = new StringBuilder();
-        for (int i = 0; i < 9; i++)
-        {
-            shade.Append(CultureInfo.InvariantCulture, $"M{96 - (i * 5)},120 L100,{114 - (i * 7)} ");
-        }
-
-        return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120' width='100' height='120'>"
-            + $"<defs><clipPath id='c'><path d='{Outline}'/></clipPath></defs>"
-            + $"<g clip-path='url(#c)'><rect width='100' height='120' fill='{field}'/>{inner}"
-            + $"<path d='{shade}' stroke='{Ink}' stroke-opacity='0.38' stroke-width='1.8' fill='none'/></g>"
-            + $"<path d='{Outline}' fill='none' stroke='{Ink}' stroke-width='7' stroke-linejoin='round'/></svg>";
-
-        static string Line(string d) => $"<path d='{d}' fill='none' stroke='{Ink}' stroke-width='2.5'/>";
     }
 }
