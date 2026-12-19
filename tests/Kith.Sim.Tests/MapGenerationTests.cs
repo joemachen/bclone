@@ -796,8 +796,14 @@ public sealed class MapGenerationTests
         var results = new List<string>();
         int liveable = 0;
 
-        for (ulong seed = 1; seed <= SeedsSampled; seed++)
+        // ⭐ THE VALLEYS RUN FOUR AT A TIME (D1284, the code review's finding 12): one after another they were 24 × 120 years in
+        // one test, and the suite waited twelve minutes on this class alone. Each valley is its own world — the suite already
+        // runs worlds side by side — so the runs are the same; they are read back in seed order, and every assertion below is
+        // the one it was. Passed over: four classes of six seeds, which would have needed a shared count for the bar below.
+        var runs = new (int Peak, int Lowest, int Final, InMemoryLogSink Sink)[SeedsSampled];
+        Parallel.For(0, SeedsSampled, new ParallelOptions { MaxDegreeOfParallelism = 4 }, index =>
         {
+            ulong seed = (ulong)index + 1;
             var sink = new InMemoryLogSink();
             SimLoop loop = SimFactory.CreatePhase0(config, sink, seed);
 
@@ -813,7 +819,13 @@ public sealed class MapGenerationTests
                 }
             }
 
-            results.Add($"seed {seed,2}: peak {peak,3}, low {lowest,3}, final {loop.World.Population,3}");
+            runs[index] = (peak, lowest, loop.World.Population, sink);
+        });
+
+        for (ulong seed = 1; seed <= SeedsSampled; seed++)
+        {
+            (int peak, int lowest, int final, InMemoryLogSink sink) = runs[seed - 1];
+            results.Add($"seed {seed,2}: peak {peak,3}, low {lowest,3}, final {final,3}");
 
             // ⭐ D111's PROMISE, AND IT IS STILL ABSOLUTE. `MarkHome` skips `CanBuildAt` on
             // the written grounds that `ChooseSite` has already found reachable ground — and
@@ -828,7 +840,7 @@ public sealed class MapGenerationTests
                     $"Seed {seed} sited a house nobody can walk to: {entry.Message}");
             }
 
-            if (loop.World.Population >= config.StartingPopulation && peak >= 12)
+            if (final >= config.StartingPopulation && peak >= 12)
             {
                 liveable++;
             }

@@ -152,17 +152,85 @@ public sealed partial class SimWorld
 
         for (int i = 0; i < Villagers.Count; i++)
         {
-            Villager villager = Villagers[i];
-            // ⭐ And a load going back into its hut (§5a, D1280): `ClearingABuffer` is otherwise the walk out with empty arms.
-            if (villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm or VillagerState.ClearingABuffer
-                or VillagerState.CarryingAle or VillagerState.CarryingToThePot or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick
-                or VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome)
+            if (CarriesAgainstTheLimit(Villagers[i]))
             {
-                held += villager.Carried[goods];
+                held += Villagers[i].Carried[goods];
             }
         }
 
         return held;
+    }
+
+    /// <summary>
+    /// ⭐ Whether what a villager carries counts against the limits: a load on its way to storage or a buffer (D420).
+    /// ⭐ And a load going back into its hut (§5a, D1280): `ClearingABuffer` is otherwise the walk out with empty arms.
+    /// </summary>
+    private static bool CarriesAgainstTheLimit(Villager villager) =>
+        villager.Alive && villager.State is VillagerState.HaulingToStore or VillagerState.HaulingToFarm or VillagerState.ClearingABuffer
+            or VillagerState.CarryingAle or VillagerState.CarryingToThePot or VillagerState.CarryingHerbs or VillagerState.WalkingToTheSick
+            or VillagerState.FetchingARemedyForHome or VillagerState.BringingARemedyHome;
+
+    /// <summary>
+    /// ⭐ <see cref="HeldOfOneGood"/> for every good in one sweep — the stores, the heaps, the buffers and the loads walked once
+    /// rather than once a good (D1284, the code review's finding 7): <c>NearestHarvest</c> asked it of every limited good, 54 of
+    /// them since 7H, on every idle adult's look at the painted ground. Sums of whole numbers, so the order changes nothing.
+    /// </summary>
+    internal int[] HeldOfEveryGood()
+    {
+        int count = GoodsCatalog.Count;
+        var held = new int[count];
+        for (int g = 0; g < count; g++)
+        {
+            held[g] = OnTheGround((Goods)g);
+        }
+
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            StoreBuilding store = StoreBuildings[i];
+            for (int g = 0; g < count; g++)
+            {
+                if (store.Gives((Goods)g))
+                {
+                    held[g] += store.Store[(Goods)g];
+                }
+            }
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Stockpile buffer = Workplaces[i].Store;
+            for (int g = 0; g < count; g++)
+            {
+                held[g] += buffer[(Goods)g];
+            }
+        }
+
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            if (CarriesAgainstTheLimit(Villagers[i]))
+            {
+                Stockpile carried = Villagers[i].Carried;
+                for (int g = 0; g < count; g++)
+                {
+                    held[g] += carried[(Goods)g];
+                }
+            }
+        }
+
+        return held;
+    }
+
+    /// <summary><see cref="HeldAgainstItsLimit"/> read from <see cref="HeldOfEveryGood"/>'s sweep (D1284).</summary>
+    internal int HeldAgainstItsLimitFrom(Goods goods, int[] heldOfEach)
+    {
+        IReadOnlyList<Goods> row = GoodsCatalog.HeldWith(GoodsCatalog.LimitRowOf(goods));
+        int all = 0;
+        for (int k = 0; k < row.Count; k++)
+        {
+            all += heldOfEach[(int)row[k]];
+        }
+
+        return all;
     }
 
     /// <summary>
@@ -210,7 +278,7 @@ public sealed partial class SimWorld
             ? $", and ground painted for harvest in {GoodsCatalog.SourceNameOf(goods)} is left standing"
             : string.Empty;
         return $"At your limit of {limit.Grouped()} {LimitRowNameOf(goods)} ({HeldAgainstItsLimit(goods).Grouped()} stored, not counting home larders) — "
-            + $"{who}{paint}. Raise it under Stock limits." + (goods == Goods.Firewood ? TheWinterOutgrewTheLimit() is string winter ? " " + winter : string.Empty : string.Empty);
+            + $"{who}{paint}. Raise it in Stores." + (goods == Goods.Firewood ? TheWinterOutgrewTheLimit() is string winter ? " " + winter : string.Empty : string.Empty);
     }
 
     /// <summary>

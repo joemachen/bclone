@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cwyf8py37ip47"
-path="res://.godot/imported/herdsman.png-476045a95b59abd0437eb9d83c40bde3.ctex"
+path="res://.godot/imported/herder.png-238f3071909a1b64748255ebdada28d7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/icons/trades/herdsman.png"
-dest_files=["res://.godot/imported/herdsman.png-476045a95b59abd0437eb9d83c40bde3.ctex"]
+source_file="res://textures/ui/icons/trades/herder.png"
+dest_files=["res://.godot/imported/herder.png-238f3071909a1b64748255ebdada28d7.ctex"]
 
 [params]
 

@@ -125,6 +125,7 @@ public partial class Main
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
         head.AddThemeConstantOverride("separation", 6);
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -132,7 +133,7 @@ public partial class Main
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.MouseFilter = MouseFilterEnum.Stop;
         head.AddChild(title);
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
         column.AddChild(head);
 

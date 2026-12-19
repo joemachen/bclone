@@ -520,6 +520,7 @@ public partial class Main
         HBoxContainer head = Across(6);
         head.MouseFilter = MouseFilterEnum.Stop;
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -529,7 +530,7 @@ public partial class Main
         title.ClipText = true;
         title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         head.AddChild(title);
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
         column.AddChild(head);
 
@@ -635,7 +636,7 @@ public partial class Main
     private static void WriteTheRecords(RecordsWindow w, RecordsFacts facts)
     {
         w.Facts = facts;
-        w.Title.Text = $"the records of {facts.Hall}";
+        w.Title.Text = $"The records of {facts.Hall}"; // a title's capital (D1290)
         WriteTheFounders(w.Founders, facts, w.Open);
         WriteTheShelves(w, facts);
         WriteTheKnowledge(w.Knowledge, facts);

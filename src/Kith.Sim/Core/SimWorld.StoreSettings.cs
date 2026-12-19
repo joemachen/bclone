@@ -266,7 +266,7 @@ public sealed partial class SimWorld
 
         if (market.Kind != StoreKind.Market)
         {
-            return PlacementVerdict.No($"{market.Name} is not a market; its limits are the village's (the stock limits panel).");
+            return PlacementVerdict.No($"{market.Name} is not a market; its limits are the village's (the Stores window).");
         }
 
         if (!market.CanEverHold(goods))
@@ -329,21 +329,6 @@ public sealed partial class SimWorld
         return store;
     }
 
-    /// <summary>Households with somebody living in them — what the derived market stock is sized to.</summary>
-    public int OccupiedHouseholds()
-    {
-        int occupied = 0;
-        for (int i = 0; i < Households.Count; i++)
-        {
-            if (LivingMembersOf(Households[i]) > 0)
-            {
-                occupied++;
-            }
-        }
-
-        return occupied;
-    }
-
     /// <summary>
     /// Whether this counter is short of a good by at least an armful, under its limit, with a
     /// storehouse somewhere holding some — <b>a restock errand exists</b> (D372).
@@ -364,6 +349,8 @@ public sealed partial class SimWorld
             return false;
         }
 
+        // ⭐ A read: what the village knows is held still through it (D1284).
+        using KnowledgeHold held = HoldWhatTheVillageKnows();
         for (int id = 0; id < GoodsCatalog.Count; id++)
         {
             var goods = (Goods)id;

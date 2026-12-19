@@ -77,12 +77,12 @@ public partial class Main
             return head;
         }
 
-        table.AddChild(Head(ProfessionsOrder.Type, "TYPE", "Sort by the trade, A to Z"));
+        table.AddChild(Head(ProfessionsOrder.Type, "Trade", "Sort by the trade, A to Z"));
         var numbers = new HBoxContainer();
         numbers.AddThemeConstantOverride("separation", 4);
-        numbers.AddChild(Head(ProfessionsOrder.Assigned, "ASSIGNED", "Sort by how many you have asked for, most first"));
+        numbers.AddChild(Head(ProfessionsOrder.Assigned, "Assigned", "Sort by how many you have asked for, most first"));
         numbers.AddChild(Muted("/"));
-        numbers.AddChild(Head(ProfessionsOrder.Max, "MAX", "Sort by how many seats there are, most first"));
+        numbers.AddChild(Head(ProfessionsOrder.Max, "Max", "Sort by how many seats there are, most first"));
         table.AddChild(numbers);
         ShowTheProfessionsOrder();
     }

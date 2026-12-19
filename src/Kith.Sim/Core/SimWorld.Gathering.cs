@@ -453,7 +453,7 @@ public sealed partial class SimWorld
         if (hut.Mode != WorkMode.PlantOnly && LimitIsMet(Goods.Logs))
         {
             return $"{hut.Name} has stopped — you asked the village to keep "
-                + $"{StockLimits.For(Goods.Logs)} logs and it has {HeldAgainstItsLimit(Goods.Logs)} stored.";
+                + $"{StockLimits.For(Goods.Logs)?.Grouped()} logs and it has {HeldAgainstItsLimit(Goods.Logs).Grouped()} stored.";
         }
 
         return hut.Mode == WorkMode.PlantOnly
@@ -466,7 +466,7 @@ public sealed partial class SimWorld
         if (LimitIsMet(Goods.Firewood))
         {
             return $"{hut.Name} has stopped — you asked the village to keep "
-                + $"{StockLimits.For(Goods.Firewood)} firewood and it has {HeldAgainstItsLimit(Goods.Firewood)} stored.";
+                + $"{StockLimits.For(Goods.Firewood)?.Grouped()} firewood and it has {HeldAgainstItsLimit(Goods.Firewood).Grouped()} stored.";
         }
 
         if (!TheVillageWantsMoreFirewood())

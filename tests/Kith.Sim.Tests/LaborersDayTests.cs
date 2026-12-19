@@ -221,7 +221,7 @@ public sealed class LaborersDayTests
         world.Tick = (ulong)world.Config.TicksPerSeason * (ulong)Season.Fall;
         Assert.Equal(Season.Fall, world.Clock.Season);
 
-        string said = $"; one herdsman isn't getting the winter's hay in for 30 head — {barn.Name} has a place for another: raise Herdsmen in Professions.";
+        string said = $"; one herder isn't getting the winter's hay in for 30 head — {barn.Name} has a place for another: raise Herders in Professions.";
         string card = world.SayTheHerd(barn);
         _output.WriteLine(card);
         Assert.EndsWith(said, card, StringComparison.Ordinal);

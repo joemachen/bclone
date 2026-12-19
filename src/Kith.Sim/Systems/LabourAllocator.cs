@@ -125,7 +125,10 @@ internal static class LabourAllocator
         ExplainTheIdle(world, quota, shedThisPass: null);
         NarrateChanges(world, before);
 
-        world.Log(LogLevel.Debug, "labour", $"Work shared out again — {quota}");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "labour", $"Work shared out again — {quota}");
+        }
     }
 
     /// <summary>
@@ -520,7 +523,10 @@ internal static class LabourAllocator
         // answers "why is she doing that?" for whoever is looking right now; the log
         // answers "why did the whole village rearrange itself in year 84?", which is a
         // question nobody can ask a UI panel a century later.
-        world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+        }
     }
 
     /// <summary>
@@ -674,7 +680,10 @@ internal static class LabourAllocator
                     $"No work: you keep {villager.Name} on "
                     + $"{world.JobsCatalog.NameOf(villager.PinnedTrade.Value)}, and the village "
                     + "has nowhere to do it. Build somewhere, or hand them back.";
-                world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+                }
                 continue;
             }
 
@@ -758,7 +767,10 @@ internal static class LabourAllocator
                     : $"No work: the village has all the hands it needs on the work that matters " +
                       $"— {quota}");
 
-            world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+            if (world.Logs(LogLevel.Debug))
+            {
+                world.LogVillager(LogLevel.Debug, villager, "labour", villager.JobReason);
+            }
         }
     }
 
@@ -811,7 +823,10 @@ internal static class LabourAllocator
         // The quota that produced this pass, whether or not anybody moved. Logged
         // BEFORE the early return on purpose: "nobody changed jobs this year" is itself
         // something an audit needs explained, and the demand is the explanation.
-        world.Log(LogLevel.Debug, "labour", $"The village wants: {LabourQuota.For(world)}");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "labour", $"The village wants: {LabourQuota.For(world)}");
+        }
 
         if (movers.Count == 0)
         {

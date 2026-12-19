@@ -445,3 +445,10 @@ against a number from an older commit.
   season's end, a ZZKD line for each creamery, smokehouse and tavern (seated, wanted, why the batch waits, the milk in the barns
   and the stores), and a ZZKT line a year counting the keepers' ticks by state — how the woodpile (§5.2) and the pot's leg (§5.4)
   were found. Copy in, `-c Release --filter ZzKitchen --logger "console;verbosity=detailed"`, delete.
+- `ZzFishF8.cs` — D1304's measurement for `specs/food-in-the-huts.md §5b` (the economy review's F8): one save (`ZZ_SAVE`, a *copy*),
+  `ZZ_YEARS` (2) on, `ZZ_NAME` its label; `ZZ_TICKFISH=1` sets every storage building to take fish at load (Joe's own remedy). An
+  F8S line at load (fish on the ground, in the stores, in the huts, the limit, why it lies on the ground), F8H per fishing hut, and
+  a year: F8Y (caught, the heap start → end and most, the stores, the huts, days at the limit, seats, fisher-ticks with *"The hut is
+  full…"* on the card, meat on the ground, food eaten, deaths), F8F (the fishers' ticks by state, `/full` when the next catch would
+  not fit) and F8I per smokehouse (idle days and the two commonest reasons). Copy in, `--filter ZzFishF8 --logger
+  "console;verbosity=detailed"`, delete.

@@ -1,5 +1,8 @@
 # Spec: Livestock — the herd, the hay, and what winter is for
 
+> ⭐ **The trade is the *herder* on screen since D1294** (Joe, 2026-12-18: *"herder instead of heardsman"*, `screen-words.md`
+> finding 34). This spec's history says *herdsman*, as it was built; the code keeps `JobKind.Herdsman`, the key a save writes.
+
 **Decisions:** D19, D39, D44, D52, **D59**, **D60**, **D61**. **Phase:** 2, after the
 shelter-and-exposure slice.
 **Status:** ✅ **BUILT WITH TRADE, PLAYED AND MERGED (D608) — the herd, the herdsman, the barn and the fenced

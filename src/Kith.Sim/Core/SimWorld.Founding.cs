@@ -506,6 +506,10 @@ public sealed partial class SimWorld
     /// spent a draw the economy's stream then lacked. If every attempt is taken, the first is
     /// reused rather than failing — a repeated name is a blemish, a crash is a bug.
     /// </para>
+    /// <para>
+    /// ⭐ A name on <see cref="SimConfig.BlockedFirstNames"/> is skipped as one in use is (D1282: Joe's Ravenscar had a
+    /// <i>Penis Weaver</i>).
+    /// </para>
     /// </remarks>
     internal string NameFor(int id)
     {
@@ -516,7 +520,7 @@ public sealed partial class SimWorld
         for (int attempt = 0; attempt < attempts; attempt++)
         {
             string candidate = NameHash.FirstName(Seed, id, attempt, prefixes, suffixes);
-            if (!IsNameInUse(candidate))
+            if (!IsNameInUse(candidate) && !Config.IsABlockedFirstName(candidate))
             {
                 return candidate;
             }
@@ -543,7 +547,7 @@ public sealed partial class SimWorld
         long years = before / ticksPerYear;
         SimClock day = SimClock.FromTick((ulong)((ticksPerYear - (before % ticksPerYear)) % ticksPerYear), Config);
         string ago = years == 1 ? "a year" : $"{years} years";
-        return $"Day {day.DayOfSeason}, {day.Season}, {ago} before the founding";
+        return $"Day {day.DayOfSeason}, {SeasonRules.Named(day.Season)}, {ago} before the founding";
     }
 
     /// <summary>

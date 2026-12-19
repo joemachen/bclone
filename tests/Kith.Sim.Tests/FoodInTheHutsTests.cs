@@ -650,6 +650,86 @@ public sealed class FoodInTheHutsTests
         Assert.EndsWith("More hands here, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge));
     }
 
+    /// <summary>
+    /// ⭐⭐ §5b (the economy review's F8, D1304): a fisher casts only when the hut can take the whole catch. With the hut unable to
+    /// take the next one and no store set to take fish, they stand down and say why — nothing cast, nothing on the grass. With a store
+    /// with room, the hut is carried in instead — and so it is when an iron tool lifts the catch over one load, with the hut "full" for
+    /// the catch but not by a load's measure. And from an empty hut, they fill it to the brim and stop there.
+    /// </summary>
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    public void AFisherCastsOnlyWhatTheHutCanTake(bool hutFull, bool aStoreHasRoom, bool anIronTool)
+    {
+        SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        loop.Step(Config.TicksPerYear + 1);
+        Workplace fishery = FishingTests.RaiseAFishery(world);
+        Assert.True(world.SetJobLimit(JobKind.Fisher, 1).Allowed);
+        Assert.True(world.SetJobLimit(JobKind.Marketer, 0).Allowed);
+        LabourAllocator.TakeUpSlack(world);
+        Villager fisher = world.FindVillager(Assert.Single(fishery.WorkerIds))!;
+        world.StockLimits.Set(Goods.Fish, 1_000_000); // the village wants fish, so only the hut and the stores decide
+        if (anIronTool)
+        {
+            fisher.ToolGood = Goods.IronTools;
+            fisher.ToolUses = 50;
+            Assert.True(world.NextCatchOf(fisher) > world.Config.FishYield, $"the premise: the tool lifts the catch over a load ({world.NextCatchOf(fisher)})");
+        }
+
+        foreach (StoreBuilding store in world.StoreBuildings.Where(s => s.IsStorage))
+        {
+            store.Store.TakeAll(Goods.Fish);
+            if (!aStoreHasRoom)
+            {
+                Assert.True(world.SetStoreAccepts(store, Goods.Fish, false).Allowed);
+            }
+        }
+
+        Assert.Equal(aStoreHasRoom, world.SomewhereToPut(Goods.Fish));
+        fishery.Store.TakeAll(Goods.Fish);
+        if (hutFull)
+        {
+            fishery.Store.Add(Goods.Fish, fishery.Store.FreeSpace - world.NextCatchOf(fisher) + 1);
+        }
+
+        int inTheHut = fishery.Store[Goods.Fish], onTheGround = world.OnTheGround(Goods.Fish);
+        bool cast = false, said = false, waited = false;
+        int mostOnTheGround = onTheGround;
+        for (int t = 0; t < world.Config.TicksPerYear / 4; t++)
+        {
+            loop.Step(1);
+            cast |= fisher.State == VillagerState.Fishing;
+            said |= fisher.WorkNote.StartsWith("The hut is full and the catch has nowhere to go — no store is set to take it", StringComparison.Ordinal);
+            waited |= fisher.WorkNote.StartsWith("The hut is full — waiting", StringComparison.Ordinal);
+            mostOnTheGround = Math.Max(mostOnTheGround, world.OnTheGround(Goods.Fish));
+        }
+
+        _output.WriteLine($"hut full {hutFull}, a store with room {aStoreHasRoom}, an iron tool {anIronTool}: cast {cast}, said {said}, waited {waited} ('{fisher.WorkNote}'), the hut "
+            + $"{inTheHut} -> {fishery.Store[Goods.Fish]} of {fishery.Store.Capacity}, in the stores {world.InStores(Goods.Fish)}, on the ground "
+            + $"{onTheGround} -> most {mostOnTheGround}");
+        Assert.Equal(onTheGround, mostOnTheGround);
+        if (hutFull && !aStoreHasRoom)
+        {
+            Assert.False(cast, "a catch that will not fit is never cast");
+            Assert.True(said, "the stood-down fisher says why");
+            Assert.Equal(inTheHut, fishery.Store[Goods.Fish]);
+        }
+        else if (hutFull)
+        {
+            Assert.True(world.InStores(Goods.Fish) > 0, "the hut is carried in");
+            Assert.False(waited, "by the fisher, at once — never stood down waiting for somebody else to carry it");
+        }
+        else
+        {
+            Assert.True(cast, "an empty hut is fished into");
+            Assert.True(world.TheNextCatchWillNotFit(fishery, fisher), $"filled to the brim ({fishery.Store[Goods.Fish]})");
+            Assert.True(said, "and then stood down, saying why");
+        }
+    }
+
     /// <summary>The two numbers ship as measured, and neither may be negative (§3, §4).</summary>
     [Fact]
     public void TheNumbersShipAsMeasured()

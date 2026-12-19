@@ -1,13 +1,15 @@
 # Spec: Multi-material construction — a building can ask for more than one thing
 
 > Status: **✅ BUILT (D213 → D215, 2026-08-25), in four commits: the machinery as a provable
-> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** · ✅ **§4.2, a builder's load goes to the site first and is never fetched twice (Joe's Ravenscar, 2026-12-16), BUILT (D1264) and merged into `main` (D1268), not pushed** · ✅ **§3.4, the woodcutter's hut free of stone, every cabin after the founders' own 6 stone (Joe's Thornfield, 2026-12-10), BUILT (D1133–D1134) on `slice/builders-and-firewood`, merged into `main` at Joe's word (D1135, `4f855cc3`) and pushed (D1136)** *(read "unmerged" until D1220, Phase 6's gate)* Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
+> no-op, the store prices, the huts on Joe's call, then the stone taken back out of the cart.** · ✅ **§4.1, builders spread across the queue (Joe, 2026-10-17), BUILT (D602)** · ✅ **§4.2, a builder's load goes to the site first and is never fetched twice (Joe's Ravenscar, 2026-12-16), BUILT (D1264) and merged into `main` (D1268), pushed** · ✅ **§3.4, the woodcutter's hut free of stone, every cabin after the founders' own 6 stone (Joe's Thornfield, 2026-12-10), BUILT (D1133–D1134) on `slice/builders-and-firewood`, merged into `main` at Joe's word (D1135, `4f855cc3`) and pushed (D1136)** *(read "unmerged" until D1220, Phase 6's gate)* Owner: Joe + Claude Code · Pillar: `DESIGN.md §3` (data-driven), `§2.3`
 > (systemic pressure traceable to a player decision) · Format per `METHODOLOGY.md §2`.
 >
 > Neighbours: `content-inventory.md` **finding 2** (which scheduled this),
 > `goods-catalog.md §4.0` (the carried-load fix that made stone reachable at all),
 > `stock-limits-and-laborers.md` (the ceiling on how much stone the village takes),
 > `buildings-plan.md §4.2–4.3` (the mason's yard and the civic tier this unblocks).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

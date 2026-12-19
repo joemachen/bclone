@@ -64,7 +64,7 @@ public sealed partial class SimWorld
         }
 
         return $"Only {FoodInGranaries().Grouped()} food on the shelves for {Population} people, and {FoodIn(hut.Store).Grouped()} "
-            + $"waiting here, {ArmfulsWaitingIn(hut)} armfuls — {WhoCarriesItIn(hut)}. {WhatWouldBringItIn(hut, "here")}";
+            + $"waiting here, {Armfuls(ArmfulsWaitingIn(hut))} — {WhoCarriesItIn(hut)}. {WhatWouldBringItIn(hut, "here")}";
     }
 
     /// <summary>

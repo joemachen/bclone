@@ -163,8 +163,8 @@ public partial class Main
             }
         }
 
-        bool AllOn() => _map.WatercolourShown && _map.TreesShown && _map.MovingWaterShown && _map.GameShown && _map.ForageShown;
-        string Shown() => $"watercolour {_map.WatercolourShown}, trees {_map.TreesShown}, water moving {_map.MovingWaterShown}, "
+        bool AllOn() => _map.WatercolourShown && _map.TreesShown && _map.GameShown && _map.ForageShown;
+        string Shown() => $"watercolour {_map.WatercolourShown}, trees {_map.TreesShown}, "
             + $"animals {_map.GameShown}, berries {_map.ForageShown}";
         if (!AllOn())
         {
@@ -186,7 +186,7 @@ public partial class Main
 
         ApplySettings(now);
         return faults.Count == 0
-            ? $"[widths] retired ticks: ✅ none of the {RetiredTicks.Length} D995 took out is in Settings or the title's table; the watercolour, the trees, the water moving, the animals and the berries on at a founding, and still on with an older file that says off"
+            ? $"[widths] retired ticks: ✅ none of the {RetiredTicks.Length} D995 took out is in Settings or the title's table; the watercolour, the trees, the animals and the berries on at a founding, and still on with an older file that says off (the water always moves: its tick went with D995, A46)"
             : $"[widths] retired ticks: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -570,7 +570,7 @@ public partial class Main
         float drawnWas = _uiScale;
         if (_uiScalePercent != 100 || !Mathf.IsEqualApprox(_uiScale, 0.75f))
         {
-            faults.Add($"the game opens at {_uiScalePercent} % drawn at {_uiScale:F3} (want 100 % at 0.750)");
+            faults.Add($"the game opens at {_uiScalePercent}% drawn at {_uiScale:F3} (want 100% at 0.750)");
         }
 
         if (!Mathf.IsEqualApprox(_topBar.Scale.X, _uiScale))
@@ -650,7 +650,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] ui scale: ✅ opens at 100 % drawn at 0.75; a version-1 75 reads 100 at 0.75, 55 → 75 and 115 → 150; its "
+            ? $"[widths] ui scale: ✅ opens at 100% drawn at 0.75; a version-1 75 reads 100 at 0.75, 55 → 75 and 115 → 150; its "
               + $"{RosterTitle} forgets shown and keeps its fold and place; written back as version 2, read again unmoved; the dial runs 75–150"
             : $"[widths] ui scale: ⛔ {string.Join("; ", faults)}";
     }

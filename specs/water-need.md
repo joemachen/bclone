@@ -158,7 +158,7 @@ block at all. **Goldens:** **four constants in two goldens and one pin moved, ea
   *(since D782, §2f: "… — 3 days' left; somebody will fetch more the next time one of them is home.")*;
   and, once it is dry, **the sim's own sentence in amber** (`SimWorld.WaterNoteFor`, §2d): *"No water — somebody will go at
   their next rest at home."* *(since D782: "… the next time one of them is home.")* / *"No water — Mabel has gone to the river."* Hidden for a household nobody lives in.
-- **A person's NEEDS** has a fourth pill: *Water*, or *No water* in amber, with the household line as its tooltip. The jar is
+- **A person's NEEDS** has a fourth pill: *Watered* (*Water* until D1286, which made every chip say the state), or *No water* in amber, with the household line as its tooltip. The jar is
   the household's, so every member reads the same.
 - **The pail** (the art lane's to draw properly, §4 — this is the stand-in, in the map's ink and its water colour) *(✅ painted and in the hand since A473, `pail-art.md`; the stand-in draws only if a painting is missing, and in the dots' look)*: an empty pail
   at the villager's side on the way to the well or the river, a full one while drawing and on the way home, put down at home.

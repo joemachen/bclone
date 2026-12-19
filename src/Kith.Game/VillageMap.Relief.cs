@@ -283,7 +283,7 @@ public partial class VillageMap
         int texels = image.GetWidth() * image.GetHeight();
         if (lit * 50 < texels || shadowed * 50 < texels)
         {
-            faults.Add($"lit patches on {lit * 100 / texels} % of the valley and shadowed on {shadowed * 100 / texels} % — not both showing");
+            faults.Add($"lit patches on {lit * 100 / texels}% of the valley and shadowed on {shadowed * 100 / texels}% — not both showing");
         }
 
         float onSteep = AlphaOver(steepest);
@@ -315,7 +315,7 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? $"[widths] relief: ✅ the hills drawn {image.GetWidth()} × {image.GetHeight()} in {bakeMs:F0} ms, lit patches on {lit * 100 / texels} % and shadowed on {shadowed * 100 / texels} %, the steepest tile at {onSteep:F2}, the flat founding at {onFounding:F2}; a flat valley bakes nothing; the steep tile says \"{said}\""
+            ? $"[widths] relief: ✅ the hills drawn {image.GetWidth()} × {image.GetHeight()} in {bakeMs:F0} ms, lit patches on {lit * 100 / texels}% and shadowed on {shadowed * 100 / texels}%, the steepest tile at {onSteep:F2}, the flat founding at {onFounding:F2}; a flat valley bakes nothing; the steep tile says \"{said}\""
             : $"[widths] relief: ⛔ {string.Join("; ", faults)}";
     }
 }

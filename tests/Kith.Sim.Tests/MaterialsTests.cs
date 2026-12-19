@@ -108,7 +108,7 @@ public sealed class MaterialsTests
         Assert.True(world.SawpitLearned);
         Assert.Null(world.WhyNotYet(BuildingKind.Sawpit));
         Assert.True(world.KnowsOf(Goods.Planks));
-        Assert.Equal(300, world.StockLimits.For(Goods.Planks));
+        Assert.Equal(20, world.StockLimits.For(Goods.Planks)); // a church's 20 since D1292 (D1267's rule; 300 until then)
         Assert.Null(world.StockLimits.For(Goods.CutStone)); // the mason's, not yet learned
         Assert.Contains(world.Moments, m => m.Title == "A log sawn into boards");
     }
@@ -154,7 +154,7 @@ public sealed class MaterialsTests
         world.Batched(mill, Goods.Bread, 20);
         Assert.True(world.KilnLearned);
         Assert.Null(world.WhyNotYet(BuildingKind.ClayPit));
-        Assert.Equal((300, 200, 200), (world.StockLimits.For(Goods.Clay), world.StockLimits.For(Goods.Bricks), world.StockLimits.For(Goods.RoofTiles)));
+        Assert.Equal((300, 200, 20), (world.StockLimits.For(Goods.Clay), world.StockLimits.For(Goods.Bricks), world.StockLimits.For(Goods.RoofTiles))); // tiles 20 since D1292 (200 until then)
 
         string? kiln = world.WhyNotYet(BuildingKind.Kiln);
         _output.WriteLine(kiln);
@@ -253,6 +253,45 @@ public sealed class MaterialsTests
 
         _output.WriteLine($"fired {fired}; the clay in a {clayStore.Kind}, the firewood in a {woodpile.Kind}");
         Assert.True(fired > 0, "The kiln never fired: its clay in one store and its firewood in another.");
+    }
+
+    /// <summary>
+    /// ⭐ The oven fetches its firing from the nearest woodpile too (the economy review's F1, D1282): Joe's Ravenscar baked 96 loaves and
+    /// then none, its flour in one warehouse and its firewood in the other, and with the row's flag 576 and 696. Here the flour sits in a
+    /// warehouse that could keep firewood but holds none, the firewood on another store — and it bakes. Red with the flag off the Baker's
+    /// row, in the file and in the built-in copy.
+    /// </summary>
+    [Fact]
+    public void ABakeryFetchesItsFiringFromTheWoodpile()
+    {
+        SimConfig config = VillageFixtures.Village;
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        Workplace bakery = FoodChainTests.RaiseA(world, BuildingKind.Bakery);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        StoreBuilding woodpile = world.StoreBuildings.First(s => s.Kind != StoreKind.Market && world.GoodsCatalog.StoredBy(Goods.Firewood, s.Kind));
+        StoreBuilding flourStore = WorkshopTests.RaiseAStoreBeside(world, BuildingKind.Warehouse, bakery.Tile);
+        Assert.NotSame(woodpile, flourStore);
+        Assert.True(world.GoodsCatalog.StoredBy(Goods.Firewood, flourStore.Kind)); // it could keep firewood — it holds none
+        flourStore.Store.TryTake(Goods.Firewood, flourStore.Store[Goods.Firewood]);
+        foreach (StoreBuilding store in world.StoreBuildings.Where(s => s != flourStore))
+        {
+            store.Store.TakeAll(Goods.Flour);
+        }
+
+        flourStore.Store.Add(Goods.Flour, 200);
+        woodpile.Store.Add(Goods.Firewood, 400);
+        Assert.Equal(0, woodpile.Store[Goods.Flour]);
+
+        int baked = 0;
+        for (int tick = 0; tick < 2 * config.TicksPerSeason && baked == 0; tick++)
+        {
+            loop.StepOnce();
+            baked = world.Workplaces.Where(w => w.Kind == JobKind.Baker).Sum(w => w.MadeEverOf(Goods.Bread));
+        }
+
+        _output.WriteLine($"baked {baked}; the flour in a {flourStore.Kind}, the firewood in a {woodpile.Kind}");
+        Assert.True(baked > 0, "The bakery never baked: its flour in one store and its firewood in another.");
     }
 
     /// <summary>

@@ -156,8 +156,8 @@ public sealed partial class SimWorld
         string nothing = $"Nothing to {batch.Verb}";
         if (LimitIsMet(batch.Output))
         {
-            return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)} "
-                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output)} stored.";
+            return $"{nothing} — you asked the village to keep {StockLimits.For(batch.Output)?.Grouped()} "
+                + $"{GoodsCatalog.NameOf(batch.Output)} and it has {HeldAgainstItsLimit(batch.Output).Grouped()} stored.";
         }
 
         // ⭐ A shop set to the warmer coat (D1057) stops when every grown villager has one, or one on the shelf.
@@ -237,7 +237,16 @@ public sealed partial class SimWorld
 
         if (StoreForTheBatch(at.Tile, batch) is null)
         {
-            string firing = batch.Firing > 0
+            // ⭐ A row fired from the woodpile (the kiln, D1255; the oven, D1282) wants its input in one store and its firing in any:
+            // the sentence names whichever is missing, never "both", which is not what it waits for.
+            bool fromTheWoodpile = batch.Firing > 0 && FiredFromTheWoodpile(batch);
+            if (fromTheWoodpile && StoreHoldingABatchOf(at.Tile, batch) is not null)
+            {
+                return $"{nothing} — no store within reach of {at.Name} has the {batch.Firing} "
+                    + $"{GoodsCatalog.NameOf(Goods.Firewood)} to light the oven {batch.OneOf} takes.";
+            }
+
+            string firing = batch.Firing > 0 && !fromTheWoodpile
                 ? $" and the {batch.Firing} {GoodsCatalog.NameOf(Goods.Firewood)} to light the oven"
                 : string.Empty;
             return $"{nothing} — no store within reach of {at.Name} has the {batch.InputPerBatch} "
@@ -345,8 +354,13 @@ public sealed partial class SimWorld
     public StoreBuilding? StoreHoldingABatchOf(GridPos from, Batch batch) =>
         NearestStoreAccepting(from, batch.Input, store => HoldsABatchOf(store, batch));
 
-    private static bool HoldsABatchOf(StoreBuilding store, Batch batch) =>
-        store.Kind != StoreKind.Market && store.Store[batch.Input] >= batch.InputPerBatch;
+    /// <summary>
+    /// A store holding one batch's input — never a market's counter, the households' shop (§14.9), unless the batch's row takes
+    /// from it (<c>from_the_counter</c>, D1292: the mill's wheat and the brewery's barley, food eaten raw before a batch pooled).
+    /// </summary>
+    private bool HoldsABatchOf(StoreBuilding store, Batch batch) =>
+        (store.Kind != StoreKind.Market || Batches.For(batch.Trade) is { FromTheCounter: true })
+        && store.Store[batch.Input] >= batch.InputPerBatch;
 
     /// <summary>
     /// Where a batch's output goes: the store it came from if that takes it, else the nearest store

@@ -785,18 +785,7 @@ public sealed partial class SimWorld : IObstacles
     private static readonly int[] TheTwoEnds = { 0, 1 };
 
     /// <summary>Look up a household by id, or null if it has been dissolved.</summary>
-    public Household? FindHousehold(int id)
-    {
-        for (int i = 0; i < Households.Count; i++)
-        {
-            if (Households[i].Id == id)
-            {
-                return Households[i];
-            }
-        }
-
-        return null;
-    }
+    public Household? FindHousehold(int id) => (_householdsById ??= new IdIndex<Household>(Households, h => h.Id)).Find(id);
 
     /// <summary>
     /// Work actions ever begun, by trade — what <c>tool_uses</c> is measured against (D391,
@@ -804,18 +793,13 @@ public sealed partial class SimWorld : IObstacles
     /// </summary>
     public int[] WorkActionsBegun { get; private set; } = System.Array.Empty<int>();
 
-    public Workplace? FindWorkplace(int id)
-    {
-        for (int i = 0; i < Workplaces.Count; i++)
-        {
-            if (Workplaces[i].Id == id)
-            {
-                return Workplaces[i];
-            }
-        }
+    /// <summary>The workplace with this id, or null — through <see cref="IdIndex{T}"/>, the scan's answer (D1284).</summary>
+    public Workplace? FindWorkplace(int id) => (_workplacesById ??= new IdIndex<Workplace>(Workplaces, w => w.Id)).Find(id);
 
-        return null;
-    }
+    // ⭐ The id lookups' derived indexes (D1284, the code review's finding 8): never hashed, checked against the lists at every hit.
+    private IdIndex<Workplace>? _workplacesById;
+    private IdIndex<Villager>? _villagersById;
+    private IdIndex<Household>? _householdsById;
 
     /// <summary>Seed this run was created with — shown in the UI so a run that
     /// produced an interesting life can be reproduced exactly.</summary>
@@ -1237,30 +1221,16 @@ public sealed partial class SimWorld : IObstacles
     private int[]? _freeGroundTodayPieces;
 
     /// <summary>Look up a villager by id, or null if there is no such person.</summary>
-    public Villager? FindVillager(int id)
-    {
-        for (int i = 0; i < Villagers.Count; i++)
-        {
-            if (Villagers[i].Id == id)
-            {
-                return Villagers[i];
-            }
-        }
-
-        return null;
-    }
+    public Villager? FindVillager(int id) => (_villagersById ??= new IdIndex<Villager>(Villagers, v => v.Id)).Find(id);
 
     /// <summary>The household a villager belongs to.</summary>
     public Household HouseholdOf(Villager villager)
     {
         ArgumentNullException.ThrowIfNull(villager);
 
-        for (int i = 0; i < Households.Count; i++)
+        if ((_householdsById ??= new IdIndex<Household>(Households, h => h.Id)).Find(villager.HouseholdId) is Household home)
         {
-            if (Households[i].Id == villager.HouseholdId)
-            {
-                return Households[i];
-            }
+            return home;
         }
 
         throw new InvalidOperationException(
@@ -1268,22 +1238,40 @@ public sealed partial class SimWorld : IObstacles
     }
 
     /// <summary>Living members of a household.</summary>
+    /// <remarks>
+    /// ⭐ Read from a count a household, kept until a villager's <see cref="Villager.Alive"/> or <see cref="Villager.HouseholdId"/>
+    /// is set or the list grows (D1284, the code review's finding 6) — it walked every villager ever born, the dead too, at
+    /// each of 36 call sites, many of them inside a loop over the households. A derived index, never hashed.
+    /// </remarks>
     public int LivingMembersOf(Household household)
     {
         ArgumentNullException.ThrowIfNull(household);
 
-        int count = 0;
-        for (int i = 0; i < Villagers.Count; i++)
+        long edits = Villager.MembershipEdits;
+        if (_livingByHousehold is null || edits != _livingCountedAt || Villagers.Count != _livingCountedOf)
         {
-            Villager villager = Villagers[i];
-            if (villager.Alive && villager.HouseholdId == household.Id)
+            _livingByHousehold ??= new Dictionary<int, int>();
+            _livingByHousehold.Clear();
+            for (int i = 0; i < Villagers.Count; i++)
             {
-                count++;
+                Villager villager = Villagers[i];
+                if (villager.Alive)
+                {
+                    _livingByHousehold[villager.HouseholdId] = _livingByHousehold.GetValueOrDefault(villager.HouseholdId) + 1;
+                }
             }
+
+            // The stamp is the one read before counting: a change elsewhere while counting only makes the next ask count again.
+            _livingCountedAt = edits;
+            _livingCountedOf = Villagers.Count;
         }
 
-        return count;
+        return _livingByHousehold.GetValueOrDefault(household.Id);
     }
+
+    private Dictionary<int, int>? _livingByHousehold;
+    private long _livingCountedAt = -1;
+    private int _livingCountedOf = -1;
 
     /// <summary>Living villagers. Convenience for narration and the UI.</summary>
     public int Population
@@ -1333,7 +1321,10 @@ public sealed partial class SimWorld : IObstacles
         ulong seed = seedOverride ?? config.Seed;
         var world = new SimWorld(config, logger ?? NullSimLogger.Instance, seed);
 
-        world.Log(LogLevel.Debug, "sim", $"World created (seed={seed}).");
+        if (world.Logs(LogLevel.Debug))
+        {
+            world.Log(LogLevel.Debug, "sim", $"World created (seed={seed}).");
+        }
 
         // ⭐ THE FOUNDING LINE SAYS WHAT THE STORES HOLD (`hud.md §14` step 9, D882; A207): it read "no food stored" while the
         // cart held 1,200 food — a hard-coded sentence the strip's food figure now contradicts. "No food stored" only when

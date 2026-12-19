@@ -1107,5 +1107,25 @@
   amber `#c8901e`); the seven goods' icons and carried looks (apples, pears, cherries, honey, cider, perry, mead — today
   `GoodsPalette` stand-ins and ale's cask); the bees' reach ring (today the well's dots in honey's colour); the build-bar, Professions
   and Lore faces for the orchard, the apiary and the beekeeper. All nine names are on the probe's `ArtAwaited`.
+<!-- HANDOFF.md at a906c9c3, ⏸️ item 7, verbatim -->
+- ⏸️ **THE TAVERN'S HOLD ON SEED 9 IS WEARING AWAY — raised by D1264–D1267.** 🔨 **being built on `slice/tavern-guard`** — your
+  answer, *"Point the guard (a)"*. The tavern's guard
+  (`TavernTests.ATavernSettlesWhatContentmentUnsettled`) asks that the comfort at least halve the seasons seed 9's people spend
+  thinking of leaving, by Year 15. It read **1 against 12** when it was set (D841), **6 against 13** on `main` before Ravenscar's
+  builders, and **12 against 15** once a builder's load went to the site first (A) — by Year 30, 57 against 57: in that valley
+  the comfort no longer settles anybody. Every thinker there holds a cold winter and a dry jar. Across all twelve valleys it still
+  halves it (23 against 47), so the guard moved there at your word — **at its very edge, 46 < 47.** ~~The question is the tavern's,
+  not the builders': whether an evening at the tavern should ease more than it does where the jar and the hearth are both empty.~~
+  **⭐ Found (D1276, your Ravenscar queue item 4, `tavern.md §8.2`): easing more would change nothing — no thinker had had an
+  evening.** Of the 23 thinking seasons left with the comfort, **10 are the tavern keeper's** (never offered an evening at their
+  own tavern, §5.4a) and **12 are homes beyond the 12-tile walk**; among everyone the tavern can reach it settles **20 → 1**.
+  Seed 9 is its keeper's: 10 of its 12 (at D841 the same keeper was never thinking — their year at home has grown colder and
+  drier since, which no tavern touches). ⏸️ **Yours:** (a) ⭐ recommended — keep the tavern as it is and point the guard at the
+  people it can comfort (within reach, not its keeper: 1 against 20, no golden moves); or (b) let the keeper's working evenings
+  count as their own (moves the tavern's golden; the spec called it a bookkeeping trick at W3); or (c) leave it at the edge.
+  **⭐ Built (D1277), your (a), and ⭐ merged into `main` at your word (`63888f39`, D1278), NOT PUSHED:** the guard now asks
+  the comfort to halve the thinking among the people it can reach who don't keep it — **1 against 20** — and writes the whole
+  valley's 23 against 47 beside it. A test change only: the tavern, the comfort and every golden are as they were.
+  ⏸️ **Yours:** pushing.
 <!-- HANDOFF.md at ead0dc8f, ⏸️ item 15, verbatim -->
 - ⏸️ 🎨 **NO BUILDING ON PAINTED WATER (A524) — your Ravenscar fishing hut and granary, drawn half over the river; sent at your word (*"Yes, send it"*); BUILT ON `art` AND MERGED INTO `main` AT YOUR WORD (*"merge"*, `9d170821`, A525), NOT PUSHED — ⏸️ yours: pushing.** Both stand legally on grass beside the water (the systems lane's finding, D1280); the drawn bank curved under them. Now the ground under a building that stands on land is drawn dry — the bank, its ink and the ripples go round it, softened so it wanders like the rest of the river; the hut's jetty and boat stay on the water (`river-drawn.md §12`). Pictures `art3-*.jpg` in the notes folder, note `ravenscar-art-3.md`.

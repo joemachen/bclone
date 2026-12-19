@@ -282,8 +282,9 @@ public sealed class BuildingsCatalogTests
                 // ⭐ And the orchard's shed (7C, `orchards-bees.md §5.1`): the farmhouse's buffer, for the picking comes all at once.
                 BuildingKind.Orchard => config.FarmStoreCap,
 
-                // ⭐ And the apiary's store of honey (7C, §5.6): its own row's 50, an armful's worth twice over.
-                BuildingKind.Apiary => 50,
+                // ⭐ And the apiary's store of honey (7C, §5.6): its own row's 80 since D1292, an armful (50 until then, and the
+                // beekeeper carried an armful away only once the store held one — `economy-review.md` F9).
+                BuildingKind.Apiary => 80,
                 BuildingKind.FishingHut => config.FishingHutStoreCap,
                 BuildingKind.HunterLodge => config.HunterLodgeStoreCap,
 

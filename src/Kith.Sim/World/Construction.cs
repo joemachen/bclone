@@ -1050,9 +1050,6 @@ public sealed class ConstructionSite
         return 0;
     }
 
-    /// <summary>Logs still wanted here.</summary>
-    public int LogsStillNeeded => StillNeeded(Goods.Logs);
-
     /// <summary>
     /// The next material this site is short of, or null when it has everything.
     /// </summary>
@@ -1220,7 +1217,9 @@ public sealed class ConstructionSite
         };
     }
 
-    internal static ConstructionSite FromSave(SaveReader save)
+    /// <param name="save">The site's object in the save.</param>
+    /// <param name="buildings">Today's catalogue — a town hall's site saved as <i>"town hall 1"</i> will stand as <i>"town hall"</i> (D1296).</param>
+    internal static ConstructionSite FromSave(SaveReader save, BuildingsCatalog buildings)
     {
         var costs = new List<MaterialCost>();
         var delivered = new List<int>();
@@ -1233,7 +1232,7 @@ public sealed class ConstructionSite
         var site = new ConstructionSite(new BuildingRecipe(save.Int("work_ticks"), costs.ToArray()))
         {
             Kind = save.Enum<BuildingKind>("kind"),
-            Name = save.String("name"),
+            Name = buildings.NameAsItReadsToday(save.Enum<BuildingKind>("kind"), save.String("name")),
             ForHouseholdId = save.Int("for_household"),
             MovingFrom = save.NullableGridPos("moving_from"),
             Facing = save.Angle("facing"),

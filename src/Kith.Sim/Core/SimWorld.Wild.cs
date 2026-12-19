@@ -393,7 +393,7 @@ public sealed partial class SimWorld
         }
 
         string listed = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
-        string when = said == Season.Fall ? "Autumn" : said.ToString();
+        string when = SeasonRules.Named(said);
         return $"{when}: {listed}; berries and greens the rest of the year.";
     }
 }

@@ -988,7 +988,9 @@
   // 7C (orchards-bees.md 5.6, 5.7; Joe's calls 4 and 6, D1236). Honey a tended day in spring and
   // summer -- some 300 a year; the bees' reach in tiles and what they add to a field or orchard
   // tile in it, while the apiary has a beekeeper.
-  "honey_per_day": 5,
+  // 10, not 5 (the economy review's F9, D1292): "some 300" assumed a day's tending every warm day, and a beekeeper
+  // tends a quarter of the year -- 40 to 125 honey on Joe's saves; 180 to 200 at 10 with the apiary's store an armful.
+  "honey_per_day": 10,
   "bees_reach_tiles": 12,
   "bees_bonus_percent": 15,
   // 7D, THE KITCHEN GARDEN (specs/fields-garden.md 5.2, 6; Joe's calls 3-6, D1241 -- all as
@@ -1039,14 +1041,16 @@
   "tavern_reach_tiles": 12,
   "tavern_every_days": 5,
   "tavern_sit_ticks": 2,
-  "tavern_stock": 20,
+  // An armful (the economy review's F3, D1292; 20 until then): the keeper fetched whenever the tavern held under 20 and took only
+  // the room, so it ran dry between trips -- 60 days of 120 at Elderwood, 7 with 80, and none the year after.
+  "tavern_stock": 80,
 
   // 7B, THE CHAPEL (specs/faith-chapel.md 0, 5-6, D1231-D1232; Joe's call 1, D1033, and his
   // word, D1232). Learned with the large cemetery when the village has buried as many as a
   // small cemetery holds (its own "graves", 20: no key); the church at church_unlock_burials,
-  // the large's twentieth grave. Adults whose home is within the reach go to a service every
+  // the large's tenth grave (30 since D1298, Joe on the economy review's F13: "church only, at 30"; 40 until then). Adults whose home is within the reach go to a service every
   // chapel_every_days, from a rest at home, and sit chapel_sit_ticks -- the tavern's walk.
-  "church_unlock_burials": 40,
+  "church_unlock_burials": 30,
   "chapel_reach_tiles": 12,
   "church_reach_tiles": 20,
   "chapel_every_days": 10,
@@ -2277,11 +2281,13 @@
     "smoked fish": 1000,
     // 7H (materials.md 0 call 11): the materials' -- each held back until its building is learned.
     // Cut stone and slate low (D1267): a church's 40 and 20, so a yard stops when nothing needs them.
-    "planks": 300,
+    // Planks and roof tiles at the one building's need, D1267's rule for cut stone and slate (the economy review's F4, D1292;
+    // 300 and 200 until then): a church's 20 planks, three cabin roofs of tiles. Ravenscar held 300 and 200 nothing bought.
+    "planks": 20,
     "cut stone": 40,
     "clay": 300,
     "bricks": 200,
-    "roof tiles": 200,
+    "roof tiles": 20,
     "slate": 20,
     "bread": 1000,
     "flour": 200,
@@ -2303,15 +2309,19 @@
     // trades (LabourQuota.ClothingWanted, HandcartsWanted); 50 is the ceiling
     // over them, as every row here is.
     "clothing": 50,
-    "handcarts": 50,
+    // 10, not D697's 50 (the economy review's F12, D1292): the shelf's spares, not the carts in use -- households take theirs
+    // off it and the bench refills it. 50 held 500 logs on every big village's shelf.
+    "handcarts": 10,
     // ALE 50 (W3, D834): D697's number for an unlocked good -- and THE brewery's
     // demand (Joe, D838: "i want ale to have a stock limit - not be determined by
     // the tavern"): the brewer brews to it, tavern or not, as the oven bakes to bread's.
-    "ale": 50,
-    // 7C: the three new drinks at ale's 50 (D697) -- held back with the fruit until the orchard is learned.
-    "cider": 50,
-    "perry": 50,
-    "mead": 50,
+    // 150, not D697's 50 (the economy review's F3, D1292): about a year's pouring at Elderwood's size -- its brewer stood 50 to
+    // 63 days of 120 at 50 while the tavern was dry.
+    "ale": 150,
+    // 7C: the three new drinks at ale's (D697, then D1292) -- held back with the fruit until the orchard is learned.
+    "cider": 150,
+    "perry": 150,
+    "mead": 150,
     // W6 piece 2 (Joe's call 10): a hut keeps up to 10 remedies and 20 herbs --
     // the worst winter of a village under 50 wanted 7 (D952). Raise them for a
     // second hut.
@@ -2850,7 +2860,7 @@
     {
       "id": 26,
       "name": "tailor's shop",
-      "description": "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
+      "description": "The tailor sews leather or wool into coats, and a coat keeps a villager outdoors as warm as a roof would; a wool coat keeps out more of the cold.",
       "materials": [{ "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 9 }],
       "work_ticks": 40,
       "seats": 2,
@@ -2964,7 +2974,7 @@
     {
       "id": 23,
       "name": "barn",
-      "description": "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
+      "description": "The herder keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
       "materials": [{ "goods": "Logs", "amount": 40 }],
       "work_ticks": 40,
       "stores": "Barn",
@@ -3146,7 +3156,8 @@
       "materials": [{ "goods": "Logs", "amount": 10 }],
       "work_ticks": 20,
       "seats": 1,
-      "local_store_cap": 50,
+      // An armful (D1292; 50 until then), so the beekeeper carries a full one -- fewer walks from the hives.
+      "local_store_cap": 80,
       "burns": true,
       "wears_in_years": 8,
       "fails_in_years": 12,
@@ -3296,6 +3307,7 @@
       "output": "Bread",
       "output_per_batch": 20,
       "firing": 1,
+      "firing_from_the_woodpile": true,
       "ticks": 4,
       "per_stint": 4,
       "verb": "bake",
@@ -3498,7 +3510,7 @@
     { "id": 21, "name": "herbalist", "plural": "herbalists", "doing": "keeping the herbs", "works_at": "HerbalistsHut", "also_works_at": ["Infirmary"] },
     { "id": 19, "name": "tavern keeper", "plural": "tavern keepers", "doing": "keeping the tavern", "works_at": "Tavern" },
     { "id": 20, "name": "groundskeeper", "plural": "groundskeepers", "doing": "keeping the cemetery", "works_at": "CemeterySmall", "also_works_at": ["CemeteryMedium", "CemeteryLarge"] },
-    { "id": 13, "name": "herdsman", "plural": "herdsmen", "doing": "keeping the herd", "works_at": "Barn", "limited_by": "Hay", "uses_tool": true, "tool_waits_for_the_smithy": true },
+    { "id": 13, "name": "herder", "plural": "herders", "doing": "keeping the herd", "works_at": "Barn", "limited_by": "Hay", "uses_tool": true, "tool_waits_for_the_smithy": true },
     { "id": 14, "name": "merchant", "plural": "merchants", "doing": "trading at the post", "works_at": "TradingPost" },
     // 7B (faith-chapel.md 5.3): last in the file, its seats taken after the groundskeeper's.
     { "id": 22, "name": "priest", "plural": "priests", "doing": "leading the services", "works_at": "Chapel", "also_works_at": ["Church"] },
@@ -3534,7 +3546,7 @@
     { "id": 14, "name": "smithing", "grown_by": "Smith", "years_phrase": "as a smith", "mastery_line": "{0} has worked the village's forge for {1} years. The iron is struck at the right heat, every time." },
     { "id": 15, "name": "quarrying", "grown_by": "Quarrier", "years_phrase": "as a quarrier", "mastery_line": "{0} has cut the village's stone for {1} years. The rock splits where it is asked to." },
     { "id": 16, "name": "mining", "grown_by": "Miner", "years_phrase": "as a miner", "mastery_line": "{0} has worked the mine for {1} years. The ore is followed by feel in the dark." },
-    { "id": 17, "name": "herding", "grown_by": "Herdsman", "years_phrase": "as a herdsman", "mastery_line": "{0} has kept the herd for {1} years. Every beast is known by its walk." },
+    { "id": 17, "name": "herding", "grown_by": "Herdsman", "years_phrase": "as a herder", "mastery_line": "{0} has kept the herd for {1} years. Every beast is known by its walk." },
     { "id": 18, "name": "bartering", "grown_by": "Merchant", "years_phrase": "as a merchant", "mastery_line": "{0} has kept the trading post for {1} years. Every boat's master is an old acquaintance." },
     { "id": 19, "name": "tavern keeping", "grown_by": "TavernKeeper", "years_phrase": "as a tavern keeper", "mastery_line": "{0} has kept the tavern for {1} years. Every regular's cup is filled before they ask." },
     { "id": 20, "name": "grave keeping", "grown_by": "Groundskeeper", "years_phrase": "as a groundskeeper", "mastery_line": "{0} has kept the cemetery for {1} years. Every grave is known, and whose it is." },
@@ -3845,7 +3857,7 @@
     { "id": "rye", "name": "Rye", "unlocks_crop": 6, "condition": "DryYearTold", "says": "When the first dry year is told, the old farmers remember rye — a grain that stands a dry summer better.", "trunk": "ground" },
     // 7G (kitchen.md 0, call 6): each learned by doing - on Cloth and hide and on Fire, not on Herd and
     // Keeping: a new lane took Lore past the smallest screen at the dial's 150 percent.
-    { "id": "creamery", "name": "The creamery", "unlocks": "Creamery", "condition": "MilkBeastsKept", "says": "Keep cattle or goats through a winter with a herdsman to milk them, and somebody thinks to set the milk for cheese.", "trunk": "cloth" },
+    { "id": "creamery", "name": "The creamery", "unlocks": "Creamery", "condition": "MilkBeastsKept", "says": "Keep cattle or goats through a winter with a herder to milk them, and somebody thinks to set the milk for cheese.", "trunk": "cloth" },
     { "id": "smokehouse", "name": "The smokehouse", "unlocks": "Smokehouse", "condition": "MeatAndFishBrought", "says": "Bring in enough meat and fish, and somebody hangs it over a slow fire: smoked, it is worth twice as much.", "trunk": "fire" },
     // 7H (materials.md 0 call 4): the sawpit on the workshop's count, twice as far; the clay pit and the kiln together on the bread baked.
     { "id": "sawpit", "name": "The sawpit", "unlocks": "Sawpit", "condition": "SawpitLogs", "says": "Fell timber enough, and somebody saws a log into boards over a pit — planks, for the buildings that want them.", "trunk": "woods" },
@@ -3881,7 +3893,7 @@
       "unlocks": "Church",
       "condition": "Burials",
       "requires": ["chapel"],
-      "says": "Bury as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
+      "says": "Bury half as many again and the village outgrows its chapel: a church in stone, its services reaching much further.",
       "trunk": "gathering",
     },
     {
@@ -4076,6 +4088,13 @@
     "ith", "ael", "iel", "th", "lan", "ret", "ron", "tis", "ver", "tris", "dyl", "fin", "gan", "his", "kin",
     "lis", "mir", "nis", "pris", "ris", "van", "wis", "xis", "yan", "zis", "bert", "dram", "frith", "mund",
     "red",
+  ],
+
+  // Joined first names the name maker never gives (D1282): a prefix and a suffix that meet as a word
+  // nobody should be called -- Joe's Ravenscar had a "Penis Weaver" (Pen + is). Matched whole, any case;
+  // skipped as a name in use is, so a seed is unchanged but for those it renames. Add what your syllables make.
+  "blocked_first_names": [
+    "Penis", "Pennis", "Penus", "Pinis", "Jesus",
   ],
 
   // ---- Numbers that lived only in code until 7A (D1226) ----------

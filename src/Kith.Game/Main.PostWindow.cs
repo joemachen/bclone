@@ -177,6 +177,7 @@ public partial class Main
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Stop };
         head.AddThemeConstantOverride("separation", 6);
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -210,7 +211,7 @@ public partial class Main
         // The post's card — its merchant's seat and its settings — since a click on the post opens this window (D607).
         var card = new Button { Text = "Card", TooltipText = "The post's card: its merchant and its settings." };
         head.AddChild(card);
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
         column.AddChild(head);
 
@@ -368,11 +369,11 @@ public partial class Main
                 // Keep: the tick, its number, the village's and the post's.
                 HBoxContainer keepRow = GoodsRow(world, goods, out Label keepName);
                 var sells = new CheckBox { TooltipText = $"Sell {name} above the number beside it — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
-                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"how much {name} the village keeps; the rest goes to the post to sell" };
+                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"How much {name} the village keeps; the rest goes to the post to sell" };
                 Label village = Amount(PostHeldWidth);
-                village.TooltipText = $"what the village holds of {name}, not counting the post";
+                village.TooltipText = $"What the village holds of {name}, not counting the post";
                 Label atPost = Amount(PostHeldWidth);
-                atPost.TooltipText = $"{name} at the post";
+                atPost.TooltipText = $"{Capitalise(name)} at the post";
                 keepRow.AddChild(sells);
                 keepRow.AddChild(keep);
                 keepRow.AddChild(village);
@@ -437,8 +438,8 @@ public partial class Main
             {
                 Text = "buy up to",
                 TooltipText = animal.BoatChancePercent < 100
-                    ? $"head the village's {animal.Plural} should hold — a boat carries {animal.Plural} now and then, and this buys them when one does"
-                    : $"head the village's {animal.Plural} should hold",
+                    ? $"Head the village's {animal.Plural} should hold — a boat carries {animal.Plural} now and then, and this buys them when one does"
+                    : $"Head the village's {animal.Plural} should hold",
             };
             var amount = new SpinBox { MinValue = 0, MaxValue = 1_000, Step = 1, CustomMinimumSize = new Vector2(PostAmountWidth, 0) };
             order.AddChild(on);
@@ -448,7 +449,7 @@ public partial class Main
             tile.AddChild(kept);
             tile.AddChild(Wrapped(Muted(animal.BoatChancePercent >= 100
                 ? $"Every boat carries {animal.Plural}."
-                : $"About {animal.BoatChancePercent} boats in 100 carry {animal.Plural}.")));
+                : BoatsInWords(animal.BoatChancePercent, animal.Plural))));
             int ordered = kind;
             on.Toggled += pressed => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SetTradeBuyHead(pressed ? (int)amount.Value : null, ordered)));
             amount.ValueChanged += value => ActInThePostsWindow(() =>
@@ -529,7 +530,7 @@ public partial class Main
         row.AddThemeConstantOverride("separation", 4);
         foreach ((string text, float width) in heads)
         {
-            Label head = Muted(text);
+            Label head = Muted(Capitalise(text)); // one heading style, sentence case (the screens review, finding 16, D1290)
             head.CustomMinimumSize = new Vector2(width, 0);
             row.AddChild(head);
         }
@@ -760,7 +761,7 @@ public partial class Main
     private static void WriteThePostsWindow(PostWindow w, PostFacts f)
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
-        w.Title.Text = f.Title;
+        w.Title.Text = Capitalise(f.Title); // a title's capital (D1290)
         w.Staffed.Text = $"{f.Staff.Workers} of {f.Staff.Places}";
         w.Works.Text = f.Staff.Idle is null ? "works" : "stands idle";
         w.Works.TooltipText = f.Staff.Idle ?? $"{f.Staff.Workers} of {f.Staff.Places} at work.";
@@ -927,4 +928,18 @@ public partial class Main
 
         return parts.Count == 0 ? "nothing" : string.Join(", ", parts);
     }
+
+    /// <summary>
+    /// A boat's chance in words — <i>"About half the boats"</i>, not <i>"About 50 boats in 100"</i> (the screens review, finding 32,
+    /// D1286). Every boat at 100; below that, the nearest plain share.
+    /// </summary>
+    internal static string BoatsInWords(int percent, string carried) => percent switch
+    {
+        >= 100 => $"Every boat carries {carried}.",
+        >= 85 => $"Nearly every boat carries {carried}.",
+        >= 60 => $"Most boats carry {carried}.",
+        >= 40 => $"About half the boats carry {carried}.",
+        > 0 => $"About one boat in {(100 + (percent / 2)) / percent} carries {carried}.",
+        _ => $"No boat carries {carried}.",
+    };
 }

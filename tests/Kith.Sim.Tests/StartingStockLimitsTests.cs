@@ -68,11 +68,13 @@ public sealed class StartingStockLimitsTests
             // D675 so no shipped golden moved for a good no village holds before its building stands; the panel showed
             // that as 0, which is what he read. The tailor and the carpenter still work toward their derived stops
             // (`ClothingWanted`, `HandcartsWanted`); 50 is the ceiling over them.
+            // ⭐ Handcarts at 10 since D1292 (`economy-review.md` F12): the limit is the shelf's spares, and 50 held 500 logs there.
             [Goods.Clothing] = 50,
-            [Goods.Handcart] = 50,
+            [Goods.Handcart] = 10,
 
-            // ⭐ Ale at D697's 50 (W3, D836): a ceiling on what is held, never on what is drunk.
-            [Goods.Ale] = 50,
+            // ⭐ Ale at D697's 50 (W3, D836): a ceiling on what is held, never on what is drunk — 150 since D1292 (F3: a tavern
+            // stocks an armful now, and 50 left the brewery stopped beside a dry tavern).
+            [Goods.Ale] = 150,
 
             // ⭐ The herbalist's shelf (W6 piece 2, Joe's call 10, D954): 20 herbs and 10 remedies, a village under 50's worst winter
             // wanting 7 (D952).

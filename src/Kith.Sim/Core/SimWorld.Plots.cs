@@ -303,6 +303,76 @@ public sealed partial class SimWorld
     /// </remarks>
     internal bool BesideAWell(GridPos tile)
     {
+        // ⭐ Read from the wells' rings, kept as a set while the wells are the ones it was laid from (D1284, measured: the house
+        // chooser asked this 3.5 million times in the Phase Six golden run, a third of the whole run, nine `Covers` a well each).
+        // Checked against the wells' footprints at every ask — a handful of value comparisons — so a well built, moved or gone
+        // lays the rings afresh. A derived index, never hashed; `BesideAWellByScan` is the rule itself, and a test holds them equal.
+        if (!TheWellsRingsAreCurrent())
+        {
+            LayTheWellsRings();
+        }
+
+        return _wellsRings!.Contains(tile);
+    }
+
+    private HashSet<GridPos>? _wellsRings;
+    private Footprint[] _wellsRingsLaidFrom = Array.Empty<Footprint>();
+
+    private bool TheWellsRingsAreCurrent()
+    {
+        if (_wellsRings is null || _wellsRingsLaidFrom.Length != Wells.Count)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < Wells.Count; i++)
+        {
+            if (_wellsRingsLaidFrom[i] != Wells[i].Footprint)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void LayTheWellsRings()
+    {
+        _wellsRings ??= new HashSet<GridPos>();
+        _wellsRings.Clear();
+        _wellsRingsLaidFrom = new Footprint[Wells.Count];
+        for (int i = 0; i < Wells.Count; i++)
+        {
+            Footprint well = Wells[i].Footprint;
+            _wellsRingsLaidFrom[i] = well;
+
+            // Every tile the well covers lies within this box round its anchor (`Footprint.Joins`'s own reach, and one more).
+            GridPos anchor = well.Origin.ToTile();
+            int reach = ((well.Width + well.Height + 1) / 2) + 3;
+            for (int y = anchor.Y - reach; y <= anchor.Y + reach; y++)
+            {
+                for (int x = anchor.X - reach; x <= anchor.X + reach; x++)
+                {
+                    if (!well.Covers(new GridPos(x, y)))
+                    {
+                        continue;
+                    }
+
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            _wellsRings.Add(new GridPos(x - dx, y - dy));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary><see cref="BesideAWell"/> asked of every well afresh — the rule the rings are laid from, and what the test holds them to.</summary>
+    internal bool BesideAWellByScan(GridPos tile)
+    {
         for (int i = 0; i < Wells.Count; i++)
         {
             Footprint well = Wells[i].Footprint;

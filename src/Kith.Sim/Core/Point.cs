@@ -84,9 +84,5 @@ public readonly record struct Point(Fixed X, Fixed Y)
             (X * sin) + (Y * cos));
     }
 
-    /// <summary>This point turned about <paramref name="pivot"/> rather than the origin.</summary>
-    public Point RotatedAbout(Point pivot, Angle facing) =>
-        pivot + (this - pivot).RotatedBy(facing);
-
     public override string ToString() => $"({X}, {Y})";
 }

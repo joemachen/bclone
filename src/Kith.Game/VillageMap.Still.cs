@@ -133,13 +133,4 @@ public sealed partial class VillageMap
         _hillsTexture = live._hillsTexture;
         _hachuresTexture = live._hachuresTexture;
     }
-
-    /// <summary>The capture tools' door (GDScript reaches only public members): this village's picture for the title, to a file.</summary>
-    public void TakeTheTitlePicture(string path)
-    {
-        if (_world is not null)
-        {
-            TitleSnapshot.Take(GetTree().Root, this, _world, path);
-        }
-    }
 }

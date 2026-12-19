@@ -259,7 +259,7 @@ public sealed class SeamVarietyTests
             }
         }
 
-        _output.WriteLine($"seed {seed}: the scattered seams took {took} of {woods} wooded tiles ({100.0 * took / woods:0.0} %)");
+        _output.WriteLine($"seed {seed}: the scattered seams took {took} of {woods} wooded tiles ({100.0 * took / woods:0.0}%)");
         Assert.Equal(a.FoundingSite, b.FoundingSite);
     }
 

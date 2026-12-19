@@ -141,7 +141,37 @@ public sealed class KitchenTests
         Assert.Equal(barn.HerdHead, barn.Store[Goods.Milk]); // a head a day
         Assert.Equal(foodBefore, world.FoodEverProduced); // milk is not food
         Assert.True(world.KnowsOf(Goods.Milk));
-        Assert.Contains("the herdsman is milking", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.Contains("the herder is milking", world.SayTheHerd(barn), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// ⭐ A milk never takes the cull's room (the economy review's F6, D1292): the cows are milked while less than an armful of it waits
+    /// in the barn. On Elderwood with a creamery, 1,246 milk filled the barn, the cull waited, and the beef went 2,700 → 0 → 0. Red with
+    /// the armful's cap out of <c>LayTheDay</c> (a herd of 30, twenty days: 600 milk).
+    /// </summary>
+    [Fact]
+    public void AMilkNeverTakesTheCullsRoom()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Established(), new InMemoryLogSink());
+        SimWorld world = loop.World;
+        Workplace barn = HerdTests.RaiseABarn(world);
+        HerdTests.GivePasture(world, barn, 40);
+        Assert.True(world.SetHerdKind(barn, Cattle).Allowed);
+        barn.HerdHead = 30;
+        StepToTheStartOf(loop, Season.Spring);
+        loop.Step(1);
+        Assert.NotEmpty(barn.WorkerIds);
+        FoodChainTests.RaiseA(world, BuildingKind.Creamery);
+
+        AnimalRow cattle = world.Config.Animals[Cattle];
+        barn.Store.TakeAll(Goods.Milk);
+        for (int day = 0; day < 20; day++)
+        {
+            world.LayTheDay(barn, cattle);
+        }
+
+        _output.WriteLine($"milk in the barn after twenty days of a herd of {barn.HerdHead}: {barn.Store[Goods.Milk]}; room {barn.Store.FreeSpace}");
+        Assert.Equal(world.Config.CarryCapacity, barn.Store[Goods.Milk]);
     }
 
     /// <summary>

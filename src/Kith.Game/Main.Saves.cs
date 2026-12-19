@@ -113,6 +113,11 @@ public partial class Main
         _loop.World.Log(LogLevel.Info, "shell", $"Opened {named}, saved by build {opened.Header.Build} at {opened.Header.SavedAt}: {_shareCode}.");
         TellTheLogAboutTheSettings();
         StartTheVillage(sinks);
+
+        // ⭐ A LOADED VILLAGE'S LOG SAYS WHY IT IS EMPTY (the screens review, finding 12, D1286): the log is not saved
+        // (`town-hall.md §12`), and Ravenscar opened on a blank one with nothing on screen to say so.
+        _villageLog?.AppendText(
+            $"[color=#{UiLook.Faint.ToRgba32():x8}]Opened from the save at {_loop.World.Clock.SeasonAndYear()} — what came before is in the Chronicle.[/color]\n");
         if (title is not null)
         {
             LiftTheTitle(title, named);

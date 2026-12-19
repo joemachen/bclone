@@ -3,7 +3,7 @@
 > Status: **✅ BUILT (on `slice/faith-chapel`, cut from `main` at `7a3c5d1a`; D1231), REVISED AT JOE'S WORD (§0, D1232),
 > MERGED INTO `main` (`04df4886`, D1233) AND PUSHED (D1234).** *(Read "🔨 BUILT ON … UNMERGED" until D1233; "NOT PUSHED" until D1234.)* Suite 3,037 / 0 / 5 (20m9s) at D1232. Both parts: the chapel, the priest, the service and the comfort; the church, placed or rebuilt
 > over a chapel; since D1232 two cemetery sizes, the chapel and the large learned when a small's worth are buried, the service
-> easing any one worry, the church at 40 burials. *(Read "the service easing grief only, learned at the fifth burial, the church
+> easing any one worry, the church at 40 burials — **30 since D1298** (Joe, F13: *"church only, at 30"*; §0 item 4). *(Read "the service easing grief only, learned at the fifth burial, the church
 > at 80 people" until D1232; the numbers below are D1231's run.)* `ChapelTests` (20)
 > red-checked; the suite 3,033 / 0 / 5; no golden moved. *(Read "🔨 BEING BUILT … Part 1 … first; part 2 … after it.
 > Nothing is merged." until D1231.)* Started at Joe's *"Start 7B, the chapel"* (typed in the coordinator's session, 2026-12-15), the shape his call 1 as
@@ -37,6 +37,18 @@ years measured from his saves and three points of its own, and he answered *"Yes
    death in the family"* is overturned, his — recorded in D1232, since an archived entry is never edited (`prove_archive.py`).
 4. **The church is learned at 40 burials** (`church_unlock_burials`) — the large cemetery's twentieth grave, *the village has
    buried as many again*. This replaces `church_unlock_population` 80, which would have come before the chapel now.
+   ⭐ **30 since D1298** — Joe, to the economy review's F13: *"church only, at 30"*. The chapel's twenty is unchanged; the church is
+   the large's tenth grave, and Lore's line and the bar's wait line say *"half as many again"*. Measured on copies of his saves (the 30th and 40th
+   death, run on unattended; a village that keeps burying buries each one within a season or so):
+
+   | Village | Now | The 30th — the church | The 40th — as it was |
+   |---|---|---|---|
+   | Elderwood (wold-brook-99) | y51, 9 buried | **y77** | y84 |
+   | Ashbourne (larch-heath-28) | y73, 20 buried (26 dead) | **y80** | y86 |
+   | Ravenscar (pine-timber-15) | y70, 20 buried, a chapel standing | **y87** | y97 |
+
+   No save of his is past 30 burials. One that is would be told nothing (the moment is said at the burial that reaches the number,
+   §5.5) and would find the church on the bar — marked new in red until picked, as any building learned since it was saved.
 5. **A rebuilt church keeps the chapel's name** (call 2 of this spec, his: *"Yes, build it"* to it as recommended).
 
 **Measured** (his saves, latest of each; `chapel` = the twentieth burial, `church` = the fortieth):
@@ -109,7 +121,8 @@ work, health or births (D207); a sect, a conversion or a choice between faiths; 
 5. **On a person's card** (the contentment tooltip): *"Mara is content — they are grieving Tobias, but the services at the
    chapel make up for it."* Someone with no grief reads exactly as today, whether or not they went. *(Since D1232, any worry:
    "…they have no roof of their own, but the services at the chapel make up for it.")*
-6. **The church** (part 2) — *(since D1232)* learned at the fortieth burial: *"The village has buried forty of its own. A
+6. **The church** (part 2) — *(since D1298)* learned at the thirtieth burial, *"The village has buried thirty of its own. …"*;
+   *(D1232 to D1298)* learned at the fortieth burial: *"The village has buried forty of its own. A
    church can be built, or a chapel rebuilt as one where it stands …"*; *(until D1232)* learned when the village has once held 80 people: *"…a church can be built, or a chapel rebuilt as
    one where it stands."* A chapel's card offers *Rebuild as a church*; the chapel holds its services until the church is
    done, then the church reaches 20 tiles where the chapel reached 12.
@@ -175,7 +188,7 @@ turn for home. Children do not go; contentment is an adult's (D802).
 ⭐ **Since D1232:** the chapel — and with it the large cemetery, named on the chapel's Lore node (a node of its own did not fit
 Lore at the dial's 150 %) —
 is learned when `BurialsEver` reaches the small cemetery's `graves` (condition `TechCondition.SmallCemeteryFull`); the church
-when it reaches `church_unlock_burials` (40; condition `TechCondition.Burials`). Both read the count, no latch, nothing hashed.
+when it reaches `church_unlock_burials` (30 since D1298, 40 until then; condition `TechCondition.Burials`). Both read the count, no latch, nothing hashed.
 Each moment is raised by the burial that crosses the number (`Bury` → `NoticeTheBurials`), once in a village's life; a save
 already past a number is told nothing and finds the buildings on the bar. The church's population moment and its two hooks (a
 birth, a band settling) are gone with the population. The lines below are D1231's *(until D1232)*:
@@ -224,6 +237,7 @@ latest save; the population counted from births, arrivals, deaths and departures
 | Willowdale (sorrel-marsh-52) | y26 (21) | y32 (39) | **y34 (39)** | y53 (90) | y43 | y49 |
 | Ravenscar (sloe-vale-56) | y31 (30) | y33 (43) | **y43 (70)** | — | y39 | — |
 
+- ⭐ **Since D1298: `church_unlock_burials` 30** (Joe, F13: *"church only, at 30"*; §0 item 4's table). The line below is D1232's.
 - ⭐ **Since D1232: no `chapel_unlock_burials` — the small cemetery's `graves` (20); `church_unlock_burials` 40** (§0's table).
   The two lines below are D1231's *(until D1232)*.
 - **`chapel_unlock_burials` 5** (the content spec's own recommendation): the fifth burial lands years 34–43, four to ten years

@@ -51,7 +51,7 @@ public sealed class TradeWordsTests
         world.BarnStoreOf(barn)!.Store.Receive(Goods.Hay, 240);
         Assert.Equal(30, world.HayDaysFor(barn));            // 240 hay ÷ (4 head × 2 a day)
         Assert.Equal(
-            "4 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; nobody is cutting hay — a barn needs a herdsman.",
+            "4 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; nobody is cutting hay — a barn needs a herder.",
             world.SayTheHerd(barn));
     }
 
@@ -104,7 +104,7 @@ public sealed class TradeWordsTests
         Workplace barn = HerdTests.RaiseABarn(world);
         HerdTests.GivePasture(world, barn, 60);
         Assert.Equal(
-            "Barn 1's pasture has room for 12 head and no herdsman, so no hay will be cut for them. Put a herdsman on, or paint less.",
+            "Barn 1's pasture has room for 12 head and no herder, so no hay will be cut for them. Put a herder on, or paint less.",
             world.OverstretchedNote(barn));
         Assert.DoesNotContain("forester", world.OverstretchedNote(barn), StringComparison.Ordinal);
     }
@@ -248,7 +248,10 @@ public sealed class TradeWordsTests
         Assert.StartsWith("Up the river.", words, StringComparison.Ordinal);
         Assert.Contains($"Has plenty of {world.GoodsCatalog.NameOf(row.Makes[0].Goods)}", words, StringComparison.Ordinal);
         Assert.Contains("Short of", words, StringComparison.Ordinal);
-        Assert.EndsWith("its rates are said here.", words, StringComparison.Ordinal);
+        Assert.EndsWith("each neighbour's rates are said here.", words, StringComparison.Ordinal);
+
+        // ⭐ Said once (D1286): no other neighbour repeats it.
+        Assert.Single(region, r => r.Words.Contains("Set what the village sells", StringComparison.Ordinal));
 
         // And in brief, a line a neighbour, for the top of the post's window (D607).
         IReadOnlyList<string> brief = world.SayTheRegionInBrief();

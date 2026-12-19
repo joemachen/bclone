@@ -34,7 +34,7 @@ public sealed class ZzPavingSave
         (SaveOpened opened, SimLoop loop) = Open(src, config);
         SimWorld w = loop.World;
         Assert.True(w.GravelKnown, "no quarry stands in the source village");
-        Assert.True(w.HasAMasterBuilder(), "no master builder lives in the source village");
+        Assert.True(w.CobbleKnown, "setting cobbles is not known in the source village (D1211: a technique, no longer a master builder)");
         _o.WriteLine($"ZZV source {w.Name} {w.Clock}: {w.Population} people, {w.InStores(Goods.Stone)} stone, paths {w.Paths.PathTiles}");
 
         var taken = new HashSet<GridPos>();

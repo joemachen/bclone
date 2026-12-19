@@ -143,18 +143,6 @@ internal static class UiLook
     internal static void Header(Control control) =>
         control.ThemeTypeVariation = control is Button ? HeaderButton : HeaderLabel;
 
-    /// <summary>Mark every button and label directly in this row as a header — the control bar's main row (A120).</summary>
-    internal static void HeadersIn(Node row)
-    {
-        foreach (Node child in row.GetChildren())
-        {
-            if (child is Button or Label)
-            {
-                Header((Control)child);
-            }
-        }
-    }
-
     /// <summary>Text as it is — the untinted state a tint goes back to.</summary>
     internal static Color Text => Named("text", Colors.White);
 
@@ -483,15 +471,6 @@ internal static class UiLook
     /// <summary>The floor behind the title screen and the new-game screen.</summary>
     internal static StyleBox Backdrop() =>
         NamedBox("backdrop") ?? new StyleBoxFlat { BgColor = new Color(0.07f, 0.08f, 0.08f) };
-
-    /// <summary>The band down the left of the title screen, so the words read over any valley.</summary>
-    internal static StyleBox TitleBand() =>
-        NamedBox("title_band") ?? new StyleBoxFlat
-        {
-            BgColor = new Color(0.05f, 0.06f, 0.06f, 0.82f),
-            ContentMarginLeft = 40,
-            ContentMarginRight = 40,
-        };
 
     /// <summary>The pause screen's sheet.</summary>
     internal static StyleBox PauseSheet() =>

@@ -431,7 +431,7 @@ public partial class VillageMap
             }
 
             float share = strawCover / (float)(StrawPixels * StrawPixels);
-            Want(share > 0.2f && share < 0.75f, $"the straw covers {share:P0} of its painting (want a bed, not a block: 20–75 %)");
+            Want(share > 0.2f && share < 0.75f, $"the straw covers {share:P0} of its painting (want a bed, not a block: 20–75%)");
             Want(strawCover > 0 && gold / strawCover > 0.3f, "the straw is not gold");
             Want(nearWall > farOut, $"the straw is not thickest by the wall ({nearWall} by it, {farOut} out)");
             byte[] sprig = PaintTheSprig();

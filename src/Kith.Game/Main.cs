@@ -605,6 +605,7 @@ public partial class Main : Control
         GD.Print(TheIconsArePainted());
         GD.Print(TheWorkshopSaysWhatItMakes());
         GD.Print(TheFarmSaysWhatItGrows());
+        GD.Print(TheDropdownSaysWhatIsNew());
         GD.Print(TheTreeHoldsItsShape());
         GD.Print(TheBarsHoldTheirShape());
         GD.Print(TheStripKeepsItsTallest());
@@ -3172,12 +3173,12 @@ public partial class Main : Control
         Vector2 natural = _treeView.Natural;
         if (natural.X * atUsual > roomUsual.X + 1f || natural.Y * atUsual > roomUsual.Y + 1f)
         {
-            faults.Add($"at the dial's {PlayerSettings.DefaultUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atUsual:P0} against a room of {roomUsual.X:F0}×{roomUsual.Y:F0}");
+            faults.Add($"at the dial's {PlayerSettings.DefaultUiScalePercent}% it needs {natural.X:F0}×{natural.Y:F0} at {atUsual:P0} against a room of {roomUsual.X:F0}×{roomUsual.Y:F0}");
         }
 
         if (natural.X * atWorst > roomWorst.X + 1f || natural.Y * atWorst > roomWorst.Y + 1f)
         {
-            faults.Add($"at the dial's {PlayerSettings.LargestUiScalePercent} % it needs {natural.X:F0}×{natural.Y:F0} at {atWorst:P0} against a room of {roomWorst.X:F0}×{roomWorst.Y:F0} — past the floor");
+            faults.Add($"at the dial's {PlayerSettings.LargestUiScalePercent}% it needs {natural.X:F0}×{natural.Y:F0} at {atWorst:P0} against a room of {roomWorst.X:F0}×{roomWorst.Y:F0} — past the floor");
         }
 
         _uiScale = dial;
@@ -3186,7 +3187,7 @@ public partial class Main : Control
 
         return faults.Count == 0
             ? $"[widths] tech tree: ✅ {chips.Count} chips in {lanes.Length} lanes ({string.Join(", ", lanes)}); {natural.X:F0}×{natural.Y:F0}; on {smallest.X:F0}×{smallest.Y:F0} "
-                + $"at the dial's {PlayerSettings.DefaultUiScalePercent} % drawn at {atUsual:P0} (room {roomUsual.X:F0}×{roomUsual.Y:F0}), at its {PlayerSettings.LargestUiScalePercent} % at {atWorst:P0} "
+                + $"at the dial's {PlayerSettings.DefaultUiScalePercent}% drawn at {atUsual:P0} (room {roomUsual.X:F0}×{roomUsual.Y:F0}), at its {PlayerSettings.LargestUiScalePercent}% at {atWorst:P0} "
                 + $"(room {roomWorst.X:F0}×{roomWorst.Y:F0}; floor {TechTreeView.Floor:P0}); the chips need {chipNeeds:F0} of {TechTreeView.ChipHeight:F0}; "
                 + $"the band needs {bandNeeds:F0} of {TechTreeView.BandHeight:F0} ({longest}), below every lane; no label trims"
             : $"[widths] tech tree: ⛔ {string.Join("; ", faults)}";
@@ -3614,6 +3615,7 @@ public partial class Main : Control
             if (_passingKey.Length > 0)
             {
                 _loop.World.SilenceMoment(_passingKey, on);
+                ShowTheSilenced(); // Settings → Alerts lists it at once (D1288)
             }
         };
         // ⭐ While the valley is empty its banner offers the run told back (`chronicle.md §3.4`, D1150) — the closing page, read any day.
@@ -4005,6 +4007,20 @@ public partial class Main : Control
         _inSchoolCell.GetParent<Control>().Visible = pupils > 0;
         _eldersCell.GetParent<Control>().Visible = elders > 0;
         _adultsCell.GetParent<Control>().Visible = children > 0 || pupils > 0 || elders > 0;
+
+        // ⭐ EACH HEADCOUNT SAYS WHAT IT COUNTS (the screens review, finding 7, D1286): the students are among the children, the
+        // elders are not among the adults, and Professions' "able adults" is a third count — on the strip with no word for any.
+        int able = world.AbleAdults;
+        _populationCell.GetParent<Control>().TooltipText =
+            $"{world.Population} villagers: {adults} adults, {elders} {(elders == 1 ? "elder" : "elders")} and {children} {(children == 1 ? "child" : "children")}.";
+        _adultsCell.GetParent<Control>().TooltipText =
+            $"{adults} adults, not counting the {elders} {(elders == 1 ? "elder" : "elders")} — {able} of the village are able to work (Professions).";
+        _childrenCell.GetParent<Control>().TooltipText =
+            pupils > 0 ? $"{children} {(children == 1 ? "child" : "children")}, {pupils} of them at school." : $"{children} {(children == 1 ? "child" : "children")}, none at school.";
+        _inSchoolCell.GetParent<Control>().TooltipText =
+            $"{pupils} of the {children} {(children == 1 ? "child" : "children")} are at school — counted among the children, not beside them.";
+        _eldersCell.GetParent<Control>().TooltipText =
+            $"{elders} {(elders == 1 ? "elder" : "elders")}, counted apart from the {adults} adults; they still work while they are able.";
         RefreshTheFoodFigure(world, adults + elders, children);
 
         // Counted by household, not by villager: a roofless family is rare and `HouseholdOf` is a scan per call.
@@ -4113,10 +4129,17 @@ public partial class Main : Control
             // updates."* The heaps go to the permanent row under `more ▾`; the sentence is its tooltip.
             int inHeaps = world.OnTheGround(goods);
             held.Text = inStores.Grouped();
+
+            // ⭐ THE NUMBER SAYS WHAT IT COUNTS (the screens review, finding 1, D1286): the strip read firewood 971 while its ⚠ and
+            // the woodcutter's card said 1,002 — the stores against everything held. The tooltip names both.
+            int inAll = world.HeldAgainstItsLimit(goods);
+            string counts = inAll == inStores
+                ? $"{inStores.Grouped()} {GoodsName(world, goods)} in the stores."
+                : $"{inStores.Grouped()} {GoodsName(world, goods)} in the stores; {inAll.Grouped()} held in all, with what lies on the ground, waits at the huts and is being carried.";
             if (inHeaps > 0)
             {
                 onTheGround += inHeaps;
-                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods)} — {world.WhyItLiesOnTheGround(goods)}");
+                whyOnTheGround.Add($"{inHeaps.Grouped()} {GoodsName(world, goods).ToLowerInvariant()} — {world.WhyItLiesOnTheGround(goods)}");
             }
 
             // ⭐ AMBER WHILE THE VILLAGE IS SHORT OF IT (D378) — by the trade's own reckoning, so
@@ -4126,12 +4149,12 @@ public partial class Main : Control
                 case Goods.Firewood:
                     int woodcutters = LabourQuota.WoodcuttersWanted(world);
                     ShowShortfall(held, woodcutters > 0,
-                        $"the village is short of firewood — {woodcutters} on splitting it would cover the winter");
+                        $"the village is short of firewood — {woodcutters} on splitting it would cover the winter", counts);
                     break;
                 case Goods.Logs:
                     int foresters = LabourQuota.ForestersWanted(world);
                     ShowShortfall(held, foresters > 0,
-                        $"the village is short of logs — {foresters} on felling would cover what is waiting to be built");
+                        $"the village is short of logs — {foresters} on felling would cover what is waiting to be built", counts);
                     break;
                 case Goods.Tools:
                     // ⭐ Tools have a quota since D391 (they had none when D378 ruled *"stone and
@@ -4139,14 +4162,18 @@ public partial class Main : Control
                     // each, outnumber what the stores and the hands hold.
                     int smiths = LabourQuota.SmithsWanted(world);
                     ShowShortfall(held, smiths > 0,
-                        $"the village is short of tools — {smiths} at a forge would cover the hands that use them");
+                        $"the village is short of tools — {smiths} at a forge would cover the hands that use them", counts);
                     break;
                 case Goods.Handcart:
                     // ⭐ Handcarts have a quota since D678 (`workshop-and-the-carpenter.md §4.4`): amber while households
                     // lack a cart and a workshop could make one — the tools' shape, one good over.
                     int carpenters = LabourQuota.CarpentersWanted(world);
                     ShowShortfall(held, carpenters > 0,
-                        $"the village wants a carpenter — {LabourQuota.HandcartsShortfall(world)} households are short of a handcart");
+                        $"the village wants a carpenter — {LabourQuota.HandcartsShortfall(world)} households are short of a handcart", counts);
+                    break;
+                default:
+                    held.TooltipText = counts;
+                    held.MouseFilter = MouseFilterEnum.Pass;
                     break;
             }
         }
@@ -4224,7 +4251,7 @@ public partial class Main : Control
             // seats appear and vanish as the player raises buildings and pulls them down.
             maximum.Text = $"/ {seats}";
 
-            string row = $"Wants: {quota.For(kind)}";
+            string row = $"Asked for: {quota.For(kind)}"; // the spec's words, as the column says Assigned (finding 16, D1290)
 
             // ⭐⭐ HOW MANY ARE ACTUALLY WORKING, AND ONLY WHEN IT DIFFERS FROM WHAT WAS ASKED (Joe,
             // 2026-09-05). His mockup dropped this number, and it is the one he has already had to
@@ -5574,7 +5601,7 @@ public partial class Main : Control
         // Empty for a seasonal summary, which dates itself; see this method's remarks.
         when = entry.Category == LogCategory.Season
             ? string.Empty
-            : $"Y{at.Year} {at.Season.ToString()[..3]}";
+            : $"Y{at.Year} {SeasonRules.Named(at.Season)[..3]}";
 
         string prose = $" {at.SeasonAndYear()}.";
         if (!entry.Message.EndsWith(prose, StringComparison.Ordinal))
@@ -6204,18 +6231,22 @@ public partial class Main : Control
     /// A founding village is short of all three, so the bar opens amber. That is honest: it is.
     /// </para>
     /// </remarks>
-    private static void ShowShortfall(Label number, bool wanting, string why)
+    private static void ShowShortfall(Label number, bool wanting, string why, string? counts = null)
     {
         if (wanting)
         {
             number.AddThemeColorOverride("font_color", LightStopped);
-            number.TooltipText = why;
+            number.TooltipText = counts is null ? why : $"{counts} {Capitalise(why)}.";
             number.MouseFilter = MouseFilterEnum.Pass;
         }
         else
         {
             number.RemoveThemeColorOverride("font_color");
-            number.TooltipText = string.Empty;
+            number.TooltipText = counts ?? string.Empty;
+            if (counts is not null)
+            {
+                number.MouseFilter = MouseFilterEnum.Pass; // a good's number always says what it counts (D1286)
+            }
         }
     }
 
@@ -7299,8 +7330,8 @@ public partial class Main : Control
         // group's heading is all the food any more.
         _foodCeiling = Muted(string.Empty);
         table.AddChild(new Control());
-        table.AddChild(Muted("RESOURCE"));
-        table.AddChild(Muted("LIMIT"));
+        table.AddChild(Muted("Good")); // one heading style, sentence case, and one word for a good (the screens review, finding 16, D1290)
+        table.AddChild(Muted("Limit"));
         table.AddChild(_foodCeiling);
 
         // ⭐ IN THE GOODS' GROUPS (D1272, Joe's Ravenscar: *"the same category grouping"* on every list), the data file's, so a modded
@@ -7929,28 +7960,21 @@ public partial class Main : Control
             panel.Position.Y + (panel.PivotOffset.Y > 0.5f ? shrunk.Y : 0f));
     }
 
-    /// <summary>Nudge a wanted corner back until enough of the window is reachable.</summary>
-    /// <remarks>
-    /// ⚠️ <b>The title strip is what has to stay on screen, not the whole panel.</b> A window
-    /// hanging half off the right edge is a legitimate thing to want; a window whose only handle is
-    /// past the edge is one the player cannot get back.
-    /// </remarks>
     /// <summary>A corner moved until all of something this size is inside the window, its head kept where it cannot all fit.</summary>
     private static Vector2 WhollyOnScreen(Vector2 corner, Vector2 drawn, Vector2 window) => new(
         Mathf.Clamp(corner.X, 0f, Mathf.Max(0f, window.X - drawn.X)),
         Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, window.Y - drawn.Y)));
 
-    private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner)
-    {
-        const float Handle = 60f;
-
-        float wide = panel.Size.X * _uiScale;
-        float tall = panel.Size.Y * _uiScale;
-
-        return new Vector2(
-            Mathf.Clamp(corner.X, Handle - wide, Size.X - Handle),
-            Mathf.Clamp(corner.Y, 0f, Mathf.Max(0f, Size.Y - Mathf.Min(Handle, tall))));
-    }
+    /// <summary>A Menu window's wanted corner, moved until the whole window is on the screen.</summary>
+    /// <remarks>
+    /// ⛔ <b>WHOLLY ON SCREEN, AS THE WINDOWS OF THEIR OWN ARE</b> (the screens review, finding 5, D1288). Until D1288 the Menu's
+    /// windows kept only a 60 px handle on, on the reading that a window half off an edge was a thing to want — and Build
+    /// queue opened at Joe's remembered x 1077, 405 wide in a 1422 room, its ✕ and ▲▼ off the screen at both his sizes.
+    /// Joe's own words, the rule's: <i>"all windows/panels can still be moved outside of the game window — they should not be
+    /// able to."</i> Lore, Records, the Chronicle and the post were already held wholly on (<see cref="WhollyOnScreen"/>).
+    /// </remarks>
+    private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner) =>
+        WhollyOnScreen(corner, panel.Size * _uiScale, Size);
 
     /// <summary>
     /// Shove every window back inside the screen — <b>every frame, not only while dragging</b>.
@@ -8227,6 +8251,40 @@ public partial class Main : Control
     /// <summary>How tall Settings stands before it scrolls — on screen at the default scale, centred.</summary>
     private const float SettingsHeight = 600f;
 
+    /// <summary>Settings → Alerts' list of the warnings told no more of (D1288): its heading and one tick a kind.</summary>
+    private Label? _silencedHeading;
+
+    /// <summary>The ticks themselves, rebuilt by <see cref="ShowTheSilenced"/>.</summary>
+    private VBoxContainer? _silencedList;
+
+    /// <summary>
+    /// Write the silenced list afresh from the world's set (D1288) — called on opening Settings and when a banner's tick changes.
+    /// A row unticked lets its warning speak again at once and stays until the list is next written, so a slip can be ticked back.
+    /// </summary>
+    private void ShowTheSilenced()
+    {
+        if (_silencedList is null || _silencedHeading is null)
+        {
+            return;
+        }
+
+        foreach (Node row in _silencedList.GetChildren())
+        {
+            _silencedList.RemoveChild(row);
+            row.QueueFree();
+        }
+
+        IReadOnlyCollection<string> silenced = _loop.World.SilencedMoments;
+        _silencedHeading.Visible = silenced.Count > 0;
+        foreach (string key in silenced)
+        {
+            var tick = new CheckBox { Text = key, ButtonPressed = true, TooltipText = $"Ticked: no banner for \"{key}\" this game. Untick to be told again." };
+            tick.AddThemeFontSizeOverride("font_size", 12);
+            tick.Toggled += on => _loop.World.SilenceMoment(key, on);
+            _silencedList.AddChild(tick);
+        }
+    }
+
     /// <summary>
     /// ⭐ Open Settings in the middle of the screen — <b>where the player is looking</b>
     /// (D340).
@@ -8259,6 +8317,10 @@ public partial class Main : Control
     private void ToggleSettings()
     {
         bool opening = !_settingsPanel.Visible;
+        if (opening)
+        {
+            ShowTheSilenced();
+        }
 
         _settingsPanel.Visible = opening;
         _centreSettingsWhenItHasASize = opening && !_settingsWasDragged;
@@ -8331,37 +8393,29 @@ public partial class Main : Control
         // with what we're doing"*): five groups under one style of heading — Windows, Size, On
         // the map, How the village runs, About this run — the same controls, less prose. The
         // hint line the control bar already carries is not repeated here.
-        body.AddChild(Muted("Windows"));
+        // ⭐ THE WINDOW FIRST, AS ON THE TITLE (the screens review, finding 21, D1288): full screen sat under *On the map* and the
+        // UI size under *Size*, where the title's Settings files both under *The window* — one place for each, the title's.
+        body.AddChild(Muted("The window"));
+        // ⭐ FULL SCREEN, ON BY DEFAULT (Joe's play note 1, D816: "a full-screen option in Settings, on by default"). The
+        // tick starts pressed and the window is set with it here — a tick pressed in its initializer never fires its handler
+        // (the watercolour's rule, below) — and a settings file that says off is applied after. Borderless full screen, not
+        // exclusive: the desktop is an Alt-Tab away, as it is in a window.
+        var fullScreen = Tick(FullScreenToggle);
+        fullScreen.AddThemeFontSizeOverride("font_size", 12);
 
-        // ⛔ THE WINDOW TICKS HAVE GONE TO THE WINDOWS' COLUMN (D876, `hud.md §9.3`, A215): one word a window in the
-        // bottom-left corner shows or hides it, held in lapis while shown. Settings keeps display and game settings only —
-        // and the reset below, which is about where windows sit, not whether.
-
-        // ⭐ Joe: *"'reset all panels' could maybe be a settings button."* Under Windows, because
-        // it is about windows; run once after the first layout pass and then never automatically.
-        // Since D504 it also forgets every place the player dragged a window to.
-        var reset = new Button { Text = "Reset window positions", Flat = true, Alignment = HorizontalAlignment.Left };
-        reset.AddThemeFontSizeOverride("font_size", 12);
-        reset.Pressed += ResetWindowPositions;
-        body.AddChild(reset);
+        // ⭐ As the player left it, not the row's default (A187, Joe: *"even with fullscreen deselected in the settings, the game
+        // goes full screen for a second when founding a new village before reverting back to windowed"*): built at its default
+        // it asked for full screen here, and the settings applied a frame later asked for the window back. The title has
+        // already set the window from the same value (A180), so this asks for the mode the window is in.
+        fullScreen.ButtonPressed = FullScreenAtTheBuild();
+        fullScreen.Toggled += SetFullScreen;
+        SetFullScreen(fullScreen.ButtonPressed);
+        body.AddChild(fullScreen);
+        _viewToggles.Add((FullScreenToggle, "full screen", fullScreen, () => _fullScreen));
 
         // ⭐ THE ONE DIAL JOE ASKED FOR: *"smaller please. give me more room to see the game
         // map."* It reaches every panel, every card and the control bar, so the whole furniture
         // shrinks together rather than four font sizes drifting apart.
-        // ⭐ KEYS (hud.md §8.4, D879): the hotkey line left the bar; a key with a button is in its tooltip, and the keys with
-        // none are here, one a line.
-        _keysList = new VBoxContainer();
-        body.AddChild(Muted("Keys"));
-        foreach (string line in KeysWithNoButton)
-        {
-            Label key = Muted(line);
-            key.AddThemeFontSizeOverride("font_size", 12);
-            _keysList.AddChild(key);
-        }
-
-        body.AddChild(_keysList);
-        body.AddChild(Muted("Size"));
-
         var sizing = new HBoxContainer();
         sizing.AddThemeConstantOverride("separation", 4);
 
@@ -8395,6 +8449,31 @@ public partial class Main : Control
         sizing.AddChild(bigger);
         body.AddChild(sizing);
         SetUiScale(_uiScalePercent);
+
+        // ⭐ Joe: *"'reset all panels' could maybe be a settings button."* Under The window, because
+        // it is about windows; run once after the first layout pass and then never automatically.
+        // Since D504 it also forgets every place the player dragged a window to.
+        var reset = new Button { Text = "Reset window positions", Flat = true, Alignment = HorizontalAlignment.Left };
+        reset.AddThemeFontSizeOverride("font_size", 12);
+        reset.Pressed += ResetWindowPositions;
+        body.AddChild(reset);
+
+        // ⛔ THE WINDOW TICKS HAVE GONE TO THE WINDOWS' COLUMN (D876, `hud.md §9.3`, A215): one word a window in the
+        // bottom-left corner shows or hides it, held in lapis while shown. Settings keeps display and game settings only —
+        // and the reset above, which is about where windows sit, not whether.
+
+        // ⭐ KEYS (hud.md §8.4, D879): the hotkey line left the bar; a key with a button is in its tooltip, and the keys with
+        // none are here, one a line.
+        _keysList = new VBoxContainer();
+        body.AddChild(Muted("Keys"));
+        foreach (string line in KeysWithNoButton)
+        {
+            Label key = Muted(line);
+            key.AddThemeFontSizeOverride("font_size", 12);
+            _keysList.AddChild(key);
+        }
+
+        body.AddChild(_keysList);
 
         // ⭐ THE GLOBAL HALF OF THE FULL-STORE MARKER (Joe, D140): *"visibility of which should
         // be able to be disabled by building or globally."* The per-building half lives on the
@@ -8468,22 +8547,6 @@ public partial class Main : Control
         // should be off. it is presently on."*). ⚠️ **TWO DEFAULTS, AND THEY HAVE TO
         // MOVE TOGETHER**: this tick and `VillageMap._showGrid`. Changing one leaves the checkbox
         // lying about the map, which is worse than either state.
-        // ⭐ FULL SCREEN, ON BY DEFAULT (Joe's play note 1, D816: "a full-screen option in Settings, on by default"). The
-        // tick starts pressed and the window is set with it here — a tick pressed in its initializer never fires its handler
-        // (the watercolour's rule, below) — and a settings file that says off is applied after. Borderless full screen, not
-        // exclusive: the desktop is an Alt-Tab away, as it is in a window.
-        var fullScreen = Tick(FullScreenToggle);
-        fullScreen.AddThemeFontSizeOverride("font_size", 12);
-
-        // ⭐ As the player left it, not the row's default (A187, Joe: *"even with fullscreen deselected in the settings, the game
-        // goes full screen for a second when founding a new village before reverting back to windowed"*): built at its default
-        // it asked for full screen here, and the settings applied a frame later asked for the window back. The title has
-        // already set the window from the same value (A180), so this asks for the mode the window is in.
-        fullScreen.ButtonPressed = FullScreenAtTheBuild();
-        fullScreen.Toggled += SetFullScreen;
-        SetFullScreen(fullScreen.ButtonPressed);
-        body.AddChild(fullScreen);
-        _viewToggles.Add((FullScreenToggle, "full screen", fullScreen, () => _fullScreen));
 
         var grid = Tick("grid");
         grid.AddThemeFontSizeOverride("font_size", 12);
@@ -8568,6 +8631,15 @@ public partial class Main : Control
         _viewToggles.Add((AlertSpeedToggle, "go back to my speed after an alert", speedBack, () => _alertsGiveTheSpeedBack));
         body.AddChild(Caption("Off: every alert slows the village to 1×, and it stays at 1× once you have read it."));
 
+        // ⭐ THE WAY BACK FOR A SILENCED WARNING (the screens review, finding 6, D1288): "Tell me no more of this" could only be
+        // unticked on the banner itself, before it went (D1223). Every kind told no more of, this game, a tick each — untick
+        // to be told again. Rebuilt when Settings opens and when a banner's tick changes, never per frame.
+        _silencedHeading = Caption("Told no more of, this game — untick one to have its banner again (it is always said in the log):");
+        body.AddChild(_silencedHeading);
+        _silencedList = new VBoxContainer();
+        _silencedList.AddThemeConstantOverride("separation", 2);
+        body.AddChild(_silencedList);
+
         // ⭐ THE SHARE-OUT SWITCH (Joe, 2026-09-03): *"give the user the option to toggle the
         // 'work share' function on/off."* Every three years the village tears every allocation
         // down and rebuilds it, which is how a fifteen-year woodcutter ends up pushing a cart —
@@ -8608,12 +8680,24 @@ public partial class Main : Control
         // a bug report quoting a seed and a log is worth much less if nobody can say which build
         // produced them. The tick joined them here when it left the villagers bar — which is why it
         // does not belong on a bar the player reads every minute.
-        body.AddChild(Muted("About this run"));
+        // ⭐ FOLDED SHUT, FOR A BUG REPORT (the screens review, finding 21, D1288): a tick number, a seed and three paths were the
+        // last thing on the player's Settings — code-speak, wanted only when something has gone wrong. One click shows them.
+        var aboutTheRun = new VBoxContainer { Visible = false };
+        var forABugReport = new Button { Text = "For a bug report ▸", Flat = true, Alignment = HorizontalAlignment.Left, ToggleMode = true };
+        forABugReport.AddThemeFontSizeOverride("font_size", 12);
+        forABugReport.TooltipText = "The build, the valley, the seed and where the logs are — what a bug report quotes";
+        forABugReport.Toggled += on =>
+        {
+            aboutTheRun.Visible = on;
+            forABugReport.Text = on ? "For a bug report ▾" : "For a bug report ▸";
+        };
+        body.AddChild(forABugReport);
         _seedLabel = Wrapped(Muted(TheRunLine(_loop.World)));
-        body.AddChild(_seedLabel);
-        body.AddChild(Wrapped(Muted(_settingsPath is null
+        aboutTheRun.AddChild(_seedLabel);
+        aboutTheRun.AddChild(Wrapped(Muted(_settingsPath is null
             ? "settings: not read or written (the probe)"
             : $"settings: {_settingsPath}")));
+        body.AddChild(aboutTheRun);
 
         // ⭐ The roadmap of goods not here yet went with W13 (`town-hall.md §12.7`): ale, medicine, health and cloth had all
         // shipped (W3, W6, W10), and coal was ruled out of a medieval valley (D1031) — every row it held was untrue.
@@ -9532,10 +9616,15 @@ public partial class Main : Control
             // beside the quarry and the mine it was first filed with the smithy against (D662).
             BuildingKind.TailorShop => BuildCategory.Resources,
 
-            // ⭐ The materials (7H, `materials.md §4`): the sawpit and the mason's yard beside the woodcutter and the quarry whose logs and
-            // stone they work; the clay pit and the kiln under Works, with the smithy and the workshop that make things.
-            BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Resources,
-            BuildingKind.ClayPit or BuildingKind.Kiln => BuildCategory.Works,
+            // ⭐ The materials (7H, `materials.md §4`): the clay pit and the kiln under Works, with the smithy and the workshop that make
+            // things — and the sawpit and the mason's yard with them since D1296 (Joe, the screens review's finding 20: *"use the rule for
+            // the sawpit and mason's yard, but leave the tailor where i put it"*). The rule: Resources is where a good comes from the land,
+            // Works is where one good is made into another. They sat under Resources beside the woodcutter and the quarry whose logs and
+            // stone they work. ⭐ The clay pit, which digs clay out of the bank with no input, goes the other way under the same rule: to
+            // Resources with the quarry and the mine since D1302 (Joe: *"move it"*); the kiln, which fires it, stays here.
+            BuildingKind.Sawpit or BuildingKind.MasonsYard => BuildCategory.Works,
+            BuildingKind.Kiln => BuildCategory.Works,
+            BuildingKind.ClayPit => BuildCategory.Resources,
 
             // ⭐ And the bridges, which this group was named for (D546) — the builder's work on the land.
             BuildingKind.Bridge or BuildingKind.StoneBridge => BuildCategory.Works,
@@ -9825,7 +9914,7 @@ public partial class Main : Control
             bool lit = (entry.Kind is not null && entry.Kind == building)
                 || (entry.Mark is not null && entry.Mark == mark);
             entry.Button.SetPressedNoSignal(lit);
-            entry.Button.TooltipText = lit ? sentence : string.Empty;
+            entry.Button.TooltipText = lit ? sentence : _restingTips.GetValueOrDefault(entry.Button, string.Empty);
         }
 
         // Build homes as (D721): the choice is lit, whatever is in the hand.

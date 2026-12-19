@@ -464,20 +464,23 @@ public sealed class Library
         };
     }
 
-    internal static Library FromSave(SaveReader save)
+    /// <param name="save">The library's object in the save.</param>
+    /// <param name="buildings">Today's catalogue — a great library saved as <i>"great library 1"</i> reads <i>"great library"</i> (D1296).</param>
+    internal static Library FromSave(SaveReader save, BuildingsCatalog buildings)
     {
+        BuildingKind kind = save.HasValue("kind") ? save.Enum<BuildingKind>("kind") : BuildingKind.Library;
         var library = new Library
         {
             Position = save.Point("at"),
             Facing = save.Angle("facing"),
             ExtentWidth = save.Int("width"),
             ExtentHeight = save.Int("height"),
-            Name = save.String("name"),
+            Name = buildings.NameAsItReadsToday(kind, save.String("name")),
             Shelves = save.Int("shelves"),
             RaisedAtTick = save.ULong("raised_at"),
             RepairedAtTick = save.ULong("repaired_at"),
             Closed = save.HasValue("closed") && save.Bool("closed"),
-            Kind = save.HasValue("kind") ? save.Enum<BuildingKind>("kind") : BuildingKind.Library,
+            Kind = kind,
         };
 
         foreach (SaveReader record in save.Objects("records"))

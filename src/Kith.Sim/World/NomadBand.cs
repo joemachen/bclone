@@ -156,13 +156,6 @@ public sealed class NomadBand
         }
     }
 
-    /// <summary>The food they carry between them — a few days' worth a head (`nomads_food_each`).</summary>
-    public int FoodCarried(SimConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return People * config.NomadsFoodEach;
-    }
-
     /// <summary>
     /// How many people a band is for a village of <paramref name="population"/> — a share, clamped
     /// (`nomads.md §4.2`), and two more with a town hall standing (call 1: the hall widens them).

@@ -65,10 +65,7 @@ public sealed partial class BehaviorSystem
                 // back less than a young one, and the floor of one is on the PERSON — there is no
                 // second condition here the way a bald ring is for a gatherer, because a river is
                 // never bald.
-                int caught = world.Config.FishYield * villager.Vigour / 100;
-                caught = world.YieldFor(villager, JobKind.Fisher, caught);
-
-                caught = caught < 1 ? 1 : caught;
+                int caught = world.NextCatchOf(villager);
 
                 // ⭐⭐ THE HUT'S OWN STORE FIRST, AND THE WALK ONLY WHEN IT WILL NOT FIT (Joe,
                 // 2026-09-03: *"the fishing hut should have 300 storage space … the fisherman also
@@ -84,6 +81,14 @@ public sealed partial class BehaviorSystem
                 int intoTheHut = at is null ? 0 : at.Store.Add(Goods.Fish, caught);
                 int leftOver = caught - intoTheHut;
 
+                // ⭐ F8 (D1304, `food-in-the-huts.md §5b`): and only while the hut can take the whole next catch — otherwise back to
+                // `Decide`, which carries the hut in or stands the fisher down. A cast straight from here never asked.
+                if (leftOver <= 0 && world.TheNextCatchWillNotFit(at!, villager))
+                {
+                    villager.State = VillagerState.Idle;
+                    return;
+                }
+
                 if (leftOver <= 0)
                 {
                     // ⚠️ STILL AT THE HUT, SO CAST AGAIN. Returning without a state change would
@@ -93,8 +98,11 @@ public sealed partial class BehaviorSystem
                     villager.ActionTicksRemaining =
                         world.BeginWork(villager, JobKind.Fisher, world.Config.FishTicks);
 
-                    world.Log(LogLevel.Debug, "behavior",
-                        $"Caught {caught} fish, put down at {at!.Name} — {world.Clock}.");
+                    if (world.Logs(LogLevel.Debug))
+                    {
+                        world.Log(LogLevel.Debug, "behavior",
+                            $"Caught {caught} fish, put down at {at!.Name} — {world.Clock}.");
+                    }
                     return;
                 }
 
@@ -105,10 +113,13 @@ public sealed partial class BehaviorSystem
                 // To a store, never home (D385) — the forager's rule, one trade over.
                 villager.State = VillagerState.HaulingToStore;
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Caught {caught} fish, {intoTheHut} put down and {leftOver} bound for "
-                    + $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}"
-                    + $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Caught {caught} fish, {intoTheHut} put down and {leftOver} bound for "
+                        + $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}"
+                        + $" — {world.Clock}.");
+                }
                 return;
             }
 
@@ -168,8 +179,11 @@ public sealed partial class BehaviorSystem
                 if (world.KeptWorkingForItsSecondGood(JobKind.Hunter))
                 {
                     world.LeaveACarcass(villager.Tile, meat);
-                    world.Log(LogLevel.Debug, "behavior",
-                        $"Took {hide} leather in the woods and left {meat} {world.GoodsCatalog.NameOf(kind)} where it fell — the village has its meat. {world.Clock}.");
+                    if (world.Logs(LogLevel.Debug))
+                    {
+                        world.Log(LogLevel.Debug, "behavior",
+                            $"Took {hide} leather in the woods and left {meat} {world.GoodsCatalog.NameOf(kind)} where it fell — the village has its meat. {world.Clock}.");
+                    }
                 }
                 else
                 {
@@ -184,9 +198,12 @@ public sealed partial class BehaviorSystem
                     return;
                 }
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Took {meat} {world.GoodsCatalog.NameOf(kind)} and {hide} leather in the {world.GoodsCatalog.SourceNameOf(kind)}, bound for {lodge.Name} "
-                    + $"— {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Took {meat} {world.GoodsCatalog.NameOf(kind)} and {hide} leather in the {world.GoodsCatalog.SourceNameOf(kind)}, bound for {lodge.Name} "
+                        + $"— {world.Clock}.");
+                }
                 villager.State = VillagerState.HaulingToFarm;
                 Travel(world, villager, lodge.Position, VillagerState.HaulingToFarm);
                 return;
@@ -272,10 +289,13 @@ public sealed partial class BehaviorSystem
                 // handful of lines that actually tell the story — the seasons
                 // turning, the winters surviving, the death. ClockSystem sums them
                 // up per season instead.
-                world.Log(LogLevel.Debug, "behavior",
-                    $"Gathered {yield} food, bound for " +
-                    $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}" +
-                    $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"Gathered {yield} food, bound for " +
+                        $"{StoreForTheLoad(world, villager)?.Name ?? "the ground"}" +
+                        $" — {world.Clock}.");
+                }
                 return;
 
             case VillagerState.GatheringHerbs:
@@ -487,8 +507,11 @@ public sealed partial class BehaviorSystem
                     villager.ErrandY = 0;
                     if (world.Destroy(cleared))
                     {
-                        world.Log(LogLevel.Debug, "behavior",
-                            $"{villager.Name} destroyed what stood at {cleared} — {world.Clock}.");
+                        if (world.Logs(LogLevel.Debug))
+                        {
+                            world.Log(LogLevel.Debug, "behavior",
+                                $"{villager.Name} destroyed what stood at {cleared} — {world.Clock}.");
+                        }
                     }
 
                     villager.State = VillagerState.Idle;
@@ -554,10 +577,13 @@ public sealed partial class BehaviorSystem
                 int left = amount - taken;
                 LeaveTheRestOnTheGround(world, cleared, goods, left);
 
-                world.Log(LogLevel.Debug, "behavior",
-                    $"{villager.Name} cleared {cleared} for {taken} {goods}"
-                    + (left > 0 ? $", leaving {left} on the ground" : string.Empty)
-                    + $" — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"{villager.Name} cleared {cleared} for {taken} {goods}"
+                        + (left > 0 ? $", leaving {left} on the ground" : string.Empty)
+                        + $" — {world.Clock}.");
+                }
 
                 villager.State = VillagerState.HaulingToStore;
                 HaulOrSetDown(world, villager);
@@ -849,7 +875,10 @@ public sealed partial class BehaviorSystem
                     world.SayTheFeverHasBroken(villager);
                 }
 
-                world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.LogVillager(LogLevel.Debug, villager, "health", "is up again after an illness");
+                }
                 Decide(world, villager);
                 return;
 

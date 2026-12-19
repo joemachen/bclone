@@ -39,6 +39,7 @@ public partial class Main
     {
         _seen.Clear();
         _shown.Clear();
+        StartTheOptionsSeen(view, _loop.World); // D1300: a card's dropdowns, opened; D1306: and what the smithies are set to
         if (view?["seen"] is JsonArray seen)
         {
             Keep(seen, _seen);
@@ -237,7 +238,7 @@ public partial class Main
     {
         static JsonArray Sorted(HashSet<string> keys) =>
             new(keys.Order(StringComparer.Ordinal).Select(key => (JsonNode?)JsonValue.Create(key)).ToArray());
-        return new JsonObject { ["seen"] = Sorted(_seen), ["shown"] = Sorted(_shown) };
+        return new JsonObject { ["seen"] = Sorted(_seen), ["shown"] = Sorted(_shown), ["options"] = Sorted(_optionsSeen) };
     }
 
     /// <summary>

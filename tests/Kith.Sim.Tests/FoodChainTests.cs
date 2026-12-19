@@ -59,6 +59,44 @@ public sealed class FoodChainTests
     }
 
     /// <summary>
+    /// ⭐ A row with <c>from_the_counter</c> takes its batch from a market's counter too (the economy review's F2, D1292): on Joe's saves
+    /// the wheat was carried to the counter and eaten as grain before 20 pooled in a granary, and Ashbourne's mill stood idle 101 days of
+    /// 120. ⏸️ Shipped off on every row, Joe's to call (it cost Ashbourne two farm-years nobody has explained); here it is set on the
+    /// Miller's row, the only wheat is at the counter, and the mill grinds it. Red with the flag ignored in <c>HoldsABatchOf</c>.
+    /// </summary>
+    [Fact]
+    public void AMillWithTheFlagGrindsWheatFromTheCounter()
+    {
+        SimConfig config = Config with
+        {
+            BatchTrades = Config.BatchRows.Select(r => r.Trade == JobKind.Miller ? r with { FromTheCounter = true } : r).ToArray(),
+        };
+        SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        Assert.DoesNotContain(ShippedConfig.Load().BatchRows, r => r.FromTheCounter); // ⏸️ off on every shipped row until Joe says (D1292)
+        Assert.False(world.Batches.For(JobKind.Baker)!.FromTheCounter); // the counter stays the households' shop for the rest
+
+        Workplace mill = RaiseA(world, BuildingKind.Mill);
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        OnlyOneTradeWorks(world, JobKind.Miller);
+        StoreBuilding market = WorkshopTests.RaiseAStoreBeside(world, BuildingKind.Market, mill.Tile);
+        foreach (StoreBuilding store in world.StoreBuildings)
+        {
+            store.Store.TakeAll(Goods.Wheat);
+        }
+
+        market.Store.Add(Goods.Wheat, 200);
+        for (int tick = 0; tick < config.TicksPerSeason && world.FlourEverGround == 0; tick++)
+        {
+            loop.StepOnce();
+        }
+
+        _output.WriteLine($"{world.FlourEverGround} flour ground; {market.Store[Goods.Wheat]} wheat left at the counter");
+        Assert.True(world.FlourEverGround > 0, "The mill stood idle beside a counter of wheat.");
+        Assert.True(market.Store[Goods.Wheat] < 200, "The flour came from wheat that was not the counter's.");
+    }
+
+    /// <summary>
     /// ⛔ The mill never grinds while the village is short of food (§5 rule 1): flour is not food.
     /// Red with the guard off.
     /// </summary>

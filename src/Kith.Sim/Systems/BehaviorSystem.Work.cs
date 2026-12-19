@@ -222,9 +222,12 @@ public sealed partial class BehaviorSystem
             {
                 // To a store, never home (D385) — the forager's rule, one trade over.
                 villager.State = VillagerState.HaulingToStore;
-                world.Log(LogLevel.Debug, "behavior",
-                    $"{villager.Name} put {intoTheLodge} of the catch down at {lodge.Name}, "
-                    + $"{villager.Carried.Held} carried on — {world.Clock}.");
+                if (world.Logs(LogLevel.Debug))
+                {
+                    world.Log(LogLevel.Debug, "behavior",
+                        $"{villager.Name} put {intoTheLodge} of the catch down at {lodge.Name}, "
+                        + $"{villager.Carried.Held} carried on — {world.Clock}.");
+                }
                 return;
             }
         }

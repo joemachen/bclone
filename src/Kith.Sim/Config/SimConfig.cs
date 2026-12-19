@@ -1770,7 +1770,7 @@ public sealed record SimConfig
     /// about 60 tended days, some 300 a year: a forager's season, not a farm's.
     /// </summary>
     [JsonPropertyName("honey_per_day")]
-    public int HoneyPerDay { get; init; } = 5;
+    public int HoneyPerDay { get; init; } = 10;
 
     /// <summary>
     /// ⭐ How far the bees reach, in tiles centre to centre (7C, §5.7; Joe's call 4, D1236): a field or orchard tile this near an apiary
@@ -2020,20 +2020,21 @@ public sealed record SimConfig
 
     /// <summary>Ale a keeper keeps in the tavern before the carrying stops — two brews, a fortnight of evenings for ten.</summary>
     [JsonPropertyName("tavern_stock")]
-    public int TavernStock { get; init; } = 20;
+    public int TavernStock { get; init; } = 80;
 
     // ---------------------------------------------------------------
     //  THE CHAPEL AND THE CHURCH (7B, `specs/faith-chapel.md`; Joe, D1031–D1033)
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// Burials it takes the village to learn the church (7B, `faith-chapel.md §0`; Joe, D1232) — <b>40</b>: the large cemetery's
-    /// twentieth grave, <i>the village has buried as many again</i>. Measured on his saves: about year 85–88 in the two that bury
-    /// fastest. The chapel and the large cemetery need no key: they are learned at the small cemetery's own <c>graves</c> (20).
+    /// Burials it takes the village to learn the church (7B, `faith-chapel.md §0`) — <b>30</b> since D1298, Joe on the economy
+    /// review's F13: <i>"church only, at 30"</i>: the large cemetery's tenth grave, half as many again as the chapel's. Measured on
+    /// copies of his saves: years 77–87 (Elderwood y77, Ashbourne y80, Ravenscar y87), six to ten years before the fortieth.
+    /// <i>(40 from D1232 to D1298 — the large's twentieth grave, about year 85–88 in the two that bury fastest.)</i> The chapel and the large cemetery need no key: they are learned at the small cemetery's own <c>graves</c> (20).
     /// <i>(Until D1232: <c>chapel_unlock_burials</c> 5 and <c>church_unlock_population</c> 80.)</i>
     /// </summary>
     [JsonPropertyName("church_unlock_burials")]
-    public int ChurchUnlockBurials { get; init; } = 40;
+    public int ChurchUnlockBurials { get; init; } = 30;
 
     /// <summary>
     /// How far a home may be from a chapel, in tiles of the one cost field, for its adults to go to a service (7B, §5.4) — the
@@ -5626,8 +5627,8 @@ public sealed record SimConfig
         new JobRow
         {
             Id = (int)JobKind.Herdsman,
-            Name = "herdsman",
-            Plural = "herdsmen",
+            Name = "herder",
+            Plural = "herders",
             Doing = "keeping the herd",
             WorksAt = BuildingKind.Barn,
 
@@ -5898,7 +5899,9 @@ public sealed record SimConfig
         new BatchRow
         {
             Trade = JobKind.Baker, Input = World.Goods.Flour, InputPerBatch = FlourPerBake,
-            Output = World.Goods.Bread, OutputPerBatch = BreadPerBake, Firing = FirewoodPerFiring, Ticks = BakeTicks,
+            Output = World.Goods.Bread, OutputPerBatch = BreadPerBake, Firing = FirewoodPerFiring,
+            FiringFromTheWoodpile = true, // the review's F1 (D1282): the flour where it lies, the firewood from the woodpile, the kiln's rule
+            Ticks = BakeTicks,
             PerStint = BakesPerStint, Verb = "bake", OneOf = "a bake", WalkTo = "the bakery", Working = "baking bread",
             StintWord = "batch", FirstBatch = "lighting the oven",
             Stop = BatchStop.None, Hands = BatchHands.EverySeatWithWork, QuotaBand = QuotaBand.AfterStone,
@@ -6521,7 +6524,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.TailorShop,
             Name = "tailor's shop",
-            Description = "The tailor sews leather into coats, and a coat keeps a villager outdoors as warm as a roof would.",
+            Description = "The tailor sews leather or wool into coats, and a coat keeps a villager outdoors as warm as a roof would; a wool coat keeps out more of the cold.",
             Materials = new[]
             {
                 new MaterialCost(World.Goods.Logs, HutLogs),
@@ -6666,7 +6669,7 @@ public sealed record SimConfig
         {
             Id = (int)BuildingKind.Barn,
             Name = "barn",
-            Description = "The herdsman keeps cattle on the pasture you give it, for meat and leather.",
+            Description = "The herder keeps a herd on the pasture you give it, cattle, sheep, pigs, hens or goats, for meat and leather, milk, wool or eggs.",
             Materials = new[] { new MaterialCost(World.Goods.Logs, BarnLogs) },
             WorkTicks = BarnWorkTicks,
             Seats = BarnCapacity,
@@ -6883,7 +6886,7 @@ public sealed record SimConfig
             Materials = new[] { new MaterialCost(World.Goods.Logs, 10) },
             WorkTicks = 20,
             Seats = 1,
-            LocalStoreCap = 50,
+            LocalStoreCap = 80, // an armful (D1292)
         },
 
         // ⭐ 7G (`kitchen.md §5.1`): the creamery and the smokehouse, the brewery's price and footprint.
@@ -7179,7 +7182,7 @@ public sealed record SimConfig
             Id = 17,
             Name = "herding",
             GrownBy = JobKind.Herdsman,
-            YearsPhrase = "as a herdsman",
+            YearsPhrase = "as a herder",
             MasteryLine = "{0} has kept the herd for {1} years. "
                 + "Every beast is known by its walk.",
         },
@@ -8292,6 +8295,36 @@ public sealed record SimConfig
     };
 
     /// <summary>
+    /// Joined first names the name maker never gives (D1282): a prefix and a suffix that meet as a word nobody should be called.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Found on Joe's Ravenscar</b> (the screens review, 2026-12-17): a man called <i>Penis Weaver</i>, from <i>Pen</i> + <i>is</i>.
+    /// Every one of the 9,801 pairs was read for a rude or a jarring word, and these were all it found. A name here is skipped as
+    /// a name in use is — the next attempt of <see cref="World.NameHash.FirstName"/>, still a hash and never a draw, so only the
+    /// villagers who would have had one are named differently. Matched whole and without regard to case; a modder who adds
+    /// syllables adds here what they make. May be empty; may not hold a blank or the same name twice.
+    /// </remarks>
+    [JsonPropertyName("blocked_first_names")]
+    public IReadOnlyList<string> BlockedFirstNames { get; init; } = new[]
+    {
+        "Penis", "Pennis", "Penus", "Pinis", "Jesus",
+    };
+
+    /// <summary>Whether <paramref name="name"/> is one the name maker never gives (<see cref="BlockedFirstNames"/>).</summary>
+    public bool IsABlockedFirstName(string name)
+    {
+        foreach (string blocked in BlockedFirstNames)
+        {
+            if (string.Equals(blocked, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// A name list must hold something, hold no blank, and hold nothing twice (D465).
     /// </summary>
     /// <remarks>
@@ -8481,6 +8514,19 @@ public sealed record SimConfig
 
         RequireANameList(FirstNamePrefixes, "first_name_prefixes");
         RequireANameList(FirstNameSuffixes, "first_name_suffixes");
+        if (BlockedFirstNames is null)
+        {
+            throw new SimConfigException("blocked_first_names must be a list (it may be empty).");
+        }
+
+        var blocked = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string name in BlockedFirstNames)
+        {
+            if (string.IsNullOrWhiteSpace(name) || !blocked.Add(name))
+            {
+                throw new SimConfigException($"blocked_first_names has a blank entry or lists \"{name}\" twice.");
+            }
+        }
 
         if (CutYield <= 0)
         {
@@ -8995,8 +9041,8 @@ public sealed record SimConfig
                 $"heights: height_levels must be 1-256, the bowl's tiles per level, the lattice and the river ramp at least 1, "
                 + $"the rest not negative, hill_scale_percent 0-1000, and 1 <= slope_gentle_at < slope_steep_at (got levels "
                 + $"{HeightLevels}, bowl {HeightBowlRisePerTile}/{HeightBowlMaxLevels}, from the water {HeightRiseFromWaterPerTile}, lattice {HeightHillLatticeTiles}, "
-                + $"hills {HeightHillMaxLevels} at {HillScalePercent} %, ramp {HeightRiverRampTiles}, founding "
-                + $"{HeightFoundingFlatTiles}, slopes {SlopeGentleAt}/{SlopeSteepAt} at {SlopeGentleCostPercent}/{SlopeSteepCostPercent} %; "
+                + $"hills {HeightHillMaxLevels} at {HillScalePercent}%, ramp {HeightRiverRampTiles}, founding "
+                + $"{HeightFoundingFlatTiles}, slopes {SlopeGentleAt}/{SlopeSteepAt} at {SlopeGentleCostPercent}/{SlopeSteepCostPercent}%; "
                 + "the slope costs run 100 <= gentle <= steep <= 250).");
         }
 
@@ -9622,7 +9668,7 @@ public sealed record SimConfig
 
         if (animal.KeptOverWinterPercent is < 1 or > 100)
         {
-            return $"keeps {animal.KeptOverWinterPercent} % over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
+            return $"keeps {animal.KeptOverWinterPercent}% over winter; it must be 1 to 100 (100: none slaughtered in autumn).";
         }
 
         // ⭐ 7G (`kitchen.md §5.2`): or a batch trade's input — milk, the creamery's — laid only while that trade's hut stands. Which

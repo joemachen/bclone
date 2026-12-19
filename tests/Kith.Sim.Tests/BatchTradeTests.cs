@@ -440,8 +440,7 @@ public sealed class BatchTradeTests
         string noStore = trade switch
         {
             JobKind.Miller => $"Nothing to grind — no store within reach of {hut.Name} has the {Config.WheatPerGrind} wheat a grind takes.",
-            JobKind.Baker => $"Nothing to bake — no store within reach of {hut.Name} has the {Config.FlourPerBake} flour and the "
-                + $"{Config.FirewoodPerFiring} firewood to light the oven a bake takes.",
+            JobKind.Baker => $"Nothing to bake — no store within reach of {hut.Name} has the {Config.FlourPerBake} flour a bake takes.",
             JobKind.Tailor => $"Nothing to sew — no store within reach of {hut.Name} has the {Config.LeatherPerCoat} leather a coat takes.",
             _ => $"Nothing to make — no store within reach of {hut.Name} has the {Config.LogsPerHandcart} logs a handcart takes.",
         };

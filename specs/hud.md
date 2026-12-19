@@ -1,6 +1,6 @@
 # Spec: The HUD — give the map back
 
-> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
+> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* ✅ **The smithy's *Forges:* added, iron tools from the first smithy (D1306), merged into `main`, not pushed (D1307).** *(Read "🔨 … on `slice/forge-new`" until D1307.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
@@ -16,9 +16,9 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
-> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), not pushed.**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed.**
 > ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
-> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), not pushed.**
+> trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), pushed.**
 >
 > **Input:** Joe's outside review, `Kith HUD and information architecture proposal.md` and its `.jpg`, untracked in the main
 > checkout's root and never committed. It was written from two screenshots; this spec is what survived reading it against
@@ -29,6 +29,9 @@
 > brush in hand). Built on the game's own capture of a new village at 2560 × 1440 and the default size
 > (`render_hud.gd`, `run_hud.sh`, a fresh `APPDATA` so the settings are the defaults); the minimap and the log are the real
 > windows cut from that capture, everything else is the game's painted sheets, icons and fonts (`mock_hud.py`).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
+> *(Read "not pushed" until D1308: every commit above is on `origin/main`, which reached `5195c89b` on 2026-12-18.)*
 
 ---
 
@@ -90,7 +93,7 @@ founding. `bars:` poses every cell at `+12,345`. `windows:` wants Professions sh
 | **The valley** | top right, as today | the minimap | open by default |
 | **Village log** | right, under the minimap, as today (its 190 px list, its seven filters) | the stories | open by default |
 | **Professions** | top left, under the strip | able adults and labourers, then a row for each trade whose building can be built (§9.2, D887; *a trade with a workplace* until then) | open by default |
-| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Log · Valley · Settings (Records once the hall stands), under a grip (§9.3, D897) | always |
+| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Village log · Chronicle · The valley · Settings (D1286: the windows' own titles) (Records once the hall stands), under a grip (§9.3, D897) | always |
 | **The tool bar** | bottom centre | the categories with anything earned, then Paint land, Move, Remove ▴, Harvest ▴ | always |
 | **A flyout** | above the tool bar, over its button | one category's buildings, or Remove's / Harvest's tools | while open |
 | **Tool options** | beside the tool bar | Brush: square · round, and *Esc* to put the tool down | while a tool is in hand |
@@ -216,6 +219,34 @@ without the section lit everything it had learned (found D894; his Millbrook's a
   `Main.Cards.cs:413`, pressed in the theme's rubric — no painted pin is worn anywhere yet), and may then delete `checkbox-ticked*.png`,
   `pin-pinned.png` and `underline.png` if nothing else wears them. ✅ **Wired at step 1 (D874)**, and `ui colours:` checks each of the five loads at its master size with mipmaps.
   ⚠️ The main checkout had never imported them — the probe read *"does not load"* until `--import` ran (HANDOFF's trap).
+
+### 8.3a New on a card's dropdown, until opened (D1300)
+
+Joe, 2026-12-18, to the coordinator's reading (*"a marker on the dropdown, in the build bar's style, cleared the first time it is
+opened, per kind of building, shown on old saves for options never opened"*): *"your reading of the drop down is right"*.
+
+- **What lights it:** an option the village has *learned* on a workplace card's dropdown — the tailor's *Sews:* (wool coats), the
+  brewery's *Brews:* (cider, perry, mead), the smokehouse's *Smokes:* (meat, pork, venison, boar, rabbit), a farm's or an
+  orchard's *Grows:* (a crop a Lore node unlocks: barley). An item is learned when it is offered beyond the list's first — the
+  row's own (leather coats, ale, fish) is never new — or, on *Grows:*, when a node unlocks it and it may now be sown.
+- ⭐ **The smithy's *Forges:* since D1306** (Joe: *"From the first smithy"*): iron tools, beyond stone (the list's first), are
+  marked from the day the first smithy stands until a smithy's list is opened. *(Not "when the mine is learned": the mine is learned
+  by forging the first iron tool, so that mark would always come after the choice — D1302's report.)* ⭐ **An old save:** a smithy
+  already set to iron tools has seen it — on a load, what each standing smithy forges, if not stone, counts as opened — so a save
+  shows it once only while every smithy is still on stone. ⛔ **Not the workshop's *Makes:*:** handcarts only, from the first day.
+  *(Until D1306 this bullet said neither list could be learned.)*
+- **The mark is the bar's** (§8.3): the word in the rubric's red over the title menu's red stroke, on the dropdown itself.
+- **Cleared when the player opens the dropdown**, and ⭐ **per kind of building**: opening one tailor's list clears it on every
+  tailor's card, as picking a building clears it on the bar. Keyed `option:<building kind>:<item>`.
+- ⛔ **Nothing is switched:** the mark says the option is there; choosing it is still the player's (wool stays manual, D1057).
+- **Remembered in the save's view section** (`"options"`, beside `"seen"` and `"shown"`), never hashed (D335). ⚠️ **The reverse of
+  the bar's rule for an older save:** a save without `"options"` has opened nothing, so an option it already knows shows the mark
+  once — his current saves show it on the tailor's wool coats. A new village knows none of them, so nothing shows.
+- **Guard:** the probe's `new options:` line — a card's *Grows:* plain before barley, marked on a copy of the village with barley
+  learned (at the plain dropdown's height), cleared when opened, kept through the save, shown again for a section from before;
+  and *Forges:* — iron tools marked at first, cleared and seen when opened, a smithy set to them has seen it, one on stone shows it.
+  ⚠️ The load's own call is not reached by it (the posed workplace is no smithy; red 4 of D1306 scored zero) — D1306's window check
+  on three of his saves is what covers it.
 
 ### 8.4 Cancel, the brush shape and the hotkeys
 
@@ -494,7 +525,8 @@ fever warning he named had come every autumn of his walk, 28 times.
 - **A passing warning carries a *Tell me no more of this* box.** Ticked, that kind of warning (`Moment.Key` — the title,
   unless its raiser names it: the blight warning's title changes with who reads it, so its key is *Blight coming*) raises no
   more cards this playthrough; **its line still goes to the village log**. Unticked on the same card, it speaks again. A
-  moment that stops the village is never silenced. Saved with the game (`silenced_moments`).
+  moment that stops the village is never silenced. Saved with the game (`silenced_moments`). ⭐ **And a way back (D1288):**
+  *Settings → Alerts* lists every kind told no more of, a tick each — untick one to have its banner again.
 
 **Guards:** `MomentToneTests` (seven), `SaveLoadTests`' field table, and the probe's passing-banner lines — *Good* with no box,
 *Heeded* with the box, ticking silences and unticking restores, *So be it* with no box.

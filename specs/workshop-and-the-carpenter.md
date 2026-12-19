@@ -309,7 +309,8 @@ batch trade's is.
 - ~~No `starting_stock_limits` row for handcarts~~ — **clothing's precedent (D660): a typed starting limit is hashed and
   would move every shipped golden** (D446's one golden moved for `"iron tools": 200` alone). ✅ **Joe, D675 call 2:
   none.** ⭐ **Superseded, D697 (Joe, 2026-11-06, after playing with the panel: *"clothing starts at 0 stock limit. unlocked items
-  should start at 50 by default"*): `"handcarts": 50` and `"clothing": 50`** — the panel showed the unset row as **0**, which he read as a
+  should start at 50 by default"*): `"handcarts": 50` and `"clothing": 50`** (⭐ handcarts **10** since D1292, the economy review's F12:
+  the limit is the shelf's spares, and 50 held 500 logs on every big village's — `economy-review.md`) — the panel showed the unset row as **0**, which he read as a
   limit of nought; the derived stop (one a household and a spare) still drives the carpenter, 50 is the ceiling over it, and the
   goldens that moved are named in D697. The config comment as it stood from D675 to D697, in its own voice:
 
@@ -620,7 +621,7 @@ proposal moves to 2 a stint; the number is his after play.
 4. ~~The carpenter's rank?~~ ✅ **After Tailor, before Quarrier.**
 5. ~~The numbers?~~ ✅ **Agreed: every one a proposal until §10's table is filled** — `workshop_logs` 25, `workshop_stone`
    12, `workshop_capacity` 2, `logs_per_handcart` 10, `make_ticks` 20, `makes_per_stint` 1, the spare 1, `trade_worth` 20,
-   and `workshop_unlock_logs` 2,500 (his, D676 — the one number in this spec that is not a proposal).
+   and `workshop_unlock_logs` 2,500 *(now 1,500, D682)* (his, D676 — the one number in this spec that is not a proposal).
 
 ## 12. Acceptance — Slice W is done when
 

@@ -76,6 +76,9 @@ public partial class Main
         public required VillagerParts Person { get; init; }
         public bool Pinned { get; set; }
         public required Label Title { get; init; }
+
+        /// <summary>The subject's name as the village holds it — the rename field's start, the title shown capitalised (D1290).</summary>
+        public string Named { get; set; } = string.Empty;
         public required LineEdit Rename { get; init; }
         public required Button Edit { get; init; }
         public required Button Pin { get; init; }
@@ -294,6 +297,9 @@ public partial class Main
 
         /// <summary>Whether the Grows: items are an orchard's (its tree crops) rather than a farm's — refilled when it changes (7C).</summary>
         public bool GrowsOrchard { get; set; }
+
+        /// <summary>What each dropdown last showed as learned (D1300, `hud.md §8.3a`) — seen, for its kind, when it is opened.</summary>
+        public Dictionary<OptionButton, string[]> OptionsOffered { get; } = new();
         public VBoxContainer? QueueRow { get; set; }
         public Label? QueueLabel { get; set; }
 
@@ -535,6 +541,7 @@ public partial class Main
         // The same cursor the panels' grip shows (`Dress`), so the handle says what it does
         // before it is tried (D379, Joe: *"it does for the static panels"*).
         Label grip = Muted("⋮⋮");
+        grip.TooltipText = "Drag to move this window"; // the Menu's grips' words (D1290)
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
@@ -563,7 +570,7 @@ public partial class Main
         head.AddChild(pin);
         WearThePaintedPin(pin);
 
-        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close" };
+        var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
 
         // ---- a person's subtitle (D431) ----
@@ -856,7 +863,7 @@ public partial class Main
         };
         edit.Pressed += () =>
         {
-            rename.Text = card.Title.Text;
+            rename.Text = card.Named; // as named, never the capitalised title (D1290): clicking away commits the field
             title.Visible = false;
             rename.Visible = true;
             rename.GrabFocus();
@@ -891,7 +898,7 @@ public partial class Main
         };
 
         AddChild(panel);
-        FitBelowTheHead(panel, column, "a card", dialed: true); // D1262: never taller than the game's window
+        FitBelowTheHead(panel, column, "a card", dialed: true, aboveTheBar: true); // D1262, and above the tool bar (D1288)
         return card;
     }
 
@@ -1078,14 +1085,17 @@ public partial class Main
         // ⭐ Never taller than the game's window (D1262, Joe: *"all windows should never be taller than the game's window"*):
         // what is below the head scrolls (`FitBelowTheHead`), so the height it holds is held no taller than the room either —
         // and a card whose foot would be below the screen goes up until it is on it, as a window of its own opens wholly on it.
-        float room = Mathf.Max(needed, (Size.Y - (2f * Edge)) / _uiScale);
+        // ⭐ AND ABOVE THE TOOL BAR (the screens review, finding 22, D1288): a store card 772 tall ran its foot over the bar —
+        // Stores and Lore fit the room above it (D1260); a card now does too.
+        float bar = _toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale;
+        float room = Mathf.Max(needed, (Size.Y - bar - (2f * Edge)) / _uiScale);
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
 
         float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
-        if (Size.Y > 0f && foot > Size.Y - Edge)
+        if (Size.Y > 0f && foot > Size.Y - bar - Edge)
         {
-            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - Edge - (card.Tallest * _uiScale)));
+            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - bar - Edge - (card.Tallest * _uiScale)));
         }
     }
 
@@ -1341,6 +1351,8 @@ public partial class Main
                 (c.ForgeRow, HFlowContainer forgeControls) = InspectorRow(body, c.ForgeLabel);
                 c.Forge = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Forge.ItemSelected += index => Act(card, () => SetSelectedForgeGood((int)index));
+                OptionButton forgeBox = c.Forge;
+                c.Forge.Pressed += () => SeeTheOptions(card, forgeBox); // the new mark on iron tools, until opened (D1306)
                 forgeControls.AddChild(c.Forge);
 
                 // ⭐ What a workshop makes (D678, `workshop-and-the-carpenter.md §4.3`) — the Forges: dropdown's twin, every
@@ -1358,6 +1370,8 @@ public partial class Main
                 (c.SewsRow, HFlowContainer sewsControls) = InspectorRow(body, c.SewsLabel);
                 c.Sews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Sews.ItemSelected += index => Act(card, () => SetSelectedSewsCoat((int)index));
+                OptionButton sewsBox = c.Sews;
+                c.Sews.Pressed += () => SeeTheOptions(card, sewsBox); // the new mark, until opened (D1300)
                 sewsControls.AddChild(c.Sews);
 
                 // ⭐ Which drink a brewery brews (7C, `orchards-bees.md §5.5`) — the Sews: dropdown's shape, shown once there is more
@@ -1366,6 +1380,8 @@ public partial class Main
                 (c.BrewsRow, HFlowContainer brewsControls) = InspectorRow(body, c.BrewsLabel);
                 c.Brews = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Brews.ItemSelected += index => Act(card, () => SetSelectedBrews((int)index));
+                OptionButton brewsBox = c.Brews;
+                c.Brews.Pressed += () => SeeTheOptions(card, brewsBox); // the new mark, until opened (D1300)
                 brewsControls.AddChild(c.Brews);
 
                 // ⭐ What a smokehouse smokes (7G, `kitchen.md §5.3`) — the Brews: dropdown's shape, shown once there is more than fish.
@@ -1373,6 +1389,8 @@ public partial class Main
                 (c.SmokesRow, HFlowContainer smokesControls) = InspectorRow(body, c.SmokesLabel);
                 c.Smokes = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Smokes.ItemSelected += index => Act(card, () => SetSelectedSmokes((int)index));
+                OptionButton smokesBox = c.Smokes;
+                c.Smokes.Pressed += () => SeeTheOptions(card, smokesBox); // the new mark, until opened (D1300)
                 smokesControls.AddChild(c.Smokes);
 
                 // ⭐ What a farm sows (W7, `barley.md §4`; Joe, call 3, D823) — the Makes: dropdown's shape a third time,
@@ -1381,6 +1399,8 @@ public partial class Main
                 (c.GrowsRow, HFlowContainer growsControls) = InspectorRow(body, c.GrowsLabel);
                 c.Grows = new OptionButton { FitToLongestItem = false, SizeFlagsHorizontal = SizeFlags.ExpandFill };
                 c.Grows.ItemSelected += index => Act(card, () => SetSelectedGrows((int)index));
+                OptionButton growsBox = c.Grows;
+                c.Grows.Pressed += () => SeeTheOptions(card, growsBox); // the new mark, until opened (D1300)
                 growsControls.AddChild(c.Grows);
                 c.GrowsNote = Wrapped(Muted(string.Empty));
                 c.GrowsNote.Visible = false;
@@ -1631,7 +1651,7 @@ public partial class Main
                     }
 
                     bool allowed = store.PlayerAllows(goods);
-                    amount.Text = held > 0 ? held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) : "—";
+                    amount.Text = held.ToString("N0", System.Globalization.CultureInfo.InvariantCulture); // none reads a dimmed 0, so a dash means only "some" (finding 9, D1290)
                     take.ButtonPressed = allowed;
                     take.Text = allowed ? "✓" : "✕";
                     take.TooltipText = allowed ? $"takes {GoodsName(world, goods)} — click to refuse" : $"refuses {GoodsName(world, goods)} — click to take";
@@ -1665,7 +1685,12 @@ public partial class Main
                 c.IdleRow!.Visible = built;
                 if (built)
                 {
-                    c.IdleLabel!.Text = world.IdleNote(place) is string why ? why : $"{place.Name} is working.";
+                    // ⭐ THE FOLD SPEAKS OF THE MARKER, NEVER OF THE WORK (the screens review, finding 2, D1286): it read
+                    // "chapel 1 is working." under "No priest — the chapel holds no services", and the woodcutter's stop twice.
+                    // The card's status line says how the work goes; this row says only what the map's idle ring will do.
+                    c.IdleLabel!.Text = world.IdleNote(place) is not null
+                        ? "Stopped — the map rings it while its marker is on."
+                        : "If it stops, the map rings it while its marker is on.";
                     c.IdleMarker!.Text = _map.IdleMarkerShownFor(place.Id) ? "Marker: ON" : "Marker: off";
                 }
 
@@ -1734,6 +1759,8 @@ public partial class Main
                 {
                     FillGrows(world, c, place);
                 }
+
+                MarkTheNewOptions(world, card, place); // D1300: a learned option not yet opened
 
                 c.QueueRow!.Visible = place.IsSite;
                 if (place.IsSite)
@@ -1825,18 +1852,12 @@ public partial class Main
     {
         if (c.ForgeGoods.Count == 0)
         {
-            IReadOnlyList<Goods> best = world.GoodsCatalog.ToolsBestFirst;
-            for (int i = best.Count - 1; i >= 0; i--)
+            foreach (Goods tool in ForgedWorstFirst(world)) // the order the new mark reads too (D1306)
             {
-                GoodRow row = world.GoodsCatalog[best[i]];
-                if (row.ForgedFrom.Count == 0)
-                {
-                    continue;
-                }
-
+                GoodRow row = world.GoodsCatalog[tool];
                 c.Forge!.AddItem(Capitalise(row.Name));
                 c.Forge.SetItemTooltip(c.Forge.ItemCount - 1, $"{Capitalise(row.Name)}: {row.ToolUses} uses, {WhatAToolIsWorth(row)}.");
-                c.ForgeGoods.Add(best[i]);
+                c.ForgeGoods.Add(tool);
             }
         }
     }
@@ -2208,15 +2229,15 @@ public partial class Main
         }
         else if (store.Stocking == Stocking.Closed)
         {
-            Status(card, working: false, $"Closed to deliveries — holds {used}; households still fetch from it.{chest}");
+            Status(card, working: false, $"Closed to deliveries — holds {used.Grouped()}; households still fetch from it.{chest}");
         }
         else if (store.Store.IsFull)
         {
-            Status(card, working: false, $"Full — {used} of {store.Store.Capacity}. Nothing more fits until something leaves.{chest}");
+            Status(card, working: false, $"Full — {used.Grouped()} of {store.Store.Capacity.Grouped()}. Nothing more fits until something leaves.{chest}");
         }
         else
         {
-            Status(card, working: true, $"{used} of {store.Store.Capacity} used.{chest}");
+            Status(card, working: true, $"{used.Grouped()} of {store.Store.Capacity.Grouped()} used.{chest}"); // grouped, as every count is (finding 24, D1290)
         }
 
         // ⭐ A market's marketers and a stall's keeper, as the school's teachers (Joe's play note 12, D895).
@@ -2508,6 +2529,21 @@ public partial class Main
             faults.Add("the school's card: " + schoolFault);
         }
 
+        // ⭐ A title and a status start with a capital (the screens review, findings 15 and 18, D1290), and the rename field starts
+        // from the name as named — clicking away commits it, so a capitalised title there would rename the building.
+        if (WithAPosedCard(card =>
+            {
+                Title(card, "trading post 1", renamable: true); // a town hall has no number since D1296
+                Status(card, working: true, "barn 1 is working.");
+                return card.Title.Text != "Trading post 1" ? $"a title reads '{card.Title.Text}'"
+                    : card.Named != "trading post 1" ? $"the rename would start from '{card.Named}'"
+                    : card.Status.Text != "Barn 1 is working." ? $"a status reads '{card.Status.Text}'"
+                    : null;
+            }) is string capitalFault)
+        {
+            faults.Add("the capitals: " + capitalFault);
+        }
+
         Villager? adult = world.Villagers.FirstOrDefault(v => v.Alive && v.CanWork && !v.IsPupil);
         if (adult is null)
         {
@@ -2544,7 +2580,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] school: ✅ the school's card reads 14 / 20 places and 3 waiting, and fits; a graduate's card says \"{graduate}\"; one who never went shows no SCHOOL"
+            ? $"[widths] school: ✅ the school's card reads 14 / 20 places and 3 waiting, and fits; a graduate's card says \"{graduate}\"; one who never went shows no SCHOOL; a card's title and status start with a capital, its rename from the name as named"
             : $"[widths] school: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -2821,7 +2857,7 @@ public partial class Main
         string named = world.HouseNameOf(home) ?? "a wooden cabin";
         card.Caption.Text = home.HomePosition is null
             ? "no house"
-            : home.WhyHere.Length > 0 ? $"{named} — {home.WhyHere}" : named;
+            : home.WhyHere.Length > 0 ? $"{named} — its plot picked for {home.WhyHere}" : named; // the day it was sited (D1286)
         card.Caption.TooltipText = home.HomePosition is null ? string.Empty : card.Caption.Text;
         return true;
     }
@@ -3009,7 +3045,10 @@ public partial class Main
             hungry ? $"{villager.Name} is hungry and will stop to eat." : full ?? $"{villager.Name} has eaten.");
         int threshold = world.Config.ExposureThreshold;
         int cold = threshold > 0 ? villager.Cold * 100 / threshold : 0;
-        SetNeed(p.Needs[1], villager.Cold == 0, villager.Cold == 0 ? "Warm" : "Cold",
+        // ⭐ THE CHIP SAYS THE STATE (the screens review, finding 3, D1286): a villager a tenth of the way to freezing read
+        // "Cold", amber — the need's name, not how they are. Chilled below half the way, plain; Cold, amber, from half.
+        bool chilled = villager.Cold > 0 && cold < 50;
+        SetNeed(p.Needs[1], villager.Cold == 0 || chilled, villager.Cold == 0 ? "Warm" : chilled ? "Chilled" : "Cold",
             villager.Cold == 0 ? $"{villager.Name} is warm." : $"{cold}% of the way to freezing — a hearth warms them, a roof slows the cold.");
         bool housed = home.HomePosition is not null;
         SetNeed(p.Needs[2], housed, housed ? "Housed" : "No roof",
@@ -3018,7 +3057,7 @@ public partial class Main
         // ⭐ WATER (`water-need.md §5` step 6): the household's jar, the household card's own sentence as the tooltip. Amber
         // while it is dry — a want, said (Joe, D780: "Say it, don't rush"); nobody is harmed by it (call 3A).
         bool watered = home.Water > 0;
-        SetNeed(p.Needs[3], watered, watered ? "Water" : "No water", WaterSentence(world, home) ?? string.Empty);
+        SetNeed(p.Needs[3], watered, watered ? "Watered" : "No water", WaterSentence(world, home) ?? string.Empty);
 
         // ⭐ CONTENTMENT (W2, `morale.md §6`, step 3): the last season's read, an adult's only (a child is never read, D798).
         // Amber past the line; the sim's sentence is the tooltip — what is wearing on them, never the number.
@@ -3084,6 +3123,14 @@ public partial class Main
         }
 
         p.Work.Disabled = job is null;
+
+        // ⭐ A GREYED BUTTON SAYS WHY (the screens review, finding 10, D1286): it said "Open their workplace's card" for a
+        // child at school.
+        p.Work.TooltipText = job is not null
+            ? "Open their workplace's card"
+            : !villager.CanWork ? $"{villager.Name} is too young to work"
+            : villager.IsPupil ? $"{villager.Name} is at school"
+            : $"{villager.Name} has no workplace — a laborer goes where the village needs hands";
         return true;
     }
 
@@ -3141,7 +3188,9 @@ public partial class Main
             p.Keep.Select(selected);
         }
 
-        p.Keep.Disabled = !villager.CanWork;
+        // ⭐ NO TRADE TO KEEP A CHILD ON (the screens review, finding 10, D1286): the card said "too young to work" over a
+        // dropdown offering one, greyed. Hidden under working age; it comes back the day they grow up.
+        p.Keep.Visible = villager.CanWork;
         p.Keep.TooltipText = villager.PinnedTrade is null
             ? $"The village decides where {villager.Name} works — pick a trade to keep them on it."
             : $"{villager.Name} is kept on {world.JobsCatalog.NameOf(villager.PinnedTrade.Value)} — pick \"The village decides\" to hand them back.";
@@ -3718,8 +3767,8 @@ public partial class Main
         int total = System.Math.Max(1, plan.Recipe.TotalMaterials + plan.Recipe.WorkTicks);
         int percent = (plan.TotalDelivered + plan.WorkDone) * 100 / total;
         return (
-            $"Being {setting} — {Ordinal(world.QueuePositionOf(site))} in the queue, {delivered}, {percent} % done.",
-            $"being {setting} — {percent} % done");
+            $"Being {setting} — {Ordinal(world.QueuePositionOf(site))} in the queue, {delivered}, {percent}% done.",
+            $"being {setting} — {percent}% done");
     }
 
     /// <summary>The bridge card from plain facts — so the probe can pose one where none stands.</summary>
@@ -3927,14 +3976,17 @@ public partial class Main
 
     private static void Title(Card card, string text, bool renamable)
     {
-        card.Title.Text = text;
-        card.Title.TooltipText = renamable ? "✎ renames it" : text;
+        // ⭐ A TITLE STARTS WITH A CAPITAL (the screens review, findings 15 and 18, D1290): "town hall 1", "trading post 1" — a
+        // building's name is lowercase inside a sentence and capitalised at a window's head, as the Menu's windows are.
+        card.Named = text;
+        card.Title.Text = Capitalise(text);
+        card.Title.TooltipText = renamable ? "✎ renames it" : card.Title.Text;
     }
 
     private static void Status(Card card, bool working, string sentence)
     {
         card.Light.Color = working ? LightWorking : LightStopped;
-        card.Status.Text = sentence;
+        card.Status.Text = Capitalise(sentence); // every status sentence starts with a capital, here, once (the screens review, finding 18, D1290)
         UiLook.Tint(card.Status, working ? UiLook.Text : LightStopped);
     }
 
@@ -4142,10 +4194,10 @@ public partial class Main
         ? null
         : r.State switch
         {
-            Condition.Sound => ($"Kept · {percent} % worn.", false),
-            Condition.Worn => ($"Untidy · {percent} % — a season's keeping makes it sound again.", true),
-            Condition.Failing => ($"Overgrown · {percent} % — a season's keeping makes it sound again.", true),
-            _ => ($"Wild · {percent} % — its dead are still there, under the grass; a season's keeping makes it sound again.", true),
+            Condition.Sound => ($"Kept · {percent}% worn.", false),
+            Condition.Worn => ($"Untidy · {percent}% — a season's keeping makes it sound again.", true),
+            Condition.Failing => ($"Overgrown · {percent}% — a season's keeping makes it sound again.", true),
+            _ => ($"Wild · {percent}% — its dead are still there, under the grass; a season's keeping makes it sound again.", true),
         };
 
     internal static (string Text, bool Warn)? WearLine(
@@ -4167,21 +4219,21 @@ public partial class Main
         return r.State switch
         {
             Condition.Sound => (
-                $"Sound · {percent} % worn — {(r.Mended ? "mended" : "raised")} {SimClock.FromTick(r.Since, config).SeasonAndYear()}.",
+                $"Sound · {percent}% worn — {(r.Mended ? "mended" : "raised")} {SimClock.FromTick(r.Since, config).SeasonAndYear()}.",
                 false),
             Condition.Worn => (
-                $"Worn · {percent} % — the builders will see to it; it fails in {About(r.YearsToNext, "year")} without repair.",
+                $"Worn · {percent}% — the builders will see to it; it fails in {About(r.YearsToNext, "year")} without repair.",
                 true),
             Condition.Failing => (
                 isABridge
-                    ? $"Failing · {percent} % — it slows the crossing, and closes within {toRuin} without repair."
-                    : $"Failing · {percent} % — it falls in within {toRuin} without repair.",
+                    ? $"Failing · {percent}% — it slows the crossing, and closes within {toRuin} without repair."
+                    : $"Failing · {percent}% — it falls in within {toRuin} without repair.",
                 true),
             _ => (
-                !isABridge ? $"Fallen in · {percent} % — closed until it is mended or pulled down."
-                    : closed ? $"Fallen in · {percent} % — closed to crossing until it is mended."
-                    : keptOpenBecause is string why ? $"Fallen in · {percent} % — {why}"
-                    : $"Fallen in · {percent} % — it closes at the season's turn unless somebody is on it.",
+                !isABridge ? $"Fallen in · {percent}% — closed until it is mended or pulled down."
+                    : closed ? $"Fallen in · {percent}% — closed to crossing until it is mended."
+                    : keptOpenBecause is string why ? $"Fallen in · {percent}% — {why}"
+                    : $"Fallen in · {percent}% — it closes at the season's turn unless somebody is on it.",
                 true),
         };
     }
@@ -4220,7 +4272,7 @@ public partial class Main
 
             if (ConditionRules.PercentWorn(at, row, config) != years * 100 / row.RuinedInYears)
             {
-                faults.Add($"{state} reads {ConditionRules.PercentWorn(at, row, config)} %, not {years * 100 / row.RuinedInYears}");
+                faults.Add($"{state} reads {ConditionRules.PercentWorn(at, row, config)}%, not {years * 100 / row.RuinedInYears}");
             }
         }
 
@@ -4257,7 +4309,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] worn: ✅ worn / failing / fallen in begin on their tick at {row.WearsInYears} / {row.FailsInYears} / {row.RuinedInYears} years and read {row.WearsInYears * 100 / row.RuinedInYears} / {row.FailsInYears * 100 / row.RuinedInYears} / 100 %, a winter adds {extra} ticks, a repair resets, stone never wears, and each state draws darker than the last"
+            ? $"[widths] worn: ✅ worn / failing / fallen in begin on their tick at {row.WearsInYears} / {row.FailsInYears} / {row.RuinedInYears} years and read {row.WearsInYears * 100 / row.RuinedInYears} / {row.FailsInYears * 100 / row.RuinedInYears} / 100%, a winter adds {extra} ticks, a repair resets, stone never wears, and each state draws darker than the last"
             : $"[widths] worn: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -4282,8 +4334,10 @@ public partial class Main
             return villager.LifeStage == LifeStage.Child ? "child" : "elder";
         }
 
+        // Lowercase, as the roster says it (`TradeOf`) — the household's list read *Forester* beside *student* (the screens review,
+        // finding 17, D1290); the subtitle capitalises it at its head.
         return world.FindWorkplace(villager.WorkplaceId) is Workplace job
-            ? ProfessionName(world, job.Kind)
+            ? ProfessionName(world, job.Kind).ToLowerInvariant()
             : "laborer";
     }
 
@@ -5014,10 +5068,9 @@ public partial class Main
         // The four idle sentences (§6), the longest posed: the derived stop names a count, the input refusal a store and the recipe.
         string longest = $"{place.Name}: Nothing to make — every household has a handcart, and the shelves hold one for the next (12 stored).";
         string refusal = $"{place.Name}: Nothing to make — no store within reach of {place.Name} has the {world.GoodsCatalog[Goods.Handcart].MadeFrom.AmountOf(Goods.Logs)} logs a handcart takes.";
-        c.IdleRow!.Visible = true;
         foreach (string sentence in new[] { longest, refusal })
         {
-            c.IdleLabel!.Text = sentence;
+            card.Status.Text = sentence; // the status line says the stop since D1286; the fold no longer repeats it
             ForceUpdateTransform();
             float wants = card.Panel.GetCombinedMinimumSize().X;
             if (wants > CardWidth + 1f)
@@ -5157,6 +5210,145 @@ public partial class Main
         return faults.Count == 0
             ? $"barley: ✅ Grows: reads Wheat ({offered} crops), barley greyed with its sentence until the find and lit after, the note fits a {wants:F0} card"
             : $"barley: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// ⭐ The probe's <c>new options:</c> line (<c>hud.md §8.3a</c>, D1300): a farm's card before barley is learned wears no mark on
+    /// its Grows: dropdown; on a copy of the village with barley learned (the barley line's pose) it wears the bar's — the red word
+    /// over the red stroke, at the plain dropdown's height; opening it clears it; the opened set goes out in the save's view section
+    /// and comes back the same; a section without it (every save before D1300) shows the mark again, and a new village shows none.
+    /// Every pose is undone.
+    /// </summary>
+    private string TheDropdownSaysWhatIsNew()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        Workplace? place = world.Workplaces.Count > 0 ? world.Workplaces[0] : null;
+        if (place is null)
+        {
+            return "new options: ⛔ no workplace to pose the card on";
+        }
+
+        string[] seenWas = _optionsSeen.ToArray();
+        OpenCard(new CardSubject(CardKind.Workplace, place.Id));
+        Card card = _selectedCard!;
+        CardControls c = card.Controls;
+        card.SettingsToggle.ButtonPressed = true;
+        card.Settings.Visible = true;
+        c.GrowsRow!.Visible = true;
+        OptionButton grows = c.Grows!;
+        bool Marked() => grows.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && StrokeOn(grows, "normal") && StrokeOn(grows, "hover");
+        bool Plain() => !grows.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && !StrokeOn(grows, "normal") && !StrokeOn(grows, "hover");
+
+        _optionsSeen.Clear();
+        FillGrows(world, c, place);
+        MarkTheNewOptions(world, card, place);
+        float plainHeight = grows.GetCombinedMinimumSize().Y;
+        if (!Plain())
+        {
+            faults.Add("the dropdown is marked before anything is learned");
+        }
+
+        System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
+        document["world"]!["barley_learned"] = true;
+        SimWorld learned = Kith.Sim.Persistence.SaveGame.Load(
+            System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), world.Config, null).World;
+        Workplace there = learned.Workplaces.Single(w => w.Id == place.Id);
+        FillGrows(learned, c, there);
+        MarkTheNewOptions(learned, card, there);
+        float markedHeight = grows.GetCombinedMinimumSize().Y;
+        if (!Marked())
+        {
+            faults.Add("barley learned, the dropdown is not marked");
+        }
+
+        if (Math.Abs(markedHeight - plainHeight) > 0.5f)
+        {
+            faults.Add($"the mark makes the dropdown {markedHeight:F0} tall where it was {plainHeight:F0}");
+        }
+
+        // ⭐ Per kind of building (his reading): the key names the kind and the item, never the building.
+        string key = OptionKey(learned, there, 7);
+        string kindKey = $"option:{(learned.BuildingKindOf(there) is BuildingKind k ? (int)k : -1)}:7";
+        if (key != kindKey)
+        {
+            faults.Add($"an option's key is '{key}', not its kind's '{kindKey}'");
+        }
+
+        System.Text.Json.Nodes.JsonObject before = TheViewSection();
+        grows.EmitSignal(BaseButton.SignalName.Pressed);
+        c.GrowsRow.Visible = true; // the press refreshes the card on the running village, where this workplace is no farm
+        FillGrows(learned, c, there);
+        MarkTheNewOptions(learned, card, there);
+        bool cleared = Plain();
+        System.Text.Json.Nodes.JsonObject after = TheViewSection();
+        if (!cleared || after["options"] is not System.Text.Json.Nodes.JsonArray { Count: 1 })
+        {
+            faults.Add($"opening it cleared it {cleared}; the view section holds {after["options"]?.ToJsonString() ?? "no options"}");
+        }
+
+        // Through the save: kept; the section before it, new again; a section from before D1300, new; a new village, nothing learned.
+        bool MarkedAfter(System.Text.Json.Nodes.JsonObject? view, SimWorld from, Workplace at)
+        {
+            StartTheOptionsSeen(view, from);
+            c.GrowsRow.Visible = true;
+            FillGrows(from, c, at);
+            MarkTheNewOptions(from, card, at);
+            return Marked();
+        }
+
+        bool kept = !MarkedAfter(System.Text.Json.Nodes.JsonNode.Parse(after.ToJsonString())!.AsObject(), learned, there);
+        bool newKept = MarkedAfter(System.Text.Json.Nodes.JsonNode.Parse(before.ToJsonString())!.AsObject(), learned, there);
+        bool olderShows = MarkedAfter(new System.Text.Json.Nodes.JsonObject { ["seen"] = new System.Text.Json.Nodes.JsonArray() }, learned, there);
+        bool freshQuiet = !MarkedAfter(null, world, place);
+        if (!kept || !newKept || !olderShows || !freshQuiet)
+        {
+            faults.Add($"through the save: opened kept {kept}, new kept {newKept}; a section from before shows it {olderShows}; a new village shows none {freshQuiet}");
+        }
+
+        // ⭐ D1306 (Joe: "From the first smithy"): the smithy's list marks iron tools until it is opened, and a smithy already set to
+        // them has seen it — the load's rule, asked of the posed workplace set to iron tools a moment and put back.
+        OptionButton forge = c.Forge!;
+        bool ForgeMarked() => forge.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && StrokeOn(forge, "normal");
+        bool ForgePlain() => !forge.GetThemeColor("font_color").IsEqualApprox(UiLook.New) && !StrokeOn(forge, "normal");
+        void PoseTheForge()
+        {
+            c.GrowsRow.Visible = false;
+            c.ForgeRow!.Visible = true;
+            FillForge(world, c, place);
+            MarkTheNewOptions(world, card, place);
+        }
+
+        _optionsSeen.Clear();
+        PoseTheForge();
+        bool forgeNew = ForgeMarked();
+        string ironKey = OptionKey(world, place, (int)Goods.IronTools);
+        forge.EmitSignal(BaseButton.SignalName.Pressed);
+        PoseTheForge();
+        bool forgeOpened = ForgePlain() && _optionsSeen.Contains(ironKey);
+        _optionsSeen.Clear();
+        Goods setTo = place.ForgeGood;
+        place.ForgeGood = Goods.IronTools;
+        SeeWhatTheForgesAreSetTo(world, new[] { place });
+        place.ForgeGood = setTo;
+        PoseTheForge();
+        bool setIsSeen = ForgePlain();
+        _optionsSeen.Clear();
+        SeeWhatTheForgesAreSetTo(world, new[] { place });
+        PoseTheForge();
+        bool stoneShows = ForgeMarked();
+        c.ForgeRow!.Visible = false;
+        if (!forgeNew || !forgeOpened || !setIsSeen || !stoneShows)
+        {
+            faults.Add($"Forges: iron tools marked at first {forgeNew}, cleared and seen when opened {forgeOpened}; a smithy set to them has seen it {setIsSeen}, one on stone still shows it {stoneShows}");
+        }
+
+        _optionsSeen.Clear();
+        _optionsSeen.UnionWith(seenWas);
+        CloseCard(card);
+        return faults.Count == 0
+            ? $"new options: ✅ Grows: plain before barley, marked after at its plain {plainHeight:F0} px, cleared when opened, kept through the save; an older save shows it; Forges: iron tools marked until opened, a smithy set to them has seen it"
+            : $"new options: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
@@ -5578,7 +5770,7 @@ public partial class Main
         }
 
         string longest = $"Being rebuilt as {TierWordOf(BuildingKind.Manor, world.BuildingsCatalog[BuildingKind.Manor]!)} — 12th in "
-            + "the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31 % done.";
+            + "the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31% done.";
         // The longest the household line can be since D744: the hungry sentence names the shop and calls the walk long.
         Status(card, working: true, $"Nearly out of food — larder at 12%; somebody is going to Granary 12, 144 tiles away — a long walk. {longest}");
         ForceUpdateTransform();
@@ -5673,7 +5865,7 @@ public partial class Main
 
             home.Water = jar;
             RefreshCards(world);
-            if (text.Text != "Water" || pill.TooltipText != full)
+            if (text.Text != "Watered" || pill.TooltipText != full)
             {
                 faults.Add($"a full household's member reads \"{text.Text}\" — \"{pill.TooltipText}\"");
             }
@@ -6551,7 +6743,7 @@ public partial class Main
         var fullShelves = new List<(string What, string FoundBy)>();
         for (int i = 0; i < 5; i++)
         {
-            fullShelves.Add((new string('W', SimWorld.NameLengthLimit), $"+15 % to woodcutting · {new string('M', SimWorld.NameLengthLimit)}, Year 158"));
+            fullShelves.Add((new string('W', SimWorld.NameLengthLimit), $"+15% to woodcutting · {new string('M', SimWorld.NameLengthLimit)}, Year 158"));
         }
 
         WriteLibraryCard(posed, new string('L', SimWorld.NameLengthLimit), 5, fullShelves, 1, 1, 0);
@@ -6669,9 +6861,9 @@ public partial class Main
         // ⭐ AND A WOODEN BRIDGE WITH ITS STONE REBUILD QUEUED (2026-11-07, Joe: "note of the transition and its
         // progress"): the longest line the sim can say — a 40-letter name, the widest span, a queue in the teens and two
         // materials in the thousands — inside the width, and the status is where it was put, not the clipped caption.
-        const string longestRebuild = "Being set in stone — 12th in the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31 % done.";
+        const string longestRebuild = "Being set in stone — 12th in the queue, 1,234 of 1,440 logs and 1,234 of 4,320 stone delivered, 31% done.";
         WriteBridgeCard(posed, new string('B', SimWorld.NameLengthLimit), "wooden bridge", world.Config.BridgeMaxLengthTiles,
-            world.Config.BridgeMaxLengthTiles - 2, 12_345, 1_234_567, "being set in stone — 31 % done", false, longestRebuild);
+            world.Config.BridgeMaxLengthTiles - 2, 12_345, 1_234_567, "being set in stone — 31% done", false, longestRebuild);
         ForceUpdateTransform();
         float rebuildingBridge = posed.Panel.GetCombinedMinimumSize().X;
         if (rebuildingBridge > CardWidth + 1f)

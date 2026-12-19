@@ -1,6 +1,6 @@
 # Spec: 7G — The kitchen: milk and the creamery, the smokehouse, the cook's hot meal, a better mill and a better oven
 
-> Status: **✅ BUILT on `slice/kitchen` (D1253) and merged into `main` locally (D1254), not pushed — every call decided under Joe's
+> Status: **✅ BUILT on `slice/kitchen` (D1253) and merged into `main` locally (D1254), pushed — every call decided under Joe's
 > overnight word (§0), his to overrule in the morning.** What is left open is at §11's foot. Started by the coordinator after 7F's pig stall merged (D1252), under Joe's words as he went to bed
 > (typed in the coordinator's session, 2026-12-15, relayed): *"im going to bed now, but i want you to power through the rest of the
 > content packs with your best judgment. give me a clear write up when you're done and ill review in the morning and we can pick up
@@ -11,6 +11,8 @@
 > (D522: the mill and the oven, bread worth 2, the oven's firing); `farmyard.md` (7F: laying, known once had, the first's limit);
 > `tavern.md` (W3: the keeper, the evening, the drink); `health.md` §5 (the five groups, the plate, §5.7's meal rule — built at
 > D1185); `food-catalog.md` §7 (meals abstract, no recipes); DESIGN §4 *Joe's ideas* 5 (D935: the cook and the hot meal).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 
@@ -157,13 +159,16 @@ barn as eggs are.
 milk all year (1,410 at worst on an earlier run) while the stores held under a hundred, and the creamery, staffed only while a
 making's 20 was in a store, made 240 cheese and then 660 against the 840 a year its cattle can give. Not changed overnight: the herdsman's day is shaped by Joe's own calls (D1044, D1060, D1065). His to decide —
 the recommendation is that the herdsman carry the milk before the hay once the barn holds a creamery's making.
+⭐ **And it took the cull's room (the economy review's F6, D1292):** on Elderwood with a creamery 1,246 milk filled the barn, the cull
+waited (D1184), and the beef went 2,700 → 0 → 0. **A barn is milked now while less than an armful (`carry_capacity`) of milk waits
+in it** — the herdsman's day untouched: beef 2,700 / 1,800 / 900, cheese 200 / 380 / 380 (`economy-review.md`).
 
 **The smokehouse's firing comes from the nearest woodpile** where its fish or meat is in a granary (D1253). The batch trades' rule
 is *both in one store* (the forge's question: two walks the stint does not price) — but a granary keeps no firewood, so outside a
 trading post a smokehouse could never light: the first measure (§6) found smokehouses beside 2,600 fish that never smoked, while
 every test passed on a fixture that kept firewood in its granary. `StoreForTheBatch` now takes a store of a kind that can never keep
 firewood when a woodpile holds the firing, and `FiringForTheBatch` names it; a store that can keep firewood still has to hold both,
-so the oven and the forge are as they were (no golden moved with it). The second walk goes unpriced, said here.
+so the oven and the forge are as they were (no golden moved with it). The second walk goes unpriced, said here. *(The forge since D1274 and the oven since D1282 fetch their firing from the woodpile wherever their input lies — `materials.md §13.4`, `§13.7`.)*
 
 ### 5.3 The smokehouse's pick
 

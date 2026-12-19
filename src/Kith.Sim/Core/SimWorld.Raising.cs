@@ -979,11 +979,14 @@ public sealed partial class SimWorld
         // ⚠️ And the arm that mattered most was the one that did not exist: the default called every
         // unrecognised building a woodcutter's hut — in the log, in the panel and in every placement
         // sentence (D108). A missing row is now a missing name and says so.
-        string what = BuildingsCatalog[kind]?.Name
-            ?? throw new ArgumentOutOfRangeException(
-                nameof(kind), kind, "That kind of building has no row, so it has no name.");
+        if (BuildingsCatalog[kind] is null)
+        {
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "That kind of building has no row, so it has no name.");
+        }
 
-        return $"{what} {_buildingsNamed[index]}";
+        // ⭐ A kind the village may have one of is named without its number (D1296, Joe: "drop the "1" only for buildings a
+        // village can have just one of") — still counted above, so the save's counts are unchanged.
+        return BuildingsCatalog.NameFor(kind, _buildingsNamed[index]);
     }
 
     /// <summary>How many of each kind have ever been named. Never decremented.</summary>

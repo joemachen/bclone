@@ -183,8 +183,8 @@ public sealed class PlayerSettingsTests : IDisposable
         Assert.Equal(1, settings.MigratedFrom);
         PlayerSettingsProblem said = Assert.Single(problems);
         Assert.Equal(LogLevel.Info, said.Level);
-        Assert.Contains($"{written} %", said.Sentence, StringComparison.Ordinal);
-        Assert.Contains($"{read} %", said.Sentence, StringComparison.Ordinal);
+        Assert.Contains($"{written}%", said.Sentence, StringComparison.Ordinal);
+        Assert.Contains($"{read}%", said.Sentence, StringComparison.Ordinal);
     }
 
     [Fact]

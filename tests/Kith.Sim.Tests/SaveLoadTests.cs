@@ -416,14 +416,18 @@ public sealed class SaveLoadTests : IDisposable
             "ChildrenWaitingForSchool",
             // The river's bank tiles (D779): derived from the terrain, rebuilt when its counter moves.
             "_banks", "_banksBuiltAt",
+            // D1284 (`sim-speed.md`): the id lookups' indexes, the living counts, the wells' rings and the knowledge hold —
+            // derived from the saved lists, each checked or recounted at its ask, so a loaded village builds them afresh.
+            "_workplacesById", "_villagersById", "_householdsById", "_livingByHousehold", "_livingCountedAt", "_livingCountedOf",
+            "_wellsRings", "_wellsRingsLaidFrom", "_knowledgeHolds", "_knownHeld", "CheckHeldKnowledge", "HeldAnswersChecked",
         }),
         (typeof(Villager), Kept.Saved, new[]
         {
-            "Id", "Name", "Surname", "LifespanYears", "HouseholdId", "PartnerId", "LifeStage", "WorkplaceId",
+            "Id", "Name", "Surname", "LifespanYears", "_householdId", "PartnerId", "LifeStage", "WorkplaceId",
             "LastWorkplaceId", "PinnedTrade", "JobReason", "WorkNote", "CommuteNote", "BirthTick", "Founder", "AgeYears",
             "Vigour", "Stage", "Hunger", "TicksAtMaxHunger", "Cold", "State", "_position", "LegFrom", "LegTo",
             "LegTarget", "LegTicks", "LegWalked", "Carried", "ErrandX", "ErrandY", "ActionTicksRemaining", "JustAte",
-            "Alive", "CauseOfDeath", "DiedAtTick", "WintersSurvived", "TotalGathers", "GathersThisSeason",
+            "_alive", "CauseOfDeath", "DiedAtTick", "WintersSurvived", "TotalGathers", "GathersThisSeason",
             "SplitsThisStint", "ToolUses", "ToolGood", "ForgesThisStint", "DigsThisStint", "Rhythm", "Skills",
             "BatchesThisStint", "FullFor", "FullFrom", "ArrivedAtTick", "ServingSiteId", "CoatDays", "CoatGood", "PushingACart",
             "CartForTheWorks", "Generation", "SchoolId", "SchoolTicks", "BatchTrade",

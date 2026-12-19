@@ -40,7 +40,7 @@ public sealed class TradeRowsTests
         Assert.True(post.Seats > 0, "the post employs nobody — the merchant would have nowhere to work");
 
         Assert.Equal(BuildingKind.Barn, world.JobsCatalog.WorksAt(JobKind.Herdsman));
-        Assert.Equal("herdsman", world.JobsCatalog[JobKind.Herdsman].Name);
+        Assert.Equal("herder", world.JobsCatalog[JobKind.Herdsman].Name); // D1294, Joe: "herder instead of heardsman"
         Assert.Equal(BuildingKind.TradingPost, world.JobsCatalog.WorksAt(JobKind.Merchant));
 
         // ⭐ The merchant, never a second "traders" (Joe, D591): the marketer's plural is traders (D188).

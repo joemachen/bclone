@@ -1,6 +1,6 @@
 # Spec: 7F — The farmyard: pigs in the woods, hens, goats on the hills, and selective breeding
 
-> Status: **✅ BUILT AND MERGED into `main` (D1248 the spec, D1249 the build, D1250 the merge, D1251 the pig stall traced and fixed, merged at D1252 — not pushed) — every call decided under Joe's overnight word (§0), his
+> Status: **✅ BUILT AND MERGED into `main` (D1248 the spec, D1249 the build, D1250 the merge, D1251 the pig stall traced and fixed, merged at D1252 — pushed) — every call decided under Joe's overnight word (§0), his
 > to overrule in the morning.** The build changed the spec in four places, each said where it stands: the overland town keeps no
 > herd (§0 call 7), the eggs' limit waits for the first egg (§5.7), a limit row names a farmyard good only once had (§5.7), and the slaughter goes
 > on into winter until the stock is reached (§5.3). Started by the coordinator after 7E merged (D1247), under Joe's words as he went to bed
@@ -14,6 +14,8 @@
 > mechanics … never a second herd system"*, §5.1); `livestock.md` (the barn, the pasture, the hay chain, the cull); `heights.md` §13
 > (D814: no field or pasture on steep ground); `fields-garden.md` §0 call 7 (turnips not fodder in 7D, *"the farmyard (7F) is where
 > the herd gets its next look"*); `wild-split.md` (7E, the model: rows in the file and in C#, `counted_as`, known once had).
+>
+> *(Read "not pushed" until D1282: every commit above is on `origin/main`, which reached `9d170821` on 2026-12-17.)*
 
 ---
 

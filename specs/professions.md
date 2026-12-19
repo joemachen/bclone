@@ -195,7 +195,7 @@ Joe's list, with what is true today. **Status is about the code, not the design.
 | **Farmer** | farmhouse | painted fields | wheat → farm store → granary | 100 (`farm_store_cap`) | ✅ **BUILT** (D162, `crops-and-orchards.md`); rests at the steading (D513) |
 | **Quarrier** | quarry | **by a stone seam** (claims it, D613) | stone → warehouse | — | ✅ **BUILT** (D438, `quarry.md`) — learned from 200 stone dug by hand (D500) |
 | **Miner** | iron mine | **by an iron seam** (claims it, D613) | iron → warehouse | — | ✅ **BUILT** (D450, `iron-mine.md`) — learned from the smith's first iron tool |
-| **Herdsman** | barn | a pasture (fenced, §0.2) | cattle → meat, leather; cuts and carries hay | — | ✅ **BUILT** (D593, `livestock.md`) — animals come only by trade |
+| **Herder** (*herdsman* until D1294) | barn | a pasture (fenced, §0.2) | cattle → meat, leather; cuts and carries hay | — | ✅ **BUILT** (D593, `livestock.md`) — animals come only by trade |
 | **Merchant** | trading post | **on the river bank** | carries goods to and from the boat | 800 | ✅ **BUILT** (D594, `trade.md`; named D591) |
 | **Woodcutter** | woodcutter's hut | — | firewood → warehouse | 50 firewood | ✅ built. Local store new. |
 | **Forager** | forager's hut | forest nearby | food → granary | 100 food | ✅ **BUILT** (D112–D130). Forage sites retired; named "forager" since D188/D240. §6.1 below is spent |
@@ -205,7 +205,7 @@ Joe's list, with what is true today. **Status is about the code, not the design.
 | **Miller** | mill | — | wheat → flour → warehouse | 200 flour (a limit) | ✅ **BUILT** (D522, `food-chain.md`) — learned by reaping wheat; never grinds while the village is hungry |
 | **Baker** | bakery | — | flour + a firing of firewood → bread → granary | 1,000 bread (a limit) | ✅ **BUILT** (D522) — learned with the mill (D523); the oven lit once a stint, never with the winter's firewood |
 | **Tailor** | tailor's shop | — | leather → clothing → warehouse | 50 to begin with (D697, Joe: *"unlocked items should start at 50 by default"*; the tailor sews toward every adult + a year's wear) | ✅ built, played and merged (D659–D667); two leather a coat; `clothing.md` |
-| **Carpenter** | workshop | — | logs → handcarts → warehouse, the founders' cart or the pile (never the market) | 50 to begin with (D697; the carpenter makes one a household and a spare, then stops; the panel's `handcarts` row is Joe's ceiling) | ✅ built, played and merged (D678–D684, `workshop-and-the-carpenter.md`); ten logs a cart; learned by felling 1,500 logs (D682); a tool wears a use a make; ranked after the tailor |
+| **Carpenter** | workshop | — | logs → handcarts → warehouse, the founders' cart or the pile (never the market) | 50 to begin with (D697; ⭐ **10 since D1292**, `economy-review.md` F12; the carpenter makes one a household and a spare, then stops; the panel's `handcarts` row is Joe's ceiling) | ✅ built, played and merged (D678–D684, `workshop-and-the-carpenter.md`); ten logs a cart; learned by felling 1,500 logs (D682); a tool wears a use a make; ranked after the tailor |
 | **Market worker** | market | — | stocks the market; households shop there (no home deliveries since D372) | 8,000 (D612) | ✅ built (D14, D36, D372) — named *marketer*, plural *traders* (D188, D591) |
 
 **Not exhaustive** (Joe). *(Since then the brewer, the teacher and the herbalist are trades in the code — `content-inventory.md` Part A counts all 22; D1220, Phase 6's gate.)* `buildings-plan.md §4` carries the fuller catalogue — brewer, teacher,

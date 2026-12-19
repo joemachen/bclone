@@ -48,6 +48,12 @@ public partial class Main
     /// <summary>Whether the windows' menu is up — a flyout of its own, never with a build flyout (D998).</summary>
     private bool _menuOpen;
 
+    /// <summary>
+    /// A tool's own words while it is not in hand — Move's and Paint land's. ⚠️ The relight blanked every unlit button's
+    /// tooltip, so the two read nothing until held (the screens review, finding 23, D1286).
+    /// </summary>
+    private readonly Dictionary<Button, string> _restingTips = new();
+
     /// <summary>Move: a tool on the bar itself, never in a flyout (§8.1; Paint land was one until D998).</summary>
     private readonly HashSet<Button> _barTools = new();
 
@@ -61,11 +67,18 @@ public partial class Main
 
     private VBoxContainer? _keysList;
 
-    private static readonly (BuildCategory Category, string Label)[] Categories =
+    // ⭐ Each says what its group is for (the screens review, finding 23, D1290): *"Works: the buildings the village knows"* said
+    // nothing the button did not. No building is named, so a tooltip never tells of one the village has yet to learn (D502).
+    private static readonly (BuildCategory Category, string Label, string Holds)[] Categories =
     {
-        (BuildCategory.Works, "Works"), (BuildCategory.Food, "Food"), (BuildCategory.Resources, "Resources"),
-        (BuildCategory.Storage, "Storage & trade"), (BuildCategory.Knowledge, "Knowledge"), (BuildCategory.Civic, "Civic"),
-        (BuildCategory.Homes, "Homes"), (BuildCategory.Other, "Other"),
+        (BuildCategory.Works, "Works", "the builders' own work, and the workshops that make things"),
+        (BuildCategory.Food, "Food", "fields, herds, the hunt and the kitchens"),
+        (BuildCategory.Resources, "Resources", "where the village's wood, stone and the wild's gifts come from"),
+        (BuildCategory.Storage, "Storage & trade", "where goods are kept, and where they come and go"),
+        (BuildCategory.Knowledge, "Knowledge", "where the village learns, and keeps what it knows"),
+        (BuildCategory.Civic, "Civic", "the buildings the whole village shares"),
+        (BuildCategory.Homes, "Homes", "where the families live, and the land painted for them"),
+        (BuildCategory.Other, "Other", "buildings this build has no group for"),
     };
 
     /// <summary>The bar, its flyout floater and the tool options — built once.</summary>
@@ -88,7 +101,7 @@ public partial class Main
         flyBody.AddChild(_stripRow);
 
         BuildingsCatalog catalogue = _loop.World.BuildingsCatalog;
-        foreach ((BuildCategory category, string label) in Categories)
+        foreach ((BuildCategory category, string label, string holds) in Categories)
         {
             BuildingKind? first = FirstBuildingIn(category);
             Control mark = first is BuildingKind kind
@@ -96,7 +109,7 @@ public partial class Main
                 : new BuildingGlyph(BuildingKind.Pile, known: false);
             BuildCategory captured = category;
             Button button = StripButton(label, mark, () => ToggleTheFlyout(BuildTab.Build, captured));
-            button.TooltipText = $"{label}: the buildings the village knows";
+            button.TooltipText = $"{label}: {holds}";
             _categoryButtons.Add((category, button));
             _toolBarRow.AddChild(button);
         }
@@ -111,6 +124,7 @@ public partial class Main
             if (mark is ToolMark.PaintLand)
             {
                 button.TooltipText = "Paint land: where the village may build its homes — right-click or Esc to put it down";
+                _restingTips[button] = button.TooltipText;
             }
 
             if (mark is ToolMark.Move)
@@ -118,7 +132,8 @@ public partial class Main
                 _stripRow.RemoveChild(button);
                 _toolBarRow.AddChild(button);
                 _barTools.Add(button);
-                button.TooltipText = "Move a building — right-click or Esc to put it down";
+                button.TooltipText = "Move: pick a building up and set it down elsewhere — R turns it; right-click or Esc to put the tool down";
+                _restingTips[button] = button.TooltipText;
             }
             else
             {
@@ -165,7 +180,7 @@ public partial class Main
             _menuButton.AddThemeConstantOverride("icon_max_width", _removeButton.GetThemeConstant("icon_max_width"));
         }
 
-        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the log, the valley and Settings";
+        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the village log, the Chronicle, the valley, Settings and, once the hall stands, Records"; // D1286: Chronicle and Records were missing
         _toolBarRow.AddChild(_menuButton);
 
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.
@@ -453,12 +468,19 @@ public partial class Main
             && CategoryOf(BuildingKind.Well, known: true) == BuildCategory.Civic
             && CategoryOf(BuildingKind.GravelRoad, known: true) == BuildCategory.Works
             && CategoryOf(BuildingKind.CobbledRoad, known: true) == BuildCategory.Works
+            // ⭐ D1296 (Joe, finding 20): the sawpit and the mason's yard with the workshops, the tailor's shop where he put it (D665).
+            && CategoryOf(BuildingKind.Sawpit, known: true) == BuildCategory.Works
+            && CategoryOf(BuildingKind.MasonsYard, known: true) == BuildCategory.Works
+            && CategoryOf(BuildingKind.TailorShop, known: true) == BuildCategory.Resources
+            // ⭐ D1302 (Joe: *"move it"*): the clay pit, a source with no input, under Resources by the same rule; the kiln stays in Works.
+            && CategoryOf(BuildingKind.ClayPit, known: true) == BuildCategory.Resources
+            && CategoryOf(BuildingKind.Kiln, known: true) == BuildCategory.Works
             && FirstBuildingIn(BuildCategory.Works) == BuildingKind.BuilderHut
             && FirstBuildingIn(BuildCategory.Homes) == BuildingKind.Home && FirstBuildingIn(BuildCategory.Civic) == BuildingKind.TownHall;
         string pictures = $"Homes wears the {FirstBuildingIn(BuildCategory.Homes)}'s picture, Civic the {FirstBuildingIn(BuildCategory.Civic)}'s";
         GD.Print(rightAtTheFounding
-            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic, the roads in Works; {pictures}"
-            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}, the roads in {CategoryOf(BuildingKind.GravelRoad, known: true)} and {CategoryOf(BuildingKind.CobbledRoad, known: true)}, Works wears the {FirstBuildingIn(BuildCategory.Works)}'s; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic, the roads in Works, D1098), Works the builder's hut's picture, Homes the cabin's picture and Civic the hall's");
+            ? $"[widths] categories: ✅ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in Civic, the roads, the sawpit, the mason's yard and the kiln in Works, the tailor's shop and the clay pit in Resources; {pictures}"
+            : $"[widths] categories: ⛔ hidden at the founding: {string.Join(", ", hidden)}; shown: {string.Join(", ", shown)}; the well in {CategoryOf(BuildingKind.Well, known: true)}, the roads in {CategoryOf(BuildingKind.GravelRoad, known: true)} and {CategoryOf(BuildingKind.CobbledRoad, known: true)}, the sawpit in {CategoryOf(BuildingKind.Sawpit, known: true)}, the mason's yard in {CategoryOf(BuildingKind.MasonsYard, known: true)}, the tailor's shop in {CategoryOf(BuildingKind.TailorShop, known: true)}, the clay pit in {CategoryOf(BuildingKind.ClayPit, known: true)}, the kiln in {CategoryOf(BuildingKind.Kiln, known: true)}, Works wears the {FirstBuildingIn(BuildCategory.Works)}'s; {pictures} — Knowledge and Other should be hidden, Works, Food and Civic shown (the well in Civic, the roads in Works, D1098; the sawpit and the mason's yard in Works and the tailor's shop in Resources, D1296; the clay pit in Resources and the kiln in Works, D1302), Works the builder's hut's picture, Homes the cabin's picture and Civic the hall's");
 
         using PosedEarned posed = PoseEveryCategoryEarned();
         var faults = new List<string>();
