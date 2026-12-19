@@ -127,19 +127,27 @@ order, the lines laid for the zoom, a face's vertex colour its piece's × 0.8; w
 ⚠️ Draw-time only, so a render's evidence: the texture's look, the stripes, the shadows' softness, a draw site that ignored
 the tick, the lines laid again when the zoom moves.
 
-## 6a. ✅ The windmill's sails turn while it is worked (A145; merged at his word, A146, `71212d5`)
+## 6a. The windmill's sails turn slowly in the wind, and faster while it is worked (A530, built on `art`, NOT MERGED; A145's rule before it)
 
-Joe, relayed by the systems lane, 2026-11-21: *"windmill definitely needs to animate, but only when it is being worked"*.
+Joe, playing, 2026-12-18: *"I wish the windmills turned for longer. they rarely seem to run :("*, and *"everything else i agree
+with"* to the answer: slowly in the wind all the time, faster while the miller grinds. The economy review had found the mill
+idle 101 days of 120 for want of wheat. *(Until A530 this section read "The windmill's sails turn while it is worked" (A145; merged at his word, A146,
+`71212d5`), on his word of 2026-11-21, relayed by the systems lane: "windmill definitely needs to animate, but only when it is being
+worked".)*
 
 - The sails are a run of their own (`TurnsWithTheSails`: cloth, lattice, edge, spar), laid with the roof, between its shadow and
   its body, and drawn through `SailsTurned(hub, angle)`; the body and cap stay still over them. A zoom re-lays them still
   turning (`RelaidForTheZoom`).
-- **Worked** = a miller `WorkingABatch` at the mill this tick, noted once a tick (`NoteTheFires`, as the forge's fire).
-- They gather way over 2.5 s and come to rest over 4 s, about a turn in seven seconds at speed, on the people's clock (game speed
-  capped 1.5×, still when paused). View only.
-- ⚠️ No save of his has a finished mill; filmed on a scratch hack (reverted): `D:\Projects\brushes\buildings\mill\mill_turning.gif`.
-- Probe (`indoors and smoke:`) and red-check: A145 in DESIGN §7 — 11 mutants, 9 red; two zeros written down (a mill noted as
-  worked — unseen on a living mill; the turn drawn — the film).
+- **In the wind:** 0.3 of full speed (`SailsInTheWind`), about a turn in 23 seconds, whether or not it has a miller.
+- **Worked** = a miller `WorkingABatch` at the mill this tick, noted once a tick (`NoteTheFires`, as the forge's fire): full
+  speed, about a turn in seven seconds, over three times as fast.
+- **Standing:** a mill still being built is drawn as a site, which has no sails; a mill fallen in has sails that stand.
+- They gather way and slow at the pace they had (2.5 s from still to full, 4 s back), in real seconds whatever the game's speed
+  *(A145's text said the people's clock, capped 1.5×; the code never did that)*, and hold while the game is paused. View only.
+- A look the mill had, fading out over the new one when its yard changes (A388), turns with it: one set of sails, not two.
+- **It costs the frame nothing more:** the map is drawn every frame as it is, the sails with it, turned or not.
+- Probe (`indoors and smoke:`) and red-check: A530 in DESIGN §7 — 10 mutants, 8 red; two zeros written down (the turn never drawn,
+  a mill never noted as worked — the film on a copy of his save is their evidence). A145's were 11 and 9.
 
 ## 7. Not done
 

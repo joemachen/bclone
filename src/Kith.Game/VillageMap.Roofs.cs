@@ -308,7 +308,7 @@ public partial class VillageMap
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
         {
-            // ⭐ The sails turn while the mill is worked (A145): its seed is its workplace's id.
+            // ⭐ The sails turn in the wind, and faster while the mill is worked (A145, A530): its seed is its workplace's id.
             TurnTheSails(held, _millsWorked.Contains(seed));
         }
 

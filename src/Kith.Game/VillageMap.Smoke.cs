@@ -121,7 +121,7 @@ public partial class VillageMap
             // ⭐ A321: whose home somebody lies sick in — the straw, the herbs and the face over it.
             NoteTheSick(world, villager);
 
-            // A miller grinding: the mill is worked, and its sails turn (A145).
+            // A miller grinding: the mill is worked, and its sails turn at full speed (A145, A530).
             if (villager.State == VillagerState.WorkingABatch && world.FindWorkplace(villager.WorkplaceId)?.Kind == JobKind.Miller)
             {
                 _millsWorked.Add(villager.WorkplaceId);

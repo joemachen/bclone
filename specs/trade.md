@@ -154,10 +154,23 @@ asked the same day; those answers are in the last column.
   - ✅ **Painted (A439, art lane; Joe's B2):** with the watercolour on, a covered barge — oak planking, a pole and a sweep,
     a linen tilt on hoops with Tobin's red stripe — drawn by `VillageMap.BoatPainted.cs` at four-fifths of its painting
     (`textures/buildings/boat/`), a soft wake behind it and a little rocking on the people's clock. Where it is stays
-    `BoatRoute.Where`'s; over the last 15% of its sail in the view eases it to its berth — along the river's course at the
-    mooring, 1.3 tiles off the post's middle, so it lies beside the bank (the stand-in nosed into the post) — and out the
-    same way. Tied up, the tilt is rolled back over the stern to show the cargo. The stand-in hull and sail
-    (`BoatShape`) with the watercolour off.
+    `BoatRoute.Where`'s. Tied up, the tilt is rolled back over the stern to show the cargo. The stand-in hull and sail
+    (`BoatShape`) with the watercolour off. *(Until A528 the view eased it, over the last 15% of its sail, to a berth 1.3
+    tiles off the post's middle whatever lay there — in a cove, the grass.)*
+  - ✅ **Always on water (A528, art lane; Joe: *"The boat seems to have docked onm land in autumn year 66"*):** built on
+    `art`, not merged. The berth is **looked for**, not worked out (`BoatRoute.Find`): the whole hull, a little water round
+    it, is tried at a quarter of a tile and fifteen degrees a step within 5 tiles of the post, nearest first and along the
+    river rather than across it, on the water **as it is drawn** (the valley's mix at a half, less the ground given back
+    under buildings, clear of the fishing huts' docks); never under a bridge. The way in and the way out are curves from
+    mid-river to the berth, laid along its side and tried the same way; the first berth with both is taken. The boat slows
+    to a stop over the last 35% of its sail and gathers way the same; from downriver it sails the same line the other way.
+    Tied up, two ropes run to stakes on the bank.
+    - **Where no such berth is found** (a river too narrow to turn in to the bank) it stops on its line at the place nearest
+      the post where the hull fits, and is roped to the bank where there is land within 1.7 tiles. **With no water within 5
+      tiles of the post** it lies at anchor in mid-river, the nearest it comes, with no ropes. No boat is drawn only where
+      the river cannot be sailed from edge to edge, as before.
+    - **Kept, not refound:** one line a post; a building or the drawn water changing has the kept line tried again, and it is
+      looked for anew only if it no longer fits.
 - **It is told** (call 6): a passing banner and a log line when it comes into view; a log line when it leaves.
 - **It docks long enough to be noticed** (call 6), a number Joe finds in play: `trade_boat_dock_days` in
   `data/sim.config.json`. It settles the standing orders the day it docks.

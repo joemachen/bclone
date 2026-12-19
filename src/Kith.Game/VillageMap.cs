@@ -7224,6 +7224,56 @@ public partial class VillageMap : Control
             faults.Add($"a staircase is {stair.Lanes.Count} lanes, or strays from its diagonal by {Furthest(stair, p => Mathf.Abs(p.Y - (p.X - 0.5f)) / Mathf.Sqrt2):F2}");
         }
 
+        // ⭐⭐ DRAWN TO ITS ENDS, AND STRAIGHT (A529; Joe: "looks like theres some staircasing happening with paths occasionally").
+        // The stair above passed while nine tenths of it were gone: the thinning ate its free end back, and a lane that is not
+        // there strays from nothing. Asked of it both ways up: every worn tile has a lane by it, and the lane hardly turns.
+        string[] down = { "ww.....", ".ww....", "..ww...", "...ww..", "....ww.", ".....ww" };
+        foreach ((string way, string[] rows) in new[] { ("down", down), ("up", down.Reverse().ToArray()), ("leftward", down.Select(r => new string(r.Reverse().ToArray())).ToArray()) })
+        {
+            TrailNetwork slant = Shape(rows);
+            (int unlaned, float turned) = (BareOfALane(slant, rows, 0, 99), TurnedOn(slant, _ => true));
+            if (unlaned > 0 || turned > 45f || slant.Lanes.Count != 1)
+            {
+                faults.Add($"a staircase {way} draws {slant.Lanes.Count} lanes, leaves {unlaned} of its worn tiles with none by them and turns {turned:F0}° in all");
+            }
+        }
+
+        // A shallower slant, three steps along to one down: the line its tiles' middles make is a ripple, and is drawn out of it.
+        string[] shallow = { "www............", "..wwww.........", ".....wwww......", "........wwww...", "...........wwww" };
+        TrailNetwork gentle = Shape(shallow);
+        (int bareOfGentle, float turnedOnGentle) = (BareOfALane(gentle, shallow, 0, 99), TurnedOn(gentle, _ => true));
+        if (bareOfGentle > 0 || turnedOnGentle > 9f)
+        {
+            faults.Add($"a slant of three along to one down turns {turnedOnGentle:F0}° in all and leaves {bareOfGentle} of its worn tiles with no lane by them");
+        }
+
+        // ⭐⭐ JOE'S OWN PATH (A529, `elderwood-oak-ash-50`, Fall Year 7 — worn ground, huts and river as the game read them): an
+        // even slant two tiles wide from his houses down to the fishing hut was drawn as two S-bends and a square corner.
+        string[] elderwood =
+        {
+            "...........B222B.2...",
+            "............2BwB.2...",
+            "...........22.w..2...",
+            "..........22..www2...",
+            ".........22B....t2...",
+            "........22......BB...",
+            ".......t2.......BB...",
+            ".......22............",
+            "......22.............",
+            ".....22........B.....",
+            "B..BB22.......BBB....",
+            "B..BBBB..B...BBBBB.B.",
+            "BB.BBBBBBBBBBBBBBBBBB",
+        };
+        string[] hisSlant = elderwood.Select(r => r.Replace('2', 'p')).ToArray();
+        TrailNetwork toTheHut = Shape(hisSlant);
+        int bareOfIt = BareOfALane(toTheHut, hisSlant, 0, 12);
+        float turnedOnIt = TurnedOn(toTheHut, point => point.X < 11.5f && point.Y is > 2f and < 8.2f);
+        if (bareOfIt > 0 || turnedOnIt > 70f || OnTheBuildings(toTheHut, hisSlant) > 0)
+        {
+            faults.Add($"Joe's own path to the fishing hut turns {turnedOnIt:F0}° on its way down a straight slant, leaves {bareOfIt} worn tiles with no lane by them, or is drawn on a building ({OnTheBuildings(toTheHut, hisSlant)})");
+        }
+
         // A two-wide corridor: one lane down its middle (D415's rule, kept).
         TrailNetwork corridor = Shape("wwwww", "wwwww");
         if (corridor.Lanes.Count != 1 || Furthest(corridor, p => Mathf.Abs(p.Y - 0.5f)) > 0.26f)
@@ -7533,8 +7583,44 @@ public partial class VillageMap : Control
                 + $"meets at most {mostMeeting} at a junction, in one piece, and Joe's own square (seventeen once) at most {mostOnHisSquare}; "
                 + $"a doorstep is drawn to {nearestToTheDoor:F2} of the wall's tile, and a spur from a lane only passing to {spurReaches:F2}; "
                 + "a ring round one store keeps its busier side; a spur lands on the door, not the first wall found; "
+                + $"a staircase every way up, and Joe's own path to the fishing hut ({turnedOnIt:F0}° of turning down it), drawn to their ends and straight; "
                 + "a lone 2×2 draws; the same shape draws the same"
             : $"[widths] trails: ⛔ {string.Join("; ", faults)}";
+
+        // How many worn tiles of the given columns have no drawn lane within three quarters of a tile of their middle (A529).
+        static int BareOfALane(TrailNetwork network, string[] rows, int fromColumn, int toColumn)
+        {
+            int bare = 0;
+            for (int y = 0; y < rows.Length; y++)
+            {
+                for (int x = fromColumn; x <= Math.Min(toColumn, rows[y].Length - 1); x++)
+                {
+                    var middle = new Vector2(x, y);
+                    bare += rows[y][x] is 'w' or 'p'
+                        && !network.Lanes.Any(lane => Enumerable.Range(1, lane.Points.Length - 1).Any(k =>
+                            Geometry2D.GetClosestPointToSegment(middle, lane.Points[k - 1], lane.Points[k]).DistanceTo(middle) <= 0.75f)) ? 1 : 0;
+                }
+            }
+
+            return bare;
+        }
+
+        // How far the drawn lanes turn in all, in degrees, at the points asked about: a straight lane hardly does, a drawn
+        // staircase turns ninety at every step (A529).
+        static float TurnedOn(TrailNetwork network, Func<Vector2, bool> at)
+        {
+            float turned = 0f;
+            foreach (TrailNetwork.Lane lane in network.Lanes)
+            {
+                for (int k = 1; k + 1 < lane.Points.Length; k++)
+                {
+                    Vector2 here = lane.Points[k] - lane.Points[k - 1], next = lane.Points[k + 1] - lane.Points[k];
+                    turned += at(lane.Points[k]) && here.LengthSquared() > 1e-6f && next.LengthSquared() > 1e-6f ? Mathf.RadToDeg(Mathf.Abs(here.AngleTo(next))) : 0f;
+                }
+            }
+
+            return turned;
+        }
 
         TrailNetwork Shape(params string[] rows) => ShapeWith(false, rows, null);
 
