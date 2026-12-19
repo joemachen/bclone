@@ -776,7 +776,7 @@ public sealed partial class SimWorld
     }
 
     /// <summary>A stub's words (call 7): <i>"→ with the Coopers"</i> — the household's name, as the history names a band.</summary>
-    public static string WithTheFamily(Villager host) => $"→ with the {host.Surname}s";
+    public static string WithTheFamily(Villager host) => $"→ with {FamilyWords.TheFamily(host.Surname)}";
 
     /// <summary>A villager's two parents, as kept — none where they were not recorded (§5.1).</summary>
     private List<Villager> ParentsOf(Villager v)
@@ -843,7 +843,7 @@ public sealed partial class SimWorld
         foreach (IGrouping<ulong, Villager> band in Villagers.Where(v => v.ArrivedAtTick != 0 && !v.Founder && v.CameByLetterOf == 0 && (long)v.ArrivedAtTick > v.BirthTick)
                      .GroupBy(v => v.ArrivedAtTick).OrderBy(g => g.Key))
         {
-            string[] names = band.Select(v => v.Surname).Distinct().Select(s => $"the {s}s").ToArray();
+            string[] names = band.Select(v => v.Surname).Distinct().Select(FamilyWords.TheFamily).ToArray();
             Add(band.Key, 1, $"{Capitalised(ListOf(names))} walked in, a band of {NumberWord(band.Count())}.");
         }
 

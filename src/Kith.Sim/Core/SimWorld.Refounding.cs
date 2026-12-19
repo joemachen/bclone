@@ -121,7 +121,7 @@ public sealed partial class SimWorld
             };
             surnames.Add(household.Surname);
             Households.Add(household);
-            names.Add($"the {household.Surname}s");
+            names.Add(FamilyWords.TheFamily(household.Surname));
 
             Villager? first = null;
             for (int a = 0; a < 2; a++, person++)

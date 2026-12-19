@@ -80,7 +80,7 @@ public sealed partial class SimWorld
                 // the sentence says it that way (§3.3).
                 if (fence is not null && HouseholdAt(_standingFootprints[i][0]) is Household shutIn)
                 {
-                    return $"{FencesSomebodyIn} the {shutIn.Name}s — nobody could reach their door.";
+                    return $"{FencesSomebodyIn} {FamilyWords.TheFamily(shutIn.Name)} — nobody could reach their door.";
                 }
 
                 return $"That would wall off {NameOfWhatStandsAt(_standingFootprints[i][0])} — nobody could reach it.";

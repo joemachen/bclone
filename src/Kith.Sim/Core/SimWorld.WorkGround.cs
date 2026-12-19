@@ -346,7 +346,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return FindHousehold(plot) is Household family ? $"the {family.Name}s'" : "somebody's";
+        return FindHousehold(plot) is Household family ? FamilyWords.TheFamilys(family.Name) : "somebody's";
     }
 
     public PlacementVerdict PaintWorkGround(Workplace workplace, GridPos tile)

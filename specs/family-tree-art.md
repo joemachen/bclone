@@ -64,7 +64,8 @@ At 1× (half the master), in the layout the mock used (`tag` 124, the couple's g
 - **A line's banner** — 30 high at 1×, over the line's founders, tinted with the line's colour; its label in Metamorphous
   12, `#f6ecd6`, the baseline 18.5 below the banner's top.
 - **The family's shield** (D1318, `family-sigils.md`) — 32 × 38.4 over the banner's left end (13 out, 5 up), and 20 × 24 over each ribbon's
-  left tail (6 out, centred on the band, 1 up), faded when nobody of the line, or the person, is left.
+  left tail (6 out, centred on the band, 1 up), faded (solid, never see-through: D1321) when nobody
+  of the line, or the person, is left.
 - **The bud** — 16 × 16 at 1×, beside *+N, nobody left*.
 
 The line colours the mock used — `#a33b2b #3b5a8a #4d6b3a #8a5a2b #7a4a7a #2f6f6f #6b6b1f #9a3f63` — all read on the

@@ -237,7 +237,7 @@ public sealed class FencesAsWallsTests
         }
 
         Assert.True(posed is not null, "No gate's lane was refused for being a gate's, so nothing was posed.");
-        Assert.Contains($"the {posed!.Name}s' gate", world.CanBuildAt(BuildingKind.Pile, front).Reason);
+        Assert.Contains($"{FamilyWords.TheFamilys(posed!.Name)} gate", world.CanBuildAt(BuildingKind.Pile, front).Reason);
 
         world.Zones.HandPlotOn(posed.Id, 99_999);
         Assert.Equal(99_999, world.Zones.GateOwnerFacing(front));
@@ -393,7 +393,7 @@ public sealed class FencesAsWallsTests
 
         string? refused = world.WhatThisWouldWallOff(proposed, fence);
         _output.WriteLine(refused ?? "(allowed)");
-        Assert.Equal($"That would fence in the {ashfords.Name}s — nobody could reach their door.", refused);
+        Assert.Equal($"That would fence in {FamilyWords.TheFamily(ashfords.Name)} — nobody could reach their door.", refused);
     }
 
     /// <summary>
@@ -597,12 +597,12 @@ public sealed class FencesAsWallsTests
         PlacementVerdict pile = world.CanBuildAt(BuildingKind.Pile, yard);
         _output.WriteLine($"a pile in the {family.Name}s' yard: {pile.Reason}");
         Assert.False(pile.Allowed, "A pile was allowed in somebody's yard.");
-        Assert.Equal($"That is the {family.Name}s' yard.", pile.Reason);
+        Assert.Equal($"That is {FamilyWords.TheFamilys(family.Name)} yard.", pile.Reason);
 
         Workplace any = world.Workplaces.First(w => !w.IsSite);
         PlacementVerdict field = world.CanPaintWorkGround(any, yard);
         Assert.False(field.Allowed, "Work ground was allowed in somebody's yard.");
-        Assert.Equal($"That is the {family.Name}s' yard.", field.Reason);
+        Assert.Equal($"That is {FamilyWords.TheFamilys(family.Name)} yard.", field.Reason);
     }
 
     /// <summary>

@@ -143,13 +143,13 @@ public sealed class NomadBand
 
             if (Families.Count == 1)
             {
-                return $"the {Families[0].Surname}s";
+                return FamilyWords.TheFamily(Families[0].Surname);
             }
 
             var names = new List<string>(Families.Count);
             for (int i = 0; i < Families.Count; i++)
             {
-                names.Add($"the {Families[i].Surname}s");
+                names.Add(FamilyWords.TheFamily(Families[i].Surname));
             }
 
             return $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";

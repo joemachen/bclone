@@ -446,7 +446,7 @@ public sealed partial class SimWorld
 
         if (Zones.GateOwnerFacing(tile) is int gated and not 0)
         {
-            string whose = FindHousehold(gated) is Household family ? $"the {family.Name}s'" : "a family's";
+            string whose = FindHousehold(gated) is Household family ? FamilyWords.TheFamilys(family.Name) : "a family's";
             return $"It would block the lane in front of {whose} gate.";
         }
 
