@@ -100,6 +100,9 @@ public sealed class ZzEggs
                 + $"chron {Year(w, w.ChronicleKeptSinceTick)} tavern {w.Workplaces.Count(p => p is { Kind: JobKind.TavernKeeper, IsSite: false })} "
                 + $"fw {w.InStores(Goods.Firewood)} short {LabourQuota.FirewoodShortfall(w)} "
                 + $"unsettled {w.Villagers.Count(v => v.CanWork && v.IsUnsettled)} adults {w.Villagers.Count(v => v.CanWork)}");
+            _o.WriteLine($"ZZE {at} KNOWS {string.Join(" ", w.KnowledgeStates.GroupBy(k => k).Select(g => $"{g.Key}:{g.Count()}"))} "
+                + $"left {w.Villagers.Count(v => v.LeftAtTick is not null)} masters {w.Villagers.Count(v => v.Alive && v.Skills.Any(k => k.Mastered))} "
+                + $"young {w.Villagers.Count(v => v.Alive && v.AgeYears is >= 12 and < 25)} pinned {w.Villagers.Count(v => v.Alive && v.IsPinned)}");
             Names(w, at);
             Couples(w, at);
             FourFounders(w, at);

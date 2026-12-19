@@ -327,12 +327,10 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - 🔨 **MINSTRELS AND THE BONFIRE — being built on `slice/minstrels-bonfire` (cut from `main` at `fc9b5a65`).** Your word, 2026-12-19: *"start minstrels and
   bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost easter egg-y."* Your list of
-  2026-12-17 (`DESIGN.md` §4, item 9(c), D1270). ⏸️ **The spec is written and nothing is built; five choices are yours (D1323,
-  `specs/minstrels-and-bonfire.md §12`):** (1) what lights the first fire: the woodpile nobody came back for (my pick), a child born on
-  the longest night, or a green nobody built on; (2) what draws the minstrel: somebody doing the work their surname names (my pick), three
-  generations at one trade, a tavern you have named, or a couple gone together; (3) what Lore shows before either happens: a one-line
-  riddle (my pick), nothing, or the whole list; (4) one comfort each, easing any one worry (my pick), or one between them; (5) whether the songs in §7 sound right, and
-  the list of what is never sung.
+  2026-12-17 (`DESIGN.md` §4, item 9(c), D1270). ⏸️ **The spec is written and nothing is built (D1323,
+  `specs/minstrels-and-bonfire.md §12`). You took the minstrel's trigger, the riddle and the songs. Still yours:** (1) what lights the first
+  fire: the woodpile nobody came back for (my pick), a child born on the longest night, or a green nobody built on; (2) what each gives, now
+  that it is a passing benefit and not a comfort (§6): at the fire the old tell the young, and the minstrel leaves a song that sticks (my picks).
 - ⏸️ 🎨 **FAMILY SIGILS: THE 60 PICTURES ARE PLACEHOLDERS — an art session's to paint (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). ⏸️ Yours: when the art session starts.

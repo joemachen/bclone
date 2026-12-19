@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **📝 SPECCED, NOTHING BUILT (D1323, `slice/minstrels-bonfire`). Joe's calls are open (§12): which trigger each takes, and the
-> three choices under them. No game code until he answers.**
+> Status: **📝 SPECCED, NOTHING BUILT (D1323, `slice/minstrels-bonfire`). Joe has answered part (§12): the minstrel's trigger, the riddle and the
+> songs are yes; the fire's trigger and what each gives (§6) are open. No game code until he answers.**
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -60,6 +60,9 @@ frozen within sight of a door* (1 of 17, and a cruel way to get a party).
 
 **Recommended: A.** It makes the player look twice at names they have read a thousand times. It needs two things at once (somebody at the
 right work, and a tavern), as he asked. The old words are explained when it happens: *"A hayward is the old word for whoever minds the herd."*
+
+**It can be forced**, as Joe saw: a person's card can keep them to a trade, so a player may put the Smith at the smithy and wait five years. Recommended: let it count. Working
+the riddle out is the game of it, as laying out the town square is. Nobody is kept to a trade in any of the 17 today, so none of the six came about that way.
 
 Tried and dropped as triggers: *a child of all four founders* (**all 5** villages that can show it, always in Year 22 or 23: not a
 surprise); *died on their birthday* (everybody who dies of old age does; it is how the game counts years). The first, with B and D, makes good songs instead.
@@ -127,17 +130,23 @@ After that a fire never stops the game and never sends a message.
 - **Not a settler.** They come whether or not bands are switched off, never count in the village, never fall ill, never age, as with Tobin. One traveller, always the same, with a name of
   their own from the config (*Perrin*, until he says otherwise).
 
-## 6. What each eases
+## 6. What each gives
 
-A comfort takes one worry off somebody who has one, for a year. It is never stored up, never shown as a score and never touches work (`morale.md`).
+⚠️ **Turned over by Joe, 2026-12-19:** *"instead of easing something, can they offer a different kind of temp benefit? something novel and
+innovative?"* The first draft had each ease any one worry for a year, as the tavern, midsummer and the chapel do. That is out, with its two new comforts (§10).
+**His pick of these is open:**
 
-**Recommended: one comfort each, and each eases any one worry**, as the tavern, midsummer and the chapel do. He has ruled on this once: *"the chapel
-should do more than ease grief"* (D1232). The alternatives: the fire eases only the cold winter; or the two share one comfort between them.
+| | What it gives | What his saves say |
+|---|---|---|
+| **The fire** ⭐ **The old tell the young** | Everybody aged 12 to 24 who stands at the fire hears one master talk about their trade, and for a year learns that trade twice as fast, as if working beside that master. Their page says whose story it was | Elderwood has 17 young people and 23 masters living; Willowdale 28 and 17 |
+| The fire, else: **somebody comes home** | Each fire may bring back one person who left unhappy | Only 6 of 17 villages have ever lost anybody that way (Elderwood 20, Ravenscar 22) |
+| **The minstrel** ⭐ **The song that sticks** | The minstrel sings three; you choose the one the village goes on humming. For a year the trade in that song works a tenth faster. No choice made: the minstrel's own favourite | Every trade with a master has a song to choose |
+| The minstrel, else: **the song goes ahead** | The song you choose is sung down the road, and within a year somebody practised in its trade comes up the valley because of it | Needs a spare bed |
 
-There is something to ease. In Elderwood today 10 of 72 adults are unsettled; 13 carry a cold winter, 15 a long walk, 14 an empty remedy jar. In Willowdale 34 of 89 carry a cold winter.
+Considered and dropped: *embers carried home, so hearths burn no wood for the rest of winter* (every village has about a thousand firewood spare; nobody would
+notice); *a technique that has been sung can never be forgotten* (none of the 17 has lost one).
 
-⚠️ **The risk:** with five comforts a village might never lose anybody, and then worries mean nothing. The build must count the unsettled and the leavers
-over eight years on these eight villages, before and after, and bring him the numbers before he is asked to merge.
+Each says so plainly while it lasts, on the person's page or the trade's, and where it came from. A tenth and a doubling are first numbers, to be measured on the eight villages.
 
 ## 7. What the songs may say
 
@@ -150,7 +159,10 @@ over eight years on these eight villages, before and after, and bring him the nu
    The hungry year itself may be sung, without its dead.
 5. **Four lines each.** The verses are written by hand, one for each kind of thing, with the names and years set in. The first song of the first visit is
    about whoever drew them. After that, the newest thing not yet sung. Never the same song twice.
-6. The songs are kept on the chronicle's page under the visit, to read again. On the map, only a small note over the tavern while they play.
+6. **How many.** About two dozen verses written by hand to start, two for each of a dozen kinds of thing. Three new songs a visit, filled in with what has happened by then,
+   so fifteen to eighteen in a long village's life and no two villages alike. The same village always gets the same songs.
+7. **No recording for each.** The game has no sound at all yet. When the sound pass comes, one or two tunes without words serve every song.
+8. The songs are kept on the chronicle's page under the visit, to read again. On the map, only a small note over the tavern while they play.
 
 **From his own Elderwood, Year 74.** Every line can be checked against its chronicle.
 
@@ -197,7 +209,7 @@ the band arrives do not count as a woodpile left behind.
 ## 10. Saved state, old saves, determinism
 
 - **Saved and hashed, sparsely** (a village that has found neither hashes as today): the fire found, its year, the house and family that gave it, this winter's spot and wood burned; the minstrel drawn,
-  by whom, next visit's year, the visit under way, which songs are sung. **Two new comforts, appended** (3 and 4), in the held-comforts mask.
+  by whom, next visit's year, the visit under way, which songs are sung. What each gives (§6), who holds it and until when.
 - **Asked seldom:** the fire once a year, on the first of the five days; the name once a season, where the gifts' boxes are asked; the patch once a year. Nothing per tick.
 - ⛔ **Anything the sim now decides by must be hashed in the same commit.** Years at a trade are (the skills). When a family left, and the birth name, must be checked before they are used.
 - **Switches** `midwinter_fire` and `minstrel_comes`: off in the code's defaults, on in the shipped config, as `carter_comes` is. **Goldens:** the fixtures run the defaults and must not move. The shipped-config goldens may; each
@@ -206,10 +218,10 @@ the band arrives do not count as a woodpile left behind.
 
 ## 11. Build steps, when he has answered
 
-1. The fire: the trigger, the spot, the five nights, the wood, the comfort; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
-2. The minstrel: the names' column, the trigger, the visit, the calendar, the comfort; words. Placeholder: an ordinary villager figure.
+1. The fire: the trigger, the spot, the five nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
+2. The minstrel: the names' column, the trigger, the visit, the calendar, what it gives; words. Placeholder: an ordinary villager figure.
 3. The songs: the verses, the order, the chronicle page.
-4. The eight-village count of §6, and a look in a window on a copy of his save.
+4. The eight-village measurement of §6, and a look in a window on a copy of his save.
 
 **Tests first**, each red-checked: the trigger fires on the state and not one short of it; the same seed gives the same day; no home is ever short for the fire, and no villager ends it colder; a body in the house keeps the
 stack; building on the spot moves the fire; no tavern holds the visit for ever; never beside Tobin; every fact in every verse traces to a record; the never-sung list; save and reload mid-fire and mid-visit; an empty valley; an old save; determinism.
@@ -218,12 +230,12 @@ stack; building on the spot moves the fire; no tavern holds the visit for ever; 
 
 ## 12. Joe's calls
 
-| | The call | Recommended |
-|---|---|---|
-| 1 | What lights the first fire (§3.1) | **A**, the woodpile nobody came back for |
-| 2 | What draws the minstrel (§3.2) | **A**, the name that fits the work |
-| 3 | What Lore shows beforehand (§3.4) | a one-line riddle |
-| 4 | What each eases (§6) | one comfort each, any one worry |
-| 5 | Whether the songs sound right, and the never-sung list (§7) | as written |
+| | The call | Recommended | His answer, 2026-12-19 |
+|---|---|---|---|
+| 1 | What lights the first fire (§3.1) | **A**, the woodpile nobody came back for | asked for it explained again |
+| 2 | What draws the minstrel (§3.2) | **A**, the name that fits the work | *"i like your minstrel idea pick - although that can be forced"* |
+| 3 | What Lore shows beforehand (§3.4) | a one-line riddle | *"i like your riddle concept"* |
+| 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; his pick open |
+| 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"* |
 
 Defaults he may overrule at any time: five nights, twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
