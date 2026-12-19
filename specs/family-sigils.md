@@ -1,7 +1,7 @@
 # Spec: Family sigils
 
 > Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); played. The solid faded shield
-> of §6 is built on `slice/dead-shields` (D1321), not merged. The pictures
+> of §6 is in too (`42d66788`, D1321–D1322). The pictures
 > are placeholders (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
 > let's pause. sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* So nothing is
 > drawn on the houses, there is no Settings tick, and nobody's clothes change.

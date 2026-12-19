@@ -324,12 +324,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **FAMILY SIGILS — ✅ BUILT IN THE WINDOWS ONLY AND MERGED INTO `main` (`4bbf896a`) AND PUSHED (D1318–D1320, `specs/family-sigils.md`).**
-  Your words, 2026-12-19: *"sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* A shield
-  a family on the family trees, the chronicle's People, a person's page and the two cards; nothing on the houses or the clothes. Newcomers are
-  given a surname nobody in the valley has ever had. Pictures of it in the notes folder (`sigils/built-1` to `built-4`).
-  ✅ Played, 2026-12-19: *"looks good mostly"*; the dead's see-through shields looked weird. 🔨 **Built on `slice/dead-shields` (D1321):** they are solid
-  and faded, your pick B, and a family's plural is spelled right (*the Oakeses*, not *the Oakess*). ⏸️ Yours: the word to merge it. 🎨 ⏸️ The 60 pictures are placeholders; painting them is an art session's (§10).
+- ⏸️ 🎨 **FAMILY SIGILS: THE 60 PICTURES ARE PLACEHOLDERS — an art session's to paint (`specs/family-sigils.md §10`).** The rest is done: built in
+  the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
+  (D1317–D1322). ⏸️ Yours: when the art session starts.
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
