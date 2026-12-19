@@ -202,6 +202,7 @@ public partial class Main : Control
     {
         _driver = new FixedTimestepDriver(_loop.World.Config, sinks);
         BeginSaving();
+        FamilyShields.Use(_loop.World.Config);
         BuildUi();
         ApplySettings(_settings);
         _settingsLive = true;
@@ -739,6 +740,7 @@ public partial class Main : Control
         GD.Print(_map.TheDemolishTakesTheNearerDrawing());
         GD.Print(TheWellCoverageIsThePlayersAlone());
         GD.Print(TheHeapTagsAreThePlayers());
+        GD.Print(TheFamiliesHaveTheirShields()); // D1318, `family-sigils.md §10`
         GD.Print(_map.ThePaintedDepositsHold());
         GD.Print(_map.ThePaintedCropsHold());
         GD.Print(_map.TheDryYearIsPainted());

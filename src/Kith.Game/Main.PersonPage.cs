@@ -27,6 +27,9 @@ public partial class Main
 
         public required Label Title { get; init; }
 
+        /// <summary>The family's shield, at the page's head (`family-sigils.md §6`).</summary>
+        public required TextureRect Shield { get; init; }
+
         public required Button Back { get; init; }
 
         public required VBoxContainer Life { get; init; }
@@ -109,6 +112,8 @@ public partial class Main
         head.AddChild(grip);
         var back = new Button { Text = "‹", Flat = true, TooltipText = "Back to the page before", Disabled = true };
         head.AddChild(back);
+        TextureRect shield = FamilyShields.Slot(36f);
+        head.AddChild(shield);
         Label title = InTheHeadingFace(string.Empty, 20);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.MouseFilter = MouseFilterEnum.Stop;
@@ -144,7 +149,7 @@ public partial class Main
 
         var page = new PersonPage
         {
-            Panel = panel, Title = title, Back = back, Life = life, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
+            Panel = panel, Title = title, Shield = shield, Back = back, Life = life, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
             Scroll = scroll, Inside = inside, Find = find,
         };
         find.Pressed += () => FindInTheVillageTree(page.Showing);
@@ -189,13 +194,14 @@ public partial class Main
 
         page.WrittenOnDay = day;
         page.Title.Text = world.LifeHeading(v);
+        FamilyShields.Put(page.Shield, v.Surname, gone: !v.Alive);
         page.Back.Disabled = page.Behind.Count == 0;
         EmptyOut(page.Life);
+        string? born = world.BornTo(v);
         foreach (string line in world.LifeOf(v))
         {
-            Label said = Wrapped(Body(line));
-            said.CustomMinimumSize = new Vector2(PersonPageText, 0);
-            page.Life.AddChild(said);
+            page.Life.AddChild(LifeLine(line, born));
+            born = null; // only the first line says how they came
         }
 
         FamilyOnThePage family = world.FamilyOf(v);
@@ -208,6 +214,20 @@ public partial class Main
             family.Founders.Count == 1 ? ", a founder" : ", founders", world);
         page.Find.Visible = world.TownHall is not null;
         Callable.From(() => FitThePersonPage(page)).CallDeferred();
+    }
+
+    /// <summary>
+    /// A line of their life. ⭐ The first, which names their parents, has the shield of the family they were <paramref name="born"/> to before
+    /// it when a wedding gave them another's (`family-sigils.md §3`); null for none.
+    /// </summary>
+    private static HBoxContainer LifeLine(string line, string? born)
+    {
+        HBoxContainer row = Across(6);
+        row.AddChild(FamilyShields.Put(FamilyShields.Slot(24f), born));
+        Label said = Wrapped(Body(line));
+        said.CustomMinimumSize = new Vector2(PersonPageText - (born is null ? 0f : 26f), 0);
+        row.AddChild(said);
+        return row;
     }
 
     /// <summary>Once laid out: as tall as the life and the tree need, up to <see cref="PersonPageTallest"/> — a short life is no tall empty page.</summary>

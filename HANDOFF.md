@@ -206,6 +206,7 @@
 - While a picture is open (`VillageMap.APicture`) draw only with the pen: anything else drawn then lands under it (D1313).
 - The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
 - A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
+- A probe that asks only that pictures DIFFER passes with half of each left off: ask that its own colours are on it (D1318).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -323,6 +324,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **FAMILY SIGILS — 🔨 BUILT ON `slice/family-sigils` (cut from `main` at `442a45cc`), IN THE WINDOWS ONLY; NOT MERGED (D1318, `specs/family-sigils.md`).**
+  Your words, 2026-12-19: *"sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* A shield
+  a family on the family trees, the chronicle's People, a person's page and the two cards; nothing on the houses or the clothes. Newcomers are
+  given a surname nobody in the valley has ever had. Pictures of it in the notes folder (`sigils/built-1` to `built-4`).
+  ⏸️ Yours: a look in the game, and the word to merge. 🎨 The 60 pictures are placeholders; painting them is an art session's (§10).
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the

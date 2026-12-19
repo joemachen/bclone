@@ -59,7 +59,10 @@ public partial class VillageTree : Control
 
     private readonly record struct Stub(Villager Who, Villager With, Rect2 At);
 
-    private readonly record struct Banner(Rect2 At, string Text, Color Tint, bool Plain);
+    private readonly record struct Banner(Rect2 At, string Text, Color Tint, bool Plain, string Family = "", bool AnyoneAlive = true);
+
+    /// <summary>For the probe: the surname whose shield each banner carries, empty for a piece's plain line.</summary>
+    internal IEnumerable<string> BannerShields => _banners.Select(b => b.Family);
 
     private readonly record struct Bud(Rect2 At, string Text, TreeLine Line);
 
@@ -332,7 +335,7 @@ public partial class VillageTree : Control
             _banners.Add(plain
                 ? new Banner(new Rect2(x + ((wide - bannerWide) / 2f), rowY - 22f, bannerWide, 16f), line.Banner, PersonTree.DeadWords, Plain: true)
                 : new Banner(new Rect2(x + ((wide - bannerWide) / 2f), rowY - BannerHigh - 14f, bannerWide, BannerHigh), line.Banner,
-                    PersonTree.LineOf(line.Heads[0].Person.Surname), Plain: false));
+                    FamilyShields.ColourOf(line.Heads[0].Person.Surname), Plain: false, line.Heads[0].Person.Surname, line.AnyoneAlive));
             float hx = x + ((wide - heads) / 2f);
             foreach (TreePlace head in line.Heads)
             {
@@ -373,7 +376,7 @@ public partial class VillageTree : Control
 
         CustomMinimumSize = new Vector2(right, bottom + Edge);
         PersonTree.LayTheBoughs(this, boughs, _sprigsAt);
-        _layer = new Layer { MouseFilter = MouseFilterEnum.Ignore, Size = CustomMinimumSize, Drawn = DrawOver };
+        _layer = new Layer { MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps, Size = CustomMinimumSize, Drawn = DrawOver };
         AddChild(_layer);
     }
 
@@ -566,18 +569,23 @@ public partial class VillageTree : Control
             SliceBanner(on, b.At, b.Tint);
             on.DrawString(_heading!, new Vector2(b.At.Position.X + BannerCap, b.At.Position.Y + 18.5f), b.Text, HorizontalAlignment.Center,
                 b.At.Size.X - (2f * BannerCap), 12, BannerWords);
+            if (b.Family.Length > 0)
+            {
+                FamilyShields.Draw(on, b.Family, new Vector2(b.At.Position.X - 13f, b.At.Position.Y - 5f), 38.4f, gone: !b.AnyoneAlive);
+            }
         }
 
         foreach (Ribbon r in _ribbons)
         {
             bool alive = r.Who.Alive;
-            Color line = PersonTree.LineOf(r.Who.Surname);
+            Color line = FamilyShields.ColourOf(r.Who.Surname);
             PersonTree.Slice(on, alive ? PersonTree._livingEnds! : PersonTree._deadEnds!, r.At, alive ? line : line.Lerp(PersonTree.FadeTo, 0.75f));
             PersonTree.Slice(on, alive ? PersonTree._living! : PersonTree._dead!, r.At, Colors.White);
             Color words = alive ? PersonTree.Words : PersonTree.DeadWords;
             float mid = r.At.Position.Y + Middle;
             on.DrawString(_bold!, new Vector2(r.At.Position.X + Caps, mid - 1.5f), r.Who.FullName, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 14, words);
             on.DrawString(font, new Vector2(r.At.Position.X + Caps, mid + 9.5f), r.Words, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 10, words);
+            PersonTree.ShieldOn(on, r.At, r.Who);
             if (r.Who.Id == _marked)
             {
                 on.DrawRect(r.At.Grow(3f), PersonTree.Ink with { A = 0.55f }, filled: false, width: 1.4f);

@@ -127,6 +127,10 @@ takeover *"… took over the empty Ashfords house - the Cooper household now (Ag
 elder)"*. No golden moved. The guards are `SurnameTests` (the table in §6, the takeover and the dead
 keeping theirs as one guard), red-checked under eight mutants.
 
+**Since D1318** (`family-sigils.md`): each surname has a painted shield, shown beside the name in the windows; a person's page
+shows the one they were born to as well, when a wedding gave them another's name; and newcomers are given a surname nobody in the valley has ever carried, while one is
+left.
+
 **Out of scope:** a lineage *map*. Parent ids belong with the town hall's records (`town-hall.md`),
 where Joe put *"some version of mappable lineage"*.
 
