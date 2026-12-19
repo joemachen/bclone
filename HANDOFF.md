@@ -323,16 +323,6 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **YOUR PLAY NOTES OF 2026-12-18 (Elderwood `oak-ash-50` to Year 73), THE SYSTEMS HALF.** ✅ The faults are built on
-  `slice/play-1218-faults` (D1312), NOT MERGED, NOT PUSHED: a dragged card stays where you put it, the way onto a bridge is kept
-  clear, the Records chart's error. ⏸️ Yours: playing it and the word to merge; how deep the clear ground is (3 wide, 2 deep) and
-  whether your own placing is refused there too (it is); and in your own village, moving the Greens' house off stone bridge 1.
-  ✅ The season's-turn hang and the frame rate are built on `slice/play-1218-speed` (D1313, `view-speed.md`; cut from the faults' tip), NOT
-  MERGED, NOT PUSHED: 27 → 93 frames a second on your Year 74 at 10×, a season's turn 0.62 → 0.15 s. ⏸️ Yours: playing it and the word to
-  merge; whether `run.bat` runs the optimised build (about 8 % more, the hitch no shorter). ✅ Bad years are rarer,
-  built on `slice/bad-years-rarer` (D1314; cut from the speed's tip), NOT MERGED, NOT PUSHED: 7 in your valley's first eighty years where
-  there were 15. ⏸️ Yours: the word to merge, and the gap between any two bad years, which the lane set at four. The windmill's sails are
-  the art lane's.
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
