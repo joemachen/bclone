@@ -1,7 +1,9 @@
 # Spec: Family sigils
 
-> Status: **📝 SPECCED (D1317); NOTHING BUILT; JOE'S FOUR CALLS ARE OPEN (§12).** On `slice/family-sigils`, cut from `main` at
-> `442a45cc`. The pictures it was decided from are placeholders, drawn over a copy of his Elderwood in a scratch copy of the game.
+> Status: **🔨 BUILDING on `slice/family-sigils` (cut from `main` at `442a45cc`), Joe's calls answered 2026-12-19: all four as
+> recommended** — *"lets try it with your recos, and ill judge the in-game look. my initial thought was just on the family tree-related
+> stuff and on the villagers' personal windows - and maybe the color affected their clothing color - but i'd like to see your recos too."*
+> So two things join the spec: a Settings tick for the shields on the houses (§7) and the family's colour on the cloaks (§6a).
 >
 > Joe, 2026-12-17: *"Flags/sigils for households/family lines"* (`DESIGN.md` §4, item 9(b), D1270); 2026-12-19: *"start family sigils
 > in a new session"*.
