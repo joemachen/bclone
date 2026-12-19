@@ -1363,7 +1363,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** `slice/dead-shields`, Joe's play note on the sigils, built and waiting on his word to merge (D1321). Family sigils, in the windows only, merged and pushed (`3f21c138`, D1318–D1320). Joe's play notes of 2026-12-18 merged and pushed (`9373868d`, D1315–D1316): the faults (D1312), the speed (D1313), the rarer bad years (D1314). *(Earlier states in D1295–D1310.)*
+**Systems now:** `slice/dead-shields`, Joe's play note on the family sigils, built and waiting on his word to merge (D1321). Family sigils are merged and pushed (`3f21c138`, D1318–D1320). *(Earlier states in D1295–D1316.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
