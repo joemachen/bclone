@@ -8149,6 +8149,91 @@ public sealed record SimConfig
         "Young", "White", "Brown", "Green", "Stout", "Sharp",
     };
 
+    /// <summary>The colours a family can have (<c>specs/family-sigils.md §5</c>): eight the family tree already used, a near-black and a gold.</summary>
+    [JsonPropertyName("sigil_colours")]
+    public IReadOnlyList<SigilColourRow> SigilColours { get; init; } = new SigilColourRow[]
+    {
+        new() { Id = "madder", Paint = "#a33b2b" },
+        new() { Id = "woad", Paint = "#3b5a8a" },
+        new() { Id = "green", Paint = "#4d6b3a" },
+        new() { Id = "russet", Paint = "#8a5a2b" },
+        new() { Id = "murrey", Paint = "#7a4a7a" },
+        new() { Id = "teal", Paint = "#2f6f6f" },
+        new() { Id = "olive", Paint = "#6b6b1f" },
+        new() { Id = "rose", Paint = "#9a3f63" },
+        new() { Id = "sable", Paint = "#3a322c" },
+        new() { Id = "gold", Paint = "#b98322" },
+    };
+
+    /// <summary>
+    /// ⭐ The families' sigils (<c>specs/family-sigils.md §5</c>): a row a surname, its picture saying the name. A surname with no row has
+    /// a plain shield in a colour hashed from its letters. ⛔ The view's alone — the sim reads none of it.
+    /// </summary>
+    [JsonPropertyName("family_sigils")]
+    public IReadOnlyList<FamilySigilRow> FamilySigils { get; init; } = new FamilySigilRow[]
+    {
+        new() { Name = "Thatcher", Picture = "sheaf", Field = "gold", Second = "russet", Parting = SigilParting.Foot },
+        new() { Name = "Cooper", Picture = "barrel", Field = "woad", Second = "madder", Parting = SigilParting.Slanted },
+        new() { Name = "Mason", Picture = "square_and_dividers", Field = "sable", Second = "gold", Parting = SigilParting.Halved },
+        new() { Name = "Weaver", Picture = "shuttle", Field = "murrey" },
+        new() { Name = "Chandler", Picture = "candle", Field = "murrey", Second = "gold", Parting = SigilParting.Band },
+        new() { Name = "Fletcher", Picture = "arrow", Field = "green", Second = "rose", Parting = SigilParting.Slanted },
+        new() { Name = "Smith", Picture = "anvil", Field = "sable", Second = "gold", Parting = SigilParting.Band },
+        new() { Name = "Miller", Picture = "mill_sails", Field = "gold" },
+        new() { Name = "Carpenter", Picture = "axe", Field = "olive", Second = "russet", Parting = SigilParting.Band },
+        new() { Name = "Wright", Picture = "mallet", Field = "teal", Second = "gold", Parting = SigilParting.Slanted },
+        new() { Name = "Tanner", Picture = "hide", Field = "russet", Second = "sable", Parting = SigilParting.Halved },
+        new() { Name = "Fuller", Picture = "cloth", Field = "murrey", Second = "teal", Parting = SigilParting.Foot },
+        new() { Name = "Forester", Picture = "horn", Field = "olive", Second = "gold", Parting = SigilParting.Border },
+        new() { Name = "Baker", Picture = "loaf", Field = "rose", Second = "russet", Parting = SigilParting.Halved },
+        new() { Name = "Brewer", Picture = "tankard", Field = "russet", Second = "madder", Parting = SigilParting.Border },
+        new() { Name = "Hayward", Picture = "fork_and_rake", Field = "gold", Second = "green", Parting = SigilParting.Slanted },
+        new() { Name = "Pinder", Picture = "gate", Field = "teal", Second = "sable", Parting = SigilParting.Band },
+        new() { Name = "Sawyer", Picture = "saw", Field = "madder", Second = "gold", Parting = SigilParting.Foot },
+        new() { Name = "Wainwright", Picture = "cart", Field = "woad", Second = "gold", Parting = SigilParting.Band },
+        new() { Name = "Potter", Picture = "jug", Field = "russet", Second = "teal", Parting = SigilParting.Band },
+        new() { Name = "Carter", Picture = "wheel", Field = "madder", Second = "sable", Parting = SigilParting.Band },
+        new() { Name = "Skinner", Picture = "rabbit", Field = "rose", Second = "sable", Parting = SigilParting.Foot },
+        new() { Name = "Draper", Picture = "shears", Field = "murrey", Second = "rose", Parting = SigilParting.Halved },
+        new() { Name = "Clark", Picture = "quill", Field = "sable", Second = "woad", Parting = SigilParting.Slanted },
+        new() { Name = "Hill", Picture = "hill", Field = "green", Second = "woad", Parting = SigilParting.Band },
+        new() { Name = "Wood", Picture = "log", Field = "green", Second = "russet", Parting = SigilParting.Foot },
+        new() { Name = "Brook", Picture = "waves", Field = "teal" },
+        new() { Name = "Ford", Picture = "stepping_stones", Field = "teal", Second = "woad", Parting = SigilParting.Halved },
+        new() { Name = "Hall", Picture = "hall", Field = "madder", Second = "woad", Parting = SigilParting.Halved },
+        new() { Name = "Field", Picture = "furrows", Field = "olive", Second = "gold", Parting = SigilParting.Foot },
+        new() { Name = "Marsh", Picture = "rushes", Field = "teal", Second = "olive", Parting = SigilParting.Foot },
+        new() { Name = "Dale", Picture = "two_hills", Field = "green", Second = "teal", Parting = SigilParting.Foot },
+        new() { Name = "Ridge", Picture = "zigzag", Field = "rose", Second = "murrey", Parting = SigilParting.Band },
+        new() { Name = "Vale", Picture = "river_valley", Field = "olive", Second = "teal", Parting = SigilParting.Halved },
+        new() { Name = "Holt", Picture = "holly_leaf", Field = "madder", Second = "green", Parting = SigilParting.Slanted },
+        new() { Name = "Croft", Picture = "cottage", Field = "russet", Second = "green", Parting = SigilParting.Border },
+        new() { Name = "Hurst", Picture = "tree_on_a_mound", Field = "woad", Second = "green", Parting = SigilParting.Foot },
+        new() { Name = "Mead", Picture = "bee", Field = "rose" },
+        new() { Name = "Pond", Picture = "duck", Field = "teal", Second = "green", Parting = SigilParting.Border },
+        new() { Name = "Stone", Picture = "standing_stone", Field = "woad", Second = "sable", Parting = SigilParting.Foot },
+        new() { Name = "Well", Picture = "pail", Field = "gold", Second = "woad", Parting = SigilParting.Border },
+        new() { Name = "Grove", Picture = "three_trees", Field = "olive" },
+        new() { Name = "Atwood", Picture = "two_pines", Field = "murrey", Second = "green", Parting = SigilParting.Halved },
+        new() { Name = "Oakes", Picture = "acorn", Field = "russet" },
+        new() { Name = "Underwood", Picture = "fern", Field = "olive", Second = "green", Parting = SigilParting.Band },
+        new() { Name = "Rivers", Picture = "fish", Field = "woad", Second = "teal", Parting = SigilParting.Band },
+        new() { Name = "Meadows", Picture = "daisy", Field = "green", Second = "gold", Parting = SigilParting.Foot },
+        new() { Name = "Bramble", Picture = "blackberry", Field = "murrey", Second = "olive", Parting = SigilParting.Slanted },
+        new() { Name = "Winter", Picture = "bare_tree", Field = "sable", Second = "teal", Parting = SigilParting.Border },
+        new() { Name = "Frost", Picture = "snow_crystal", Field = "woad" },
+        new() { Name = "Day", Picture = "sun", Field = "madder" },
+        new() { Name = "Short", Picture = "sword", Field = "madder", Second = "gold", Parting = SigilParting.Halved },
+        new() { Name = "Swift", Picture = "swift", Field = "gold", Second = "sable", Parting = SigilParting.Foot },
+        new() { Name = "Strong", Picture = "tower", Field = "sable", Second = "madder", Parting = SigilParting.Border },
+        new() { Name = "Young", Picture = "sprig", Field = "rose", Second = "green", Parting = SigilParting.Halved },
+        new() { Name = "White", Picture = "white_rose", Field = "sable" },
+        new() { Name = "Brown", Picture = "bear", Field = "russet", Second = "sable", Parting = SigilParting.Band },
+        new() { Name = "Green", Picture = "leaf", Field = "green" },
+        new() { Name = "Stout", Picture = "bull", Field = "gold", Second = "madder", Parting = SigilParting.Border },
+        new() { Name = "Sharp", Picture = "thorn", Field = "rose", Second = "gold", Parting = SigilParting.Border },
+    };
+
     /// <summary>Names a valley can be settled under, one of which the seed picks.</summary>
     /// <remarks>
     /// <b>A pool, not a name</b>, and the seed indexes it arithmetically — see
@@ -8368,6 +8453,70 @@ public sealed record SimConfig
             }
         }
     }
+
+    /// <summary>
+    /// The sigils, fit to draw: every colour a real one and named once; every row's colours there, a second colour exactly when the
+    /// shield is parted; no surname twice; and ⭐ <b>no two families' shields alike</b> in colours and parting, whichever colour is named
+    /// first, so two differ even where the picture is too small to make out.
+    /// </summary>
+    private static void RequireSigils(IReadOnlyList<SigilColourRow>? colours, IReadOnlyList<FamilySigilRow>? sigils)
+    {
+        if (colours is null || colours.Count == 0)
+        {
+            throw new SimConfigException("sigil_colours must contain at least one colour.");
+        }
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (SigilColourRow colour in colours)
+        {
+            if (string.IsNullOrWhiteSpace(colour.Id) || !ids.Add(colour.Id))
+            {
+                throw new SimConfigException($"sigil_colours has a blank or repeated id (\"{colour.Id}\").");
+            }
+
+            if (!IsAHexColour(colour.Paint))
+            {
+                throw new SimConfigException($"sigil_colours \"{colour.Id}\" must give its paint as #rrggbb (got \"{colour.Paint}\").");
+            }
+        }
+
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        var shields = new Dictionary<(string, string, SigilParting), string>();
+        foreach (FamilySigilRow sigil in sigils ?? Array.Empty<FamilySigilRow>())
+        {
+            if (string.IsNullOrWhiteSpace(sigil.Name) || !names.Add(sigil.Name))
+            {
+                throw new SimConfigException($"family_sigils has a blank or repeated name (\"{sigil.Name}\").");
+            }
+
+            if (string.IsNullOrWhiteSpace(sigil.Picture))
+            {
+                throw new SimConfigException($"family_sigils \"{sigil.Name}\" has no picture.");
+            }
+
+            if (!ids.Contains(sigil.Field) || (sigil.Second is string second && !ids.Contains(second)))
+            {
+                throw new SimConfigException($"family_sigils \"{sigil.Name}\" uses a colour sigil_colours does not have (\"{sigil.Field}\", \"{sigil.Second}\").");
+            }
+
+            if ((sigil.Parting == SigilParting.Plain) != sigil.Second is null || sigil.Second == sigil.Field)
+            {
+                throw new SimConfigException($"family_sigils \"{sigil.Name}\" must have a second colour, and another one, exactly when its shield is parted.");
+            }
+
+            string other = sigil.Second ?? string.Empty;
+            (string, string, SigilParting) shield = string.CompareOrdinal(sigil.Field, other) < 0
+                ? (sigil.Field, other, sigil.Parting)
+                : (other, sigil.Field, sigil.Parting);
+            if (!shields.TryAdd(shield, sigil.Name))
+            {
+                throw new SimConfigException($"family_sigils \"{sigil.Name}\" and \"{shields[shield]}\" have the same shield.");
+            }
+        }
+    }
+
+    private static bool IsAHexColour(string? colour) =>
+        colour is { Length: 7 } && colour[0] == '#' && colour.Skip(1).All(char.IsAsciiHexDigit);
 
     /// <summary>
     /// Fail loudly on nonsense values rather than letting them cause a baffling
@@ -9193,6 +9342,7 @@ public sealed record SimConfig
         }
 
         RequireANameList(HouseholdNames, "household_names");
+        RequireSigils(SigilColours, FamilySigils);
 
         // An empty pool would divide by zero when the seed picks a name, and it would do it
         // at the first frame that drew the header rather than here — METHODOLOGY §4's

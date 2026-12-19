@@ -27,12 +27,6 @@ public partial class PersonTree : Control
 
     internal static readonly Color Ink = new("#1e140c"), Words = new("#2a1c10"), DeadWords = new("#7a6c5a"), FadeTo = new("#b4aa98");
 
-    /// <summary>The family colours (`family-tree-art.md §3`'s), one a surname so two families on a page are told apart.</summary>
-    private static readonly Color[] Lines =
-    {
-        new("#a33b2b"), new("#3b5a8a"), new("#4d6b3a"), new("#8a5a2b"), new("#7a4a7a"), new("#2f6f6f"), new("#6b6b1f"), new("#9a3f63"),
-    };
-
     internal static Texture2D? _living, _livingEnds, _dead, _deadEnds, _knot, _bough;
     internal static Texture2D[]? _sprigs;
 
@@ -175,7 +169,7 @@ public partial class PersonTree : Control
 
         CustomMinimumSize = new Vector2(right + Margin, bottom + Margin);
         LayTheBoughs(this, boughs, _sprigsAt);
-        _layer = new Layer { MouseFilter = MouseFilterEnum.Ignore, Size = CustomMinimumSize, Drawn = DrawOver };
+        _layer = new Layer { MouseFilter = MouseFilterEnum.Ignore, TextureFilter = TextureFilterEnum.LinearWithMipmaps, Size = CustomMinimumSize, Drawn = DrawOver };
         AddChild(_layer);
 
         // ── Every name a click (but the person's own, whose page this is).
@@ -374,13 +368,14 @@ public partial class PersonTree : Control
         foreach (Ribbon r in _ribbons)
         {
             bool alive = r.Who.Alive;
-            Color line = LineOf(r.Who.Surname);
+            Color line = FamilyShields.ColourOf(r.Who.Surname);
             Slice(on, alive ? _livingEnds! : _deadEnds!, r.At, alive ? line : line.Lerp(FadeTo, 0.75f));
             Slice(on, alive ? _living! : _dead!, r.At, Colors.White);
             Color words = alive ? Words : DeadWords;
             float mid = r.At.Position.Y + Middle;
             on.DrawString(_bold!, new Vector2(r.At.Position.X + Caps, mid - 1.5f), r.Name, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 14, words);
             on.DrawString(font, new Vector2(r.At.Position.X + Caps, mid + 9.5f), r.Years, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 10, words);
+            ShieldOn(on, r.At, r.Who);
             if (r.Person)
             {
                 on.DrawRect(r.At.Grow(3f), Ink with { A = 0.55f }, filled: false, width: 1.4f);
@@ -410,6 +405,15 @@ public partial class PersonTree : Control
         on.DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 
+    /// <summary>⭐ The family's shield over a ribbon's left tail (`family-sigils.md §6`), faded with the ribbon when they are gone. Both trees'.</summary>
+    internal static void ShieldOn(Control on, Rect2 ribbon, Villager who)
+    {
+        if (who.Surname.Length > 0)
+        {
+            FamilyShields.Draw(on, who.Surname, new Vector2(ribbon.Position.X - 6f, ribbon.Position.Y + Middle - 13f), 24f, gone: !who.Alive);
+        }
+    }
+
     /// <summary>A ribbon's nine-slice, along x only: 28 master pixels a cap (14 drawn), the middle stretched.</summary>
     internal static void Slice(Control on, Texture2D texture, Rect2 at, Color tint)
     {
@@ -425,18 +429,6 @@ public partial class PersonTree : Control
 
     /// <summary>Under a name: their age, or the age they died at.</summary>
     private static string YearsOf(Villager v) => v.Alive ? $"{v.AgeYears}" : $"† {v.AgeYears}";
-
-    /// <summary>A surname's colour — the same every run (a hash of its letters, not the runtime's string hash, which changes per process).</summary>
-    internal static Color LineOf(string surname)
-    {
-        uint h = 2166136261;
-        foreach (char c in surname)
-        {
-            h = (h ^ c) * 16777619;
-        }
-
-        return Lines[h % (uint)Lines.Length];
-    }
 
     internal static Font Bolder(Font font)
     {

@@ -81,6 +81,15 @@ public partial class Main
         /// <summary>A person's sections — work, tool, needs, skills, the jumps (D431). Hidden on buildings.</summary>
         public required VillagerParts Person { get; init; }
         public bool Pinned { get; set; }
+
+        /// <summary>⭐ The family's shield at the head of a household's card (`family-sigils.md §6`). Hidden on the rest.</summary>
+        public required TextureRect HouseShield { get; init; }
+
+        /// <summary>The family's shield on a person's card, by the line that names their household: the head has no room beside the longest name.</summary>
+        public required TextureRect PersonShield { get; init; }
+
+        /// <summary>The surname the shields were last set for, and whether it is drawn faded: set again only when these change.</summary>
+        public (string? OfPerson, string? OfHouse, bool Gone) ShieldFor { get; set; }
         public required Label Title { get; init; }
 
         /// <summary>The subject's name as the village holds it — the rename field's start, the title shown capitalised (D1290).</summary>
@@ -552,6 +561,9 @@ public partial class Main
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
 
+        TextureRect houseShield = FamilyShields.Slot(24f);
+        head.AddChild(houseShield);
+
         Label title = Body(string.Empty);
         UiLook.Header(title);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -582,7 +594,13 @@ public partial class Main
         // ---- a person's subtitle (D431) ----
         Label subtitle = Wrapped(Muted(string.Empty));
         subtitle.Visible = false;
-        column.AddChild(subtitle);
+        subtitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var subtitleRow = new HBoxContainer();
+        subtitleRow.AddThemeConstantOverride("separation", 8);
+        TextureRect personShield = FamilyShields.Slot(36f);
+        subtitleRow.AddChild(personShield);
+        subtitleRow.AddChild(subtitle);
+        column.AddChild(subtitleRow);
 
         // ---- status ----
         var statusRow = new HBoxContainer();
@@ -782,6 +800,8 @@ public partial class Main
             Subject = subject,
             Subtitle = subtitle,
             Person = person,
+            HouseShield = houseShield,
+            PersonShield = personShield,
             Title = title,
             Rename = rename,
             Edit = edit,
@@ -1144,6 +1164,7 @@ public partial class Main
         card.Status.TooltipText = string.Empty;
         card.Panel.AddThemeStyleboxOverride("panel", CardSkin(ReferenceEquals(_selectedCard, card), person));
         card.Subtitle.Visible = person;
+        card.Subtitle.GetParent<Control>().Visible = person; // its row with the shield: shown empty it would cost a building's card a gap
         card.Person.Box.Visible = person;
         card.Portrait.Visible = !person;
         card.Caption.Visible = !person;
@@ -1165,6 +1186,7 @@ public partial class Main
         card.Water.Visible = false;
         card.Letters.Visible = false;
         card.Portrait.Wear = Condition.Sound;
+        TheFamilysShield(world, card);
 
         bool shown = card.Subject.Kind switch
         {
@@ -3989,6 +4011,23 @@ public partial class Main
     }
 
     // ---- the small writers ----
+
+    /// <summary>The shield on a card: the person's family's, or the household's — faded on a house nobody is left in.</summary>
+    private static void TheFamilysShield(SimWorld world, Card card)
+    {
+        (string? OfPerson, string? OfHouse, bool Gone) wanted = card.Subject.Kind switch
+        {
+            CardKind.Villager => (world.FindVillager(card.Subject.Id)?.Surname, null, false),
+            CardKind.Household when world.FindHousehold(card.Subject.Id) is Household home => (null, home.Surname, world.LivingMembersOf(home) == 0),
+            _ => (null, null, false),
+        };
+        if (wanted != card.ShieldFor)
+        {
+            card.ShieldFor = wanted;
+            FamilyShields.Put(card.PersonShield, wanted.OfPerson);
+            FamilyShields.Put(card.HouseShield, wanted.OfHouse, wanted.Gone);
+        }
+    }
 
     private static void Title(Card card, string text, bool renamable)
     {

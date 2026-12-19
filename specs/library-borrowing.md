@@ -285,7 +285,7 @@ would be answered on the same letter by the same relative.
 ### 5.3 Who comes
 
 **One unmarried adult of 18–30** (hashed, as a nomad's age), kin to the household — **a surname of their own from the
-lowlands** (the nomads' rule: one no living villager carries, D558's one-surname village answered a second way), a first
+lowlands** (the nomads' rule: one nobody here has ever carried while there is one, D1318, and a living one's only when every name is living; D558's one-surname village answered a second way), a first
 name by the nomads' rule, a lifespan and a rhythm by the nomads' hashes (`SurnameNobodyCarries`, `NomadNameFor` — one copy
 each, shared with the band), `Generation` 1 and `ArrivedAtTick` set (new to the
 valley, like a nomad), carrying `nomads_food_each` (20) into the household's larder (`FoodEverBroughtIn`, the

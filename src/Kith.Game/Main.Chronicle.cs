@@ -179,6 +179,19 @@ public partial class Main
         }
     }
 
+    /// <summary>A family's heading in the chronicle: its shield, faded when nobody of the name is left (`family-sigils.md §6`), its name and its count.</summary>
+    private static HBoxContainer FamilyHeading(FamilyLine family)
+    {
+        HBoxContainer heading = Across(8);
+        heading.AddChild(FamilyShields.Put(FamilyShields.Slot(30f), family.Surname, gone: family.Living.Count == 0));
+        heading.AddChild(InTheHeadingFace(family.Surname.Length > 0 ? family.Surname : "Without a family name", 17));
+        string count = family.Living.Count == 0 ? $"none living · {family.Gone.Count} gone"
+            : family.Gone.Count == 0 ? $"{family.Living.Count} living"
+            : $"{family.Living.Count} living · {family.Gone.Count} gone";
+        heading.AddChild(Muted(count));
+        return heading;
+    }
+
     /// <summary>People: a box a family — its name and how many live and are gone, then its names, the living inked and the gone faded.</summary>
     private void WriteTheFamilies(ChronicleWindow w, SimWorld world)
     {
@@ -187,13 +200,7 @@ public partial class Main
         foreach (FamilyLine family in world.TheFamilies())
         {
             VBoxContainer box = Down(2);
-            HBoxContainer heading = Across(8);
-            heading.AddChild(InTheHeadingFace(family.Surname.Length > 0 ? family.Surname : "Without a family name", 17));
-            string count = family.Living.Count == 0 ? $"none living · {family.Gone.Count} gone"
-                : family.Gone.Count == 0 ? $"{family.Living.Count} living"
-                : $"{family.Living.Count} living · {family.Gone.Count} gone";
-            heading.AddChild(Muted(count));
-            box.AddChild(heading);
+            box.AddChild(FamilyHeading(family));
             var row = new HFlowContainer();
             row.AddThemeConstantOverride("h_separation", 14);
             var names = new List<(LinkButton, string)>();

@@ -541,29 +541,70 @@ public sealed partial class SimWorld
         return NameHash.FirstName(Seed, key, 0, prefixes, suffixes);
     }
 
-    /// <summary>A surname nobody living carries and no other family of this band took — the founding's rule, keyed on the band.</summary>
+    /// <summary>A surname new to the valley that no other family of this band took, keyed on the band.</summary>
     private string NomadSurnameFor(int knockIndex, int family, HashSet<string> surnames)
     {
         return SurnameNobodyCarries(1_000_000 + (knockIndex * 8) + family, surnames);
     }
 
     /// <summary>
-    /// A surname nobody living carries and not in <paramref name="taken"/>, hashed on <paramref name="key"/> — the founding's
-    /// rule, shared by a band's families and by kin come up the valley at a letter (`library-borrowing.md §5.3`).
+    /// A surname for somebody new to the valley, hashed on <paramref name="key"/> and not in <paramref name="taken"/> — shared by a
+    /// band's families and by kin come up the valley at a letter (`library-borrowing.md §5.3`).
     /// </summary>
-    private string SurnameNobodyCarries(int key, HashSet<string> taken)
+    /// <remarks>
+    /// ⭐ <b>A name nobody here has borne, living or gone, while there is one</b> (D1318, Joe's call 4, `family-sigils.md §4.4`): strangers
+    /// came in carrying a dead family's name in 45 of his 54 villages past Year 40, and a name carries a shield now. Then one only
+    /// the gone bore; then, with every name in use, the first hashed — a blemish, not a crash. The names borne are read from everybody
+    /// on the roster and every house once, when somebody comes, never kept beside them. A younger partner's own name, given up at
+    /// the wedding and borne by nobody else, is on neither and may come again: nothing in the valley shows it.
+    /// </remarks>
+    internal string SurnameNobodyCarries(int key, HashSet<string> taken)
     {
-        IReadOnlyList<string> names = Config.HouseholdNames;
-        for (int attempt = 0; attempt < names.Count * 4; attempt++)
+        var living = new HashSet<string>(taken, StringComparer.Ordinal);
+        if (BandComing is BandOnTheRoad coming)
         {
-            string candidate = NameHash.Surname(Seed, key, attempt, names);
-            if (!taken.Contains(candidate) && !Households.Exists(h => LivingMembersOf(h) > 0 && h.Surname == candidate))
+            foreach (NomadFamily family in coming.Band.Families)
+            {
+                living.Add(family.Surname);
+            }
+        }
+
+        foreach (Villager villager in Villagers)
+        {
+            if (villager.Alive)
+            {
+                living.Add(villager.Surname);
+            }
+        }
+
+        var borne = new HashSet<string>(living, StringComparer.Ordinal);
+        foreach (Villager villager in Villagers)
+        {
+            borne.Add(villager.Surname);
+        }
+
+        foreach (Household household in Households)
+        {
+            borne.Add(household.Surname);
+        }
+
+        return FirstSurnameNotIn(borne, key) ?? FirstSurnameNotIn(living, key) ?? NameHash.Surname(Seed, key, 0, Config.HouseholdNames);
+    }
+
+    /// <summary>The first surname not in <paramref name="names"/>: the hashed tries, then the list in order, so the last one free is always found.</summary>
+    private string? FirstSurnameNotIn(HashSet<string> names, int key)
+    {
+        IReadOnlyList<string> all = Config.HouseholdNames;
+        for (int attempt = 0; attempt < all.Count * 4; attempt++)
+        {
+            string candidate = NameHash.Surname(Seed, key, attempt, all);
+            if (!names.Contains(candidate))
             {
                 return candidate;
             }
         }
 
-        return NameHash.Surname(Seed, key, 0, names);
+        return all.FirstOrDefault(n => !names.Contains(n));
     }
 
     /// <summary>Ids are never reused: one past the highest ever given.</summary>

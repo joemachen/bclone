@@ -259,7 +259,7 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   every kept parent, never the person themself. Only what is kept: a parent not recorded is absent, never guessed (§1.1). Read when the
   page opens and once a game day while it is open; nothing is kept or hashed for it.
 - **The page** (`Main.PersonPage.cs`) is a floating window 784 wide: the title is `LifeHeading`, then the `LifeOf` sentences, then the
-  tree, then *"Siblings: …"* and *"Descended from … , founders"* (*"…, a founder"* for one) as names you click. A ‹ steps back through
+  tree *(since D1318 the family's shield by the title, and the family they were born to when it was another: `family-sigils.md §6`)*, then *"Siblings: …"* and *"Descended from … , founders"* (*"…, a founder"* for one) as names you click. A ‹ steps back through
   the people you walked; ✕ closes it. It grows with what it holds, up to 560 high, then scrolls; a tree wider than the page scrolls
   across inside it.
 - **The tree** (`PersonTree.cs`) is drawn to `family-tree-art.md §3` with A448's painted pieces: ribbons in the surname's colour (faded for
