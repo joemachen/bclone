@@ -325,6 +325,11 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - 🔨 **FAMILY SIGILS — being built on `slice/family-sigils` (cut from `main` at `442a45cc`).** Your word, 2026-12-19: *"start family sigils in a
   new session"*; your list of 2026-12-17 (`DESIGN.md` §4, item 9(b), D1270). The spec and your calls first; no game code until you answer.
+  ✅ The spec is written (D1317, `specs/family-sigils.md`); pictures in the notes folder (`sigils/`, with `sigils-spec.md`).
+  ⏸️ **Yours, four calls:** (1) the shield's picture says the family's name, the same in every valley (recommended), or each valley deals
+  them out; (2) a couple's house shows the older partner's family (recommended), or both halves; (3) by the door (recommended), on a pole or
+  on the roof; (4) a family that dies out keeps its faint shield on the empty house until a couple moves in, and newcomers are never given a
+  name the valley has already had (recommended).
 - ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
   ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
