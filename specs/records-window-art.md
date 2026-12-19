@@ -104,7 +104,8 @@ the sentence says when that record began.
 
 Three figures: **in the stores · lasts 2 seasons** (`FoodTheVillageHolds`, the top bar's own number and runway words),
 **brought in so far this year**, **eaten so far this year**. The stores on a chart of their own; brought in and eaten on
-another, **shaded green where more came in, red where more was eaten**. ⭐ **A stretch before a record was kept is
+another, **shaded green where more came in, red where more was eaten** (a stretch where the two run together has no room to
+shade and is not drawn, D1312). ⭐ **A stretch before a record was kept is
 hatched** and says *"no record before Year 91"* in a clear gap in the hatching (call 5), so an older save's empty years
 read as unkept, not as nothing.
 

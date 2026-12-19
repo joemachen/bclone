@@ -170,12 +170,12 @@ public partial class VillageMap
     /// <summary>Forget the bridges not drawn lately, when what stands has changed (raised, set in stone, pulled down — a counter, CLAUDE.md).</summary>
     private void ForgetGoneBridges(SimWorld world, ulong frame)
     {
-        if (world.StandingGeneration == _bridgeCacheGeneration)
+        if (world.SettledStandingGeneration == _bridgeCacheGeneration)
         {
             return;
         }
 
-        _bridgeCacheGeneration = world.StandingGeneration;
+        _bridgeCacheGeneration = world.SettledStandingGeneration;
         foreach (Vector2 at in _bridgeCache.Where(e => e.Value.LastSeen + 2 < frame).Select(e => e.Key).ToList())
         {
             _bridgeCache.Remove(at);

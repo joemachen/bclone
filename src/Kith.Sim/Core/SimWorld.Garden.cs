@@ -83,7 +83,7 @@ public sealed partial class SimWorld
             SetTheGardensStartingLimits();
             RaiseMoment(
                 "A kitchen garden",
-                $"The {first.Surname}s have dug the back of their yard into beds. A household in a cottage or a manor keeps a "
+                $"T{FamilyWords.TheFamily(first.Surname)[1..]} have dug the back of their yard into beds. A household in a cottage or a manor keeps a "
                 + $"kitchen garden now — {string.Join(", ", GardenVegetables.Select(GoodsCatalog.NameOf))}, one a year — sown in spring "
                 + "and lifted in autumn by whoever in the house has nothing else to do, and carried to the stores. "
                 + $"{Clock.SeasonAndYear()}.",

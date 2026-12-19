@@ -221,6 +221,8 @@ so the brush moved a fence for free. Now:
   moved (the rule above); only houses marked from now on keep the ring. Guarded by
   `OrganicHousingTests.NoYardIsFencedRoundAWell`. ⭐ **Asked the other way round for the fountain (D1117, `gifts.md §13`):**
   its square is refused where a yard lies on one of the eight round it — a plain well still is not.
+- ⛔ **Nor the way onto a bridge (D1312, `bridges.md §4.2`).** No house tile stands on the ground kept clear at a bridge's end and a
+  yard is clipped short of it, the well's ring's way. Houses already there are not moved.
 - **The fence is on the recipe.** `fence_logs_per_tile` (1) × yard tiles is added to the house's
   logs (`HomeRecipeWithFence`), hauled and worked by the builders like the rest; the site is named
   for it — *"a house and 4 tiles of fence"* — and the marking line prices it. The founders' fences

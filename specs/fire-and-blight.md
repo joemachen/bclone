@@ -1,5 +1,6 @@
 # Spec: Fire and blight — W8, piece 2
 
+> 🔨 **§5.1 (D1314, 2026-12-19): blights 16–24 years apart and never within four of a dry year, at Joe's word — merged (D1315, `0e7a3493`).**
 > **Status: ✅ BOTH BUILT, PLAYED, MERGED AND PUSHED — blight merged at D1018, fire at D1023, both pushed at D1024; §12 and the
 > well's reach of 12 (D1096, D1099) merged with Joe's play notes of 2026-12-06 (`be28a095`).** *(Read "📏📝 MEASURED AND
 > SPECCED" as this line's head, blight "not pushed", and §12 and the reach "not merged", until D1220, Phase 6's gate.)*
@@ -159,8 +160,10 @@ merged before the next.
 ### 5.1 Blight (build A)
 
 1. **When** (call 2): only in a village that **knows barley** (`barley.md §9.1`) and whose farms have ripened **three autumns**
-   (drought's `HarvestsRipened`); nothing of blight shows before then. Then **about one year in ten** — the first a hashed 2–4
-   years after the gate, each next 8–12 after the last; **never in a dry year and never two running** (call 6). Decided by a hash
+   (drought's `HarvestsRipened`); nothing of blight shows before then. Then **about one year in twenty** (D1314; one in ten until then) — the first a hashed
+   2–4 years after the gate, each next 16–24 after the last (8–12 until D1314); **never two running** (call 6) and **never within
+   `bad_years_apart`, 4, of a dry year**, last or next (*never in a dry year* until D1314): the blight waits until it is four past it, before
+   it is told, so three ordinary harvests stand between any two bad years and a told blight always comes. Decided by a hash
    of the seed and the year (`NameHash`), never an `Rng` draw. `SimWorld.NextBlightYear`, saved and hashed only when set.
 2. **Which crop, how bad** (calls 4–5): the crop **most of the village's farms are set to grow** when it is told (ties to the
    lower crop id). At the ripening **every ripe tile of that crop blackens** — bare `Field` at once, its crop id kept, worth
@@ -234,8 +237,8 @@ field beyond what a closed building already does.
 
 ## 6. Tests (TDD, each red-checked, D326)
 
-**Blight:** no blight before barley is known and three harvests ripened, the gate saved; the year is the hash's — never in a dry
-year, never two running, the spacing within 8–12; told at Winter's first day (Fall's with a graduate), naming the crop most farms
+**Blight:** no blight before barley is known and three harvests ripened, the gate saved; the year is the hash's — never within
+four years of a dry one, never two running, the spacing within 16–24 but for that wait (D1314; 8–12 and never in a dry year until then); told at Winter's first day (Fall's with a graduate), naming the crop most farms
 grow, never without the year following; at the ripening every ripe tile of that crop blackens and none of the other's, half where
 rotation is known; a blackened tile yields nothing, teaches nothing, and is bare `Field` with its crop kept at Winter's turn; save
 → load → hash equal through a told and a blighted year; the shipped valley farming fifty years — nobody starves for blight.
@@ -301,7 +304,7 @@ dry-year save (`dry-year-hollowmere` already starts one).
 5. **Crop rotation.** **(A) Where crop rotation is known (a master farmer of twenty years), a blight takes half — recommended.**
    It's the technique the row names, and it makes *"resting one field in three"* mean something. **(B)** No effect: one answer,
    the other crop.
-6. **How often.** **(A) About one year in ten — 8 to 12 apart, never in a dry year, never two running — recommended.** One
+6. **How often.** *(Chosen (A) at D1016; 16–24 apart, four clear of a dry year, since D1314.)* **(A) About one year in ten — 8 to 12 apart, never in a dry year, never two running — recommended.** One
    pressure a year, legible. **(B)** Rarer. **(C)** Allowed in a dry year too (measured harmless, but two warnings at once).
 7. **⭐ When the first fire can come.** **(A) Only in a dry year's summer, and never in a village with no builder at work —
    recommended.** So fire waits for drought's gate (three harvests) and hides until then, comes when drought has already warned
@@ -339,7 +342,8 @@ D913, stays on the ideas list.)*
 - **Data** (`sim.config.json`, all off in code, on in the shipped data — D955): `blight_after_harvests` 3 (drought's count,
   `HarvestsRipened`, now counted while either is on; the validator refuses it below `drought_after_harvests`, so a blight is never
   told for a year drought then makes dry), `blight_first_floor_years` 2 + `blight_first_spread_years` 2 (the first 2–4 years after
-  the gate), `blight_years_between_floor` 8 + `blight_years_between_spread` 4 (8–12 apart), `blight_rotation_spares_percent` 50.
+  the gate), `blight_years_between_floor` 16 + `blight_years_between_spread` 8 (16–24 apart; 8 + 4 until
+  D1314), `bad_years_apart` 4 (D1314; dry years must stand at least twice it apart), `blight_rotation_spares_percent` 50.
 - **State** (`SimWorld.Blight.cs`): `NextBlightYear`, `BlightToldFor`, `BlightCrop`, `BlightedTiles` — optional save keys
   (`next_blight_year`, `blight_told_for`, `blight_crop`, `blighted_tiles`) and hashed behind `BlightTag` only once the gate has
   opened, so every fixture and every village not yet knowing barley hashes as before. Derived: `BlightOn`, `BlightShown`,

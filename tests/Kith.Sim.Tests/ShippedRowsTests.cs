@@ -31,7 +31,7 @@ public sealed class ShippedRowsTests
     {
         "jobs", "skills", "techniques", "tech_trunks", "tech_nodes", "crops", "animals", "neighbours", "carter_wares",
         "carter_takes", "household_names", "town_names", "seed_words", "first_name_prefixes", "first_name_suffixes",
-        "blocked_first_names",
+        "blocked_first_names", "sigil_colours", "family_sigils",
     };
 
     /// <summary>The lists the built-in rows price from keys: the file states every number in its rows (part 2, D1228).</summary>

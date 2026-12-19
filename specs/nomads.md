@@ -225,7 +225,8 @@ family: two adults aged 18–40 (hashed), the rest children aged 2–11; **one j
 `FoundingSkills()`, three-quarters of mastery as the founding does), everybody else novice, nobody a master (mastery is
 twenty years on *this* village's work, D174); lifespan `LifespanYears ± variance` and the personal rhythm **by hash**
 (new `NameHash` salts), a meal phase as a birth gets; `Founder = false`; **`ArrivedAtTick` = now**. First names from
-`NameFor`; **a new surname per family** from the surname pool, skipping every living household's and the other family's.
+`NameFor`; **a new surname per family** from the surname pool, skipping every living household's and the other family's. *(Since D1318
+a name nobody in the valley has ever carried, while there is one: `family-sigils.md §4.4`.)*
 They carry `nomads_food_each` food (20 — a few days), which goes into the family's larder on settling; no tools, no logs.
 
 ### 4.3 The knock, and the arrival (D572 — formerly *the knock, and the decision*)

@@ -363,7 +363,7 @@ grass, the hut on (−7, 11) with water on three sides. The bank is the 0.5 cont
 ### 12.2 Kept, not rebuilt
 
 The shore (every tile with a neighbour of the other kind) is listed when the water changes; the mask is rebuilt only when a
-building appears, moves or goes (`StandingGeneration`) or the water changes, and handed to the layer as one small texture.
+building appears, moves or goes (`SettledStandingGeneration`: not the site chooser's trial houses, D1313) or the water changes, and handed to the layer as one small texture.
 The view's only: the sim's water is where it was. ⚠️ The plain (non-watercolour) map is not changed.
 
 - ⚠️ **Not on `TerrainGeneration` alone** (A526, the code review's finding): every sowing, ripening and felling moves it,

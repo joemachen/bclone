@@ -21,7 +21,7 @@ namespace Kith.Game;
 /// ⛔ Only the shore is asked: the tiles on either side of a bank — a dry tile beside water, or a water tile beside land — and of
 /// those only the ones a building stands on or beside (<see cref="SimWorld.StandsOn"/>, the sim's tile index: a rectangle reaching
 /// into a tile stands on one of the eight round it, D1163). The mask is rebuilt only when a building appears, moves or goes
-/// (<see cref="SimWorld.StandingGeneration"/>) or the water itself moves, never per frame or per tick (CLAUDE.md). The view's only:
+/// (<see cref="SimWorld.SettledStandingGeneration"/>) or the water itself moves, never per frame or per tick (CLAUDE.md). The view's only:
 /// the sim's water is where it was, and the plain (non-watercolour) map is unchanged.
 /// </para>
 /// <para>
@@ -97,7 +97,7 @@ public partial class VillageMap
             _dryAtTerrain = terrainNow;
         }
 
-        if (!fresh && _dryAtStanding == world.StandingGeneration)
+        if (!fresh && _dryAtStanding == world.SettledStandingGeneration)
         {
             material.SetShaderParameter("ground_dry", _dryTexture!);
             return;
@@ -113,7 +113,8 @@ public partial class VillageMap
             Array.Clear(_dryBytes!);
         }
 
-        int marked = DryMaskOf(_dryBytes!, wide, tall, _dryShore!, (x, y) => ABuildingStandsBy(world, config, x, y), (x, y, i, j) => UnderADryBuilding(world, config, x, y, i, j));
+        Dictionary<int, List<(Footprint Shape, bool Dry)>> near = WhatStandsNearEachTile(world, config);
+        int marked = DryMaskOf(_dryBytes!, wide, tall, _dryShore!, (x, y) => ABuildingStandsBy(world, config, x, y), (x, y, i, j) => UnderADryBuildingNear(near, config, x, y, i, j));
         int texelsWide = wide * DryPerTile;
         int texelsTall = tall * DryPerTile;
         if (fresh)
@@ -128,14 +129,73 @@ public partial class VillageMap
         }
 
         _dryOf = world;
-        _dryAtStanding = world.StandingGeneration;
+        _dryAtStanding = world.SettledStandingGeneration;
         material.SetShaderParameter("ground_dry", _dryTexture);
         DryHanded = (DryHanded.Rebuilds + 1, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, marked);
     }
 
     /// <summary>
+    /// Every building by the tiles its rectangle may reach into, in the sim's order, with whether its anchor tile is dry (D1313):
+    /// asked point by point of every building in the village, Joe's Year 74 paid 63 µs a point — 172 ms a rebuild.
+    /// </summary>
+    private static Dictionary<int, List<(Footprint Shape, bool Dry)>> WhatStandsNearEachTile(SimWorld world, SimConfig config)
+    {
+        var near = new Dictionary<int, List<(Footprint, bool)>>();
+        foreach ((Footprint shape, GridPos anchor) in world.EverythingStanding())
+        {
+            bool dry = world.Map.TerrainAt(anchor) != Terrain.Water;
+
+            // A corner is at most half the two sides together from the middle, however it is turned; the middle is in its own tile.
+            int reach = ((shape.Width + shape.Height + 1) / 2) + 1;
+            GridPos middle = shape.Origin.ToTile();
+            for (int y = middle.Y - reach; y <= middle.Y + reach; y++)
+            {
+                for (int x = middle.X - reach; x <= middle.X + reach; x++)
+                {
+                    int tx = x - config.MapMinX, ty = y - config.MapMinY;
+                    if (tx < 0 || ty < 0 || tx >= config.MapWidth || ty >= config.MapHeight)
+                    {
+                        continue;
+                    }
+
+                    int tile = (ty * config.MapWidth) + tx;
+                    if (!near.TryGetValue(tile, out List<(Footprint, bool)>? here))
+                    {
+                        near[tile] = here = new List<(Footprint, bool)>();
+                    }
+
+                    here.Add((shape, dry));
+                }
+            }
+        }
+
+        return near;
+    }
+
+    /// <summary><see cref="UnderADryBuilding"/>, asked only of the buildings near the tile: the first that covers the point decides, as there.</summary>
+    private static bool UnderADryBuildingNear(Dictionary<int, List<(Footprint Shape, bool Dry)>> near, SimConfig config, int x, int y, int i, int j)
+    {
+        if (!near.TryGetValue((y * config.MapWidth) + x, out List<(Footprint Shape, bool Dry)>? here))
+        {
+            return false;
+        }
+
+        Point at = DryPointOf(config.MapMinX + x, config.MapMinY + y, i, j);
+        foreach ((Footprint shape, bool dry) in here)
+        {
+            if (shape.Covers(at))
+            {
+                return dry;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Whether point (<paramref name="i"/>, <paramref name="j"/>) of the mask's tile (<paramref name="x"/>, <paramref name="y"/>) —
-    /// counted from the map's corner — lies under a building whose anchor tile is dry.
+    /// counted from the map's corner — lies under a building whose anchor tile is dry. ⚠️ The slow way, asked by the probe alone
+    /// (D1313): the twin <see cref="UnderADryBuildingNear"/> is held to.
     /// </summary>
     private static bool UnderADryBuilding(SimWorld world, SimConfig config, int x, int y, int i, int j)
     {

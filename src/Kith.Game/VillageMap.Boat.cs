@@ -56,7 +56,7 @@ public partial class VillageMap
 
         Vector2 at = InViewTiles(post.Position);
         bool same = ReferenceEquals(_boatRouteFor.World, world) && _boatRouteFor.PostId == post.Id && _boatRouteFor.At == at;
-        (int, int) ground = (world.StandingGeneration, DryHanded.Rebuilds);
+        (int, int) ground = (world.SettledStandingGeneration, DryHanded.Rebuilds); // not the trial houses (D1313)
         if (same && ground == _boatRouteTriedAt)
         {
             return _boatRoute;

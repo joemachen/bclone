@@ -385,6 +385,26 @@ public sealed partial class SimWorld
         return $"{born}, to {to}.";
     }
 
+    /// <summary>
+    /// ⭐ The surname they were born to, when it is not the one they carry now (<c>family-sigils.md §3</c>) — null when it is, and for
+    /// anybody whose parents the valley never knew. Read from their parents, so nothing is kept for it.
+    /// </summary>
+    /// <remarks>
+    /// Both parents carried one surname at the birth. They part only when one dies and the other pairs again, so when they differ the
+    /// one who died first still carries it.
+    /// </remarks>
+    public string? BornTo(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        if (FindVillager(v.ParentIds.First) is not Villager a || FindVillager(v.ParentIds.Second) is not Villager b)
+        {
+            return null;
+        }
+
+        string born = a.Surname == b.Surname || (a.DiedAtTick is ulong first && (b.DiedAtTick is not ulong second || first <= second)) ? a.Surname : b.Surname;
+        return born.Length == 0 || born == v.Surname ? null : born;
+    }
+
     private string? Paired(Villager v)
     {
         if (FindVillager(v.PartnerId) is not Villager partner)
@@ -756,7 +776,7 @@ public sealed partial class SimWorld
     }
 
     /// <summary>A stub's words (call 7): <i>"→ with the Coopers"</i> — the household's name, as the history names a band.</summary>
-    public static string WithTheFamily(Villager host) => $"→ with the {host.Surname}s";
+    public static string WithTheFamily(Villager host) => $"→ with {FamilyWords.TheFamily(host.Surname)}";
 
     /// <summary>A villager's two parents, as kept — none where they were not recorded (§5.1).</summary>
     private List<Villager> ParentsOf(Villager v)
@@ -823,7 +843,7 @@ public sealed partial class SimWorld
         foreach (IGrouping<ulong, Villager> band in Villagers.Where(v => v.ArrivedAtTick != 0 && !v.Founder && v.CameByLetterOf == 0 && (long)v.ArrivedAtTick > v.BirthTick)
                      .GroupBy(v => v.ArrivedAtTick).OrderBy(g => g.Key))
         {
-            string[] names = band.Select(v => v.Surname).Distinct().Select(s => $"the {s}s").ToArray();
+            string[] names = band.Select(v => v.Surname).Distinct().Select(FamilyWords.TheFamily).ToArray();
             Add(band.Key, 1, $"{Capitalised(ListOf(names))} walked in, a band of {NumberWord(band.Count())}.");
         }
 

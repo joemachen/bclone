@@ -1386,6 +1386,11 @@
   // the cap is about how far a bridge may run, not about whether a valley can
   // be crossed.
   "bridge_max_length_tiles": 12,
+  // How many tiles beyond each end of a bridge nothing is built on, three tiles
+  // wide (Joe, after a house was raised across a bridge's mouth and nobody could
+  // step off it: "how can we prevent houses from being built in front of
+  // bridges"). Walked, painted and paved as before. 0 keeps only its own tiles.
+  "bridge_approach_tiles": 2,
 
   // CONDITION AND MAINTENANCE (D552, D553, specs/building-condition.md). The D65
   // reversal: a timber building wears on a derived clock (two stamps and the
@@ -1822,14 +1827,15 @@
   // Spring's first day, at Winter's with a living graduate. None until the
   // village's fields have ripened drought_after_harvests autumns (W6's lesson:
   // nothing hard, and nothing shown, at the start); the first 1 to
-  // drought_first_within_years after, then 6-10 years apart (floor + a hashed
-  // share of the spread). MEASURED (D1008, his 46 villages): a dry year on the
+  // drought_first_within_years after, then 12-20 years apart (floor + a hashed
+  // share of the spread; 6-10 until D1314, Joe: "they should be rarer" - his
+  // Elderwood's first eighty years had fifteen bad ones). MEASURED (D1008, his 46 villages): a dry year on the
   // fields kills nobody - they hold three years of food - and costs a harvest,
   // some bread and a few per cent of the stores. 0 for the gate turns it off.
   "drought_after_harvests": 3,
   "drought_first_within_years": 3,
-  "drought_years_between_floor": 6,
-  "drought_years_between_spread": 4,
+  "drought_years_between_floor": 12,
+  "drought_years_between_spread": 8,
   "drought_withers_percent": 50,
   "drought_well_reach_tiles": 12,
   "drought_river_reach_tiles": 2,
@@ -1837,16 +1843,20 @@
   // calls, D1016: "All as recommended"): none - and nothing of it shown -
   // until the village knows barley and its fields have ripened
   // blight_after_harvests autumns (drought's gate; never below it). Then the
-  // first 2-4 years on (floor + a hashed spread), each next 8-12 after the last,
-  // never in a dry year, never two running. Told at Winter's first day (the Fall
-  // turn with a living graduate), naming the crop most farms are set to grow; at
+  // first 2-4 years on (floor + a hashed spread), each next 16-24 after the
+  // last (8-12 until D1314), never two running, never within bad_years_apart of
+  // a dry year: the blight waits until it is that far past, so three ordinary
+  // harvests stand between any two bad years (Joe's villages hold about three
+  // years of food, D1008). 1 would be the old rule, never the same year. Told at
+  // Winter's first day (the Fall turn with a living graduate), naming the crop most farms are set to grow; at
   // the ripening every ripe tile of it blackens and gives nothing - where crop
   // rotation is known, blight_rotation_spares_percent of them hold. 0: off.
   "blight_after_harvests": 3,
   "blight_first_floor_years": 2,
   "blight_first_spread_years": 2,
-  "blight_years_between_floor": 8,
-  "blight_years_between_spread": 4,
+  "blight_years_between_floor": 16,
+  "blight_years_between_spread": 8,
+  "bad_years_apart": 4,
   "blight_rotation_spares_percent": 50,
   // FIRE (W8 piece 2, build B, specs/fire-and-blight.md 5.2; Joe's twelve calls,
   // D1016): one fire in each dry year's summer, on a hashed day, at a hashed
@@ -4050,6 +4060,86 @@
     "Field", "Marsh", "Dale", "Ridge", "Vale", "Holt", "Croft", "Hurst", "Mead", "Pond", "Stone", "Well",
     "Grove", "Atwood", "Oakes", "Underwood", "Rivers", "Meadows", "Bramble", "Winter", "Frost", "Day",
     "Short", "Swift", "Strong", "Young", "White", "Brown", "Green", "Stout", "Sharp",
+  ],
+
+  // The families' sigils (specs/family-sigils.md): a row a surname above. The picture is
+  // textures/sigils/<picture>.png; the field's colour is also the family's, on
+  // the family tree. parting: Plain (no second colour), Halved, Slanted, Band, Foot or Border.
+  // No two rows may share the same colours and parting. A surname with no row gets a plain shield.
+  "sigil_colours": [
+    { "id": "madder", "paint": "#a33b2b" },
+    { "id": "woad", "paint": "#3b5a8a" },
+    { "id": "green", "paint": "#4d6b3a" },
+    { "id": "russet", "paint": "#8a5a2b" },
+    { "id": "murrey", "paint": "#7a4a7a" },
+    { "id": "teal", "paint": "#2f6f6f" },
+    { "id": "olive", "paint": "#6b6b1f" },
+    { "id": "rose", "paint": "#9a3f63" },
+    { "id": "sable", "paint": "#3a322c" },
+    { "id": "gold", "paint": "#b98322" },
+  ],
+
+  "family_sigils": [
+    { "name": "Thatcher", "picture": "sheaf", "field": "gold", "second": "russet", "parting": "Foot" },
+    { "name": "Cooper", "picture": "barrel", "field": "woad", "second": "madder", "parting": "Slanted" },
+    { "name": "Mason", "picture": "square_and_dividers", "field": "sable", "second": "gold", "parting": "Halved" },
+    { "name": "Weaver", "picture": "shuttle", "field": "murrey" },
+    { "name": "Chandler", "picture": "candle", "field": "murrey", "second": "gold", "parting": "Band" },
+    { "name": "Fletcher", "picture": "arrow", "field": "green", "second": "rose", "parting": "Slanted" },
+    { "name": "Smith", "picture": "anvil", "field": "sable", "second": "gold", "parting": "Band" },
+    { "name": "Miller", "picture": "mill_sails", "field": "gold" },
+    { "name": "Carpenter", "picture": "axe", "field": "olive", "second": "russet", "parting": "Band" },
+    { "name": "Wright", "picture": "mallet", "field": "teal", "second": "gold", "parting": "Slanted" },
+    { "name": "Tanner", "picture": "hide", "field": "russet", "second": "sable", "parting": "Halved" },
+    { "name": "Fuller", "picture": "cloth", "field": "murrey", "second": "teal", "parting": "Foot" },
+    { "name": "Forester", "picture": "horn", "field": "olive", "second": "gold", "parting": "Border" },
+    { "name": "Baker", "picture": "loaf", "field": "rose", "second": "russet", "parting": "Halved" },
+    { "name": "Brewer", "picture": "tankard", "field": "russet", "second": "madder", "parting": "Border" },
+    { "name": "Hayward", "picture": "fork_and_rake", "field": "gold", "second": "green", "parting": "Slanted" },
+    { "name": "Pinder", "picture": "gate", "field": "teal", "second": "sable", "parting": "Band" },
+    { "name": "Sawyer", "picture": "saw", "field": "madder", "second": "gold", "parting": "Foot" },
+    { "name": "Wainwright", "picture": "cart", "field": "woad", "second": "gold", "parting": "Band" },
+    { "name": "Potter", "picture": "jug", "field": "russet", "second": "teal", "parting": "Band" },
+    { "name": "Carter", "picture": "wheel", "field": "madder", "second": "sable", "parting": "Band" },
+    { "name": "Skinner", "picture": "rabbit", "field": "rose", "second": "sable", "parting": "Foot" },
+    { "name": "Draper", "picture": "shears", "field": "murrey", "second": "rose", "parting": "Halved" },
+    { "name": "Clark", "picture": "quill", "field": "sable", "second": "woad", "parting": "Slanted" },
+    { "name": "Hill", "picture": "hill", "field": "green", "second": "woad", "parting": "Band" },
+    { "name": "Wood", "picture": "log", "field": "green", "second": "russet", "parting": "Foot" },
+    { "name": "Brook", "picture": "waves", "field": "teal" },
+    { "name": "Ford", "picture": "stepping_stones", "field": "teal", "second": "woad", "parting": "Halved" },
+    { "name": "Hall", "picture": "hall", "field": "madder", "second": "woad", "parting": "Halved" },
+    { "name": "Field", "picture": "furrows", "field": "olive", "second": "gold", "parting": "Foot" },
+    { "name": "Marsh", "picture": "rushes", "field": "teal", "second": "olive", "parting": "Foot" },
+    { "name": "Dale", "picture": "two_hills", "field": "green", "second": "teal", "parting": "Foot" },
+    { "name": "Ridge", "picture": "zigzag", "field": "rose", "second": "murrey", "parting": "Band" },
+    { "name": "Vale", "picture": "river_valley", "field": "olive", "second": "teal", "parting": "Halved" },
+    { "name": "Holt", "picture": "holly_leaf", "field": "madder", "second": "green", "parting": "Slanted" },
+    { "name": "Croft", "picture": "cottage", "field": "russet", "second": "green", "parting": "Border" },
+    { "name": "Hurst", "picture": "tree_on_a_mound", "field": "woad", "second": "green", "parting": "Foot" },
+    { "name": "Mead", "picture": "bee", "field": "rose" },
+    { "name": "Pond", "picture": "duck", "field": "teal", "second": "green", "parting": "Border" },
+    { "name": "Stone", "picture": "standing_stone", "field": "woad", "second": "sable", "parting": "Foot" },
+    { "name": "Well", "picture": "pail", "field": "gold", "second": "woad", "parting": "Border" },
+    { "name": "Grove", "picture": "three_trees", "field": "olive" },
+    { "name": "Atwood", "picture": "two_pines", "field": "murrey", "second": "green", "parting": "Halved" },
+    { "name": "Oakes", "picture": "acorn", "field": "russet" },
+    { "name": "Underwood", "picture": "fern", "field": "olive", "second": "green", "parting": "Band" },
+    { "name": "Rivers", "picture": "fish", "field": "woad", "second": "teal", "parting": "Band" },
+    { "name": "Meadows", "picture": "daisy", "field": "green", "second": "gold", "parting": "Foot" },
+    { "name": "Bramble", "picture": "blackberry", "field": "murrey", "second": "olive", "parting": "Slanted" },
+    { "name": "Winter", "picture": "bare_tree", "field": "sable", "second": "teal", "parting": "Border" },
+    { "name": "Frost", "picture": "snow_crystal", "field": "woad" },
+    { "name": "Day", "picture": "sun", "field": "madder" },
+    { "name": "Short", "picture": "sword", "field": "madder", "second": "gold", "parting": "Halved" },
+    { "name": "Swift", "picture": "swift", "field": "gold", "second": "sable", "parting": "Foot" },
+    { "name": "Strong", "picture": "tower", "field": "sable", "second": "madder", "parting": "Border" },
+    { "name": "Young", "picture": "sprig", "field": "rose", "second": "green", "parting": "Halved" },
+    { "name": "White", "picture": "white_rose", "field": "sable" },
+    { "name": "Brown", "picture": "bear", "field": "russet", "second": "sable", "parting": "Band" },
+    { "name": "Green", "picture": "leaf", "field": "green" },
+    { "name": "Stout", "picture": "bull", "field": "gold", "second": "madder", "parting": "Border" },
+    { "name": "Sharp", "picture": "thorn", "field": "rose", "second": "gold", "parting": "Border" },
   ],
 
   "town_names": [

@@ -648,6 +648,7 @@ public sealed class Household
                 || !world.Zones.WholeResidentialTiles.Contains(tile)
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
+                || world.OnABridgesApproach(tile)
                 || world.Zones.PlotOwner(tile) != 0
                 || world.Zones.IsLane(tile))
             {
@@ -694,7 +695,8 @@ public sealed class Household
                 || world.Map.TerrainAt(tile) == Terrain.Water
                 || !world.Zones.IsResidential(tile)
                 || world.SomethingStandsAt(tile)
-                || world.BesideAWell(tile))
+                || world.BesideAWell(tile)
+                || world.OnABridgesApproach(tile))
             {
                 clipped++;
             }
@@ -1081,7 +1083,7 @@ public sealed class Household
         string facing = Compass[((chosen.Facing.Raw + 0x1000) & 0xFFFF) >> 13];
         string toward = chosen.FacesAPath ? $"facing the path to the {facing}" : $"facing the village, to the {facing}";
         string beside = chosen.NeighbourId != 0 && world.FindHousehold(chosen.NeighbourId) is Household neighbour
-            ? (chosen.Crowd > 0 ? $"close by the {neighbour.Name}s" : $"near the {neighbour.Name}s")
+            ? (chosen.Crowd > 0 ? $"close by {FamilyWords.TheFamily(neighbour.Name)}" : $"near {FamilyWords.TheFamily(neighbour.Name)}")
             : "on its own";
 
         string road = detour > 0 ? $"; the road bends {detour} for it" : "";

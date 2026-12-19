@@ -119,12 +119,19 @@ public sealed partial class SimWorld
                 return PlacementVerdict.No("A bridge lands there — it would close the crossing.");
             }
 
+            // ⛔ NOR ON THE WAY ONTO ONE (D1312, `bridges.md §4.2`; Joe: "how can we prevent houses from being built in front of
+            // bridges"). The player's own placing keeps off it too, as it keeps off a doorstep and the lane at a gate.
+            if (OnABridgesApproach(onTheGround[i]))
+            {
+                return PlacementVerdict.No($"That is the way onto {NameOfTheBridgeLedOntoAt(onTheGround[i])} — it would stand in front of it.");
+            }
+
             // ⛔ NOR ON THE LANE IN FRONT OF A GATE (Joe, D448 — `fences-as-walls.md §9.3`). It was
             // allowed and shut the yard behind it; nothing entered a yard then, and the kitchen
             // garden will. One more lane tile the player may not build on, said in words.
             if (Zones.GateOwnerFacing(onTheGround[i]) is int gated and not 0)
             {
-                string whose = FindHousehold(gated) is Household family ? $"the {family.Name}s'" : "a family's";
+                string whose = FindHousehold(gated) is Household family ? FamilyWords.TheFamilys(family.Name) : "a family's";
                 return PlacementVerdict.No($"That is the lane in front of {whose} gate — it would shut their yard.");
             }
 

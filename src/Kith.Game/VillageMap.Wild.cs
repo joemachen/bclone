@@ -341,12 +341,12 @@ public partial class VillageMap
         float rx = 0.09f * u, ry = 0.035f * u;
 
         // The reflection under it, and the ripple it leaves.
-        DrawColoredPolygon(Ellipse(at + new Vector2(0f, ry * 0.9f), rx * 1.05f, ry * 0.55f, 12), AtNight(new Color(0.10f, 0.12f, 0.14f, 0.22f)));
+        PenFill(Ellipse(at + new Vector2(0f, ry * 0.9f), rx * 1.05f, ry * 0.55f, 12), AtNight(new Color(0.10f, 0.12f, 0.14f, 0.22f)));
         if (moving)
         {
             Color ripple = AtNight(Ripple with { A = 0.5f });
-            DrawLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.5f), at + new Vector2(-rx * 2.0f * facing, ry * 0.1f), ripple, line * 0.8f, true);
-            DrawLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.9f), at + new Vector2(-rx * 2.0f * facing, ry * 1.3f), ripple, line * 0.8f, true);
+            PenLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.5f), at + new Vector2(-rx * 2.0f * facing, ry * 0.1f), ripple, line * 0.8f);
+            PenLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.9f), at + new Vector2(-rx * 2.0f * facing, ry * 1.3f), ripple, line * 0.8f);
         }
 
         // The body: a boat, the tail up behind, the breast before.
@@ -358,28 +358,28 @@ public partial class VillageMap
             body[i] = at + new Vector2(rx * Mathf.Cos(a), ry * Mathf.Sin(a) * up);
         }
 
-        DrawColoredPolygon(body, AtNight(drake ? DrakeBody : DuckBody));
-        DrawColoredPolygon(new[] { at + new Vector2(-rx * 0.8f * facing, -ry * 0.3f), at + new Vector2(-rx * 1.25f * facing, -ry * 1.1f), at + new Vector2(-rx * 0.55f * facing, -ry * 0.7f) },
+        PenFill(body, AtNight(drake ? DrakeBody : DuckBody));
+        PenFill(new[] { at + new Vector2(-rx * 0.8f * facing, -ry * 0.3f), at + new Vector2(-rx * 1.25f * facing, -ry * 1.1f), at + new Vector2(-rx * 0.55f * facing, -ry * 0.7f) },
             AtNight(drake ? new Color("#3a3430") : DuckBody.Darkened(0.15f)));
         if (drake)
         {
-            DrawColoredPolygon(Ellipse(at + new Vector2(rx * 0.55f * facing, ry * 0.05f), rx * 0.42f, ry * 0.75f, 10), AtNight(DrakeBreast));
+            PenFill(Ellipse(at + new Vector2(rx * 0.55f * facing, ry * 0.05f), rx * 0.42f, ry * 0.75f, 10), AtNight(DrakeBreast));
         }
 
-        DrawPolyline(body.Append(body[0]).ToArray(), ink, line, true);
+        PenStroke(body.Append(body[0]).ToArray(), ink, line);
 
         // The neck and head, and the bill.
         Vector2 head = at + new Vector2(rx * 0.85f * facing, -ry * 1.7f);
-        DrawLine(at + new Vector2(rx * 0.6f * facing, -ry * 0.4f), head, AtNight(drake ? DrakeHead : DuckHead), 0.035f * u, true);
+        PenLine(at + new Vector2(rx * 0.6f * facing, -ry * 0.4f), head, AtNight(drake ? DrakeHead : DuckHead), 0.035f * u);
         if (drake)
         {
-            DrawLine(at + new Vector2(rx * 0.66f * facing, -ry * 0.85f), at + new Vector2(rx * 0.86f * facing, -ry * 0.95f), AtNight(FowlNeckRing), Mathf.Max(1f, 0.012f * u), true);
+            PenLine(at + new Vector2(rx * 0.66f * facing, -ry * 0.85f), at + new Vector2(rx * 0.86f * facing, -ry * 0.95f), AtNight(FowlNeckRing), Mathf.Max(1f, 0.012f * u));
         }
 
         Vector2[] skull = Ellipse(head, 0.03f * u, 0.024f * u, 10);
-        DrawColoredPolygon(skull, AtNight(drake ? DrakeHead : DuckHead));
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
-        DrawLine(head + new Vector2(0.025f * u * facing, 0.004f * u), head + new Vector2(0.055f * u * facing, 0.01f * u), AtNight(FowlBill), Mathf.Max(1f, 0.016f * u), true);
+        PenFill(skull, AtNight(drake ? DrakeHead : DuckHead));
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
+        PenLine(head + new Vector2(0.025f * u * facing, 0.004f * u), head + new Vector2(0.055f * u * facing, 0.01f * u), AtNight(FowlBill), Mathf.Max(1f, 0.016f * u));
     }
 
     /// <summary>
@@ -396,7 +396,7 @@ public partial class VillageMap
         float rx = 0.085f * u * stretch, ry = 0.052f * u / Mathf.Sqrt(stretch);
         Vector2 up = new(0f, -lift * 0.07f * u);
 
-        DrawColoredPolygon(Ellipse(feet + new Vector2(0f, u * 0.008f), rx * (1.1f - (0.4f * lift)), u * 0.02f, 10), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * (1f - (0.5f * lift)))));
+        PenFill(Ellipse(feet + new Vector2(0f, u * 0.008f), rx * (1.1f - (0.4f * lift)), u * 0.02f, 10), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * (1f - (0.5f * lift)))));
 
         // The body: hunched higher at the haunch while it sits.
         Vector2 body = feet + up + new Vector2(0f, -ry * 1.05f);
@@ -409,23 +409,23 @@ public partial class VillageMap
             torso[i] = body + new Vector2(rx * x, ry * y * haunch);
         }
 
-        DrawColoredPolygon(torso, AtNight(RabbitFur));
-        DrawColoredPolygon(Ellipse(body + new Vector2(rx * 0.3f * facing, ry * 0.55f), rx * 0.35f, ry * 0.3f, 8), AtNight(RabbitBelly));
-        DrawPolyline(torso.Append(torso[0]).ToArray(), ink, line, true);
-        DrawCircle(body + new Vector2(-rx * 0.95f * facing, -ry * 0.2f), 0.02f * u, AtNight(RabbitScut));
+        PenFill(torso, AtNight(RabbitFur));
+        PenFill(Ellipse(body + new Vector2(rx * 0.3f * facing, ry * 0.55f), rx * 0.35f, ry * 0.3f, 8), AtNight(RabbitBelly));
+        PenStroke(torso.Append(torso[0]).ToArray(), ink, line);
+        PenDisc(body + new Vector2(-rx * 0.95f * facing, -ry * 0.2f), 0.02f * u, AtNight(RabbitScut));
 
         // The head before, and the ears: up while it sits, laid back along the body mid-hop.
         Vector2 head = body + new Vector2(rx * 0.95f * facing, -ry * 0.55f);
         Vector2[] skull = Ellipse(head, 0.036f * u, 0.03f * u, 10);
-        DrawColoredPolygon(skull, AtNight(RabbitFur));
-        DrawPolyline(skull.Append(skull[0]).ToArray(), ink, line, true);
+        PenFill(skull, AtNight(RabbitFur));
+        PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
         float back = Mathf.Lerp(0.25f, 1.1f, lift) + (((seed >> 4) & 1) * 0.15f);
         foreach (float side in new[] { -0.006f, 0.006f })
         {
             Vector2 root = head + new Vector2(-0.01f * u * facing, -0.022f * u);
             Vector2 tip = root + new Vector2(-Mathf.Sin(back) * 0.075f * u * facing + (side * u), -Mathf.Cos(back) * 0.075f * u);
-            DrawLine(root, tip, ink, Mathf.Max(1.5f, 0.024f * u), true);
-            DrawLine(root, tip, AtNight(RabbitFur.Darkened(0.1f)), Mathf.Max(1f, 0.016f * u), true);
+            PenLine(root, tip, ink, Mathf.Max(1.5f, 0.024f * u));
+            PenLine(root, tip, AtNight(RabbitFur.Darkened(0.1f)), Mathf.Max(1f, 0.016f * u));
         }
     }
 }

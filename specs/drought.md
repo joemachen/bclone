@@ -1,5 +1,6 @@
 # Spec: Drought — W8, piece 1 (then fire and blight, piece 2)
 
+> 🔨 **§5.1 (D1314, 2026-12-19): dry years 12–20 apart, 6–10 until then, at Joe's word — merged (D1315, `0e7a3493`).**
 > ⭐ **§5.3a (D1099, 2026-12-07): the well's reach 6 → 12, the homes' own, at Joe's word — on `slice/play-notes-1206`, not merged.**
 > **Status: ✅ W8 DONE — DROUGHT BUILT, PLAYED, MERGED (D1012) AND PUSHED (D1013); FIRE AND BLIGHT, ITS PIECE 2, MERGED (D1018,
 > D1023) AND PUSHED (D1024); THE WELL'S REACH 6 → 12 (D1099, §5.3a) MERGED WITH JOE'S PLAY NOTES OF 2026-12-06 (`be28a095`).**
@@ -129,7 +130,8 @@ first dry year 4–6 years after the load (three ripenings, then 1–3 years) an
   turn while drought is on; D1011: a ripening is one fact at one moment, where *brought in* would want a snapshot of the reap
   saved across the autumn). Until then nothing about drought
   shows — no overlay, no card line, no moment (W6's *hidden until the first fever*, D990).
-- **Then about one year in eight** (call 5): the first a hashed 1–3 years after the gate opens; each next one a hashed 6–10
+- **Then about one year in sixteen** (D1314; one in eight, 6–10 apart, from call 5 until then — *"they should be rarer"*): the first a
+  hashed 1–3 years after the gate opens; each next one a hashed 12–20
   years after the last (the nomads' clock, D563), **never two running** in this piece. Decided by a hash of the seed and the
   year — ⛔ never an `Rng` draw, so a dry year reshuffles nothing else (D18).
 - `SimWorld.NextDryYear` (saved, hashed only when set — the carcass's optional keys, D1004, so **no save format bump**).
@@ -213,7 +215,7 @@ running; come unforetold; move a flow field; draw an `Rng` value.
 ## 6. Tests (TDD, each red-checked, D326)
 
 1. No dry year before the third harvest; the gate latches and is saved.
-2. The year is the hash's: the same seed gives the same years; never two running; the spacing within 6–10.
+2. The year is the hash's: the same seed gives the same years; never two running; the spacing within 12–20 (6–10 until D1314).
 3. The warning comes at Spring's first day, at Winter's with a living graduate, and never without the year following it.
 4. At the ripening, a tile within the well's reach (12; 6 until D1099) / 2 of the river never withers; an unwatered tile withers on its hash, about
    half; a withered tile yields nothing and goes back to `Field` at Winter's turn, its crop kept.
@@ -262,7 +264,7 @@ is on** (`VillageMap.WellRings`, D1022), never by the dry year itself; a stand-i
    recommended.** One well in the middle of a field covers nearly all of it; none of your wells does today. **(B)** The well
    only, the river nothing. **(C)** Farmers carry water from the well to the field — you'd see it, but it is work to watch and
    to staff; not recommended.
-5. **How often.** **(A) About one year in eight — 6 to 10 years apart, never two running — recommended.** **(B)** Rarer, one in
+5. **How often.** *(Chosen (A) at D1010; 12–20 apart since D1314.)* **(A) About one year in eight — 6 to 10 years apart, never two running — recommended.** **(B)** Rarer, one in
    twelve. **(C)** Runs of two or three dry years later in a long game (*"climate drift"*, §2.3) — measured harmless to a farming
    village, but it is a second idea; recommended as a later dial, not this piece.
 6. **⭐ When the first can come (your W6 note).** **(A) Not until the village's farms have brought in three harvests, and

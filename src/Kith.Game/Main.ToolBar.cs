@@ -300,6 +300,7 @@ public partial class Main
     /// <summary>A click outside the flyout and the bar, or a right-click, closes it (§8.2). Never consumed.</summary>
     public override void _Input(InputEvent @event)
     {
+        NoteTheHand(@event);
         if (!AFlyoutIsUp || @event is not InputEventMouseButton { Pressed: true } click)
         {
             return;

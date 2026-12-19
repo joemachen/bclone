@@ -14,7 +14,7 @@ namespace Kith.Sim.Tests;
 /// ⭐ W8 piece 1, drought (`specs/drought.md`; Joe's ten calls, D1010: <i>"All as recommended"</i>). A dry year touches the fields
 /// only; it is foretold at Spring's first day (Winter's with a living graduate); at the ripening half the ripe tiles out of reach of
 /// water wither; a well within twelve tiles (six until D1099), or the river within two, saves them; none comes — and nothing shows — until the fields
-/// have ripened three autumns; then 6–10 years apart, by hash, never two running.
+/// have ripened three autumns; then 12–20 years apart (6–10 until D1314), by hash, never two running.
 /// </summary>
 public sealed class DroughtTests
 {
@@ -39,7 +39,7 @@ public sealed class DroughtTests
     public void ShippedDataTurnsItOnAndTheFixtureLeavesItOff()
     {
         SimConfig shipped = ShippedConfig.Load();
-        Assert.Equal((3, 3, 6, 4, 50, 12, 2), (shipped.DroughtAfterHarvests, shipped.DroughtFirstWithinYears, shipped.DroughtYearsBetweenFloor,
+        Assert.Equal((3, 3, 12, 8, 50, 12, 2), (shipped.DroughtAfterHarvests, shipped.DroughtFirstWithinYears, shipped.DroughtYearsBetweenFloor,
             shipped.DroughtYearsBetweenSpread, shipped.DroughtWithersPercent, shipped.DroughtWellReachTiles, shipped.DroughtRiverReachTiles));
         Assert.Equal(0, VillageFixtures.Village.DroughtAfterHarvests);
     }
@@ -95,9 +95,9 @@ public sealed class DroughtTests
         Assert.InRange(world.NextDryYear, world.Clock.Year + 1, world.Clock.Year + 3);
     }
 
-    /// <summary>Call 5: after a dry year the next is 6–10 years on, by the seed's hash — the same seed, the same years.</summary>
+    /// <summary>Call 5: after a dry year the next is 12–20 years on (6–10 until D1314), by the seed's hash — the same seed, the same years.</summary>
     [Fact]
-    public void TheNextDryYearIsSixToTenYearsOnByTheSeed()
+    public void TheNextDryYearIsTwelveToTwentyYearsOnByTheSeed()
     {
         var gaps = new List<int>();
         for (ulong seed = 1; seed <= 40; seed++)
@@ -117,7 +117,7 @@ public sealed class DroughtTests
         }
 
         _output.WriteLine($"gaps: {string.Join(' ', gaps)}");
-        Assert.All(gaps, g => Assert.InRange(g, 6, 10));
+        Assert.All(gaps, g => Assert.InRange(g, 12, 20));
         Assert.True(gaps.Distinct().Count() >= 3, "every seed drew the same gap — the hash is not spreading it");
     }
 
@@ -199,7 +199,7 @@ public sealed class DroughtTests
         int year = world.Clock.Year;
         FarmFixtures.StepToTheStartOf(loop, Season.Winter);
         Assert.Empty(world.WitheredTiles);
-        Assert.InRange(world.NextDryYear, year + 6, year + 10);
+        Assert.InRange(world.NextDryYear, year + 12, year + 20);
         Assert.Equal(learned, farm.FieldTilesLearned);
     }
 

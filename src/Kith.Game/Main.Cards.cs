@@ -69,12 +69,27 @@ public partial class Main
         /// <summary>The subject and which rows were shown when <see cref="Tallest"/> was taken; a change lets the card shrink.</summary>
         public string HeldFor { get; set; } = string.Empty;
 
+        /// <summary>
+        /// The player has dragged it: from then on it stays where it was put, over the tool bar too, and only the screen's own
+        /// edge moves it (D1312). Until then it is kept above the bar.
+        /// </summary>
+        public bool PlacedByHand { get; set; }
+
         /// <summary>A person's line under the name — trade · age · household (D431). Hidden on buildings.</summary>
         public required Label Subtitle { get; init; }
 
         /// <summary>A person's sections — work, tool, needs, skills, the jumps (D431). Hidden on buildings.</summary>
         public required VillagerParts Person { get; init; }
         public bool Pinned { get; set; }
+
+        /// <summary>⭐ The family's shield at the head of a household's card (`family-sigils.md §6`). Hidden on the rest.</summary>
+        public required TextureRect HouseShield { get; init; }
+
+        /// <summary>The family's shield on a person's card, by the line that names their household: the head has no room beside the longest name.</summary>
+        public required TextureRect PersonShield { get; init; }
+
+        /// <summary>The surname the shields were last set for, and whether it is drawn faded: set again only when these change.</summary>
+        public (string? OfPerson, string? OfHouse, bool Gone) ShieldFor { get; set; }
         public required Label Title { get; init; }
 
         /// <summary>The subject's name as the village holds it — the rename field's start, the title shown capitalised (D1290).</summary>
@@ -546,6 +561,9 @@ public partial class Main
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
 
+        TextureRect houseShield = FamilyShields.Slot(24f);
+        head.AddChild(houseShield);
+
         Label title = Body(string.Empty);
         UiLook.Header(title);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -576,7 +594,13 @@ public partial class Main
         // ---- a person's subtitle (D431) ----
         Label subtitle = Wrapped(Muted(string.Empty));
         subtitle.Visible = false;
-        column.AddChild(subtitle);
+        subtitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var subtitleRow = new HBoxContainer();
+        subtitleRow.AddThemeConstantOverride("separation", 8);
+        TextureRect personShield = FamilyShields.Slot(36f);
+        subtitleRow.AddChild(personShield);
+        subtitleRow.AddChild(subtitle);
+        column.AddChild(subtitleRow);
 
         // ---- status ----
         var statusRow = new HBoxContainer();
@@ -776,6 +800,8 @@ public partial class Main
             Subject = subject,
             Subtitle = subtitle,
             Person = person,
+            HouseShield = houseShield,
+            PersonShield = personShield,
             Title = title,
             Rename = rename,
             Edit = edit,
@@ -1092,6 +1118,14 @@ public partial class Main
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
 
+        // ⛔ ONLY A CARD NOBODY HAS DRAGGED (D1312, Joe: *"the cart window is locked from being dragged below the bottom red line"*):
+        // this runs every frame, so the rule above put a dragged card back over the bar on the frame after each step of the drag.
+        if (card.PlacedByHand)
+        {
+            card.Panel.Position = ClampToWindow(card.Panel, card.Panel.Position);
+            return;
+        }
+
         float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
         if (Size.Y > 0f && foot > Size.Y - bar - Edge)
         {
@@ -1130,6 +1164,7 @@ public partial class Main
         card.Status.TooltipText = string.Empty;
         card.Panel.AddThemeStyleboxOverride("panel", CardSkin(ReferenceEquals(_selectedCard, card), person));
         card.Subtitle.Visible = person;
+        card.Subtitle.GetParent<Control>().Visible = person; // its row with the shield: shown empty it would cost a building's card a gap
         card.Person.Box.Visible = person;
         card.Portrait.Visible = !person;
         card.Caption.Visible = !person;
@@ -1151,6 +1186,7 @@ public partial class Main
         card.Water.Visible = false;
         card.Letters.Visible = false;
         card.Portrait.Wear = Condition.Sound;
+        TheFamilysShield(world, card);
 
         bool shown = card.Subject.Kind switch
         {
@@ -3703,7 +3739,7 @@ public partial class Main
                         + $"({world.BridgeCrossings:N0} so far).";
         int water = bridge.Tiles().Count(t => world.Map.TerrainAt(t) == Terrain.Water);
         WriteBridgeCard(card, bridge.Name, world.BuildingsCatalog.NameOf(bridge.Kind), bridge.Length, water,
-            bridge.CrossingsThisYear, bridge.Crossings, next, stone, rebuild?.Sentence);
+            bridge.CrossingsThisYear, bridge.Crossings, next, stone, rebuild?.Sentence, world.WhatShuts(bridge));
         Wear(card, world.WearOf(bridge), world.Config, isABridge: true, bridge.Closed, bridge.KeptOpenBecause);
         if (canRebuild.Allowed)
         {
@@ -3780,7 +3816,7 @@ public partial class Main
     /// </remarks>
     private void WriteBridgeCard(
         Card card, string name, string kind, int length, int water, int thisYear, int crossings, string next, bool stone,
-        string? rebuilding = null)
+        string? rebuilding = null, string? shut = null)
     {
         Title(card, name, renamable: false);
         card.Numbers.Visible = true;
@@ -3792,7 +3828,9 @@ public partial class Main
             ? $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water, crossed {thisYear:N0} "
                 + $"{(thisYear == 1 ? "time" : "times")} this year."
             : $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water. Nobody has crossed it this year.";
-        Status(card, working: thisYear > 0, rebuilding is null ? crossed : $"{crossed} {rebuilding}");
+        // ⭐ An end something stands across is said first (D1312): it is why nobody has crossed.
+        string said = rebuilding is null ? crossed : $"{crossed} {rebuilding}";
+        Status(card, working: thisYear > 0 && shut is null, shut is null ? said : $"{shut} {said}");
 
         Number(card, 0, $"{length}", length == 1 ? "tile long" : "tiles long");
         Number(card, 1, $"{thisYear:N0}", "crossings this year");
@@ -3973,6 +4011,23 @@ public partial class Main
     }
 
     // ---- the small writers ----
+
+    /// <summary>The shield on a card: the person's family's, or the household's — faded on a house nobody is left in.</summary>
+    private static void TheFamilysShield(SimWorld world, Card card)
+    {
+        (string? OfPerson, string? OfHouse, bool Gone) wanted = card.Subject.Kind switch
+        {
+            CardKind.Villager => (world.FindVillager(card.Subject.Id)?.Surname, null, false),
+            CardKind.Household when world.FindHousehold(card.Subject.Id) is Household home => (null, home.Surname, world.LivingMembersOf(home) == 0),
+            _ => (null, null, false),
+        };
+        if (wanted != card.ShieldFor)
+        {
+            card.ShieldFor = wanted;
+            FamilyShields.Put(card.PersonShield, wanted.OfPerson);
+            FamilyShields.Put(card.HouseShield, wanted.OfHouse, wanted.Gone);
+        }
+    }
 
     private static void Title(Card card, string text, bool renamable)
     {
@@ -6874,6 +6929,16 @@ public partial class Main
         if (!posed.Status.Text.EndsWith(longestRebuild, StringComparison.Ordinal))
         {
             faults.Add("a queued rebuild's progress is not on the bridge card's status line");
+        }
+
+        // ⭐ AND WITH AN END SHUT (D1312), under the longest name a house can have: said, and inside the width.
+        string shutEnd = $"Nobody can step off its end — the {new string('W', SimWorld.NameLengthLimit)} house is in the way.";
+        WriteBridgeCard(posed, "stone bridge 1", "stone bridge", 8, 4, 0, 0, "Set in stone — the quicker crossing.", true, shut: shutEnd);
+        ForceUpdateTransform();
+        float shutBridge = posed.Panel.GetCombinedMinimumSize().X;
+        if (shutBridge > CardWidth + 1f || !posed.Status.Text.StartsWith(shutEnd, StringComparison.Ordinal))
+        {
+            faults.Add($"a bridge with an end shut is {shutBridge:F0} wide and reads \"{posed.Status.Text}\"");
         }
 
         // ⭐ AND EVERY CONDITION (D556), posed on that card: the four states, the bridge's own failing and fallen-in

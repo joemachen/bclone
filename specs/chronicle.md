@@ -259,7 +259,7 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   every kept parent, never the person themself. Only what is kept: a parent not recorded is absent, never guessed (§1.1). Read when the
   page opens and once a game day while it is open; nothing is kept or hashed for it.
 - **The page** (`Main.PersonPage.cs`) is a floating window 784 wide: the title is `LifeHeading`, then the `LifeOf` sentences, then the
-  tree, then *"Siblings: …"* and *"Descended from … , founders"* (*"…, a founder"* for one) as names you click. A ‹ steps back through
+  tree *(since D1318 the family's shield by the title, and the family they were born to when it was another: `family-sigils.md §6`)*, then *"Siblings: …"* and *"Descended from … , founders"* (*"…, a founder"* for one) as names you click. A ‹ steps back through
   the people you walked; ✕ closes it. It grows with what it holds, up to 560 high, then scrolls; a tree wider than the page scrolls
   across inside it.
 - **The tree** (`PersonTree.cs`) is drawn to `family-tree-art.md §3` with A448's painted pieces: ribbons in the surname's colour (faded for
@@ -313,7 +313,8 @@ re-founded valley's history runs on through the empty years (`EmptiedAtTick`, D5
   other's. ⚠️ So **an arrival paired with someone born here is drawn under the born-here partner's parents** — an arrival's parents are
   never recorded — and the arrival is a stub at the head of their own line. Only where neither's parents were kept does the couple stand
   at the head of the older's line (or the younger's, if only they came from outside). The stub is small words under the parents' knot
-  on a dashed ink line: the name, and *"→ with the Coopers"* (`SimWorld.WithTheFamily`).
+  on a dashed ink line: the name, and *"→ with the Coopers"* (`SimWorld.WithTheFamily`; the plural is
+  `FamilyWords`', *"the Oakeses"*, D1321).
 - **Call 9:** born here with no parents kept and no line to come with (an older save's paired generations, §2.5) — a piece of its own,
   headed by plain words, *"Baker · parents not recorded"*, standing in its own generation's row; its children under it as anyone's.
 - **A row a generation** (`Villager.Generation`, numerals I, II, III … down the left), and **a child never level with its parents**: a

@@ -438,6 +438,9 @@ public partial class VillageMap
 
     private int _roofCacheGeneration = -1;
 
+    /// <summary>What a workplace its store draws is drawn with: nothing.</summary>
+    private static readonly RoofCache DrawnByItsStore = new() { Signature = default, Runs = new List<RoofRun>() };
+
     /// <summary>How many times a building's pieces were laid (the probe asks; never hashed).</summary>
     internal int RoofLayings { get; private set; }
 
@@ -449,6 +452,13 @@ public partial class VillageMap
     /// </summary>
     internal RoofCache CachedRoof(RoofSignature signature, Func<Vector2, Vector2[]>? homeYard = null)
     {
+        // ⭐⭐ A building drawn by its store takes no slot (D1313): a market, a trading post or a barn is a workplace and a store in
+        // one place, and each threw the other out of the one slot they share — every one of them laid again, twice, every frame.
+        if (signature.Look.Form == RoofForm.ByItsStore)
+        {
+            return DrawnByItsStore;
+        }
+
         if (_roofCache.TryGetValue(signature.At, out RoofCache? held) && held.Signature == signature)
         {
             return held;

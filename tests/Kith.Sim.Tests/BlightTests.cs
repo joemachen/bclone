@@ -13,7 +13,7 @@ namespace Kith.Sim.Tests;
 /// <summary>
 /// ⭐ W8 piece 2, build A — blight (`specs/fire-and-blight.md §5.1`; Joe's twelve calls, D1016: <i>"All as recommended"</i>). No
 /// blight — and nothing of it shown — until the village knows barley and its fields have ripened three autumns; then about one
-/// year in ten, never in a dry year, never two running, by hash; told at Winter's first day (the Fall turn with a living graduate)
+/// year in twenty (ten until D1314), never within four years of a dry one, never two running, by hash; told at Winter's first day (the Fall turn with a living graduate)
 /// naming the crop most farms are set to grow; at the ripening every ripe tile of that crop blackens, half where crop rotation is
 /// known; the other crop stands.
 /// </summary>
@@ -72,8 +72,8 @@ public sealed class BlightTests
     public void ShippedDataTurnsItOnAndTheFixtureLeavesItOff()
     {
         SimConfig shipped = ShippedConfig.Load();
-        Assert.Equal((3, 2, 2, 8, 4, 50), (shipped.BlightAfterHarvests, shipped.BlightFirstFloorYears, shipped.BlightFirstSpreadYears,
-            shipped.BlightYearsBetweenFloor, shipped.BlightYearsBetweenSpread, shipped.BlightRotationSparesPercent));
+        Assert.Equal((3, 2, 2, 16, 8, 4, 50), (shipped.BlightAfterHarvests, shipped.BlightFirstFloorYears, shipped.BlightFirstSpreadYears,
+            shipped.BlightYearsBetweenFloor, shipped.BlightYearsBetweenSpread, shipped.BadYearsApart, shipped.BlightRotationSparesPercent));
         Assert.Equal(0, VillageFixtures.Village.BlightAfterHarvests);
     }
 
@@ -82,6 +82,8 @@ public sealed class BlightTests
     [InlineData("two running")]
     [InlineData("over a hundred")]
     [InlineData("before drought's gate")]
+    [InlineData("no year clear of two dry ones")]
+    [InlineData("no gap at all")]
     public void AConfigThatWouldBreakItIsRefused(string pose)
     {
         SimConfig bad = pose switch
@@ -89,6 +91,8 @@ public sealed class BlightTests
             "negative gate" => VillageFixtures.Village with { BlightAfterHarvests = -1 },
             "two running" => On with { BlightYearsBetweenFloor = 1 },
             "over a hundred" => On with { BlightRotationSparesPercent = 101 },
+            "no year clear of two dry ones" => On with { DroughtAfterHarvests = 3, DroughtYearsBetweenFloor = 7 },
+            "no gap at all" => On with { BadYearsApart = 0 },
             // A blight's gate opening before drought's could tell a blight for a year drought then makes dry (call 6).
             _ => On with { DroughtAfterHarvests = 4 },
         };
@@ -161,9 +165,9 @@ public sealed class BlightTests
         Assert.InRange(world.NextBlightYear, world.Clock.Year + 2, world.Clock.Year + 4);
     }
 
-    /// <summary>Call 6: after a blight the next is 8–12 years on, by the seed's hash — the same seed, the same years.</summary>
+    /// <summary>Call 6: after a blight the next is 16–24 years on (8–12 until D1314), by the seed's hash — the same seed, the same years.</summary>
     [Fact]
-    public void TheNextBlightIsEightToTwelveYearsOnByTheSeed()
+    public void TheNextBlightIsSixteenToTwentyFourYearsOnByTheSeed()
     {
         var gaps = new List<int>();
         for (ulong seed = 1; seed <= 40; seed++)
@@ -183,11 +187,11 @@ public sealed class BlightTests
         }
 
         _output.WriteLine($"gaps: {string.Join(' ', gaps)}");
-        Assert.All(gaps, g => Assert.InRange(g, 8, 12));
+        Assert.All(gaps, g => Assert.InRange(g, 16, 24));
         Assert.True(gaps.Distinct().Count() >= 3, "every seed drew the same gap — the hash is not spreading it");
     }
 
-    /// <summary>⛔ Call 6: a blight that would fall in a dry year is put off a year before it is told — never told for a dry year.</summary>
+    /// <summary>⛔ Call 6: a blight that would fall in a dry year is put off before it is told — never told for a dry year; four years past it (D1314).</summary>
     [Fact]
     public void ABlightNeverFallsInADryYear()
     {
@@ -202,8 +206,91 @@ public sealed class BlightTests
         FarmFixtures.StepToTheStartOf(loop, Season.Winter);
         Assert.Empty(BlightMoments(world, moments));
         Assert.Equal(0, world.BlightToldFor);
-        Assert.Equal(world.Clock.Year + 2, world.NextBlightYear);
+        Assert.Equal(world.Clock.Year + 5, world.NextBlightYear);
         Assert.NotEqual(world.NextDryYear, world.NextBlightYear);
+    }
+
+    /// <summary>
+    /// ⭐ D1314: the blight keeps four years clear of a dry one on either side — the year before one, the years after the last, and where
+    /// clear of the last is too near the next. <paramref name="blight"/> is what was drawn, due next year (Year 2); the dry years are
+    /// the last told and the next.
+    /// </summary>
+    [Theory]
+    [InlineData(0, 3, 7)] // the year before a dry one: four past it
+    [InlineData(0, 5, 9)] // three before: still too near
+    [InlineData(0, 6, 2)] // four before: it comes
+    [InlineData(1, 14, 5)] // the year after one: four past it
+    [InlineData(1, 8, 12)] // clear of the last (5) is three before the next: four past that
+    public void ABlightKeepsFourYearsClearOfADryOne(int lastDry, int nextDry, int blight)
+    {
+        SimLoop loop = AVillage(On with { DroughtAfterHarvests = 3 });
+        SimWorld world = loop.World;
+        FarmFixtures.StepToTheStartOf(loop, Season.Summer);
+        Assert.Equal(1, world.Clock.Year);
+        world.HarvestsRipened = 3;
+        (world.DryYearToldFor, world.NextDryYear, world.NextBlightYear) = (lastDry, nextDry, 2);
+
+        FarmFixtures.StepToTheStartOf(loop, Season.Winter);
+        Assert.Equal(blight, world.NextBlightYear);
+        Assert.Equal(blight == 2, world.BlightForetold);
+        Assert.Equal(nextDry, world.NextDryYear); // the dry year never moves
+    }
+
+    /// <summary>
+    /// ⭐ D1314, the whole calendar: three hundred years of thirty seeds, only the turns of the seasons run. No two bad years nearer than
+    /// four, dry years 12–20 apart, blights never nearer than sixteen but for the wait, every one that was told came, and about one year
+    /// in ten is bad where one in five was.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // a living graduate hears a blight at the Fall turn, before drought has drawn its next
+    public void NoTwoBadYearsStandNearerThanFour(bool graduate)
+    {
+        int bad = 0, nearest = int.MaxValue, waited = 0;
+        const int Years = 300;
+        for (ulong seed = 1; seed <= 30; seed++)
+        {
+            SimConfig config = On with { DroughtAfterHarvests = 3, Seed = seed, SchoolHeedPercent = 80 };
+            SimWorld world = AVillage(config).World;
+            world.BarleyLearned = true;
+            world.HarvestsRipened = 3;
+            foreach (Villager v in world.Villagers)
+            {
+                v.SchoolTicks = graduate ? config.SchoolTermTicks : 0;
+            }
+
+            ulong season = (ulong)(config.TicksPerDay * config.DaysPerSeason);
+            var told = new SortedSet<int>();
+            for (int year = 1; year <= Years; year++)
+            {
+                ulong spring = (ulong)(year - 1) * season * 4UL;
+                world.Tick = spring;
+                world.AtTheThaw();
+                world.Tick = spring + (2UL * season);
+                Assert.Equal((year, Season.Fall), (world.Clock.Year, world.Clock.Season));
+                world.AtTheRipening(0);
+                told.Add(world.BlightToldFor);
+                world.Tick = spring + (3UL * season);
+                world.AtTheFrost();
+                told.Add(world.BlightToldFor);
+            }
+
+            List<int> dry = world.HardYears.Where(h => h.Kind == HardYearKind.Dry).Select(h => h.Year).ToList();
+            List<int> blights = world.HardYears.Where(h => h.Kind == HardYearKind.Blight).Select(h => h.Year).ToList();
+            Assert.Equal(told.Where(y => y is > 0 and <= Years), blights);
+            List<int> all = dry.Concat(blights).OrderBy(y => y).ToList();
+            bad += all.Count;
+            nearest = Math.Min(nearest, all.Zip(all.Skip(1), (a, b) => b - a).Min());
+            Assert.All(dry.Zip(dry.Skip(1), (a, b) => b - a), g => Assert.InRange(g, 12, 20));
+            List<int> between = blights.Zip(blights.Skip(1), (a, b) => b - a).ToList();
+            Assert.All(between, g => Assert.InRange(g, 16, 24 + 7)); // drawn three before a dry year at worst, and four past it
+            waited += between.Count(g => g > 24);
+        }
+
+        _output.WriteLine($"{bad} bad years in {30 * Years}, the nearest two {nearest} apart; {waited} blights waited past 24 years");
+        Assert.True(nearest >= 4, $"two bad years stood {nearest} apart");
+        Assert.InRange(bad, 30 * Years / 12, 30 * Years / 8);
+        Assert.True(waited > 0, "no blight ever waited, so the gap was never asked");
     }
 
     /// <summary>
@@ -313,7 +400,7 @@ public sealed class BlightTests
         FarmFixtures.StepToTheStartOf(loop, Season.Winter);
         Assert.Empty(world.BlightedTiles);
         Assert.False(world.BlightNow);
-        Assert.InRange(world.NextBlightYear, year + 8, year + 12);
+        Assert.InRange(world.NextBlightYear, year + 16, year + 24);
         Assert.Equal(1, wheat.FieldTilesLearned);
     }
 
