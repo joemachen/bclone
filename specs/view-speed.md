@@ -1,6 +1,6 @@
 # The map's speed — the season's turn and the frame rate
 
-> **Status: ✅ built on `slice/play-1218-speed` (D1313); not played, not merged.** Joe, 2026-12-18: *"day 1 of a new season always
+> **Status: ✅ built (D1313) and merged into `main` (D1315, `0e7a3493`); not played.** Joe, 2026-12-18: *"day 1 of a new season always
 > hangs for a second ... any way we can review that and eliminate it?"* and *"in general them FPS is pretty bad - what can we do to
 > improve"*. The sim's own speed is `sim-speed.md`.
 > **The rule here:** the same picture. Nothing was drawn less, later or coarser to win a millisecond; §4 has the pixels compared.

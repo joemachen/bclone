@@ -1,6 +1,6 @@
 # Spec: Fire and blight — W8, piece 2
 
-> 🔨 **§5.1 (D1314, 2026-12-19): blights 16–24 years apart and never within four of a dry year, at Joe's word — on `slice/bad-years-rarer`, not merged.**
+> 🔨 **§5.1 (D1314, 2026-12-19): blights 16–24 years apart and never within four of a dry year, at Joe's word — merged (D1315, `0e7a3493`).**
 > **Status: ✅ BOTH BUILT, PLAYED, MERGED AND PUSHED — blight merged at D1018, fire at D1023, both pushed at D1024; §12 and the
 > well's reach of 12 (D1096, D1099) merged with Joe's play notes of 2026-12-06 (`be28a095`).** *(Read "📏📝 MEASURED AND
 > SPECCED" as this line's head, blight "not pushed", and §12 and the reach "not merged", until D1220, Phase 6's gate.)*

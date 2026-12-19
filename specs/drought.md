@@ -1,6 +1,6 @@
 # Spec: Drought — W8, piece 1 (then fire and blight, piece 2)
 
-> 🔨 **§5.1 (D1314, 2026-12-19): dry years 12–20 apart, 6–10 until then, at Joe's word — on `slice/bad-years-rarer`, not merged.**
+> 🔨 **§5.1 (D1314, 2026-12-19): dry years 12–20 apart, 6–10 until then, at Joe's word — merged (D1315, `0e7a3493`).**
 > ⭐ **§5.3a (D1099, 2026-12-07): the well's reach 6 → 12, the homes' own, at Joe's word — on `slice/play-notes-1206`, not merged.**
 > **Status: ✅ W8 DONE — DROUGHT BUILT, PLAYED, MERGED (D1012) AND PUSHED (D1013); FIRE AND BLIGHT, ITS PIECE 2, MERGED (D1018,
 > D1023) AND PUSHED (D1024); THE WELL'S REACH 6 → 12 (D1099, §5.3a) MERGED WITH JOE'S PLAY NOTES OF 2026-12-06 (`be28a095`).**
