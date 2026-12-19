@@ -1129,3 +1129,7 @@
   ⏸️ **Yours:** pushing.
 <!-- HANDOFF.md at ead0dc8f, ⏸️ item 15, verbatim -->
 - ⏸️ 🎨 **NO BUILDING ON PAINTED WATER (A524) — your Ravenscar fishing hut and granary, drawn half over the river; sent at your word (*"Yes, send it"*); BUILT ON `art` AND MERGED INTO `main` AT YOUR WORD (*"merge"*, `9d170821`, A525), NOT PUSHED — ⏸️ yours: pushing.** Both stand legally on grass beside the water (the systems lane's finding, D1280); the drawn bank curved under them. Now the ground under a building that stands on land is drawn dry — the bank, its ink and the ripples go round it, softened so it wanders like the rest of the river; the hut's jetty and boat stay on the water (`river-drawn.md §12`). Pictures `art3-*.jpg` in the notes folder, note `ravenscar-art-3.md`.
+<!-- HANDOFF.md at 3139c7b0, ⏸️ item 1, verbatim -->
+- ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ⭐ merged into `main` at your *"Merge all three"* (A531, `bd814788`); ⬆️ PUSHED and your play folder
+  moved at your *"Yes, do both"* (A532).** Three picks of mine (A528–A530) stand unless you say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
+  sails turn in the wind at about a third of their working speed, a turn in 23 seconds.
