@@ -315,8 +315,8 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
-  ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
+- ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ⭐ merged into `main` at your *"Merge all three"* (A531, `bd814788`), NOT PUSHED.**
+  ⏸️ Yours: the push, and your play folder moved to it. Three picks of mine (A528–A530) stand unless you
   say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
   sails turn in the wind at about a third of their working speed, a turn in 23 seconds.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
