@@ -311,6 +311,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **YOUR PLAY NOTES OF 2026-12-18 (Elderwood `oak-ash-50` to Year 73), THE SYSTEMS HALF — 🔨 being built on `slice/play-1218-faults`:**
+  the faults first — a card that will not be dragged low, a house in front of a bridge, the Records chart's error — then, on a slice of its own,
+  the season's-turn hang and the frame rate. ⏸️ Yours, not being built: how often bad years come, and the windmill's sails.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
