@@ -211,6 +211,13 @@ public sealed class SkillSystem : ISimSystem
             return 0;
         }
 
+        // ⭐ THE OLD TELL THE YOUNG (D1324, `specs/minstrels-and-bonfire.md §6`): for a year after the fire, as if the master whose story they
+        // heard worked beside them — as if, so a real one beside them adds nothing on top (a second helping starved seed 42).
+        if (world.HeardAtTheFire(learner, skill.Id))
+        {
+            return worth * bonus / 100;
+        }
+
         for (int i = 0; i < world.Villagers.Count; i++)
         {
             Villager other = world.Villagers[i];
@@ -414,6 +421,10 @@ public sealed class SkillSystem : ISimSystem
         // The midsummer gathering (W12) is the village standing together, not work.
         VillagerState.WalkingToTheFountain => false,
         VillagerState.AtTheGathering => false,
+
+        // The midwinter fire (D1324) likewise — what is heard there tells in the year of work after it, not in the standing.
+        VillagerState.WalkingToTheMidwinterFire => false,
+        VillagerState.AtTheMidwinterFire => false,
 
         // The chapel (7B): a service is nobody's trade; the priest's day is theirs, and grows their skill's years.
         VillagerState.WalkingToTheService => false,

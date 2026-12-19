@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **📝 SPECCED, NOTHING BUILT (D1323, `slice/minstrels-bonfire`). Joe has answered part (§12): the minstrel's trigger, the riddle and the
-> songs are yes; the fire's trigger and what each gives (§6) are open. No game code until he answers.**
+> Status: **🔨 BUILT ON `slice/minstrels-bonfire` (D1324), all five calls answered (§12); NOT PLAYED, NOT MERGED, NOT PUSHED.** Pictures are
+> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). Open: whether a tenth faster is worth having (§6.1).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -67,10 +67,11 @@ the riddle out is the game of it, as laying out the town square is. Nobody is ke
 Tried and dropped as triggers: *a child of all four founders* (**all 5** villages that can show it, always in Year 22 or 23: not a
 surprise); *died on their birthday* (everybody who dies of old age does; it is how the game counts years). The first, with B and D, makes good songs instead.
 
-**The names that count**, a word on each surname's row, so a modder may add to it. The trade's own word: Baker, Brewer, Carpenter,
-Forester, Mason, Miller, Potter, Sawyer, Smith. The old word for it: Mason (quarrier too), Wright and Wainwright (carpenter), Weaver and
-Draper (tailor), Hayward (herder), Thatcher (builder), Fletcher (hunter), Clark (teacher), Wood (woodcutter), Field (farmer), Rivers
-(fisher). Either the name they carry or the one they were born with. The five years are the years the person's own page shows.
+**The names that count** are the 19 rows of `trade_names` in the config: the name, the trades it fits, *"who really does …"*, and what is said of an old
+word. A modder may add to them. The trade's own word: Baker, Brewer, Carpenter, Forester, Mason, Miller, Potter, Sawyer, Smith. The old word for it: Mason
+(quarrier too), Wright and Wainwright (carpenter), Weaver and Draper (tailor), Hayward (herder), Thatcher (builder), Fletcher (hunter), Wood
+(woodcutter, and forester), Field (farmer), Rivers (fisher). *Clark was dropped: a teacher's trade grows no skill, so there are no years to count.* Either
+the name they carry or the one they were born with. The five years are the years the person's own page shows.
 
 ### 3.3 Linked, or separate
 
@@ -99,9 +100,10 @@ thing on the same day. It never gives anything *secretly*, so the rule that hold
   trigger holds.
 - **Where.** The village chooses: the open 3 by 3 patch of grass with the most homes close by, looked for once a year, on the day. All 31
   villages have one today. It is never marked off: build there, and next winter's fire is somewhere else. No open patch near enough: no fire.
-- **Who comes.** Every adult whose home is within twenty steps, as at midsummer: 21 of Elderwood's 36 homes (twelve steps would give 13).
+- **Who comes.** Every working-age adult whose home is within twenty steps, as at midsummer: 21 of Elderwood's 36 homes (twelve steps would give 13).
   They go when they would have rested at home, stand for a day, and go once each winter. No work is dropped for it.
-- **Nobody catches cold.** The fire counts as a lit hearth for whoever stands at it. They come home no colder than they left.
+- **Nobody catches cold.** The fire warms whoever stands at it as their own hearth would. The walk there is winter's, so nobody sets out who would be
+  dangerously cold when they arrived.
 - **What it burns.** Forty firewood in all, under two cabins' winter. **The dark houses' stacks first**, then the stores.
 - **⛔ It can never cost a warm home.** The stores' part uses the forge's rule: if any home is still short of its winter wood the stores give nothing, and
   with no stack to burn either there is no fire that year. His villages hold about a thousand firewood at midwinter and not one home was
@@ -115,7 +117,10 @@ thing on the same day. It never gives anything *secretly*, so the rule that hold
 > **A fire at midwinter.** The Holts left the valley in Year 59, and their wood was still stacked where they left it. Tonight the neighbours carried it out to the
 > open ground and lit it. Karfast Grove, the oldest here at 73, put the first light to it. They mean to do it again next winter.
 
-After that a fire never stops the game and never sends a message.
+After that a fire never stops the game. Each winter's is one line in the village log.
+
+**As built.** Built on while it burns, it is put out the next day and the log says so. On the map: a round patch of scorched ground till spring, and while it burns, flames
+and a light round it, faint by day and strong by night. Somebody whose way leads through the flames is drawn stepping round them.
 
 ## 5. The minstrel
 
@@ -148,6 +153,25 @@ notice); *a technique that has been sung can never be forgotten* (none of the 17
 
 Each says so plainly while it lasts, on the person's page or the trade's, and where it came from. A tenth and a doubling are first numbers, to be measured on the eight villages.
 
+**His answer, 2026-12-19** (*"yes build it"*, to the two starred): **the old tell the young, and the song that sticks.** As built:
+
+- **At the fire.** Anybody from 12 to 24 who reaches it hears one master who lives within its reach: of their own trade if there is one, else of another they have not
+  mastered. For a year they learn it as if working beside that master; a real master beside them adds nothing on top. Their page says whose story, of what, and until when.
+- **The song.** A chip at the top, *"Perrin is singing at the tavern — choose a song"*, opens the three, each saying what it does. Not chosen by the time they leave: the first. The
+  trade's card says it while it lasts. Never quickened, so never offered: carrying, the tavern, the chapel, the hives, the trading post and the cemetery.
+
+### 6.1 What it came to, measured
+
+`tools/harness/ZzCustoms.cs`, ten years on from copies of the eight villages, with both on and with both off, nobody at the controls:
+
+- **The fire lit in 3 of the 8** (Elderwood its first winter, Orwin's in its second, Willowdale in its sixth) and burned every winter after. 10 to 33 stood at it, and 3 to 20 young people were
+  learning from a story at the year's count. Nobody was ever dangerously cold on the way. (That no home is ever short for it is held by a test.) Masters made in ten years: 13 against 10 in Elderwood, 3 against 3, 12 against 14. No clear gain in so few.
+- **The minstrel came to 4 of the 8**, twice to Willowdale. A fifth had the name (Jesren Wood) and no open tavern in ten years, so they waited, and Lore says why.
+- **Nothing got worse**: people, deaths, food and firewood the same within the ordinary wobble. Two villages that met neither played out identically.
+- ⚠️ **A tenth faster is too small to see in what a village makes.** Each of eight trades hummed for three years in all eight villages made between 2.8% less and 6.5% more than with no song; at a
+  quarter faster, between 5.2% less and 6.5% more. Both are the wobble between one village and another, which is ±20%. The stroke itself is a tenth quicker, to the tick (a test says so);
+  what a trade makes in a year is set by store limits, the season and the walk. So the song is a kindness and not a lever. *Joe's to judge in play.*
+
 ## 7. What the songs may say
 
 **The rules.**
@@ -162,7 +186,12 @@ Each says so plainly while it lasts, on the person's page or the trade's, and wh
 6. **How many.** About two dozen verses written by hand to start, two for each of a dozen kinds of thing. Three new songs a visit, filled in with what has happened by then,
    so fifteen to eighteen in a long village's life and no two villages alike. The same village always gets the same songs.
 7. **No recording for each.** The game has no sound at all yet. When the sound pass comes, one or two tunes without words serve every song.
-8. The songs are kept on the chronicle's page under the visit, to read again. On the map, only a small note over the tavern while they play.
+8. The songs are kept in the chronicle, on a *Songs* page that appears with the first visit, newest first. The visit is a line in the valley's history. On the map, only a
+   note in a bubble over the minstrel while they play.
+
+**As built:** 24 verses, two for each of twelve kinds (`song_verses`): the name that fits, the founders, the eldest, a long time at a trade, the first master, something worked out, three of
+a family at one trade, two born the same season who paired, somebody who came by letter, two who went together, a house of five children, and the fire. A verse may use only its own kind's facts; the loader refuses one that does not. The
+verses below were the first drafts; the config has the ones in the game.
 
 **From his own Elderwood, Year 74.** Every line can be checked against its chronicle.
 
@@ -216,7 +245,10 @@ the band arrives do not count as a woodpile left behind.
   move is explained in the log.
 - **Old saves** load with neither found. The past counts where the save knows it: a house dark for years lights the next midwinter, and somebody with five years at the work of their name draws the minstrel next spring.
 
-## 11. Build steps, when he has answered
+**As built:** nothing draws a random number; everything is a hash of the seed. A surname is in the fingerprint only while `minstrel_comes` is on, because the sim now decides by it. Seven shipped values moved, and
+by taking each thing out in turn the whole of it was shown to be the surnames and the minstrel's own record: nothing plays differently (D1324).
+
+## 11. Build steps — all four done (D1324)
 
 1. The fire: the trigger, the spot, the five nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
 2. The minstrel: the names' column, the trigger, the visit, the calendar, what it gives; words. Placeholder: an ordinary villager figure.
@@ -232,10 +264,10 @@ stack; building on the spot moves the fire; no tavern holds the visit for ever; 
 
 | | The call | Recommended | His answer, 2026-12-19 |
 |---|---|---|---|
-| 1 | What lights the first fire (§3.1) | **A**, the woodpile nobody came back for | asked for it explained again |
+| 1 | What lights the first fire (§3.1) | **A**, the woodpile nobody came back for | asked for it explained again; then *"yes build it"* |
 | 2 | What draws the minstrel (§3.2) | **A**, the name that fits the work | *"i like your minstrel idea pick - although that can be forced"* |
 | 3 | What Lore shows beforehand (§3.4) | a one-line riddle | *"i like your riddle concept"* |
-| 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; his pick open |
-| 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"* |
+| 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; then *"yes build it"* to both |
+| 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"*; and *"add a note to the future audio roadmap"* for the wordless tunes: done (`DESIGN.md` §4) |
 
 Defaults he may overrule at any time: five nights, twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.

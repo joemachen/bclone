@@ -46,6 +46,15 @@ public partial class Main
 
         public ulong ValleyWrittenOnDay { get; set; } = ulong.MaxValue;
 
+        /// <summary>The songs (D1324): their tab, hidden until one has been sung; their page; and how many it was last written for, and which is hummed.</summary>
+        public required Button SongsTab { get; init; }
+
+        public required ScrollContainer SongsPage { get; init; }
+
+        public required VBoxContainer Songs { get; init; }
+
+        public (int Sung, int Humming) SongsWrittenFor { get; set; } = (-1, -1);
+
         public int ValleyLines { get; set; }
     }
 
@@ -64,6 +73,7 @@ public partial class Main
         w.Panel.Visible = true;
         RaiseToTheFront(w.Panel);
         w.ValleyWrittenOnDay = ulong.MaxValue;
+        w.SongsWrittenFor = (-1, -1);
         RefreshTheChronicle(_loop.World);
         if (opens)
         {
@@ -109,6 +119,11 @@ public partial class Main
         UiLook.Header(valleyTab);
         tabs.AddChild(peopleTab);
         tabs.AddChild(valleyTab);
+
+        // ⭐ The songs sung here (D1324) — the tab shows once there is one, so it gives nothing away before.
+        var songsTab = new Button { Text = "Songs", ToggleMode = true, ButtonGroup = group, Flat = true, FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Every song the minstrel has sung of this village" };
+        UiLook.Header(songsTab);
+        tabs.AddChild(songsTab);
         column.AddChild(tabs);
 
         // People: a name to find someone, then the families.
@@ -129,17 +144,32 @@ public partial class Main
         valleyScroll.AddChild(years);
         column.AddChild(valleyScroll);
 
+        // The songs: newest first, in the words they were sung in.
+        var songsScroll = new ScrollContainer { CustomMinimumSize = new Vector2(ChronicleInside, ChronicleTallest + 34f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false };
+        VBoxContainer songs = Down(14);
+        songs.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        songsScroll.AddChild(songs);
+        column.AddChild(songsScroll);
+
         var w = new ChronicleWindow
         {
             Panel = panel, PeopleTab = peopleTab, ValleyTab = valleyTab, PeoplePage = people, Families = families, Find = find,
-            ValleyPage = valleyScroll, Years = years,
+            ValleyPage = valleyScroll, Years = years, SongsTab = songsTab, SongsPage = songsScroll, Songs = songs,
         };
-        peopleTab.Toggled += on =>
+        foreach (Button tab in new[] { peopleTab, valleyTab, songsTab })
         {
-            people.Visible = on;
-            valleyScroll.Visible = !on;
-            RefreshTheChronicle(_loop.World);
-        };
+            tab.Toggled += on =>
+            {
+                if (on)
+                {
+                    people.Visible = peopleTab.ButtonPressed;
+                    valleyScroll.Visible = valleyTab.ButtonPressed;
+                    songsScroll.Visible = songsTab.ButtonPressed;
+                    RefreshTheChronicle(_loop.World);
+                }
+            };
+        }
+
         find.TextChanged += text => FindInTheChronicle(w, text);
         MakeDraggable(grip, panel);
         MakeDraggable(title, panel);
@@ -159,7 +189,23 @@ public partial class Main
             return;
         }
 
-        if (w.PeoplePage.Visible)
+        // ⭐ D1324: no songs — a village that has had none, or another one loaded — no tab, and never left standing on its page.
+        w.SongsTab.Visible = world.Songs.Count > 0;
+        if (!w.SongsTab.Visible && w.SongsPage.Visible)
+        {
+            w.PeopleTab.ButtonPressed = true;
+        }
+
+        if (w.SongsPage.Visible)
+        {
+            (int, int) sung = (world.Songs.Count, world.Minstrel?.Humming ?? -1);
+            if (sung != w.SongsWrittenFor)
+            {
+                w.SongsWrittenFor = sung;
+                WriteTheSongs(w, world);
+            }
+        }
+        else if (w.PeoplePage.Visible)
         {
             (int, int) roster = (world.Villagers.Count, world.Population);
             if (roster != w.PeopleWrittenFor)
@@ -241,6 +287,25 @@ public partial class Main
             }
 
             box.Visible = any;
+        }
+    }
+
+    /// <summary>The songs (D1324): newest first — the title, the year, and the words as they were sung.</summary>
+    private static void WriteTheSongs(ChronicleWindow w, SimWorld world)
+    {
+        EmptyOut(w.Songs);
+        for (int i = world.Songs.Count - 1; i >= 0; i--)
+        {
+            SungSong song = world.Songs[i];
+            VBoxContainer box = Down(2);
+            HBoxContainer head = Across(10);
+            head.AddChild(InTheHeadingFace(song.Title, 16));
+            head.AddChild(Muted(song.Hummed ? $"Year {song.Year} · hummed for a year" : $"Year {song.Year}"));
+            box.AddChild(head);
+            Label words = Wrapped(Body(string.Join("\n", song.Lines)));
+            words.CustomMinimumSize = new Vector2(ChronicleText, 0);
+            box.AddChild(words);
+            w.Songs.AddChild(box);
         }
     }
 

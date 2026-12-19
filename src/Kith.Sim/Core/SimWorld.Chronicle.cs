@@ -347,6 +347,12 @@ public sealed partial class SimWorld
             lines.Add(trades);
         }
 
+        // ⭐ What they heard at the midwinter fire, while it helps them (D1324).
+        if (v.Alive && WhatTheyHeardAtTheFire(v) is string heard)
+        {
+            lines.Add(heard);
+        }
+
         lines.Add(HowItEnds(v));
         return lines;
     }
@@ -920,6 +926,18 @@ public sealed partial class SimWorld
             {
                 Add(at, 8, $"The village raised its first {BuildingsCatalog.NameOf(kind)}.");
             }
+        }
+
+        // ⭐ The midwinter fire found, and each of the minstrel's visits by what was sung (D1324, `minstrels-and-bonfire.md`).
+        if (MidwinterFire is MidwinterFire fire)
+        {
+            lines.Add((fire.FoundYear, 7, $"The first midwinter fire, of the wood {FamilyWords.TheFamily(fire.Family)} left behind."));
+        }
+
+        foreach (IGrouping<int, SungSong> visit in Songs.GroupBy(s => s.Year).OrderBy(g => g.Key))
+        {
+            string hummed = visit.FirstOrDefault(s => s.Hummed) is SungSong song ? $" The village went on humming “{song.Title}”." : string.Empty;
+            lines.Add((visit.Key, 8, $"{Config.MinstrelName} the minstrel sang {ListOf(visit.Select(s => $"“{s.Title}”").ToArray())}.{hummed}"));
         }
 
         // The last of the founders, and the empty valley.

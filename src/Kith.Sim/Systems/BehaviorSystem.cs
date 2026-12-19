@@ -192,6 +192,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.TendingTheHerd => "tending the herd",
         VillagerState.WalkingToTheFountain => "walking to the fountain",
         VillagerState.AtTheGathering => "at midsummer",
+        VillagerState.WalkingToTheMidwinterFire => "walking out to the midwinter fire",
+        VillagerState.AtTheMidwinterFire => "at the midwinter fire",
         VillagerState.WalkingToTheService => "walking to the service",
         VillagerState.AtTheService => "at the service",
         VillagerState.LeadingTheServices => "leading the services",
@@ -634,6 +636,22 @@ public sealed partial class BehaviorSystem : ISimSystem
                 }
 
                 Travel(world, villager, world.PlaceAt(fountain, villager), VillagerState.AtTheGathering);
+                return;
+            }
+
+            case VillagerState.WalkingToTheMidwinterFire:
+            {
+                // To the fire they set off for (D1324), fixed at departure. Out before they get there, and they turn for home.
+                var fire = new GridPos(villager.ErrandX, villager.ErrandY);
+                if (!world.TheMidwinterFireBurns || world.MidwinterFire!.At != fire)
+                {
+                    villager.ErrandX = 0;
+                    villager.ErrandY = 0;
+                    GoHome(world, villager);
+                    return;
+                }
+
+                Travel(world, villager, world.PlaceAtTheFire(fire, villager), VillagerState.AtTheMidwinterFire);
                 return;
             }
 

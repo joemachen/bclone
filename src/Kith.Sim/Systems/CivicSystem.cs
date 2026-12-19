@@ -58,6 +58,10 @@ public sealed class CivicSystem : ISimSystem
         // deaths — the fountain given when its last ticks; the Rock's waiting on a master's dig.
         world.NoticeTheGiftsAtTheTurn();
 
+        // ⭐ AND THE MIDWINTER FIRE (D1324, `specs/minstrels-and-bonfire.md §4`): the dark houses noted at a season's turn, and on the first of
+        // its nights the wood carried out — after this tick's deaths and after a valley is found again.
+        world.TendTheMidwinterFire();
+
         // ⭐ AND THE HALL'S RECORDS (W13, `town-hall.md §12`): once a day, every first since yesterday, and the food chart's
         // sample — kept from the founding, hall or no hall (Joe's call 4, D1122). Statistics: nothing here is read by the sim.
         world.KeepTheRecords();

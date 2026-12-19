@@ -1348,6 +1348,13 @@ public sealed class Household
     public int DryDaysThisSeason { get; set; }
 
     /// <summary>
+    /// ⭐ Since when the house has stood dark — the season's turn it was first noted with nobody living in it — or 0 (D1324, the midwinter
+    /// fire's trigger). Noted only with <c>midwinter_fire</c> on; the largest number there is for a house that was dark already when a
+    /// band settled the empty valley, whose wood is nobody's left behind. Saved when set, hashed sparsely.
+    /// </summary>
+    public ulong DarkSince { get; set; }
+
+    /// <summary>
     /// The trips left in the household's handcart — <b>0 for no cart</b> (`handcart.md §3`, §6; Slice H, Joe's call
     /// D672: a cart is the household's good, parked at the home).
     /// </summary>
@@ -1452,6 +1459,7 @@ public sealed class Household
         ["handcart_uses"] = HandcartUses,
         ["fire_out_held_until"] = FireOutHeldUntil != 0 ? FireOutHeldUntil : null,
         ["dry_days_this_season"] = DryDaysThisSeason != 0 ? DryDaysThisSeason : null,
+        ["dark_since"] = DarkSince != 0UL ? SaveWriter.Hex(DarkSince) : null,
         ["letters_written"] = LettersWritten != 0 ? LettersWritten : null,
         ["last_letter_day"] = LastLetterDay != 0 ? LastLetterDay : null,
         ["kin_id"] = KinId != 0 ? KinId : null,
@@ -1487,6 +1495,7 @@ public sealed class Household
             HandcartUses = save.Int("handcart_uses"),
             FireOutHeldUntil = save.HasValue("fire_out_held_until") ? save.Int("fire_out_held_until") : 0,
             DryDaysThisSeason = save.HasValue("dry_days_this_season") ? save.Int("dry_days_this_season") : 0,
+            DarkSince = save.HasValue("dark_since") ? save.ULong("dark_since") : 0UL,
             LettersWritten = save.HasValue("letters_written") ? save.Int("letters_written") : 0,
             LastLetterDay = save.HasValue("last_letter_day") ? save.Int("last_letter_day") : 0,
             KinId = save.HasValue("kin_id") ? save.Int("kin_id") : 0,

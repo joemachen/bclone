@@ -1,0 +1,173 @@
+using Godot;
+using Kith.Sim.Core;
+using Kith.Sim.World;
+
+namespace Kith.Game;
+
+/// <summary>
+/// ⭐ <c>fire and minstrel:</c> (D1324, `minstrels-and-bonfire.md §5, §6`) — the fire's paintings are there; the minstrel is drawn on the
+/// sim's road and at the tavern's door; the chip, the bubble and the click all open the three songs; one is chosen; the chronicle keeps them.
+/// </summary>
+public partial class Main
+{
+    private string TheFireBurnsAndTheMinstrelSings()
+    {
+        SimWorld world = _loop.World;
+        var faults = new List<string>();
+        Minstrel? was = world.Minstrel;
+        var songsWere = world.Songs.ToList();
+        world.Minstrel = null;
+        world.Songs.Clear();
+        Refresh();
+        if (_hearTheMinstrel.Visible || _map.WhereTheMinstrelIs(world) is not null)
+        {
+            faults.Add("the chip or the minstrel shows with no visit");
+        }
+
+        var flames = new Vector2(5f, 5f);
+        foreach (float off in new[] { 0f, 0.3f, 0.89f, 1f })
+        {
+            float stood = VillageMap.RoundTheFire(flames + new Vector2(off, 0f), flames).DistanceTo(flames);
+            if (stood < 0.749f || (off >= 0.9f && !Mathf.IsEqualApprox(stood, off)))
+            {
+                faults.Add($"somebody {off:F2} of a tile from the flames is drawn {stood:F2} from them");
+            }
+        }
+
+        foreach (string painting in new[] { "char_1x1", "flame_0", "flame_1", "flame_2" })
+        {
+            if (_map.FirePainting(painting) is null)
+            {
+                faults.Add($"the fire's painting {painting} is missing");
+            }
+        }
+
+        GridPos stand = world.BandCamp.ToTile();
+        GridPos edge = world.EdgeNearest(stand) ?? stand;
+        var route = new List<GridPos> { edge };
+        route.AddRange(world.TravelCost.RouteFrom(edge, stand));
+        var visit = new MinstrelVisit
+        {
+            InSide = 0, Stand = stand, Tavern = 0, Route = route, ReachedAt = route.Select((_, i) => world.Tick + 1UL + (ulong)(i * 2)).ToList(),
+        };
+        SkillRow skill = world.Config.Skills[0];
+        Villager anybody = world.Villagers[0];
+        MidwinterFire? fireWas = world.MidwinterFire;
+        Minstrel posed = world.Minstrel = new Minstrel { DrawnById = anybody.Id, DrawnByName = world.Config.TradeNames[0].Name, DrawnBySkill = skill.Id, DrawnYear = 1, Visits = 1, LastYear = 1, Visit = visit };
+
+        // ⭐ The longest there are: the widest verse of each kind, the slots as they are written, for the window's height.
+        foreach (SongVerseRow verse in world.Config.SongVerses.OrderByDescending(v => v.Lines.Sum(l => l.Length)).Take(3))
+        {
+            visit.Songs.Add(world.Songs.Count);
+            world.Songs.Add(new SungSong { Key = verse.Title, Kind = verse.Kind, Year = 1, Skill = skill.Id, Title = verse.Title, Lines = verse.Lines });
+        }
+
+        try
+        {
+            Refresh();
+            if (_map.WhereTheMinstrelIs(world) is not Vector2 walking || walking.DistanceTo(new Vector2(edge.X, edge.Y)) > 2.01f)
+            {
+                faults.Add($"setting out the minstrel is drawn at {_map.WhereTheMinstrelIs(world)}, not by the edge {edge}");
+            }
+
+            if (_hearTheMinstrel.Visible || _map.TheMinstrelsBubble(world) is not null)
+            {
+                faults.Add("the chip or the bubble is up while they walk");
+            }
+
+            visit.ReachedAt = route.Select(_ => 0UL).ToList();
+            visit.Route = route.ToList();
+            visit.Arrived = true;
+            visit.ArrivedAt = world.Tick;
+            Refresh();
+            if (_map.WhereTheMinstrelIs(world) is not Vector2 there || there.DistanceTo(new Vector2(stand.X, stand.Y)) > 0.01f)
+            {
+                faults.Add($"at the tavern the minstrel is drawn at {_map.WhereTheMinstrelIs(world)}, not {stand}");
+            }
+
+            if (!_hearTheMinstrel.Visible || !_hearTheMinstrel.Text.EndsWith("choose a song", StringComparison.Ordinal))
+            {
+                faults.Add($"singing, the chip shows {_hearTheMinstrel.Visible}, \"{_hearTheMinstrel.Text}\"");
+            }
+
+            if (_map.TheMinstrelsBubble(world) is not Vector2 bubble || !_map.MinstrelAt(bubble) || _map.MinstrelAt(bubble + new Vector2(400f, 400f)))
+            {
+                faults.Add("singing there is no bubble, or a click on it would not open the songs, or one far off would");
+            }
+
+            HearTheMinstrel();
+            if (_minstrelWindow is not { Panel.Visible: true } w)
+            {
+                faults.Add("heard, the songs did not open");
+            }
+            else
+            {
+                if (w.Songs.Any(s => !s.Name.GetParent<Control>().Visible || s.Name.Text.Length == 0 || s.Words.Text.Split('\n').Length != 4
+                        || !s.Does.Text.Contains(skill.Name, StringComparison.Ordinal) || !s.Choose.Visible))
+                {
+                    faults.Add("a song of the three is untitled, not four lines, says not what it does, or cannot be chosen");
+                }
+
+                w.Songs[1].Choose.EmitSignal(BaseButton.SignalName.Pressed);
+                if (world.TheSongHummed != world.Songs[1] || w.Songs.Any(s => s.Choose.Visible) || _hearTheMinstrel.Visible
+                    || _map.TheMinstrelsBubble(world) is not null || w.Songs.Count(s => s.Does.Visible) != 1)
+                {
+                    faults.Add("the second chosen: not the one hummed, or the choice, the chip or the bubble is still up");
+                }
+            }
+
+            // ⭐ Lore's band holds the most either can say once it has happened (§3.4).
+            world.MidwinterFire = new MidwinterFire
+            {
+                FoundYear = 100, Family = "Millwright", LastOfThemId = anybody.Id, DarkSince = 1UL, LitById = anybody.Id, Winters = 120,
+                NoneInYear = world.Clock.Season == Season.Winter ? world.Clock.Year : world.Clock.Year - 1, NoneBecause = NoFireBecause.NoOpenGround,
+            };
+            posed.Visits = 12;
+            _treeView.Show(world);
+            foreach (string id in new[] { "midwinter-fire", "minstrel" })
+            {
+                _treeView.Hover(id);
+                if (_treeView.BandWants > _treeView.BandRect.Size.Y)
+                {
+                    faults.Add($"Lore's band needs {_treeView.BandWants:F0} of {_treeView.BandRect.Size.Y:F0} for {id}");
+                }
+            }
+
+            OpenTheChronicle();
+            ChronicleWindow c = _chronicle!;
+            c.SongsTab.ButtonPressed = true;
+            if (!c.SongsTab.Visible || !c.SongsPage.Visible || c.PeoplePage.Visible || c.Songs.GetChildCount() != 3)
+            {
+                faults.Add($"the chronicle's songs: the tab {c.SongsTab.Visible}, the page {c.SongsPage.Visible}, {c.Songs.GetChildCount()} of 3 written");
+            }
+
+            world.Songs.Clear();
+            world.Minstrel = null;
+            RefreshTheChronicle(world);
+            if (c.SongsTab.Visible || c.SongsPage.Visible || !c.PeoplePage.Visible)
+            {
+                faults.Add("with no songs the chronicle still shows their tab or stands on their page");
+            }
+
+            c.Panel.Visible = false;
+        }
+        finally
+        {
+            world.Minstrel = was;
+            world.MidwinterFire = fireWas;
+            _treeView.Show(world);
+            world.Songs.Clear();
+            world.Songs.AddRange(songsWere);
+            if (_minstrelWindow is not null)
+            {
+                _minstrelWindow.Panel.Visible = false;
+            }
+
+            Refresh();
+        }
+
+        return faults.Count == 0
+            ? "[widths] fire and minstrel: ✅ the fire's paintings there; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; the chronicle's songs tab there with songs and gone without"
+            : $"[widths] fire and minstrel: ⛔ {string.Join("; ", faults)}";
+    }
+}

@@ -452,6 +452,11 @@ against a number from an older commit.
   full…"* on the card, meat on the ground, food eaten, deaths), F8F (the fishers' ticks by state, `/full` when the next catch would
   not fit) and F8I per smokehouse (idle days and the two commonest reasons). Copy in, `--filter ZzFishF8 --logger
   "console;verbosity=detailed"`, delete.
+- `ZzCustoms.cs` — D1324's measurement for `specs/minstrels-and-bonfire.md §6.1`: the villages of `ZZ_PICK` (from a *copy*, `ZZ_SAVES`) stepped
+  `ZZ_YEARS` on with the midwinter fire and the minstrel on or off (`ZZ_ON=1|0`), a ZZC line a year (people, masters, deaths, food, wood; the fire's wood,
+  who came, who heard; who drew the minstrel, what is hummed; what each trade made) and a ZZS block a song, words and all. `ZZ_HUM=Fisher` hums one trade's tune the
+  whole run and `ZZ_FASTER=25` sets how much it helps: a tenth does not show over the wobble between villages. Copy in, `-c Release --filter ZzCustoms --logger
+  "console;verbosity=detailed"`, delete.
 - `ZzEggs.cs` — D1323's measurement for `specs/minstrels-and-bonfire.md §3`: how often each trigger thought of for the midwinter fire
   and the minstrel would have happened. Over `ZZ_SAVES` (a *copy*, a folder a save), one valley a seed, the latest year of it. `Read`
   (never stepped) prints ZZE lines a candidate (names that fit, couples, founders' descent, renamed buildings, three of a trade,

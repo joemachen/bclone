@@ -348,7 +348,7 @@ public sealed partial class SimWorld
 
         WorkActionsBegun[(int)trade]++;
 
-        int ticks = WorkTicksFor(villager, trade, baseTicks);
+        int ticks = HummedAlong(trade, WorkTicksFor(villager, trade, baseTicks));
 
         if (ToolWorksFor(villager, trade))
         {
