@@ -304,6 +304,9 @@
 - A probe that asks whether an index is kept cannot see it go stale unless the land changes under it: ask at a generation of the probe's own, the same twice and then a new one — the world's counter may already have moved past the one first kept (A520).
 - The sim counts a tile from its corner (tile T covers T to T + 1, `Point.cs`) and the view from its centre: a sim `Point` built as the view counts lands half a tile up and left — the first dry-bank mask put the land below and right of every roof. Build sim points with `Point.CentreOf` or T + offset, and prove a tile's points `ToTile` back to it (A524).
 - `TerrainGeneration` moves at every sowing, ripening and felling (80 ticks of a played year's 480 on Ravenscar): a view index of the water or the shore keyed on it alone rebuilds all year. Diff a shadow of the part you draw (`ValleyTexture`'s shape), and count the rebuilds over a played year, not on the probe's empty valley, where 26 ms was 0.7 s (A526).
+- A probe that measures where a thing lies *from* never asks what it lies *on*: the boat passed at 1.3 tiles off the post while it stood on the grass — sample the drawn footprint on the drawn ground (A528).
+- A guard that a drawn line strays nowhere passes when the line is gone: the `trails:` staircase was green with ten of its twelve tiles bare — ask coverage as well as straying (A529).
+- The art worktree's `.cs` files are not always CRLF: the six of A528–A529 were LF on disk — read each file's own line endings before an edit script or a write-back, never assume either (A529).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -311,6 +314,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ 🎨 **THE BOAT ON LAND AND THE STAIRCASING PATHS (your notes of 2026-12-18, items 9 and 8) — ✅ BUILT ON `art` (A528, A529), NOT MERGED.**
+  ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Two picks of mine stand unless you
+  say: two ropes tie the boat to stakes on the bank; and a post with no water within 5 tiles has its boat lie at anchor in mid-river.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

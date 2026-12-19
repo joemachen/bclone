@@ -43,6 +43,19 @@ internal sealed class TrailNetwork
     /// <summary>Smoothing passes over each lane (Chaikin): enough to round a corner, few enough to keep its place.</summary>
     private const int SmoothingPasses = 2;
 
+    /// <summary>
+    /// ⭐ How far a lane may be straightened off the middle of the worn ground it was traced on, in tiles (A529): enough to iron
+    /// the ripple a stair of tiles leaves, too little to take the bend out of a lane that bends — at twice this, the old
+    /// lanes of Joe's town drew as straight legs and corners.
+    /// </summary>
+    private const float LaneStraightWithin = 0.3f;
+
+    /// <summary>The same for a doorstep's spur (A529), which runs four ways, tile by tile: a step strays up to this much.</summary>
+    private const float SpurStraightWithin = 0.65f;
+
+    /// <summary>How far beyond the worn ground's own half width a line pixel stands for the ground beside it, in tiles (A529).</summary>
+    private const int CoveredBeyondTheWidth = 1;
+
     /// <summary>How far round a building a detour may look, in tiles beyond either end of the step (D583).</summary>
     private const int DetourReach = 4;
 
@@ -67,13 +80,14 @@ internal sealed class TrailNetwork
     /// <summary>The detour's four ways, in a fixed order.</summary>
     private static readonly (int, int)[] FourWays = { (1, 0), (-1, 0), (0, 1), (0, -1) };
 
-    private TrailNetwork(List<Lane> lanes, List<(Vector2 At, byte Grade)> junctions, int bridged, int cuts, int ringsOpened)
+    private TrailNetwork(List<Lane> lanes, List<(Vector2 At, byte Grade)> junctions, int bridged, int cuts, int ringsOpened, int regrown)
     {
         Lanes = lanes;
         Junctions = junctions;
         BridgedTiles = bridged;
         CutSteps = cuts;
         RingsOpened = ringsOpened;
+        RegrownEnds = regrown;
     }
 
     /// <summary>The lanes, in the order traced.</summary>
@@ -91,8 +105,11 @@ internal sealed class TrailNetwork
     /// <summary>How many rings round one building were opened to their busier side (D607) — for the probe.</summary>
     public int RingsOpened { get; }
 
+    /// <summary>How many lane ends the thinning ate and the network gave back (A529) — for the probe.</summary>
+    public int RegrownEnds { get; }
+
     /// <summary>A network with nothing in it.</summary>
-    public static TrailNetwork Empty { get; } = new(new List<Lane>(), new List<(Vector2, byte)>(), 0, 0, 0);
+    public static TrailNetwork Empty { get; } = new(new List<Lane>(), new List<(Vector2, byte)>(), 0, 0, 0, 0);
 
     /// <summary>
     /// The network of the worn ground in a window of the valley.
@@ -167,12 +184,16 @@ internal sealed class TrailNetwork
         // 2. Thin it to its centre line, keeping a pixel for any piece the thinning would have erased whole.
         bool[] line = Thin(shape, width, height, linked);
 
+        // ⭐ And give back the ends it ate (A529): a lane worn at a slant is a stair two tiles wide, and the thinning eats such
+        // a stair from its free end, tile after tile — all the way to the nearest junction.
+        int regrown = GiveBackTheEndsItAte(line, shape, width, height, linked);
+
         // 3. A staircase on the line keeps a pixel at each corner it does not need; drop them, so a diagonal is a
         // diagonal and not a run of tiny junctions.
         Dictionary<(int, int), int> wraps = DropCornerPixels(line, blocked, width, height, linked);
 
         // 4. Trace, place and smooth; then the doorsteps.
-        return Trace(line, shape, blocked, wraps, originX, originY, width, height, wander, bridged, linked, buildingOf, doors);
+        return Trace(line, shape, blocked, wraps, originX, originY, width, height, wander, bridged, regrown, linked, buildingOf, doors);
 
         byte Facing(int x, int y, int dx, int dy)
         {
@@ -355,6 +376,186 @@ internal sealed class TrailNetwork
     }
 
     /// <summary>
+    /// ⭐ The lane ends the thinning ate, given back (A529, Joe's Elderwood: <i>"staircasing happening with paths"</i>). A
+    /// straight walk at a slant wears a stair two tiles wide; its free end is a tile with two touching neighbours, which
+    /// Zhang–Suen takes for a bump, so it eats the stair from the end as far as the next junction. The lane was then missing,
+    /// and the doorstep spur that stood in for it ran four ways, tile by tile — two S-bends and a right angle.
+    /// </summary>
+    /// <remarks>
+    /// A line pixel stands for the worn ground within its own half width and <see cref="CoveredBeyondTheWidth"/> more, walked
+    /// along the ground and through no wall. Worn ground no pixel stands for has lost its lane: from the furthest such tile a
+    /// line is run back to the rest, and so on until none is left. ⛔ A broad square is stood for by its middle, so nothing is
+    /// grown into its corners. Ties go to the lower tile.
+    /// </remarks>
+    private static int GiveBackTheEndsItAte(bool[] line, byte[] shape, int width, int height, Linkage linked)
+    {
+        int n = line.Length;
+
+        // Half the width of the worn ground at each tile: its steps, eight ways, to the nearest tile nobody wore.
+        var half = new int[n];
+        var wave = new Queue<int>();
+        for (int i = 0; i < n; i++)
+        {
+            half[i] = shape[i] > 0 ? int.MaxValue : 0;
+            if (shape[i] == 0)
+            {
+                wave.Enqueue(i);
+            }
+        }
+
+        Span<int> near = stackalloc int[8];
+        while (wave.Count > 0)
+        {
+            int here = wave.Dequeue();
+            int round = Around(here, near);
+            for (int k = 0; k < round; k++)
+            {
+                int there = near[k];
+                if (half[there] == int.MaxValue)
+                {
+                    half[there] = half[here] + 1;
+                    wave.Enqueue(there);
+                }
+            }
+        }
+
+        // How far each line pixel's standing still carries at each worn tile, and the cheapest way back to the line. Both only
+        // ever get better as ends are given back, so a new end is spread from its own pixels and nothing is asked twice.
+        int grown = 0;
+        var reach = new int[n];
+        var cost = new int[n];
+        var back = new int[n];
+        Array.Fill(reach, -1);
+        Array.Fill(cost, int.MaxValue);
+        var open = new PriorityQueue<int, long>();
+        var fresh = new List<int>();
+        for (int i = 0; i < n; i++)
+        {
+            if (line[i])
+            {
+                fresh.Add(i);
+            }
+        }
+
+        SpreadTheStanding();
+        var lost = new List<int>();
+        for (int i = 0; i < n; i++)
+        {
+            if (shape[i] > 0 && reach[i] < 0)
+            {
+                lost.Add(i);
+            }
+        }
+
+        while (lost.Count > 0)
+        {
+            SpreadTheWayBack();
+            int furthest = -1;
+            foreach (int i in lost)
+            {
+                furthest = cost[i] < int.MaxValue && (furthest < 0 || cost[i] > cost[furthest]) ? i : furthest;
+            }
+
+            // ⚠️ Every piece of worn ground keeps a pixel (Thin), so a lost tile always has a way back.
+            if (furthest < 0)
+            {
+                return grown;
+            }
+
+            fresh.Clear();
+            for (int at = furthest; !line[at]; at = back[at])
+            {
+                line[at] = true;
+                fresh.Add(at);
+            }
+
+            grown++;
+            SpreadTheStanding();
+            lost.RemoveAll(i => reach[i] >= 0);
+        }
+
+        return grown;
+
+        void SpreadTheStanding()
+        {
+            foreach (int i in fresh)
+            {
+                reach[i] = half[i] == int.MaxValue ? n : half[i] + CoveredBeyondTheWidth;
+                open.Enqueue(i, (-(long)reach[i] * n) + i);
+            }
+
+            Span<int> near = stackalloc int[8];
+            while (open.TryDequeue(out int here, out long priority))
+            {
+                if (priority != (-(long)reach[here] * n) + here || reach[here] == 0)
+                {
+                    continue;
+                }
+
+                int round = Around(here, near);
+                for (int k = 0; k < round; k++)
+                {
+                    int there = near[k];
+                    if (shape[there] > 0 && reach[there] < reach[here] - 1 && linked.Touch(here, there))
+                    {
+                        reach[there] = reach[here] - 1;
+                        open.Enqueue(there, (-(long)reach[there] * n) + there);
+                    }
+                }
+            }
+        }
+
+        void SpreadTheWayBack()
+        {
+            foreach (int i in fresh)
+            {
+                cost[i] = 0;
+                open.Enqueue(i, i);
+            }
+
+            Span<int> near = stackalloc int[8];
+            while (open.TryDequeue(out int here, out long priority))
+            {
+                if (priority / n != cost[here])
+                {
+                    continue;
+                }
+
+                int round = Around(here, near);
+                for (int k = 0; k < round; k++)
+                {
+                    int there = near[k];
+                    int step = cost[here] + (there % width != here % width && there / width != here / width ? 14 : 10);
+                    if (shape[there] > 0 && step < cost[there] && linked.Touch(here, there))
+                    {
+                        cost[there] = step;
+                        back[there] = here;
+                        open.Enqueue(there, ((long)step * n) + there);
+                    }
+                }
+            }
+        }
+
+        // The tiles round one, eight ways, lowest first; how many there are.
+        int Around(int i, Span<int> round)
+        {
+            int x = i % width, y = i / width, count = 0;
+            for (int ny = Math.Max(0, y - 1); ny <= Math.Min(height - 1, y + 1); ny++)
+            {
+                for (int nx = Math.Max(0, x - 1); nx <= Math.Min(width - 1, x + 1); nx++)
+                {
+                    if (nx != x || ny != y)
+                    {
+                        round[count++] = (ny * width) + nx;
+                    }
+                }
+            }
+
+            return count;
+        }
+    }
+
+    /// <summary>
     /// A pixel whose only two neighbours already touch each other joins nothing — a staircase's corner, or a nub — and goes.
     /// ⛔ <b>But a dropped corner that the line between its neighbours would cut a building's corner without is
     /// remembered</b>, by that pair (D582): the line's shape loses it, the drawing goes round it. Kept as a pixel, it
@@ -440,7 +641,7 @@ internal sealed class TrailNetwork
     /// <summary>The line traced into lanes between its ends and junctions, every point placed and smoothed.</summary>
     private static TrailNetwork Trace(
         bool[] line, byte[] shape, bool[] blocked, Dictionary<(int, int), int> wraps, int originX, int originY, int width, int height,
-        Func<Vector2, Vector2>? wander, int bridged, Linkage linked, int[]? buildingOf, IReadOnlyDictionary<int, (int Door, int Step)>? doors)
+        Func<Vector2, Vector2>? wander, int bridged, int regrown, Linkage linked, int[]? buildingOf, IReadOnlyDictionary<int, (int Door, int Step)>? doors)
     {
         int n = line.Length;
         var paths = new List<List<int>>();
@@ -457,6 +658,7 @@ internal sealed class TrailNetwork
         // on Joe's own village it cut the three-tile lane up to a store's door — a lane, not a stub — while changing nothing
         // in any shape the probe draws. The clumps above are what keep a hub tidy.
         Walk();
+        JoinWhereOnlyTwoMeet();
         int ringsOpened = 0;
         if (buildingOf is not null)
         {
@@ -492,6 +694,7 @@ internal sealed class TrailNetwork
         var hubPoints = new Dictionary<int, Vector2>();
         int cuts = 0;
         var lanes = new List<Lane>();
+        var boxes = new List<Rect2>();
         for (int p = 0; p < paths.Count; p++)
         {
             List<int> path = paths[p];
@@ -553,7 +756,7 @@ internal sealed class TrailNetwork
             lanes.AddRange(Doorsteps(buildingOf));
         }
 
-        return new TrailNetwork(lanes, junctions, bridged, cuts, ringsOpened);
+        return new TrailNetwork(lanes, junctions, bridged, cuts, ringsOpened, regrown);
 
         // ⭐ A RING ROUND ONE SMALL BUILDING KEEPS ITS BUSIER SIDE (Joe, D607: "weird looking paths" — rings and hooks round
         // single stores; his call, "Busier side only"). People do wear both sides of a store they pass from both ways, but a
@@ -691,6 +894,65 @@ internal sealed class TrailNetwork
                 }
 
                 return inside;
+            }
+        }
+
+        // ⭐ A CLUMP ONLY TWO LANES COME TO IS NO JUNCTION (A529): a stair two tiles wide in the middle of a lane is such a clump —
+        // every pixel of it touches three or four others — and it cut one walk into two lanes, each straightened by itself. The
+        // two are one lane, joined through the clump by its shortest way, lowest pixel first.
+        void JoinWhereOnlyTwoMeet()
+        {
+            for (int rep = 0; rep < n; rep++)
+            {
+                if (hub[rep] != rep || ends[rep] != 2)
+                {
+                    continue;
+                }
+
+                List<int> met = Enumerable.Range(0, paths.Count).Where(p => paths[p].Count > 1 && !closed[p] && (hub[paths[p][0]] == rep || hub[paths[p][^1]] == rep)).ToList();
+                if (met.Count != 2)
+                {
+                    continue;
+                }
+
+                List<int> first = paths[met[0]], second = paths[met[1]];
+                if (hub[first[^1]] != rep)
+                {
+                    first.Reverse();
+                }
+
+                if (hub[second[0]] != rep)
+                {
+                    second.Reverse();
+                }
+
+                var back = new Dictionary<int, int> { [first[^1]] = -1 };
+                var queue = new Queue<int>();
+                queue.Enqueue(first[^1]);
+                while (queue.Count > 0 && !back.ContainsKey(second[0]))
+                {
+                    int here = queue.Dequeue();
+                    foreach (int next in NeighboursOf(here))
+                    {
+                        if (hub[next] == rep && back.TryAdd(next, here))
+                        {
+                            queue.Enqueue(next);
+                        }
+                    }
+                }
+
+                var through = new List<int>();
+                for (int at = second[0]; at != first[^1]; at = back[at])
+                {
+                    through.Add(at);
+                }
+
+                through.Reverse();
+                first.AddRange(through);
+                first.AddRange(second.Skip(through.Count > 0 || second[0] == first[^1] ? 1 : 0));
+                paths.RemoveAt(met[1]);
+                closed.RemoveAt(met[1]);
+                ends[rep] = 0;
             }
         }
 
@@ -857,7 +1119,7 @@ internal sealed class TrailNetwork
                         }
 
                         reached |= nx >= 0 && ny >= 0 && nx < width && ny < height && line[step] && linked.Step(t, dx, dy)
-                            && PointOf(step).DistanceTo(wallTile) <= DoorstepTouches;
+                            && PointOf(step).DistanceTo(wallTile) <= DoorstepTouches && OffTheDrawnLanes(wallTile).Off <= DoorstepTouches;
                         if (nx >= 0 && ny >= 0 && nx < width && ny < height && shape[step] > 0 && !blocked[step]
                             && linked.Step(t, dx, dy) && !steps.ContainsKey(step))
                         {
@@ -924,22 +1186,23 @@ internal sealed class TrailNetwork
 
                 int doorstep = route[^1];
                 int wall = steps[doorstep];
-                var points = new List<Vector2> { PointOf(joined) };
+
+                // ⭐ From the lane as it is drawn, which since A529 may be a little off the pixel it was traced on; along the
+                // middle of the worn ground, not its tiles' centres; and straightened, as a lane is.
+                (Vector2 onTheLane, float off) = OffTheDrawnLanes(PointOf(joined));
+                Vector2 step0 = new(originX + (doorstep % width), originY + (doorstep / width));
+                Vector2 against = new(originX + (wall % width), originY + (wall / width));
+                var points = new List<Vector2> { off <= LaneStraightWithin + 0.5f && !Crosses(onTheLane, PointOf(joined)) ? onTheLane : PointOf(joined) };
                 var grades = new List<byte> { shape[joined] };
-                for (int k = 1; k < route.Count; k++)
+                for (int k = 1; k + 1 < route.Count; k++)
                 {
-                    points.Add(new Vector2(originX + (route[k] % width), originY + (route[k] / width)));
+                    points.Add(Unwandered(route[k]));
                     grades.Add(shape[route[k]]);
                 }
 
-                if (route.Count == 1)
-                {
-                    points.Add(new Vector2(originX + (doorstep % width), originY + (doorstep / width)));
-                    grades.Add(shape[doorstep]);
-                }
-
-                Vector2 step0 = new(originX + (doorstep % width), originY + (doorstep / width));
-                Vector2 against = new(originX + (wall % width), originY + (wall / width));
+                points.Add(step0);
+                grades.Add(shape[doorstep]);
+                (points, grades) = Straightened(points, grades, false, SpurStraightWithin);
                 points.Add(step0.Lerp(against, DoorstepToTheWall));
                 grades.Add(shape[doorstep]);
 
@@ -955,6 +1218,43 @@ internal sealed class TrailNetwork
             }
 
             return added;
+        }
+
+        // The nearest place on any lane drawn so far, and how far off it is.
+        (Vector2 At, float Off) OffTheDrawnLanes(Vector2 point)
+        {
+            (Vector2 At, float Off) best = (point, float.MaxValue);
+            for (int l = boxes.Count; l < lanes.Count; l++)
+            {
+                Rect2 box = new(lanes[l].Points[0], Vector2.Zero);
+                foreach (Vector2 at in lanes[l].Points)
+                {
+                    box = box.Expand(at);
+                }
+
+                boxes.Add(box);
+            }
+
+            for (int l = 0; l < lanes.Count; l++)
+            {
+                // A lane whose box is further than the best so far has nothing nearer in it.
+                Lane lane = lanes[l];
+                if (point.Clamp(boxes[l].Position, boxes[l].End).DistanceTo(point) >= best.Off)
+                {
+                    continue;
+                }
+
+                int segments = lane.Closed ? lane.Points.Length : lane.Points.Length - 1;
+                for (int k = 0; k < Math.Max(segments, 1); k++)
+                {
+                    Vector2 a = lane.Points[k], b = lane.Points[(k + 1) % lane.Points.Length];
+                    Vector2 at = NearestOn(a, b, point);
+                    float off = at.DistanceTo(point);
+                    best = off < best.Off ? (at, off) : best;
+                }
+            }
+
+            return best;
         }
 
         int Key(int i) => hub[i] >= 0 ? hub[i] : i;
@@ -1154,25 +1454,39 @@ internal sealed class TrailNetwork
 
         List<Lane> Placed(List<int> path, bool loop, bool startsDead, bool endsDead)
         {
-            // Each point, and the pixel it came from (−1 for a junction's middle, which stays put).
-            var placed = new List<Vector2>(path.Count + 4);
-            var from = new List<int>(path.Count + 4);
-            var graded = new List<byte>(path.Count + 4);
+            // Each pixel's place: the middle of the worn ground round it, or its junction's.
+            var placed = new List<Vector2>(path.Count + 8);
+            var graded = new List<byte>(path.Count + 8);
+            bool startsAtAHub = hub[path[0]] >= 0 && !plaza[path[0]], endsAtAHub = hub[path[^1]] >= 0 && !plaza[path[^1]];
             int last = loop ? path.Count : path.Count - 1;
             for (int k = 0; k < path.Count; k++)
             {
-                bool atAHub = (k == 0 || k == path.Count - 1) && hub[path[k]] >= 0 && !plaza[path[k]];
-                placed.Add(atAHub ? HubPoint(hub[path[k]]) : PointOf(path[k]));
-                from.Add(atAHub ? -1 : path[k]);
+                bool atAHub = (k == 0 && startsAtAHub) || (k == path.Count - 1 && endsAtAHub);
+                placed.Add(atAHub ? HubPoint(hub[path[k]]) : Unwandered(path[k]));
                 graded.Add(shape[path[k]]);
                 int next = path[(k + 1) % path.Count];
                 if (k < last && wraps.TryGetValue(path[k] < next ? (path[k], next) : (next, path[k]), out int corner))
                 {
                     // ⛔ Round the building's corner, not across it (D582).
                     placed.Add(Unwandered(corner));
-                    from.Add(corner);
                     graded.Add(Math.Min(shape[path[k]], shape[next]));
                 }
+            }
+
+            // ⭐⭐ STRAIGHT WHERE THE WALK WAS STRAIGHT (A529) — and only then the valley's wander, so a straight walk is drawn as
+            // a straight line that wanders, not as the stair of tiles it wore. ⚠️ Before the ground round a building is asked for:
+            // tile middles lie exactly on a building's corner, and routed first every such lane took a square turn round it.
+            (placed, graded) = Straightened(placed, graded, loop, LaneStraightWithin);
+            var still = new List<Vector2>(placed);
+            for (int k = 0; wander is not null && k < placed.Count; k++)
+            {
+                if (!loop && ((k == 0 && startsAtAHub) || (k == placed.Count - 1 && endsAtAHub)))
+                {
+                    continue;
+                }
+
+                Vector2 wandered = placed[k] + wander(placed[k]);
+                placed[k] = OnABuilding(wandered) ? placed[k] : wandered;
             }
 
             // ⛔ A wander that would carry the line across a building is not taken (D582): both ends of that step go back
@@ -1183,25 +1497,40 @@ internal sealed class TrailNetwork
                 int next = (k + 1) % placed.Count;
                 if (Crosses(placed[k], placed[next]))
                 {
-                    placed[k] = from[k] < 0 ? placed[k] : Unwandered(from[k]);
-                    placed[next] = from[next] < 0 ? placed[next] : Unwandered(from[next]);
+                    placed[k] = still[k];
+                    placed[next] = still[next];
                 }
             }
 
             // ⭐⭐ ROUND THE BUILDING, NOT ACROSS IT, AND NOT CUT AT ITS WALLS (D583, Joe: "the path should go around the
             // building"). A step that would still cross one is replaced by the ground round it — the worn ground first —
             // from tile centre to tile centre, four ways, so no step of the detour clips a corner.
-            var routed = new List<Vector2>(placed.Count + 8);
-            var routedGrades = new List<byte>(placed.Count + 8);
-            steps = loop ? placed.Count : placed.Count - 1;
-            for (int k = 0; k < placed.Count; k++)
+            (placed, graded) = Routed(placed, graded, loop);
+            Vector2[] points = placed.ToArray();
+            byte[] grades = graded.ToArray();
+
+            for (int pass = 0; pass < SmoothingPasses && points.Length > 2; pass++)
             {
-                routed.Add(placed[k]);
-                routedGrades.Add(graded[k]);
-                int next = (k + 1) % placed.Count;
-                if (k < steps && Crosses(placed[k], placed[next]) && Detour(placed[k], placed[next]) is List<Vector2> round)
+                (points, grades) = Chaikin(points, grades, loop, Crosses);
+            }
+
+            return CutAtBuildings(points, grades, loop, startsDead, endsDead);
+        }
+
+        // Every step that crosses a building or a fence, replaced by the ground round it (D583) — where there is a way round.
+        (List<Vector2> Points, List<byte> Grades) Routed(List<Vector2> points, List<byte> grades, bool loop)
+        {
+            var routed = new List<Vector2>(points.Count + 8);
+            var routedGrades = new List<byte>(points.Count + 8);
+            int steps = loop ? points.Count : points.Count - 1;
+            for (int k = 0; k < points.Count; k++)
+            {
+                routed.Add(points[k]);
+                routedGrades.Add(grades[k]);
+                int next = (k + 1) % points.Count;
+                if (k < steps && Crosses(points[k], points[next]) && Detour(points[k], points[next]) is List<Vector2> round)
                 {
-                    byte g = Math.Min(graded[k], graded[next]);
+                    byte g = Math.Min(grades[k], grades[next]);
                     foreach (Vector2 point in round)
                     {
                         routed.Add(point);
@@ -1210,15 +1539,110 @@ internal sealed class TrailNetwork
                 }
             }
 
-            Vector2[] points = routed.ToArray();
-            byte[] grades = routedGrades.ToArray();
+            return (routed, routedGrades);
+        }
 
-            for (int pass = 0; pass < SmoothingPasses && points.Length > 2; pass++)
+        // ⭐ A RUN THAT STRAYS NO FURTHER THAN `within` FROM THE STRAIGHT LINE BETWEEN ITS ENDS IS DRAWN AS THAT LINE
+        // (A529), unless the line would cross a building or a fence (Douglas–Peucker, the furthest point kept and each side
+        // asked again). Walkers cross open ground in straight lines (D424), so the stair was only ever the tiles'. The line is
+        // set out again a tile apart, so the wander bends it and the smoothing rounds a corner no more than it did.
+        (List<Vector2> Points, List<byte> Grades) Straightened(List<Vector2> points, List<byte> grades, bool loop, float within)
+        {
+            if (points.Count < 3)
             {
-                (points, grades) = Chaikin(points, grades, loop, Crosses);
+                return (points, grades);
             }
 
-            return CutAtBuildings(points, grades, loop, startsDead, endsDead);
+            // A loop is asked as two runs, from its first point to the furthest from it and back.
+            var run = new List<Vector2>(points);
+            var runGrades = new List<byte>(grades);
+            var keep = new SortedSet<int>();
+            if (loop)
+            {
+                run.Add(points[0]);
+                runGrades.Add(grades[0]);
+                int across = 0;
+                for (int k = 1; k < points.Count; k++)
+                {
+                    across = points[k].DistanceSquaredTo(points[0]) > points[across].DistanceSquaredTo(points[0]) + 1e-6f ? k : across;
+                }
+
+                keep.Add(across);
+            }
+
+            keep.Add(0);
+            keep.Add(run.Count - 1);
+            var asked = new Stack<(int From, int To)>();
+            int since = 0;
+            foreach (int k in keep.Skip(1))
+            {
+                asked.Push((since, k));
+                since = k;
+            }
+
+            while (asked.TryPop(out (int From, int To) ask))
+            {
+                int worst = -1;
+                float most = -1f;
+                for (int k = ask.From + 1; k < ask.To; k++)
+                {
+                    float off = NearestOn(run[ask.From], run[ask.To], run[k]).DistanceTo(run[k]);
+                    if (off > most + 1e-5f)
+                    {
+                        most = off;
+                        worst = k;
+                    }
+                }
+
+                if (worst >= 0 && (most > within || Crosses(run[ask.From], run[ask.To])))
+                {
+                    keep.Add(worst);
+                    asked.Push((ask.From, worst));
+                    asked.Push((worst, ask.To));
+                }
+            }
+
+            var straight = new List<Vector2>(run.Count);
+            var straightGrades = new List<byte>(run.Count);
+            int from = -1;
+            foreach (int to in keep)
+            {
+                if (from >= 0)
+                {
+                    int parts = Math.Max(1, Mathf.RoundToInt(run[from].DistanceTo(run[to])));
+                    int near = from;
+                    for (int part = 1; part < parts; part++)
+                    {
+                        Vector2 at = run[from].Lerp(run[to], part / (float)parts);
+                        while (near < to && run[near + 1].DistanceSquaredTo(at) <= run[near].DistanceSquaredTo(at))
+                        {
+                            near++;
+                        }
+
+                        straight.Add(at);
+                        straightGrades.Add(runGrades[near]);
+                    }
+                }
+
+                straight.Add(run[to]);
+                straightGrades.Add(runGrades[to]);
+                from = to;
+            }
+
+            if (loop)
+            {
+                straight.RemoveAt(straight.Count - 1);
+                straightGrades.RemoveAt(straightGrades.Count - 1);
+            }
+
+            return (straight, straightGrades);
+        }
+
+        static Vector2 NearestOn(Vector2 a, Vector2 b, Vector2 point)
+        {
+            Vector2 along = b - a;
+            float length = along.LengthSquared();
+            return length < 1e-9f ? a : a + (along * Mathf.Clamp((point - a).Dot(along) / length, 0f, 1f));
         }
 
         // ⛔ THE LAST RESORT (D582; since D583 only when there is no way round — a building walled in on every side, which
