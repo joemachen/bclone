@@ -341,8 +341,8 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S — 🔨 being built on `art`.** Your *"Yes, both"* (2026-12-20), to *"Paint matching portraits of Tobin and Perrin for their windows?"*. Perrin's is the
-  item below (A541).
+- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes
+  folder, then merge or not, with Perrin's below.
 - ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), BUILT ON `art`, NOT MERGED.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
   the entry is the riddle. ⏸️ Yours: a look at `perrin-portrait.jpg` in the notes folder, then merge or not.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two

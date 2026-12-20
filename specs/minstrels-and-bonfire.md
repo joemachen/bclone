@@ -161,10 +161,10 @@ pale cape, a broad teal hat with a long plume; a lute. Nobody in the village wea
 
 ### 5.2 Their small picture, in two windows (A541)
 
-Joe, 2026-12-20, to *"a small picture of Perrin in the song window or by their Lore entry?"*: *"yes and yes"*. `MinstrelPortrait.cs`, `textures/people/minstrel_portrait.png` (384 square): the
+Joe, 2026-12-20, to *"a small picture of Perrin in the song window or by their Lore entry?"*: *"yes and yes"*. `VisitorPortrait.cs` (`MinstrelPortrait.cs` until A542), `textures/people/minstrel_portrait.png` (384 square): the
 map's traveller half length, playing and singing, in a madder roundel with the plume over its edge.
 
-- **The songs' window:** 112 across at the head, beside who drew them and what the songs do.
+- **The songs' window:** 112 across at the head, beside who drew them and what the songs do. The carter has its pair at the head of his wares (A542, `caravan-art.md §11`): one row builds both.
 - **Lore:** 76 across at the right of the band, when the pointer is on their entry. ⛔ **Only once they have come.** Until then the entry is the riddle (§3.4), and a picture would answer it.
 - The band never grows (`lore-panel.md §3.5`). In the season the songs last, a long name that was a trade can want more lines than it has beside the picture: the words are then a point or two
   smaller, and only then.

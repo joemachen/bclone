@@ -78,7 +78,7 @@ public partial class TechTreeView : Control
     private readonly Dictionary<Chip, IReadOnlyList<Chip>> _with = new();
     private readonly PanelContainer _band = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly VBoxContainer _bandBox = new();
-    private readonly TextureRect _bandPicture = MinstrelPortrait.Slot(PictureHigh);
+    private readonly TextureRect _bandPicture = VisitorPortrait.Slot(VisitorPortrait.Minstrel, PictureHigh);
     private readonly Label _bandName = Line(string.Empty, 17, header: true);
     private readonly Label _bandSays = Line(string.Empty, SaysSize);
     private readonly Label _bandFar = Line(string.Empty, FarSize);
@@ -153,7 +153,7 @@ public partial class TechTreeView : Control
         + (_band.GetThemeStylebox("panel") is { } box ? box.GetMargin(Side.Top) + box.GetMargin(Side.Bottom) : 0f);
 
     /// <summary>Whether the band shows the minstrel's picture now — the probe's (A541).</summary>
-    public bool BandPictured => _bandPicture.Visible && _bandPicture.Texture is not null;
+    public bool BandPictured => _bandPicture.Visible;
 
     /// <summary>The size the band's sentence is set at now — the probe's (A541).</summary>
     public int BandSaysAt => _bandSays.GetThemeFontSize("font_size");
@@ -411,7 +411,7 @@ public partial class TechTreeView : Control
     /// </summary>
     private void PutThePictureInTheBand(Chip? chip)
     {
-        _bandPicture.Visible = chip is { Look: Look.Known, Node.Condition: TechCondition.NameThatFitsTheWork };
+        _bandPicture.Visible = _bandPicture.Texture is not null && chip is { Look: Look.Known, Node.Condition: TechCondition.NameThatFitsTheWork };
         float words = _band.Size.X - 20f - (_bandPicture.Visible ? PictureHigh + 10f : 0f);
         foreach (Label label in new[] { _bandName, _bandSays, _bandFar })
         {

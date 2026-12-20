@@ -112,14 +112,8 @@ public partial class Main
             }
             else
             {
-                // ⭐ Their picture at the window's head (A541), painted, soft when small, beside the words and not over them.
-                if (w.Picture.Texture is not { } face || face.GetWidth() != MinstrelPortrait.Painted || face.GetHeight() != MinstrelPortrait.Painted
-                    || face.GetImage() is not { } painted || !painted.HasMipmaps() || !w.Picture.IsVisibleInTree() || w.Picture.CustomMinimumSize.Y < 96f
-                    || w.Picture.GetCombinedMinimumSize().X + w.Drawn.GetCombinedMinimumSize().X > MinstrelWindowWidth - 40f)
-                {
-                    faults.Add("the songs' window has no picture of the minstrel, or not the painted one, or no room for it");
-                }
-
+                // ⭐ Their picture at the window's head (A541), as the carter's is (A542), and the songs all on the screen with it there.
+                faults.AddRange(TheVisitorsPictureFaults("the songs' window", VisitorPortrait.Minstrel, w.Picture, w.Panel));
                 if (w.Songs.Any(s => !s.Name.GetParent<Control>().Visible || s.Name.Text.Length == 0 || s.Words.Text.Split('\n').Length != 4
                         || !s.Does.Text.Contains(skill.Name, StringComparison.Ordinal) || !s.Choose.Visible))
                 {

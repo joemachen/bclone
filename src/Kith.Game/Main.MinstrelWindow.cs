@@ -16,9 +16,6 @@ public partial class Main
 {
     private const float MinstrelWindowWidth = 520f;
 
-    /// <summary>The minstrel's picture at the window's head (A541).</summary>
-    private const float MinstrelPictureHigh = 112f;
-
     private sealed class MinstrelWindow
     {
         public required PanelContainer Panel { get; init; }
@@ -27,6 +24,7 @@ public partial class Main
 
         public required Label Drawn { get; init; }
 
+        /// <summary>Their picture at the window's head (A541).</summary>
         public required TextureRect Picture { get; init; }
 
         public required List<(Label Name, Label Words, Label Does, Button Choose)> Songs { get; init; }
@@ -128,12 +126,7 @@ public partial class Main
         column.AddChild(head);
 
         Label drawn = Wrapped(Muted(string.Empty));
-        drawn.CustomMinimumSize = new Vector2(inside - MinstrelPictureHigh - 12f, 0);
-        drawn.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        TextureRect picture = MinstrelPortrait.Slot(MinstrelPictureHigh);
-        HBoxContainer who = Across(12);
-        who.AddChild(picture);
-        who.AddChild(drawn);
+        (HBoxContainer who, TextureRect picture) = VisitorPortrait.Beside(VisitorPortrait.Minstrel, drawn, inside);
         column.AddChild(who);
 
         var songs = new List<(Label, Label, Label, Button)>();
