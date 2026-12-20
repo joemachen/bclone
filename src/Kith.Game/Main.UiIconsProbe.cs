@@ -139,6 +139,8 @@ public partial class Main
         Check("moments", nameof(MomentMark.Blight), 104);
         Check("alerts", "blight", 80);
         Check("moments", nameof(MomentMark.Fire), 104);
+        Check("moments", nameof(MomentMark.Carter), 208);
+        Check("moments", nameof(MomentMark.Minstrel), 208);
         Check("moments", "song", 104); // the minstrel's note (A537)
         foreach (string face in new[] { "plain-diet", "run-down", "sick" })
         {

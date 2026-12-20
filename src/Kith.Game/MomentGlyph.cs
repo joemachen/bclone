@@ -48,7 +48,10 @@ public sealed partial class MomentGlyph : Control
         switch (_mark)
         {
             // A villager's dot, and the chevron over their head on the road in.
+            // And the carter and the minstrel (A543), only if their faces are missing: somebody on the road in.
             case MomentMark.Nomads:
+            case MomentMark.Carter:
+            case MomentMark.Minstrel:
                 DrawCircle(new Vector2(s * 0.50f, s * 0.70f), s * 0.17f, VillageMap.AdultColour);
                 DrawLine(new Vector2(s * 0.26f, s * 0.18f), new Vector2(s * 0.50f, s * 0.38f), VillageMap.ArrivalMark, 2.4f);
                 DrawLine(new Vector2(s * 0.50f, s * 0.38f), new Vector2(s * 0.74f, s * 0.18f), VillageMap.ArrivalMark, 2.4f);

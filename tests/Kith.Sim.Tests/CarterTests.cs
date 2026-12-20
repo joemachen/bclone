@@ -139,6 +139,7 @@ public sealed class CarterTests
         Assert.StartsWith("A stranger's cart is on the ", moment.Title, StringComparison.Ordinal);
         Assert.True(moment.WaitsToBeDismissed, "the game did not stop when he came");
         Assert.Contains("once in a blue moon", moment.Body, StringComparison.Ordinal);
+        Assert.Equal(new[] { MomentMark.Carter }, moment.Marks); // his own face, the first time too (A543)
         Assert.InRange(visit.Wares.Count, 1, 3);
     }
 
@@ -470,6 +471,8 @@ public sealed class CarterTests
         JsonObject document = SaveGame.Capture(loop, "test", "2026-12-07 12:00", "test");
         SimLoop back = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), config, new InMemoryLogSink());
         Assert.Equal(StateHash.Compute(loop.World), StateHash.Compute(back.World));
+        Assert.Contains(loop.World.Moments, m => m.Marks.Contains(MomentMark.Carter));
+        Assert.Equal(loop.World.Moments.Select(m => string.Join(",", m.Marks)), back.World.Moments.Select(m => string.Join(",", m.Marks)));
         loop.Step(40);
         back.Step(40);
         Assert.Equal(StateHash.Compute(loop.World), StateHash.Compute(back.World));

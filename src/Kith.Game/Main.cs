@@ -1429,6 +1429,47 @@ public partial class Main : Control
         }
 
         DismissTheMoment();
+
+        // ⭐ The carter and the minstrel on the road (A543): each alert wears its own painted face, twice a mark's size, its second
+        // paragraph starting at the same edge, and the box no wider for it.
+        foreach ((MomentMark face, string file) in new[] { (MomentMark.Carter, "carter"), (MomentMark.Minstrel, "minstrel") })
+        {
+            var onTheRoad = new Moment { Title = $"Posed {file}", Body = first + Moment.ParagraphBreak + second, Marks = new[] { face } };
+            world.Moments.Add(onTheRoad);
+            ShowAnyMoment(world);
+            ForceUpdateTransform();
+            rows = _momentParagraphs.GetChildren().ToArray();
+            if (!_momentPanel!.Visible || rows.Length != 2 || Row(0) != $"{face}:{first}")
+            {
+                faults.Add($"the {file}'s alert shows [{string.Join(" | ", Enumerable.Range(0, rows.Length).Select(Row))}]");
+            }
+            else if (rows[0].GetChild(0) is not UiIcon picture || picture.CustomMinimumSize.X != UiIcons.FaceSide || picture.Texture?.ResourcePath != UiIcons.Root + $"moments/{file}.png"
+                || rows[1].GetChild(0) is not Control beside || beside.CustomMinimumSize.X != UiIcons.FaceSide
+                || Mathf.Abs(_momentParagraphs.GetCombinedMinimumSize().X - plainWidth) > 0.5f)
+            {
+                faults.Add($"the {file}'s alert has not their painted face at {UiIcons.FaceSide:F0}, its second paragraph starts elsewhere, or it is wider than {plainWidth:F0}px");
+            }
+
+            DismissTheMoment();
+
+            // And with their picture missing the alert still opens, its words whole and the column drawn by the stand-in.
+            UiIcons.PretendMissing("moments", face.ToString(), true);
+            world.Moments.Add(onTheRoad);
+            ShowAnyMoment(world);
+            ForceUpdateTransform();
+            rows = _momentParagraphs.GetChildren().ToArray();
+            if (!_momentPanel!.Visible || rows.Length != 2 || Row(0) != $"{face}:{first}" || rows[0].GetChild(0) is not MomentGlyph stand
+                || stand.CustomMinimumSize.X != UiIcons.FaceSide)
+            {
+                faults.Add($"with {file}.png missing the alert shows [{string.Join(" | ", Enumerable.Range(0, rows.Length).Select(Row))}], open {_momentPanel!.Visible}");
+            }
+
+            UiIcons.PretendMissing("moments", face.ToString(), false);
+            DismissTheMoment();
+            world.Moments.Remove(onTheRoad);
+            _celebrated.Remove(onTheRoad.LogLine);
+        }
+
         world.Moments.Remove(plain);
         world.Moments.Remove(housed);
         _celebrated.Remove(housed.LogLine);
@@ -1440,7 +1481,7 @@ public partial class Main : Control
         SetSpeed(speedWas);
 
         return faults.Count == 0
-            ? $"[widths] moment: ✅ two paragraphs, each led by its own mark (nomads, bridge); a house's wears the house and an unmarked one nothing; a plain moment one label; the text column {markedWidth:F0}px either way"
+            ? $"[widths] moment: ✅ two paragraphs, each led by its own mark (nomads, bridge); a house's wears the house and an unmarked one nothing; the carter's and the minstrel's alerts their own faces, and open without them; a plain moment one label; the text column {markedWidth:F0}px either way"
             : $"[widths] moment: ⛔ {string.Join("; ", faults)}";
     }
 
@@ -3725,12 +3766,12 @@ public partial class Main : Control
         bool marked = passing.Marks.Count > 0 && passing.Marks[0] != MomentMark.None;
         if (marked)
         {
-            _passingMark = MarkFor(passing.Marks[0]);
+            _passingMark = MarkFor(passing.Marks[0], SideOfMark(passing.Marks[0]));
             _passingRow.AddChild(_passingMark);
             _passingRow.MoveChild(_passingMark, 0);
         }
 
-        _passingBody.CustomMinimumSize = new Vector2(marked ? MomentTextWidth - MomentGlyph.Side - MomentMarkGap : MomentTextWidth, 0f);
+        _passingBody.CustomMinimumSize = new Vector2(marked ? MomentTextWidth - SideOfMark(passing.Marks[0]) - MomentMarkGap : MomentTextWidth, 0f);
     }
 
     private HBoxContainer _passingRow = null!;
@@ -3752,6 +3793,7 @@ public partial class Main : Control
 
         IReadOnlyList<string> paragraphs = moment.Paragraphs;
         bool marked = moment.Marks.Count > 0;
+        float column = marked ? moment.Marks.Max(SideOfMark) : 0f;
         for (int i = 0; i < paragraphs.Count; i++)
         {
             Label text = Wrapped(Body(paragraphs[i]));
@@ -3766,8 +3808,8 @@ public partial class Main : Control
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", MomentMarkGap);
             MomentMark mark = i < moment.Marks.Count ? moment.Marks[i] : MomentMark.None;
-            row.AddChild(MarkFor(mark));
-            text.CustomMinimumSize = new Vector2(MomentTextWidth - MomentGlyph.Side - MomentMarkGap, 0f);
+            row.AddChild(MarkFor(mark, column));
+            text.CustomMinimumSize = new Vector2(MomentTextWidth - column - MomentMarkGap, 0f);
             row.AddChild(text);
             _momentParagraphs.AddChild(row);
         }
@@ -3775,9 +3817,9 @@ public partial class Main : Control
 
     /// <summary>
     /// A paragraph's mark — a house's is the building's own painted icon (Joe's play note 7, D894: <i>"what image is supposed to
-    /// be on that empty spot"</i>); a paragraph with none keeps the column and draws nothing in it.
+    /// be on that empty spot"</i>); a paragraph with none keeps the column, <paramref name="column"/> wide, and draws nothing in it.
     /// </summary>
-    private Control MarkFor(MomentMark mark)
+    private Control MarkFor(MomentMark mark, float column)
     {
         BuildingKind? house = mark switch
         {
@@ -3786,12 +3828,20 @@ public partial class Main : Control
             _ => null,
         };
 
-        return house is BuildingKind kind
+        Control shown = house is BuildingKind kind
             ? UiIcons.Or("buildings", _loop.World.BuildingsCatalog.NameOf(kind), () => new BuildingGlyph(kind, true), UiIcons.MomentSide)
             : mark is MomentMark.None
-                ? new Control { CustomMinimumSize = new Vector2(UiIcons.MomentSide, UiIcons.MomentSide), MouseFilter = MouseFilterEnum.Ignore }
-                : UiIcons.Or("moments", mark.ToString(), () => new MomentGlyph(mark), UiIcons.MomentSide);
+                ? new Control { CustomMinimumSize = new Vector2(column, UiIcons.MomentSide), MouseFilter = MouseFilterEnum.Ignore }
+                : UiIcons.Or("moments", mark.ToString(), () => new MomentGlyph(mark), SideOfMark(mark));
+        shown.CustomMinimumSize = new Vector2(column, shown.CustomMinimumSize.Y); // a stand-in is smaller than a face; its words start no nearer
+        return shown;
     }
+
+    /// <summary>
+    /// How large a mark is drawn: the carter's and the minstrel's faces twice the rest (A543, Joe: <i>"display Perrin and Tobin's
+    /// respective images on their alerts"</i>) — a face at a thing's size is a smudge.
+    /// </summary>
+    private static float SideOfMark(MomentMark mark) => mark is MomentMark.Carter or MomentMark.Minstrel ? UiIcons.FaceSide : UiIcons.MomentSide;
 
     /// <summary>The moment panel's text column, as wide as its one label was before D577.</summary>
     private const float MomentTextWidth = 420f;

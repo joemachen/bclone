@@ -343,6 +343,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, AND EASIER TO SEE — 🔨 being built on `art`.** Your *"Yes, do that"* (2026-12-20), to *"Have the art session add deeper skin tones and make them easier to see?"*. At random, no trade or family
   with a tone (`specs/villager-art.md` §3).
+- ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), BUILT ON `art`, NOT MERGED.** Your words (2026-12-20). ⏸️ Yours: a look at `alerts-before-after.jpg` in the notes folder, then
+  merge or not, with the two below.
 - ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes
   folder, then merge or not, with Perrin's below.
 - ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), BUILT ON `art`, NOT MERGED.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that

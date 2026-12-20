@@ -38,4 +38,10 @@ public enum MomentMark
 
     /// <summary>W8's fire (`fire-and-blight.md §5.2`, D1021) — burnt down or put out; the art lane's face to come.</summary>
     Fire = 9,
+
+    /// <summary>The wandering carter on the road (Joe, 2026-12-20, A543) — his own face, whatever the config calls him.</summary>
+    Carter = 10,
+
+    /// <summary>The minstrel on the road, the first time they come (Joe, 2026-12-20, A543) — their own face.</summary>
+    Minstrel = 11,
 }

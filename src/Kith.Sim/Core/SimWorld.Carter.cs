@@ -297,7 +297,7 @@ public sealed partial class SimWorld
             }
         }
 
-        RaiseMoment(title, body.ToString(), stops: true, LogCategory.Discovery);
+        RaiseMoment(title, body.ToString(), stops: true, LogCategory.Discovery, new[] { MomentMark.Carter });
     }
 
     /// <summary>Why he is on the road, in the moment's first sentence.</summary>

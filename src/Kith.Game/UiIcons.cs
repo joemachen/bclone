@@ -35,6 +35,9 @@ internal static class UiIcons
     /// <summary>A moment's mark, beside body text (<see cref="MomentGlyph.Side"/>).</summary>
     internal const float MomentSide = MomentGlyph.Side;
 
+    /// <summary>A visitor's face beside a moment's words (A543): twice a mark, its master four times that.</summary>
+    internal const float FaceSide = 2f * MomentSide;
+
     internal const string Root = "res://textures/ui/icons/";
 
     private static readonly Dictionary<string, Texture2D?> Loaded = new();
@@ -82,6 +85,16 @@ internal static class UiIcons
         }
 
         return texture;
+    }
+
+    /// <summary>For the probe: this thing's file as if it were not there, until it is let back.</summary>
+    internal static void PretendMissing(string set, string name, bool missing)
+    {
+        Loaded.Remove(PathOf(set, name));
+        if (missing)
+        {
+            Loaded[PathOf(set, name)] = null;
+        }
     }
 
     /// <summary>The painted icon if there is one — with its owed state when the set has them — else the glyph that stood there.</summary>

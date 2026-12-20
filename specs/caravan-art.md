@@ -1,5 +1,7 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
+> **Now (A543, 2026-12-20): HIS FACE AND PERRIN'S ON THE ALERTS THAT SAY THEY ARE ON THE ROAD (§12). BUILT on `art`, not merged; ⏸️ his look.**
+>
 > **Now (A542, 2026-12-20): HIS PICTURE AT THE HEAD OF HIS WARES (§11), THE PAIR TO PERRIN'S. BUILT on `art`, not merged; ⏸️ his look.**
 >
 > **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
@@ -373,3 +375,14 @@ Joe, *"Yes, both"*, to *"Paint matching portraits of Tobin and Perrin for their 
 - **The window opens no taller than what he brought.** It was built with room for three wares and kept the third's when he laid out two: 435 tall before, 423 now with the picture.
 - **The probe** (`carter:`, and the same check in `fire and minstrel:`): the right picture, its size, beside the words; three wares at their longest with all he can recall want 454 of the 698 the
   smallest screen has, the songs 667.
+
+## 12. ✅ His face on the alert, and Perrin's (A543, 2026-12-20) — BUILT ON `art`, not merged
+
+Joe: *"Also display Perrin and Tobin's respective images on their alerts for "X is on the west road""*.
+
+- **The marks:** `MomentMark.Carter` and `MomentMark.Minstrel`, named by the two boxes (`SimWorld.Carter.cs`'s `Come`, `SimWorld.Minstrel.cs`'s `TheMinstrelComes`). Tobin's on every visit, the first
+  included; Perrin's on the first, the only one that raises an alert.
+- **The pictures:** `textures/ui/icons/moments/carter.png` and `minstrel.png`, 208 square, the portraits painted again closer — face, hat and collar in the same roundel, a heavier pen.
+- **52 across** (`UiIcons.FaceSide`), where every other mark is 26. A box that names one gives all its paragraphs that column, so they start at one edge; the box is no wider.
+- With a picture missing the alert opens with the nomads' stand-in (`MomentGlyph`), the words whole.
+- **Saved by number in a waiting moment, never hashed.** An alert that was already waiting in an older save has no picture.
