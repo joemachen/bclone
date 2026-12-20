@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **🔨 BUILT ON `slice/minstrels-bonfire` (D1324), all five calls answered (§12); NOT PLAYED, NOT MERGED, NOT PUSHED.** Pictures are
-> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). Open: whether a tenth faster is worth having (§6.1).
+> Status: **🔨 BUILT (D1324) AND MERGED INTO `main` (`1706609f`, D1325), all five calls answered (§12); NOT PLAYED, NOT PUSHED.** Pictures are
+> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). Open: whether a tenth faster is worth having (§6.1), or nobody hungry for a while in its place (§6.2, Joe's idea).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -171,6 +171,28 @@ Each says so plainly while it lasts, on the person's page or the trade's, and wh
 - ⚠️ **A tenth faster is too small to see in what a village makes.** Each of eight trades hummed for three years in all eight villages made between 2.8% less and 6.5% more than with no song; at a
   quarter faster, between 5.2% less and 6.5% more. Both are the wobble between one village and another, which is ±20%. The stroke itself is a tenth quicker, to the tick (a test says so);
   what a trade makes in a year is set by store limits, the season and the walk. So the song is a kindness and not a lever. *Joe's to judge in play.*
+
+### 6.2 Joe's idea: nobody needs to eat for a while — measured, not built
+
+Joe, 2026-12-19: *"could the minstrel benefit be that people dont need to eat for X amount of time?"* The game has the rule already: `Villager.FullFor`, what a loaf's worth beyond a plain meal
+gives (`food-chain.md §3.2`, D522), so this is the same fullness given to everybody at once. Tried on copies of his eight villages from the
+11th of spring, both customs off, one year on; food held thirty days later, against the same village untouched:
+
+| Village | People | Food held, untouched | 10 days full | 30 days full |
+|---|---|---|---|---|
+| Millbrook | 41 | 9,721 | +737 | +1,615 |
+| Ravenscar (Kinggreen) | 51 | 9,240 | +43 | +99 |
+| Ravenscar (pine) | 75 | 11,505 | −101 | +955 |
+| Orwin | 83 | 7,680 | −1,097 | −382 |
+| Elderwood (oak) | 89 | 11,620 | +764 | +1,563 |
+| Elderwood (wold) | 89 | 10,518 | +890 | +2,359 |
+| Ashbourne | 101 | 19,841 | +1,815 | +1,701 |
+| Willowdale | 142 | 17,593 | +1,412 | +2,355 |
+
+Thirty days is a season: about seven meals each, and hardly anybody sat down to one. One run a village, so a few hundred either way is wobble. It shows in six of eight; where it does not, the village brought in
+less while its stores were fuller. Most of it is gone by the next spring. Deaths the same within one or two. ⚠️ It would be the one thing in the game with no
+cause a player could follow (§1.1): bread fills you, a song does not, so the words must carry it. ⚠️ And the choice of song needs something to choose
+between: the tenth faster could stay for that. ⏸️ His to say: the length, and whether the tenth stays beside it.
 
 ## 7. What the songs may say
 
