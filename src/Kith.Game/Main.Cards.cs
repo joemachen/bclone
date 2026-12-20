@@ -2376,7 +2376,8 @@ public partial class Main
                     : $"Working — {place.WorkerIds.Count} of {place.Places} at it."
                         + (world.SayWhichCoat(place) is string coat ? $" {Capitalise(coat)}." : string.Empty)
                         + (wild is not null ? $" {wild}" : string.Empty)
-                        + (world.WhichOfItsTwo(place) is string which ? $" {which}" : string.Empty))); // 7H: the mason's, the potter's
+                        + (world.WhichOfItsTwo(place) is string which ? $" {which}" : string.Empty) // 7H: the mason's, the potter's
+                        + (world.WhatIsHummedAt(place.Kind) is string hummed ? $" {hummed}" : string.Empty))); // D1324: the song that sticks
 
             ShowTheWorkersRow(world, card, place, boundedBySeats: false);
 

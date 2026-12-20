@@ -452,3 +452,21 @@ against a number from an older commit.
   full…"* on the card, meat on the ground, food eaten, deaths), F8F (the fishers' ticks by state, `/full` when the next catch would
   not fit) and F8I per smokehouse (idle days and the two commonest reasons). Copy in, `--filter ZzFishF8 --logger
   "console;verbosity=detailed"`, delete.
+- `ZzCustoms.cs` — D1324's measurement for `specs/minstrels-and-bonfire.md §6.1`: the villages of `ZZ_PICK` (from a *copy*, `ZZ_SAVES`) stepped
+  `ZZ_YEARS` on with the midwinter fire and the minstrel on or off (`ZZ_ON=1|0`), a ZZC line a year (people, masters, deaths, food, wood; the fire's wood,
+  who came, who heard; who drew the minstrel, what is hummed; what each trade made) and a ZZS block a song, words and all. `ZZ_HUM=Fisher` hums one trade's tune the
+  whole run and `ZZ_FASTER=25` sets how much it helps: a tenth does not show over the wobble between villages. `FullOfSong` (D1326, §6.2): `ZZ_FULL=0,30` makes each full of song that many
+  days from the 11th of spring, a ZZF line a village (food held each season's end, meals, deaths). Copy in, `-c Release --filter ZzCustoms --logger
+  "console;verbosity=detailed"`, delete.
+- `ZzShort.cs` — D1328's two runs on Joe's Elderwood, from a *copy* (`ZZ_SAVE`, one file; `ZZ_YEARS`). `Arms`: a ZZ line a year (people, builders and farmers
+  seated, sites waiting, food, births, tavern) with his trade numbers as they stand (`KEEP`) or a shortage shared, food trades first (`s`), nomads off (`-n`) or on
+  (`-N`): `ZZ_ARMS=KEEP-n,s-n,KEEP-N`. (Since D1329 `KEEP` shares it too, in the sim.) `Nights`: who comes to the midwinter fire, night by night, on five nights and on ten. Copy in, `-c Release --filter ZzShort --logger
+  "console;verbosity=detailed"`, delete.
+- `ZzEggs.cs` — D1323's measurement for `specs/minstrels-and-bonfire.md §3`: how often each trigger thought of for the midwinter fire
+  and the minstrel would have happened. Over `ZZ_SAVES` (a *copy*, a folder a save), one valley a seed, the latest year of it. `Read`
+  (never stepped) prints ZZE lines a candidate (names that fit, couples, founders' descent, renamed buildings, three of a trade,
+  births on winter's middle day, dark houses, the cart, open greens, where a fire could stand, worries held). `Quiet` steps the
+  valleys of `ZZ_PICK` (comma-separated) `ZZ_YEARS` on: ZZM a midwinter (firewood, homes short, dark houses' stacks), ZZW a season
+  (worries, unsettled), ZZQ the fewest people out at a winter daybreak. `Tell` prints the chronicle and every life, `Draw` the village in
+  letters, both of `ZZ_PICK`. ⚠️ The map's corner is `MinX`/`MinY`, not 0: the first run read half of each village and said there
+  were no greens. Copy in, `-c Release --filter ZzEggs --logger "console;verbosity=detailed"`, delete.

@@ -2747,6 +2747,92 @@ public sealed record SimConfig
         Goods.Leather, Goods.Wool, Goods.Iron, Goods.Flour,
     };
 
+    // ---------------------------------------------------------------
+    //  The midwinter fire (`specs/minstrels-and-bonfire.md §4, §6`, D1323–D1324)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ The midwinter fire may be found (D1324): the woodpile of a house dark since before the winter, carried out to open ground and
+    /// lit, and every winter after. <b>Off in code, on in the shipped data</b>, as the carter is: the fixtures' villages never see it.
+    /// </summary>
+    [JsonPropertyName("midwinter_fire")]
+    public bool MidwinterFire { get; init; }
+
+    /// <summary>How many nights it burns, the middle ones of winter — <b>10</b>, days 11 to 20 of thirty (5 until D1328; Joe: <i>"make it last 2x as long"</i>).</summary>
+    [JsonPropertyName("midwinter_fire_nights")]
+    public int MidwinterFireNights { get; init; } = 10;
+
+    /// <summary>How far from it a home may be and still go, in tiles — <b>20</b>, midsummer's: 21 of Elderwood's 36 homes.</summary>
+    [JsonPropertyName("midwinter_fire_reach_tiles")]
+    public int MidwinterFireReachTiles { get; init; } = 20;
+
+    /// <summary>The firewood it is built of — <b>40</b>, under two cabins' winter; the dark houses' stacks first, then what the stores can spare.</summary>
+    [JsonPropertyName("midwinter_fire_firewood")]
+    public int MidwinterFireFirewood { get; init; } = 40;
+
+    /// <summary>The fewest lived-in homes near enough for the village to light one — <b>3</b>.</summary>
+    [JsonPropertyName("midwinter_fire_least_homes")]
+    public int MidwinterFireLeastHomes { get; init; } = 3;
+
+    /// <summary>How long they stand round it — <b>4</b> ticks, a day.</summary>
+    [JsonPropertyName("midwinter_fire_stay_ticks")]
+    public int MidwinterFireStayTicks { get; init; } = 4;
+
+    /// <summary>The oldest who still listens — <b>24</b>; from working age to this, a master's story there is worth a year beside them.</summary>
+    [JsonPropertyName("midwinter_fire_tells_until_age")]
+    public int MidwinterFireTellsUntilAge { get; init; } = 24;
+
+    // ---------------------------------------------------------------
+    //  The minstrel (`specs/minstrels-and-bonfire.md §5–§7`, D1323–D1324)
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐ The minstrel may be drawn (D1324): by somebody who has done the work of their name. <b>Off in code, on in the shipped data</b>, as
+    /// the carter is.
+    /// </summary>
+    [JsonPropertyName("minstrel_comes")]
+    public bool MinstrelComes { get; init; }
+
+    /// <summary>What they are called, in every seed.</summary>
+    [JsonPropertyName("minstrel_name")]
+    public string MinstrelName { get; init; } = "Perrin";
+
+    /// <summary>The years at the work of their name that draw the minstrel — <b>5</b>: 6 of his 17 old villages (three years is one turn at a trade).</summary>
+    [JsonPropertyName("minstrel_name_years")]
+    public int MinstrelNameYears { get; init; } = 5;
+
+    /// <summary>The days they play at the tavern — <b>10</b>: two evenings out for most.</summary>
+    [JsonPropertyName("minstrel_stays_days")]
+    public int MinstrelStaysDays { get; init; } = 10;
+
+    /// <summary>The fewest years between visits — <b>6</b>.</summary>
+    [JsonPropertyName("minstrel_years_floor")]
+    public int MinstrelYearsFloor { get; init; } = 6;
+
+    /// <summary>How many more it may be, by the seed — <b>4</b>.</summary>
+    [JsonPropertyName("minstrel_years_spread")]
+    public int MinstrelYearsSpread { get; init; } = 4;
+
+    /// <summary>New songs a visit — <b>3</b>.</summary>
+    [JsonPropertyName("minstrel_songs_a_visit")]
+    public int MinstrelSongsAVisit { get; init; } = 3;
+
+    /// <summary>How much faster the trade in the song being hummed goes, percent — <b>10</b>, for a year.</summary>
+    [JsonPropertyName("song_faster_percent")]
+    public int SongFasterPercent { get; init; } = 10;
+
+    /// <summary>⭐ The days nobody needs to eat from their first evening (§6.2, D1326; Joe: <i>"Yes, a season"</i>) — <b>30</b>; nought for none.</summary>
+    [JsonPropertyName("song_fills_days")]
+    public int SongFillsDays { get; init; } = 30;
+
+    /// <summary>⭐ The surnames that were once a trade (§3.2).</summary>
+    [JsonPropertyName("trade_names")]
+    public IReadOnlyList<TradeNameRow> TradeNames { get; init; } = Songbook.Names;
+
+    /// <summary>⭐ The verses (§7): four lines each, written by hand.</summary>
+    [JsonPropertyName("song_verses")]
+    public IReadOnlyList<SongVerseRow> SongVerses { get; init; } = Songbook.Verses;
+
     /// <summary>
     /// Where the Nomads switch starts for a new village (`nomads.md §4.1a`, D570; Joe, D568: <i>"enable/disable the
     /// nomad feature altogether"</i>; D572: the switch is the permission — on, a band settles the tick it comes) — set
@@ -9443,6 +9529,8 @@ public sealed record SimConfig
         ValidateBuildings();
         ValidateTheRegion();
         ValidateTheCarter();
+        ValidateTheMidwinterFire();
+        ValidateTheMinstrel();
         TechTree.Validate(TechNodeRows, TechTrunkRows);
         foreach (TechNodeRow node in TechNodeRows)
         {
@@ -9563,6 +9651,11 @@ public sealed record SimConfig
             ("fountain_square_tiles", FountainSquareTiles), ("fountain_town_people", FountainTownPeople),
             ("shining_rock_iron", ShiningRockIron),
             ("midsummer_reach_tiles", MidsummerReachTiles), ("midsummer_stay_ticks", MidsummerStayTicks),
+            ("midwinter_fire_nights", MidwinterFireNights), ("midwinter_fire_reach_tiles", MidwinterFireReachTiles),
+            ("midwinter_fire_firewood", MidwinterFireFirewood), ("midwinter_fire_least_homes", MidwinterFireLeastHomes),
+            ("midwinter_fire_stay_ticks", MidwinterFireStayTicks),
+            ("minstrel_name_years", MinstrelNameYears), ("minstrel_stays_days", MinstrelStaysDays), ("minstrel_years_floor", MinstrelYearsFloor),
+            ("minstrel_songs_a_visit", MinstrelSongsAVisit),
             ("church_unlock_burials", ChurchUnlockBurials),
             ("chapel_reach_tiles", ChapelReachTiles), ("church_reach_tiles", ChurchReachTiles),
             ("chapel_every_days", ChapelEveryDays), ("chapel_sit_ticks", ChapelSitTicks),
@@ -9731,6 +9824,53 @@ public sealed record SimConfig
             if (!Enum.IsDefined(CarterTakes[i]))
             {
                 throw new SimConfigException($"carter_takes[{i}] is not a good ({(int)CarterTakes[i]}).");
+            }
+        }
+    }
+
+    /// <summary>The midwinter fire must burn inside one winter (D1324).</summary>
+    private void ValidateTheMidwinterFire()
+    {
+        if (MidwinterFireNights > DaysPerSeason)
+        {
+            throw new SimConfigException($"midwinter_fire_nights ({MidwinterFireNights}) cannot be more than days_per_season ({DaysPerSeason}).");
+        }
+    }
+
+    /// <summary>The minstrel's numbers, names and verses (D1324): four lines a verse, and no slot its kind cannot fill.</summary>
+    private void ValidateTheMinstrel()
+    {
+        if (string.IsNullOrWhiteSpace(MinstrelName) || MinstrelYearsSpread < 0 || SongFasterPercent is < 0 or >= 100 || SongFillsDays < 0)
+        {
+            throw new SimConfigException("minstrel_name needs a name, minstrel_years_spread and song_fills_days not negative, and song_faster_percent 0 to 99.");
+        }
+
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < TradeNames.Count; i++)
+        {
+            TradeNameRow row = TradeNames[i];
+            if (string.IsNullOrWhiteSpace(row.Name) || string.IsNullOrWhiteSpace(row.Work) || row.Jobs.Count == 0 || !names.Add(row.Name))
+            {
+                throw new SimConfigException($"trade_names[{i}] (\"{row.Name}\") needs a name no other row has, at least one job, and its work in words.");
+            }
+        }
+
+        for (int i = 0; i < SongVerses.Count; i++)
+        {
+            SongVerseRow verse = SongVerses[i];
+            if (string.IsNullOrWhiteSpace(verse.Title) || verse.Lines.Count != 4 || verse.Lines.Any(string.IsNullOrWhiteSpace))
+            {
+                throw new SimConfigException($"song_verses[{i}] (\"{verse.Title}\") needs a title and four lines.");
+            }
+
+            foreach (System.Text.RegularExpressions.Match slot in System.Text.RegularExpressions.Regex.Matches(string.Join(" ", verse.Lines), "\\{([^}]*)\\}"))
+            {
+                if (!SongVerseRow.SlotsOf(verse.Kind).Contains(slot.Groups[1].Value))
+                {
+                    throw new SimConfigException(
+                        $"song_verses[{i}] (\"{verse.Title}\") asks for {slot.Value}, which a song of {verse.Kind} cannot fill — it has "
+                        + $"{string.Join(", ", SongVerseRow.SlotsOf(verse.Kind))}.");
+                }
             }
         }
     }

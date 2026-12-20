@@ -373,7 +373,7 @@ public partial class TechTreeView : Control
     {
         TechState.Known => Look.Known,
         TechState.Fogged => Look.Unseen,
-        _ when node.Condition == TechCondition.NotYet || progress <= 0 => Look.NotYet,
+        _ when node.Condition == TechCondition.NotYet || progress <= 0 => Look.NotYet, // a hidden gift too (D1324): its "?" is the card's
         _ => Look.InProgress,
     };
 
@@ -395,6 +395,9 @@ public partial class TechTreeView : Control
 
         return best ?? _chips.FirstOrDefault(c => c.Look == Look.NotYet);
     }
+
+    /// <summary>A node's name as Lore may say it: a hidden gift is <i>?</i> until it has happened (D1324, `minstrels-and-bonfire.md §3.4`).</summary>
+    private static string NameOn(TechNodeRow node, Look look) => TechTree.IsHidden(node.Condition) && look != Look.Known ? "?" : node.Name;
 
     private void ShowInBand(Chip? chip)
     {
@@ -423,8 +426,8 @@ public partial class TechTreeView : Control
             ? " Learned with " + string.Join(" and ", others.Select(o => o.Look == Look.Unseen ? "something not yet seen" : Lower(o.Node.Name))) + "."
             : string.Empty;
 
-        _bandName.Text = (chip == _closest && chip.Look == Look.InProgress ? "Closest: " : string.Empty) + node.Name;
-        _bandSays.Text = node.Says;
+        _bandName.Text = (chip == _closest && chip.Look == Look.InProgress ? "Closest: " : string.Empty) + NameOn(node, chip.Look);
+        _bandSays.Text = chip.Look == Look.Known ? TechTree.SaysOf(_world, node) : node.Says;
         if (chip.Look == Look.InProgress)
         {
             _bandBar.Visible = true;
@@ -574,7 +577,7 @@ public partial class TechTreeView : Control
             return card;
         }
 
-        Label name = Line(node.Name, 16);
+        Label name = Line(NameOn(node, look), 16);
         if (look == Look.Known)
         {
             UiLook.Tint(name, UiLook.Known);

@@ -337,6 +337,23 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ THE MIDWINTER FIRE (D1324, `specs/minstrels-and-bonfire.md §4`): a day round it, if it still burns; then home.
+        if (onArrival == VillagerState.AtTheMidwinterFire)
+        {
+            villager.ErrandX = 0;
+            villager.ErrandY = 0;
+            if (!world.TheMidwinterFireBurns)
+            {
+                GoHome(world, villager);
+                return;
+            }
+
+            world.StandAtTheFire(villager);
+            villager.State = VillagerState.AtTheMidwinterFire;
+            villager.ActionTicksRemaining = world.Config.MidwinterFireStayTicks;
+            return;
+        }
+
         // ⭐ THE FAMILY AT THE GRAVE (W4 step 5): a day standing there, if the cemetery still stands; then home.
         if (onArrival == VillagerState.AtTheGrave)
         {

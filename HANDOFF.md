@@ -207,6 +207,13 @@
 - The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
 - A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
 - A probe that asks only that pictures DIFFER passes with half of each left off: ask that its own colours are on it (D1318).
+- A map's corner is `Map.MinX`/`MinY`, not 0: a scan from 0 reads half the village and reports nothing there (D1323).
+- Tests read `data/` from the repo as they run: an edit there mid-suite spoils the run, and it must be begun again (D1324).
+- A trade's stroke made faster does not show in what a village makes: limits, seasons and walks set that. Measure it over several villages before promising it (D1324).
+- `DrawFireQuad` takes tiles, not pixels: given pixels it covers the village and no probe line sees it (D1324).
+- A windowed look on a copy of his save still writes his own `settings.json` (opening Lore does): copy it first and compare after (D1324).
+- The player's trade numbers can add up past the able adults: seats then go to the smallest number first, and the biggest trades (farmers, builders) stand empty with nothing said (D1328).
+- That shortage is shared in `LabourQuota.WithTheShortageShared` since D1329, food trades first: a new trade needs its place in `GivesUpFirst`, or it never gives up a hand (`EveryTradeHasItsPlace`).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -328,6 +335,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
+  Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
+  years with a tavern open. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

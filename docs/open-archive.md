@@ -1149,3 +1149,6 @@
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No
   placeholder is left. Any picture can still be redone at your word (`sigils-painted.md` and its pictures, in the notes folder).
+<!-- HANDOFF.md at 1cc40e08, ⏸️ item 1, verbatim -->
+- ✅ **A SHORTAGE OF PEOPLE IS SHARED, FOOD TRADES FIRST — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1329, D1330, `specs/professions.md §3.0a`); not played yet.** You said *"Yes, food first"*. Your Elderwood asks for 71 people
+  and has 56: the six farmers are now seated, two of the six builders, and no trade is empty. The professions panel says *"Able adults: 56 · 71 asked for"*.

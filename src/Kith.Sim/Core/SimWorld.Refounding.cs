@@ -79,6 +79,7 @@ public sealed partial class SimWorld
     {
         int generation = Refoundings;
         Refoundings++;
+        TheCustomsEndWithTheVillage(); // D1324: the midwinter fire and the minstrel were the old village's
         (int sound, int worn, int failing, int ruin) = CountWhatStands();
         int foodInStores = FoodTheVillageHolds();
 

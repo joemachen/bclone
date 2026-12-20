@@ -91,7 +91,8 @@ public sealed partial class SimWorld
             }
         }
 
-        return Shelter.Outdoors;
+        // ⭐ AND THE MIDWINTER FIRE (D1324, `specs/minstrels-and-bonfire.md §4`): whoever stands round it stands at a lit hearth, under no roof.
+        return WarmedByTheFire(at) ? Shelter.Fire : Shelter.Outdoors;
     }
 
     /// <summary>Whether working at this kind of place puts a roof over you.</summary>

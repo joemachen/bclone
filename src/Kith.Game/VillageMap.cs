@@ -1901,6 +1901,14 @@ public partial class VillageMap : Control
                 return;
             }
 
+            // ⭐ The minstrel at the tavern with songs to choose from (D1324): a click on them or their bubble opens the songs.
+            if (MinstrelAt(click.Position))
+            {
+                MinstrelClicked?.Invoke();
+                AcceptEvent();
+                return;
+            }
+
             // Somebody standing there is what you meant; the ground is the fallback.
             if (VillagerAt(click.Position) is Villager person)
             {
@@ -3721,6 +3729,9 @@ public partial class VillageMap : Control
 
         // ⭐ The wandering carter's wagon (W11, D1106): over the houses, under the people, as the parked carts are.
         DrawTheCarter();
+
+        // ⭐ The midwinter fire and the ring it leaves (D1324): on the open ground, under whoever stands round it.
+        DrawTheMidwinterFire();
 
         // Over the buildings so it is not hidden by one, under the people so it never
         // hides them — the same rule the rest of this method follows.
@@ -10758,6 +10769,12 @@ public partial class VillageMap : Control
             DrawTheBandsMark(world, centre, VillagerRadius);
         }
 
+        // ⭐ The minstrel on the road or at the tavern (D1324): a dot as anybody is.
+        if (WhereTheMinstrelIs(world) is Vector2 minstrel)
+        {
+            DrawCircle(ToScreen(minstrel), VillagerRadius, AtNight(AdultColour));
+        }
+
         // ⭐ A453: the greeting bubble over Tobin or the band while they wait, as with the people painted — over the leaves
         // after the canopy when it is drawn (A464).
         if (!MarksAfterTheCanopy)
@@ -11131,7 +11148,7 @@ public partial class VillageMap : Control
             return at;
         }
 
-        return drawTile + fan;
+        return RoundTheFire(drawTile + fan);
     }
 
     /// <summary>

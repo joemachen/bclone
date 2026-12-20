@@ -179,6 +179,15 @@ public enum TechCondition
     /// <see cref="SimWorld.KilnLearned"/>, the latch set where the count crosses: the clay pit and the kiln together. Appended.
     /// </summary>
     BreadBaked,
+
+    /// <summary>
+    /// ⭐ A HIDDEN GIFT (D1324, `minstrels-and-bonfire.md §3.4`): the midwinter fire — known once one has burned
+    /// (<see cref="SimWorld.MidwinterFire"/>). It unlocks nothing and shows no bar: a riddle until it happens, what did it after. Appended.
+    /// </summary>
+    WoodpileNobodyCameBackFor,
+
+    /// <summary>⭐ A HIDDEN GIFT (D1324, §3.4): the minstrel — known once they have come (<see cref="SimWorld.Minstrel"/>). Appended.</summary>
+    NameThatFitsTheWork,
 }
 
 /// <summary>Where a node stands for this village (`tech-tree-map.md §3.2`).</summary>
@@ -550,6 +559,17 @@ public static class TechTree
             All = new[] { TechCondition.IronMined, TechCondition.HallStands, TechCondition.MasterMinerDig },
             Says = "Dig the iron, raise the hall, and a master miner may see a stone in the mine that is not iron.",
         },
+        new TechNodeRow
+        {
+            // ⭐ D1324 (`minstrels-and-bonfire.md §3.4`; Joe: "i like your riddle concept") — hidden: a riddle until it happens.
+            Id = "midwinter-fire", Trunk = "gifts", Name = "The midwinter fire", Condition = TechCondition.WoodpileNobodyCameBackFor,
+            Says = "The wood is cut already. Nobody is coming back for it.",
+        },
+        new TechNodeRow
+        {
+            Id = "minstrel", Trunk = "gifts", Name = "The minstrel", Condition = TechCondition.NameThatFitsTheWork,
+            Says = "A family name, and somebody who bears it doing the work it was first given for.",
+        },
     };
 
     /// <summary>A node's state, and its progress against what it takes (`tech-tree-map.md §3.2–§3.3`).</summary>
@@ -564,6 +584,8 @@ public static class TechTree
             TechCondition.QuarryStands => world.GravelKnown,
             TechCondition.KnowsTechnique => node.Unlocks is BuildingKind kind && world.KnowsTheTechniqueFor(kind),
             TechCondition.NotYet => false,
+            TechCondition.WoodpileNobodyCameBackFor => world.MidwinterFire is not null,
+            TechCondition.NameThatFitsTheWork => world.Minstrel is { Visits: > 0 },
             TechCondition.FoundersGone => world.SaidTheFoundersAreGone,
             TechCondition.KeptGranaryYears => world.HasLiteracy,
             TechCondition.CottageFamilyTree => world.CottageLearned,
@@ -587,6 +609,12 @@ public static class TechTree
         if (known)
         {
             return (TechState.Known, progress, of);
+        }
+
+        // ⭐ A hidden gift is never in the fog (D1324): its riddle is there from the founding, and says nothing of how near it is.
+        if (IsHidden(node.Condition))
+        {
+            return (TechState.InSight, 0, 0);
         }
 
         bool aParentIsKnown = false;
@@ -695,6 +723,11 @@ public static class TechTree
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(node);
+        if (IsHidden(node.Condition))
+        {
+            return HiddenStands(world, node.Condition);
+        }
+
         if (node.Condition == TechCondition.QuarryStands)
         {
             return world.GravelKnown ? "Known — while a quarry stands. It is in the build menu." : "No quarry stands.";
@@ -841,6 +874,55 @@ public static class TechTree
         }
     }
 
+    /// <summary>
+    /// ⭐ Whether a node is one of the two hidden gifts (D1324, `minstrels-and-bonfire.md §3.4`; Joe: <i>"i like your riddle concept"</i>):
+    /// something that happens to a village rather than something it learns to build. Lore marks it <i>?</i> with its riddle until it does.
+    /// </summary>
+    public static bool IsHidden(TechCondition condition) =>
+        condition is TechCondition.WoodpileNobodyCameBackFor or TechCondition.NameThatFitsTheWork;
+
+    /// <summary>What a node says: its row's words — and, for a hidden gift that has happened, what did it, for good (§3.4).</summary>
+    public static string SaysOf(SimWorld world, TechNodeRow node)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Condition == TechCondition.WoodpileNobodyCameBackFor && world.MidwinterFire is MidwinterFire fire)
+        {
+            string lit = world.FindVillager(fire.LitById) is Villager oldest ? $"{oldest.FullName}, the oldest here, lit it." : "The oldest here lit it.";
+            return $"{world.WhatBecameOfThem(fire)}, and their wood was still stacked where they left it. The neighbours carried it out to open ground, and {lit}";
+        }
+
+        return node.Condition == TechCondition.NameThatFitsTheWork && world.Minstrel is { Visits: > 0 } minstrel
+            ? world.WhoDrewTheMinstrel(minstrel)
+            : node.Says;
+    }
+
+    /// <summary>The line under a hidden gift: nothing but the one hint before it happens, how it stands after.</summary>
+    private static string HiddenStands(SimWorld world, TechCondition condition)
+    {
+        if (condition == TechCondition.WoodpileNobodyCameBackFor)
+        {
+            if (world.MidwinterFire is not MidwinterFire fire)
+            {
+                return string.Empty;
+            }
+
+            string lit = $"First lit in Year {fire.FoundYear}; {(fire.Winters == 1 ? "one winter" : $"{fire.Winters} winters")} so far. Whoever is young hears one of the masters there, and learns that trade twice as fast for a year.";
+            int lastWinter = world.Clock.Season == Season.Winter ? world.Clock.Year : world.Clock.Year - 1;
+            return fire.NoneInYear == 0 || fire.NoneInYear != lastWinter ? lit
+                : fire.NoneBecause == NoFireBecause.NoOpenGround ? $"No fire last winter: no open ground near enough to the homes. {lit}"
+                : $"No fire last winter: the homes needed the wood. {lit}";
+        }
+
+        return world.Minstrel switch
+        {
+            null => string.Empty,
+            { Visits: 0 } => world.AnyTavernOpen ? "Somebody on the road has heard." : "Somebody on the road has heard, and asks if there is an ale to be had.",
+            { } m => $"{world.Config.MinstrelName} {(m.Visits == 1 ? "came" : $"has come {m.Visits} times, last")} in Year {m.LastYear}. {(world.WhyNobodyEats is string full ? $"{full} " : string.Empty)}"
+                + (world.Songs.Count == 0 ? string.Empty : $"{world.Songs.Count} songs of {world.Name} are kept in the chronicle."),
+        };
+    }
+
     private static int Ticked(int boxes) => System.Numerics.BitOperations.PopCount((uint)boxes);
 
     /// <summary>
@@ -985,10 +1067,10 @@ public static class TechTree
             }
 
             bool unlocksSomething = node.Unlocks is not null || node.UnlocksCrop is not null;
-            if (unlocksSomething == (node.Condition == TechCondition.NotYet))
+            if (unlocksSomething == (node.Condition == TechCondition.NotYet || IsHidden(node.Condition)))
             {
                 throw new SimConfigException(
-                    $"tech node \"{node.Id}\" must unlock a building or a crop unless it is on the horizon (not_yet), and only then.");
+                    $"tech node \"{node.Id}\" must unlock a building or a crop unless it is on the horizon (not_yet) or a hidden gift, and only then.");
             }
 
             if (node.Unlocks is not null && node.UnlocksCrop is not null)

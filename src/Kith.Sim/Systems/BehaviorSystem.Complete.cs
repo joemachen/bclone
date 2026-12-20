@@ -863,6 +863,11 @@ public sealed partial class BehaviorSystem
                 GoHome(world, villager);
                 return;
 
+            // ⭐ The day at the midwinter fire stood (D1324): home, the ordinary way.
+            case VillagerState.AtTheMidwinterFire:
+                GoHome(world, villager);
+                return;
+
             // ⭐ The illness's days lain (W6, `health.md §5.5`): up again — still run down until they eat something else.
             case VillagerState.SickInBed:
                 villager.SickDays = 0;

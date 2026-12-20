@@ -32,6 +32,7 @@ public partial class Main
         var ownWindows = new List<(string Name, Control Panel)>
         {
             ("the carter", EnsureTheCartersWindow().Panel),
+            ("the minstrel's songs", EnsureTheMinstrelsWindow().Panel),
             ("the chronicle", EnsureTheChronicle().Panel),
             ("a person's page", EnsureThePersonPage().Panel),
             ("the trading post", EnsureThePostsWindow().Panel),

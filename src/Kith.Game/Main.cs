@@ -640,6 +640,7 @@ public partial class Main : Control
         GD.Print(TheDryYearIsOnTheStrip());
         GD.Print(TheBandWalksInAndWaits());
         GD.Print(TheCarterDrivesInAndLaysOutHisWares());
+        GD.Print(TheFireBurnsAndTheMinstrelSings());
         GD.Print(TheBlightIsOnTheStrip());
         GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
@@ -683,6 +684,7 @@ public partial class Main : Control
         GD.Print(TheNightHolds());
         GD.Print(_map.TheHomesAreLit());
         GD.Print(TheLaborersAreCountedWhereJoeReadsThem());
+        GD.Print(TheNumbersAddUpOnThePanel());
         GD.Print(TheWindowIsFullScreenByDefault());
         GD.Print(TheRetiredTicksStayOn());
         GD.Print(F5SavesAndF7SaysWhenThereIsNothing());
@@ -1567,7 +1569,7 @@ public partial class Main : Control
         Refresh();
         SimWorld world = _loop.World;
         var faults = new List<string>();
-        if (_ableAdultsReadout.Text != $"Able adults: {world.AbleAdults}" || _laborerReadout.Text != $"Laborers: {world.Laborers}")
+        if (_ableAdultsReadout.Text != AbleAndAskedFor(world.AbleAdults, LabourQuota.AskedFor(world)).Words || _laborerReadout.Text != $"Laborers: {world.Laborers}")
         {
             faults.Add($"Professions reads '{_ableAdultsReadout.Text}' and '{_laborerReadout.Text}'");
         }
@@ -4127,6 +4129,7 @@ public partial class Main : Control
         ShowTheSeason(world.Clock.Season);
         ShowTheBandComing(world);
         ShowTheCarter(world);
+        ShowTheMinstrel(world);
         if (_nomadsTick.ButtonPressed != world.NomadsEnabled)
         {
             _nomadsTick.SetPressedNoSignal(world.NomadsEnabled);
@@ -4285,6 +4288,7 @@ public partial class Main : Control
         // seats", and where the player's number is not being met the row says so out loud
         // rather than leaving them to subtract.
         LabourQuota quota = LabourQuota.For(world);
+        int askedFor = LabourQuota.AskedFor(world);
         for (int i = 0; i < _professionReadouts.Count; i++)
         {
             (JobKind kind, Label maximum, Label name) = _professionReadouts[i];
@@ -4300,7 +4304,9 @@ public partial class Main : Control
             // seats appear and vanish as the player raises buildings and pulls them down.
             maximum.Text = $"/ {seats}";
 
-            string row = $"Asked for: {quota.For(kind)}"; // the spec's words, as the column says Assigned (finding 16, D1290)
+            // The spec's words, as the column says Assigned (finding 16, D1290) — and the number in the box, not what a shortage leaves
+            // of it: the two are the same until the numbers ask for more people than there are (D1329).
+            string row = $"Asked for: {asked ?? quota.For(kind)}";
 
             // ⭐⭐ HOW MANY ARE ACTUALLY WORKING, AND ONLY WHEN IT DIFFERS FROM WHAT WAS ASKED (Joe,
             // 2026-09-05). His mockup dropped this number, and it is the one he has already had to
@@ -4312,7 +4318,11 @@ public partial class Main : Control
             // one time it matters they will not see it either.
             if (asked is int wanted && wanted != working)
             {
-                row += $" · {working} working of {wanted} asked";
+                row += $" · {working} working";
+                if (askedFor > world.AbleAdults && quota.For(kind) < System.Math.Min(wanted, seats))
+                {
+                    row += quota.For(kind) == 0 ? " — nobody to spare for it" : $" — people enough for {quota.For(kind)}";
+                }
             }
 
             if (stallSeats > 0)
@@ -4335,7 +4345,7 @@ public partial class Main : Control
         }
 
         // And what the 1 is one OF, which is the whole of Joe's question.
-        _ableAdultsReadout.Text = $"Able adults: {world.AbleAdults}";
+        (_ableAdultsReadout.Text, _ableAdultsReadout.TooltipText) = AbleAndAskedFor(world.AbleAdults, askedFor);
         _laborerReadout.Text = $"Laborers: {world.Laborers}";
 
         // The two standing alerts used to be composed here every frame and shown in the
@@ -5771,6 +5781,7 @@ public partial class Main : Control
         // ⭐ A click on one of the band greets them (D1101, call N1) — the strip's chip does the same.
         _map.BandClicked += WelcomeTheBand;
         _map.CarterClicked += GreetTheCarter;
+        _map.MinstrelClicked += HearTheMinstrel;
         AddChild(_map);
 
         AddTheFrameCounter();
@@ -6196,6 +6207,9 @@ public partial class Main : Control
 
         // ⭐ The wandering carter's chip (W11, D1106): while he waits to be greeted, then while his wares are laid out.
         group.AddChild(BuildTheCartersChip());
+
+        // ⭐ The minstrel's chip (D1324): while they sing at the tavern and the village has a song to choose.
+        group.AddChild(BuildTheMinstrelsChip());
         return group;
     }
 
@@ -6990,6 +7004,7 @@ public partial class Main : Control
         var counts = new HBoxContainer();
         counts.AddThemeConstantOverride("separation", 18);
         _ableAdultsReadout = Body(string.Empty);
+        _ableAdultsReadout.MouseFilter = MouseFilterEnum.Stop;
         _laborerReadout = Body(string.Empty);
         _laborerReadout.TooltipText = LaborersAre;
         _laborerReadout.MouseFilter = MouseFilterEnum.Stop;

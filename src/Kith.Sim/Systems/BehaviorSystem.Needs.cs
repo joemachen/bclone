@@ -56,6 +56,12 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            // ⭐ The midwinter fire (D1324) — midsummer's errand in the other half of the year.
+            if (TryGoToTheMidwinterFire(world, villager))
+            {
+                return;
+            }
+
             // ⭐ The family at the grave (W4, `cemetery.md §6.3`) — asked before the tavern, once a burial.
             if (TryVisitTheGrave(world, villager))
             {

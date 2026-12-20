@@ -175,6 +175,23 @@ public sealed class MarketStandTests
         Assert.Equal(atStallWanted, atTheStall);
     }
 
+    /// <summary>⛔ A stall's keeper is one of the marketers, so a shortage that leaves no marketer leaves no keeper (D1329).</summary>
+    [Fact]
+    public void AShortageThatLeavesNoMarketerLeavesNoKeeper()
+    {
+        (_, SimWorld world, _, StoreBuilding counter) = AStall();
+        world.StoreBuildings.Single(s => s.Kind == StoreKind.Granary).Put(Goods.Produce, 2000);
+        Assert.True(world.CounterWantsStocking(counter));
+        FarmFixtures.RaiseAFarm(world);
+        FarmFixtures.RaiseAFarm(world, FarmFixtures.ClearGroundNear(world));
+        world.SetJobLimit(JobKind.Marketer, 1);
+        Assert.Equal(1, LabourQuota.For(world).StallKeepers);
+
+        world.SetJobLimit(JobKind.Farmer, world.AbleAdults);
+        LabourQuota quota = LabourQuota.For(world);
+        Assert.Equal((world.AbleAdults, 0, 0), (quota.Farmers, quota.Marketers, quota.StallKeepers));
+    }
+
     /// <summary>A stall with every shelf at its limit asks for nobody (D36: bounded by errands, never by spare hands).</summary>
     [Fact]
     public void AStallWithNothingToStockAsksForNobody()
