@@ -5,8 +5,8 @@ using Kith.Sim.World;
 namespace Kith.Game;
 
 /// <remarks>
-/// The probe's <c>family shields:</c> line (D1318, <c>specs/family-sigils.md §10</c>). Every shipped surname's shield is made, with its
-/// picture on it and unlike every other; a name with no row has a plain one. Then in the windows: a person's card and a household's wear
+/// The probe's <c>family shields:</c> line (D1318, <c>specs/family-sigils.md §10</c>). Every shipped surname's shield is made, in its
+/// painted frame (A533), with its picture on it and unlike every other; a name with no row has a plain one. Then in the windows: a person's card and a household's wear
 /// their family's and a building's none; the person's page wears it, and the line of their birth the one they were born to when a wedding
 /// gave them another's name; each family in the chronicle has its own; each banner of the village tree carries its line's.
 /// </remarks>
@@ -14,6 +14,11 @@ public partial class Main
 {
     /// <summary>The cream the pictures are painted in.</summary>
     private const string PictureCream = "#f3e4bf";
+
+    private static bool IsInk(Color at) => IsPaint(at, FamilyShields.Ink);
+
+    private static bool IsPaint(Color at, string paint) => at.A > 0.99f && new Color(paint) is Color want
+        && Mathf.Abs(at.R - want.R) + Mathf.Abs(at.G - want.G) + Mathf.Abs(at.B - want.B) < 0.03f;
 
     private string TheFamiliesHaveTheirShields()
     {
@@ -34,14 +39,12 @@ public partial class Main
             // Its colours and its picture are all on it, and no second colour on a plain one.
             bool Shows(string paint)
             {
-                var wanted = new Color(paint);
                 int pixels = 0;
                 for (int y = 0; y < made.GetHeight(); y += 2)
                 {
                     for (int x = 0; x < made.GetWidth(); x += 2)
                     {
-                        Color at = made.GetPixel(x, y);
-                        pixels += at.A > 0.99f && Mathf.Abs(at.R - wanted.R) + Mathf.Abs(at.G - wanted.G) + Mathf.Abs(at.B - wanted.B) < 0.03f ? 1 : 0;
+                        pixels += IsPaint(made.GetPixel(x, y), paint) ? 1 : 0;
                     }
                 }
 
@@ -53,6 +56,44 @@ public partial class Main
             if (unseen.Length > 0)
             {
                 faults.Add($"{row.Name}'s does not show {string.Join(", ", unseen)}");
+            }
+
+            // Inside the painted frame (A533): ink at its head, its sides and its foot, and nothing painted past them.
+            string[] frameless = new[] { (80, 13), (11, 80), (149, 80), (80, 183) }.Where(at => !IsInk(made.GetPixel(at.Item1, at.Item2))).Select(at => at.ToString()).ToArray();
+            if (frameless.Length > 0 || made.GetPixel(2, 190).A > 0f || made.GetPixel(157, 190).A > 0f)
+            {
+                faults.Add($"{row.Name}'s frame has no ink at {string.Join(", ", frameless)}, corners {made.GetPixel(2, 190).A:F1} and {made.GetPixel(157, 190).A:F1}");
+            }
+
+            // Parted as its row says: which of its two colours has the head's left, the head's right and the foot's left.
+            bool SecondHas(int fromX, int toX, int fromY, int toY)
+            {
+                (int first, int other) = (0, 0);
+                for (int y = fromY; y < toY; y++)
+                {
+                    for (int x = fromX; x < toX; x++)
+                    {
+                        first += IsPaint(made.GetPixel(x, y), PaintOf(row.Field)) ? 1 : 0;
+                        other += row.Second is not null && IsPaint(made.GetPixel(x, y), PaintOf(row.Second)) ? 1 : 0;
+                    }
+                }
+
+                return other > first;
+            }
+
+            (bool, bool, bool) parted = (SecondHas(26, 64, 22, 30), SecondHas(90, 122, 22, 30), SecondHas(24, 42, 118, 150));
+            (bool, bool, bool) asked = row.Parting switch
+            {
+                SigilParting.Halved => (false, true, false),
+                SigilParting.Slanted => (false, false, true),
+                SigilParting.Band => (true, true, false),
+                SigilParting.Foot => (false, false, true),
+                SigilParting.Border => (true, true, true),
+                _ => (false, false, false),
+            };
+            if (parted != asked)
+            {
+                faults.Add($"{row.Name}'s, {row.Parting}, has its second colour at {parted} (want {asked})");
             }
 
             if (made.GetWidth() != FamilyShields.Wide || made.GetHeight() != FamilyShields.High || made.GetPixel(0, 0).A > 0f

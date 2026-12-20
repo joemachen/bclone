@@ -1,8 +1,8 @@
 # Spec: Family sigils
 
 > Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); played. The solid faded shield
-> of §6 is in too (`42d66788`, D1321–D1322). The pictures
-> are placeholders (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
+> of §6 is in too (`42d66788`, D1321–D1322). The frame, the
+> five partings and all 60 pictures are painted on `art` (A533, A534), not merged (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
 > let's pause. sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* So nothing is
 > drawn on the houses, there is no Settings tick, and nobody's clothes change.
 >
@@ -104,7 +104,7 @@ a second colour, and how the two are parted: `Plain`, `Halved` upright, `Slanted
 - **The field's colour becomes the family's colour** on the ribbons and the banner in place of the hashed one. Some families' ribbons
   changed colour; the Greens' purple becomes green.
 
-The 60 pictures, all drawn as placeholders.
+The 60 pictures, all painted (A533, A534).
 
 | | | | |
 |---|---|---|---|
@@ -158,15 +158,16 @@ household's, in founding order (`villager-art.md §9`).
 
 ## 9. What it costs to draw
 
-A shield is made the first time a window asks for it and kept (`FamilyShields`): its outline, colours and parting drawn from the row, the
-picture painted over, with mipmaps. Nothing is drawn while the windows are shut.
+A shield is made the first time a window asks for it and kept (`FamilyShields`): the painted field and parting in the row's colours, the
+painted frame, the picture over them, with mipmaps. Nothing is drawn while the windows are shut.
 
 ## 10. Who makes what
 
-**Systems (this slice):** the rows and their checks, the shield's outline and partings drawn from the colours, placeholder pictures, the
+**Systems (this slice):** the rows and their checks, the shield's outline and partings drawn from the colours *(painted files since A533)*, placeholder pictures, the
 five places in the windows, call 4's name rule, the tests (`FamilySigilTests`) and the probe's `family shields:` line.
 
-**Art (a session of its own, later):** it can be done a few at a time, and each file replaces the placeholder of the same name.
+**Art:** it can be done a few at a time, and each file replaces the placeholder of the same name. ✅ **All painted on
+`art`: the shield and eight for his eye (A533), the other 52 at his *"Yes, paint them"* (A534).**
 
 | Piece | How many | Size |
 |---|---:|---|
@@ -175,9 +176,29 @@ five places in the windows, call 4's name rule, the tests (`FamilySigilTests`) a
 | How the five partings' lines are inked | 5 | 320×384 |
 | A faint version | 0 | made from the painted one (§6) |
 
+**How they are painted (A533).** The family tree's woodcut (`family-tree-art.md`): the ink line cut a little unevenly and heavier on the
+side away from the light (upper left), flat cream, the shade cut in with tapered strokes. A second, darker cream `#e3cb98` may mark a
+second stuff (the acorn's cup, the bear's fur, the sprig's earth). The fine cuts are kept thin and the shapes stout, or at 20 pixels they
+average to grey. Each is looked at 20 wide, beside the placeholder it replaces. Two more rules (A534): a picture stays clear of the frame,
+and it leaves the row's second colour showing, since that colour may be what tells two families apart *(the probe's `family shields:`
+asks for it)*.
+
+**The files, in `textures/sigils/`, all 160 × 192** — nearly three times the largest a window draws on his screen (38.4 high × 1.71 = 66 pixels), and enough for a 4K screen at the largest text (about 173). The masters, 320 × 384, and the scripts that paint them are in
+`D:\Projects\brushes\sigils\` (`cut.py` the tool, `pictures.py`, `trades.py`, `land.py` and `wild.py` a function a picture, `shield.py` the
+shield, `place.py` how large a picture stands clear of the frame, `fits.py` whether it does, `build.py` writes both sizes).
+
+| File | What |
+|---|---|
+| `<picture>.png` | a name's picture, cream and ink on clear ground |
+| `shield/field.png` | the whole shield's ground, in greys: the game colours it, **white the row's colour, black the ink** |
+| `shield/halved.png`, `slanted.png`, `band.png`, `foot.png`, `border.png` | where the second colour lies, with the inked line between, in the same greys |
+| `shield/frame.png` | the outline, the shade from the lower right and the thin light along the upper left, in its own colours |
+
+The game lays them in that order: field, parting, frame, picture. A modder may replace any of them.
+
 ## 11. Steps
 
-1. ✅ The rows and their checks. 2. ✅ The name rule. 3. ⛔ The house: not built (§7). 4. ✅ The windows. 5. ⬜ Painted pictures (§10).
+1. ✅ The rows and their checks. 2. ✅ The name rule. 3. ⛔ The house: not built (§7). 4. ✅ The windows. 5. ✅ Painted pictures (§10), all 60 (A533, A534), on `art`.
 
 ## 12. Joe's calls
 

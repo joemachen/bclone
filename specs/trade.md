@@ -157,8 +157,8 @@ asked the same day; those answers are in the last column.
     `BoatRoute.Where`'s. Tied up, the tilt is rolled back over the stern to show the cargo. The stand-in hull and sail
     (`BoatShape`) with the watercolour off. *(Until A528 the view eased it, over the last 15% of its sail, to a berth 1.3
     tiles off the post's middle whatever lay there — in a cove, the grass.)*
-  - ✅ **Always on water (A528, art lane; Joe: *"The boat seems to have docked onm land in autumn year 66"*):** built on
-    `art`, not merged. The berth is **looked for**, not worked out (`BoatRoute.Find`): the whole hull, a little water round
+  - ✅ **Always on water (A528, art lane; Joe: *"The boat seems to have docked onm land in autumn year 66"*):** merged
+    into `main` at his word (A531, `bd814788`) and pushed (A532). The berth is **looked for**, not worked out (`BoatRoute.Find`): the whole hull, a little water round
     it, is tried at a quarter of a tile and fifteen degrees a step within 5 tiles of the post, nearest first and along the
     river rather than across it, on the water **as it is drawn** (the valley's mix at a half, less the ground given back
     under buildings, clear of the fishing huts' docks); never under a bridge. The way in and the way out are curves from

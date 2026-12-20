@@ -322,6 +322,10 @@
 - A guard that a drawn line strays nowhere passes when the line is gone: the `trails:` staircase was green with ten of its twelve tiles bare — ask coverage as well as straying (A529).
 - The art worktree's `.cs` files are not always CRLF: the six of A528–A529 were LF on disk — read each file's own line endings before an edit script or a write-back, never assume either (A529).
 - Count `RoofLayings` over a minute of his town, not only on the probe's: two buildings' looks at one place share one key of the roof cache and throw each other out every frame, silently (A530).
+- A scratch "before" copy of the game made from a worktree carries that worktree's imported pictures: with the old PNGs put back and not re-imported, the "before" windows showed the new art in the old code (A533).
+- A fine hatch drawn for the large size averages to grey at 20 pixels and the picture loses to a plain one: thin the cuts, stouten the shapes, and judge it beside what it replaces, at the size it is drawn (A533).
+- A picture can hide what tells its shield from another: the ploughed field covered nearly all of the Fields' gold, and only the probe's second-colour check said so (A534).
+- Counting the screens and looking for a running game must gate the launch in the same command: sent as two calls at once, the window opens whatever the first one finds (A534).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -334,13 +338,10 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
   winter; the minstrel needs somebody five years at the work of their name, and nobody there has that yet. (2) Whether the song's *"a tenth faster"* is worth having: it is real and
   too small to see in what a village makes, and so is a quarter (`§6.1`). If the minstrel feels like only a pretty thing, the other idea is ready: the song is sung down the road, and somebody practised in its trade
   comes because of it (`§6`). (3) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
-- ⏸️ 🎨 **FAMILY SIGILS: THE 60 PICTURES ARE PLACEHOLDERS — an art session's to paint (`specs/family-sigils.md §10`).** The rest is done: built in
+- ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
-  (D1317–D1322). ⏸️ Yours: when the art session starts.
-- ⏸️ 🎨 **THE BOAT ON LAND, THE STAIRCASING PATHS AND THE WINDMILL (your notes of 2026-12-18, items 9, 8 and 6) — ✅ BUILT ON `art` (A528, A529, A530), NOT MERGED.**
-  ⏸️ Yours: a look at the pictures (`notes-1218-art.md` in the notes folder) and the word to merge. Three picks of mine stand unless you
-  say: two ropes tie the boat to stakes on the bank; a post with no water within 5 tiles has its boat lie at anchor in mid-river; and the
-  sails turn in the wind at about a third of their working speed, a turn in 23 seconds.
+  (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No
+  placeholder is left. ⏸️ Yours: any picture to redo, and the word to merge (`sigils-painted.md` and its pictures, in the notes folder).
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
