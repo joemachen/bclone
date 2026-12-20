@@ -377,6 +377,12 @@ public static class StateHash
                 hash = MixUInt32(hash, (uint)household.DryDaysThisSeason);
             }
 
+            // ⭐ Since when the house has stood dark (D1324): noted only with the midwinter fire on, so a village without it is as it was.
+            if (household.DarkSince != 0UL)
+            {
+                hash = MixUInt64(MixByte(hash, 0x98), household.DarkSince);
+            }
+
             // ⭐ THE LIBRARY'S BORROWING (`library-borrowing.md §6`): sparse and tagged, so a household that never wrote hashes
             // as it did before there were letters.
             if (household.LettersWritten != 0)
@@ -1678,7 +1684,78 @@ public static class StateHash
         }
 
         hash = MixTheCarter(hash, world);
+        hash = MixTheMidwinterFire(hash, world);
+        hash = MixTheMinstrel(hash, world);
         return hash;
+    }
+
+    /// <summary>
+    /// ⭐ The minstrel and the songs (D1324): nothing until a name has fitted. ⛔ A villager's surname and parents decide whether one does and
+    /// are in no other part of the fingerprint, so they are mixed here, with the switch on and the question still open.
+    /// </summary>
+    private static ulong MixTheMinstrel(ulong hash, SimWorld world)
+    {
+        for (int i = 0; i < world.Songs.Count; i++)
+        {
+            SungSong song = world.Songs[i];
+            hash = MixGivenName(MixByte(hash, 0xCA), song.Key);
+            hash = MixUInt32(MixUInt32(hash, (uint)song.Year), (uint)song.Skill);
+            hash = MixByte(hash, song.Hummed ? (byte)1 : (byte)0);
+        }
+
+        if (world.Minstrel is not Minstrel m)
+        {
+            for (int i = 0; world.Config.MinstrelComes && i < world.Villagers.Count; i++)
+            {
+                Villager v = world.Villagers[i];
+                hash = MixUInt32(MixUInt32(MixGivenName(hash, v.Surname), (uint)v.ParentIds.First), (uint)v.ParentIds.Second);
+            }
+
+            return hash;
+        }
+
+        hash = MixGivenName(MixUInt32(MixByte(hash, 0xCB), (uint)m.DrawnById), m.DrawnByName);
+        hash = MixUInt32(MixUInt32(hash, (uint)m.DrawnBySkill), (uint)m.DrawnYear);
+        hash = MixUInt32(MixUInt32(MixUInt32(hash, (uint)m.NextYear), (uint)m.Visits), (uint)m.LastYear);
+        hash = MixUInt32(MixUInt64(MixUInt32(hash, (uint)m.Humming), m.HummedUntil), (uint)m.HumCarry);
+        if (m.Visit is not MinstrelVisit visit)
+        {
+            return hash;
+        }
+
+        hash = MixUInt32(MixUInt32(MixByte(hash, 0xCC), (uint)visit.InSide), (uint)visit.OutSide);
+        hash = MixUInt32(MixUInt32(MixUInt32(hash, (uint)visit.Stand.X), (uint)visit.Stand.Y), (uint)visit.Tavern);
+        for (int i = 0; i < visit.Route.Count; i++)
+        {
+            hash = MixUInt64(MixUInt32(MixUInt32(hash, (uint)visit.Route[i].X), (uint)visit.Route[i].Y), visit.ReachedAt[i]);
+        }
+
+        for (int i = 0; i < visit.Songs.Count; i++)
+        {
+            hash = MixUInt32(hash, (uint)visit.Songs[i]);
+        }
+
+        hash = MixUInt64(hash, visit.ArrivedAt);
+        return MixByte(hash, (byte)((visit.Arrived ? 1 : 0) | (visit.Leaving ? 2 : 0) | (visit.Chosen ? 4 : 0)));
+    }
+
+    /// <summary>⭐ The midwinter fire (D1324): nothing until the village has found it, so a village that never does hashes as it did.</summary>
+    private static ulong MixTheMidwinterFire(ulong hash, SimWorld world)
+    {
+        if (world.MidwinterFire is not MidwinterFire f)
+        {
+            return hash;
+        }
+
+        hash = MixUInt32(MixByte(hash, 0xC9), (uint)f.FoundYear);
+        hash = MixGivenName(hash, f.Family);
+        hash = MixUInt32(MixUInt64(MixUInt32(hash, (uint)f.LastOfThemId), f.DarkSince), (uint)f.LitById);
+        hash = MixUInt32(hash, (uint)f.Year);
+        hash = MixUInt32(MixUInt32(hash, (uint)f.At.X), (uint)f.At.Y);
+        hash = MixUInt32(MixUInt32(hash, (uint)f.Wood), (uint)f.FromDarkHouses);
+        hash = MixByte(hash, f.PutOut ? (byte)1 : (byte)0);
+        hash = MixUInt32(hash, (uint)f.Winters);
+        return MixByte(MixUInt32(hash, (uint)f.NoneInYear), (byte)f.NoneBecause);
     }
 
     /// <summary>
@@ -2160,6 +2237,9 @@ public static class StateHash
         hash = MixSparse(hash, 44u, villager.LastMidsummerDay); // W12: the midsummer gathering
         hash = MixSparse(hash, 45u, villager.LastServiceDay); // 7B: the chapel's service
         hash = MixSparse(hash, 46u, villager.ServicesThisSeason);
+        hash = MixSparse(hash, 47u, villager.LastMidwinterFireDay); // D1324: the midwinter fire, and what was heard there
+        hash = MixSparse(hash, 48u, villager.HeardSkill);
+        hash = MixSparse(hash, 49u, villager.HeardFrom);
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

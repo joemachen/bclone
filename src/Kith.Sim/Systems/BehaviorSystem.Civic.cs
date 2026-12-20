@@ -175,6 +175,46 @@ public sealed partial class BehaviorSystem
     }
 
     /// <summary>
+    /// ⭐ THE MIDWINTER FIRE (D1324, `specs/minstrels-and-bonfire.md §4`): midsummer's errand in the dark half of the year — offered where a
+    /// rest at home would begin, on its five nights, to a working-age adult at their door, empty-handed, whose home is within
+    /// <c>midwinter_fire_reach_tiles</c> and who has not stood at it this winter. They walk there, stand a day beside it, and go home.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ Nobody is sent who would be dangerously cold when they got there: the walk is winter's, and only the standing is warm.
+    /// </remarks>
+    private static bool TryGoToTheMidwinterFire(SimWorld world, Villager villager)
+    {
+        if (!world.TheMidwinterFireBurns || !villager.CanWork || villager.IsCarrying || villager.State == VillagerState.Left || villager.SickDays > 0)
+        {
+            return false;
+        }
+
+        if (villager.LastMidwinterFireDay > 0 && world.Today - villager.LastMidwinterFireDay < world.Config.DaysPerSeason)
+        {
+            return false;
+        }
+
+        Household household = world.HouseholdOf(villager);
+        if (!household.HasHome || villager.Tile != world.HomePlaceOf(villager) || world.TheFireWithinReachOf(household) is not GridPos fire)
+        {
+            return false;
+        }
+
+        int dangerous = world.Config.ExposureThreshold * world.Config.SeekShelterPercent / 100;
+        if (dangerous > 0 && villager.Cold + ChillOfTheWalk(world, villager, fire) >= dangerous)
+        {
+            return false;
+        }
+
+        villager.ActionTicksRemaining = 0;
+        villager.ErrandX = fire.X;
+        villager.ErrandY = fire.Y;
+        villager.State = VillagerState.WalkingToTheMidwinterFire;
+        Travel(world, villager, world.PlaceAtTheFire(fire, villager), VillagerState.AtTheMidwinterFire);
+        return true;
+    }
+
+    /// <summary>
     /// ⭐ THE FAMILY AT THE GRAVE (W4, `cemetery.md §6.3`; Joe's call 4 a): offered where a rest at home would begin, before the
     /// tavern — an adult at their door, empty-handed, with one of their own (the household, or the partner) buried in the last
     /// <c>grave_visit_days</c> whose grave they have not stood at. Once a burial. <b>It changes no number</b>: there to be seen.

@@ -14,7 +14,7 @@ namespace Kith.Sim.Core;
 /// <para>
 /// One ageless man, <c>carter_name</c> in every seed (D1105). He comes 15–25 years after the founding or his last visit, or when
 /// word of what the village did reaches the road — a tavern stands, wheat alone for 6 summers with barley unknown, a technique
-/// lost — each heard once, never twice in 8 years, never onto the map while a boat is on it, spring to summer. He drives in by a
+/// lost — each heard once, never twice in 8 years, never onto the map while a boat or the minstrel is on it, spring to summer. He drives in by a
 /// side unlike last time's along the one cost field's route, kept as state; each tile he reaches is trodden to the wear ceiling
 /// and marked as made by wheels, and a tree or sapling on it is cut. He stands at the post (else the hall's doorstep, else the
 /// camp) until greeted, however long; greeted, three wares are laid out and the village may take one, paid from the stores; 5
@@ -170,7 +170,7 @@ public sealed partial class SimWorld
             ListenAtTheSeasonsTurn();
         }
 
-        if (Population == 0 || Clock.Season is not (Season.Spring or Season.Summer) || Clock.Year < CarterDueYear() || BoatOnTheMap)
+        if (Population == 0 || Clock.Season is not (Season.Spring or Season.Summer) || Clock.Year < CarterDueYear() || BoatOnTheMap || Minstrel?.Visit is not null)
         {
             return;
         }

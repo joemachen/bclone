@@ -640,6 +640,7 @@ public partial class Main : Control
         GD.Print(TheDryYearIsOnTheStrip());
         GD.Print(TheBandWalksInAndWaits());
         GD.Print(TheCarterDrivesInAndLaysOutHisWares());
+        GD.Print(TheFireBurnsAndTheMinstrelSings());
         GD.Print(TheBlightIsOnTheStrip());
         GD.Print(AFireIsOnTheCard());
         GD.Print(TheWearReadsTrue(_loop.World.Config));
@@ -4127,6 +4128,7 @@ public partial class Main : Control
         ShowTheSeason(world.Clock.Season);
         ShowTheBandComing(world);
         ShowTheCarter(world);
+        ShowTheMinstrel(world);
         if (_nomadsTick.ButtonPressed != world.NomadsEnabled)
         {
             _nomadsTick.SetPressedNoSignal(world.NomadsEnabled);
@@ -5771,6 +5773,7 @@ public partial class Main : Control
         // ⭐ A click on one of the band greets them (D1101, call N1) — the strip's chip does the same.
         _map.BandClicked += WelcomeTheBand;
         _map.CarterClicked += GreetTheCarter;
+        _map.MinstrelClicked += HearTheMinstrel;
         AddChild(_map);
 
         AddTheFrameCounter();
@@ -6196,6 +6199,9 @@ public partial class Main : Control
 
         // ⭐ The wandering carter's chip (W11, D1106): while he waits to be greeted, then while his wares are laid out.
         group.AddChild(BuildTheCartersChip());
+
+        // ⭐ The minstrel's chip (D1324): while they sing at the tavern and the village has a song to choose.
+        group.AddChild(BuildTheMinstrelsChip());
         return group;
     }
 

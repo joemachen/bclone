@@ -211,6 +211,9 @@ public sealed partial class SimWorld
 
             // ⭐ W11's carter (`caravan.md §5.9`): written only once he has left a trace — a village he never touched saves as it did.
             ["carter"] = CarterHasHistory ? CarterToSave() : null,
+            ["midwinter_fire"] = MidwinterFireToSave(), // D1324: only once found
+            ["minstrel"] = MinstrelToSave(),
+            ["songs"] = SongsToSave(),
             ["refoundings"] = Refoundings,
             ["nomads_enabled"] = NomadsEnabled,
             ["letters_enabled"] = LettersEnabled ? null : false,
@@ -592,6 +595,10 @@ public sealed partial class SimWorld
         {
             CarterFromSave(carter);
         }
+
+        MidwinterFire = save.HasValue("midwinter_fire") ? MidwinterFireFromSave(save.Object("midwinter_fire")) : null;
+        Minstrel = save.HasValue("minstrel") ? MinstrelFromSave(save.Object("minstrel")) : null;
+        SongsFromSave(save.HasValue("songs") ? save.Objects("songs") : Array.Empty<SaveReader>());
         Refoundings = save.HasValue("refoundings") ? save.Int("refoundings") : 0;
         NomadsEnabled = save.Bool("nomads_enabled");
         LettersEnabled = !save.HasValue("letters_enabled") || save.Bool("letters_enabled");

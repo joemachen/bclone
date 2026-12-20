@@ -1471,6 +1471,39 @@
   "carter_one_crop_summers": 6,
   "carter_stays_days": 5,
   //
+  // ⭐ THE MIDWINTER FIRE (specs/minstrels-and-bonfire.md 4 and 6, D1323-D1324). Joe:
+  // "triggered by novel, innovative things ... almost easter egg-y". A house that has
+  // stood dark since before the winter with firewood still in it: the neighbours carry
+  // it out and light it, for the middle midwinter_fire_nights of winter, and do it again
+  // every winter. The dark houses' stacks first, then only what the stores hold past
+  // every home's winter. The village picks the open ground with the most homes near.
+  // Whoever lives within the reach stands there a day, once. From working age to
+  // midwinter_fire_tells_until_age they hear a master talk, and for a year learn that
+  // trade as if beside one (apprentice_learning_bonus_percent, never on top of it).
+  "midwinter_fire": true,
+  "midwinter_fire_nights": 5,
+  "midwinter_fire_reach_tiles": 20,
+  "midwinter_fire_firewood": 40,
+  "midwinter_fire_least_homes": 3,
+  "midwinter_fire_stay_ticks": 4,
+  "midwinter_fire_tells_until_age": 24,
+  //
+  // ⭐ THE MINSTREL (specs/minstrels-and-bonfire.md 5 to 7, D1324). Drawn by a name that fits
+  // its work (trade_names, lower down): minstrel_name_years at it, asked once a season. The
+  // first spring after that with a tavern open they walk in, stay minstrel_stays_days, sing
+  // minstrel_songs_a_visit songs out of the village's own chronicle (song_verses), and come
+  // again minstrel_years_floor to floor + minstrel_years_spread years on. The song the player
+  // chooses is hummed for a year, and its trade works song_faster_percent faster. Whoever
+  // chooses nothing gets the minstrel's own favourite. Never while the carter is here.
+  "minstrel_comes": true,
+  "minstrel_name": "Perrin",
+  "minstrel_name_years": 5,
+  "minstrel_stays_days": 10,
+  "minstrel_years_floor": 6,
+  "minstrel_years_spread": 4,
+  "minstrel_songs_a_visit": 3,
+  "song_faster_percent": 10,
+  //
   // Where the Nomads switch starts for a new village (D570; Joe: "enable/disable
   // the nomad feature altogether"). The new-game screen's Nomads row sets it; in
   // play the "nomads" tick on the villagers bar is the village's own, saved and
@@ -3924,6 +3957,10 @@
       "trunk": "gifts",
       "all": ["IronMined", "HallStands", "MasterMinerDig"],
     },
+    // D1324 (minstrels-and-bonfire.md 3.4; Joe: "i like your riddle concept"): the two hidden gifts. They unlock nothing: Lore marks
+    // each "?" with this one line until it happens, and says what did it ever after.
+    { "id": "midwinter-fire", "name": "The midwinter fire", "condition": "WoodpileNobodyCameBackFor", "says": "The wood is cut already. Nobody is coming back for it.", "trunk": "gifts" },
+    { "id": "minstrel", "name": "The minstrel", "condition": "NameThatFitsTheWork", "says": "A name, and somebody doing the work it was first given for.", "trunk": "gifts" },
   ],
 
   // Crops and beasts (W7 barley, D821; the herd, D590; W10 sheep, D1036).
@@ -4047,6 +4084,182 @@
   "carter_takes": [
     "Ale", "WoolCoat", "Clothing", "IronTools", "Tools", "Handcart", "Remedy", "Bread", "Leather", "Wool",
     "Iron", "Flour",
+  ],
+  //
+  // THE MINSTREL'S NAMES (specs/minstrels-and-bonfire.md 3.2, D1324): the surnames that were once
+  // a trade. Whoever has minstrel_name_years at one of jobs under such a name, carried or born to,
+  // is who the minstrel comes to see. work finishes "who really does ..."; old_word is said where the
+  // word is not the trade's own name. No name twice.
+  "trade_names": [
+    { "name": "Baker", "jobs": ["Baker"], "work": "bake the bread" },
+    { "name": "Brewer", "jobs": ["Brewer"], "work": "brew the ale" },
+    { "name": "Carpenter", "jobs": ["Carpenter"], "work": "work the wood" },
+    { "name": "Forester", "jobs": ["Forester"], "work": "tend the trees" },
+    { "name": "Mason", "jobs": ["Mason", "Quarrier"], "work": "cut the stone" },
+    { "name": "Miller", "jobs": ["Miller"], "work": "mind the mill" },
+    { "name": "Potter", "jobs": ["Potter"], "work": "fire the pots" },
+    { "name": "Sawyer", "jobs": ["Sawyer"], "work": "saw the planks" },
+    { "name": "Smith", "jobs": ["Smith"], "work": "work the forge" },
+    { "name": "Wright", "jobs": ["Carpenter"], "work": "work the wood", "old_word": "A wright is the old word for whoever makes things of wood." },
+    { "name": "Wainwright", "jobs": ["Carpenter"], "work": "work the wood", "old_word": "A wainwright was whoever built the wagons, and that is a carpenter." },
+    { "name": "Weaver", "jobs": ["Tailor"], "work": "make the cloth", "old_word": "A weaver made the cloth, and here that is the tailor." },
+    { "name": "Draper", "jobs": ["Tailor"], "work": "make the cloth", "old_word": "A draper dealt in cloth, and here that is the tailor." },
+    { "name": "Hayward", "jobs": ["Herdsman"], "work": "mind the herd", "old_word": "A hayward is the old word for whoever minds the herd." },
+    { "name": "Thatcher", "jobs": ["Builder"], "work": "raise the roofs", "old_word": "A thatcher put the roofs on, and here that is the builder." },
+    { "name": "Fletcher", "jobs": ["Hunter"], "work": "bring the game", "old_word": "A fletcher made the arrows, and arrows are for hunting." },
+    { "name": "Wood", "jobs": ["Woodcutter", "Forester"], "work": "split the wood", "old_word": "The first Wood was whoever worked in one." },
+    { "name": "Field", "jobs": ["Farmer"], "work": "work the field", "old_word": "The first Field was whoever worked in one." },
+    { "name": "Rivers", "jobs": ["Fisher"], "work": "fish the water", "old_word": "The first Rivers was whoever got a living from one." },
+  ],
+
+  // THE SONGS (7): every verse the minstrel has, four lines each, at least two a kind so a second song
+  // of a kind is in other words. The {slots} are filled from the chronicle and a verse may only use
+  // its own kind's (the loader says which). Nothing here may say what the chronicle does not know.
+  "song_verses": [
+    { "kind": "NameFits", "title": "A Name That Fits", "lines": [
+        "I've met Bakers never baked a loaf, and Millers with no mill,",
+        "And Masons by the dozen who have never laid a stone,",
+        "But {name} here did {work}, so I walked the valley till",
+        "I had seen it with my own two eyes: a name that fits its own."
+      ] },
+    { "kind": "NameFits", "title": "The Signpost", "lines": [
+        "They asked the first one what they did, and wrote it for a name,",
+        "And the name went down the years alone, and the work went out of mind.",
+        "Then {name} came to {work}, and I'm glad I came:",
+        "It was never just a name at all. It was a signpost left behind."
+      ] },
+    { "kind": "Founders", "title": "The Cart", "lines": [
+        "{count} came up the valley with a cart and little more,",
+        "{names}, and a winter at the door.",
+        "The last of them was {last}, {years} years from the day.",
+        "There's {now} by the firesides now, because they chose to stay."
+      ] },
+    { "kind": "Founders", "title": "Say Them Slow", "lines": [
+        "Before there was a {village} there was grass, and there was rain,",
+        "And {count} folk with a cart who looked, and did not look again.",
+        "{names}. Say them slow,",
+        "And {last} was the last of them, and the last of them to go."
+      ] },
+    { "kind": "FirstMaster", "title": "The Whole Of It", "lines": [
+        "Nobody in {village} knew the whole of {craft} then.",
+        "They knew a piece, and lost a piece, and picked it up again,",
+        "Till {name} went on at it, with nobody to show,",
+        "And in Year {year} knew all of it there ever was to know."
+      ] },
+    { "kind": "FirstMaster", "title": "Nobody Taught Them", "lines": [
+        "Ask who taught {name} {craft}, and you'll find that no one did:",
+        "The first to have the whole of it, with nothing of it hid.",
+        "It came a little at a time, the way that good things do,",
+        "And Year {year} was the year that {first} knew it through and through."
+      ] },
+    { "kind": "WorkedOut", "title": "The Notion", "lines": [
+        "{name} had a notion, and the notion would not go,",
+        "Not at table, not at bedtime, not with work to do and snow.",
+        "Then came {thing}, in Year {year}, and once it came it stayed,",
+        "And everyone in {village} is the better for it made."
+      ] },
+    { "kind": "WorkedOut", "title": "No Stone For It", "lines": [
+        "You will not find a stone for it, nor see it on a door,",
+        "But {thing} was a thing that nobody had known before.",
+        "{name} thought it out, Year {year}, and never made a fuss,",
+        "And what was then in one head is in half the heads of us."
+      ] },
+    { "kind": "LongYears", "title": "In The Hands", "lines": [
+        "{years} years of {craft}: you can see it in the hands,",
+        "In the way that {name} gets up, and the way that {first} stands.",
+        "If you added up the mornings they would reach from here to there",
+        "And back again by evening, with a morning left to spare."
+      ] },
+    { "kind": "LongYears", "title": "Like A Bone", "lines": [
+        "When {name} was beginning there were some who said, we'll see.",
+        "That is {years} years of {craft} now. They've seen it. So have we.",
+        "Some folk have a trade the way that others have a hat,",
+        "But {first} has it like a bone, and you can't take off that."
+      ] },
+    { "kind": "Cradles", "title": "Two Cradles", "lines": [
+        "In the {season} of Year {born} there were two new cradles rocking,",
+        "{first} in the one of them, {other} in another.",
+        "Come Year {year} the two of them were at one door, and knocking,",
+        "And neither can remember when they did not know the other."
+      ] },
+    { "kind": "Cradles", "title": "The Same Page", "lines": [
+        "Two names went in the book together, with the ink still wet,",
+        "{first} and {other}, born one {season}, and they had not met.",
+        "Year {year} they are in the book together once again,",
+        "On one line, and by their own choice, and in a better pen."
+      ] },
+    { "kind": "Letter", "title": "The Answer", "lines": [
+        "{Family} wrote a letter once and sent it down the way,",
+        "And letters go astray, you know, and most of them, they say.",
+        "But {name} came, Year {year}: it had reached them after all,",
+        "And there's an answer you can talk to, better than a scrawl."
+      ] },
+    { "kind": "Letter", "title": "Signed And Sealed", "lines": [
+        "There's some come by the river and there's some come by the hill,",
+        "And some were born in {village} and are living in it still,",
+        "But {name} came by letter, in Year {year}, signed and sealed:",
+        "{Family} did the writing, and the answer crossed the field."
+      ] },
+    { "kind": "Eldest", "title": "Count The Winters", "lines": [
+        "Count the winters, {first}. No, the ones that you have seen.",
+        "{age} of them, the white ones, and the green ones in between.",
+        "There's nobody in {village} has as many put away.",
+        "Give {first} the good chair. There's another on the way."
+      ] },
+    { "kind": "Eldest", "title": "Ask The Eldest", "lines": [
+        "{name} is {age}, and will tell you so for free,",
+        "The oldest soul in {village}, and the one you ought to see.",
+        "Whatever you have thought of, they have thought it long ago,",
+        "And tried it in a winter, and can tell you how 'twould go."
+      ] },
+    { "kind": "ThreeOfThem", "title": "From Each Other", "lines": [
+        "It went from {elder} to {parent}, as a cup is handed round,",
+        "And {first} has the cup now, and there's not a drop on the ground.",
+        "Three of one family at {craft}, one behind another:",
+        "You cannot buy a thing like that. You get it from each other."
+      ] },
+    { "kind": "ThreeOfThem", "title": "Better Than A Will", "lines": [
+        "Some leave a house, some leave a field, and some a silver spoon.",
+        "{elder} had the {craft}, and {parent} knew the tune,",
+        "And {first} has the words of it. That's three, and counting still.",
+        "They'll tell you that it's only work. It's better than a will."
+      ] },
+    { "kind": "WentTogether", "title": "The Door", "lines": [
+        "{first} and {other} shared a door for {years} years and more,",
+        "And when the one went out of it the other held the door",
+        "A little while, and looked about, and saw the house was right,",
+        "And followed on behind, as folk do, coming home at night."
+      ] },
+    { "kind": "WentTogether", "title": "On The Latch", "lines": [
+        "{years} years and {first} and {other} were a match,",
+        "And went within {days}, and left the door upon the latch.",
+        "I will not make it sad for you. It isn't, if you're fair:",
+        "It's a long road, and the one had gone ahead to wait there."
+      ] },
+    { "kind": "MidwinterFire", "title": "Nothing Was Black", "lines": [
+        "{Nights} nights at the bottom of the year, when the dark is at its height,",
+        "They stand about in {village} and give one another light.",
+        "It was {name} put the first flame in, Year {year}, and stood back,",
+        "And the snow went gold, and the sky went up, and nothing at all was black."
+      ] },
+    { "kind": "MidwinterFire", "title": "Outside Of It", "lines": [
+        "There was wood stacked by a dark house that nobody came to burn,",
+        "And they carried it out of doors, and everybody took a turn.",
+        "{name} put the light to it, the oldest that was there,",
+        "And the dark stood round the outside of it and didn't seem to care."
+      ] },
+    { "kind": "FullHouse", "title": "Pairs Of Boots", "lines": [
+        "{first} and {other} have {count}. Go and count them round the green:",
+        "That one, and that one, and the rest that stand between.",
+        "There's {count} pairs of boots about that wouldn't be at all",
+        "If {other} had been out the day that {first} came to call."
+      ] },
+    { "kind": "FullHouse", "title": "Weigh That Out", "lines": [
+        "Some folk put a wall up, and some folk dig a ditch,",
+        "And some have silver in a box and tell you that they're rich.",
+        "{first} and {other} have {count} children. Weigh that out,",
+        "And tell me what the silver and the wall were all about."
+      ] },
   ],
 
   // Names (D465, specs/names-and-birthdays.md): a first name is a prefix and a suffix

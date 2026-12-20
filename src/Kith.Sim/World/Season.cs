@@ -544,6 +544,15 @@ public enum VillagerState
 
     /// <summary>⭐ A tavern keeper carrying an armful of food to the tavern's pot (7G, §5.4). Appended.</summary>
     CarryingToThePot,
+
+    /// <summary>
+    /// ⭐ Walking out to the midwinter fire (D1324, `specs/minstrels-and-bonfire.md §4`) — offered where a rest at home would begin,
+    /// the midsummer gathering's shape. Appended.
+    /// </summary>
+    WalkingToTheMidwinterFire,
+
+    /// <summary>⭐ Standing round the midwinter fire — <c>midwinter_fire_stay_ticks</c> beside a lit hearth, then home (D1324). Appended.</summary>
+    AtTheMidwinterFire,
 }
 
 /// <summary>

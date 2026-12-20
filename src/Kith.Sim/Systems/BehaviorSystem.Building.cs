@@ -455,7 +455,7 @@ public sealed partial class BehaviorSystem
         // ⭐ A BUILDER'S TOOL (D617, `tools-and-the-smith.md §10.2`): a third faster on every tick of the work. It wears
         // where the builder sets off to build (`SetOffToBuild`), not here — the walk already wears the state.
         site.Work();
-        for (int extra = world.ToolWorkThisTick(villager); extra > 0; extra--)
+        for (int extra = world.ToolWorkThisTick(villager) + world.HumWorkThisTick(); extra > 0; extra--)
         {
             site.Work();
         }

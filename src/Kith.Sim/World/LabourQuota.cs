@@ -1549,7 +1549,16 @@ public readonly record struct LabourQuota
     /// </summary>
     public static int HomesFirewoodShortfall(SimWorld world) => Shortfall(world, schools: false);
 
-    private static int Shortfall(SimWorld world, bool schools)
+    /// <summary>
+    /// ⭐ What the stores could give away and still hold every home's and every staffed school's winter (D1324) — the same sum as
+    /// <see cref="FirewoodShortfall"/>, read from the other side of nought. What the midwinter fire may have, and no more.
+    /// </summary>
+    public static int FirewoodToSpare(SimWorld world) => Math.Max(0, -WantedPastTheStores(world, schools: true));
+
+    private static int Shortfall(SimWorld world, bool schools) => Math.Max(0, WantedPastTheStores(world, schools));
+
+    /// <summary>The firewood wanted less the firewood held: above nought a shortfall, below it what is over.</summary>
+    private static int WantedPastTheStores(SimWorld world, bool schools)
     {
         ArgumentNullException.ThrowIfNull(world);
 
@@ -1642,8 +1651,7 @@ public readonly record struct LabourQuota
         // heap said "enough", nobody split, and nobody could fetch it. With no room anywhere the
         // heap is stranded and is not supply, so a split goes ahead — and it frees six logs' room.
         int heaps = world.SomewhereToPut(Goods.Firewood) ? world.FirewoodOnTheGround() : 0;
-        int shortfall = demand - world.FirewoodInWarehouses() - heaps;
-        return shortfall <= 0 ? 0 : shortfall;
+        return demand - world.FirewoodInWarehouses() - heaps;
     }
 
     public static int WoodcuttersWanted(SimWorld world) =>

@@ -10,6 +10,8 @@ moment), D434 / D442 (the quarry's unlock and its stop), `tools-and-the-smith.md
 **Status:** ✅ **BUILT (D443, 2026-09-30), played and merged with `slice/quarry` (D445, D447).** The
 smithy's node and its gate (D444) read the one key, `smithy_unlock_iron`; **the iron mine's node is
 real since D449** (`iron_tools_forged` against `mine_unlock_iron_tools`, `specs/iron-mine.md §3.4`). Owner: Joe + Claude Code.
+⭐ **Two nodes keep a riddle (D1324, `minstrels-and-bonfire.md §3.4`):** the midwinter fire and the minstrel, at the end of *Gifts*, named *?* with one line and no count of how near,
+in sight from the founding and never in the fog; once it has happened, the name, and who or what did it.
 ⭐ **The panel's shape is redone (D976–D979): one lane per trunk, chips, a band at the foot — `specs/lore-panel.md`, which
 amends §3.6, §5 and §6 below (the cards in columns by depth, and the 176 × 160 card's probe, are gone).**
 

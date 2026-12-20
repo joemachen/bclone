@@ -207,6 +207,11 @@
 - The last dry year is `DryYearToldFor` until the next is told; the chronicle's `HardYears` is never read by the sim (D1314).
 - A dry summer with no builder at work has no fire: a pose that wants one pins a builder (D1314).
 - A probe that asks only that pictures DIFFER passes with half of each left off: ask that its own colours are on it (D1318).
+- A map's corner is `Map.MinX`/`MinY`, not 0: a scan from 0 reads half the village and reports nothing there (D1323).
+- Tests read `data/` from the repo as they run: an edit there mid-suite spoils the run, and it must be begun again (D1324).
+- A trade's stroke made faster does not show in what a village makes: limits, seasons and walks set that. Measure it over several villages before promising it (D1324).
+- `DrawFireQuad` takes tiles, not pixels: given pixels it covers the village and no probe line sees it (D1324).
+- A windowed look on a copy of his save still writes his own `settings.json` (opening Lore does): copy it first and compare after (D1324).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -328,6 +333,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- 🔨 **THE MIDWINTER FIRE AND THE MINSTREL — ✅ BUILT ON `slice/minstrels-bonfire` (cut from `main` at `fc9b5a65`; D1323–D1324, `specs/minstrels-and-bonfire.md`), NOT MERGED.**
+  Your list of 2026-12-17, item 9(c), and your *"yes build it"* of 2026-12-19. ⏸️ Yours: (1) play it, and the word to merge. Your Elderwood of Year 74 lights the fire that
+  winter; the minstrel needs somebody five years at the work of their name, and nobody there has that yet. (2) Whether the song's *"a tenth faster"* is worth having: it is real and
+  too small to see in what a village makes, and so is a quarter (`§6.1`). If the minstrel feels like only a pretty thing, the other idea is ready: the song is sung down the road, and somebody practised in its trade
+  comes because of it (`§6`). (3) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
 - ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No

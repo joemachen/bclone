@@ -17,5 +17,6 @@ public sealed class RegionSystem : ISimSystem
         world.TendTheRegion();
         world.SailTheBoat();
         world.TendTheCarter();
+        world.TendTheMinstrel();
     }
 }

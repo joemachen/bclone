@@ -717,6 +717,18 @@ public sealed class Villager
     public int LastMidsummerDay { get; set; }
 
     /// <summary>
+    /// ⭐ The day they last stood at the midwinter fire (D1324, `specs/minstrels-and-bonfire.md §4`), or 0 for never — once a winter, and
+    /// what they heard there is held for a year from it. Saved when set, hashed sparsely.
+    /// </summary>
+    public int LastMidwinterFireDay { get; set; }
+
+    /// <summary>⭐ The skill a master talked of there (§6, the old tell the young), or 0. Saved when set, hashed sparsely.</summary>
+    public int HeardSkill { get; set; }
+
+    /// <summary>⭐ Whose story it was — a villager's id — or 0. Saved when set, hashed sparsely.</summary>
+    public int HeardFrom { get; set; }
+
+    /// <summary>
     /// ⭐ The day (<see cref="SimWorld.Today"/>) of their last service at a chapel (7B, `specs/faith-chapel.md §5.4`); 0 if never.
     /// Saved when set (`last_service_day`), hashed sparsely.
     /// </summary>
@@ -1224,6 +1236,8 @@ public sealed class Villager
             VillagerState.TendingTheHerd => $"tending the herd at {where}",
             VillagerState.WalkingToTheFountain => "walking to the fountain for midsummer",
             VillagerState.AtTheGathering => "at the midsummer gathering round the fountain",
+            VillagerState.WalkingToTheMidwinterFire => "walking out to the midwinter fire",
+            VillagerState.AtTheMidwinterFire => "standing round the midwinter fire",
             VillagerState.WalkingToTheService => "walking to the service",
             VillagerState.AtTheService => $"at the service at {where}",
             VillagerState.LeadingTheServices => $"leading the services at {where}",
@@ -1319,6 +1333,9 @@ public sealed class Villager
             ["carrying_the_dead"] = CarryingTheDead == 0 ? null : CarryingTheDead,
             ["last_grave_visit"] = LastGraveVisitTick is null ? null : SaveWriter.Hex(LastGraveVisitTick),
             ["last_midsummer"] = LastMidsummerDay != 0 ? LastMidsummerDay : null,
+            ["last_midwinter_fire"] = LastMidwinterFireDay != 0 ? LastMidwinterFireDay : null,
+            ["heard_skill"] = HeardSkill != 0 ? HeardSkill : null,
+            ["heard_from"] = HeardFrom != 0 ? HeardFrom : null,
             // 7B's — optional keys, so a save from before reads nobody who has been to a service.
             ["last_service_day"] = LastServiceDay != 0 ? LastServiceDay : null,
             ["services_this_season"] = ServicesThisSeason != 0 ? ServicesThisSeason : null,
@@ -1418,6 +1435,9 @@ public sealed class Villager
             CarryingTheDead = save.HasValue("carrying_the_dead") ? save.Int("carrying_the_dead") : 0,
             LastGraveVisitTick = save.HasValue("last_grave_visit") ? save.NullableULong("last_grave_visit") : null,
             LastMidsummerDay = save.HasValue("last_midsummer") ? save.Int("last_midsummer") : 0,
+            LastMidwinterFireDay = save.HasValue("last_midwinter_fire") ? save.Int("last_midwinter_fire") : 0,
+            HeardSkill = save.HasValue("heard_skill") ? save.Int("heard_skill") : 0,
+            HeardFrom = save.HasValue("heard_from") ? save.Int("heard_from") : 0,
             LastServiceDay = save.HasValue("last_service_day") ? save.Int("last_service_day") : 0,
             ServicesThisSeason = save.HasValue("services_this_season") ? save.Int("services_this_season") : 0,
             AteThisSeason = AteFrom(save),

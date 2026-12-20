@@ -556,6 +556,15 @@ public partial class VillageMap
             _peopleThisFrame.Add((point.Y, member, point));
         }
 
+        // ⭐ And the minstrel, on the road or at the tavern's door (D1324) — nobody's neighbour, so never in the roster.
+        Vector2? minstrel = WhereTheMinstrelIs(world);
+        if (minstrel is Vector2 playing)
+        {
+            stillAlive.Add(MinstrelFigureId);
+            Vector2 point = ToScreen(playing);
+            _peopleThisFrame.Add((point.Y, TheMinstrelsFigure(world), point));
+        }
+
         // ⭐ And whoever is walking out (5b) — gone from the sim, so asked of the walk, never the roster.
         if (_walkOuts.Count > 0)
         {
@@ -580,7 +589,9 @@ public partial class VillageMap
             // ⭐ The motion (A130): the pose this frame, and how the picture is moved — the step paid for by the distance
             // the drawn point has walked (where it is drawn: the glide, or the road a nomad walks in on).
             // A leaver (5b) walks their road out and fades at its end, `shown` of them left.
-            Vector2 live = _bandTiles.TryGetValue(villager.Id, out Vector2 onTheRoad) ? onTheRoad : DrawnTile(villager);
+            Vector2 live = _bandTiles.TryGetValue(villager.Id, out Vector2 onTheRoad) ? onTheRoad
+                : villager.Id == MinstrelFigureId && minstrel is Vector2 there ? there
+                : DrawnTile(villager);
             float shown = 1f;
             Vector2 road = villager.Alive
                 ? WalkInPlaceOf(villager.Id, live, out _) ?? live

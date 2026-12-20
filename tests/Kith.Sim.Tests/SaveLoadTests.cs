@@ -455,6 +455,9 @@ public sealed class SaveLoadTests : IDisposable
 
             // The chronicle (D1138) — saved only when set, never hashed (`ChronicleTests.TheChronicleIsSavedAndNotHashed`).
             "ParentIds", "PairedAtTick", "Epitaph",
+
+            // The midwinter fire (D1324) — saved and hashed only when set (`MidwinterFireTests.EveryFieldIsInTheFingerprint`).
+            "LastMidwinterFireDay", "HeardSkill", "HeardFrom",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
         // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).
@@ -469,6 +472,24 @@ public sealed class SaveLoadTests : IDisposable
             "Carter", "CarterRecord", "CarterCallsHeard", "CarterCallsSpent", "CarterLostTechnique", "CarterOneCropSummers",
             "CarterClockFrom", "CarterTaught", "CarterTaughtTheBarn", "_carterOwed",
         }),
+        // ⭐ The midwinter fire and the minstrel (D1324): each saved once the village has it (`MidwinterFireTests.ASaveMidFire…`,
+        // `MinstrelTests.ASaveMidVisitGoesOnTheSame`).
+        (typeof(SimWorld), Kept.Saved, new[] { "MidwinterFire", "Minstrel", "Songs" }),
+        (typeof(MidwinterFire), Kept.Saved, new[]
+        {
+            "FoundYear", "Family", "LastOfThemId", "DarkSince", "LitById", "Year", "At", "Wood", "FromDarkHouses", "PutOut", "Winters",
+            "NoneInYear", "NoneBecause",
+        }),
+        (typeof(Minstrel), Kept.Saved, new[]
+        {
+            "DrawnById", "DrawnByName", "DrawnBySkill", "DrawnYear", "NextYear", "Visits", "LastYear", "Visit", "Humming", "HummedUntil",
+            "HumCarry",
+        }),
+        (typeof(MinstrelVisit), Kept.Saved, new[]
+        {
+            "InSide", "OutSide", "Stand", "Tavern", "Route", "ReachedAt", "Arrived", "ArrivedAt", "Leaving", "Songs", "Chosen",
+        }),
+        (typeof(SungSong), Kept.Saved, new[] { "Key", "Kind", "Year", "Skill", "Title", "Lines", "Hummed" }),
         (typeof(CarterVisit), Kept.Saved, new[]
         {
             "Call", "CalledFor", "InSide", "OutSide", "Stand", "OnAt", "Route", "ReachedAt", "Reached", "Leaving", "Felled", "Arrived",
@@ -488,6 +509,7 @@ public sealed class SaveLoadTests : IDisposable
             "HomeRaisedAtTick", "HomeRepairedAtTick", "HomeClosed", "HandcartUses", "HomeKind", "KeepsItsHouse", "WalkedFar",
             "FireOutHeldUntil", "DryDaysThisSeason", "LettersWritten", "LastLetterDay", "KinId", "LetterWriterId", "KinAnswered", "AnswerWaiting",
             "Garden", // 7D (D1243): saved only when there is one
+            "DarkSince", // since when nobody has lived there (D1324): what the midwinter fire asks; saved only when dark
             "BrickHearth", // a brick hearth (D1274, `materials.md §13.2`; `MaterialsTests.ABrickHearthBurnsAThirdLessFirewood`)
         }),
 
