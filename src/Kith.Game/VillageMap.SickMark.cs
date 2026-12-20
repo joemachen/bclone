@@ -40,6 +40,9 @@ public partial class VillageMap
     /// <remarks>⭐ A367: how many lie in its beds and how many of them are tended — the ward drawn open over them (A364).</remarks>
     private readonly Dictionary<int, (int Taken, int Tended)> _infirmariesSick = new();
 
+    /// <summary>The skin of whoever lies sick in each home — the first of them, as the picture has one bed — and of those in each ward, packed (A544).</summary>
+    private readonly Dictionary<int, int> _homesSickSkin = new(), _wardsSkins = new();
+
     /// <summary>The remedy jar beside a tended patient's face (A345, `herbalist-art.md §6.3` A), in pixels at every zoom.</summary>
     internal const float RemedyJarPixels = 21f;
 
@@ -74,6 +77,7 @@ public partial class VillageMap
         // ⭐ In an infirmary's bed (W6 piece 3): the face over the infirmary, and no straw at a home they are not in.
         if (villager.State == VillagerState.SickInBed && world.InfirmaryBedOf(villager) is Workplace bed)
         {
+            _wardsSkins[bed.Id] = WithASleeper(_wardsSkins.GetValueOrDefault(bed.Id), _infirmariesSick.GetValueOrDefault(bed.Id).Taken, _skinTones.Of(world, villager.Id));
             _infirmariesSick[bed.Id] = NoteAPatient(_infirmariesSick.GetValueOrDefault(bed.Id), world.IsTended(villager));
             return;
         }
@@ -81,6 +85,7 @@ public partial class VillageMap
         if (villager.State == VillagerState.SickInBed && world.HouseholdOf(villager) is { HasHome: true } own)
         {
             _homesSick[own.Id] = (_homesSick.TryGetValue(own.Id, out bool tended) && tended) || world.IsTended(villager);
+            _homesSickSkin.TryAdd(own.Id, _skinTones.Of(world, villager.Id));
         }
     }
 
@@ -154,7 +159,7 @@ public partial class VillageMap
                 // ⭐ A485 (Joe's "B, picture over roof"): the picture of the bed in the face's place; tended, the jar by the bed in it —
                 // and A486 (his "Yes, add the jar"): A345's jar beside the picture as well, for tended against alone at a glance.
                 Vector2 picture = ToScreen(site) - new Vector2(0f, SickPicturePixels * 0.5f);
-                DrawTheSickPicture(picture, tended);
+                DrawTheSickPicture(picture, tended, _homesSickSkin.GetValueOrDefault(household.Id));
                 if (tended)
                 {
                     DrawTheRemedyBeside(picture, SickPicturePixels);

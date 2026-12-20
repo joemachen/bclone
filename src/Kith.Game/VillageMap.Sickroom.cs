@@ -22,19 +22,17 @@ public partial class VillageMap
     private static readonly Color PictureParchment = new("#efe6d0");
     private static readonly Color PictureInk = new("#2a2218");
     private static readonly Color PictureShadow = new(0.16f, 0.12f, 0.08f, 0.3f);
-    private static readonly Color FeveredSkin = new("#e8a88a");
-    private static readonly Color FeverFlush = new(0.85f, 0.32f, 0.26f, 0.55f);
     private static readonly Color DampCloth = new("#f4f1ea");
 
-    /// <summary>The picture's runs, untended and tended — laid once and kept: nothing in them changes with the village or the zoom.</summary>
-    private readonly List<RoofRun>?[] _sickPicture = new List<RoofRun>?[2];
+    /// <summary>The picture's runs, untended and tended, a pair a skin tone (A544) — laid once and kept: nothing in them changes with the village or the zoom.</summary>
+    private readonly List<RoofRun>?[] _sickPicture = new List<RoofRun>?[2 * SkinTones.Count];
 
     /// <summary>
     /// ⭐ Pure: the picture, centred on (0, 0) in tiles of <see cref="SickPicturePpt"/> — a shadow, a parchment disc rimmed in the pen,
     /// the ward's floor and its boards, and across it the ward's bed with the patient fevered in it, head to the left; the stool and the
     /// remedy jar below the pillow when <paramref name="tended"/>.
     /// </summary>
-    internal static List<RoofPiece> PictureOfTheSickBed(bool tended)
+    internal static List<RoofPiece> PictureOfTheSickBed(bool tended, int skin = 0)
     {
         var pieces = new List<RoofPiece>();
         var k = new YardKit(pieces, new RoofFrame(Vector2.Zero, 0, 1f));
@@ -53,15 +51,15 @@ public partial class VillageMap
         }
 
         k.Strokes("picture boards", boards, WardBoard with { A = 0.55f }, 0f, 1f);
-        SickBed(k, new Vector2(-0.2f, -0.04f), new Vector2(0.2f, -0.04f), 0.4f, 0.24f, WardBlankets[1], taken: true, tended, stoolSide: 1f, fevered: true);
+        SickBed(k, new Vector2(-0.2f, -0.04f), new Vector2(0.2f, -0.04f), 0.4f, 0.24f, WardBlankets[1], taken: true, tended, stoolSide: 1f, fevered: true, skin);
         pieces.Add(new RoofPiece(RoofPieceKind.Line, "picture rim", Oval(Vector2.Zero, r - (1.2f / SickPicturePpt), r - (1.2f / SickPicturePpt), 0f, 40), PictureInk, Width: 1.8f, Closed: true));
         return pieces;
     }
 
     /// <summary>The picture centred here on screen, <see cref="SickPicturePixels"/> across, from the runs laid once.</summary>
-    private void DrawTheSickPicture(Vector2 centre, bool tended)
+    private void DrawTheSickPicture(Vector2 centre, bool tended, int skin)
     {
-        List<RoofRun> runs = _sickPicture[tended ? 1 : 0] ??= RoofRuns(PictureOfTheSickBed(tended), SickPicturePpt);
+        List<RoofRun> runs = _sickPicture[(2 * skin) + (tended ? 1 : 0)] ??= RoofRuns(PictureOfTheSickBed(tended, skin), SickPicturePpt);
         var place = new Transform2D(0f, new Vector2(SickPicturePpt, SickPicturePpt), 0f, centre);
         Rid canvas = GetCanvasItem();
         foreach (RoofRun run in runs)

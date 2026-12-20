@@ -1,5 +1,7 @@
 # The villagers drawn — people standing up on the map, their trade, age, load and state (A90–A93)
 
+> **Now (A544, 2026-12-20): TEN SKIN TONES, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (§3c). BUILT on `art`, not merged; ⏸️ his look.**
+>
 > **Status: ✍️ specced and mocked (A90, 2026-11-15); A, B and C rejected — Joe: *"i hate all of those. make them look like actual people."* — and remocked as **D, standing people (§3a, A91)**; Joe: *"you're heading in the right direction, now let's incorporate a little flavour from some real life examples"* — **E, D with the flavour of medieval illuminated manuscripts (§3b, A92)**; **✅ E built (A93, §8) at his word — *"Yes, build E"* — every §6a call as recommended; played and ✅ MERGED INTO `main` at his word (A94, *"Played it, merge"*, c269441) and pushed (A95, *"Push it"*).** Joe: *"i want to work on
 > villagers for the next art piece. And then the UI"* — the art lane's order: **the villagers, then the parchment-and-wood
 > interface.** Mocked on copies of his saves, the buildings' way (A85): `D:\Projects\brushes\villagers\` —
@@ -95,7 +97,7 @@ the arms; the coat a moss cloak behind and over the shoulders; a shadow on the g
   face), and from the side, mirrored for left; walking people mid-stride.
 - **Height**: an adult stands **0.72 of a tile** (45 px at the closest zoom, 27 at the middle, 17 far; never under
   13); a child 0.62 of that with a bigger head; an elder a little stooped, grey-haired, hooded in the elder brown, with a stick.
-- **Who**: skin, hair colour and style (short, cropped, tied, long), tunic length and hose are drawn from the villager's
+- **Who** *(the skin is §3c's since A544: by the id only for anybody from outside)*: skin, hair colour and style (short, cropped, tied, long), tunic length and hose are drawn from the villager's
   id, so a person keeps their look for life. ⚠️ **No sex is drawn** — the sim has none (*"villagers have names and no
   sex"*, `SimConfig`), so there are no men's and women's clothes, only people.
 - **Cold** (`SeekingShelter`): arms hugged in, two blue shiver marks by the head. **The pushed cart** is a small wheeled
@@ -150,6 +152,57 @@ Mocks: `illum_options.jpg` (D vs E, five scenes), `illum_closeup.jpg` (2×), `il
 elder, cold, cart, and a row talking), `illum_{closest,middle,far}_{grass,snow}.png`. Tools: `illum.py`,
 `people_sheets.py` (`LOOK=illum`), `illum_compare.py`. Still no sex drawn: coifs, curls, gown lengths and colours fall
 by the villager's id for everyone.
+
+## 3c. ✅ Skin tones (A544, 2026-12-20) — BUILT ON `art`, not merged
+
+Joe: *"i want to ensure a diversity of skin tones for villagers in the game - at random. i.e., they shouldn't all be "white""*;
+*"Yes, do that"* to deeper tones, easier to see; *"Yes, add it"* to children taking after their parents.
+
+**What it was.** Already at random by the id, over six tones, four of them light. The head was small, hoods and coifs hid most of the
+face, and one pink cheek sat on every skin, so at his zoom a crowd looked pale whatever it was.
+
+**The tones** (`PersonPainter.Skins`): ten, `#f2d6b8 #eac1a6 #d8b086 #cd9a79 #b78757 #a06e48 #905d42 #785130 #684230 #503727`. Even
+steps of lightness from 87 to 25, the undertones varying (golden, rosy, olive, red-brown). The sixth is the brown Tobin was painted in.
+
+**Whose is which** (`SkinTones.cs`, view only):
+
+- **Anybody from outside** (founders, nomads, kin by letter): by a hash of their id, every tone as likely as the next.
+- **A child of the village:** four times in ten the first parent's tone, four in ten the second's, else between the two by a hash; then a
+  quarter of the time a step lighter and a quarter a step darker. One parent on record: after that one. None: as from outside.
+- **⛔ Not an average.** Averaging halves the spread every generation, and an old village would end all one brown.
+- The parents are the sim's own record (`Villager.ParentIds`). Nothing is saved, nothing hashed, no dice of the sim's drawn. The dead and
+  those who left stay in `World.Villagers`, so a tone never changes, and is the same after a load.
+- **Worked out once a person and kept**, never walked a frame; asking again allocates nothing. Another valley clears the book.
+- Nothing else has a say: no trade, wealth, standing or place of coming, and nothing but skin differs by it.
+
+**Easier to see.** The head is 1.12 of what it was and a child's 1.36 (1.28); a hood's and a coif's opening wider; the cheek a flush of the
+skin's own red (`CheekOn`), a soft light on the brow; on the darkest tones the eyes have whites, so they read.
+
+**Everywhere a person is painted.** The figures, at every age, trade and pose; the tavern's and the school's, which are the same
+figures; and **in bed**: a ward's sleepers (`YardState.Sleepers`, four bits a bed) and the picture over a sick house (a pair of drawings
+a tone, laid when first asked for), which were one fixed pale skin for all. Of several sick in a house the picture shows the first. A
+sleeper's hair is still one brown for everybody. The wrapped dead show no skin.
+
+**Measured** on copies of his saves (living people by tone, palest to darkest):
+
+| Village | Living | By tone | Parents on record |
+|---|---|---|---|
+| Elderwood, year 82 | 75 | 15 9 5 9 13 1 8 5 8 2 | 96 of 96 born there |
+| Ravenscar, year 72 | 73 | 10 6 7 6 5 3 11 9 7 9 | 77 of 77 |
+| Willowdale, year 66 | 137 | 22 15 11 8 15 14 15 22 9 6 | 106 of 106 |
+| Old Hollowmere, year 93 | 76 | 11 7 6 8 7 4 9 11 11 2 | 33 of 73; the rest as from outside |
+
+A village with nobody new keeps its spread (standard deviation in tones, and how many of the ten are left, over 400 made-up villages): 75
+people 2.85 and 10.0 at the founding, 2.44 and 9.8 after five generations, 2.06 and 9.1 after forty; 40 people 1.90 and 8.0 after forty.
+In Elderwood 53 of the 75 living change plainly (31 darker, 22 lighter), 16 by a shade, 6 not at all.
+
+**⏸️ Hair, proposed and not built.** Hair is picked by the id apart from the skin, as it was. Five of the eight colours are blond or red, so
+most people at every tone have fair or red hair, the darkest too. Proposed: on the darkest four tones make blond and red rare, about one
+in ten, and the browns and black the rest.
+
+**Guard:** the probe's `skin tones:`: the tones fall evenly, are even steps, and are told apart at 32 pixels bareheaded, in a coif, hooded
+and old; eyes stand off every skin; children lie near or between their parents and siblings differ; a family of three generations is the
+same asked from either end; twelve closed generations keep their spread; one skin from child to elder and in bed; Tobin's brown.
 
 ## 6a. ⏸️ Joe's calls on D (A91, and E, A92) — supersede §6's first two
 

@@ -255,7 +255,7 @@ sprig, the face over anyone ill out of doors and the infirmary's open roof uncha
   drew before (the same pieces in the same order) and the picture calls *fevered* — flushed cheeks, a damp cloth on the brow.
 - **The picture** (`VillageMap.Sickroom.cs`, new): `PictureOfTheSickBed(tended)`, pure — a shadow, a parchment round rimmed in the pen,
   the ward's floor and boards, the bed across it head to the left, the stool and jar below the pillow when tended. Laid into runs
-  **once** for each of untended and tended and kept (`_sickPicture`): nothing in it changes with the village or the zoom, so nothing is
+  **once** for each of untended and tended, and since A544 each skin tone (`villager-art.md §3c`), and kept (`_sickPicture`): nothing in it changes with the village or the zoom, so nothing is
   rebuilt a frame (CLAUDE.md). Drawn at `SickPicturePixels` 46 on screen, `SickPicturePpt` 80 to the tile.
 - **Where:** `DrawTheSickFacesOverHouses` (`VillageMap.SickMark.cs`) draws it over each house noted sick, centred half its size above
   the house's centre, from the marks-over-the-leaves pass (A465) as the face was. The face over an infirmary on the unpainted map and

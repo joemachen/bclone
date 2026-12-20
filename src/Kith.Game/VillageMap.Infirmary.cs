@@ -60,7 +60,21 @@ public partial class VillageMap
     private YardState WardStateOf(Workplace infirmary)
     {
         (int taken, int tended) = _infirmariesSick.GetValueOrDefault(infirmary.Id);
-        return WardState(infirmary.Store[Goods.Remedy], taken, tended);
+        return WardState(infirmary.Store[Goods.Remedy], taken, tended) with { Sleepers = _wardsSkins.GetValueOrDefault(infirmary.Id) };
+    }
+
+    /// <summary>Pure (A544): a ward's sleepers with one more, in the <paramref name="nth"/> bed, of this tone; past the last bed, as they were.</summary>
+    internal static int WithASleeper(int sleepers, int nth, int tone) => nth >= InfirmaryBeds ? sleepers : sleepers | ((tone & 15) << (4 * nth));
+
+    /// <summary>Pure (A544): the tone of whoever lies in the <paramref name="nth"/> bed.</summary>
+    internal static int SleeperIn(int sleepers, int nth) => (sleepers >> (4 * nth)) & 15;
+
+    /// <summary>A tone's colour for the pieces (A544); <paramref name="flush"/> of the cheek's own red in it, for a fever.</summary>
+    private static Color SkinColour(int tone, float flush = 0f)
+    {
+        PersonPainter.Rgb skin = PersonPainter.Skins[tone % PersonPainter.Skins.Length];
+        skin = skin.Mix(PersonPainter.CheekOn(skin), flush);
+        return Color.Color8(skin.R, skin.G, skin.B);
     }
 
     /// <summary>The ward's walls, left standing round the floor when the roof is off, in tiles.</summary>
@@ -70,7 +84,6 @@ public partial class VillageMap
     private static readonly Color WardBoard = new("#b89c70");
     private static readonly Color BedSheet = new("#f1ead8");
     private static readonly Color BedPillow = new("#fbf7ec");
-    private static readonly Color SleeperSkin = new("#e2b48c");
     private static readonly Color SleeperHair = new("#5a3e27");
     private static readonly Color StoveGlow = new("#e08a3a");
 
@@ -207,7 +220,7 @@ public partial class VillageMap
                 Color blanket = WardBlankets[(seed + bed) % WardBlankets.Length];
 
                 // The stool between beds, on the side away from the stove's end for the last of a row.
-                SickBed(k, head, foot, bedLong, bedWide, blanket, taken: bed < taken, tended: bed < tended, stoolSide: i == 2 ? -1f : 1f, fevered: false);
+                SickBed(k, head, foot, bedLong, bedWide, blanket, taken: bed < taken, tended: bed < tended, stoolSide: i == 2 ? -1f : 1f, fevered: false, SleeperIn(s.Sleepers, bed));
             }
         }
     }
@@ -216,9 +229,9 @@ public partial class VillageMap
     /// ⭐ One bed — the ward's (A364), and since A485 the one in the picture over a sick house (<c>VillageMap.Sickroom.cs</c>), so the
     /// two are one bed: its frame, sheet and pillow; taken, a sleeper under the blanket turned down, and the stool with the remedy jar on
     /// the <paramref name="stoolSide"/> when tended; free, the blanket folded at the foot. <paramref name="fevered"/> (the picture's) adds
-    /// the flushed cheeks and the damp cloth on the brow — the ward's sleepers as they were.
+    /// the flushed cheeks and the damp cloth on the brow — the ward's sleepers as they were. The face is of their own skin (A544).
     /// </summary>
-    private static void SickBed(YardKit k, Vector2 head, Vector2 foot, float bedLong, float bedWide, Color blanket, bool taken, bool tended, float stoolSide, bool fevered)
+    private static void SickBed(YardKit k, Vector2 head, Vector2 foot, float bedLong, float bedWide, Color blanket, bool taken, bool tended, float stoolSide, bool fevered, int skin)
     {
         Vector2 mid = head.Lerp(foot, 0.5f);
         float bt = (foot - head).Angle();
@@ -236,10 +249,10 @@ public partial class VillageMap
         k.Fill("blanket turned", Box(head.Lerp(foot, 0.31f), 0.035f, bedWide - 0.03f, bt), BedSheet);
         k.Fill("sleeper", Oval(head.Lerp(foot, 0.6f), bedLong * 0.24f, bedWide * 0.3f, bt, 12), blanket.Lightened(0.12f));
         Vector2 face = head.Lerp(foot, 0.16f);
-        k.Thing("sleeper head", Oval(face, 0.055f, 0.055f, 0f, 12), fevered ? FeveredSkin : SleeperSkin, 0.8f);
+        k.Thing("sleeper head", Oval(face, 0.055f, 0.055f, 0f, 12), SkinColour(skin, fevered ? 0.25f : 0f), 0.8f);
         if (fevered)
         {
-            k.Fill("fever flush", Oval(face + new Vector2(0f, 0.012f).Rotated(bt), 0.03f, 0.022f, bt, 10), FeverFlush);
+            k.Fill("fever flush", Oval(face + new Vector2(0f, 0.012f).Rotated(bt), 0.03f, 0.022f, bt, 10), SkinColour(skin, 0.85f));
         }
 
         k.Fill("sleeper hair", Oval(head.Lerp(foot, 0.1f), 0.05f, 0.035f, bt + (Mathf.Pi / 2f), 10), SleeperHair);

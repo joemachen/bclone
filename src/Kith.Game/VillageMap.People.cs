@@ -121,7 +121,7 @@ public partial class VillageMap
     /// </summary>
     internal static FigureKey PersonKeyOf(int id, LifeStage stage, JobKind? trade, VillagerState state, Vector2 heading,
         Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false, bool traps = false,
-        FarmWork farm = FarmWork.None)
+        FarmWork farm = FarmWork.None, int skin = -1)
     {
         bool working = AtWork(state);
         bool moving = heading.LengthSquared() > 1e-6f;
@@ -179,7 +179,7 @@ public partial class VillageMap
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
         return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
-            Wool: coat && wool, Garden: garden, Snare: snare, Farm: stage == LifeStage.Child ? FarmWork.None : farm);
+            Wool: coat && wool, Garden: garden, Snare: snare, Farm: stage == LifeStage.Child ? FarmWork.None : farm, Skin: skin);
     }
 
     /// <summary>Pure (A503): the hunter's states the snares are out for — walking out to the run and at it.</summary>
@@ -226,8 +226,12 @@ public partial class VillageMap
             CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State),
             wool: villager.CoatGood == Goods.WoolCoat, // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
             traps: trade == JobKind.Hunter && TrapsAt(world, villager),
-            farm: trade == JobKind.Herdsman ? FarmWorkAt(world, villager) : FarmWork.None);
+            farm: trade == JobKind.Herdsman ? FarmWorkAt(world, villager) : FarmWork.None,
+            skin: _skinTones.Of(world, villager.Id));
     }
+
+    /// <summary>Whose skin is which tone (A544), worked out once a person and kept.</summary>
+    private readonly SkinTones _skinTones = new();
 
     /// <summary>
     /// ⭐ Where the cemetery stands a person (A356): the digger beside the open grave, a mourner beside their own one's mound — the

@@ -161,4 +161,4 @@ sick face over their head — and so was the herbalist tending them (A345 asks f
 roof** (`UnderARoof(hasHome, inAnInfirmaryBed)`, `VillageMap.Indoors.cs`): both are inside it once at its door, and seen walking up to
 it, as anyone going home is. A homeless patient with no bed, lying where they sleep, is still seen, with the face over their head
 (A321). The optional refinement — each sleeper in their own hair and skin, a child smaller, an elder grey (P1) — was mocked and not
-picked: it barely reads at the game's closest zoom. Probe `school yard and the ward:` (its last four checks).
+picked: it barely reads at the game's closest zoom. *(The skin since A544, so that a person in bed is the same person: `villager-art.md §3c`.)* Probe `school yard and the ward:` (its last four checks).

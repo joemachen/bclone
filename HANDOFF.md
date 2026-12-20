@@ -334,6 +334,8 @@
 - "Less often than the other birds" counted over the whole valley passed at two and a half times the rate, the woods being so many: guard how often one pair flies, which is what is seen (A538).
 - `main` can move while an art merge is being prepared, and be checked out by the systems session: look at its tip and at `git worktree list` again just before the ref update, and have that session leave `main` first (A539).
 - A mutant that does not compile runs the last DLL and shows the last mutant's red: read the build's output before counting it (A541).
+- A tool that links one of the game's own files builds the mutant while a red-check runs in the same tree: Elderwood's tones came out wrong by twice. Link a saved copy, or wait (A544).
+- Nobody is ever born in the probe's unplayed valley, not in twelve years: a check on families there asks nothing. Let the code take its book of parents, and hand it one (A544).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -341,8 +343,8 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, AND EASIER TO SEE — 🔨 being built on `art`.** Your *"Yes, do that"* (2026-12-20), to *"Have the art session add deeper skin tones and make them easier to see?"*. At random, no trade or family
-  with a tone (`specs/villager-art.md` §3).
+- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, `specs/villager-art.md` §3c), BUILT ON `art`, NOT MERGED.** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). ⏸️ Yours: a look
+  at the `skin-tones-*.jpg` pictures in the notes folder, then merge or not, with the three below. ⏸️ And one question: should blond and red hair be rare on the darkest tones? Today five of the eight hair colours are blond or red, at every tone alike.
 - ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), BUILT ON `art`, NOT MERGED.** Your words (2026-12-20). ⏸️ Yours: a look at `alerts-before-after.jpg` in the notes folder, then
   merge or not, with the two below.
 - ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes

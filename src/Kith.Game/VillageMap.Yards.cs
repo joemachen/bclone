@@ -78,7 +78,8 @@ internal enum YardKind
 /// terrain's edits), and a stockpile's goods by size (<see cref="VillageMap.PileSizesOf"/>, `stock-piles.md §5`). ⭐ A cemetery's
 /// season on screen (A355, 0 spring … 3 winter): laid again once a season; its snow is never here (it lies by the frame, drawn at
 /// the land's lying over the cached snowed yard — <see cref="VillageMap.CemeterySnowShown"/>). ⭐ An infirmary's (A364): its remedies
-/// held in <c>Stock</c>, its beds taken in <c>Stock2</c>, and of those how many are tended in <c>Tended</c>.
+/// held in <c>Stock</c>, its beds taken in <c>Stock2</c>, and of those how many are tended in <c>Tended</c>; whose skin is which tone in
+/// <c>Sleepers</c>, four bits a bed (A544).
 /// </summary>
 /// ⭐ A home's kitchen garden (7D, `fields-garden.md §8`, a stand-in): <c>Garden</c> is its vegetable's id, a colon, then a letter
 /// a bed — <c>B</c>are, <c>S</c>own, <c>G</c>rowing, <c>R</c>eady — so the yard is laid again only when a bed changes.
@@ -86,7 +87,8 @@ internal enum YardKind
 /// 2 the hens' coop, 3 the goats' rack — and <c>Stock2</c> then the herd's buffer: the pork salted in barrels, the eggs in baskets.
 internal readonly record struct YardState(
     byte Stock = 0, byte Stock2 = 0, bool Working = false, sbyte Water = -1, int Ground = 0, string? Piles = null,
-    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0, string? Garden = null, byte Herd = 0);
+    string? Graves = null, byte GravesWide = 0, byte Season = 0, byte Tended = 0, string? Garden = null, byte Herd = 0,
+    int Sleepers = 0);
 
 /// <remarks>
 /// ⭐⭐ THE YARDS AND THE PEN (A86, `specs/building-yards.md`; Joe: *"a 'yard' for each building to add some visual

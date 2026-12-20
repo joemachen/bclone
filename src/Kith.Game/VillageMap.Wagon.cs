@@ -31,6 +31,9 @@ public partial class VillageMap
     /// <summary>The figure Tobin is painted as: one id, so the people's cache keeps one Tobin.</summary>
     private const int TobinsFigure = 7001;
 
+    /// <summary>His skin (A544): the brown he was painted in and his portrait has, whatever tones the villagers are given.</summary>
+    internal const int TobinsSkin = 5;
+
     /// <summary>
     /// ⭐ The turn (A452, Joe's C2: <i>"keep left and right only, but add a short turn instead of the instant flip"</i>): how long
     /// the turnout takes to swing from one side to the other, in seconds of the people's clock (so paused it holds, and at speed
@@ -359,7 +362,8 @@ public partial class VillageMap
     {
         FigurePose facing = Mathf.Abs(pose.Facing) < 0.55f ? (pose.Swing >= 0f ? FigurePose.Front : FigurePose.Back) : FigurePose.Side;
         bool walking = pose.Hitch is Hitching hitch ? hitch.TobinWalks : !pose.Unhitched && _tobinWalk.Heading != Vector2.Zero;
-        var still = new FigureKey(TobinsFigure, LifeStage.Adult, JobKind.Merchant, facing, pose.Facing < 0f, FigureHold.None, walking, false, null, false, false, false);
+        var still = new FigureKey(TobinsFigure, LifeStage.Adult, JobKind.Merchant, facing, pose.Facing < 0f, FigureHold.None, walking, false, null, false, false, false,
+            Skin: TobinsSkin);
         PersonMotion motion = MotionOf(still, false, pose.Hitch is Hitching mid ? mid.TobinWalked : _tobinWalk.Walked, _peopleClock, poses);
         return (still with { Beat = motion.Beat }, motion);
     }
