@@ -2,7 +2,7 @@
 
 > Status: **✅ BUILT, in the windows only (D1318), and merged into `main` and pushed (`4bbf896a`, D1319–D1320); played. The solid faded shield
 > of §6 is in too (`42d66788`, D1321–D1322). The frame, the
-> five partings and all 60 pictures are painted (A533, A534) and merged (`db6356c1`, A535), not yet pushed (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
+> five partings and all 60 pictures are painted (A533, A534) and merged and pushed (`db6356c1`, A535–A536) (§10).** He first took all four recommendations to try (2026-12-19). Then, the same day and before the map's part was built: *"oh,
 > let's pause. sigils on the map are too much visual clutter. let's keep it to a flavour accent in menus/windows only."* So nothing is
 > drawn on the houses, there is no Settings tick, and nobody's clothes change.
 >
