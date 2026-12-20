@@ -9,7 +9,7 @@ namespace Kith.Sim.Core;
 /// ⭐ The minstrel (D1324, `specs/minstrels-and-bonfire.md §3.2, §5, §6`): drawn by <b>the name that fits the work</b> — a Smith who has
 /// been five years a smith — and, from the first spring after it with a tavern open, walking in every six to ten years to sing three songs
 /// about this village and nobody else's. The player chooses the one that sticks: hummed for a year, and its trade works a tenth faster.
-/// And from their first evening nobody needs to eat for a season (§6.2, D1326).
+/// And for a season from their first evening nobody needs to eat (§6.2, D1326) and everybody walks twice as fast (§6.3, D1331).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -95,13 +95,9 @@ public sealed partial class SimWorld
             return;
         }
 
-        if (Minstrel is { NotHungryUntil: > 0UL } worn && Tick > worn.NotHungryUntil)
+        if (Minstrel is not null)
         {
-            worn.NotHungryUntil = 0UL;
-            if (Population > 0)
-            {
-                Narrate($"{Config.MinstrelName}'s songs are wearing thin, and the village is hungry again.", LogCategory.Life);
-            }
+            LetTheSongsWearThin(Minstrel);
         }
 
         if (Minstrel?.Visit is MinstrelVisit visit)
@@ -179,7 +175,7 @@ public sealed partial class SimWorld
             $"{Config.MinstrelName} walks from tavern to tavern and sings about whoever lives there. {WhoDrewTheMinstrel(minstrel)} They are making for "
             + $"{tavern.Name}, and will play there {EveningsInWords(Config.MinstrelStaysDays)}. {Clock.SeasonAndYear()}."
             + Moment.ParagraphBreak
-            + $"They will sing about {Name}. {NobodyWillNeedToEat()}Choose the song you like best and the village goes on humming it: for a year, the trade in it works {FasterInWords()} faster.",
+            + $"They will sing about {Name}. {NobodyWillNeedToEat()}{EverybodyWillWalkFaster()}Choose the song you like best and the village goes on humming it: for a year, the trade in it works {FasterInWords()} faster.",
             stops: true,
             LogCategory.Discovery);
     }
@@ -262,10 +258,11 @@ public sealed partial class SimWorld
             visit.ArrivedAt = Tick;
             ChooseWhatToSing(minstrel, visit);
             FillTheVillageWithSong(minstrel);
+            PutASpringInTheirStep(minstrel);
             string sings = visit.Songs.Count == 0
                 ? "There is nothing new to sing about since last time, so they are playing the old ones."
                 : $"They are singing {ListOf(visit.Songs.Select(s => $"“{Songs[s].Title}”").ToList())}.";
-            Narrate($"{Config.MinstrelName} the minstrel is playing at {FindWorkplace(visit.Tavern)?.Name ?? "the tavern"}. {sings}{(WhyNobodyEats is string full ? $" {full}" : string.Empty)}", LogCategory.Life);
+            Narrate($"{Config.MinstrelName} the minstrel is playing at {FindWorkplace(visit.Tavern)?.Name ?? "the tavern"}. {sings}{(WhatTheSongsDo is string does ? $" {does}" : string.Empty)}", LogCategory.Life);
             return;
         }
 
@@ -456,6 +453,7 @@ public sealed partial class SimWorld
         ["hummed_until"] = SaveWriter.Hex(m.HummedUntil),
         ["hum_carry"] = m.HumCarry,
         ["not_hungry_until"] = SaveWriter.Hex(m.NotHungryUntil),
+        ["springy_until"] = SaveWriter.Hex(m.SpringyUntil),
         ["visit"] = m.Visit is not MinstrelVisit v ? null : new JsonObject
         {
             ["in_side"] = v.InSide,
@@ -488,6 +486,7 @@ public sealed partial class SimWorld
             HummedUntil = save.ULong("hummed_until"),
             HumCarry = save.Int("hum_carry"),
             NotHungryUntil = save.NullableULong("not_hungry_until") ?? 0UL, // saves from before D1326 have none
+            SpringyUntil = save.NullableULong("springy_until") ?? 0UL, // nor from before D1331
         };
         if (save.NullableObject("visit") is SaveReader v)
         {

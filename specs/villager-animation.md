@@ -71,7 +71,7 @@ already keeps real-time clocks (the meal bowl's, the walk-in's, the river's); th
   glide, in tiles). The step's phase is that distance over the step length (0.36 tile for an adult): so at 1× the feet
   keep to the ground (0.75 tiles a second, 2.1 steps a second), **a paused village stands mid-step**, and a person who
   stops stops stepping on the spot. A snap (more than √2 tiles in a tick — a birth, a move of house) is not walked.
-- **⭐ The cadence is capped at 2.4 steps a second, whatever the game's speed** (§1.2). At 4× a villager covers 3
+- **⭐ The cadence is capped at 2.4 steps a second, whatever the game's speed** (§1.2), *and at 3.6 while the minstrel's songs put a spring in their step (D1331).* At 4× a villager covers 3
   tiles a second; paid by distance that is 8 steps a second, a scurry. Above the cap the stride lengthens instead, and
   the feet slide a little — at 4× nobody is watching a foot, and a calm village at speed is the point.
 - **The work, the talk and the sway run on the view's clock**: real seconds × the game's speed (the river's pace, A46,

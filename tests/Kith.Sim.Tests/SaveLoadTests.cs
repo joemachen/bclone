@@ -459,7 +459,7 @@ public sealed class SaveLoadTests : IDisposable
             // The midwinter fire (D1324) — saved and hashed only when set (`MidwinterFireTests.EveryFieldIsInTheFingerprint`).
             "LastMidwinterFireDay", "HeardSkill", "HeardFrom",
         }),
-        (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft" }),
+        (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft", "Turns" }),
         // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).
         (typeof(BandOnTheRoad), Kept.Saved, new[] { "Band", "KnockedAt", "InAt", "Edge", "Camp", "Welcomed" }),
         (typeof(NomadBand), Kept.Saved, new[] { "Families" }),
@@ -483,7 +483,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Minstrel), Kept.Saved, new[]
         {
             "DrawnById", "DrawnByName", "DrawnBySkill", "DrawnYear", "NextYear", "Visits", "LastYear", "Visit", "Humming", "HummedUntil",
-            "HumCarry", "NotHungryUntil",
+            "HumCarry", "NotHungryUntil", "SpringyUntil",
         }),
         (typeof(MinstrelVisit), Kept.Saved, new[]
         {

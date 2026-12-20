@@ -355,6 +355,15 @@ public partial class VillageMap
                 faults.Add($"a labourer clearing, walking {gone.Y:F2} tiles at 1×, shows beats {string.Join(", ", clearingBeats)} (want 0 and 1)");
             }
 
+            // ⭐ A spring in their step (D1331): two tiles a tick at 1× is 1.5 a second — quicker steps than anybody's, under their own cap, and the feet
+            // keep up with the ground all but a seventh; the same second at 10×, on cobbles, is still a walk and not a jump.
+            float springy = WalkedOn(0f, 1.5f * (float)frame, StepTiles, frame, 2), springyWay = 1.5f * (float)frame;
+            (Vector2 quick, _) = HeadingOn(Vector2.Zero, StandAfterSeconds, new Vector2(1.6f, 0f), frame, 2);
+            if (springy <= StepsASecondAtMost * StepTiles * (float)frame || springy > springyWay || springy < springyWay * 0.85f || quick != Vector2.Right)
+            {
+                faults.Add($"a springy walk of {springyWay:F4} tiles in a frame steps {springy:F4} of it, heading {quick} at 10× on cobbles");
+            }
+
             // Walking: the two steps alternate, toward us and from the side; the body rises 2.2 % of its height, a half more under a load.
             FigureKey walker = PersonKeyOf(7, LifeStage.Adult, JobKind.Woodcutter, VillagerState.TravelingHome, new Vector2(0f, 1f), null, false, false);
             FigureKey sideways = walker with { Pose = FigurePose.Side };

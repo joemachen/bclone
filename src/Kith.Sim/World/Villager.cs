@@ -567,6 +567,9 @@ public sealed class Villager
     /// <summary>How much of this tick's walk is left, once <see cref="PacedOnTick"/> is this tick.</summary>
     internal Fixed PaceLeft { get; set; }
 
+    /// <summary>Where this tick's springy walk turned a corner (D1331), for the view alone — stale as <see cref="PacedOnTick"/> is, so neither hashed nor saved.</summary>
+    internal List<Point>? Turns { get; set; }
+
     /// <summary>Put them somewhere outright — a new door, a finished house — and forget any walk in progress.</summary>
     public void StandAt(Point where) => Position = where;
 
@@ -1256,7 +1259,7 @@ public sealed class Villager
     //  Save and load (`specs/save-load.md §5`)
     // ---------------------------------------------------------------
     //
-    // ⚠️ Everything here but `PacedOnTick` / `PaceLeft`, which only mean anything inside the tick that
+    // ⚠️ Everything here but `PacedOnTick` / `PaceLeft` / `Turns`, which only mean anything inside the tick that
     // wrote them — a save is taken between ticks, so a loaded villager's pace is already "not this tick".
     // `SaveLoadTests`' field guard names every field that is left out, and why.
 

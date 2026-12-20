@@ -17,6 +17,9 @@ public partial class VillageMap
     /// <summary>⭐ However fast the village runs, nobody steps quicker than this (Joe's call 2, §1.2): above it the stride lengthens.</summary>
     internal const float StepsASecondAtMost = 2.4f;
 
+    /// <summary>⭐ And with the minstrel's spring in their step (D1331), half as quick again: at 1× they step as fast as they go, all but a little of it.</summary>
+    internal const float SpringyStepsASecondAtMost = 3.6f;
+
     /// <summary>The work, the talk and the sway keep the game's speed up to this many times 1× (Joe's call 2).</summary>
     internal const double PeoplePaceAtMost = 1.5;
 
@@ -75,14 +78,14 @@ public partial class VillageMap
     /// The distance a drawn point has walked, advanced by how far it moved since last frame — never more than
     /// <see cref="StepsASecondAtMost"/> steps' worth of this frame's real seconds (so paused, nothing), and nothing for a jump.
     /// </summary>
-    internal static float WalkedOn(float walkedBefore, float movedTiles, float step, double frameSeconds)
+    internal static float WalkedOn(float walkedBefore, float movedTiles, float step, double frameSeconds, int pace = 1)
     {
-        if (movedTiles > SnapTilesInAFrame)
+        if (movedTiles > SnapTilesInAFrame * pace)
         {
             return walkedBefore;
         }
 
-        return walkedBefore + Mathf.Min(movedTiles, StepsASecondAtMost * step * (float)frameSeconds);
+        return walkedBefore + Mathf.Min(movedTiles, (pace > 1 ? SpringyStepsASecondAtMost : StepsASecondAtMost) * step * (float)frameSeconds);
     }
 
     /// <summary>
@@ -92,7 +95,7 @@ public partial class VillageMap
     /// walk (someone home stood mid-stride on a finished leg). Pure: the heading and stillness before, this frame's move
     /// (view tiles), and this frame's running seconds. Paused (nought seconds), nothing changes; a jump is not a walk.
     /// </summary>
-    internal static (Vector2 Heading, float StillFor) HeadingOn(Vector2 headingBefore, float stillBefore, Vector2 moved, double frameSeconds)
+    internal static (Vector2 Heading, float StillFor) HeadingOn(Vector2 headingBefore, float stillBefore, Vector2 moved, double frameSeconds, int pace = 1)
     {
         if (frameSeconds <= 0.0)
         {
@@ -100,7 +103,7 @@ public partial class VillageMap
         }
 
         float d = moved.Length();
-        if (d > 1e-5f && d <= SnapTilesInAFrame)
+        if (d > 1e-5f && d <= SnapTilesInAFrame * pace)
         {
             return (moved / d, 0f);
         }
@@ -122,8 +125,9 @@ public partial class VillageMap
         }
 
         Vector2 moved = tile - was.Tile;
-        float walked = WalkedOn(was.Walked, moved.Length(), StepOf(stage), _peopleFrameSeconds);
-        (Vector2 heading, float still) = HeadingOn(was.Heading, was.StillFor, moved, _peopleFrameSeconds);
+        int pace = _world?.WalkingPace ?? 1;
+        float walked = WalkedOn(was.Walked, moved.Length(), StepOf(stage), _peopleFrameSeconds, pace);
+        (Vector2 heading, float still) = HeadingOn(was.Heading, was.StillFor, moved, _peopleFrameSeconds, pace);
         _walked[id] = new Walk(tile, walked, heading, still);
         return (walked, heading);
     }
