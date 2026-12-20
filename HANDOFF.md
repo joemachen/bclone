@@ -338,7 +338,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — 🔨 built on `slice/spring-in-their-step` (D1331, `specs/minstrels-and-bonfire.md §6.3`); NOT MERGED, NOT PLAYED.**
   For a season from Perrin's first evening everybody walks twice as fast, beside the season without hunger. On your eight villages: half as much again made that season, and nearly all of it gone a year later.
-  ⏸️ Yours: a window on your one screen, so I can watch it before you do; the word to merge; and whether the chosen song keeps its tenth for its trade (it does until you say).
+  ⏸️ Yours: a window on your one screen, so I can watch it before you do; and the word to merge. The chosen song keeps its tenth for its trade (*"Keep it too"*).
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
   Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
   years with a tavern open. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).

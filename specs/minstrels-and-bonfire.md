@@ -211,7 +211,7 @@ Joe, 2026-12-19, after playing it: *"i think we should increase from +10% boost.
 blink from place to place): *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*.
 
 - **From the first evening they play, everybody in the village walks `song_walk_times` (2) as fast for `song_walk_days` (30)**, beside the season without hunger. One date on the minstrel's record. It comes with the visit,
-  whatever is chosen. ⏸️ *Whether the chosen song still quickens its trade beside it is being asked of him; until he says, it does (§6).*
+  whatever is chosen. The chosen song still quickens its trade by a tenth for a year beside it (§6): *"Keep it too"* (Joe, 2026-12-20).
 - ⛔ **The pace, never the price.** A tick's walk is twice as long; what ground costs to cross is not touched. So no flow field is cleared, and catchments, the choice of a store and who takes which work stay as they were:
   nobody goes further afield for it, they are only back sooner. Somebody who turns for home before the cold turns when they always did, and has time over.
 - **Who is in it:** everybody who lives here and walks, whatever they push, carry or tend: children, the herdsman, a hand with a cart. **Who is not:** the minstrel, Tobin, a band walking in, a family walking out (each on a road of their
