@@ -1481,7 +1481,7 @@
   // midwinter_fire_tells_until_age they hear a master talk, and for a year learn that
   // trade as if beside one (apprentice_learning_bonus_percent, never on top of it).
   "midwinter_fire": true,
-  "midwinter_fire_nights": 5,
+  "midwinter_fire_nights": 10,
   "midwinter_fire_reach_tiles": 20,
   "midwinter_fire_firewood": 40,
   "midwinter_fire_least_homes": 3,
@@ -3963,7 +3963,7 @@
     // D1324 (minstrels-and-bonfire.md 3.4; Joe: "i like your riddle concept"): the two hidden gifts. They unlock nothing: Lore marks
     // each "?" with this one line until it happens, and says what did it ever after.
     { "id": "midwinter-fire", "name": "The midwinter fire", "condition": "WoodpileNobodyCameBackFor", "says": "The wood is cut already. Nobody is coming back for it.", "trunk": "gifts" },
-    { "id": "minstrel", "name": "The minstrel", "condition": "NameThatFitsTheWork", "says": "A name, and somebody doing the work it was first given for.", "trunk": "gifts" },
+    { "id": "minstrel", "name": "The minstrel", "condition": "NameThatFitsTheWork", "says": "A family name, and somebody who bears it doing the work it was first given for.", "trunk": "gifts" },
   ],
 
   // Crops and beasts (W7 barley, D821; the herd, D590; W10 sheep, D1036).

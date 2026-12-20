@@ -207,7 +207,7 @@ public sealed class MinstrelTests
         SimLoop before = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
         TechNodeRow node = Config.TechNodeRows.Single(n => n.Condition == TechCondition.NameThatFitsTheWork);
         Assert.Equal((TechState.InSight, 0, 0), TechTree.StateOf(before.World, node));
-        Assert.Equal("A name, and somebody doing the work it was first given for.", TechTree.SaysOf(before.World, node));
+        Assert.Equal("A family name, and somebody who bears it doing the work it was first given for.", TechTree.SaysOf(before.World, node));
         Assert.Equal(string.Empty, TechTree.HoldingOf(before.World, node));
         Named(before.World, "Smith", JobKind.Smith, FiveYears(before.World));
         Until(before, w => w.Minstrel is not null);

@@ -212,6 +212,7 @@
 - A trade's stroke made faster does not show in what a village makes: limits, seasons and walks set that. Measure it over several villages before promising it (D1324).
 - `DrawFireQuad` takes tiles, not pixels: given pixels it covers the village and no probe line sees it (D1324).
 - A windowed look on a copy of his save still writes his own `settings.json` (opening Lore does): copy it first and compare after (D1324).
+- The player's trade numbers can add up past the able adults: seats then go to the smallest number first, and the biggest trades (farmers, builders) stand empty with nothing said (D1328).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -333,10 +334,13 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built, with nobody needing to eat for a season once the minstrel plays; merged, pushed and in your play folder at your word (D1323–D1327, `specs/minstrels-and-bonfire.md`).**
-  Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) play it: your Elderwood of Year 74 lights the fire that winter; the minstrel needs somebody five years at the work of their name, and nobody there
-  has that yet. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
-  🔨 being built on `slice/fire-ten-nights`: the fire burning twice as long, at your play note of 2026-12-19.
+- ⏸️ **YOUR TRADE NUMBERS ASK FOR MORE PEOPLE THAN THE VILLAGE HAS, AND THE FARMERS AND BUILDERS ARE WHO GO MISSING (your play note of 2026-12-19, D1328) — NOT BUILT, YOURS TO CALL.**
+  Your Elderwood asks for 71 and has 56 able adults. Seats are given out smallest number first, so the two biggest, six farmers and six builders, got nobody: 31 repairs and the church stood waiting, the harvest
+  fell under what was eaten, and that stops births. Nothing on the screen says so; only pressing + past the limit does. ⏸️ Yours: (1) when the numbers are too many, fill the food trades first and let the
+  rest share what is left, the biggest giving up hands first; (2) whether the professions panel says *"71 asked for, 56 able"* beside its heading (you took its alerts off, D379; this would be a plain figure).
+- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, on `slice/fire-ten-nights`).**
+  Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the word to merge the ten nights; (2) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
+  years with a tavern open. (3) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
 - ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No

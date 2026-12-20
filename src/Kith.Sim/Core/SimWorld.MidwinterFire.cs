@@ -8,7 +8,7 @@ namespace Kith.Sim.Core;
 /// <summary>
 /// ⭐ THE MIDWINTER FIRE (`specs/minstrels-and-bonfire.md §4`, D1323–D1324; Joe: <i>"triggered by novel, innovative things … almost
 /// easter egg-y"</i>). A house dark since before the winter with its firewood still stacked in it — <b>the woodpile nobody came back
-/// for</b> — and the neighbours carry it out to open ground and light it. From then on, every winter, the middle five nights.
+/// for</b> — and the neighbours carry it out to open ground and light it. From then on, every winter, the middle ten nights.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -28,7 +28,7 @@ public sealed partial class SimWorld
     /// <summary>The fire the village keeps, or null while it has not found it. Saved and hashed.</summary>
     public MidwinterFire? MidwinterFire { get; set; }
 
-    /// <summary>The first day of winter it burns: the middle <c>midwinter_fire_nights</c> of the season — days 13 to 17 of thirty.</summary>
+    /// <summary>The first day of winter it burns: the middle <c>midwinter_fire_nights</c> of the season — days 11 to 20 of thirty.</summary>
     public int FirstFireDay => ((Config.DaysPerSeason - Config.MidwinterFireNights) / 2) + 1;
 
     /// <summary>Whether it burns now.</summary>
