@@ -336,6 +336,7 @@
 - A mutant that does not compile runs the last DLL and shows the last mutant's red: read the build's output before counting it (A541).
 - A tool that links one of the game's own files builds the mutant while a red-check runs in the same tree: Elderwood's tones came out wrong by twice. Link a saved copy, or wait (A544).
 - Nobody is ever born in the probe's unplayed valley, not in twelve years: a check on families there asks nothing. Let the code take its book of parents, and hand it one (A544).
+- To tint a painting, paint it twice from one seed in two greys and colour along the line between them: multiplying one grey by a colour dulls the washes and the pen (A547).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -343,9 +344,13 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** 🔨 being built on `art` (the mock only, 2026-12-20). *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✍️ Mocked (A547), waiting for your picks. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
   Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
-  And *"consider adding border flourish to the portrait borders/edges"*: your four reference pictures are in the notes folder, `portrait-border-refs`.
+  And *"consider adding border flourish to the portrait borders/edges"*: three borders, plain to rich. Two pictures and a note
+  (`villager-portraits-1…`, `-2…`, `-note.md`) are in the notes folder beside your references. Your picks: the look (recommended:
+  yes), the border (pen-work), the same one on Tobin and Perrin (yes), where they show (card, life page and its tree; the town
+  hall's tree later), the face above the name or on the ribbon's end (above), the dead (their last portrait, colour drained).
+  About 33 more painted parts. `villager-portraits.md`.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
