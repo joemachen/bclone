@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cprtqe26p1nxa"
+path="res://.godot/imported/neck.png-e386169dd6f984744babb055436b4de1.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/neck.png"
+dest_files=["res://.godot/imported/neck.png-e386169dd6f984744babb055436b4de1.image"]
+
+[params]
+

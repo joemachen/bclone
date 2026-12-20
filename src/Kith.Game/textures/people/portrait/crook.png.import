@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bwx2kr3lfwgga"
+path="res://.godot/imported/crook.png-bee62dd5900da96d637256bd3f7e67cb.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/crook.png"
+dest_files=["res://.godot/imported/crook.png-bee62dd5900da96d637256bd3f7e67cb.image"]
+
+[params]
+

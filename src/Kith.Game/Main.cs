@@ -652,6 +652,7 @@ public partial class Main : Control
         GD.Print(TheMarketStallWaitsForTheLongWalk());
         GD.Print(ThePersonsCardHoldsItsShape());
         GD.Print(ThePersonPageOpens());
+        GD.Print(TheVillagersHaveTheirPortraits());
         GD.Print(VillageMap.TheStonesArePicked());
         GD.Print(VillageMap.TheClothIsPicked());
         GD.Print(TheGoodsAreInGroups());

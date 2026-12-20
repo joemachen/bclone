@@ -509,6 +509,12 @@ public partial class VillageTree : Control
     private string WordsOf(Villager v)
     {
         string age = v.Alive ? $"{v.AgeYears}" : v.LeftAtTick is not null ? $"left at {v.AgeYears}" : $"† {v.AgeYears}";
+        return _world is not null && KnewBest(_world, v) is JobKind trade ? $"{age} · {_world.JobsCatalog.NameOf(trade)}" : age;
+    }
+
+    /// <summary>The trade a person has practised longest, or null for none.</summary>
+    internal static JobKind? KnewBest(SimWorld world, Villager v)
+    {
         SkillProgress? most = null;
         foreach (SkillProgress s in v.Skills)
         {
@@ -518,9 +524,7 @@ public partial class VillageTree : Control
             }
         }
 
-        return most is { Ticks: > 0 } && _world?.Config.SkillWithId(most.SkillId) is SkillRow skill
-            ? $"{age} · {_world.JobsCatalog.NameOf(skill.GrownBy)}"
-            : age;
+        return most is { Ticks: > 0 } ? world.Config.SkillWithId(most.SkillId)?.GrownBy : null;
     }
 
     private static string Numeral(int n)

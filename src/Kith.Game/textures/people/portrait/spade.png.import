@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cens4mm0ox74r"
+path="res://.godot/imported/spade.png-f8159d5bef33cc82fb1db66b59eb7685.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/spade.png"
+dest_files=["res://.godot/imported/spade.png-f8159d5bef33cc82fb1db66b59eb7685.image"]
+
+[params]
+

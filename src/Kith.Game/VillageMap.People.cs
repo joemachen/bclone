@@ -230,6 +230,18 @@ public partial class VillageMap
             skin: _skinTones.Of(world, villager.Id));
     }
 
+    /// <summary>
+    /// ⭐ What a person's portrait is made from (A548): their age and trade as the figure has them, and their skin. The dead and the gone
+    /// are as they last were — the trade they last held, or, its building long gone, the one they knew best (the town hall's tree's).
+    /// </summary>
+    internal PortraitKey PortraitKeyOf(SimWorld world, Villager villager, bool close = false)
+    {
+        int held = villager.Alive || villager.WorkplaceId != 0 ? villager.WorkplaceId : villager.LastWorkplaceId;
+        JobKind? trade = held != 0 && world.FindWorkplace(held) is Workplace w ? w.Kind
+            : villager.Alive ? null : VillageTree.KnewBest(world, villager);
+        return new PortraitKey(villager.Id, villager.LifeStage, trade, _skinTones.Of(world, villager.Id), Gone: !villager.Alive, Close: close);
+    }
+
     /// <summary>Whose skin is which tone (A544), worked out once a person and kept.</summary>
     private readonly SkinTones _skinTones = new();
 

@@ -28,6 +28,7 @@ public partial class Main
                 Id = --id, Name = longName, LifespanYears = 70, AgeYears = 58, Alive = alive, Carried = new Stockpile(1),
             };
 
+            Texture2D Face(Villager who) => VillagerPortraits.Of(_map.PortraitKeyOf(world, who, close: true));
             Villager person = Posed(), partner = Posed(alive: false);
             var family = new FamilyOnThePage(
                 person, partner, new[] { Posed(), Posed(alive: false) }, new[] { Posed(false), Posed(false) },
@@ -35,7 +36,7 @@ public partial class Main
                 Enumerable.Range(0, 8).Select(i => new ChildOnThePage(Posed(i % 3 != 0), i)).ToList(),
                 new[] { Posed() }, new[] { Posed(false), Posed(false) });
             page.Panel.Visible = true;
-            page.Tree.Lay(family, world, _ => { });
+            page.Tree.Lay(family, world, Face, _ => { });
             if (page.Tree.RibbonCount != 14 || page.Tree.KnotCount != 3 || page.Tree.BoughCount != 20)
             {
                 faults.Add($"laid {page.Tree.RibbonCount} ribbons, {page.Tree.KnotCount} knots, {page.Tree.BoughCount} boughs (want 14, 3, 20)");
@@ -49,14 +50,14 @@ public partial class Main
 
             // A couple from outside, no children: no bough and no grandparent to make room for — the notes sit just above them.
             page.Tree.Lay(new FamilyOnThePage(Posed(), Posed(), Array.Empty<Villager>(), Array.Empty<Villager>(), Array.Empty<Villager>(),
-                Array.Empty<ChildOnThePage>(), Array.Empty<Villager>(), Array.Empty<Villager>()), world, _ => { });
+                Array.Empty<ChildOnThePage>(), Array.Empty<Villager>(), Array.Empty<Villager>()), world, Face, _ => { });
             float loneHigh = page.Tree.CustomMinimumSize.Y;
-            if (loneHigh > 120f)
+            if (loneHigh > 180f)
             {
-                faults.Add($"a couple with no parents kept stands {loneHigh:F0} high (want under 120 — their notes just above them, no empty row)");
+                faults.Add($"a couple with no parents kept stands {loneHigh:F0} high (want under 180 — their notes just above their faces, no empty row)");
             }
 
-            page.Tree.Lay(family, world, _ => { });
+            page.Tree.Lay(family, world, Face, _ => { });
             float wide = page.Panel.GetCombinedMinimumSize().X;
             if (wide > PersonPageWidth + 1f)
             {

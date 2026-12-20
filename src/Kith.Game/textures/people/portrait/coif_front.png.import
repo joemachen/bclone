@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://coi0w2rip5odd"
+path="res://.godot/imported/coif_front.png-e56198720d5cc638db80e4307b3655c9.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/coif_front.png"
+dest_files=["res://.godot/imported/coif_front.png-e56198720d5cc638db80e4307b3655c9.image"]
+
+[params]
+

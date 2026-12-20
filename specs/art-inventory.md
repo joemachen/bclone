@@ -53,7 +53,7 @@ These are what decide *what kind* of art each row needs. Most rows below cannot 
 | **B9** | **The condition look** — *"steps rather than cracks or smoke"* (`building-condition.md` line 101) was Claude's call; Joe approved what he saw (D560) but never chose against cracks. | ✅ Played | Whether damage art is a tint or drawn wear. |
 | **B10** | **Which animals.** Kept: cattle only, one kind first (`livestock.md §0`). Wild: no species, *"no models is fine for now — but we're going to have to add models in eventually"* (`hunting.md §9`). Fish subtypes deferred (`fishing.md §10.1`). `TECH-EXAMPLE.md` names 25 species. | Open | The whole animal list. |
 | **B11** | **Fire, blight and drought** must be *telegraphed, legible on the map, and answerable* (`DESIGN.md §4`, Phase 5) and have no spec, so no visual state is designed. | 💭 Phase 5 | Burning/burnt buildings, blighted fields, dry ground. |
-| **B12** | **A villager has no picture, on purpose** (D431, `the-cards.md §2a`). | ✅ Decided | Villager portraits — none needed unless reopened. *(Reopened by Joe, 2026-12-20: mocked, waiting for his picks — A547, `villager-portraits.md`.)* |
+| **B12** | **A villager has no picture, on purpose** (D431, `the-cards.md §2a`). | ✅ Decided | Villager portraits — none needed unless reopened. *(Reopened by Joe, 2026-12-20: mocked, waiting for his picks — A547, `villager-portraits.md`.)* ✅ **Replaced (A548): built on `art` at his *"Build as recommended"* — a painted portrait on the card, the page of their life and its tree; not merged.** |
 | **B13** | **Clothing** ~~is specced and parked (D534, `clothing.md`); no look is specified.~~ ✅ **The coat is built (D659–D667) and invisible on the map; its look is a moss mantle in `villager-art.md` (A90)** — the wool coat (§15, item 8) wants a second. | ✍️ A90, ⏸️ Joe's pick | Villager variants by dress. |
 | **B14** | **Goods seen arriving and leaving stores** — Joe, D418: *"visual goods being added to / removed from each building"*; the crates are the placeholder (`storage-and-distribution.md`, D419). | Wanted, art pass | Store stock art. |
 
@@ -183,7 +183,7 @@ and the rest). Each will need world art, a glyph and its own construction/ruin s
 | Clothing | ⬜ — the coat is in the sim (D667), not on the map | Per garment | B13 | ✍️ A90: the coat a moss mantle; the wool coat later (§15) |
 | Cold, going in | ⬜ — `SeekingShelter` looks like any walk | — | — | ✍️ A90: a cold-blue arc over the head |
 | Teacher's colour | ⚠️ none — `TradeGlyph.ColourOf` falls through to the modder's grey (D752 added the trade) | — | — | 🟨 on the map the painter holds `#4a5ea8` (A93); ⬜ **the systems lane's one line in `TradeGlyph.cs`**, so the Professions panel and the school's glyph agree |
-| Portrait | ⬜ by design | — | B12 | ✅ decided: none |
+| Portrait | ~~⬜ by design~~ painted from tinted parts, as the figure is dressed (A548, `villager-portraits.md`) | — | B12 | ✅ built on `art`, not merged |
 
 ## 7. Animals
 
@@ -237,7 +237,7 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 | Card controls | Unicode ⋮⋮ ✎ ⌖ ✕ ✓ − + ▸ ▾ ⠿ (`Main.Cards.cs:365–392`; `Main.cs:6268`, `:6283`) | — | B1 | 🟨 — ⚠️ same font dependence |
 | Need pills, status light | Rounded StyleBox, green/amber; 8px ColorRect (`Main.Cards.cs:404`, `:1823`) | — | B7 | 🟨 |
 | **Building portrait** (card) | The footprint quad in its map colour, turned, weathered, dashed when ruined (`Main.Cards.cs:3197–3259`) | Follows the building art | B2, B4 | ✅ counted done by `the-cards.md` — as a rectangle |
-| Villager portrait | ⬜ | — | B12 | ✅ decided: none |
+| Villager portrait | Painted from 109 tinted parts, with pen-work round the ring; card 92, page 132, its tree 60 (A548) | — | B12 | ✅ built on `art`, not merged |
 | Animal portrait | ⬜ | — | B10 | ⬜ |
 | Town hall collections (every crop, tree, fish, animal, building) | ⬜ | Catalogue icons for each | — | 💭 `town-hall.md §5` |
 

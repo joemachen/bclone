@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjdul4bx0i5t1"
+path="res://.godot/imported/pick.png-67c5532f69c48e324fa6ff16cf9910a9.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/pick.png"
+dest_files=["res://.godot/imported/pick.png-67c5532f69c48e324fa6ff16cf9910a9.image"]
+
+[params]
+

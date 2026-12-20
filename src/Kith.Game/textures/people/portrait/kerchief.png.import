@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cq2t4bpo2omex"
+path="res://.godot/imported/kerchief.png-f01a4876ace7d2225cfbcf31f1b6847c.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/kerchief.png"
+dest_files=["res://.godot/imported/kerchief.png-f01a4876ace7d2225cfbcf31f1b6847c.image"]
+
+[params]
+

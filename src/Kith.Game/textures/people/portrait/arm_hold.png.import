@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cpbxmvpkwxs0a"
+path="res://.godot/imported/arm_hold.png-9110dc8ea0bdab160dfff6cb085a4a4a.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/arm_hold.png"
+dest_files=["res://.godot/imported/arm_hold.png-9110dc8ea0bdab160dfff6cb085a4a4a.image"]
+
+[params]
+

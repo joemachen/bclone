@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bhsesows5su43"
+path="res://.godot/imported/hair_front.png-02c7df912b8baff009d9ae42d5a77dca.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hair_front.png"
+dest_files=["res://.godot/imported/hair_front.png-02c7df912b8baff009d9ae42d5a77dca.image"]
+
+[params]
+

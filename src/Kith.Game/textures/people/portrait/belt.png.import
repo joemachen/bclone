@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://6agt1ogtvxs7"
+path="res://.godot/imported/belt.png-3c91ac70ff3519aff1dbf3935dea5487.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/belt.png"
+dest_files=["res://.godot/imported/belt.png-3c91ac70ff3519aff1dbf3935dea5487.image"]
+
+[params]
+

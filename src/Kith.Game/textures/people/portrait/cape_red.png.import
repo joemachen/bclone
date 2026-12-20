@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dndkytswnnurw"
+path="res://.godot/imported/cape_red.png-c78ff5c4ad96af25e32878c3327c2df6.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/cape_red.png"
+dest_files=["res://.godot/imported/cape_red.png-c78ff5c4ad96af25e32878c3327c2df6.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bpl2r2imjoujt"
+path="res://.godot/imported/arms_folded.png-25d176efb13cf7799ba9ef86213b74b0.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/arms_folded.png"
+dest_files=["res://.godot/imported/arms_folded.png-25d176efb13cf7799ba9ef86213b74b0.image"]
+
+[params]
+

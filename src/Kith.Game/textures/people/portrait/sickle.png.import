@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cb8v07hrjkwi4"
+path="res://.godot/imported/sickle.png-0babec3bdf5fe0e3bbd6653435d76b74.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/sickle.png"
+dest_files=["res://.godot/imported/sickle.png-0babec3bdf5fe0e3bbd6653435d76b74.image"]
+
+[params]
+

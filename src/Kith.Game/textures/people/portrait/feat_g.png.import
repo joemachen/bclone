@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://jgmladh67mc3"
+path="res://.godot/imported/feat_g.png-f03ae34dd386d4188e98deabd4f2bda3.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/feat_g.png"
+dest_files=["res://.godot/imported/feat_g.png-f03ae34dd386d4188e98deabd4f2bda3.image"]
+
+[params]
+

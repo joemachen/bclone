@@ -88,6 +88,11 @@ public partial class Main
         /// <summary>The family's shield on a person's card, by the line that names their household: the head has no room beside the longest name.</summary>
         public required TextureRect PersonShield { get; init; }
 
+        /// <summary>The person's portrait (A548), the family's shield on its rim; and whose, at what age and in what trade, it is.</summary>
+        public required TextureRect Likeness { get; init; }
+
+        public PortraitKey? LikenessOf { get; set; }
+
         /// <summary>The surname the shields were last set for, and whether it is drawn faded: set again only when these change.</summary>
         public (string? OfPerson, string? OfHouse, bool Gone) ShieldFor { get; set; }
         public required Label Title { get; init; }
@@ -596,9 +601,13 @@ public partial class Main
         subtitle.Visible = false;
         subtitle.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         var subtitleRow = new HBoxContainer();
-        subtitleRow.AddThemeConstantOverride("separation", 8);
+        subtitleRow.AddThemeConstantOverride("separation", (int)VillagerPortraits.Gap);
+        TextureRect likeness = VillagerPortraits.Slot(VillagerPortraits.OnACard);
+        subtitleRow.AddChild(likeness);
         TextureRect personShield = FamilyShields.Slot(36f);
-        subtitleRow.AddChild(personShield);
+        personShield.Position = new Vector2(-1f, VillagerPortraits.OnACard - 35f); // on the portrait's rim, at its lower left
+        personShield.Size = personShield.CustomMinimumSize;
+        likeness.AddChild(personShield);
         subtitleRow.AddChild(subtitle);
         column.AddChild(subtitleRow);
 
@@ -802,6 +811,7 @@ public partial class Main
             Person = person,
             HouseShield = houseShield,
             PersonShield = personShield,
+            Likeness = likeness,
             Title = title,
             Rename = rename,
             Edit = edit,
@@ -1187,6 +1197,7 @@ public partial class Main
         card.Letters.Visible = false;
         card.Portrait.Wear = Condition.Sound;
         TheFamilysShield(world, card);
+        ThePersonsPortrait(world, card);
 
         bool shown = card.Subject.Kind switch
         {
@@ -4028,6 +4039,18 @@ public partial class Main
             card.ShieldFor = wanted;
             FamilyShields.Put(card.PersonShield, wanted.OfPerson);
             FamilyShields.Put(card.HouseShield, wanted.OfHouse, wanted.Gone);
+        }
+    }
+
+    /// <summary>The portrait on a person's card: put there when it is another person's, or they are older or in another trade — never made again while they are the same.</summary>
+    private void ThePersonsPortrait(SimWorld world, Card card)
+    {
+        PortraitKey? wanted = card.Subject.Kind == CardKind.Villager && world.FindVillager(card.Subject.Id) is Villager who ? _map.PortraitKeyOf(world, who) : null;
+        if (wanted != card.LikenessOf)
+        {
+            card.LikenessOf = wanted;
+            card.Likeness.Texture = wanted is PortraitKey key ? VillagerPortraits.Of(key) : null;
+            card.Likeness.Visible = wanted is not null;
         }
     }
 

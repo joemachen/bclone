@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b6x845jj6wbfi"
+path="res://.godot/imported/hair_back_b.png-f57d02a8a6d536ca3d7a422e412a6b6e.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hair_back_b.png"
+dest_files=["res://.godot/imported/hair_back_b.png-f57d02a8a6d536ca3d7a422e412a6b6e.image"]
+
+[params]
+

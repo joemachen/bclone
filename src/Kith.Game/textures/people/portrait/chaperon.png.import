@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://1wcdasgevw64"
+path="res://.godot/imported/chaperon.png-9d19069cfa7e48b8acb76e3e1af1dc58.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/chaperon.png"
+dest_files=["res://.godot/imported/chaperon.png-9d19069cfa7e48b8acb76e3e1af1dc58.image"]
+
+[params]
+

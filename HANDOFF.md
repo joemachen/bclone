@@ -337,6 +337,7 @@
 - A tool that links one of the game's own files builds the mutant while a red-check runs in the same tree: Elderwood's tones came out wrong by twice. Link a saved copy, or wait (A544).
 - Nobody is ever born in the probe's unplayed valley, not in twelve years: a check on families there asks nothing. Let the code take its book of parents, and hand it one (A544).
 - To tint a painting, paint it twice from one seed in two greys and colour along the line between them: multiplying one grey by a colour dulls the washes and the pen (A547).
+- A mutant that makes every picture differ hides one that makes two the same: "an elder looks older" stayed green beside a painter gone random. Run a mutant that adds difference on its own (A548).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -344,7 +345,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** 🔨 being built on `art` — *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built on `art` (A548), not merged, not pushed: ⏸️ your look** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
   Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
   And *"consider adding border flourish to the portrait borders/edges"*: three borders, plain to rich. Two pictures and a note
   (`villager-portraits-1…`, `-2…`, `-note.md`) are in the notes folder beside your references. Your picks: the look (recommended:

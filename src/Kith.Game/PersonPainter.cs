@@ -252,7 +252,7 @@ internal static class PersonPainter
     private static readonly Rgb[] Hoses = Hexes("#8c8c92", "#70707a", "#5e6478", "#7a6a5a", "#9a4a3a", "#4a4a52");
     private static readonly Rgb[] ChildCloth = Hexes("#3f6aa8", "#c4562c", "#4f8a5a", "#c88a3c", "#b06a7a");
 
-    private enum Head
+    internal enum Head
     {
         Bare,
         Coif,
@@ -268,7 +268,7 @@ internal static class PersonPainter
         Veiled,
     }
 
-    private enum Tool
+    internal enum Tool
     {
         None,
         Fork,
@@ -1127,7 +1127,7 @@ internal static class PersonPainter
     }
 
     /// <summary>How dark a skin is, 0 for the palest to 1 for the darkest — what the flush and the whites of the eyes go by.</summary>
-    private static float Darkness(Rgb skin) => Math.Clamp((200f - ((0.299f * skin.R) + (0.587f * skin.G) + (0.114f * skin.B))) / 145f, 0f, 1f);
+    internal static float Darkness(Rgb skin) => Math.Clamp((200f - ((0.299f * skin.R) + (0.587f * skin.G) + (0.114f * skin.B))) / 145f, 0f, 1f);
 
     private static void Eyes(Canvas c, Rgb skin, FigurePose pose, float fx, float hy, float rx, float ry, float spread, float cheekOut)
     {
@@ -2572,11 +2572,17 @@ internal static class PersonPainter
         _ => 0f,
     };
 
-    /// <summary>Pure, for the probe (A493): a person's robe, sleeves, and whether their head is bare and they wear the stole.</summary>
-    internal static (Rgb Gown, Rgb Sleeve, bool Bare, bool Stoled) DressOf(FigureKey f)
+    /// <summary>
+    /// What a person's figure is painted in: skin, hair, gown, sleeves, apron and hood (null for none), what is on the head, what is in
+    /// the hand, the priest's stole and the cloth over a shoulder.
+    /// </summary>
+    internal readonly record struct Dress(Rgb Skin, Rgb Hair, Rgb Gown, Rgb Sleeve, Rgb? Apron, Rgb? Hood, Head Head, Tool Tool, bool Stoled, bool Cloth);
+
+    /// <summary>⭐ Pure (A493, A548): what the figure of this key is painted in — the portrait is dressed by it (<see cref="PortraitPainter"/>), so the two cannot disagree.</summary>
+    internal static Dress DressOf(FigureKey f)
     {
         var w = new Who(f);
-        return (w.Gown, w.Sleeve, w.Head == Head.Bare && w.Hood is null, w.Priest);
+        return new Dress(w.Skin, w.Hair, w.Gown, w.Sleeve, w.Apron, w.Hood, w.Head, w.Tool, w.Priest, w.Cloth);
     }
 
     // ------------------------------------------------------------------ one person
