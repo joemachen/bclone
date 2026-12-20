@@ -177,7 +177,8 @@ public sealed partial class SimWorld
             + Moment.ParagraphBreak
             + $"They will sing about {Name}. {NobodyWillNeedToEat()}{EverybodyWillWalkFaster()}Choose the song you like best and the village goes on humming it: for a year, the trade in it works {FasterInWords()} faster.",
             stops: true,
-            LogCategory.Discovery);
+            LogCategory.Discovery,
+            new[] { MomentMark.Minstrel });
     }
 
     /// <summary><i>"They had heard, three villages off, of a Smith who really does work the forge: Eveth Smith, six years as a smith."</i></summary>

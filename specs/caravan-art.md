@@ -1,5 +1,9 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
+> **Now (A543, 2026-12-20): HIS FACE AND PERRIN'S ON THE ALERTS THAT SAY THEY ARE ON THE ROAD (§12). BUILT on `art`, not merged; ⏸️ his look.**
+>
+> **Now (A542, 2026-12-20): HIS PICTURE AT THE HEAD OF HIS WARES (§11), THE PAIR TO PERRIN'S. BUILT on `art`, not merged; ⏸️ his look.**
+>
 > **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
 > crowns like he does. bubbles should show above tree crowns because they are a UI element"*. ⭐ Merged into `main` at his word (A466,
 > *"Merge"*, `b36a45f5`).** *(Read "WHY TOBIN GOES UNDER THE TREE CROWNS, READ … ⏸️ HIS PICK. Nothing built." for A462 until A465.)*
@@ -358,3 +362,27 @@ each moment shot twice — as the game draws it, and with a scratch switch drawi
 the leaves for the same reason (A159). Whichever he picks, the bubble should not be hidden: under A it could still be drawn over
 the leaves on its own. The band's bubble is the same question. **Nothing built.** The draw order is `VillageMap.cs`'s `_Draw`, a
 file outside the lane's table — his pick is taken as his OK for the one-line move.
+
+## 11. ✅ His picture, at the head of his wares (A542, 2026-12-20) — BUILT ON `art`, not merged
+
+Joe, *"Yes, both"*, to *"Paint matching portraits of Tobin and Perrin for their windows?"*.
+
+- **The painting** (`textures/people/carter_portrait.png`, 384 square): the map's Tobin half length, in Perrin's own roundel (`minstrels-and-bonfire.md §5.2`) — the crimson hat with its tail over his
+  shoulder, the blue gown, the rose sleeves, the dark belt. His goad goes over the roundel's edge where Perrin's plume does, and where Perrin has the lute he has a sheaf of barley, one of his wares.
+  The lines of the road at his eyes and grey in his hair are the portrait's own: the window calls him *old Tobin*.
+- **In the window:** 112 across, beside what he recalls. `VisitorPortrait.Beside` builds the head of both visitors' windows, so the two stay one size. The picture goes by who he is, never by
+  `carter_name`; if it is missing, the window opens as it did, the words taking its room.
+- **The window opens no taller than what he brought.** It was built with room for three wares and kept the third's when he laid out two: 435 tall before, 423 now with the picture.
+- **The probe** (`carter:`, and the same check in `fire and minstrel:`): the right picture, its size, beside the words; three wares at their longest with all he can recall want 454 of the 698 the
+  smallest screen has, the songs 667.
+
+## 12. ✅ His face on the alert, and Perrin's (A543, 2026-12-20) — BUILT ON `art`, not merged
+
+Joe: *"Also display Perrin and Tobin's respective images on their alerts for "X is on the west road""*.
+
+- **The marks:** `MomentMark.Carter` and `MomentMark.Minstrel`, named by the two boxes (`SimWorld.Carter.cs`'s `Come`, `SimWorld.Minstrel.cs`'s `TheMinstrelComes`). Tobin's on every visit, the first
+  included; Perrin's on the first, the only one that raises an alert.
+- **The pictures:** `textures/ui/icons/moments/carter.png` and `minstrel.png`, 208 square, the portraits painted again closer — face, hat and collar in the same roundel, a heavier pen.
+- **52 across** (`UiIcons.FaceSide`), where every other mark is 26. A box that names one gives all its paragraphs that column, so they start at one edge; the box is no wider.
+- With a picture missing the alert opens with the nomads' stand-in (`MomentGlyph`), the words whole.
+- **Saved by number in a waiting moment, never hashed.** An alert that was already waiting in an older save has no picture.

@@ -109,6 +109,8 @@ with no line between them (the mill and the bakery) they get **a bracket underne
   would hang off an edge (the mock found Joe's saved spot, x 460, hanging it off the right at the worst case).
 - **The worst case** is the window at 1280 × 800 with the dial at 150 % (drawn at 1.125): the room is 1078 × 489.
 
+**One entry has a picture** (A541, on `art`): the minstrel's, at the band's right, once they have come (`minstrels-and-bonfire.md §5.2`). The band keeps its height.
+
 ### 3.6 Measured on the mock (scratch, nothing in git; Ravenscar, Year 43, and Elderwood, Year 6)
 
 | | the panel at the dial's size | Joe's usual (1920 × 1080, 100 %) | the worst case (1280 × 800, 150 %) |

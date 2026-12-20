@@ -2,7 +2,7 @@
 
 **Status:** ✅ **BUILT on `art` (A520, 2026-12-17). Joe's look (A521): *"birds & fish = yes"* — §2–§3 kept, and merged into `main`
 at his word (`d3ccf902`, A522; pushed at his word, A523); *"clouds & rain - put on hold for now. not sure if i want to pursue."* — ⏸️ §4–§5 ON HOLD, taken out of the code
-(whole at `32780d8c`, A520). The ducks flying (§2.4) ✅ BUILT on `art` (A538, 2026-12-20), not merged, waiting for Joe's look.** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
+(whole at `32780d8c`, A520). The ducks flying (§2.4) ✅ BUILT (A538, 2026-12-20) and MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540).** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
 Neighbours: `snowfall.md` (the snowfalls' schedule and layer, which the rain copies — Joe's call 2 there, *"Snow first, rain later"*),
 `wild-art.md` (the people's clock, the animals' hashes), `drought.md` (the dry year, the one weather fact the sim keeps), A67 (the
 cloud shadows Joe disliked — the frame is not them).

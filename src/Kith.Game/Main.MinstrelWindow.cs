@@ -24,6 +24,9 @@ public partial class Main
 
         public required Label Drawn { get; init; }
 
+        /// <summary>Their picture at the window's head (A541).</summary>
+        public required TextureRect Picture { get; init; }
+
         public required List<(Label Name, Label Words, Label Does, Button Choose)> Songs { get; init; }
 
         public required Label Foot { get; init; }
@@ -123,8 +126,8 @@ public partial class Main
         column.AddChild(head);
 
         Label drawn = Wrapped(Muted(string.Empty));
-        drawn.CustomMinimumSize = new Vector2(inside, 0);
-        column.AddChild(drawn);
+        (HBoxContainer who, TextureRect picture) = VisitorPortrait.Beside(VisitorPortrait.Minstrel, drawn, inside);
+        column.AddChild(who);
 
         var songs = new List<(Label, Label, Label, Button)>();
         for (int i = 0; i < 3; i++)
@@ -160,7 +163,7 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "the minstrel's songs", dialed: false); // D1262: never taller than the game's window
-        _minstrelWindow = new MinstrelWindow { Panel = panel, Title = title, Drawn = drawn, Songs = songs, Foot = foot };
+        _minstrelWindow = new MinstrelWindow { Panel = panel, Title = title, Drawn = drawn, Picture = picture, Songs = songs, Foot = foot };
         return _minstrelWindow;
     }
 

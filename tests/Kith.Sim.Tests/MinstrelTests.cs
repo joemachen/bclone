@@ -183,6 +183,7 @@ public sealed partial class MinstrelTests
         Moment moment = world.Moments.Single(x => x.Title.StartsWith("A minstrel is on the ", StringComparison.Ordinal));
         _output.WriteLine(moment.Body);
         Assert.True(moment.WaitsToBeDismissed);
+        Assert.Equal(new[] { MomentMark.Minstrel }, moment.Marks); // their own face (A543)
         Assert.Contains("Spring, Year 2.", moment.Body, StringComparison.Ordinal); // on the road in the spring; the walk may run into summer
         Assert.Contains($"of a Smith who really does work the forge: {smith.FullName}, five years as a smith.", moment.Body, StringComparison.Ordinal);
 

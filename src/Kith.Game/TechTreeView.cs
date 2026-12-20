@@ -39,6 +39,9 @@ public partial class TechTreeView : Control
     /// <summary>⭐ The legibility floor (Joe's call 3, D978): Lore may be drawn this small against what the UI dial draws, and no smaller.</summary>
     public const float Floor = 0.8f;
 
+    /// <summary>The minstrel's picture at the band's right (A541): what the band's frame leaves.</summary>
+    private const float PictureHigh = 76f;
+
     private const float ColumnGap = 26f;
     private const float RowGap = 8f;
     private const float LaneGap = 10f;
@@ -75,9 +78,10 @@ public partial class TechTreeView : Control
     private readonly Dictionary<Chip, IReadOnlyList<Chip>> _with = new();
     private readonly PanelContainer _band = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly VBoxContainer _bandBox = new();
+    private readonly TextureRect _bandPicture = VisitorPortrait.Slot(VisitorPortrait.Minstrel, PictureHigh);
     private readonly Label _bandName = Line(string.Empty, 17, header: true);
-    private readonly Label _bandSays = Line(string.Empty, 15);
-    private readonly Label _bandFar = Line(string.Empty, 14);
+    private readonly Label _bandSays = Line(string.Empty, SaysSize);
+    private readonly Label _bandFar = Line(string.Empty, FarSize);
     private readonly ProgressBar _bandBar = new()
     {
         ShowPercentage = false,
@@ -112,7 +116,11 @@ public partial class TechTreeView : Control
         _bandBox.AddChild(_bandSays);
         _bandBox.AddChild(_bandBar);
         _bandBox.AddChild(_bandFar);
-        _band.AddChild(_bandBox);
+        var across = new HBoxContainer();
+        across.AddThemeConstantOverride("separation", 10);
+        across.AddChild(_bandBox);
+        across.AddChild(_bandPicture);
+        _band.AddChild(across);
         _canvas.AddChild(_band);
         _canvas.AddChild(_marks);
     }
@@ -141,8 +149,14 @@ public partial class TechTreeView : Control
 
     /// <summary>How tall the band's words want to be for what it shows now — the probe holds it under <see cref="BandHeight"/>.</summary>
     public float BandWants =>
-        _bandBox.GetCombinedMinimumSize().Y
+        Math.Max(_bandBox.GetCombinedMinimumSize().Y, _bandPicture.Visible ? PictureHigh : 0f)
         + (_band.GetThemeStylebox("panel") is { } box ? box.GetMargin(Side.Top) + box.GetMargin(Side.Bottom) : 0f);
+
+    /// <summary>Whether the band shows the minstrel's picture now — the probe's (A541).</summary>
+    public bool BandPictured => _bandPicture.Visible;
+
+    /// <summary>The size the band's sentence is set at now — the probe's (A541).</summary>
+    public int BandSaysAt => _bandSays.GetThemeFontSize("font_size");
 
     /// <summary>The ink of a known chip's tick — the warning ink where it is known only in people (D1210) — or null: the probe's.</summary>
     public Color? TickInkOf(string id) =>
@@ -280,14 +294,6 @@ public partial class TechTreeView : Control
         _band.Position = new Vector2(Margin, y);
         _band.Size = new Vector2(wide - (2f * Margin), BandHeight);
         _band.CustomMinimumSize = _band.Size;
-        foreach (Label label in new[] { _bandName, _bandSays, _bandFar })
-        {
-            // ⚠️ Sized as well as floored, so the band measures its words at the width they will have (the probe's first
-            // run read 264 for the mill's, wrapped at the constructor's 134).
-            label.CustomMinimumSize = new Vector2(wide - (2f * Margin) - 20f, 0f);
-            label.Size = new Vector2(label.CustomMinimumSize.X, label.Size.Y);
-        }
-
         _natural = new Vector2(wide, y + BandHeight + Margin);
         _marks.Size = _natural;
         _canvas.MoveChild(_band, -1);
@@ -399,9 +405,50 @@ public partial class TechTreeView : Control
     /// <summary>A node's name as Lore may say it: a hidden gift is <i>?</i> until it has happened (D1324, `minstrels-and-bonfire.md §3.4`).</summary>
     private static string NameOn(TechNodeRow node, Look look) => TechTree.IsHidden(node.Condition) && look != Look.Known ? "?" : node.Name;
 
+    /// <summary>
+    /// ⛔ The minstrel's picture stands by their entry <b>only once they have come</b> (A541): until then the entry is a riddle marked
+    /// <i>?</i>, and a picture would answer it. The words give it room, and take it back for every other entry.
+    /// </summary>
+    private void PutThePictureInTheBand(Chip? chip)
+    {
+        _bandPicture.Visible = _bandPicture.Texture is not null && chip is { Look: Look.Known, Node.Condition: TechCondition.NameThatFitsTheWork };
+        float words = _band.Size.X - 20f - (_bandPicture.Visible ? PictureHigh + 10f : 0f);
+        foreach (Label label in new[] { _bandName, _bandSays, _bandFar })
+        {
+            // ⚠️ Sized as well as floored, so the band measures its words at the width they will have (the probe's first
+            // run read 264 for the mill's, wrapped at the constructor's 134).
+            label.CustomMinimumSize = new Vector2(words, 0f);
+            label.Size = new Vector2(words, label.Size.Y);
+        }
+
+        SayItAt(0);
+    }
+
+    private const int SaysSize = 15, FarSize = 14, SmallestBy = 2;
+
+    /// <summary>The band's two lines of words, this many points under their own size.</summary>
+    private void SayItAt(int under)
+    {
+        _bandSays.AddThemeFontSizeOverride("font_size", SaysSize - under);
+        _bandFar.AddThemeFontSizeOverride("font_size", FarSize - under);
+    }
+
+    /// <summary>
+    /// Beside the picture the longest the entry can say — a long name that was a trade, in the season the songs last — would want a line
+    /// the band has not got: then, and only then, the words are a point or two smaller. The band never grows (§3.5).
+    /// </summary>
+    private void KeepTheWordsInTheBand()
+    {
+        for (int under = 1; _bandPicture.Visible && under <= SmallestBy && BandWants > BandHeight; under++)
+        {
+            SayItAt(under);
+        }
+    }
+
     private void ShowInBand(Chip? chip)
     {
         _shown = chip;
+        PutThePictureInTheBand(chip);
         _marks.QueueRedraw();
         _bandBar.Visible = false;
         _bandFar.Visible = true;
@@ -451,6 +498,7 @@ public partial class TechTreeView : Control
                 ? FamilyTreeHowFar(TechTree.FamilyTreeOf(_world, node.Condition))
                 : HowFar(node.Condition, chip.Progress, chip.Of)) + "." + with,
         };
+        KeepTheWordsInTheBand();
     }
 
     /// <summary><i>"The bakery"</i> inside a sentence: <i>"the bakery"</i>; <i>"Barley"</i>: <i>"barley"</i>.</summary>

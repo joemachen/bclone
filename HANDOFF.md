@@ -332,6 +332,10 @@
 - A probe line that names a choice the drawing makes inline has not tested it (*"plays only at the door"* was green whatever `DrawThePeople` did): pull the choice into a pure function and ask that (A537).
 - A timing or film rig that hides the interface cannot press `1×`: the button is not visible, and the run sits paused — set the driver's speed, and check the tick moved (A537).
 - "Less often than the other birds" counted over the whole valley passed at two and a half times the rate, the woods being so many: guard how often one pair flies, which is what is seen (A538).
+- `main` can move while an art merge is being prepared, and be checked out by the systems session: look at its tip and at `git worktree list` again just before the ref update, and have that session leave `main` first (A539).
+- A mutant that does not compile runs the last DLL and shows the last mutant's red: read the build's output before counting it (A541).
+- A tool that links one of the game's own files builds the mutant while a red-check runs in the same tree: Elderwood's tones came out wrong by twice. Link a saved copy, or wait (A544).
+- Nobody is ever born in the probe's unplayed valley, not in twelve years: a check on families there asks nothing. Let the code take its book of parents, and hand it one (A544).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -339,11 +343,17 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
-  Your list of 2026-12-17, item 9(c). (1) ✅ The minstrel met in play, on your Ravenscar: *"minstrel worked"* (2026-12-19). (2) 🎨 The pictures of the fire, its ring, the minstrel and the note: your *"Yes, paint them"* —
-  ✅ painted in Photoshop, in *"the medieval watercolor style"*, on `art` (A537), NOT MERGED. ⏸️ Yours: a look at the sheet and the GIFs, then merge or not.
-- ⏸️ 🎨 **THE DUCKS FLY AWAY NOW AND THEN, AND COME BACK (A538, `specs/skies.md` §2.4), BUILT ON `art`, NOT MERGED.** Your note, 2026-12-19: *"ducks should fly away sometimes, or fly in. less than regular birds fly."* ⏸️ Yours: a look at
-  the GIFs, whether about one duck flight a minute in view is right, then merge or not (it sits on the fire's pictures, A537).
+- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, and A545's fair hair rare on the darkest, `specs/villager-art.md` §3c), BUILT ON `art`, NOT MERGED.** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). ⏸️ Yours: a look
+  at the `skin-tones-*.jpg` pictures in the notes folder, then merge or not, with the three below. ⏸️ And one question: should an elder facing you have their head over the middle? Today it leans
+  to one side (`elders-heads.jpg`).
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA, NOT STARTED.** *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+  Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
+- ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), BUILT ON `art`, NOT MERGED.** Your words (2026-12-20). ⏸️ Yours: a look at `alerts-before-after.jpg` in the notes folder, then
+  merge or not, with the two below.
+- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes
+  folder, then merge or not, with Perrin's below.
+- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), BUILT ON `art`, NOT MERGED.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
+  the entry is the riddle. ⏸️ Yours: a look at `perrin-portrait.jpg` in the notes folder, then merge or not.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

@@ -87,10 +87,14 @@ internal enum FigureHold
 /// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
 /// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
 /// </param>
+/// <param name="Skin">
+/// Their skin's tone (A544, <see cref="SkinTones"/>) — a villager's is asked of the world, since a child takes after their parents;
+/// −1, for a figure posed from a bare id, the tone that id has from outside.
+/// </param>
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
     Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
-    bool Pail = false, bool Garden = false, bool Snare = false, FarmWork Farm = FarmWork.None);
+    bool Pail = false, bool Garden = false, bool Snare = false, FarmWork Farm = FarmWork.None, int Skin = -1);
 
 /// <summary>A herdsman's farmyard work (A506, 7F): none, feeding the hens, or salting at the autumn's slaughter.</summary>
 internal enum FarmWork : byte
@@ -184,7 +188,9 @@ internal static class PersonPainter
     private static readonly Rgb Belt = Rgb.Hex("#3e2a1e");
     private static readonly Rgb Wood = Rgb.Hex("#8a6038");
     private static readonly Rgb Iron = Rgb.Hex("#6e727a");
-    private static readonly Rgb Cheek = Rgb.Hex("#d8706a");
+
+    /// <summary>The white of an eye (A544) — shown as far as the dot needs it to be seen against (<see cref="Darkness"/>): not at all on a pale face.</summary>
+    private static readonly Rgb EyeWhite = Rgb.Hex("#f0e6d6");
     private static readonly Rgb Shiver = Rgb.Hex("#3a6ea8");
     private static readonly Rgb Basket = Rgb.Hex("#a8804a");
 
@@ -211,8 +217,37 @@ internal static class PersonPainter
     private static readonly Rgb Sheet = Rgb.Hex("#faf4e4");
 
     private static readonly Rgb[] Pigments = Hexes("#c4432c", "#33529e", "#3f8458", "#c87a86", "#c99a3c", "#e6dcc4", "#8e2e3c", "#5f7aa8");
-    private static readonly Rgb[] Skins = Hexes("#f2d6b8", "#ecc9a6", "#dcb28c", "#c69468", "#a06e48", "#7c5236");
+
+    /// <summary>
+    /// ⭐ The skin tones (A544, <c>specs/villager-art.md §3c</c>), palest to darkest, <see cref="SkinTones.Count"/> of them: even steps of
+    /// lightness from 87 down to 25 of 100, rosy and golden by turns, each at least 8 ΔE from the next. They were six, three of them
+    /// pale and the darkest a middling brown.
+    /// </summary>
+    internal static readonly Rgb[] Skins = Hexes("#f2d6b8", "#eac1a6", "#d8b086", "#cd9a79", "#b78757", "#a06e48", "#905d42", "#785130", "#684230", "#503727");
     private static readonly Rgb[] Hairs = Hexes("#d2aa5c", "#b07a3a", "#a0522d", "#c06a30", "#5a3a22", "#3a2a1c", "#2a2220", "#e0c070");
+
+    /// <summary>The browns and the black of <see cref="Hairs"/>; the other five are blond or red.</summary>
+    private static readonly Rgb[] DarkHairs = Hexes("#5a3a22", "#3a2a1c", "#2a2220");
+
+    /// <summary>The first of the four darkest tones, on which blond and red hair are rare (A545, Joe: <i>"blond and red hair should be rare on the darkest tones"</i>).</summary>
+    internal const int FairHairRareFrom = 6;
+
+    /// <summary>How many of those the dice gave blond or red keep it: five colours of eight are, so one in ten is left.</summary>
+    internal const float FairHairKept = 0.16f;
+
+    /// <summary>
+    /// ⭐ Pure (A545): a person's hair before it greys — by the id, as it always was, but on the darkest tones most of the blond and the
+    /// red are dark instead, by a hash of their own. Everybody else keeps the hair they had.
+    /// </summary>
+    internal static Rgb HairOf(FigureKey f)
+    {
+        Rgb hair = Pick(f.Id, "hair", Hairs);
+        return f.Skin < FairHairRareFrom || !IsFair(hair) || Hash01(f.Id, "hair-fair") < FairHairKept ? hair : Pick(f.Id, "hair-dark", DarkHairs);
+    }
+
+    /// <summary>Pure: blond or red.</summary>
+    internal static bool IsFair(Rgb hair) => Array.IndexOf(DarkHairs, hair) < 0;
+
     private static readonly Rgb[] Greys = Hexes("#d6d0c6", "#bcb6aa", "#ece8e0");
     private static readonly Rgb[] Hoses = Hexes("#8c8c92", "#70707a", "#5e6478", "#7a6a5a", "#9a4a3a", "#4a4a52");
     private static readonly Rgb[] ChildCloth = Hexes("#3f6aa8", "#c4562c", "#4f8a5a", "#c88a3c", "#b06a7a");
@@ -421,7 +456,7 @@ internal static class PersonPainter
         internal Tool Tool;
         internal Length Length;
         internal Rgb? Apron, Hood;
-        internal float K = 1f, HeadK = 1f, Stoop, Sway;
+        internal float K = 1f, HeadK = GrownHead, Stoop, Sway;
         internal bool CoatOn, CartOn, Cold, Elder, Cloth, Paper, Wool;
 
         /// <summary>The priest (A493): the dark robe, its sleeves the same cloth, the head always bare, the stole.</summary>
@@ -456,8 +491,8 @@ internal static class PersonPainter
         {
             int i = f.Id;
             TradeLook look = LookOf(f.Trade);
-            Skin = Pick(i, "skin", Skins);
-            Hair = Pick(i, "hair", Hairs);
+            Skin = SkinOf(f);
+            Hair = HairOf(f);
             Hose = Pick(i, "hose", Hoses);
             Gown = Pigment(look.Colour);
             Sleeve = Hash01(i, "kirtle") < 0.5f ? Pick(i, "sleeve", Pigments) : Gown.Shade(0.86f);
@@ -482,7 +517,7 @@ internal static class PersonPainter
             if (f.Stage == LifeStage.Child)
             {
                 K = HeightOf(LifeStage.Child);
-                HeadK = 1.28f;
+                HeadK = ChildsHead;
                 Gown = Pick(i, "childcloth", ChildCloth);
                 Sleeve = Gown.Shade(0.86f);
                 Head = Head.Bare;
@@ -1076,20 +1111,59 @@ internal static class PersonPainter
         }
     }
 
-    private static void Eyes(Canvas c, FigurePose pose, float fx, float hy, float rx, float ry, float spread, float cheekOut)
+    /// <summary>The skin this figure is painted in.</summary>
+    internal static Rgb SkinOf(FigureKey f) => Skins[f.Skin >= 0 ? f.Skin % Skins.Length : SkinTones.FromOutside(f.Id)];
+
+    /// <summary>
+    /// A cheek's flush on this skin (A544) — its own colour reddened, darker than a pale face and brighter than a dark one. It was one
+    /// pink for everybody (<c>#d8706a</c>, which the palest still have), and on a deep brown that is paint, not blood.
+    /// </summary>
+    internal static Rgb CheekOn(Rgb skin)
+    {
+        float dark = Darkness(skin);
+        float Of(float pale, float deep) => pale + ((deep - pale) * dark);
+        var flush = new Rgb((byte)Math.Clamp(skin.R * Of(0.91f, 1.62f), 0f, 255f), (byte)Math.Clamp(skin.G * Of(0.56f, 0.96f), 0f, 255f), (byte)Math.Clamp(skin.B * Of(0.62f, 0.94f), 0f, 255f));
+        return flush.Mix(skin, 0.45f * dark);
+    }
+
+    /// <summary>How dark a skin is, 0 for the palest to 1 for the darkest — what the flush and the whites of the eyes go by.</summary>
+    private static float Darkness(Rgb skin) => Math.Clamp((200f - ((0.299f * skin.R) + (0.587f * skin.G) + (0.114f * skin.B))) / 145f, 0f, 1f);
+
+    private static void Eyes(Canvas c, Rgb skin, FigurePose pose, float fx, float hy, float rx, float ry, float spread, float cheekOut)
     {
         if (!c.Face)
         {
             return;
         }
 
+        float white = Math.Clamp((Darkness(skin) - 0.6f) / 0.4f, 0f, 1f) * 0.95f;
         ReadOnlySpan<float> eyes = pose == FigurePose.Side ? stackalloc float[] { 0.42f } : stackalloc float[] { -spread, spread };
         foreach (float e in eyes)
         {
-            c.Ell(fx + (rx * e), hy + (ry * 0.08f), rx * 0.09f, ry * 0.07f, Ink, 8, false);
-            c.Ell(fx + (rx * (e + (e > 0 ? cheekOut : -cheekOut))), hy + (ry * 0.43f), rx * 0.15f, ry * 0.1f, Cheek, 10, false);
+            if (white > 0f)
+            {
+                c.Ell(fx + (rx * e), hy + (ry * 0.08f), rx * 0.13f, ry * 0.12f, skin.Mix(EyeWhite, white), 10, false);
+            }
+
+            c.Ell(fx + (rx * e), hy + (ry * 0.08f), rx * 0.1f, ry * 0.08f, Ink, 8, false);
+            c.Ell(fx + (rx * (e + (e > 0 ? cheekOut : -cheekOut))), hy + (ry * 0.43f), rx * 0.15f, ry * 0.1f, CheekOn(skin), 10, false);
         }
     }
+
+    /// <summary>How large a head is drawn, grown and a child's (A544; 1 and 1.28 until then): a face is how a person's skin is seen at all, and it was a few pixels.</summary>
+    private const float GrownHead = 1.12f, ChildsHead = 1.36f;
+
+    /// <summary>A face (A544): the skin, and the light from the upper left on the brow — the same light on every tone, which is what lifts a dark face off dark hair.</summary>
+    private static void Face(Canvas c, Rgb skin, float x, float y, float rx, float ry)
+    {
+        c.Ell(x, y, rx, ry, skin);
+        if (c.Detail)
+        {
+            c.Ell(x - (rx * 0.2f), y - (ry * 0.2f), rx * 0.62f, ry * 0.58f, skin.Mix(Brow, 0.16f), ink: false);
+        }
+    }
+
+    private static readonly Rgb Brow = Rgb.Hex("#f2d2aa");
 
     private static void HeadOf(Canvas c, Who w, FigurePose pose, float top)
     {
@@ -1137,7 +1211,7 @@ internal static class PersonPainter
                 return;
             }
 
-            c.Ell(fx, hy + (ry * 0.08f), rx * (pose == FigurePose.Side ? 0.78f : 0.86f), ry * 0.86f, w.Skin);
+            Face(c, w.Skin, fx, hy + (ry * 0.08f), rx * (pose == FigurePose.Side ? 0.78f : 0.86f), ry * 0.86f);
             if (!covered)
             {
                 c.Poly(new[]
@@ -1147,7 +1221,7 @@ internal static class PersonPainter
                 }, w.Hair, ink: false);
             }
 
-            Eyes(c, pose, fx, hy, rx, ry, 0.32f, 0.1f);
+            Eyes(c, w.Skin, pose, fx, hy, rx, ry, 0.32f, 0.1f);
         }
 
         Hat(c, w, pose, hx, hy, rx, ry, top);
@@ -1170,9 +1244,9 @@ internal static class PersonPainter
                 }
 
                 c.Ell(hx, hy - (ry * 0.05f), rx * 1.15f, ry * 1.12f, Linen);
-                c.Ell(fx, hy + (ry * 0.14f), rx * (pose == FigurePose.Side ? 0.66f : 0.72f), ry * 0.74f, w.Skin);
+                Face(c, w.Skin, fx, hy + (ry * 0.14f), rx * (pose == FigurePose.Side ? 0.74f : 0.82f), ry * 0.8f);
                 c.Stroke((fx - (rx * 0.6f), hy + (ry * 0.75f)), (fx + (rx * 0.6f), hy + (ry * 0.75f)), Linen, 0.02f);
-                Eyes(c, pose, fx, hy + (ry * 0.04f), rx, ry, 0.28f, 0.08f);
+                Eyes(c, w.Skin, pose, fx, hy + (ry * 0.04f), rx, ry, 0.28f, 0.08f);
                 if (w.Head == Head.CoifCap)
                 {
                     c.Ell(hx, hy - (ry * 0.75f), rx * 0.95f, ry * 0.42f, Rgb.Hex("#7a5234"));
@@ -1187,13 +1261,13 @@ internal static class PersonPainter
                 c.Ell(hx, hy - (ry * 0.08f), rx * 1.3f, ry * 1.25f, hc);
                 if (pose != FigurePose.Back)
                 {
-                    c.Ell(fx, hy + (ry * 0.12f), rx * (pose == FigurePose.Side ? 0.62f : 0.72f), ry * 0.76f, w.Skin);
+                    Face(c, w.Skin, fx, hy + (ry * 0.12f), rx * (pose == FigurePose.Side ? 0.74f : 0.86f), ry * 0.86f);
                     if (w.Elder)
                     {
                         c.Poly(new[] { (fx - (rx * 0.55f), hy - (ry * 0.25f)), (fx + (rx * 0.55f), hy - (ry * 0.25f)), (fx + (rx * 0.3f), hy - (ry * 0.5f)), (fx - (rx * 0.3f), hy - (ry * 0.5f)) }, w.Hair, ink: false);
                     }
 
-                    Eyes(c, pose, fx, hy + (ry * 0.04f), rx, ry, 0.28f, 0.08f);
+                    Eyes(c, w.Skin, pose, fx, hy + (ry * 0.04f), rx, ry, 0.28f, 0.08f);
                 }
 
                 return;

@@ -93,6 +93,8 @@ public partial class VillageMap
         _homesLit.Clear();
         _homesSick.Clear();
         _infirmariesSick.Clear();
+        _homesSickSkin.Clear();
+        _wardsSkins.Clear();
         _lampsAreNoted = true;
         _coppersBrewing.Clear();
         for (int i = 0; i < world.Villagers.Count; i++)

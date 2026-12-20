@@ -196,6 +196,27 @@ public partial class Main
                     faults.Add($"{rows} of {visit.Wares.Count} wares shown, or one unnamed, unsaid or unpriced");
                 }
 
+                // ⭐ His picture at the window's head (A542), and at his longest — three wares, all he can recall — every ware on the screen.
+                string[] were = { w.Recalls.Text, w.Foot.Text };
+                var rowsWere = w.Wares.Select(r => (r.Name.GetParent<Control>().Visible, r.Name.Text, r.Does.Text, r.Price.Text)).ToList();
+                w.Recalls.Text = "\u201cThere were near 120 souls here last time I came through. Fewer now. The trading post was still going up, last I came through. "
+                    + "Wrendyl Chandler was the village elder back then … Year 158, was it?\u201d";
+                foreach ((Label name, Label does, Label price, _) in w.Wares)
+                {
+                    name.GetParent<Control>().Visible = true;
+                    name.Text = "The secret of standing into winter";
+                    does.Text = "He will show the village how to keep cattle: it can build a barn before its town hall, and the pair go to it.";
+                    price.Text = "For 20 wool coats, 50 clothing, 10 iron tools, 12 stone tools and 120 leather, from the stores.";
+                }
+
+                faults.AddRange(TheVisitorsPictureFaults("his wares' window", VisitorPortrait.Carter, w.Picture, w.Panel));
+                (w.Recalls.Text, w.Foot.Text) = (were[0], were[1]);
+                for (int i = 0; i < w.Wares.Count; i++)
+                {
+                    w.Wares[i].Name.GetParent<Control>().Visible = rowsWere[i].Visible;
+                    (w.Wares[i].Name.Text, w.Wares[i].Does.Text, w.Wares[i].Price.Text) = (rowsWere[i].Item2, rowsWere[i].Item3, rowsWere[i].Item4);
+                }
+
                 if (!w.Foot.Text.StartsWith("The village may take one.", StringComparison.Ordinal))
                 {
                     faults.Add($"the foot says \"{w.Foot.Text}\"");
@@ -236,8 +257,52 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; the oxen put to the pole over the day before he sets off and out of it over the day after he draws up, a walk and a turn, never a jump; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives, end-on toward us or away on a road straight down or up the map (a road between keeping what he had); stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; end-on a quarter of that, side-on again at his stand, a U-turn round his side; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, each named, said and priced"
+            ? "[widths] carter: ✅ the chip hidden with no carter and while he drives; the oxen put to the pole over the day before he sets off and out of it over the day after he draws up, a walk and a turn, never a jump; a diagonal drive faces its diagonal; his wheels' ground a packed path, faded in over a day; set out at the edge; a click on him or his wagon greets, far off not; driving, the oxen yoked ahead of the wagon and Tobin at their heads, facing the way he drives, end-on toward us or away on a road straight down or up the map (a road between keeping what he had); stepping as the wagon rolls and standing when it stops; a change of side a turn of about half a second, round the front driving down and the back driving up, never a flip at full width; end-on a quarter of that, side-on again at his stand, a U-turn round his side; at his stand, drawn there with the chip up and the greeting bubble over him, a click on it greeting him, the oxen out and grazing and Tobin at the tail; yoked again leaving; the chip greets him and his wares open, his picture at their head, each named, said and priced, and at their longest all on the smallest screen"
             : $"[widths] carter: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// A visitor's picture (A541, A542) is at the head of <paramref name="panel"/>: the painted one asked for, soft when small, the same
+    /// size in both windows, beside the words and not over them — and the window, its words laid out, needs no scroll bar on the
+    /// smallest screen the game has (1280 × 800), so the picture has pushed nothing off it.
+    /// </summary>
+    private List<string> TheVisitorsPictureFaults(string where, string at, TextureRect picture, PanelContainer panel)
+    {
+        var faults = new List<string>();
+        if (!picture.IsVisibleInTree() || picture.Texture is not { } face || face.ResourcePath != at)
+        {
+            return new List<string> { $"{where} shows {picture.Texture?.ResourcePath ?? "no picture"}, not {at}" };
+        }
+
+        if (face.GetWidth() != VisitorPortrait.Painted || face.GetHeight() != VisitorPortrait.Painted || face.GetImage() is not { } painted || !painted.HasMipmaps()
+            || picture.CustomMinimumSize != new Vector2(VisitorPortrait.High, VisitorPortrait.High))
+        {
+            faults.Add($"{where}'s picture is {face.GetWidth()}×{face.GetHeight()} shown at {picture.CustomMinimumSize}, or has no small sizes");
+        }
+
+        WindowFit fit = _fits.First(f => f.Panel == panel);
+        if (fit.Below.GetCombinedMinimumSize().X > panel.CustomMinimumSize.X - 30f)
+        {
+            faults.Add($"{where}'s picture and the words beside it are {fit.Below.GetCombinedMinimumSize().X:F0} wide, more than the window has");
+        }
+
+        // A wrapped label's height is for the width it was last laid out at: each is given its own before the window is measured.
+        foreach (Node node in fit.Below.FindChildren("*", "Label", true, false))
+        {
+            if (node is Label { AutowrapMode: not TextServer.AutowrapMode.Off } label)
+            {
+                label.Size = new Vector2(label.CustomMinimumSize.X, 0f);
+            }
+        }
+
+        float room = FitTheWindow(fit, new Vector2(1280f, 800f), 1f), wants = fit.Below.GetCombinedMinimumSize().Y;
+        FitTheWindow(fit, null, null);
+        if (wants > room)
+        {
+            faults.Add($"{where} wants {wants:F0} of the {room:F0} the smallest screen has: something is pushed off it");
+        }
+
+        return faults;
     }
 
     /// <summary>

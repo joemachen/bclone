@@ -11,7 +11,7 @@ namespace Kith.Game;
 /// </summary>
 /// <remarks>
 /// A small window in the post window's skin, built once and written as the village stands while it is open. 🎨 The words are the
-/// systems lane's; his face and his wares laid out at the wagon's tail are the art lane's (§8).
+/// systems lane's; his picture at its head is the art lane's (A542, `specs/caravan-art.md §11`).
 /// </remarks>
 public partial class Main
 {
@@ -24,6 +24,9 @@ public partial class Main
         public required Label Title { get; init; }
 
         public required Label Recalls { get; init; }
+
+        /// <summary>His picture at the window's head (A542).</summary>
+        public required TextureRect Picture { get; init; }
 
         public required List<(Label Name, Label Does, Label Price, Button Take)> Wares { get; init; }
 
@@ -78,6 +81,9 @@ public partial class Main
                 new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
                 new Vector2(CarterWindowWidth + Edge, w.Panel.GetCombinedMinimumSize().Y + Edge),
                 Size);
+
+            // No taller than what he brought (A542): built with room for three wares, it kept the third's when he laid out two.
+            Callable.From(w.Panel.ResetSize).CallDeferred();
         }
 
         ShowTheCarter(world);
@@ -138,8 +144,8 @@ public partial class Main
         column.AddChild(head);
 
         Label recalls = Wrapped(Muted(string.Empty));
-        recalls.CustomMinimumSize = new Vector2(CarterWindowWidth - 40f, 0);
-        column.AddChild(recalls);
+        (HBoxContainer who, TextureRect picture) = VisitorPortrait.Beside(VisitorPortrait.Carter, recalls, CarterWindowWidth - 40f);
+        column.AddChild(who);
 
         var wares = new List<(Label, Label, Label, Button)>();
         for (int i = 0; i < 3; i++)
@@ -180,7 +186,7 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "the carter", dialed: false); // D1262: never taller than the game's window
-        _carterWindow = new CarterWindow { Panel = panel, Title = title, Recalls = recalls, Wares = wares, Foot = foot };
+        _carterWindow = new CarterWindow { Panel = panel, Title = title, Recalls = recalls, Picture = picture, Wares = wares, Foot = foot };
         return _carterWindow;
     }
 
