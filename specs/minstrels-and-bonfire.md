@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
 > Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **✅ A spring in their step (§6.3, D1331) is MERGED INTO `main` AND PUSHED (`c8dbc6ed`, D1332): not played yet; looked at in a window, in stills.** **Pictures:
-> ✅ painted (A537, §4.1, §5.1), MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540).** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
+> ✅ painted (A537, §4.1, §5.1), MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540).** **The small picture in two windows (§5.2, A541): BUILT on `art`, not merged.** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -158,6 +158,16 @@ pale cape, a broad teal hat with a long plume; a lute. Nobody in the village wea
 - **On the road** the lute is on their back: two steps each toward us, away and from the side. **At the tavern's door** they play it and sing, a strum every 1.2 seconds, 24 seconds of song and
   4 of rest. The note in the bubble is `icons/moments/song.png`.
 - The villagers' proportions and their own shadow, sway and night tint.
+
+### 5.2 Their small picture, in two windows (A541)
+
+Joe, 2026-12-20, to *"a small picture of Perrin in the song window or by their Lore entry?"*: *"yes and yes"*. `MinstrelPortrait.cs`, `textures/people/minstrel_portrait.png` (384 square): the
+map's traveller half length, playing and singing, in a madder roundel with the plume over its edge.
+
+- **The songs' window:** 112 across at the head, beside who drew them and what the songs do.
+- **Lore:** 76 across at the right of the band, when the pointer is on their entry. ⛔ **Only once they have come.** Until then the entry is the riddle (§3.4), and a picture would answer it.
+- The band never grows (`lore-panel.md §3.5`). In the season the songs last, a long name that was a trade can want more lines than it has beside the picture: the words are then a point or two
+  smaller, and only then.
 
 ## 6. What each gives
 

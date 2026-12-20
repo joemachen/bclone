@@ -44,10 +44,11 @@ public partial class Main
         {
             InSide = 0, Stand = stand, Tavern = 0, Route = route, ReachedAt = route.Select((_, i) => world.Tick + 1UL + (ulong)(i * 2)).ToList(),
         };
+        TradeNameRow longest = world.Config.TradeNames.OrderByDescending(n => n.OldWord.Length + n.Work.Length + (2 * n.Name.Length)).First(); // the most their story can say
         SkillRow skill = world.Config.Skills[0];
         Villager anybody = world.Villagers[0];
         MidwinterFire? fireWas = world.MidwinterFire;
-        Minstrel posed = world.Minstrel = new Minstrel { DrawnById = anybody.Id, DrawnByName = world.Config.TradeNames[0].Name, DrawnBySkill = skill.Id, DrawnYear = 1, Visits = 1, LastYear = 1, Visit = visit };
+        Minstrel posed = world.Minstrel = new Minstrel { DrawnById = anybody.Id, DrawnByName = longest.Name, DrawnBySkill = skill.Id, DrawnYear = 1, Visits = 1, LastYear = 1, Visit = visit };
 
         // ⭐ The longest there are: the widest verse of each kind, the slots as they are written, for the window's height.
         foreach (SongVerseRow verse in world.Config.SongVerses.OrderByDescending(v => v.Lines.Sum(l => l.Length)).Take(3))
@@ -111,6 +112,14 @@ public partial class Main
             }
             else
             {
+                // ⭐ Their picture at the window's head (A541), painted, soft when small, beside the words and not over them.
+                if (w.Picture.Texture is not { } face || face.GetWidth() != MinstrelPortrait.Painted || face.GetHeight() != MinstrelPortrait.Painted
+                    || face.GetImage() is not { } painted || !painted.HasMipmaps() || !w.Picture.IsVisibleInTree() || w.Picture.CustomMinimumSize.Y < 96f
+                    || w.Picture.GetCombinedMinimumSize().X + w.Drawn.GetCombinedMinimumSize().X > MinstrelWindowWidth - 40f)
+                {
+                    faults.Add("the songs' window has no picture of the minstrel, or not the painted one, or no room for it");
+                }
+
                 if (w.Songs.Any(s => !s.Name.GetParent<Control>().Visible || s.Name.Text.Length == 0 || s.Words.Text.Split('\n').Length != 4
                         || !s.Does.Text.Contains(skill.Name, StringComparison.Ordinal) || !s.Choose.Visible))
                 {
@@ -141,6 +150,7 @@ public partial class Main
                 NoneInYear = world.Clock.Season == Season.Winter ? world.Clock.Year : world.Clock.Year - 1, NoneBecause = NoFireBecause.NoOpenGround,
             };
             posed.Visits = 12;
+            posed.LastYear = 120;
             _treeView.Show(world);
             foreach (string id in new[] { "midwinter-fire", "minstrel" })
             {
@@ -149,8 +159,41 @@ public partial class Main
                 {
                     faults.Add($"Lore's band needs {_treeView.BandWants:F0} of {_treeView.BandRect.Size.Y:F0} for {id}");
                 }
+
+                if (_treeView.BandPictured != (id == "minstrel"))
+                {
+                    faults.Add($"the minstrel come, their picture is {(_treeView.BandPictured ? "by" : "not by")} Lore's {id}");
+                }
+
+                if (id != "minstrel" && _treeView.BandSaysAt != 15)
+                {
+                    faults.Add($"Lore's words for {id} are set at {_treeView.BandSaysAt}, with no picture beside them");
+                }
             }
 
+            // Any other season, a name with a short story: the entry's words are their own size beside the picture.
+            string plainest = world.Config.TradeNames.OrderBy(n => n.OldWord.Length).First().Name;
+            world.Minstrel = new Minstrel { DrawnById = anybody.Id, DrawnByName = plainest, DrawnBySkill = skill.Id, DrawnYear = 1, Visits = 1, LastYear = 1 };
+            _treeView.Show(world);
+            _treeView.Hover("minstrel");
+            if (!_treeView.BandPictured || _treeView.BandSaysAt != 15 || _treeView.BandWants > _treeView.BandRect.Size.Y)
+            {
+                faults.Add($"out of the songs' season Lore's words for the minstrel are set at {_treeView.BandSaysAt} and want {_treeView.BandWants:F0}");
+            }
+
+            // ⛔ Not come yet, the entry is a riddle and no picture answers it (§3.4).
+            foreach (Minstrel? yet in new[] { null, new Minstrel { DrawnById = anybody.Id, DrawnByName = posed.DrawnByName, DrawnBySkill = skill.Id, DrawnYear = 1, Visits = 0 } })
+            {
+                world.Minstrel = yet;
+                _treeView.Show(world);
+                _treeView.Hover("minstrel");
+                if (_treeView.BandPictured)
+                {
+                    faults.Add("Lore shows the minstrel's picture before they have ever come");
+                }
+            }
+
+            world.Minstrel = posed;
             OpenTheChronicle();
             ChronicleWindow c = _chronicle!;
             c.SongsTab.ButtonPressed = true;
@@ -185,7 +228,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] fire and minstrel: ✅ the fire painted, burning down over its nights with no cut anywhere and its ring gone by the spring; the minstrel painted in ten poses, walking with the lute on their back and playing only at the door; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without"
+            ? "[widths] fire and minstrel: ✅ the fire painted, burning down over its nights with no cut anywhere and its ring gone by the spring; the minstrel painted in ten poses, walking with the lute on their back and playing only at the door; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without; their picture at the head of the songs' window, and by their Lore entry only once they have come"
             : $"[widths] fire and minstrel: ⛔ {string.Join("; ", faults)}";
     }
 }

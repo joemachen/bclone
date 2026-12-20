@@ -333,6 +333,7 @@
 - A timing or film rig that hides the interface cannot press `1×`: the button is not visible, and the run sits paused — set the driver's speed, and check the tick moved (A537).
 - "Less often than the other birds" counted over the whole valley passed at two and a half times the rate, the woods being so many: guard how often one pair flies, which is what is seen (A538).
 - `main` can move while an art merge is being prepared, and be checked out by the systems session: look at its tip and at `git worktree list` again just before the ref update, and have that session leave `main` first (A539).
+- A mutant that does not compile runs the last DLL and shows the last mutant's red: read the build's output before counting it (A541).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -340,7 +341,8 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY — 🔨 being built on `art`.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that the entry is the riddle.
+- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), BUILT ON `art`, NOT MERGED.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
+  the entry is the riddle. ⏸️ Yours: a look at `perrin-portrait.jpg` in the notes folder, then merge or not.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
