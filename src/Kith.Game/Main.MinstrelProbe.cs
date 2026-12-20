@@ -80,6 +80,20 @@ public partial class Main
             visit.Arrived = true;
             visit.ArrivedAt = world.Tick;
             posed.NotHungryUntil = world.Tick + (ulong)(world.Config.SongFillsDays * world.Config.TicksPerDay);
+            Fixed plain = world.LongestStride;
+            posed.SpringyUntil = posed.NotHungryUntil;
+            if (world.LongestStride != plain * Fixed.FromInt(world.Config.SongWalkTimes) || _map.PavingGlides().Contains('⛔'))
+            {
+                faults.Add($"a spring in their step (§6.3): the longest stride {plain} became {world.LongestStride}, and {_map.PavingGlides()}");
+            }
+
+            // Two tiles along and one down, a step at a time: the corner is gone round, at one pace.
+            Vector2 Round(float alpha) => VillageMap.AlongTheWay(Vector2.Zero, new[] { new Vector2(2f, 0f) }, new Vector2(2f, 1f), alpha);
+            if (Round(0f) != Vector2.Zero || !Round(1f / 3f).IsEqualApprox(new Vector2(1f, 0f)) || !Round(2f / 3f).IsEqualApprox(new Vector2(2f, 0f)) || Round(1f) != new Vector2(2f, 1f))
+            {
+                faults.Add($"a springy stride round a corner is drawn at {Round(1f / 3f)}, {Round(2f / 3f)}, {Round(1f)}");
+            }
+
             Refresh();
             if (_map.WhereTheMinstrelIs(world) is not Vector2 there || there.DistanceTo(new Vector2(stand.X, stand.Y)) > 0.01f)
             {
@@ -111,8 +125,9 @@ public partial class Main
 
                 // ⭐ Nobody needs to eat (§6.2, D1326): said in their window, under the food figure and on a person's card.
                 string why = world.WhyNobodyEats ?? "-";
-                if (!w.Drawn.Text.EndsWith(why, StringComparison.Ordinal) || !_foodFigure.TooltipText.EndsWith(why, StringComparison.Ordinal)
-                    || world.FullNote(anybody) is not string note || !note.Contains(world.Config.MinstrelName, StringComparison.Ordinal))
+                if (!w.Drawn.Text.EndsWith(world.WhatTheSongsDo ?? "-", StringComparison.Ordinal) || !_foodFigure.TooltipText.EndsWith(why, StringComparison.Ordinal)
+                    || world.FullNote(anybody) is not string note || !note.Contains(world.Config.MinstrelName, StringComparison.Ordinal)
+                    || world.SpringNote(anybody) is null)
                 {
                     faults.Add($"nobody needs to eat, and it is not said in the songs' window, under the food figure or of {anybody.Name}");
                 }

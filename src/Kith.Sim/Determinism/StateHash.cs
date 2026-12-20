@@ -1723,6 +1723,11 @@ public static class StateHash
             hash = MixUInt64(MixByte(hash, 0xCD), m.NotHungryUntil); // §6.2, D1326: sparse
         }
 
+        if (m.SpringyUntil != 0UL)
+        {
+            hash = MixUInt64(MixByte(hash, 0xCE), m.SpringyUntil); // §6.3, D1331: sparse
+        }
+
         if (m.Visit is not MinstrelVisit visit)
         {
             return hash;

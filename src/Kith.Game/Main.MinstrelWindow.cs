@@ -181,7 +181,7 @@ public partial class Main
         string name = world.Config.MinstrelName;
         SetText(w.Title, $"{name} sings of {world.Name}");
         SetText(w.Drawn, (minstrel.Visits == 1 ? world.WhoDrewTheMinstrel(minstrel) : "Three new ones. The old ones are in the chronicle.")
-            + (world.WhyNobodyEats is string full ? $"\n{full}" : string.Empty));
+            + (world.WhatTheSongsDo is string doing ? $"\n{doing}" : string.Empty));
         for (int i = 0; i < w.Songs.Count; i++)
         {
             (Label title, Label words, Label does, Button choose) = w.Songs[i];

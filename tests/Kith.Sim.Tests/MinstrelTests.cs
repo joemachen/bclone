@@ -16,7 +16,7 @@ namespace Kith.Sim.Tests;
 /// song chosen quickens its trade, and no song says what the chronicle does not know or what would hurt.
 /// </summary>
 /// <remarks>Posed on the fixture's village: somebody renamed and given years at a trade; the loop then stepped to the visit (D157).</remarks>
-public sealed class MinstrelTests
+public sealed partial class MinstrelTests
 {
     private readonly ITestOutputHelper _output;
 
@@ -218,7 +218,7 @@ public sealed class MinstrelTests
         SimWorld world = loop.World;
         Assert.Equal(TechState.Known, TechTree.StateOf(world, node).State);
         Assert.Contains(smith.FullName, TechTree.SaysOf(world, node), StringComparison.Ordinal);
-        Assert.StartsWith($"Perrin came in Year 2. {world.WhyNobodyEats} 3 songs of ", TechTree.HoldingOf(world, node), StringComparison.Ordinal);
+        Assert.StartsWith($"Perrin came in Year 2. {world.WhatTheSongsDo} 3 songs of ", TechTree.HoldingOf(world, node), StringComparison.Ordinal);
         Assert.True(world.ChooseTheSong(1));
         string line = world.TheValleysHistory().Single(l => l.Text.Contains("Perrin", StringComparison.Ordinal)).Text;
         _output.WriteLine(line);
@@ -730,7 +730,7 @@ public sealed class MinstrelTests
         Assert.Contains("From the first evening nobody here needs to eat for a season: they are too full of song.", world.Moments.Single(m => m.Title.StartsWith("A minstrel", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
         string until = SimClock.FromTick(world.Minstrel!.NotHungryUntil, world.Config).ToString();
         Assert.Equal($"Nobody needs to eat until {until}: they are too full of {name}'s songs.", world.WhyNobodyEats);
-        Assert.Contains(Said(loop), n => n.EndsWith(world.WhyNobodyEats!, StringComparison.Ordinal));
+        Assert.Contains(Said(loop), n => n.EndsWith(world.WhatTheSongsDo!, StringComparison.Ordinal));
 
         Villager anybody = world.Villagers.First(v => v.Alive);
         anybody.FullFor = 8;
@@ -742,7 +742,7 @@ public sealed class MinstrelTests
         Assert.Null(world.WhyNobodyEats);
         Assert.Equal(0UL, world.Minstrel!.NotHungryUntil);
         Assert.DoesNotContain("songs", world.FullNote(anybody) ?? string.Empty, StringComparison.Ordinal);
-        Assert.Single(Said(loop), n => n.Contains($"{name}'s songs are wearing thin, and the village is hungry again.", StringComparison.Ordinal));
+        Assert.Single(Said(loop), n => n.Contains($"{name}'s songs are wearing thin, and the village is hungry again and back to its old pace.", StringComparison.Ordinal));
     }
 
     /// <summary>⛔ With nothing new to sing they still play and nobody is hungry; at nought days nothing of it happens or is said.</summary>
@@ -873,6 +873,8 @@ public sealed class MinstrelTests
         Moves("the carry", () => m.HumCarry++, () => m.HumCarry = carry);
         ulong full = m.NotHungryUntil;
         Moves("until when nobody is hungry", () => m.NotHungryUntil++, () => m.NotHungryUntil = full);
+        ulong quick = m.SpringyUntil;
+        Moves("until when they walk faster", () => m.SpringyUntil++, () => m.SpringyUntil = quick);
         (ulong at, int side) = (visit.ArrivedAt, visit.OutSide);
         Moves("arrived", () => visit.Arrived = false, () => visit.Arrived = true);
         Moves("arrived at", () => visit.ArrivedAt++, () => visit.ArrivedAt = at);

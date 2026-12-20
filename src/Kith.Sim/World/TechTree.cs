@@ -918,7 +918,7 @@ public static class TechTree
         {
             null => string.Empty,
             { Visits: 0 } => world.AnyTavernOpen ? "Somebody on the road has heard." : "Somebody on the road has heard, and asks if there is an ale to be had.",
-            { } m => $"{world.Config.MinstrelName} {(m.Visits == 1 ? "came" : $"has come {m.Visits} times, last")} in Year {m.LastYear}. {(world.WhyNobodyEats is string full ? $"{full} " : string.Empty)}"
+            { } m => $"{world.Config.MinstrelName} {(m.Visits == 1 ? "came" : $"has come {m.Visits} times, last")} in Year {m.LastYear}. {(world.WhatTheSongsDo is string does ? $"{does} " : string.Empty)}"
                 + (world.Songs.Count == 0 ? string.Empty : $"{world.Songs.Count} songs of {world.Name} are kept in the chronicle."),
         };
     }

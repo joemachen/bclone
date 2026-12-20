@@ -214,6 +214,7 @@
 - A windowed look on a copy of his save still writes his own `settings.json` (opening Lore does): copy it first and compare after (D1324).
 - The player's trade numbers can add up past the able adults: seats then go to the smallest number first, and the biggest trades (farmers, builders) stand empty with nothing said (D1328).
 - That shortage is shared in `LabourQuota.WithTheShortageShared` since D1329, food trades first: a new trade needs its place in `GivesUpFirst`, or it never gives up a hand (`EveryTradeHasItsPlace`).
+- A tick of walking can be two ticks' worth (D1331, `SimWorld.WalkingPace`) and go round a corner: read `LongestStride` for how far a move may be, and `TurnsOnTheTickJustTaken` for the way, each end and turn put through `AtTheDoor`.
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -335,8 +336,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — 🔨 being built on `slice/spring-in-their-step`.**
-  For a season from Perrin's first evening the whole village walks faster, beside the season without hunger. ⏸️ Yours, being asked by the coordinator: whether the chosen song keeps its tenth for its trade.
+- ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — 🔨 built on `slice/spring-in-their-step` (D1331, `specs/minstrels-and-bonfire.md §6.3`); NOT MERGED, NOT PLAYED.**
+  For a season from Perrin's first evening everybody walks twice as fast, beside the season without hunger. On your eight villages: half as much again made that season, and nearly all of it gone a year later.
+  ⏸️ Yours: a window on your one screen, so I can watch it before you do; the word to merge; and whether the chosen song keeps its tenth for its trade (it does until you say).
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
   Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
   years with a tavern open. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).

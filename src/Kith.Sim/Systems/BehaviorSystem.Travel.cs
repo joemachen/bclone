@@ -50,7 +50,13 @@ public sealed partial class BehaviorSystem
         SimWorld world, Villager villager, GridPos target, VillagerState onArrival, Point? standAt = null)
     {
         int extraTicks = world.Config.TravelTicksPerUnit - 1;
-        Fixed pace = villager.PacedOnTick == world.Tick ? villager.PaceLeft : Fixed.One;
+        if (villager.PacedOnTick != world.Tick)
+        {
+            villager.Turns?.Clear();
+        }
+
+        // ⭐ A tick of walking a tick — or two of them, while the minstrel's songs put a spring in their step (D1331): the pace and never the price.
+        Fixed pace = villager.PacedOnTick == world.Tick ? villager.PaceLeft : Fixed.FromInt(world.WalkingPace);
         bool moved = false;
 
         for (int legs = 0; ; legs++)
@@ -140,7 +146,7 @@ public sealed partial class BehaviorSystem
             // ⛔ Every leg but a journey's first and last costs most of a tile, so a tick passes two or
             // three waypoints at most; one that passes this many is a leg that costs nothing,
             // re-planned for ever. Fail loudly rather than spin.
-            if (legs >= MostLegsInATick)
+            if (legs >= MostLegsInATick * world.WalkingPace)
             {
                 throw new InvalidOperationException(
                     $"{villager.Name} (#{villager.Id}) planned {legs} legs in one tick toward {target} from "
@@ -161,6 +167,11 @@ public sealed partial class BehaviorSystem
                 // crumb can leave anybody a hair short of where they were going.
                 pace -= left;
                 villager.WalkTo(villager.LegTo);
+                if (pace > Fixed.Zero && world.WalkingPace > 1)
+                {
+                    (villager.Turns ??= new List<Point>()).Add(villager.LegTo);
+                }
+
                 villager.LegTicks = Fixed.Zero;
                 villager.LegWalked = Fixed.Zero;
             }

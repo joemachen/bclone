@@ -3079,7 +3079,8 @@ public partial class Main
         // note is (D432: the card is not to grow wordy).
         string? full = world.FullNote(villager);
         SetNeed(p.Needs[0], !hungry, hungry ? "Hungry" : full is null ? "Fed" : "Full",
-            hungry ? $"{villager.Name} is hungry and will stop to eat." : full ?? $"{villager.Name} has eaten.");
+            (hungry ? $"{villager.Name} is hungry and will stop to eat." : full ?? $"{villager.Name} has eaten.")
+                + (world.SpringNote(villager) is string springy ? $"\n{springy}" : string.Empty));
         int threshold = world.Config.ExposureThreshold;
         int cold = threshold > 0 ? villager.Cold * 100 / threshold : 0;
         // ⭐ THE CHIP SAYS THE STATE (the screens review, finding 3, D1286): a villager a tenth of the way to freezing read
