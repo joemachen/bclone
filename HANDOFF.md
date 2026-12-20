@@ -335,8 +335,6 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ✅ **A SHORTAGE OF PEOPLE IS SHARED, FOOD TRADES FIRST — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1329, D1330, `specs/professions.md §3.0a`); not played yet.** You said *"Yes, food first"*. Your Elderwood asks for 71 people
-  and has 56: the six farmers are now seated, two of the six builders, and no trade is empty. The professions panel says *"Able adults: 56 · 71 asked for"*.
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
   Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
   years with a tavern open. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).

@@ -1144,3 +1144,6 @@
   built on `slice/bad-years-rarer` (D1314; cut from the speed's tip), NOT MERGED, NOT PUSHED: 7 in your valley's first eighty years where
   there were 15. ⏸️ Yours: the word to merge, and the gap between any two bad years, which the lane set at four. The windmill's sails are
   the art lane's.
+<!-- HANDOFF.md at 1cc40e08, ⏸️ item 1, verbatim -->
+- ✅ **A SHORTAGE OF PEOPLE IS SHARED, FOOD TRADES FIRST — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1329, D1330, `specs/professions.md §3.0a`); not played yet.** You said *"Yes, food first"*. Your Elderwood asks for 71 people
+  and has 56: the six farmers are now seated, two of the six builders, and no trade is empty. The professions panel says *"Able adults: 56 · 71 asked for"*.
