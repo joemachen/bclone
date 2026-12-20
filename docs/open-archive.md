@@ -1163,3 +1163,12 @@
 <!-- HANDOFF.md at 6a41c4e0, ⏸️ item 2, verbatim -->
 - ⏸️ 🎨 **THE DUCKS FLY AWAY NOW AND THEN, AND COME BACK (A538, `specs/skies.md` §2.4), ⭐ MERGED INTO `main` AT YOUR *"Merge them"* (`b8ed49c2`, A539); ⬆️ PUSHED AND IN YOUR PLAY FOLDER AT YOUR *"Yes, do both"* (A540).** Your note, 2026-12-19: *"ducks should fly away sometimes, or fly in. less than regular birds fly."* About one
   duck flight a minute in view: two numbers, yours to change once you have seen it in play.
+<!-- HANDOFF.md at db17464e, ⏸️ item 1, verbatim -->
+- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, and A545's fair hair rare on the darkest, `specs/villager-art.md` §3c), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). An elder's lean stays (*"leave elder's heads"*).
+<!-- HANDOFF.md at db17464e, ⏸️ item 3, verbatim -->
+- ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your words (2026-12-20).
+<!-- HANDOFF.md at db17464e, ⏸️ item 4, verbatim -->
+- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"Yes, both"* (2026-12-20).
+<!-- HANDOFF.md at db17464e, ⏸️ item 5, verbatim -->
+- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
+  the entry is the riddle.
