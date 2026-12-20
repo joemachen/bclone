@@ -206,4 +206,7 @@ public sealed class Minstrel
 
     /// <summary>The last tick of the season in which nobody needs to eat (§6.2), or 0.</summary>
     public ulong NotHungryUntil { get; set; }
+
+    /// <summary>The last tick of the season in which everybody walks with a spring in their step (§6.3), or 0.</summary>
+    public ulong SpringyUntil { get; set; }
 }

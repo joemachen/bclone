@@ -1497,6 +1497,8 @@
   // chooses nothing gets the minstrel's own favourite. Never while the carter is here.
   // And from their first evening nobody needs to eat for song_fills_days (6.2, D1326; Joe:
   // "could the minstrel benefit be that people dont need to eat for X amount of time?").
+  // And for song_walk_days everybody walks song_walk_times as fast, 1 for no faster and 4 at
+  // the most (6.3, D1331; Joe: "a spring in their step").
   "minstrel_comes": true,
   "minstrel_name": "Perrin",
   "minstrel_name_years": 5,
@@ -1506,6 +1508,8 @@
   "minstrel_songs_a_visit": 3,
   "song_faster_percent": 10,
   "song_fills_days": 30,
+  "song_walk_times": 2,
+  "song_walk_days": 30,
   //
   // Where the Nomads switch starts for a new village (D570; Joe: "enable/disable
   // the nomad feature altogether"). The new-game screen's Nomads row sets it; in

@@ -11133,7 +11133,10 @@ public partial class VillageMap : Control
         // tick's walk — being born, moving house, or several ticks passing inside one frame
         // at 10× — snap instead, or they would glide across the map.
         bool snapped = Snaps(previous, current, SnapLine(_world!.LongestStride));
-        Vector2 drawTile = snapped ? current : previous.Lerp(current, (float)_alpha);
+        // ⭐ A springy stride goes the way they walked, round the corners it passed (D1331), never straight through a wall.
+        Vector2 drawTile = snapped ? current
+            : _world.TurnsOnTheTickJustTaken(villager) is { Count: > 0 } turns ? AlongTheWay(previous, turns.Select(turn => AtTheDoor(InViewTiles(turn), villager.State)), current, (float)_alpha)
+            : previous.Lerp(current, (float)_alpha);
 
         // ⭐ And the crowd fan glides with them (D525) — snapped with them too, so a teleport does not trail
         // its old place on a ring behind it.
@@ -11162,6 +11165,25 @@ public partial class VillageMap : Control
     /// road or deck moves the line with it.
     /// </remarks>
     internal static float SnapLine(Fixed longestStride) => InTiles(longestStride) + 0.125f;
+
+    /// <summary>Pure (D1331): how far along the way by these turns somebody is, at one pace from end to end.</summary>
+    internal static Vector2 AlongTheWay(Vector2 from, IEnumerable<Vector2> turns, Vector2 to, float alpha)
+    {
+        Vector2[] way = turns.Prepend(from).Append(to).ToArray();
+        float left = Mathf.Clamp(alpha, 0f, 1f) * Enumerable.Range(1, way.Length - 1).Sum(i => way[i - 1].DistanceTo(way[i]));
+        for (int i = 1; i < way.Length; i++)
+        {
+            float leg = way[i - 1].DistanceTo(way[i]);
+            if (left <= leg && leg > 0f)
+            {
+                return way[i - 1].Lerp(way[i], left / leg);
+            }
+
+            left -= leg;
+        }
+
+        return to;
+    }
 
     /// <summary>Whether a move from <paramref name="previous"/> to <paramref name="current"/> is drawn as a jump, not a glide.</summary>
     internal static bool Snaps(Vector2 previous, Vector2 current, float line) =>

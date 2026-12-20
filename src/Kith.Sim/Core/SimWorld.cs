@@ -481,7 +481,9 @@ public sealed partial class SimWorld : IObstacles
     /// was drawn as a hop and a freeze (Joe: <i>"all kinds of villagers jumping around on the hollowmere save"</i>). The
     /// view's snap line reads this. Config and catalog never change in play, so it is worked out once; not hashed (D335).
     /// </remarks>
-    public Fixed LongestStride => _longestStride ??= Fixed.FromRatio(TravelCostField.BaseTileCost, CheapestGround());
+    /// <para>⭐ While the minstrel's songs put a spring in their step it is that many times as long (D1331), and no longer a tick after: the last springy
+    /// tick is drawn on the one behind it.</para>
+    public Fixed LongestStride => (_longestStride ??= Fixed.FromRatio(TravelCostField.BaseTileCost, CheapestGround())) * Fixed.FromInt(TheLastTicksPace);
 
     private Fixed? _longestStride;
 

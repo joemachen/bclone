@@ -1,6 +1,6 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** Pictures are
+> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **🔨 A spring in their step (§6.3, D1331) is BUILT on `slice/spring-in-their-step`: NOT MERGED, NOT PLAYED; looked at in a window, in stills.** Pictures are
 > placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
@@ -205,6 +205,40 @@ tenth faster kept beside it: *"Yes, a season"*.
 About seven meals each, a quarter of the year's eating. It shows in six of eight at the season's end; where it does not, the village brought in less while its stores were fuller. Most of it is gone by
 the next spring: a lift, not a lasting change. Nobody more died. At ten days (tried first) it showed in five, and in Orwin went the other way.
 
+### 6.3 A spring in their step (D1331)
+
+Joe, 2026-12-19, after playing it: *"i think we should increase from +10% boost. can we do something like "eliminate cost of walking for 1 month"?"* Offered a quick walk you can see, or no walk at all (people would
+blink from place to place): *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*.
+
+- **From the first evening they play, everybody in the village walks `song_walk_times` (2) as fast for `song_walk_days` (30)**, beside the season without hunger. One date on the minstrel's record. It comes with the visit,
+  whatever is chosen. The chosen song still quickens its trade by a tenth for a year beside it (§6): *"Keep it too"* (Joe, 2026-12-20).
+- ⛔ **The pace, never the price.** A tick's walk is twice as long; what ground costs to cross is not touched. So no flow field is cleared, and catchments, the choice of a store and who takes which work stay as they were:
+  nobody goes further afield for it, they are only back sooner. Somebody who turns for home before the cold turns when they always did, and has time over.
+- **Who is in it:** everybody who lives here and walks, whatever they push, carry or tend: children, the herdsman, a hand with a cart. **Who is not:** the minstrel, Tobin, a band walking in, a family walking out (each on a road of their
+  own), and beasts and boats.
+- **Work takes as long as ever**, and the ground is worn by the same steps. More journeys in the season tread it more: people cover half as much ground again.
+- **A walk under way** when it begins or ends goes on from where it is; only the ticks after it are quicker or slower.
+- **It is drawn as a quick walk.** A tick of it can be 3.3 tiles on cobbles and go round a corner or two, so the sim remembers where they turned and the view goes that way at one pace, not straight through the wall. The feet go up to
+  3.6 steps a second, against 2.4 (`villager-animation.md §1.2`). How far a move may be and still be a walk doubles only while it lasts.
+- **It is said** wherever the season without hunger is, in the same breath: the box, the log at its start and end, the songs' window, Lore, and everybody's card; not under the food figure.
+
+**Measured** (`ZzSpring.cs`): copies of his eight villages, the season without hunger in every arm, the season begun on five different days of one spring and averaged, both customs off. The eight together, a village's average:
+
+| In the season | Ordinary walk | Twice | Three times |
+|---|---|---|---|
+| Of everybody's time, spent walking | 52% | 43% | 37% |
+| Journeys | 512 | 741 | 882 |
+| Goods made, not food | 520 | 780 (more in 7 of 8) | 903 (8 of 8) |
+| Food made | 1,940 | 3,049 (8 of 8) | 3,497 (8 of 8) |
+| Food held at its end | 13,627 | 14,930 (8 of 8) | 15,405 (8 of 8) |
+| Sites waiting | 1.8 | 0.9 | 0.6 |
+| People | 84 | 84 | 84 |
+
+**Twice, then.** It shows: half as much again made and carried, and half the building left waiting. Three times as fast adds only a fifth more journeys to that, and on cobbles would be five tiles a tick, a slide and not a walk.
+
+⚠️ **A year on it is nearly gone**: at twice as fast, 9% more journeys and 5% more goods over the whole year, food made up 1.5% and food held up 1.5% (more in four of the eight), the same people. Like the season without hunger it is a lift and not
+a lasting change. How much a village gets differs: Ashbourne made more than twice the food in the season, Elderwood (the wold) a seventh more. Millbrook made fewer goods and more food.
+
 ## 7. What the songs may say
 
 **The rules.**
@@ -281,6 +315,7 @@ the band arrives do not count as a woodpile left behind.
 **As built:** nothing draws a random number; everything is a hash of the seed. A surname is in the fingerprint only while `minstrel_comes` is on, because the sim now decides by it. Seven shipped values moved, and
 by taking each thing out in turn the whole of it was shown to be the surnames and the minstrel's own record: nothing plays differently (D1324).
 The season without hunger (D1326) is one date on the minstrel's record, hashed only while it runs; a save from before it opens with none, and a minstrel already playing in one fills nobody until next time.
+The spring in their step (D1331) is another such date, kept the same way. Where somebody turned within a tick is for the view alone, and neither saved nor hashed.
 
 ## 11. Build steps — all four done (D1324)
 
