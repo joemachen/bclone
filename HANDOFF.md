@@ -339,9 +339,6 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — 🔨 built on `slice/spring-in-their-step` (D1331, `specs/minstrels-and-bonfire.md §6.3`); NOT MERGED, NOT PLAYED.**
-  For a season from Perrin's first evening everybody walks twice as fast, beside the season without hunger. On your eight villages: half as much again made that season, and nearly all of it gone a year later.
-  Looked at in a window on a copy of your Elderwood, in stills: no hops. ⏸️ Yours: whether the pace feels right when you see it move (twice is mine to have picked and yours to change), and the word to merge. The chosen song keeps its tenth for its trade (*"Keep it too"*).
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
   Your list of 2026-12-17, item 9(c). (1) ✅ The minstrel met in play, on your Ravenscar: *"minstrel worked"* (2026-12-19). (2) 🎨 The pictures of the fire, its ring, the minstrel and the note: your *"Yes, paint them"* —
   ✅ painted in Photoshop, in *"the medieval watercolor style"*, on `art` (A537), NOT MERGED. ⏸️ Yours: a look at the sheet and the GIFs, then merge or not.

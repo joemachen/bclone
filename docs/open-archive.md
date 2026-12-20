@@ -1152,3 +1152,7 @@
 <!-- HANDOFF.md at 1cc40e08, ⏸️ item 1, verbatim -->
 - ✅ **A SHORTAGE OF PEOPLE IS SHARED, FOOD TRADES FIRST — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1329, D1330, `specs/professions.md §3.0a`); not played yet.** You said *"Yes, food first"*. Your Elderwood asks for 71 people
   and has 56: the six farmers are now seated, two of the six builders, and no trade is empty. The professions panel says *"Able adults: 56 · 71 asked for"*.
+<!-- HANDOFF.md at dfa774df, ⏸️ item 1, verbatim -->
+- ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1331, D1332, `specs/minstrels-and-bonfire.md §6.3`); not played yet.**
+  For a season from Perrin's first evening everybody walks twice as fast, beside the season without hunger. On your eight villages: half as much again made that season, and nearly all of it gone a year later.
+  Looked at in a window on a copy of your Elderwood, in stills: no hops. Twice was mine to pick and is yours to change once you have seen it move. The chosen song keeps its tenth for its trade (*"Keep it too"*).
