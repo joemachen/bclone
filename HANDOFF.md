@@ -13,6 +13,13 @@
 > ⛔ **Neither the digest nor the archive is a to-do list, and neither is ever "resolved" or rewritten** (CLAUDE.md). A new trap
 > is **one line here, under its lane, with its number**; its full account goes in that §7 entry. Lines merged at Joe's
 > word are kept word for word in `docs/digest-archive.md` (D1205, proven by `tools/docs/prove_open_archive.py`).
+>
+> ⭐ **STANDING RULE, BOTH LANES — THE PLAY FOLDER MOVES AFTER EVERY MERGE INTO `main`** (A549, 2026-12-20; Joe, *"Yes, every
+> merge"*, to *"Should the play folder move automatically after every future merge?"*). Whoever merges into `main` moves
+> `D:\Projects\bclone-play` straight after, without asking him again: detached at `main`'s tip, built, imported headless, its
+> probe run, the new stray `.cs.uid` files removed, his saves and `settings.json` checked untouched. ⛔ **A push still needs his
+> word each time.** ⛔ **Never while his game is running:** look for a running Godot first and again before the import; never
+> close his game — tell him, and move it when he is out.
 
 ## ⛔ The traps that still bite — the digest (D1069)
 
