@@ -39,6 +39,9 @@ internal enum FigureHold
     /// open, swung slowly out, upright and in — facing us. The other arm at the side.
     /// </summary>
     Wave,
+
+    /// <summary>⭐ The minstrel playing at the tavern's door (A537): painted by hand, not here — see <c>VillageMap.MinstrelPainted.cs</c>.</summary>
+    Play,
 }
 
 /// <summary>

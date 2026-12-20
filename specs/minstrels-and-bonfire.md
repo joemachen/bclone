@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** Pictures are
-> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
+> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **Pictures:
+> ✅ painted on `art` (A537, §4.1, §5.1), not merged, waiting for Joe's look.** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -125,6 +125,18 @@ After that a fire never stops the game. Each winter's is one line in the village
 **As built.** Built on while it burns, it is put out the next day and the log says so. On the map: a round patch of scorched ground till spring, and while it burns, flames
 and a light round it, faint by day and strong by night. Somebody whose way leads through the flames is drawn stepping round them.
 
+### 4.1 How it looks (A537)
+
+Joe, 2026-12-19: *"Yes, paint them"*, then *"paint in photoshop and use the watercolor style"*, *"the medieval watercolor style"*. `VillageMap.Bonfire.cs`,
+the paintings in `textures/buildings/bonfire/`. View only.
+
+- **It burns down over its ten nights**: a tall stack of logs; settled and charred from the third or fourth; a low heap of embers from the seventh or eighth. The flames sink with
+  it, from 1.3 tiles to 0.6. Each age fades into the next, so nothing changes at a stroke; the last half day it dies to nothing.
+- **The flames** are a loop of sixteen painted frames, nine a second on the people's clock: still while paused, never more than half as fast again. No smoke and no sparks, to keep it one thing.
+- **The light** is a soft pool 3.4 tiles round, faint by day and strong by night, and two thirds as strong on the last night as on the first.
+- **The ring** is round and scorched, two tiles across, with ash in the middle and burnt log ends once the fire is out. It fades over winter's last three days. Buildings cover it.
+- **It stands among the people**: whoever is north of it is drawn behind the flames, whoever is south in front.
+
 ## 5. The minstrel
 
 - **The first visit** comes the spring after the name fits. The game stops once, as for Tobin. The message says who drew them: *"They heard in three villages of a
@@ -137,6 +149,15 @@ and a light round it, faint by day and strong by night. Somebody whose way leads
 - **No tavern, or nobody to pour:** they wait for one. The visit is not lost and nothing counts down; they come the first spring there is a tavern open.
 - **Not a settler.** They come whether or not bands are switched off, never count in the village, never fall ill, never age, as with Tobin. One traveller, always the same, with a name of
   their own from the config (*Perrin*, until he says otherwise).
+
+### 5.1 How they look (A537)
+
+`VillageMap.MinstrelPainted.cs`, `textures/people/minstrel.png`: one sheet, the same traveller always. A tunic in two halves, teal and saffron, with a cut hem; hose the other way about; a
+pale cape, a broad teal hat with a long plume; a lute. Nobody in the village wears two colours, a plume or a lute, and Tobin is a blue gown beside an ox wagon.
+
+- **On the road** the lute is on their back: two steps each toward us, away and from the side. **At the tavern's door** they play it and sing, a strum every 1.2 seconds, 24 seconds of song and
+  4 of rest. The note in the bubble is `icons/moments/song.png`.
+- The villagers' proportions and their own shadow, sway and night tint.
 
 ## 6. What each gives
 
@@ -284,15 +305,15 @@ The season without hunger (D1326) is one date on the minstrel's record, hashed o
 
 ## 11. Build steps — all four done (D1324)
 
-1. The fire: the trigger, the spot, the nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
-2. The minstrel: the names' column, the trigger, the visit, the calendar, what it gives; words. Placeholder: an ordinary villager figure.
+1. The fire: the trigger, the spot, the nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/` *(painted since, A537)*.
+2. The minstrel: the names' column, the trigger, the visit, the calendar, what it gives; words. Placeholder: an ordinary villager figure *(painted since, A537)*.
 3. The songs: the verses, the order, the chronicle page.
 4. The eight-village measurement of §6, and a look in a window on a copy of his save.
 
 **Tests first**, each red-checked: the trigger fires on the state and not one short of it; the same seed gives the same day; no home is ever short for the fire, and no villager ends it colder; a body in the house keeps the
 stack; building on the spot moves the fire; no tavern holds the visit for ever; never beside Tobin; every fact in every verse traces to a record; the never-sung list; save and reload mid-fire and mid-visit; an empty valley; an old save; determinism.
 
-**Art, later and its own session:** the fire and its ring, the minstrel's figure and instrument, the note over the tavern.
+**Art:** ✅ the fire and its ring (§4.1), the minstrel's figure and lute (§5.1), the note over the tavern: painted on `art` (A537), not merged.
 
 ## 12. Joe's calls
 

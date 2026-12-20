@@ -3703,6 +3703,7 @@ public partial class VillageMap : Control
         // Routes under everything, then workplaces, then homes, then people on top —
         // the things that move must never be hidden behind the things that do not.
         DrawRoutes();
+        DrawTheBonfiresRing(); // ⭐ the ring a midwinter fire leaves (D1324, A537): with the ground, so a building put there covers it
         DrawWorkplaces();
         DrawStores();
         DrawLibraries();
@@ -3730,8 +3731,8 @@ public partial class VillageMap : Control
         // ⭐ The wandering carter's wagon (W11, D1106): over the houses, under the people, as the parked carts are.
         DrawTheCarter();
 
-        // ⭐ The midwinter fire and the ring it leaves (D1324): on the open ground, under whoever stands round it.
-        DrawTheMidwinterFire();
+        // ⭐ The midwinter fire's light (D1324, A537), under whoever stands in it; the fire itself stands among them (`DrawThePeople`).
+        DrawTheBonfiresLight();
 
         // Over the buildings so it is not hidden by one, under the people so it never
         // hides them — the same rule the rest of this method follows.

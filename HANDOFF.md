@@ -328,6 +328,8 @@
 - A fine hatch drawn for the large size averages to grey at 20 pixels and the picture loses to a plain one: thin the cuts, stouten the shapes, and judge it beside what it replaces, at the size it is drawn (A533).
 - A picture can hide what tells its shield from another: the ploughed field covered nearly all of the Fields' gold, and only the probe's second-colour check said so (A534).
 - Counting the screens and looking for a running game must gate the launch in the same command: sent as two calls at once, the window opens whatever the first one finds (A534).
+- A probe line that names a choice the drawing makes inline has not tested it (*"plays only at the door"* was green whatever `DrawThePeople` did): pull the choice into a pure function and ask that (A537).
+- A timing or film rig that hides the interface cannot press `1×`: the button is not visible, and the run sits paused — set the driver's speed, and check the tick moved (A537).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
@@ -336,8 +338,8 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
-  Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) the minstrel, still unmet: in your Elderwood only a Hayward's name fits a trade, so keep one on herder for five
-  years with a tavern open. (2) 🎨 The pictures of the fire, the minstrel and the note: your *"Yes, paint them"* (2026-12-19) — 🔨 pictures being painted on `art`.
+  Your list of 2026-12-17, item 9(c). (1) ✅ The minstrel met in play, on your Ravenscar: *"minstrel worked"* (2026-12-19). (2) 🎨 The pictures of the fire, its ring, the minstrel and the note: your *"Yes, paint them"* —
+  ✅ painted in Photoshop, in *"the medieval watercolor style"*, on `art` (A537), NOT MERGED. ⏸️ Yours: a look at the sheet and the GIFs, then merge or not.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery

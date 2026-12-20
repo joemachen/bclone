@@ -98,11 +98,11 @@ public partial class VillageMap
     /// <see cref="GreetingBubbleLook"/> says: the paper, the ink edge, a soft shadow to the lower right (the sick face's), and the
     /// painted icon of who waits (<paramref name="set"/>/<paramref name="icon"/>), or the word.
     /// </summary>
-    private void DrawTheGreetingBubble(Vector2 centre, string? set, string? icon)
+    private void DrawTheGreetingBubble(Vector2 centre, string set, string icon)
     {
         float s = GreetingBubblePixels;
         Vector2 shade = new(s * 0.08f, s * 0.10f);
-        Texture2D? picture = set is null || icon is null ? null : UiIcons.Find(set, icon); // the minstrel's note is drawn, not painted (D1324)
+        Texture2D? picture = UiIcons.Find(set, icon);
         switch (GreetingBubbleLook)
         {
             case GreetingLook.Token:
