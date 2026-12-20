@@ -343,17 +343,14 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, and A545's fair hair rare on the darkest, `specs/villager-art.md` §3c), BUILT ON `art`, NOT MERGED.** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). ⏸️ Yours: a look
-  at the `skin-tones-*.jpg` pictures in the notes folder, then merge or not, with the three below. ⏸️ And one question: should an elder facing you have their head over the middle? Today it leans
-  to one side (`elders-heads.jpg`).
-- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA, NOT STARTED.** *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, and A545's fair hair rare on the darkest, `specs/villager-art.md` §3c), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). An elder's lean stays (*"leave elder's heads"*).
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
   Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
-- ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), BUILT ON `art`, NOT MERGED.** Your words (2026-12-20). ⏸️ Yours: a look at `alerts-before-after.jpg` in the notes folder, then
-  merge or not, with the two below.
-- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes
-  folder, then merge or not, with Perrin's below.
-- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), BUILT ON `art`, NOT MERGED.** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
-  the entry is the riddle. ⏸️ Yours: a look at `perrin-portrait.jpg` in the notes folder, then merge or not.
+  And *"consider adding border flourish to the portrait borders/edges"*: your four reference pictures are in the notes folder, `portrait-border-refs`.
+- ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your words (2026-12-20).
+- ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"Yes, both"* (2026-12-20).
+- ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
+  the entry is the riddle.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
