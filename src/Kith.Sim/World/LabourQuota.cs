@@ -25,7 +25,7 @@ namespace Kith.Sim.World;
 /// its own mind about what it needs without anyone touching a config file.
 /// </para>
 /// </remarks>
-public readonly record struct LabourQuota
+public readonly partial record struct LabourQuota
 {
     /// <remarks>
     /// Internal rather than private so tests can pose a quota the village would not
@@ -182,7 +182,7 @@ public readonly record struct LabourQuota
     /// stand should have its own marketer - only 1 though"</i>) — counted WITHIN the player's marketer number (D860, Joe:
     /// <i>"it should within the professions number"</i>) and seated first, at the stalls, by <c>LabourAllocator</c>.
     /// </summary>
-    public int StallKeepers { get; }
+    public int StallKeepers { get; private init; }
 
     /// <summary>Miners the village wants (D449).</summary>
     public int Miners => _byJob[(int)JobKind.Miner];
@@ -925,11 +925,13 @@ public readonly record struct LabourQuota
             batchTaken[(int)row.Trade] = AtLeastPinned(world, row.Trade, batchTaken[(int)row.Trade]);
         }
 
-        return new LabourQuota(
+        // ⭐ AND WHERE HIS NUMBERS ASK FOR MORE PEOPLE THAN THERE ARE, THE SHORTAGE IS SHARED (D1329) — last of all, for it is the sum
+        // that is too many and not any one number: `Asked` bounds each by the hands, and no line above ever added them up.
+        return WithTheShortageShared(world, new LabourQuota(
             hands, mouths, toFeedEveryone, foragers, foresters, woodcutters, marketers, builders,
             farmers, slots: slots, needed: needed, fishers: fishers, hunters: hunters, smiths: smiths,
             quarriers: quarriers, miners: miners, herdsmen: herdsmen, merchants: merchants, teachers: teachers,
-            batch: batchTaken, stallKeepers: stallKeepers);
+            batch: batchTaken, stallKeepers: stallKeepers));
     }
 
     /// <summary>
@@ -1339,6 +1341,12 @@ public readonly record struct LabourQuota
         if (world.JobLimits.For(kind) == 0)
         {
             return "you have asked the village for none on this work";
+        }
+
+        // 1a. Asked for, and nobody left for it (D1329): the shortage is the reason, whatever else is so.
+        if (MakesDo(world, kind) && For(world).For(kind) == 0)
+        {
+            return "your numbers ask for more people than there are";
         }
 
         // 2. Nothing can be picked in winter (D44), so the village does not staff a patch then.

@@ -7,6 +7,8 @@ using Xunit.Abstractions;
 
 namespace Kith.Sim.Tests;
 
+// ⚠️ SINCE D1329 THE SIM SHARES THE SHORTAGE ITSELF, so KEEP is his numbers with the rule on; D1328's KEEP needs the rule switched off
+// (`LabourQuota.WithTheShortageShared` returning what it was given).
 // ⛔ JOE'S ELDERWOOD, YEARS 74 TO 82 (D1328) — his trade numbers as they stand (KEEP) beside a shortage shared out (s), nomads off (-n)
 // or on (-N), and the midwinter fire on five nights and on ten. From a COPY of a save. Kept in tools/harness/, COPIED into
 // tests/Kith.Sim.Tests/ to run and DELETED from there (D420).

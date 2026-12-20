@@ -460,7 +460,7 @@ against a number from an older commit.
   "console;verbosity=detailed"`, delete.
 - `ZzShort.cs` — D1328's two runs on Joe's Elderwood, from a *copy* (`ZZ_SAVE`, one file; `ZZ_YEARS`). `Arms`: a ZZ line a year (people, builders and farmers
   seated, sites waiting, food, births, tavern) with his trade numbers as they stand (`KEEP`) or a shortage shared, food trades first (`s`), nomads off (`-n`) or on
-  (`-N`): `ZZ_ARMS=KEEP-n,s-n,KEEP-N`. `Nights`: who comes to the midwinter fire, night by night, on five nights and on ten. Copy in, `-c Release --filter ZzShort --logger
+  (`-N`): `ZZ_ARMS=KEEP-n,s-n,KEEP-N`. (Since D1329 `KEEP` shares it too, in the sim.) `Nights`: who comes to the midwinter fire, night by night, on five nights and on ten. Copy in, `-c Release --filter ZzShort --logger
   "console;verbosity=detailed"`, delete.
 - `ZzEggs.cs` — D1323's measurement for `specs/minstrels-and-bonfire.md §3`: how often each trigger thought of for the midwinter fire
   and the minstrel would have happened. Over `ZZ_SAVES` (a *copy*, a folder a save), one valley a seed, the latest year of it. `Read`
