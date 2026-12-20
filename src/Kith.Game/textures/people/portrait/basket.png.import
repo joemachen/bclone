@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cascjh4wvaeq3"
+path="res://.godot/imported/basket.png-cf4d22a1ed79c1e142dbfd1a7f889f95.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/basket.png"
+dest_files=["res://.godot/imported/basket.png-cf4d22a1ed79c1e142dbfd1a7f889f95.image"]
+
+[params]
+

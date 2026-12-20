@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://s2wlk64a87g6"
+path="res://.godot/imported/hands_child_b.png-5a5cc95e758a0d02446d5230734580b3.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hands_child_b.png"
+dest_files=["res://.godot/imported/hands_child_b.png-5a5cc95e758a0d02446d5230734580b3.image"]
+
+[params]
+

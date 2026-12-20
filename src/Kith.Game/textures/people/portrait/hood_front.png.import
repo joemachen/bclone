@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dilba47pn6j1v"
+path="res://.godot/imported/hood_front.png-3b917aeb9ea15e845fb3e1368136233d.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hood_front.png"
+dest_files=["res://.godot/imported/hood_front.png-3b917aeb9ea15e845fb3e1368136233d.image"]
+
+[params]
+

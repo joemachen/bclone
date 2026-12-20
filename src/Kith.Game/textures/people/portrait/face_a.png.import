@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://btys623mjc8vy"
+path="res://.godot/imported/face_a.png-31e63db8ea1be891deb4f172e133acca.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/face_a.png"
+dest_files=["res://.godot/imported/face_a.png-31e63db8ea1be891deb4f172e133acca.image"]
+
+[params]
+

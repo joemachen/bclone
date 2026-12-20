@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bulys4uhgrc73"
+path="res://.godot/imported/cloth.png-79800a9c9899a231e444b9c9446cfb67.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/cloth.png"
+dest_files=["res://.godot/imported/cloth.png-79800a9c9899a231e444b9c9446cfb67.image"]
+
+[params]
+

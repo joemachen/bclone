@@ -22,8 +22,14 @@ namespace Kith.Game;
 /// </remarks>
 public partial class PersonTree : Control
 {
-    private const float RibbonHeight = 36f, RibbonLeast = 124f, Caps = 14f, CoupleGap = 22f, RowApart = 100f, Margin = 16f;
-    private const float Middle = 16.5f, KnotWide = 20f, KnotHigh = 14f, ChildGap = 14f, SidesApart = 48f, AboveNames = 22f, NotesOnly = 44f;
+    private const float RibbonHeight = 36f, RibbonLeast = 124f, Caps = 14f, CoupleGap = 22f, RowApart = 148f, Margin = 16f;
+    private const float Middle = 16.5f, KnotWide = 20f, KnotHigh = 14f, ChildGap = 14f, SidesApart = 48f, AboveNames = 22f, NotesOnly = 44f + FaceLift;
+
+    /// <summary>⭐ A face stands over each name (A548): its side, and how far it rises above its ribbon's top — the last of it, its border's lower curls, goes behind the ribbon, so no curl touches a name.</summary>
+    private const float Face = VillagerPortraits.OnTheTree, FaceLift = 57f;
+
+    /// <summary>How far into a face's square a bough goes, to be under its ring.</summary>
+    private const float FaceIn = 8f;
 
     internal static readonly Color Ink = new("#1e140c"), Words = new("#2a1c10"), DeadWords = new("#7a6c5a"), FadeTo = new("#b4aa98");
 
@@ -42,9 +48,20 @@ public partial class PersonTree : Control
 
     internal int KnotCount => _knots.Count;
 
+    /// <summary>For the probe: whose face is over their name, and whether every face ends above the words on the ribbon under it.</summary>
+    internal Texture2D? PortraitOf(int id) => _ribbons.Find(r => r.Who.Id == id).Portrait;
+
+    internal bool FacesClearOfNames => _ribbons.TrueForAll(r => r.FaceAt.End.Y <= NameAt(r).Y - (NameSize * 0.75f));
+
     internal int BoughCount => GetChildren().OfType<Line2D>().Count();
 
-    private readonly record struct Ribbon(Villager Who, Rect2 At, string Name, string Years, bool Person);
+    private readonly record struct Ribbon(Villager Who, Rect2 At, string Name, string Years, bool Person, Texture2D Portrait)
+    {
+        /// <summary>Where the face stands, over the middle of the name; and the two together.</summary>
+        internal Rect2 FaceAt => new(At.GetCenter().X - (Face / 2f), At.Position.Y - FaceLift, Face, Face);
+
+        internal Rect2 Whole => At.Merge(FaceAt);
+    }
 
     private readonly record struct Note(string Text, Vector2 At, float Wide, int Size);
 
@@ -56,8 +73,8 @@ public partial class PersonTree : Control
         public override void _Draw() => Drawn?.Invoke(this);
     }
 
-    /// <summary>Lay the family out and draw it; <paramref name="open"/> moves the page to a name clicked.</summary>
-    public void Lay(FamilyOnThePage family, SimWorld world, Action<int> open)
+    /// <summary>Lay the family out and draw it, each with the face <paramref name="faceOf"/> gives; <paramref name="open"/> moves the page to a name or a face clicked.</summary>
+    internal void Lay(FamilyOnThePage family, SimWorld world, Func<Villager, Texture2D> faceOf, Action<int> open)
     {
         LoadThePieces();
         foreach (Node child in GetChildren())
@@ -78,7 +95,7 @@ public partial class PersonTree : Control
         // Where neither side's parents were kept there is no bough to draw down and no grandparent to name: the notes sit just above
         // the couple, not a whole row up.
         bool anyPair = family.Parents.Count == 2 || (family.Partner is not null && family.PartnersParents.Count == 2);
-        float y0 = anyPair ? Margin + AboveNames : 0f, y1 = y0 + (anyPair ? RowApart : NotesOnly), y2 = y1 + RowApart;
+        float y0 = anyPair ? Margin + FaceLift + (family.Grandparents.Count > 0 ? AboveNames : 0f) : 0f, y1 = y0 + (anyPair ? RowApart : NotesOnly), y2 = y1 + RowApart;
         (float leftWide, float leftKnot) = Pair(family.Parents, font);
         float rightAt = leftWide + SidesApart;
         (float rightWide, float rightKnot) = family.Partner is null ? (0f, 0f) : Pair(family.PartnersParents, font);
@@ -113,30 +130,30 @@ public partial class PersonTree : Control
         float shift = Margin - left;
 
         // ── The top row: each side's parents with their knot, or a note where they were not recorded.
-        PlaceThePair(family.Parents, shift, y0, person, font);
+        PlaceThePair(family.Parents, shift, y0, person, font, faceOf);
         if (family.Partner is not null)
         {
-            PlaceThePair(family.PartnersParents, shift + rightAt, y0, family.Partner, font);
+            PlaceThePair(family.PartnersParents, shift + rightAt, y0, family.Partner, font, faceOf);
         }
 
         // ── The couple.
         var personAt = new Rect2(shift + personX, y1, personWide, RibbonHeight);
-        _ribbons.Add(new Ribbon(person, personAt, person.FullName, YearsOf(person), Person: true));
+        _ribbons.Add(new Ribbon(person, personAt, person.FullName, YearsOf(person), Person: true, faceOf(person)));
         var boughs = new List<(Vector2 From, Vector2 To)>();
         if (family.Parents.Count == 2)
         {
-            boughs.Add((new Vector2(shift + leftKnot, y0 + Middle), new Vector2(personAt.GetCenter().X, y1 + Middle - 12f)));
+            boughs.Add((new Vector2(shift + leftKnot, y0 + Middle), new Vector2(personAt.GetCenter().X, y1 - FaceLift + FaceIn)));
         }
 
         float knotX = shift + coupleKnotX;
         if (family.Partner is Villager partner)
         {
             var partnerAt = new Rect2(shift + rightAt + rightKnot - (partnerWide / 2f), y1, partnerWide, RibbonHeight);
-            _ribbons.Add(new Ribbon(partner, partnerAt, partner.FullName, YearsOf(partner), Person: false));
+            _ribbons.Add(new Ribbon(partner, partnerAt, partner.FullName, YearsOf(partner), Person: false, faceOf(partner)));
             _knots.Add(new Vector2(knotX, y1 + Middle));
             if (family.PartnersParents.Count == 2)
             {
-                boughs.Add((new Vector2(shift + rightAt + rightKnot, y0 + Middle), new Vector2(partnerAt.GetCenter().X, y1 + Middle - 12f)));
+                boughs.Add((new Vector2(shift + rightAt + rightKnot, y0 + Middle), new Vector2(partnerAt.GetCenter().X, y1 - FaceLift + FaceIn)));
             }
         }
 
@@ -146,8 +163,8 @@ public partial class PersonTree : Control
         {
             ChildOnThePage c = family.Children[i];
             var at = new Rect2(x, y2, childWides[i], RibbonHeight);
-            _ribbons.Add(new Ribbon(c.Child, at, c.Child.Name, YearsOf(c.Child), Person: false));
-            boughs.Add((new Vector2(knotX, y1 + Middle), new Vector2(at.GetCenter().X, y2 + Middle - 12f)));
+            _ribbons.Add(new Ribbon(c.Child, at, c.Child.Name, YearsOf(c.Child), Person: false, faceOf(c.Child)));
+            boughs.Add((new Vector2(knotX, y1 + Middle), new Vector2(at.GetCenter().X, y2 - FaceLift + FaceIn)));
             if (c.Grandchildren > 0)
             {
                 _notes.Add(new Note(c.Grandchildren == 1 ? "+1 grandchild" : $"+{c.Grandchildren} grandchildren", new Vector2(x, y2 + RibbonHeight + 13f), childWides[i], 11));
@@ -177,7 +194,7 @@ public partial class PersonTree : Control
         {
             if (!r.Person)
             {
-                AddAClick(r.At, r.Who, world, open);
+                AddAClick(r.Whole, r.Who, world, open);
             }
         }
 
@@ -196,7 +213,7 @@ public partial class PersonTree : Control
         return (a + CoupleGap + b, a + (CoupleGap / 2f));
     }
 
-    private void PlaceThePair(IReadOnlyList<Villager> parents, float at, float y, Villager child, Font font)
+    private void PlaceThePair(IReadOnlyList<Villager> parents, float at, float y, Villager child, Font font, Func<Villager, Texture2D> faceOf)
     {
         if (parents.Count < 2)
         {
@@ -208,12 +225,12 @@ public partial class PersonTree : Control
         }
 
         float a = WidthOf(parents[0].FullName, font), b = WidthOf(parents[1].FullName, font);
-        _ribbons.Add(new Ribbon(parents[0], new Rect2(at, y, a, RibbonHeight), parents[0].FullName, YearsOf(parents[0]), Person: false));
-        _ribbons.Add(new Ribbon(parents[1], new Rect2(at + a + CoupleGap, y, b, RibbonHeight), parents[1].FullName, YearsOf(parents[1]), Person: false));
+        _ribbons.Add(new Ribbon(parents[0], new Rect2(at, y, a, RibbonHeight), parents[0].FullName, YearsOf(parents[0]), Person: false, faceOf(parents[0])));
+        _ribbons.Add(new Ribbon(parents[1], new Rect2(at + a + CoupleGap, y, b, RibbonHeight), parents[1].FullName, YearsOf(parents[1]), Person: false, faceOf(parents[1])));
         _knots.Add(new Vector2(at + a + (CoupleGap / 2f), y + Middle));
     }
 
-    /// <summary>The person's grandparents, named small over their parents' ribbons — each a click (§3.2).</summary>
+    /// <summary>The person's grandparents, named small over their parents' faces — each a click (§3.2).</summary>
     private void AddTheGrandparents(FamilyOnThePage family, SimWorld world, Font font, Action<int> open)
     {
         foreach (Ribbon parent in _ribbons.Where(r => family.Parents.Contains(r.Who)))
@@ -229,7 +246,7 @@ public partial class PersonTree : Control
             float wide = theirs.Sum(g => font.GetStringSize(g.Name, HorizontalAlignment.Left, -1, size).X)
                 + ((theirs.Count - 1) * font.GetStringSize(between, HorizontalAlignment.Left, -1, size).X);
             float x = parent.At.GetCenter().X - (wide / 2f);
-            float y = parent.At.Position.Y - 6f;
+            float y = parent.FaceAt.Position.Y - 5f;
             for (int i = 0; i < theirs.Count; i++)
             {
                 float w = font.GetStringSize(theirs[i].Name, HorizontalAlignment.Left, -1, size).X;
@@ -360,7 +377,12 @@ public partial class PersonTree : Control
         return (h & 0xFFFFFF) / (float)0x1000000;
     }
 
-    /// <summary>Over the boughs: the sprigs, the ribbons (ends in the family's colour), the knots, every word.</summary>
+    private const int NameSize = 14;
+
+    /// <summary>Where a ribbon's name is written: the left end of its baseline.</summary>
+    private static Vector2 NameAt(Ribbon r) => r.At.Position + new Vector2(Caps, Middle - 1.5f);
+
+    /// <summary>Over the boughs: the faces, the sprigs, the ribbons (ends in the family's colour), the knots, every word.</summary>
     private void DrawOver(Control on)
     {
         Font font = GetThemeDefaultFont();
@@ -369,16 +391,16 @@ public partial class PersonTree : Control
         {
             bool alive = r.Who.Alive;
             Color line = FamilyShields.ColourOf(r.Who.Surname);
+            on.DrawTextureRect(r.Portrait, r.FaceAt, false); // before the ribbon, which covers its lower curls
             Slice(on, alive ? _livingEnds! : _deadEnds!, r.At, alive ? line : line.Lerp(FadeTo, 0.75f));
             Slice(on, alive ? _living! : _dead!, r.At, Colors.White);
             Color words = alive ? Words : DeadWords;
-            float mid = r.At.Position.Y + Middle;
-            on.DrawString(_bold!, new Vector2(r.At.Position.X + Caps, mid - 1.5f), r.Name, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 14, words);
-            on.DrawString(font, new Vector2(r.At.Position.X + Caps, mid + 9.5f), r.Years, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 10, words);
+            on.DrawString(_bold!, NameAt(r), r.Name, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), NameSize, words);
+            on.DrawString(font, NameAt(r) + new Vector2(0f, 11f), r.Years, HorizontalAlignment.Center, r.At.Size.X - (2f * Caps), 10, words);
             ShieldOn(on, r.At, r.Who);
             if (r.Person)
             {
-                on.DrawRect(r.At.Grow(3f), Ink with { A = 0.55f }, filled: false, width: 1.4f);
+                on.DrawRect(r.Whole.Grow(3f), Ink with { A = 0.55f }, filled: false, width: 1.4f);
             }
         }
 

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cwnvgat3s5msv"
+path="res://.godot/imported/cheeks_child.png-d2a6dadc9cd0d7ea5860cba900ae610b.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/cheeks_child.png"
+dest_files=["res://.godot/imported/cheeks_child.png-d2a6dadc9cd0d7ea5860cba900ae610b.image"]
+
+[params]
+

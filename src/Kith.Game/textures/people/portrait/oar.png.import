@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7rbpwwxnwteo"
+path="res://.godot/imported/oar.png-fd11e4155dfa39836db64f75e55c212e.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/oar.png"
+dest_files=["res://.godot/imported/oar.png-fd11e4155dfa39836db64f75e55c212e.image"]
+
+[params]
+

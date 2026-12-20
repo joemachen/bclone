@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bil1fyi6ki1se"
+path="res://.godot/imported/gown.png-d9be3bb5b1016efe70039a80b5dae199.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/gown.png"
+dest_files=["res://.godot/imported/gown.png-d9be3bb5b1016efe70039a80b5dae199.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://giskfjrgl56t"
+path="res://.godot/imported/hand_l_hip.png-5a98457633bfaf1b8124f3ba4b7d300a.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hand_l_hip.png"
+dest_files=["res://.godot/imported/hand_l_hip.png-5a98457633bfaf1b8124f3ba4b7d300a.image"]
+
+[params]
+

@@ -1,6 +1,6 @@
 # The villagers drawn — people standing up on the map, their trade, age, load and state (A90–A93)
 
-> **Now (A544, 2026-12-20): TEN SKIN TONES, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (§3c); FAIR HAIR RARE ON THE DARKEST (A545). BUILT on `art`, not merged; ⏸️ his look.**
+> **Now (A544, 2026-12-20): TEN SKIN TONES, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (§3c); FAIR HAIR RARE ON THE DARKEST (A545). BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546).**
 >
 > **Status: ✍️ specced and mocked (A90, 2026-11-15); A, B and C rejected — Joe: *"i hate all of those. make them look like actual people."* — and remocked as **D, standing people (§3a, A91)**; Joe: *"you're heading in the right direction, now let's incorporate a little flavour from some real life examples"* — **E, D with the flavour of medieval illuminated manuscripts (§3b, A92)**; **✅ E built (A93, §8) at his word — *"Yes, build E"* — every §6a call as recommended; played and ✅ MERGED INTO `main` at his word (A94, *"Played it, merge"*, c269441) and pushed (A95, *"Push it"*).** Joe: *"i want to work on
 > villagers for the next art piece. And then the UI"* — the art lane's order: **the villagers, then the parchment-and-wood
@@ -153,7 +153,7 @@ elder, cold, cart, and a row talking), `illum_{closest,middle,far}_{grass,snow}.
 `people_sheets.py` (`LOOK=illum`), `illum_compare.py`. Still no sex drawn: coifs, curls, gown lengths and colours fall
 by the villager's id for everyone.
 
-## 3c. ✅ Skin tones (A544, 2026-12-20) — BUILT ON `art`, not merged
+## 3c. ✅ Skin tones (A544, 2026-12-20) — BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546)
 
 Joe: *"i want to ensure a diversity of skin tones for villagers in the game - at random. i.e., they shouldn't all be "white""*;
 *"Yes, do that"* to deeper tones, easier to see; *"Yes, add it"* to children taking after their parents.

@@ -1,8 +1,8 @@
 # Spec: W11's look — the overland caravan and the cart road, mocked
 
-> **Now (A543, 2026-12-20): HIS FACE AND PERRIN'S ON THE ALERTS THAT SAY THEY ARE ON THE ROAD (§12). BUILT on `art`, not merged; ⏸️ his look.**
+> **Now (A543, 2026-12-20): HIS FACE AND PERRIN'S ON THE ALERTS THAT SAY THEY ARE ON THE ROAD (§12). BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546).**
 >
-> **Now (A542, 2026-12-20): HIS PICTURE AT THE HEAD OF HIS WARES (§11), THE PAIR TO PERRIN'S. BUILT on `art`, not merged; ⏸️ his look.**
+> **Now (A542, 2026-12-20): HIS PICTURE AT THE HEAD OF HIS WARES (§11), THE PAIR TO PERRIN'S. BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546).**
 >
 > **Now (A465, 2026-12-12): TOBIN STAYS UNDER THE CROWNS, HIS BUBBLE COMES OVER THEM (§10) — Joe: *"tobin should go under tree
 > crowns like he does. bubbles should show above tree crowns because they are a UI element"*. ⭐ Merged into `main` at his word (A466,
@@ -363,7 +363,7 @@ the leaves for the same reason (A159). Whichever he picks, the bubble should not
 the leaves on its own. The band's bubble is the same question. **Nothing built.** The draw order is `VillageMap.cs`'s `_Draw`, a
 file outside the lane's table — his pick is taken as his OK for the one-line move.
 
-## 11. ✅ His picture, at the head of his wares (A542, 2026-12-20) — BUILT ON `art`, not merged
+## 11. ✅ His picture, at the head of his wares (A542, 2026-12-20) — BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546)
 
 Joe, *"Yes, both"*, to *"Paint matching portraits of Tobin and Perrin for their windows?"*.
 
@@ -376,7 +376,7 @@ Joe, *"Yes, both"*, to *"Paint matching portraits of Tobin and Perrin for their 
 - **The probe** (`carter:`, and the same check in `fire and minstrel:`): the right picture, its size, beside the words; three wares at their longest with all he can recall want 454 of the 698 the
   smallest screen has, the songs 667.
 
-## 12. ✅ His face on the alert, and Perrin's (A543, 2026-12-20) — BUILT ON `art`, not merged
+## 12. ✅ His face on the alert, and Perrin's (A543, 2026-12-20) — BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546)
 
 Joe: *"Also display Perrin and Tobin's respective images on their alerts for "X is on the west road""*.
 

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cbfnkg23dytwg"
+path="res://.godot/imported/wisp.png-da8158a58c8aaed564f44d75d105c1df.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/wisp.png"
+dest_files=["res://.godot/imported/wisp.png-da8158a58c8aaed564f44d75d105c1df.image"]
+
+[params]
+

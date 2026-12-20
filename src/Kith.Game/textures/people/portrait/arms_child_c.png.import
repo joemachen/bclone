@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dxvqvgvwufvuw"
+path="res://.godot/imported/arms_child_c.png-89e09e6fdf5ddbbda66cf667943cffd6.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/arms_child_c.png"
+dest_files=["res://.godot/imported/arms_child_c.png-89e09e6fdf5ddbbda66cf667943cffd6.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://haa1ipk6hvmp"
+path="res://.godot/imported/rod.png-78c22ea656f2b4f03856bc30dcd81632.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/rod.png"
+dest_files=["res://.godot/imported/rod.png-78c22ea656f2b4f03856bc30dcd81632.image"]
+
+[params]
+

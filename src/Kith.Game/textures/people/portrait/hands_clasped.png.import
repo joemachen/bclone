@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4p6c0uwotrbn"
+path="res://.godot/imported/hands_clasped.png-e480512caddbb1c1a2d83ffe0c5a0f78.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hands_clasped.png"
+dest_files=["res://.godot/imported/hands_clasped.png-e480512caddbb1c1a2d83ffe0c5a0f78.image"]
+
+[params]
+

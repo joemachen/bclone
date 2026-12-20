@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://devgc2pgfpasx"
+path="res://.godot/imported/apron.png-f458df7aff30ae44609dc8ae925797b3.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/apron.png"
+dest_files=["res://.godot/imported/apron.png-f458df7aff30ae44609dc8ae925797b3.image"]
+
+[params]
+

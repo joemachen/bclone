@@ -14,24 +14,37 @@ internal static class VisitorPortrait
     /// <summary>A painting's side, in pixels: over three times the largest it is shown at.</summary>
     internal const int Painted = 384;
 
+    /// <summary>The pen-work the villagers' portraits have in their corners (A548), here round the visitors' own rings, behind paintings nothing else of which is changed.</summary>
+    internal const string PenWork = "res://textures/people/portrait_penwork.png";
+
+    /// <summary>The pen-work's side against the painting's: its ring laid on theirs.</summary>
+    private const float PenWorkBy = 1.11f;
+
     /// <summary>Their size at the head of a window, the same in both, and the gap to the words beside them.</summary>
     internal const float High = 112f, Gap = 12f;
 
     /// <summary>A place for one in a window, <paramref name="high"/> square, taking no click and no hover; hidden if its picture is missing.</summary>
     internal static TextureRect Slot(string at, float high)
     {
-        Texture2D? painted = ResourceLoader.Exists(at) ? ResourceLoader.Load<Texture2D>(at) : null;
-        return new TextureRect
+        TextureRect slot = VillagerPortraits.Slot(high);
+        slot.Texture = ResourceLoader.Exists(at) ? ResourceLoader.Load<Texture2D>(at) : null;
+        slot.Visible = slot.Texture is not null;
+        if (ResourceLoader.Exists(PenWork))
         {
-            Texture = painted,
-            Visible = painted is not null,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            CustomMinimumSize = new Vector2(high, high),
-            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-            TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
+            float side = high * PenWorkBy;
+            slot.AddChild(new TextureRect
+            {
+                Texture = ResourceLoader.Load<Texture2D>(PenWork),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                Size = new Vector2(side, side),
+                Position = new Vector2((high - side) / 2f, (high - side) / 2f),
+                ShowBehindParent = true,
+                TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            });
+        }
+
+        return slot;
     }
 
     /// <summary>

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c2ctusywaru3e"
+path="res://.godot/imported/hood_back.png-c34886e3b1effcc5dac6e11494390900.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/hood_back.png"
+dest_files=["res://.godot/imported/hood_back.png-c34886e3b1effcc5dac6e11494390900.image"]
+
+[params]
+

@@ -93,16 +93,16 @@ public partial class VillageMap
             for (int id = 1; id <= 60; id++)
             {
                 LifeStage stage = id % 5 == 0 ? LifeStage.Elder : LifeStage.Adult;
-                (PersonPainter.Rgb gown, PersonPainter.Rgb sleeve, bool bare, bool stoled) = PersonPainter.DressOf(
+                PersonPainter.Dress dress = PersonPainter.DressOf(
                     new FigureKey(id, stage, JobKind.Priest, FigurePose.Front, false, FigureHold.None, false, false, null, false, false, false));
-                if (gown != PersonPainter.PriestRobe || sleeve != PersonPainter.PriestRobe.Shade(0.86f) || !bare || !stoled)
+                if (dress.Gown != PersonPainter.PriestRobe || dress.Sleeve != PersonPainter.PriestRobe.Shade(0.86f) || dress.Head != PersonPainter.Head.Bare || dress.Hood is not null || !dress.Stoled)
                 {
                     strays++;
                 }
             }
 
             Want(strays == 0, $"{strays} of 60 priests are not in the dark robe, its sleeves, bare-headed and stoled");
-            (_, _, _, bool farmerStoled) = PersonPainter.DressOf(new FigureKey(3, LifeStage.Adult, JobKind.Farmer, FigurePose.Front, false, FigureHold.None, false, false, null, false, false, false));
+            bool farmerStoled = PersonPainter.DressOf(new FigureKey(3, LifeStage.Adult, JobKind.Farmer, FigurePose.Front, false, FigureHold.None, false, false, null, false, false, false)).Stoled;
             Want(!farmerStoled, "a farmer wears the stole");
 
             return faults.Count == 0

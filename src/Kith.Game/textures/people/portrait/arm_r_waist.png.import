@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c3m8pcuhjipvl"
+path="res://.godot/imported/arm_r_waist.png-4f74dc289ad9a7c9a6ac2679dae3982a.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/arm_r_waist.png"
+dest_files=["res://.godot/imported/arm_r_waist.png-4f74dc289ad9a7c9a6ac2679dae3982a.image"]
+
+[params]
+

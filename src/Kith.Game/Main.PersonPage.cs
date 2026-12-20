@@ -16,10 +16,13 @@ namespace Kith.Game;
 public partial class Main
 {
     private const float PersonPageWidth = 784f;
-    private const float PersonPageTallest = 560f;
+    private const float PersonPageTallest = 640f;
 
     /// <summary>Inside the page's skin (its margins are the card skin's), and inside that its own scroll bar's room.</summary>
     private const float PersonPageInside = PersonPageWidth - 48f, PersonPageText = PersonPageInside - 32f;
+
+    /// <summary>Between the portrait and the lines of the life, and how wide the lines are beside it.</summary>
+    private const float PersonPageGap = 14f, PersonPageLines = PersonPageText - VillagerPortraits.OnAPage - PersonPageGap;
 
     private sealed class PersonPage
     {
@@ -33,6 +36,9 @@ public partial class Main
         public required Button Back { get; init; }
 
         public required VBoxContainer Life { get; init; }
+
+        /// <summary>Their portrait, beside the lines of their life (A548).</summary>
+        public required TextureRect Portrait { get; init; }
 
         public required PersonTree Tree { get; init; }
 
@@ -130,8 +136,13 @@ public partial class Main
         scroll.AddChild(inside);
         column.AddChild(scroll);
 
+        HBoxContainer who = Across((int)PersonPageGap);
+        TextureRect portrait = VillagerPortraits.Slot(VillagerPortraits.OnAPage);
+        who.AddChild(portrait);
         VBoxContainer life = Down(4);
-        inside.AddChild(life);
+        life.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        who.AddChild(life);
+        inside.AddChild(who);
         var tree = new PersonTree { MouseFilter = MouseFilterEnum.Pass };
         var treeScroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(PersonPageText, 0) };
         treeScroll.AddChild(tree);
@@ -149,7 +160,7 @@ public partial class Main
 
         var page = new PersonPage
         {
-            Panel = panel, Title = title, Shield = shield, Back = back, Life = life, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
+            Panel = panel, Title = title, Shield = shield, Back = back, Life = life, Portrait = portrait, Tree = tree, TreeScroll = treeScroll, Siblings = siblings, Founders = founders,
             Scroll = scroll, Inside = inside, Find = find,
         };
         find.Pressed += () => FindInTheVillageTree(page.Showing);
@@ -196,6 +207,8 @@ public partial class Main
         page.Title.Text = world.LifeHeading(v);
         FamilyShields.Put(page.Shield, v.Surname, gone: !v.Alive);
         page.Back.Disabled = page.Behind.Count == 0;
+        page.Portrait.Texture = VillagerPortraits.Of(_map.PortraitKeyOf(world, v));
+        page.Portrait.Visible = true;
         EmptyOut(page.Life);
         string? born = world.BornTo(v);
         foreach (string line in world.LifeOf(v))
@@ -205,7 +218,7 @@ public partial class Main
         }
 
         FamilyOnThePage family = world.FamilyOf(v);
-        page.Tree.Lay(family, world, id => OpenThePersonPage(id, fromThePage: true));
+        page.Tree.Lay(family, world, who => VillagerPortraits.Of(_map.PortraitKeyOf(world, who, close: true)), id => OpenThePersonPage(id, fromThePage: true));
         page.TreeScroll.CustomMinimumSize = new Vector2(PersonPageText, page.Tree.CustomMinimumSize.Y + 12f);
 
         // ⚠️ Never brother, sister, son or daughter (§3.2): the sim keeps no gender, so siblings are siblings.
@@ -225,7 +238,7 @@ public partial class Main
         HBoxContainer row = Across(6);
         row.AddChild(FamilyShields.Put(FamilyShields.Slot(24f), born));
         Label said = Wrapped(Body(line));
-        said.CustomMinimumSize = new Vector2(PersonPageText - (born is null ? 0f : 26f), 0);
+        said.CustomMinimumSize = new Vector2(PersonPageLines - (born is null ? 0f : 26f), 0);
         row.AddChild(said);
         return row;
     }

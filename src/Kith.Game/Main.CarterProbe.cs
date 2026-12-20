@@ -280,6 +280,12 @@ public partial class Main
             faults.Add($"{where}'s picture is {face.GetWidth()}×{face.GetHeight()} shown at {picture.CustomMinimumSize}, or has no small sizes");
         }
 
+        // ⭐ The villagers' portraits' pen-work round their ring (A548), behind the painting.
+        if (picture.GetChildren().OfType<TextureRect>().FirstOrDefault(t => t.ShowBehindParent) is not { Texture: not null } pen || pen.Size.X <= picture.CustomMinimumSize.X)
+        {
+            faults.Add($"{where}'s picture has no pen-work round it");
+        }
+
         WindowFit fit = _fits.First(f => f.Panel == panel);
         if (fit.Below.GetCombinedMinimumSize().X > panel.CustomMinimumSize.X - 30f)
         {

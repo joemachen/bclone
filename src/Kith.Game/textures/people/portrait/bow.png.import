@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://t86rx1mexfm7"
+path="res://.godot/imported/bow.png-d3a65f6882e3b50ce0b20412f7e82976.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/bow.png"
+dest_files=["res://.godot/imported/bow.png-d3a65f6882e3b50ce0b20412f7e82976.image"]
+
+[params]
+

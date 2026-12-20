@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dflr32hlg1bt"
+path="res://.godot/imported/face_c.png-bcff4ef053bb0ca3942b8b9bc3d28d25.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/face_c.png"
+dest_files=["res://.godot/imported/face_c.png-bcff4ef053bb0ca3942b8b9bc3d28d25.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://clyg3xaoamf4q"
+path="res://.godot/imported/frame_face_line.png-bc5397ae81ac494ae6dac65f4bac4024.image"
+
+[deps]
+
+source_file="res://textures/people/portrait/frame_face_line.png"
+dest_files=["res://.godot/imported/frame_face_line.png-bc5397ae81ac494ae6dac65f4bac4024.image"]
+
+[params]
+

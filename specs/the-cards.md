@@ -108,7 +108,7 @@ Joe, 2026-09-29, at Wendell's card with Foundation's villager panel beside it: *
 nightmare. copy off screen, no real hierarchy of information. nothing about tools."*** What it was:
 the status line carried the **workplace's** sentence (*"forester's hut 1 has stopped felling — you
 asked the village to keep 200 logs…"*); three clipped numbers; a **building footprint** as the
-picture of a person; a one-line caption holding the job reason *and* D430's tool text, cut off by
+picture of a person; *(a person has had a painted portrait there since A548, `villager-portraits.md`; the footprint went at D431)* a one-line caption holding the job reason *and* D430's tool text, cut off by
 an ellipsis before the tool; nine trade buttons and a two-line sentence for *Kept on*; the skill
 years as grey prose.
 
