@@ -225,6 +225,29 @@ internal static class PersonPainter
     /// </summary>
     internal static readonly Rgb[] Skins = Hexes("#f2d6b8", "#eac1a6", "#d8b086", "#cd9a79", "#b78757", "#a06e48", "#905d42", "#785130", "#684230", "#503727");
     private static readonly Rgb[] Hairs = Hexes("#d2aa5c", "#b07a3a", "#a0522d", "#c06a30", "#5a3a22", "#3a2a1c", "#2a2220", "#e0c070");
+
+    /// <summary>The browns and the black of <see cref="Hairs"/>; the other five are blond or red.</summary>
+    private static readonly Rgb[] DarkHairs = Hexes("#5a3a22", "#3a2a1c", "#2a2220");
+
+    /// <summary>The first of the four darkest tones, on which blond and red hair are rare (A545, Joe: <i>"blond and red hair should be rare on the darkest tones"</i>).</summary>
+    internal const int FairHairRareFrom = 6;
+
+    /// <summary>How many of those the dice gave blond or red keep it: five colours of eight are, so one in ten is left.</summary>
+    internal const float FairHairKept = 0.16f;
+
+    /// <summary>
+    /// ⭐ Pure (A545): a person's hair before it greys — by the id, as it always was, but on the darkest tones most of the blond and the
+    /// red are dark instead, by a hash of their own. Everybody else keeps the hair they had.
+    /// </summary>
+    internal static Rgb HairOf(FigureKey f)
+    {
+        Rgb hair = Pick(f.Id, "hair", Hairs);
+        return f.Skin < FairHairRareFrom || !IsFair(hair) || Hash01(f.Id, "hair-fair") < FairHairKept ? hair : Pick(f.Id, "hair-dark", DarkHairs);
+    }
+
+    /// <summary>Pure: blond or red.</summary>
+    internal static bool IsFair(Rgb hair) => Array.IndexOf(DarkHairs, hair) < 0;
+
     private static readonly Rgb[] Greys = Hexes("#d6d0c6", "#bcb6aa", "#ece8e0");
     private static readonly Rgb[] Hoses = Hexes("#8c8c92", "#70707a", "#5e6478", "#7a6a5a", "#9a4a3a", "#4a4a52");
     private static readonly Rgb[] ChildCloth = Hexes("#3f6aa8", "#c4562c", "#4f8a5a", "#c88a3c", "#b06a7a");
@@ -469,7 +492,7 @@ internal static class PersonPainter
             int i = f.Id;
             TradeLook look = LookOf(f.Trade);
             Skin = SkinOf(f);
-            Hair = Pick(i, "hair", Hairs);
+            Hair = HairOf(f);
             Hose = Pick(i, "hose", Hoses);
             Gown = Pigment(look.Colour);
             Sleeve = Hash01(i, "kirtle") < 0.5f ? Pick(i, "sleeve", Pigments) : Gown.Shade(0.86f);

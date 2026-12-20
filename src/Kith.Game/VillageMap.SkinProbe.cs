@@ -66,6 +66,17 @@ public partial class VillageMap
             }
         }
 
+        // ---- the hair (A545): blond and red as common as ever on the six lighter tones, one in ten on the four darkest, each colour still there ----
+        var fair = new float[SkinTones.Count];
+        for (int t = 0; t < SkinTones.Count; t++)
+        {
+            PersonPainter.Rgb[] hair = Enumerable.Range(1, 8000).Select(id => PersonPainter.HairOf(new FigureKey(id, LifeStage.Adult, null, FigurePose.Front, false, FigureHold.None, false, false, null, false, false, false, Skin: t))).ToArray();
+            fair[t] = 100f * hair.Count(PersonPainter.IsFair) / hair.Length;
+            bool rare = t >= SkinTones.Count - 4;
+            Want(rare ? fair[t] is > 7f and < 13f : fair[t] is > 59f and < 66f, $"{fair[t]:F0}% of tone {t + 1} are blond or red (want {(rare ? "7 to 13" : "59 to 66")})");
+            Want(hair.Distinct().Count() == 8, $"tone {t + 1} has {hair.Distinct().Count()} hair colours (want all eight)");
+        }
+
         // ---- a child of the village ----
         int near = 0, asked = 0, alike = 0, families = 0;
         for (int a = 0; a < SkinTones.Count; a++)
@@ -165,7 +176,7 @@ public partial class VillageMap
             "two tones are one in the picture of the sickbed");
 
         return faults.Count == 0
-            ? $"[widths] skin tones: ✅ {SkinTones.Count} from pale to very dark, each 5 to 10 darker than the last, anybody from outside any of them alike ({each.Min()} to {each.Max()} of {Many}); at 32 pixels, bareheaded, in a coif, hooded and old, no two nearer than {nearest:F1} ΔE, the eyes {faintest:F1} off the skin in lightness at the least; a child one parent or between, {100f * near / asked:F0}% within a step of one, brothers and sisters alike in {100f * alike / families:F0}% of families; three generations the same asked from either end, each worked out once; twelve closed generations keep {spread:F2} of 2.87 and {kept:F1} tones; one skin from child to elder and in bed"
+            ? $"[widths] skin tones: ✅ {SkinTones.Count} from pale to very dark, each 5 to 10 darker than the last, anybody from outside any of them alike ({each.Min()} to {each.Max()} of {Many}); at 32 pixels, bareheaded, in a coif, hooded and old, no two nearer than {nearest:F1} ΔE, the eyes {faintest:F1} off the skin in lightness at the least; blond and red on {fair.Take(6).Min():F0} to {fair.Take(6).Max():F0}% of the six lighter tones and {fair.Skip(6).Min():F0} to {fair.Skip(6).Max():F0}% of the four darkest; a child one parent or between, {100f * near / asked:F0}% within a step of one, brothers and sisters alike in {100f * alike / families:F0}% of families; three generations the same asked from either end, each worked out once; twelve closed generations keep {spread:F2} of 2.87 and {kept:F1} tones; one skin from child to elder and in bed"
             : $"[widths] skin tones: ⛔ {string.Join("; ", faults.Take(8))}";
     }
 

@@ -343,8 +343,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, `specs/villager-art.md` §3c), BUILT ON `art`, NOT MERGED.** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). ⏸️ Yours: a look
-  at the `skin-tones-*.jpg` pictures in the notes folder, then merge or not, with the three below. ⏸️ And one question: should blond and red hair be rare on the darkest tones? Today five of the eight hair colours are blond or red, at every tone alike.
+- ⏸️ 🎨 **DEEPER SKIN TONES FOR THE VILLAGERS, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (A544, and A545's fair hair rare on the darkest, `specs/villager-art.md` §3c), BUILT ON `art`, NOT MERGED.** Your *"Yes, do that"* and *"Yes, add it"* (2026-12-20). ⏸️ Yours: a look
+  at the `skin-tones-*.jpg` pictures in the notes folder, then merge or not, with the three below. ⏸️ And one question: should an elder facing you have their head over the middle? Today it leans
+  to one side (`elders-heads.jpg`).
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA, NOT STARTED.** *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+  Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
 - ⏸️ 🎨 **TOBIN'S AND PERRIN'S FACES ON THEIR ALERTS, "ON THE WEST ROAD" (A543, `specs/caravan-art.md` §12), BUILT ON `art`, NOT MERGED.** Your words (2026-12-20). ⏸️ Yours: a look at `alerts-before-after.jpg` in the notes folder, then
   merge or not, with the two below.
 - ⏸️ 🎨 **TOBIN'S PORTRAIT AT THE HEAD OF HIS WARES, TO MATCH PERRIN'S (A542, `specs/caravan-art.md` §11), BUILT ON `art`, NOT MERGED.** Your *"Yes, both"* (2026-12-20). ⏸️ Yours: a look at `portraits-before-after.jpg` in the notes

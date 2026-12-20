@@ -1,6 +1,6 @@
 # The villagers drawn — people standing up on the map, their trade, age, load and state (A90–A93)
 
-> **Now (A544, 2026-12-20): TEN SKIN TONES, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (§3c). BUILT on `art`, not merged; ⏸️ his look.**
+> **Now (A544, 2026-12-20): TEN SKIN TONES, EASIER TO SEE, AND CHILDREN WHO TAKE AFTER THEIR PARENTS (§3c); FAIR HAIR RARE ON THE DARKEST (A545). BUILT on `art`, not merged; ⏸️ his look.**
 >
 > **Status: ✍️ specced and mocked (A90, 2026-11-15); A, B and C rejected — Joe: *"i hate all of those. make them look like actual people."* — and remocked as **D, standing people (§3a, A91)**; Joe: *"you're heading in the right direction, now let's incorporate a little flavour from some real life examples"* — **E, D with the flavour of medieval illuminated manuscripts (§3b, A92)**; **✅ E built (A93, §8) at his word — *"Yes, build E"* — every §6a call as recommended; played and ✅ MERGED INTO `main` at his word (A94, *"Played it, merge"*, c269441) and pushed (A95, *"Push it"*).** Joe: *"i want to work on
 > villagers for the next art piece. And then the UI"* — the art lane's order: **the villagers, then the parchment-and-wood
@@ -196,13 +196,13 @@ A village with nobody new keeps its spread (standard deviation in tones, and how
 people 2.85 and 10.0 at the founding, 2.44 and 9.8 after five generations, 2.06 and 9.1 after forty; 40 people 1.90 and 8.0 after forty.
 In Elderwood 53 of the 75 living change plainly (31 darker, 22 lighter), 16 by a shade, 6 not at all.
 
-**⏸️ Hair, proposed and not built.** Hair is picked by the id apart from the skin, as it was. Five of the eight colours are blond or red, so
-most people at every tone have fair or red hair, the darkest too. Proposed: on the darkest four tones make blond and red rare, about one
-in ten, and the browns and black the rest.
+**Hair (A545).** Picked by the id apart from the skin, as it was: five of the eight colours are blond or red, so 63% of people. On the
+darkest four tones one in ten is, at Joe's word (*"blond and red hair should be rare on the darkest tones"*), and the rest have the browns
+and the black (`PersonPainter.HairOf`). Everybody else keeps the hair they had; an elder's is grey whatever it was.
 
 **Guard:** the probe's `skin tones:`: the tones fall evenly, are even steps, and are told apart at 32 pixels bareheaded, in a coif, hooded
 and old; eyes stand off every skin; children lie near or between their parents and siblings differ; a family of three generations is the
-same asked from either end; twelve closed generations keep their spread; one skin from child to elder and in bed; Tobin's brown.
+same asked from either end; twelve closed generations keep their spread; fair hair's share at every tone; one skin from child to elder and in bed; Tobin's brown.
 
 ## 6a. ⏸️ Joe's calls on D (A91, and E, A92) — supersede §6's first two
 
