@@ -211,6 +211,13 @@ public sealed partial class SimWorld
     public string? FullNote(Villager villager)
     {
         ArgumentNullException.ThrowIfNull(villager);
+        // ⭐ Full of song first (`minstrels-and-bonfire.md §6.2`): it is why nobody is eating.
+        if (NobodyNeedsToEat && villager.Alive)
+        {
+            int left = Math.Max(1, (int)((Minstrel!.NotHungryUntil - Tick + (ulong)Config.TicksPerDay - 1UL) / (ulong)Config.TicksPerDay));
+            return $"Full of {Config.MinstrelName}'s songs — no need to eat for another {left} {(left == 1 ? "day" : "days")}.";
+        }
+
         if (villager.FullFor <= 0)
         {
             return null;

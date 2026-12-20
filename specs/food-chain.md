@@ -116,6 +116,8 @@ Villager.FullFor += (P − C) × MealIntervalTicks / C          (integer, rounde
 and `NeedsSystem`, while `FullFor > 0`, **counts it down instead of raising hunger**. Hunger never goes
 below 0, so the invariant in `NeedsSystem` stands untouched.
 
+⭐ *(D1326: while the village is full of the minstrel's songs neither moves — `minstrels-and-bonfire.md §6.2`.)*
+
 At today's numbers: an adult meal of four loaves at nutrition 2 is P = 8, C = 4, so **`FullFor` gains
 11 ticks** and that villager's next meal comes after 22 ticks instead of 11. A mixed meal (two forage
 and two loaves) gains 5. A dependant's smaller meal scales the same way, because the formula is a

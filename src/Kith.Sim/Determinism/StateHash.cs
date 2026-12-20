@@ -1718,6 +1718,11 @@ public static class StateHash
         hash = MixUInt32(MixUInt32(hash, (uint)m.DrawnBySkill), (uint)m.DrawnYear);
         hash = MixUInt32(MixUInt32(MixUInt32(hash, (uint)m.NextYear), (uint)m.Visits), (uint)m.LastYear);
         hash = MixUInt32(MixUInt64(MixUInt32(hash, (uint)m.Humming), m.HummedUntil), (uint)m.HumCarry);
+        if (m.NotHungryUntil != 0UL)
+        {
+            hash = MixUInt64(MixByte(hash, 0xCD), m.NotHungryUntil); // §6.2, D1326: sparse
+        }
+
         if (m.Visit is not MinstrelVisit visit)
         {
             return hash;

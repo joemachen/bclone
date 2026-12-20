@@ -79,6 +79,7 @@ public partial class Main
             visit.Route = route.ToList();
             visit.Arrived = true;
             visit.ArrivedAt = world.Tick;
+            posed.NotHungryUntil = world.Tick + (ulong)(world.Config.SongFillsDays * world.Config.TicksPerDay);
             Refresh();
             if (_map.WhereTheMinstrelIs(world) is not Vector2 there || there.DistanceTo(new Vector2(stand.X, stand.Y)) > 0.01f)
             {
@@ -106,6 +107,14 @@ public partial class Main
                         || !s.Does.Text.Contains(skill.Name, StringComparison.Ordinal) || !s.Choose.Visible))
                 {
                     faults.Add("a song of the three is untitled, not four lines, says not what it does, or cannot be chosen");
+                }
+
+                // ⭐ Nobody needs to eat (§6.2, D1326): said in their window, under the food figure and on a person's card.
+                string why = world.WhyNobodyEats ?? "-";
+                if (!w.Drawn.Text.EndsWith(why, StringComparison.Ordinal) || !_foodFigure.TooltipText.EndsWith(why, StringComparison.Ordinal)
+                    || world.FullNote(anybody) is not string note || !note.Contains(world.Config.MinstrelName, StringComparison.Ordinal))
+                {
+                    faults.Add($"nobody needs to eat, and it is not said in the songs' window, under the food figure or of {anybody.Name}");
                 }
 
                 w.Songs[1].Choose.EmitSignal(BaseButton.SignalName.Pressed);
@@ -167,7 +176,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] fire and minstrel: ✅ the fire's paintings there; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; the chronicle's songs tab there with songs and gone without"
+            ? "[widths] fire and minstrel: ✅ the fire's paintings there; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without"
             : $"[widths] fire and minstrel: ⛔ {string.Join("; ", faults)}";
     }
 }

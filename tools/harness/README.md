@@ -455,7 +455,8 @@ against a number from an older commit.
 - `ZzCustoms.cs` — D1324's measurement for `specs/minstrels-and-bonfire.md §6.1`: the villages of `ZZ_PICK` (from a *copy*, `ZZ_SAVES`) stepped
   `ZZ_YEARS` on with the midwinter fire and the minstrel on or off (`ZZ_ON=1|0`), a ZZC line a year (people, masters, deaths, food, wood; the fire's wood,
   who came, who heard; who drew the minstrel, what is hummed; what each trade made) and a ZZS block a song, words and all. `ZZ_HUM=Fisher` hums one trade's tune the
-  whole run and `ZZ_FASTER=25` sets how much it helps: a tenth does not show over the wobble between villages. Copy in, `-c Release --filter ZzCustoms --logger
+  whole run and `ZZ_FASTER=25` sets how much it helps: a tenth does not show over the wobble between villages. `FullOfSong` (D1326, §6.2): `ZZ_FULL=0,30` makes each full of song that many
+  days from the 11th of spring, a ZZF line a village (food held each season's end, meals, deaths). Copy in, `-c Release --filter ZzCustoms --logger
   "console;verbosity=detailed"`, delete.
 - `ZzEggs.cs` — D1323's measurement for `specs/minstrels-and-bonfire.md §3`: how often each trigger thought of for the midwinter fire
   and the minstrel would have happened. Over `ZZ_SAVES` (a *copy*, a folder a save), one valley a seed, the latest year of it. `Read`

@@ -1495,6 +1495,8 @@
   // again minstrel_years_floor to floor + minstrel_years_spread years on. The song the player
   // chooses is hummed for a year, and its trade works song_faster_percent faster. Whoever
   // chooses nothing gets the minstrel's own favourite. Never while the carter is here.
+  // And from their first evening nobody needs to eat for song_fills_days (6.2, D1326; Joe:
+  // "could the minstrel benefit be that people dont need to eat for X amount of time?").
   "minstrel_comes": true,
   "minstrel_name": "Perrin",
   "minstrel_name_years": 5,
@@ -1503,6 +1505,7 @@
   "minstrel_years_spread": 4,
   "minstrel_songs_a_visit": 3,
   "song_faster_percent": 10,
+  "song_fills_days": 30,
   //
   // Where the Nomads switch starts for a new village (D570; Joe: "enable/disable
   // the nomad feature altogether"). The new-game screen's Nomads row sets it; in
