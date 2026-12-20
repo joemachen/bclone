@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
 > Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **✅ A spring in their step (§6.3, D1331) is MERGED INTO `main` AND PUSHED (`c8dbc6ed`, D1332): not played yet; looked at in a window, in stills.** **Pictures:
-> ✅ painted on `art` (A537, §4.1, §5.1), not merged, waiting for Joe's look.** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
+> ✅ painted (A537, §4.1, §5.1), MERGED INTO `main` at Joe's word (`b8ed49c2`, A539), not pushed.** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -348,7 +348,7 @@ The spring in their step (D1331) is another such date, kept the same way. Where 
 **Tests first**, each red-checked: the trigger fires on the state and not one short of it; the same seed gives the same day; no home is ever short for the fire, and no villager ends it colder; a body in the house keeps the
 stack; building on the spot moves the fire; no tavern holds the visit for ever; never beside Tobin; every fact in every verse traces to a record; the never-sung list; save and reload mid-fire and mid-visit; an empty valley; an old save; determinism.
 
-**Art:** ✅ the fire and its ring (§4.1), the minstrel's figure and lute (§5.1), the note over the tavern: painted on `art` (A537), not merged.
+**Art:** ✅ the fire and its ring (§4.1), the minstrel's figure and lute (§5.1), the note over the tavern: painted (A537), merged into `main` (`b8ed49c2`, A539), not pushed.
 
 ## 12. Joe's calls
 
