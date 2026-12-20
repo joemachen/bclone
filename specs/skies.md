@@ -2,7 +2,7 @@
 
 **Status:** ✅ **BUILT on `art` (A520, 2026-12-17). Joe's look (A521): *"birds & fish = yes"* — §2–§3 kept, and merged into `main`
 at his word (`d3ccf902`, A522; pushed at his word, A523); *"clouds & rain - put on hold for now. not sure if i want to pursue."* — ⏸️ §4–§5 ON HOLD, taken out of the code
-(whole at `32780d8c`, A520).** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
+(whole at `32780d8c`, A520). The ducks flying (§2.4) ✅ BUILT on `art` (A538, 2026-12-20), not merged, waiting for Joe's look.** Every look pick below is the art lane's, recorded with the option passed over, **his to overrule**. Art lane, view only: **no sim state, nothing saved, nothing hashed.**
 Neighbours: `snowfall.md` (the snowfalls' schedule and layer, which the rain copies — Joe's call 2 there, *"Snow first, rain later"*),
 `wild-art.md` (the people's clock, the animals' hashes), `drought.md` (the dry year, the one weather fact the sim keeps), A67 (the
 cloud shadows Joe disliked — the frame is not them).
@@ -51,6 +51,21 @@ shown (A189's preview), that season's birds.
 - They peck (drawn as the carcass's crows are, `DrawACrow`), and every **34 s** the party lifts, flies a few tiles to another patch of field,
   and settles.
 - **At most 36 crows** in view. Not under 12 px a tile.
+
+### 2.4 Ducks — flying off, and coming in (`VillageMap.Ducks.cs`, A538)
+
+Joe, 2026-12-19: *"ducks should fly away sometimes, or fly in. less than regular birds fly."* The mallard pairs of `wild-art.md` §5.
+
+- **Now and then a pair springs off its water and flies away**, over the trees and the roofs, and fades some twenty to thirty tiles off. **Its water is empty for 35 to 75 seconds.** Then a
+  pair comes in from another side, slows, drops to the same reach and swims on.
+- ⭐ **The rate, his to change:** `DuckRoundSeconds` (300) and `DuckFliesShare` (0.4): a pair flies, out or in, once in about **six and a half minutes**. In view at play zoom on his Elderwood and
+  Ravenscar that is **about one duck flight a minute** (1.3 and 0.9), against 19 to 28 small-bird flights a minute in spring, 3 to 4 in winter, and 3 to 5 crow lifts in autumn. The same all year.
+- **No jump between flight and swim, by how it is made**: a duck in the air is drawn at its own place on the water (§5's glide, on the sim's clock) plus a distance that starts and ends at nought
+  (on the people's clock, so it never streaks at 20×). The sitting bird fades into the flying one in 0.4 s, under a quarter of a tile from its place.
+- **The bird** seen from above as the others are, in the pair's own colours: the drake's green head, white ring and grey back, the duck brown. She leaves and lands a third of a second after him
+  and flies off his shoulder. A ring spreads on the water where each lifts or lands. The shadow parts from them as they climb.
+- Off with the animals' switch. Under 12 px a tile the flight is not drawn, and the pair fades from the water and back.
+- The sim's wildfowl and its hunters are untouched: a pair away is the picture's, never a catch gone.
 
 ## 3. Fish jumping (`VillageMap.FishJumps.cs`)
 
@@ -115,7 +130,7 @@ moment the tick goes off:
 ## 6. Cost — nothing walked a frame that the land already says
 
 - **The homes are kept** (CLAUDE.md, *nothing derivable rebuilt per frame*). Which water tiles keep a fish, which wooded tiles a
-  flock and which fields a party of crows is a pure function of the tile and its terrain: **found once over the whole map and
+  flock, which fields a party of crows and which banks a pair of ducks (A538) is a pure function of the tile and its terrain: **found once over the whole map and
   kept until the land changes** (`SkyHomes`, keyed on the world and `SimWorld.TerrainGeneration`, the monotonic counter the
   minimap and the valley bake use; `SkyHomesAt` takes the generation, so the probe can see them kept and rebuilt). A frame looks over those few hundred homes in the view's box, never every tile in view. A
   derived index: never hashed, never saved. The bridge test (a short list scan) is asked only of a fish while it jumps.
@@ -134,6 +149,9 @@ moment the tick goes off:
   (spring > summer > autumn > winter > 0, winter under a third of spring); a flock settling only on woodland within 3, on the probe's
   valley; crows only at harvest and only on the three field terrains; **the kept homes** — each on its own ground, all that a walk
   finds, the same arrays asked again at the same generation and walked again at a new one, none drawn outside the view's box; the same moment, the same birds.
+  **The ducks** (A538, `VillageMap.DucksProbe.cs`), forty pairs over an hour: out and back, the water empty 30 to 90 s; under 0.08 tiles and a tenth of the bird in 0.02 s; never more than a third of a
+  tile off its place while the sitting bird shows; twenty tiles off before it fades; she follows him; a pair flies at most once in five minutes, and the valley's under half as often as its small birds in
+  winter; each home beside water. Eight mutants, 8 red.
 - **`fish jumps:`** by season (summer's most, winter's fewest but some, under a third of spring's); the cap reached and never
   passed; none on dry ground and none where a bridge stands; every jump a short leap on its own tile, then its rings.
 - **`rain:`** the showers' count per season over 24 years and two seeds; each inside its season and of its length; none in winter,
@@ -207,6 +225,7 @@ fish are drawn there too (13.3 px a tile is over their 12 px floor), so how much
 | 6 | ⭐ **Small birds and crows only from 12 px a tile; geese at every zoom** | Every bird at every zoom (specks, noise at the farthest) |
 | 7 | ⭐ **Crows from autumn's first days into winter's first half, on fields only** | Crows all year (they would stop saying *harvest*) |
 | 8 | ⭐ **On the people's clock** (capped at 1.5×, still while paused) | The game clock: geese streaking across in a second at 20×, rain lashing |
+| 9 | ⭐ **A duck flight a minute in view, all year** (§2.4; built first at twice that, which in winter was as often as the small birds) | By the season; the pair away for days |
 
 ## 10. Limits and seams
 
