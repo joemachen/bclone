@@ -1156,3 +1156,10 @@
 - ⏸️ **THE MINSTREL PUTS A SPRING IN THEIR STEP (your words, 2026-12-19: *"yes, faster walking is the boost for the minstrel, like you said, a spring in their step"*) — ✅ MERGED INTO `main` AND PUSHED AT YOUR WORD, in your play folder (D1331, D1332, `specs/minstrels-and-bonfire.md §6.3`); not played yet.**
   For a season from Perrin's first evening everybody walks twice as fast, beside the season without hunger. On your eight villages: half as much again made that season, and nearly all of it gone a year later.
   Looked at in a window on a copy of your Elderwood, in stills: no hops. Twice was mine to pick and is yours to change once you have seen it move. The chosen song keeps its tenth for its trade (*"Keep it too"*).
+<!-- HANDOFF.md at 6a41c4e0, ⏸️ item 1, verbatim -->
+- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and pushed (D1323–D1327, `specs/minstrels-and-bonfire.md`); played by you on 2026-12-19, and the fire now burns ten nights (D1328, merged and pushed in D1330).**
+  Your list of 2026-12-17, item 9(c). (1) ✅ The minstrel met in play, on your Ravenscar: *"minstrel worked"* (2026-12-19). (2) 🎨 The pictures of the fire, its ring, the minstrel and the note: your *"Yes, paint them"* —
+  ✅ painted in Photoshop, in *"the medieval watercolor style"*, (A537), ⭐ merged into `main` at your *"Merge them"* (`b8ed49c2`, A539), ⬆️ pushed and in your play folder at your *"Yes, do both"* (A540). Any picture can still be redone at your word (`fire-minstrel-painted.md`, in the notes folder).
+<!-- HANDOFF.md at 6a41c4e0, ⏸️ item 2, verbatim -->
+- ⏸️ 🎨 **THE DUCKS FLY AWAY NOW AND THEN, AND COME BACK (A538, `specs/skies.md` §2.4), ⭐ MERGED INTO `main` AT YOUR *"Merge them"* (`b8ed49c2`, A539); ⬆️ PUSHED AND IN YOUR PLAY FOLDER AT YOUR *"Yes, do both"* (A540).** Your note, 2026-12-19: *"ducks should fly away sometimes, or fly in. less than regular birds fly."* About one
+  duck flight a minute in view: two numbers, yours to change once you have seen it in play.
