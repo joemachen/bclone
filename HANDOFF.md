@@ -336,6 +336,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built, with nobody needing to eat for a season once the minstrel plays; merged, pushed and in your play folder at your word (D1323–D1327, `specs/minstrels-and-bonfire.md`).**
   Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) play it: your Elderwood of Year 74 lights the fire that winter; the minstrel needs somebody five years at the work of their name, and nobody there
   has that yet. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
+  🔨 being built on `slice/fire-ten-nights`: the fire burning twice as long, at your play note of 2026-12-19.
 - ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No
