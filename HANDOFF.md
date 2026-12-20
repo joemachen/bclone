@@ -336,7 +336,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 - ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and merged into `main` at your word (`1706609f`, D1323–D1325, `specs/minstrels-and-bonfire.md`), NOT PUSHED; your play folder is on it.**
   Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) play it: your Elderwood of Year 74 lights the fire that winter; the minstrel needs somebody five years at the work of
   their name, and nobody there has that yet. (2) What the minstrel gives: the *"tenth faster"* is too small to see (`§6.1`). Your *"could the minstrel benefit be that people dont need to eat for X amount of time?"*
-  is tried on copies of your villages (`§6.2`): a season of it shows in six of eight; nothing built. Yours: how long, and whether the tenth stays beside it. (3) The push.
+  is tried on copies of your villages (`§6.2`): a season of it shows in six of eight. You said *"Yes, a season"*, the tenth kept beside it: 🔨 being built on `slice/minstrel-no-hunger`. (3) The push.
   (4) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
 - ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
