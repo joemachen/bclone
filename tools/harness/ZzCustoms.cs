@@ -93,6 +93,55 @@ public sealed class ZzCustoms
         });
     }
 
+    /// <summary>
+    /// ⭐ Nobody needing to eat (§6.2, D1326): ZZ_FULL=0,30 — the village stepped to the 11th of spring, made full of song for that many days as
+    /// the minstrel makes it, and the food held, the meals and the deaths over the year after, against nought days.
+    /// </summary>
+    [Fact]
+    public void FullOfSong()
+    {
+        if (Environment.GetEnvironmentVariable("ZZ_SAVES") is not string folder || Environment.GetEnvironmentVariable("ZZ_FULL") is not string lengths)
+        {
+            return;
+        }
+
+        SimConfig config = ShippedConfig.Load() with { MidwinterFire = false, MinstrelComes = false };
+        Parallel.ForEach(Environment.GetEnvironmentVariable("ZZ_PICK")!.Split(',').SelectMany(n => lengths.Split(',').Select(d => (Name: n, Days: int.Parse(d)))), x =>
+        {
+            SimLoop? loop = null;
+            foreach (string save in Directory.GetFiles(Path.Combine(folder, x.Name), "*.save"))
+            {
+                SimLoop one = SaveFile.Open(save, config).Loop!;
+                loop = loop is null || one.World.Tick > loop.World.Tick ? one : loop;
+            }
+
+            SimWorld w = loop!.World;
+            int year = w.Config.TicksPerYear;
+            loop.Step(year - (int)(w.Tick % (ulong)year) + (10 * w.Config.TicksPerDay));
+            if (x.Days > 0)
+            {
+                w.Minstrel = new Minstrel { DrawnById = 1, DrawnByName = "Smith", DrawnBySkill = 1, DrawnYear = 1, NextYear = 9999, NotHungryUntil = w.Tick + (ulong)(x.Days * w.Config.TicksPerDay) - 1UL };
+            }
+
+            int people = w.Population, food = w.FoodTheVillageHolds(), dead = w.Villagers.Count(v => !v.Alive), meals = 0;
+            string held = string.Empty;
+            for (int t = 1; t <= year; t++)
+            {
+                loop.StepOnce();
+                meals += w.Villagers.Count(v => v.Alive && v.JustAte);
+                if (t % w.Config.TicksPerSeason == 0)
+                {
+                    held += $" {w.FoodTheVillageHolds()}";
+                }
+            }
+
+            lock (_o)
+            {
+                _o.WriteLine($"ZZF {x.Name} days={x.Days} {w.Clock} people {people}->{w.Population} food {food} each season{held} meals {meals} died {w.Villagers.Count(v => !v.Alive) - dead}");
+            }
+        });
+    }
+
     /// <summary>ZZ_HUM=Fisher: that trade's tune hummed the whole run, to see what a tenth is worth where the trade is busy.</summary>
     private static void HumAllYear(SimWorld w, JobKind trade)
     {

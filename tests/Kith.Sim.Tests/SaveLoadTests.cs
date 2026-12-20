@@ -483,7 +483,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Minstrel), Kept.Saved, new[]
         {
             "DrawnById", "DrawnByName", "DrawnBySkill", "DrawnYear", "NextYear", "Visits", "LastYear", "Visit", "Humming", "HummedUntil",
-            "HumCarry",
+            "HumCarry", "NotHungryUntil",
         }),
         (typeof(MinstrelVisit), Kept.Saved, new[]
         {

@@ -448,7 +448,7 @@ public sealed partial class BehaviorSystem
                 // ⭐ And a hot meal for somebody who comes in hungry (7G, `kitchen.md §5.4`; §0 call 7): a helping of the pot, a share of
                 // every food group in it, worth hot_meal_nutrition a unit at least.
                 int cost = MealCostFor(villager, world.Config);
-                if (world.HotMealLearned && villager.Hunger >= world.Config.TavernSupperHunger
+                if (world.HotMealLearned && !world.NobodyNeedsToEat && villager.Hunger >= world.Config.TavernSupperHunger
                     && world.TakeAHotMeal(tavern, villager, cost, out int worth, out Goods best))
                 {
                     Feed(villager, world.Config, cost, worth, best);

@@ -106,6 +106,12 @@ public sealed class NeedsSystem : ISimSystem
             return;
         }
 
+        // ⭐ Full of song (`minstrels-and-bonfire.md §6.2`, D1326): nobody grows hungrier, and what bread gave them keeps.
+        if (world.NobodyNeedsToEat)
+        {
+            return;
+        }
+
         bool wasAtMax = villager.Hunger >= config.HungerMax;
 
         // ⭐ A FULL BELLY HOLDS HUNGER OFF (`food-chain.md §3.2`, D522): while the last meal was worth

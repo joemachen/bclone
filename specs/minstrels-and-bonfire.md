@@ -1,7 +1,7 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **🔨 BUILT (D1324) AND MERGED INTO `main` (`1706609f`, D1325), all five calls answered (§12); NOT PLAYED, NOT PUSHED.** Pictures are
-> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). Open: whether a tenth faster is worth having (§6.1), or nobody hungry for a while in its place (§6.2, Joe's idea).
+> Status: **🔨 BUILT (D1324) AND MERGED INTO `main` (`1706609f`, D1325), all five calls answered (§12); NOT PLAYED, NOT PUSHED. Nobody needing to eat for a season (§6.2): 🔨 BUILT ON `slice/minstrel-no-hunger` (D1326), NOT MERGED.** Pictures are
+> placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
 > and bonfire in a new session - they should be triggered by novel, innovative things (like the town square, for example). like almost
@@ -172,27 +172,35 @@ Each says so plainly while it lasts, on the person's page or the trade's, and wh
   quarter faster, between 5.2% less and 6.5% more. Both are the wobble between one village and another, which is ±20%. The stroke itself is a tenth quicker, to the tick (a test says so);
   what a trade makes in a year is set by store limits, the season and the walk. So the song is a kindness and not a lever. *Joe's to judge in play.*
 
-### 6.2 Joe's idea: nobody needs to eat for a while — measured, not built
+### 6.2 Nobody needs to eat for a season (D1326)
 
-Joe, 2026-12-19: *"could the minstrel benefit be that people dont need to eat for X amount of time?"* The game has the rule already: `Villager.FullFor`, what a loaf's worth beyond a plain meal
-gives (`food-chain.md §3.2`, D522), so this is the same fullness given to everybody at once. Tried on copies of his eight villages from the
-11th of spring, both customs off, one year on; food held thirty days later, against the same village untouched:
+Joe, 2026-12-19: *"could the minstrel benefit be that people dont need to eat for X amount of time?"*; tried on copies of his villages at ten days and at thirty, and put to him with the
+tenth faster kept beside it: *"Yes, a season"*.
 
-| Village | People | Food held, untouched | 10 days full | 30 days full |
-|---|---|---|---|---|
-| Millbrook | 41 | 9,721 | +737 | +1,615 |
-| Ravenscar (Kinggreen) | 51 | 9,240 | +43 | +99 |
-| Ravenscar (pine) | 75 | 11,505 | −101 | +955 |
-| Orwin | 83 | 7,680 | −1,097 | −382 |
-| Elderwood (oak) | 89 | 11,620 | +764 | +1,563 |
-| Elderwood (wold) | 89 | 10,518 | +890 | +2,359 |
-| Ashbourne | 101 | 19,841 | +1,815 | +1,701 |
-| Willowdale | 142 | 17,593 | +1,412 | +2,355 |
+- **From the first evening they play, nobody in the village grows hungrier for `song_fills_days` (30).** One date for the whole village, on the minstrel's record, so a baby born in it and a newcomer
+  are not hungry either. It comes with the visit, songs or none, whatever is chosen; the tenth faster is still the choice's.
+- ⛔ **Whoever is hungry when they begin is as if they had just eaten** (one meal's worth off, the starving's count cleared). Hunger that only stopped rising would leave the starving to starve
+  while the screen said nobody was hungry; and everybody set to nought would have the village sit down to eat as one thirty days on. Each goes on from where they were.
+- **What bread gave keeps**: a belly full of loaves (`food-chain.md §3.2`) does not count down while the songs last. Nobody takes a supper from the tavern's pot; they still sit the evening.
+- **It is said** (§1.1, for it is the one thing here with no cause but a song): in the box that stops the game; in the log when it begins, to the day it ends, and when the songs wear thin; in the songs'
+  window; in Lore; on everybody's card (*"Full of Perrin's songs — no need to eat for another 12 days"*); and under the food figure, where a player looks when the food stops falling.
+- **Health is not touched**: a season of fewer than three meals is not read (`health_read_min_meals`).
 
-Thirty days is a season: about seven meals each, and hardly anybody sat down to one. One run a village, so a few hundred either way is wobble. It shows in six of eight; where it does not, the village brought in
-less while its stores were fuller. Most of it is gone by the next spring. Deaths the same within one or two. ⚠️ It would be the one thing in the game with no
-cause a player could follow (§1.1): bread fills you, a song does not, so the words must carry it. ⚠️ And the choice of song needs something to choose
-between: the tenth faster could stay for that. ⏸️ His to say: the length, and whether the tenth stays beside it.
+**Measured** (`ZzCustoms.FullOfSong`): copies of his eight villages made full of song on the 11th of spring, both customs off, one run each; food held against the same village untouched:
+
+| Village | People | Food after a season, untouched | Full of song | After a year | Meals in the year |
+|---|---|---|---|---|---|
+| Millbrook | 41 | 9,721 | +1,615 | +1,088 | 1,120 → 859 |
+| Ravenscar (Kinggreen) | 51 | 9,240 | +99 | +771 | 1,441 → 1,080 |
+| Ravenscar (pine) | 75 | 11,505 | +955 | −293 | 1,756 → 1,317 |
+| Orwin | 83 | 7,680 | −382 | +206 | 2,254 → 1,665 |
+| Elderwood (oak) | 89 | 11,620 | +1,590 | −142 | 2,107 → 1,584 |
+| Elderwood (wold) | 89 | 10,518 | +2,359 | +323 | 2,468 → 1,840 |
+| Ashbourne | 101 | 19,841 | +1,701 | +3,473 | 2,821 → 2,115 |
+| Willowdale | 142 | 17,593 | +2,355 | +399 | 3,859 → 2,851 |
+
+About seven meals each, a quarter of the year's eating. It shows in six of eight at the season's end; where it does not, the village brought in less while its stores were fuller. Most of it is gone by
+the next spring: a lift, not a lasting change. Nobody more died. At ten days (tried first) it showed in five, and in Orwin went the other way.
 
 ## 7. What the songs may say
 
@@ -269,6 +277,7 @@ the band arrives do not count as a woodpile left behind.
 
 **As built:** nothing draws a random number; everything is a hash of the seed. A surname is in the fingerprint only while `minstrel_comes` is on, because the sim now decides by it. Seven shipped values moved, and
 by taking each thing out in turn the whole of it was shown to be the surnames and the minstrel's own record: nothing plays differently (D1324).
+The season without hunger (D1326) is one date on the minstrel's record, hashed only while it runs; a save from before it opens with none, and a minstrel already playing in one fills nobody until next time.
 
 ## 11. Build steps — all four done (D1324)
 

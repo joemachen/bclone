@@ -9,6 +9,7 @@ namespace Kith.Sim.Core;
 /// ⭐ The minstrel (D1324, `specs/minstrels-and-bonfire.md §3.2, §5, §6`): drawn by <b>the name that fits the work</b> — a Smith who has
 /// been five years a smith — and, from the first spring after it with a tavern open, walking in every six to ten years to sing three songs
 /// about this village and nobody else's. The player chooses the one that sticks: hummed for a year, and its trade works a tenth faster.
+/// And from their first evening nobody needs to eat for a season (§6.2, D1326).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -30,6 +31,14 @@ public sealed partial class SimWorld
 
     /// <summary>The minstrel at the tavern with songs to choose from, and the player yet to choose — what the chip offers.</summary>
     public bool MinstrelWaitsForAChoice => Minstrel?.Visit is { Arrived: true, Leaving: false, Chosen: false, Songs.Count: > 0 };
+
+    /// <summary>⭐ Whether the village is too full of song to be hungry (§6.2, D1326): while it is, nobody's hunger rises.</summary>
+    public bool NobodyNeedsToEat => Minstrel is { NotHungryUntil: > 0UL } m && Tick <= m.NotHungryUntil;
+
+    /// <summary><i>"Nobody needs to eat until Day 14, Summer, Year 12: they are too full of Perrin's songs."</i>, or null.</summary>
+    public string? WhyNobodyEats => NobodyNeedsToEat
+        ? $"Nobody needs to eat until {SimClock.FromTick(Minstrel!.NotHungryUntil, Config)}: they are too full of {Config.MinstrelName}'s songs."
+        : null;
 
     /// <summary>The song being hummed, or null.</summary>
     public SungSong? TheSongHummed =>
@@ -84,6 +93,15 @@ public sealed partial class SimWorld
         if (!Config.MinstrelComes)
         {
             return;
+        }
+
+        if (Minstrel is { NotHungryUntil: > 0UL } worn && Tick > worn.NotHungryUntil)
+        {
+            worn.NotHungryUntil = 0UL;
+            if (Population > 0)
+            {
+                Narrate($"{Config.MinstrelName}'s songs are wearing thin, and the village is hungry again.", LogCategory.Life);
+            }
         }
 
         if (Minstrel?.Visit is MinstrelVisit visit)
@@ -161,7 +179,7 @@ public sealed partial class SimWorld
             $"{Config.MinstrelName} walks from tavern to tavern and sings about whoever lives there. {WhoDrewTheMinstrel(minstrel)} They are making for "
             + $"{tavern.Name}, and will play there {EveningsInWords(Config.MinstrelStaysDays)}. {Clock.SeasonAndYear()}."
             + Moment.ParagraphBreak
-            + $"They will sing about {Name}. Choose the song you like best and the village goes on humming it: for a year, the trade in it works {FasterInWords()} faster.",
+            + $"They will sing about {Name}. {NobodyWillNeedToEat()}Choose the song you like best and the village goes on humming it: for a year, the trade in it works {FasterInWords()} faster.",
             stops: true,
             LogCategory.Discovery);
     }
@@ -243,10 +261,11 @@ public sealed partial class SimWorld
             visit.Arrived = true;
             visit.ArrivedAt = Tick;
             ChooseWhatToSing(minstrel, visit);
+            FillTheVillageWithSong(minstrel);
             string sings = visit.Songs.Count == 0
                 ? "There is nothing new to sing about since last time, so they are playing the old ones."
                 : $"They are singing {ListOf(visit.Songs.Select(s => $"“{Songs[s].Title}”").ToList())}.";
-            Narrate($"{Config.MinstrelName} the minstrel is playing at {FindWorkplace(visit.Tavern)?.Name ?? "the tavern"}. {sings}", LogCategory.Life);
+            Narrate($"{Config.MinstrelName} the minstrel is playing at {FindWorkplace(visit.Tavern)?.Name ?? "the tavern"}. {sings}{(WhyNobodyEats is string full ? $" {full}" : string.Empty)}", LogCategory.Life);
             return;
         }
 
@@ -272,6 +291,35 @@ public sealed partial class SimWorld
             : string.Empty;
         Narrate($"{Config.MinstrelName} the minstrel has gone, by the {SideNames[side]} road.{humming}", LogCategory.Life);
     }
+
+    /// <summary>
+    /// ⭐ Nobody needs to eat for <c>song_fills_days</c> from now (§6.2). ⛔ Whoever is hungry at this moment is as if they had just eaten:
+    /// hunger that only stopped rising would leave the starving to starve, and a village all set to nought would sit down to eat as one.
+    /// </summary>
+    private void FillTheVillageWithSong(Minstrel minstrel)
+    {
+        if (Config.SongFillsDays <= 0)
+        {
+            return;
+        }
+
+        minstrel.NotHungryUntil = Tick + (ulong)(Config.SongFillsDays * Config.TicksPerDay);
+        for (int i = 0; i < Villagers.Count; i++)
+        {
+            Villager v = Villagers[i];
+            if (v.Alive && v.Hunger >= Config.EatThreshold)
+            {
+                v.Hunger = Math.Max(0, v.Hunger - Config.EatReducesHunger);
+                v.TicksAtMaxHunger = 0;
+            }
+        }
+    }
+
+    private string NobodyWillNeedToEat() => Config.SongFillsDays <= 0 ? string.Empty
+        : $"From the first evening nobody here needs to eat for {ASeasonOrDays(Config.SongFillsDays)}: they are too full of song. ";
+
+    /// <summary><i>"a season"</i>, or the days where the config says another length.</summary>
+    public string ASeasonOrDays(int days) => days == Config.DaysPerSeason ? "a season" : days == 1 ? "a day" : $"{InWords(days)} days";
 
     // ---------------------------------------------------------------
     //  The song that sticks (§6)
@@ -407,6 +455,7 @@ public sealed partial class SimWorld
         ["humming"] = m.Humming,
         ["hummed_until"] = SaveWriter.Hex(m.HummedUntil),
         ["hum_carry"] = m.HumCarry,
+        ["not_hungry_until"] = SaveWriter.Hex(m.NotHungryUntil),
         ["visit"] = m.Visit is not MinstrelVisit v ? null : new JsonObject
         {
             ["in_side"] = v.InSide,
@@ -438,6 +487,7 @@ public sealed partial class SimWorld
             Humming = save.Int("humming"),
             HummedUntil = save.ULong("hummed_until"),
             HumCarry = save.Int("hum_carry"),
+            NotHungryUntil = save.NullableULong("not_hungry_until") ?? 0UL, // saves from before D1326 have none
         };
         if (save.NullableObject("visit") is SaveReader v)
         {

@@ -203,4 +203,7 @@ public sealed class Minstrel
 
     /// <summary>What the trade's actions have saved and not yet had, in hundredths of a tick — so a tenth is a tenth over a year.</summary>
     public int HumCarry { get; set; }
+
+    /// <summary>The last tick of the season in which nobody needs to eat (§6.2), or 0.</summary>
+    public ulong NotHungryUntil { get; set; }
 }

@@ -218,7 +218,7 @@ public sealed class MinstrelTests
         SimWorld world = loop.World;
         Assert.Equal(TechState.Known, TechTree.StateOf(world, node).State);
         Assert.Contains(smith.FullName, TechTree.SaysOf(world, node), StringComparison.Ordinal);
-        Assert.StartsWith("Perrin came in Year 2. 3 songs of ", TechTree.HoldingOf(world, node), StringComparison.Ordinal);
+        Assert.StartsWith($"Perrin came in Year 2. {world.WhyNobodyEats} 3 songs of ", TechTree.HoldingOf(world, node), StringComparison.Ordinal);
         Assert.True(world.ChooseTheSong(1));
         string line = world.TheValleysHistory().Single(l => l.Text.Contains("Perrin", StringComparison.Ordinal)).Text;
         _output.WriteLine(line);
@@ -609,6 +609,203 @@ public sealed class MinstrelTests
     }
 
     // -----------------------------------------------------------------
+    //  Nobody hungry for a season (§6.2; Joe: "could the minstrel benefit be that people dont need to eat for X amount of time?")
+    // -----------------------------------------------------------------
+
+    /// <summary>
+    /// ⭐⭐ From the tick they start to play nobody grows hungrier for exactly thirty days — a baby born in it and a newcomer too — and then
+    /// everybody's hunger goes on from where it was, so the village does not all sit down to eat on one day.
+    /// </summary>
+    [Fact]
+    public void NobodyGrowsHungrierForASeason()
+    {
+        (SimLoop loop, Workplace tavern, _) = Singing();
+        SimWorld world = loop.World;
+        Assert.True(world.NobodyNeedsToEat);
+        ulong arrived = world.Minstrel!.Visit!.ArrivedAt;
+        Dictionary<int, int> at = world.Villagers.Where(v => v.Alive).ToDictionary(v => v.Id, v => v.Hunger);
+        Dictionary<int, int> bread = world.Villagers.Where(v => v.Alive).ToDictionary(v => v.Id, v => v.FullFor);
+        Assert.True(at.Values.Distinct().Count() > 1, "The premise: they are not all equally hungry.");
+        Assert.All(at.Values, h => Assert.InRange(h, 0, world.Config.EatThreshold - 1));
+
+        int ticks = 0;
+        while (world.NobodyNeedsToEat)
+        {
+            if (ticks % 20 == 0)
+            {
+                Fed(world);
+                KeepItOpen(world, tavern);
+            }
+
+            loop.StepOnce();
+            ticks++;
+            Assert.All(world.Villagers.Where(v => v.Alive && at.ContainsKey(v.Id)), v => Assert.Equal((at[v.Id], bread[v.Id]), (v.Hunger, v.FullFor)));
+            Assert.DoesNotContain(world.Villagers, v => v.Alive && v.JustAte);
+        }
+
+        Assert.Equal(30 * world.Config.TicksPerDay, ticks);
+        Assert.Equal(arrived + (ulong)ticks, world.Tick - 1UL);
+        loop.StepOnce();
+        Assert.Contains(world.Villagers, v => v.Alive && at.ContainsKey(v.Id) && v.Hunger == at[v.Id] + world.Config.HungerPerTick);
+    }
+
+    /// <summary>⛔ Whoever is hungry, or starving beside an empty larder, when they start to play is as if they had eaten — never full of song and dying of hunger.</summary>
+    [Fact]
+    public void TheStarvingAreFedByIt()
+    {
+        Villager? starving = null, hungry = null, fed = null;
+        (SimLoop loop, _, _) = OnTheRoad(out Workplace tavern);
+        SimWorld world = loop.World;
+        starving = world.Villagers.First(v => v.Alive);
+        hungry = world.Villagers.Last(v => v.Alive);
+        fed = world.Villagers.First(v => v.Alive && v != starving && v != hungry);
+        while (!world.Minstrel!.Visit!.Arrived)
+        {
+            foreach (Household h in world.Households)
+            {
+                Empty(h.Stockpile);
+            }
+
+            foreach (Villager v in world.Villagers)
+            {
+                Empty(v.Carried);
+                v.FullFor = 0;
+            }
+
+            (starving.Hunger, starving.TicksAtMaxHunger) = (world.Config.HungerMax, world.Config.StarvationTicks - 2);
+            hungry.Hunger = world.Config.EatThreshold - world.Config.HungerPerTick;
+            fed.Hunger = 20;
+            KeepItOpen(world, tavern);
+            loop.StepOnce();
+        }
+
+        Assert.Equal((world.Config.HungerMax - world.Config.EatReducesHunger, 0), (starving.Hunger, starving.TicksAtMaxHunger));
+        Assert.Equal(world.Config.EatThreshold - world.Config.EatReducesHunger, hungry.Hunger);
+        Assert.Equal(20 + world.Config.HungerPerTick, fed.Hunger);
+        loop.Step(world.Config.StarvationTicks * 2);
+        Assert.True(starving.Alive && hungry.Alive && fed.Alive);
+    }
+
+    /// <summary>⭐ A supper at the tavern is for somebody hungry: while nobody is, nobody takes from the pot — and they still sit the evening.</summary>
+    [Fact]
+    public void NobodyTakesFromThePotWhileFullOfSong()
+    {
+        foreach (bool full in new[] { true, false })
+        {
+            (SimLoop loop, Workplace tavern, _) = Singing(Config with { SongFillsDays = full ? 30 : 0 });
+            SimWorld world = loop.World;
+            world.HotMealLearned = true;
+            Goods pot = Goods.Meat;
+            int evenings = 0, eaten = 0;
+            for (int t = 0; t < 36; t++)
+            {
+                tavern.Store.TryTake(pot, tavern.Store[pot]);
+                tavern.Store.Add(pot, 60);
+                KeepItOpen(world, tavern);
+                Fed(world);
+                foreach (Villager v in world.Villagers.Where(v => v.Alive))
+                {
+                    v.Hunger = Math.Clamp(v.Hunger, world.Config.TavernSupperHunger + 1, world.Config.EatThreshold - 6);
+                }
+
+                int held = tavern.Store[pot];
+                loop.StepOnce();
+                eaten += Math.Max(0, held - tavern.Store[pot]);
+                evenings = Math.Max(evenings, tavern.EveningsThisSeason);
+            }
+
+            _output.WriteLine($"full {full}: {evenings} evenings, {eaten} from the pot");
+            Assert.True(evenings > 0, "The premise: somebody spent an evening there.");
+            Assert.Equal(!full, eaten > 0);
+        }
+    }
+
+    /// <summary>⭐ It is said: in the box that stops the game, in the log when it begins and when it ends, and on each person's page, with the days left.</summary>
+    [Fact]
+    public void ItIsSaidWhileItLasts()
+    {
+        (SimLoop loop, Workplace tavern, _) = Singing();
+        SimWorld world = loop.World;
+        string name = world.Config.MinstrelName;
+        Assert.Contains("From the first evening nobody here needs to eat for a season: they are too full of song.", world.Moments.Single(m => m.Title.StartsWith("A minstrel", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
+        string until = SimClock.FromTick(world.Minstrel!.NotHungryUntil, world.Config).ToString();
+        Assert.Equal($"Nobody needs to eat until {until}: they are too full of {name}'s songs.", world.WhyNobodyEats);
+        Assert.Contains(Said(loop), n => n.EndsWith(world.WhyNobodyEats!, StringComparison.Ordinal));
+
+        Villager anybody = world.Villagers.First(v => v.Alive);
+        anybody.FullFor = 8;
+        Assert.Equal($"Full of {name}'s songs — no need to eat for another 30 days.", world.FullNote(anybody));
+        Until(loop, w => w.Minstrel!.NotHungryUntil - w.Tick <= 4UL, tavern);
+        Assert.Equal($"Full of {name}'s songs — no need to eat for another 1 day.", world.FullNote(anybody));
+        Until(loop, w => !w.NobodyNeedsToEat, tavern);
+        loop.StepOnce();
+        Assert.Null(world.WhyNobodyEats);
+        Assert.Equal(0UL, world.Minstrel!.NotHungryUntil);
+        Assert.DoesNotContain("songs", world.FullNote(anybody) ?? string.Empty, StringComparison.Ordinal);
+        Assert.Single(Said(loop), n => n.Contains($"{name}'s songs are wearing thin, and the village is hungry again.", StringComparison.Ordinal));
+    }
+
+    /// <summary>⛔ With nothing new to sing they still play and nobody is hungry; at nought days nothing of it happens or is said.</summary>
+    [Fact]
+    public void NothingNewToSingStillFillsAndNoughtDoesNothing()
+    {
+        (SimLoop loop, _, _) = Singing(Config with { SongVerses = Array.Empty<SongVerseRow>() });
+        Assert.Empty(loop.World.Minstrel!.Visit!.Songs);
+        Assert.True(loop.World.NobodyNeedsToEat);
+
+        (SimLoop none, _, _) = Singing(Config with { SongFillsDays = 0 });
+        Assert.False(none.World.NobodyNeedsToEat);
+        Assert.Equal(0UL, none.World.Minstrel!.NotHungryUntil);
+        Assert.DoesNotContain(none.World.Moments, m => m.Body.Contains("needs to eat", StringComparison.Ordinal));
+        Assert.DoesNotContain(Said(none), n => n.Contains("eat until", StringComparison.Ordinal));
+        Assert.Throws<SimConfigException>(() => (Config with { SongFillsDays = -1 }).Validate());
+        Assert.Equal(30, ShippedConfig.Load().SongFillsDays);
+    }
+
+    /// <summary>⛔ A save from before there was such a thing opens, with everybody as hungry as they were.</summary>
+    [Fact]
+    public void ASaveFromBeforeItOpens()
+    {
+        (SimLoop loop, _, _) = Singing();
+        JsonObject parsed = JsonNode.Parse(SaveFile.TextOf(SaveGame.Capture(loop, "test", "now", "test")))!.AsObject();
+        JsonObject minstrel = FindObject(parsed, "minstrel")!;
+        Assert.True(minstrel.Remove("not_hungry_until"));
+        SimWorld back = SaveGame.Load(parsed, loop.World.Config, null).World;
+        Assert.False(back.NobodyNeedsToEat);
+        Assert.Equal(loop.World.Villagers.Select(v => v.Hunger), back.Villagers.Select(v => v.Hunger));
+    }
+
+    private static void Empty(Stockpile held)
+    {
+        foreach (Goods good in Enum.GetValues<Goods>())
+        {
+            held.TakeAll(good);
+        }
+    }
+
+    private static IEnumerable<string> Said(SimLoop loop) => ((InMemoryLogSink)loop.World.Logger).Entries.Where(e => e.Subsystem == "life").Select(e => e.Message);
+
+    private static JsonObject? FindObject(JsonObject from, string key)
+    {
+        if (from[key] is JsonObject here)
+        {
+            return here;
+        }
+
+        return from.Select(p => p.Value).OfType<JsonObject>().Select(o => FindObject(o, key)).FirstOrDefault(o => o is not null);
+    }
+
+    /// <summary>The same, stepped only until they are on the road.</summary>
+    private static (SimLoop Loop, Workplace Tavern, Villager Smith) OnTheRoad(out Workplace tavern)
+    {
+        SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
+        Workplace open = tavern = AnOpenTavern(loop.World);
+        Villager smith = Named(loop.World, "Smith", JobKind.Smith, FiveYears(loop.World));
+        Until(loop, w => w.Minstrel?.Visit is { Arrived: false }, open);
+        return (loop, open, smith);
+    }
+
+    // -----------------------------------------------------------------
     //  Saves and the fingerprint (§10)
     // -----------------------------------------------------------------
 
@@ -674,6 +871,8 @@ public sealed class MinstrelTests
         Moves("the song hummed", () => m.Humming = 1, () => m.Humming = hum);
         Moves("until when", () => m.HummedUntil++, () => m.HummedUntil = until);
         Moves("the carry", () => m.HumCarry++, () => m.HumCarry = carry);
+        ulong full = m.NotHungryUntil;
+        Moves("until when nobody is hungry", () => m.NotHungryUntil++, () => m.NotHungryUntil = full);
         (ulong at, int side) = (visit.ArrivedAt, visit.OutSide);
         Moves("arrived", () => visit.Arrived = false, () => visit.Arrived = true);
         Moves("arrived at", () => visit.ArrivedAt++, () => visit.ArrivedAt = at);

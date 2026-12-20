@@ -131,6 +131,11 @@ public partial class Main
                 + (warns ? " It won't see the village through the winter." : string.Empty));
         }
 
+        if (world.WhyNobodyEats is string full) // D1326: why the larders are standing still
+        {
+            lines.Add(full);
+        }
+
         return string.Join("\n", lines);
     }
 

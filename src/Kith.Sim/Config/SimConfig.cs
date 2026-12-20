@@ -2821,6 +2821,10 @@ public sealed record SimConfig
     [JsonPropertyName("song_faster_percent")]
     public int SongFasterPercent { get; init; } = 10;
 
+    /// <summary>⭐ The days nobody needs to eat from their first evening (§6.2, D1326; Joe: <i>"Yes, a season"</i>) — <b>30</b>; nought for none.</summary>
+    [JsonPropertyName("song_fills_days")]
+    public int SongFillsDays { get; init; } = 30;
+
     /// <summary>⭐ The surnames that were once a trade (§3.2).</summary>
     [JsonPropertyName("trade_names")]
     public IReadOnlyList<TradeNameRow> TradeNames { get; init; } = Songbook.Names;
@@ -9836,9 +9840,9 @@ public sealed record SimConfig
     /// <summary>The minstrel's numbers, names and verses (D1324): four lines a verse, and no slot its kind cannot fill.</summary>
     private void ValidateTheMinstrel()
     {
-        if (string.IsNullOrWhiteSpace(MinstrelName) || MinstrelYearsSpread < 0 || SongFasterPercent is < 0 or >= 100)
+        if (string.IsNullOrWhiteSpace(MinstrelName) || MinstrelYearsSpread < 0 || SongFasterPercent is < 0 or >= 100 || SongFillsDays < 0)
         {
-            throw new SimConfigException("minstrel_name needs a name, minstrel_years_spread not negative, and song_faster_percent 0 to 99.");
+            throw new SimConfigException("minstrel_name needs a name, minstrel_years_spread and song_fills_days not negative, and song_faster_percent 0 to 99.");
         }
 
         var names = new HashSet<string>(StringComparer.Ordinal);
