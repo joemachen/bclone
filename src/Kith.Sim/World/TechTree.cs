@@ -568,7 +568,7 @@ public static class TechTree
         new TechNodeRow
         {
             Id = "minstrel", Trunk = "gifts", Name = "The minstrel", Condition = TechCondition.NameThatFitsTheWork,
-            Says = "A name, and somebody doing the work it was first given for.",
+            Says = "A family name, and somebody who bears it doing the work it was first given for.",
         },
     };
 

@@ -1,6 +1,6 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); NOT PLAYED.** Pictures are
+> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, on `slice/fire-ten-nights`, NOT MERGED).** Pictures are
 > placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
@@ -14,7 +14,7 @@
 
 ## 1. What they are
 
-- **The midwinter fire.** For five nights in the middle of winter the village lights one fire on open ground, and the families near it come
+- **The midwinter fire.** For ten nights in the middle of winter the village lights one fire on open ground, and the families near it come
   and stand round it. It is midsummer at the fountain, turned over to the dark half of the year. There is no building and no button.
 - **The minstrel.** A traveller who walks in once in a long while, plays at the tavern for ten evenings, and walks on. The songs are about
   this village, made from its own chronicle.
@@ -84,7 +84,8 @@ who comes after a fire may sing about it.
 cannot. Three ways:
 
 1. ⭐ **A riddle.** Each has one line on Lore's *Gifts* band from the start, marked with *?*. The fire's: *"The wood is cut already. Nobody is
-   coming back for it."* The minstrel's: *"A name, and somebody doing the work it was first given for."* You know there is something to
+   coming back for it."* The minstrel's: *"A family name, and somebody who bears it doing the work it was first given for."* (*"A name, and somebody doing …"* until D1328: Joe kept a Strong
+   at the kiln seven years before he saw it was the surname's own trade.) You know there is something to
    find and roughly where to look, and not what it gives.
 2. **Nothing at all** until it happens. The purest surprise. A player who never meets one never knows, and he might take it for a fault.
 3. **The whole list**, as the fountain does. The clearest, and no longer an egg.
@@ -96,8 +97,10 @@ thing on the same day. It never gives anything *secretly*, so the rule that hold
 
 ## 4. The midwinter fire
 
-- **When.** The middle five days of winter (days 13 to 17), every winter once it has been found. The first is the first midwinter the
-  trigger holds.
+- **When.** The middle ten days of winter (days 11 to 20), every winter once it has been found. The first is the first midwinter the
+  trigger holds. Five days until Joe played it, 2026-12-19: *"the fire should last a little longer - people dont have to stay at it longer,
+  but make it last 2x as long"* (D1328). Nobody's stay changed, and the wood is the same forty, burned slower.
+  On his Elderwood people were still arriving on the fifth night, so the longer fire has more at it and not empty nights (D1328's table).
 - **Where.** The village chooses: the open 3 by 3 patch of grass with the most homes close by, looked for once a year, on the day. All 31
   villages have one today. It is never marked off: build there, and next winter's fire is somewhere else. No open patch near enough: no fire.
 - **Who comes.** Every working-age adult whose home is within twenty steps, as at midsummer: 21 of Elderwood's 36 homes (twelve steps would give 13).
@@ -281,7 +284,7 @@ The season without hunger (D1326) is one date on the minstrel's record, hashed o
 
 ## 11. Build steps — all four done (D1324)
 
-1. The fire: the trigger, the spot, the five nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
+1. The fire: the trigger, the spot, the nights, the wood, what it gives; its words, Lore entry and chronicle line. Placeholder pictures: the flames and scorched ground already in `textures/buildings/fire/`.
 2. The minstrel: the names' column, the trigger, the visit, the calendar, what it gives; words. Placeholder: an ordinary villager figure.
 3. The songs: the verses, the order, the chronicle page.
 4. The eight-village measurement of §6, and a look in a window on a copy of his save.
@@ -301,4 +304,4 @@ stack; building on the spot moves the fire; no tavern holds the visit for ever; 
 | 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; then *"yes build it"* to both |
 | 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"*; and *"add a note to the future audio roadmap"* for the wordless tunes: done (`DESIGN.md` §4) |
 
-Defaults he may overrule at any time: five nights, twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
+Defaults he may overrule at any time: ~~five~~ ten nights (his, D1328), twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.

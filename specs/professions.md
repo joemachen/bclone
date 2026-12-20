@@ -167,6 +167,32 @@ nobody is managing — that it decays gracefully, that nothing throws, that the 
 **The long-horizon net is genuinely thinner until a player is scripted**, and that is accepted
 rather than overlooked. D34, D79 and D89 were each caught by exactly these runs.
 
+### 3.0a ⭐ When the numbers ask for more people than there are (D1329)
+
+**Joe:** *"Yes, food first"*, to: fill the food trades first, then take workers from the biggest of the other trades, so none is left empty
+while another is full; and say the two figures on the professions panel, plainly. **Built, `LabourQuota.Shortage.cs`.**
+
+The + button refuses a number past the able adults, but people die afterwards. His Elderwood asked for 71 of 56, and seats are given out
+smallest number first (`KindsByScarcity`), so its six farmers and six builders were nobody for years (D1328). The rule, worked out where the
+numbers are decided, so the sum never passes the hands:
+
+1. **The food trades are filled first:** farmer, fisher, hunter, forager. What *makes* food better (mill, oven, dairy, smokehouse) is not one.
+2. **The other trades give up one person at a time, always the biggest of them,** down to one each. Where two are as big, the first to give up
+   is the last in `KindsInOrder` (the marketer, the teacher, the priest …), but for the **builder**, who gives up after every one but the woodcutter.
+3. **Shorter still,** they give up their last one in the same order; then the food trades come down to one each, the biggest first; the
+   **woodcutter's last hand goes after that**, because a fed village with no firewood freezes; then the food trades' last.
+4. **Nobody the player keeps on a trade is shared away** (the villager card's *Always …*): another trade gives up the hand.
+5. **The player's numbers are never changed.** The day there are people enough, every one is obeyed again. A trade with no number of its own
+   (no row in the game leaves one so) waits behind every number that was typed. A village left to decide never asks too much: nothing runs for it.
+
+**What the player sees.** *Able adults: 56 · 71 asked for* at the head of the panel, the second figure only while it is the larger, its tooltip
+the rule in three sentences; ⛔ no mark and no colour (D379). A row's tooltip: *Asked for: 6 · 2 working — people enough for 2*, or *nobody to
+spare for it*. An empty building's card: *Nobody is posted here — your numbers ask for more people than there are.* And nobody let go, or passed
+over for a nearer place, is told the village has all it needs of a trade that is short.
+
+A number counts here for no more than its seats. Guards: `LabourShortageTests` (15 cases), `MarketStandTests.AShortageThatLeavesNoMarketerLeavesNoKeeper`,
+probe `asked for:`.
+
 ### 3.1 Laborer is not one of them
 
 **A laborer is the absence of a job, and that is load-bearing** (D66). `Villager.IsLaborer` is a

@@ -2758,9 +2758,9 @@ public sealed record SimConfig
     [JsonPropertyName("midwinter_fire")]
     public bool MidwinterFire { get; init; }
 
-    /// <summary>How many nights it burns, the middle ones of winter — <b>5</b>, days 13 to 17 of thirty.</summary>
+    /// <summary>How many nights it burns, the middle ones of winter — <b>10</b>, days 11 to 20 of thirty (5 until D1328; Joe: <i>"make it last 2x as long"</i>).</summary>
     [JsonPropertyName("midwinter_fire_nights")]
-    public int MidwinterFireNights { get; init; } = 5;
+    public int MidwinterFireNights { get; init; } = 10;
 
     /// <summary>How far from it a home may be and still go, in tiles — <b>20</b>, midsummer's: 21 of Elderwood's 36 homes.</summary>
     [JsonPropertyName("midwinter_fire_reach_tiles")]

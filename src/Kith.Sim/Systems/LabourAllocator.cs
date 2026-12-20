@@ -606,6 +606,8 @@ internal static class LabourAllocator
         reason.Append(Tiles(nearestCost));
         reason.Append(nearest.IsFull
             ? " tiles, but already had its hands."
+            : LabourQuota.MakesDo(world, nearest.Kind)
+            ? " tiles, but your numbers ask for more people than there are."
             : $" tiles, but the village has all the {Plural(world, nearest.Kind)} it needs.");
     }
 
@@ -1121,6 +1123,9 @@ internal static class LabourAllocator
                         : $"No work: the village has no call for "
                           + $"{world.JobsCatalog.PluralOf(kind)} at the moment, and yours was the "
                           + $"longest walk at {Tiles(furthestCost)} tiles."
+                    : LabourQuota.MakesDo(world, kind)
+                    ? $"No work as before: your numbers ask for more people than there are, so {world.JobsCatalog.PluralOf(kind)} make do "
+                      + $"with {wanted}, and yours was the longest walk at {Tiles(furthestCost)} tiles."
                     : $"No work: the village needs only {wanted} {Counted(world, kind, wanted)} for its "
                       + $"{quota.Mouths} mouths, and yours was the longest walk at "
                       + $"{Tiles(furthestCost)} tiles.";
