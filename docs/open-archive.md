@@ -1144,3 +1144,8 @@
   built on `slice/bad-years-rarer` (D1314; cut from the speed's tip), NOT MERGED, NOT PUSHED: 7 in your valley's first eighty years where
   there were 15. ⏸️ Yours: the word to merge, and the gap between any two bad years, which the lane set at four. The windmill's sails are
   the art lane's.
+<!-- HANDOFF.md at 0289fa9b, ⏸️ item 1, verbatim -->
+- ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED AND MERGED INTO `main` (`db6356c1`, A535); ⬆️ PUSHED AND YOUR PLAY FOLDER MOVED AT YOUR *"Yes, both"* (A536) (`specs/family-sigils.md §10`).** The rest is done: built in
+  the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
+  (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No
+  placeholder is left. Any picture can still be redone at your word (`sigils-painted.md` and its pictures, in the notes folder).
