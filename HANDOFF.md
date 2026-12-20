@@ -333,10 +333,9 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built and merged into `main` at your word (`1706609f`, D1323–D1325, `specs/minstrels-and-bonfire.md`), NOT PUSHED; your play folder is on it.**
-  Your list of 2026-12-17, item 9(c). 🔨 **And nobody needs to eat for a season once the minstrel plays** (your *"Yes, a season"*, D1326, `§6.2`): ✅ built on `slice/minstrel-no-hunger`, NOT MERGED;
-  the song you choose still quickens its trade a tenth. ⏸️ Yours: (1) the word to merge it, and to push. (2) Play it: your Elderwood of Year 74 lights the fire that winter; the minstrel needs somebody
-  five years at the work of their name, and nobody there has that yet. (3) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
+- ⏸️ **THE MIDWINTER FIRE AND THE MINSTREL — ✅ built, with nobody needing to eat for a season once the minstrel plays; merged, pushed and in your play folder at your word (D1323–D1327, `specs/minstrels-and-bonfire.md`).**
+  Your list of 2026-12-17, item 9(c). ⏸️ Yours: (1) play it: your Elderwood of Year 74 lights the fire that winter; the minstrel needs somebody five years at the work of their name, and nobody there
+  has that yet. (2) 🎨 An art session, when you like: the fire, the minstrel's figure and the note are placeholders (`§11`).
 - ⏸️ 🎨 **FAMILY SIGILS: ALL 60 PICTURES PAINTED, ON `art`, NOT MERGED (`specs/family-sigils.md §10`).** The rest is done: built in
   the windows only, the dead's shields solid and faded at your play note, family plurals spelled right; merged, pushed and in your play folder
   (D1317–D1322). You said *"Yes, paint them"* twice (2026-12-19): the shield and eight first (A533), then the other 52 (A534). No

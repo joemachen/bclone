@@ -1,6 +1,6 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **🔨 BUILT (D1324) AND MERGED INTO `main` (`1706609f`, D1325), all five calls answered (§12); NOT PLAYED, NOT PUSHED. Nobody needing to eat for a season (§6.2): 🔨 BUILT ON `slice/minstrel-no-hunger` (D1326), NOT MERGED.** Pictures are
+> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); NOT PLAYED.** Pictures are
 > placeholders (§11). The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
