@@ -164,7 +164,7 @@ public partial class VillageMap
             // that a walk of it finds, the same arrays asked again while the land has not changed, and walked again when it has (asked
             // at a generation of the probe's own: the world's land is not touched).
             int generation = _world.TerrainGeneration;
-            (GridPos[] fishAt, GridPos[] flocksAt, GridPos[] crowsAt) = SkyHomesAt(_world, generation);
+            (GridPos[] fishAt, GridPos[] flocksAt, GridPos[] crowsAt, GridPos[] fowlAt) = SkyHomesAt(_world, generation);
             bool keptWhileStill = ReferenceEquals(SkyHomesAt(_world, generation).Flocks, flocksAt);
             bool walkedWhenChanged = !ReferenceEquals(SkyHomesAt(_world, generation + 1_000_000).Flocks, flocksAt);
             _ = SkyHomes();
@@ -177,6 +177,10 @@ public partial class VillageMap
                 faults.Add($"the kept homes: {fishAt.Length} fish, {flocksAt.Length} flocks ({walked} by a walk), {crowsAt.Length} crows (want each on its own ground, all of them, kept {keptWhileStill} while the land is still and walked again {walkedWhenChanged} when it changes, and none drawn out of the view)");
             }
 
+            // (8) The ducks fly now and then (A538, §2.4).
+            (List<string> duckFaults, string ducksSeen) = TheDucksFlyAsTheyShould(fowlAt, flocksAt);
+            faults.AddRange(duckFaults);
+
             // (6) A pure function of the clock: the same moment, the same birds.
             if (SkeinsOver(123.4, 0.5, -60, -40, 80, 0, 6).Count != SkeinsOver(123.4, 0.5, -60, -40, 80, 0, 6).Count
                 || FlockFlyingAt(77u, 50.5, 0.5) != FlockFlyingAt(77u, 50.5, 0.5))
@@ -185,7 +189,7 @@ public partial class VillageMap
             }
 
             return faults.Count == 0
-                ? $"[widths] birds: ✅ geese north in spring and south in autumn only ({skeinsSeen} skeins over ten minutes of each), the V behind its leader; small birds busiest in spring, fewest in winter ({string.Join("/", flights)} flights), settling only in the woods ({settled} moves on this valley); crows only at harvest and only on the fields; the caps held ({mostSkeins} skeins, {mostFlocks} flocks, {mostCrows} crows); homes kept until the land changes ({fishAt.Length} fish, {flocksAt.Length} flocks, {crowsAt.Length} crows on this valley); the same moment the same birds"
+                ? $"[widths] birds: ✅ geese north in spring and south in autumn only ({skeinsSeen} skeins over ten minutes of each), the V behind its leader; small birds busiest in spring, fewest in winter ({string.Join("/", flights)} flights), settling only in the woods ({settled} moves on this valley); crows only at harvest and only on the fields; the caps held ({mostSkeins} skeins, {mostFlocks} flocks, {mostCrows} crows); homes kept until the land changes ({fishAt.Length} fish, {flocksAt.Length} flocks, {crowsAt.Length} crows on this valley); {ducksSeen}; the same moment the same birds"
                 : $"[widths] birds: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)

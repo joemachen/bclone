@@ -293,12 +293,8 @@ public partial class VillageMap
                 // river, every tile of it water, gliding and resting by turns — the drake leading, the duck on his line a little behind,
                 // so she follows him round a turn. (A503's drift crept 0.003 tiles a second and was stepped back a third of its reach at
                 // once wherever it crossed the bank: still, then a jump.)
-                (Vector2 a, Vector2 b) = FowlReachBy(tile, water);
-                double clock = (season / FowlLegTicks) + ((seed % 997) / 61.0);
-                float bob = Mathf.Sin((float)(season * 0.05) + (seed % 13)) * 0.006f;
-                float side = (seed & 2) == 0 ? 0.12f : -0.12f;
-                DrawAFowlOn(a, b, clock - FowlDuckLag, seed, new Vector2(side, 0.1f - bob), drake: false);
-                DrawAFowlOn(a, b, clock, seed, new Vector2(0f, bob), drake: true);
+                // ⭐ A538: and now and then they fly, or come in (`VillageMap.Ducks.cs`); the ones in the air are drawn with the sky's birds.
+                DrawThePairOnTheWater(tile, water, seed, season);
                 break;
             }
 
@@ -318,33 +314,23 @@ public partial class VillageMap
         }
     }
 
-    /// <summary>One of a pair on its reach at <paramref name="clock"/> (A514): side-on, facing the way its leg goes, rippling while it glides.</summary>
-    private void DrawAFowlOn(Vector2 a, Vector2 b, double clock, uint seed, Vector2 offset, bool drake)
-    {
-        (float along, int heading, bool gliding) = FowlGlide(clock, seed);
-        Vector2 run = b - a;
-        float across = Mathf.Abs(run.X) > 1e-4f ? Mathf.Sign(run.X) : Mathf.Sign(run.Y);
-        float facing = heading != 0 && across != 0f ? heading * across : ((seed & 1) == 0 ? 1f : -1f);
-        bool rippling = gliding && run.Length() > 0.5f;
-        DrawAFowl(ToScreen(a + (run * along) + offset), facing, drake, rippling);
-    }
-
     /// <summary>
     /// ⭐ A fowl on the water, side-on (A503, pick 3 A): a mallard — the drake's green head, white ring, chestnut breast and grey back;
     /// the duck mottled brown — the body sat low in the water with its reflection under it, and a ripple behind while it swims.
     /// </summary>
-    private void DrawAFowl(Vector2 at, float facing, bool drake, bool moving)
+    private void DrawAFowl(Vector2 at, float facing, bool drake, bool moving, float shows = 1f)
     {
+        Color Lit(Color c) => AtNight(c with { A = c.A * shows });
         float u = _pixelsPerTile;
         float line = Mathf.Max(1f, u * 0.02f);
-        Color ink = AtNight(BeastInk with { A = 0.7f });
+        Color ink = Lit(BeastInk with { A = 0.7f });
         float rx = 0.09f * u, ry = 0.035f * u;
 
         // The reflection under it, and the ripple it leaves.
-        PenFill(Ellipse(at + new Vector2(0f, ry * 0.9f), rx * 1.05f, ry * 0.55f, 12), AtNight(new Color(0.10f, 0.12f, 0.14f, 0.22f)));
+        PenFill(Ellipse(at + new Vector2(0f, ry * 0.9f), rx * 1.05f, ry * 0.55f, 12), Lit(new Color(0.10f, 0.12f, 0.14f, 0.22f)));
         if (moving)
         {
-            Color ripple = AtNight(Ripple with { A = 0.5f });
+            Color ripple = Lit(Ripple with { A = 0.5f });
             PenLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.5f), at + new Vector2(-rx * 2.0f * facing, ry * 0.1f), ripple, line * 0.8f);
             PenLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.9f), at + new Vector2(-rx * 2.0f * facing, ry * 1.3f), ripple, line * 0.8f);
         }
@@ -358,28 +344,28 @@ public partial class VillageMap
             body[i] = at + new Vector2(rx * Mathf.Cos(a), ry * Mathf.Sin(a) * up);
         }
 
-        PenFill(body, AtNight(drake ? DrakeBody : DuckBody));
+        PenFill(body, Lit(drake ? DrakeBody : DuckBody));
         PenFill(new[] { at + new Vector2(-rx * 0.8f * facing, -ry * 0.3f), at + new Vector2(-rx * 1.25f * facing, -ry * 1.1f), at + new Vector2(-rx * 0.55f * facing, -ry * 0.7f) },
-            AtNight(drake ? new Color("#3a3430") : DuckBody.Darkened(0.15f)));
+            Lit(drake ? new Color("#3a3430") : DuckBody.Darkened(0.15f)));
         if (drake)
         {
-            PenFill(Ellipse(at + new Vector2(rx * 0.55f * facing, ry * 0.05f), rx * 0.42f, ry * 0.75f, 10), AtNight(DrakeBreast));
+            PenFill(Ellipse(at + new Vector2(rx * 0.55f * facing, ry * 0.05f), rx * 0.42f, ry * 0.75f, 10), Lit(DrakeBreast));
         }
 
         PenStroke(body.Append(body[0]).ToArray(), ink, line);
 
         // The neck and head, and the bill.
         Vector2 head = at + new Vector2(rx * 0.85f * facing, -ry * 1.7f);
-        PenLine(at + new Vector2(rx * 0.6f * facing, -ry * 0.4f), head, AtNight(drake ? DrakeHead : DuckHead), 0.035f * u);
+        PenLine(at + new Vector2(rx * 0.6f * facing, -ry * 0.4f), head, Lit(drake ? DrakeHead : DuckHead), 0.035f * u);
         if (drake)
         {
-            PenLine(at + new Vector2(rx * 0.66f * facing, -ry * 0.85f), at + new Vector2(rx * 0.86f * facing, -ry * 0.95f), AtNight(FowlNeckRing), Mathf.Max(1f, 0.012f * u));
+            PenLine(at + new Vector2(rx * 0.66f * facing, -ry * 0.85f), at + new Vector2(rx * 0.86f * facing, -ry * 0.95f), Lit(FowlNeckRing), Mathf.Max(1f, 0.012f * u));
         }
 
         Vector2[] skull = Ellipse(head, 0.03f * u, 0.024f * u, 10);
-        PenFill(skull, AtNight(drake ? DrakeHead : DuckHead));
+        PenFill(skull, Lit(drake ? DrakeHead : DuckHead));
         PenStroke(skull.Append(skull[0]).ToArray(), ink, line);
-        PenLine(head + new Vector2(0.025f * u * facing, 0.004f * u), head + new Vector2(0.055f * u * facing, 0.01f * u), AtNight(FowlBill), Mathf.Max(1f, 0.016f * u));
+        PenLine(head + new Vector2(0.025f * u * facing, 0.004f * u), head + new Vector2(0.055f * u * facing, 0.01f * u), Lit(FowlBill), Mathf.Max(1f, 0.016f * u));
     }
 
     /// <summary>

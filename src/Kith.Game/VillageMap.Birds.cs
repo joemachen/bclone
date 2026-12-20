@@ -284,18 +284,18 @@ public partial class VillageMap
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// The homes of the fish, the flocks and the crows over the whole map, kept until the land changes — keyed on the world and its
+    /// The homes of the fish, the flocks, the crows and the ducks over the whole map, kept until the land changes — keyed on the world and its
     /// <see cref="SimWorld.TerrainGeneration"/>, the monotonic counter CLAUDE.md names — so a frame looks over a few hundred homes,
     /// never every tile in view. A derived index: never hashed, never saved.
     /// </summary>
-    private (SimWorld World, int Generation, GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows)? _skyHomes;
+    private (SimWorld World, int Generation, GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows, GridPos[] Fowl)? _skyHomes;
 
     /// <summary>The kept homes (<see cref="_skyHomes"/>), walked again only when the land has changed since.</summary>
-    private (GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows) SkyHomes() => SkyHomesAt(_world!, _world!.TerrainGeneration);
+    private (GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows, GridPos[] Fowl) SkyHomes() => SkyHomesAt(_world!, _world!.TerrainGeneration);
 
     /// <summary>The kept homes as at <paramref name="generation"/> of the land — walked again when it is not the one kept. The probe asks
     /// with a generation of its own, so it can see them kept and rebuilt without changing its world's land.</summary>
-    internal (GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows) SkyHomesAt(SimWorld world, int generation)
+    internal (GridPos[] Fish, GridPos[] Flocks, GridPos[] Crows, GridPos[] Fowl) SkyHomesAt(SimWorld world, int generation)
     {
         if (_skyHomes is not { } kept || !ReferenceEquals(kept.World, world) || kept.Generation != generation)
         {
@@ -304,11 +304,12 @@ public partial class VillageMap
             kept = (world, generation,
                 HomesIn(minX, maxX, minY, maxY, FishLivesAt, IsWater),
                 HomesIn(minX, maxX, minY, maxY, FlockLivesAt, IsWoodland),
-                HomesIn(minX, maxX, minY, maxY, CrowsLiveAt, t => CrowsGlean(map.TerrainAt(t))));
+                HomesIn(minX, maxX, minY, maxY, CrowsLiveAt, t => CrowsGlean(map.TerrainAt(t))),
+                HomesIn(minX, maxX, minY, maxY, static (_, _) => true, t => FowlLiveAt(world, t)));
             _skyHomes = kept;
         }
 
-        return (kept.Fish, kept.Flocks, kept.Crows);
+        return (kept.Fish, kept.Flocks, kept.Crows, kept.Fowl);
     }
 
     /// <summary>The visible tiles, one tile wider all round.</summary>
@@ -376,6 +377,7 @@ public partial class VillageMap
         if (_pixelsPerTile >= SmallBirdsZoomFloor)
         {
             DrawTheFlocks(minX, maxX, minY, maxY, into);
+            DrawTheDucksAloft(minX, maxX, minY, maxY);
         }
 
         DrawTheGeese(minX, maxX, minY, maxY, into);

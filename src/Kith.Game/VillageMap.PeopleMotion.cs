@@ -205,6 +205,12 @@ public partial class VillageMap
                 beat = Phase(TalkSeconds, "talk") < 0.6f ? 0 : 1;
             }
 
+            // ⭐ The minstrel's strum (A537): down and up, the other hand moved on the neck.
+            if (key.Hold == FigureHold.Play && poses)
+            {
+                beat = MinstrelBeatAt(clock);
+            }
+
             turn = SwayDegrees * Mathf.Sin(Mathf.Tau * Phase(SwaySeconds, "sway"));
         }
 

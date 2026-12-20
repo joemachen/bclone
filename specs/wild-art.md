@@ -136,7 +136,7 @@ sprinkled in with a few tiny hops"*.
 second at 1× — still, to the eye — and `Wander`'s step-back moved them a third of their reach at once wherever the drift's
 point crossed onto the bank: a jump. The duck sat at `−0.17 × facing` from the drake, so every turn jumped her 0.34 tiles too.
 
-**The ducks now** (`VillageMap.Wild.cs`):
+**The ducks now** (`VillageMap.Wild.cs`; ⭐ and since A538 a pair now and then flies off, or comes in: `skies.md` §2.4):
 - **A reach of river** (`FowlReach`): the longest straight run of water through the tile beside their bank — a row, a column or
   a diagonal — up to `FowlReachTiles` (3) each way. Every tile on it is water, so nothing is ever stepped back. A pool of one
   is a reach of nought: the pair sit still and bob. Kept per bank tile until `TerrainGeneration` moves (CLAUDE.md: never

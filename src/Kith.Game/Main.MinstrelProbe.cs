@@ -34,13 +34,7 @@ public partial class Main
             }
         }
 
-        foreach (string painting in new[] { "char_1x1", "flame_0", "flame_1", "flame_2" })
-        {
-            if (_map.FirePainting(painting) is null)
-            {
-                faults.Add($"the fire's painting {painting} is missing");
-            }
-        }
+        faults.AddRange(_map.TheBonfireAndTheMinstrelArePainted());
 
         GridPos stand = world.BandCamp.ToTile();
         GridPos edge = world.EdgeNearest(stand) ?? stand;
@@ -191,7 +185,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] fire and minstrel: ✅ the fire's paintings there; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without"
+            ? "[widths] fire and minstrel: ✅ the fire painted, burning down over its nights with no cut anywhere and its ring gone by the spring; the minstrel painted in ten poses, walking with the lute on their back and playing only at the door; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without"
             : $"[widths] fire and minstrel: ⛔ {string.Join("; ", faults)}";
     }
 }

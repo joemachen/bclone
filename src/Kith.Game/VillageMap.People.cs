@@ -565,6 +565,9 @@ public partial class VillageMap
             _peopleThisFrame.Add((point.Y, TheMinstrelsFigure(world), point));
         }
 
+        // ⭐ The midwinter fire stands among them (A537): drawn when the first of those south of it is reached, or after the last.
+        float? fireAt = world.TheMidwinterFireBurns ? ToScreen(new Vector2(world.MidwinterFire!.At.X, world.MidwinterFire.At.Y)).Y - (PersonPixels * PersonPointUp) : null;
+
         // ⭐ And whoever is walking out (5b) — gone from the sim, so asked of the walk, never the roster.
         if (_walkOuts.Count > 0)
         {
@@ -584,8 +587,14 @@ public partial class VillageMap
 
         // ⭐ A321 (`sickbed-art.md §9`): a sick home's straw and herbs, over the houses and under the people.
         DrawTheSickHomes(world);
-        foreach ((_, Villager villager, Vector2 point) in _peopleThisFrame)
+        foreach ((float back, Villager villager, Vector2 point) in _peopleThisFrame)
         {
+            if (back > fireAt)
+            {
+                DrawTheBonfire();
+                fireAt = null;
+            }
+
             // ⭐ The motion (A130): the pose this frame, and how the picture is moved — the step paid for by the distance
             // the drawn point has walked (where it is drawn: the glide, or the road a nomad walks in on).
             // A leaver (5b) walks their road out and fades at its end, `shown` of them left.
@@ -606,6 +615,13 @@ public partial class VillageMap
 
             FigureKey still = PersonKeyOf(villager, world, heading);
             still = still with { Hold = WaitingBandHold(still.Hold, IsOfTheBand(villager.Id), world.BandWaiting) };
+
+            // ⭐ The minstrel plays at the tavern's door (A537), and otherwise walks with empty hands and the lute on their back.
+            bool minstrels = villager.Id == MinstrelFigureId;
+            if (minstrels)
+            {
+                still = still with { Hold = TheMinstrelsHold(world.Minstrel?.Visit, still.Walking) };
+            }
 
             // ⭐ The water pail's handle in the hand (A473, `pail-art.md`): the arm held still for it, the pail drawn below.
             still = WithThePail(still, villager);
@@ -667,7 +683,7 @@ public partial class VillageMap
                 motion = rm.Motion;
             }
             // ⭐ Painted off the main thread (D1192): until this look is ready they keep the last one they were drawn in.
-            PersonCache? held = PaintedOrAsked(key);
+            PersonCache? held = (minstrels ? TheMinstrelPainted(key) : null) ?? PaintedOrAsked(key);
             int drawnBeat = key.Beat;
             FigureKey drawnKey = key;
             if (held is not null)
@@ -798,6 +814,11 @@ public partial class VillageMap
                     _mealShownUntil.Remove(villager.Id);
                 }
             }
+        }
+
+        if (fireAt is not null)
+        {
+            DrawTheBonfire();
         }
 
         // ⭐ The sick faces (A321) and the greeting bubbles (A453) — over the people here, or over the leaves after the canopy (A464).
