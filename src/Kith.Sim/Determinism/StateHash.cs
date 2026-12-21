@@ -1377,6 +1377,36 @@ public static class StateHash
             hash = MixUInt32(hash, (uint)pen.GrainSaidThisWinter);
         }
 
+        // ---- The droves (`holding-pen.md §5.8`, D1345) ---- beasts walking on the map: what, how many, where to, and how far along. Sparse:
+        // a village none ever walked in hashes exactly as before. The road and its ticks are facts (taken once, never re-derived), so mixed.
+        if (world.Droves.Count > 0 || world.NextDroveId > 1)
+        {
+            hash = MixUInt32(MixByte(hash, 0xC4), (uint)world.Droves.Count);
+            hash = MixUInt32(hash, (uint)world.NextDroveId);
+        }
+
+        for (int i = 0; i < world.Droves.Count; i++)
+        {
+            Drove drove = world.Droves[i];
+            hash = MixUInt32(hash, (uint)drove.Id);
+            hash = MixUInt32(hash, (uint)drove.Animal);
+            hash = MixUInt32(hash, (uint)drove.Head);
+            hash = MixUInt32(hash, (uint)drove.Goal);
+            hash = MixUInt32(hash, (uint)drove.GoalId);
+            hash = MixUInt32(hash, (uint)drove.Reached);
+            hash = MixUInt32(hash, (uint)drove.Route.Count);
+            for (int r = 0; r < drove.Route.Count; r++)
+            {
+                hash = MixUInt32(MixUInt32(hash, (uint)drove.Route[r].X), (uint)drove.Route[r].Y);
+                hash = MixUInt64(hash, drove.ReachedAt[r]);
+            }
+
+            for (int c = 0; c < drove.From.Length; c++)
+            {
+                hash = MixUInt32(hash, drove.From[c]);
+            }
+        }
+
         // ---- 0x67 was the longhouses (D566; retired D571) ---- the block was sparse (the count mixed only when
         // one stood), so a village that never raised one hashes exactly as it did. The tag is never reused.
 

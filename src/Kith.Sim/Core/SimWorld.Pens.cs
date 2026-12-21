@@ -38,7 +38,7 @@ public sealed partial class SimWorld
     public int RoomIn(Pen pen)
     {
         ArgumentNullException.ThrowIfNull(pen);
-        return pen.Closed || !PenIsReachable(pen) ? 0 : Math.Max(0, pen.Holds - pen.Head);
+        return pen.Closed || !PenIsReachable(pen) ? 0 : Math.Max(0, pen.Holds - pen.Head - WalkingTo(DroveGoal.Pen, pen.Id));
     }
 
     /// <summary>Whether the village can walk to a pen (W7) — the one field's answer, from the first home.</summary>
@@ -80,19 +80,20 @@ public sealed partial class SimWorld
     /// Room for <paramref name="kind"/> in a barn: a standing, open barn that keeps the kind, or one never picked and empty, which then
     /// takes it (P10) — its pasture's head for that kind, less the head it has.
     /// </summary>
-    private int BarnRoomFor(Workplace barn, int kind)
+    internal int BarnRoomFor(Workplace barn, int kind)
     {
         if (barn.Kind != JobKind.Herdsman || barn.IsSite || barn.Closed || kind < 0 || kind >= Config.Animals.Count)
         {
             return 0;
         }
 
-        if (Keeps(barn, kind))
+        int walking = WalkingTo(DroveGoal.Barn, barn.Id); // §5.8: the head on its way speaks for its room
+        if (Keeps(barn, kind) && (barn.HerdHead > 0 || barn.HerdKind is not null || walking > 0))
         {
-            return Math.Max(0, PastureFor(barn) - barn.HerdHead);
+            return Math.Max(0, PastureFor(barn) - barn.HerdHead - walking);
         }
 
-        if (barn.HerdKind is not null || barn.HerdHead != 0)
+        if (barn.HerdKind is not null || barn.HerdHead != 0 || walking > 0)
         {
             return 0;
         }
@@ -103,11 +104,13 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// ⭐ THE ONE DOOR (§5.4–§5.6, W2): <paramref name="head"/> of <paramref name="kind"/> to the barns of their kind with room in id order,
-    /// then to the pens with room nearest <paramref name="from"/>. Returns the head no place could take; <paramref name="went"/> names each
-    /// place and how many went there, for the words.
+    /// ⭐ THE ONE DOOR (§5.4–§5.6, W2): <paramref name="head"/> of <paramref name="kind"/> set off, on their own feet (W1, §5.8), for the barns
+    /// of their kind with room in id order — a never-picked empty barn taking the kind the moment they set out (P10) — then the pens with room
+    /// nearest <paramref name="from"/>; whatever no place takes walks off the valley by its nearest edge (W4). Returns the head no place
+    /// could take; <paramref name="went"/> names each place and how many set off for it, for the words.
     /// </summary>
-    internal int HouseTheBeasts(int kind, int head, GridPos from, List<(string Name, int Head)> went, Workplace? notBarn = null, Pen? notPen = null)
+    internal int HouseTheBeasts(int kind, int head, GridPos from, string fromWords, List<(string Name, int Head)> went,
+        Workplace? notBarn = null, Pen? notPen = null)
     {
         for (int i = 0; i < Workplaces.Count && head > 0; i++)
         {
@@ -128,20 +131,21 @@ public sealed partial class SimWorld
                 barn.HerdKind = kind == 0 ? null : kind;
             }
 
-            int landed = Math.Min(room, head);
-            barn.HerdHead += landed;
-            head -= landed;
-            went.Add((barn.Name, landed));
+            int sent = Math.Min(room, head);
+            SetADroveOff(kind, sent, from, fromWords, DroveGoal.Barn, barn.Id, GateOf(barn));
+            head -= sent;
+            went.Add(($"{barn.Name}'s pasture", sent));
         }
 
         while (head > 0 && NearestPenWithRoom(from, notPen) is Pen pen)
         {
-            int landed = Math.Min(RoomIn(pen), head);
-            pen.AddHead(kind, landed);
-            head -= landed;
-            went.Add((pen.Name, landed));
+            int sent = Math.Min(RoomIn(pen), head);
+            SetADroveOff(kind, sent, from, fromWords, DroveGoal.Pen, pen.Id, pen.Tile);
+            head -= sent;
+            went.Add((pen.Name, sent));
         }
 
+        _ = WalkThemOff(kind, head, from, fromWords);
         return head;
     }
 
@@ -210,22 +214,22 @@ public sealed partial class SimWorld
         int head = barn.HerdHead;
         barn.HerdHead = 0;
         var went = new List<(string Name, int Head)>();
-        int lost = HouseTheBeasts(kind, head, barn.Tile, went, notBarn: barn);
+        int lost = HouseTheBeasts(kind, head, barn.Tile, barn.Name, went, notBarn: barn);
         Narrate($"{Capitalised(barn.Name)} was pulled down — {WhereTheyWent(kind, head, went, lost)}. {Clock.SeasonAndYear()}.",
             lost > 0 ? LogCategory.Warning : LogCategory.Life);
     }
 
-    /// <summary>"its 12 sheep went to pen 1, and 2 had nowhere to go and were driven off the valley" — and each shorter case.</summary>
+    /// <summary>"its 12 sheep set off for pen 1, and 2 had nowhere to go and are walking off the valley" — and each shorter case.</summary>
     private string WhereTheyWent(int kind, int head, List<(string Name, int Head)> went, int lost)
     {
         string plural = PluralOf(kind);
         if (went.Count == 0)
         {
-            return $"its {head} {plural} had nowhere to go and were driven off the valley";
+            return $"its {head} {plural} had nowhere to go and are walking off the valley";
         }
 
-        string housed = $"its {head} {plural} went to {WentTo(went)}";
-        return lost > 0 ? $"{housed}, and {lost} had nowhere to go and were driven off the valley" : housed;
+        string housed = $"its {head} {plural} set off for {WentTo(went)}";
+        return lost > 0 ? $"{housed}, and {lost} had nowhere to go and are walking off the valley" : housed;
     }
 
     /// <summary>
@@ -303,7 +307,7 @@ public sealed partial class SimWorld
 
             pen.TakeHead(kind, head);
             var went = new List<(string Name, int Head)>();
-            int lost = HouseTheBeasts(kind, head, pen.Tile, went, notPen: pen);
+            int lost = HouseTheBeasts(kind, head, pen.Tile, pen.Name, went, notPen: pen);
             said.Add(WhereTheyWent(kind, head, went, lost));
         }
 
@@ -431,13 +435,10 @@ public sealed partial class SimWorld
 
                     int moved = Math.Min(room, head);
                     pen.TakeHead(kind, moved);
-                    barn.HerdHead += moved;
+                    SetADroveOff(kind, moved, pen.Tile, pen.Name, DroveGoal.Barn, barn.Id, GateOf(barn)); // §5.8: they walk there
                     head -= moved;
-                    Narrate($"The {moved} {PluralOf(kind)} in {pen.Name} went to {barn.Name}'s pasture"
-                        + (barn.WorkerIds.Count == 0
-                            ? " — nobody is seated at the barn yet: put a herder there to cut their hay before winter."
-                            : ".")
-                        + $" {Clock.SeasonAndYear()}.", LogCategory.Life);
+                    Narrate($"The {moved} {PluralOf(kind)} in {pen.Name} set off for {barn.Name}'s pasture. {Clock.SeasonAndYear()}.",
+                        LogCategory.Life);
                 }
             }
         }

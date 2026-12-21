@@ -328,6 +328,7 @@ public sealed class SaveLoadTests : IDisposable
             "Monuments", "FountainTicks", "FountainLearned", "AFreeFountainIsOwed", "ShiningRockTicks", "ShiningRockFound",
             "AFreeShiningRockIsOwed", "ShiningRockFinderId", "ShiningRockFoundAtTick", "IronEverMined", // W12
             "Pens", "NextPenId", // the holding pen (`holding-pen.md §6`, D1344)
+            "Droves", "NextDroveId", // the drove (`holding-pen.md §5.8`, D1345)
             "_firstRaised", "_firstMasters", "_firstKnown", "_firstBroughtIn", "_firstKept", "_foodSamples", "_sampledIn",
             "_sampledEaten", "RecordsKeptSinceTick", // W13's records (`town-hall.md §12.7`)
             "_oldSamples", "OldKeptSinceTick", // who was old, counted with the food (D1126, `town-hall.md §12.12`)
@@ -370,6 +371,9 @@ public sealed class SaveLoadTests : IDisposable
         }),
         (typeof(SimWorld), Kept.Cache, new[]
         {
+            // The drove's guard (`holding-pen.md §5.8`, D1345): judging a goal is idempotent, so what the droves last saw is not kept;
+            // and the count of roads taken, for the test that none is re-found per tick.
+            "_drovesSawBuildings", "_drovesSawZones", "DroveRoutesTaken",
             // 7D (D1243): the garden's vegetables, read off the goods rows once.
             "_gardenVegetables",
             // 7G (D1253): the goods some row is smoked from, read off the goods rows once.
@@ -625,6 +629,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks", "Tone", "Key" }), // tone and kind: D1223
         (typeof(Well), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Border", "Name", "Kind", "Draws", "RaisedAtTick", "RepairedAtTick", "Closed" }),
         (typeof(Monument), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "RaisedAtTick" }), // W12
+        (typeof(Drove), Kept.Saved, new[] { "Id", "Animal", "Head", "From", "Goal", "GoalId", "Route", "ReachedAt", "Reached" }), // D1345
         (typeof(Pen), Kept.Saved, new[] { "Id", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "Holds", "RaisedAtTick", "RepairedAtTick", "Closed", "_head", "FeedHay", "FeedBarley", "FeedWheat", "GrainSaidThisWinter" }), // the holding pen (D1344)
         (typeof(Bridge), Kept.Saved, new[] { "Near", "Far", "Kind", "Name", "RaisedAtTick", "RepairedAtTick", "Crossings", "CrossingsThisYear", "Closed", "KeptOpenBecause" }),
         (typeof(Bridge), Kept.Cache, new[] { "_tiles" }),

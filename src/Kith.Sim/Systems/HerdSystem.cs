@@ -14,6 +14,7 @@ public sealed class HerdSystem : ISimSystem
     public void Execute(SimWorld world)
     {
         ArgumentNullException.ThrowIfNull(world);
+        world.DriveTheDroves(); // ⭐ `holding-pen.md §5.8`: every tick, the droves' cursors walk on (nothing re-found)
         world.TendTheHerds();
     }
 }

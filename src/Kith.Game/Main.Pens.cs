@@ -111,4 +111,59 @@ public partial class Main
             ? $"[widths] pen: ✅ the pen on Food beside the barn and offered with it, not before; 4 cattle and 3 sheep drawn each in its kind on the pen's 16 tiles of ground, still on a still clock, {moved} of them moved as it ran; the card reads 7 / 10 head and the winter's feed, and fits"
             : $"[widths] pen: ❌ {string.Join("; ", faults)}";
     }
+
+    /// <summary>
+    /// ⭐ The probe's <c>drove:</c> line (`holding-pen.md §5.8`, D1345): a drove's beasts drawn as many as it has, the leader on its road
+    /// where the ticks put it and moving between them, the rest behind it in a loose file, and nothing drawn off the road's ends.
+    /// </summary>
+    private static string TheDroveWalksItsRoad()
+    {
+        var faults = new List<string>();
+        var route = new List<GridPos> { new(10, 10), new(11, 10), new(12, 10), new(13, 11), new(14, 12) };
+        var ticks = new List<ulong> { 100, 101, 102, 104, 106 };
+        List<Vector2> start = VillageMap.DroveSpots(route, ticks, 100.0, 4);
+        List<Vector2> between = VillageMap.DroveSpots(route, ticks, 101.5, 4);
+        List<Vector2> again = VillageMap.DroveSpots(route, ticks, 101.5, 4);
+        List<Vector2> done = VillageMap.DroveSpots(route, ticks, 500.0, 4);
+        if (start.Count != 4 || done.Count != 4)
+        {
+            faults.Add($"4 head drew {start.Count} and {done.Count}");
+        }
+
+        if (start[0].DistanceTo(new Vector2(10, 10)) > 0.01f)
+        {
+            faults.Add($"the leader starts at {start[0]}, not its road's first tile");
+        }
+
+        if (between[0].DistanceTo(new Vector2(11.5f, 10)) > 0.01f)
+        {
+            faults.Add($"half a tick on, the leader is at {between[0]}, not half way to the third tile");
+        }
+
+        if (done[0].DistanceTo(new Vector2(14, 12)) > 0.01f)
+        {
+            faults.Add($"its road walked, the leader is at {done[0]}, not its last tile");
+        }
+
+        if (!between.SequenceEqual(again))
+        {
+            faults.Add("the same clock drew the drove in two places");
+        }
+
+        float behind = between[0].DistanceTo(between[3]);
+        if (behind < 1.2f || behind > 2.4f)
+        {
+            faults.Add($"the fourth head walks {behind:F2} tiles behind the leader, not a loose file's 1.2–2.4");
+        }
+
+        int off = start.Count(s => s.X < 9.5f || s.X > 14.5f || s.Y < 9.5f || s.Y > 12.5f);
+        if (off > 0)
+        {
+            faults.Add($"{off} head drawn off the road's ends");
+        }
+
+        return faults.Count == 0
+            ? $"[widths] drove: ✅ 4 head drawn on a 5-tile road, the leader at its first tile, half way along at half a tick, at its last when walked, still on a still clock, the fourth {behind:F2} tiles behind"
+            : $"[widths] drove: ❌ {string.Join("; ", faults)}";
+    }
 }

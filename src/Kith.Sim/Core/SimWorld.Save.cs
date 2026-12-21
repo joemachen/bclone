@@ -86,6 +86,8 @@ public sealed partial class SimWorld
             ["monuments"] = Monuments.Count > 0 ? All(Monuments, m => m.ToSave()) : null,
             ["pens"] = Pens.Count > 0 ? All(Pens, p => p.ToSave()) : null, // ⭐ `holding-pen.md §6`: only once one stands
             ["next_pen_id"] = NextPenId > 1 ? NextPenId : null,
+            ["droves"] = Droves.Count > 0 ? All(Droves, d => d.ToSave()) : null, // ⭐ §5.8, W10: a drove is saved mid-walk
+            ["next_drove_id"] = NextDroveId > 1 ? NextDroveId : null,
             ["bridges"] = All(Bridges, b => b.ToSave()),
             ["ground_stacks"] = All(GroundStacks, g => g.ToSave()),
             ["carcasses"] = Carcasses.Count > 0 ? All(Carcasses, c => c.ToSave()) : null,
@@ -376,6 +378,15 @@ public sealed partial class SimWorld
         }
 
         NextPenId = save.HasValue("next_pen_id") ? save.Int("next_pen_id") : 1;
+        if (save.HasValue("droves"))
+        {
+            foreach (SaveReader drove in save.Objects("droves"))
+            {
+                Droves.Add(Drove.FromSave(drove));
+            }
+        }
+
+        NextDroveId = save.HasValue("next_drove_id") ? save.Int("next_drove_id") : 1;
 
 
         // ⭐ The deck index is derived from these and rebuilt on the next ask (D546) — never saved.

@@ -62,6 +62,9 @@ public sealed class SheepOrderTests
         };
     }
 
+    /// <summary>A barn's herd and the head walking to it (`holding-pen.md §5.8`, D1345) — what the order bought for it, landed or on the road.</summary>
+    private static int Bound(SimWorld world, Workplace barn) => barn.HerdHead + world.WalkingTo(DroveGoal.Barn, barn.Id);
+
     private static void FirewoodForSale(SimWorld world, StoreBuilding post, int units)
     {
         world.TradeKeep.Set(Goods.Firewood, 0);
@@ -128,9 +131,96 @@ public sealed class SheepOrderTests
         loop.StepOnce();
 
         int landed = Math.Min(Math.Min(20, carried), paidFor);
-        Assert.Equal(landed, barn.HerdHead);
+        Assert.Equal(landed, Bound(world, barn));
         Assert.Equal(40 - landed, world.NeighbourStocks[0].HeadOf(Sheep));
         Assert.Contains(log.Entries, e => e.Message.Contains($"{landed} sheep", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// `holding-pen.md §5.6` (Joe's call 7, *the boat may sell into a pen*): with no barn and a pen, the boat sells sheep up to the
+    /// pen's room. ⛔ Found building slice B (D1345): slice A took the order but the boat bought only for a barn's pasture, so with a
+    /// pen alone nothing ever came.
+    /// </summary>
+    [Fact]
+    public void TheBoatSellsIntoAPenWithNoBarn()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        Pen pen = HoldingPenTests.RaiseAPen(world);
+        Assert.True(world.SetTradeBuyHead(20, Sheep).Allowed);
+        FirewoodForSale(world, post, 800);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+
+        loop.StepOnce();
+
+        Assert.Equal(10, world.WalkingTo(DroveGoal.Pen, pen.Id) + pen.HeadOf(Sheep)); // the pen's ten, and no more
+        Assert.Equal(10, world.HeadKept(Sheep));
+        Assert.DoesNotContain(world.Droves, d => d.Goal == DroveGoal.Edge);
+    }
+
+    /// <summary>`holding-pen.md §5.6`: penned beasts count against the order — five sheep in a pen and an order for five, the boat sells none.</summary>
+    [Fact]
+    public void PennedBeastsCountAgainstTheOrder()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        _ = ABarn(world, 40, Sheep); // room for the order, so only the count can stop the boat
+        HoldingPenTests.RaiseAPen(world).AddHead(Sheep, 5);
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
+        FirewoodForSale(world, post, 800);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+        loop.StepOnce();
+        Assert.Equal(5, world.HeadKept(Sheep));
+        Assert.Equal(40, world.NeighbourStocks[0].HeadOf(Sheep)); // nothing bought
+    }
+
+    /// <summary>§5.8: beasts on the road count as kept — a second boat does not buy again what the first's are walking in with.</summary>
+    [Fact]
+    public void ASecondBoatDoesNotBuyAgainWhatIsOnTheRoad()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = ABarn(world, 40, Sheep);
+        Assert.True(world.SetTradeBuyHead(5, Sheep).Allowed);
+        FirewoodForSale(world, post, 800);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        ABoatDocksNext(world);
+        loop.StepOnce();
+        Assert.Equal(5, world.WalkingTo(DroveGoal.Barn, barn.Id));
+        Assert.Equal(0, barn.HerdHead);
+
+        world.Boat = null;
+        FirewoodForSale(world, post, 800);
+        ABoatDocksNext(world);
+        loop.StepOnce();
+        Assert.Equal(5, Bound(world, barn));
+    }
+
+    /// <summary>
+    /// §5.8: a pasture's room counts the head walking to it — with an order past the room, a second boat buys nothing for a pasture its
+    /// first boat's beasts are walking to fill, and none is bought only to walk off the valley.
+    /// </summary>
+    [Fact]
+    public void ABoatBuysNothingForRoomTheRoadHasFilled()
+    {
+        (SimLoop loop, StoreBuilding post, _) = APostAwake();
+        SimWorld world = loop.World;
+        Workplace barn = ABarn(world, 10, Sheep); // room for a few
+        Assert.True(world.SetTradeBuyHead(60, Sheep).Allowed);
+        world.NeighbourStocks[0].SetHeadOf(Sheep, 40);
+        for (int boat = 0; boat < 2; boat++)
+        {
+            world.Boat = null;
+            FirewoodForSale(world, post, 800);
+            ABoatDocksNext(world);
+            loop.StepOnce();
+        }
+
+        Assert.Equal(world.PastureFor(barn), Bound(world, barn));
+        Assert.DoesNotContain(world.Droves, d => d.Goal == DroveGoal.Edge);
+        Assert.Equal(40 - world.PastureFor(barn), world.NeighbourStocks[0].HeadOf(Sheep));
     }
 
     /// <summary>The order is a cap across the sheep herds: with 2 kept and an order for 5, the boat leaves 3.</summary>
@@ -148,7 +238,7 @@ public sealed class SheepOrderTests
 
         loop.StepOnce();
 
-        Assert.Equal(5, barn.HerdHead);
+        Assert.Equal(5, Bound(world, barn));
     }
 
     /// <summary>
@@ -176,7 +266,7 @@ public sealed class SheepOrderTests
 
         loop.StepOnce();
 
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
         Assert.Contains(log.Entries, e => e.Message.Contains(said, StringComparison.Ordinal));
         Assert.DoesNotContain(log.Entries, e => e.Message.Contains("nobody had asked", StringComparison.Ordinal));
     }
@@ -207,8 +297,8 @@ public sealed class SheepOrderTests
 
         loop.StepOnce();
 
-        Assert.Equal(0, barn.HerdHead);
-        Assert.Equal(0, cattle.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
+        Assert.Equal(0, Bound(world, cattle));
         Assert.Equal(40, world.NeighbourStocks[0].HeadOf(Sheep));
     }
 
@@ -232,8 +322,8 @@ public sealed class SheepOrderTests
 
         loop.StepOnce();
 
-        Assert.Equal(0, cattle.HerdHead);
-        Assert.Equal(5, sheep.HerdHead);
+        Assert.Equal(0, Bound(world, cattle));
+        Assert.Equal(5, Bound(world, sheep));
         Assert.Equal(40 - 5, world.NeighbourStocks[0].HeadOf(Sheep));
     }
 
@@ -275,7 +365,7 @@ public sealed class SheepOrderTests
         post.Put(Goods.Firewood, 800);                         // at the post, but not for sale
         ABoatDocksNext(world);
         loop.StepOnce();
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
 
         int ask = world.AskOfAnimals(0, Sheep)!.Value;
         int offer = world.OfferOf(0, Goods.Firewood)!.Value;
@@ -285,7 +375,7 @@ public sealed class SheepOrderTests
         ABoatDocksNext(world);
         Assert.True(world.CargoOf(world.Boat!).Head[Sheep] >= 4);
         loop.StepOnce();
-        Assert.Equal(3, barn.HerdHead);
+        Assert.Equal(3, Bound(world, barn));
     }
 
     /// <summary>
@@ -333,7 +423,7 @@ public sealed class SheepOrderTests
         loop.StepOnce();
 
         Assert.True(world.BoatIsDocked);
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
         Assert.Equal(carried, world.Boat!.HeadLeftAboard![kind]);
         return (loop, world, post, log, barn, carried);
     }
@@ -358,7 +448,7 @@ public sealed class SheepOrderTests
 
         Assert.True(said.Allowed);
         Assert.Contains("tied up at the post, took", said.Warning, StringComparison.Ordinal);
-        Assert.Equal(expected, barn.HerdHead);
+        Assert.Equal(expected, Bound(world, barn));
         Assert.Equal(carried - expected, world.Boat!.HeadLeftAboard![kind]);
         Assert.True(post.Store[Goods.Firewood] < firewood, "nothing was taken to pay");
         Assert.Contains(log.Entries, e => e.Message.Contains("tied up at the post, took", StringComparison.Ordinal));
@@ -376,11 +466,11 @@ public sealed class SheepOrderTests
         {
             world.SetTradeBuyHead(order, Sheep);
             post.Put(Goods.Firewood, 400);                    // more for sale each time, so the pay is never what stops it
-            Assert.Equal(carried, barn.HerdHead + world.Boat!.HeadLeftAboard![Sheep]);
-            Assert.Equal(40 - barn.HerdHead, world.NeighbourStocks[0].HeadOf(Sheep));
+            Assert.Equal(carried, Bound(world, barn) + world.Boat!.HeadLeftAboard![Sheep]);
+            Assert.Equal(40 - Bound(world, barn), world.NeighbourStocks[0].HeadOf(Sheep));
         }
 
-        Assert.Equal(Math.Min(carried, world.PastureFor(barn)), barn.HerdHead);
+        Assert.Equal(Math.Min(carried, world.PastureFor(barn)), Bound(world, barn));
     }
 
     /// <summary>⛔ A tied-up boat lands no more than the pastures have room for; the rest stay aboard.</summary>
@@ -394,7 +484,7 @@ public sealed class SheepOrderTests
 
         Assert.True(world.SetTradeBuyHead(10, Sheep).Allowed);
 
-        Assert.Equal(1, barn.HerdHead);
+        Assert.Equal(1, Bound(world, barn));
         Assert.Equal(carried - 1, world.Boat!.HeadLeftAboard![Sheep]);
     }
 
@@ -407,7 +497,7 @@ public sealed class SheepOrderTests
         Assert.True(said.Allowed);
         Assert.Equal(5, world.TradeBuyHeadOf(Sheep));
         Assert.Contains("the post holds nothing", said.Warning, StringComparison.Ordinal);
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
     }
 
     /// <summary>⛔ Before it ties up the order waits for the docking sale; once it has left, the order waits for the next boat.</summary>
@@ -423,7 +513,7 @@ public sealed class SheepOrderTests
         world.Boat = world.Boat! with { DocksAtTick = world.Tick + 5, LeavesAtTick = world.Tick + 5 + world.BoatDockTicks };
         PlacementVerdict early = world.SetTradeBuyHead(5, Sheep);
         Assert.Equal(string.Empty, early.Warning);
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
         Assert.Null(world.Boat!.HeadLeftAboard);
         Assert.True(world.SetTradeBuyHead(null, Sheep).Allowed);
 
@@ -437,7 +527,7 @@ public sealed class SheepOrderTests
         Assert.False(world.BoatIsDocked);
         PlacementVerdict late = world.SetTradeBuyHead(5, Sheep);
         Assert.Equal(string.Empty, late.Warning);
-        Assert.Equal(0, barn.HerdHead);
+        Assert.Equal(0, Bound(world, barn));
     }
 
     /// <summary>

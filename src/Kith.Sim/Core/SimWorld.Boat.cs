@@ -457,7 +457,7 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            int wanted = Math.Min(order - HeadKept(kind), PastureHeadRoom(kind));
+            int wanted = Math.Min(order - HeadKept(kind), BeastRoom(kind));
             int bought = Math.Min(wanted, cargoHead[kind]);
             bought = (int)Math.Min(bought, (credit - cost) / beastAsk);
             beasts[kind] = Math.Max(0, bought);
@@ -472,7 +472,7 @@ public sealed partial class SimWorld
             string? asked = null;
             for (int kind = 0; kind < cargoHead.Length && asked is null; kind++)
             {
-                if (cargoHead[kind] > 0 && TradeBuyHeadOf(kind) is int order && Math.Min(order - HeadKept(kind), PastureHeadRoom(kind)) > 0
+                if (cargoHead[kind] > 0 && TradeBuyHeadOf(kind) is int order && Math.Min(order - HeadKept(kind), BeastRoom(kind)) > 0
                     && AskOfAnimals(n, kind) is > 0)
                 {
                     asked = Config.Animals[kind].Plural;
@@ -603,7 +603,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        int wanted = Math.Min(order - HeadKept(kind), PastureHeadRoom(kind));
+        int wanted = Math.Min(order - HeadKept(kind), BeastRoom(kind));
         if (wanted <= 0)
         {
             return null;
@@ -656,13 +656,16 @@ public sealed partial class SimWorld
     internal void LandTheBeasts(int kind, int beasts)
     {
         GridPos from = TheOpenPost() is StoreBuilding post ? post.Tile : FirstHomeOrFoundingSite();
-        _ = HouseTheBeasts(kind, beasts, from, new List<(string Name, int Head)>());
+        _ = HouseTheBeasts(kind, beasts, from, TheOpenPost() is not null ? "the trading post" : "the boat", new List<(string Name, int Head)>());
     }
 
     /// <summary>Whether a barn keeps <paramref name="kind"/> — a barn never picked keeps cattle, as every herd before W10.</summary>
     private static bool Keeps(Workplace barn, int kind) => (barn.HerdKind ?? 0) == kind;
 
-    /// <summary>Head of <paramref name="kind"/> the village's standing herds hold.</summary>
+    /// <summary>
+    /// Head of <paramref name="kind"/> the village holds: its standing herds, ⭐ its pens, and the droves walking to a barn or pen
+    /// (`holding-pen.md §5.6`, §5.8, D1345) — so an order is a cap on them all, and a boat never buys again what is on the road.
+    /// </summary>
     public int HeadKept(int kind)
     {
         int head = 0;
@@ -674,8 +677,24 @@ public sealed partial class SimWorld
             }
         }
 
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            head += Pens[i].HeadOf(kind);
+        }
+
+        for (int i = 0; i < Droves.Count; i++)
+        {
+            if (Droves[i].Animal == kind && Droves[i].Goal != DroveGoal.Edge)
+            {
+                head += Droves[i].Head;
+            }
+        }
+
         return head;
     }
+
+    /// <summary>Head of <paramref name="kind"/> the village has room for: its barns' pastures and ⭐ every pen (`holding-pen.md §5.6`).</summary>
+    private int BeastRoom(int kind) => PastureHeadRoom(kind) + RoomInThePens();
 
     /// <summary>Head of <paramref name="kind"/> the village's open barns' pastures could still take.</summary>
     private int PastureHeadRoom(int kind)
@@ -685,7 +704,7 @@ public sealed partial class SimWorld
         {
             if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && Keeps(barn, kind))
             {
-                room += Math.Max(0, PastureFor(barn) - barn.HerdHead);
+                room += Math.Max(0, PastureFor(barn) - barn.HerdHead - WalkingTo(DroveGoal.Barn, barn.Id)); // §5.8: spoken for
             }
         }
 

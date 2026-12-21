@@ -985,19 +985,18 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            var went = new List<(string Name, int Head)>();
-            owed[kind] = HouseTheBeasts(kind, owed[kind], from, went);
-            for (int i = 0; i < went.Count; i++)
+            // ⭐ They walk there (`holding-pen.md §5.8`); the barn nobody keeps says so the day they land (D1223), at the drove's arrival.
+            int housed = RoomElsewhere(kind, null, null);
+            if (housed <= 0)
             {
-                // ⭐ And a barn nobody keeps says so the day they land (D1223): no herdsman, no hay, and the first snow kills them.
-                Workplace? barn = Workplaces.FirstOrDefault(w => w.Kind == JobKind.Herdsman && !w.IsSite && w.Name == went[i].Name);
-                string where = barn is null ? went[i].Name : $"{barn.Name}'s pasture";
-                Narrate($"The {PluralOf(kind)} bought of {Config.CarterName} are in {where}"
-                    + (barn is { WorkerIds.Count: 0 }
-                        ? " — nobody is seated at the barn yet: put a herder there to cut their hay before winter."
-                        : "."),
-                    LogCategory.Life);
+                continue; // they wait, owed, for the first barn or pen with room — never walked off the valley
             }
+
+            int sent = Math.Min(owed[kind], housed);
+            var went = new List<(string Name, int Head)>();
+            _ = HouseTheBeasts(kind, sent, from, $"{Config.CarterName}'s cart", went);
+            owed[kind] -= sent;
+            Narrate($"The {PluralOf(kind)} bought of {Config.CarterName} set off for {WentTo(went)}. {Clock.SeasonAndYear()}.", LogCategory.Life);
         }
     }
 

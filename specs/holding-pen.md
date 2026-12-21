@@ -1,7 +1,7 @@
 # Spec: the holding pen: beasts with no barn wait in a pen, and beasts walk on the map
 
-> Status: **🔨 SLICE A BUILT on `slice/holding-pen` (D1344): the pen, its winter, the feed errand, the barn's lost herd fixed — beasts
-> still move at once. Slice B (the drove, §5.8) NOT STARTED.** Nothing merged; merging is Joe's word. (Cut from `main` at
+> Status: **🔨 BOTH SLICES BUILT on `slice/holding-pen`: slice A (D1344) — the pen, its winter, the feed errand, the barn's lost
+> herd fixed; slice B (D1345) — the drove, beasts walking on the map (§5.8).** Nothing merged; merging is Joe's word. (Cut from `main` at
 > `47305a88` after the pig change merged, D1341.)
 > ✅ **Joe answered on 2026-12-21: *"All as recommended"*** — the walking calls W1–W10 (§2), my picks P1–P10 (§3), and the two
 > slices built in order, A then B (§9) (D1343). Everything in §1 is his, in his words.
@@ -76,6 +76,10 @@ Each one is said the way he would see it in the game. The first option is my rec
   for it, and its card says why.
 - **W8. Eating on the road.** Recommended: **no.** A drove is never on the road long enough to matter (a valley is crossed
   inside a day), so the beasts neither eat nor starve while walking.
+  ⚠️ **The reason was wrong — found building slice B (D1345), and put back to Joe.** A drove walks as Tobin's cart does, a
+  tile a tick, and a day is 4 ticks (`ticks_per_day`): **a drove crossing a 60-tile valley takes about 15 days, not part of
+  one.** The answer is kept as built (they neither eat nor starve on the road) until Joe says otherwise; what is his to call
+  is whether two weeks on the road with no grass or hay is all right.
 - **W9. Tobin's beasts.** Recommended: **Tobin sells beasts only when there is room for them somewhere, in a barn or a pen**,
   as the post already does. His card's refusal says what is missing. With this, `_carterOwed` never grows again, and only old
   saves drain it (§1 call 9).
@@ -220,6 +224,12 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
   `WhyNoBarnTakes` adds *"— or build a pen to hold them"* where it names no room.
 - **`LandTheBeasts`**: barns first, then pens (W2). With walking, a drove sets out from the post's doorstep (§5.8). Before it,
   the beasts land at once.
+- ⛔ *Found building slice B (D1345), a slice A gap:* the order took a pen's room, but **the boat bought only for a barn's
+  pasture** (`PastureHeadRoom`), so with a pen alone the order stood and nothing ever came. Now what the boat buys is
+  `order − HeadKept`, up to the pastures' room **plus the pens'**; and `HeadKept` counts every head of the kind the village
+  holds — its herds, **its pens, and the droves walking to a barn or pen** — so the order is a cap on them all and a second boat
+  never buys again what the first's are walking in with. Tobin's "none of the kind kept" reads the same count. A pasture's
+  room counts the head walking to it (§5.8).
 - **Tobin** (W9): his beasts ware is offered only when there is room somewhere. `HandOverTheWare` sends them the same way.
   With walking, they set out from where he stands.
 
@@ -242,17 +252,30 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 - **On arrival**: `Head` is added to the barn's `HerdHead`, or to the pen's `Head[Animal]`. A drove reaching the edge is gone
   and said (W4).
 - **Room is reserved**: a barn's or a pen's room counts the head walking to it, so two droves never fill one place twice.
-  That is a count kept on the drove's set-out and arrival, never a scan.
+  ⚠️ *As built (D1345):* not a kept count but a walk of the droves (`WalkingTo`) when room is asked — a handful of droves, and
+  room is asked on set-out, arrival and the daily beat, never per tick. A count kept beside them would be a second fact to
+  keep true through saves and re-routes, for nothing.
+- **A never-picked empty barn** takes the kind **the day a drove sets out for it** (P10), not the day it arrives, so no other
+  kind sets out for it while they walk.
 - **When a goal goes** (pulled down, closed, painted smaller, made unreachable), the drove is re-routed **from the tile it has
   reached** to the next place with room, or to the nearest edge (W3). The ways a goal can go are events the sim already raises
   (`StandingChanged`, `Zones.Edits`, `WallGeneration`), so the re-route is asked when one of their counters has moved. That is
   the fold's guard (`ShearingFold`), not a per-tick check.
+  ⚠️ *As built (D1345):* the guard watches `BuildingGeneration` and `Zones.Edits`; a barn or pen falling in moves neither, so
+  goals are also judged once a day on the herd's beat (with the edge's turn-back, below). Judging is idempotent — a goal still
+  good is left alone — so the guard's counters are neither saved nor hashed (D335). A barn goal is good while it stands, is
+  not a site or fallen in, and keeps the drove's kind; a pen goal while it stands, is not fallen in, and can be walked to (W7).
+- **Arriving to too little room** (a pen filled by hand, a pasture painted smaller while they walked): as many land as there
+  is room for, and the rest walk on through the one door from where they stand, said.
 - **Turning back from the edge** (W4): an off-map drove is re-routed when room appears (a pen or barn finished, a herd shrunk,
   a pasture painted). It is judged once a day in the herd's beat, which is cheap: a handful of droves against a handful of
   pens.
 - **Droves wear no path.** Only people trample (`PathWearSystem`). I put this to Joe as part of W1.
 - **The view** draws each head of a drove along its route between the reached tile and the next, at its `ReachedAt` ticks,
   as a loose file a head apart. It uses the painted beasts (`DrawThePaintedBeast`), so nothing new is painted for walking.
+  ⚠️ *As built (D1345):* `VillageMap.Droves.cs` draws the **stand-in discs** the pen draws (and a sheep's fleece), the leader
+  where `DroveProgress` puts it and each after it 0.55 tiles behind and a little to one side; the painted beasts walking are
+  the art lane's, with the pen's own picture. The probe's `drove:` line checks the file (§8).
 
 ### 5.9 The words, in one place
 
@@ -284,6 +307,9 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
     one does, its number moves because the herd now goes somewhere, and that is said and explained.
   - **Slice B** (walking) **will move every golden that buys beasts**, because the herd now arrives a walk later than it did.
     Each move is listed by test and explained in its entry. None is moved silently. *"No golden moved"* stays a `git diff`.
+    ✅ *As built (D1345):* **four moved, in two tests** — `PhaseFiveGoldenTests` and `PhaseSixGoldenTests`, each its golden and
+    its *before anybody got better* twin; both posed villages order four cattle at the post. **Proven by ablation:** with the
+    drove landing at once and taking no id, all four old values pass. No other golden moved (479 before, 479 after).
 
 ## 7. Edge cases
 
@@ -298,6 +324,10 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 - **A drove on a tile that becomes water or wall mid-walk** (a bridge pulled down): re-routed from where it stands by §5.8. If
   nothing is reachable from there, it walks off by the nearest reachable edge. If no edge can be reached either, it stays as a
   pen of nowhere, and the log says so. I don't expect this in practice, but it is guarded.
+  ⚠️ *As built (D1345), narrower:* a drove walks the road it took at set-out — a route is a fact, like Tobin's — and only a
+  **pen** goal cut off is judged lost (W7's `PenIsReachable`), so a drove to a barn whose bridge falls behind it still walks
+  its road. And beasts with **no edge to be reached at all** (walled in on every side) are not set off: the one door's words
+  say they are walking off the valley and they are gone at once. Both are left for Joe to call if he ever sees one.
 
 ## 8. Tests, written first, every new guard red-checked and counted (D326)
 
@@ -326,7 +356,10 @@ New file `tests/Kith.Sim.Tests/HoldingPenTests.cs`:
   and what is on its way never passes its winter by a whole armful
 - **Slice B**: `ADroveWalksFromThePostToTheBarn`, `ADroveIsSavedMidWalk`, `ADroveWhoseBarnIsPulledDownTurnsToAPen`,
   `ADroveDrivenOffTurnsBackWhenAPenIsBuilt`, `ADroveReachingTheEdgeIsGoneAndSaid`,
-  `ADroveRouteIsTakenOnceNotPerTick` (a counter, the fold's way), `RoomCountsTheHeadOnTheirWay`
+  `ADroveRouteIsTakenOnceNotPerTick` (a counter, the fold's way), `RoomCountsTheHeadOnTheirWay` — ✅ all in
+  `tests/Kith.Sim.Tests/DroveTests.cs` (D1345), with three written while building: `ADroveIsHashed` (each field poked alone),
+  `ADroveFindingTooLittleRoomLandsWhatFits`, `ABarnNeverPickedIsClaimedByTheFirstDroveToSetOut`. Slice A's tests now let the
+  beasts walk in (`WalkThemIn`) where they were set off, and put them straight into a pen where only the pen's rules are tested.
 
 The determinism tests stay green, and the probe gets `pen:` (and `drove:` in slice B).
 
