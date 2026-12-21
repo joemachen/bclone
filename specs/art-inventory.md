@@ -351,6 +351,7 @@ reasoning. With the watercolour off, each keeps the stand-in it replaced (on pur
 | The field's headland — turned earth painted along every field's edge (Stonebridge notes) | A554 | `painted-crops.md §11` |
 | The barn's post and rail, smoothed through the tile steps, under the leaves (Stonebridge notes) | A555 | `pasture-rail.md` |
 | The quarry's and the mine's floors painted, and the palisade's stakes (Stonebridge notes) | A556 | `pits-painted.md` |
+| Every household fence in woven wattle, after Joe's reference (Stonebridge notes) | A557 | `building-yards.md §4.3` |
 | The family tree's pieces — ribbons living and dead, the couple's knot, boughs and sprigs, the line's banner, the bud (painted, not yet wired; not yet merged) | A448 | `family-tree-art.md` |
 
 **`Main.UiIconsProbe.ArtAwaited` is empty** (checked at A442): its last two names, the fountain and the Shining Rock, came

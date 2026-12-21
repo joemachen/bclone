@@ -82,6 +82,7 @@ public sealed partial class VillageMap
         _palisadeStrips.AddRange(live._palisadeStrips);
         _fencePieces = live._fencePieces;
         _fenceRuns = live._fenceRuns?.ToList();
+        _wattleStrips = live._wattleStrips?.ToList();
         _spentMarks.UnionWith(live._spentMarks);
         foreach ((int owner, List<GridPos> plot) in live._plotTilesByOwner)
         {

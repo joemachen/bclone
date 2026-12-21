@@ -2361,6 +2361,12 @@ public partial class VillageMap
             return;
         }
 
+        // ⭐ A557: every household fence in woven wattle, Joe's reference; A86's pieces by tier below only if the painting is missing.
+        if (DrawTheWattle())
+        {
+            return;
+        }
+
         if (_fenceRuns is null)
         {
             _fencePieces = FencePieces(_householdFences);

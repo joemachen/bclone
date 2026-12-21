@@ -5319,6 +5319,7 @@ public partial class VillageMap : Control
         var plotsWere = new Dictionary<int, List<GridPos>>(_plotTilesByOwner);
         _plotTilesByOwner.Clear();
         _fenceRuns = null;
+        _wattleStrips = null;
         _zoneFills.Clear();
         _fieldFills.Clear();
         _fieldEdges.Clear();
