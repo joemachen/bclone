@@ -6,7 +6,7 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE MIDWINTER FIRE AND THE MINSTREL ON THE MAP (D1324, `specs/minstrels-and-bonfire.md §4, §5`). The fire burns where the sim lit it,
-/// ten nights, and leaves a scorched ring until the spring; the minstrel walks in on the sim's own road and stands at the tavern's door,
+/// twenty nights (D1333), and leaves a scorched ring until the spring; the minstrel walks in on the sim's own road and stands at the tavern's door,
 /// with one bubble over them while the village has a song to choose — a click on it, or on them, opens the songs.
 /// <para>
 /// 🎨 Painted by the art lane (A537): the fire in <c>VillageMap.Bonfire.cs</c>, the minstrel in <c>VillageMap.MinstrelPainted.cs</c>, the

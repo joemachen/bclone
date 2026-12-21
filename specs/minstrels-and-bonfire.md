@@ -1,6 +1,6 @@
 # Spec: The midwinter fire and the minstrel
 
-> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **✅ A spring in their step (§6.3, D1331) is MERGED INTO `main` AND PUSHED (`c8dbc6ed`, D1332): not played yet; looked at in a window, in stills.** **Pictures:
+> Status: **✅ BUILT, MERGED INTO `main` AND PUSHED: the fire and the minstrel (D1324, `1706609f`), nobody needing to eat for a season (§6.2, D1326, `364d7a2c`); all five calls answered (§12); PLAYED by Joe on 2026-12-19, and the fire made to burn ten nights at his word (§4, D1328, merged and pushed, `13e7e282`).** **🔨 Twenty nights since D1333, at his word again (*"2x longer"*), on `slice/stonebridge-notes-1220`, NOT MERGED.** **✅ A spring in their step (§6.3, D1331) is MERGED INTO `main` AND PUSHED (`c8dbc6ed`, D1332): not played yet; looked at in a window, in stills.** **Pictures:
 > ✅ painted (A537, §4.1, §5.1), MERGED INTO `main` at Joe's word (`b8ed49c2`, A539) and pushed (A540).** **The small picture in two windows (§5.2, A541): BUILT, merged into `main` at Joe's word and pushed (`3ae86718`, A546).** The songs are words only: one or two tunes without words are on the sound roadmap (`DESIGN.md` §4). The song's tenth does not show in what a village makes (§6.1); the season without hunger beside it does (§6.2).
 >
 > Joe, 2026-12-17: *"Minstrels/Community bonfire idea"* went on the list as `DESIGN.md` §4 item 9(c) (D1270). 2026-12-19: *"start minstrels
@@ -14,7 +14,7 @@
 
 ## 1. What they are
 
-- **The midwinter fire.** For ten nights in the middle of winter the village lights one fire on open ground, and the families near it come
+- **The midwinter fire.** For twenty nights in the middle of winter the village lights one fire on open ground, and the families near it come
   and stand round it. It is midsummer at the fountain, turned over to the dark half of the year. There is no building and no button.
 - **The minstrel.** A traveller who walks in once in a long while, plays at the tavern for ten evenings, and walks on. The songs are about
   this village, made from its own chronicle.
@@ -97,10 +97,12 @@ thing on the same day. It never gives anything *secretly*, so the rule that hold
 
 ## 4. The midwinter fire
 
-- **When.** The middle ten days of winter (days 11 to 20), every winter once it has been found. The first is the first midwinter the
+- **When.** The middle twenty days of winter (days 6 to 25), every winter once it has been found. The first is the first midwinter the
   trigger holds. Five days until Joe played it, 2026-12-19: *"the fire should last a little longer - people dont have to stay at it longer,
   but make it last 2x as long"* (D1328). Nobody's stay changed, and the wood is the same forty, burned slower.
   On his Elderwood people were still arriving on the fifth night, so the longer fire has more at it and not empty nights (D1328's table).
+  Ten until he played Stonebridge, 2026-12-20: *"make the bonfire last even longer. 2x longer."* (D1333). The stay and the wood are
+  unchanged again; each person still stands at it once a winter, so its later nights are quieter (on ten, the last three had one to four).
 - **Where.** The village chooses: the open 3 by 3 patch of grass with the most homes close by, looked for once a year, on the day. All 31
   villages have one today. It is never marked off: build there, and next winter's fire is somewhere else. No open patch near enough: no fire.
 - **Who comes.** Every working-age adult whose home is within twenty steps, as at midsummer: 21 of Elderwood's 36 homes (twelve steps would give 13).
@@ -130,7 +132,7 @@ and a light round it, faint by day and strong by night. Somebody whose way leads
 Joe, 2026-12-19: *"Yes, paint them"*, then *"paint in photoshop and use the watercolor style"*, *"the medieval watercolor style"*. `VillageMap.Bonfire.cs`,
 the paintings in `textures/buildings/bonfire/`. View only.
 
-- **It burns down over its ten nights**: a tall stack of logs; settled and charred from the third or fourth; a low heap of embers from the seventh or eighth. The flames sink with
+- **It burns down over its nights** (ten when painted, twenty since D1333 — the look goes by its share of them, so it scales): a tall stack of logs; settled and charred from the third or fourth; a low heap of embers from the seventh or eighth. The flames sink with
   it, from 1.3 tiles to 0.6. Each age fades into the next, so nothing changes at a stroke; the last half day it dies to nothing.
 - **The flames** are a loop of sixteen painted frames, nine a second on the people's clock: still while paused, never more than half as fast again. No smoke and no sparks, to keep it one thing.
 - **The light** is a soft pool 3.4 tiles round, faint by day and strong by night, and two thirds as strong on the last night as on the first.
@@ -371,4 +373,4 @@ stack; building on the spot moves the fire; no tavern holds the visit for ever; 
 | 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; then *"yes build it"* to both |
 | 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"*; and *"add a note to the future audio roadmap"* for the wordless tunes: done (`DESIGN.md` §4) |
 
-Defaults he may overrule at any time: ~~five~~ ten nights (his, D1328), twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
+Defaults he may overrule at any time: ~~five~~ ~~ten~~ twenty nights (his, D1328, D1333), twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
