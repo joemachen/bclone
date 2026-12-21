@@ -144,7 +144,11 @@ public sealed partial class SimWorld
         return said;
     }
 
-    /// <summary>Take or refuse one good at this store — the row's toggle (D141, D393).</summary>
+    /// <summary>
+    /// Take or refuse one good at this store — the row's toggle (D141, D393). ⭐ <b>A row takes every good counted as it</b> (D1337,
+    /// Joe: <i>"switching on "meat" takes every kind of meat"</i>): meat with each kind of meat, forage with nuts and roots — read off
+    /// the rows (<see cref="GoodsCatalog.HeldWith"/>), never named here. A kind's own switch is its own.
+    /// </summary>
     public PlacementVerdict SetStoreAccepts(StoreBuilding store, Goods goods, bool accepted)
     {
         ArgumentNullException.ThrowIfNull(store);
@@ -170,6 +174,14 @@ public sealed partial class SimWorld
         mask |= StoreBuilding.Spoken;
 
         long bit = 1L << (int)goods;
+        IReadOnlyList<Goods> heldWith = GoodsCatalog.HeldWith(goods);
+        for (int i = 0; i < heldWith.Count; i++)
+        {
+            if (heldWith[i] != goods && store.CanEverHold(heldWith[i]))
+            {
+                bit |= 1L << (int)heldWith[i];
+            }
+        }
 
         if (accepted)
         {
@@ -199,6 +211,37 @@ public sealed partial class SimWorld
         }
 
         return PlacementVerdict.Yes(string.Empty);
+    }
+
+    /// <summary>
+    /// A store's filter with every kind of each row it takes let in (D1337) — an old save's, read once. Untouched (0) stays untouched.
+    /// </summary>
+    private long TakingEveryKindOfARowTaken(StoreBuilding store)
+    {
+        long mask = store.AllowedGoods;
+        if (mask == 0)
+        {
+            return 0;
+        }
+
+        for (int row = 0; row < GoodsCatalog.Count && row < 62; row++)
+        {
+            if ((mask & (1L << row)) == 0)
+            {
+                continue;
+            }
+
+            IReadOnlyList<Goods> held = GoodsCatalog.HeldWith((Goods)row);
+            for (int i = 0; i < held.Count; i++)
+            {
+                if ((int)held[i] < 62 && store.CanEverHold(held[i]))
+                {
+                    mask |= 1L << (int)held[i];
+                }
+            }
+        }
+
+        return mask;
     }
 
     /// <summary>

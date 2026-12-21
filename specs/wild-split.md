@@ -132,6 +132,19 @@ ask its row's. A trade's `limited_by` is unchanged (hunter: meat, forager: forag
 `counted_as`, and names a row with goods counted to it by the row and them (*meat and game* — the row's name, then *and game* where
 every counted good is hunted; *forage, nuts and roots* otherwise).
 
+⭐ **A store's switch for a row takes every good counted as it (D1337, Joe's Stonebridge, 2026-12-20: *"Granaries: switching on
+"meat" takes every kind of meat, and new granaries take all of them"*).** `SetStoreAccepts(store, row, on)` sets the row and every
+good `HeldWith(row)` that the store can ever hold — meat with venison, boar, rabbit, wildfowl, pork and chicken; forage with nuts and
+roots — read off the rows' `counted_as`, never a list of names. A kind's own switch is still its own: venison alone may be refused
+under a meat row that is on. Smoked meat has no `counted_as` and keeps its own switch (it is a different good to store: kept
+through winter). The *Meat* group's heading on the card therefore switches wildfowl and chicken too, which sit under *Poultry and
+eggs*. A new store says nothing about its goods (`AllowedGoods` 0) and so takes every kind already — `ANewGranaryTakesEveryKindOfMeat`
+holds it. **An old save is read as if the rule had always been there** (Joe: *"Build as recommended"*): a save without the world's
+`store_kinds_follow_their_row` key has, for each store that has spoken and takes a row, every kind of that row it can hold switched
+on, once, when it loads; a store with the row off is left alone. Measured on his 440 saves: 8 files in 2 villages change —
+Elderwood oak-ash's granaries 3 and 9 (meat on, every kind off), and Stonebridge's granary 3 (meat on; wildfowl and chicken off).
+No format change (*no migrations before v1*): the key is new, and absent reads as old.
+
 ### 5.5 What the village knows of
 
 ⚙️ **As built (D1246): each kind is known once the village has had one** — the first nuts of the first autumn, the first venison

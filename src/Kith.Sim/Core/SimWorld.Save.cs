@@ -79,6 +79,7 @@ public sealed partial class SimWorld
             ["households"] = All(Households, h => h.ToSave()),
             ["workplaces"] = All(Workplaces, w => w.ToSave()),
             ["stores"] = All(StoreBuildings, s => s.ToSave()),
+            ["store_kinds_follow_their_row"] = true, // D1337: absent, the save is from before the rule and its stores are filled once
             ["libraries"] = All(Libraries, l => l.ToSave()),
             ["town_hall"] = TownHall?.ToSave(),
             ["wells"] = All(Wells, w => w.ToSave()),
@@ -323,6 +324,16 @@ public sealed partial class SimWorld
         foreach (SaveReader store in save.Objects("stores"))
         {
             StoreBuildings.Add(KnowItsGoods(StoreBuilding.FromSave(store, GoodsCatalog)));
+        }
+
+        // ⭐ D1337 (`wild-split.md §5.4`, Joe: "Build as recommended"): a save from before a row took every good counted as it is read as
+        // if the rule had always been there — each store that takes a row takes every kind of it it can hold. A row refused is left.
+        if (!save.HasValue("store_kinds_follow_their_row"))
+        {
+            foreach (StoreBuilding store in StoreBuildings)
+            {
+                store.AllowedGoods = TakingEveryKindOfARowTaken(store);
+            }
         }
 
         // ⭐ A store a save left emptying with nothing it can be emptied of is closed, as the last armful closes one (D1256): Joe's

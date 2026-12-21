@@ -78,7 +78,7 @@ public sealed class HerdTests
         Assert.Equal(tiles, world.Zones.WorkGroundTiles(barn.Id));
     }
 
-    private static GridPos BuildableNear(SimWorld world, BuildingKind kind)
+    internal static GridPos BuildableNear(SimWorld world, BuildingKind kind)
     {
         GridPos site = world.Map.FoundingSite;
         for (int radius = 4; radius < 30; radius++)
