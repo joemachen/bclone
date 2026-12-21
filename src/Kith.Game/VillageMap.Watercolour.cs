@@ -2029,7 +2029,7 @@ public partial class VillageMap
                 onScreen[p] = ToScreen(triangles[p]);
             }
 
-            if (!LayThePaintedCrop(canvas, stage, crop, onScreen, uvs, indices))
+            if (!LayThePaintedCrop(canvas, stage, crop, onScreen, uvs, indices) && !LayThePaintedFloor(canvas, stage, onScreen, uvs, indices))
             {
                 var colours = new Color[triangles.Length];
                 System.Array.Fill(colours, FillColourOf(stage));

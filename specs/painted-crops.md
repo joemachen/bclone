@@ -315,7 +315,7 @@ painted crops off, none: the plain map is unchanged.
 - **The strip did not repeat cleanly.** It was painted to tile, but its tone drifted from 140 to 92 along its length and the ends
   differed by 38 levels: a hard seam each repeat. `D:/Projects/brushes/stonebridge/seamless.py` cross-fades the ends with the strip
   rolled by half and evens the tone part way (ends 1.6 apart).
-- **The game's grade cools the fields' layer.** The ploughed earth's painting is 168,139,102 and shows at 147,140,109; the mock was
+- **The game's grade cools the fields' layer** *(the cause, found at A556: not a grade — the fields' layer draws behind the map, and the work ground's wash, #4a9ba8 at 0.16, lies over it; the multiply below fits it closely for this brown, `pits-painted.md §2`)*. The ploughed earth's painting is 168,139,102 and shows at 147,140,109; the mock was
   laid on the finished screenshot and skipped that. The strip is warmed by the inverse (`seamless.py … graded`), so it shows the brown
   Joe picked.
 

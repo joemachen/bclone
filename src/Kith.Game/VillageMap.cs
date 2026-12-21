@@ -5327,6 +5327,8 @@ public partial class VillageMap : Control
         _witheredEdges.Clear();
         _blightedEdges.Clear();
         _palisadePosts.Clear();
+        _palisadeLoops.Clear();
+        _palisadeStrips.Clear();
 
         var residential = new HashSet<Vector2I>();
         var harvest = new HashSet<Vector2I>();
@@ -5618,6 +5620,8 @@ public partial class VillageMap : Control
 
         var palisades = new List<(Layer Layer, Color Edge, Vector2[] Loop)>();
         _palisadePosts.Clear();
+        _palisadeLoops.Clear();
+        _palisadeStrips.Clear();
         KeepThePalisades(zones, palisades);
         _zoneOutlines.RemoveRange(_palisadeOutlinesAt, _palisadeOutlinesCount);
         _zoneOutlines.InsertRange(_palisadeOutlinesAt, palisades);
@@ -5674,14 +5678,19 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            foreach (Vector2[] line in PastureFenceLines(claimed, null))
+            List<Vector2[]> lines = PastureFenceLines(claimed, null);
+            foreach (Vector2[] line in lines)
             {
                 outlines.Add((Layer.Built, stakes, line));
+                _palisadeLoops.Add(line);
                 foreach (Vector2 post in PalisadePosts(line))
                 {
                     _palisadePosts.Add((Layer.Built, stakes, post));
                 }
             }
+
+            // ⭐ A556: and painted, a strip of stakes along the same line, drawn instead of it and its posts with the watercolour on.
+            KeepThePalisadeStrips(lines, stakes.A);
         }
 
         return outlines.Count - before;
@@ -6091,9 +6100,11 @@ public partial class VillageMap : Control
         {
             DrawPaintedFences();
             DrawThePastureRails(); // ⭐ A555: the barns' post and rail, under the leaves
+            DrawThePalisades(); // ⭐ A556: the claims' stakes
         }
 
-        for (int i = 0; i < _palisadePosts.Count; i++)
+        int posts = PalisadesPainted ? 0 : _palisadePosts.Count; // A556: the painted stakes stand for the posts
+        for (int i = 0; i < posts; i++)
         {
             (Layer layer, Color edge, Vector2 at) = _palisadePosts[i];
             if (Showing(layer))
@@ -6118,7 +6129,8 @@ public partial class VillageMap : Control
         {
             (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
             if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop))
-                || (PaintsBuildings && _pastureFenceLoops.Contains(loop) && ThePastureRailPainting() is not null))
+                || (PaintsBuildings && _pastureFenceLoops.Contains(loop) && ThePastureRailPainting() is not null)
+                || (_palisadeLoops.Contains(loop) && PalisadesPainted))
             {
                 continue;
             }
@@ -8063,7 +8075,7 @@ public partial class VillageMap : Control
 
             // ⭐ The painted crops with the watercolour on (A61): the stage's painting, world-anchored; a crop or stage
             // with no painting, and the tick off, the flat fill as ever.
-            if (_paintedCrops && LayThePaintedCrop(GetCanvasItem(), stage, crop, onScreen, uvs, indices))
+            if (_paintedCrops && (LayThePaintedCrop(GetCanvasItem(), stage, crop, onScreen, uvs, indices) || LayThePaintedFloor(GetCanvasItem(), stage, onScreen, uvs, indices)))
             {
                 continue;
             }
