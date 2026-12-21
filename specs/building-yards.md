@@ -135,7 +135,7 @@ watercolour on, **every tier** now takes one painted strip (`textures/ground/wat
 the weave, 1152 × 96, mipmapped) along each wall the sim built: 0.26 of a tile across, centred, 0.04 past each end to close a corner, a
 stake every 0.26 of a tile, the length read off the valley's axis so walls in a line are one weave; the caps' edge up the screen across
 and to the left down; a fence being built at 0.35; the snow lying on the ground drawn on the top rod (`VillageMap.Wattle.cs`). The
-cottage's post and rail and the manor's dry stone above give way to his picture; they are still drawn if the painting is missing.
+cottage's post and rail and the manor's dry stone above give way to his picture; they are still drawn if the painting is missing. Every tier, not cabins only: Joe, 2026-12-21, *"Every house"*.
 Probed (`wattle:`, red-checked four breaks → four faults); seen in a window on his autosave-1 copy at 32, 48 and 96, summer, winter and night.
 
 ## 5. Pen and wash (after Joe's reference)
