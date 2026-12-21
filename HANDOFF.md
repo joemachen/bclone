@@ -348,7 +348,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — 🔨 being built on `slice/stonebridge-notes-1220`.** (1) *"Granaries: switching on "meat" takes
   every kind of meat, and new granaries take all of them"* — ⏸️ yours first: how an old save's granaries are read (all-off ones only, or
-  every one that takes meat); (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them; (4) the gravel road by the
+  every one that takes meat); (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them — ✅ the words fixed (D1336): 2 wooded tiles of 102, pigs want 3 a head; ⏸️ yours: pigs on open pasture too?; (4) the gravel road by the
   bridge; (5) *"make the bonfire last even longer. 2x longer."*
 
 - ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built on `art` (A548), not merged, not pushed: ⏸️ your look** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).

@@ -174,15 +174,48 @@ public sealed partial class SimWorld
 
             if (PastureHeadRoom(kind) + HeadKept(kind) == 0)
             {
-                string plural = Config.Animals[kind].Plural;
-                return PlacementVerdict.No(kind == 0
-                    ? "There is nowhere to put a beast — paint a pasture round a barn first, and a boat can bring cattle."
-                    : $"No barn keeps {plural} — pick {plural} on a barn's card, with its pasture painted, and a boat can bring them.");
+                return PlacementVerdict.No(WhyNoBarnTakes(kind));
             }
         }
 
         PutTheOrder(kind, head);
         return head is not null && BuyFromTheTiedUpBoat(kind) is string said ? PlacementVerdict.Yes(said) : PlacementVerdict.Fine;
+    }
+
+    /// <summary>
+    /// Why the post's order for <paramref name="kind"/> is refused — no barn with room for one. ⭐ D1335 (Joe's Stonebridge: <i>"i set
+    /// my barn to pigs, it wouldnt let me accept them"</i>): a barn that keeps the kind is named, with what it lacks — the room (its
+    /// pasture's wood, for pigs), or the mending of a barn fallen in. Only with no such barn at all is it <i>"No barn keeps…"</i>.
+    /// </summary>
+    private string WhyNoBarnTakes(int kind)
+    {
+        AnimalRow animal = Config.Animals[kind];
+        string plural = animal.Plural;
+        Workplace? fallen = null;
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false } barn && Keeps(barn, kind)
+                && (kind != 0 || barn.HerdKind is not null || Zones.WorkGroundTiles(barn.Id) > 0))
+            {
+                if (!barn.Closed)
+                {
+                    return Zones.WorkGroundTiles(barn.Id) == 0
+                        ? $"{Capitalised(barn.Name)} has no pasture — paint one round it, and a boat can bring {plural}."
+                        : $"{Capitalised(barn.Name)}'s pasture has no room for {plural} — {WhyThereIsNoRoom(barn, animal, "it", ": ")}.";
+                }
+
+                fallen ??= barn;
+            }
+        }
+
+        if (fallen is not null)
+        {
+            return $"{Capitalised(fallen.Name)} keeps {plural} but has fallen in — once the builders mend it, a boat can bring them.";
+        }
+
+        return kind == 0
+            ? "There is nowhere to put a beast — paint a pasture round a barn first, and a boat can bring cattle."
+            : $"No barn keeps {plural} — pick {plural} on a barn's card, with its pasture painted, and a boat can bring them.";
     }
 
     /// <summary>

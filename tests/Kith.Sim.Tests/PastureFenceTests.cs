@@ -405,7 +405,7 @@ public sealed class PastureFenceTests
     /// A barn raised where an 11 × 12 block round it is open grass nobody owns and the village reaches — away from the homes, so its
     /// fence shuts no family in (the fixture's own barn stands among them).
     /// </summary>
-    private static Workplace RaiseABarnOnOpenGround(SimWorld world)
+    internal static Workplace RaiseABarnOnOpenGround(SimWorld world)
     {
         world.TownHall ??= new TownHall { Position = Point.CentreOf(world.Map.FoundingSite), Name = "the hall", RaisedAtTick = 1 };
         GridPos home = world.FirstHomeOrFoundingSite();
