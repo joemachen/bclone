@@ -160,6 +160,7 @@ pale cape, a broad teal hat with a long plume; a lute. Nobody in the village wea
 - **On the road** the lute is on their back: two steps each toward us, away and from the side. **At the tavern's door** they play it and sing, a strum every 1.2 seconds, 24 seconds of song and
   4 of rest. The note in the bubble is `icons/moments/song.png`.
 - The villagers' proportions and their own shadow, sway and night tint.
+- ⭐ **Notes rising while they play (A553, Joe's Stonebridge notes, 2026-12-20: *"while he's playing, we should see musical notes coming out of him - not the full speech bubble, but something visible"*).** `VillageMap.MinstrelNotes.cs`, `textures/people/note_quaver.png` and `note_crotchet.png` (96 square, the teal of A537's note): three notes in the air at once, a quaver and a crotchet by turns, each rising from the lute over 3.6 seconds, swaying, turned a little, faded in and out over a pale wash so it reads on grass, snow or a roof. Born only while a song is sung, none in the 4-second breath, on the people's clock as the strum is. The bubble still shows while there is a song to choose, and the notes then rise beside it, not behind it. With the watercolour off, none. The probe's `fire and minstrel:` line checks the paintings, the breath and the spacing.
 
 ### 5.2 Their small picture, in two windows and on their alert (A541, A543)
 

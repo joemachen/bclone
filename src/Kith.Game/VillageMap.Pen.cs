@@ -58,6 +58,12 @@ public partial class VillageMap
         LayAPicture(LiftThePen());
     }
 
+    /// <summary>
+    /// What the pen holds, to the canvas now, even inside a picture — before something is drawn past the pen (a painting, A550), so it
+    /// lies over what the pen drew before it and under what the pen draws after.
+    /// </summary>
+    private void PenGivesWay() => LayAPicture(LiftThePen());
+
     /// <summary>What the pen holds, taken off it.</summary>
     private (int[] Corners, Vector2[] Points, Color[] Colours) LiftThePen()
     {

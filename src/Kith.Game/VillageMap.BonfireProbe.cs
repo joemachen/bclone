@@ -92,6 +92,25 @@ public partial class VillageMap
             faults.Add("the minstrel has no breath between songs, or walks left as they walk right");
         }
 
+        // §5.1 (A553): the notes painted, 96 square with mipmaps; born only in a song, none in the breath; three in the air, in and out.
+        Texture2D[] notes = TheNotesForTheProbe();
+        if (notes.Length != 2 || notes.Any(n => (n as CanvasTexture)?.DiffuseTexture is not Texture2D d || d.GetWidth() != 96 || d.GetHeight() != 96
+            || d.GetImage() is not Image { } i || !i.HasMipmaps()))
+        {
+            faults.Add("the minstrel's notes are missing, not 96 square, or have no mipmaps");
+        }
+
+        if (!NoteBornInSong(0.5) || !NoteBornInSong(23.9) || NoteBornInSong(24.5) || NoteBornInSong(27.9) || !NoteBornInSong(28.1))
+        {
+            faults.Add("a note is born in the breath between songs, or none in a song");
+        }
+
+        float[] risen = Enumerable.Range(0, NotesAtOnce).Select(n => NoteAt(n, 10.0).Risen).OrderBy(r => r).ToArray();
+        if (NotesAtOnce != 3 || Mathf.Abs(risen[1] - risen[0] - (1f / 3f)) > 0.01f || NoteShows(0f) != 0f || NoteShows(1f) != 0f || NoteShows(0.5f) < 0.99f)
+        {
+            faults.Add("the notes are not three evenly spaced up their rise, or do not fade in and out");
+        }
+
         return faults;
     }
 }

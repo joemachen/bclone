@@ -35,6 +35,12 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheBeast(Vector2 feet, bool deer, float facing, bool grazing, float step, uint seed)
     {
+        // ⭐ Painted (A552); the drawn beast below with the watercolour off.
+        if (PaintsPeople && DrawThePaintedBeast(deer ? PaintedDeerOf(seed) : PaintedCow, feet, facing, grazing, step, deer ? DeerLength : CowLength))
+        {
+            return;
+        }
+
         using Picture picture = APicture();
         float u = _pixelsPerTile;
         float len = (deer ? 0.46f : 0.52f) * u;
@@ -156,6 +162,12 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheLook(Vector2 feet, BeastLook look, float facing, bool grazing, float step, uint seed)
     {
+        // ⭐ A painted kind is its painting (A550); the rest are drawn.
+        if (PaintsPeople && PaintedKindOf(look) is PaintedKind painted && DrawThePaintedBeast(painted, feet, facing, grazing, step, look.Len))
+        {
+            return;
+        }
+
         using Picture picture = APicture();
         float u = _pixelsPerTile;
         float len = look.Len * u;

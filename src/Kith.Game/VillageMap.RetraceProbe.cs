@@ -115,7 +115,7 @@ public partial class VillageMap
             TraceTheZonesIfTheyMoved(zones);
         }
 
-        string[] names = { "outlines", "fills", "fields", "field edges", "dry fills", "withered", "blighted", "posts", "fences" };
+        string[] names = { "outlines", "fills", "fields", "field edges", "headlands", "dry fills", "withered", "blighted", "posts", "fences", "pasture rails", "palisade strips" };
         var differ = names.Where((_, i) => fast[i] != whole[i]).ToList();
         string posed = sown is null ? "a felling (the valley has no farm, so no field was sown)" : "a felling and a sowing";
         return retraced != 1 ? $"[widths] ground re-trace: ⛔ {posed} re-traced the ground alone {retraced} times (want once) — the whole trace ran instead"
@@ -141,8 +141,8 @@ public partial class VillageMap
     /// <summary>Every list the zone trace keeps, written out exactly — a float by its bits — for the probe to compare.</summary>
     private string[] Signatures() => new[]
     {
-        Written(_zoneOutlines), Written(_zoneFills), Written(_fieldFills), Written(_fieldEdges), Written(_dryFills),
-        Written(_witheredEdges), Written(_blightedEdges), Written(_palisadePosts), Written(_householdFences),
+        Written(_zoneOutlines), Written(_zoneFills), Written(_fieldFills), Written(_fieldEdges), Written(_fieldHeadlands), Written(_dryFills),
+        Written(_witheredEdges), Written(_blightedEdges), Written(_palisadePosts), Written(_householdFences), Written(_pastureRails), Written(_palisadeStrips),
     };
 
     private static string Written(object? value)

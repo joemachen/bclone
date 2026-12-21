@@ -1172,3 +1172,11 @@
 <!-- HANDOFF.md at db17464e, ⏸️ item 5, verbatim -->
 - ⏸️ 🎨 **A SMALL PICTURE OF PERRIN, IN THE SONG WINDOW AND BY THEIR LORE ENTRY (A541, `specs/minstrels-and-bonfire.md` §5.2), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`3ae86718`, A546).** Your *"yes and yes"* (2026-12-20). In Lore only once they have come: before that
   the entry is the riddle.
+<!-- HANDOFF.md at 6cf777d2, ⏸️ item 1, verbatim -->
+- ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built (A548), ⭐ MERGED INTO `main` AND ⬆️ PUSHED AT YOUR WORD, in your play folder (`b7ff1eba`, A549)** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
+  Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
+  And *"consider adding border flourish to the portrait borders/edges"*: three borders, plain to rich. Two pictures and a note
+  (`villager-portraits-1…`, `-2…`, `-note.md`) are in the notes folder beside your references. Your picks: the look (recommended:
+  yes), the border (pen-work), the same one on Tobin and Perrin (yes), where they show (card, life page and its tree; the town
+  hall's tree later), the face above the name or on the ribbon's end (above), the dead (their last portrait, colour drained).
+  About 33 more painted parts. `villager-portraits.md`.

@@ -1,6 +1,6 @@
 # Painted portraits for the villagers (A547, A548)
 
-> **Status: ✅ BUILT ON `art` (A548, 2026-12-20), NOT MERGED, NOT PUSHED; ⏸️ waiting for Joe's look.** Mocked at A547; Joe's
+> **Status: ✅ BUILT (A548, 2026-12-20), MERGED INTO `main` AND PUSHED AT JOE'S WORD (`b7ff1eba`, A549).** Mocked at A547; Joe's
 > answer to *"Build the villager portraits as recommended?"*: ***"Build as recommended"***, all six picks (§5).
 > Joe, 2026-12-20: *"perrin and tobin look better imo than villagers do. I think we should do portraits for villagers as
 > well, which will show in their individual windows and maybe even on the family tree stuff?"*, and *"consider adding border

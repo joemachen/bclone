@@ -90,6 +90,7 @@ public partial class VillageMap
             DrawTheGreetingBubble(band, "moments", "nomads");
         }
 
+        DrawTheMinstrelsNotes(world); // A553: while they play at the door, under the bubble
         DrawTheMinstrelsBubble(world); // D1324: while there is a song to choose
     }
 
