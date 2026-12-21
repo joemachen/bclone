@@ -4003,8 +4003,9 @@
       "trade_worth": 100,
       "boat_chance_percent": 50,
     },
-    // 7F (farmyard.md 5.1): pigs on the woods (pannage), killed but a quarter in autumn; hens that lay spring and summer,
-    // killed but half; goats on the steep ground no other pasture takes (D814).
+    // 7F (farmyard.md 5.1): pigs killed but a quarter in autumn; hens that lay spring and summer, killed but half; goats on
+    // the steep ground no other pasture takes (D814). Pigs graze any pasture, grass or wood, since D1339 (Joe: "pigs can
+    // graze in open pastures or woods"); "grazes": "Wood" is still a row's to say, for a mod that wants pannage.
     {
       "id": 2,
       "name": "pig",
@@ -4017,7 +4018,6 @@
       "trade_worth": 100,
       "boat_chance_percent": 50,
       "meat_good": "Pork",
-      "grazes": "Wood",
       "kept_over_winter_percent": 25,
     },
     {
