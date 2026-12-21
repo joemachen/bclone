@@ -222,7 +222,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] fire and minstrel: ✅ the fire painted, burning down over its nights with no cut anywhere and its ring gone by the spring; the minstrel painted in ten poses, walking with the lute on their back and playing only at the door; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without; their picture at the head of the songs' window, and by their Lore entry only once they have come"
+            ? "[widths] fire and minstrel: ✅ the fire painted, burning down over its nights with no cut anywhere and its ring gone by the spring; the minstrel painted in ten poses, walking with the lute on their back and playing only at the door, three painted notes rising from the lute while a song is sung and none in the breath; the minstrel at the road's edge setting out with no chip, at the tavern's door with the chip and the bubble; three songs of four lines, each saying what it quickens; one chosen and the choice put away; nobody needing to eat said there, under the food figure and of a person; the chronicle's songs tab there with songs and gone without; their picture at the head of the songs' window, and by their Lore entry only once they have come"
             : $"[widths] fire and minstrel: ⛔ {string.Join("; ", faults)}";
     }
 }
