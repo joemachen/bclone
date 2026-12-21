@@ -149,6 +149,7 @@
 - Before a red-check's mutant goes in, count its *new* text too: a mutant whose new text already stands elsewhere in the file is restored there as well, by the reverse edit — D1300's red 3 turned a `};` into its old line and the next three reds ran on a build that failed, the probe reading the old DLL. Make the new text unique, or refuse it.
 - A test that a hut "was carried in" passes on anyone's carrying: a hut over half full is swollen, and laborers carry a swollen buffer (D1184). Assert the worker's own state or card, not the stores' total — D1304's red 4 scored zero until the test said the fisher never stood down waiting. And a fixture's day is a few ticks: size a test's loop in fractions of `TicksPerYear`.
 - The suite runs in Release (D1309): a `dotnet test --no-build` after it needs `-c Release` too, or it runs the last Debug DLL — and a red-check script that builds one configuration and tests the other scores the old code.
+- A rule that a tile is "reached" asked of the cost field knows nothing of a fence not yet raised: a pasture gate's outside tile must be reached with the pasture's tiles closed — and closed tiles, not trial walls round them, or the sweep keeps the walled pasture as the village's piece (D1334).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -347,7 +348,7 @@ done one is cut to what is still open, with a pointer back. `tools/docs/prove_op
 
 - ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — 🔨 being built on `slice/stonebridge-notes-1220`.** (1) *"Granaries: switching on "meat" takes
   every kind of meat, and new granaries take all of them"* — ⏸️ yours first: how an old save's granaries are read (all-off ones only, or
-  every one that takes meat); (2) *"where my sheep went?"*; (3) the barn set to pigs and the post refusing them; (4) the gravel road by the
+  every one that takes meat); (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them; (4) the gravel road by the
   bridge; (5) *"make the bonfire last even longer. 2x longer."*
 
 - ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built on `art` (A548), not merged, not pushed: ⏸️ your look** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).

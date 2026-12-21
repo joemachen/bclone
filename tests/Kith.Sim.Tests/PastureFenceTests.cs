@@ -260,6 +260,232 @@ public sealed class PastureFenceTests
         world.Zones.Wall(inner, lane, up: false);
     }
 
+    /// <summary>
+    /// ⭐ <b>The gate never opens onto the barn</b> (D1334, Joe's Stonebridge: <i>"where did my sheep go?"</i>). His pasture was painted
+    /// round barn 1 with the barn on its top edge; the outside tile nearest the barn was the one over its top tile, so the gate opened
+    /// onto the barn, which nobody walks through, and 97 of 102 tiles were shut off — the herdsman never had hay he could cut, and Tobin's
+    /// pair starved the first winter. Posed the same: the gate opens onto open pasture, and with the fence up every pasture tile not under
+    /// a building is reached from the village, and a herd's herdsman has a tile to cut.
+    /// </summary>
+    [Fact]
+    public void AGateNeverOpensOntoTheBarn()
+    {
+        (SimWorld world, Workplace barn) = ABarnOnItsPasturesEdge();
+        PlacementVerdict fenced = world.FenceThePasture(barn);
+        Assert.True(fenced.Allowed, fenced.Reason);
+        GridPos gate = barn.FenceGate!.Value;
+        var inside = barn.FencedTiles.Select(world.Zones.PositionOf).ToHashSet();
+        List<GridPos> into = Beside(gate).Where(inside.Contains).ToList();
+        Assert.NotEmpty(into);
+        Assert.All(into, t => Assert.False(world.StandsOn(t), $"The gate at {gate} opens onto {t}, under a building."));
+
+        FinishTheFence(world, barn);
+        AssertThePastureIsReached(world, barn);
+    }
+
+    /// <summary>
+    /// ⭐ A gate a save left opening onto the barn is moved when the save loads (D1334) — Joe's Stonebridge, four saves of 440 — and the
+    /// pasture behind it is reached again; the log says where it went. One that opens onto pasture is left where it is.
+    /// </summary>
+    [Fact]
+    public void AGateASaveLeftOpeningOntoTheBarnIsMovedWhenItLoads()
+    {
+        (SimWorld world, Workplace barn) = ABarnOnItsPasturesEdge();
+        PlacementVerdict fenced = world.FenceThePasture(barn);
+        Assert.True(fenced.Allowed, fenced.Reason);
+        FinishTheFence(world, barn);
+        GridPos good = barn.FenceGate!.Value;
+        Assert.Equal(good, Reloaded(world).FindWorkplace(barn.Id)!.FenceGate);
+
+        // Joe's shape: the gate over the barn's top tile, from a fence planned before the rule.
+        GridPos top = TopOfTheBarn(world, barn);
+        barn.FenceGate = new GridPos(top.X, top.Y - 1);
+        SimWorld loaded = Reloaded(world);
+        Workplace moved = loaded.FindWorkplace(barn.Id)!;
+        Assert.NotEqual(new GridPos(top.X, top.Y - 1), moved.FenceGate);
+        AssertThePastureIsReached(loaded, moved);
+    }
+
+    /// <summary>
+    /// ⛔ D1334's second trap: a gate's outside tile the village reaches only through the pasture. The first draft of the fix moved
+    /// Joe's gate into such a pocket, and with the walls up nothing reached the pasture at all. Here the pocket is a hole — one tile
+    /// left unpainted near the barn, nearer than any edge of the block — which the cost field reaches today, across the pasture.
+    /// </summary>
+    [Fact]
+    public void AGateNeverOpensOntoAHoleInThePasture()
+    {
+        (SimWorld world, Workplace barn, GridPos hole) = ABarnWithAHoleBesideIt();
+        Assert.True(world.TravelCost.CanReach(world.FirstHomeOrFoundingSite(), hole), "The pose: the cost field reaches the hole today.");
+        PlacementVerdict fenced = world.FenceThePasture(barn);
+        Assert.True(fenced.Allowed, fenced.Reason);
+        Assert.NotEqual(hole, barn.FenceGate);
+        FinishTheFence(world, barn);
+        AssertThePastureIsReached(world, barn);
+    }
+
+    [Fact]
+    public void AGateASaveLeftInAHoleIsMovedWhenItLoads()
+    {
+        (SimWorld world, Workplace barn, GridPos hole) = ABarnWithAHoleBesideIt();
+        PlacementVerdict fenced = world.FenceThePasture(barn);
+        Assert.True(fenced.Allowed, fenced.Reason);
+        FinishTheFence(world, barn);
+        barn.FenceGate = hole;
+        SimWorld loaded = Reloaded(world);
+        Workplace moved = loaded.FindWorkplace(barn.Id)!;
+        Assert.NotEqual(hole, moved.FenceGate);
+        AssertThePastureIsReached(loaded, moved);
+    }
+
+    /// <summary>
+    /// A barn in the middle of a 9 × 9 block of pasture, and one tile left unpainted two steps from its anchor with no building beside
+    /// it — every tile outside the block is three or more away.
+    /// </summary>
+    private static (SimWorld World, Workplace Barn, GridPos Hole) ABarnWithAHoleBesideIt()
+    {
+        SimWorld world = AVillage().World;
+        Workplace barn = RaiseABarnOnOpenGround(world);
+        GridPos b = barn.Tile;
+        GridPos? hole = null;
+        foreach (GridPos t in new[] { new GridPos(b.X, b.Y + 2), new GridPos(b.X - 2, b.Y), new GridPos(b.X + 2, b.Y), new GridPos(b.X, b.Y - 2),
+                     new GridPos(b.X - 1, b.Y + 1), new GridPos(b.X + 1, b.Y + 1), new GridPos(b.X - 1, b.Y - 1), new GridPos(b.X + 1, b.Y - 1) })
+        {
+            if (!world.StandsOn(t) && !Beside(t).Any(world.StandsOn))
+            {
+                hole = t;
+                break;
+            }
+        }
+
+        Assert.True(hole is not null, "The pose: a tile two steps from the barn with nothing standing beside it.");
+        for (int y = b.Y - 3; y <= b.Y + 5; y++)
+        {
+            for (int x = b.X - 4; x <= b.X + 4; x++)
+            {
+                var t = new GridPos(x, y);
+                if (t != hole)
+                {
+                    Assert.True(world.PaintWorkGround(barn, t).Allowed || world.StandsOn(t), $"The pose: {t} painted.");
+                }
+            }
+        }
+
+        Assert.Equal(0, world.Zones.WorkGroundOwner(hole!.Value));
+        return (world, barn, hole.Value);
+    }
+
+    /// <summary>A barn raised, and its pasture painted as a block below it that takes in the barn's own tiles — the barn on its top edge.</summary>
+    private static (SimWorld World, Workplace Barn) ABarnOnItsPasturesEdge()
+    {
+        SimWorld world = AVillage().World;
+        Workplace barn = RaiseABarnOnOpenGround(world);
+        GridPos top = TopOfTheBarn(world, barn);
+        var above = new GridPos(top.X, top.Y - 1);
+        Assert.True(world.Map.TerrainAt(above) is Terrain.Grass or Terrain.Forest && !world.StandsOn(above)
+            && world.TravelCost.CanReach(world.FirstHomeOrFoundingSite(), above), $"The pose: open ground over the barn's top tile {top}.");
+        int painted = 0, under = 0;
+        for (int y = top.Y; y <= top.Y + 6; y++)
+        {
+            for (int x = barn.Tile.X - 4; x <= barn.Tile.X + 4; x++)
+            {
+                var t = new GridPos(x, y);
+                if (world.Map.Contains(t) && world.Map.TerrainAt(t) is Terrain.Grass or Terrain.Forest && world.PaintWorkGround(barn, t).Allowed)
+                {
+                    painted++;
+                    under += world.StandsOn(t) ? 1 : 0;
+                }
+            }
+        }
+
+        Assert.True(world.Zones.WorkGroundOwner(top) == barn.Id, $"The pose: the barn's top tile {top} is in its pasture ({painted} painted, {under} under it).");
+        return (world, barn);
+    }
+
+    /// <summary>
+    /// A barn raised where an 11 × 12 block round it is open grass nobody owns and the village reaches — away from the homes, so its
+    /// fence shuts no family in (the fixture's own barn stands among them).
+    /// </summary>
+    private static Workplace RaiseABarnOnOpenGround(SimWorld world)
+    {
+        world.TownHall ??= new TownHall { Position = Point.CentreOf(world.Map.FoundingSite), Name = "the hall", RaisedAtTick = 1 };
+        GridPos home = world.FirstHomeOrFoundingSite();
+        bool Open(GridPos t) =>
+            world.Map.Contains(t) && world.Map.TerrainAt(t) == Terrain.Grass && world.WhatStandsAt(t) is null
+            && world.Zones.PlotOwner(t) == 0 && world.Zones.WorkGroundOwner(t) == 0;
+
+        for (int reach = 8; reach < 45; reach++)
+        {
+            for (int dy = -reach; dy <= reach; dy++)
+            {
+                for (int dx = -reach; dx <= reach; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != reach)
+                    {
+                        continue;
+                    }
+
+                    var at = new GridPos(home.X + dx, home.Y + dy);
+                    bool clear = world.TravelCost.CanReach(home, at);
+                    for (int y = at.Y - 4; y <= at.Y + 8 && clear; y++)
+                    {
+                        for (int x = at.X - 5; x <= at.X + 5 && clear; x++)
+                        {
+                            clear = Open(new GridPos(x, y));
+                        }
+                    }
+
+                    if (!clear || !world.Mark(BuildingKind.Barn, at).Allowed)
+                    {
+                        continue;
+                    }
+
+                    Workplace site = Assert.Single(world.Workplaces, w => w.Construction?.Kind == BuildingKind.Barn);
+                    BuildFixtures.StockTheSite(site);
+                    for (int i = 0; i <= site.Construction!.Recipe.WorkTicks; i++)
+                    {
+                        site.Construction.Work();
+                    }
+
+                    GridPos stood = site.Tile;
+                    world.Complete(site);
+                    return Assert.Single(world.Workplaces, w => w.Kind == JobKind.Herdsman && w.Tile == stood && !w.IsSite);
+                }
+            }
+        }
+
+        throw new Xunit.Sdk.XunitException("No open ground for a barn and its pasture.");
+    }
+
+    /// <summary>The barn's topmost tile on its own column: the one the old rule's gate opened onto.</summary>
+    private static GridPos TopOfTheBarn(SimWorld world, Workplace barn)
+    {
+        GridPos top = barn.Tile;
+        while (world.StandsOn(new GridPos(top.X, top.Y - 1)))
+        {
+            top = new GridPos(top.X, top.Y - 1);
+        }
+
+        return top;
+    }
+
+    private static IEnumerable<GridPos> Beside(GridPos t) =>
+        new[] { new GridPos(t.X, t.Y - 1), new GridPos(t.X + 1, t.Y), new GridPos(t.X, t.Y + 1), new GridPos(t.X - 1, t.Y) };
+
+    /// <summary>With the fence up: every fenced tile not under a building is reached from the village, and a herd has hay to cut.</summary>
+    private static void AssertThePastureIsReached(SimWorld world, Workplace barn)
+    {
+        Assert.Equal(PastureFenceState.Standing, world.FenceStateOf(barn));
+        GridPos home = world.FirstHomeOrFoundingSite();
+        List<GridPos> open = barn.FencedTiles.Select(world.Zones.PositionOf).Where(t => !world.StandsOn(t)).ToList();
+        List<GridPos> shut = open.Where(t => !world.TravelCost.CanReach(home, t)).ToList();
+        Assert.True(shut.Count == 0, $"{shut.Count} of {open.Count} open pasture tiles cannot be reached, gate {barn.FenceGate}.");
+        barn.HerdKind = 1;
+        barn.HerdHead = 2;
+        Assert.NotNull(world.NextPastureToCut(barn));
+        barn.HerdHead = 0;
+        barn.HerdKind = null;
+    }
+
     // ---------------------------------------------------------------
     //  Cancelled, taken down, pulled down with the barn
     // ---------------------------------------------------------------

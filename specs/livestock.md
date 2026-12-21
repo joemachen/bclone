@@ -160,6 +160,18 @@ pastures."* Asked the same day:
    **gate** is chosen, and a **fence site** is queued at the gate's outside tile.
 2. **The gate** is the fenced edge whose outside tile is nearest the barn (taxicab to the barn's position; ties by the
    stated tile order, then N/E/S/W) among those whose outside tile is free, walkable and reached. One gate, as a yard's.
+   ⭐ **And a gate somebody can walk through (D1334, Joe's Stonebridge: *"where did my sheep go?"*)** — two more conditions:
+   - **it opens onto open ground, never onto a building.** The fence leaves open one edge onto the gate, from the fenced tile
+     beside it that comes first in the order the fence is raised (`FencedTiles`, by zone index: least Y, then least X); that
+     tile must not stand. ⛔ His barn stood on its pasture's top edge, the gate went over the barn's own top tile, and 97 of
+     102 tiles were walled off — the herder turned home with no hay, and Tobin's pair starved on the first two days of winter.
+   - **its outside tile is reached from outside** — by the free-ground sweep with the pasture's tiles closed, not only by the
+     cost field, which knows nothing of a fence not yet raised. ⛔ The first draft moved his gate into a pocket between the
+     water and two buildings that only the pasture led to.
+   **A gate a save left that fails either is moved on load** — after every fence's walls are up, so the sweep reads them all
+   — and when a fence is finished; the walls are raised again from the new gate, and the village's log says so at the barn's
+   name. Measured on Joe's 440 saves: 70 fences, 4 gates moved (all Stonebridge's barn 1, (8, 6) → (11, 6), every one of its
+   102 tiles reached after); no other fence moved, and none left with a tile unreached.
 3. **Locked from the button on.** While a fence stands or is being built: the barn's ground can be neither painted nor
    erased (`CanPaintWorkGround` / `CanEraseWorkGround` say *"The pasture is fenced — take the fence down to change it."*),
    no building may be marked on a fenced tile or on the gate's outside tile, and the barn cannot be moved.
