@@ -105,7 +105,12 @@ source. The autumn slaughter of the pigs and the hens is the herdsman's work bef
 ## 4. What the player sees — in order
 
 1. The barn's card: *Keep: cattle · sheep · pigs · hens · goats*; for an empty pick, *"No pigs yet — 70 tiles of pasture (52
-   wooded) for 17; pigs come by boat, now and then — set an order for them at the trading post."*
+   wooded) for 17; pigs come by boat, now and then — set an order for them at the trading post."* ⭐ **With room for none it
+   says why before the post (D1336)** — Joe's Stonebridge barn, 102 tiles and 2 wooded, sent him to an order the post refused:
+   *"No pigs yet — 102 tiles of pasture (2 wooded) for 0; pigs root in woodland, 3 wooded tiles a head, and this pasture has 2 —
+   take the fence down, then paint it over trees."* (no fence: *"paint it over trees"*; any other kind: *"cattle want 5 tiles of
+   pasture a head, and this pasture has 4 — paint more"*). The post's refusal names the barn in the same words
+   (`warm-clothing.md §11.1` 3). ⏸️ Joe's to call: whether pigs should live on open pasture too (D1336 keeps the woods, §5.2).
 2. A pig barn's line: *"17 pigs on 52 wooded tiles of 70 — pigs feed in the woods; open ground holds none."* In autumn: *"the
    herdsman is killing them for the winter — 4 to keep"*, then *"the slaughter is done — 4 kept for the spring."*
 3. The log, autumn: *"The pigs at {barn} are killed for the winter — 13 head, 3,250 pork. 4 kept to farrow in spring."*

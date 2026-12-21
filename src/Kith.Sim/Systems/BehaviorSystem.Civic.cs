@@ -176,7 +176,7 @@ public sealed partial class BehaviorSystem
 
     /// <summary>
     /// ⭐ THE MIDWINTER FIRE (D1324, `specs/minstrels-and-bonfire.md §4`): midsummer's errand in the dark half of the year — offered where a
-    /// rest at home would begin, on its ten nights, to a working-age adult at their door, empty-handed, whose home is within
+    /// rest at home would begin, on its twenty nights, to a working-age adult at their door, empty-handed, whose home is within
     /// <c>midwinter_fire_reach_tiles</c> and who has not stood at it this winter. They walk there, stand a day beside it, and go home.
     /// </summary>
     /// <remarks>

@@ -1481,7 +1481,7 @@
   // midwinter_fire_tells_until_age they hear a master talk, and for a year learn that
   // trade as if beside one (apprentice_learning_bonus_percent, never on top of it).
   "midwinter_fire": true,
-  "midwinter_fire_nights": 10,
+  "midwinter_fire_nights": 20, // days 6 to 25 of thirty; 5 until D1328, 10 until D1333 (Joe, twice: "2x longer")
   "midwinter_fire_reach_tiles": 20,
   "midwinter_fire_firewood": 40,
   "midwinter_fire_least_homes": 3,

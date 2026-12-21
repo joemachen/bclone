@@ -103,9 +103,35 @@ public sealed partial class SimWorld
         (List<GridPos> tiles, List<GridPos> strays) = TheMainPiece(all, barn.Tile);
         var inside = new HashSet<GridPos>(tiles);
 
-        // ⭐ THE GATE: the fenced edge whose outside tile is nearest the barn, free and reached from the village —
-        // in the pasture's own order, then N/E/S/W, so it is the same edge every run (§0.2.3 rule 2).
+        GridPos? gate = TheGateFor(barn, tiles, inside);
+        if (gate is not GridPos gateFront)
+        {
+            why = "There is no way in — a gate needs open ground outside the pasture that the village can walk to.";
+            return null;
+        }
+
+        List<(GridPos From, GridPos To)> edges = ZoneMap.FenceEdges(tiles, new[] { gateFront }, Array.Empty<GridPos>(), out _);
+        return (tiles, gateFront, edges, strays);
+    }
+
+    private static readonly (int Dx, int Dy)[] FourWays = { (0, -1), (1, 0), (0, 1), (-1, 0) };
+
+    /// <summary>
+    /// ⭐ THE GATE (§0.2.3 rule 2): the fenced edge whose outside tile is nearest the barn, free and reached from the village — in the
+    /// pasture's own order, then N/E/S/W, so it is the same edge every run — ⭐ <b>and opening onto pasture, never onto a building</b>
+    /// (D1334). Null when there is none.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ Joe's Stonebridge, 2026-12-20 (<i>"where did my sheep go?"</i>): he painted barn 1's pasture round the barn, the barn on its top
+    /// edge, and the outside tile nearest it was the one over the barn's own top tile. The gate opened onto the barn, which nobody walks
+    /// through, so 97 of the 102 tiles inside were walled off. His herdsman was walking out to cut hay when the fence went up, ten ticks
+    /// before winter; he turned home with nothing, and Tobin's pair starved on the first two days of the snow. Any herd in that barn
+    /// would have starved every winter: the herdsman never had a tile he could reach to cut.
+    /// </remarks>
+    private GridPos? TheGateFor(Workplace barn, IReadOnlyList<GridPos> tiles, HashSet<GridPos> inside)
+    {
         GridPos home = FirstHomeOrFoundingSite();
+        bool[] shut = TheGroundWithThePastureShut(tiles);
         GridPos? gate = null;
         int nearest = int.MaxValue;
         for (int t = 0; t < tiles.Count; t++)
@@ -115,6 +141,7 @@ public sealed partial class SimWorld
                 var front = new GridPos(tiles[t].X + dx, tiles[t].Y + dy);
                 if (inside.Contains(front) || !Map.Contains(front) || Map.TerrainAt(front) == Terrain.Water
                     || StandsOn(front) || WhoseYard(front) is not null || _pastureLocks.ContainsKey(front)
+                    || !OpensOntoPasture(front, inside) || !HasAReachedNeighbour(shut, new[] { front }, null)
                     || !TravelCost.CanReach(home, front))
                 {
                     continue;
@@ -129,17 +156,103 @@ public sealed partial class SimWorld
             }
         }
 
-        if (gate is not GridPos gateFront)
-        {
-            why = "There is no way in — a gate needs open ground outside the pasture that the village can walk to.";
-            return null;
-        }
-
-        List<(GridPos From, GridPos To)> edges = ZoneMap.FenceEdges(tiles, new[] { gateFront }, Array.Empty<GridPos>(), out _);
-        return (tiles, gateFront, edges, strays);
+        return gate;
     }
 
-    private static readonly (int Dx, int Dy)[] FourWays = { (0, -1), (1, 0), (0, 1), (-1, 0) };
+    /// <summary>
+    /// ⭐ The free ground the village reaches with the pasture's tiles closed (D1334). A gate's outside tile must be reached <b>from
+    /// outside</b>: with the fence up the inside joins the outside only through the gate, so a tile reached without crossing the
+    /// pasture is reached with the fence up, whichever edge the gate takes.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ The first draft of D1334 asked only the cost field, which knows nothing of a fence not yet raised. On Joe's Stonebridge it
+    /// moved barn 1's gate to (5, 9), a pocket between the water and two buildings that only the pasture itself led to — and once
+    /// the walls went up nothing reached the pasture at all, not even the barn's own tiles. ⚠️ Closed tiles, not trial walls round
+    /// them: the sweep keeps the piece of ground most buildings touch, and a walled pasture is a piece of its own — round a barn and a
+    /// family's house it won, and no gate outside was "reached" (<c>AFenceThatWouldShutAFamilyInIsRefused</c> said so).
+    /// </remarks>
+    private bool[] TheGroundWithThePastureShut(IReadOnlyList<GridPos> tiles) =>
+        TheFreeGroundAfter(FreeGroundToday(), tiles as List<GridPos> ?? new List<GridPos>(tiles), null);
+
+    /// <summary>
+    /// Whether a gate at <paramref name="front"/> lets you into the pasture (D1334): the one edge the fence leaves open onto it comes
+    /// from open ground, not from a building. <see cref="ZoneMap.FenceEdges"/> opens the first edge onto the gate in the order the
+    /// fence is raised — <c>FencedTiles</c>, sorted by zone index, which is row by row — so that tile is the fenced one beside the
+    /// gate with the least Y, then the least X.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ The first draft refused a gate if ANY fenced tile beside it stood, and on load moved Elderwood oak-ash's gate, which has
+    /// worked for years: it touches barn 1 and the pasture, and the fence opens the pasture's edge.
+    /// </remarks>
+    private bool OpensOntoPasture(GridPos front, HashSet<GridPos> inside)
+    {
+        GridPos? opened = null;
+        foreach ((int dx, int dy) in FourWays)
+        {
+            var into = new GridPos(front.X + dx, front.Y + dy);
+            if (inside.Contains(into) && (opened is not GridPos first || into.Y < first.Y || (into.Y == first.Y && into.X < first.X)))
+            {
+                opened = into;
+            }
+        }
+
+        return opened is GridPos tile && !StandsOn(tile);
+    }
+
+    /// <summary>
+    /// ⭐ A gate nobody can walk through — one that opens only onto a building, or whose outside tile the village reaches only through
+    /// the pasture — is moved to one <see cref="TheGateFor"/> would choose (D1334): a fence planned before the rule, read from a save
+    /// or finished from a site queued under the old rule. A standing fence's walls are raised again from the new gate. Said once in
+    /// the village's log, at the barn's name; left as it was, and said so, when no gate can be had.
+    /// </summary>
+    private void MoveAGateNobodyCanWalkThrough(Workplace barn)
+    {
+        if (barn.FenceGate is not GridPos gate || barn.FencedTiles.Count == 0)
+        {
+            return;
+        }
+
+        var inside = new HashSet<GridPos>(barn.FencedTiles.Count);
+        var tiles = new List<GridPos>(barn.FencedTiles.Count);
+        for (int i = 0; i < barn.FencedTiles.Count; i++)
+        {
+            GridPos tile = Zones.PositionOf(barn.FencedTiles[i]);
+            tiles.Add(tile);
+            inside.Add(tile);
+        }
+
+        if (OpensOntoPasture(gate, inside) && HasAReachedNeighbour(TheGroundWithThePastureShut(tiles), new[] { gate }, null))
+        {
+            return;
+        }
+
+        if (TheGateFor(barn, tiles, inside) is not GridPos moved)
+        {
+            Log(LogLevel.Warn, "village",
+                $"Nobody can walk through {barn.Name}'s gate at {gate}, and there is nowhere else on its fence for one. {Clock.SeasonAndYear()}.");
+            return;
+        }
+
+        if (_pastureLocks.TryGetValue(gate, out int owner) && owner == barn.Id)
+        {
+            _pastureLocks.Remove(gate);
+        }
+
+        barn.FenceGate = moved;
+        if (_pastureLocks.ContainsKey(tiles[0]))
+        {
+            _pastureLocks[moved] = barn.Id;
+        }
+
+        StandingChanged();
+        if (barn.FenceStands)
+        {
+            RaiseTheFenceOf(barn);
+        }
+
+        Log(LogLevel.Info, "village",
+            $"Nobody could walk through {barn.Name}'s gate at {gate}, so nobody could reach the pasture; it is at {moved} now. {Clock.SeasonAndYear()}.");
+    }
 
     /// <summary>
     /// The pasture's main piece — the largest 4-connected shape, ties to the one nearest the barn, then the pasture's own
@@ -424,6 +537,7 @@ public sealed partial class SimWorld
         }
 
         barn.FenceStands = true;
+        MoveAGateNobodyCanWalkThrough(barn);
         RaiseTheFenceOf(barn);
         Narrate($"{plan.Name} is up — the pasture is shut in, and everybody goes in and out by its gate. "
             + $"{Clock.SeasonAndYear()}.", LogCategory.Building);
@@ -498,7 +612,10 @@ public sealed partial class SimWorld
         StandingChanged();
     }
 
-    /// <summary>On load: every fence's lock, and every standing fence's walls, from the barns' facts.</summary>
+    /// <summary>
+    /// On load: every fence's lock, and every standing fence's walls, from the barns' facts — then any gate nobody can walk through is
+    /// moved (D1334), once every wall in the valley is up for its sweep to read.
+    /// </summary>
     private void RebuildThePastureFences()
     {
         for (int i = 0; i < Workplaces.Count; i++)
@@ -514,6 +631,11 @@ public sealed partial class SimWorld
             {
                 RaiseTheFenceOf(barn);
             }
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            MoveAGateNobodyCanWalkThrough(Workplaces[i]);
         }
     }
 

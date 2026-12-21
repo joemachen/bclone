@@ -2758,7 +2758,12 @@ public sealed record SimConfig
     [JsonPropertyName("midwinter_fire")]
     public bool MidwinterFire { get; init; }
 
-    /// <summary>How many nights it burns, the middle ones of winter — <b>10</b>, days 11 to 20 of thirty (5 until D1328; Joe: <i>"make it last 2x as long"</i>).</summary>
+    /// <summary>
+    /// How many nights it burns, the middle ones of winter — <b>20</b> in the shipped file, days 6 to 25 of thirty (5 until D1328, 10
+    /// until D1333; Joe, twice: <i>"make it last 2x as long"</i>, <i>"2x longer"</i>). ⚠️ The built-in default is <b>10</b>, two
+    /// thirds of the built-in <see cref="DaysPerSeason"/> of 15 as 20 is of thirty: it must fit the built-in season, or a config that
+    /// names neither is refused at load (D1335 — D1333 set it to 20, and a modded test config stopped loading).
+    /// </summary>
     [JsonPropertyName("midwinter_fire_nights")]
     public int MidwinterFireNights { get; init; } = 10;
 

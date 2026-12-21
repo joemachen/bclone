@@ -175,6 +175,85 @@ public sealed class FarmyardTests
     }
 
     /// <summary>
+    /// ⛔ Joe's Stonebridge, 2026-12-20 (D1335): <i>"i set my barn to pigs, it wouldnt let me accept them."</i> Barn 1's pasture was 102
+    /// tiles and 2 of them wooded — room for no pigs — and the card still sent him to the post, where the order was refused with
+    /// <i>"No barn keeps pigs"</i>. Both now say what is wrong and what to do, and the order is taken once the wood is there.
+    /// </summary>
+    [Fact]
+    public void APigBarnWithoutWoodSaysSoAndThePostNamesIt()
+    {
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        SimWorld world = loop.World;
+        TradeTests.RaiseAPost(world);
+        Wood(world, barn, 2);
+        Assert.Equal(0, world.PastureFor(barn));
+        Assert.Equal(
+            "No pigs yet — 30 tiles of pasture (2 wooded) for 0; pigs root in woodland, 3 wooded tiles a head, and this pasture has 2 — paint it over trees.",
+            world.SayTheHerd(barn));
+
+        PlacementVerdict refused = world.SetTradeBuyHead(4, Pigs);
+        Assert.False(refused.Allowed);
+        Assert.Equal(
+            $"{Named(barn)}'s pasture has no room for pigs — pigs root in woodland, 3 wooded tiles a head, and it has 2: paint it over trees.",
+            refused.Reason);
+
+        Wood(world, barn, 3);
+        Assert.True(world.SetTradeBuyHead(4, Pigs).Allowed);
+        Assert.Contains("the post's order asks for up to 4", world.SayTheHerd(barn), StringComparison.Ordinal);
+    }
+
+    /// <summary>A fenced pasture cannot be repainted (D598), so the words say to take the fence down first — and a barn too small for
+    /// cattle says the tiles it wants, not the woods.</summary>
+    [Fact]
+    public void ABarnWithoutRoomSaysWhatItWantsAndAFenceComesDownFirst()
+    {
+        SimWorld world = AVillage().World;
+        Workplace barn = PastureFenceTests.RaiseABarnOnOpenGround(world);
+        HerdTests.GivePasture(world, barn, 30);
+        Assert.True(world.SetHerdKind(barn, Pigs).Allowed);
+        TradeTests.RaiseAPost(world);
+        Wood(world, barn, 2);
+        PlacementVerdict fenced = world.FenceThePasture(barn);
+        Assert.True(fenced.Allowed, fenced.Reason);
+        PastureFenceTests.FinishTheFence(world, barn);
+        Assert.EndsWith("and this pasture has 2 — take the fence down, then paint it over trees.", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.EndsWith("and it has 2: take the fence down, then paint it over trees.", world.SetTradeBuyHead(4, Pigs).Reason, StringComparison.Ordinal);
+
+        (SimLoop small, Workplace few) = ABarn(4, 0);
+        TradeTests.RaiseAPost(small.World);
+        Assert.Equal(0, small.World.PastureFor(few));
+        Assert.EndsWith("for 0; cattle want 5 tiles of pasture a head, and this pasture has 4 — paint more.", small.World.SayTheHerd(few), StringComparison.Ordinal);
+        Assert.Equal(
+            $"{Named(few)}'s pasture has no room for cattle — cattle want 5 tiles of pasture a head, and it has 4: paint more.",
+            small.World.SetTradeBuyHead(4).Reason);
+    }
+
+    /// <summary>A barn that has fallen in takes no beasts until it is mended (D555), and the post says that, not that nobody keeps them; nor of a
+    /// barn set to the kind with no pasture yet.</summary>
+    [Fact]
+    public void ThePostSaysABarnHasFallenInNotThatNobodyKeepsTheKind()
+    {
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        SimWorld world = loop.World;
+        TradeTests.RaiseAPost(world);
+        Wood(world, barn, 30);
+        barn.Closed = true;
+        Assert.Equal(
+            $"{Named(barn)} keeps pigs but has fallen in — once the builders mend it, a boat can bring them.",
+            world.SetTradeBuyHead(4, Pigs).Reason);
+        barn.Closed = false;
+        Assert.True(world.SetTradeBuyHead(4, Pigs).Allowed);
+
+        (SimLoop bare, Workplace unpainted) = ABarn(0, Pigs); // set to pigs and no pasture yet
+        TradeTests.RaiseAPost(bare.World);
+        Assert.Equal(
+            $"{Named(unpainted)} has no pasture — paint one round it, and a boat can bring pigs.",
+            bare.World.SetTradeBuyHead(4, Pigs).Reason);
+    }
+
+    private static string Named(Workplace barn) => char.ToUpperInvariant(barn.Name[0]) + barn.Name[1..];
+
+    /// <summary>
     /// ⛔ The wooded count is kept, never walked per ask (CLAUDE.md): a hundred asks are one count; a felling or a stroke of paint is
     /// one more, and nothing else is.
     /// </summary>

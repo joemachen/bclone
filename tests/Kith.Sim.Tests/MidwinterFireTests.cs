@@ -31,6 +31,7 @@ public sealed class MidwinterFireTests
         MidwinterFire = true,
         MidwinterFireLeastHomes = 1,
         ApprenticeLearningBonusPercent = 100, // the shipped one; the fixture teaches nobody
+        MidwinterFireNights = 20, // the shipped one (D1333); the built-in default is ten, for its fifteen-day season (D1335)
     };
 
     private static string Said(InMemoryLogSink sink) => string.Join(" | ", sink.Entries.Select(e => e.Message));
@@ -127,7 +128,7 @@ public sealed class MidwinterFireTests
     // -----------------------------------------------------------------
 
     /// <summary>
-    /// ⭐⭐ The wood left behind lights it on the first of the middle ten nights (five until D1328, Joe: <i>"make it last 2x as long"</i>), and not a day before; the game stops once and says whose
+    /// ⭐⭐ The wood left behind lights it on the first of the middle twenty nights (five until D1328, ten until D1333 — Joe: <i>"make it last 2x as long"</i>, then <i>"2x longer"</i> again), and not a day before; the game stops once and says whose
     /// it was, when they went and who lit it; their stack is what burns, and the stores are not asked while it lasts.
     /// </summary>
     [Fact]
@@ -137,7 +138,8 @@ public sealed class MidwinterFireTests
         SimWorld world = loop.World;
         Household house = TheyLeave(world);
         ToWintersDay(loop, world.FirstFireDay - 1);
-        Assert.Equal(11, world.FirstFireDay);
+        Assert.Equal(6, world.FirstFireDay);
+        Assert.Equal(world.Config.MidwinterFireNights, ShippedConfig.Load().MidwinterFireNights); // the shipped file's twenty
         Assert.Null(world.MidwinterFire);
         int moments = world.Moments.Count;
 
@@ -152,12 +154,12 @@ public sealed class MidwinterFireTests
         _output.WriteLine(moment.Body);
         Villager oldest = world.Villagers.Where(v => v.Alive).OrderBy(v => v.BirthTick).First();
         Assert.True(moment.WaitsToBeDismissed);
-        Assert.Contains("It will burn for 10 nights", moment.Body, StringComparison.Ordinal);
+        Assert.Contains("It will burn for 20 nights", moment.Body, StringComparison.Ordinal);
         Assert.Contains($"{FamilyWords.TheFamily(house.Surname)[1..]} left the valley in Year 1", moment.Body, StringComparison.Ordinal);
         Assert.Contains($"{oldest.FullName}, the oldest here at {oldest.AgeYears}", moment.Body, StringComparison.Ordinal);
         Assert.Contains("A fire at midwinter", string.Join("|", world.Moments.Select(m => m.Title)), StringComparison.Ordinal);
 
-        // It burns its ten nights and no more, and the ring it left shows until the spring.
+        // It burns its twenty nights and no more, and the ring it left shows until the spring.
         int burned = 0;
         while (world.Clock.Season == Season.Winter)
         {
@@ -166,7 +168,7 @@ public sealed class MidwinterFireTests
             loop.StepOnce();
         }
 
-        Assert.Equal((10 * world.Config.TicksPerDay) - 1, burned); // the first tick of it is behind the loop already
+        Assert.Equal((20 * world.Config.TicksPerDay) - 1, burned); // the first tick of it is behind the loop already
         Assert.False(world.TheFiresRingShows);
         Assert.NotEmpty(Said(log));
     }
