@@ -374,7 +374,11 @@ boat carried sheep (every four to six years).
    reads); **`TradeBuyHeadOf(kind)` / `SetTradeBuyHead(head, kind)`** for the rest, saved as `trade_buy_heads_after_cattle` — `[kind, head]` pairs, absent with none (D1048) — and
    hashed sparsely (only when set). *Buy up to N sheep* fills the barns **picked for sheep**, up to their pastures' room, as far as
    the post's credit pays (D595 unchanged). ⛔ Refused with no barn picked for sheep that has a pasture — *"No barn keeps
-   sheep — pick sheep on a barn's card, with its pasture painted, and a boat can bring them."*
+   sheep — pick sheep on a barn's card, with its pasture painted, and a boat can bring them."* ⭐ **Since D1336** (Joe's
+   Stonebridge: *"i set my barn to pigs, it wouldnt let me accept them"*) that sentence is only for no barn picked at all: a
+   barn picked for the kind is named with what it lacks — *"Barn 1's pasture has no room for pigs — pigs root in woodland, 3
+   wooded tiles a head, and it has 2: take the fence down, then paint it over trees."*, *"Barn 1 has no pasture — …"*, or
+   *"Barn 1 keeps pigs but has fallen in — …"* (`WhyNoBarnTakes`).
 4. **The barn's ask goes.** `Workplace.NotAskingTheBoats`, `AsksTheBoats`, `SetAskTheBoats`, `RoomAskedFor` and the card's
    *Ask the boats* row are taken out; an old save's `not_asking_the_boats` is ignored on load. Cattle come back to the post's
    order alone, as before W10. ⚠️ **An old save's fenced sheep barn stops buying** until he sets the order — said in the

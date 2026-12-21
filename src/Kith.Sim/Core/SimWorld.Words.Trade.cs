@@ -183,6 +183,13 @@ public sealed partial class SimWorld
             return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}), and order them at the trading post.";
         }
 
+        // ⭐ D1335 (Joe's Stonebridge: "i set my barn to pigs, it wouldnt let me accept them"): no room is said before the post, the
+        // first thing to fix — the card sent him to an order the post then refused.
+        if (room == 0 && AnimalOf(barn) is AnimalRow animal)
+        {
+            return $"No {plural} yet — {pasture}; {WhyThereIsNoRoom(barn, animal, "this pasture", " — ")}.";
+        }
+
         if (!APostStands)
         {
             return $"No {plural} yet — {pasture}; {plural} come by trade, from a trading post on the river.";
@@ -203,6 +210,25 @@ public sealed partial class SimWorld
             ? $"No {plural} yet — {pasture}; the post's order asks for up to {order}, and the next boat from "
               + $"{string.Join(" or ", from)} with {plural} brings them, as far as what is for sale at the post pays."
             : $"No {plural} yet — {pasture}; {plural} come by boat, now and then — set an order for them at the trading post.";
+    }
+
+    /// <summary>
+    /// ⭐ Why a barn's pasture holds none of its kind, and what to do (D1335) — <i>"pigs root in woodland, 3 wooded tiles a head, and
+    /// this pasture has 2 — paint it over trees"</i>; for any other kind the tiles it wants. A fenced pasture cannot be repainted
+    /// (D598), so the fence comes down first. Said by the barn's card and by the post's refusal, in one place.
+    /// </summary>
+    internal string WhyThereIsNoRoom(Workplace barn, AnimalRow animal, string itsPasture, string then)
+    {
+        bool woods = animal.Grazes == Grazing.Wood;
+        string fix = woods ? "paint it over trees" : "paint more";
+        if (barn.FencedTiles.Count > 0)
+        {
+            fix = "take the fence down, then " + fix;
+        }
+
+        return woods
+            ? $"{animal.Plural} root in woodland, {animal.PastureTilesPerHead} wooded tiles a head, and {itsPasture} has {GrazedTilesOf(barn)}{then}{fix}"
+            : $"{animal.Plural} want {animal.PastureTilesPerHead} tiles of pasture a head, and {itsPasture} has {GrazedTilesOf(barn)}{then}{fix}";
     }
 
     /// <summary>Whether the post orders beasts of any kind (D595; D1046 per kind) — the post's sentence counts it as buying.</summary>

@@ -149,6 +149,8 @@
 - Before a red-check's mutant goes in, count its *new* text too: a mutant whose new text already stands elsewhere in the file is restored there as well, by the reverse edit — D1300's red 3 turned a `};` into its old line and the next three reds ran on a build that failed, the probe reading the old DLL. Make the new text unique, or refuse it.
 - A test that a hut "was carried in" passes on anyone's carrying: a hut over half full is swollen, and laborers carry a swollen buffer (D1184). Assert the worker's own state or card, not the stores' total — D1304's red 4 scored zero until the test said the fisher never stood down waiting. And a fixture's day is a few ticks: size a test's loop in fractions of `TicksPerYear`.
 - The suite runs in Release (D1309): a `dotnet test --no-build` after it needs `-c Release` too, or it runs the last Debug DLL — and a red-check script that builds one configuration and tests the other scores the old code.
+- A rule that a tile is "reached" asked of the cost field knows nothing of a fence not yet raised: a pasture gate's outside tile must be reached with the pasture's tiles closed — and closed tiles, not trial walls round them, or the sweep keeps the walled pasture as the village's piece (D1334).
+- A C# default is read by every config that leaves the key out — the modded test configs name no calendar, so a default must fit the built-in fifteen-day season, not the shipped thirty: a default changed with the data runs `ModdedBuildingTests` too (D1335).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
@@ -344,6 +346,12 @@
 *(D1202: a finished item — merged and pushed, nothing left open — moves word for word to `docs/open-archive.md`; a partly
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
+
+- ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — ✅ BUILT ON `slice/stonebridge-notes-1220` AND MERGED INTO `main` AT YOUR WORD (*"merge the slice"*), NOT PUSHED — ⏸️ yours: pushing.** (1) *"Granaries: switching on "meat" takes
+  every kind of meat, and new granaries take all of them"* — ✅ built (D1337); old saves at your word (*"Build as recommended"*): every store
+  that takes meat takes every kind once loaded, 8 files in 2 villages; (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them — ✅ the words fixed (D1336): 2 wooded tiles of 102, pigs want 3 a head; ⏸️ yours: pigs on open pasture too?; (4) the gravel road by the
+  bridge — ✅ nothing took paving up: the worn trail beside it packed down, and the bridge was rebuilt in stone in Year 35; (5) *"make
+  the bonfire last even longer. 2x longer."* — ✅ twenty nights (D1333, D1335). ⏸️ **Open:** pigs on open pasture — your answer, *"pigs can graze in open pastures or woods"*, not built yet; and a holding pen for beasts with no barn (*"how can we manage that and what are all of the different scenarios"*) — being designed.
 
 - ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built on `art` (A548), not merged, not pushed: ⏸️ your look** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
   Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.
