@@ -1,7 +1,8 @@
 # Spec: the holding pen: beasts with no barn wait in a pen, and beasts walk on the map
 
-> Status: **🔨 BOTH SLICES BUILT on `slice/holding-pen`: slice A (D1344) — the pen, its winter, the feed errand, the barn's lost
-> herd fixed; slice B (D1345) — the drove, beasts walking on the map (§5.8).** Nothing merged; merging is Joe's word. (Cut from `main` at
+> Status: **✅ BUILT AND MERGED INTO `main` at Joe's word (*"Merge the holding pen"*, D1347), not pushed: slice A (D1344) — the
+> pen, its winter, the feed errand, the barn's lost herd fixed; slice B (D1345) — the drove, beasts walking on the map (§5.8).**
+> Still open: the art lane's pictures (§5.10). (Cut from `main` at
 > `47305a88` after the pig change merged, D1341.)
 > ✅ **Joe answered on 2026-12-21: *"All as recommended"*** — the walking calls W1–W10 (§2), my picks P1–P10 (§3), and the two
 > slices built in order, A then B (§9) (D1343). Everything in §1 is his, in his words.
