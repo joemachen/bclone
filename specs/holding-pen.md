@@ -80,6 +80,8 @@ Each one is said the way he would see it in the game. The first option is my rec
   tile a tick, and a day is 4 ticks (`ticks_per_day`): **a drove crossing a 60-tile valley takes about 15 days, not part of
   one.** The answer is kept as built (they neither eat nor starve on the road) until Joe says otherwise; what is his to call
   is whether two weeks on the road with no grass or hay is all right.
+  ✅ **Joe, 2026-12-21, told the crossing takes about 15 days: *"Keep as built"*** (D1346). They neither eat nor starve on the
+  road, however long it is.
 - **W9. Tobin's beasts.** Recommended: **Tobin sells beasts only when there is room for them somewhere, in a barn or a pen**,
   as the post already does. His card's refusal says what is missing. With this, `_carterOwed` never grows again, and only old
   saves drain it (§1 call 9).
