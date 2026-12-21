@@ -348,6 +348,7 @@ reasoning. With the watercolour off, each keeps the stand-in it replaced (on pur
 | W12: the fountain, its water moving; the Shining Rock; the two gifts' cards and icons | A436–A440 | `gifts.md §8`, `§12` |
 | The trading boat — a covered barge, alongside at the post | A439–A440 | `trade.md §4.4` |
 | The animals painted in watercolour — every kind but Tobin's oxen and the chick (Stonebridge notes) | A550, A552 | `beasts-painted.md` |
+| The field's headland — turned earth painted along every field's edge (Stonebridge notes) | A554 | `painted-crops.md §11` |
 | The family tree's pieces — ribbons living and dead, the couple's knot, boughs and sprigs, the line's banner, the bud (painted, not yet wired; not yet merged) | A448 | `family-tree-art.md` |
 
 **`Main.UiIconsProbe.ArtAwaited` is empty** (checked at A442): its last two names, the fountain and the Shining Rock, came

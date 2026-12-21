@@ -70,6 +70,7 @@ public sealed partial class VillageMap
         _zoneFills.AddRange(live._zoneFills);
         _fieldFills.AddRange(live._fieldFills);
         _fieldEdges.AddRange(live._fieldEdges);
+        _fieldHeadlands.AddRange(live._fieldHeadlands);
         _dryFills.AddRange(live._dryFills);
         _witheredEdges.AddRange(live._witheredEdges);
         _blightedEdges.AddRange(live._blightedEdges);

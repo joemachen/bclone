@@ -4,6 +4,8 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
+**A554 (2026-12-21, on `art`, not merged): ✅ §11, the field's headland — a band of turned earth painted along every field's edge, Joe's pick of four mocked edges (*"All but the cemetery"*).**
+
 **A370–A371 (2026-11-30, on `art`): ✅ §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin
 of grass, its edge a smoothed offset of the bank; Joe's pick from the mock, built (A371), played and merged into `main` (A372).**
 
@@ -292,3 +294,33 @@ the crop just past the margin pools toward the fields' pool colour by `FieldBank
 - **The four checks** (`CLAUDE.md`); Joe's eyes; merged only at his word.
 
 **As built (A371):** the probe's `field bank:` ✅ — a straight bank exact within 0.000 tiles and unmoved by the blur, a one-tile notch rounded off (0.06 → 0.23 at its tip), built once (186 ms, debug) and handed over with the look's values, off at a margin of 0. Red-checked 10 mutants, 8 red; the zeros are the per-world cache (it answers the every-frame mutant anyway) and the cut drawn nowhere (draw-time). Built differs from today only at the bank (`brushes\river-edge\built\diff_*.png`).
+
+## 11. The headland (A554, 2026-12-21) — ✅ BUILT on `art`, not merged; Joe's pick of four mocks
+
+**Joe's play note (Stonebridge, 2026-12-20):** *"can we look at the edges of farm land and add in some kind of cleaner, prettier edge?"*
+Four edges were mocked over his autosave (`stonebridge-mocks/field_options_f42S48.jpg`, `field_headland_close.jpg` in the notes folder):
+A, a ploughed headland; B, a grass margin; C, a hedge; D, a low bank. The recommendation, A, was in his *"All but the cemetery"*.
+
+**What it is.** Where a plough turns at a field's end it leaves a band of turned earth along the edge. One strip, painted in Photoshop
+(`D:/Projects/brushes/stonebridge/ps/ground.jsx`, `headland`): earth, the furrow ends curling round, clods, a few weeds at the lip,
+1024 × 96, the inner edge at the top (`textures/ground/headland.png`, `VillageMap.Headland.cs`). Laid along every field's edge
+(`_fieldEdges`, the same traced loops as A61's wash): **0.33 of a tile inside, 0.09 over** (the mock's 0.42 wide at −0.12), corners
+mitred, the length fitted to a whole number of repeats round each edge so it closes with no seam. A field round a hole keeps its
+headland on the field's side of the hole's edge (outer edges and holes wind opposite ways). On the fields' layer, over the crop and
+under A61's wash; the winter's snow lies on it at the crop's share; a worn track cuts through it as through the crop (A126); the
+river margin (§10) trims it. Built with the field's trace, when the ground changes (`KeepTheHeadlands`), never a frame. With the
+painted crops off, none: the plain map is unchanged.
+
+**Two things the mock did not show, found in the window:**
+- **The strip did not repeat cleanly.** It was painted to tile, but its tone drifted from 140 to 92 along its length and the ends
+  differed by 38 levels: a hard seam each repeat. `D:/Projects/brushes/stonebridge/seamless.py` cross-fades the ends with the strip
+  rolled by half and evens the tone part way (ends 1.6 apart).
+- **The game's grade cools the fields' layer.** The ploughed earth's painting is 168,139,102 and shows at 147,140,109; the mock was
+  laid on the finished screenshot and skipped that. The strip is warmed by the inverse (`seamless.py … graded`), so it shows the brown
+  Joe picked.
+
+**Verification.** The probe's `headland:` line: the painting, 1024 × 96, repeating; along a square wound either way every inner point
+0.33 inside and every outer point 0.09 outside, mitred to the same reach; a whole number of repeats round, the inner edge in; a hole
+wound either way keeps its headland in the field; a two-point edge has none. The retrace probe compares the headlands with the other
+traced lists. Red-checked: four breaks (a missing painting, the field's side ignored, repeats not rounded, and the side again for the
+hole) → five faults. Seen in a window on his autosave-2 copy: two fields at 48 and 96 by summer day, night and winter.

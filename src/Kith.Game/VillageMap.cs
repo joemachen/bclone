@@ -5320,6 +5320,7 @@ public partial class VillageMap : Control
         _zoneFills.Clear();
         _fieldFills.Clear();
         _fieldEdges.Clear();
+        _fieldHeadlands.Clear();
         _dryFills.Clear();
         _witheredEdges.Clear();
         _blightedEdges.Clear();
@@ -5621,6 +5622,7 @@ public partial class VillageMap : Control
         BeginTheFieldsLooks();
         _fieldFills.Clear();
         _fieldEdges.Clear();
+        _fieldHeadlands.Clear();
         _dryFills.Clear();
         _witheredEdges.Clear();
         _blightedEdges.Clear();
@@ -5793,7 +5795,8 @@ public partial class VillageMap : Control
                 // ⭐ A387: each cell's look noted, and the cells whose look changed cut as they were, to fade out.
                 NoteTheFieldsLooks(field, traced, dryOf);
 
-                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4).
+                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4), and its headland (A554).
+                var edges = new List<Vector2[]>(loops.Count);
                 foreach (Vector2[] loop in loops)
                 {
                     var edge = new Vector2[loop.Length];
@@ -5803,7 +5806,10 @@ public partial class VillageMap : Control
                     }
 
                     _fieldEdges.Add(edge);
+                    edges.Add(edge);
                 }
+
+                KeepTheHeadlands(edges);
             }
 
             // ⭐⭐ A WORKED FACE'S FLOOR IS ITS PAINT, FILLED ALONG THE SAME CURVE (D461) — the farm's

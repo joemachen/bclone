@@ -489,6 +489,8 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheFieldsEdgesAndSnow(Rid canvas)
     {
+        // ⭐ The headland (A554), turned earth along the edge, under the edge's wash.
+        LayTheHeadlands(canvas);
         foreach (Vector2[] edge in _fieldEdges)
         {
             var onScreen = new Vector2[edge.Length + 1];
@@ -522,6 +524,8 @@ public partial class VillageMap
                 LayTheCrop(canvas, onScreen, uvs, indices, white, snow);
             }
         }
+
+        LayTheHeadlandsSnow(canvas, white, snow);
     }
 
     /// <summary>The fields' edge wash: a dark earth, pooled pigment rather than a pen (A61).</summary>
