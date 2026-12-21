@@ -63,11 +63,13 @@ public partial class VillageMap
         Goat,
     }
 
-    /// <summary>Pure: which of the farmyard's kinds a row is drawn as — a pig lives on the woods, a hen lays, a goat grazes the steep.</summary>
+    /// <summary>Pure: which of the farmyard's kinds a row is drawn as — a pig is culled for pork, a hen lays, a goat grazes the steep.</summary>
+    /// <remarks>⭐ A551: a pig is told by its meat good, not its woods — D1339 lets pigs graze any pasture (Joe: <i>"pigs can graze in
+    /// open pastures or woods"</i>), so <c>grazes: Wood</c> is a mod's pannage now, not a pig's mark. Pork is the one column only a pig has.</remarks>
     /// <remarks>⭐ 7G: cattle and goats lay milk now (`laid_work` "milking") — a hen is a kind whose laid good is gathered, not milked.</remarks>
     internal static FarmBeast FarmBeastOf(AnimalRow? animal) => animal switch
     {
-        { Grazes: Grazing.Wood } => FarmBeast.Pig,
+        { MeatGood: Goods.Pork } => FarmBeast.Pig,
         { GrazesSteep: true } => FarmBeast.Goat,
         { Lays: not null, LaidWork: "" } => FarmBeast.Hen,
         _ => FarmBeast.None,

@@ -9581,12 +9581,12 @@ public partial class VillageMap : Control
 
     /// <summary>
     /// ⭐ A farmyard beast's disc with the watercolour tick off (7F, `farmyard.md §8`; side-on with it on since A505, <see cref="DrawAFarmyardBeast"/>)
-    /// — by its row's columns, not its id: a pig (lives on the woods) pink and round, a hen (lays) small and pale, a goat (grazes the
+    /// — by its row's columns, not its id: a pig (culled for pork, A551) pink and round, a hen (lays) small and pale, a goat (grazes the
     /// steep) brown-grey; null for cattle and sheep, drawn as they always were.
     /// </summary>
     internal static (Color Colour, float Size)? FarmyardStandIn(AnimalRow? animal) => animal switch
     {
-        { Grazes: Grazing.Wood } => (new Color("#d69a90"), 1.0f),
+        { MeatGood: Goods.Pork } => (new Color("#d69a90"), 1.0f),
         { GrazesSteep: true } => (new Color("#8a7a66"), 0.9f),
         { Lays: not null, LaidWork: "" } => (new Color("#f2ede0"), 0.55f), // 7G: a milk beast lays too — a hen's is gathered
         _ => null,

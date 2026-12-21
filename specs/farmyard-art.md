@@ -2,7 +2,8 @@
 
 > **Status: ✅ BUILT ON `art` (A506) AND MERGED INTO `main` (A507, `95bdfca7`), NOT PUSHED — every pick my own recommendation, made under Joe's overnight word (relayed by the
 > coordinator, 2026-12-16: *"power through the rest of the content packs with your best judgment"*), his to overrule in the
-> morning; mocked and built the same night, no sheet put to him first.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
+> morning; mocked and built the same night, no sheet put to him first.** ⭐ **A551 (on `art`, not merged): a pig is told by its pork,
+> not its woods (§2.1), for D1339's pigs on open pasture.** Art lane (CLAUDE.md *Two tracks*), branch `art`. The
 > request is `farmyard.md §8` (D1248–D1250). Mocks outside git: `D:/Projects/brushes/farmyard/` (`7f_farmyard_looks.jpg` the
 > sheet, `out1/figures.png` the figures; `game/` a scratch copy of `art` with the working files; `patch.py` and
 > `VillageMap.LookFarmyard.cs` the temporary hook; `render.gd`, `run.sh` and `shots1.json` the windowed render; `icons/` the icons'
@@ -12,7 +13,7 @@
 
 - **The beasts:** 7F's stand-in (`FarmyardStandIn`, D1249) drew a pig, a hen or a goat as a coloured disc — pink, white, brown —
   at the spots the cows and sheep use (`SimWorld.HerdScatter`, `HerdHomeTile`). The herd is a head count on the barn; there are no
-  beasts in the sim to draw. The row says what a kind is, never its id: `Grazes: wood` (pigs), `Lays` (hens), `GrazesSteep` (goats),
+  beasts in the sim to draw. The row says what a kind is, never its id: `Grazes: wood` (pigs — `MeatGood: Pork` since A551, below), `Lays` (hens), `GrazesSteep` (goats),
   `SlaughteredInAutumn` with `KeptOverWinterPercent` (pigs and hens), and `WinterStock(barn)` is how many are kept.
 - **The barn** kept its own picture whatever it held; its yard strip (A86) a trough, the hay rick and the fleeces.
 - **The herdsman** drew the crook's tending and the cull's pose for pigs and hens alike; the card's words (`SayTheFarmyardWork`)
@@ -41,6 +42,10 @@ steep ground, so the goats were posed on his ordinary pasture.
   though only its wooded tiles feed them (`farmyard.md §5`) — the view does not move them into the trees (passed over: pigs
   drawn only on wooded tiles, which would be the view deciding where the sim's beasts are, and under the canopy unseen; a seam
   for the systems lane if Joe wants it, §5).
+- ⭐ **A pig is told by its meat good since A551** (`FarmBeastOf`, `FarmyardStandIn`: `MeatGood: Pork`, not `Grazes: Wood`): D1339
+  lets pigs graze any pasture, grass or wood (Joe, 2026-12-20: *"pigs can graze in open pastures or woods"*), and drops
+  `grazes: Wood` from the shipped pig row — on the woods column every pig was drawn as a cow. Pork is the one column only a pig
+  has; still the row's column, never its id. The arms keep their order (pig, goat, hen).
 
 ### 2.2 By age
 
@@ -123,12 +128,14 @@ tab. Drawn twice: the chicken's wing first read as a hole (taken off, a crease d
 
 ## 5. Seams for the systems lane (not drawn here)
 
-- Pigs feed only on wooded tiles but are scattered over the whole pasture (§2.1).
+- ~~Pigs feed only on wooded tiles but are scattered over the whole pasture (§2.1).~~ Answered by D1339: pigs graze any pasture,
+  grass or wood, so the shipped pig is fed where it is drawn (a mod's row may still say `grazes: Wood`).
 - The slaughter stands on the barn's tile (the cull's errand is the barn), so the herdsman salting is drawn over the barn's roof.
 
 ## 6. The probe — `farmyard:` (`VillageMap.FarmyardProbe.cs`, on the people's line after `wild game:`)
 
-Every expectation named from this spec: each kind drawn as itself by its row; the pig low and pink with snout and curl (no tusk or
+Every expectation named from this spec: each kind drawn as itself by its row, and its watercolour-off disc by the same columns
+(A551: the pig by its pork); the pig low and pink with snout and curl (no tusk or
 crest), paler than the boar; about one in three spotted (978 of 3,000); the goat long-legged, horned, bearded, tail up, three coats;
 the sheep and boar without the new parts; three hen plumages; `GrownShare` and `Young` as §2.2; `FarmWorkOf` as §2.3 (and none for
 cattle, goats, a summer cull or a child); the phrase the sower's; three pictures, reach and toss two; the apron counted as light
@@ -136,5 +143,6 @@ pixels against the hens' feeding (287) — **⚠️ the painter shades every col
 colour**; carried shapes each apart from the others and from meat, boar, wildfowl, rabbit, produce and nuts (closest chicken and
 wildfowl, 18%); the ham's rind 26 light px over meat's; the piles' parts; the yard's sty, coop and rack by kind, nothing new for
 cattle or sheep, no barrels or baskets with an empty buffer. `post:` checks the Beasts tab's pictures, `ui icons:` the six icons.
-**Red-checked** (A506): 30 guards, all seen red. Nothing is drawn headless (D340): the pasture, the yard and the figures at work
+**Red-checked** (A506): 30 guards, all seen red; A551's two (the pig by its pork, in `FarmBeastOf` and the disc), seen red on
+the pig slice's data (D1339). Nothing is drawn headless (D340): the pasture, the yard and the figures at work
 are the window's proof.

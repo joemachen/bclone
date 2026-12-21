@@ -345,6 +345,8 @@
 - Nobody is ever born in the probe's unplayed valley, not in twelve years: a check on families there asks nothing. Let the code take its book of parents, and hand it one (A544).
 - To tint a painting, paint it twice from one seed in two greys and colour along the line between them: multiplying one grey by a colour dulls the washes and the pen (A547).
 - A mutant that makes every picture differ hides one that makes two the same: "an elder looks older" stayed green beside a painter gone random. Run a mutant that adds difference on its own (A548).
+- The view keys a kind by a column the systems lane may drop: `grazes: Wood` left the pig row (D1339) and every pig drew as a cow. Key it by a column only that kind has, and probe every arm that keys it — the watercolour-off disc had no guard (A551).
+- Two art sessions can share this worktree: grep the other's uncommitted files for the next A before taking it — A550 was already written there (A551).
 
 ## ⏸️ OPEN, AND JOE'S TO CALL
 
