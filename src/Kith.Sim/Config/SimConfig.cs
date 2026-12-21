@@ -2301,15 +2301,16 @@ public sealed record SimConfig
             BoatChancePercent = 50,
         },
 
-        // ⭐ 7F (`farmyard.md §5.1`, decided under Joe's overnight word): the farmyard's three, each a row on W10's shape. Pigs live on
-        // the woods (pannage, `grazes: Wood`) and are killed but a quarter in autumn; hens lay spring and summer and are killed but
+        // ⭐ 7F (`farmyard.md §5.1`, decided under Joe's overnight word): the farmyard's three, each a row on W10's shape. Pigs graze any
+        // pasture, grass or wood (D1339, Joe: "pigs can graze in open pastures or woods" — woods only from 7F until then; a row may
+        // still say `grazes: Wood`), and are killed but a quarter in autumn; hens lay spring and summer and are killed but
         // half; goats graze the steep ground no other pasture may take (D814). Half the boats carry them, as sheep.
         new AnimalRow
         {
             Id = 2, Name = "pig", Plural = "pigs",
             PastureTilesPerHead = 3, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 30,
             MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
-            MeatGood = World.Goods.Pork, Grazes = Grazing.Wood, KeptOverWinterPercent = 25,
+            MeatGood = World.Goods.Pork, KeptOverWinterPercent = 25,
         },
         new AnimalRow
         {

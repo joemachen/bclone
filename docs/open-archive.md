@@ -1180,3 +1180,10 @@
   yes), the border (pen-work), the same one on Tobin and Perrin (yes), where they show (card, life page and its tree; the town
   hall's tree later), the face above the name or on the ribbon's end (above), the dead (their last portrait, colour drained).
   About 33 more painted parts. `villager-portraits.md`.
+<!-- HANDOFF.md at f05fb868, ⏸️ item 2, verbatim; cut — its open remainder stays in HANDOFF -->
+- ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — ✅ BUILT ON `slice/stonebridge-notes-1220` AND MERGED INTO `main` AT YOUR WORD (*"merge the slice"*), NOT PUSHED — ⏸️ yours: pushing.** (1) *"Granaries: switching on "meat" takes
+  every kind of meat, and new granaries take all of them"* — ✅ built (D1337); old saves at your word (*"Build as recommended"*): every store
+  that takes meat takes every kind once loaded, 8 files in 2 villages; (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them — ✅ the words fixed (D1336): 2 wooded tiles of 102, pigs want 3 a head; ⏸️ yours: pigs on open pasture too?; (4) the gravel road by the
+  bridge — ✅ nothing took paving up: the worn trail beside it packed down, and the bridge was rebuilt in stone in Year 35; (5) *"make
+  the bonfire last even longer. 2x longer."* — ✅ twenty nights (D1333, D1335). ⏸️ **Open:** pigs on open pasture — your answer, *"pigs can graze in open pastures or woods"* — 🔨 built on `slice/pigs-open-pasture` (D1339) and **held for the art lane**: the view tells a pig by its woods (`VillageMap.Farmyard.cs:70` `FarmBeastOf`, `VillageMap.cs:9589` `FarmyardStandIn`, both `{ Grazes: Grazing.Wood }`), so without one condition each — a pig told by its pork, `MeatGood: Goods.Pork` — every pig is drawn as a cow (probe `farmyard:` ⛔); art's change merges first, or with it; and a holding pen for beasts with no barn (*"how can we manage that and what are all of the different scenarios"*) — being designed.
+
