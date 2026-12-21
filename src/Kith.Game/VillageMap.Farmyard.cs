@@ -166,6 +166,13 @@ public partial class VillageMap
     /// </summary>
     private void DrawAHen(Vector2 feet, Color plumage, float facing, bool grazing, float step, float grown)
     {
+        // ⭐ A grown hen painted (A552); a chick is drawn, as small as it is.
+        if (PaintsPeople && grown >= ChickBelow && PaintedHenOf(plumage) is PaintedKind hen
+            && DrawThePaintedBeast(hen, feet, facing, PaintedHenPoseOf(grazing, step), SmallGameLength * grown))
+        {
+            return;
+        }
+
         float u = _pixelsPerTile * Mathf.Max(0.5f, grown);
         bool chick = grown < ChickBelow;
         Color ink = AtNight(BeastInk with { A = 0.75f });

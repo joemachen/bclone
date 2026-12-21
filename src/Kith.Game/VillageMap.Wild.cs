@@ -335,6 +335,13 @@ public partial class VillageMap
             PenLine(at + new Vector2(-rx * 1.1f * facing, ry * 0.9f), at + new Vector2(-rx * 2.0f * facing, ry * 1.3f), ripple, line * 0.8f);
         }
 
+        // ⭐ Painted (A552), sat on the water by its reflection and ripples: the waterline under the body.
+        if (PaintsPeople && DrawThePaintedBeast(drake ? PaintedDrake : PaintedDuck, at + new Vector2(0f, ry * 0.9f), facing,
+            moving ? BeastPose.Step : BeastPose.OtherStep, SmallGameLength, shows, shadow: false))
+        {
+            return;
+        }
+
         // The body: a boat, the tail up behind, the breast before.
         var body = new Vector2[16];
         for (int i = 0; i < body.Length; i++)
@@ -383,6 +390,13 @@ public partial class VillageMap
         Vector2 up = new(0f, -lift * 0.07f * u);
 
         PenFill(Ellipse(feet + new Vector2(0f, u * 0.008f), rx * (1.1f - (0.4f * lift)), u * 0.02f, 10), AtNight(new Color(0.16f, 0.12f, 0.08f, 0.22f * (1f - (0.5f * lift)))));
+        // ⭐ Painted (A552): sitting, or stretched mid-hop, off the ground as far as the drawn one; its own shadow above.
+        if (PaintsPeople && DrawThePaintedBeast(PaintedRabbit, feet, facing, lift > RabbitHopsAbove ? BeastPose.OtherStep : BeastPose.Step,
+            SmallGameLength, shadow: false, lift: lift * 0.07f * u))
+        {
+            return;
+        }
+
 
         // The body: hunched higher at the haunch while it sits.
         Vector2 body = feet + up + new Vector2(0f, -ry * 1.05f);
