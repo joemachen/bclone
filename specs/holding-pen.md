@@ -1,8 +1,8 @@
 # Spec: the holding pen: beasts with no barn wait in a pen, and beasts walk on the map
 
-> Status: **✍️ SPEC ONLY. Nothing is built.** It is on `slice/holding-pen`, cut from `main` at `47305a88` after the pig change
-> merged (D1341). ⏸️ **The walking calls (§2) have been put to Joe and he has not answered yet. Nothing gets built until he does.**
-> Everything in §1 is his, in his words. Everything in §3 is my pick inside those calls, and his to overrule.
+> Status: **✍️ SPECCED, BEING BUILT on `slice/holding-pen`** (cut from `main` at `47305a88` after the pig change merged, D1341).
+> ✅ **Joe answered on 2026-12-21: *"All as recommended"*** — the walking calls W1–W10 (§2), my picks P1–P10 (§3), and the two
+> slices built in order, A then B (§9) (D1343). Everything in §1 is his, in his words.
 >
 > Neighbours: `livestock.md` (the barn, the pasture, the hay chain, the cull; §0.2.3 the fence and its gate; §14 the autumn
 > warning, D1223); `farmyard.md` (7F: every herd number read off the animal's row; pigs on any pasture since D1339);
@@ -50,7 +50,7 @@ none of them is visible:
     herd, and the herd is too large for the existing pens, the extra animals walk off the map. if a pen is built for them
     before they make it X distance, then they will come back to the pen, else they are lost for good."*
 
-## 2. ⏸️ The walking calls: put to Joe, not answered. Nothing in §5.8 is built before he answers
+## 2. ✅ The walking calls: Joe, 2026-12-21, *"All as recommended"* (D1343)
 
 Each one is said the way he would see it in the game. The first option is my recommendation.
 
@@ -79,7 +79,7 @@ Each one is said the way he would see it in the game. The first option is my rec
   saves drain it (§1 call 9).
 - **W10. Saving mid-walk.** Recommended: **a drove is saved where it is, mid-walk**, and carries on when the game is loaded.
 
-## 3. My picks inside his calls: his to overrule
+## 3. My picks inside his calls: ✅ Joe, *"All as recommended"* (D1343)
 
 Each one says what he would see.
 
@@ -223,7 +223,7 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 - **No new key** is needed for the reading. The owed head is already saved, and pens and droves are new keys, written only when
   any exist (§6).
 
-### 5.8 ⏸️ The drove: beasts walking on the map. Built only after Joe answers §2
+### 5.8 The drove: beasts walking on the map (slice B; §2 answered, D1343)
 
 - **A class**: `World/Drove.cs`, in `SimWorld.Droves`. Its fields, all saved and hashed:
   - `Id`, `Animal`, `Head`
@@ -322,8 +322,8 @@ The determinism tests stay green, and the probe gets `pen:` (and `drove:` in sli
   - It answers Stonebridge's case: beasts with no barn now wait somewhere visible and are fed.
 - **Slice B: the drove** (§5.8), once §2 is answered. It turns every "at once" in slice A into a walk.
 
-*Why two:* §2 is unanswered, and slice A is useful without it. It is also what slice B needs underneath. ⏸️ **Whether to build
-slice A while §2 waits is Joe's call too** (put to him with §2).
+*Why two:* slice A is useful on its own and is what slice B needs underneath. ✅ Joe, *"All as recommended"* (D1343): A, then B,
+on this branch.
 
 ## 10. Definition of done (each slice)
 
