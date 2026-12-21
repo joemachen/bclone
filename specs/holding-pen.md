@@ -1,6 +1,6 @@
 # Spec: the holding pen: beasts with no barn wait in a pen, and beasts walk on the map
 
-> Status: **✅ BUILT AND MERGED INTO `main` at Joe's word (*"Merge the holding pen"*, D1347), not pushed: slice A (D1344) — the
+> Status: **✅ BUILT AND MERGED INTO `main` at Joe's word (*"Merge the holding pen"*, D1347), and pushed (*"Push main"*, D1348): slice A (D1344) — the
 > pen, its winter, the feed errand, the barn's lost herd fixed; slice B (D1345) — the drove, beasts walking on the map (§5.8).**
 > Still open: the art lane's pictures (§5.10). (Cut from `main` at
 > `47305a88` after the pig change merged, D1341.)
