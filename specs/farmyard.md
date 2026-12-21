@@ -3,7 +3,7 @@
 > Status: **✅ BUILT AND MERGED into `main` (D1248 the spec, D1249 the build, D1250 the merge, D1251 the pig stall traced and fixed, merged at D1252 — pushed) — every call decided under Joe's overnight word (§0), his
 > to overrule in the morning.** ⭐ **One overruled since (D1339, Joe, 2026-12-20: *"pigs can graze in open pastures or woods"*): the
 > shipped pigs count every tile of their pasture, grass or wood, three a head; the woods-only rule (§5.2) is a row's `grazes: Wood`,
-> kept for a mod and tested on one — on `slice/pigs-open-pasture`, not merged.** The build changed the spec in four places, each said where it stands: the overland town keeps no
+> kept for a mod and tested on one — MERGED INTO `main` at his word (*"Merge the pig change"*), NOT PUSHED (D1341).** The build changed the spec in four places, each said where it stands: the overland town keeps no
 > herd (§0 call 7), the eggs' limit waits for the first egg (§5.7), a limit row names a farmyard good only once had (§5.7), and the slaughter goes
 > on into winter until the stock is reached (§5.3). Started by the coordinator after 7E merged (D1247), under Joe's words as he went to bed
 > (typed in the coordinator's session, 2026-12-15, relayed): *"im going to bed now, but i want you to power through the rest of the
