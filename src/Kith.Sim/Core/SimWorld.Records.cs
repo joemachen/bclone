@@ -193,6 +193,7 @@ public sealed partial class SimWorld
         for (int i = 0; i < Wells.Count; i++) { NoteRaised(Wells[i].Kind, Wells[i].RaisedAtTick); }
         for (int i = 0; i < Bridges.Count; i++) { NoteRaised(Bridges[i].Kind, Bridges[i].RaisedAtTick); }
         for (int i = 0; i < Monuments.Count; i++) { NoteRaised(Monuments[i].Kind, Monuments[i].RaisedAtTick); }
+        for (int i = 0; i < Pens.Count; i++) { NoteRaised(Pens[i].Kind, Pens[i].RaisedAtTick); }
         if (TownHall is TownHall hall)
         {
             NoteRaised(BuildingKind.TownHall, hall.RaisedAtTick);

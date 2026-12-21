@@ -358,6 +358,13 @@ public partial class Main
             Row(CardKind.Monument, i, monument.Name, catalogue.NameOf(monument.Kind), Condition.Sound, monument.Tile);
         }
 
+        // ⭐ The holding pens (`holding-pen.md §5.9`), by id.
+        for (int i = 0; i < world.Pens.Count; i++)
+        {
+            Pen pen = world.Pens[i];
+            Row(CardKind.Pen, pen.Id, pen.Name, catalogue.NameOf(pen.Kind), world.ConditionOf(pen), pen.Tile);
+        }
+
         for (int i = 0; i < world.Bridges.Count; i++)
         {
             Bridge bridge = world.Bridges[i];

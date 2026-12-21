@@ -554,6 +554,9 @@ public enum BuildingKind
 
     /// <summary>⭐ The kiln (7H) — a potter fires clay into bricks or roof tiles; keeps a fire. <b>Appended at 53.</b></summary>
     Kiln = 53,
+
+    /// <summary>⭐ A holding pen (`specs/holding-pen.md`, D1342): beasts with no barn wait here, ten head of any kind.</summary>
+    Pen = 54,
 }
 
 /// <summary>One material a building costs, and how much of it.</summary>

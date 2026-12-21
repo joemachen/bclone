@@ -1343,6 +1343,40 @@ public static class StateHash
             hash = MixUInt64(hash, monument.RaisedAtTick);
         }
 
+        // ---- The holding pens (`holding-pen.md §6`, D1342) ---- where one stands, what it holds and what it has to eat. Sparse: a
+        // village that never raised one hashes exactly as before.
+        if (world.Pens.Count > 0 || world.NextPenId > 1)
+        {
+            hash = MixUInt32(MixByte(hash, 0xC3), (uint)world.Pens.Count);
+            hash = MixUInt32(hash, (uint)world.NextPenId);
+        }
+
+        for (int i = 0; i < world.Pens.Count; i++)
+        {
+            Pen pen = world.Pens[i];
+            hash = MixUInt32(hash, (uint)pen.Id);
+            hash = MixFixed(hash, pen.Position.X);
+            hash = MixFixed(hash, pen.Position.Y);
+            hash = MixAngle(hash, pen.Facing);
+            hash = MixUInt32(hash, (uint)pen.Kind);
+            hash = MixUInt32(hash, (uint)pen.Holds);
+            hash = MixUInt64(hash, pen.RaisedAtTick);
+            hash = MixUInt64(hash, pen.RepairedAtTick);
+            hash = MixByte(hash, pen.Closed ? (byte)1 : (byte)0);
+            for (int k = 0; k < pen.HeadByKind.Count; k++)
+            {
+                if (pen.HeadByKind[k] != 0)
+                {
+                    hash = MixUInt32(MixUInt32(hash, (uint)k), (uint)pen.HeadByKind[k]);
+                }
+            }
+
+            hash = MixUInt32(hash, (uint)pen.FeedHay);
+            hash = MixUInt32(hash, (uint)pen.FeedBarley);
+            hash = MixUInt32(hash, (uint)pen.FeedWheat);
+            hash = MixUInt32(hash, (uint)pen.GrainSaidThisWinter);
+        }
+
         // ---- 0x67 was the longhouses (D566; retired D571) ---- the block was sparse (the count mixed only when
         // one stood), so a village that never raised one hashes exactly as it did. The tag is never reused.
 
@@ -2250,6 +2284,7 @@ public static class StateHash
         hash = MixSparse(hash, 47u, villager.LastMidwinterFireDay); // D1324: the midwinter fire, and what was heard there
         hash = MixSparse(hash, 48u, villager.HeardSkill);
         hash = MixSparse(hash, 49u, villager.HeardFrom);
+        hash = MixSparse(hash, 50u, villager.FeedPenId); // `holding-pen.md §5.3`: the pen a laborer carries feed for
 
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)

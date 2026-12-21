@@ -191,6 +191,9 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   1. **A pair of cattle** or **a pair of sheep**, with **the know-how to keep them**: the barn learned before the town hall, and the
      pair given to the first barn with room. ⛔ The build bar offers the barn on the sim's `IsUnlocked(Barn)` itself since D1160 — it read
      the trading post's latch until then, so the barn the carter taught was never on the bar (Joe's Willowdale, note 9). Not offered once the village keeps that kind.
+     ⭐ **The holding pen (`holding-pen.md`, D1344):** the pen is learned with the barn, so his pair teaches both; the beasts owed
+     go to the first barn of their kind *or pen* with room, the day it has room (call 9 — an old save's owed beasts go to the first
+     pen built); and once the village keeps beasts, he offers a pair only when a barn or pen has room for it (W9).
   2. **Barley seed**: barley learned at once (`BarleyLearned`'s latch). Not offered once known.
   3. **A technique** the village does not know — or has lost — **taught to the most skilled living worker of its trade**, who then
      knows it as a master who worked it out would (`KnowledgeState.Known`: lost again when the last knower dies). Not offered for a

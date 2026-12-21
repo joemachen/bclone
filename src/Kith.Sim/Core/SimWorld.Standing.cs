@@ -84,6 +84,14 @@ public sealed partial class SimWorld
             }
         }
 
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            if (Hits(Pens[i].Footprint))
+            {
+                return true;
+            }
+        }
+
         for (int i = 0; i < StoreBuildings.Count; i++)
         {
             if (Hits(StoreBuildings[i].Footprint))
@@ -467,6 +475,12 @@ public sealed partial class SimWorld
         for (int i = 0; i < Monuments.Count; i++)
         {
             Footprint shape = Monuments[i].Footprint;
+            yield return (shape, shape.Origin.ToTile());
+        }
+
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            Footprint shape = Pens[i].Footprint;
             yield return (shape, shape.Origin.ToTile());
         }
 

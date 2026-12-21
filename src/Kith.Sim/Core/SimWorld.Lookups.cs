@@ -60,6 +60,11 @@ public sealed partial class SimWorld
             return monument.Kind;
         }
 
+        if (PenCovering(tile) is Pen pen)
+        {
+            return pen.Kind;
+        }
+
         if (StandingWorkplaceCovering(tile) is Workplace workplace)
         {
             return BuildingKindOf(workplace);
@@ -145,6 +150,11 @@ public sealed partial class SimWorld
             return monument.Position;
         }
 
+        if (PenCovering(tile) is Pen pen)
+        {
+            return pen.Position;
+        }
+
         return HouseholdAt(tile)?.HomePosition;
     }
 
@@ -175,6 +185,11 @@ public sealed partial class SimWorld
         if (MonumentCovering(tile) is Monument monument)
         {
             return monument.Name;
+        }
+
+        if (PenCovering(tile) is Pen pen)
+        {
+            return pen.Name;
         }
 
         if (StandingWorkplaceCovering(tile) is Workplace workplace)
@@ -320,6 +335,34 @@ public sealed partial class SimWorld
             if (Monuments[i].Footprint.Covers(tile))
             {
                 return Monuments[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The holding pen standing on a tile, or null (`specs/holding-pen.md`).</summary>
+    public Pen? PenCovering(GridPos tile)
+    {
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            if (Pens[i].Footprint.Covers(tile))
+            {
+                return Pens[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The pen with this id, or null when it is gone.</summary>
+    public Pen? FindPen(int id)
+    {
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            if (Pens[i].Id == id)
+            {
+                return Pens[i];
             }
         }
 

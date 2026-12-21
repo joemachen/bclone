@@ -49,6 +49,9 @@ public partial class Main
 
         /// <summary>A monument (W12) — the Shining Rock; its Id is its index in <see cref="SimWorld.Monuments"/>.</summary>
         Monument,
+
+        /// <summary>A holding pen (`holding-pen.md §5.9`) — its Id is the pen's own <see cref="Pen.Id"/>, never an index.</summary>
+        Pen,
     }
 
     private readonly record struct CardSubject(CardKind Kind, int Id);
@@ -491,6 +494,10 @@ public partial class Main
                 break;
             case CardKind.Monument:
                 _selectedTile = MonumentOf(subject)?.Tile;
+                _selectedVillagerId = 0;
+                break;
+            case CardKind.Pen:
+                _selectedTile = world.FindPen(subject.Id)?.Tile;
                 _selectedVillagerId = 0;
                 break;
         }
@@ -1210,6 +1217,7 @@ public partial class Main
             CardKind.Well => WellOf(card.Subject) is Well well && ShowWell(world, card, well),
             CardKind.Bridge => BridgeOf(world, card.Subject) is Bridge bridge && ShowBridge(world, card, bridge),
             CardKind.Monument => MonumentOf(card.Subject) is Monument monument && ShowMonument(world, card, monument),
+            CardKind.Pen => world.FindPen(card.Subject.Id) is Pen pen && ShowPen(world, card, pen),
             _ => false,
         };
 

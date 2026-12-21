@@ -87,8 +87,8 @@ public sealed partial class SimWorld
 
         return waiting.Count == 0
             ? null
-            : $"{string.Join(" and ", waiting)} bought of {CarterCalled(capital: false)} wait for room in a barn's pasture — "
-              + "they come to the first barn that keeps them, at a season's turn.";
+            : $"{string.Join(" and ", waiting)} bought of {CarterCalled(capital: false)} wait for room — "
+              + "they come to the first barn that keeps them, or a holding pen with room, the day there is one."; // `holding-pen.md` call 9
     }
 
     /// <summary>What the village calls him — <i>a stranger with a cart</i> the first time, <i>old Tobin</i> after.</summary>
@@ -547,6 +547,11 @@ public sealed partial class SimWorld
             standing[(int)Monuments[i].Kind]++;
         }
 
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            standing[(int)Pens[i].Kind]++;
+        }
+
         for (int i = 0; i < Bridges.Count; i++)
         {
             standing[(int)Bridges[i].Kind]++;
@@ -678,7 +683,10 @@ public sealed partial class SimWorld
             CarterWareRow row = rows[r];
             bool can = row.Kind switch
             {
-                CarterWareKind.Beasts => HeadKept(row.Animal) == 0 && CarterOwes(row.Animal) == 0,
+                // ⭐ W9 (`holding-pen.md`): only with room somewhere, barn or pen — once the village keeps beasts at all; before it, his
+                // pair is how it learns the barn and the pen, and they wait for the first one built (call 9).
+                CarterWareKind.Beasts => HeadKept(row.Animal) == 0 && CarterOwes(row.Animal) == 0
+                    && (!IsUnlocked(BuildingKind.Barn) || RoomElsewhere(row.Animal, null, null) >= row.Head),
                 CarterWareKind.Barley => !BarleyLearned,
                 _ => technique >= 0,
             };
@@ -958,8 +966,9 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// The beasts bought of him to the barns with room (§5.5): barn by barn in id order; an empty barn never picked takes the
-    /// pair's kind. At a season's turn and the moment they are bought.
+    /// The beasts bought of him to wherever has room (§5.5; `holding-pen.md` W2, call 9): barns of their kind in id order — an empty barn
+    /// never picked takes the pair's kind — then the nearest holding pen. The moment they are bought, and every day after on the herd's beat,
+    /// so the first barn or pen with room takes them the day it has it (until the pen, only at a season's turn).
     /// </summary>
     private void LandWhatTheCarterOwes()
     {
@@ -968,38 +977,36 @@ public sealed partial class SimWorld
             return;
         }
 
-        for (int kind = 0; kind < owed.Length; kind++)
+        GridPos from = Carter is CarterVisit visit ? visit.Stand : FirstHomeOrFoundingSite();
+        for (int kind = 0; kind < owed.Length && kind < Config.Animals.Count; kind++)
         {
-            for (int i = 0; i < Workplaces.Count && owed[kind] > 0; i++)
+            if (owed[kind] <= 0)
             {
-                if (Workplaces[i] is not { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn)
-                {
-                    continue;
-                }
-
-                if (barn.HerdKind is null && barn.HerdHead == 0)
-                {
-                    barn.HerdKind = kind == 0 ? null : kind;
-                }
-
-                if (!Keeps(barn, kind))
-                {
-                    continue;
-                }
-
-                int landed = Math.Min(owed[kind], Math.Max(0, PastureFor(barn) - barn.HerdHead));
-                if (landed > 0)
-                {
-                    barn.HerdHead += landed;
-                    owed[kind] -= landed;
-                    // ⭐ And a barn nobody keeps says so the day they land (D1223): no herdsman, no hay, and the first snow kills them.
-                    Narrate($"The {Config.Animals[kind].Plural.ToLowerInvariant()} bought of {Config.CarterName} are in {barn.Name}'s pasture"
-                        + (barn.WorkerIds.Count == 0
-                            ? " — nobody is seated at the barn yet: put a herder there to cut their hay before winter."
-                            : "."),
-                        LogCategory.Life);
-                }
+                continue;
             }
+
+            var went = new List<(string Name, int Head)>();
+            owed[kind] = HouseTheBeasts(kind, owed[kind], from, went);
+            for (int i = 0; i < went.Count; i++)
+            {
+                // ⭐ And a barn nobody keeps says so the day they land (D1223): no herdsman, no hay, and the first snow kills them.
+                Workplace? barn = Workplaces.FirstOrDefault(w => w.Kind == JobKind.Herdsman && !w.IsSite && w.Name == went[i].Name);
+                string where = barn is null ? went[i].Name : $"{barn.Name}'s pasture";
+                Narrate($"The {PluralOf(kind)} bought of {Config.CarterName} are in {where}"
+                    + (barn is { WorkerIds.Count: 0 }
+                        ? " — nobody is seated at the barn yet: put a herder there to cut their hay before winter."
+                        : "."),
+                    LogCategory.Life);
+            }
+        }
+    }
+
+    /// <summary>The herd's daily beat takes what is owed the day a barn or pen has room (`holding-pen.md` call 5, call 9).</summary>
+    internal void LandOwedBeastsWithRoom()
+    {
+        if (_carterOwed is int[] owed && owed.Any(h => h > 0))
+        {
+            LandWhatTheCarterOwes();
         }
     }
 

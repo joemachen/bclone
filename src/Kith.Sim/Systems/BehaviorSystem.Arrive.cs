@@ -233,6 +233,18 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        if (onArrival == VillagerState.FetchingFeed)
+        {
+            TakeTheFeed(world, villager);
+            return;
+        }
+
+        if (onArrival == VillagerState.CarryingFeed)
+        {
+            PutOutTheFeed(world, villager);
+            return;
+        }
+
         if (onArrival == VillagerState.FetchingATool)
         {
             TakeATool(world, villager);

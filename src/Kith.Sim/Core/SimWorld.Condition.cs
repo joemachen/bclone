@@ -53,6 +53,9 @@ public sealed partial class SimWorld
     public Condition ConditionOf(Well well) =>
         BuildingsCatalog[well.Kind] is BuildingRow row ? ConditionRules.Of(well.RaisedAtTick, well.RepairedAtTick, Tick, row, Config) : Condition.Sound;
 
+    public Condition ConditionOf(Pen pen) =>
+        BuildingsCatalog[pen.Kind] is BuildingRow row ? ConditionRules.Of(pen.RaisedAtTick, pen.RepairedAtTick, Tick, row, Config) : Condition.Sound;
+
     public Condition ConditionOf(TownHall hall) =>
         BuildingsCatalog[BuildingKind.TownHall] is BuildingRow row ? ConditionRules.Of(hall.RaisedAtTick, hall.RepairedAtTick, Tick, row, Config) : Condition.Sound;
 
@@ -91,6 +94,9 @@ public sealed partial class SimWorld
 
     public WearReport? WearOf(Well well) =>
         BuildingsCatalog[well.Kind] is BuildingRow row ? Report(well.RaisedAtTick, well.RepairedAtTick, row) : null;
+
+    public WearReport? WearOf(Pen pen) =>
+        BuildingsCatalog[pen.Kind] is BuildingRow row ? Report(pen.RaisedAtTick, pen.RepairedAtTick, row) : null;
 
     public WearReport? WearOf(TownHall hall) =>
         BuildingsCatalog[BuildingKind.TownHall] is BuildingRow row ? Report(hall.RaisedAtTick, hall.RepairedAtTick, row) : null;
@@ -298,6 +304,30 @@ public sealed partial class SimWorld
             if (now == Condition.Ruin && !well.Closed)
             {
                 well.Closed = true;
+                StandingChanged();
+            }
+        }
+
+        // ⭐ The holding pens (`holding-pen.md` P1): worn and mended as the fence; a fallen-in pen keeps its beasts and takes none new.
+        for (int i = 0; i < Pens.Count; i++)
+        {
+            Pen pen = Pens[i];
+            if (BuildingsCatalog[pen.Kind] is not BuildingRow row)
+            {
+                continue;
+            }
+
+            Condition now = ConditionOf(pen);
+            Condition before = ConditionRules.Of(pen.RaisedAtTick, pen.RepairedAtTick, aSeasonAgo, row, Config);
+            SayWhatTurned(pen.Name, before, now);
+            if (now >= Condition.Worn)
+            {
+                RaiseARepairIfNoneFor(pen.Kind, pen.Position, pen.Name, pen.Facing, BuildingRecipe.For(pen.Kind, Config));
+            }
+
+            if (now == Condition.Ruin && !pen.Closed)
+            {
+                pen.Closed = true;
                 StandingChanged();
             }
         }
@@ -524,6 +554,13 @@ public sealed partial class SimWorld
         {
             well.RepairedAtTick = Tick;
             well.Closed = false;
+            mended = true;
+        }
+
+        if (PenCovering(tile) is Pen pen)
+        {
+            pen.RepairedAtTick = Tick;
+            pen.Closed = false;
             mended = true;
         }
 

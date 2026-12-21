@@ -84,6 +84,8 @@ public sealed partial class SimWorld
             ["town_hall"] = TownHall?.ToSave(),
             ["wells"] = All(Wells, w => w.ToSave()),
             ["monuments"] = Monuments.Count > 0 ? All(Monuments, m => m.ToSave()) : null,
+            ["pens"] = Pens.Count > 0 ? All(Pens, p => p.ToSave()) : null, // ⭐ `holding-pen.md §6`: only once one stands
+            ["next_pen_id"] = NextPenId > 1 ? NextPenId : null,
             ["bridges"] = All(Bridges, b => b.ToSave()),
             ["ground_stacks"] = All(GroundStacks, g => g.ToSave()),
             ["carcasses"] = Carcasses.Count > 0 ? All(Carcasses, c => c.ToSave()) : null,
@@ -364,6 +366,16 @@ public sealed partial class SimWorld
                 Monuments.Add(Monument.FromSave(monument, BuildingsCatalog));
             }
         }
+
+        if (save.HasValue("pens"))
+        {
+            foreach (SaveReader pen in save.Objects("pens"))
+            {
+                Pens.Add(Pen.FromSave(pen, BuildingsCatalog));
+            }
+        }
+
+        NextPenId = save.HasValue("next_pen_id") ? save.Int("next_pen_id") : 1;
 
 
         // ⭐ The deck index is derived from these and rebuilt on the next ask (D546) — never saved.

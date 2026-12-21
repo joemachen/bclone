@@ -1,6 +1,8 @@
 # Spec: the holding pen: beasts with no barn wait in a pen, and beasts walk on the map
 
-> Status: **✍️ SPECCED, BEING BUILT on `slice/holding-pen`** (cut from `main` at `47305a88` after the pig change merged, D1341).
+> Status: **🔨 SLICE A BUILT on `slice/holding-pen` (D1344): the pen, its winter, the feed errand, the barn's lost herd fixed — beasts
+> still move at once. Slice B (the drove, §5.8) NOT STARTED.** Nothing merged; merging is Joe's word. (Cut from `main` at
+> `47305a88` after the pig change merged, D1341.)
 > ✅ **Joe answered on 2026-12-21: *"All as recommended"*** — the walking calls W1–W10 (§2), my picks P1–P10 (§3), and the two
 > slices built in order, A then B (§9) (D1343). Everything in §1 is his, in his words.
 >
@@ -145,7 +147,8 @@ Each one says what he would see.
 
 - **A row**: `BuildingKind.Pen = 54`, the next free id, in `data/sim.config.json` and in the C# copy (`SimConfig`), held equal by
   `ShippedRowsTests` (7A's way). It has `materials: Logs 10`, `work_ticks: 10`, `extent_width: 2`, `extent_height: 2`, the
-  fence's wear years, does not burn, and has no store. A new config value, `pen_head: 10`.
+  fence's wear years, does not burn, and has no store. ✅ *As built (D1344):* the head it holds is the row's own `holds_head: 10`,
+  a role flag like `draws_water` — a row with it is a pen, and a mod can make a bigger one — not a config value.
 - **A class**: `World/Pen.cs`, in a list of its own, `SimWorld.Pens`, as the wells are. Its fields:
   - `Id`, `Position`, the footprint, and its condition stamps (the well's)
   - `Head`: an `int[]` by animal, saved and hashed
@@ -169,8 +172,9 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 
 ### 5.3 The feed errand: laborers carry it
 
-- A new laborer errand, `TryCarryFeedToAPen` (`BehaviorSystem.Hauling.cs`), after a hut's full buffer and before tidying the
-  ground.
+- A new laborer errand, `TryCarryFeedToAPen` (✅ built in `BehaviorSystem.Pens.cs`, D1344), after a hut's full buffer and before
+  the garden and tidying the ground. Two new states, `FetchingFeed` and `CarryingFeed`, appended; the claim is the villager's
+  `FeedPenId`, saved and hashed sparsely.
 - It runs from the first day of autumn through winter, when a pen with beasts holds less than its winter (P4) and nobody else
   is already carrying to it for that shortfall. *"Spoken for"* comes from `laborers-day.md §3.1`: nobody sets out for what is
   already spoken for.
@@ -178,8 +182,11 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
   winter, only when no hay is to be had), takes an armful (`carry_capacity`), walks to the pen, and puts it in `Feed`.
 - **Which source** is decided when the laborer sets out, and judged again at the store, as a builder judges a site (D108). The
   hay may be gone by then.
-- **No index is rebuilt per tick.** "Is any pen short?" is a count kept where a pen's feed or head changes, and asked once a
-  decision. "Is there spare hay?" reads the stores' totals, which are already kept.
+- **No index is rebuilt per tick.** ✅ *As built (D1344):* "is any pen short?" is asked only when a laborer decides, only from
+  autumn's first day through winter, and only while a pen stands — a walk of the pens (a handful) and, for each, of the villagers
+  carrying for it, the way `CarriersAt` already asks of a hut's carriers. No count was kept: a walk that runs only when a free
+  laborer decides, only half the year, only with a pen standing, is cheaper to trust than a counter kept in step at every place
+  feed and head change. "Is there spare hay?" walks the stores, as the barn's own autumn warning does.
 
 ### 5.4 A barn takes from a pen the day it has room
 
@@ -258,7 +265,8 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 
 ### 5.10 The view, and the art lane
 
-- **The systems lane** draws stand-ins: the pen as a ring of hurdles in the rail's pen colour (A555's fence is the art lane's),
+- **The systems lane** draws stand-ins (✅ `VillageMap.Pens.cs`, D1344): the pen as a ring of hurdles in the fold's wattle colours
+  (A413's `Wattle` and `HurdleStake`; A555's fence is the art lane's),
   penned beasts scattered inside the footprint and one tile round it (P3), and a drove (§5.8). There is a new probe line,
   `pen:`, which checks the pen is drawn, its beasts are inside it, and there is a build-bar entry.
 - **For the art lane (D774), a request, not drawn here:** the pen painted (hurdles, in the barn rail's or the wattle's family,
@@ -267,7 +275,8 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 ## 6. Determinism, the hash, saves, goldens
 
 - **New state, all saved and hashed**: `Pens` (id, place, condition stamps, `Head[]`, `Feed[3]`), and `Droves` (§5.8).
-  - Each is written to the save only when the list is non-empty, and folded into `StateHash` behind its own tag only then.
+  - Each is written to the save only when the list is non-empty (as `null` otherwise, the monuments' way), and folded into
+    `StateHash` behind its own tag (`0xC3` for the pens) only then.
     **So an old save and every golden posed with no pen hash exactly as before.**
 - **Derived and never hashed** (D335): the "pens short of feed" count, the reserved room, and the re-route guard's counters.
 - **Goldens**:
@@ -280,8 +289,9 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
 
 - **A pen with beasts of a kind no barn keeps**: they wait in the pen, eating in winter, until a barn picks the kind. The card
   says *"no barn keeps pigs — pick pigs on a barn's card"*.
-- **A config with no animals**: pens never take anything, and the row stays placeable. A mod's config may drop the pen row,
-  and nothing else asks for it by name.
+- **A config with no animals**: pens never take anything, and the row stays placeable. ⚠️ *Corrected while building (D1344):* a
+  mod's config may **not** drop the pen row — id 54 is a built-in, and every built-in id must be in a catalogue (the load check
+  D571 named), so the modded fixtures carry it as they carry the kiln.
 - **A pen whose beasts are all gone**: it stays, empty, and its leftover feed stays.
 - **Several pens**: each is judged on its own, in id order. A laborer carries to the shortest, measured in winter days of feed.
 - **Winter's last day with feed left**: it stays for next winter (P4).
@@ -306,8 +316,14 @@ New file `tests/Kith.Sim.Tests/HoldingPenTests.cs`:
 - `ABarnTakesFromAPenTheDayItHasRoom`, including the never-picked barn taking the kind
 - `TheBoatSellsIntoAPenWhenNoBarnHasRoom`, with the post's order no longer refused
 - `TobinsOwedBeastsGoToTheFirstPenBuilt`: an old save (its JSON has `_carterOwed`, no pens)
-- `APenAndItsFeedAreSavedAndHashed`; `ASaveWithNoPenHashesAsBefore`
-- `TheFeedErrandIsSpokenForOnce`: two laborers never carry the same shortfall
+- `APenAndItsFeedAreSavedAndHashed` (every feed counter poked alone); `ASaveWithNoPenWritesNoPen` — and *hashes as before* is
+  the goldens: 479 on `main`, 479 after, not one line changed (D1344)
+- ✅ *Also written while building (D1344):* `ABarnPulledDownSendsItsHerdToABarnOfTheirKindFirst`, `APenIsLearnedWithTheBarn`,
+  `LaborersCarryAPensWinterThroughAutumn`, `ABarnNeverPickedTakesTheKindFromAPen`, `AShrunkPasturesExtraGoesToAPenWithNobodySeated`
+  (W6), `APenPulledDownSetsItsFeedDownAndSendsItsBeastsOn` (P9), `AFallenInPenKeepsItsBeastsAndTakesNoneNew` (P1),
+  `APenSaysWhenNoBarnKeepsItsKind` (§7)
+- `TheFeedErrandIsSpokenForOnce`: two laborers never carry the same shortfall — every tick of 25 autumn days, what the pen holds
+  and what is on its way never passes its winter by a whole armful
 - **Slice B**: `ADroveWalksFromThePostToTheBarn`, `ADroveIsSavedMidWalk`, `ADroveWhoseBarnIsPulledDownTurnsToAPen`,
   `ADroveDrivenOffTurnsBackWhenAPenIsBuilt`, `ADroveReachingTheEdgeIsGoneAndSaid`,
   `ADroveRouteIsTakenOnceNotPerTick` (a counter, the fold's way), `RoomCountsTheHeadOnTheirWay`

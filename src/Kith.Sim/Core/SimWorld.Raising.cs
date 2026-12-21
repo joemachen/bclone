@@ -814,6 +814,12 @@ public sealed partial class SimWorld
                 LogCategory.Discovery);
         }
 
+        // ⭐ A holding pen is a ninth thing (`specs/holding-pen.md`, D1342) — beasts with no barn wait in it.
+        if (row.HoldsHead > 0)
+        {
+            RaiseAPen(row, kind, position, name, facing);
+        }
+
         if (BuildingsCatalog.EmployedBy(kind) is not JobKind trade)
         {
             return;

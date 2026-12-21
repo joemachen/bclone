@@ -172,9 +172,9 @@ public sealed partial class SimWorld
                 return PlacementVerdict.No("A number of beasts cannot be less than none.");
             }
 
-            if (PastureHeadRoom(kind) + HeadKept(kind) == 0)
+            if (PastureHeadRoom(kind) + HeadKept(kind) + RoomInThePens() == 0) // ⭐ `holding-pen.md §5.6`: a pen takes any kind
             {
-                return PlacementVerdict.No(WhyNoBarnTakes(kind));
+                return PlacementVerdict.No(WhyNoBarnTakes(kind).TrimEnd('.') + " — or build a pen to hold them.");
             }
         }
 
@@ -542,7 +542,7 @@ public sealed partial class SimWorld
     }
 
     /// <summary>The first standing, open trading post's store — where the boat trades — or null.</summary>
-    private StoreBuilding? TheOpenPost()
+    internal StoreBuilding? TheOpenPost()
     {
         for (int i = 0; i < Workplaces.Count; i++)
         {
@@ -650,20 +650,13 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// Bought beasts of <paramref name="kind"/> to the herds of that kind with room, barn by barn in id order — never past what
-    /// a pasture holds.
+    /// Bought beasts of <paramref name="kind"/> through the one door (`holding-pen.md` W2): the barns of their kind with room in id order,
+    /// then the holding pens nearest the post — never past what a pasture or a pen holds.
     /// </summary>
-    private void LandTheBeasts(int kind, int beasts)
+    internal void LandTheBeasts(int kind, int beasts)
     {
-        for (int i = 0; i < Workplaces.Count && beasts > 0; i++)
-        {
-            if (Workplaces[i] is { Kind: JobKind.Herdsman, IsSite: false, Closed: false } barn && Keeps(barn, kind))
-            {
-                int landed = Math.Min(beasts, Math.Max(0, PastureFor(barn) - barn.HerdHead));
-                barn.HerdHead += landed;
-                beasts -= landed;
-            }
-        }
+        GridPos from = TheOpenPost() is StoreBuilding post ? post.Tile : FirstHomeOrFoundingSite();
+        _ = HouseTheBeasts(kind, beasts, from, new List<(string Name, int Head)>());
     }
 
     /// <summary>Whether a barn keeps <paramref name="kind"/> — a barn never picked keeps cattle, as every herd before W10.</summary>
