@@ -150,6 +150,7 @@
 - A test that a hut "was carried in" passes on anyone's carrying: a hut over half full is swollen, and laborers carry a swollen buffer (D1184). Assert the worker's own state or card, not the stores' total — D1304's red 4 scored zero until the test said the fisher never stood down waiting. And a fixture's day is a few ticks: size a test's loop in fractions of `TicksPerYear`.
 - The suite runs in Release (D1309): a `dotnet test --no-build` after it needs `-c Release` too, or it runs the last Debug DLL — and a red-check script that builds one configuration and tests the other scores the old code.
 - A rule that a tile is "reached" asked of the cost field knows nothing of a fence not yet raised: a pasture gate's outside tile must be reached with the pasture's tiles closed — and closed tiles, not trial walls round them, or the sweep keeps the walled pasture as the village's piece (D1334).
+- A C# default is read by every config that leaves the key out — the modded test configs name no calendar, so a default must fit the built-in fifteen-day season, not the shipped thirty: a default changed with the data runs `ModdedBuildingTests` too (D1335).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).
