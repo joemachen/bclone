@@ -156,6 +156,12 @@ public partial class VillageMap
     /// </summary>
     private void DrawTheLook(Vector2 feet, BeastLook look, float facing, bool grazing, float step, uint seed)
     {
+        // ⭐ A painted kind is its painting (A550); the rest are drawn.
+        if (PaintsPeople && PaintedKindOf(look) is PaintedKind painted && DrawThePaintedBeast(painted, feet, facing, grazing, step, look.Len))
+        {
+            return;
+        }
+
         using Picture picture = APicture();
         float u = _pixelsPerTile;
         float len = look.Len * u;

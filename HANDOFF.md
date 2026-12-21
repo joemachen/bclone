@@ -260,6 +260,7 @@
 - A windowed film that saves a PNG every other frame runs at a few frames a second while the sim keeps real time: count ticks between shots, not frames (A432).
 - A polygon with a point twice fails Godot's triangulation on some frames only, and the probe draws nothing: keep a windowed film's full log and grep it for `ERROR` (A433).
 - After a headless `--import` the rewritten `.import` files show `M` with an empty diff, and `git checkout` alone leaves them so: delete them, then `git checkout` (A433).
+- A texture drawn inside an open pen picture lands under every pen stroke in it, earlier and later: `PenGivesWay()` first (A550).
 - A loaded save opens paused: anything on the people's clock stands still in a film until the speed is set (A436).
 - Photoshop stalls on a hidden "maximum number of patterns" box after `lib.jsx`'s `loadPatterns()` has run a few times: script calls answer `RPC_E_SERVERCALL_RETRYLATER` while `Documents.Count` answers — dismiss it, run with `loadPatterns()` off (A439).
 - A share of ticks (15% of a sail) is never exact in floats: a probe compares its ends with a tolerance, never `== 0` (A439).
@@ -354,6 +355,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
+- ⏸️ 🎨 **YOUR STONEBRIDGE NOTES, PAINTED — 🔨 being built on `art` (A550–, `beasts-painted.md`).** *"All but the cemetery"*, your pick of the mocks (`stonebridge-picks.md` in the notes folder): every animal in watercolour (✅ the boar, A550), notes rising from Perrin while they play, a ploughed headland round the fields, post and rail round the barn smoothed through the tile steps under the trees, the quarry and mine painted. Not merged, not pushed. ⏸️ **Yours, not mocked:** whether household plot fences take the same rail, and whether the square stubble patches take the field's soft edge.
 - ⏸️ **THE THREE REVIEWS' FIXES, IN YOUR ORDER — *"Yes, that order"*: A quick fixes, then D speed, then B the screen says two
   things, then C the economy; family sigils after them (the reviews of 2026-12-17, in the notes folder: `review-combined.md` and the
   three reports).** ⭐ **ALL SIX PUSHED, 2026-12-18 (`9d170821..5d91bd93`, at your *"ok"*)** — read each *"NOT PUSHED"* below as pushed. ⭐ **And pushed again, 2026-12-18 (`4d1209f6..5195c89b`, your *"push"*, D1308):** the clay pit and F5 (D1303), the fish heap (D1305) and iron tools on the smithy's list (D1307) — read their *"NOT PUSHED"* as pushed too. **Your answers (D1294):** the mill's switch *"leave it off"*; *Jesus* *"sure, leave it blocked"*; B1's open word, *"herder instead of heardsman"* — ⭐ merged into `main` at your word (`2e1c3296`, D1295), NOT PUSHED; your play folder wants a re-import for the herder's icon *(read "🔨 being built on `slice/herder`" until D1295)*; the Release suite and Phase 7's close *"will wait for updates"*. ⭐ **A merged into `main` under your overnight word (`e7a85c83`, D1283), NOT PUSHED — ⏸️ yours: pushing, and its calls** — the bakery
