@@ -70,13 +70,19 @@ public sealed partial class VillageMap
         _zoneFills.AddRange(live._zoneFills);
         _fieldFills.AddRange(live._fieldFills);
         _fieldEdges.AddRange(live._fieldEdges);
+        _fieldHeadlands.AddRange(live._fieldHeadlands);
         _dryFills.AddRange(live._dryFills);
         _witheredEdges.AddRange(live._witheredEdges);
         _blightedEdges.AddRange(live._blightedEdges);
         _householdFences.AddRange(live._householdFences);
         _householdFenceLoops.UnionWith(live._householdFenceLoops);
+        _pastureFenceLoops.UnionWith(live._pastureFenceLoops);
+        _pastureRails.AddRange(live._pastureRails);
+        _palisadeLoops.UnionWith(live._palisadeLoops);
+        _palisadeStrips.AddRange(live._palisadeStrips);
         _fencePieces = live._fencePieces;
         _fenceRuns = live._fenceRuns?.ToList();
+        _wattleStrips = live._wattleStrips?.ToList();
         _spentMarks.UnionWith(live._spentMarks);
         foreach ((int owner, List<GridPos> plot) in live._plotTilesByOwner)
         {

@@ -127,6 +127,17 @@ The **cart** stands where `DrawParkedCarts` puts its chip today (beside the door
 (a rail, a post every 0.4 tile), the manor's **dry-stone wall** (A85's grey, a chain of stones). Laid once per fence
 rebuild as one mesh (the outlines' own cache), never a line a frame.
 
+**⭐ A557 (2026-12-21, on `art`, not merged): every household fence in woven wattle, Joe's reference.** Joe, relayed: *"did we add
+house fences to the list? if not, they should look like this reference"* — a snowy street of cottages, each yard behind a low woven
+hurdle, stake tops showing, snow on the top rods (`joe-ref-house-fences-wattle.webp` in the coordinator's notes folder). With the
+watercolour on, **every tier** now takes one painted strip (`textures/ground/wattle.png`, painted in
+`D:/Projects/brushes/stonebridge/ps/ground.jsx`, `wattle`: grey-brown hazel rods as ribbons woven over and under stakes, the caps above
+the weave, 1152 × 96, mipmapped) along each wall the sim built: 0.26 of a tile across, centred, 0.04 past each end to close a corner, a
+stake every 0.26 of a tile, the length read off the valley's axis so walls in a line are one weave; the caps' edge up the screen across
+and to the left down; a fence being built at 0.35; the snow lying on the ground drawn on the top rod (`VillageMap.Wattle.cs`). The
+cottage's post and rail and the manor's dry stone above give way to his picture; they are still drawn if the painting is missing. Every tier, not cabins only: Joe, 2026-12-21, *"Every house"*.
+Probed (`wattle:`, red-checked four breaks → four faults); seen in a window on his autosave-1 copy at 32, 48 and 96, summer, winter and night.
+
 ## 5. Pen and wash (after Joe's reference)
 
 - **The pen draws the material** on each roof face, in its own frame (along the eave, up the slope): shingle, slate, tile

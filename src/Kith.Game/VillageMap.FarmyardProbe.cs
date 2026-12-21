@@ -37,6 +37,11 @@ public partial class VillageMap
                 && FarmBeastOf(cattle) == FarmBeast.None && FarmBeastOf(sheep) == FarmBeast.None && FarmBeastOf(null) == FarmBeast.None,
                 "the pig, hen and goat are not each drawn as themselves, or the cattle or sheep are drawn as one of them");
 
+            // §2.1, A551: the watercolour-off disc by the same columns — a pig by its pork, not its woods (D1339 lets pigs graze any pasture).
+            Want(FarmyardStandIn(pig) is { Size: 1.0f } && FarmyardStandIn(goat) is { Size: 0.9f } && FarmyardStandIn(hen) is { Size: 0.55f }
+                && FarmyardStandIn(cattle) is null && FarmyardStandIn(sheep) is null && FarmyardStandIn(null) is null,
+                "with the watercolour off, the pig, hen and goat are not each their own disc, or the cattle or sheep wear one");
+
             // §2.1: the pig pink, round and low — legs shorter than the sheep's, the snout and the curl, no tusk or crest; paler than the boar.
             Want(Pig.LegH < Sheep.LegH && Pig.Hide.R > Pig.Hide.G && Pig.Hide.G > Pig.Hide.B && Pig.Hide.Luminance > Boar.Hide.Luminance * 1.8f
                 && Pig.Snout is not null && Pig.CurlTail is not null && Pig.Tusk is null && Pig.Crest is null && Pig.Fleece == 0f,

@@ -5314,16 +5314,22 @@ public partial class VillageMap : Control
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
+        _pastureFenceLoops.Clear();
+        _pastureRails.Clear();
         var plotsWere = new Dictionary<int, List<GridPos>>(_plotTilesByOwner);
         _plotTilesByOwner.Clear();
         _fenceRuns = null;
+        _wattleStrips = null;
         _zoneFills.Clear();
         _fieldFills.Clear();
         _fieldEdges.Clear();
+        _fieldHeadlands.Clear();
         _dryFills.Clear();
         _witheredEdges.Clear();
         _blightedEdges.Clear();
         _palisadePosts.Clear();
+        _palisadeLoops.Clear();
+        _palisadeStrips.Clear();
 
         var residential = new HashSet<Vector2I>();
         var harvest = new HashSet<Vector2I>();
@@ -5501,7 +5507,11 @@ public partial class VillageMap : Control
             foreach (Vector2[] line in PastureFenceLines(tiles, opening))
             {
                 _zoneOutlines.Add((Layer.Built, colour, line));
+                _pastureFenceLoops.Add(line);
             }
+
+            // ⭐ A555: and painted, post and rail smoothed through the tile steps, drawn instead of the line with the watercolour on.
+            KeepThePastureRails(tiles, opening, barn.FenceStands);
         }
 
         // ⭐ THE PALISADE ROUND A CLAIMED SEAM (D613, Joe: "the building 'smart draws' a type of mining/fence structure
@@ -5611,6 +5621,8 @@ public partial class VillageMap : Control
 
         var palisades = new List<(Layer Layer, Color Edge, Vector2[] Loop)>();
         _palisadePosts.Clear();
+        _palisadeLoops.Clear();
+        _palisadeStrips.Clear();
         KeepThePalisades(zones, palisades);
         _zoneOutlines.RemoveRange(_palisadeOutlinesAt, _palisadeOutlinesCount);
         _zoneOutlines.InsertRange(_palisadeOutlinesAt, palisades);
@@ -5621,6 +5633,7 @@ public partial class VillageMap : Control
         BeginTheFieldsLooks();
         _fieldFills.Clear();
         _fieldEdges.Clear();
+        _fieldHeadlands.Clear();
         _dryFills.Clear();
         _witheredEdges.Clear();
         _blightedEdges.Clear();
@@ -5666,14 +5679,19 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            foreach (Vector2[] line in PastureFenceLines(claimed, null))
+            List<Vector2[]> lines = PastureFenceLines(claimed, null);
+            foreach (Vector2[] line in lines)
             {
                 outlines.Add((Layer.Built, stakes, line));
+                _palisadeLoops.Add(line);
                 foreach (Vector2 post in PalisadePosts(line))
                 {
                     _palisadePosts.Add((Layer.Built, stakes, post));
                 }
             }
+
+            // ⭐ A556: and painted, a strip of stakes along the same line, drawn instead of it and its posts with the watercolour on.
+            KeepThePalisadeStrips(lines, stakes.A);
         }
 
         return outlines.Count - before;
@@ -5793,7 +5811,8 @@ public partial class VillageMap : Control
                 // ⭐ A387: each cell's look noted, and the cells whose look changed cut as they were, to fade out.
                 NoteTheFieldsLooks(field, traced, dryOf);
 
-                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4).
+                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4), and its headland (A554).
+                var edges = new List<Vector2[]>(loops.Count);
                 foreach (Vector2[] loop in loops)
                 {
                     var edge = new Vector2[loop.Length];
@@ -5803,7 +5822,10 @@ public partial class VillageMap : Control
                     }
 
                     _fieldEdges.Add(edge);
+                    edges.Add(edge);
                 }
+
+                KeepTheHeadlands(edges);
             }
 
             // ⭐⭐ A WORKED FACE'S FLOOR IS ITS PAINT, FILLED ALONG THE SAME CURVE (D461) — the farm's
@@ -6078,9 +6100,12 @@ public partial class VillageMap : Control
         if (PaintsBuildings && Showing(Layer.Built))
         {
             DrawPaintedFences();
+            DrawThePastureRails(); // ⭐ A555: the barns' post and rail, under the leaves
+            DrawThePalisades(); // ⭐ A556: the claims' stakes
         }
 
-        for (int i = 0; i < _palisadePosts.Count; i++)
+        int posts = PalisadesPainted ? 0 : _palisadePosts.Count; // A556: the painted stakes stand for the posts
+        for (int i = 0; i < posts; i++)
         {
             (Layer layer, Color edge, Vector2 at) = _palisadePosts[i];
             if (Showing(layer))
@@ -6104,7 +6129,9 @@ public partial class VillageMap : Control
         for (int i = 0; i < _zoneOutlines.Count; i++)
         {
             (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
-            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop)))
+            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop))
+                || (PaintsBuildings && _pastureFenceLoops.Contains(loop) && ThePastureRailPainting() is not null)
+                || (_palisadeLoops.Contains(loop) && PalisadesPainted))
             {
                 continue;
             }
@@ -8049,7 +8076,7 @@ public partial class VillageMap : Control
 
             // ⭐ The painted crops with the watercolour on (A61): the stage's painting, world-anchored; a crop or stage
             // with no painting, and the tick off, the flat fill as ever.
-            if (_paintedCrops && LayThePaintedCrop(GetCanvasItem(), stage, crop, onScreen, uvs, indices))
+            if (_paintedCrops && (LayThePaintedCrop(GetCanvasItem(), stage, crop, onScreen, uvs, indices) || LayThePaintedFloor(GetCanvasItem(), stage, onScreen, uvs, indices)))
             {
                 continue;
             }
@@ -9581,12 +9608,12 @@ public partial class VillageMap : Control
 
     /// <summary>
     /// ⭐ A farmyard beast's disc with the watercolour tick off (7F, `farmyard.md §8`; side-on with it on since A505, <see cref="DrawAFarmyardBeast"/>)
-    /// — by its row's columns, not its id: a pig (lives on the woods) pink and round, a hen (lays) small and pale, a goat (grazes the
+    /// — by its row's columns, not its id: a pig (culled for pork, A551) pink and round, a hen (lays) small and pale, a goat (grazes the
     /// steep) brown-grey; null for cattle and sheep, drawn as they always were.
     /// </summary>
     internal static (Color Colour, float Size)? FarmyardStandIn(AnimalRow? animal) => animal switch
     {
-        { Grazes: Grazing.Wood } => (new Color("#d69a90"), 1.0f),
+        { MeatGood: Goods.Pork } => (new Color("#d69a90"), 1.0f),
         { GrazesSteep: true } => (new Color("#8a7a66"), 0.9f),
         { Lays: not null, LaidWork: "" } => (new Color("#f2ede0"), 0.55f), // 7G: a milk beast lays too — a hen's is gathered
         _ => null,
