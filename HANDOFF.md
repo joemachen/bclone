@@ -347,11 +347,11 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — 🔨 being built on `slice/stonebridge-notes-1220`.** (1) *"Granaries: switching on "meat" takes
+- ⏸️ **YOUR STONEBRIDGE PLAY, 2026-12-20 — ✅ BUILT ON `slice/stonebridge-notes-1220` AND MERGED INTO `main` AT YOUR WORD (*"merge the slice"*), NOT PUSHED — ⏸️ yours: pushing.** (1) *"Granaries: switching on "meat" takes
   every kind of meat, and new granaries take all of them"* — ✅ built (D1337); old saves at your word (*"Build as recommended"*): every store
   that takes meat takes every kind once loaded, 8 files in 2 villages; (2) *"where my sheep went?"* — ✅ found and fixed (D1334): the gate opened onto the barn; (3) the barn set to pigs and the post refusing them — ✅ the words fixed (D1336): 2 wooded tiles of 102, pigs want 3 a head; ⏸️ yours: pigs on open pasture too?; (4) the gravel road by the
   bridge — ✅ nothing took paving up: the worn trail beside it packed down, and the bridge was rebuilt in stone in Year 35; (5) *"make
-  the bonfire last even longer. 2x longer."* — ✅ twenty nights (D1333, D1335). ⏸️ **Yours:** merging, and pigs on open pasture.
+  the bonfire last even longer. 2x longer."* — ✅ twenty nights (D1333, D1335). ⏸️ **Open:** pigs on open pasture — your answer, *"pigs can graze in open pastures or woods"*, not built yet; and a holding pen for beasts with no barn (*"how can we manage that and what are all of the different scenarios"*) — being designed.
 
 - ⏸️ 🎨 **PAINTED PORTRAITS FOR EVERY VILLAGER, LIKE TOBIN'S AND PERRIN'S — YOUR IDEA; A MOCK FIRST, AT YOUR WORD.** ✅ **Built on `art` (A548), not merged, not pushed: ⏸️ your look** — a painted portrait on the card, the page of their life and its tree, pen-work round it and round Tobin's and Perrin's (`portraits-before-after.jpg` in the notes folder). *"Build as recommended"* (2026-12-20), all six picks; the mock was A547. *"I think we should do portraits for villagers as well, which will show in their individual windows and maybe even on the family tree stuff?"* (2026-12-20).
   Recommended: yes, put together by the game from a painted set of parts, so each matches their figure on the map; a mock of a few Elderwood people beside Tobin and Perrin first.

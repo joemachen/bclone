@@ -1362,14 +1362,14 @@ D750–D751; systems complete its seventh item, D774–D776)." until D1225.)*
 - ✅ Family sigils — a painted shield a family line, in the windows only: trees, chronicle, pages, cards; newcomers get names never used here; merged, pushed, played; all 60 pictures painted, merged and pushed (D1317–D1322, A533–A536, `family-sigils.md`).
 - ✅ The midwinter fire and the minstrel — two hidden customs: for a season nobody needs to eat and everybody walks twice as fast; pushed, the walking not played yet (D1323–D1332); the pictures painted, merged and pushed (A537–A540); small ones too (A541, A543, A546).
 - ✅ Painted portraits for the villagers — on the card, the page of their life and its tree, pen-work round theirs and round Tobin's and Perrin's; built on `art`, not merged, ⏸️ Joe's look (A547–A548, `villager-portraits.md`).
-- 🔨 Joe's Stonebridge play of 2026-12-20 — the midwinter fire twenty nights (D1333, D1335), a pasture gate somebody can walk through (D1334), a barn with no room says why (D1336), every kind of meat with meat (D1337); four checks green (D1338); on `slice/stonebridge-notes-1220`, not merged.
+- ✅ Joe's Stonebridge play of 2026-12-20 — the fire twenty nights (D1333, D1335), a pasture gate you can walk through (D1334), a barn with no room says why (D1336), every kind of meat with meat (D1337), checks green (D1338); merged at his word, not pushed.
 
 **Between the W items** (Joe's play notes and fixes, each merged at his word): Oakmont's bounce (D771–D772); the
 established line (D784–D785); the Kith rename (D812–D813); play notes (D814–D820); the HUD (D873–D885) and its note 1
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** `slice/stonebridge-notes-1220` open — Joe's Stonebridge play of 2026-12-20 (D1333–D1338), checks green, waiting on Joe's word to merge. *(Earlier states in D1295–D1332.)*
+**Systems now:** no slice open — Joe's Stonebridge play of 2026-12-20 (D1333–D1338) merged into `main` at his word (*"merge the slice"*), not pushed; next, pigs on open pasture (his word) and the holding pen (designing). *(Earlier states in D1295–D1332.)*
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
