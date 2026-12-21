@@ -31,6 +31,7 @@ public sealed class MidwinterFireTests
         MidwinterFire = true,
         MidwinterFireLeastHomes = 1,
         ApprenticeLearningBonusPercent = 100, // the shipped one; the fixture teaches nobody
+        MidwinterFireNights = 20, // the shipped one (D1333); the built-in default is ten, for its fifteen-day season (D1335)
     };
 
     private static string Said(InMemoryLogSink sink) => string.Join(" | ", sink.Entries.Select(e => e.Message));
@@ -138,6 +139,7 @@ public sealed class MidwinterFireTests
         Household house = TheyLeave(world);
         ToWintersDay(loop, world.FirstFireDay - 1);
         Assert.Equal(6, world.FirstFireDay);
+        Assert.Equal(world.Config.MidwinterFireNights, ShippedConfig.Load().MidwinterFireNights); // the shipped file's twenty
         Assert.Null(world.MidwinterFire);
         int moments = world.Moments.Count;
 

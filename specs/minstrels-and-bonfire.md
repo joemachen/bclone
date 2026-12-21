@@ -373,4 +373,4 @@ stack; building on the spot moves the fire; no tavern holds the visit for ever; 
 | 4 | What each gives (§6) | the old tell the young; the song that sticks | not a comfort: *"a different kind of temp benefit"*; then *"yes build it"* to both |
 | 5 | Whether the songs sound right, and the never-sung list (§7) | as written | *"the song sounds good"*; and *"add a note to the future audio roadmap"* for the wordless tunes: done (`DESIGN.md` §4) |
 
-Defaults he may overrule at any time: ~~five~~ ~~ten~~ twenty nights (his, D1328, D1333), twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
+Defaults he may overrule at any time: ~~five~~ ~~ten~~ twenty nights (his, D1328, D1333; the built-in default ten, for its fifteen-day season — D1335), twenty steps, forty firewood; ten days, every 6 to 10 years; the game stops once for each; the name Perrin; no building for either.
