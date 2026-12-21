@@ -1120,6 +1120,48 @@ spec, its calls go to Joe, and it moves into the phase list above with a §7 ent
    - **⛔ Crime is out, for now.** *"i didnt mean gallows, i meant stocks! haha gallows certainly couldnt be light haha"*, then *"i dont
      know if we want a public stocks or not. doesnt feel right - and to your point, the crime system is a lot."* — so no crime, no
      bailiff, no stocks. A lighter "disputes settled by the eldest at the town hall" was offered and not taken up: not chosen.
+10. **⭐ How a gift is found — the rule for every unlock event (2026-12-21).** *"im not sure what the triggers are, but they shouldn't be
+    basic. the fountain is a good example - novel and innovative unlock triggers are my preference."*
+    - **Not an idea of its own but the rule for 11 and 12 and any later gift**, the one he has given before: for the fountain and the
+      Shining Rock (*"more innovative and novel triggers … when multiple conditions are met, as a 2nd tier of unlocks"*, `specs/gifts.md`)
+      and for the minstrel and the fire (*"triggered by novel, innovative things … like almost easter egg-y"*,
+      `specs/minstrels-and-bonfire.md`). So: never a count reached, a year passed or a building raised alone; a sign of how the
+      village lives, usually several at once, found rather than ground for.
+    - **It must still keep §1.1** — the player can always see why. The two shapes built so far: the fountain's list shown on Lore from
+      the start, and the fire's and the minstrel's riddle, one line marked *?* on Lore's *Gifts* band (`minstrels-and-bonfire.md §3.4`).
+      Each new gift picks one of the two, or brings Joe a third.
+11. **Ice on the river, skates and ice fishing — a gift (2026-12-21).** *"note for future: gift/secret unlock - smithy can create ice
+    skates, river begins freezing in winter, and villagers spend time ice skating on the river in the winter. maybe ice fishing for
+    fishermen during this time too."*
+    - **The trigger is item 10's**, and the skates are the smithy's work.
+    - **Nothing freezes today.** In winter the sim freezes only the ground (gatherers wait for spring); the river is water all
+      year. Ice touches everything that reads the river:
+      - **the boat** — does it still come in winter, or is winter its closed season;
+      - **the bridges** — whether ice is walkable, and so whether a bridge matters in winter;
+      - **fishing** — ice fishing as the fisherman's winter work, at its own rate;
+      - **the water fetch** — a household with no well draws from the bank, so ice has to be broken or a well becomes winter's only water;
+      - **the one cost field** (§2.6) — walkable ice changes passability every winter, which clears every flow field twice a year
+        (the terrain editor's and the flood's trap, items 2 and 3); a frozen river that is only *drawn* frozen, or a winter cost
+        on the field, avoids it.
+    - **Skating is leisure**, so it sits with the evening's sitting and the tavern: whether it lifts anything, and whether it can
+      go wrong (a fall through), which would need item 8's tended-hazard shape, never a roll.
+12. **A winter feast at the town hall — a gift, not a season (2026-12-21).** *"another unlock event: winter feast in which the
+    community comes together at the town hall to eat a meal that keeps them full and happy for X time. this isn't an annual thing,
+    it should instead be something that unlocks sometimes - like during a golden age (for example)"*
+    - **"A golden age" is not a game term yet.** Nothing in the sim measures one. Before it can be a trigger it needs a definition
+      the player can read (item 10): for example, years with nobody hungry, a full larder and the masters alive at once — and the
+      *What maturity looks like* proposal below names a **middle age** of masters, books and trade, which may be its home.
+    - **Beside what is already built:** the minstrel already brings a season of nobody growing hungry, and the midwinter fire
+      already gathers the village in winter. The feast must be its own thing — how "full" differs from the minstrel's season,
+      and whether the two can stack — or fold into one of them.
+    - **To settle:** what it eats from the stores (a feast should cost food, so it is a choice and not a gift from nowhere), the X
+      time, and whether "happy" is a comfort (contentment's rule: one cause, one system) or a passing benefit, as the minstrel's is.
+13. **Hedges and stone walls, an upgrade of fences (2026-12-21).** *"an upgrade of fences could be hedges and/or stone walls"*
+    - **It sits on item 9(f)**, the placeable fences already queued (wood and stone, after the charter), and on the fences the sim
+      already lays round yards, fields and pastures (`specs/fences-as-walls.md`). So it waits for 9(f).
+    - **To settle:** whether a hedge is planted and grows (a forester's or gardener's work, a living fence that takes years) or is
+      built; what an upgrade gives beyond the look (wear, a pasture's fence never falling, shelter for a field); and how a
+      wooden fence becomes stone — rebuilt in place, as a wooden bridge is upgraded to stone.
 
 ### What maturity looks like (a proposal, Joe's to schedule — D963)
 
