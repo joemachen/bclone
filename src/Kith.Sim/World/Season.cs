@@ -553,6 +553,12 @@ public enum VillagerState
 
     /// <summary>⭐ Standing round the midwinter fire — <c>midwinter_fire_stay_ticks</c> beside a lit hearth, then home (D1324). Appended.</summary>
     AtTheMidwinterFire,
+
+    /// <summary>⭐ A laborer walking to a store for a holding pen's feed (`holding-pen.md §5.3`). Appended.</summary>
+    FetchingFeed,
+
+    /// <summary>⭐ A laborer carrying an armful of hay or grain to a holding pen (`holding-pen.md §5.3`). Appended.</summary>
+    CarryingFeed,
 }
 
 /// <summary>

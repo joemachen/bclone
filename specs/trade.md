@@ -228,7 +228,9 @@ asked the same day; those answers are in the last column.
   build** (call 5): `livestock.md`'s first slice (pasture, herd, hay and the barn) ships with trade's first slice, so
   D61's *"until they trade for it"* is answered by the first boat that can bring a beast. A bought animal is landed at
   the post and walks to the pasture; with no pasture painted, a *buy* order for animals cannot be set and the card
-  says why.
+  says why. ⭐ **Since the holding pen (`holding-pen.md §5.6`, D1344):** a pen with room takes any kind, so the order is refused
+  only when no barn *and no pen* has room — and the refusal ends *"— or build a pen to hold them."* Bought beasts go to a barn
+  of their kind first, then the pen nearest the post. (They land at once until slice B walks them.)
 - ⛔ **No good arrives without the system that uses it** (asked, D587): salt, wool and the rest join the region the day
   their systems do.
 

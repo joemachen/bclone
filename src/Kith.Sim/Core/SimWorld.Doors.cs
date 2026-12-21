@@ -47,7 +47,8 @@ public sealed partial class SimWorld
     /// </remarks>
     internal static bool HasADoor(BuildingKind kind) =>
         kind is not (BuildingKind.Well or BuildingKind.Pile or BuildingKind.Bridge or BuildingKind.StoneBridge or BuildingKind.PastureFence
-            or BuildingKind.Farmhouse or BuildingKind.Barn or BuildingKind.GravelRoad or BuildingKind.CobbledRoad);
+            or BuildingKind.Farmhouse or BuildingKind.Barn or BuildingKind.GravelRoad or BuildingKind.CobbledRoad
+            or BuildingKind.Pen);
 
     /// <summary>
     /// A workplace's door — or a site's, which is the door of the building it raises (§4.1). Null for a building, or a

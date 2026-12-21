@@ -232,7 +232,7 @@ public sealed class FarmyardTests
         PlacementVerdict refused = world.SetTradeBuyHead(4, Pigs);
         Assert.False(refused.Allowed);
         Assert.Equal(
-            $"{Named(barn)}'s pasture has no room for pigs — pigs root in woodland, 3 wooded tiles a head, and it has 2: paint it over trees.",
+            $"{Named(barn)}'s pasture has no room for pigs — pigs root in woodland, 3 wooded tiles a head, and it has 2: paint it over trees — or build a pen to hold them.", // the pen (D1344)
             refused.Reason);
 
         Wood(world, barn, 3);
@@ -255,14 +255,14 @@ public sealed class FarmyardTests
         Assert.True(fenced.Allowed, fenced.Reason);
         PastureFenceTests.FinishTheFence(world, barn);
         Assert.EndsWith("and this pasture has 2 — take the fence down, then paint it over trees.", world.SayTheHerd(barn), StringComparison.Ordinal);
-        Assert.EndsWith("and it has 2: take the fence down, then paint it over trees.", world.SetTradeBuyHead(4, Pigs).Reason, StringComparison.Ordinal);
+        Assert.EndsWith("and it has 2: take the fence down, then paint it over trees — or build a pen to hold them.", world.SetTradeBuyHead(4, Pigs).Reason, StringComparison.Ordinal);
 
         (SimLoop small, Workplace few) = ABarn(4, 0);
         TradeTests.RaiseAPost(small.World);
         Assert.Equal(0, small.World.PastureFor(few));
         Assert.EndsWith("for 0; cattle want 5 tiles of pasture a head, and this pasture has 4 — paint more.", small.World.SayTheHerd(few), StringComparison.Ordinal);
         Assert.Equal(
-            $"{Named(few)}'s pasture has no room for cattle — cattle want 5 tiles of pasture a head, and it has 4: paint more.",
+            $"{Named(few)}'s pasture has no room for cattle — cattle want 5 tiles of pasture a head, and it has 4: paint more — or build a pen to hold them.",
             small.World.SetTradeBuyHead(4).Reason);
     }
 
@@ -277,7 +277,7 @@ public sealed class FarmyardTests
         Wood(world, barn, 30);
         barn.Closed = true;
         Assert.Equal(
-            $"{Named(barn)} keeps pigs but has fallen in — once the builders mend it, a boat can bring them.",
+            $"{Named(barn)} keeps pigs but has fallen in — once the builders mend it, a boat can bring them — or build a pen to hold them.",
             world.SetTradeBuyHead(4, Pigs).Reason);
         barn.Closed = false;
         Assert.True(world.SetTradeBuyHead(4, Pigs).Allowed);
@@ -285,7 +285,7 @@ public sealed class FarmyardTests
         (SimLoop bare, Workplace unpainted) = ABarn(0, Pigs); // set to pigs and no pasture yet
         TradeTests.RaiseAPost(bare.World);
         Assert.Equal(
-            $"{Named(unpainted)} has no pasture — paint one round it, and a boat can bring pigs.",
+            $"{Named(unpainted)} has no pasture — paint one round it, and a boat can bring pigs — or build a pen to hold them.",
             bare.World.SetTradeBuyHead(4, Pigs).Reason);
     }
 

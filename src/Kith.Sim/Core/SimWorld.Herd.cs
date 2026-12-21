@@ -553,6 +553,14 @@ public sealed partial class SimWorld
                 LayTheDay(barn, animal); // ⭐ 7F (`farmyard.md §5.4`): the hens' spring and summer
             }
         }
+
+        TendThePens(); // ⭐ `holding-pen.md §5.2`, §5.4: the pens' winter, the word in autumn, a barn taking from a pen
+        if (Droves.Count > 0)
+        {
+            JudgeTheDrovesGoals(edgesToo: true); // ⭐ §5.8, W4: a barn or pen fallen in, and a drove turning back from the edge
+        }
+
+        LandOwedBeastsWithRoom(); // ⭐ call 9: Tobin's beasts to the first barn or pen with room, the day it has it
     }
 
     /// <summary>
@@ -636,6 +644,24 @@ public sealed partial class SimWorld
     private void GrazeAndGrow(Workplace barn, AnimalRow animal)
     {
         int pasture = PastureFor(barn);
+
+        // ⭐ W6 (`holding-pen.md`): with nobody seated, the beasts a pasture has no grass for go to a barn or pen with room before any starves.
+        if (barn.HerdHead > pasture && barn.WorkerIds.Count == 0)
+        {
+            int kind = barn.HerdKind ?? 0;
+            int extra = barn.HerdHead - pasture;
+            var went = new List<(string Name, int Head)>();
+            int housed = RoomElsewhere(kind, barn, null);
+            if (housed > 0)
+            {
+                int sent = Math.Min(extra, housed);
+                barn.HerdHead -= sent;
+                _ = HouseTheBeasts(kind, sent, GateOf(barn), $"{barn.Name}'s pasture", went, notBarn: barn);
+                Narrate($"The {sent} {PluralOf(kind)} {barn.Name}'s pasture had no grass for set off for {WentTo(went)}. "
+                    + $"{Clock.SeasonAndYear()}.", LogCategory.Life);
+            }
+        }
+
         if (barn.HerdHead > pasture && barn.WorkerIds.Count == 0)
         {
             barn.HerdHead--;

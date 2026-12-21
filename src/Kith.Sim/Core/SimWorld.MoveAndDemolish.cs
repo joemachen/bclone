@@ -286,6 +286,14 @@ public sealed partial class SimWorld
             return true;
         }
 
+        if (PenCovering(from) is Pen pen)
+        {
+            pen.MoveTo(to, facing); // its beasts and its feed go with it
+            StandingChanged();
+            TravelCost.Forget();
+            return true;
+        }
+
         if (StandingWorkplaceCovering(from) is Workplace workplace)
         {
             workplace.MoveTo(to, facing);
@@ -525,6 +533,11 @@ public sealed partial class SimWorld
             return monument.Facing;
         }
 
+        if (PenCovering(tile) is Pen pen)
+        {
+            return pen.Facing;
+        }
+
         return StoreAt(tile) is StoreBuilding store ? store.Facing : Angle.Zero;
     }
 
@@ -614,6 +627,12 @@ public sealed partial class SimWorld
             Monuments.Remove(monument);
             Narrate($"{Capitalised(monument.Name)} was pulled down. It will not be found again. {Clock.SeasonAndYear()}.",
                 LogCategory.Building);
+            return;
+        }
+
+        if (PenCovering(tile) is Pen pen)
+        {
+            Demolish(pen);
             return;
         }
 
@@ -905,6 +924,10 @@ public sealed partial class SimWorld
         if (workplace.Kind == JobKind.Herdsman)
         {
             DropTheFenceWith(workplace);
+
+            // ⛔⛔ AND ITS HERD GOES SOMEWHERE, AND SAYS SO (`holding-pen.md §5.5`, D1342): until the pen this dropped the herd with the
+            // workplace, and the log named only the logs.
+            SendTheHerdAway(workplace);
         }
 
         // ⛔⛔ AND WHATEVER WAS IN ITS OWN STORE GOES ON THE GROUND (D162). This method did

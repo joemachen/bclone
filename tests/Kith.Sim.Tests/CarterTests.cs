@@ -410,9 +410,9 @@ public sealed class CarterTests
         string? waiting = world.BeastsWaitingForABarn(row.Animal);
         Assert.NotNull(waiting);
         Assert.StartsWith($"{row.Head} ", waiting, StringComparison.Ordinal);
-        Assert.Contains("wait for room in a barn's pasture", waiting, StringComparison.Ordinal);
-        Assert.Contains(sink.Entries, e => e.Message.Contains("wait for room in a barn's pasture", StringComparison.Ordinal));
-        Assert.Contains("wait for room in a barn's pasture", world.BuildCardOf(BuildingKind.Barn).Description, StringComparison.Ordinal);
+        Assert.Contains("wait for room — they come to the first barn that keeps them, or a holding pen with room", waiting, StringComparison.Ordinal);
+        Assert.Contains(sink.Entries, e => e.Message.Contains("wait for room — they come to the first barn that keeps them, or a holding pen with room", StringComparison.Ordinal));
+        Assert.Contains("wait for room — they come to the first barn that keeps them, or a holding pen with room", world.BuildCardOf(BuildingKind.Barn).Description, StringComparison.Ordinal);
         Assert.DoesNotContain("wait for room", world.BuildCardOf(BuildingKind.Granary).Description, StringComparison.Ordinal);
     }
 

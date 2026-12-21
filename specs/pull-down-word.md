@@ -1,5 +1,9 @@
 # Spec: the word before pulling down an orchard or a farm
 
+> ⭐ **Extended by the holding pen (`holding-pen.md §5.5`, D1344, on `slice/holding-pen`, unmerged):** a barn or a pen whose beasts
+> some have nowhere to go asks too — *"Its 12 sheep have room for only 10 — 2 will wander off the valley. Build a pen first to keep
+> them."* — and none is asked when every beast has room somewhere. Asked first, before the farm's question.
+>
 > Status: **⭐ BUILT (D1240) AND MERGED INTO `main` (`e9267b24`, D1244), PUSHED.** Joe's three calls answered as recommended, in this session
 > (2026-12-15), to the words and the three choices put to him (§1). ⏸️ Merging is his word.
 >

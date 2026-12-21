@@ -125,7 +125,9 @@ public sealed partial class SimWorld
         // latch the bar reads (`_foundersGone`), so the button and the placement cannot disagree.
         BuildingKind.TownHall when !SaidTheFoundersAreGone => WhyNoHallYet(),
 
-        BuildingKind.Barn or BuildingKind.TradingPost when TownHall is null && !(kind == BuildingKind.Barn && CarterTaughtTheBarn) =>
+        // ⭐ The holding pen is learned with the barn (`holding-pen.md` P2): the hall, or Tobin's beasts.
+        BuildingKind.Barn or BuildingKind.Pen or BuildingKind.TradingPost
+            when TownHall is null && !(kind is BuildingKind.Barn or BuildingKind.Pen && CarterTaughtTheBarn) =>
             "Strangers do not trade with a homestead — the village needs its town hall standing first.",
 
         // ⭐ THE HOUSES (`house-tiers.md §4.4`, D721): the family tree, both rungs — read off the latches, never the counters.

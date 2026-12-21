@@ -189,7 +189,8 @@ public sealed class ModdedBuildingTests
         { "id": 50, "name": "sawpit", "seats": 2, "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 6 } ] },
         { "id": 51, "name": "mason's yard", "seats": 2, "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 } ] },
         { "id": 52, "name": "clay pit", "seats": 2, "must_touch": "Water", "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 15 } ] },
-        { "id": 53, "name": "kiln", "seats": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "CutStone", "amount": 20 } ] }
+        { "id": 53, "name": "kiln", "seats": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "CutStone", "amount": 20 } ] },
+        { "id": 54, "name": "holding pen", "holds_head": 10, "extent_width": 2, "extent_height": 2, "work_ticks": 10, "materials": [ { "goods": "Logs", "amount": 10 } ] }
       ]
     }
     """;
@@ -249,7 +250,7 @@ public sealed class ModdedBuildingTests
         // → 18 with the quarry (D434); → 21 with the mill and the bakery (D522); → 23 with the two
         // bridges (D546); → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the
         // tailor's shop (D661); → 28 with the workshop (D678); → 30 with the stone cottage and the manor (D720); → 31 with the school (D755). The modder's boathouse sits inside the range, at the library's id, on purpose.
-        Assert.Equal(54, catalog.Count); // → 54 with 7H's four (D1255); → 50 with the creamery and the smokehouse (7G, D1253); → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the gravel and cobbled roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(55, catalog.Count); // → 55 with the holding pen (D1344); → 54 with 7H's four (D1255); → 50 with the creamery and the smokehouse (7G, D1253); → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the gravel and cobbled roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); → 31 with the school (D755); → 33 with the brewery and the tavern (D836); → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
 
         // ⭐ Everything the sim used to answer with a switch, answered for a building no switch has
         // ever named.
@@ -421,6 +422,7 @@ public sealed class ModdedBuildingTests
             { "id": 51, "name": "mason's yard", "seats": 2, "extent_width": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 25 }, { "goods": "Stone", "amount": 12 } ] },
             { "id": 52, "name": "clay pit", "seats": 2, "must_touch": "Water", "work_ticks": 20, "materials": [ { "goods": "Logs", "amount": 15 } ] },
             { "id": 53, "name": "kiln", "seats": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "CutStone", "amount": 20 } ] },
+            { "id": 54, "name": "holding pen", "holds_head": 10, "extent_width": 2, "extent_height": 2, "work_ticks": 10, "materials": [ { "goods": "Logs", "amount": 10 } ] },
             { "id": 44, "name": "chapel", "seats": 1, "extent_width": 3, "extent_height": 2, "work_ticks": 40, "materials": [ { "goods": "Logs", "amount": 30 }, { "goods": "Stone", "amount": 10 } ] },
             { "id": 42, "name": "fountain", "draws_water": true, "midsummer": true, "singleton": true, "extent_width": 2, "extent_height": 2, "work_ticks": 60, "materials": [ { "goods": "Stone", "amount": 40 } ] },
             { "id": 28, "name": "stone cottage", "house_capacity": 5, "local_store_cap": 600, "winter_firewood": 12, "work_ticks": 45, "materials": [ { "goods": "Logs", "amount": 20 }, { "goods": "Stone", "amount": 30 } ] },
@@ -506,7 +508,7 @@ public sealed class ModdedBuildingTests
 
         SimConfig config = SimConfigLoader.Parse(without, "<retired>");
         var catalog = new BuildingsCatalog(config.BuildingRows, new JobsCatalog(config.JobsCatalog));
-        Assert.Equal(54, catalog.Count); // → 54 with 7H's four (D1255); → 50 with the creamery and the smokehouse (7G, D1253); → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the two roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
+        Assert.Equal(55, catalog.Count); // → 55 with the holding pen (D1344); → 54 with 7H's four (D1255); → 50 with the creamery and the smokehouse (7G, D1253); → 48 with the orchard and the apiary (7C, D1236); → 46 with the chapel and the church (7B, D1231); → 44 with the fountain and the Shining Rock (W12, D1115); → 42 with the two roads (W9, D1026); → 40 with the infirmary (D984); → 39 with the herbalist's hut (D957); 23 → 25 with the barn and the trading post (D590); → 26 with the pasture fence (D598); → 27 with the tailor's shop (D661); → 28 with the workshop (D678); → 30 with the house ladder (D720) → 31 with the school (D755) → 33 with the brewery and the tavern (D836) → 34 with the market stall (D854); → 37 with the three cemeteries (D908); → 38 with the great library (D927)
         Assert.False(catalog.Has((int)BuildingKind.Longhouse));
         Assert.True(catalog.Has((int)BuildingKind.Smithy));
 

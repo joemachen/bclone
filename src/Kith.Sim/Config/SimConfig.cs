@@ -7069,6 +7069,20 @@ public sealed record SimConfig
             Seats = 2,
         },
 
+        // ⭐ THE HOLDING PEN (`specs/holding-pen.md`, D1342; Joe's calls 1–2, P1): hurdles of logs, small and cheap, where ten head of any
+        // kind wait for a barn with room. Nobody works there; laborers carry the winter's feed in. Learned with the barn (P2).
+        new BuildingRow
+        {
+            Id = (int)BuildingKind.Pen,
+            Name = "holding pen",
+            Description = "Hurdles where beasts with no barn to go to wait, any kind together, grazing round it till winter and eating the hay or grain laborers carry in.",
+            Materials = new[] { new MaterialCost(World.Goods.Logs, 10) },
+            WorkTicks = 10,
+            HoldsHead = 10,
+            ExtentWidth = 2,
+            ExtentHeight = 2,
+        },
+
         // ⛔ NO ROW 14. The longhouse (D320's three-tile store, D566's nomads' house) was removed after play (D571;
         // Joe, D568: *"longhouse should be removed from the game"*). `BuildingKind.Longhouse = 14` is a RETIRED id:
         // it ships no row, is never renumbered and never reissued; a modder may type a row with it, which is then
@@ -7128,7 +7142,8 @@ public sealed record SimConfig
                 or BuildingKind.GravelRoad or BuildingKind.CobbledRoad
                 or BuildingKind.CemeterySmall or BuildingKind.CemeteryMedium or BuildingKind.CemeteryLarge
                 or BuildingKind.TownHall or BuildingKind.BuilderHut or BuildingKind.Pile or BuildingKind.Church
-                or BuildingKind.MasonsYard or BuildingKind.ClayPit); // 7H: open ground of stone and clay
+                or BuildingKind.MasonsYard or BuildingKind.ClayPit // 7H: open ground of stone and clay
+                or BuildingKind.Pen); // `holding-pen.md` P1: a few hurdles
             bool keepsAFire = id is BuildingKind.Home or BuildingKind.Smithy or BuildingKind.Bakery or BuildingKind.Brewery
                 or BuildingKind.Tavern or BuildingKind.School or BuildingKind.Smokehouse or BuildingKind.Kiln;
             rows[i] = rows[i] with { Burns = burns, KeepsAFire = keepsAFire };
@@ -10849,7 +10864,7 @@ public sealed record SimConfig
             // ⭐ AND SPANNING WATER IS A SEVENTH (D546) — the bridge, refused the same way, a fourth time.
             if (row.Stores is null && !anybodyWorksThere && row.HouseCapacity <= 0
                 && row.Shelves <= 0 && !row.Civic && !row.DrawsWater && !row.SpansWater && !row.EnclosesPasture && row.Paves == 0
-                && !row.Monument)
+                && !row.Monument && row.HoldsHead <= 0)
             {
                 throw new SimConfigException(
                     $"buildings[{i}] (id {row.Id}, {row.Name}) stores nothing, employs nobody, "

@@ -321,6 +321,8 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.Clearing => true,
         VillagerState.TidyingGround => true,
         VillagerState.ClearingABuffer => true,
+        VillagerState.FetchingFeed => true, // `holding-pen.md §5.3`: carrying, nobody's trade
+        VillagerState.CarryingFeed => true,
 
         // Clearing a store out is work, and it is nobody's TRADE -- like tidying a load off the
         // ground, it is what somebody does when the village has asked for something doing. It

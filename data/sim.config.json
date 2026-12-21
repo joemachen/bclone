@@ -3294,6 +3294,21 @@
       "fails_in_years": 12,
       "ruined_in_years": 20,
     },
+    // The holding pen (holding-pen.md, D1342; Joe: "a holding pen for animals that dont yet have a barn"): ten head of any kind
+    // wait here for a barn with room. Nobody works there; laborers carry the winter's feed in. Learned with the barn.
+    {
+      "id": 54,
+      "name": "holding pen",
+      "description": "Hurdles where beasts with no barn to go to wait, any kind together, grazing round it till winter and eating the hay or grain laborers carry in.",
+      "materials": [{ "goods": "Logs", "amount": 10 }],
+      "work_ticks": 10,
+      "holds_head": 10,
+      "wears_in_years": 8,
+      "fails_in_years": 12,
+      "ruined_in_years": 20,
+      "extent_width": 2,
+      "extent_height": 2,
+    },
   ],
 
   "batch_trades": [
