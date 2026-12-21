@@ -76,6 +76,8 @@ public sealed partial class VillageMap
         _blightedEdges.AddRange(live._blightedEdges);
         _householdFences.AddRange(live._householdFences);
         _householdFenceLoops.UnionWith(live._householdFenceLoops);
+        _pastureFenceLoops.UnionWith(live._pastureFenceLoops);
+        _pastureRails.AddRange(live._pastureRails);
         _fencePieces = live._fencePieces;
         _fenceRuns = live._fenceRuns?.ToList();
         _spentMarks.UnionWith(live._spentMarks);

@@ -89,10 +89,19 @@ public partial class VillageMap
     /// (<see cref="FieldSideOf"/>): two points a vertex, the inner (v 0) and the outer (v 1), the corners mitred; the length fitted to a whole
     /// number of repeats. Null for an edge too short to hold one.
     /// </summary>
-    internal static (Vector2[] Points, Vector2[] Uvs, int[] Indices)? HeadlandAlong(Vector2[] edge, float field)
+    internal static (Vector2[] Points, Vector2[] Uvs, int[] Indices)? HeadlandAlong(Vector2[] edge, float field) =>
+        StripAlong(edge, closed: true, field, HeadlandInside, HeadlandOutside, HeadlandRepeatTiles);
+
+    /// <summary>
+    /// Pure: a painted strip along a line in tile space — closed (the first point not repeated; a repeated last point is dropped) or open —
+    /// <paramref name="inside"/> tiles to the <paramref name="side"/> (+1 left of the way it runs, −1 right; v 0) and <paramref name="outside"/>
+    /// to the other (v 1), the corners mitred and an open line's ends square; u along it, fitted to a whole number of repeats of
+    /// <paramref name="repeatTiles"/>. Shared by the headland (A554) and the barn's post and rail (A555). Null for a line too short to hold one.
+    /// </summary>
+    internal static (Vector2[] Points, Vector2[] Uvs, int[] Indices)? StripAlong(Vector2[] line, bool closed, float side, float inside, float outside, float repeatTiles)
     {
-        var at = new List<Vector2>(edge.Length);
-        foreach (Vector2 p in edge)
+        var at = new List<Vector2>(line.Length);
+        foreach (Vector2 p in line)
         {
             if (at.Count == 0 || at[^1].DistanceSquaredTo(p) > 1e-8f)
             {
@@ -100,36 +109,39 @@ public partial class VillageMap
             }
         }
 
-        if (at.Count > 1 && at[0].DistanceSquaredTo(at[^1]) <= 1e-8f)
+        if (closed && at.Count > 1 && at[0].DistanceSquaredTo(at[^1]) <= 1e-8f)
         {
             at.RemoveAt(at.Count - 1);
         }
 
         int n = at.Count;
-        if (n < 3)
+        if (n < (closed ? 3 : 2))
         {
             return null;
         }
 
-        // The way in to the field off each run, and the length round.
-        var inward = new Vector2[n];
-        float round = 0f;
-        for (int i = 0; i < n; i++)
+        // The way to the strip's inner side off each run, and the length along.
+        int runs = closed ? n : n - 1;
+        var inward = new Vector2[runs];
+        float length = 0f;
+        for (int i = 0; i < runs; i++)
         {
             Vector2 run = at[(i + 1) % n] - at[i];
-            round += run.Length();
+            length += run.Length();
             Vector2 d = run.Normalized();
-            inward[i] = new Vector2(-d.Y, d.X) * field;
+            inward[i] = new Vector2(-d.Y, d.X) * side;
         }
 
-        float repeats = Mathf.Max(1f, Mathf.Round(round / HeadlandRepeatTiles));
-        var points = new Vector2[(n + 1) * 2];
-        var uvs = new Vector2[(n + 1) * 2];
+        float repeats = Mathf.Max(1f, Mathf.Round(length / repeatTiles));
+        int vertices = closed ? n + 1 : n;
+        var points = new Vector2[vertices * 2];
+        var uvs = new Vector2[vertices * 2];
         float along = 0f;
-        for (int i = 0; i <= n; i++)
+        for (int i = 0; i < vertices; i++)
         {
             int k = i % n;
-            Vector2 before = inward[(k + n - 1) % n], after = inward[k];
+            Vector2 before = closed ? inward[(k + runs - 1) % runs] : inward[Mathf.Max(0, i - 1)];
+            Vector2 after = closed ? inward[k] : inward[Mathf.Min(runs - 1, i)];
             Vector2 mitre = (before + after).Normalized();
             if (mitre == Vector2.Zero)
             {
@@ -138,19 +150,19 @@ public partial class VillageMap
 
             float stretch = 1f / Mathf.Max(0.5f, mitre.Dot(after));
             Vector2 p = at[k];
-            points[i * 2] = p + (mitre * HeadlandInside * stretch);
-            points[(i * 2) + 1] = p - (mitre * HeadlandOutside * stretch);
-            float u = along / round * repeats;
+            points[i * 2] = p + (mitre * inside * stretch);
+            points[(i * 2) + 1] = p - (mitre * outside * stretch);
+            float u = along / length * repeats;
             uvs[i * 2] = new Vector2(u, 0f);
             uvs[(i * 2) + 1] = new Vector2(u, 1f);
-            if (i < n)
+            if (i < runs)
             {
                 along += at[(k + 1) % n].DistanceTo(at[k]);
             }
         }
 
-        var indices = new int[n * 6];
-        for (int i = 0; i < n; i++)
+        var indices = new int[runs * 6];
+        for (int i = 0; i < runs; i++)
         {
             int a = i * 2;
             indices[(i * 6) + 0] = a;
@@ -201,19 +213,25 @@ public partial class VillageMap
     /// <summary>The strip's painting, repeating along its length; null (and said once) if it is missing — the fields are drawn without.</summary>
     internal CanvasTexture? TheHeadlandPainting()
     {
-        if (_headlandLooked)
+        if (!_headlandLooked)
         {
-            return _headlandPainting;
+            _headlandLooked = true;
+            _headlandPainting = AStripPainting(HeadlandAt, "fields: the headland");
         }
 
-        _headlandLooked = true;
-        if (!ResourceLoader.Exists(HeadlandAt) || GD.Load<Texture2D>(HeadlandAt) is not Texture2D strip)
+        return _headlandPainting;
+    }
+
+    /// <summary>A strip painting that repeats along its length, mipmapped; null, said once by the caller's flag, if it is missing.</summary>
+    private static CanvasTexture? AStripPainting(string at, string what)
+    {
+        if (!ResourceLoader.Exists(at) || GD.Load<Texture2D>(at) is not Texture2D strip)
         {
-            GD.PushError($"fields: the headland {HeadlandAt} is missing; the fields are drawn without it");
+            GD.PushError($"{what} {at} is missing; drawn without it");
             return null;
         }
 
-        return _headlandPainting = new CanvasTexture
+        return new CanvasTexture
         {
             DiffuseTexture = strip,
             TextureFilter = TextureFilterEnum.LinearWithMipmaps,

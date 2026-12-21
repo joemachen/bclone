@@ -5314,6 +5314,8 @@ public partial class VillageMap : Control
         _zoneOutlines.Clear();
         _householdFences.Clear();
         _householdFenceLoops.Clear();
+        _pastureFenceLoops.Clear();
+        _pastureRails.Clear();
         var plotsWere = new Dictionary<int, List<GridPos>>(_plotTilesByOwner);
         _plotTilesByOwner.Clear();
         _fenceRuns = null;
@@ -5502,7 +5504,11 @@ public partial class VillageMap : Control
             foreach (Vector2[] line in PastureFenceLines(tiles, opening))
             {
                 _zoneOutlines.Add((Layer.Built, colour, line));
+                _pastureFenceLoops.Add(line);
             }
+
+            // ⭐ A555: and painted, post and rail smoothed through the tile steps, drawn instead of the line with the watercolour on.
+            KeepThePastureRails(tiles, opening, barn.FenceStands);
         }
 
         // ⭐ THE PALISADE ROUND A CLAIMED SEAM (D613, Joe: "the building 'smart draws' a type of mining/fence structure
@@ -6084,6 +6090,7 @@ public partial class VillageMap : Control
         if (PaintsBuildings && Showing(Layer.Built))
         {
             DrawPaintedFences();
+            DrawThePastureRails(); // ⭐ A555: the barns' post and rail, under the leaves
         }
 
         for (int i = 0; i < _palisadePosts.Count; i++)
@@ -6110,7 +6117,8 @@ public partial class VillageMap : Control
         for (int i = 0; i < _zoneOutlines.Count; i++)
         {
             (Layer layer, Color edge, Vector2[] loop) = _zoneOutlines[i];
-            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop)))
+            if (!Showing(layer) || (PaintsBuildings && _householdFenceLoops.Contains(loop))
+                || (PaintsBuildings && _pastureFenceLoops.Contains(loop) && ThePastureRailPainting() is not null))
             {
                 continue;
             }
