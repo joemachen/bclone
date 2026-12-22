@@ -454,6 +454,20 @@ public sealed record SimConfig
     [JsonPropertyName("leave_home_age")]
     public int LeaveHomeAge { get; init; } = 18;
 
+    /// <summary>
+    /// ⭐ A widow's mourning, in seasons (`family.md §3.1`, Joe's pick 1A, D1372): seasons from the death before the widowed may pair
+    /// again, at the first year's turn after. Four — a year, the grief cause's own (<c>DeathInTheFamily</c>'s held seasons).
+    /// </summary>
+    [JsonPropertyName("remarry_mourning_seasons")]
+    public int RemarryMourningSeasons { get; init; } = 4;
+
+    /// <summary>
+    /// ⭐ The most years apart the widowed and a new partner may be (`family.md §3.1`, D1372) — so a widow of 57 is not paired with
+    /// the village's one free 19-year-old, which is who is free at the year's turn (§2.2). First pairings keep no age rule.
+    /// </summary>
+    [JsonPropertyName("remarry_age_gap_years")]
+    public int RemarryAgeGapYears { get; init; } = 10;
+
     // tree_stand_x/y likewise became generator output (D18) — see tree_stand_count
     // and tree_stand_ring_tiles.
 
@@ -9455,6 +9469,12 @@ public sealed record SimConfig
         if (RestockShortArmfulsWithCart < 1)
         {
             throw new SimConfigException($"restock_short_armfuls_with_cart must be at least one (got {RestockShortArmfulsWithCart}); one is the counter short by an armful, as without a cart.");
+        }
+
+        if (RemarryMourningSeasons < 0 || RemarryAgeGapYears < 0)
+        {
+            throw new SimConfigException(
+                $"remarry_mourning_seasons ({RemarryMourningSeasons}) and remarry_age_gap_years ({RemarryAgeGapYears}) cannot be negative.");
         }
 
         if (LeaveHomeAge < 0)

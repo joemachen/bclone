@@ -1,13 +1,15 @@
 # Spec: Family — widows and orphans, courtship and weddings, childhood
 
-**Decisions:** D1370 (this document). Joe's three ideas of 2026-12-21, DESIGN §4's list items 14–16, his words as relayed by the
+**Decisions:** D1370 (this document), D1372 (§3 built, Joe's picks). Joe's three ideas of 2026-12-21, DESIGN §4's list items 14–16, his words as relayed by the
 coordinator; his *"proceed with both systems and art as planned"* (2026-12-22), the plan being this proposal for systems.
 Neighbours: `chronicle.md` (parents kept, the kin bar, the person's page, the village tree), `family-sigils.md` (a line is a
 surname), `cemetery.md` (a grave beside a partner), `morale.md` (grief, leaving), `gifts.md` and `minstrels-and-bonfire.md` (the
 gatherings), `school-and-education.md`, `names-and-birthdays.md` (the older partner's name, D467).
-**Status:** 📝 **PROPOSED — NOTHING BUILT.** Written on `slice/family` (cut from `main` at `41f0e503`) with the measurement below;
-⏸️ **Joe's picks (§7) before anything is built.** The proposal in plain words is `family-proposal.md` in the coordinator's notes
-folder.
+**Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372), ON `slice/family`, NOT MERGED; §4 AND §5 PROPOSED, PICKED, NOT BUILT.**
+Joe's picks (§7), 2026-12-22: *"all as recommended"* — 1A to 9A, so widows and orphans first, then childhood, then courtship and
+weddings, then chores. ⏸️ **Still open in §3:** the village tree's second knot (§3.1, *Built*). *(Until D1372 this read "📝 PROPOSED —
+NOTHING BUILT … ⏸️ Joe's picks (§7) before anything is built.")* The proposal in plain words is `family-proposal.md` in the
+coordinator's notes folder.
 Joe + Claude Code.
 
 ---
@@ -101,6 +103,31 @@ widow of 57 put into today's rule would be paired with one of them.
   marriage as a second knot beside the first, each child under the couple it was born to.
 - **Children keep their birth surname** — a stepchild is not renamed, so their sigil stays their line's (`family-sigils.md §3`).
 
+**✅ Built (D1372)** — `HouseholdSystem.Family.cs`, `SimWorld.Family.cs`; `remarry_mourning_seasons` 4, `remarry_age_gap_years` 10.
+Where building it said more than the words above, it is said here:
+
+- **A second pass at the year's turn, after the first pairings** (`PairTheWidowed`): the widowed, in id order, each take the first
+  free adult who fits. So a first pairing is never taken from anybody: two young seekers still pair with each other, and a widow is
+  matched only from who is left.
+- **The date said is the first year's turn after the mourning**, since pairing is only ever at the turn: widowed in Summer, Year 10
+  → *"Widowed in Summer, Year 10 — may pair again from Spring, Year 12."* Once past it: *"free to pair again at the year's turn"*.
+  On the card (the family line, cached once a tick) and on the page after the pairing line.
+- **Never their own child**, as well as never kin, never their household: the kin bar sees grandparents and cousins, not a parent.
+- **A never-paired partner moves into the widowed's house** (theirs is their parents'), bringing the share of their family's larder
+  a first pairing brings (`TakeDowry`). Of two widowed, the one with family at home keeps the house; else the elder's.
+- **The widowed who move bring their whole household** — their children, and any step- or grandchildren living with them — every one
+  keeping their own surname; the partner who moves takes the house's. A house left empty carries its larder across.
+- **No bed for all of them: that match is passed over and the next tried** — never a wait for the whole year when another fits.
+- **The page:** *"Paired with Mira Cooper, widowed in Year 40; paired with Edda Weaver in Year 44; three children, all living."* —
+  the former partners' years when kept (a founder's is not), the children counted across both.
+- **The grave:** beside the partner they died married to, else beside a former one, the first first (`PlaceFor`, `BesideWhom`).
+- **⏸️ Not built: the village tree's second knot.** The tree places each person once: the first pairing stays a couple, the second
+  partner is a person of their own, and a child hangs under the parent recorded first. Drawing a second knot is the tree's view,
+  painted by the art lane — the next piece, not this one.
+- **Measured, the cost of it:** in the shipped config's five unattended century valleys, seed 1's two second marriages moved its
+  century, and a band refounding it 45 years later lost three to the cold. `ShippedConfigTests`' four-buildings guard is posed with
+  second marriages off, as with fever (D993). Across the five valleys, built and unbuilt, the rest moved as a reshuffled century does: marked 185 starved, 64 aged before, 179 and 72 after; the peaks 97 and 95.
+
 ### 3.2 Orphans taken in
 
 - **When.** The day a house has no one 12 or over alive in it (a child of 12 already keeps a house; that stays).
@@ -112,6 +139,19 @@ widow of 57 put into today's rule would be paired with one of them.
   *"Tom and Rose Ashford went to live with their grandmother Mira Ashford, after the fever took both their parents."*
 - **Nowhere to go** (a village of one): they stay, and the card says so.
 - **Grief.** Contentment is an adult's (D802); a child has none to lose. The dead parents' grief reaches whoever it reaches today.
+
+**✅ Built (D1372)** — `HouseholdSystem.TakeInTheOrphans`, asked every day with the roofless. Said more exactly:
+
+- **The order is the houses, each once:** every grandparent's (the eldest child's parents' parents first), every aunt's or uncle's,
+  every grown sibling's, then the couples — two grown partners under one roof — nearest by the tiles between the doors, the lower id
+  on a tie. Each must be alive and grown, and the house must have a bed free for each child (`house_capacity` less who lives and
+  lodges there).
+- **Split only when no house takes them all:** the youngest first, each to the first house with a bed. A child no house can take
+  stays; their card and page say *"No grown-up is left at home, and no house in the valley has room to take them in."*, and the log
+  said it once, on the day.
+- **The larder** goes to the first house that took them, once the house is left empty; a child left in it keeps it.
+- **The page and card:** *"Went to live with Mira Ashford, their grandparent, in Spring, Year 40."* — *their grandparent*, *their
+  parent's sibling*, *their sibling*, *a neighbour* (the elder of the couple), read from the parents kept, so no gender is said.
 
 ## 4. Courtship and weddings (§4's item 15)
 
@@ -174,7 +214,9 @@ own house. Each touches the economy, so each is measured before it is typed.
 **Refused, said so they can be overruled:** personalities or attraction rolls; divorce; a player-arranged match; widows forbidden to
 remarry by rule of age (the age rule only keeps partners near in age); a dowry rule beyond today's.
 
-## 7. ⏸️ Joe's picks (the proposal in plain words: `family-proposal.md`, coordinator's notes)
+## 7. ✅ Joe's picks (the proposal in plain words: `family-proposal.md`, coordinator's notes)
+
+✅ **Joe, 2026-12-22: *"all as recommended"*** — every pick its **A** (D1372). *(This heading read "⏸️ Joe's picks" until then.)*
 
 | | Pick | Recommended |
 |---|---|---|

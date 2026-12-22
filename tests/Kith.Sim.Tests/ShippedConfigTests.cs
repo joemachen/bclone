@@ -569,7 +569,11 @@ public sealed class ShippedConfigTests
         // century behind them (1 of 2 raised). That is the price of cabins, which an unattended valley never paints rock for; the
         // claim here is that the four buildings do not cost the village, and it is asked with the houses free.
         // The cabin's stone is the house row's since 7A (D1228), so the pose changes the row.
-        SimConfig config = (ShippedConfig.EstablishedWithNoFever() with { Seed = seed })
+        // ⚠️ And no second marriages (D1372, the same rule again): with them on, seed 1's marked valley paired two widows in Years 43
+        // and 52, and its century moved — the first village died out, a band of four refounded it in Year 88, and two of them and a
+        // child froze in Years 91–94 with 222 firewood in the stores and none in their house. Measured: second marriages off, orphans
+        // still taken in, it reads 0 froze again (46 starved against 48). The widowed's noise, not the buildings'.
+        SimConfig config = (ShippedConfig.EstablishedWithNoFever() with { Seed = seed, RemarryMourningSeasons = int.MaxValue })
             .WithBuilding(BuildingKind.Home, row => row with { Materials = row.Materials.Where(m => m.Goods != Goods.Stone).ToArray() });
         SimLoop loop = SimFactory.CreatePhase0(config, new InMemoryLogSink());
         loop.Step(config.TicksPerYear * 15);

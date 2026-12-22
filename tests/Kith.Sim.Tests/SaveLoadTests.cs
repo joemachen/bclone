@@ -463,6 +463,10 @@ public sealed class SaveLoadTests : IDisposable
 
             // The midwinter fire (D1324) — saved and hashed only when set (`MidwinterFireTests.EveryFieldIsInTheFingerprint`).
             "LastMidwinterFireDay", "HeardSkill", "HeardFrom",
+
+            // Widows and orphans (D1372) — saved only when set; the former partners hashed, the new home not
+            // (`FamilyTests.FormerPartnersAreSavedAndHashedAndTheNewHomeSavedOnly`).
+            "FormerPartners", "WentToLiveWith", "WentToLiveAtTick",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft", "Turns" }),
         // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).

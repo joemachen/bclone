@@ -2336,6 +2336,12 @@ public static class StateHash
         hash = MixSparse(hash, 49u, villager.HeardFrom);
         hash = MixSparse(hash, 50u, villager.FeedPenId); // `holding-pen.md §5.3`: the pen a laborer carries feed for
 
+        // ⭐ Partners before the last (`family.md §3.1`, D1372) — sparse, in order: the grave reads them. The year is the page's.
+        for (int i = 0; i < villager.FormerPartners.Count; i++)
+        {
+            hash = MixUInt32(MixUInt32(hash, 51u), (uint)villager.FormerPartners[i].Id);
+        }
+
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)
         {

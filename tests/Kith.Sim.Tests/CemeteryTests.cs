@@ -641,6 +641,40 @@ public sealed class CemeteryTests
         Assert.NotEqual(lowest, b.GravePlace); // the pose bites: the lowest free place was not beside
     }
 
+    /// <summary>
+    /// ⭐ Paired twice (`family.md §3.1`, D1372): beside the partner they died married to, else the first — the last still living
+    /// here, so beside the first, and the page says so; the stranger's grave keeps the lowest free place from being beside.
+    /// </summary>
+    [Fact]
+    public void TheTwiceWedLieBesideTheFirstWhileTheLastLives()
+    {
+        (SimLoop loop, Workplace cemetery, _, List<Villager> adults) = AKeptCemeteryWithAStranger();
+        SimWorld world = loop.World;
+        // Three of three households, as above; the last partner anybody living outside b's household (the household rule is b's).
+        List<Villager> apart = adults.GroupBy(v => v.HouseholdId).Select(g => g.First()).Take(3).ToList();
+        Assert.Equal(3, apart.Count);
+        Villager first = apart[0], b = apart[1], stranger = apart[2];
+        Villager last = adults.First(v => v.HouseholdId != b.HouseholdId && v.Id != first.Id && v.Id != stranger.Id);
+        Unpair(world, first);
+        Unpair(world, b);
+        Unpair(world, last);
+        (first.PartnerId, b.PartnerId) = (b.Id, first.Id);
+        Dies(loop, first);
+        StepUntil(loop, () => first.BuriedAtTick is not null);
+        Dies(loop, stranger);
+        StepUntil(loop, () => stranger.BuriedAtTick is not null);
+        b.FormerPartners.Add(new FormerPartner(first.Id, 0));
+        (b.PartnerId, last.PartnerId) = (last.Id, b.Id);
+        Dies(loop, b);
+        StepUntil(loop, () => b.BuriedAtTick is not null);
+
+        int width = world.BuildingsCatalog[BuildingKind.CemeterySmall]!.ExtentWidth;
+        int lowest = Enumerable.Range(0, 20).First(q => world.Villagers.All(v => v.GraveAt != cemetery.Id || v.GravePlace != q || v.Id == b.Id));
+        Assert.True(Beside(first.GravePlace, b.GravePlace, width), $"the twice wed at {b.GravePlace}, the first at {first.GravePlace}");
+        Assert.NotEqual(lowest, b.GravePlace);
+        Assert.Contains($"Lies beside {first.Name} in the cemetery.", world.LifeOf(b)[^1], StringComparison.Ordinal);
+    }
+
     [Fact]
     public void OneOfTheHouseholdLiesBesideTheirOwn()
     {
@@ -1498,5 +1532,5 @@ public sealed class CemeteryTests
     }
 
     /// <summary>Taken 2026-11-26 (D916), on its first run.</summary>
-    private const ulong BuryingGolden = 6579059148044483212UL; // 14620396850907769323 until houses off fences and other buildings' ground, the founding forester's wood outside the founders' homes (D1355; proved by ablation: every new condition off gives the old number). 4870393628889409840 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 11820005612043559630 until the laborers' claim — one hand a painted tile and one a building's site, an armful held under a limit (D1216, `laborers-day.md §3`; ablated: the claim off, it returns); 11980062002388364499 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16671319007650085495 until a building that stands was worked the same day (D1134, Joe: *"1&2"*): this village's seats filled the tick a hut stood, not at the slack pass — the woodcutter's hut's price alone leaves it as it was; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns ⭐ RE-TAKEN (D1236, 7C, `orchards-bees.md §7`): this village gathers 20,000 from the wild and learns the orchard — the latch's `0xCA` byte and the seven starting limits enter the hash. PROVEN BY ABLATION, TWICE: the learning switched off gives the old value back; the learning on with only the byte and the limits unmixed gives it back again — nobody does anything differently. Was 9860846449132857382.
+    private const ulong BuryingGolden = 4723785458158583232UL; // 6579059148044483212 until the widowed paired again and orphans taken in (D1372, proved by ablation: both off give this back exactly); 14620396850907769323 until houses off fences and other buildings' ground, the founding forester's wood outside the founders' homes (D1355; proved by ablation: every new condition off gives the old number). 4870393628889409840 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 11820005612043559630 until the laborers' claim — one hand a painted tile and one a building's site, an armful held under a limit (D1216, `laborers-day.md §3`; ablated: the claim off, it returns); 11980062002388364499 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16671319007650085495 until a building that stands was worked the same day (D1134, Joe: *"1&2"*): this village's seats filled the tick a hut stood, not at the slack pass — the woodcutter's hut's price alone leaves it as it was; ⭐ PROVEN BY ABLATION: with the hut at 9, the cabins at 0 and the pass on its cadence alone, every hash D1134 moved gives back exactly its value before; 12492588746476946015 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns; 10431254814961408444 until W5 (D928): the new trades grow skill — ablated, it returns ⭐ RE-TAKEN (D1236, 7C, `orchards-bees.md §7`): this village gathers 20,000 from the wild and learns the orchard — the latch's `0xCA` byte and the seven starting limits enter the hash. PROVEN BY ABLATION, TWICE: the learning switched off gives the old value back; the learning on with only the byte and the limits unmixed gives it back again — nobody does anything differently. Was 9860846449132857382.
 }

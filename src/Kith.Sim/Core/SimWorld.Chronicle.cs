@@ -137,12 +137,15 @@ public sealed partial class SimWorld
         return Shares(ag, bg) || Shares(ap, bg) || Shares(bp, ag);
     }
 
-    /// <summary>The card's line while a grown villager waits because everyone free is kin (§6, §1.1) — null otherwise.</summary>
+    /// <summary>
+    /// The card's family line (§6, §1.1): while a grown villager waits because everyone free is kin; else the widowed's mourning, a
+    /// child left with nobody, or whom an orphan went to live with (`family.md §3`, D1372) — null otherwise.
+    /// </summary>
     public string? PartnerNoteFor(Villager v) =>
         HouseholdSystem.IsSeekingAHome(v, Config)
         && HouseholdSystem.FindPartner(this, v, Config, Villagers.Count, out bool kin) is null && kin
             ? "Waiting for a partner — everyone free to pair is kin."
-            : null;
+            : WidowedNote(v) ?? AloneAtHome(v) ?? TakenInNote(v);
 
     private (int, int, int, int) GrandparentsOf((int First, int Second) parents)
     {
@@ -337,6 +340,13 @@ public sealed partial class SimWorld
     {
         ArgumentNullException.ThrowIfNull(v);
         var lines = new List<string> { HowTheyCame(v) };
+
+        // ⭐ An orphan's new home, or a child left with nobody (`family.md §3.2`, D1372).
+        if ((TakenInNote(v) ?? AloneAtHome(v)) is string home)
+        {
+            lines.Add(home);
+        }
+
         if (Paired(v) is string paired)
         {
             lines.Add(paired);
@@ -419,16 +429,25 @@ public sealed partial class SimWorld
         }
 
         string when = v.PairedAtTick != 0 ? $" in Year {SimClock.FromTick(v.PairedAtTick, Config).Year}" : string.Empty;
+
+        // ⭐ Every partner in order (`family.md §3.1`, D1372); a widow's mourning said after the last (the card says it too).
+        string before = FormerPairings(v);
+        string last = before.Length == 0 ? $"Paired with {partner.FullName}{when}" : $"{before}; paired with {partner.FullName}{when}";
+        if (WidowedNote(v) is string widowed)
+        {
+            last = $"{last}. {widowed[..^1]}";
+        }
+
         IReadOnlyList<int> children = ChildrenOf(v.Id);
         if (children.Count == 0)
         {
-            return $"Paired with {partner.FullName}{when}.";
+            return $"{last}.";
         }
 
         int living = children.Count(id => FindVillager(id)?.Alive == true);
         string count = children.Count == 1 ? "one child" : $"{NumberWord(children.Count)} children";
         string alive = living == children.Count ? (children.Count == 1 ? "living" : "all living") : $"{NumberWord(living)} living";
-        return $"Paired with {partner.FullName}{when}; {count}, {alive}.";
+        return $"{last}; {count}, {alive}.";
     }
 
     private string? Trades(Villager v)

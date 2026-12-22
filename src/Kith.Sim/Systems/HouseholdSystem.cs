@@ -24,7 +24,7 @@ namespace Kith.Sim.Systems;
 /// thing that changes when you add an unrelated feature.
 /// </para>
 /// </remarks>
-public sealed class HouseholdSystem : ISimSystem
+public sealed partial class HouseholdSystem : ISimSystem
 {
     public string Name => "household";
 
@@ -58,6 +58,9 @@ public sealed class HouseholdSystem : ISimSystem
         }
 
         HouseTheRoofless(world);
+
+        // ⭐ A house with no grown-up left gives its children to kin, else to the nearest couple with room (`family.md §3.2`, D1372).
+        TakeInTheOrphans(world, config);
 
         // Formation at the year's turn: a couple who move out this year get their own house
         // before anyone considers having children in it.
@@ -301,6 +304,9 @@ public sealed class HouseholdSystem : ISimSystem
                 continue;
             }
         }
+
+        // ⭐ Then the widowed, past their mourning (`family.md §3.1`, D1372) — second, so a first pairing is never taken from anybody.
+        PairTheWidowed(world, config, count);
     }
 
     /// <summary>
@@ -513,11 +519,17 @@ public sealed class HouseholdSystem : ISimSystem
     }
 
     private static void MoveIn(
-        SimWorld world, Villager villager, Household household, Point? home)
+        SimWorld world, Villager villager, Household household, Point? home, bool keepTheirName = false)
     {
         world.HouseholdOf(villager).RemoveMember(villager.Id);
         villager.HouseholdId = household.Id;
-        villager.Surname = household.Surname;
+
+        // ⭐ A child taken in, or come with a widowed parent, keeps the name they were born to (`family.md §3.1`, D1372) — and so
+        // their line's sigil (`family-sigils.md §3`). Only a partner takes the house's name.
+        if (!keepTheirName)
+        {
+            villager.Surname = household.Surname;
+        }
 
         // The cart in their hands was the old household's and stays so (`handcart.md §3`): it counts as home there. The
         // works' cart was never the household's (`handcart.md §13.2`) and stays in their hands.

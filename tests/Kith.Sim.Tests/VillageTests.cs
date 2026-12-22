@@ -420,7 +420,12 @@ public sealed class VillageTests
 
             Villager? partner = loop.World.FindVillager(villager.PartnerId);
             Assert.NotNull(partner);
-            Assert.Equal(villager.Id, partner!.PartnerId);
+
+            // ⚠️ Since D1372 (`family.md §3.1`) the widowed pair again: the dead keep the partner they died married to, who keeps
+            // them among their former partners. The living still point at each other.
+            Assert.True(
+                partner!.PartnerId == villager.Id || (!villager.Alive && partner.FormerPartners.Any(f => f.Id == villager.Id)),
+                $"{villager.FullName}'s partner {partner.FullName} points at neither them nor holds them as a former partner.");
         }
     }
 

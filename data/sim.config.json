@@ -28,6 +28,10 @@
   // — `leave_home_age` (18) and `fertility_min_age` (18) gate those separately.
   "adult_age": 12,
   "leave_home_age": 18,
+  // ⭐ A second marriage (`family.md §3.1`, Joe's pick 1A, D1372): the widowed may pair again a year's mourning after the death
+  // (the grief cause's own four seasons), at the year's turn, with a free adult no more than this many years from their age.
+  "remarry_mourning_seasons": 4,
+  "remarry_age_gap_years": 10,
   // ⭐ W13 (`town-hall.md §12.6`): the town hall's food chart takes a sample every this many days — what came in, what
   // was eaten, what the stores hold. A statistic the sim never reads: change it and no village plays differently.
   "records_sample_days": 10,
