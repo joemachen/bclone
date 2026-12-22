@@ -199,6 +199,12 @@ pastures."* Asked the same day:
 8. **The barn pulled down** takes its fence with it (walls down, no extra refund) and cancels a fence site.
 9. **Nothing walks the fence.** The herd is a number on the barn (D592) and is drawn on its own tiles (`HerdSpots`); the
    fence keeps villagers' paths out, not animals in.
+   - ✅ **Drawn clear of it (D1351, view only; Joe's Larkspur, 2026-12-21: a sheep on the fence, boars through it).** A barn's
+     beast is drawn at least `HerdClearOfTheFence` (0.6 of a tile) inside its pasture — its wander tried at full reach, then half,
+     and with neither clear it stands 0.4 in from its home tile toward the pasture's neighbours. Its home tile is unmoved (the
+     sim's `HerdHomeTile`, where the herdsman tends it). Wild beasts are never homed on fenced ground and never roam within half a
+     tile of it (`VillageMap.ClearOfTheFences`). Measured on his Year 59 save: 1,960 spots, none outside the drawn rail, the
+     nearest 0.37 of a tile in from its line. The probe's herd line checks a test pasture (40 head never nearer than 0.60).
 
 ### 0.2.4 The data
 

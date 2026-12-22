@@ -161,6 +161,11 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
 
 - **The trading post** (his call 1, *"it drives on to the post"*); with no post standing — most visits will come long before the
   hall — **the town hall's doorstep**; with neither, **by the founders' cart, where bands camp** (`BandCamp`).
+  - ✅ **Beside the cart, never on it (D1349; Joe's Larkspur, 2026-12-21: his wagon drawn on top of the founders' cart — *"revise"*).**
+    With no post and no hall he draws up on the nearest tile within three of the founders' cart (`BesideTheCart`: nearest by
+    distance, row order between equals) that is on the map, passable, has nothing standing on it, and is no plot, lane, doorstep,
+    fenced pasture or bridge's approach; with none such, the cart's own tile, as before. With no founders' cart, `BandCamp` as before.
+    `WhereTheCarterStands` still says *"by the cart"*. Tested (`CarterTests.WithNoPostOrHallHeDrawsUpBesideTheFoundersCartNeverOnIt`).
 
 ### 5.4 His road
 

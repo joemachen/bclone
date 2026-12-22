@@ -20,6 +20,26 @@ public partial class VillageMap
     /// <summary>The piles drawn this frame and where (filled by the piles' pass, read by the tags after the canopy) (A516).</summary>
     private readonly List<(GroundStack Heap, Rect2 Box)> _pilesDrawn = new();
 
+    /// <summary>
+    /// The tags drawn this frame and the tile each is tied to — what a click is asked against (Joe's Larkspur, 2026-12-21: a click
+    /// on a tag went through it to the ground). Cleared at the top of each draw; filled as each tag is drawn, never worked out apart.
+    /// </summary>
+    private readonly List<(GridPos Tile, Rect2 Box)> _heapTagsDrawn = new();
+
+    /// <summary>The tile of the piles a tag drawn at <paramref name="screen"/> is tied to — the last drawn, which is on top — or null.</summary>
+    private GridPos? HeapTagUnder(Vector2 screen)
+    {
+        for (int i = _heapTagsDrawn.Count - 1; i >= 0; i--)
+        {
+            if (_heapTagsDrawn[i].Box.HasPoint(screen))
+            {
+                return _heapTagsDrawn[i].Tile;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>How near a wooded tile's centre must be to a pile's centre, in tiles, for its crown to reach over it (A516) — a painted
     /// crown reaches about 1.6 tiles off its tile (A462), most of its leaves well inside that.</summary>
     internal const float LeavesReach = 1.3f;
@@ -175,6 +195,7 @@ public partial class VillageMap
             var figures = tag.Goods.Select(g => g.Amount.Grouped()).ToList();
             var cells = figures.Select(f => HeapTagCell(font.GetStringSize(f, HorizontalAlignment.Left, -1f, HeapTagFigurePixels).X)).ToList();
             Rect2 r = HeapTagRect(tag.Piles, cells.Sum() + 8f, Size);
+            _heapTagsDrawn.Add((tag.Tile, r));
 
             // The string from the piles to the tag, knotted on the near pile.
             bool right = r.Position.X >= tag.Piles.End.X;
