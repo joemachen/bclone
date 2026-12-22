@@ -4,7 +4,9 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
-**A554 (2026-12-21, on `art`, not merged): ✅ §11, the field's headland — a band of turned earth painted along every field's edge, Joe's pick of four mocked edges (*"All but the cemetery"*).**
+**A559 (2026-12-21, on `art`, not merged): ✅ §12, lines at the river's edge — a field's outline, headland and edge wash and a quarry's or mine's palisade and floor pulled onto the painted bank instead of following the tiles out over the water (Joe's Larkspur notes; the sim was right).**
+
+**A554 (2026-12-21, merged in A558, pushed with D1348): ✅ §11, the field's headland — a band of turned earth painted along every field's edge, Joe's pick of four mocked edges (*"All but the cemetery"*).**
 
 **A370–A371 (2026-11-30, on `art`): ✅ §10, fields at the river's edge — the crop pulled back from the bank by a narrow margin
 of grass, its edge a smoothed offset of the bank; Joe's pick from the mock, built (A371), played and merged into `main` (A372).**
@@ -295,7 +297,7 @@ the crop just past the margin pools toward the fields' pool colour by `FieldBank
 
 **As built (A371):** the probe's `field bank:` ✅ — a straight bank exact within 0.000 tiles and unmoved by the blur, a one-tile notch rounded off (0.06 → 0.23 at its tip), built once (186 ms, debug) and handed over with the look's values, off at a margin of 0. Red-checked 10 mutants, 8 red; the zeros are the per-world cache (it answers the every-frame mutant anyway) and the cut drawn nowhere (draw-time). Built differs from today only at the bank (`brushes\river-edge\built\diff_*.png`).
 
-## 11. The headland (A554, 2026-12-21) — ✅ BUILT on `art`, not merged; Joe's pick of four mocks
+## 11. The headland (A554, 2026-12-21) — ✅ BUILT (A554), MERGED INTO `main` (A558) AND PUSHED (D1348); Joe's pick of four mocks
 
 **Joe's play note (Stonebridge, 2026-12-20):** *"can we look at the edges of farm land and add in some kind of cleaner, prettier edge?"*
 Four edges were mocked over his autosave (`stonebridge-mocks/field_options_f42S48.jpg`, `field_headland_close.jpg` in the notes folder):
@@ -324,3 +326,37 @@ painted crops off, none: the plain map is unchanged.
 wound either way keeps its headland in the field; a two-point edge has none. The retrace probe compares the headlands with the other
 traced lists. Red-checked: four breaks (a missing painting, the field's side ignored, repeats not rounded, and the side again for the
 hole) → five faults. Seen in a window on his autosave-2 copy: two fields at 48 and 96 by summer day, night and winter.
+
+## 12. Lines at the river's edge (A559, 2026-12-21) — ✅ BUILT on `art`, not merged; a fix, Joe's Larkspur notes
+
+**Joe's play notes (Larkspur, 2026-12-21):** the quarry by the river, its stakes out over the water (shots 56, 57), and *"farmland on the
+water's edge has a conflict and looks weird/sloppy - review and correct"* (shot 63).
+
+**The sim was right.** Read off his four saves: the quarry's claim holds ten rock tiles, five beside water, in a diagonal staircase along
+the shore; the waterside farm's 94 field tiles, eleven beside water; no work ground on water anywhere. **The view drew two banks.** The
+painted river is a smooth level set (`ValleyTexture`), so on a diagonal shore it cuts the corners of the land tiles beside it, and §10
+keeps the crop a margin off that line. But the claim's outline, the headland (§11), the edge wash and the quarry's palisade
+(`pits-painted.md`) were laid along the tile staircase: the outline and the stakes over the painted water, no headland along the shore,
+a strip of grass between the outline and the crop.
+
+**What it is.** With the painted crops on and a margin set, those lines are **pulled onto the land along §10.2's distance** when they are
+traced: a point nearer the bank than its reach moves straight away from the bank (the distance's slope, a few steps) until it is that far;
+a point already that far keeps its exact value, so a line away from the water is byte for byte as before. The pull is the point's alone,
+so a seam two claims share moves alike from both sides.
+
+| what | kept this far from the drawn bank (tiles) | why |
+|---|---|---|
+| a field's outline, headland and edge wash | `FieldBankMarginTiles` + the headland's overlap (0.3 + 0.09) | the headland's outer edge meets the crop's cut there as it meets the tile edge elsewhere |
+| a face's outline and palisade (quarry, mine) | the stakes' lean + 0.1 (0.31) | the stakes' tips stand just short of the water |
+| a face's floor | 0.31 − half the lean (≈ 0.205) | §10's margin does not cut it (it is drawn with the map), so it is pulled to sit under the stakes |
+
+The crop's fill itself is not pulled: §10's cut already trims it. **The numbers beside the texture:** `BankDistance` keeps the distances
+it uploads, per world (a weak table, so a world let go takes them with it), read bilinearly between texel centres. **Built with the
+trace, never a frame:** the trace runs again when the distance first arrives or the watercolour is switched (the field the lines were
+traced against is kept and compared, as the dry state is). ⛔ View only.
+
+**Verification.** The probe's `bank lines:` line (`VillageMap.OffTheBank.cs`), every expectation from this section: points on, inside and
+in the water of a straight bank go straight out to the reach and not along it; a point past the reach is returned exactly; a diagonal bank
+moves a point straight across it; a flat distance moves nothing; texels read between their centres. Seen in a window on copies of his
+Larkspur quicksave: the field's headland along the shore with its outline on it and bank grass to the water; the quarry's stakes and floor
+stopping on the bank (`larkspur-1221-art/1-…`, `2-…` in the notes folder).

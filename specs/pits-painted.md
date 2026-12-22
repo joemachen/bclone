@@ -1,7 +1,8 @@
 # Spec: The quarry and the mine painted
 
-**Status:** ✅ **BUILT on `art` (A556, 2026-12-21), NOT MERGED, NOT PUSHED.** Joe's pick of the mocks, *"All but the cemetery"*. Probed
-(`pits painted:`), seen in a window on his autosave-1 copy.
+**Status:** ✅ **BUILT on `art` (A556, 2026-12-21), MERGED INTO `main` (A558) AND PUSHED (D1348).** Joe's pick of the mocks, *"All but the cemetery"*. Probed
+(`pits painted:`), seen in a window on his autosave-1 copy. **A559 (on `art`, not merged):** at the river's edge the palisade and the floor
+are pulled onto the painted bank instead of standing out over the water (`painted-crops.md §12`).
 
 ## 1. Why
 

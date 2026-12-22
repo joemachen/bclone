@@ -44,6 +44,16 @@ decisions were numbered D700. These rules exist so that cannot happen again.
 - **Systems merge first** when both are waiting. Before cutting a new slice, check `git branch --no-merged main`.
   Anything other than `art` and the slice you are about to finish is a mess to raise with Joe, not to work around.
 
+## Everything you see is painted (A561, Joe, 2026-12-21: *"yeah dawg, we gotta paint everything ... it should go into the process to always paint a new element once mocks are approved"*; this wording approved with *"Yes, that rule"*)
+> **Everything you see is painted.** Any new thing on the map or in the windows (a building, an animal, an object, an icon) isn't
+> finished until it's painted as watercolour in Photoshop. The order is always: the art lane mocks it, you approve the mock, then
+> it's painted. Systems may put in a plain stand-in so a feature can work and be played before its painting is ready. But that
+> thing stays on the open list, marked "awaiting paint", until the painting is in the game. Nothing is ever called done while
+> it's still drawn in code.
+
+- What stays drawn (tools, not the world): selection outlines, range rings, the brush preview, text.
+- It binds both lanes. What is still drawn in code is listed in `specs/art-inventory.md`.
+
 ## The prime directive
 The game has six **Non-Negotiables** (DESIGN.md §1) — legibility, meditative pace, no combat, people-not-spreadsheet stories, generational time as core loop, traceable-over-clever. **These are constraints on every feature.**
 

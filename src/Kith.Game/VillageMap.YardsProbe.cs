@@ -211,10 +211,10 @@ public partial class VillageMap
                         .Where(p => p.Part is "woodpile" or "larder" or "water butt" or "bench" or "washing" or "washing line" or "chopping block" or "sundial")
                         .Where(p => p.Points.Any(q => Mathf.Abs(OnPlot(q).X - house.X) < 0.8f && Mathf.Abs(OnPlot(q).Y - house.Y) < 0.4f))
                         .Select(p => p.Part).Distinct().ToArray();
-                    RoofPiece[] pile = drawn.Where(p => p.Part == "woodpile" && p.Kind == RoofPieceKind.Fill).ToArray();
+                    RoofPiece[] pile = drawn.Where(p => p.Part == "woodpile" && p.Kind is RoofPieceKind.Fill or RoofPieceKind.Textured).ToArray(); // A562: painted
                     float pileLength = pile.Length == 0 ? 0f : pile.SelectMany(p => p.Points).Max(q => q.X) - pile.SelectMany(p => p.Points).Min(q => q.X)
                         + pile.SelectMany(p => p.Points).Max(q => q.Y) - pile.SelectMany(p => p.Points).Min(q => q.Y);
-                    int larder = drawn.Count(p => p.Part == "larder" && p.Kind == RoofPieceKind.Fill);
+                    int larder = drawn.Count(p => p.Part == "larder" && p.Kind is RoofPieceKind.Fill or RoofPieceKind.Textured);
                     bool beds = drawn.Any(p => p.Part.Contains("bed", StringComparison.Ordinal) || p.Part.Contains("seedling", StringComparison.Ordinal));
                     bool grows = level == 0 ? pile.Length == 0 : pileLength > lastPile;
                     if (offPlot.Length > 0 || underHouse.Length > 0 || !grows || larder != level || beds)
@@ -244,7 +244,7 @@ public partial class VillageMap
 
             // The pen (§5): each material's strokes inside their roof; thinned with the zoom so they are never closer than 3 px —
             // a roof laid at 20, 40 and 160 px a tile keeps fewer at 20 and all at 160; hatching only on the faces darker than 1.
-            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>())
+            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m != RoofMaterial.YardThings && m != RoofMaterial.SiteFrame))
             {
                 var look = new RoofLook(RoofForm.Roof, m);
                 List<RoofPiece> drawn = Draw(look, 1.6f, 1.6f, 0, empty);

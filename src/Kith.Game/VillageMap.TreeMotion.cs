@@ -539,6 +539,7 @@ public partial class VillageMap
         var colours = new List<Color>();
         var uvs = new List<Vector2>();
         _trunks.Clear();
+        _paintedTrunks.Clear();
         foreach (TreeMotion motion in _treeMotions)
         {
             if (motion.Tile.X < minX - Reach || motion.Tile.X > maxX + Reach || motion.Tile.Y < minY - Reach || motion.Tile.Y > maxY + Reach)
@@ -555,7 +556,11 @@ public partial class VillageMap
             for (int i = 0; i < motion.Trees.Length; i++)
             {
                 TreeFrame frame = TreeFrameAt(motion.Kind, motion.Trees[i], giving: false, i, motion.Line, t);
-                if (frame.TrunkAlpha > 0f)
+                if (frame.TrunkAlpha > 0f && PaintsTheTrunks)
+                {
+                    LayThePaintedTrunk(motion.Trees[i].Foot, frame.TrunkTip, frame.TrunkAlpha); // ⭐ A560: the trunk painted
+                }
+                else if (frame.TrunkAlpha > 0f)
                 {
                     _trunks.Taper(motion.Trees[i].Foot, frame.TrunkTip, TrunkWidth / 2f, TrunkWidth / 3f, TrunkInk with { A = frame.TrunkAlpha });
                     _trunks.Taper(motion.Trees[i].Foot, frame.TrunkTip, TrunkWidth / 3.4f, TrunkWidth / 5f, TrunkBark with { A = frame.TrunkAlpha });
@@ -573,6 +578,8 @@ public partial class VillageMap
         {
             RenderingServer.CanvasItemAddMesh(canvas, _motionTrunks.GetRid(), toScreen, Colors.White);
         }
+
+        DrawThePaintedTrunks(canvas, toScreen);
 
         _motionCrowns.ClearSurfaces();
         if (vertices.Count == 0)

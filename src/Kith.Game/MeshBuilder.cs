@@ -209,6 +209,19 @@ internal sealed class MeshBuilder
         AddUv(bl, Uv(0f, 1f));
     }
 
+    /// <summary>
+    /// A textured quad of any four corners in order, each with its texture coordinate, in one colour (its alpha the quad's) — the
+    /// felled trunk's painting laid from its foot to its tip (A560).
+    /// </summary>
+    public void TexturedQuad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 uvA, Vector2 uvB, Vector2 uvC, Vector2 uvD, Color colour)
+    {
+        foreach ((Vector2 at, Vector2 uv) in new[] { (a, uvA), (b, uvB), (c, uvC), (a, uvA), (c, uvC), (d, uvD) })
+        {
+            Add(at, colour);
+            _uvs.Add(uv);
+        }
+    }
+
     /// <summary>The wind's mark on a tree's top corner (A299): fract(UV.x × 24) = 0.001 — a hair of the atlas, never seen.</summary>
     internal const float SwayMark = 0.001f / 24f;
 
