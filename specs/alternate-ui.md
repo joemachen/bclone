@@ -1,8 +1,8 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: ✍️ PROPOSED — an inventory and mock sheets, nothing built (A573, 2026-12-22); the mocks repainted closer to the
-> picture (A574) and their corners and flourishes after his crops of it (A575), the same day.** Joe's picks (§6) come first; nothing
-> in the game changes until he answers. Today's parchment look stays the default and is untouched by everything here.
+> **Status: ✅ APPROVED, NOT BUILT — Joe's nine calls answered "All as recommended" (A576, 2026-12-22).** The inventory and mock
+> sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7)
+> has not started; nothing in the game has changed. Today's parchment look stays the default and is untouched by everything here.
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
 > should be created in photoshop - and i dont want to abandon the old look immediately, i want to be able to switch between them,
@@ -131,6 +131,11 @@ tray pointed at their ends, the sign carved at its points and over its top, the 
 
 ## 6. Joe's calls (plain words in the note; recommendations first)
 
+**Answered 2026-12-22: *"All as recommended"* (A576).** So: 1 the look as mocked, go on; 2 **A**, four boards; 3 **A**, two
+windows; 4 **A**, small portraits in both looks; 5 **A**, the place itself; 6 **A**, the seal by the answer; 7 **A**, today's
+painted icons; 8 **A**, the switch in the Dev panel; 9 — no recommendation was offered, so **"Oak"** stays the name, as the Dev
+panel's plaque reads in the mocks (his to change at any time).
+
 1. **The look as mocked** — walnut frames, dark head bands, the tray, plaques, squares, tabs, chips, seals: go on / change (the
    wood lighter or darker, the frames thicker or thinner, the carving plainer or richer).
 2. **The top bar:** **A** four boards as pictured *(recommended)*; **B** one walnut board, today's strip as it is.
@@ -146,7 +151,7 @@ tray pointed at their ends, the sign carved at its points and over its top, the 
    **B** in Settings, for everyone.
 9. **Its name:** "Oak" is a working name.
 
-## 7. The build, once he picks (not started)
+## 7. The build (picked, A576; not started)
 
 On `art`, one commit a step, each with its probe line red-checked (D326), all four checks every time:
 1. **The theme and the switch** — `OakLook.cs`, `textures/ui/oak/`, `LookLoader` reading `user://look.cfg`, the Dev panel's two
