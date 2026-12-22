@@ -1,7 +1,7 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
 > **Status: ✍️ PROPOSED — an inventory and mock sheets, nothing built (A573, 2026-12-22); the mocks repainted closer to the
-> picture (A574, the same day).** Joe's picks (§6) come first; nothing
+> picture (A574) and their corners and flourishes after his crops of it (A575), the same day.** Joe's picks (§6) come first; nothing
 > in the game changes until he answers. Today's parchment look stays the default and is untouched by everything here.
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -34,19 +34,19 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 
 | # | Element | Today | The oak look | Role (`UiLook`) | Painted |
 |---|---|---|---|---|---|
-| 1 | **Window** (People, Professions, the log, Dev, Stores, Lore, Chronicle, Settings, the trade window, every other) | deckled parchment sheet | a rounded walnut frame, 13 px, round the parchment; carved brackets in the paper's corners | `panel` | ✍️ mocked |
+| 1 | **Window** (People, Professions, the log, Dev, Stores, Lore, Chronicle, Settings, the trade window, every other) | deckled parchment sheet | a walnut frame, 13 px, square at its corners, a lighter raised lip at the paper; a bronze cap wrapping each corner (stippled, an engraved line, a rivet) | `panel` | ✍️ mocked |
 | 2 | **Card** (a building's, a person's), selected and not | parchment sheet, lapis edge when selected | a slimmer moulding (8 px); selected: a lapis bead inside it | `card`, `card_selected` | ⏳ |
 | 3 | **A window's head** — title, grip, ▾, × | a row on the sheet | a dark walnut band, the title set on it in cream, the grip and ▾ pale; the × a dark square | `header_band` (new) | ✍️ mocked |
 | 4 | **Tabs** (the town hall's, the trade window's, the Chronicle's) | flat parchment buttons | a tab, held / not held | `tab`, `tab_held` (new) | ✍️ mocked |
 | 5 | **Buttons** (an alert's answer, a window's actions, the Dev bar) | flat parchment, a lapis swash held | a plaque: normal, under the pointer, held | `Button` styleboxes | ✍️ mocked |
 | 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square of dark walnut, its mark cream; held, a cream face with a lapis bead | `square`, `square_held` (new) | ✍️ mocked |
-| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards: the name carved on a signboard, the date on a plate let into it; the dial and speeds; the goods; the people and the nomads' seal (§6 call 2) | `sign`, `board` (new) | ✍️ mocked |
+| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2) | `sign`, `board`, `board_dark` (new) | ✍️ mocked |
 | 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_hand` (new) | ✍️ mocked |
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
-| 10 | **The build bar** | one band, small icons over words | a dark walnut tray, iron scrolls at its ends, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
+| 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
 | 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule` (new) | ⏳ |
-| 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | the window frame; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
+| 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | a broader frame capped in bronze, a double rule, leaves inked in its corners; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
 | 14 | **Checkbox, dropdown, scrollbar, slider, rule, pill, bar** | painted parchment controls (A106) | kept; the scrollbar's grabber re-painted in oak | as today | ⏳ (grabber only) |
 | 15 | **Tooltip and popup** | parchment slip | kept | as today | — |
 | 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
@@ -123,6 +123,11 @@ and a crest; dark squares for the speeds and steppers; a signboard for the name;
 quarter smaller; the alert's title on one line; the stray seal off the villagers board. New parts: `panel` (an alert's frame),
 `sign`, `tray`, `crest`; the `header` part went into the window. The first pass is kept beside it: `altui-v1.jsx`, `mock-v1.py`,
 `png-v1/`.
+
+**The third pass (A575)**, at Joe's crops of the picture's corners (the name sign's end, a window's corner, the build bar's
+end): the carved brackets gave way to bronze corner caps, the frames squared with a raised lip at the paper; the sign and the
+tray pointed at their ends, the sign carved at its points and over its top, the tray's ends in iron; the speeds on dark wood
+(`board_dark`, new); the alert's corners inked with leaves. The second pass is kept: `altui-v2.jsx`, `mock-v2.py`, `png-v2/`.
 
 ## 6. Joe's calls (plain words in the note; recommendations first)
 
