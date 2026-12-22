@@ -4,7 +4,7 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
-**A559 (2026-12-21, on `art`, not merged): ✅ §12, lines at the river's edge — a field's outline, headland and edge wash and a quarry's or mine's palisade and floor pulled onto the painted bank instead of following the tiles out over the water (Joe's Larkspur notes; the sim was right).**
+**A559 (2026-12-21, merged into `main` at A568 and pushed): ✅ §12, lines at the river's edge — a field's outline, headland and edge wash and a quarry's or mine's palisade and floor pulled onto the painted bank instead of following the tiles out over the water (Joe's Larkspur notes; the sim was right).**
 
 **A554 (2026-12-21, merged in A558, pushed with D1348): ✅ §11, the field's headland — a band of turned earth painted along every field's edge, Joe's pick of four mocked edges (*"All but the cemetery"*).**
 
@@ -327,7 +327,7 @@ wound either way keeps its headland in the field; a two-point edge has none. The
 traced lists. Red-checked: four breaks (a missing painting, the field's side ignored, repeats not rounded, and the side again for the
 hole) → five faults. Seen in a window on his autosave-2 copy: two fields at 48 and 96 by summer day, night and winter.
 
-## 12. Lines at the river's edge (A559, 2026-12-21) — ✅ BUILT on `art`, not merged; a fix, Joe's Larkspur notes
+## 12. Lines at the river's edge (A559, 2026-12-21) — ✅ BUILT, merged into `main` (A568) and pushed; a fix, Joe's Larkspur notes
 
 **Joe's play notes (Larkspur, 2026-12-21):** the quarry by the river, its stakes out over the water (shots 56, 57), and *"farmland on the
 water's edge has a conflict and looks weird/sloppy - review and correct"* (shot 63).

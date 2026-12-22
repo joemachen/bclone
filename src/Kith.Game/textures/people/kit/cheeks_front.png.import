@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b62g6qmoafw72"
+path="res://.godot/imported/cheeks_front.png-c9ee2feaeccc3813f27140f26fb49627.image"
+
+[deps]
+
+source_file="res://textures/people/kit/cheeks_front.png"
+dest_files=["res://.godot/imported/cheeks_front.png-c9ee2feaeccc3813f27140f26fb49627.image"]
+
+[params]
+

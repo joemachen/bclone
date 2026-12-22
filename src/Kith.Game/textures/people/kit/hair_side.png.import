@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bvjyv2pk1ax21"
+path="res://.godot/imported/hair_side.png-497f8156ceafc7ddaf6c0c919968fb71.image"
+
+[deps]
+
+source_file="res://textures/people/kit/hair_side.png"
+dest_files=["res://.godot/imported/hair_side.png-497f8156ceafc7ddaf6c0c919968fb71.image"]
+
+[params]
+

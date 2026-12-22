@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://tm4620pomvxs"
+path="res://.godot/imported/face_side.png-89a00297f4bead921ba4a1346585bf55.image"
+
+[deps]
+
+source_file="res://textures/people/kit/face_side.png"
+dest_files=["res://.godot/imported/face_side.png-89a00297f4bead921ba4a1346585bf55.image"]
+
+[params]
+

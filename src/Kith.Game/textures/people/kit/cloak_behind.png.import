@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://0gnqy4q7127t"
+path="res://.godot/imported/cloak_behind.png-0f170a76fff787ec7d13c8517783c751.image"
+
+[deps]
+
+source_file="res://textures/people/kit/cloak_behind.png"
+dest_files=["res://.godot/imported/cloak_behind.png-0f170a76fff787ec7d13c8517783c751.image"]
+
+[params]
+

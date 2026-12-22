@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://vmc1bvlnlsl4"
+path="res://.godot/imported/veil.png-32689c0e2cf573f296ec1a08b456373d.image"
+
+[deps]
+
+source_file="res://textures/people/kit/veil.png"
+dest_files=["res://.godot/imported/veil.png-32689c0e2cf573f296ec1a08b456373d.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dkd864oihqm3l"
+path="res://.godot/imported/hose.png-570c6ac245e7d76ac5284a4c2af82d52.image"
+
+[deps]
+
+source_file="res://textures/people/kit/hose.png"
+dest_files=["res://.godot/imported/hose.png-570c6ac245e7d76ac5284a4c2af82d52.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b5tew7uugmwn7"
+path="res://.godot/imported/shoe_front.png-8cdfd6f06ab22302c8d6a01895d102b0.image"
+
+[deps]
+
+source_file="res://textures/people/kit/shoe_front.png"
+dest_files=["res://.godot/imported/shoe_front.png-8cdfd6f06ab22302c8d6a01895d102b0.image"]
+
+[params]
+

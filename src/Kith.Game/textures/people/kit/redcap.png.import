@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ukp44vtf3agf"
+path="res://.godot/imported/redcap.png-c250a540c04624a8e0003d61bc2ea80b.image"
+
+[deps]
+
+source_file="res://textures/people/kit/redcap.png"
+dest_files=["res://.godot/imported/redcap.png-c250a540c04624a8e0003d61bc2ea80b.image"]
+
+[params]
+
