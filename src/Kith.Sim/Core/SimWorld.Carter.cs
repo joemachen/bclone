@@ -315,7 +315,8 @@ public sealed partial class SimWorld
     };
 
     /// <summary>
-    /// Where he stands (§5.3): the open post's doorstep, else the town hall's, else the camp where bands make theirs.
+    /// Where he stands (§5.3): the open post's doorstep, else the town hall's, else beside the founders' cart where bands camp, else the
+    /// founding site.
     /// </summary>
     private GridPos CarterStand(out string where)
     {
@@ -332,7 +333,38 @@ public sealed partial class SimWorld
         }
 
         where = WhereTheBandCamps;
-        return BandCamp.ToTile();
+        return TheCart is StoreBuilding cart ? BesideTheCart(cart.Tile) : BandCamp.ToTile();
+    }
+
+    /// <summary>
+    /// ⭐ The nearest free ground beside the founders' cart (Joe's Larkspur, 2026-12-21: <i>"his cart stopped on top of the existing cart -
+    /// revise"</i>): walkable, nothing standing or growing there, nobody's yard, doorstep or fenced pasture, no bridge's way on — nearest
+    /// first, then the row's order, so it is the same tile every run. Until then he stood on the cart's own tile and his wagon was drawn
+    /// over it. The cart's tile itself only when nothing within three tiles is free.
+    /// </summary>
+    private GridPos BesideTheCart(GridPos cart)
+    {
+        GridPos? best = null;
+        int nearest = int.MaxValue;
+        for (int dy = -3; dy <= 3; dy++)
+        {
+            for (int dx = -3; dx <= 3; dx++)
+            {
+                int far = (dx * dx) + (dy * dy);
+                var tile = new GridPos(cart.X + dx, cart.Y + dy);
+                if (far == 0 || far >= nearest || !Map.Contains(tile) || !TerrainRules.IsPassable(Map.TerrainAt(tile)) || SomethingStandsAt(tile)
+                    || Zones.PlotOwner(tile) != 0 || Zones.IsLane(tile) || WhoseDoorstep(tile) is not null || FencedPastureAt(tile) is not null
+                    || OnABridgesApproach(tile))
+                {
+                    continue;
+                }
+
+                nearest = far;
+                best = tile;
+            }
+        }
+
+        return best ?? cart;
     }
 
     /// <summary>The tile on one side of the valley the one field reaches <paramref name="goal"/> from most cheaply, or null.</summary>

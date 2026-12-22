@@ -4467,7 +4467,9 @@ public partial class Main : Control
 
         // Alpha is the fraction of a tick elapsed, so villagers glide between tiles
         // instead of teleporting once a second.
-        _map.Present(world, _driver.Alpha, _selectedVillagerId, _selectedTile, _detail);
+        // ⭐ A heap asked by its chip or its tag is not its building (Joe's Larkspur, 2026-12-21: the outline is for a villager or a
+        // building the player picked): the map is told no tile, so a heap at a store's door does not outline the store.
+        _map.Present(world, _driver.Alpha, _selectedVillagerId, _heapAsked ? null : _selectedTile, _detail);
 
         // After the map, because the box it draws is the map's own camera and asking for it
         // before the map has been told what frame this is would box the previous one.

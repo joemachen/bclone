@@ -45,7 +45,7 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// ⭐ Pure: where a pen's head stand, and of which kind — the herd's own scatter (<see cref="HerdSpots(int, int, Func{int, GridPos}, int, Func{GridPos, bool}, double)"/>)
+    /// ⭐ Pure: where a pen's head stand, and of which kind — the herd's own scatter (<see cref="HerdSpots(int, int, Func{int, GridPos}, int, Func{GridPos, bool}, double, float)"/>)
     /// over the pen's ground, kinds in id order.
     /// </summary>
     internal static List<(Vector2 At, int Kind)> PenSpots(int penId, IReadOnlyList<int> headByKind, List<GridPos> ground, Func<GridPos, bool> onGround, double season)
