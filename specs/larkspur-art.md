@@ -1,6 +1,6 @@
 # Spec: Joe's Larkspur picks, painted
 
-**Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`), not pushed; §4 on `art`** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
+**Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`) and pushed (`709c5315`); §4 on `art`, every side (A567, A570)** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
 built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked (A566), Joe's route the parts kit, 🔨 stage 1 (walkers) built on `art` (A569, `villagers-painted.md`); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
@@ -25,7 +25,7 @@ not the end of it: what is still drawn in code is `art-inventory.md`'s.
 Every painting is made in Photoshop in the medieval watercolour hand (`D:/Projects/brushes/bonfire/ps/wc.jsx`), by scripts under
 `D:/Projects/brushes/larkspur/ps/` run through `run.ps1`. ⛔ View only throughout: nothing in the sim, the data or the tests changes.
 
-## 2. The felled trunk and the berry bush (A560) — ✅ BUILT, merged into `main` (A568), not pushed
+## 2. The felled trunk and the berry bush (A560) — ✅ BUILT, merged into `main` (A568) and pushed
 
 **What was there.** A fall (A27, `tree-motion.md`) tips the tree's painted crown over with its trunk as two tapered strokes, ink and
 bark, for about a second and a half; the logs then lie as drawn rounds (the yard kit, §5). A berry patch (A298,
@@ -58,7 +58,7 @@ bush (one sprite, marked painted) with the watercolour on. Seen in a window on a
 tree with a bush felled, the fall and the bush left behind, drawn and painted side by side
 (`larkspur-1221-art/6-trunk-and-berries-before-after.jpg`).
 
-## 3. The yard things (A562) — ✅ BUILT, merged into `main` (A568), not pushed
+## 3. The yard things (A562) — ✅ BUILT, merged into `main` (A568) and pushed
 
 **What was there.** Every building's yard (A86, `building-yards.md`) is made of a few dozen small helpers in
 `VillageMap.Yards.cs` — a log, a log pile, firewood by level, a chopping block, a sawhorse, a stump, planks, stones, sacks, a barrel, a
@@ -92,7 +92,7 @@ and the full stack the box; a sack and a stone tinted; an open barrel's contents
 window on a copy of his Larkspur quicksave, the woodcutter's, carpenter's, sawyer's, forester's, fisher's and the homes' yards drawn and
 painted side by side (`larkspur-1221-art/7-yard-things-before-after.jpg`).
 
-## 4. Tobin's team and wagon (A567) — 🔨 SIDE-ON BUILT on `art`, not merged; the end-on and diagonal views to come
+## 4. Tobin's team and wagon (A567, A570) — 🔨 BUILT on `art` from every side, not merged: side-on (A567), head-on, from behind and the four diagonals (A570)
 
 **What was there.** Tobin's turnout was drawn in code (`VillageMap.Wagon.cs`, A422–A457): two draught oxen as the drawn ox with a yoke,
 pole and horns on the head (A552 left them out of the painted animals for that reason), a wagon of flat shapes with a striped linen tilt
@@ -114,7 +114,7 @@ turnout along a slanted road as a stop-gap (D1354, in its own file).
 - **Laid where the drawn team was**: the same poses and swing order, squeezed across mid-turn (A452) and turned left by its transform;
   the systems lane's tilt applies to the whole turnout when its D1354 is on this branch (level until then).
 
-**Still drawn**: end-on, and with the watercolour off, the drawn team as before. **Stage 2** paints the end-on and the four diagonal
+**Still drawn**: with the watercolour off, the drawn team as before *(and end-on, until A570 below)*. **Stage 2** paints the end-on and the four diagonal
 views, so a slanted road or bridge no longer needs the tilt. ⚠️ **What stage 2 replaces in the systems lane's tilt** (D1354 `27f0da39`, its fix `6ad7c1f6`, a level heading tilting exactly nought; on `slice/larkspur-round2`, all in `VillageMap.Wagon.cs` — `Carter.cs` and his heading untouched): `TobinTiltFor(heading, aims)`, held within `TobinTiltAtMost` (1.15 rad); the `_tobinTilt` field, eased in `StepTobin`; `TiltedAbout(feet, at, tilt)`, used in `PoseTobin` and `Squeezed`; and the probe's `TobinsTiltFaults`, called from the carter probe line, which must go with the tilt or that line reads ⛔.
 
 **Verification.** The probe's `painted team:` line: every part painted at its size and the ox's sheet three poses across; the hood whole
@@ -122,7 +122,30 @@ on the road, none at his stand, never less as more comes down; the hood inside i
 (`--screen 1`, a copy of Joe's *w11-tobin-coming* save, a temporary uncommitted hook following him in), before and after: on the road,
 mid-turn, yoked and loosed at the hitch, and at his stand (`larkspur-1221-art/11-tobins-team-before-after.jpg`).
 
-## 5. The holding pen and the drove (A564) — ✅ BUILT, merged into `main` (A568), not pushed
+**Stage 2, from every side (A570; Joe on sheet 11, *"looks right"*, and *"You can go on to the head-on, from-behind and four diagonal
+views"*).** One model of the turnout, the ox and the wagon, seen the game's own way (`D:/Projects/brushes/larkspur/tobin/turnout.jsx`):
+its length true on the map along the heading, its width a sliver where it points up or down the screen (the across axis's up-down share
+a quarter, as the side-on wagon shows its far wheels just above the near), heights straight up; the ox's length shortened to 0.6 where it
+points up or down, as the drawn end-on ox is. Four views painted — three-quarter toward (`se`), head-on (`s`), three-quarter away (`ne`),
+from behind (`n`) — and mirrored for the left-hand four: the wagon (bed, hood, stripe, the driver's end dark with his board, the tail
+open on the hay and two casks; head-on and from behind its wheels as thin uprights), 400 px square, and the ox in both steps, 240 px
+square (`textures/tobin/wagon_<view>.png`, `ox_<view>_<step>.png`; 200 px a tile, as the side-on parts).
+- **Which view** (`VillageMap.TeamViews.cs`): the eighth of a turn the team lies toward from the wagon, as `PoseTobin` lays them, held 8°
+  past half-way to the next (`TeamViewHeldPast`) so a road that wanders about a boundary never flickers. Side-on is A567's, turned along
+  the road by the systems lane's tilt within its eighth; the other views are upright. Drawn end-on by the systems lane's rule
+  (`TobinDrawnEndOn`), head-on or from behind.
+- **Laid**: every piece where the pose lays it, nearest last (by its foot on the ground); the oxen either side of the team's point, the
+  pole and the yoke the painted pole laid between their ends; in the three-quarter views the wheels are the side-on wheel turned into the
+  view, so they still spin. At his stand and the hitch, side-on as before.
+- ⚖️ **The tilt stays.** The note above expected stage 2 to replace the systems lane's tilt. It doesn't: the tilt lays the pieces
+  along a slanted road, and that's still right with the views on top. The views only pick which picture each piece shows. So
+  `TobinTiltFor`, `_tobinTilt`, `TiltedAbout` and `TobinsTiltFaults` stand, and the drawn team (the watercolour off) keeps using them.
+- **Verified** by the probe's `team views:` line (every painting at its size; the view nearest, held past half-way and no further,
+  round the wrap at the left; the left-hand views the right-hand mirrored; across a sliver, along true) and in a window, before and
+  after, on a copy of Joe's *w11-tobin-coming* save: driving in (three-quarter away, from behind) and, greeted by the hook, driving out
+  (three-quarter toward, head-on) (`larkspur-1221-art/13-tobins-team-every-side.jpg`).
+
+## 5. The holding pen and the drove (A564) — ✅ BUILT, merged into `main` (A568) and pushed
 
 **What was there.** The holding pen (D1342) drew two rings round its footprint in code and a disc a head; a drove on the road a disc a
 head; the build bar showed the pen with no card painting and no icon (the probe's one ⛔ on `main` since the pen merged, D1347).
@@ -149,7 +172,7 @@ probe's `ui icons:` and `build cards:` lines now find the pen's icon and card (5
 Larkspur quicksave, beasts put in his empty pen and two droves posed on the meadow for the picture, before and after
 (`larkspur-1221-art/8-holding-pen-before-after.jpg`).
 
-## 6. The building sites (A565) — ✅ BUILT, merged into `main` (A568), not pushed
+## 6. The building sites (A565) — ✅ BUILT, merged into `main` (A568) and pushed
 
 **What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and
 work was done (`VillageMap.cs DrawWorkplaces`); an orange box while trees or rubble still stood on its ground.

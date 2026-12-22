@@ -74,21 +74,32 @@ public partial class VillageMap
     }
 
     /// <summary>
-    /// ⭐ Tobin's turnout painted — false, having drawn nothing, when the watercolour is off, the team is end-on, or a painting is
-    /// missing: the caller then draws it as before.
+    /// ⭐ Tobin's turnout painted — false, having drawn nothing, when the watercolour is off or a painting is missing: the caller
+    /// then draws it as before. Driving, in the view the team lies toward (A570, <see cref="DrawTheTeamInView"/>) unless that is
+    /// side-on; side-on, and at his stand and the hitch, here.
     /// </summary>
     private bool DrawThePaintedTeam(TobinsPose pose)
     {
-        if (!PaintsPeople || (!pose.Unhitched && TobinDrawnEndOn(pose)) || TheWagonParts() is not { } parts)
+        if (!PaintsPeople || TheWagonParts() is not { } parts)
         {
             return false;
+        }
+
+        if (pose.Unhitched)
+        {
+            _teamView = -1;
+        }
+        else if (TeamViewNow(pose) is int view && (view % 4 != 0 || TobinDrawnEndOn(pose)))
+        {
+            int shown = view % 4 != 0 ? view : (pose.Swing >= 0f ? 2 : 6);
+            return DrawTheTeamInView(pose, shown, 3f * _tobinWalk.Walked, parts);
         }
 
         float f = pose.Facing < 0f ? -1f : 1f, wide = DrawnWidth(pose.Facing), u = _pixelsPerTile;
         if (!pose.Unhitched)
         {
-            // ⚠️ Level until the systems lane's tilt (D1354, `TobinsPose.Tilt`) is on this branch: the merge of main sets it to `pose.Tilt`.
-            float step = 3f * _tobinWalk.Walked, tilt = 0f;
+            // Side-on, turned along a slanted road by the systems lane's tilt (D1354), within the side-on view's eighth of a turn.
+            float step = 3f * _tobinWalk.Walked, tilt = pose.Tilt;
             void Wagon() => Laid(pose.Wagon, wide, f, tilt, () => DrawThePaintedWagon(parts, cover: 1f, resting: false, step));
             void Pole() => DrawThePaintedPole(parts, pose.Wagon + new Vector2(0.44f * u * wide, -0.27f * u).Rotated(tilt), OxYokeAt(pose.NearOx, wide, f, tilt));
             void FarOx() => Laid(pose.FarOx, wide, f, tilt, () => DrawThePaintedOx(PaintedPoseOf(false, step + 0.5f), 0.12f, yoked: false));
