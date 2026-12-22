@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dqidhk3ls82cp"
+path="res://.godot/imported/gown_knee.png-4b9a3074f3965a61edbf6080c637dfc1.image"
+
+[deps]
+
+source_file="res://textures/people/kit/gown_knee.png"
+dest_files=["res://.godot/imported/gown_knee.png-4b9a3074f3965a61edbf6080c637dfc1.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://byrdviqs7tl5n"
+path="res://.godot/imported/straw.png-e542a04871f77b3dd2a62f1d0e002a46.image"
+
+[deps]
+
+source_file="res://textures/people/kit/straw.png"
+dest_files=["res://.godot/imported/straw.png-e542a04871f77b3dd2a62f1d0e002a46.image"]
+
+[params]
+

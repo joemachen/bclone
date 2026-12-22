@@ -389,7 +389,7 @@ public partial class VillageMap
         }
 
         var watch = Stopwatch.StartNew();
-        held = KeepThePainting(key, PersonPainter.Paint(key), frame);
+        held = KeepThePainting(key, PaintOf(key), frame);
         _bakesThisFrame++;
         _personBakeMs += watch.Elapsed.TotalMilliseconds;
         return held;
@@ -451,7 +451,8 @@ public partial class VillageMap
 
         if (!_peoplePainting.ContainsKey(key) && !_peopleThatFailed.Contains(key) && _peoplePainting.Count < MostPaintingAtOnce)
         {
-            _peoplePainting[key] = System.Threading.Tasks.Task.Run(() => PersonPainter.Paint(key));
+            PeopleKit? kit = KitFor(key); // read on the main thread; the kit never changes after (A569)
+            _peoplePainting[key] = System.Threading.Tasks.Task.Run(() => PaintWith(key, kit));
         }
 
         return null;

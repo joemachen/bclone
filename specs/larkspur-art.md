@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
 **Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`), not pushed; §4 on `art`** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked, Joe's call (A566); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked (A566), Joe's route the parts kit, 🔨 stage 1 (walkers) built on `art` (A569, `villagers-painted.md`); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 

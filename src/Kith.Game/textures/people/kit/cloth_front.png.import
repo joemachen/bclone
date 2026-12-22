@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cap3k5jmmchce"
+path="res://.godot/imported/cloth_front.png-072b62f73bc48b1a26a7cd0f0bb81f4e.image"
+
+[deps]
+
+source_file="res://textures/people/kit/cloth_front.png"
+dest_files=["res://.godot/imported/cloth_front.png-072b62f73bc48b1a26a7cd0f0bb81f4e.image"]
+
+[params]
+

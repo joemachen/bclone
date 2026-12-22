@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bm1v8m2u3lai7"
+path="res://.godot/imported/gown_ankle.png-8a4f66f03ab777b83e4a67c40a0c082f.image"
+
+[deps]
+
+source_file="res://textures/people/kit/gown_ankle.png"
+dest_files=["res://.godot/imported/gown_ankle.png-8a4f66f03ab777b83e4a67c40a0c082f.image"]
+
+[params]
+

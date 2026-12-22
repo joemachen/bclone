@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://kvuh54mnbuun"
+path="res://.godot/imported/sleeve.png-4c748e0101d127ef702879a7b57819fe.image"
+
+[deps]
+
+source_file="res://textures/people/kit/sleeve.png"
+dest_files=["res://.godot/imported/sleeve.png-4c748e0101d127ef702879a7b57819fe.image"]
+
+[params]
+

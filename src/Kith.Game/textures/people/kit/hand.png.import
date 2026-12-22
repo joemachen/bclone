@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://3tf1608tebmb"
+path="res://.godot/imported/hand.png-6558f15991b65623df0b7ee0bf2e8981.image"
+
+[deps]
+
+source_file="res://textures/people/kit/hand.png"
+dest_files=["res://.godot/imported/hand.png-6558f15991b65623df0b7ee0bf2e8981.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://25fke2x0elxg"
+path="res://.godot/imported/collar_back.png-dba15e57b1971ec8b257f551f5027928.image"
+
+[deps]
+
+source_file="res://textures/people/kit/collar_back.png"
+dest_files=["res://.godot/imported/collar_back.png-dba15e57b1971ec8b257f551f5027928.image"]
+
+[params]
+

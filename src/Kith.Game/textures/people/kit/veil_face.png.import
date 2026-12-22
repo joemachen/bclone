@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b2orcbjp0pm7x"
+path="res://.godot/imported/veil_face.png-feb56ac0b7ea746c850a0c7a13b0608c.image"
+
+[deps]
+
+source_file="res://textures/people/kit/veil_face.png"
+dest_files=["res://.godot/imported/veil_face.png-feb56ac0b7ea746c850a0c7a13b0608c.image"]
+
+[params]
+

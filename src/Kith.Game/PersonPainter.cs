@@ -130,7 +130,7 @@ internal sealed record PaintedFigure(int Width, int Height, byte[] Rgba, float F
 /// names and no sex"</i>); coifs, curls, gown lengths and colours fall by the id for everyone.
 /// </para>
 /// </remarks>
-internal static class PersonPainter
+internal static partial class PersonPainter
 {
     /// <summary>An adult is painted this many pixels tall; the map scales the picture to the zoom (with mipmaps).</summary>
     internal const int BakeHeight = 64;

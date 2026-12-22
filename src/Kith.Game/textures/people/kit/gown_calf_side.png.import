@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dfu48x2ptaeh5"
+path="res://.godot/imported/gown_calf_side.png-bd8c739f984e18f9a5dd9c4b12e31767.image"
+
+[deps]
+
+source_file="res://textures/people/kit/gown_calf_side.png"
+dest_files=["res://.godot/imported/gown_calf_side.png-bd8c739f984e18f9a5dd9c4b12e31767.image"]
+
+[params]
+

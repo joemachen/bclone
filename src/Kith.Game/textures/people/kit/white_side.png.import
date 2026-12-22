@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cgrfgseol4llx"
+path="res://.godot/imported/white_side.png-fbe0a1c95cdf53883b88e515087fe58c.image"
+
+[deps]
+
+source_file="res://textures/people/kit/white_side.png"
+dest_files=["res://.godot/imported/white_side.png-fbe0a1c95cdf53883b88e515087fe58c.image"]
+
+[params]
+

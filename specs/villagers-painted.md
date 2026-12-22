@@ -1,7 +1,7 @@
 # Spec: the villagers painted, from a kit of parts
 
-> **Status: 🔨 STAGE 1 (adults walking) being built on `art`, not merged, not pushed** (A569). Later stages planned (§8), none
-> started. Joe's word, relayed by the coordinator, to A566's recommendation (`larkspur-art.md §7`, notes sheet 10): ***"yes to the
+> **Status: 🔨 STAGE 1 (adults and children walking) ✅ BUILT on `art` (A569), not merged, not pushed — Joe's look at sheet 12
+> (`larkspur-1221-art/12-villagers-walking-before-after.jpg`) awaited.** Later stages planned (§8), none started. Joe's word, relayed by the coordinator, to A566's recommendation (`larkspur-art.md §7`, notes sheet 10): ***"yes to the
 > parts kit, go on"***.
 >
 > Owner: Joe + Claude Code · art lane. Neighbours: `larkspur-art.md §7` (the mock and the route), `villager-portraits.md` (the
@@ -39,7 +39,8 @@ Painted by `D:/Projects/brushes/larkspur/people/kit.jsx` in the minstrel's and t
 glaze, pool, pen), each on its own sheet the size of a figure's canvas (`CanvasW × CanvasH`, 1.7 × 1.55 figure heights) at 512
 pixels a height, in the place `PersonPainter` puts that shape for the reference adult (sway 0, stoop 0, the head at its grown size).
 Shipped at 256 pixels a height (`textures/people/kit/`, 436 × 397), which is exactly the figure's canvas at the bake (64 pixels
-tall, supersampled 4).
+tall, supersampled 4). **Stage 1 is 57 parts, 32 of them tinted: 89 paintings, painted in 5 min 19 s, shipped in
+527 KB** (A569; painted at full size and halved, premultiplied, by `larkspur/kit/export.py`).
 
 - **A tinted part** is painted twice from one seed, in greys `#505050` and `#d0d0d0`, side by side in one 872-wide file — the
   portraits' rule (`villager-portraits.md §2`): per pixel, colour = dark + (tint − `#50`) × (light − dark) / (`#d0` − `#50`), so the
@@ -75,19 +76,22 @@ wool cap — and for each shape lays its part where that shape would have been:
   face `Hat` would have drawn there.
 - **Walking left** is the whole figure mirrored, as the drawn one is (`Canvas.Flip`).
 
-Laid in premultiplied floats at the supersample, averaged down to the bake. **No ink edge is grown round the silhouette and no
-light ramp laid over it** (the drawn figure's `Finish`): each part has its own pen and its own light, as the minstrel's painting
-has (A537). Same canvas, same feet: a painted person stands, steps, rises, tilts and casts its shadow exactly as the drawn one
+Laid in premultiplied floats at the supersample, averaged down to the bake. **An ink line is grown round the whole silhouette,
+under the paint** — the drawn figure's `Finish` reach, the ink at 0.92 — and **no light ramp is laid over it**: each part has its
+own light. *(Built first without the line, as the minstrel's painting is (A537): at the map's size the pale-edged parts melted into
+the grass and the people read washed out beside the drawn ones. With it they stand off the ground as the drawn ones do, and the
+watercolour is still in every part — A569.)* Same canvas, same feet: a painted person stands, steps, rises, tilts and casts its shadow exactly as the drawn one
 did (`VillageMap.PeopleMotion.cs` unchanged).
 
-**Tints** are `Who`'s colours, taken a little toward the paper (`KitWash`, 6 %), as the portraits' are.
+**Tints** are `Who`'s own colours, exact. *(A 6 % wash toward the paper, as the portraits have, was tried and dropped: on the
+grass it only paled them — A569.)* The tint is laid as §3 says.
 
 ## 5. Where it plugs in
 
-- `VillageMap.PeoplePainted.cs`: the kit read once (`res://textures/people/kit/`), and `PaintedOf(key)` — the kit's figure if the
+- `VillageMap.PeoplePainted.cs`: the kit read once (`res://textures/people/kit/`), and `PaintOf(key)` — the kit's figure if the
   key is covered and the kit is whole, else `PersonPainter.Paint(key)`. Both of the map's doors use it (`CachedPerson`,
   `PaintedOrAsked`), so a figure is still painted once per key and kept (A93, D1192): nothing is rebuilt per frame.
-- `PersonPainter.Painted.cs` (`PersonPainter` made `partial`): the kit, `Covers`, `FromTheKit`. Godot-free, pure.
+- `PersonPainter.Painted.cs` (`PersonPainter` made `partial`): the kit, `FromTheKitCovers`, `FromTheKit`. Godot-free, pure.
 - A part missing from the kit: said once, loudly (`GD.PushError`), and every figure drawn as before.
 - ⛔ View only: nothing in the sim, the data or the tests changes.
 
@@ -95,13 +99,14 @@ did (`VillageMap.PeopleMotion.cs` unchanged).
 
 A child is drawn by `PersonPainter` as the adult figure at 0.62 of the height with a head 1.36 / 1.12 the size, the gown always to
 the knee, bare-headed: so the same parts, laid on the smaller canvas and the head's group scaled, are a child. Covered in stage 1
-if it reads at the size in the window (A569 says whether it did).
+if it reads at the size in the window — **it did (A569): children are covered**, seen beside the adults in the window and at 2× on
+sheet 12.
 
 ## 7. Guards — the probe's `painted people:`
 
 The kit whole (every part there, the size it should be, tinted parts twice as wide); every walking key of every trade, three ways,
-both beats, coat and wool, adult and child, is the kit's (`Covers`), and a key with a tool, a load, an elder, standing, a cart or the
-cold is not; a covered figure is laid (not the drawn one's bytes), on the drawn one's canvas, its feet where they were; the gown's
+both beats, coat and wool, adult and child, is the kit's (`FromTheKitCovers`), and a key with a tool, hands at a tool, arms full, a load, an elder, standing,
+talking, a cart, the cold, paper, the pail or a third beat is not; a covered figure is laid (not the drawn one's bytes), on the drawn one's canvas, its feet where they were; the gown's
 colour shows in the gown, the hose in the leg, the dye in the cloak (each pixel nearer that tint than any other trade's); the two
 beats differ; a figure walking left is the right-walker mirrored; the same key twice is the same bytes; the map's own door gives
 the kit's figure with the watercolour on.
