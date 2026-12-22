@@ -100,6 +100,33 @@ public partial class Main
             faults.Add("a ninth head moved the other eight");
         }
 
+        // ⭐ Joe's Larkspur (2026-12-21, "one sheep is on the fence"): a barn's herd stands 0.6 of a tile inside its pasture's edge, at any
+        // hour — a rectangle 8 × 6 at (20, 20), forty head, thirty clocks. The edge is the tiles' outer edge, x 19.5 … 27.5, y 19.5 … 25.5.
+        var field = new HashSet<GridPos>();
+        var fieldList = new List<GridPos>();
+        for (int y = 20; y < 26; y++)
+        {
+            for (int x = 20; x < 28; x++)
+            {
+                field.Add(new GridPos(x, y));
+                fieldList.Add(new GridPos(x, y));
+            }
+        }
+
+        float nearest = float.MaxValue;
+        for (int c = 0; c < 30; c++)
+        {
+            foreach (Vector2 at in VillageMap.HerdSpots(11, 40, i => fieldList[i], fieldList.Count, field.Contains, 500.0 + (c * 97.0), VillageMap.HerdClearOfTheFence))
+            {
+                nearest = Mathf.Min(nearest, Mathf.Min(Mathf.Min(at.X - 19.5f, 27.5f - at.X), Mathf.Min(at.Y - 19.5f, 25.5f - at.Y)));
+            }
+        }
+
+        if (nearest < VillageMap.HerdClearOfTheFence - 0.01f)
+        {
+            faults.Add($"a barn's beast stood {nearest:F2} of a tile inside its pasture's edge (want at least {VillageMap.HerdClearOfTheFence}: clear of the fence)");
+        }
+
         // The barn's card, posed through its writer on the first workplace's card.
         string sentence = "5 head grazing 40 tiles (room for 8) — hay for 30 winter days of 30; the herder is cutting the pasture.";
         if (WithAPosedCard(card =>
@@ -139,7 +166,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] herd: ✅ the barn offered on its own unlock, apart from the post's; the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; nine on room for eight drawn eight, the cull's lamb in the barn; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
+            ? $"[widths] herd: ✅ the barn offered on its own unlock, apart from the post's; the barn on Food and the post on Storage in their trades' colours; five head on their own pasture, still on a still clock, {moved} of them moved as it ran; nine on room for eight drawn eight, the cull's lamb in the barn; forty head never nearer the fence than {nearest:F2} of a tile; the barn's card reads 5 / 8 head and 30 winter days of hay, and fits"
             : $"[widths] herd: ❌ {string.Join("; ", faults)}";
     }
 

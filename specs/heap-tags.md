@@ -103,3 +103,14 @@ below that — so on a shore whose water lies south or east of the tile, the vie
   exists (a fault if the valley has no such tile to ask).
 - **Seen** windowed on screen 1 on a copy of Ravenscar (Winter Y70, tick 33569): the fish now on the grass above the bank,
   the cart beside the hut on land (`art2-fish-and-cart-before-after.jpg` in the session's notes).
+
+## 8. A click on a tag is the tag's (D1350, systems lane — Joe's Larkspur, 2026-12-21)
+
+Joe: a click on a *resources on the ground* tag went through to the map — *"it should be the top layer"*. The tags are drawn over
+everything but were not asked first: a left click asked the map's heaps, tiles and buildings under the pointer. Now each frame
+keeps the boxes it drew (`_heapTagsDrawn`, cleared at the top of `_Draw`, never hashed — the view's own) and a click asks them
+first, **the last drawn first**, so where two tags overlap the one on top is the one opened (`HeapTagUnder`); a left click on a tag
+opens its piles (`HeapClicked`) and is accepted, a right click takes the tag before the heap. A pile asked by its tag (or its chip)
+does not outline the store beside it: the map is told no tile while a heap is asked (`Main`'s `_heapAsked`). The probe's
+`heap tags:` line poses two overlapping boxes and asks the top one, the overlap and a pixel outside; red-checked with the order
+reversed (it opened the lower tag).

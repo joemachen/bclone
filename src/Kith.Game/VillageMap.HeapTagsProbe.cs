@@ -73,8 +73,27 @@ public partial class VillageMap
                 Want(world.GoodsCatalog.NameOf(Goods.Produce) == "forage", $"forage is named {world.GoodsCatalog.NameOf(Goods.Produce)} in the catalogue, so its icon is not found");
             }
 
+            // ⭐ Joe's Larkspur (2026-12-21): a click on a tag is the tag's — the tile of its piles, the tag drawn last where two overlap,
+            // and nothing a pixel outside. Posed on the drawn list and put back; the click's order (the tag before the band, the carter,
+            // the people, the heaps and the building) is `_GuiInput`'s.
+            var keptTags = new List<(GridPos, Rect2)>(_heapTagsDrawn);
+            try
+            {
+                _heapTagsDrawn.Clear();
+                _heapTagsDrawn.Add((new GridPos(3, 0), new Rect2(200, 200, 60, 40)));
+                _heapTagsDrawn.Add((new GridPos(9, 4), new Rect2(240, 220, 60, 40)));
+                GridPos? first = HeapTagUnder(new Vector2(210, 210)), both = HeapTagUnder(new Vector2(250, 230)), outside = HeapTagUnder(new Vector2(199, 199));
+                Want(first == new GridPos(3, 0) && both == new GridPos(9, 4) && outside is null,
+                    $"a click on a tag opens {first?.ToString() ?? "nothing"}, on two overlapping {both?.ToString() ?? "nothing"}, a pixel outside {outside?.ToString() ?? "nothing"} (want 3,0; 9,4 — the one drawn on top; nothing)");
+            }
+            finally
+            {
+                _heapTagsDrawn.Clear();
+                _heapTagsDrawn.AddRange(keptTags);
+            }
+
             return faults.Count == 0
-                ? $"[widths] heap tags: ✅ with the canopy the piles lie under the leaves, the carcass, the well's reach and the fire's seals over them; a pile beside a wood or on one is hidden, one two tiles out is not; one tag a hidden tile, each good once with its heaps summed (750 roots, 137 nuts), none for an open tile; the tag beside its piles, left at the right edge, inside the view, and none for piles out of sight; the forage, nut, root and fish icons there"
+                ? $"[widths] heap tags: ✅ a click on a tag opens its piles, the top one where two overlap, nothing outside; with the canopy the piles lie under the leaves, the carcass, the well's reach and the fire's seals over them; a pile beside a wood or on one is hidden, one two tiles out is not; one tag a hidden tile, each good once with its heaps summed (750 roots, 137 nuts), none for an open tile; the tag beside its piles, left at the right edge, inside the view, and none for piles out of sight; the forage, nut, root and fish icons there"
                 : $"[widths] heap tags: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
