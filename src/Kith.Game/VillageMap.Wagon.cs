@@ -269,7 +269,10 @@ public partial class VillageMap
 
         float from = Mathf.Cos(aims) > 0f ? 0f : Mathf.Pi;
         float tilt = Mathf.Wrap(Mathf.Atan2(heading.Y, heading.X) - from, -Mathf.Pi, Mathf.Pi);
-        return Mathf.Clamp(tilt, -TobinTiltAtMost, TobinTiltAtMost);
+        // ⚠️ A HAIR IS NOUGHT (D1355): `Wrap` leaves a level heading a ten-millionth of a radian below nought, and a team tilted by it is
+        // turned for nothing — and the probe's "level, nought" read ⛔ on the commit that built the tilt (D1354), its last probe run
+        // before the last edit.
+        return Mathf.IsZeroApprox(tilt) ? 0f : Mathf.Clamp(tilt, -TobinTiltAtMost, TobinTiltAtMost);
     }
 
     /// <summary>Pure (D1354): <paramref name="at"/> turned <paramref name="tilt"/> about the wagon's feet <paramref name="feet"/>.</summary>
