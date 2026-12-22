@@ -2281,6 +2281,17 @@ public sealed record SimConfig
     public int TradeBoatDockDays { get; init; } = 10;
 
     /// <summary>
+    /// Days each press of <i>Ask it to wait</i> keeps a tied-up boat longer (`trade-economy.md §7`, D1364; Joe: <i>"maybe the boat
+    /// can be asked to wait a few days"</i>).
+    /// </summary>
+    [JsonPropertyName("trade_boat_wait_days")]
+    public int TradeBoatWaitDays { get; init; } = 5;
+
+    /// <summary>The most days a boat can be asked to wait in one visit (D1364) — and never so late it is not off the map by winter.</summary>
+    [JsonPropertyName("trade_boat_wait_most_days")]
+    public int TradeBoatWaitMostDays { get; init; } = 10;
+
+    /// <summary>
     /// The most a boat takes from the post, and the most it leaves, in units of goods (animals apart) — half the post's
     /// room, so a visit at its fullest still leaves the post room for what it brings (`trade.md §8.5`).
     /// </summary>
@@ -9693,6 +9704,7 @@ public sealed record SimConfig
             ("cull_ticks", CullTicks), ("slaughter_carriers", SlaughterCarriers), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
             ("region_wants_seasons_to_forget", RegionWantsSeasonsToForget), ("trade_offer_floor_percent", TradeOfferFloorPercent),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
+            ("trade_boat_wait_days", TradeBoatWaitDays), ("trade_boat_wait_most_days", TradeBoatWaitMostDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),
             ("barley_per_brew", BarleyPerBrew), ("ale_per_brew", AlePerBrew), ("brew_ticks", BrewTicks),

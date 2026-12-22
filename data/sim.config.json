@@ -1295,6 +1295,10 @@
   "trade_boat_gap_years_spread": 1,
   "trade_boat_sail_days": 2,
   "trade_boat_dock_days": 10,
+  // Ask it to wait (D1364, trade-economy.md 7): days a press keeps a tied-up boat, and the most a visit;
+  // never so late it cannot sail off the map before winter.
+  "trade_boat_wait_days": 5,
+  "trade_boat_wait_most_days": 10,
   "trade_boat_hold": 400,
   // The pasture fence (D598, livestock.md §0.2): a log and two ticks a length -- the yard fence's
   // price. Joe's 102-tile pasture is 46 lengths: 46 logs, about a barn, from the 207 his village held.

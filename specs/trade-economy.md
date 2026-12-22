@@ -4,9 +4,10 @@
 same day; his answer to it, *"All as recommended"* — picks **1A, 2A, 3A, 4A, 5A**, no price graph, no credit carried between visits.
 Neighbours: `trade.md` (the post, the region, the boat, the standing orders — D586–D595, D606, D1051, D1054), `trade-window.md`
 (the post's four tabs), `holding-pen.md` (where a bought beast goes, D1344), `livestock.md` (the beasts' rows).
-**Status:** 🔨 **BEING BUILT on `slice/trade`**, cut from `main` at `709c5315` after the Larkspur slices merged (the coordinator's
-instruction: trade is big and moves goldens, so it is built on a slice of its own). The hen's worth, the one number
-left open, is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges.
+**Status:** ✅ **BUILT on `slice/trade`, all five steps (D1360–D1364), NOT MERGED** — stopped before merging, at the coordinator's
+instruction; cut from `main` at `709c5315` after the Larkspur slices merged (trade is big and moves goldens, so it is built on a
+slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges.
+⏸️ Open, his: the sheep, pig and goat's worth (D1360) and whether the Trade tab's worth reads in his numbers (D1363).
 Joe + Claude Code.
 
 ---
@@ -167,12 +168,22 @@ visit by visit and climb back within about five years of resting that town. ✅ 
 - **A button on the Trade tab while a boat is tied up:** each press moves `TradeBoat.LeavesAtTick` on by **`trade_boat_wait_days: 5`**
   days, up to **`trade_boat_wait_most_days: 10`** extra a visit, and **never past the last tick of autumn** (the boat has to be home
   before winter). It costs nothing. A player input like *Send the boat on* (`SimWorld.SendTheBoatOn`), so it is in the command log
-  and replays.
+  and replays. *(⚠️ Two corrections, D1364. **No command log exists**: a player input calls `SimWorld` directly and replays nothing,
+  as *Send the boat on* does — the press is in the hash through `LeavesAtTick` and `WaitedDays`, which is what determinism asks.
+  **"Never past autumn's last tick"** is read as `NextBoat`'s own rule, which times every boat so it has sailed off the map before
+  winter: the latest it can cast off is winter's first tick less its sail out and one tick, so it leaves some days before autumn's
+  end, and the words name that day.)*
 - **Saved and hashed** with the boat: one new field, the days already added this visit (`TradeBoat.WaitedDays`), so the cap holds
   across a save and load.
 - **Told:** the window and the log say when it now leaves — *"The boat from Willowdale will wait until the 24th of summer."* At the
   cap: *"It has waited ten days already — it leaves on the 24th."* At autumn's end: *"It must be home before winter — it leaves on
   the last day of autumn."*
+- ✅ **Built (D1364):** `SimWorld.AskTheBoatToWait` and `SayTheDayOf` (*"24th of summer"*, the endings right through 21st–23rd);
+  `TradeBoat.WaitedDays`, saved (`waited_days`, nought for an older save) and hashed while not nought (tag `0xD9`). The words, as
+  templates: *"The boat from {town} will wait until the {day}."*; at the cap *"It has waited 10 days already — it leaves on the
+  {day}."*; at winter's edge *"It must be home before winter — it leaves on the {day}."* (and a press that reaches it says so as it
+  waits). The button sits beside *Send the boat on*, lit only while a boat is tied up — a drawn button, text only, so
+  nothing new awaits paint (`AskTheBoatToWaitTests`, 6).
 
 ## 8. Measured before typed (on the slice, before any number is committed)
 
@@ -225,7 +236,7 @@ is bought up to 200, and four cattle.
 - Memory: a sale moves the next boat's offer; the offer falls no lower than a quarter; a rested town climbs back within the
   measured span; the downriver town's offer is untouched by an upriver sale; every price has its sentence.
 - Waiting: +5 a press, +10 at most a visit, never past autumn's end; saved and loaded mid-wait, the cap holds.
-- Determinism: the waiting input replays from the command log; the region's counts are integers stepped at season turns only.
+- Determinism: the waiting input replays from the command log; the region's counts are integers stepped at season turns only. *(No command log exists — the press is in the hash, D1364, §7.)*
 
 ## 11. The build (its own slice, after `slice/larkspur-notes` merges; each its own commit)
 

@@ -282,6 +282,8 @@ public partial class Main
                 : (int)stoneBuy.UpTo.Value != 50 || !stoneBuy.Waits.Visible || stoneBuy.Waits.TooltipText != orders[(int)Goods.Stone].Waits ? "stone's order does not say no boat brings it (D1079, D1106)"
                 : w.Region.Text.Split('\n').Length != 3 ? "the region's three lines are not on Keep (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
+                : w.Wait.Disabled || !w.Wait.TooltipText.StartsWith("Ask the boat to stay", System.StringComparison.Ordinal)
+                    ? "Ask it to wait is not offered with a boat docked (D1364)"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
                 : w.Take.Count(l => l.Row.Visible) != 3 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and three cattle, and the post's one"
                 // ⭐ D1362: the beasts aboard are rows of the boat's side, picked like a good.
@@ -397,6 +399,9 @@ public partial class Main
             string tradeSaid = w.Verdict.Text;
             w.SendOn.EmitSignal(BaseButton.SignalName.Pressed);
             string sendSaid = w.Verdict.Text;
+            w.Verdict.Text = string.Empty; // its own words, not Send's left standing
+            w.Wait.EmitSignal(BaseButton.SignalName.Pressed);
+            string waitSaid = w.Verdict.Text;
             bool hadNoPasture = world.SetTradeBuyHead(1).Allowed is false;
             world.SetTradeBuyHead(null);
             w.Heads[0].On.EmitSignal(BaseButton.SignalName.Toggled, true);
@@ -421,6 +426,7 @@ public partial class Main
                 : !cleared ? "Buy in's 0 left an order"
                 : world.BoatIsDocked || tradeSaid != "No boat is tied up at the post." ? $"Trade with no boat said \"{tradeSaid}\""
                 : sendSaid != "No boat is tied up at the post." ? $"Send the boat on with no boat said \"{sendSaid}\""
+                : waitSaid != "No boat is tied up at the post." ? $"Ask it to wait with no boat said \"{waitSaid}\" (D1364)"
                 : hadNoPasture && !headSaid.Contains("pasture", System.StringComparison.Ordinal) ? $"beasts with no pasture said \"{headSaid}\""
                 : hadNoFold && (sheepOrdered || !sheepSaid.Contains("barn's card", System.StringComparison.Ordinal)) ? $"sheep with no sheep barn said \"{sheepSaid}\""
                 : !hadNoFold && !sheepOrdered ? "the sheep's tile did not set the sheep's order"

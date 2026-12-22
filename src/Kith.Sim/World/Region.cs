@@ -322,8 +322,14 @@ public sealed record TradeBoat
     /// <summary>The tick it ties up at the post and the orders are settled.</summary>
     public ulong DocksAtTick { get; init; }
 
-    /// <summary>The tick it casts off and sails on, off the far edge.</summary>
+    /// <summary>The tick it casts off and sails on, off the far edge — later each time it is asked to wait (D1364).</summary>
     public ulong LeavesAtTick { get; init; }
+
+    /// <summary>
+    /// The days it has been asked to wait this visit (`trade-economy.md §7`, D1364), so the most a visit holds across a save and a
+    /// load. Saved; hashed where not nought.
+    /// </summary>
+    public int WaitedDays { get; init; }
 
     /// <summary>
     /// ⭐ The beasts still aboard once it has tied up, a head a kind (Joe, D1051: an order set while it is tied up buys from it,

@@ -1660,6 +1660,13 @@ public static class StateHash
             hash = MixUInt64(hash, boat.DocksAtTick);
             hash = MixUInt64(hash, boat.LeavesAtTick);
 
+            // The days it has been asked to wait (D1364) — only while not nought, so a boat never asked hashes as it did.
+            if (boat.WaitedDays != 0)
+            {
+                hash = MixByte(hash, 0xD9);
+                hash = MixUInt32(hash, (uint)boat.WaitedDays);
+            }
+
             // What is left aboard once it has tied up (D1051) — only while set, a head a kind.
             if (boat.HeadLeftAboard is int[] aboard)
             {

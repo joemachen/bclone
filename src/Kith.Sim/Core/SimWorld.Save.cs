@@ -233,6 +233,7 @@ public sealed partial class SimWorld
                     ["appears_at"] = SaveWriter.Hex(boat.AppearsAtTick),
                     ["docks_at"] = SaveWriter.Hex(boat.DocksAtTick),
                     ["leaves_at"] = SaveWriter.Hex(boat.LeavesAtTick),
+                    ["waited_days"] = boat.WaitedDays, // D1364: a save without it is from before the boat could wait
                     ["head_left_aboard"] = boat.HeadLeftAboard is int[] aboard ? new JsonArray(aboard.Select(h => (JsonNode)h).ToArray()) : null,
                     ["goods_left_aboard"] = boat.GoodsLeftAboard is int[] goodsAboard ? new JsonArray(goodsAboard.Select(n => (JsonNode)n).ToArray()) : null,
                 }
@@ -659,6 +660,7 @@ public sealed partial class SimWorld
                 AppearsAtTick = boat.ULong("appears_at"),
                 DocksAtTick = boat.ULong("docks_at"),
                 LeavesAtTick = boat.ULong("leaves_at"),
+                WaitedDays = boat.HasValue("waited_days") ? boat.Int("waited_days") : 0,
                 HeadLeftAboard = boat.HasValue("head_left_aboard") ? boat.Ints("head_left_aboard").ToArray() : null,
                 GoodsLeftAboard = boat.HasValue("goods_left_aboard") ? boat.Ints("goods_left_aboard").ToArray() : null,
             };

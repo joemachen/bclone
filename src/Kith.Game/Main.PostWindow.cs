@@ -86,6 +86,9 @@ public partial class Main
         // ---- Trade ----
         public required Label BoatLine { get; init; }
         public required Button SendOn { get; init; }
+
+        /// <summary><i>Ask it to wait</i> (D1364): five days more a press, ten at most a visit, never past what gets it home by winter.</summary>
+        public required Button Wait { get; init; }
         public required Button TradeNow { get; init; }
         public required Label TradeSays { get; init; }
         public required Label TakeTotal { get; init; }
@@ -258,9 +261,11 @@ public partial class Main
         var boat = new HBoxContainer();
         boat.AddThemeConstantOverride("separation", 8);
         Label boatLine = Wrapped(Muted(string.Empty));
-        boatLine.CustomMinimumSize = new Vector2(PostWindowWidth - 200f, 0);
+        boatLine.CustomMinimumSize = new Vector2(PostWindowWidth - 260f, 0); // 200 until D1364 gave the row its second button
         boatLine.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         boat.AddChild(boatLine);
+        var wait = new Button { Text = "Ask it to wait" };
+        boat.AddChild(wait);
         var sendOn = new Button { Text = "Send the boat on" };
         boat.AddChild(sendOn);
         tradePage.AddChild(boat);
@@ -328,6 +333,7 @@ public partial class Main
             KeepGrid = keepGrid,
             BoatLine = boatLine,
             SendOn = sendOn,
+            Wait = wait,
             TradeNow = tradeNow,
             TradeSays = tradeSays,
             TakeTotal = takeTotal,
@@ -487,6 +493,7 @@ public partial class Main
         fewer.Pressed += () => ActInThePostsWindow(() => StaffThePost(w.PostId, -1));
         more.Pressed += () => ActInThePostsWindow(() => StaffThePost(w.PostId, +1));
         sendOn.Pressed += () => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SendTheBoatOn()));
+        wait.Pressed += () => ActInThePostsWindow(() => SayTheVerdict(_loop.World.AskTheBoatToWait()));
         tradeNow.Pressed += () => ActInThePostsWindow(() => TradeWhatIsPicked(w));
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
@@ -842,6 +849,10 @@ public partial class Main
         w.BoatLine.Text = f.BoatLine;
         w.SendOn.Disabled = !f.Docked;
         w.SendOn.TooltipText = f.Docked ? "The boat leaves on the next tick." : "No boat is tied up at the post.";
+        w.Wait.Disabled = !f.Docked;
+        w.Wait.TooltipText = f.Docked
+            ? "Ask the boat to stay five days more — ten at most a visit, and never so late it cannot be home before winter. It costs nothing."
+            : "No boat is tied up at the post.";
         w.Neighbour = f.Neighbour;
         w.Docked = f.Docked;
         w.BoatComing = f.BoatComing;
