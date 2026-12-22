@@ -134,6 +134,8 @@ asked the same day; those answers are in the last column.
     every rate is within a quarter and four times the worths. `RateFor` gives the pair in the smallest whole numbers;
     `SayTheRate` says it: *"Ashford is short of firewood and has plenty of stone: 3 firewood buys 1 stone."* Derived,
     never hashed (D335).
+  - ⭐ **Joe's scale since D1360** (`trade-economy.md §3`): firewood 4, forage 1, a cow 1,000, a hen 150; every other good
+    four times the worth above, raw food staying 1. The numbers above are the old ones.
 - Rates change only at season turns, so the region panel can be read and planned against long before a boat comes.
 - ⭐ **What a boat carries — Joe's *"random assortment"* (call 5).** A boat brings a share of **what its neighbour has
   plenty of on the day it sets out**, the share and the mix picked **by hash** of the seed, the neighbour and the visit

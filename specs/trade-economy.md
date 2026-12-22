@@ -64,7 +64,14 @@ beasts go to a barn or a pen. **Five things are missing, and they are this spec:
   flour and bread 8, iron and leather 12, wool 8, planks and bricks 8, cut stone and slate 12, clothing and wool coats 32, stone tools
   32, iron tools and handcarts 80, ale and the other drinks 8, cheese and the smoked foods 8, remedy 12; berries, roots, nuts, the
   game meats, fish, eggs, milk, wheat, barley, rye and the vegetables 1.
-- **Beasts: ten times today's.** Cattle **1,000** (his), and sheep, pig and goat **1,000** (today all four are equal, 100).
+- **Beasts: ten times today's.** Cattle **1,000** (his), and sheep, pig and goat **1,000** (today all four are equal, 100). *(⚠️ Wrong:
+  a cow was 300 by its row's default and the other three 100 — a third of a cow. Put back to Joe, D1360.)*
+- ✅ **Built (D1360):** the goods, cattle 1,000 and the hen 150, in the data and the C# defaults alike (`TradeValuesTests`).
+  Hay, herbs and clay, which the rule above does not name, are not raw food: 4. ⚠️ **Sheep, pig and goat are still 100**: they
+  were a third of a cow (300) all along, not equal to it as this section first said, so their new worth went back to Joe.
+  ⭐ **The wandering carter's wares went four times too** (a gap in this spec, filled in D1360): he is paid in made goods, all
+  now four times, so his pair of cattle is 2,400, his sheep 800, barley seed 400 and a technique 1,000 — and what he asks in
+  goods is what it was.
 - **The hen: 150, Joe's** (D1358). He first wrote 600 — 60 % of a cow, or 150 firewood; today it is 20 (a fifth of a cow), and the
   ten-times rule gives 200. Asked *600, or nearer 100–200?*, he answered *"About 150"*: 15 % of a cow, or about 38 firewood.
 

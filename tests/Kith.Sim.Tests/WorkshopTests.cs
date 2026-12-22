@@ -592,7 +592,7 @@ public sealed class WorkshopTests
         Assert.Equal(15, (int)Goods.Handcart);
         GoodRow handcart = world.GoodsCatalog[Goods.Handcart];
         Assert.Equal("handcarts", handcart.Name);
-        Assert.Equal(20, handcart.TradeWorth);
+        Assert.Equal(80, handcart.TradeWorth); // four times its old 20, Joe's scale (`trade-economy.md §3`, D1360)
         Assert.Equal("the workshop", handcart.SourceName);
         Assert.Equal(new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile }, handcart.StoredBy);
         Assert.Equal(new[] { new MaterialCost(Goods.Logs, 10) }, handcart.MadeFrom);

@@ -213,6 +213,9 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   made goods first** (ale, bread, coats, tools — what he pays best for), said in full on the ware before it is taken (*"for 40
   ale, 60 bread and 20 iron tools"*). A ware the stores cannot pay for is shown, greyed, with what is short. ⚠️ The worths of
   barley seed and a technique are measured before typed (what a village holds at Years 15–30 in his saves and the harness).
+  ⭐ **Four times since D1360** (`trade-economy.md §3`): the goods he takes went to four times their worth with Joe's scale, so
+  his wares did too — a pair of cattle 2,400, a pair of sheep 800, barley seed 400, a technique 1,000 — and what he asks
+  **in goods** is unchanged (`TradeValuesTests`).
 
 ### 5.6 The visit — an event
 

@@ -67,7 +67,8 @@ standing orders stay, and a hand trade with a tied-up boat joins them; the boat'
   boats). ⚠️ Moves every golden that holds a post (the boat's clock is hashed) — re-taken, each proved by ablation.
 
 **Q3 — Prices on the Trade tab: numbers, or words?** There is no coin. Each good has a worth (`trade_worth`: gathered goods 1,
-stone 2, iron and leather 3, stone tools 8, a sheep 100…), times how short the neighbour is (half to double).
+stone 2, iron and leather 3, stone tools 8, a sheep 100…), times how short the neighbour is (half to double). *(Those were the
+worths of the day; Joe's scale replaced them in D1360 — `trade-economy.md §3`.)*
 - **(A, recommended) Numbers in worth**, Banished's columns: *Worth* on the boat's side, *Worth* on yours, a total under each, and
   *Trade* lights only when what you give covers what you take. The tooltip on a number says why (*"Willowdale is short of
   firewood: worth 2 each, not 1"*). Rates move only at the season's turn, so the numbers hold while a boat is in.
