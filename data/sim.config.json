@@ -4029,7 +4029,7 @@
       "leather_per_head": 0,
       "fleece_per_head": 1,
       "fleece_on_cull": 1,
-      "trade_worth": 100,
+      "trade_worth": 330, // a third of a cow at Joe's 1,000: his "About 330" (D1366)
       "boat_chance_percent": 50,
     },
     // 7F (farmyard.md 5.1): pigs killed but a quarter in autumn; hens that lay spring and summer, killed but half; goats on
@@ -4044,7 +4044,7 @@
       "head_days_per_birth": 30,
       "meat_per_head": 250,
       "leather_per_head": 5,
-      "trade_worth": 100,
+      "trade_worth": 330, // a third of a cow at Joe's 1,000: his "About 330" (D1366)
       "boat_chance_percent": 50,
       "meat_good": "Pork",
       "kept_over_winter_percent": 25,
@@ -4074,7 +4074,7 @@
       "head_days_per_birth": 120,
       "meat_per_head": 300,
       "leather_per_head": 5,
-      "trade_worth": 100,
+      "trade_worth": 330, // a third of a cow at Joe's 1,000: his "About 330" (D1366)
       "boat_chance_percent": 50,
       "grazes_steep": true,
       "lays": "Milk",

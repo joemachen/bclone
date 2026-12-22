@@ -6,7 +6,8 @@ namespace Kith.Sim.Tests;
 
 /// <summary>
 /// ⭐ Trade step 1 (`trade-economy.md §3`, D1356, D1358): Joe's scale of values, in the data and the C# defaults alike. His
-/// words: <i>"firewood = 4, forage = 1, hen = 600, cow = 1000"</i>, and for the hen, asked again, <i>"About 150"</i>. Every
+/// words: <i>"firewood = 4, forage = 1, hen = 600, cow = 1000"</i>, and for the hen, asked again, <i>"About 150"</i>. For the sheep, the pig
+/// and the goat, asked, <i>"About 330"</i> (D1366). Every
 /// other good follows the spec's rule — four times its old worth, raw food staying 1 — and the wandering carter's prices
 /// were scaled with it, so what he asks <b>in goods</b> is what it was.
 /// </summary>
@@ -22,6 +23,12 @@ public sealed class TradeValuesTests
             Assert.Equal(1, WorthOf(config, Goods.Produce));
             Assert.Equal(1000, config.Animals.Single(a => a.Name == "cattle").TradeWorth);
             Assert.Equal(150, config.Animals.Single(a => a.Name == "hen").TradeWorth);
+
+            // ⭐ And a third of a cow each for the sheep, the pig and the goat — Joe, asked, *"About 330"* (D1366).
+            foreach (string kind in new[] { "sheep", "pig", "goat" })
+            {
+                Assert.True(config.Animals.Single(a => a.Name == kind).TradeWorth == 330, $"a {kind} is not worth Joe's 330");
+            }
         }
     }
 

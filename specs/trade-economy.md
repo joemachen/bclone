@@ -7,7 +7,7 @@ Neighbours: `trade.md` (the post, the region, the boat, the standing orders — 
 **Status:** ✅ **BUILT on `slice/trade`, all five steps (D1360–D1364), NOT MERGED** — stopped before merging, at the coordinator's
 instruction; cut from `main` at `709c5315` after the Larkspur slices merged (trade is big and moves goldens, so it is built on a
 slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges.
-⏸️ Open, his: the sheep, pig and goat's worth (D1360) and whether the Trade tab's worth reads in his numbers (D1363).
+⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363). The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366).
 Joe + Claude Code.
 
 ---
@@ -70,6 +70,8 @@ beasts go to a barn or a pen. **Five things are missing, and they are this spec:
 - ✅ **Built (D1360):** the goods, cattle 1,000 and the hen 150, in the data and the C# defaults alike (`TradeValuesTests`).
   Hay, herbs and clay, which the rule above does not name, are not raw food: 4. ⚠️ **Sheep, pig and goat are still 100**: they
   were a third of a cow (300) all along, not equal to it as this section first said, so their new worth went back to Joe.
+  *(Answered, D1366: Joe, *"About 330"* — a third of his cow at 1,000; **330 each**, in the data and the C# defaults,
+  `TradeValuesTests.JoesAnchorsAreInTheDataAndTheDefaultsAlike`. No golden moved: no golden village trades one.)*
   ⭐ **The wandering carter's wares went four times too** (a gap in this spec, filled in D1360): he is paid in made goods, all
   now four times, so his pair of cattle is 2,400, his sheep 800, barley seed 400 and a technique 1,000 — and what he asks in
   goods is what it was.

@@ -57,7 +57,7 @@ public sealed class HerdKindTests
         SimConfig config = ShippedConfig.Load();
         Assert.Equal(new[] { "cattle", "sheep" }, config.Animals.Take(2).Select(a => a.Name).ToArray()); // 7F's three follow (FarmyardTests)
         AnimalRow sheep = config.Animals[Sheep];
-        Assert.Equal((2, 1, 120, 300, 0, 100),
+        Assert.Equal((2, 1, 120, 300, 0, 330), // worth 100 until Joe's "About 330", a third of his cow at 1,000 (D1366)
             (sheep.PastureTilesPerHead, sheep.HayPerHeadPerWinterDay, sheep.HeadDaysPerBirth, sheep.MeatPerHead, sheep.LeatherPerHead, sheep.TradeWorth));
 
         // One herdsman's hay: 8 cattle, 16 sheep — and the barn's room is the same for either (the building's, not the herd's).

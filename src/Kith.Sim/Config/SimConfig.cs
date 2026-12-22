@@ -2326,7 +2326,7 @@ public sealed record SimConfig
         {
             Id = 1, Name = "sheep", Plural = "sheep",
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
-            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
+            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 330, // Joe: "About 330" — a third of a cow (D1366)
             FleecePerHead = 1, FleeceOnCull = 1,
 
             // ⭐ Half the boats carry sheep (Joe, D1046, `warm-clothing.md §11`): a find, not a delivery.
@@ -2341,7 +2341,7 @@ public sealed record SimConfig
         {
             Id = 2, Name = "pig", Plural = "pigs",
             PastureTilesPerHead = 3, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 30,
-            MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 330, BoatChancePercent = 50, // Joe: "About 330" — a third of a cow (D1366)
             MeatGood = World.Goods.Pork, KeptOverWinterPercent = 25,
         },
         new AnimalRow
@@ -2355,7 +2355,7 @@ public sealed record SimConfig
         {
             Id = 4, Name = "goat", Plural = "goats",
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
-            MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 330, BoatChancePercent = 50, // Joe: "About 330" — a third of a cow (D1366)
             GrazesSteep = true,
 
             // ⭐ 7G (`kitchen.md §0` call 1): and milk, as cattle.
