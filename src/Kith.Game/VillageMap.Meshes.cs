@@ -161,6 +161,9 @@ public partial class VillageMap
         public readonly ArrayMesh Standing = new();
         public readonly ArrayMesh Berries = new();
 
+        /// <summary>The painted berry bushes (A560), textured with their painting, so a mesh of their own; drawn with the watercolour on.</summary>
+        public readonly ArrayMesh BerrySprites = new();
+
         /// <summary>The painted trees (A35) — textured with the atlas, so a mesh of their own; empty with the tick off.</summary>
         public readonly ArrayMesh Trees = new();
 
@@ -430,6 +433,7 @@ public partial class VillageMap
         if (berries)
         {
             _berries.Clear();
+            _berrySprites.Clear();
             Color colour = BerryMark;
             for (int y = fromY; y < toY; y++)
             {
@@ -442,12 +446,15 @@ public partial class VillageMap
                     }
 
                     BerryPatch(_berries, new Vector2(x, y), Scramble(x, y), berryRadius, colour);
+                    PaintedBush(_berrySprites, new Vector2(x, y), Scramble(x, y)); // ⭐ A560: and painted, for the watercolour
                 }
             }
 
             into.Berries.ClearSurfaces();
             _berries.AddSurfaceTo(into.Berries);
             into.BerryVertices = _berries.VertexCount;
+            into.BerrySprites.ClearSurfaces();
+            _berrySprites.AddSurfaceTo(into.BerrySprites);
         }
     }
 
@@ -460,6 +467,7 @@ public partial class VillageMap
         GeneratedMap map = _sceneryOf!;
         Transform2D toScreen = TileToScreen();
         Rid canvas = GetCanvasItem();
+        Texture2D? paintedBushes = berries && PaintsTheBerries ? TrunkAndBush().Bush : null;
 
         // A canopy overhangs its tile by up to CanopySpread + CanopyRadius, under a tile, so a
         // chunk one tile off the screen's edge can still have leaves on it.
@@ -473,6 +481,16 @@ public partial class VillageMap
             for (int cx = firstCx; cx <= lastCx; cx++)
             {
                 SceneryChunk chunk = _scenery[(cy * _chunksAcross) + cx];
+                if (berries && paintedBushes is not null)
+                {
+                    if (chunk.BerrySprites.GetSurfaceCount() > 0)
+                    {
+                        RenderingServer.CanvasItemAddMesh(canvas, chunk.BerrySprites.GetRid(), toScreen, Colors.White, paintedBushes.GetRid());
+                    }
+
+                    continue;
+                }
+
                 ArrayMesh mesh = berries ? chunk.Berries : chunk.Standing;
                 if (mesh.GetSurfaceCount() > 0)
                 {

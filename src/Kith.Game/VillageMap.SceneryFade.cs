@@ -14,7 +14,7 @@ namespace Kith.Game;
 public partial class VillageMap
 {
     /// <summary>One thing leaving: its tile, whether it is a bush (else a seam's rocks), when it left, and its mesh, built once.</summary>
-    private sealed record Departure(GridPos Tile, bool Bush, double Start, ArrayMesh Mesh);
+    private sealed record Departure(GridPos Tile, bool Bush, double Start, ArrayMesh Mesh, bool Painted = false);
 
     private readonly List<Departure> _departures = new();
 
@@ -76,11 +76,20 @@ public partial class VillageMap
         if (was == Terrain.Forest && now != Terrain.Forest && Scramble(tile.X + ForageSalt, tile.Y - ForageSalt) % TilesPerBerryPatch == 0)
         {
             _departing.Clear();
-            BerryPatch(_departing, new Vector2(tile.X, tile.Y), Scramble(tile.X, tile.Y), berryRadius, BerryMark);
-            Keep(bush: true);
+            bool painted = PaintsTheBerries; // ⭐ A560: a painted bush fades as itself
+            if (painted)
+            {
+                PaintedBush(_departing, new Vector2(tile.X, tile.Y), Scramble(tile.X, tile.Y));
+            }
+            else
+            {
+                BerryPatch(_departing, new Vector2(tile.X, tile.Y), Scramble(tile.X, tile.Y), berryRadius, BerryMark);
+            }
+
+            Keep(bush: true, painted);
         }
 
-        void Keep(bool bush)
+        void Keep(bool bush, bool painted = false)
         {
             if (!_departureMeshesFree.TryPop(out ArrayMesh? mesh))
             {
@@ -90,7 +99,7 @@ public partial class VillageMap
 
             mesh.ClearSurfaces();
             _departing.AddSurfaceTo(mesh);
-            _departures.Add(new Departure(tile, bush, start, mesh));
+            _departures.Add(new Departure(tile, bush, start, mesh, painted));
             SceneryDepartures++;
         }
     }
@@ -153,7 +162,11 @@ public partial class VillageMap
         Rid canvas = GetCanvasItem();
         foreach (Departure d in _departures)
         {
-            if (d.Bush)
+            if (d.Bush && d.Painted && TrunkAndBush().Bush is Texture2D painting)
+            {
+                RenderingServer.CanvasItemAddMesh(canvas, d.Mesh.GetRid(), toScreen, Colors.White with { A = SceneryShownAfter(now - d.Start) }, painting.GetRid());
+            }
+            else if (d.Bush)
             {
                 RenderingServer.CanvasItemAddMesh(canvas, d.Mesh.GetRid(), toScreen, Colors.White with { A = SceneryShownAfter(now - d.Start) });
             }

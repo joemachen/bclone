@@ -78,12 +78,22 @@ public partial class VillageMap
             started = SceneryDepartures;
             Set(bushed, Terrain.Grass);
             Refresh();
+            // ⭐ A560: with the watercolour on and the bush painted, the painted bush fades, one sprite; off, A298's drawn one.
             var bush = new MeshBuilder();
-            BerryPatch(bush, new Vector2(bushed.X, bushed.Y), Scramble(bushed.X, bushed.Y), BerryRadiusTiles(), BerryMark);
-            Departure? leaving = _departures.Count == 2 ? _departures[1] : null;
-            if (SceneryDepartures != started + 1 || leaving is null || !leaving.Bush || leaving.Tile != bushed || Vertices(leaving.Mesh) != bush.VertexCount)
+            bool painted = PaintsTheBerries;
+            if (painted)
             {
-                faults.Add($"a bush's wood felled: {SceneryDepartures - started} kept, a bush {leaving?.Bush}, {Vertices(leaving?.Mesh)} vertices (want 1, True, {bush.VertexCount})");
+                PaintedBush(bush, new Vector2(bushed.X, bushed.Y), Scramble(bushed.X, bushed.Y));
+            }
+            else
+            {
+                BerryPatch(bush, new Vector2(bushed.X, bushed.Y), Scramble(bushed.X, bushed.Y), BerryRadiusTiles(), BerryMark);
+            }
+
+            Departure? leaving = _departures.Count == 2 ? _departures[1] : null;
+            if (SceneryDepartures != started + 1 || leaving is null || !leaving.Bush || leaving.Tile != bushed || Vertices(leaving.Mesh) != bush.VertexCount || leaving.Painted != painted)
+            {
+                faults.Add($"a bush's wood felled: {SceneryDepartures - started} kept, a bush {leaving?.Bush}, painted {leaving?.Painted}, {Vertices(leaving?.Mesh)} vertices (want 1, True, {painted}, {bush.VertexCount})");
             }
 
             started = SceneryDepartures;
