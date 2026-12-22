@@ -2,7 +2,7 @@
 
 > **Status: 🔨 STEP 1 OF 5 BUILT ON `art`, NOT MERGED (A577, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
-> step 1, the theme and the Dev panel's switch, is built on `art` (A577); steps 2–5 are next. Today's parchment look stays the default
+> step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); steps 2–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -162,12 +162,12 @@ panel's plaque reads in the mocks (his to change at any time).
    **B** in Settings, for everyone.
 9. **Its name:** "Oak" is a working name.
 
-## 7. The build (picked, A576; step 1 built, A577)
+## 7. The build (picked, A576; step 1 built and merged, A577–A578)
 
 On `art`, one commit a step, each with its probe line red-checked (D326), all four checks every time:
 1. **The theme and the switch** — `OakLook.cs`, `textures/ui/oak/`, `LookLoader` reading `user://look.cfg`, the Dev panel's two
    plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
-   ✅ **Built on `art`, not merged (A577)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
+   ✅ **Built (A577), merged into `main` at his word, the town hall's tabs kept (A578)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
 2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
 3. **The build bar's tiles** (row 10), at his call 7.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
