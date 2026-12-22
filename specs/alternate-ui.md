@@ -1,0 +1,140 @@
+# The alternate UI — an oak-framed look beside today's parchment (art lane)
+
+> **Status: ✍️ PROPOSED — an inventory and mock sheets, nothing built (A573, 2026-12-22).** Joe's picks (§6) come first; nothing
+> in the game changes until he answers. Today's parchment look stays the default and is untouched by everything here.
+>
+> **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
+> should be created in photoshop - and i dont want to abandon the old look immediately, i want to be able to switch between them,
+> maybe in the dev control panel? and the attached inspo isn't prescriptive - it was created with nano banana, so we may have to
+> make some changes based on our tastes and design decisions."* His go (2026-12-22, relayed by the coordinator): *"proceed with
+> both systems and art as planned"* — the alternate UI ahead of the awaiting-paint register (`art-inventory.md §17`).
+>
+> **The reference:** `joe-ref-alternate-ui-fernhollow.jpg` in the notes folder (`local_ad07a17e…`). **The mocks:** the notes folder
+> `local_9fef7d76…/alternate-ui/`, sheets 0–4, and `NOTE-for-joe.md` beside them. Made outside git in `D:\Projects\brushes\altui\`
+> (`altui.jsx` paints the parts in Photoshop with the UI's own library, `ui/ps/lib.jsx`; `mock.py` lays them over his Ravenscar at
+> rest with the game's painted icons and his fonts).
+
+## 1. What it is, and the rules it keeps
+
+The reference is today's screen, the same windows in the same places, dressed differently: a **wooden moulding round the parchment**
+of every window, **boards** across the top, a **dial for the year**, **square wooden buttons**, **tiles** in the build bar, a log with
+**coloured filter chips**, and an alert with a **wax seal**, an **illuminated initial** and a **picture**. The mocks keep that and
+nothing more: what the game shows is unchanged, only how it is dressed.
+
+- **Legibility first** (`ui-art.md §1`, Non-Negotiable 1): every word stays in Joe's ink on the same parchment, so the contrast
+  measured for the parchment look (A113–A117) holds; a warning keeps its colour *and* its mark; nothing is told by colour alone.
+- **Everything you see is painted** (A561): every part in §2 is painted in Photoshop (§5). Text stays set in his faces.
+- **The two looks are one game.** A look changes what the screen is dressed in and, where §3 says so, where a few things sit. It
+  never changes what a window holds, what a button does, or a word.
+
+## 2. The inventory — every element the new look needs
+
+Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`); *role* is the `UiLook` name it is asked by.
+
+| # | Element | Today | The oak look | Role (`UiLook`) | Painted |
+|---|---|---|---|---|---|
+| 1 | **Window** (People, Professions, the log, Dev, Stores, Lore, Chronicle, Settings, the trade window, every other) | deckled parchment sheet | oak moulding 13 px round the parchment, brass at the corners | `panel` | ✍️ mocked |
+| 2 | **Card** (a building's, a person's), selected and not | parchment sheet, lapis edge when selected | a slimmer moulding (8 px); selected: a lapis bead inside it | `card`, `card_selected` | ⏳ |
+| 3 | **A window's head** — title, grip, ▾, × | a row on the sheet | a darker band with a double rule; the × a square button | `header_band` (new) | ✍️ mocked |
+| 4 | **Tabs** (the town hall's, the trade window's, the Chronicle's) | flat parchment buttons | a tab, held / not held | `tab`, `tab_held` (new) | ✍️ mocked |
+| 5 | **Buttons** (an alert's answer, a window's actions, the Dev bar) | flat parchment, a lapis swash held | a plaque: normal, under the pointer, held | `Button` styleboxes | ✍️ mocked |
+| 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square wooden button, held in lapis | `square`, `square_held` (new) | ✍️ mocked |
+| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards: the name and date; the dial and speeds; the goods; the people and the nomads' seal (§6 call 2) | `board` (new) | ✍️ mocked |
+| 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_hand` (new) | ✍️ mocked |
+| 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
+| 10 | **The build bar** | one band, small icons over words | an oak board; each category and tool a framed tile, its painted icon inside, the word under it; held in lapis | `board`, `tile`, `tile_held` (new) | ✍️ mocked |
+| 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
+| 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule` (new) | ⏳ |
+| 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | the window frame; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
+| 14 | **Checkbox, dropdown, scrollbar, slider, rule, pill, bar** | painted parchment controls (A106) | kept; the scrollbar's grabber re-painted in oak | as today | ⏳ (grabber only) |
+| 15 | **Tooltip and popup** | parchment slip | kept | as today | — |
+| 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
+| 17 | **The minimap** (*The valley*) | parchment window | the window frame (#1) | `panel` | — |
+| 18 | **The Dev panel's switch** | — | *Look:* Parchment · Oak, two plaques, the worn one held | (code) | ✍️ mocked |
+| 19 | **Small portraits in the People list** (§6 call 4) | none | the villager's painted portrait (A548), 20 px, in a ring | (code) | already painted |
+
+## 3. How it plugs in — the look seam
+
+The seam exists (`ui-art.md §4`, §9.5, A110): **every skin and colour the interface draws with is asked of `UiLook` by name**, and
+`UiLook` answers from the theme the game wears (`UiLook.Wear`, put on by `LookLoader` before any window is built). Today the only
+look is `ParchmentLook.Build()`; with no theme, slate.
+
+1. **A second look is a second theme.** `OakLook.Build()` (a new art-lane file, `OakLook.cs`) makes a theme: `ParchmentLook`'s
+   colours, fonts and controls (it is the same parchment and ink), with the panel, card, strip, buttons and the new roles of §2 from
+   `textures/ui/oak/`. **Rows 1–6, 9, 11, 14** need nothing but the theme: they are roles `UiLook` already asks, or a role added to
+   `UiLook` with today's answer as its fallback (so the parchment look is unchanged to the byte — `ui theme:`'s rule).
+2. **Which look is worn** is read by `LookLoader` from a small view-side file, `user://look.cfg` (Godot's `ConfigFile`; not the
+   sim's `PlayerSettings`, so the suite is not touched). Missing or unreadable: parchment. `KITH_LOOK=slate` still wins, for renders.
+3. **The switch** sits in the Dev panel (debug builds only, `hud.md §7`), per Joe's *"maybe in the dev control panel"*: *Look:*
+   with the two names, the worn one held. Because windows take their skins when they are built, the switch **writes the file and
+   brings the screen back in the other look with the village as it was** — the game saved to a scratch file and loaded, the path
+   *Load* already takes (`Main.Saves.cs`, `ReloadCurrentScene`). ⚠️ To be proven in the first build step: the scratch save never
+   shows in the load list, and the clock, the camera and the open windows come back where they were.
+4. **Rows 7, 8, 10, 12, 13 change where things sit**, not only their dress — four boards instead of a strip, a dial, tiles, a picture
+   in the alert. Those are asked by layout constants in the theme (`top_boards`, `bar_tiles`, `alert_picture`), each read in one
+   place, **0 in the parchment theme, so its layout is today's**.
+5. **The probe.** `bar height` stays asserted at **110 for the parchment look** (the default), unchanged. A new line, `oak look:`,
+   wears the oak theme for a moment (`UiLook.Use`, as `ui theme:` does) and asserts: every part loaded at its size; the parchment
+   theme's answers unchanged; the oak bar's own height, measured and written down when built; the strip, or the boards, ending left
+   of the right column at 1280 wide (`hud.md §6`); the switch's file read back.
+
+⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
+two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
+`Main.cs` (the moment banner) and the People list — each a small, named seam like A110's, made on `art` only when the systems lane
+is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. The coordinator's to arrange.
+
+## 4. Where the mocks depart from the picture, and why
+
+1. **Joe's fonts, not the picture's.** Metamorphous for titles, Grenze Gotisch for words, Cardo for figures (D879, D883, A120, D881).
+   The reference's serif capitals are the generator's; titles stay in sentence case, as today.
+2. **No ribbon under the name.** The reference hangs a scroll-ended ribbon; Joe: *"i hate the scrolls"* (A114). A plain board.
+3. **The seal's colour follows the answer.** The picture's seal is red on a happy arrival. Red means something is wrong in this
+   game (`hud.md §10`), so: verdigris for tidings (*Good*), ochre for a warning (*Heeded*), red for a misfortune (*So be it*).
+4. **The warning badge is red, not orange** — rubric is the game's one warning colour (`hud.md §10`), and the badge is a mark with
+   *!*, so it is told by its shape too (`ui-art.md §1`, rule 3).
+5. **The alert answers in the game's words** (*Good*, *Heeded*, *So be it*, D1223), not the picture's *"Greet him (go on)"* and
+   *"See lore"*; the *Tell me no more of this* box stays on a warning.
+6. **A log filter that is off is an outline**, not a paler chip: on and off told apart by more than colour.
+7. **Slimmer wood.** The picture's frames are about 20 px; the mocks' are 13 on a window and 10 on a board. The strip must never
+   run under the right column (`hud.md §6`) and a window grows by its frame (A113, *"frames add width"*); thick wood would take the
+   room from the words.
+8. **The grip and ▾ stay** on every window's head — dragging and folding a window are Joe's (D504, A215); the picture has only ×.
+9. **Two windows, not one** (call 3): the picture folds People and Professions into one tabbed *Population & Labour*. Today they
+   are separate at Joe's word (A211, D887: the roster closed by default, Professions kept on screen).
+10. **20× stays in the Dev bar** (A212); the speeds board holds Pause, 1×, 2×, 4×, 10×, as today.
+11. **The minimap stays** (the picture has none).
+
+## 5. The mocks (outside git)
+
+`D:\Projects\brushes\altui\`: `altui.jsx` + `run.ps1` (Photoshop 25.9.1 by COM, the UI's `lib.jsx`: Adobe's papers, the brushgen
+tips, pen paths; the oak grain from `chrome.jsx` direction 3's walnut recipe), 21 parts, each a 2× master PNG with its PSD
+(`png/`, `psd/`); `mock.py` (PIL) sets them over `review-screens-01-at-rest-2560.jpg` with the game's painted icons, the portraits
+of A548 and his fonts. The sheets: **0** today and the oak look; **1** the oak look, whole; **2** the alert three ways, the seals;
+**3** the painted parts; **4** the top bar two ways. ⚠️ The mocks' strip gaps are filled with map cloned from below the old strip;
+the log's lines and the alert's B picture (the reference's own) are mock words and a mock picture.
+
+## 6. Joe's calls (plain words in the note; recommendations first)
+
+1. **The look as mocked** — oak frames, plaques, squares, tabs, chips, seals: go on / change (the wood lighter, darker, thinner).
+2. **The top bar:** **A** four boards as pictured *(recommended)*; **B** one oak board, today's strip as it is.
+3. **People and Professions:** **A** two windows as today, framed *(recommended)*; **B** one tabbed window as pictured.
+4. **Small portraits in the People list:** **A** yes, in both looks, as its own small piece *(recommended)*; **B** not now.
+5. **The alert's picture:** **A** the place itself — a framed view of the map where it happened, so it is always true and needs no
+   painting *(recommended)*; **B** a painted picture for each kind of moment, about 14 to start and one more for every new kind;
+   **C** none — the seal and the initial only.
+6. **The seal's colour:** **A** by the answer *(recommended)*; **B** always red, as pictured.
+7. **The build bar's icons:** **A** today's painted icons in the tiles *(recommended)*; **B** new, larger icons painted for every
+   category and tool, about 12.
+8. **The switch:** **A** in the Dev panel, the screen coming back in the other look with the village as it was *(recommended)*;
+   **B** in Settings, for everyone.
+9. **Its name:** "Oak" is a working name.
+
+## 7. The build, once he picks (not started)
+
+On `art`, one commit a step, each with its probe line red-checked (D326), all four checks every time:
+1. **The theme and the switch** — `OakLook.cs`, `textures/ui/oak/`, `LookLoader` reading `user://look.cfg`, the Dev panel's two
+   plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
+2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
+3. **The build bar's tiles** (row 10), at his call 7.
+4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
+5. **The portraits in the People list** (row 19), at his call 4 — both looks.
