@@ -1,0 +1,197 @@
+# Spec: Trade as Joe described it — his values, stock at the post, beasts on the table, towns that remember, a boat that waits
+
+**Decisions:** D1356 (this document). Joe's words, the Larkspur notes (2026-12-21), item 8; the proposal written against them the
+same day; his answer to it, *"All as recommended"* — picks **1A, 2A, 3A, 4A, 5A**, no price graph, no credit carried between visits.
+Neighbours: `trade.md` (the post, the region, the boat, the standing orders — D586–D595, D606, D1051, D1054), `trade-window.md`
+(the post's four tabs), `holding-pen.md` (where a bought beast goes, D1344), `livestock.md` (the beasts' rows).
+**Status:** ✍️ **SPECCED, NOT BUILT.** Its own slice, cut from `main` **after `slice/larkspur-notes` merges** (the coordinator's
+instruction: trade is big and moves goldens, so it is built on a slice of its own). ⏸️ **One number open, Joe's:** the hen's
+worth (§3.1). Nothing in this spec is in the game until that slice is built.
+Joe + Claude Code.
+
+---
+
+## 0. Joe's words (verbatim)
+
+> im not sure i understand how trade works. i want to store X amount of each item, which has a universal barter value (.e.g,
+> firewood = 4, forage = 1, hen = 600, cow = 1000). i want to be able to store X amount of a given good in the trading post, ready
+> to "spend" as currency when boats arrive. The boats have their goods (including beasts) at random, and i can click the amounts of
+> goods they have that i want (e.g., 3 cows) and then offer 750 firewood in exchange. if it adds up, the trade can be completed. the
+> boat gets my firewood and my new cows go to the holding pen or barn. i also want values to shift, kind of like an economy between
+> the different trading regions, depending on how much i inject into the "economy", for example, i cant just keep giving them 1000s
+> of firewood each time at 4 value for each unit. firewood might be worth 3 each next time, and 2 each if i keep selling firewood,
+> and so on. also i should be able to ask the ship to stay a few extra days if i need to transport more quantity of a good from the
+> warehouses in the village to the trading post.
+
+## 1. Goal
+
+Most of what he described is already in the game (`trade.md`): every good has a worth, boats bring a random share of what their
+town makes (beasts included), the Trade tab barters goods for goods and lights *Trade* when the offer covers the take, and bought
+beasts go to a barn or a pen. **Five things are missing, and they are this spec:**
+
+1. His scale of values, as data (§3).
+2. The post's number means **"stock N at the post"**, with a winter guard (§4).
+3. **Beasts in the Trade tab's table**, picked like any good (§5).
+4. **Towns that remember** what you sold them for about five years, down to a quarter of the worth, the reason said in words (§6).
+5. **"Ask it to wait"**: five more days a press, ten at most, never past autumn's last day (§7).
+
+## 2. Which pillars this serves, and what it must not touch
+
+- **Legibility.** Every price says why, in words, from one count per good per town and one formula. ⛔ **No price graph, no hidden
+  market index** (Joe, "as recommended").
+- **People, not spreadsheets.** ⚠️ The biggest risk: a table of moving prices is the most spreadsheet-like screen in the game. What
+  keeps it an occasion: a boat still comes every 2–3 years, the standing orders do the routine work, and prices are told as stories
+  about a town (*"Willowdale is buried in your firewood"*), never as a ticker.
+- **Meditative pace.** "Ask it to wait" eases the ten-day window (about 53 seconds at normal speed); the standing orders still trade
+  while the player is elsewhere.
+- **Generational time.** A town that remembers for years fits: a grandchild's firewood glut is a grandparent's doing.
+- **Traceable over clever.** One count per good per town, moved only by a trade and once a season; the price is derived from it,
+  never stored (D335: derived, never hashed).
+- ⛔ **No coin and no wealth score** (an earlier cut). Goods at the post are still barter. ⛔ **No credit carried from one visit to
+  the next** (Joe, "as recommended"): worth given beyond what is taken stays the boat's, as today. A running balance would be coin
+  under another name.
+- **Not changed, said so he can overrule:** a boat still comes every 2–3 years (`trade_boat_gap_years_*`). With §6 that gap is what
+  makes a price drop show between visits.
+
+## 3. The values (pick 1A)
+
+### 3.1 The scale
+
+`trade_worth` stays a column of the goods' and the animals' rows (`data/sim.config.json`); only the numbers change. Joe's anchors:
+**firewood 4, forage 1, cow 1,000**, and the hen (open). Everything else follows two rules, each his to overrule row by row:
+
+- **Goods: four times today's worth, except raw food, which stays 1** (his *forage = 1*). So firewood 4 (today 1), logs 4, stone 8,
+  flour and bread 8, iron and leather 12, wool 8, planks and bricks 8, cut stone and slate 12, clothing and wool coats 32, stone tools
+  32, iron tools and handcarts 80, ale and the other drinks 8, cheese and the smoked foods 8, remedy 12; berries, roots, nuts, the
+  game meats, fish, eggs, milk, wheat, barley, rye and the vegetables 1.
+- **Beasts: ten times today's.** Cattle **1,000** (his), and sheep, pig and goat **1,000** (today all four are equal, 100).
+- ⏸️ **The hen: Joe's answer awaited.** He wrote **600**, which is 60 % of a cow, or 150 firewood; today it is 20 (a fifth of a
+  cow), and the ten-times rule gives 200. Asked: *600, or nearer 100–200?* **The slice is built with every other number in place and
+  the hen as one row**; it takes his number when he gives it. ⛔ Not guessed.
+
+### 3.2 Why the bigger numbers matter
+
+The scale is what lets §6 show in whole numbers: firewood at 4 can be offered 3, then 2, then 1; at today's 1 it cannot fall at all
+(it stops at a half that rounds back up). ⚠️ Every worth the docking settle and the Trade tab compute is an integer; the scale keeps
+the rounding below a unit's worth on every good but raw food (which no town is short of for long — §8 measures it).
+
+## 4. "Stock N at the post" (pick 2A)
+
+- **The meaning changes.** Today a good's number on the Keep tab is what the **village keeps**; the merchant carries anything above
+  it to the post. Now it is **what the post should hold, ready to spend**: the merchant carries the good down until the post holds N
+  of it, and stops. The post still fills evenly (he carries the good it is furthest below its N of, as today he carries the one it
+  holds least of).
+- ⛔ **The winter guard.** He never takes firewood below what the village burns in a winter, nor food below what it eats in one —
+  the numbers `VillageEconomy` already derives (the households' winter firewood, `FirewoodWantedFor`; the food floor, `FoodFloor`).
+  When that is what stopped him, the row says so: *"Holding 60 at the post, not 200 — the village needs the rest of its firewood for
+  the winter."*
+- **Old saves.** A save's numbers are read the new way, as Joe agreed (this reverses his earlier pick, *"keep N at home, sell the
+  rest"*). The load says so once in the log: *"The trading post's numbers now mean what it holds ready to trade."*
+- **Selling still needs a buy.** The docking settle is unchanged: goods at the post are the village's credit, the buy orders are met
+  from the cargo as far as that credit goes, and the boat takes just enough to cover them. ⚠️ With no buy order and nothing picked on
+  the Trade tab the boat still takes nothing — there is no coin.
+
+## 5. Beasts on the Trade tab (pick 3A)
+
+- **Rows in the boat's table.** Beasts still aboard (`TradeBoat.HeadLeftAboard`, D1051) become rows of the boat's side: *"3 of 5
+  cattle — 1,000 each"*, picked with the same steppers as any good. The *Trade* button counts their worth with the goods'.
+- **Room, checked as the Beasts tab checks it.** The trade is refused, with the reason, when no barn of that kind and no pen has room
+  for every head picked: *"No barn or pen has room for 3 cattle — build a pen to hold them."* (the holding pen's sentence, D1344).
+- **Where they go:** as a bought beast already goes — a barn of its kind first, then the pen nearest the post, walking there
+  (`holding-pen.md` slice B).
+- **The Beasts tab stays** for a boat that comes while the player is elsewhere: its standing orders are filled at docking as today.
+- ⛔ The village never **sells** beasts on this tab (Joe asked for buying them; selling a herd is its own call, not made here).
+
+## 6. Towns that remember (pick 4A)
+
+### 6.1 The rule
+
+- **One count per good per town, as today** (`NeighbourStocks[n].Held[g]`, saved and hashed). A sale adds to it; a purchase takes
+  from it; once a season a want is used up and a make comes back.
+- **It forgets slower.** A want is used `max(1, size ÷ region_wants_seasons_to_forget)` a season, with
+  **`region_wants_seasons_to_forget: 20`** (five years) — today it is `region_seasons_to_recover` (8, two years), which stays for the
+  makes. A heavy sale is felt by the next boat and the one after.
+- **It can fall further.** A town's offer for a good it wants is `worth × scarcity ÷ 100`, scarcity `200 − 100 × held ÷ size`,
+  clamped now to **`trade_offer_floor_percent: 25`–200 %** (today 50–200). The floor is reached at 1.75 × the town's size, inside
+  today's ceiling of double, so the ceiling stays. The asking price for
+  what a town makes keeps today's 50–200 % band: Joe asked that selling falls, not that buying does.
+- **Per town.** The downriver town still pays full price for what was sold upriver — a reason to sell different goods to different
+  boats. The overland town (Tobin's cart) keeps its own count too.
+
+### 6.2 Told in words
+
+Every price on the Trade tab and the region window carries its reason, from the count and the town's size, never a stored string:
+
+- *"Willowdale has had 1,800 firewood from you these four years: 2 each, not 4."* (a want pushed past its size)
+- *"Willowdale is short of firewood after the winter: 6 each, not 4."* (a want below its size)
+- *"Willowdale is buried in your firewood: 1 each, the least it will give."* (at the floor)
+
+"These four years" is the count's own story: the seasons since the town last held no more than its size of that good, a number
+derived from the count's history the way §6.1 moves it — ⚠️ **one new saved number per good per town, the season the count last
+crossed its size**, hashed with the count (it is a fact the sentence cannot derive afterwards). The tooltip shows the formula:
+*"worth 4 × wants it 50 % = 2"*.
+
+### 6.3 Numbers, measured before typed
+
+`region_wants_seasons_to_forget` (20) and `trade_offer_floor_percent` (25) are the proposal's, and §8 measures them on played saves
+before they are typed: a village selling its whole surplus firewood to every boat for 30 years should see the offer step down
+visit by visit and climb back within about five years of resting that town.
+
+## 7. "Ask it to wait" (pick 5A)
+
+- **A button on the Trade tab while a boat is tied up:** each press moves `TradeBoat.LeavesAtTick` on by **`trade_boat_wait_days: 5`**
+  days, up to **`trade_boat_wait_most_days: 10`** extra a visit, and **never past the last tick of autumn** (the boat has to be home
+  before winter). It costs nothing. A player input like *Send the boat on* (`SimWorld.SendTheBoatOn`), so it is in the command log
+  and replays.
+- **Saved and hashed** with the boat: one new field, the days already added this visit (`TradeBoat.WaitedDays`), so the cap holds
+  across a save and load.
+- **Told:** the window and the log say when it now leaves — *"The boat from Willowdale will wait until the 24th of summer."* At the
+  cap: *"It has waited ten days already — it leaves on the 24th."* At autumn's end: *"It must be home before winter — it leaves on
+  the last day of autumn."*
+
+## 8. Measured before typed (on the slice, before any number is committed)
+
+On copies of Joe's played saves with a post (Larkspur, Willowdale, Ashbourne — "copy any save before reading it, and never write to
+the original"), a harness that sells each boat the village's surplus firewood and buys a cow when it can:
+
+1. The offer for firewood from each town, boat by boat, over 30 years — it must step down under heavy selling and recover after
+   about five rested years.
+2. How often the winter guard stops the merchant, and that no household goes cold for want of firewood the post took.
+3. The rounding: no good's offer rounds to zero, and none rounds up past its unfloored price.
+4. How many boats a played village sees before Year 100 (the 2–3-year gap, unchanged).
+
+## 9. Saved, hashed, drawn, told
+
+- **Saved and hashed:** the new per-town-per-good season stamp (§6.2), `TradeBoat.WaitedDays` (§7). The post's numbers change
+  meaning, not shape. The derived prices and sentences are never hashed (D335). The save format number rises once for the slice.
+- **Drawn:** the Trade tab's beast rows and its *Ask it to wait* button are the view's (`trade-window.md`); their look is the art
+  lane's to paint (*"Everything you see is painted"*), stand-ins awaiting paint until it is.
+- ⚠️ **Goldens move**: every golden whose village trades at a post (the worths, the slower forgetting, the floor). Each is re-taken
+  only when proved by ablation — with the slice's switches back to today's numbers, the old value passes.
+
+## 10. Guards (red-first, each red-checked and the reds counted — D326)
+
+- The values: the shipped rows carry his anchors (firewood 4, forage 1, cattle 1,000); the hen row exists and is the one number the
+  test does not pin until he answers.
+- Stock at the post: the merchant fills the post to N and stops; he stops short at the winter guard and the row says why; an old
+  save's number is read as the post's.
+- Beasts on the table: three cattle picked against firewood trade when it adds up and a barn has room; refused, with the sentence,
+  when nothing has room; the heads land as a bought beast lands.
+- Memory: a sale moves the next boat's offer; the offer falls no lower than a quarter; a rested town climbs back within the
+  measured span; the downriver town's offer is untouched by an upriver sale; every price has its sentence.
+- Waiting: +5 a press, +10 at most a visit, never past autumn's end; saved and loaded mid-wait, the cap holds.
+- Determinism: the waiting input replays from the command log; the region's counts are integers stepped at season turns only.
+
+## 11. The build (its own slice, after `slice/larkspur-notes` merges; each its own commit)
+
+1. The values as data (§3) — the hen's row last, with his number.
+2. "Stock N at the post" with the winter guard and the old-save reading (§4).
+3. Beasts in the Trade table (§5), on the room check the Beasts tab already has.
+4. Longer memory and the lower floor, the season stamp, and the sentences (§6) — measured first (§8).
+5. "Ask it to wait" (§7).
+
+## 12. Definition of Done
+
+Every guard in §10 green and red-checked; the suite, the view build, the probe and the goldens grep run; each moved golden proved by
+ablation; §8's measurements written into this spec; the trade window's new rows and button on the probe; Joe's hen number in the
+data; DESIGN §6 and §7, HANDOFF and this status line true on the day it merges.
