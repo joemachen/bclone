@@ -189,7 +189,7 @@ fewer painted pieces for more shown; a hip's four hips first, every timber insid
 building's site framed, a pull-down, a repair and a rebuild not. Five breaks, five caught. Seen in a window on a copy of Joe's
 Larkspur quicksave, six houses and six granaries marked on his meadow at six shares (`larkspur-1221-art/9-building-sites-before-after.jpg`).
 
-## 7. The villagers (A566) — ✍️ MOCKED, Joe's call; nothing built
+## 7. The villagers (A566) — ✍️ MOCKED; Joe: *"yes to the parts kit, go on"* — 🔨 stage 1 (adults walking) being built on `art`, `villagers-painted.md`
 
 **What is there.** Every villager on the map is drawn by code (`PersonPainter.cs`, A93's manuscript look): flat shapes with ink
 outlines, assembled per villager from their id (skin, hair, coif, the household's dye), their stage, trade, pose, hold, beat and what they
@@ -210,3 +210,6 @@ not a route. **The route the art lane recommends** is the portraits' (`villager-
 coif, cloaks, tunics and gowns by pose, legs by stride, arms by hold, each trade's tool, the carried goods — painted pale and tinted by
 the villager's own colours, laid by `PersonPainter`'s existing poses and beats in place of its polygons. An estimate, not a count: 150 to
 250 part paintings, in stages (walkers first, then each trade's work), every stage before and after for Joe.
+
+**Joe's answer** (relayed by the coordinator): ***"yes to the parts kit, go on"***. The kit, how it is laid and the stages are their
+own spec, `villagers-painted.md`; stage 1, adults walking, 🔨 being built on `art`.
