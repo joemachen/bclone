@@ -104,18 +104,27 @@ public sealed partial class SimWorld
     /// <summary>The year he last came, or 0.</summary>
     private int CarterLastYear => CarterRecord.Count == 0 ? 0 : CarterRecord[^1].Year;
 
-    /// <summary>The blue moon's year (§5.2): 15 + 0..10 years by the seed, from the founding, his last visit, or a visit that was not.</summary>
+    /// <summary>
+    /// The blue moon's year (§5.2): 15 + 0..10 years by the seed, from his last visit or a visit that was not — and the first, from the
+    /// founding, no sooner than <see cref="Kith.Sim.Config.SimConfig.CarterFirstYear"/> (24 + 0..10: Joe's Larkspur, *"tobin should not arrive before year
+    /// 25"*, D1353). The seed's spread is the same roll; only the first floor moved.
+    /// </summary>
     public int CarterBlueMoonYear()
     {
         int from = Math.Max(Math.Max(1, CarterLastYear), CarterClockFrom);
         int spread = (int)(NameHash.Mix(Seed, CarterRecord.Count, NameHash.CarterSalt, from) % (ulong)(Config.CarterBlueMoonSpread + 1));
-        return from + Config.CarterBlueMoonFloor + spread;
+        bool first = CarterRecord.Count == 0 && CarterClockFrom == 0;
+        int floor = first ? Math.Max(Config.CarterBlueMoonFloor, Config.CarterFirstYear - from) : Config.CarterBlueMoonFloor;
+        return from + floor + spread;
     }
 
-    /// <summary>The first year he may come: the blue moon's, or with a call heard, as soon as 8 years since his last visit allow.</summary>
+    /// <summary>
+    /// The first year he may come: the blue moon's, or with a call heard, as soon as 8 years since his last visit allow — and never
+    /// before <see cref="Kith.Sim.Config.SimConfig.CarterFirstYear"/>, whatever calls him (D1353): a tavern raised in Year 10 is heard, and waits.
+    /// </summary>
     public int CarterDueYear()
     {
-        int allowed = CarterLastYear == 0 ? 1 : CarterLastYear + Config.CarterYearsBetween;
+        int allowed = CarterLastYear == 0 ? Math.Max(1, Config.CarterFirstYear) : CarterLastYear + Config.CarterYearsBetween;
         return CarterCallsHeard != 0 ? allowed : Math.Max(allowed, CarterBlueMoonYear());
     }
 

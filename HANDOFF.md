@@ -162,6 +162,8 @@
 - A C# default is read by every config that leaves the key out — the modded test configs name no calendar, so a default must fit the built-in fifteen-day season, not the shipped thirty: a default changed with the data runs `ModdedBuildingTests` too (D1335).
 - `ShippedConfig.Established()`'s village has no laborer: every hand has a trade. A test of a laborer's errand frees them (each job's limit at 0) or it proves nothing (D1344).
 - Cattle are animal 0, and a barn keeping cattle has `HerdKind` null, the same as a barn never picked. A test that a barn is spoken for must use cattle, or it passes on the kind alone and never reaches the check it means to test (D1345).
+- A rule that moves where houses stand moves every unattended village: when guards that never mentioned houses go red, ask what the rule took from the village before re-posing one — in the test villages founded with their buildings, the founders' houses, refused the forester's wood, stood at the edge and eleven went red (D1355).
+- A golden's premise drawn from the RNG (*a fever comes in two winters*) is lost to any change upstream: pose it, never re-seed until it holds (D1355).
 
 **The view**
 - Lore has three pixels of height spare at the dial's 150 % since 7C (1178×608 drawn at 80 % in a 1078×489 room): a third child under one parent stacks a row and fails `tech tree:` — hang a node under a lone child, or rethink a lane (D1236).

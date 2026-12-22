@@ -587,7 +587,7 @@ public sealed class HerbalistTests
         return (Kith.Sim.Determinism.StateHash.Compute(world), ada.TendedBy == tom.Id ? 1 : 0);
     }
 
-    private const ulong FetchGoldenHash = 8111712902329281696UL; // 5599661790045561756 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; taken at D961: the posed village, a remedy fetched from home
+    private const ulong FetchGoldenHash = 15180607423181680216UL; // 8111712902329281696 until houses off fences and other buildings' ground, the founding forester's wood outside the founders' homes (D1355; proved by ablation: every new condition off gives the old number). 5599661790045561756 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; taken at D961: the posed village, a remedy fetched from home
 
     /// <summary>⭐ A golden that reaches a remedy fetched from home (call 16(a), D961) — the fever golden's herbalist always claims first.</summary>
     [Fact]
@@ -856,7 +856,10 @@ public sealed class HerbalistTests
     /// <summary>The posed village: the fixture's founding run down, fever on, a hut and its pinned herbalist, two winters on.</summary>
     private static (ulong Hash, int Fevers, int Tended, int Made, int Gathered, int Died) TheFeverGoldensVillage(bool fever)
     {
-        SimLoop loop = Founded(fever ? Config : Config with { FeverDays = 0 });
+        // ⚠️ THE FEVER POSED, NOT DRAWN (D1355): at the shipped 1 in 90 a day for the run down, a winter's fever was the draw's —
+        // and when the founders' houses moved off the forester's ground (D1355) two winters passed with none, and the golden's
+        // premise failed. One in ten, so the premise is the pose's; fever off, the same village with none.
+        SimLoop loop = Founded(fever ? Config with { FeverStartRunDownOneIn = 10 } : Config with { FeverDays = 0, FeverStartRunDownOneIn = 10 });
         SimWorld world = loop.World;
         Workplace hut = RaiseAHut(world);
         foreach (Villager v in world.Villagers.Where(x => x.Alive && x.WorkplaceId != hut.Id))
@@ -887,7 +890,7 @@ public sealed class HerbalistTests
             world.Villagers.Count(v => v.CauseOfDeath == CauseOfDeath.Fever));
     }
 
-    private const ulong FeverGoldenHash = 11311689629332571102UL; // 17627034357423744534 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 11311718500062901976 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; re-taken at D961 (a remedy fetched from home; D958, D960 before)
+    private const ulong FeverGoldenHash = 17729457489225081684UL; // 11311689629332571102 until houses off fences and other buildings' ground (D1355), with the fever posed at 1 in 10 (with the rule off the new pose reads 278902016086601263; the old pose with every new condition off gives the old number). 17627034357423744534 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 11311718500062901976 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; re-taken at D961 (a remedy fetched from home; D958, D960 before)
 
     /// <summary>
     /// ⭐ A GOLDEN THAT REACHES FEVER AND ITS ANSWER (Phase 6 gate item 2): herbs gathered, remedies made, a winter's fevers, the

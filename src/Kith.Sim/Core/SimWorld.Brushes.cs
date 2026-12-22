@@ -61,6 +61,16 @@ public sealed partial class SimWorld
             return PlacementVerdict.No(TooSteepSentence);
         }
 
+        // ⛔ NOR ON ANOTHER BUILDING'S GROUND (D1355; Joe's Larkspur, 2026-12-21: homes painted over a fence, fields and the forester's
+        // ground — his note; then *"All as recommended"*). The brush skips it; paint already there stays (existing homes are
+        // left alone until he says otherwise), and the house chooser will not stand a new house on it (`Household.TilesClippedOff`).
+        if (AnotherBuildingsGround(tile))
+        {
+            return PlacementVerdict.No(Zones.WorkGroundOwner(tile) is int owner and not 0 && FindWorkplace(owner) is Workplace holder
+                ? $"That ground is the {BuildingNameFor(holder.Kind)}'s — homes are not painted over ground a building works."
+                : "That is inside a barn's fence — homes are not painted there.");
+        }
+
         // ⚠️ Asked BEFORE the tile is painted and it does not read the zone, so the answer is
         // the same either side of the stroke — which is what makes it safe to show in advance.
         int budget = VillageEconomy.MaxHomeToWorkTiles(Config);
