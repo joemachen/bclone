@@ -226,7 +226,9 @@ public sealed class WoolCoatTests
         Assert.Equal((0, Goods.Clothing), (wearer.CoatDays, wearer.CoatGood));
 
         TheWarehouse(world).Store.Add(Goods.WoolCoat, 5);
-        loop.Step(world.Config.TicksPerDay * 3);
+        // ⚠️ FOUR DAYS, NOT THREE (D1355): the claim is that they fetch the wool, not how soon — when the houses moved off other
+        // buildings' ground (D1355) the coat went on 13 ticks after the wool was shelved, one past three days.
+        loop.Step(world.Config.TicksPerDay * 4);
         Assert.Equal(Goods.WoolCoat, wearer.CoatGood);
         Assert.True(wearer.CoatDays > 0);
     }

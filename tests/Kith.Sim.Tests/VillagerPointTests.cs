@@ -378,8 +378,11 @@ public sealed class VillagerPointTests
         // ⚠️ RE-PINNED (D941), not for the clock: W6's health — the founders eat forage alone, so a plain diet is read each season
         // and the run down take to bed — 49 trips, the 1st/10th/20th at 20 / 141 / 494. Proven by ablation: with health off where
         // it is read (`SimConfig.HealthOn`) the old 48 at 20 / 141 / 494 return. Were 48 at 20 / 141 / 494.
-        Assert.Equal(49, entries);
-        Assert.Equal(new ulong[] { 20, 141, 494 }, at);
+        // ⚠️ RE-PINNED (D1355), not for the clock: houses never stand on work ground, and the founding forester's wood lies outside
+        // the founders' homes — so the forester walks further and the valley's seats land differently. 48 at 20 / 141 / 523; with every
+        // new condition off the old 49 at 20 / 141 / 494 return. Were 49 at 20 / 141 / 494.
+        Assert.Equal(48, entries);
+        Assert.Equal(new ulong[] { 20, 141, 523 }, at);
     }
 
     /// <summary>

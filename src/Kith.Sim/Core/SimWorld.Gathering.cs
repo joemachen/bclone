@@ -985,7 +985,13 @@ public sealed partial class SimWorld
         int allowance = hut.Capacity * config.WorkGroundTilesPerWorker;
         int given = 0;
 
-        for (int radius = 1; radius <= config.GathererHutRingTiles && given < allowance; radius++)
+        // ⭐ NOT THE FOUNDERS' HOME GROUND (D1355). A house never stands on work ground now (Joe's Larkspur: home paint on 8 of the
+        // forester's tiles), and in a village founded with its buildings the founders' homes are painted round the cart after this:
+        // wood given inside that diamond took the middle of the village from its houses — eleven survival guards went red. So the hut fells outside it, its ring reaching as far past
+        // its own as the diamond is wide, so a hut beside the cart is still given a full allowance.
+        int homes = config.FoundingBuildings ? config.StartingResidentialRadius : -1;
+        int reach = config.GathererHutRingTiles + Math.Max(0, homes);
+        for (int radius = 1; radius <= reach && given < allowance; radius++)
         {
             for (int dy = -radius; dy <= radius && given < allowance; dy++)
             {
@@ -1002,8 +1008,10 @@ public sealed partial class SimWorld
                     // reshuffled the fixture's seed 7: every one of the 72 tiles it was given lay across the river, no
                     // log was ever felled, and the four founders froze in Year 1. Seven valleys in 64 were given some.
                     var tile = new GridPos(hut.Tile.X + dx, hut.Tile.Y + dy);
-                    if (Map.TerrainAt(tile) != Terrain.Forest
+                    if (!Map.Contains(tile)
+                        || Map.TerrainAt(tile) != Terrain.Forest
                         || Zones.WorkGroundOwner(tile) != 0
+                        || tile.ManhattanDistanceTo(origin) <= homes
                         || !TravelCost.CanReach(tile, origin))
                     {
                         continue;

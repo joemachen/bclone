@@ -1,6 +1,6 @@
 # Spec: Organic housing — plots and lanes
 
-**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11). Joe, 2026-09-17: *"organic housing - and then i think i want to
+**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11), D1355 (§3.3, off fences and others' ground). Joe, 2026-09-17: *"organic housing - and then i think i want to
 go back to building out the professions and their buildings."* The picture is his, from a
 *Foundation* screenshot (DESIGN §4, Phase 5): *a painted zone, a hand-placed well, houses auto-placed
 each in its own fenced irregular yard, packed like fields, with dirt lanes between them running to
@@ -175,6 +175,28 @@ rectangle reaches and does not cover), and `AHouseGoesRoundASeam` now asserts th
 100 shipped valleys × 50 years, unattended): **0 of 337 homes reach a seam before or after** — the harness never paints
 homes land against stone the way a player does, so the case lives in played villages; survival unchanged to the unit
 (590 / 21). Houses already standing over stone in a save stay there (no migrations, D507).
+
+⭐ **Off fences and other buildings' ground (D1355; Joe's Larkspur, 2026-12-21, *"All as recommended"*).** In his Year 59
+village the Mason house's yard stood two tiles inside barn 1's fence, the Meadows yard took a tile of the forester's woods,
+and home paint lay on eight of the forester's tiles — the village sited houses without looking at work ground or fences, and
+the two paints lie on separate layers. Now: (1) **the brush** (`CanPaintResidential`) refuses another building's work
+ground — *"That ground is the forester's hut's — homes are not painted over ground a building works."* — and the inside of a
+fence (*"That is inside a barn's fence — homes are not painted there."*); (2) **a new house** never has a tile of its house
+on work ground or a tile of its plot, lane or doorstep inside a fence (`TilesClippedOff` returns −1), and work ground clips
+its yard as the paint does — a smaller yard, counted a tile of walk each, never fenced over (`FencedTilesFor`); (3) **a
+village founded with its buildings** (`founding_buildings`, the fixtures' and the labs' — a played new game founds none)
+gives its forester wood outside the founders' home diamond (`GiveItTheWoodAroundIt`: nothing within
+`starting_residential_radius` of the founding site, its ring reaching that much further so the allowance is whole), and its
+founders' paint skips any building's ground (`PaintTheStarterZone`). ⚠️ Without (3) the forester took the nearest wood, the
+founders' houses — refused it by (2) — stood at the edge of every founded village, and eleven survival guards went red; with
+it, 96 founded valleys over three years read the same with the rule as without (562 alive, 13 dead, 1 of cold). One reader,
+`SimWorld.AnotherBuildingsGround`: a work-ground owner, or a tile in `_pastureLocks` (the fence's own index, which holds the
+gate's outside lane tile). **Houses already standing on such ground, and paint already laid, stay** — new houses only, until
+Joe says otherwise; his other open pick, whether painting work ground over home paint clears it, is untouched.
+Guards (`HomesOffWorkGroundTests`, 4): the brush, a plot by a finished fence, a yard by an unfenced pasture, the founders'
+home ground on seeds 1–12. Red-checked **7 of 9** conditions; ⚠️ two scored zero and are kept, the zeros written down: the
+doorstep (every doorstep in a fence had its lane tile there too) and the founders' paint skip (with the forester outside the
+diamond nothing at founding is left for it). Fourteen goldens and one pinned trip count moved, each proved by ablation.
 
 ### 3.4 What the plot is, in state
 

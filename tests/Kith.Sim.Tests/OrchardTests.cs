@@ -320,6 +320,9 @@ public sealed class OrchardTests
         Villager farmhand = FarmFixtures.PinAFarmhand(world, orchard);
         Workplace apiary = FoodChainTests.RaiseA(world, BuildingKind.Apiary);
         world.SetPinnedTrade(world.Villagers.First(v => v.Alive && v.CanWork && v.Id != farmhand.Id), JobKind.Beekeeper);
+        // ⚠️ KEPT WARM AND FED (D1355): the pinned beekeeper is the pose, and when the houses moved off other buildings' ground
+        // (D1355) the one pinned froze in the first winter and the apiary stood unkept — the claim is the bees' share, not a winter.
+        ToolsTests.KeepTheVillageWarmAndFed(world);
         StepIntoTheSecondSummer(loop);
         List<GridPos> trees = PlantEveryTile(world, orchard, plantedIn: 1);
 

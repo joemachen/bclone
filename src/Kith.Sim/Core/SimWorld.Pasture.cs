@@ -78,6 +78,16 @@ public sealed partial class SimWorld
     public Workplace? FencedPastureAt(GridPos tile) =>
         _pastureLocks.TryGetValue(tile, out int barn) ? FindWorkplace(barn) : null;
 
+    /// <summary>Whether a tile is inside a fenced pasture (or its gate's outside lane tile) — the index's own answer, no lookup of the barn.</summary>
+    internal bool InsideAFence(GridPos tile) => _pastureLocks.ContainsKey(tile);
+
+    /// <summary>
+    /// ⭐ Ground another building works or fences (D1355, Joe's Larkspur — the Mason house's yard two tiles inside barn 1's fence, the
+    /// Meadows yard on the forester's ground): a field, a pasture, a forester's woods, an orchard, a quarry's face — anything with a
+    /// work-ground owner — or inside a fence. A home is never painted on it, and a new house never stands on it.
+    /// </summary>
+    internal bool AnotherBuildingsGround(GridPos tile) => Zones.WorkGroundOwner(tile) != 0 || InsideAFence(tile);
+
     /// <summary>
     /// The edges a fence round this barn's pasture would run, where its gate would be, and the stray tiles it would give
     /// back — or why it cannot be fenced.

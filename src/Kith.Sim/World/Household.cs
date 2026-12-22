@@ -649,6 +649,7 @@ public sealed class Household
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
                 || world.OnABridgesApproach(tile)
+                || world.AnotherBuildingsGround(tile)
                 || world.Zones.PlotOwner(tile) != 0
                 || world.Zones.IsLane(tile))
             {
@@ -666,7 +667,7 @@ public sealed class Household
 
         for (int i = 0; i < plot.Lane.Count; i++)
         {
-            if (world.Zones.PlotOwner(plot.Lane[i]) != 0)
+            if (world.Zones.PlotOwner(plot.Lane[i]) != 0 || world.InsideAFence(plot.Lane[i]))
             {
                 return -1;
             }
@@ -677,7 +678,8 @@ public sealed class Household
         GridPos doorstep = plot.Doorstep;
         if (!world.Map.Contains(doorstep)
             || world.Map.TerrainAt(doorstep) == Terrain.Water
-            || world.SomethingStandsAt(doorstep))
+            || world.SomethingStandsAt(doorstep)
+            || world.InsideAFence(doorstep))
         {
             return -1;
         }
@@ -686,7 +688,9 @@ public sealed class Household
         for (int i = 0; i < plot.Tiles.Count; i++)
         {
             GridPos tile = plot.Tiles[i];
-            if (world.Zones.PlotOwner(tile) != 0 || world.Zones.IsLane(tile))
+            // ⛔ No tile of a new house's plot inside a fence (D1355, Joe's Larkspur: the Mason house's yard stood two tiles inside barn
+            // 1's) — not a smaller yard, no house: a yard fence across a pasture fence is two fences on one line.
+            if (world.Zones.PlotOwner(tile) != 0 || world.Zones.IsLane(tile) || world.InsideAFence(tile))
             {
                 return -1;
             }
@@ -696,8 +700,10 @@ public sealed class Household
                 || !world.Zones.IsResidential(tile)
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
-                || world.OnABridgesApproach(tile))
+                || world.OnABridgesApproach(tile)
+                || world.Zones.WorkGroundOwner(tile) != 0)
             {
+                // ⭐ Another building's work ground clips the yard as the paint does (D1355): the yard goes round the field or the woods.
                 clipped++;
             }
         }
