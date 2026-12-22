@@ -8706,11 +8706,23 @@ public partial class VillageMap : Control
                 }
 
                 (centre, float wide, float deep, ushort facing, Color colourOfWork, Color edgeOfWork) = SiteShapeOf(world, workplace);
+                bool clearing = edgeOfWork == HarvestEdge;
                 colourOfWork.A *= left;
                 edgeOfWork.A *= left;
 
                 // Every material plus the work (D213); a demolition drains — one rule, the card's picture asks it too (A262).
                 float shown = SiteShown(site);
+
+                // ⭐⭐ A565: with the watercolour on, a site on cleared ground is its frame going up (`larkspur-art.md §6`).
+                if (DrawTheSiteFrame(world, workplace, site, wide, deep, facing, clearing, left))
+                {
+                    if (!(site.AfterAFire && PaintsBuildings))
+                    {
+                        DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                    }
+
+                    continue;
+                }
 
                 DrawColoredPolygon(
                     FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f * left });

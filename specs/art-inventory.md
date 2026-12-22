@@ -421,7 +421,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 11. ⏳ Founders' cart and its load (`VillageMap.Yards.cs Wagon()`). Medium.
 12. ⏳ Cemeteries in three sizes: graves, stones, hedge, lychgate, grass, snow (`VillageMap.Cemetery.cs`). Large.
 13. ⏳ Apiary: skeps, bench, ladder, crock, clover (`VillageMap.Apiary.cs`). Medium. *(Its ladder comes from the yard sheet since A562.)*
-14. 🔨 Construction site: a flat box filling from one edge (`VillageMap.cs DrawWorkplaces`). Large. *Joe's pick: the frame from each footprint and roof, five stages (`larkspur-art.md §6`).*
+14. ✅ Construction site (`VillageMap.SiteFrame.cs`) — **painted, A565**: a new roofed building's site is its frame going up in five stages from one painted sheet of timber, post and footing stones (`larkspur-art.md §6`). *Still the box: a site on uncleared ground, repairs, re-roofings, rebuilds and kinds with no roof (a fence, a field, a cemetery, a well, a stall) — rows 15–17 and their own.*
 15. ⏳ Demolition site. Medium.
 16. ⏳ Free building waiting to be placed (orange box). Medium.
 17. ⏳ House rebuild: walls rising as a flat fill (`DrawHomes`). Medium.

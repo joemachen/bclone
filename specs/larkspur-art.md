@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
 **Status:** 🔨 **IN PROGRESS on `art`, not merged** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §5 the holding pen and the drove ✅ built (A564); §4 (Tobin, waiting on the systems lane's tilt), §6 and §7 to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §4 (Tobin, waiting on the systems lane's tilt) and §7 to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 
@@ -119,3 +119,42 @@ probe's `ui icons:` and `build cards:` lines now find the pen's icon and card (5
 Larkspur quicksave, beasts put in his empty pen and two droves posed on the meadow for the picture, before and after
 (`larkspur-1221-art/8-holding-pen-before-after.jpg`).
 
+## 6. The building sites (A565) — ✅ BUILT on `art`, not merged
+
+**What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and
+work was done (`VillageMap.cs DrawWorkplaces`); an orange box while trees or rubble still stood on its ground.
+
+**Joe's pick (a): the frame**, raised on each building's own footprint and roof (`VillageMap.SiteFrame.cs`, `SiteFrameDrawing`), in five
+stages by the share the site shows (`SiteShown`, materials and work together):
+
+| stage | shown | what goes up |
+|---|---|---|
+| 1 | 0 → 0.15 | the ground cleared (an earth wash), the walls strung, footing stones laid round them — one at every corner, none more than 0.6 tiles apart |
+| 2 | 0.15 → 0.30 | a post on each footing |
+| 3 | 0.30 → 0.42 | the four wall plates, each braced at its corner |
+| 4 | 0.42 → 0.62 | the roof's frame as its roof will run (`RoofFaces`'s rule: a gable along a long building, a hip otherwise): the ridge and the hips, then the rafters from the middle out, a hip's jacks on its ends |
+| 5 | 0.62 → 1 | roofed from the eaves up, every face cut the same share of the way to its ridge, in the building's own material and colour, lit as its finished roof |
+
+Each stage fills a piece at a time, so a site visibly moves with every load and every hour. **Where:** a yarded building's frame
+stands on its roof's own part of the ground (`LayoutOf`, as its finished roof does, so it follows where the door fell); a house, a
+cottage or a manor on the whole footprint. **What it stands as:** the trade's own building (`WorkplaceLookOf`), a store
+(`StoreLookOf`), or a house, a library or the hall by its kind (`SiteRoofOf`); the forms with walls and a pitched roof
+(`RaisedAsAFrame`: a roof, a mill, a market, a chapel, a church, a cloister).
+
+**What keeps the box:** a site whose ground is still being cleared (the orange box is the signal); any site not raising a new building
+(`RaisesANewBuilding`) — a pull-down, a repair, a re-roofing, a hearth, a paving, a fence, a bridge, a rebuild after a fire, a house's or
+a chapel's rebuild — each has its building standing under the site, and a workplace's site draws on top of it; any kind with no roofed
+look (a fence, a field, a cemetery, a well, a stall, a yard). These stay `art-inventory.md §17`'s rows.
+
+**The painting** is one sheet (`textures/buildings/site_frame.png`, 1024 × 256, mipmapped; `things.jsx` piece `frame` in
+`D:/Projects/brushes/larkspur/ps/`): a squared timber the sheet's length with no ends, stretched along every plate, brace, ridge and
+rafter; a post's end grain; two footing stones; bold ink, since a beam shows four or five pixels wide at the closest zoom. Laid per
+site and per hundredth shown, kept until it moves, turns or shows more (`_siteFrames`), never rebuilt a frame. With the watercolour
+off, the box as before.
+
+**Verification.** The probe's `site frame:` line: the sheet, its boxes apart; footings at every corner and at most 0.6 apart; each
+stage's counts at its end (nothing at the start; every footing and no post; a post on each and no plate; four plates and braces and no
+rafter; every timber and no roof; two faces); the roof half up its slope halfway through the roofing and at its ridge at the end; never
+fewer painted pieces for more shown; a hip's four hips first, every timber inside its eaves; the forms that raise a frame; a new
+building's site framed, a pull-down, a repair and a rebuild not. Five breaks, five caught. Seen in a window on a copy of Joe's
+Larkspur quicksave, six houses and six granaries marked on his meadow at six shares (`larkspur-1221-art/9-building-sites-before-after.jpg`).
