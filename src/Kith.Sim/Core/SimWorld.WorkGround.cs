@@ -360,6 +360,7 @@ public sealed partial class SimWorld
         }
 
         Zones.SetWorkGround(tile, workplace.Id);
+        Zones.SetResidential(tile, false); // D1365: work paint clears the home paint under it — see the sub-tile overload
         AfterGivingGround(workplace, tile);
 
         return OverstretchedNote(workplace) is string whole
@@ -386,6 +387,11 @@ public sealed partial class SimWorld
             return verdict;
         }
 
+        // ⭐ WORK PAINT CLEARS THE HOME PAINT UNDER IT (Joe, 2026-12-22: *"Yes, clear it"*, D1365) — the other half of D1355,
+        // where the home brush learned to skip a building's ground, so the two never lie on one sub-tile. Any allowed stroke clears
+        // it, the ground already this building's too (paint laid before the rule). A house is never touched: its yard refuses the
+        // work brush above (`WhoseYard`), and the paint is taken off with `SetResidential`, never `EraseResidential`'s demolition.
+        Zones.SetResidential(at, false);
         if (!Zones.SetWorkGround(at, workplace.Id))
         {
             return verdict;

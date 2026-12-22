@@ -661,13 +661,26 @@ public sealed class ForesterHutTests
         Assert.True(given > 0, "The hut was given no wooded ground, so nothing was tested.");
         KeepAForesterAt(world, hut);
 
+        // ⚠️ Trees FELLED, tick by tick — not the wood's net count, which this test read until D1365: the hut's ground lies on the
+        // founders' home paint, and once the work brush cleared that paint (Joe: "Yes, clear it") its felled tiles could regrow,
+        // three felled and three grown back over one winter, so the net said nothing came down when three trees did.
         FarmFixtures.StepToTheStartOf(loop, Season.Winter);
-        int woodedBefore = CountOwnedForest(world, hut);
-        FarmFixtures.StepToTheStartOf(loop, Season.Spring);
-        int woodedAfter = CountOwnedForest(world, hut);
+        List<GridPos> owned = world.Zones.WorkGroundOf(hut.Id).Select(world.Zones.PositionOf).ToList();
+        Dictionary<GridPos, Terrain> was = owned.ToDictionary(t => t, t => world.Map.TerrainAt(t));
+        int felled = 0;
+        while (world.Clock.Season != Season.Spring)
+        {
+            loop.StepOnce();
+            foreach (GridPos t in owned)
+            {
+                Terrain now = world.Map.TerrainAt(t);
+                felled += was[t] == Terrain.Forest && now != Terrain.Forest ? 1 : 0;
+                was[t] = now;
+            }
+        }
 
-        _output.WriteLine($"{given} wooded tiles given; wooded {woodedBefore} → {woodedAfter} over the winter");
-        Assert.True(woodedAfter < woodedBefore, "Not one tree came down all winter — the rule stopped the felling too.");
+        _output.WriteLine($"{given} wooded tiles given; {felled} felled over the winter");
+        Assert.True(felled > 0, "Not one tree came down all winter — the rule stopped the felling too.");
     }
 
     /// <summary>The planting demand is zero in winter, as the farm's is out of season.</summary>
