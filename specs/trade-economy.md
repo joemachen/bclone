@@ -4,9 +4,9 @@
 same day; his answer to it, *"All as recommended"* — picks **1A, 2A, 3A, 4A, 5A**, no price graph, no credit carried between visits.
 Neighbours: `trade.md` (the post, the region, the boat, the standing orders — D586–D595, D606, D1051, D1054), `trade-window.md`
 (the post's four tabs), `holding-pen.md` (where a bought beast goes, D1344), `livestock.md` (the beasts' rows).
-**Status:** ✅ **BUILT on `slice/trade`, all five steps (D1360–D1364), NOT MERGED** — stopped before merging, at the coordinator's
+**Status:** ✅ **BUILT, all five steps (D1360–D1364), AND MERGED INTO `main` at Joe's *"merge it all"* (`682b5b5d`, D1367), NOT PUSHED** *(until D1367 this read "BUILT on `slice/trade` … NOT MERGED")* — built on a slice and stopped before merging, at the coordinator's
 instruction; cut from `main` at `709c5315` after the Larkspur slices merged (trade is big and moves goldens, so it is built on a
-slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges.
+slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges *(it merged at D1367)*.
 ⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363). The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366).
 Joe + Claude Code.
 
