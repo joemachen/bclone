@@ -393,7 +393,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 14. ⚪ Selection ring at the feet.
 
 ### 17.2 Map: animals (13)
-1. 🔨 Tobin's oxen, horns, yoke, side-on and end-on (`VillageMap.Wagon.cs`, `VillageMap.WagonEnds.cs`). Medium. *Joe's pick: the painted ox fitted, four diagonal views too (`larkspur-art.md §4`).*
+1. 🔨 Tobin's oxen, horns, yoke, side-on and end-on (`VillageMap.Wagon.cs`, `VillageMap.WagonEnds.cs`). Medium. *Joe's pick: the painted ox fitted, four diagonal views too (`larkspur-art.md §4`).* **Side-on painted (A567, `VillageMap.TeamPainted.cs`); end-on and the diagonals still drawn.**
 2. ✅ Beasts in the holding pen (`VillageMap.Pens.cs`) — **painted, A564**: the pasture's painted beasts, grazing.
 3. ✅ Droves on the road (`VillageMap.Droves.cs`) — **painted, A564**: the pasture's painted beasts, walking the way the road runs.
 4. ⏳ Chicks (`VillageMap.Farmyard.cs DrawAHen`). Small.
@@ -467,7 +467,7 @@ painted; each yard's *own* things are still drawn, so the rows stay until those 
 31. ⚪ Tiny square for a pile too small to draw.
 32. ⏳ Handcarts parked at doors (`DrawParkedCarts`). Small.
 33. ⏳ Crates on the founders' cart (`CratesIn`). Small.
-34. 🔨 Tobin's wagon, its loads, side-on and end-on (`VillageMap.Wagon.cs`, `WagonEnds.cs`). Medium. *Joe's pick, with diagonals (`larkspur-art.md §4`).*
+34. 🔨 Tobin's wagon, its loads, side-on and end-on (`VillageMap.Wagon.cs`, `WagonEnds.cs`). Medium. *Joe's pick, with diagonals (`larkspur-art.md §4`).* **Side-on painted (A567, seven parts in `textures/tobin/`); end-on and the diagonals still drawn.**
 
 ### 17.6 Map: effects and weather (11)
 1. ⏳ Chimney smoke (`VillageMap.Smoke.cs`, a generated image). Small.

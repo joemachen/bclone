@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
 **Status:** 🔨 **IN PROGRESS on `art`, not merged** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked, Joe's call (A566); §4 (Tobin, waiting on the systems lane's tilt) to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked, Joe's call (A566); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 
@@ -91,6 +91,36 @@ the sheet and none over another; a crate one white textured quad on its box, squ
 and the full stack the box; a sack and a stone tinted; an open barrel's contents over its lid, a lidded one the quad alone. Seen in a
 window on a copy of his Larkspur quicksave, the woodcutter's, carpenter's, sawyer's, forester's, fisher's and the homes' yards drawn and
 painted side by side (`larkspur-1221-art/7-yard-things-before-after.jpg`).
+
+## 4. Tobin's team and wagon (A567) — 🔨 SIDE-ON BUILT on `art`, not merged; the end-on and diagonal views to come
+
+**What was there.** Tobin's turnout was drawn in code (`VillageMap.Wagon.cs`, A422–A457): two draught oxen as the drawn ox with a yoke,
+pole and horns on the head (A552 left them out of the painted animals for that reason), a wagon of flat shapes with a striped linen tilt
+on hoops, its load under it, spoked wheels that turn as he drives; end-on (`WagonEnds.cs`) when his road runs up or down the screen; the
+tilt rolled back over the load and the oxen grazing at his stand, and rolled on or off at the hitch (A457). The systems lane tilts the
+turnout along a slanted road as a stop-gap (D1354, in its own file).
+
+**What it is now (stage 1, side-on).** With the watercolour on and the team side-on, everything but Tobin himself is painted
+(`VillageMap.TeamPainted.cs`; the one call is at the head of `DrawTheCarter`):
+- **The oxen** are the Stonebridge ox (`beasts.jsx`'s `ox`), repainted on the cow's 640-wide canvas, its muzzle had been cut by the
+  old one (`D:/Projects/brushes/larkspur/tobin/beasts_ox.jsx`): `textures/animals/ox.png`, 960 × 195, step, other step and graze, as
+  every painted beast. Shortened to the drawn ox's length (0.8 of a cow's): at a cow's size the near ox's head ran into Tobin walking
+  at its nose. The far ox a shade darker. The yoke is painted, on the near ox's neck.
+- **The wagon** is painted as the parts the drawn one was laid from (`D:/Projects/brushes/larkspur/tobin/wagon.jsx`,
+  `textures/tobin/wagon_*.png`, 200 px a tile): the bed with its load (hay, a sack, two casks, folded hides), the linen hood with its
+  red stripe, two bare hoops, the rolled tilt, one spoked wheel (a ring, so the ground shows between its spokes), a length of pole,
+  the yoke. So the wheels still turn as he drives, and the hood still comes off at the hitch: cut from its rolled edge back
+  (`HoodShown`, A457's arithmetic), the bare hoops ahead of it, the roll shrinking as the tilt unrolls.
+- **Laid where the drawn team was**: the same poses and swing order, squeezed across mid-turn (A452) and turned left by its transform;
+  the systems lane's tilt applies to the whole turnout when its D1354 is on this branch (level until then).
+
+**Still drawn**: end-on, and with the watercolour off, the drawn team as before. **Stage 2** paints the end-on and the four diagonal
+views, so a slanted road or bridge no longer needs the tilt.
+
+**Verification.** The probe's `painted team:` line: every part painted at its size and the ox's sheet three poses across; the hood whole
+on the road, none at his stand, never less as more comes down; the hood inside its cell, the yoke on the ox's neck. Seen in a window
+(`--screen 1`, a copy of Joe's *w11-tobin-coming* save, a temporary uncommitted hook following him in), before and after: on the road,
+mid-turn, yoked and loosed at the hitch, and at his stand (`larkspur-1221-art/11-tobins-team-before-after.jpg`).
 
 ## 5. The holding pen and the drove (A564) — ✅ BUILT on `art`, not merged
 

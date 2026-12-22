@@ -616,6 +616,12 @@ public partial class VillageMap
             return;
         }
 
+        // ⭐ Painted (A567, `VillageMap.TeamPainted.cs`), side-on; end-on and with the watercolour off, drawn here as before.
+        if (DrawThePaintedTeam(pose))
+        {
+            return;
+        }
+
         float f = pose.Facing < 0f ? -1f : 1f, wide = DrawnWidth(pose.Facing), u = _pixelsPerTile;
         if (!pose.Unhitched)
         {
