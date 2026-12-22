@@ -1,4 +1,6 @@
 using Kith.Sim.Core;
+using Kith.Sim.Logging;
+using Kith.Sim.Persistence;
 using Kith.Sim.World;
 using Godot;
 
@@ -68,6 +70,7 @@ public partial class Main
         {
             var button = new Button { Text = text, ToggleMode = true, Flat = true, TooltipText = $"{(multiplier == 0.0 ? "Pause" : $"{text} speed")} — {key}" };
             button.Pressed += () => SetSpeed(multiplier == 0.0 && _driver.IsPaused ? _resumeSpeed : multiplier);
+            UiLook.Square(button); // the oak's dark squares (alternate-ui.md §2 row 6, A577)
             speeds.AddChild(button);
             _speedButtons.Add((button, multiplier));
         }
@@ -354,6 +357,7 @@ public partial class Main
         row.AddChild(twenty);
         _speedButtons.Add((twenty, 20.0));
         AddTheSkipControls(row);
+        AddTheLookSwitch(body);
 
         if (_frameCounter is not null)
         {
@@ -365,6 +369,111 @@ public partial class Main
         }
 
         RefuseKeyboardFocus(body);
+        PutTheCameraBack();
+    }
+
+    /// <summary>The look switch's plaques, by the look each wears — for the probe.</summary>
+    private readonly List<(string Look, Button Plaque)> _lookPlaques = new();
+
+    /// <summary>
+    /// ⭐ THE LOOK SWITCH (<c>alternate-ui.md §3</c>, A577; Joe's call 8, <i>"maybe in the dev control panel?"</i>): <i>Look:</i>
+    /// Parchment · Oak, the worn one held. A window takes its skin when it is built, so a press writes the look's file and brings
+    /// the screen back in the other look with the village as it was — the game saved aside and opened again, the path a pause
+    /// screen's <i>Load…</i> takes (<c>Main.Saves.cs</c>), the camera carried across.
+    /// </summary>
+    private void AddTheLookSwitch(VBoxContainer body)
+    {
+        var looks = new HBoxContainer();
+        looks.AddThemeConstantOverride("separation", 6);
+        var said = new Label { Text = "Look:" };
+        UiLook.Tint(said, UiLook.Faint);
+        looks.AddChild(said);
+
+        var group = new ButtonGroup();
+        foreach ((string look, string shown) in new[] { (LookLoader.Parchment, "Parchment"), (LookLoader.Oak, "Oak") })
+        {
+            var plaque = new Button
+            {
+                Text = shown,
+                ToggleMode = true,
+                ButtonGroup = group,
+                ButtonPressed = LookLoader.Worn == look,
+                TooltipText = look == LookLoader.Worn ? $"The {shown.ToLowerInvariant()} look, worn now" : $"Wear the {shown.ToLowerInvariant()} look — the village comes back as it is",
+            };
+
+            plaque.Pressed += () => WearTheLook(look);
+            looks.AddChild(plaque);
+            _lookPlaques.Add((look, plaque));
+        }
+
+        body.AddChild(looks);
+    }
+
+    /// <summary>Where the village waits while the look changes — beside the saves' folder, never in it, so no list shows it.</summary>
+    private static string LookAside => ProjectSettings.GlobalizePath("user://changing-look" + SaveFile.Extension);
+
+    /// <summary>The camera across a change of look: the tile at the centre and the zoom — null when nothing is carried.</summary>
+    private static (Vector2 Centre, float PixelsPerTile)? _cameraAcrossTheLook;
+
+    /// <summary>
+    /// Wear <paramref name="look"/>: the file written, the village saved aside, the scene reloaded under the new theme, the save
+    /// opened again (<see cref="OpenTheVillage"/> deletes the copy). Refused in the log when the village cannot be saved.
+    /// </summary>
+    private void WearTheLook(string look)
+    {
+        if (look == LookLoader.Worn)
+        {
+            return;
+        }
+
+        if (_halted || NothingIsWritten)
+        {
+            HoldTheWornPlaque();
+            SayInTheLog("The look can't be changed now: the village can't be saved to come back as it is.", everyTime: true);
+            return;
+        }
+
+        try
+        {
+            SaveFile.Write(LookAside, CaptureTheVillage());
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            HoldTheWornPlaque();
+            SayInTheLog($"The look can't be changed: the village could not be set aside ({ex.Message}). Nothing has changed.", everyTime: true);
+            _audit.Log(_loop.World.Tick, LogLevel.Error, "shell", $"look switch to {look}: {LookAside} {ex}");
+            return;
+        }
+
+        if (!LookLoader.Write(LookLoader.File, look))
+        {
+            SayInTheLog("The look could not be written down, so it will go back to parchment the next time the game starts.", everyTime: true);
+        }
+
+        _loop.World.Log(LogLevel.Info, "shell", $"The look changed from {LookLoader.Worn} to {look}; the village set aside at {LookAside} and opened again.");
+        _cameraAcrossTheLook = (_map.CentredOn, _map.PixelsPerTile);
+        LookLoader.Put(look);
+        _saveToOpen = (LookAside, $"the village as it was, in the {look} look");
+        GetTree().ReloadCurrentScene();
+    }
+
+    /// <summary>The plaque of the look worn, held again after a refused switch.</summary>
+    private void HoldTheWornPlaque()
+    {
+        foreach ((string look, Button plaque) in _lookPlaques)
+        {
+            plaque.SetPressedNoSignal(look == LookLoader.Worn);
+        }
+    }
+
+    /// <summary>The camera where it was before the look changed, once the village is open again (and nothing, any other time).</summary>
+    private void PutTheCameraBack()
+    {
+        if (_cameraAcrossTheLook is (Vector2 centre, float zoom))
+        {
+            _cameraAcrossTheLook = null;
+            _map.LookAt(centre, zoom);
+        }
     }
 
     /// <summary>The dev bar's default place: under the strip's two lines, its right edge at the right column's left.</summary>
