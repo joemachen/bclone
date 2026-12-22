@@ -253,6 +253,9 @@ public sealed partial class SimWorld
 
                     // W10: the herds after cattle, always — its absence is how a load knows a save from before sheep.
                     ["herds"] = SaveWriter.Ints(n.Herds),
+
+                    // D1363: the season each want over its size was last within it — nought for every other good.
+                    ["over_since"] = SaveWriter.Ints(n.OverSince),
                 })
                 .ToArray()),
         };
@@ -684,6 +687,20 @@ public sealed partial class SimWorld
 
             held.CopyTo(NeighbourStocks[i].Held);
             NeighbourStocks[i].Animals = neighbours[i].Int("animals");
+
+            // ⭐ D1363: a save from before towns remembered has no stamps. Every want reads as within its size until the next
+            // season's turn finds it over, and its price then says "last season" — the count was never told when it crossed.
+            if (neighbours[i].HasValue("over_since"))
+            {
+                List<int> over = neighbours[i].Ints("over_since");
+                if (over.Count > NeighbourStocks[i].OverSince.Length)
+                {
+                    throw new SaveFormatException(
+                        $"Neighbour {i} in the save stamps {over.Count} goods and today's data has {NeighbourStocks[i].OverSince.Length}.");
+                }
+
+                over.CopyTo(NeighbourStocks[i].OverSince);
+            }
 
             // ⭐ W10: a save from before sheep holds none of the herds after cattle. Where the region is awake each neighbour
             // keeps them at its size — the hills have always kept their flock — so his old villages can ask for sheep at once.

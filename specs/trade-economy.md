@@ -130,7 +130,11 @@ the rounding below a unit's worth on every good but raw food (which no town is s
   today's ceiling of double, so the ceiling stays. The asking price for
   what a town makes keeps today's 50–200 % band: Joe asked that selling falls, not that buying does.
 - **Per town.** The downriver town still pays full price for what was sold upriver — a reason to sell different goods to different
-  boats. The overland town (Tobin's cart) keeps its own count too.
+  boats. The overland town (Tobin's cart) keeps its own count too. *(⚠️ True but empty, D1363: the overland town has its count, as
+  every town has, but nothing is sold to it — no boat comes from it, and Tobin's wares are priced in goods, fixed (D1360). Its
+  memory has nothing to remember until something sells to it.)*
+- ✅ **Built (D1363):** `region_wants_seasons_to_forget` and `trade_offer_floor_percent` (`StepTheRegion`, `OfferOf`; the ask keeps
+  `Scarcity`'s half), each town's count its own as it always was (`TownsThatRememberTests`).
 
 ### 6.2 Told in words
 
@@ -140,16 +144,23 @@ Every price on the Trade tab and the region window carries its reason, from the 
 - *"Willowdale is short of firewood after the winter: 6 each, not 4."* (a want below its size)
 - *"Willowdale is buried in your firewood: 1 each, the least it will give."* (at the floor)
 
+✅ **Built (D1363)** as `SimWorld.SayTheOffer`, on the Trade tab (a good for sale's worth, its tooltip) and in the region window
+(the sentence, for each good the village sells, once it buys something too). ⚠️ **In the window's units, not Joe's** (D1363): the
+Trade tab's worth has always been a unit's worth in hundredths of its `trade_worth` (firewood 400, a cow 100,000 — D1076 built it
+so), so the sentence says *"200 each, not 400"* where the examples below say *"2 each, not 4"*. Whether the column should read in
+his numbers is his call, open in HANDOFF. A fourth case the examples missed: at exactly its size, *"Larkspur has its fill of
+firewood: 400 each."* At the floor the sentence gives no time — *buried* says it.
+
 "These four years" is the count's own story: the seasons since the town last held no more than its size of that good, a number
 derived from the count's history the way §6.1 moves it — ⚠️ **one new saved number per good per town, the season the count last
 crossed its size**, hashed with the count (it is a fact the sentence cannot derive afterwards). The tooltip shows the formula:
-*"worth 4 × wants it 50 % = 2"*.
+*"worth 4 × wants it 50 % = 2"*. *(Built as `50%`, no space — the words rule `WordsTests` keeps, D1363.)*
 
 ### 6.3 Numbers, measured before typed
 
 `region_wants_seasons_to_forget` (20) and `trade_offer_floor_percent` (25) are the proposal's, and §8 measures them on played saves
 before they are typed: a village selling its whole surplus firewood to every boat for 30 years should see the offer step down
-visit by visit and climb back within about five years of resting that town.
+visit by visit and climb back within about five years of resting that town. ✅ **Measured, then typed (D1363)** — §8.
 
 ## 7. "Ask it to wait" (pick 5A)
 
@@ -173,6 +184,24 @@ the original"), a harness that sells each boat the village's surplus firewood an
 2. How often the winter guard stops the merchant, and that no household goes cold for want of firewood the post took.
 3. The rounding: no good's offer rounds to zero, and none rounds up past its unfloored price.
 4. How many boats a played village sees before Year 100 (the 2–3-year gap, unchanged).
+
+✅ **Measured (D1363, `tools/harness/ZzTradeMemory.cs`)** on copies of four of his saves — Ashbourne (larch-heath),
+Larkspur (sorrel-badger), Willowdale (sorrel-marsh), Elderwood (wold-brook) — 30 years each, two arms typed in the harness:
+*old* (8 seasons, 50 %) and *new* (20, 25 %). The orders: the post holds all the firewood it can spare, every good a town makes
+is bought up to 200, and four cattle.
+
+1. **The offer steps down and climbs back.** Larkspur's Oakhaven, boat by boat as each came in: new 800 → 800 → 440 → 700 →
+   200, and 100 (the floor) after the last; old 800 → 800 → 652 → 800 → 664. Elderwood's Greyford, buried to 345 in Year 53: new
+   272 two years on, back to 580 by Year 60 and 760 by Year 62; old 512 two years on, then 800 every visit after. A town at the
+   floor is back at its full worth in 20 seasons (`ARestedTownClimbsBackInFiveYears`).
+2. **The winter guard.** No one died of cold in any of the eight runs, and the starved were the same in both arms (0–4 a save, as
+   the saves starve unattended). ⚠️ *Guard-days* came out 3,600 in every run — every day — and say nothing: with the post's
+   number set far above any stock, the guard is the binding limit by construction. What it shows instead: in most visits the post
+   had no firewood to give (Ashbourne and Willowdale sold firewood once each in 30 years), because the village never held more
+   than its households keep for winter.
+3. **Rounding.** The lowest offer seen for any want of any town in 240 village-years was firewood's 100 (a quarter of 400); no offer
+   rounds to nothing, and none above its unfloored price (`Scarcity` floors then multiplies, in integers).
+4. **Boats.** 11 to 13 boats in 30 years in every save, the same in both arms — the 2–3-year gap unchanged.
 
 ## 9. Saved, hashed, drawn, told
 

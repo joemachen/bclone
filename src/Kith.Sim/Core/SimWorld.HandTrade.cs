@@ -6,7 +6,8 @@ namespace Kith.Sim.Core;
 /// <param name="Goods">The good.</param>
 /// <param name="Units">Aboard the boat, or at the post for sale.</param>
 /// <param name="Worth">The neighbour's ask a unit (aboard) or its offer a unit (for sale), at the day's rates.</param>
-public readonly record struct HandTradeRow(Goods Goods, int Units, int Worth);
+/// <param name="Said">For a good for sale, its offer in words with the reason (<see cref="SimWorld.SayTheOffer"/>, D1363).</param>
+public readonly record struct HandTradeRow(Goods Goods, int Units, int Worth, string Said = "");
 
 /// <summary>One kind of beast aboard, on the boat's side of the hand trade (`trade-economy.md §5`, D1362).</summary>
 /// <param name="Kind">The animal row.</param>
@@ -47,7 +48,7 @@ public sealed partial class SimWorld
 
             if (post.Store[goods] > 0 && TradeKeep.For(goods) is not null && OfferOf(n, goods) is int offer && offer > 0)
             {
-                forSale.Add(new HandTradeRow(goods, post.Store[goods], offer));
+                forSale.Add(new HandTradeRow(goods, post.Store[goods], offer, SayTheOffer(n, goods) ?? string.Empty));
             }
         }
 

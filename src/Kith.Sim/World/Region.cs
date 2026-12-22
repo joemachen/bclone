@@ -242,11 +242,19 @@ public sealed class NeighbourStock
     public NeighbourStock(int goods, int kinds = 1)
     {
         Held = new int[goods];
+        OverSince = new int[goods];
         Herds = new int[Math.Max(0, kinds - 1)];
     }
 
     /// <summary>How much of each good it holds, by good id.</summary>
     public int[] Held { get; }
+
+    /// <summary>
+    /// ⭐ For a good it wants and holds more of than its size, the season it last held no more than its size — counted from one,
+    /// the season of tick 0 (`trade-economy.md §6.2`, D1363); nought while it is within its size. It is how the price says
+    /// <i>"these four years"</i>: a fact the count cannot give back afterwards, so it is saved and hashed (sparse).
+    /// </summary>
+    public int[] OverSince { get; }
 
     /// <summary>How many head of cattle it holds — every neighbour's beasts before W10.</summary>
     public int Animals { get; set; }

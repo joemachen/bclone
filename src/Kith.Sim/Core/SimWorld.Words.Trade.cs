@@ -382,6 +382,20 @@ public sealed partial class SimWorld
             AddIfAny(words, "Has enough", enough);
 
             var rates = new List<string>();
+
+            // ⭐ What it gives for each good the village sells, with why (`trade-economy.md §6.2`, D1363) — its first line, the
+            // sentence; the sum is the Trade tab's tooltip.
+            if (TradeBuy.AnySet)
+            {
+                for (int sell = 0; sell < TradeKeep.Slots; sell++)
+                {
+                    if (TradeKeep.For((Goods)sell) is not null && SayTheOffer(n, (Goods)sell) is string offer)
+                    {
+                        rates.Add(offer[..offer.IndexOf('\n', StringComparison.Ordinal)]);
+                    }
+                }
+            }
+
             for (int sell = 0; sell < TradeKeep.Slots; sell++)
             {
                 for (int buy = 0; buy < TradeBuy.Slots; buy++)

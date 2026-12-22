@@ -156,10 +156,11 @@ public sealed class TradeTests
         }
 
         loop.StepOnce();
-        int share = world.Config.RegionSeasonsToRecover;
+        int share = world.Config.RegionSeasonsToRecover, forget = world.Config.RegionWantsSeasonsToForget;
         Assert.Equal(8, share); // the shipped share (D594) — the arithmetic below reads it, this pins it
+        Assert.Equal(20, forget); // a want's own, slower pace since D1363 (towns remember)
         Assert.Equal(Math.Max(1, made.Amount / share), stock.Held[(int)made.Goods]);
-        Assert.Equal(wanted.Amount - Math.Max(1, wanted.Amount / share), stock.Held[(int)wanted.Goods]);
+        Assert.Equal(wanted.Amount - Math.Max(1, wanted.Amount / forget), stock.Held[(int)wanted.Goods]);
         Assert.Equal(Math.Max(1, hills.MakesAnimals / share), stock.Animals);
     }
 
@@ -224,7 +225,8 @@ public sealed class TradeTests
                         int sellWorth = world.GoodsCatalog[sell.Goods].TradeWorth;
                         int buyWorth = world.GoodsCatalog[buy.Goods].TradeWorth;
                         Assert.True(give > 0 && get > 0);
-                        Assert.True(4L * get * buyWorth >= (long)give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is below the band.");
+                        // An eighth since D1363: the offer floors at a quarter, the ask tops at double (until then a quarter: half and double).
+                        Assert.True(8L * get * buyWorth >= (long)give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is below the band.");
                         Assert.True((long)get * buyWorth <= 4L * give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is above the band.");
                         checkedPairs++;
                     }

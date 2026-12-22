@@ -115,6 +115,8 @@ asked the same day; those answers are in the last column.
     comes back `max(1, gap ÷ region_seasons_to_recover)` toward its size (animals the same) and a want is used
     `max(1, size ÷ region_seasons_to_recover)`. **`region_seasons_to_recover` is 8** (§8.4). Double, not the size, is
     the ceiling because a sale can push a want past it — and the rate's floor (half) is reached at one and a half.
+    *(Since D1363 a want is used `max(1, size ÷ region_wants_seasons_to_forget)`, **20**, and the offer's floor is
+    `trade_offer_floor_percent`, **25 %**, reached at 1.75 × the size — `trade-economy.md §6`. The makes keep the 8.)*
   - A neighbour's **name** is the town names after the village's own (`SimWorld.NeighbourName`) — a pure function of the
     seed, never hashed, as the village's own name is not.
 - **Hashed and saved** (save format **8**). A neighbour's stock is a fact about the world; the rate (§4.3) is derived
@@ -131,7 +133,8 @@ asked the same day; those answers are in the last column.
   - ✅ **As built (D594):** a good's base is its row's **`trade_worth`** (gathered goods 1; stone, flour, bread 2; iron
     and leather 3; stone tools 8; iron tools 20 — ⚠️ Joe's to tune, he gave none). A neighbour **offers** for what it wants
     and **asks** for what it makes `worth × scarcity`, scarcity `200 − 100 × held ÷ size` clamped to **50–200 %**, so
-    every rate is within a quarter and four times the worths. `RateFor` gives the pair in the smallest whole numbers;
+    every rate is within a quarter and four times the worths. *(Since D1363 the offer's floor is 25 %, so a rate can fall
+    to an eighth; the ask keeps its half — `trade-economy.md §6.1`.)* `RateFor` gives the pair in the smallest whole numbers;
     `SayTheRate` says it: *"Ashford is short of firewood and has plenty of stone: 3 firewood buys 1 stone."* Derived,
     never hashed (D335).
   - ⭐ **Joe's scale since D1360** (`trade-economy.md §3`): firewood 4, forage 1, a cow 1,000, a hen 150; every other good

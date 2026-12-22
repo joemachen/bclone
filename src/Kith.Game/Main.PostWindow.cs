@@ -938,6 +938,7 @@ public partial class Main
                 line.Each = listed.Worth;
                 line.Units.Text = listed.Units.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
                 line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.TooltipText = listed.Said; // ⭐ every offer says why it is what it is (`trade-economy.md §6.2`, D1363)
                 line.Pick.MaxValue = listed.Units;
             }
         }

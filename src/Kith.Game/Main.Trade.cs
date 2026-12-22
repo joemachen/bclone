@@ -199,6 +199,9 @@ public partial class Main
         return WhereThePostsWindowOpens(wide).IsEqualApprox(beside) ? null : "does not open beside the card where there is room";
     }
 
+    /// <summary>The posed offer's words (D1363), as <c>SimWorld.SayTheOffer</c> would say a town buried in firewood.</summary>
+    private const string OfferSaid = "Ashford is buried in your firewood: 100 each, the least it will give.\nworth 400 × wants it 25% = 100";
+
     /// <summary>
     /// A list stands <paramref name="rows"/> whole rows of goods tall and its heads, never part of a row (D1091) — null when it
     /// does. Counted from one goods row's height and the list's gap, not from the window's own sum: the window cut Keep and Buy
@@ -256,7 +259,7 @@ public partial class Main
                 "Ashford",
                 docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
                 docked ? new[] { new HandTradeBeast(0, 3, 1_000) } : System.Array.Empty<HandTradeBeast>(),
-                docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100, OfferSaid) } : System.Array.Empty<HandTradeRow>(),
                 orders,
                 Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray());
             WriteThePostsWindow(w, Posed(true, false));
@@ -287,6 +290,9 @@ public partial class Main
                 // ⭐ D1361: the winter guard says itself on the good's row.
                 : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
                     ? "firewood's row does not say the winter guard holds it back (D1361)"
+                // ⭐ D1363: every offer says why it is what it is, on its worth.
+                : w.Give.SingleOrDefault(l => l.Goods == Goods.Firewood && l.Row.Visible) is not TradeLine firewoodSold || firewoodSold.Worth.TooltipText != OfferSaid
+                    ? "the firewood for sale does not say why its offer is what it is (D1363)"
                 : !w.Sides.Visible ? "the trade's tables are hidden with a boat docked"
                 : rowsCut is not null ? rowsCut
                 : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"

@@ -221,11 +221,15 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// A season: what each neighbour makes comes back <c>region_seasons_to_recover</c>'s share of the way to its size;
-    /// what it wants is used that share of its size. Held between nothing and double its size.
+    /// what it wants is used <c>region_wants_seasons_to_forget</c>'s share of its size (D1363). Held between nothing and double
+    /// its size. ⭐ A want still over its size keeps the season it was last within it (<see cref="NeighbourStock.OverSince"/>):
+    /// only this step lowers a want, so only this step can bring one back within.
     /// </summary>
     private void StepTheRegion()
     {
         int share = Config.RegionSeasonsToRecover;
+        int forget = Config.RegionWantsSeasonsToForget;
+        int season = SeasonCounted();
         for (int n = 0; n < Config.Neighbours.Count; n++)
         {
             NeighbourRow row = Config.Neighbours[n];
@@ -237,8 +241,17 @@ public sealed partial class SimWorld
 
             foreach (MaterialCost wanted in row.Wants)
             {
-                int held = stock.Held[(int)wanted.Goods] - Math.Max(1, wanted.Amount / share);
-                stock.Held[(int)wanted.Goods] = Math.Clamp(held, 0, wanted.Amount * 2);
+                int g = (int)wanted.Goods;
+                int held = stock.Held[g] - Math.Max(1, wanted.Amount / forget);
+                stock.Held[g] = Math.Clamp(held, 0, wanted.Amount * 2);
+                if (stock.Held[g] <= wanted.Amount)
+                {
+                    stock.OverSince[g] = 0;
+                }
+                else if (stock.OverSince[g] == 0)
+                {
+                    stock.OverSince[g] = Math.Max(1, season - 1); // a sale last season pushed it over
+                }
             }
 
             stock.Animals = Recover(stock.Animals, row.MakesAnimals, share);
@@ -285,17 +298,72 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// What a neighbour offers, in worth a unit, for a good it wants: up to double while it is short, as little as half
-    /// once it has plenty (`trade.md §4.3`). Null for a good it does not want.
+    /// What a neighbour offers, in worth a unit, for a good it wants: up to double while it is short, as little as
+    /// <c>trade_offer_floor_percent</c> once it is buried in it (`trade.md §4.3`; the floor its own since D1363). Null for a
+    /// good it does not want.
     /// </summary>
     public int? OfferOf(int neighbour, Goods goods)
     {
-        NeighbourRow row = Config.Neighbours[neighbour];
-        foreach (MaterialCost wanted in row.Wants)
+        if (WantedSize(neighbour, goods) is not int size)
+        {
+            return null;
+        }
+
+        return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], size, Config.TradeOfferFloorPercent) / 100;
+    }
+
+    /// <summary>
+    /// ⭐ An offer in words, with its reason from the count and the town's size, never a stored string (`trade-economy.md §6.2`,
+    /// D1363) — <i>"Willowdale still holds 1,800 of your firewood, from these four years: 200 each, not 400."</i> — and on a
+    /// second line the sum: <i>"worth 400 × wants it 50% = 200"</i>. In the Trade tab's worth, a unit's worth in hundredths
+    /// of its <c>trade_worth</c>. Null for a good the town does not want.
+    /// </summary>
+    public string? SayTheOffer(int neighbour, Goods goods)
+    {
+        if (WantedSize(neighbour, goods) is not int size || OfferOf(neighbour, goods) is not int offer)
+        {
+            return null;
+        }
+
+        NeighbourStock stock = NeighbourStocks[neighbour];
+        int held = stock.Held[(int)goods];
+        int worth = Worth(goods);
+        int percent = Scarcity(held, size, Config.TradeOfferFloorPercent);
+        string town = NeighbourName(neighbour), name = GoodsCatalog.NameOf(goods);
+        string said = held < size
+            ? $"{town} is short of {name}: {offer:N0} each, not {worth:N0}."
+            : held == size
+                ? $"{town} has its fill of {name}: {offer:N0} each."
+                : percent <= Config.TradeOfferFloorPercent
+                    ? $"{town} is buried in your {name}: {offer:N0} each, the least it will give."
+                    : $"{town} still holds {held:N0} of your {name}, from {Since(stock.OverSince[(int)goods])}: {offer:N0} each, not {worth:N0}.";
+        return $"{said}\nworth {worth:N0} × wants it {percent}% = {offer:N0}";
+
+        string Since(int over)
+        {
+            int seasons = over == 0 ? 0 : SeasonCounted() - over;
+            return seasons switch
+            {
+                <= 0 => "this season",
+                1 => "last season",
+                < 4 => $"these {seasons} seasons",
+                < 8 => "this past year",
+                _ => $"these {seasons / 4} years",
+            };
+        }
+    }
+
+    /// <summary>The season of tick <see cref="Tick"/>, counted from one — the season of tick 0 is the first.</summary>
+    private int SeasonCounted() => (int)(Tick / (ulong)Config.TicksPerSeason) + 1;
+
+    /// <summary>The town's size for a good it wants, or null for one it does not.</summary>
+    private int? WantedSize(int neighbour, Goods goods)
+    {
+        foreach (MaterialCost wanted in Config.Neighbours[neighbour].Wants)
         {
             if (wanted.Goods == goods)
             {
-                return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], wanted.Amount) / 100;
+                return wanted.Amount;
             }
         }
 
@@ -363,15 +431,18 @@ public sealed partial class SimWorld
     /// <summary>A good's base worth in barter — its row's <c>trade_worth</c>.</summary>
     private int Worth(Goods goods) => GoodsCatalog[goods].TradeWorth * 100;
 
-    /// <summary>Half to double: 200 % with none held, 100 % at its size, 50 % at half again or more.</summary>
-    private static int Scarcity(int held, int size)
+    /// <summary>
+    /// A floor to double: 200 % with none held, 100 % at its size, <paramref name="floor"/> % at (200 − floor) % of its size or
+    /// more — half for what a town asks (at half again), <c>trade_offer_floor_percent</c> for what it offers (D1363).
+    /// </summary>
+    private static int Scarcity(int held, int size, int floor = 50)
     {
         if (size <= 0)
         {
             return 100;
         }
 
-        return Math.Clamp(200 - (100 * held / size), 50, 200);
+        return Math.Clamp(200 - (100 * held / size), floor, 200);
     }
 
     private static int GreatestCommonDivisor(int a, int b)

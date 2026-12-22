@@ -2233,6 +2233,27 @@ public sealed record SimConfig
     [JsonPropertyName("region_seasons_to_recover")]
     public int RegionSeasonsToRecover { get; init; } = 8;
 
+    /// <summary>
+    /// Seasons a neighbour takes to use up a good it wants (`trade-economy.md §6.1`, D1363): each season it uses this share of its
+    /// size. ⭐ Its own number since D1363, apart from the makes' <see cref="RegionSeasonsToRecover"/>, so a heavy sale is felt by
+    /// the next boat and the one after — Joe: <i>"towns ... should remember"</i>.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Twenty — five years — measured</b> (`ZzTradeMemory`, D1363): on copies of four of Joe's saves, a village selling all
+    /// the firewood it could spare for 30 years saw Larkspur's offer step 800 → 440 → 200 → 100 boat by boat, where at eight it
+    /// was back at 652 and 664 each time; a town buried and then rested was back at its full worth in five years.
+    /// </remarks>
+    [JsonPropertyName("region_wants_seasons_to_forget")]
+    public int RegionWantsSeasonsToForget { get; init; } = 20;
+
+    /// <summary>
+    /// The least a neighbour offers for a good it wants, as a share of the good's worth (`trade-economy.md §6.1`, D1363) — 200 %
+    /// with none held, 100 % at its size, falling to this. The asking price for what it makes keeps half as its floor.
+    /// </summary>
+    /// <remarks>⭐ A quarter, measured with the twenty above: the lowest offer seen in 240 years of trade was firewood's 100.</remarks>
+    [JsonPropertyName("trade_offer_floor_percent")]
+    public int TradeOfferFloorPercent { get; init; } = 25;
+
     // ---------------------------------------------------------------
     //  The boat (D595, `trade.md §4.4`) — a clock by hash, three ticks, a hold
     // ---------------------------------------------------------------
@@ -9670,6 +9691,7 @@ public sealed record SimConfig
             ("workshop_capacity", WorkshopCapacity),
             ("hay_per_tile", HayPerTile), ("hay_feed_ahead_days", HayFeedAheadDays), ("hay_feed_ticks", HayFeedTicks),
             ("cull_ticks", CullTicks), ("slaughter_carriers", SlaughterCarriers), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
+            ("region_wants_seasons_to_forget", RegionWantsSeasonsToForget), ("trade_offer_floor_percent", TradeOfferFloorPercent),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),

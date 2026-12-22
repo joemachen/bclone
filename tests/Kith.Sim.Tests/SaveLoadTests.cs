@@ -637,7 +637,7 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Library), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Shelves", "Records", "RaisedAtTick", "RepairedAtTick", "Closed", "Kind" }), // kind written only for the great library (W5)
         (typeof(StockLimits), Kept.Saved, new[] { "_limits" }),
         (typeof(TradeBoat), Kept.Saved, new[] { "NeighbourId", "AppearsAtTick", "DocksAtTick", "LeavesAtTick", "HeadLeftAboard", "GoodsLeftAboard" }), // D1051, D1054: `SheepOrderTests.WhatIsLeftAboardIsHashedAndSaved`, `TradeBoatTests.TheGoodsLeftAboardAreHashedAndSaved`
-        (typeof(NeighbourStock), Kept.Saved, new[] { "Held", "Animals", "Herds" }), // herds after cattle, W10
+        (typeof(NeighbourStock), Kept.Saved, new[] { "Held", "Animals", "Herds", "OverSince" }), // herds after cattle, W10; the stamps, D1363
         (typeof(JobLimits), Kept.Saved, new[] { "_targets" }));
 
     /// <summary>

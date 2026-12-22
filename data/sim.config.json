@@ -1281,6 +1281,13 @@
   // recover this share of the way to their size each season, its wants are used this share. Eight, so
   // the next boat (2-3 years on) still feels a heavy sale; at four every boat found the region rested.
   "region_seasons_to_recover": 8,
+  // Towns that remember (D1363, trade-economy.md 6.1): seasons a neighbour takes to use up a good it
+  // wants -- each season it uses this share of its size; and the least it offers for one, as a share
+  // of the good's worth (200 % with none held, 100 % at its size). The asking price keeps half.
+  // Measured on copies of four of Joe's saves, 30 years each (ZzTradeMemory): at 20 and 25 the offer
+  // stepped down visit by visit to the floor and a rested town was back at full worth in five years.
+  "region_wants_seasons_to_forget": 20,
+  "trade_offer_floor_percent": 25,
   // The boat (D595, trade.md §4.4): every 2-3 years (Joe, call 3), spring to autumn; days on the
   // river each way and tied up at the post (dock days are Joe's, found in play); the most it takes
   // from the post and the most it leaves, in units -- half the post's room.

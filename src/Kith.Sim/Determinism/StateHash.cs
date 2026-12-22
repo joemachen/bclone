@@ -1745,6 +1745,19 @@ public static class StateHash
                     hash = MixUInt32(hash, (uint)stock.Herds[k]);
                 }
             }
+
+            // The season each want over its size was last within it (D1363) — sparse under its own tag, so a region whose
+            // wants are all within their size hashes as it did before towns remembered.
+            for (int i = 0; i < stock.OverSince.Length; i++)
+            {
+                if (stock.OverSince[i] != 0)
+                {
+                    hash = MixByte(hash, 0xD8);
+                    hash = MixUInt32(hash, (uint)n);
+                    hash = MixUInt32(hash, (uint)i);
+                    hash = MixUInt32(hash, (uint)stock.OverSince[i]);
+                }
+            }
         }
 
         hash = MixTheCarter(hash, world);
