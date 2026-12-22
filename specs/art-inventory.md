@@ -377,7 +377,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 > whether a bridge under construction draws anything of its own.
 
 ### 17.1 Map: people (11 to paint, 3 stay)
-1. ⏳ Every villager: all trades, ages, poses, tools, carried goods, handcart, coats (`PersonPainter.cs`, `VillageMap.People.cs`). Large. *Joe's pick: two or three mocked first, not painted in full (`larkspur-art.md §7`).*
+1. ⏳ Every villager: all trades, ages, poses, tools, carried goods, handcart, coats (`PersonPainter.cs`, `VillageMap.People.cs`). Large. *Joe's pick: two or three mocked first, not painted in full — ✍️ mocked A566 (`larkspur-art.md §7`), the route his call.*
 2. ⏳ Tobin, and his shadow ellipse (`PersonPainter.cs`, `VillageMap.Wagon.cs DrawTheCarter`). Small.
 3. ⏳ Foot shadows (`VillageMap.People.cs TheShadow`). Small.
 4. ⚪ A coloured dot for a figure not drawn yet, one frame (`DrawThePeople`).

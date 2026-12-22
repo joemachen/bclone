@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
 **Status:** 🔨 **IN PROGRESS on `art`, not merged** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §4 (Tobin, waiting on the systems lane's tilt) and §7 to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked, Joe's call (A566); §4 (Tobin, waiting on the systems lane's tilt) to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 
@@ -158,3 +158,25 @@ rafter; every timber and no roof; two faces); the roof half up its slope halfway
 fewer painted pieces for more shown; a hip's four hips first, every timber inside its eaves; the forms that raise a frame; a new
 building's site framed, a pull-down, a repair and a rebuild not. Five breaks, five caught. Seen in a window on a copy of Joe's
 Larkspur quicksave, six houses and six granaries marked on his meadow at six shares (`larkspur-1221-art/9-building-sites-before-after.jpg`).
+
+## 7. The villagers (A566) — ✍️ MOCKED, Joe's call; nothing built
+
+**What is there.** Every villager on the map is drawn by code (`PersonPainter.cs`, A93's manuscript look): flat shapes with ink
+outlines, assembled per villager from their id (skin, hair, coif, the household's dye), their stage, trade, pose, hold, beat and what they
+carry — three poses, up to 32 beats of work, every trade's tool, child, adult and elder. The one painted figure is the minstrel (A537),
+one traveller, ten poses, painted whole by hand (`VillageMap.MinstrelPainted.cs`).
+
+**The mock** (Joe's pick: *"two or three painted villagers mocked beside today's drawn ones, not painted in full"*): three of the
+villagers standing at the crossroads in his Larkspur quicksave, painted like for like in the minstrel's hand on the villagers' own
+proportions — the farmer with the fork (toward us, blue cloak, linen collar, red cap), the hooded one (a brown hood, a pale mantle over a
+long blue gown), the carrier with a wicker pack (from the side, walking). Script `D:/Projects/brushes/larkspur/people/villagers.jsx`;
+sheet `larkspur-1221-art/10-villagers-mock.jpg`: each beside its drawn self at 3× the closest zoom, the three dropped into the crowd at
+true size and 2×, and the paintings large.
+
+**What it shows.** At the map's true size (an adult about 60 pixels on his screen at the closest zoom) the painted figures keep today's shapes; what
+changes is the watercolour's texture and softer colour, which makes them sit with the painted buildings, beasts and ground. Painting
+every villager whole, as the minstrel was, would mean every trade × pose × beat × stage × carried good: thousands of pictures, so it is
+not a route. **The route the art lane recommends** is the portraits' (`villager-portraits.md`): a kit of painted parts — heads by hair and
+coif, cloaks, tunics and gowns by pose, legs by stride, arms by hold, each trade's tool, the carried goods — painted pale and tinted by
+the villager's own colours, laid by `PersonPainter`'s existing poses and beats in place of its polygons. An estimate, not a count: 150 to
+250 part paintings, in stages (walkers first, then each trade's work), every stage before and after for Joe.
