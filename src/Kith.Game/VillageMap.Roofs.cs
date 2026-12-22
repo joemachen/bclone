@@ -14,6 +14,12 @@ internal enum RoofMaterial
     Boards,
     Turf,
     StoneSlab,
+
+    /// <summary>Not a roof: the yard things' sheet (A562, `VillageMap.YardThings.cs`), riding the roofs' textured runs.</summary>
+    YardThings,
+
+    /// <summary>Not a roof: a site's frame (A565, `VillageMap.SiteFrame.cs`) — its timbers, posts and footing stones.</summary>
+    SiteFrame,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -138,6 +144,8 @@ public partial class VillageMap
         [RoofMaterial.Boards] = "res://textures/buildings/roof_boards.png",
         [RoofMaterial.Turf] = "res://textures/buildings/roof_turf.png",
         [RoofMaterial.StoneSlab] = "res://textures/buildings/roof_stoneslab.png",
+        [RoofMaterial.YardThings] = YardThingsAt,
+        [RoofMaterial.SiteFrame] = SiteFrameAt,
     };
 
     /// <summary>Loaded once, the first time a painted building is drawn; never rebuilt.</summary>

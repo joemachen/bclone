@@ -67,9 +67,9 @@ public partial class Main
         // (`materials-art.md §5`) — the boards, the dressed block, the wet lump, the brick stack, the tiles in courses, the fan of slates.
         // The yards, the two-good yards, the re-roofs, carried and piled are checked on `materials:`.
 
-        // ⏳ The holding pen (D1344, `holding-pen.md`): its icon and its owed version, asked of the art lane with the pen's hurdles — it
-        // went into `main` without them, and the probe's `ui icons:` read ⛔ on `main` from D1347 until it was put here (Larkspur notes).
-        "buildings/holding-pen",
+        // ✅ The holding pen (D1344, `holding-pen.md`) came off here at A568, the art merge: its icon and its owed version painted
+        // (A564, `larkspur-art.md §5`) with the pen's hurdles and its build card. It had gone into `main` without them, and was put here at
+        // D1347 so `ui icons:` stayed green until the painting came.
     };
 
     private string TheIconsArePainted()

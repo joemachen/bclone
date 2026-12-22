@@ -25,6 +25,35 @@ internal static class BankDistance
 
     private static readonly ConditionalWeakTable<SimWorld, ImageTexture> Built = new();
 
+    /// <summary>
+    /// The same distances as numbers, kept beside the texture (A559): the lines the map draws on the land — a field's outline and
+    /// headland, a claim's palisade — are pulled back from the bank along them, when they are traced, never a frame.
+    /// </summary>
+    private static readonly ConditionalWeakTable<SimWorld, Field> Fields = new();
+
+    /// <summary>A world's bank distance in numbers: the texels, how many across and down, and how many a tile.</summary>
+    internal sealed record Field(float[] Distance, int Wide, int Tall, int PerTile);
+
+    /// <summary>The world's bank distance in numbers, if the fields' layer has been handed it; null until then, and with the watercolour never on.</summary>
+    internal static Field? HeldFor(SimWorld world) => Fields.TryGetValue(world, out Field? held) ? held : null;
+
+    /// <summary>
+    /// Pure: the distance, in tiles, at a point given in texels (the first texel's centre at 0, 0) — bilinear between the four nearest,
+    /// clamped at the edge, so a line pulled along it moves smoothly.
+    /// </summary>
+    internal static float At(Field field, float tx, float ty)
+    {
+        tx = Math.Clamp(tx, 0f, field.Wide - 1.001f);
+        ty = Math.Clamp(ty, 0f, field.Tall - 1.001f);
+        int x = (int)tx, y = (int)ty;
+        float fx = tx - x, fy = ty - y;
+        float[] d = field.Distance;
+        int at = (y * field.Wide) + x;
+        float top = d[at] + ((d[at + 1] - d[at]) * fx);
+        float bottom = d[at + field.Wide] + ((d[at + field.Wide + 1] - d[at + field.Wide]) * fx);
+        return top + ((bottom - top) * fy);
+    }
+
     /// <summary>How long the last build took, for the probe and the record.</summary>
     internal static double LastBuildMs { get; private set; }
 
@@ -43,6 +72,7 @@ internal static class BankDistance
         float[] distance = Of(mix, wide, tall, perTile, smoothingTiles);
         ImageTexture texture = ToTexture(distance, wide, tall);
         Built.AddOrUpdate(world, texture);
+        Fields.AddOrUpdate(world, new Field(distance, wide, tall, perTile));
         LastBuildMs = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         Builds++;
         return texture;

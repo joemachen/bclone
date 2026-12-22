@@ -5284,7 +5284,8 @@ public partial class VillageMap : Control
             && _outlinesTracedAtBuildings == _world!.BuildingGeneration
             && _outlinesTracedAtWalls == zones.WallGeneration
             && _outlinesTracedAtStanding == _world.SettledStandingGeneration
-            && _outlinesTracedAtDry == DryState;
+            && _outlinesTracedAtDry == DryState
+            && ReferenceEquals(_outlinesTracedOffTheBank, TheBankLinesArePulledBy); // ⭐ A559: the bank arrived, or the watercolour switched
         bool groundSame = _outlinesTracedAtTerrain == _world!.TerrainGeneration;
         if (paintSame && groundSame)
         {
@@ -5311,6 +5312,7 @@ public partial class VillageMap : Control
         _outlinesTracedAtWalls = zones.WallGeneration;
         _outlinesTracedAtStanding = _world.SettledStandingGeneration;
         _outlinesTracedAtDry = DryState;
+        _outlinesTracedOffTheBank = TheBankLinesArePulledBy;
         // ⭐ A387: the fields' looks begin again — the old dry edges kept, to fade out (`VillageMap.FieldFade.cs`).
         var witheredWas = new List<Vector2[]>(_witheredEdges);
         var blightedWas = new List<Vector2[]>(_blightedEdges);
@@ -5565,7 +5567,12 @@ public partial class VillageMap : Control
             // ⭐ A454 (Joe's note 5): who that somebody is — an edge shared with one neighbour is one seam both trace alike.
             int WhoElse(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
 
-            Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses, seamWith: WhoElse);
+            // ⭐ A559: a field's or a face's outline kept on the land at the river's edge, with its headland or its palisade.
+            float offTheBank = _world!.FindWorkplace(ownerHere) is not Workplace held ? 0f
+                : held is { Kind: JobKind.Farmer } && !SimWorld.IsOrchard(held) ? FieldLineReach
+                : !held.IsSite && _world.FaceOf(held) is not null ? FaceLineReach
+                : 0f;
+            Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses, seamWith: WhoElse, offTheBank: offTheBank);
         }
 
         // ⭐ The farms' fields and the faces' floors are the ground's: made by their own method, which a change of ground
@@ -5583,9 +5590,14 @@ public partial class VillageMap : Control
         // ⚠️ The LAYER is stored, not inferred from the colour (D340). The three
         // toggles have to hide a border and its wash together, and *"whichever loops came out
         // `HarvestEdge`"* is a coincidence of palette rather than a fact about the layer.
-        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null)
+        void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null, float offTheBank = 0f)
         {
             List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith);
+            if (offTheBank > 0f)
+            {
+                loops = OffTheBank(loops, offTheBank);
+            }
+
             foreach (Vector2[] loop in loops)
             {
                 _zoneOutlines.Add((layer, edge, loop));
@@ -5683,7 +5695,8 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            List<Vector2[]> lines = PastureFenceLines(claimed, null);
+            // ⭐ A559: kept on the land at the river's edge, the stakes on the bank rather than out over the water.
+            List<Vector2[]> lines = OffTheBank(PastureFenceLines(claimed, null), FaceLineReach);
             foreach (Vector2[] line in lines)
             {
                 outlines.Add((Layer.Built, stakes, line));
@@ -5815,9 +5828,10 @@ public partial class VillageMap : Control
                 // ⭐ A387: each cell's look noted, and the cells whose look changed cut as they were, to fade out.
                 NoteTheFieldsLooks(field, traced, dryOf);
 
-                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4), and its headland (A554).
+                // The field's own edge, for the painted crops' soft wash along it (A61, Joe's call 4), and its headland (A554) — kept on the
+                // land at the river's edge with the outline (A559), so the headland meets the crop's cut there.
                 var edges = new List<Vector2[]>(loops.Count);
-                foreach (Vector2[] loop in loops)
+                foreach (Vector2[] loop in OffTheBank(loops, FieldLineReach))
                 {
                     var edge = new Vector2[loop.Length];
                     for (int p = 0; p < loop.Length; p++)
@@ -5851,7 +5865,8 @@ public partial class VillageMap : Control
 
                 if (worked.Count > 0)
                 {
-                    KeepTraced(ZoneOutline.Fill(ZoneOutline.Trace(worked, SubTile.PerTile, keepClearOf: SomebodyElses, seamWith: WhoElse)), seam, 0);
+                    // ⭐ A559: kept on the land at the river's edge, ending under its palisade's stakes.
+                    KeepTraced(ZoneOutline.Fill(OffTheBank(ZoneOutline.Trace(worked, SubTile.PerTile, keepClearOf: SomebodyElses, seamWith: WhoElse), FaceFloorReach)), seam, 0);
                 }
             }
         }
@@ -8693,11 +8708,23 @@ public partial class VillageMap : Control
                 }
 
                 (centre, float wide, float deep, ushort facing, Color colourOfWork, Color edgeOfWork) = SiteShapeOf(world, workplace);
+                bool clearing = edgeOfWork == HarvestEdge;
                 colourOfWork.A *= left;
                 edgeOfWork.A *= left;
 
                 // Every material plus the work (D213); a demolition drains — one rule, the card's picture asks it too (A262).
                 float shown = SiteShown(site);
+
+                // ⭐⭐ A565: with the watercolour on, a site on cleared ground is its frame going up (`larkspur-art.md §6`).
+                if (DrawTheSiteFrame(world, workplace, site, wide, deep, facing, clearing, left))
+                {
+                    if (!(site.AfterAFire && PaintsBuildings))
+                    {
+                        DrawDoor(centre, wide, deep, facing, world.DoorOf(workplace), AtNight(edgeOfWork));
+                    }
+
+                    continue;
+                }
 
                 DrawColoredPolygon(
                     FootprintQuad(centre, wide, deep, facing), colourOfWork with { A = 0.18f * left });

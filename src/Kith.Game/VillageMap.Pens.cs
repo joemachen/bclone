@@ -100,10 +100,13 @@ public partial class VillageMap
             Pen pen = world.Pens[i];
             Condition worn = world.ConditionOf(pen);
             Vector2 centre = ToScreen(pen.Position);
-            DrawFootprint(centre, pen.ExtentWidth * 0.92f, pen.ExtentHeight * 0.92f, pen.Facing.Raw,
-                Weathered(Wattle, worn) with { A = 0.16f }, Weathered(HurdleStake, worn), worn == Condition.Ruin);
-            DrawFootprint(centre, pen.ExtentWidth * 0.84f, pen.ExtentHeight * 0.84f, pen.Facing.Raw,
-                new Color(0f, 0f, 0f, 0f), Weathered(Wattle, worn), worn == Condition.Ruin);
+            if (!DrawThePaintedPen(pen, worn)) // ⭐ A564: painted hurdles with the watercolour on
+            {
+                DrawFootprint(centre, pen.ExtentWidth * 0.92f, pen.ExtentHeight * 0.92f, pen.Facing.Raw,
+                    Weathered(Wattle, worn) with { A = 0.16f }, Weathered(HurdleStake, worn), worn == Condition.Ruin);
+                DrawFootprint(centre, pen.ExtentWidth * 0.84f, pen.ExtentHeight * 0.84f, pen.Facing.Raw,
+                    new Color(0f, 0f, 0f, 0f), Weathered(Wattle, worn), worn == Condition.Ruin);
+            }
 
             if (pen.Head == 0 || _pixelsPerTile < WoodsZoomFloor)
             {
@@ -111,10 +114,19 @@ public partial class VillageMap
             }
 
             PenGround ground = GroundOf(pen);
+            int head = 0;
             foreach ((Vector2 spot, int kind) in PenSpots(pen.Id, pen.HeadByKind, ground.Tiles, ground.Set.Contains, season))
             {
                 AnimalRow? animal = kind < world.Config.Animals.Count ? world.Config.Animals[kind] : null;
                 Vector2 at = ToScreen(spot);
+
+                // ⭐ A564: with the watercolour on, the painted beast its pasture draws, grazing, each facing its own way.
+                uint seed = SimWorld.HerdScatter(PenScatterBase + pen.Id, head++);
+                if (DrawAPaintedBeastOf(at, animal, ((seed >> 3) & 1u) == 0u ? 1f : -1f, true, (float)(season * 0.35) + ((seed % 100) / 100f), seed))
+                {
+                    continue;
+                }
+
                 if (FarmyardStandIn(animal) is (Color beast, float size))
                 {
                     DrawCircle(at, radius * size, AtNight(beast));
