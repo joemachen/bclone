@@ -1,6 +1,6 @@
 # Spec: Joe's Larkspur picks, painted
 
-**Status:** 🔨 **IN PROGRESS on `art`, not merged** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
+**Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`), not pushed; §4 on `art`** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
 built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked, Joe's call (A566); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
@@ -25,7 +25,7 @@ not the end of it: what is still drawn in code is `art-inventory.md`'s.
 Every painting is made in Photoshop in the medieval watercolour hand (`D:/Projects/brushes/bonfire/ps/wc.jsx`), by scripts under
 `D:/Projects/brushes/larkspur/ps/` run through `run.ps1`. ⛔ View only throughout: nothing in the sim, the data or the tests changes.
 
-## 2. The felled trunk and the berry bush (A560) — ✅ BUILT on `art`, not merged
+## 2. The felled trunk and the berry bush (A560) — ✅ BUILT, merged into `main` (A568), not pushed
 
 **What was there.** A fall (A27, `tree-motion.md`) tips the tree's painted crown over with its trunk as two tapered strokes, ink and
 bark, for about a second and a half; the logs then lie as drawn rounds (the yard kit, §5). A berry patch (A298,
@@ -58,7 +58,7 @@ bush (one sprite, marked painted) with the watercolour on. Seen in a window on a
 tree with a bush felled, the fall and the bush left behind, drawn and painted side by side
 (`larkspur-1221-art/6-trunk-and-berries-before-after.jpg`).
 
-## 3. The yard things (A562) — ✅ BUILT on `art`, not merged
+## 3. The yard things (A562) — ✅ BUILT, merged into `main` (A568), not pushed
 
 **What was there.** Every building's yard (A86, `building-yards.md`) is made of a few dozen small helpers in
 `VillageMap.Yards.cs` — a log, a log pile, firewood by level, a chopping block, a sawhorse, a stump, planks, stones, sacks, a barrel, a
@@ -122,7 +122,7 @@ on the road, none at his stand, never less as more comes down; the hood inside i
 (`--screen 1`, a copy of Joe's *w11-tobin-coming* save, a temporary uncommitted hook following him in), before and after: on the road,
 mid-turn, yoked and loosed at the hitch, and at his stand (`larkspur-1221-art/11-tobins-team-before-after.jpg`).
 
-## 5. The holding pen and the drove (A564) — ✅ BUILT on `art`, not merged
+## 5. The holding pen and the drove (A564) — ✅ BUILT, merged into `main` (A568), not pushed
 
 **What was there.** The holding pen (D1342) drew two rings round its footprint in code and a disc a head; a drove on the road a disc a
 head; the build bar showed the pen with no card painting and no icon (the probe's one ⛔ on `main` since the pen merged, D1347).
@@ -149,7 +149,7 @@ probe's `ui icons:` and `build cards:` lines now find the pen's icon and card (5
 Larkspur quicksave, beasts put in his empty pen and two droves posed on the meadow for the picture, before and after
 (`larkspur-1221-art/8-holding-pen-before-after.jpg`).
 
-## 6. The building sites (A565) — ✅ BUILT on `art`, not merged
+## 6. The building sites (A565) — ✅ BUILT, merged into `main` (A568), not pushed
 
 **What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and
 work was done (`VillageMap.cs DrawWorkplaces`); an orange box while trees or rubble still stood on its ground.
