@@ -52,6 +52,9 @@ public partial class Main
 
         /// <summary>The day's rate for one unit (§5.4 A: it moves within a visit, so it is read afresh each time).</summary>
         public int Each { get; set; }
+
+        /// <summary>⭐ A beast's row on the boat's side (`trade-economy.md §5`, D1362): its animal row, or -1 for a good's.</summary>
+        public int Beast { get; init; } = -1;
     }
 
     /// <summary>One kind's tile on the Beasts tab.</summary>
@@ -421,6 +424,12 @@ public partial class Main
         w.Take.Sort((x, y) => x.Goods.CompareTo(y.Goods));
         w.Give.Sort((x, y) => x.Goods.CompareTo(y.Goods));
 
+        // ⭐ Beasts aboard, under the boat's goods, picked like any good (Joe: "3 cows"; `trade-economy.md §5`, D1362).
+        for (int kind = 0; kind < world.Config.Animals.Count; kind++)
+        {
+            w.Take.Add(BeastTradeRow(world, kind, takeRows, w));
+        }
+
         // Beasts: a tile a kind — its picture, its order, the head kept, how often a boat carries them (6.5).
         for (int kind = 0; kind < world.Config.Animals.Count; kind++)
         {
@@ -521,6 +530,30 @@ public partial class Main
             rows.AddChild(row);
             return new TradeLine { Goods = goods, Row = row, Units = units, Name = name, Said = world.GoodsCatalog.ShownNameOf(goods), Worth = worth, Pick = pick };
         }
+
+        // A beast's row on the boat's side: head aboard, its picture and name, its worth a head, and the head picked.
+        TradeLine BeastTradeRow(SimWorld world, int kind, VBoxContainer rows, PostWindow window)
+        {
+            AnimalRow animal = world.Config.Animals[kind];
+            var row = new HBoxContainer { Visible = false };
+            row.AddThemeConstantOverride("separation", 4);
+            Label units = Amount(PostHeldWidth);
+            row.AddChild(units);
+            row.AddChild(UiIcons.Or("beasts", animal.Name, () => Chip(UiLook.Faint)));
+            Label name = Body(Capitalise(animal.Plural));
+            name.CustomMinimumSize = new Vector2(PostNameWidth, 0);
+            name.ClipText = true;
+            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            row.AddChild(name);
+            Label worth = Amount(PostHeldWidth);
+            worth.TooltipText = "what one head is worth today, in the neighbour's eyes";
+            row.AddChild(worth);
+            var pick = new SpinBox { MinValue = 0, MaxValue = 0, Step = 1, CustomMinimumSize = new Vector2(PostAmountWidth, 0) };
+            pick.ValueChanged += _ => SayTheTrade(window);
+            row.AddChild(pick);
+            rows.AddChild(row);
+            return new TradeLine { Goods = default, Beast = kind, Row = row, Units = units, Name = name, Said = animal.Plural, Worth = worth, Pick = pick };
+        }
     }
 
     /// <summary>A row of column heads, each at its column's width.</summary>
@@ -617,10 +650,13 @@ public partial class Main
     private void TradeWhatIsPicked(PostWindow w)
     {
         Dictionary<Goods, int> Picked(List<TradeLine> lines) => lines
-            .Where(l => l.Row.Visible && l.Pick.Value > 0)
+            .Where(l => l.Beast < 0 && l.Row.Visible && l.Pick.Value > 0)
             .ToDictionary(l => l.Goods, l => (int)l.Pick.Value);
+        Dictionary<int, int> heads = w.Take
+            .Where(l => l.Beast >= 0 && l.Row.Visible && l.Pick.Value > 0)
+            .ToDictionary(l => l.Beast, l => (int)l.Pick.Value);
 
-        PlacementVerdict verdict = _loop.World.TradeByHand(Picked(w.Give), Picked(w.Take));
+        PlacementVerdict verdict = _loop.World.TradeByHand(Picked(w.Give), Picked(w.Take), heads);
         SayTheVerdict(verdict);
         if (verdict.Allowed)
         {
@@ -696,6 +732,7 @@ public partial class Main
         bool BoatComing,
         string Neighbour,
         IReadOnlyList<HandTradeRow> Aboard,
+        IReadOnlyList<HandTradeBeast> BeastsAboard,
         IReadOnlyList<HandTradeRow> ForSale,
         OrderFacts[] Orders,
         BeastFacts[] Beasts);
@@ -754,6 +791,7 @@ public partial class Main
             world.Boat is TradeBoat coming && !world.BoatIsDocked && world.Tick >= coming.AppearsAtTick && world.Tick <= coming.DocksAtTick,
             world.Boat is TradeBoat tied ? world.NeighbourName(tied.NeighbourId) : string.Empty,
             trades?.Aboard ?? System.Array.Empty<HandTradeRow>(),
+            world.BeastsTheBoatTrades(),
             trades?.ForSale ?? System.Array.Empty<HandTradeRow>(),
             orders,
             beasts));
@@ -808,7 +846,8 @@ public partial class Main
         w.Docked = f.Docked;
         w.BoatComing = f.BoatComing;
         w.Sides.Visible = f.Docked; // no empty heads and no "worth 0" with nothing tied up to trade with (D1091)
-        FillSide(w.Take, f.Aboard);
+        FillSide(w.Take.Where(l => l.Beast < 0).ToList(), f.Aboard);
+        FillBeasts(w.Take.Where(l => l.Beast >= 0).ToList(), f.BeastsAboard);
         FillSide(w.Give, f.ForSale);
         SayTheTrade(w);
 
@@ -863,6 +902,25 @@ public partial class Main
         foreach (PostList list in w.Lists)
         {
             list.Scroll.CustomMinimumSize = new Vector2(0, WholeRowsTall(list.Scroll.GetChild<Control>(0), list.HeadRows + PostListRows));
+        }
+
+        static void FillBeasts(List<TradeLine> lines, IReadOnlyList<HandTradeBeast> rows)
+        {
+            foreach (TradeLine line in lines)
+            {
+                HandTradeBeast? row = rows.Where(r => r.Kind == line.Beast).Select(r => (HandTradeBeast?)r).FirstOrDefault();
+                line.Row.Visible = row is not null;
+                if (row is not HandTradeBeast listed)
+                {
+                    line.Pick.SetValueNoSignal(0);
+                    continue;
+                }
+
+                line.Each = listed.Worth;
+                line.Units.Text = listed.Head.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Pick.MaxValue = listed.Head;
+            }
         }
 
         static void FillSide(List<TradeLine> lines, IReadOnlyList<HandTradeRow> rows)

@@ -110,6 +110,11 @@ the rounding below a unit's worth on every good but raw food (which no town is s
   (`holding-pen.md` slice B).
 - **The Beasts tab stays** for a boat that comes while the player is elsewhere: its standing orders are filled at docking as today.
 - ⛔ The village never **sells** beasts on this tab (Joe asked for buying them; selling a herd is its own call, not made here).
+- ✅ **Built (D1362):** `SimWorld.BeastsTheBoatTrades` lists them (kind, head aboard, ask a head); `TradeByHand` takes a third
+  argument, head by kind, counted with the goods' worth; refused when the barns of the kind and the pens cannot hold every head
+  (`PastureHeadRoom` a kind, then `RoomInThePens` shared), in the sentence above; they land through `LandTheBeasts`, as the
+  docking's do (`BeastsOnTheTradeTabTests`). On the window: a row a kind under the boat's goods, with the art lane's painted
+  beast (A506), its head, its worth a head and a stepper; the probe poses three cattle at 1,000 and trades one for ten firewood.
 
 ## 6. Towns that remember (pick 4A)
 

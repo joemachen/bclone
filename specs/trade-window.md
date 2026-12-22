@@ -85,6 +85,8 @@ worths of the day; Joe's scale replaced them in D1360 — `trade-economy.md §3`
   at the post, but every save's *keep N* would have to be turned round.
 - ⭐ **Joe chose (B) in the end** (`trade-economy.md §4`, his *"All as recommended"*; built D1361): the column is *hold at post*,
   and every save's numbers are read the new way, said once at the load.
+- ⭐ **Beasts on the Trade tab since D1362** (`trade-economy.md §5`): the beasts aboard are rows of the boat's side, under its
+  goods, picked like a good; the Beasts tab's standing orders stay for a boat that comes while the player is elsewhere.
 
 **Q5 — Purchase: by category or by good?** Banished buys by category (*grains*, *meats*). Here every good is its own row
 (data-driven), and the boat carries goods, not categories.

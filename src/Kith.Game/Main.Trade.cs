@@ -255,6 +255,7 @@ public partial class Main
                 coming,
                 "Ashford",
                 docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeBeast(0, 3, 1_000) } : System.Array.Empty<HandTradeBeast>(),
                 docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100) } : System.Array.Empty<HandTradeRow>(),
                 orders,
                 Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray());
@@ -269,7 +270,8 @@ public partial class Main
             KeepLine fire = w.Keep[(int)Goods.Firewood], stone = w.Keep[(int)Goods.Stone];
             BuyLine stoneBuy = w.Buy[(int)Goods.Stone];
             string? rowsCut = PartRow(w.Lists[0], w.Keep[0].Row, PostListRows) ?? PartRow(w.Lists[3], w.Buy[0].Row, PostListRows)
-                ?? PartRow(w.Lists[1], w.Take.First(l => l.Row.Visible).Row, 2) ?? PartRow(w.Lists[2], w.Give.First(l => l.Row.Visible).Row, 1);
+                // The boat's side stands three rows since D1362: its two goods and the cattle aboard, a beast row as tall as a good's.
+                ?? PartRow(w.Lists[1], w.Take.First(l => l.Row.Visible).Row, 3) ?? PartRow(w.Lists[2], w.Give.First(l => l.Row.Visible).Row, 1);
             string? posed = nameless.Count > 0 ? $"{nameless.Count} names do not show ({string.Join(", ", nameless.Take(3))})"
                 : w.Keep.Count(k => k.Row.Visible) != orders.Length || w.Buy.Count(b => b.Row.Visible) != orders.Length ? "not every good's row shows"
                 : !fire.Sells.ButtonPressed || (int)fire.Keep.Value != 400 ? $"firewood's keep reads {fire.Sells.ButtonPressed} at {fire.Keep.Value}"
@@ -278,7 +280,10 @@ public partial class Main
                 : w.Region.Text.Split('\n').Length != 3 ? "the region's three lines are not on Keep (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
-                : w.Take.Count(l => l.Row.Visible) != 2 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and the post's one"
+                : w.Take.Count(l => l.Row.Visible) != 3 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and three cattle, and the post's one"
+                // ⭐ D1362: the beasts aboard are rows of the boat's side, picked like a good.
+                : w.Take.SingleOrDefault(l => l.Beast == 0 && l.Row.Visible) is not TradeLine cows || cows.Units.Text != "3" || cows.Worth.Text != "1,000" || (int)cows.Pick.MaxValue != 3
+                    ? "the three cattle aboard are not a row of the boat's side at 1,000 a head (D1362)"
                 // ⭐ D1361: the winter guard says itself on the good's row.
                 : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
                     ? "firewood's row does not say the winter guard holds it back (D1361)"
@@ -311,7 +316,14 @@ public partial class Main
                 : coverSaid != "6 firewood for 2 iron: worth 600 for 600. Ashford would take it." ? $"covering, the trade says \"{coverSaid}\""
                 : null;
             iron.Pick.Value = 0;
+            TradeLine cattle = w.Take.First(l => l.Beast == 0);
+            cattle.Pick.Value = 1;
+            wood.Pick.Value = 10;
+            string cowSaid = w.TradeSays.Text;
+            bool cowLit = !w.TradeNow.Disabled;
+            cattle.Pick.Value = 0;
             wood.Pick.Value = 0;
+            traded ??= !cowLit || cowSaid != "10 firewood for 1 cattle: worth 1,000 for 1,000. Ashford would take it." ? $"a cow picked against firewood, the trade says \"{cowSaid}\" (D1362)" : null;
             if (traded is not null)
             {
                 return $"[widths] post: ❌ {traded}";
