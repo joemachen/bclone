@@ -3710,6 +3710,8 @@ public partial class VillageMap : Control
         DrawTheTownHall();
         DrawWells();
         DrawMonuments();
+        DrawPens(); // ⭐ `holding-pen.md §5.10`: the hurdles and the beasts in them, stand-ins
+        DrawDroves(); // ⭐ `holding-pen.md §5.8`: beasts walking on their own, a loose file along their road
         DrawHomes();
 
         // ⚠️ Over the buildings, because a heap beside a full warehouse is the whole point:

@@ -85,6 +85,7 @@ public partial class Main
         AddIf(world.Wells.Count > 0, "well", CardKind.Well);
         AddIf(world.Bridges.Count > 0, "bridge", CardKind.Bridge);
         AddIf(world.Monuments.Count > 0, "monument", CardKind.Monument);
+        AddIf(world.Pens.Count > 0, "pen", CardKind.Pen);
 
         var opened = new List<Card>();
         foreach ((_, CardSubject subject) in subjects)

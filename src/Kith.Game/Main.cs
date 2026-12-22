@@ -843,6 +843,8 @@ public partial class Main : Control
 
         // Trade and the herd (D596): last but one, so the orders they set and clear disturb no other line.
         GD.Print(TheHerdGrazesItsPasture());
+        GD.Print(ThePenHoldsItsBeasts());
+        GD.Print(TheDroveWalksItsRoad());
         GD.Print(ThePostsWindowWorks());
         GD.Print(TheRegionIsSaid());
         GD.Print(TheRecordsAreKept());
@@ -4750,6 +4752,11 @@ public partial class Main : Control
         else if (world.MonumentCovering(tile) is Monument monument)
         {
             OpenCard(new CardSubject(CardKind.Monument, world.Monuments.IndexOf(monument)));
+        }
+        else if (world.PenCovering(tile) is Pen pen)
+        {
+            // ⭐ A holding pen's card (`holding-pen.md §5.9`) — by its id, which a pen pulled down never hands to another.
+            OpenCard(new CardSubject(CardKind.Pen, pen.Id));
         }
         else if (world.BridgeAt(tile) is Bridge bridge)
         {
@@ -9800,6 +9807,9 @@ public partial class Main : Control
                 or BuildingKind.FishingHut or BuildingKind.HunterLodge
                 or BuildingKind.Mill or BuildingKind.Bakery or BuildingKind.Barn => BuildCategory.Food,
 
+            // ⭐ The holding pen beside the barn (`holding-pen.md §5.10`): where beasts wait for one.
+            BuildingKind.Pen => BuildCategory.Food,
+
             // ⭐ The orchard and the apiary beside the farm (7C): fruit and honey are food, and the bees are the fields'.
             BuildingKind.Orchard or BuildingKind.Apiary => BuildCategory.Food,
 
@@ -10019,6 +10029,7 @@ public partial class Main : Control
         // commit 6 of `trade.md §11`. ⛔ The barn on its own latch since D1160: the carter's beasts unlock it without a hall (D1106).
         BuildingKind.TradingPost => _hallTradeKnown,
         BuildingKind.Barn => _barnKnown,
+        BuildingKind.Pen => _barnKnown, // ⭐ learned with the barn (`holding-pen.md` P2) — the sim's one latch says so
         _ => true,
     };
 

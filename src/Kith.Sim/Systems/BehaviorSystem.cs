@@ -135,6 +135,8 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.ClearingABuffer => "carrying food out of a hut",
         VillagerState.FetchingATool => "fetching a tool from a store",
         VillagerState.FetchingACoat => "fetching a coat from a store",
+        VillagerState.FetchingFeed => "fetching feed for a holding pen",
+        VillagerState.CarryingFeed => "carrying feed to a holding pen",
         VillagerState.TravelingToSmithy => "walking to the smithy",
         VillagerState.Forging => "forging tools",
         VillagerState.TravelingToABatch => "walking to a batch trade's hut",
@@ -511,6 +513,12 @@ public sealed partial class BehaviorSystem : ISimSystem
                 // To the hut whose buffer they set off to clear (D362).
                 Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY),
                     VillagerState.ClearingABuffer);
+                return;
+
+            case VillagerState.FetchingFeed:
+            case VillagerState.CarryingFeed:
+                // To the store, then the pen, they set off for (`holding-pen.md §5.3`) — fixed at departure, the same rule.
+                Travel(world, villager, new GridPos(villager.ErrandX, villager.ErrandY), villager.State);
                 return;
 
             case VillagerState.FetchingATool:

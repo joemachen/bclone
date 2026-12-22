@@ -375,6 +375,13 @@ public sealed record BuildingRow
     public bool Monument { get; init; }
 
     /// <summary>
+    /// ⭐ A holding pen's head (`specs/holding-pen.md`, D1342): how many beasts of any kind it holds while they wait for a barn — 0 for every
+    /// other row. A ninth thing a building can be: nobody works, lives or stores anything there.
+    /// </summary>
+    [JsonPropertyName("holds_head")]
+    public int HoldsHead { get; init; }
+
+    /// <summary>
     /// Whether a fire can take this building (W8, `fire-and-blight.md §5.2` call 10) — a timber roof. <b>False for a stone house</b>
     /// (the cottage and the manor: the house tier's third payoff), and for what has no roof to burn. A modder's row that omits it
     /// never burns.

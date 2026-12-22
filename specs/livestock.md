@@ -11,6 +11,12 @@ only by trade (D61), and trade is specced (D586–D587, `trade.md`); **Joe: trad
 **§0 below is the re-read** — what this spec said in August, what is true now, and what the build does; where §0 and a
 later section disagree, §0 wins. The build, commit by commit, is `trade.md §11`.
 ⭐ **Joe's walk of 2026-12-14 (D1223): a barn's herd with nobody to cut its hay is told at fall — built on `slice/phase-6-gate`, unmerged (§14).**
+⭐ **The holding pen (`holding-pen.md`, D1342–D1344; slice A built on `slice/holding-pen`, unmerged).** Three things here change:
+(1) ⛔ **a barn pulled down no longer loses its herd without a word** — `RetireWorkplace` dropped `HerdHead` with the workplace and
+the log named only the logs; now the herd goes to a barn of its kind with room, then the nearest pen, and the log says where, or
+that they were driven off the valley; and *Demolish* asks first when some would be lost; (2) **with nobody seated, a pasture's
+extra goes to a pen** before one starves (W6); (3) **a barn takes from a pen the day it has room** — of its kind, or any kind if
+it was never picked (P10).
 
 ## 0. Re-read against today's code (D588) — read this first
 

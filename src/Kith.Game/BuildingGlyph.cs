@@ -97,6 +97,7 @@ public sealed partial class BuildingGlyph : Control
         BuildingKind.Mill => TradeGlyph.ColourOf(JobKind.Miller),
         BuildingKind.Bakery => TradeGlyph.ColourOf(JobKind.Baker),
         BuildingKind.Barn => TradeGlyph.ColourOf(JobKind.Herdsman),
+        BuildingKind.Pen => TradeGlyph.ColourOf(JobKind.Herdsman), // ⭐ the barn's family (`holding-pen.md §5.10`)
         BuildingKind.TradingPost => TradeGlyph.ColourOf(JobKind.Merchant),
         BuildingKind.TailorShop => TradeGlyph.ColourOf(JobKind.Tailor),
         BuildingKind.Workshop => TradeGlyph.ColourOf(JobKind.Carpenter),
@@ -406,6 +407,17 @@ public sealed partial class BuildingGlyph : Control
                 Roof(new Rect2(s * 0.10f, s * 0.20f, s * 0.80f, s * 0.24f), ink);
                 DrawRect(new Rect2(s * 0.16f, s * 0.44f, s * 0.68f, s * 0.40f), ink);
                 DrawRect(new Rect2(s * 0.38f, s * 0.56f, s * 0.24f, s * 0.28f), Paint(VillageMap.Ink));
+                break;
+
+            // ⭐ A holding pen (`holding-pen.md §5.10`): a square of hurdles, four stakes and two rails — a stand-in for the art lane's.
+            case BuildingKind.Pen:
+                DrawRect(new Rect2(s * 0.14f, s * 0.40f, s * 0.72f, s * 0.08f), ink);
+                DrawRect(new Rect2(s * 0.14f, s * 0.62f, s * 0.72f, s * 0.08f), ink);
+                for (int stake = 0; stake < 4; stake++)
+                {
+                    DrawRect(new Rect2(s * (0.14f + (stake * 0.21f)), s * 0.30f, s * 0.09f, s * 0.50f), ink);
+                }
+
                 break;
 
             // A trading post (D596): a hut on the bank, a jetty into the water, and a sail tied up at it.

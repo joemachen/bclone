@@ -936,6 +936,13 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ A HOLDING PEN'S WINTER (`holding-pen.md §5.3`; Joe's call 8, nobody seated: laborers carry the feed) — after a hut's swollen
+        // buffer, before the garden and the ground: a beast that will starve in the snow is nearer harm than a tidy heap.
+        if (TryCarryFeedToAPen(world, villager))
+        {
+            return;
+        }
+
         // ⭐ THE KITCHEN GARDEN (7D, `fields-garden.md §5.2`; Joe's call 4, D1241): the household's own beds, in spring and autumn —
         // fallback work (D357), asked here where every trade has already declined, so it never takes a hand from a workplace.
         if (TryTendTheGarden(world, villager))

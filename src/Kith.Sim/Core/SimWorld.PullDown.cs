@@ -20,6 +20,12 @@ public sealed partial class SimWorld
     /// </remarks>
     public string? WhatPullingDownLoses(GridPos tile)
     {
+        // ⭐ A barn or a holding pen whose beasts some have nowhere to go (`holding-pen.md §5.5`, call 6).
+        if (DemolitionSiteAt(tile) is null && WhatPullingDownLosesOfTheBeasts(tile) is string beasts)
+        {
+            return beasts;
+        }
+
         if (StandingWorkplaceCovering(tile) is not Workplace farm || farm.Kind != JobKind.Farmer
             || DemolitionSiteAt(tile) is not null || WhyItIsKept(farm) is not null)
         {

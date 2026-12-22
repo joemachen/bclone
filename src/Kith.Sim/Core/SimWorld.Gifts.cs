@@ -36,6 +36,12 @@ public sealed partial class SimWorld
     /// <summary>The monuments standing — the Shining Rock (W12, §5.2). Placement order, hashed sparsely.</summary>
     public List<Monument> Monuments { get; } = new();
 
+    /// <summary>The holding pens standing (`specs/holding-pen.md`, D1342). Placement order, hashed sparsely.</summary>
+    public List<Pen> Pens { get; } = new();
+
+    /// <summary>The next pen's id — saved while any pen has ever stood, never reused.</summary>
+    internal int NextPenId { get; set; } = 1;
+
     /// <summary>The fountain's boxes ticked — <see cref="TheSquareBox"/> and <see cref="ATownWithWaterBox"/>. Hashed, saved.</summary>
     public int FountainTicks { get; internal set; }
 

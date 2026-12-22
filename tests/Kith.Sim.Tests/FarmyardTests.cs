@@ -23,16 +23,28 @@ public sealed class FarmyardTests
     public FarmyardTests(ITestOutputHelper output) => _output = output;
 
     /// <summary>An established village where nobody keeps the herd — the herd's own rules (<c>HerdKindTests</c>' pose).</summary>
-    private static SimLoop AVillage(InMemoryLogSink? sink = null)
+    private static SimLoop AVillage(InMemoryLogSink? sink = null, bool woodPigs = false)
     {
-        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Established(), sink ?? new InMemoryLogSink());
+        SimLoop loop = SimFactory.CreatePhase0(woodPigs ? WithPigsInTheWoods(ShippedConfig.Established()) : ShippedConfig.Established(),
+            sink ?? new InMemoryLogSink());
         Assert.True(loop.World.SetJobLimit(JobKind.Herdsman, 0).Allowed);
         return loop;
     }
 
-    private static (SimLoop Loop, Workplace Barn) ABarn(int pasture, int? kind, InMemoryLogSink? sink = null)
+    /// <summary>
+    /// The pig row as 7F shipped it, on the woods alone (`grazes: Wood`) — a mod's to say since D1339 put the shipped pigs on any
+    /// pasture (Joe: <i>"pigs can graze in open pastures or woods"</i>). The rule is still the sim's, so it is still tested.
+    /// </summary>
+    private static SimConfig WithPigsInTheWoods(SimConfig config)
     {
-        SimLoop loop = AVillage(sink);
+        AnimalRow[] rows = config.Animals.ToArray();
+        rows[Pigs] = rows[Pigs] with { Grazes = Grazing.Wood };
+        return config with { Animals = rows };
+    }
+
+    private static (SimLoop Loop, Workplace Barn) ABarn(int pasture, int? kind, InMemoryLogSink? sink = null, bool woodPigs = false)
+    {
+        SimLoop loop = AVillage(sink, woodPigs);
         Workplace barn = HerdTests.RaiseABarn(loop.World);
         HerdTests.GivePasture(loop.World, barn, pasture);
         Assert.True(loop.World.SetHerdKind(barn, kind).Allowed);
@@ -72,7 +84,7 @@ public sealed class FarmyardTests
         Assert.Equal(new[] { "cattle", "sheep", "pig", "hen", "goat" }, config.Animals.Select(a => a.Name).ToArray());
 
         AnimalRow pig = config.Animals[Pigs], hen = config.Animals[Hens], goat = config.Animals[Goats];
-        Assert.Equal((3, 30, 250, 5, Goods.Pork, Grazing.Wood, 25), (pig.PastureTilesPerHead, pig.HeadDaysPerBirth, pig.MeatPerHead,
+        Assert.Equal((3, 30, 250, 5, Goods.Pork, Grazing.Any, 25), (pig.PastureTilesPerHead, pig.HeadDaysPerBirth, pig.MeatPerHead,
             pig.LeatherPerHead, pig.MeatGood, pig.Grazes, pig.KeptOverWinterPercent));
         Assert.Equal((1, 60, 40, Goods.Chicken, 50, (Goods?)Goods.Eggs, 2), (hen.PastureTilesPerHead, hen.HeadDaysPerBirth, hen.MeatPerHead,
             hen.MeatGood, hen.KeptOverWinterPercent, hen.Lays, hen.DaysPerLay));
@@ -157,7 +169,7 @@ public sealed class FarmyardTests
     [Fact]
     public void APigBarnHoldsPigsOnItsWoodedTilesOnly()
     {
-        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs, woodPigs: true);
         SimWorld world = loop.World;
         Assert.Equal(0, world.PastureFor(barn));
         Assert.Contains("(0 wooded)", world.SayTheHerd(barn), StringComparison.Ordinal);
@@ -175,6 +187,32 @@ public sealed class FarmyardTests
     }
 
     /// <summary>
+    /// ⭐ Joe, after his Stonebridge barn refused pigs (D1339): <i>"pigs can graze in open pastures or woods."</i> The shipped pig counts
+    /// every tile of its pasture, grass or wood, three a head — his 102 tiles with 2 wooded hold 34 — and the card and the post
+    /// speak of tiles of pasture as they do for cattle, never of woodland.
+    /// </summary>
+    [Fact]
+    public void PigsGrazeOpenPastureAndWoodAlike()
+    {
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        SimWorld world = loop.World;
+        TradeTests.RaiseAPost(world);
+        Assert.Equal(10, world.PastureFor(barn)); // open grass: 30 tiles, 3 a head
+
+        Wood(world, barn, 2);
+        Assert.Equal(10, world.PastureFor(barn)); // and wood counts the same
+        Assert.DoesNotContain("wooded", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.DoesNotContain("woodland", world.SayTheHerd(barn), StringComparison.Ordinal);
+        Assert.True(world.SetTradeBuyHead(4, Pigs).Allowed);
+
+        (SimLoop small, Workplace few) = ABarn(2, Pigs);
+        TradeTests.RaiseAPost(small.World);
+        Assert.EndsWith("for 0; pigs want 3 tiles of pasture a head, and this pasture has 2 — paint more.", small.World.SayTheHerd(few),
+            StringComparison.Ordinal);
+        _output.WriteLine(world.SayTheHerd(barn));
+    }
+
+    /// <summary>
     /// ⛔ Joe's Stonebridge, 2026-12-20 (D1335): <i>"i set my barn to pigs, it wouldnt let me accept them."</i> Barn 1's pasture was 102
     /// tiles and 2 of them wooded — room for no pigs — and the card still sent him to the post, where the order was refused with
     /// <i>"No barn keeps pigs"</i>. Both now say what is wrong and what to do, and the order is taken once the wood is there.
@@ -182,7 +220,7 @@ public sealed class FarmyardTests
     [Fact]
     public void APigBarnWithoutWoodSaysSoAndThePostNamesIt()
     {
-        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs, woodPigs: true);
         SimWorld world = loop.World;
         TradeTests.RaiseAPost(world);
         Wood(world, barn, 2);
@@ -194,7 +232,7 @@ public sealed class FarmyardTests
         PlacementVerdict refused = world.SetTradeBuyHead(4, Pigs);
         Assert.False(refused.Allowed);
         Assert.Equal(
-            $"{Named(barn)}'s pasture has no room for pigs — pigs root in woodland, 3 wooded tiles a head, and it has 2: paint it over trees.",
+            $"{Named(barn)}'s pasture has no room for pigs — pigs root in woodland, 3 wooded tiles a head, and it has 2: paint it over trees — or build a pen to hold them.", // the pen (D1344)
             refused.Reason);
 
         Wood(world, barn, 3);
@@ -207,7 +245,7 @@ public sealed class FarmyardTests
     [Fact]
     public void ABarnWithoutRoomSaysWhatItWantsAndAFenceComesDownFirst()
     {
-        SimWorld world = AVillage().World;
+        SimWorld world = AVillage(woodPigs: true).World;
         Workplace barn = PastureFenceTests.RaiseABarnOnOpenGround(world);
         HerdTests.GivePasture(world, barn, 30);
         Assert.True(world.SetHerdKind(barn, Pigs).Allowed);
@@ -217,14 +255,14 @@ public sealed class FarmyardTests
         Assert.True(fenced.Allowed, fenced.Reason);
         PastureFenceTests.FinishTheFence(world, barn);
         Assert.EndsWith("and this pasture has 2 — take the fence down, then paint it over trees.", world.SayTheHerd(barn), StringComparison.Ordinal);
-        Assert.EndsWith("and it has 2: take the fence down, then paint it over trees.", world.SetTradeBuyHead(4, Pigs).Reason, StringComparison.Ordinal);
+        Assert.EndsWith("and it has 2: take the fence down, then paint it over trees — or build a pen to hold them.", world.SetTradeBuyHead(4, Pigs).Reason, StringComparison.Ordinal);
 
         (SimLoop small, Workplace few) = ABarn(4, 0);
         TradeTests.RaiseAPost(small.World);
         Assert.Equal(0, small.World.PastureFor(few));
         Assert.EndsWith("for 0; cattle want 5 tiles of pasture a head, and this pasture has 4 — paint more.", small.World.SayTheHerd(few), StringComparison.Ordinal);
         Assert.Equal(
-            $"{Named(few)}'s pasture has no room for cattle — cattle want 5 tiles of pasture a head, and it has 4: paint more.",
+            $"{Named(few)}'s pasture has no room for cattle — cattle want 5 tiles of pasture a head, and it has 4: paint more — or build a pen to hold them.",
             small.World.SetTradeBuyHead(4).Reason);
     }
 
@@ -239,7 +277,7 @@ public sealed class FarmyardTests
         Wood(world, barn, 30);
         barn.Closed = true;
         Assert.Equal(
-            $"{Named(barn)} keeps pigs but has fallen in — once the builders mend it, a boat can bring them.",
+            $"{Named(barn)} keeps pigs but has fallen in — once the builders mend it, a boat can bring them — or build a pen to hold them.",
             world.SetTradeBuyHead(4, Pigs).Reason);
         barn.Closed = false;
         Assert.True(world.SetTradeBuyHead(4, Pigs).Allowed);
@@ -247,7 +285,7 @@ public sealed class FarmyardTests
         (SimLoop bare, Workplace unpainted) = ABarn(0, Pigs); // set to pigs and no pasture yet
         TradeTests.RaiseAPost(bare.World);
         Assert.Equal(
-            $"{Named(unpainted)} has no pasture — paint one round it, and a boat can bring pigs.",
+            $"{Named(unpainted)} has no pasture — paint one round it, and a boat can bring pigs — or build a pen to hold them.",
             bare.World.SetTradeBuyHead(4, Pigs).Reason);
     }
 
@@ -260,7 +298,7 @@ public sealed class FarmyardTests
     [Fact]
     public void TheWoodedCountIsTakenOncePerChangeNotPerAsk()
     {
-        (SimLoop loop, Workplace barn) = ABarn(30, Pigs);
+        (SimLoop loop, Workplace barn) = ABarn(30, Pigs, woodPigs: true);
         SimWorld world = loop.World;
         Wood(world, barn, 9);
         int before = world.WoodedPasturesCounted;

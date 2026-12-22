@@ -361,7 +361,7 @@ public sealed class TradeBoatTests
 
         loop.StepOnce();
 
-        Assert.Equal(world.PastureFor(barn), barn.HerdHead);
+        Assert.Equal(world.PastureFor(barn), barn.HerdHead + world.WalkingTo(DroveGoal.Barn, barn.Id)); // the two on the road (§5.8)
         Assert.Equal(40 - 2, world.NeighbourStocks[0].Animals);
     }
 

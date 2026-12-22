@@ -780,6 +780,12 @@ public sealed class Villager
     public int FeverYear { get; set; }
 
     /// <summary>
+    /// ⭐ The holding pen a laborer is fetching feed for or carrying it to (`holding-pen.md §5.3`), by its id — 0 when none. The claim
+    /// that says the pen's shortfall is spoken for. Saved when set; hashed sparsely.
+    /// </summary>
+    public int FeedPenId { get; set; }
+
+    /// <summary>
     /// ⭐ The herbalist who has tended this fever (their id; 0, nobody) — set when the herbalist reaches the bedside, cleared when
     /// the fever breaks. A tended patient gets up in half the time left and never dies of it (§6.3). Saved when set; hashed.
     /// </summary>
@@ -1175,6 +1181,8 @@ public sealed class Villager
             VillagerState.StockingTheMarket => CartForTheWorks && !IsCarrying ? "pushing the market's handcart back" : "carrying goods to the market",
             VillagerState.FetchingATool => "fetching a tool from a store",
             VillagerState.FetchingACoat => "fetching a coat from a store",
+            VillagerState.FetchingFeed => "fetching feed for a holding pen",
+            VillagerState.CarryingFeed => "carrying feed to a holding pen",
             VillagerState.TravelingToSmithy => $"walking to {where}",
             VillagerState.Forging => ForgesThisStint > 0
                 ? $"forging tools, the {ForgesThisStint + 1}{(ForgesThisStint + 1) switch { 2 => "nd", 3 => "rd", _ => "th" }} of the day"
@@ -1350,6 +1358,7 @@ public sealed class Villager
             ["sick_days"] = SickDays != 0 ? SickDays : null,
             ["fever_day"] = FeverDay != 0 ? FeverDay : null,
             ["fever_year"] = FeverYear != 0 ? FeverYear : null,
+            ["feed_pen"] = FeedPenId != 0 ? FeedPenId : null,
             ["tended_by"] = TendedBy != 0 ? TendedBy : null,
             ["tending_whom"] = TendingWhom != 0 ? TendingWhom : null,
             ["bed_at"] = BedAt != 0 ? BedAt : null,
@@ -1450,6 +1459,7 @@ public sealed class Villager
             SickDays = save.HasValue("sick_days") ? save.Int("sick_days") : 0,
             FeverDay = save.HasValue("fever_day") ? save.Int("fever_day") : 0,
             FeverYear = save.HasValue("fever_year") ? save.Int("fever_year") : 0,
+            FeedPenId = save.HasValue("feed_pen") ? save.Int("feed_pen") : 0,
             TendedBy = save.HasValue("tended_by") ? save.Int("tended_by") : 0,
             TendingWhom = save.HasValue("tending_whom") ? save.Int("tending_whom") : 0,
             BedAt = save.HasValue("bed_at") ? save.Int("bed_at") : 0,
