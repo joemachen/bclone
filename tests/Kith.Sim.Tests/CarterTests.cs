@@ -24,6 +24,7 @@ public sealed class CarterTests
     private static SimConfig Carting => VillageFixtures.Village with
     {
         CarterComes = true,
+        CarterFirstYear = 1,
         CarterBlueMoonFloor = 1,
         CarterBlueMoonSpread = 0,
         CarterYearsBetween = 2,
@@ -91,19 +92,36 @@ public sealed class CarterTests
     }
 
     [Fact]
-    public void TheBlueMoonIsFifteenToTwentyFiveYearsOnByTheSeed()
+    public void TheFirstBlueMoonIsTwentyFourToThirtyFourYearsOnByTheSeed()
     {
         var years = new HashSet<int>();
         for (ulong seed = 1; seed <= 12; seed++)
         {
             SimWorld world = SimFactory.CreatePhase0(VillageFixtures.Village with { CarterComes = true, Seed = seed }, new InMemoryLogSink()).World;
             int year = world.CarterBlueMoonYear();
-            Assert.InRange(year, 16, 26);
+            Assert.InRange(year, 25, 35); // Year 1 + 24..34 (D1353; 16..26 until then)
             Assert.Equal(year, world.CarterDueYear());
             years.Add(year);
         }
 
         Assert.True(years.Count >= 3, $"the blue moon fell on {years.Count} years in 12 seeds: not by the seed");
+    }
+
+    /// <summary>
+    /// ⭐ Joe's Larkspur (D1353): *"tobin should not arrive before year 25"* — a call heard long before (here a tavern, heard
+    /// in the first year) is kept, and he is due no sooner than <see cref="SimConfig.CarterFirstYear"/>.
+    /// </summary>
+    [Fact]
+    public void ACallHeardBeforeYearTwentyFiveWaitsForIt()
+    {
+        SimWorld world = SimFactory.CreatePhase0(VillageFixtures.Village with { CarterComes = true }, new InMemoryLogSink()).World;
+        world.HearTheCarterCall(CarterCall.Tavern);
+        Assert.NotEqual(0, world.CarterCallsHeard);
+        Assert.Equal(25, world.CarterDueYear());
+
+        SimWorld early = SimFactory.CreatePhase0(VillageFixtures.Village with { CarterComes = true, CarterFirstYear = 1 }, new InMemoryLogSink()).World;
+        early.HearTheCarterCall(CarterCall.Tavern);
+        Assert.Equal(1, early.CarterDueYear());
     }
 
     [Fact]
@@ -174,7 +192,7 @@ public sealed class CarterTests
     public void WithNoPostOrHallHeDrawsUpBesideTheFoundersCartNeverOnIt()
     {
         // The cold village keeps the founders' wagon (the warm fixture has none), its opening played as `NomadTests` plays it.
-        SimConfig cold = ColdStartTests.ColdVillage with { CarterComes = true, CarterBlueMoonFloor = 1, CarterBlueMoonSpread = 0, CarterYearsBetween = 2 };
+        SimConfig cold = ColdStartTests.ColdVillage with { CarterComes = true, CarterFirstYear = 1, CarterBlueMoonFloor = 1, CarterBlueMoonSpread = 0, CarterYearsBetween = 2 };
         (SimLoop loop, _) = Coming(cold, ColdStartTests.PlayTheOpening);
         SimWorld world = loop.World;
         StoreBuilding cart = Assert.IsType<StoreBuilding>(world.TheCart);

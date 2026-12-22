@@ -245,7 +245,7 @@ public sealed partial class MinstrelTests
     [Fact]
     public void NeverWhileTheCarterIsHere()
     {
-        SimConfig both = Config with { CarterComes = true, CarterBlueMoonFloor = 1, CarterBlueMoonSpread = 0, CarterYearsBetween = 1 };
+        SimConfig both = Config with { CarterComes = true, CarterFirstYear = 1, CarterBlueMoonFloor = 1, CarterBlueMoonSpread = 0, CarterYearsBetween = 1 };
         SimLoop loop = SimFactory.CreatePhase0(both, new InMemoryLogSink());
         SimWorld world = loop.World;
         Workplace tavern = AnOpenTavern(world);

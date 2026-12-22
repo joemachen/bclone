@@ -144,6 +144,12 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
 
 - ⭐ **Once in a blue moon:** a year by hash, **15 to 25 years** after the founding or after his last visit. Roughly once a
   generation.
+  - ✅ **Not before Year 25 (D1353; Joe's Larkspur, 2026-12-21: *"tobin should not arrive before year 25"*, then *"All as
+    recommended"*).** `carter_first_year` (25): no visit of any kind before it — a call heard sooner (a tavern, one crop, a lost
+    technique, the Rock) is kept and waits — and the **first** blue moon's floor is raised to it: **24 to 34 years** after the
+    founding, the seed's roll unchanged. Later blue moons stay 15 to 25 years after his last visit (or a visit that was not). In
+    Larkspur his first visit had come in Year 16. Tested (`TheFirstBlueMoonIsTwentyFourToThirtyFourYearsOnByTheSeed`,
+    `ACallHeardBeforeYearTwentyFiveWaitsForIt`); 1 turns it off.
 - ⭐ **When word reaches the road** — things the village does, **each able to call him once in a run**, and each bringing the ware
   that answers it (it is always among the three, §5.5):
   - **a tavern stands** — *"a bed and a beer on the road"*: his first visit, often (`tavern.md`, W3);

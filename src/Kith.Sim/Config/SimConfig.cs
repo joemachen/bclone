@@ -2706,6 +2706,13 @@ public sealed record SimConfig
     [JsonPropertyName("carter_blue_moon_floor")]
     public int CarterBlueMoonFloor { get; init; } = 15;
 
+    /// <summary>
+    /// No visit of any kind before this year (Joe's Larkspur, 2026-12-21: *"tobin should not arrive before year 25"*, D1353): a call
+    /// heard sooner waits for it, and the first blue moon is floored at it (24 + 0..10 years after the founding). 1 turns it off.
+    /// </summary>
+    [JsonPropertyName("carter_first_year")]
+    public int CarterFirstYear { get; init; } = 25;
+
     /// <summary>The blue moon's spread past its floor, by the seed: 15 + 0..10 — once a generation, near enough.</summary>
     [JsonPropertyName("carter_blue_moon_spread")]
     public int CarterBlueMoonSpread { get; init; } = 10;
@@ -9825,7 +9832,7 @@ public sealed record SimConfig
             throw new SimConfigException("carter_name needs a name.");
         }
 
-        if (CarterBlueMoonFloor < 1 || CarterBlueMoonSpread < 0 || CarterYearsBetween < 1 || CarterOneCropSummers < 1
+        if (CarterBlueMoonFloor < 1 || CarterFirstYear < 1 || CarterBlueMoonSpread < 0 || CarterYearsBetween < 1 || CarterOneCropSummers < 1
             || CarterStaysDays < 1)
         {
             throw new SimConfigException(
