@@ -1,6 +1,7 @@
-# The alternate UI — an oak-framed look beside today's parchment (art lane)
+# The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: ✍️ PROPOSED — an inventory and mock sheets, nothing built (A573, 2026-12-22).** Joe's picks (§6) come first; nothing
+> **Status: ✍️ PROPOSED — an inventory and mock sheets, nothing built (A573, 2026-12-22); the mocks repainted closer to the
+> picture (A574, the same day).** Joe's picks (§6) come first; nothing
 > in the game changes until he answers. Today's parchment look stays the default and is untouched by everything here.
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -33,16 +34,16 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 
 | # | Element | Today | The oak look | Role (`UiLook`) | Painted |
 |---|---|---|---|---|---|
-| 1 | **Window** (People, Professions, the log, Dev, Stores, Lore, Chronicle, Settings, the trade window, every other) | deckled parchment sheet | oak moulding 13 px round the parchment, brass at the corners | `panel` | ✍️ mocked |
+| 1 | **Window** (People, Professions, the log, Dev, Stores, Lore, Chronicle, Settings, the trade window, every other) | deckled parchment sheet | a rounded walnut frame, 13 px, round the parchment; carved brackets in the paper's corners | `panel` | ✍️ mocked |
 | 2 | **Card** (a building's, a person's), selected and not | parchment sheet, lapis edge when selected | a slimmer moulding (8 px); selected: a lapis bead inside it | `card`, `card_selected` | ⏳ |
-| 3 | **A window's head** — title, grip, ▾, × | a row on the sheet | a darker band with a double rule; the × a square button | `header_band` (new) | ✍️ mocked |
+| 3 | **A window's head** — title, grip, ▾, × | a row on the sheet | a dark walnut band, the title set on it in cream, the grip and ▾ pale; the × a dark square | `header_band` (new) | ✍️ mocked |
 | 4 | **Tabs** (the town hall's, the trade window's, the Chronicle's) | flat parchment buttons | a tab, held / not held | `tab`, `tab_held` (new) | ✍️ mocked |
 | 5 | **Buttons** (an alert's answer, a window's actions, the Dev bar) | flat parchment, a lapis swash held | a plaque: normal, under the pointer, held | `Button` styleboxes | ✍️ mocked |
-| 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square wooden button, held in lapis | `square`, `square_held` (new) | ✍️ mocked |
-| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards: the name and date; the dial and speeds; the goods; the people and the nomads' seal (§6 call 2) | `board` (new) | ✍️ mocked |
+| 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square of dark walnut, its mark cream; held, a cream face with a lapis bead | `square`, `square_held` (new) | ✍️ mocked |
+| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards: the name carved on a signboard, the date on a plate let into it; the dial and speeds; the goods; the people and the nomads' seal (§6 call 2) | `sign`, `board` (new) | ✍️ mocked |
 | 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_hand` (new) | ✍️ mocked |
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
-| 10 | **The build bar** | one band, small icons over words | an oak board; each category and tool a framed tile, its painted icon inside, the word under it; held in lapis | `board`, `tile`, `tile_held` (new) | ✍️ mocked |
+| 10 | **The build bar** | one band, small icons over words | a dark walnut tray, iron scrolls at its ends, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
 | 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule` (new) | ⏳ |
 | 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | the window frame; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
@@ -87,7 +88,8 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
 
 1. **Joe's fonts, not the picture's.** Metamorphous for titles, Grenze Gotisch for words, Cardo for figures (D879, D883, A120, D881).
    The reference's serif capitals are the generator's; titles stay in sentence case, as today.
-2. **No ribbon under the name.** The reference hangs a scroll-ended ribbon; Joe: *"i hate the scrolls"* (A114). A plain board.
+2. **No ribbon under the name.** The reference hangs a scroll-ended ribbon; Joe: *"i hate the scrolls"* (A114). The name is carved
+   on a signboard and the date is on a plate let into it.
 3. **The seal's colour follows the answer.** The picture's seal is red on a happy arrival. Red means something is wrong in this
    game (`hud.md §10`), so: verdigris for tidings (*Good*), ochre for a warning (*Heeded*), red for a misfortune (*So be it*).
 4. **The warning badge is red, not orange** — rubric is the game's one warning colour (`hud.md §10`), and the badge is a mark with
@@ -95,9 +97,10 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
 5. **The alert answers in the game's words** (*Good*, *Heeded*, *So be it*, D1223), not the picture's *"Greet him (go on)"* and
    *"See lore"*; the *Tell me no more of this* box stays on a warning.
 6. **A log filter that is off is an outline**, not a paler chip: on and off told apart by more than colour.
-7. **Slimmer wood.** The picture's frames are about 20 px; the mocks' are 13 on a window and 10 on a board. The strip must never
-   run under the right column (`hud.md §6`) and a window grows by its frame (A113, *"frames add width"*); thick wood would take the
-   room from the words.
+7. **Held stays lapis.** The picture has no blue; lapis is *held* everywhere in the game (`hud.md §10`), so the held speed and the
+   held build tile carry a lapis bead, and the held word on the dark tray is a pale lapis. *(A573's 7, "slimmer wood", went with
+   the repaint (A574): the frames are near the picture's now, 13 px on a window, 11 on a board, 22 on an alert. The strip must still
+   never run under the right column (`hud.md §6`), and a window grows by its frame (A113).)*
 8. **The grip and ▾ stay** on every window's head — dragging and folding a window are Joe's (D504, A215); the picture has only ×.
 9. **Two windows, not one** (call 3): the picture folds People and Professions into one tabbed *Population & Labour*. Today they
    are separate at Joe's word (A211, D887: the roster closed by default, Professions kept on screen).
@@ -107,16 +110,25 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
 ## 5. The mocks (outside git)
 
 `D:\Projects\brushes\altui\`: `altui.jsx` + `run.ps1` (Photoshop 25.9.1 by COM, the UI's `lib.jsx`: Adobe's papers, the brushgen
-tips, pen paths; the oak grain from `chrome.jsx` direction 3's walnut recipe), 21 parts, each a 2× master PNG with its PSD
+tips, pen paths; the grain from `chrome.jsx` direction 3's walnut recipe), 24 parts, each a 2× master PNG with its PSD
 (`png/`, `psd/`); `mock.py` (PIL) sets them over `review-screens-01-at-rest-2560.jpg` with the game's painted icons, the portraits
 of A548 and his fonts. The sheets: **0** today and the oak look; **1** the oak look, whole; **2** the alert three ways, the seals;
-**3** the painted parts; **4** the top bar two ways. ⚠️ The mocks' strip gaps are filled with map cloned from below the old strip;
-the log's lines and the alert's B picture (the reference's own) are mock words and a mock picture.
+**3** the painted parts; **4** the top bar two ways. ⚠️ Where the new pieces are smaller than today's, today's UI is covered with
+map borrowed from beside it; the log's lines and the alert's B picture (the reference's own) are mock words and a mock picture.
+
+**The second pass (A574).** Compared side by side with the picture, the first read as today's parchment put in picture frames
+where the picture is carved dark wood holding cream panels. Repainted: dark walnut, not orange oak; rounded frames with carved
+corner brackets, no brass nails; a window's head a dark band with its title in cream; the build bar a dark tray with iron scrolls
+and a crest; dark squares for the speeds and steppers; a signboard for the name; ruled tables; soft shadows; everything about a
+quarter smaller; the alert's title on one line; the stray seal off the villagers board. New parts: `panel` (an alert's frame),
+`sign`, `tray`, `crest`; the `header` part went into the window. The first pass is kept beside it: `altui-v1.jsx`, `mock-v1.py`,
+`png-v1/`.
 
 ## 6. Joe's calls (plain words in the note; recommendations first)
 
-1. **The look as mocked** — oak frames, plaques, squares, tabs, chips, seals: go on / change (the wood lighter, darker, thinner).
-2. **The top bar:** **A** four boards as pictured *(recommended)*; **B** one oak board, today's strip as it is.
+1. **The look as mocked** — walnut frames, dark head bands, the tray, plaques, squares, tabs, chips, seals: go on / change (the
+   wood lighter or darker, the frames thicker or thinner, the carving plainer or richer).
+2. **The top bar:** **A** four boards as pictured *(recommended)*; **B** one walnut board, today's strip as it is.
 3. **People and Professions:** **A** two windows as today, framed *(recommended)*; **B** one tabbed window as pictured.
 4. **Small portraits in the People list:** **A** yes, in both looks, as its own small piece *(recommended)*; **B** not now.
 5. **The alert's picture:** **A** the place itself — a framed view of the map where it happened, so it is always true and needs no
