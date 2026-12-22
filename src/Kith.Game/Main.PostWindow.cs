@@ -233,8 +233,8 @@ public partial class Main
         var keepGrid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         keepGrid.AddThemeConstantOverride("h_separation", 24);
         keepGrid.AddThemeConstantOverride("v_separation", 4);
-        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("sell above", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
-        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("sell above", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
+        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("hold at post", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
+        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("hold at post", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
         ScrollContainer keepScroll = ScrollingList(keepGrid);
         keepPage.AddChild(keepScroll);
         Label postFill = Muted(string.Empty);
@@ -338,7 +338,7 @@ public partial class Main
         string[] tabNames = { "Keep", "Trade", "Buy in", "Beasts" };
         string[] tabTips =
         {
-            "What the village keeps of each good; above it, the merchant carries the rest to the post to sell.",
+            "How much of each good the post should hold, ready to trade; the merchant carries it down — never the firewood or food the village needs for its winter.",
             // §5.4 (A), D1077: every trade moves what the neighbour holds, and so its rates — within the same visit.
             "Trade by hand with a boat tied up at the post. Worth is the neighbour's rate today, and each trade moves it: what you give grows cheaper to them, what you take dearer.",
             "What the post buys, up to how much the village holds — 0 is never.",
@@ -368,8 +368,8 @@ public partial class Main
 
                 // Keep: the tick, its number, the village's and the post's.
                 HBoxContainer keepRow = GoodsRow(world, goods, out Label keepName);
-                var sells = new CheckBox { TooltipText = $"Sell {name} above the number beside it — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
-                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"How much {name} the village keeps; the rest goes to the post to sell" };
+                var sells = new CheckBox { TooltipText = $"Hold {name} at the post to trade — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
+                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"How much {name} the post should hold, ready to trade" };
                 Label village = Amount(PostHeldWidth);
                 village.TooltipText = $"What the village holds of {name}, not counting the post";
                 Label atPost = Amount(PostHeldWidth);
@@ -676,7 +676,7 @@ public partial class Main
     }
 
     /// <summary>One good's line in the post's window: whether it shows, where it is, and its orders.</summary>
-    private readonly record struct OrderFacts(bool Shown, int Village, int AtPost, int? Keep, int? Buy, bool NoBoat, string Waits);
+    private readonly record struct OrderFacts(bool Shown, int Village, int AtPost, int? Keep, int? Buy, bool NoBoat, string Waits, string Short);
 
     /// <summary>One kind of beast: its order in head, and the head the village keeps.</summary>
     private readonly record struct BeastFacts(int? Order, int Kept);
@@ -728,7 +728,8 @@ public partial class Main
                 keep,
                 buy,
                 noBoat is not null,
-                buy is not null && noBoat is not null ? noBoat : string.Empty); // one copy of the words (D1079)
+                buy is not null && noBoat is not null ? noBoat : string.Empty, // one copy of the words (D1079)
+                store is null ? string.Empty : world.SayWhyThePostIsShort(goods, store) ?? string.Empty); // the winter guard (D1361)
         }
 
         string due = world.SayWhenTheBoatIsDue();
@@ -788,6 +789,10 @@ public partial class Main
             line.Sells.Disabled = o.Buy is not null;
             line.Village.Text = o.Village.ToString("N0", culture);
             line.AtPost.Text = o.AtPost.ToString("N0", culture);
+
+            // ⭐ The winter guard says itself on the row (`trade-economy.md §4`, D1361): the post's number, and why it is short.
+            line.AtPost.TooltipText = o.Short.Length > 0 ? o.Short : $"{line.Name.Text} at the post";
+            line.Row.TooltipText = o.Short;
             line.Row.Modulate = o.Buy is not null ? UiLook.Fade : Colors.White;
         }
 

@@ -83,6 +83,8 @@ worths of the day; Joe's scale replaced them in D1360 — `trade-economy.md §3`
   their own window; the tab's tooltip says the difference.
 - **(B) Banished's meaning:** *Desired* = how many to put **at the post** for sale (N there, not N kept at home). Easier to read
   at the post, but every save's *keep N* would have to be turned round.
+- ⭐ **Joe chose (B) in the end** (`trade-economy.md §4`, his *"All as recommended"*; built D1361): the column is *hold at post*,
+  and every save's numbers are read the new way, said once at the load.
 
 **Q5 — Purchase: by category or by good?** Banished buys by category (*grains*, *meats*). Here every good is its own row
 (data-driven), and the boat carries goods, not categories.

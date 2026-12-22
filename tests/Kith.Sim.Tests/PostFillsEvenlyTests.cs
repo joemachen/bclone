@@ -6,9 +6,11 @@ using Xunit;
 namespace Kith.Sim.Tests;
 
 /// <summary>
-/// ⭐ The post fills evenly (Joe, D1078: <i>"Yes, all three"</i>): what the merchant carries down is, of the goods above the
-/// village's keep with room at the post, the one the post holds least of. Until D1078 it was the first in id order, and the art
-/// lane's mock found a post 797 of 800 meat with eight goods sold.
+/// ⭐ The post fills evenly (Joe, D1078: <i>"Yes, all three"</i>): what the merchant carries down is, of the goods the post is
+/// short of with room for them, the one it is furthest below its number of — the one it held least of until the number became
+/// the post's own (D1361), which with equal numbers is the same good. Until D1078 it was the first in id order, and the art
+/// lane's mock found a post 797 of 800 meat with eight goods sold. ⚠️ Stone and iron since D1361, not firewood and meat: those
+/// two carry a winter guard, which is not what these tests are about.
 /// </summary>
 public sealed class PostFillsEvenlyTests
 {
@@ -19,7 +21,7 @@ public sealed class PostFillsEvenlyTests
         return (loop.World, loop.World.PostStoreOf(post)!);
     }
 
-    /// <summary><paramref name="units"/> of <paramref name="goods"/> into the village's stores, and the keep set so exactly that much is above it.</summary>
+    /// <summary><paramref name="units"/> of <paramref name="goods"/> into the village's stores, and the post's number set high above what the post can hold.</summary>
     private static void Surplus(SimWorld world, Goods goods, int units)
     {
         int put = 0;
@@ -32,8 +34,8 @@ public sealed class PostFillsEvenlyTests
         }
 
         Assert.Equal(units, put);
-        Assert.True(world.SetTradeKeep(goods, world.InStores(goods) - units).Allowed);
-        Assert.Equal(units, world.AboveTheKeep(goods));
+        Assert.True(world.SetTradeKeep(goods, 10_000).Allowed);
+        Assert.Equal(world.InStores(goods), world.SpareForThePost(goods));
     }
 
     /// <summary>One merchant's run, as the errand makes it: the good chosen, taken from a store holding it, put at the post.</summary>
@@ -44,7 +46,7 @@ public sealed class PostFillsEvenlyTests
             return false;
         }
 
-        int units = Math.Min(Math.Min(armful, world.AboveTheKeep(goods)), post.RoomFor(goods));
+        int units = Math.Min(Math.Min(armful, world.ToCarryDown(goods, post)), post.RoomFor(goods));
         StoreBuilding source = world.StoreBuildings.First(s => s.Kind != StoreKind.TradingPost && s.Store[goods] >= units);
         Assert.True(source.Store.TryTake(goods, units));
         Assert.Equal(units, post.Put(goods, units));
@@ -56,18 +58,18 @@ public sealed class PostFillsEvenlyTests
     public void TheGoodThePostHoldsLeastOfGoesDown()
     {
         (SimWorld world, StoreBuilding post) = APost();
-        Surplus(world, Goods.Firewood, 500);
-        Surplus(world, Goods.Meat, 500);
+        Surplus(world, Goods.Stone, 500);
+        Surplus(world, Goods.Iron, 500);
 
-        Assert.Equal(Goods.Firewood, world.GoodToSell(post));   // none of either there: the first
-        post.Put(Goods.Firewood, 40);
-        Assert.Equal(Goods.Meat, world.GoodToSell(post));
-        post.Put(Goods.Meat, 41);
-        Assert.Equal(Goods.Firewood, world.GoodToSell(post));
+        Assert.Equal(Goods.Stone, world.GoodToSell(post));   // none of either there: the first
+        post.Put(Goods.Stone, 40);
+        Assert.Equal(Goods.Iron, world.GoodToSell(post));
+        post.Put(Goods.Iron, 41);
+        Assert.Equal(Goods.Stone, world.GoodToSell(post));
     }
 
     /// <summary>
-    /// ⭐ The mock's post, in small: a big surplus of an early good (firewood, 1,000, more than the post holds) beside a later one (meat, 500). Run by run
+    /// ⭐ The mock's post, in small: a big surplus of an early good (stone, 1,000, more than the post holds) beside a later one (iron, 500). Run by run
     /// until the post is full, it holds about as much of each — never all of the first, as it did before D1078.
     /// </summary>
     [Fact]
@@ -76,17 +78,17 @@ public sealed class PostFillsEvenlyTests
         (SimWorld world, StoreBuilding post) = APost();
         int room = post.Store.FreeSpace;
         Assert.True(room is > 100 and < 1000, $"the post's room is {room}");
-        Surplus(world, Goods.Firewood, 1000);
-        Surplus(world, Goods.Meat, 500);
+        Surplus(world, Goods.Stone, 1000);
+        Surplus(world, Goods.Iron, 500);
 
         int runs = 0;
         while (OneRun(world, post, armful: 30))
         {
             runs++;
-            Assert.True(Math.Abs(post.Store[Goods.Firewood] - post.Store[Goods.Meat]) <= 30, $"run {runs}: {post.Store[Goods.Firewood]} firewood, {post.Store[Goods.Meat]} meat");
+            Assert.True(Math.Abs(post.Store[Goods.Stone] - post.Store[Goods.Iron]) <= 30, $"run {runs}: {post.Store[Goods.Stone]} stone, {post.Store[Goods.Iron]} iron");
         }
 
         Assert.Equal(0, post.Store.FreeSpace);
-        Assert.InRange(post.Store[Goods.Meat], (room / 2) - 30, (room / 2) + 30);
+        Assert.InRange(post.Store[Goods.Iron], (room / 2) - 30, (room / 2) + 30);
     }
 }

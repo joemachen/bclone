@@ -18,7 +18,7 @@ public sealed partial class SimWorld
 {
     /// <summary>
     /// What the Trade tab lists (§5.1): the goods left aboard that the neighbour asks a price for, and the goods at the post
-    /// that the village sells (<i>Keep</i> set) and the neighbour wants — each in id order, with its worth today. Null unless a
+    /// that the village sells (a number set on <i>Keep</i>, D1361: what the post holds) and the neighbour wants — each in id order, with its worth today. Null unless a
     /// boat is tied up at an open post. Beasts are not here: they are bought on the Orders tab (D1051).
     /// </summary>
     public (IReadOnlyList<HandTradeRow> Aboard, IReadOnlyList<HandTradeRow> ForSale)? WhatTheBoatTrades()
@@ -116,7 +116,7 @@ public sealed partial class SimWorld
             {
                 if (TradeKeep.For(goods) is null)
                 {
-                    return PlacementVerdict.No($"The village does not sell {what} — set how much to keep of it, and the rest is for sale.");
+                    return PlacementVerdict.No($"The village does not sell {what} — set how much of it the post holds, and that is for sale.");
                 }
 
                 if (given[g] > post.Store[goods])

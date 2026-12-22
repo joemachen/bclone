@@ -224,6 +224,7 @@ public sealed partial class SimWorld
             ["letters_enabled"] = LettersEnabled ? null : false,
             ["region_awake_since"] = SaveWriter.Hex(RegionAwakeSince),
             ["trade_keep"] = TradeKeep.ToSave(),
+            ["trade_keep_at_the_post"] = true, // D1361: "trade_keep" is what the post holds; a save without this kept it at home
             ["trade_buy"] = TradeBuy.ToSave(),
             ["boat"] = Boat is TradeBoat boat
                 ? new JsonObject
@@ -640,6 +641,12 @@ public sealed partial class SimWorld
 
         // Trade and the herd (D590, format 8).
         TradeKeep.ReadSave(save, "trade_keep");
+        if (!save.HasValue("trade_keep_at_the_post") && TradeKeep.AnySet)
+        {
+            // ⭐ Joe agreed his old numbers read the new way (`trade-economy.md §4`, D1361) — said once, at the load.
+            Log(LogLevel.Info, "trade", "The trading post's numbers now mean what it holds ready to trade.");
+        }
+
         TradeBuy.ReadSave(save, "trade_buy");
         if (save.NullableObject("boat") is SaveReader boat)
         {

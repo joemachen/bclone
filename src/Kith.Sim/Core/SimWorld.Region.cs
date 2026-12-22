@@ -68,33 +68,113 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// What goes down to sell: of the goods the village holds above its keep order with room for them at the post, <b>the one
-    /// the post holds least of</b> (the first in id order among equals), so the post fills evenly (Joe, D1078: <i>"Yes, all
-    /// three"</i>). Until D1078 it was the first such good in id order, and one big surplus of an early good — meat — filled
-    /// all 800 of the post's room, so nothing else the village sold ever reached it (the art lane's mock, on a copy of
-    /// <c>w10-sheep-by-boat</c>: 797 of 800 meat, eight goods sold).
+    /// What goes down to sell: of the goods the post is short of with something to carry and room for it, <b>the one the
+    /// post is furthest below its number of</b> (the first in id order among equals), so the post fills evenly — Joe's
+    /// <i>"stock N at the post"</i> (`trade-economy.md §4`, D1361). Until D1361 it was the one the post held least of
+    /// (D1078), and before D1078 the first such good in id order, when one big surplus of meat filled 797 of the post's
+    /// 800 (the art lane's mock on a copy of <c>w10-sheep-by-boat</c>).
     /// </summary>
     public Goods? GoodToSell(StoreBuilding post)
     {
         ArgumentNullException.ThrowIfNull(post);
-        Goods? least = null;
+        Goods? furthest = null;
+        int gap = 0;
         for (int g = 0; g < post.Store.Slots; g++)
         {
             var goods = (Goods)g;
-            if (AboveTheKeep(goods) > 0 && post.RoomFor(goods) > 0 && (least is not Goods held || post.Store[goods] < post.Store[held]))
+            if (ToCarryDown(goods, post) > 0 && post.RoomFor(goods) > 0
+                && TradeKeep.For(goods) is int n && n - post.Store[goods] is int below && (furthest is null || below > gap))
             {
-                least = goods;
+                furthest = goods;
+                gap = below;
             }
         }
 
-        return least;
+        return furthest;
     }
 
     /// <summary>
-    /// What the village holds of a good above its <i>keep N</i> — 0 with no order. ⛔ The most a merchant may carry down:
-    /// what is at the post is not in <see cref="InStores"/>, so this never reaches below the keep.
+    /// What the merchant may carry down of a good: what the post is short of its number, never more than the village can
+    /// spare over its winter (<see cref="SpareForThePost"/>) — 0 with no order. ⛔ The most an armful may be.
     /// </summary>
-    public int AboveTheKeep(Goods goods) => TradeKeep.For(goods) is int keep ? Math.Max(0, InStores(goods) - keep) : 0;
+    public int ToCarryDown(Goods goods, StoreBuilding post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+        return TradeKeep.For(goods) is int n ? Math.Min(Math.Max(0, n - post.Store[goods]), SpareForThePost(goods)) : 0;
+    }
+
+    /// <summary>
+    /// ⛔ <b>The winter guard</b> (`trade-economy.md §4`, D1361): what the village holds of a good that may go to the post.
+    /// Firewood never below what its households keep against a winter (<see cref="FirewoodWantedFor"/>, every household's);
+    /// a food never below the village's food floor (<see cref="FoodFloor"/>, across every food, as a pen's grain is —
+    /// <see cref="GrainToSpare"/>); anything else all of it. What is at the post is not in <see cref="InStores"/>, and ⚠️ is
+    /// taken out of <see cref="TotalFood"/>, which counts every store: food carried down is no longer the village's winter.
+    /// </summary>
+    public int SpareForThePost(Goods goods)
+    {
+        int held = InStores(goods);
+        if (goods == Goods.Firewood)
+        {
+            return Math.Max(0, held - WinterFirewoodOfEveryHousehold());
+        }
+
+        if (GoodsCatalog[goods].Nutrition > 0)
+        {
+            return Math.Max(0, Math.Min(held, TotalFood() - FoodAtThePosts() - FoodFloor()));
+        }
+
+        return held;
+    }
+
+    /// <summary>The food at every trading post — counted by <see cref="TotalFood"/>, set aside for sale all the same.</summary>
+    private int FoodAtThePosts()
+    {
+        int food = 0;
+        for (int i = 0; i < StoreBuildings.Count; i++)
+        {
+            if (StoreBuildings[i].Kind == StoreKind.TradingPost)
+            {
+                food += FoodIn(StoreBuildings[i].Store);
+            }
+        }
+
+        return food;
+    }
+
+    /// <summary>What every household keeps at home against a winter, summed — the winter guard's firewood.</summary>
+    private int WinterFirewoodOfEveryHousehold()
+    {
+        int wanted = 0;
+        for (int i = 0; i < Households.Count; i++)
+        {
+            wanted += FirewoodWantedFor(Households[i]);
+        }
+
+        return wanted;
+    }
+
+    /// <summary>
+    /// Why the post holds less of a good than its number, when the winter guard is what stopped the merchant — <i>"Holding 60
+    /// at the post, not 200 — the village needs the rest of its firewood for the winter."</i> Null when it is not short, or
+    /// is short only for want of the good. The post's window, on the good's row.
+    /// </summary>
+    public string? SayWhyThePostIsShort(Goods goods, StoreBuilding post)
+    {
+        ArgumentNullException.ThrowIfNull(post);
+        if (TradeKeep.For(goods) is not int n || post.Store[goods] >= n)
+        {
+            return null;
+        }
+
+        int want = n - post.Store[goods], spare = SpareForThePost(goods);
+        if (spare >= want || InStores(goods) <= spare)
+        {
+            return null;
+        }
+
+        string what = goods == Goods.Firewood ? "firewood" : "food";
+        return $"Holding {post.Store[goods]:N0} at the post, not {n:N0} — the village needs the rest of its {what} for the winter.";
+    }
 
     /// <summary>On a season's first tick: wake the region if a post now stands, or step its stocks if it is awake.</summary>
     internal void TendTheRegion()

@@ -192,6 +192,9 @@ asked the same day; those answers are in the last column.
 
 - **The post's card, per good:** *keep N* (sell what the village holds above N) and *buy up to M* (buy until the village
   holds M). Hashed, saved, the village's own (like stock limits, never the player's settings file).
+  ⭐ **Since D1361 N is what the post holds** (Joe's *"stock N at the post"*, `trade-economy.md §4`): the merchant carries a
+  good down until the post holds N, never a winter's firewood or food; an old save's numbers read the new way. Read *keep N*
+  below as that.
 - **The merchant** (call 4) carries goods above *keep N* to the post before a visit and carries bought goods to stores
   after — the marketer's two states, re-used. A load to the post is a load **to a store** (D385). 🔨 **The post owns a
   handcart since the trades' carts slice (`handcart.md §13`, D692–):** a standing post's `Workplace.HandcartUses`, fetched by a
@@ -262,7 +265,8 @@ asked the same day; those answers are in the last column.
 ## 5. What changes meaning
 
 - **A stock limit stops meaning "the most the village will ever hold"** for a good with a *keep N* order: the merchant
-  moves the excess out. The limit still governs production; *keep N* governs selling. The card says both.
+  moves the excess out. The limit still governs production; *keep N* governs selling. The card says both. *(Since D1361 the
+  merchant moves N to the post, not the excess — `trade-economy.md §4`.)*
 - **The town hall becomes a door**, not only a tribute (D252).
 - **A valley's seams stop being fate**: stone and iron can be bought.
 

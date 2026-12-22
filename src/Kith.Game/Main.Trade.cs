@@ -235,7 +235,8 @@ public partial class Main
                     goods == Goods.Firewood ? 400 : null,
                     goods == Goods.Stone ? 50 : null,
                     goods == Goods.Stone,
-                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it." : string.Empty);
+                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it." : string.Empty,
+                    goods == Goods.Firewood ? "Holding 60 at the post, not 400 — the village needs the rest of its firewood for the winter." : string.Empty);
             }
 
             PostFacts Posed(bool docked, bool coming) => new(
@@ -246,7 +247,7 @@ public partial class Main
                     "Ashbourne, up the river — plenty of logs, stone, iron, stone tools, iron tools, leather and cattle; short of wheat, flour, bread, fish and firewood.",
                     "Millbrook, down the river — plenty of forage, fish, wheat, flour, bread and firewood; short of logs, stone, iron, leather and meat.",
                     "Thornfield, overland, no road yet — plenty of meat, leather, hay, iron tools and cattle; short of firewood, bread, wheat and stone."),
-                "The merchant carries what is above each keep down to the post; the next boat takes enough of it to pay for what you asked.",
+                "The merchant carries each good down until the post holds its number; the next boat takes enough of it to pay for what you asked.",
                 "The post holds 1,234 of 2,000.",
                 docked ? "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle."
                     : "A boat from Ashford is on the river, coming to the post. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
@@ -278,6 +279,9 @@ public partial class Main
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
                 : w.Take.Count(l => l.Row.Visible) != 2 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and the post's one"
+                // ⭐ D1361: the winter guard says itself on the good's row.
+                : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
+                    ? "firewood's row does not say the winter guard holds it back (D1361)"
                 : !w.Sides.Visible ? "the trade's tables are hidden with a boat docked"
                 : rowsCut is not null ? rowsCut
                 : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"

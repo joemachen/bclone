@@ -91,6 +91,9 @@ the rounding below a unit's worth on every good but raw food (which no town is s
   the numbers `VillageEconomy` already derives (the households' winter firewood, `FirewoodWantedFor`; the food floor, `FoodFloor`).
   When that is what stopped him, the row says so: *"Holding 60 at the post, not 200 — the village needs the rest of its firewood for
   the winter."*
+- ✅ **Built (D1361):** `SimWorld.GoodToSell` (furthest below N first), `ToCarryDown`, `SpareForThePost` (the guard: the
+  households' `FirewoodWantedFor` summed; food above `FoodFloor`, the post's own food left out of `TotalFood`) and
+  `SayWhyThePostIsShort`, on the row's at-post number and the row (`StockAtThePostTests`). The column reads *hold at post*.
 - **Old saves.** A save's numbers are read the new way, as Joe agreed (this reverses his earlier pick, *"keep N at home, sell the
   rest"*). The load says so once in the log: *"The trading post's numbers now mean what it holds ready to trade."*
 - **Selling still needs a buy.** The docking settle is unchanged: goods at the post are the village's credit, the buy orders are met
@@ -170,6 +173,9 @@ the original"), a harness that sells each boat the village's surplus firewood an
 
 - **Saved and hashed:** the new per-town-per-good season stamp (§6.2), `TradeBoat.WaitedDays` (§7). The post's numbers change
   meaning, not shape. The derived prices and sentences are never hashed (D335). The save format number rises once for the slice.
+  *(⚠️ Wrong, D1361: a new format number refuses every older save — `SaveFile.Listed` — which §4's old-save reading forbids. The
+  slice adds fields read with a fallback instead, as `head_left_aboard` was: `trade_keep_at_the_post`, written always, is the
+  mark that a save's numbers are already the post's.)*
 - **Drawn:** the Trade tab's beast rows and its *Ask it to wait* button are the view's (`trade-window.md`); their look is the art
   lane's to paint (*"Everything you see is painted"*), stand-ins awaiting paint until it is.
 - ⚠️ **Goldens move**: every golden whose village trades at a post (the worths, the slower forgetting, the floor). Each is re-taken
