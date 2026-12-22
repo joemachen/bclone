@@ -67,7 +67,8 @@ standing orders stay, and a hand trade with a tied-up boat joins them; the boat'
   boats). ⚠️ Moves every golden that holds a post (the boat's clock is hashed) — re-taken, each proved by ablation.
 
 **Q3 — Prices on the Trade tab: numbers, or words?** There is no coin. Each good has a worth (`trade_worth`: gathered goods 1,
-stone 2, iron and leather 3, stone tools 8, a sheep 100…), times how short the neighbour is (half to double).
+stone 2, iron and leather 3, stone tools 8, a sheep 100…), times how short the neighbour is (half to double). *(Those were the
+worths of the day; Joe's scale replaced them in D1360 — `trade-economy.md §3`.)*
 - **(A, recommended) Numbers in worth**, Banished's columns: *Worth* on the boat's side, *Worth* on yours, a total under each, and
   *Trade* lights only when what you give covers what you take. The tooltip on a number says why (*"Willowdale is short of
   firewood: worth 2 each, not 1"*). Rates move only at the season's turn, so the numbers hold while a boat is in.
@@ -82,6 +83,12 @@ stone 2, iron and leather 3, stone tools 8, a sheep 100…), times how short the
   their own window; the tab's tooltip says the difference.
 - **(B) Banished's meaning:** *Desired* = how many to put **at the post** for sale (N there, not N kept at home). Easier to read
   at the post, but every save's *keep N* would have to be turned round.
+- ⭐ **Joe chose (B) in the end** (`trade-economy.md §4`, his *"All as recommended"*; built D1361): the column is *hold at post*,
+  and every save's numbers are read the new way, said once at the load.
+- ⭐ **Ask it to wait since D1364** (`trade-economy.md §7`): a button beside *Send the boat on*, lit while a boat is tied up — five
+  days more a press, ten at most a visit, never so late it cannot be home before winter; the verdict line says until when.
+- ⭐ **Beasts on the Trade tab since D1362** (`trade-economy.md §5`): the beasts aboard are rows of the boat's side, under its
+  goods, picked like a good; the Beasts tab's standing orders stay for a boat that comes while the player is elsewhere.
 
 **Q5 — Purchase: by category or by good?** Banished buys by category (*grains*, *meats*). Here every good is its own row
 (data-driven), and the boat carries goods, not categories.

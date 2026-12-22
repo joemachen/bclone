@@ -242,30 +242,34 @@ public sealed class TradeBoatTests
     {
         (SimLoop loop, _, StoreBuilding post) = APostAwake();
         SimWorld world = loop.World;
-        world.TradeKeep.Set(Goods.Fish, 0);
+        world.TradeKeep.Set(Goods.Bread, 0);
         world.TradeKeep.Set(Goods.Logs, 0);                 // for sale, but the hills make logs — they do not want them
         world.TradeBuy.Set(Goods.Leather, 10_000);          // as much leather as it will part with
         world.TradeBuy.Set(Goods.Logs, 10_000);
-        post.Put(Goods.Fish, 450);
+        post.Put(Goods.Bread, 450);
         post.Put(Goods.Logs, 50);
 
         // ⚠️ The hills want firewood — but it has no keep order: going home. Posed BEFORE the fish in id order, because
-        // the boat pays good by good in id order: a wrongly sellable good after the fish is never reached (D595's B7
+        // the boat pays good by good in id order: a wrongly sellable good after the bread is never reached (D595's B7
         // scored zero with the two the other way round).
         post.Put(Goods.Firewood, 30);
-        Assert.True(Goods.Firewood < Goods.Fish);
-        world.NeighbourStocks[0].Held[(int)Goods.Fish] = 125;      // at its size: offered at its worth, 100
-        world.NeighbourStocks[0].Held[(int)Goods.Leather] = 5_000; // a cargo bigger than any hold, at half its worth: 150
-        int offer = world.OfferOf(0, Goods.Fish)!.Value, ask = world.AskOf(0, Goods.Leather)!.Value;
+        Assert.True(Goods.Firewood < Goods.Bread);
 
-        // ⚠️ The premise: all 450 fish would buy more leather (300) than the post has room for (270), and the hold's
+        // ⭐ Bread, not fish, since Joe's scale (D1360): fish stays 1 and leather went to 12, so no fish price reaches the old
+        // 2 : 3 against leather. Bread at half again its size is offered at half its worth, 400, against leather's 600 — the
+        // old ratio exactly.
+        world.NeighbourStocks[0].Held[(int)Goods.Bread] = 750;     // half again its size: offered at half its worth, 400
+        world.NeighbourStocks[0].Held[(int)Goods.Leather] = 5_000; // a cargo bigger than any hold, at half its worth: 600
+        int offer = world.OfferOf(0, Goods.Bread)!.Value, ask = world.AskOf(0, Goods.Leather)!.Value;
+
+        // ⚠️ The premise: all 450 bread would buy more leather (300) than the post has room for (270), and the hold's
         // 400 buys less (266) — so the hold, and nothing else, is what decides the trade.
         Assert.True(450L * offer / ask > post.Store.FreeSpace && 400L * offer / ask < post.Store.FreeSpace);
         ABoatDocksNext(world);
 
         loop.StepOnce();
 
-        int took = 450 - post.Store[Goods.Fish];
+        int took = 450 - post.Store[Goods.Bread];
         Assert.Equal(400 * offer / ask, post.Store[Goods.Leather]);
         Assert.InRange(took, 1, world.Config.TradeBoatHold);
         Assert.Equal(50, post.Store[Goods.Logs]);           // not wanted, so not taken — and it has a keep order, so none bought

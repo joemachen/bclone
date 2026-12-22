@@ -2233,6 +2233,27 @@ public sealed record SimConfig
     [JsonPropertyName("region_seasons_to_recover")]
     public int RegionSeasonsToRecover { get; init; } = 8;
 
+    /// <summary>
+    /// Seasons a neighbour takes to use up a good it wants (`trade-economy.md §6.1`, D1363): each season it uses this share of its
+    /// size. ⭐ Its own number since D1363, apart from the makes' <see cref="RegionSeasonsToRecover"/>, so a heavy sale is felt by
+    /// the next boat and the one after — Joe: <i>"towns ... should remember"</i>.
+    /// </summary>
+    /// <remarks>
+    /// ⭐ <b>Twenty — five years — measured</b> (`ZzTradeMemory`, D1363): on copies of four of Joe's saves, a village selling all
+    /// the firewood it could spare for 30 years saw Larkspur's offer step 800 → 440 → 200 → 100 boat by boat, where at eight it
+    /// was back at 652 and 664 each time; a town buried and then rested was back at its full worth in five years.
+    /// </remarks>
+    [JsonPropertyName("region_wants_seasons_to_forget")]
+    public int RegionWantsSeasonsToForget { get; init; } = 20;
+
+    /// <summary>
+    /// The least a neighbour offers for a good it wants, as a share of the good's worth (`trade-economy.md §6.1`, D1363) — 200 %
+    /// with none held, 100 % at its size, falling to this. The asking price for what it makes keeps half as its floor.
+    /// </summary>
+    /// <remarks>⭐ A quarter, measured with the twenty above: the lowest offer seen in 240 years of trade was firewood's 100.</remarks>
+    [JsonPropertyName("trade_offer_floor_percent")]
+    public int TradeOfferFloorPercent { get; init; } = 25;
+
     // ---------------------------------------------------------------
     //  The boat (D595, `trade.md §4.4`) — a clock by hash, three ticks, a hold
     // ---------------------------------------------------------------
@@ -2260,6 +2281,17 @@ public sealed record SimConfig
     public int TradeBoatDockDays { get; init; } = 10;
 
     /// <summary>
+    /// Days each press of <i>Ask it to wait</i> keeps a tied-up boat longer (`trade-economy.md §7`, D1364; Joe: <i>"maybe the boat
+    /// can be asked to wait a few days"</i>).
+    /// </summary>
+    [JsonPropertyName("trade_boat_wait_days")]
+    public int TradeBoatWaitDays { get; init; } = 5;
+
+    /// <summary>The most days a boat can be asked to wait in one visit (D1364) — and never so late it is not off the map by winter.</summary>
+    [JsonPropertyName("trade_boat_wait_most_days")]
+    public int TradeBoatWaitMostDays { get; init; } = 10;
+
+    /// <summary>
     /// The most a boat takes from the post, and the most it leaves, in units of goods (animals apart) — half the post's
     /// room, so a visit at its fullest still leaves the post room for what it brings (`trade.md §8.5`).
     /// </summary>
@@ -2285,7 +2317,7 @@ public sealed record SimConfig
     public IReadOnlyList<AnimalRow> Animals { get; init; } = new[]
     {
         // ⭐ 7G (`kitchen.md §0` call 1): cattle give milk, a head a day in spring and summer while a creamery stands to take it.
-        new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle", Lays = World.Goods.Milk, DaysPerLay = 1, LaidWork = "milking" },
+        new AnimalRow { Id = 0, Name = "cattle", Plural = "cattle", TradeWorth = 1000, Lays = World.Goods.Milk, DaysPerLay = 1, LaidWork = "milking" },
 
         // ⭐ Sheep (W10, `warm-clothing.md §5.8`): Joe's own numbers — 2 tiles a small ruminant, 1 feed a winter day,
         // a 45-day gestation of one or two lambs and 60 days to grow (about twice a cow's rate); a third of a cow's meat
@@ -2294,7 +2326,7 @@ public sealed record SimConfig
         {
             Id = 1, Name = "sheep", Plural = "sheep",
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
-            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 100,
+            MeatPerHead = 300, LeatherPerHead = 0, TradeWorth = 330, // Joe: "About 330" — a third of a cow (D1366)
             FleecePerHead = 1, FleeceOnCull = 1,
 
             // ⭐ Half the boats carry sheep (Joe, D1046, `warm-clothing.md §11`): a find, not a delivery.
@@ -2309,21 +2341,21 @@ public sealed record SimConfig
         {
             Id = 2, Name = "pig", Plural = "pigs",
             PastureTilesPerHead = 3, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 30,
-            MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            MeatPerHead = 250, LeatherPerHead = 5, TradeWorth = 330, BoatChancePercent = 50, // Joe: "About 330" — a third of a cow (D1366)
             MeatGood = World.Goods.Pork, KeptOverWinterPercent = 25,
         },
         new AnimalRow
         {
             Id = 3, Name = "hen", Plural = "hens",
             PastureTilesPerHead = 1, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 60,
-            MeatPerHead = 40, LeatherPerHead = 0, TradeWorth = 20, BoatChancePercent = 50,
+            MeatPerHead = 40, LeatherPerHead = 0, TradeWorth = 150, BoatChancePercent = 50,
             MeatGood = World.Goods.Chicken, KeptOverWinterPercent = 50, Lays = World.Goods.Eggs, DaysPerLay = 2,
         },
         new AnimalRow
         {
             Id = 4, Name = "goat", Plural = "goats",
             PastureTilesPerHead = 2, HayPerHeadPerWinterDay = 1, HeadDaysPerBirth = 120,
-            MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 100, BoatChancePercent = 50,
+            MeatPerHead = 300, LeatherPerHead = 5, TradeWorth = 330, BoatChancePercent = 50, // Joe: "About 330" — a third of a cow (D1366)
             GrazesSteep = true,
 
             // ⭐ 7G (`kitchen.md §0` call 1): and milk, as cattle.
@@ -2738,10 +2770,10 @@ public sealed record SimConfig
     [JsonPropertyName("carter_wares")]
     public IReadOnlyList<CarterWareRow> CarterWares { get; init; } = new[]
     {
-        new CarterWareRow { Id = "cattle", Kind = CarterWareKind.Beasts, Animal = 0, Head = 2, Worth = 600 },
-        new CarterWareRow { Id = "sheep", Kind = CarterWareKind.Beasts, Animal = 1, Head = 2, Worth = 200 },
-        new CarterWareRow { Id = "barley", Kind = CarterWareKind.Barley, Worth = 100 },
-        new CarterWareRow { Id = "technique", Kind = CarterWareKind.Technique, Worth = 250 },
+        new CarterWareRow { Id = "cattle", Kind = CarterWareKind.Beasts, Animal = 0, Head = 2, Worth = 2400 },
+        new CarterWareRow { Id = "sheep", Kind = CarterWareKind.Beasts, Animal = 1, Head = 2, Worth = 800 },
+        new CarterWareRow { Id = "barley", Kind = CarterWareKind.Barley, Worth = 400 },
+        new CarterWareRow { Id = "technique", Kind = CarterWareKind.Technique, Worth = 1000 },
     };
 
     /// <summary>
@@ -4670,6 +4702,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "Building",
             Name = "logs",
+            TradeWorth = 4,
             SourceName = "woodland",
             YieldPerTile = 12,
 
@@ -4684,6 +4717,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Fuel",
             Name = "firewood",
+            TradeWorth = 4,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Market, StoreKind.Cart, StoreKind.Pile },
         },
         new GoodRow
@@ -4692,7 +4726,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "Building",
             Name = "stone",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "a stone seam",
             YieldPerTile = 12,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -4713,7 +4747,7 @@ public sealed record SimConfig
             // priced from the three keys that priced every tool before iron (§9.2), so a village
             // with only stone tools plays and hashes exactly as before.
             Name = "stone tools",
-            TradeWorth = 8,
+            TradeWorth = 32,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             ToolUses = ToolUses,
             ToolSpeedBonusPercent = ToolSpeedBonusPercent,
@@ -4730,7 +4764,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "For the trades",
             Name = "iron",
-            TradeWorth = 3,
+            TradeWorth = 12,
             SourceName = "an iron seam",
             YieldPerTile = 8,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
@@ -4779,7 +4813,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "For the trades",
             Name = "leather",
-            TradeWorth = 3,
+            TradeWorth = 12,
             SourceName = "the woods",
 
             // ⚠️ A WAREHOUSE, NOT A GRANARY. It is a material, not a meal, and putting it where food
@@ -4807,7 +4841,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Tools and clothing",
             Name = "iron tools",
-            TradeWorth = 20,
+            TradeWorth = 80,
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             ToolUses = IronToolUses,
             ToolSpeedBonusPercent = IronToolSpeedBonusPercent,
@@ -4826,7 +4860,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "For the trades",
             Name = "flour",
-            TradeWorth = 2,
+            TradeWorth = 8,
 
             // ⚠️ KEPT DRY, AND NEVER IN A GRANARY (`food-chain.md §4.1`): it is not food, and a granary's
             // room is what the birth gate measures. A warehouse holds the oven's firewood too, so a bake
@@ -4839,7 +4873,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Food,
             Group = "Grain and bread",
             Name = "bread",
-            TradeWorth = 2,
+            TradeWorth = 8,
 
             // Stored where food is stored, for Fish's reason: the birth gate reads granaries.
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
@@ -4855,6 +4889,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "For the trades",
             Name = "hay",
+            TradeWorth = 4,
 
             // ⛔ ONLY A BARN (D590, `livestock.md §0`): D52 is the argument — a good that shares the warehouse is a
             // shortage nobody can read. Nobody eats it but the herd.
@@ -4868,7 +4903,7 @@ public sealed record SimConfig
             Name = "clothing",
 
             // Two leather's worth and a tailor's day (`clothing.md §3.4`, D666): leather is 3.
-            TradeWorth = 8,
+            TradeWorth = 32,
             SourceName = "the tailor's shop",
 
             // ⚠️ THE WAREHOUSE, LIKE LEATHER — a material, not a meal; and never the market, whose counter is the
@@ -4890,7 +4925,7 @@ public sealed record SimConfig
 
             // Sized from the logs it takes, as clothing's 8 was from leather — a log's worth × `logs_per_handcart`,
             // rounded to the iron tool's 20 (§5). No neighbour stocks one: a cart is the village's make.
-            TradeWorth = 20,
+            TradeWorth = 80,
             SourceName = "the workshop",
 
             // ⛔ WHERE TOOLS LIVE, TO THE LETTER (Joe, D672 call 1; `tools-and-the-smith.md §3.5`): the warehouse, the
@@ -4926,7 +4961,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Drink",
             Name = "ale",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "the brewery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
 
@@ -4947,7 +4982,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Healing",
             Name = "herbs",
-            TradeWorth = 1,
+            TradeWorth = 4,
             SourceName = "the herbalist's hut",
             StoredBy = new[] { StoreKind.Hut },
         },
@@ -4957,7 +4992,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Healing",
             Name = "remedy",
-            TradeWorth = 3,
+            TradeWorth = 12,
             SourceName = "the herbalist's hut",
             StoredBy = new[] { StoreKind.Hut },
         },
@@ -4970,7 +5005,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "For the trades",
             Name = "wool",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "the barn",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
         },
@@ -4984,7 +5019,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "Tools and clothing",
             Name = "wool coats",
-            TradeWorth = 8,
+            TradeWorth = 32,
             SourceName = "the tailor's shop",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
             CoatWinters = CoatWinters,
@@ -5051,7 +5086,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Drink",
             Name = "cider",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "the brewery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
             KeptWithFood = true,
@@ -5064,7 +5099,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Drink",
             Name = "perry",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "the brewery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
             KeptWithFood = true,
@@ -5077,7 +5112,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.FuelAndGoods,
             Group = "Drink",
             Name = "mead",
-            TradeWorth = 2,
+            TradeWorth = 8,
             SourceName = "the brewery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Cart },
             KeptWithFood = true,
@@ -5310,7 +5345,7 @@ public sealed record SimConfig
             SourceName = "the creamery",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
             Nutrition = 2,
-            TradeWorth = 2,
+            TradeWorth = 8,
             FoodGroup = World.FoodGroup.Meat,
         },
         new GoodRow
@@ -5322,7 +5357,7 @@ public sealed record SimConfig
             SourceName = "the smokehouse",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
             Nutrition = 2,
-            TradeWorth = 2,
+            TradeWorth = 8,
             FoodGroup = World.FoodGroup.Meat,
             SmokedFrom = new[] { World.Goods.Meat, World.Goods.Pork, World.Goods.Venison, World.Goods.Boar, World.Goods.Rabbit },
         },
@@ -5335,7 +5370,7 @@ public sealed record SimConfig
             SourceName = "the smokehouse",
             StoredBy = new[] { StoreKind.Granary, StoreKind.Market, StoreKind.Cart },
             Nutrition = 2,
-            TradeWorth = 2,
+            TradeWorth = 8,
             FoodGroup = World.FoodGroup.Fish,
             SmokedFrom = new[] { World.Goods.Fish },
         },
@@ -5350,7 +5385,7 @@ public sealed record SimConfig
             Name = "planks",
             SourceName = "the sawpit",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
-            TradeWorth = 2,
+            TradeWorth = 8,
             UntilMade = World.Goods.Logs,
         },
         new GoodRow
@@ -5361,7 +5396,7 @@ public sealed record SimConfig
             Name = "cut stone",
             SourceName = "the mason's yard",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
-            TradeWorth = 3,
+            TradeWorth = 12,
             UntilMade = World.Goods.Stone,
         },
         new GoodRow
@@ -5370,6 +5405,7 @@ public sealed record SimConfig
             Category = World.GoodCategory.Materials,
             Group = "Building",
             Name = "clay",
+            TradeWorth = 4,
             SourceName = "the clay pit",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
         },
@@ -5381,7 +5417,7 @@ public sealed record SimConfig
             Name = "bricks",
             SourceName = "the kiln",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
-            TradeWorth = 2,
+            TradeWorth = 8,
             UntilMade = World.Goods.Stone,
         },
         new GoodRow
@@ -5392,7 +5428,7 @@ public sealed record SimConfig
             Name = "roof tiles",
             SourceName = "the kiln",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
-            TradeWorth = 2,
+            TradeWorth = 8,
             Roof = true,
             RoofLastsPercent = 300, // §13.1: a third as fast — never fireproof
         },
@@ -5404,7 +5440,7 @@ public sealed record SimConfig
             Name = "slate",
             SourceName = "the mason's yard",
             StoredBy = new[] { StoreKind.Warehouse, StoreKind.Cart, StoreKind.Pile },
-            TradeWorth = 3,
+            TradeWorth = 12,
             UntilMade = World.Goods.Stone,
             Roof = true,
             RoofNeverBurns = true, // §13.1
@@ -9666,7 +9702,9 @@ public sealed record SimConfig
             ("workshop_capacity", WorkshopCapacity),
             ("hay_per_tile", HayPerTile), ("hay_feed_ahead_days", HayFeedAheadDays), ("hay_feed_ticks", HayFeedTicks),
             ("cull_ticks", CullTicks), ("slaughter_carriers", SlaughterCarriers), ("shear_ticks", ShearTicks), ("region_seasons_to_recover", RegionSeasonsToRecover),
+            ("region_wants_seasons_to_forget", RegionWantsSeasonsToForget), ("trade_offer_floor_percent", TradeOfferFloorPercent),
             ("trade_boat_sail_days", TradeBoatSailDays), ("trade_boat_dock_days", TradeBoatDockDays),
+            ("trade_boat_wait_days", TradeBoatWaitDays), ("trade_boat_wait_most_days", TradeBoatWaitMostDays),
             ("trade_boat_hold", TradeBoatHold), ("trade_boat_gap_years_floor", TradeBoatGapYearsFloor),
             ("pasture_fence_logs_per_edge", PastureFenceLogsPerEdge), ("pasture_fence_work_ticks_per_edge", PastureFenceWorkTicksPerEdge),
             ("barley_per_brew", BarleyPerBrew), ("ale_per_brew", AlePerBrew), ("brew_ticks", BrewTicks),

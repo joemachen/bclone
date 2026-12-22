@@ -163,7 +163,7 @@ public sealed class TradeWordsTests
         Assert.True(world.SetTradeKeep(Goods.Stone, 100).Allowed);
         PlacementVerdict buy = world.SetTradeBuy(Goods.Stone, 50);
         Assert.False(buy.Allowed);
-        Assert.Contains("clear what it keeps first", buy.Reason, StringComparison.Ordinal);
+        Assert.Contains("clear what the post holds of it first", buy.Reason, StringComparison.Ordinal);
         Assert.Null(world.TradeBuy.For(Goods.Stone));
 
         Assert.True(world.SetTradeKeep(Goods.Stone, null).Allowed);
@@ -208,7 +208,7 @@ public sealed class TradeWordsTests
     public void ThePostSaysWhatItsOrdersWillDo()
     {
         SimWorld world = AVillage().World;
-        Assert.StartsWith("Set what the village keeps and what it buys", world.SayWhatThePostWillDo(), StringComparison.Ordinal);
+        Assert.StartsWith("Set what the post holds to trade and what it buys", world.SayWhatThePostWillDo(), StringComparison.Ordinal);
         world.SetTradeKeep(Goods.Firewood, 400);
         Assert.StartsWith("Nothing will be sold", world.SayWhatThePostWillDo(), StringComparison.Ordinal);
         Assert.Contains("Set what to buy", world.SayWhatThePostWillDo(), StringComparison.Ordinal);

@@ -4,13 +4,14 @@ using Kith.Sim.World;
 namespace Kith.Sim.Systems;
 
 /// <summary>
-/// ⭐ The merchant (D594, commit 4 of `specs/trade.md §11`; §4.5): carries what the village holds above its <i>keep N</i>
-/// down to the trading post for the next boat, and carries anything at the post that nobody means to sell back to the
-/// stores — what a boat left.
+/// ⭐ The merchant (D594, commit 4 of `specs/trade.md §11`; §4.5): carries each good down to the trading post until it holds
+/// its number, ready for the next boat (Joe's <i>"stock N at the post"</i>, `trade-economy.md §4`, D1361), and carries
+/// anything at the post that nobody means to sell back to the stores — what a boat left.
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⛔ <b>Never below <i>keep N</i></b>: an armful is at most what the village holds above the order. Goods at the post do
+/// ⛔ <b>Never past N, never into the winter</b>: an armful is at most what the post is short of, and never firewood or food
+/// the village needs for its winter (<c>SimWorld.SpareForThePost</c>, D1361). Goods at the post do
 /// not count as the village's — no ordinary store takes from it and no fetch reaches it (it is a store no good's
 /// <c>stored_by</c> names), so carried down is set aside for sale.
 /// </para>
@@ -69,8 +70,8 @@ public sealed partial class BehaviorSystem
         // Nothing to carry. (A merchant holding the post's cart never gets here from the job branch: `Decide`'s works-first
         // branch runs this method itself and, on false, pushes the cart back — `handcart.md §13.2`.)
         villager.WorkNote = world.TradeKeep.AnySet
-            ? $"Nothing above what the village keeps to carry to {post.Name}."
-            : $"Nothing to carry to {post.Name} — set what the village keeps, and the rest is sold.";
+            ? $"Nothing to carry to {post.Name} — it holds what it should, or the village has none to spare."
+            : $"Nothing to carry to {post.Name} — set how much of a good it should hold, ready to trade.";
         return false;
     }
 
@@ -93,9 +94,9 @@ public sealed partial class BehaviorSystem
                     return true;
                 }
 
-                // The cart's load with the post's handcart in hand (`handcart.md §13.3`) — still never below the keep, still within the post's room.
+                // The cart's load with the post's handcart in hand (`handcart.md §13.3`) — still never past N nor into the winter, still within the post's room.
                 int armful = Math.Min(SchoolGives.Load(world.Config, villager, world.Config.CarryCapacity) * (villager.CartForTheWorks ? world.Config.CartArmfuls : 1),
-                    Math.Min(world.AboveTheKeep(goods), source.Store[goods]));
+                    Math.Min(world.ToCarryDown(goods, postStore), source.Store[goods]));
                 armful = Math.Min(armful, postStore.RoomFor(goods));
                 if (armful <= 0 || !source.Store.TryTake(goods, armful))
                 {

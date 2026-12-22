@@ -188,6 +188,12 @@ against a number from an older commit.
   stepped 4, 8 and 12 seasons — how far its stocks and rates come back between boats (`trade.md §8.4`).
   ⚠️ An unattended village builds almost nothing, so its surplus is thin; what a played village holds came from copies
   of Joe's saves (`trade.md §8.2a`).
+- `ZzTradeMemory.cs` — D1363's measurement for `specs/trade-economy.md §8`: on a folder of *copies* of Joe's saves with a post
+  (`ZZ_SAVES`), each save under two arms typed in the file (old: wants forgotten in 8 seasons, offers floored at 50 %; new: 20 and
+  25 %), the post holding all the firewood it can spare and every good a town makes bought up to 200, `ZZ_YEARS` (30) on. ZZD a
+  boat that docked from a town wanting firewood (its offer as it came in, and after), ZZY each year's count and offer a town, ZZE a
+  run's boats, cold and starved, and the lowest offer seen. ⚠️ Its guard-days count is every day by construction (D1363). Copy in,
+  `-c Release --filter ZzTradeMemory --logger "console;verbosity=detailed"`, delete; about two minutes a run.
 - `ZzHerd.cs` — D589's measurements for the herd (`specs/livestock.md §10.1`, commit 0 of `trade.md §11`). `Cold` (`ZZK`,
   once): the shipped exposure numbers as ticks — break-off, freeze, and the tiles a walk covers between them — plus the
   farm's field anchors. `Seasons` (ZzClothing's `played` valleys, 60 years): working-age villager-ticks per season in three

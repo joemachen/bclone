@@ -156,10 +156,11 @@ public sealed class TradeTests
         }
 
         loop.StepOnce();
-        int share = world.Config.RegionSeasonsToRecover;
+        int share = world.Config.RegionSeasonsToRecover, forget = world.Config.RegionWantsSeasonsToForget;
         Assert.Equal(8, share); // the shipped share (D594) — the arithmetic below reads it, this pins it
+        Assert.Equal(20, forget); // a want's own, slower pace since D1363 (towns remember)
         Assert.Equal(Math.Max(1, made.Amount / share), stock.Held[(int)made.Goods]);
-        Assert.Equal(wanted.Amount - Math.Max(1, wanted.Amount / share), stock.Held[(int)wanted.Goods]);
+        Assert.Equal(wanted.Amount - Math.Max(1, wanted.Amount / forget), stock.Held[(int)wanted.Goods]);
         Assert.Equal(Math.Max(1, hills.MakesAnimals / share), stock.Animals);
     }
 
@@ -224,7 +225,8 @@ public sealed class TradeTests
                         int sellWorth = world.GoodsCatalog[sell.Goods].TradeWorth;
                         int buyWorth = world.GoodsCatalog[buy.Goods].TradeWorth;
                         Assert.True(give > 0 && get > 0);
-                        Assert.True(4L * get * buyWorth >= (long)give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is below the band.");
+                        // An eighth since D1363: the offer floors at a quarter, the ask tops at double (until then a quarter: half and double).
+                        Assert.True(8L * get * buyWorth >= (long)give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is below the band.");
                         Assert.True((long)get * buyWorth <= 4L * give * sellWorth, $"{give} {sell.Goods} for {get} {buy.Goods} is above the band.");
                         checkedPairs++;
                     }
@@ -304,11 +306,12 @@ public sealed class TradeTests
     }
 
     /// <summary>
-    /// ⛔ <b>The merchant never takes a good below <i>keep N</i></b>: with thirty stone above the order, the post ends with
-    /// thirty — never more on any tick — and the village keeps what it said it would.
+    /// ⛔ <b>The merchant fills the post to its number and stops</b> (Joe's <i>"stock N at the post"</i>, `trade-economy.md §4`,
+    /// D1361): with the post's number thirty stone, it ends with thirty — never more on any tick — and the village keeps the rest.
+    /// Until D1361 the number was what the village kept, and this posed it thirty below the stores.
     /// </summary>
     [Fact]
-    public void TheMerchantCarriesWhatIsAboveTheKeepAndNeverBelowIt()
+    public void TheMerchantFillsThePostToItsNumberAndStops()
     {
         SimLoop loop = AVillage();
         SimWorld world = loop.World;
@@ -317,7 +320,7 @@ public sealed class TradeTests
         PinAMerchant(world);
         GiveStone(world, 200);
         int stone = world.InStores(Goods.Stone);
-        world.TradeKeep.Set(Goods.Stone, stone - 30);
+        world.TradeKeep.Set(Goods.Stone, 30);
 
         bool sawWork = false;
         for (int t = 0; t < world.Config.TicksPerSeason; t++)
@@ -360,19 +363,19 @@ public sealed class TradeTests
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// ⭐ The quota asks for a merchant only where a post stands with work — goods above a keep order, or goods at the post
-    /// to bring home. (While food comes first it is zeroed with every trade that is not food, in <c>Compute</c>.)
+    /// ⭐ The quota asks for a merchant only where a post stands with work — a good the post is short of its number of, or goods
+    /// at the post to bring home. (While food comes first it is zeroed with every trade that is not food, in <c>Compute</c>.)
     /// </summary>
     [Fact]
     public void TheQuotaAsksForAMerchantOnlyWhereAPostHasWork()
     {
         SimWorld world = AVillage().World;
         GiveStone(world, 50);
-        world.TradeKeep.Set(Goods.Stone, 0);
+        world.TradeKeep.Set(Goods.Stone, 50); // the post to hold 50 (D1361; until then a keep of nothing, the rest sold)
         Assert.Equal(0, LabourQuota.MerchantsWanted(world)); // no post
 
         Workplace post = RaiseAPost(world);
-        Assert.Equal(1, LabourQuota.MerchantsWanted(world)); // stone above a keep of nothing
+        Assert.Equal(1, LabourQuota.MerchantsWanted(world)); // the post short of its 50 stone
 
         world.TradeKeep.Set(Goods.Stone, null);
         Assert.Equal(0, LabourQuota.MerchantsWanted(world)); // a post, no orders, nothing at it
@@ -392,7 +395,7 @@ public sealed class TradeTests
         SimWorld world = loop.World;
         RaiseAPost(world);
         GiveStone(world, 50);
-        world.TradeKeep.Set(Goods.Stone, 0);
+        world.TradeKeep.Set(Goods.Stone, 50); // the post to hold 50 (D1361; until then a keep of nothing)
 
         // ⚠️ ON THE ALLOCATOR'S PASS, NOT A SEASON'S TICKS (D623). The four founders are all seated at the trades that keep
         // them, so the merchant is taken from a trade on the season turn's pass — seen seated at tick 128 in a trace (four-day

@@ -1660,6 +1660,13 @@ public static class StateHash
             hash = MixUInt64(hash, boat.DocksAtTick);
             hash = MixUInt64(hash, boat.LeavesAtTick);
 
+            // The days it has been asked to wait (D1364) — only while not nought, so a boat never asked hashes as it did.
+            if (boat.WaitedDays != 0)
+            {
+                hash = MixByte(hash, 0xD9);
+                hash = MixUInt32(hash, (uint)boat.WaitedDays);
+            }
+
             // What is left aboard once it has tied up (D1051) — only while set, a head a kind.
             if (boat.HeadLeftAboard is int[] aboard)
             {
@@ -1743,6 +1750,19 @@ public static class StateHash
                     hash = MixUInt32(hash, (uint)n);
                     hash = MixUInt32(hash, (uint)(k + 1));
                     hash = MixUInt32(hash, (uint)stock.Herds[k]);
+                }
+            }
+
+            // The season each want over its size was last within it (D1363) — sparse under its own tag, so a region whose
+            // wants are all within their size hashes as it did before towns remembered.
+            for (int i = 0; i < stock.OverSince.Length; i++)
+            {
+                if (stock.OverSince[i] != 0)
+                {
+                    hash = MixByte(hash, 0xD8);
+                    hash = MixUInt32(hash, (uint)n);
+                    hash = MixUInt32(hash, (uint)i);
+                    hash = MixUInt32(hash, (uint)stock.OverSince[i]);
                 }
             }
         }

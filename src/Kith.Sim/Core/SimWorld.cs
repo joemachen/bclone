@@ -535,13 +535,14 @@ public sealed partial class SimWorld : IObstacles
     public StockLimits StockLimits { get; }
 
     /// <summary>
-    /// The trading post's standing orders, <i>keep N</i>: sell what the village holds above N (Joe, D586 call 3;
-    /// `trade.md §4.5`).
+    /// The trading post's standing orders, <i>hold N at the post</i>: the merchant carries a good down until the post holds N,
+    /// ready to trade (Joe's <i>"stock N at the post"</i>, `trade-economy.md §4`, D1361). Until D1361 N was what the village
+    /// kept and the rest was sold (D586 call 3; `trade.md §4.5`); a save from then reads the new way.
     /// </summary>
     /// <remarks>
     /// ⭐ <b>A stock limit's shape exactly</b> — a nullable number a good, null and zero different instructions — so it
     /// <i>is</i> one: the same class, saved and hashed the same sparse way (D590). The merchant reads it (D594):
-    /// <c>SimWorld.AboveTheKeep</c> is the most he carries down.
+    /// <c>SimWorld.ToCarryDown</c> is the most he carries down.
     /// </remarks>
     public StockLimits TradeKeep { get; }
 
