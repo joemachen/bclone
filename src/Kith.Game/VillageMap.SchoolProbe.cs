@@ -58,7 +58,7 @@ public partial class VillageMap
             {
                 List<RoofPiece> drawn = RoofDrawing(school, centre, 2f * half, 2f * half, 0, new Color("#c98a3c"), ppt, null, centre, 5, false, new YardState(Stock: level));
                 int flues = drawn.Count(p => p.Part == "chimney" && p.Kind == RoofPieceKind.Fill && p.Colour == ChimneyFlue);
-                RoofPiece? wood = drawn.FirstOrDefault(p => p.Part == "school firewood" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece? wood = drawn.FirstOrDefault(p => p.Part == "school firewood" && p.Kind is RoofPieceKind.Fill or RoofPieceKind.Textured); // A562: painted
                 float woodLong = wood is null ? 0f : Mathf.Max(wood.Points.Max(q => q.X) - wood.Points.Min(q => q.X), wood.Points.Max(q => q.Y) - wood.Points.Min(q => q.Y)) / ppt;
                 Want(Lines(drawn, "hopscotch") == 1 && Lines(drawn, "hopscotch home") == 1 && Fills(drawn, "pebble") == 1 && Lines(drawn, "hoop") == 2
                     && Lines(drawn, "hoop stick") == 1 && Fills(drawn, "ball") == 1 && Fills(drawn, "bell") == 1 && Fills(drawn, "bell post") == 2 && flues == 1,

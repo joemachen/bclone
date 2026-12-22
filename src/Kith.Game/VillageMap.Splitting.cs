@@ -46,7 +46,7 @@ public partial class VillageMap
     {
         foreach (RoofPiece piece in pieces)
         {
-            if (piece.Kind == RoofPieceKind.Fill && piece.Part == "chopping block")
+            if (piece.Kind is RoofPieceKind.Fill or RoofPieceKind.Textured && piece.Part == "chopping block")
             {
                 return CentreOf(piece.Points);
             }
