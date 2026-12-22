@@ -191,8 +191,8 @@ founders' paint skips any building's ground (`PaintTheStarterZone`). ⚠️ With
 founders' houses — refused it by (2) — stood at the edge of every founded village, and eleven survival guards went red; with
 it, 96 founded valleys over three years read the same with the rule as without (562 alive, 13 dead, 1 of cold). One reader,
 `SimWorld.AnotherBuildingsGround`: a work-ground owner, or a tile in `_pastureLocks` (the fence's own index, which holds the
-gate's outside lane tile). **Houses already standing on such ground, and paint already laid, stay** — new houses only, until
-Joe says otherwise; his other open pick, whether painting work ground over home paint clears it, is untouched.
+gate's outside lane tile). **Houses already standing on such ground, and paint already laid, stay** — new houses only, at Joe's
+*"Leave them"* (D1358); his other open pick, whether painting work ground over home paint clears it, is untouched.
 Guards (`HomesOffWorkGroundTests`, 4): the brush, a plot by a finished fence, a yard by an unfenced pasture, the founders'
 home ground on seeds 1–12. Red-checked **7 of 9** conditions; ⚠️ two scored zero and are kept, the zeros written down: the
 doorstep (every doorstep in a fence had its lane tile there too) and the founders' paint skip (with the forester outside the

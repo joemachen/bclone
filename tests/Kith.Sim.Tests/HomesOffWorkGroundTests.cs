@@ -9,7 +9,7 @@ namespace Kith.Sim.Tests;
 /// stood two tiles inside barn 1's fence, the Meadows yard on the forester's ground, and home paint lay on eight of the forester's
 /// tiles — the village picked its house sites without looking at either. The brush skips a building's work ground and the inside of
 /// a fence; a new house's plot never has a tile inside a fence, never stands on work ground, and its yard goes round it. Houses
-/// already standing are left alone (his call, still open).
+/// already standing are left alone (Joe: "Leave them", D1358).
 /// </summary>
 public sealed class HomesOffWorkGroundTests
 {

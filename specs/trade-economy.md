@@ -1,12 +1,12 @@
 # Spec: Trade as Joe described it — his values, stock at the post, beasts on the table, towns that remember, a boat that waits
 
-**Decisions:** D1356 (this document). Joe's words, the Larkspur notes (2026-12-21), item 8; the proposal written against them the
+**Decisions:** D1356 (this document), D1358 (the hen at 150). Joe's words, the Larkspur notes (2026-12-21), item 8; the proposal written against them the
 same day; his answer to it, *"All as recommended"* — picks **1A, 2A, 3A, 4A, 5A**, no price graph, no credit carried between visits.
 Neighbours: `trade.md` (the post, the region, the boat, the standing orders — D586–D595, D606, D1051, D1054), `trade-window.md`
 (the post's four tabs), `holding-pen.md` (where a bought beast goes, D1344), `livestock.md` (the beasts' rows).
 **Status:** ✍️ **SPECCED, NOT BUILT.** Its own slice, cut from `main` **after `slice/larkspur-notes` merges** (the coordinator's
-instruction: trade is big and moves goldens, so it is built on a slice of its own). ⏸️ **One number open, Joe's:** the hen's
-worth (§3.1). Nothing in this spec is in the game until that slice is built.
+instruction: trade is big and moves goldens, so it is built on a slice of its own). The hen's worth, the one number
+left open, is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice is built.
 Joe + Claude Code.
 
 ---
@@ -58,16 +58,15 @@ beasts go to a barn or a pen. **Five things are missing, and they are this spec:
 ### 3.1 The scale
 
 `trade_worth` stays a column of the goods' and the animals' rows (`data/sim.config.json`); only the numbers change. Joe's anchors:
-**firewood 4, forage 1, cow 1,000**, and the hen (open). Everything else follows two rules, each his to overrule row by row:
+**firewood 4, forage 1, cow 1,000, hen 150**. Everything else follows two rules, each his to overrule row by row:
 
 - **Goods: four times today's worth, except raw food, which stays 1** (his *forage = 1*). So firewood 4 (today 1), logs 4, stone 8,
   flour and bread 8, iron and leather 12, wool 8, planks and bricks 8, cut stone and slate 12, clothing and wool coats 32, stone tools
   32, iron tools and handcarts 80, ale and the other drinks 8, cheese and the smoked foods 8, remedy 12; berries, roots, nuts, the
   game meats, fish, eggs, milk, wheat, barley, rye and the vegetables 1.
 - **Beasts: ten times today's.** Cattle **1,000** (his), and sheep, pig and goat **1,000** (today all four are equal, 100).
-- ⏸️ **The hen: Joe's answer awaited.** He wrote **600**, which is 60 % of a cow, or 150 firewood; today it is 20 (a fifth of a
-  cow), and the ten-times rule gives 200. Asked: *600, or nearer 100–200?* **The slice is built with every other number in place and
-  the hen as one row**; it takes his number when he gives it. ⛔ Not guessed.
+- **The hen: 150, Joe's** (D1358). He first wrote 600 — 60 % of a cow, or 150 firewood; today it is 20 (a fifth of a cow), and the
+  ten-times rule gives 200. Asked *600, or nearer 100–200?*, he answered *"About 150"*: 15 % of a cow, or about 38 firewood.
 
 ### 3.2 Why the bigger numbers matter
 
@@ -171,8 +170,7 @@ the original"), a harness that sells each boat the village's surplus firewood an
 
 ## 10. Guards (red-first, each red-checked and the reds counted — D326)
 
-- The values: the shipped rows carry his anchors (firewood 4, forage 1, cattle 1,000); the hen row exists and is the one number the
-  test does not pin until he answers.
+- The values: the shipped rows carry his anchors (firewood 4, forage 1, cattle 1,000); the hen 150 (his, D1358).
 - Stock at the post: the merchant fills the post to N and stops; he stops short at the winter guard and the row says why; an old
   save's number is read as the post's.
 - Beasts on the table: three cattle picked against firewood trade when it adds up and a barn has room; refused, with the sentence,
@@ -184,7 +182,7 @@ the original"), a harness that sells each boat the village's surplus firewood an
 
 ## 11. The build (its own slice, after `slice/larkspur-notes` merges; each its own commit)
 
-1. The values as data (§3) — the hen's row last, with his number.
+1. The values as data (§3), the hen at his 150.
 2. "Stock N at the post" with the winter guard and the old-save reading (§4).
 3. Beasts in the Trade table (§5), on the room check the Beasts tab already has.
 4. Longer memory and the lower floor, the season stamp, and the sentences (§6) — measured first (§8).
@@ -193,5 +191,5 @@ the original"), a harness that sells each boat the village's surplus firewood an
 ## 12. Definition of Done
 
 Every guard in §10 green and red-checked; the suite, the view build, the probe and the goldens grep run; each moved golden proved by
-ablation; §8's measurements written into this spec; the trade window's new rows and button on the probe; Joe's hen number in the
+ablation; §8's measurements written into this spec; the trade window's new rows and button on the probe; the hen at 150 in the
 data; DESIGN §6 and §7, HANDOFF and this status line true on the day it merges.
