@@ -115,7 +115,7 @@ turnout along a slanted road as a stop-gap (D1354, in its own file).
   the systems lane's tilt applies to the whole turnout when its D1354 is on this branch (level until then).
 
 **Still drawn**: end-on, and with the watercolour off, the drawn team as before. **Stage 2** paints the end-on and the four diagonal
-views, so a slanted road or bridge no longer needs the tilt.
+views, so a slanted road or bridge no longer needs the tilt. ⚠️ **What stage 2 replaces in the systems lane's tilt** (D1354 `27f0da39`, its fix `6ad7c1f6`, a level heading tilting exactly nought; on `slice/larkspur-round2`, all in `VillageMap.Wagon.cs` — `Carter.cs` and his heading untouched): `TobinTiltFor(heading, aims)`, held within `TobinTiltAtMost` (1.15 rad); the `_tobinTilt` field, eased in `StepTobin`; `TiltedAbout(feet, at, tilt)`, used in `PoseTobin` and `Squeezed`; and the probe's `TobinsTiltFaults`, called from the carter probe line, which must go with the tilt or that line reads ⛔.
 
 **Verification.** The probe's `painted team:` line: every part painted at its size and the ox's sheet three poses across; the hood whole
 on the road, none at his stand, never less as more comes down; the hood inside its cell, the yoke on the ox's neck. Seen in a window
