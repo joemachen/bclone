@@ -468,6 +468,113 @@ internal static class UiLook
         return skin;
     }
 
+    // ---------------------------------------------------------------
+    //  The oak look's seams (alternate-ui.md §3, A577)
+    // ---------------------------------------------------------------
+    //  ⭐ Each is asked at its one site and does nothing in a look that does not name its part — the parchment and slate are
+    //  what they were, to the byte. A flat button draws no skin, and a tint cannot turn a title cream on a band without turning
+    //  every faint word on the paper cream: so the parts that are not a role the code already asks are put on here, by hand.
+
+    /// <summary>Whether the look worn is the oak (<see cref="OakLook"/>) — the probe's, and the Dev panel's held plaque.</summary>
+    internal static bool IsOak => Theme is { } theme && theme.HasConstant("oak", Type) && theme.GetConstant("oak", Type) != 0;
+
+    /// <summary>
+    /// Row 3, a window's head: the dark band drawn behind the row (<paramref name="head"/>) — its height the row's, whatever the
+    /// face — the title and its fold arrow in cream, the grip a paler cream, the ✕ a dark square (row 6).
+    /// </summary>
+    internal static void WindowHead(Control head, Button grip, Button title, Button close)
+    {
+        if (NamedBox("header_band") is not { } band)
+        {
+            return;
+        }
+
+        head.Draw += () => head.DrawStyleBox(band, new Rect2(Vector2.Zero, head.Size));
+        head.QueueRedraw();
+        Tint(title, Named("head_text", Text));
+        Tint(grip, Named("head_ghost", Ghost));
+        Square(close);
+    }
+
+    /// <summary>Row 4: a window's tab — painted, held or not, where the look paints one; a flat button of words where not.</summary>
+    internal static void Tab(Button tab)
+    {
+        if (Theme is { } theme && theme.HasStylebox("normal", OakLook.TabVariation))
+        {
+            tab.Flat = false;
+            tab.ThemeTypeVariation = OakLook.TabVariation;
+        }
+    }
+
+    /// <summary>Row 6: a small button — a speed, a − or +, a window's ✕ — a dark square where the look paints one.</summary>
+    internal static void Square(Button button)
+    {
+        if (Theme is { } theme && theme.HasStylebox("normal", OakLook.SquareVariation))
+        {
+            button.Flat = false;
+            button.ThemeTypeVariation = OakLook.SquareVariation;
+            button.RemoveThemeColorOverride("font_color"); // its mark is the square's cream, not the paper's ink
+        }
+    }
+
+    /// <summary>
+    /// Row 9: a good's warning — the ⚠ the site writes stays the label's text (the probe and the tooltip read it), drawn as the
+    /// look's wax badge with its <i>!</i> where the look paints one.
+    /// </summary>
+    internal static void WarningMark(Label mark)
+    {
+        if (NamedIcon("badge") is not { } badge)
+        {
+            return;
+        }
+
+        Color bang = Named("badge_mark", Colors.White);
+        mark.AddThemeColorOverride("font_color", Colors.Transparent);
+        mark.Draw += () =>
+        {
+            if (mark.Text.Length == 0)
+            {
+                return;
+            }
+
+            float side = Mathf.Min(mark.Size.X, mark.Size.Y) - 2f;
+            var at = new Rect2((mark.Size.X - side) / 2f, (mark.Size.Y - side) / 2f, side, side);
+            mark.DrawTextureRect(badge, at, false);
+            Font font = mark.GetThemeFont("font");
+            int size = Mathf.RoundToInt(side * 0.7f);
+            float wide = font.GetStringSize("!", HorizontalAlignment.Left, -1, size).X;
+            mark.DrawString(font, new Vector2(at.GetCenter().X - (wide / 2f), at.GetCenter().Y + (size * 0.34f)), "!", HorizontalAlignment.Left, -1, size, bang);
+        };
+    }
+
+    /// <summary>
+    /// Row 11: a log filter as a chip — tinted by its category (<paramref name="colour"/>, washed toward the paper) when on, its
+    /// outline when off; the words ink when on, faint when off — where the look paints one.
+    /// </summary>
+    internal static void Chip(CheckBox filter, Color colour)
+    {
+        if (Theme is not { } theme || !theme.HasStylebox("pressed", OakLook.ChipVariation))
+        {
+            return;
+        }
+
+        filter.Flat = false;
+        filter.ThemeTypeVariation = OakLook.ChipVariation;
+        var on = (PaintedPatch)theme.GetStylebox("pressed", OakLook.ChipVariation).Duplicate();
+        on.Modulate = colour.Lerp(ParchmentLook.Paper, 0.6f);
+        filter.AddThemeStyleboxOverride("pressed", on);
+        filter.AddThemeStyleboxOverride("hover_pressed", on);
+        foreach (string state in new[] { "font_pressed_color", "font_hover_pressed_color" })
+        {
+            filter.AddThemeColorOverride(state, Text);
+        }
+
+        foreach (string state in new[] { "font_color", "font_hover_color" })
+        {
+            filter.AddThemeColorOverride(state, Faint);
+        }
+    }
+
     /// <summary>The floor behind the title screen and the new-game screen.</summary>
     internal static StyleBox Backdrop() =>
         NamedBox("backdrop") ?? new StyleBoxFlat { BgColor = new Color(0.07f, 0.08f, 0.08f) };

@@ -1,8 +1,9 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: ✅ APPROVED, NOT BUILT — Joe's nine calls answered "All as recommended" (A576, 2026-12-22).** The inventory and mock
-> sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7)
-> has not started; nothing in the game has changed. Today's parchment look stays the default and is untouched by everything here.
+> **Status: 🔨 STEP 1 OF 5 BUILT ON `art`, NOT MERGED (A577, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
+> step 1, the theme and the Dev panel's switch, is built on `art` (A577); steps 2–5 are next. Today's parchment look stays the default
+> and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
 > should be created in photoshop - and i dont want to abandon the old look immediately, i want to be able to switch between them,
@@ -64,6 +65,11 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    colours, fonts and controls (it is the same parchment and ink), with the panel, card, strip, buttons and the new roles of §2 from
    `textures/ui/oak/`. **Rows 1–6, 9, 11, 14** need nothing but the theme: they are roles `UiLook` already asks, or a role added to
    `UiLook` with today's answer as its fallback (so the parchment look is unchanged to the byte — `ui theme:`'s rule).
+   ⚠️ **Built (A577): not quite nothing.** A flat button draws no stylebox whatever its theme, and a tint cannot make only the
+   window titles cream; so rows 3, 4, 6, 9 and 11 take five one-line seams in `UiLook` — `WindowHead`, `Tab`, `Square`,
+   `WarningMark`, `Chip` — each a no-op unless the theme names its part, called at their sites (`Main.cs`, `Main.Chronicle.cs`,
+   `Main.RecordsWindow.cs`, `Main.Strip.cs`). The window's head band is its own part (`header_band.png`) drawn by the head, the
+   frame (`window_plain.png`) holding no band, so a window of any width takes it.
 2. **Which look is worn** is read by `LookLoader` from a small view-side file, `user://look.cfg` (Godot's `ConfigFile`; not the
    sim's `PlayerSettings`, so the suite is not touched). Missing or unreadable: parchment. `KITH_LOOK=slate` still wins, for renders.
 3. **The switch** sits in the Dev panel (debug builds only, `hud.md §7`), per Joe's *"maybe in the dev control panel"*: *Look:*
@@ -71,6 +77,9 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    brings the screen back in the other look with the village as it was** — the game saved to a scratch file and loaded, the path
    *Load* already takes (`Main.Saves.cs`, `ReloadCurrentScene`). ⚠️ To be proven in the first build step: the scratch save never
    shows in the load list, and the clock, the camera and the open windows come back where they were.
+   ✅ **Proven (A577):** the scratch save is `user://changing-look.save`, outside `user://saves`, deleted once opened; on a copy of
+   his Ashbourne save the tick, the pause and the camera's centre and zoom came back across both switches. ⚠️ **Not kept:** the open
+   windows (they close, as on any load) and the village log, which is not in a save and starts afresh.
 4. **Rows 7, 8, 10, 12, 13 change where things sit**, not only their dress — four boards instead of a strip, a dial, tiles, a picture
    in the alert. Those are asked by layout constants in the theme (`top_boards`, `bar_tiles`, `alert_picture`), each read in one
    place, **0 in the parchment theme, so its layout is today's**.
@@ -78,6 +87,8 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    wears the oak theme for a moment (`UiLook.Use`, as `ui theme:` does) and asserts: every part loaded at its size; the parchment
    theme's answers unchanged; the oak bar's own height, measured and written down when built; the strip, or the boards, ending left
    of the right column at 1280 wide (`hud.md §6`); the switch's file read back.
+   ✅ **Built (A577)** as listed in A577's entry; the oak bar measured **110**, the parchment's own, by a probe run wearing the oak
+   (`KITH_LOOK=oak`), every line of it green. Until step 2 the strip is the parchment's in both looks.
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -151,11 +162,12 @@ panel's plaque reads in the mocks (his to change at any time).
    **B** in Settings, for everyone.
 9. **Its name:** "Oak" is a working name.
 
-## 7. The build (picked, A576; not started)
+## 7. The build (picked, A576; step 1 built, A577)
 
 On `art`, one commit a step, each with its probe line red-checked (D326), all four checks every time:
 1. **The theme and the switch** — `OakLook.cs`, `textures/ui/oak/`, `LookLoader` reading `user://look.cfg`, the Dev panel's two
    plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
+   ✅ **Built on `art`, not merged (A577)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
 2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
 3. **The build bar's tiles** (row 10), at his call 7.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).

@@ -611,6 +611,9 @@ public partial class VillageMap : Control
     /// panel a size — cannot divide by it.</summary>
     private float _pixelsPerTile = 16f;
 
+    /// <summary>The zoom — the look switch's, to bring the camera back where it was (<c>alternate-ui.md §3</c>, A577).</summary>
+    internal float PixelsPerTile => _pixelsPerTile;
+
     private bool _framed;
 
     public override void _Ready()

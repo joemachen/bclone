@@ -571,6 +571,7 @@ public partial class Main
         {
             var tab = new Button { Text = tabNames[t], TooltipText = tabTips[t], ToggleMode = true, ButtonGroup = tabGroup, ButtonPressed = t == FoundersTab, Flat = true };
             tab.AddThemeFontSizeOverride("font_size", 18);
+            UiLook.Tab(tab); // the oak's tabs (alternate-ui.md §2 row 4, A577)
             int shown = t;
             tab.Pressed += () =>
             {

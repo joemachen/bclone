@@ -123,6 +123,11 @@ public partial class Main
         // ⭐ The songs sung here (D1324) — the tab shows once there is one, so it gives nothing away before.
         var songsTab = new Button { Text = "Songs", ToggleMode = true, ButtonGroup = group, Flat = true, FocusMode = FocusModeEnum.None, Visible = false, TooltipText = "Every song the minstrel has sung of this village" };
         UiLook.Header(songsTab);
+        foreach (Button tab in new[] { peopleTab, valleyTab, songsTab })
+        {
+            UiLook.Tab(tab); // the oak's tabs (alternate-ui.md §2 row 4, A577)
+        }
+
         tabs.AddChild(songsTab);
         column.AddChild(tabs);
 

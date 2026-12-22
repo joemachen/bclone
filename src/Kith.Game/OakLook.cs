@@ -1,0 +1,205 @@
+using Godot;
+
+namespace Kith.Game;
+
+/// <summary>
+/// ⭐ Joe's oak look (<c>alternate-ui.md</c>, A573–A577; his words of 2026-12-20: <i>"i also want to queue up an alternate UI,
+/// based on the attached inspiration … i want to be able to switch between them, maybe in the dev control panel?"</i>) — the
+/// same parchment, ink and faces as <see cref="ParchmentLook"/>, dressed in walnut: a framed window with bronze caps and a dark
+/// head band, a slimmer frame for a card, plaques for buttons, tabs, dark squares, a wax badge, tinted chips, a walnut
+/// scrollbar grabber. Worn by <see cref="LookLoader"/> when <c>user://look.cfg</c> says so; switched in the Dev panel.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>The build's step 1</b> (<c>alternate-ui.md §7</c>): rows 1–6, 9, 11 and 14 of §2. The top boards and dial, the build
+/// bar's tiles, the alert and the portraits are steps 2–5; until they are built, those keep the parchment's dress here.
+/// </para>
+/// <para>
+/// ⭐ <b>Every part is painted</b> (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> in Photoshop, its 2 × masters copied to
+/// <c>textures/ui/oak/</c>. The nine-slice margins are <c>mock.py</c>'s kinds, in master pixels; the scale is the mock's
+/// 0.74 screen px a master px on Joe's 2560 × 1440 at the dial's 100 % (1.35 screen px a logical px): <b>0.55</b>.
+/// </para>
+/// <para>
+/// ⚠️ The words are the parchment's inks on the same paper (A113–A117's contrast holds, <c>ui-art.md §1</c>): only the
+/// head band and the dark squares carry words on wood, in cream.
+/// </para>
+/// </remarks>
+internal static class OakLook
+{
+    private const string Oak = "res://textures/ui/oak/";
+
+    /// <summary>Logical px a master px for the frames — the mock's 0.74 on Joe's screen, over its 1.35 a logical px.</summary>
+    internal const float FrameScale = 0.55f;
+
+    /// <summary>The cream the words on the wood are set in (the mock's), and the paler cream of the grip.</summary>
+    internal static readonly Color Cream = new("#f4e7cc");
+
+    internal static readonly Color CreamDim = new("#d9c49c");
+
+    /// <summary>
+    /// The window frame's room, logical px: its wood is 18 master px (≈ 10), its rim's shadow on the paper painted light enough that
+    /// every ink reads 4.5 : 1 from there in (the probe's <c>oak look:</c>) — within the parchment window's own room (15, 15, 20, 18),
+    /// so no window is narrower inside or the tech tree short of room. Its top is the head row's, on the band.
+    /// </summary>
+    internal static readonly Vector4 WindowRoom = new(16, 14, 18, 18);
+
+    /// <summary>A card's room: the bead of a selected card is 25–30 master px in (≈ 14–17; 29–34 at its foot, over the shadow), so the words sit clear of it and of the rim shadow (4.5 : 1, the probe).</summary>
+    internal static readonly Vector4 CardRoom = new(18, 18, 18, 19);
+
+    /// <summary>The wood of a window's frame, master px (<c>altui.jsx</c>'s <c>window_plain</c>: 6 of shadow, 18 of wood).</summary>
+    internal const float WindowWood = 24f;
+
+    /// <summary>The sizes the probe holds every part to (master px) — a part repainted at another size is a fault, not a stretch.</summary>
+    internal static readonly (string Part, int Width, int Height)[] Parts =
+    {
+        ("window_plain", 720, 840), ("header_band", 672, 64), ("card", 720, 840), ("card_selected", 720, 840),
+        ("plaque", 420, 96), ("plaque_hover", 420, 96), ("plaque_held", 420, 96), ("tab", 280, 80), ("tab_held", 280, 80),
+        ("square", 88, 88), ("square_held", 88, 88), ("badge", 60, 60), ("chip", 170, 58), ("chip_off", 170, 58),
+        ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
+    };
+
+    /// <summary>A painted part of the oak look.</summary>
+    internal static Texture2D Part(string name) => GD.Load<Texture2D>(Oak + name + ".png");
+
+    /// <summary>The theme: the parchment's, with the oak's parts in place of its chrome.</summary>
+    internal static Theme Build()
+    {
+        Theme theme = ParchmentLook.Build();
+        string t = UiLook.Type;
+        theme.SetConstant("oak", t, 1);
+
+        // ---- row 1, a window: the walnut frame and its bronze caps, the paper running to its top (mock.py WINDOW) ----
+        PaintedPatch window = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), WindowRoom);
+        theme.SetStylebox("panel", t, window);
+        theme.SetStylebox("panel", "PanelContainer", window);
+        theme.SetStylebox("panel", "Panel", window);
+
+        // ---- row 3, a window's head: the dark band, met by the frame's wood at its top and sides (UiLook.WindowHead) ----
+        PaintedPatch band = PaintedPatch.Make(Part("header_band"), FrameScale, new Vector4(24, 0, 24, 8), Vector4.Zero);
+        float wood = WindowWood * FrameScale;
+        band.Outset = new Vector4(WindowRoom.X - wood, WindowRoom.Y - wood, WindowRoom.Z - wood, 2);
+        theme.SetStylebox("header_band", t, band);
+        theme.SetColor("head_text", t, Cream);
+        theme.SetColor("head_ghost", t, CreamDim);
+
+        // ---- row 2, a card: the slimmer frame (12 master px, ≈ 7); selected, a lapis bead inside its lip (hud.md §10) ----
+        theme.SetStylebox("card", t, PaintedPatch.Make(Part("card"), FrameScale, new Vector4(60, 60, 62, 64), CardRoom));
+        theme.SetStylebox("card_selected", t, PaintedPatch.Make(Part("card_selected"), FrameScale, new Vector4(60, 60, 62, 64), CardRoom));
+
+        Buttons(theme);
+        Tabs(theme);
+        Squares(theme);
+        Marks(theme);
+        Chips(theme);
+
+        // ---- row 14: the scrollbar's grabber in walnut; its groove, and every other control, the parchment's ----
+        foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })
+        {
+            theme.SetStylebox(state, "VScrollBar", PaintedPatch.Make(Part(file), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
+        }
+
+        return theme;
+    }
+
+    /// <summary>Row 5: a button is a plaque — normal, under the pointer, held; a flat one keeps its words alone, as today.</summary>
+    private static void Buttons(Theme theme)
+    {
+        // mock.py's plaque: margins 34, 16, 38, 22 of its 420 × 96, laid at a quarter (≈ 105 × 24)
+        PaintedPatch Plaque(string file, float alpha = 1f)
+        {
+            PaintedPatch plaque = PaintedPatch.Make(Part(file), 0.25f, new Vector4(34, 16, 38, 22), ButtonRoom);
+            plaque.Modulate = Colors.White with { A = alpha };
+            return plaque;
+        }
+
+        theme.SetStylebox("normal", "Button", Plaque("plaque"));
+        theme.SetStylebox("hover", "Button", Plaque("plaque_hover"));
+        theme.SetStylebox("pressed", "Button", Plaque("plaque_held"));
+        theme.SetStylebox("hover_pressed", "Button", Plaque("plaque_held"));
+        theme.SetStylebox("disabled", "Button", Plaque("plaque", 0.55f));
+    }
+
+    /// <summary>
+    /// A plaque's and a square's room: the parchment button's own (6, 4, 6, 4), so a look never moves a window, the strip or the tool
+    /// bar — the first oak run's plaques at 10, 4, 11, 6 widened two windows and the villager card's head and stood the bar at 112.
+    /// </summary>
+    private static readonly Vector4 ButtonRoom = new(6, 4, 6, 4);
+
+    /// <summary>The theme type variation of a tab (row 4) — <see cref="UiLook.Tab"/> puts it on.</summary>
+    internal const string TabVariation = "OakTab";
+
+    /// <summary>The theme type variation of a small square button (row 6) — <see cref="UiLook.Square"/> puts it on.</summary>
+    internal const string SquareVariation = "OakSquare";
+
+    /// <summary>The theme type variation of a log filter's chip (row 11) — <see cref="UiLook.Chip"/> puts it on.</summary>
+    internal const string ChipVariation = "OakChip";
+
+    /// <summary>Row 4: a tab — the paper running into it when held, a shade darker and set back when not.</summary>
+    private static void Tabs(Theme theme)
+    {
+        theme.SetTypeVariation(TabVariation, "Button");
+        PaintedPatch Tab(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(28, 24, 28, 6), new Vector4(12, 5, 12, 4));
+        PaintedPatch hover = Tab("tab");
+        hover.Modulate = new Color(1.08f, 1.06f, 1.02f);
+        theme.SetStylebox("normal", TabVariation, Tab("tab"));
+        theme.SetStylebox("hover", TabVariation, hover);
+        theme.SetStylebox("pressed", TabVariation, Tab("tab_held"));
+        theme.SetStylebox("hover_pressed", TabVariation, Tab("tab_held"));
+        theme.SetStylebox("disabled", TabVariation, Tab("tab"));
+        theme.SetColor("font_pressed_color", TabVariation, ParchmentLook.Ink);
+        theme.SetColor("font_hover_pressed_color", TabVariation, ParchmentLook.Ink);
+    }
+
+    /// <summary>
+    /// Row 6: the speeds, the − and +, a window's ✕ — a square of dark walnut, its mark in cream; held, a cream face and a lapis
+    /// bead, the mark lapis (hud.md §10).
+    /// </summary>
+    private static void Squares(Theme theme)
+    {
+        theme.SetTypeVariation(SquareVariation, "Button");
+        PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), ButtonRoom);
+        PaintedPatch hover = Square("square");
+        hover.Modulate = new Color(1.25f, 1.2f, 1.15f);
+        theme.SetStylebox("normal", SquareVariation, Square("square"));
+        theme.SetStylebox("hover", SquareVariation, hover);
+        theme.SetStylebox("pressed", SquareVariation, Square("square_held"));
+        theme.SetStylebox("hover_pressed", SquareVariation, Square("square_held"));
+        theme.SetStylebox("disabled", SquareVariation, Square("square"));
+        theme.SetColor("font_color", SquareVariation, Cream);
+        theme.SetColor("font_hover_color", SquareVariation, Cream);
+        theme.SetColor("font_focus_color", SquareVariation, Cream);
+        theme.SetColor("font_pressed_color", SquareVariation, ParchmentLook.Lapis);
+        theme.SetColor("font_hover_pressed_color", SquareVariation, ParchmentLook.Lapis);
+        theme.SetColor("font_disabled_color", SquareVariation, CreamDim with { A = 0.6f });
+    }
+
+    /// <summary>Row 9: a good's warning, a small red wax badge with its <i>!</i> — red is the game's one warning colour (hud.md §10).</summary>
+    private static void Marks(Theme theme)
+    {
+        theme.SetIcon("badge", UiLook.Type, Part("badge"));
+        theme.SetColor("badge_mark", UiLook.Type, new Color("#fbeee0"));
+    }
+
+    /// <summary>
+    /// Row 11: the log's filters as chips — tinted by their category when on, the chip's own outline when off, so on and off
+    /// are told apart by more than colour (<c>alternate-ui.md §4.6</c>). The words in ink on, faint off.
+    /// </summary>
+    private static void Chips(Theme theme)
+    {
+        theme.SetTypeVariation(ChipVariation, "CheckBox");
+        PaintedPatch Chip(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(22, 0, 22, 0), new Vector4(7, 1, 7, 2));
+        theme.SetStylebox("normal", ChipVariation, Chip("chip_off"));
+        theme.SetStylebox("hover", ChipVariation, Chip("chip_off"));
+        theme.SetStylebox("pressed", ChipVariation, Chip("chip"));
+        theme.SetStylebox("hover_pressed", ChipVariation, Chip("chip"));
+
+        // No box beside the word: the chip is the switch.
+        var none = ImageTexture.CreateFromImage(Image.CreateEmpty(1, 1, false, Image.Format.Rgba8));
+        foreach (string icon in new[] { "checked", "unchecked", "checked_disabled", "unchecked_disabled" })
+        {
+            theme.SetIcon(icon, ChipVariation, none);
+        }
+
+        theme.SetConstant("h_separation", ChipVariation, 0);
+    }
+}
