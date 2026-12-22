@@ -230,7 +230,7 @@ public sealed partial class SimWorld
 
         if (worthGiven < worthTaken)
         {
-            return PlacementVerdict.No($"What you give is worth {worthGiven}; what you take is worth {worthTaken}.");
+            return PlacementVerdict.No($"What you give is worth {SayWorth(worthGiven)}; what you take is worth {SayWorth(worthTaken)}.");
         }
 
         if (!post.WouldHoldAll(given, taken))
@@ -285,7 +285,7 @@ public sealed partial class SimWorld
         string said = $"The village traded by hand with the boat from {name}: gave {Listed(given)} and took {Listed(taken, heads)}.";
         Narrate($"{said} {Clock.SeasonAndYear()}.");
         long over = worthGiven - worthTaken;
-        return PlacementVerdict.Yes(over > 0 ? $"{said} The boat keeps {over} worth more than it gave." : said);
+        return PlacementVerdict.Yes(over > 0 ? $"{said} The boat keeps {SayWorth(over)} worth more than it gave." : said);
 
         string? Units(IReadOnlyDictionary<Goods, int> side, int[] into)
         {

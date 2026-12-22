@@ -7,7 +7,7 @@ Neighbours: `trade.md` (the post, the region, the boat, the standing orders — 
 **Status:** ✅ **BUILT, all five steps (D1360–D1364), AND MERGED INTO `main` at Joe's *"merge it all"* (`682b5b5d`, D1367), NOT PUSHED** *(until D1367 this read "BUILT on `slice/trade` … NOT MERGED")* — built on a slice and stopped before merging, at the coordinator's
 instruction; cut from `main` at `709c5315` after the Larkspur slices merged (trade is big and moves goldens, so it is built on a
 slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges *(it merged at D1367)*.
-⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363). The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366).
+✅ The Trade tab's worth reads in his numbers, firewood 4 and a cow 1,000, built on `slice/family` as its own commit, not merged (D1369, §6.4) *(until D1369 this read "⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363).")*. The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366).
 Joe + Claude Code.
 
 ---
@@ -151,7 +151,7 @@ Every price on the Trade tab and the region window carries its reason, from the 
 (the sentence, for each good the village sells, once it buys something too). ⚠️ **In the window's units, not Joe's** (D1363): the
 Trade tab's worth has always been a unit's worth in hundredths of its `trade_worth` (firewood 400, a cow 100,000 — D1076 built it
 so), so the sentence says *"200 each, not 400"* where the examples below say *"2 each, not 4"*. Whether the column should read in
-his numbers is his call, open in HANDOFF. A fourth case the examples missed: at exactly its size, *"Larkspur has its fill of
+his numbers is his call, open in HANDOFF. *(✅ It does since D1369, §6.4: the sentence says "2 each, not 4", as the examples do.)* A fourth case the examples missed: at exactly its size, *"Larkspur has its fill of
 firewood: 400 each."* At the floor the sentence gives no time — *buried* says it.
 
 "These four years" is the count's own story: the seasons since the town last held no more than its size of that good, a number
@@ -164,6 +164,24 @@ crossed its size**, hashed with the count (it is a fact the sentence cannot deri
 `region_wants_seasons_to_forget` (20) and `trade_offer_floor_percent` (25) are the proposal's, and §8 measures them on played saves
 before they are typed: a village selling its whole surplus firewood to every boat for 30 years should see the offer step down
 visit by visit and climb back within about five years of resting that town. ✅ **Measured, then typed (D1363)** — §8.
+
+### 6.4 The worth column in his numbers (D1369)
+
+Built on `slice/family`, its own commit, as the coordinator relayed Joe's *"proceed with both systems and art as planned"* — the
+plan he accepted fixing the worth column alongside the family proposal.
+
+- **The sim's numbers do not move.** A unit's worth stays in hundredths of its `trade_worth` (D1076), so a town's want in
+  percent stays a whole number and every price is exact: no sale, golden or save changes.
+- **What is said is divided back** by one helper, `SimWorld.SayWorth`: the Trade tab's worth column (goods and beasts alike), the
+  two totals under it, the trade's sentence (*"250 firewood for 1 cattle: worth 1,000 for 1,000"*), the offer's words and its sum
+  (*"worth 4 × wants it 25% = 1"*), the region window's sentence, and the hand trade's two refusals that name a worth.
+- **Whole numbers read as he wrote them** — firewood 4, forage 1, a hen 150, a sheep, pig or goat 330, a cow 1,000. **A part
+  shows only where a town's want leaves one, to two places at most and never rounded** (*"2.5"*, *"2.52"*), so the numbers on
+  the screen add up to what lights *Trade*. ⏸️ Joe's, if he wants it: prices kept to whole numbers in the sim, which would move
+  every trade and the goldens that trade — not built.
+- **Guards** (`WorthInJoesScaleTests`, 11 cases; `EveryOfferSaysWhy` re-posed in his scale): hundredths said in his scale; his
+  anchors as a town at its fill asks or offers them. **The probe's `post:` line** reads the column in his scale — the posed cow,
+  1,000 hundredths, at *"10"*, the posed logs, 90 hundredths, at *"0.9"* — and the trade's sentence, *"worth 6 for 6"*.
 
 ## 7. "Ask it to wait" (pick 5A)
 

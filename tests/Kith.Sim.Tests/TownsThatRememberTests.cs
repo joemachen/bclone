@@ -169,16 +169,16 @@ public sealed class TownsThatRememberTests
         int worth = WorthOfFirewood(world);
         foreach ((int held, string words) in new[]
         {
-            (0, $"{town} is short of firewood: {2 * worth:N0} each, not {worth:N0}."),
-            (200, $"{town} has its fill of firewood: {worth:N0} each."),
-            (300, $"{town} still holds 300 of your firewood, from this season: {worth / 2:N0} each, not {worth:N0}."),
-            (400, $"{town} is buried in your firewood: {worth / 4:N0} each, the least it will give."),
+            (0, $"{town} is short of firewood: {SimWorld.SayWorth(2 * worth)} each, not {SimWorld.SayWorth(worth)}."),
+            (200, $"{town} has its fill of firewood: {SimWorld.SayWorth(worth)} each."),
+            (300, $"{town} still holds 300 of your firewood, from this season: {SimWorld.SayWorth(worth / 2)} each, not {SimWorld.SayWorth(worth)}."),
+            (400, $"{town} is buried in your firewood: {SimWorld.SayWorth(worth / 4)} each, the least it will give."),
         })
         {
             world.NeighbourStocks[Hills].Held[(int)Goods.Firewood] = held;
             int offer = world.OfferOf(Hills, Goods.Firewood)!.Value;
             int percent = offer * 100 / worth;
-            Assert.Equal($"{words}\nworth {worth:N0} × wants it {percent}% = {offer:N0}", world.SayTheOffer(Hills, Goods.Firewood));
+            Assert.Equal($"{words}\nworth {SimWorld.SayWorth(worth)} × wants it {percent}% = {SimWorld.SayWorth(offer)}", world.SayTheOffer(Hills, Goods.Firewood));
         }
 
         Assert.Null(world.SayTheOffer(Hills, world.Config.Neighbours[Hills].Makes[0].Goods)); // it makes that, it does not want it
@@ -190,7 +190,7 @@ public sealed class TownsThatRememberTests
         Assert.True(world.SetTradeKeep(Goods.Firewood, 0).Allowed);
         Assert.True(world.SetTradeBuy(world.Config.Neighbours[Hills].Makes[0].Goods, 100).Allowed);
         hillsSay = world.SayTheRegion()[Hills].Words;
-        Assert.Contains($"{town} still holds 300 of your firewood, from this season: {worth / 2:N0} each, not {worth:N0}.", hillsSay, StringComparison.Ordinal);
+        Assert.Contains($"{town} still holds 300 of your firewood, from this season: {SimWorld.SayWorth(worth / 2)} each, not {SimWorld.SayWorth(worth)}.", hillsSay, StringComparison.Ordinal);
         Assert.DoesNotContain("wants it", hillsSay, StringComparison.Ordinal);
 
         // Every want of every town has its sentence, at every fill.
@@ -201,7 +201,7 @@ public sealed class TownsThatRememberTests
                 foreach (int fill in new[] { 0, 1, 2, 3, 4 })
                 {
                     world.NeighbourStocks[n].Held[(int)wanted.Goods] = wanted.Amount * fill / 2;
-                    Assert.Contains($"= {world.OfferOf(n, wanted.Goods):N0}", world.SayTheOffer(n, wanted.Goods)!, StringComparison.Ordinal);
+                    Assert.Contains($"= {SimWorld.SayWorth(world.OfferOf(n, wanted.Goods)!.Value)}", world.SayTheOffer(n, wanted.Goods)!, StringComparison.Ordinal);
                 }
             }
         }
