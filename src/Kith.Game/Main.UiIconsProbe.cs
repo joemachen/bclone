@@ -66,6 +66,10 @@ public partial class Main
         // their owed versions, the four trades (the pit saw, the mallet and chisel, the clay spade, the brick mould), and the six goods
         // (`materials-art.md §5`) — the boards, the dressed block, the wet lump, the brick stack, the tiles in courses, the fan of slates.
         // The yards, the two-good yards, the re-roofs, carried and piled are checked on `materials:`.
+
+        // ⏳ The holding pen (D1344, `holding-pen.md`): its icon and its owed version, asked of the art lane with the pen's hurdles — it
+        // went into `main` without them, and the probe's `ui icons:` read ⛔ on `main` from D1347 until it was put here (Larkspur notes).
+        "buildings/holding-pen",
     };
 
     private string TheIconsArePainted()
