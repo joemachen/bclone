@@ -291,7 +291,7 @@ public sealed partial class SimWorld
         {
             if (made.Goods == goods)
             {
-                return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], made.Amount) / 100;
+                return Whole(Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], made.Amount) / 100);
             }
         }
 
@@ -310,7 +310,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], size, Config.TradeOfferFloorPercent) / 100;
+        return Whole(Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], size, Config.TradeOfferFloorPercent) / 100);
     }
 
     /// <summary>
@@ -338,7 +338,8 @@ public sealed partial class SimWorld
                 : percent <= Config.TradeOfferFloorPercent
                     ? $"{town} is buried in your {name}: {SayWorth(offer)} each, the least it will give."
                     : $"{town} still holds {held:N0} of your {name}, from {Since(stock.OverSince[(int)goods])}: {SayWorth(offer)} each, not {SayWorth(worth)}.";
-        return $"{said}\nworth {SayWorth(worth)} × wants it {percent}% = {SayWorth(offer)}";
+        bool rounded = worth * percent / 100 != offer;
+        return $"{said}\nworth {SayWorth(worth)} × wants it {percent}% = {SayWorth(offer)}{(rounded ? ", to the nearest whole" : string.Empty)}";
 
         string Since(int over)
         {
@@ -428,6 +429,13 @@ public sealed partial class SimWorld
         int count = Config.TownNames.Count;
         return Config.TownNames[(int)((Seed % (ulong)count + 1UL + (ulong)neighbour) % (ulong)count)];
     }
+
+    /// <summary>
+    /// ⭐ A price in whole numbers of Joe's scale (Joe, D1371: <i>"whole numbers only"</i>, then <i>"Prices whole in the game"</i>):
+    /// a town's ask or offer, worked out in hundredths, is taken to the <b>nearest whole</b> (a half up) and <b>never below 1</b>
+    /// — firewood 4, then 3, then 2, never 2.5 (`trade-economy.md §6.4`). Kept in hundredths still, so every sum stays an int.
+    /// </summary>
+    internal static int Whole(int hundredths) => Math.Max(100, (hundredths + 50) / 100 * 100);
 
     /// <summary>A good's base worth in barter — its row's <c>trade_worth</c>, in hundredths (see <see cref="SayWorth"/>).</summary>
     private int Worth(Goods goods) => GoodsCatalog[goods].TradeWorth * 100;

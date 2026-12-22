@@ -66,7 +66,9 @@ public sealed class TownsThatRememberTests
         {
             SimLoop loop = AwakeRegion(forget);
             SimWorld world = loop.World;
-            world.NeighbourStocks[Hills].Held[(int)Goods.Firewood] = 300; // sold half again its size
+            // Sold twice its size. ⚠️ Half again (300) until D1371: with prices whole, 220 left after two years wants it 90%, and
+            // 4 × 90% = 3.6 is 4 to the nearest whole — the memory is still there, too faint to move a whole price.
+            world.NeighbourStocks[Hills].Held[(int)Goods.Firewood] = 400;
             Assert.True(world.OfferOf(Hills, Goods.Firewood) < WorthOfFirewood(world), "the premise: a heavy sale lowers the offer");
 
             for (int s = 0; s < 8; s++)

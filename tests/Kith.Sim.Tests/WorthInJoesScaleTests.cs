@@ -64,6 +64,74 @@ public sealed class WorthInJoesScaleTests
         Assert.True(seen >= 2, $"the premise: towns sell at least the cattle and one other kind ({seen} seen)");
     }
 
+    /// <summary>⭐ A price is the nearest whole of Joe's scale, a half up, never below 1 (D1371, <i>"Prices whole in the game"</i>).</summary>
+    [Theory]
+    [InlineData(400, 400)]
+    [InlineData(252, 300)]
+    [InlineData(250, 300)]
+    [InlineData(249, 200)]
+    [InlineData(25, 100)]
+    [InlineData(0, 100)]
+    [InlineData(100_000, 100_000)]
+    [InlineData(16_500, 16_500)]
+    public void APriceIsTheNearestWholeAndNeverBelowOne(int hundredths, int whole) => Assert.Equal(whole, SimWorld.Whole(hundredths));
+
+    /// <summary>
+    /// ⭐ Every price every town asks or offers, goods and beasts, at every fill from none to twice its size, is a whole number
+    /// of Joe's scale and at least 1 — so the Trade tab never shows a part.
+    /// </summary>
+    [Fact]
+    public void EveryPriceEveryTownGivesIsWhole()
+    {
+        SimWorld world = AwakeRegion();
+        int priced = 0;
+        for (int n = 0; n < world.Config.Neighbours.Count; n++)
+        {
+            NeighbourRow row = world.Config.Neighbours[n];
+            foreach ((MaterialCost line, bool made) in row.Makes.Select(m => (m, true)).Concat(row.Wants.Select(w => (w, false))))
+            {
+                for (int fill = 0; fill <= 8; fill++)
+                {
+                    world.NeighbourStocks[n].Held[(int)line.Goods] = line.Amount * fill / 4;
+                    int price = made ? world.AskOf(n, line.Goods)!.Value : world.OfferOf(n, line.Goods)!.Value;
+                    Assert.True(price >= 100 && price % 100 == 0, $"{world.GoodsCatalog.NameOf(line.Goods)} at fill {fill}/4 is priced {price} hundredths");
+                    Assert.DoesNotContain(".", SimWorld.SayWorth(price), StringComparison.Ordinal);
+                    priced++;
+                }
+            }
+
+            for (int kind = 0; kind < world.Config.Animals.Count; kind++)
+            {
+                if (row.HeadMadeOf(kind) is int size and > 0)
+                {
+                    for (int fill = 0; fill <= 8; fill++)
+                    {
+                        world.NeighbourStocks[n].SetHeadOf(kind, size * fill / 4);
+                        int price = world.AskOfAnimals(n, kind)!.Value;
+                        Assert.True(price >= 100 && price % 100 == 0, $"a {world.Config.Animals[kind].Name} at fill {fill}/4 is priced {price} hundredths");
+                        priced++;
+                    }
+                }
+            }
+        }
+
+        Assert.True(priced > 50, $"the premise: the towns price goods and beasts ({priced} prices read)");
+    }
+
+    /// <summary>A price taken to the nearest whole says so under its sum; an exact one does not.</summary>
+    [Fact]
+    public void ARoundedOfferSaysSo()
+    {
+        SimWorld world = AwakeRegion();
+        int wanting = Enumerable.Range(0, world.Config.Neighbours.Count)
+            .First(n => world.Config.Neighbours[n].Wants.Any(w => w.Goods == Goods.Firewood));
+        int size = world.Config.Neighbours[wanting].Wants.First(w => w.Goods == Goods.Firewood).Amount;
+        world.NeighbourStocks[wanting].Held[(int)Goods.Firewood] = size * 137 / 100; // wants it 63%: 4 × 63% = 2.52
+        Assert.EndsWith("× wants it 63% = 3, to the nearest whole", world.SayTheOffer(wanting, Goods.Firewood), StringComparison.Ordinal);
+        world.NeighbourStocks[wanting].Held[(int)Goods.Firewood] = size;
+        Assert.EndsWith("× wants it 100% = 4", world.SayTheOffer(wanting, Goods.Firewood), StringComparison.Ordinal);
+    }
+
     private static SimWorld AwakeRegion()
     {
         SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Established(), new InMemoryLogSink());

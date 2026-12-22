@@ -257,7 +257,7 @@ public partial class Main
                 docked,
                 coming,
                 "Ashford",
-                docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 200), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
                 docked ? new[] { new HandTradeBeast(0, 3, 1_000) } : System.Array.Empty<HandTradeBeast>(),
                 docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100, OfferSaid) } : System.Array.Empty<HandTradeRow>(),
                 orders,
@@ -289,9 +289,10 @@ public partial class Main
                 // ⭐ D1362: the beasts aboard are rows of the boat's side, picked like a good.
                 : w.Take.SingleOrDefault(l => l.Beast == 0 && l.Row.Visible) is not TradeLine cows || cows.Units.Text != "3" || cows.Worth.Text != "10" || (int)cows.Pick.MaxValue != 3
                     ? "the three cattle aboard are not a row of the boat's side at 10 a head, the posed 1,000 hundredths in Joe's scale (D1362, D1369)"
-                // ⭐ D1369: the worth column reads in Joe's scale, a part shown exactly — the posed logs, 90 hundredths, read 0.9.
-                : w.Take.SingleOrDefault(l => l.Goods == Goods.Logs && l.Row.Visible) is not TradeLine logs || logs.Worth.Text != "0.9"
-                    ? "the logs aboard, posed at 90 hundredths, do not read 0.9 in the worth column (D1369)"
+                // ⭐ D1369: the worth column reads in Joe's scale — the posed logs, 200 hundredths, read 2. Whole since D1371, as every
+                // price the sim gives is (a part shown exactly is `SayWorth`'s, guarded in the sim's own tests).
+                : w.Take.SingleOrDefault(l => l.Goods == Goods.Logs && l.Row.Visible) is not TradeLine logs || logs.Worth.Text != "2"
+                    ? "the logs aboard, posed at 200 hundredths, do not read 2 in the worth column (D1369, D1371)"
                 // ⭐ D1361: the winter guard says itself on the good's row.
                 : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
                     ? "firewood's row does not say the winter guard holds it back (D1361)"

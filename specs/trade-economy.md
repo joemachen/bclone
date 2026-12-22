@@ -7,7 +7,7 @@ Neighbours: `trade.md` (the post, the region, the boat, the standing orders — 
 **Status:** ✅ **BUILT, all five steps (D1360–D1364), AND MERGED INTO `main` at Joe's *"merge it all"* (`682b5b5d`, D1367), NOT PUSHED** *(until D1367 this read "BUILT on `slice/trade` … NOT MERGED")* — built on a slice and stopped before merging, at the coordinator's
 instruction; cut from `main` at `709c5315` after the Larkspur slices merged (trade is big and moves goldens, so it is built on a
 slice of its own). The hen's worth is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges *(it merged at D1367)*.
-✅ The Trade tab's worth reads in his numbers, firewood 4 and a cow 1,000, built on `slice/family` as its own commit, not merged (D1369, §6.4) *(until D1369 this read "⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363).")*. The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366).
+✅ The Trade tab's worth reads in his numbers, firewood 4 and a cow 1,000, built on `slice/family` as its own commit, not merged (D1369, §6.4) *(until D1369 this read "⏸️ Open, his: whether the Trade tab's worth reads in his numbers (D1363).")*. The sheep, pig and goat's worth is answered: *"About 330"*, a third of a cow (D1366). ✅ Every price is a whole number of his scale since D1371 (§6.5), at his *"whole numbers only"*.
 Joe + Claude Code.
 
 ---
@@ -178,10 +178,30 @@ plan he accepted fixing the worth column alongside the family proposal.
 - **Whole numbers read as he wrote them** — firewood 4, forage 1, a hen 150, a sheep, pig or goat 330, a cow 1,000. **A part
   shows only where a town's want leaves one, to two places at most and never rounded** (*"2.5"*, *"2.52"*), so the numbers on
   the screen add up to what lights *Trade*. ⏸️ Joe's, if he wants it: prices kept to whole numbers in the sim, which would move
-  every trade and the goldens that trade — not built.
+  every trade and the goldens that trade — not built. *(✅ He did — *"whole numbers only"*, then *"Prices whole in the game"* — and
+  it is built: §6.5, D1371. No golden moved after all.)*
 - **Guards** (`WorthInJoesScaleTests`, 11 cases; `EveryOfferSaysWhy` re-posed in his scale): hundredths said in his scale; his
   anchors as a town at its fill asks or offers them. **The probe's `post:` line** reads the column in his scale — the posed cow,
-  1,000 hundredths, at *"10"*, the posed logs, 90 hundredths, at *"0.9"* — and the trade's sentence, *"worth 6 for 6"*.
+  1,000 hundredths, at *"10"*, the posed logs, 90 hundredths, at *"0.9"* — and the trade's sentence, *"worth 6 for 6"*. *(Re-posed
+  at D1371: the logs at 200 hundredths, *"2"* — the game gives no price with a part now.)*
+
+### 6.5 Prices whole in the game (D1371)
+
+Joe, 2026-12-22, to *"keep the worth column, or drop it?"*: *"use the worth column (whole numbers only)"*; asked which he meant —
+the window rounding what it shows, or the game's prices whole — *"Prices whole in the game"*.
+
+- **Every price a town gives is a whole number of his scale** — an ask for goods (`AskOf`), an offer (`OfferOf`), an ask for
+  beasts (`AskOfAnimals`): worked out in hundredths as before, then taken to **the nearest whole, a half up, and never below 1**
+  (`SimWorld.Whole`). Firewood a town is short of reads 4, then 3, then 2 as it fills, never 2.5; a town buried in it gives 1.
+- **Still kept in hundredths**, so every sum the trade makes (what you give against what you take) stays exact integers, and
+  nothing else in the sim moves. **Measured: no golden moved** — the determinism villages never trade.
+- **The offer's sum says when it rounded**: *"worth 4 × wants it 63% = 3, to the nearest whole"*; an exact one reads as before.
+- **One pose re-taken** (`TownsThatRememberTests.AHeavySaleIsFeltByTheNextBoat`): a town sold half again its size forgets it to
+  *"wants it 90%"* in two years, and 4 × 90% = 3.6 is 4 whole — the memory is there, too faint to move a whole price. Posed at
+  twice its size now, the test asks the same question.
+- **Guards** (`WorthInJoesScaleTests`): the rule on its own, eight cases; every price every town gives, goods and beasts, at
+  nine fills from none to twice its size, whole and at least 1; a rounded offer says so and an exact one does not. Red-checked:
+  four mutants (no rounding; rounding down; no floor; the beasts' ask unrounded), 14 reds.
 
 ## 7. "Ask it to wait" (pick 5A)
 
