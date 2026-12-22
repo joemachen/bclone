@@ -49,8 +49,12 @@ public sealed partial class SimWorld
                 // knows the river goes round (§2.6). The starter zone is the village's own
                 // land, so *reachable from the founding site* is exactly the right question.
                 var tile = new GridPos(origin.X + dx, origin.Y + dy);
+                // ⛔ AND NOT THE FOUNDING BUILDINGS' GROUND (D1355; Joe's Larkspur: home paint on 8 of the forester's tiles). The
+                // brush skips another building's ground, and a house never stands on it; the founders' paint keeps the same rule,
+                // for a village founded with its buildings (whose hut is given its wood before this zone is painted).
                 if (Map.Contains(tile)
                     && Map.TerrainAt(tile) != Terrain.Water
+                    && !AnotherBuildingsGround(tile)
                     && TravelCost.CanReach(origin, tile))
                 {
                     Zones.SetResidential(tile, true);
@@ -258,6 +262,7 @@ public sealed partial class SimWorld
                     && !ABuildingReachesInto(tile)
                     && !BesideAWell(tile)
                     && !OnABridgesApproach(tile)
+                    && !AnotherBuildingsGround(tile) // D1355: a yard is never fenced over a field, a pasture or the woods
                     && Zones.PlotOwner(tile) == 0
                     && !Zones.IsLane(tile)))
             {

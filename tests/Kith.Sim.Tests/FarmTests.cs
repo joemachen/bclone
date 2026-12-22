@@ -1094,6 +1094,12 @@ public sealed class FarmTests
             if (i % config.TicksPerYear == 0)
             {
                 FarmFixtures.WithNothingInTheStores(loop);
+                // ⚠️ THE HOUSEHOLDS KEPT WARM AND FED, NOT THE STORES (D1355): with the stores emptied the near arm's hand lost
+                // a housemate to the first winter once the houses moved off other buildings' ground, carried the house alone and
+                // brought in 64 % — the claim is one pair of hands against its own haul, not a winter. Household shelves and the
+                // warehouse's firewood only, so the granary still never fills. Measured both ways: 76 % of 72 tiles near against 56
+                // far with the rule, 78 % of 77 against 54 without — ⚠️ the 76 is a point over the bar, as the 77 below was.
+                ToolsTests.KeepTheVillageWarmAndFed(world);
             }
 
             loop.StepOnce();

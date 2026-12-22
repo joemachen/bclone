@@ -71,6 +71,16 @@ public partial class VillageMap
     /// <summary>Where Tobin walks end-on: this far to the right of his team, in tiles, a tenth of a tile nearer us than they are.</summary>
     internal const float TobinBesideTheTeam = 0.40f;
 
+    /// <summary>
+    /// ⭐ The most the side-on team is tilted toward his heading, in radians (about 66°: past where he turns end-on, <see cref="TobinEndOnAt"/>,
+    /// at about 64°). Joe's Larkspur, 2026-12-21: on a bridge laid at 45–60° the level team hung over the water — *"do we need a 360
+    /// animated turning setup for him?"*, then *"All as recommended"*: tilted along his heading until the art lane's three-quarter views.
+    /// </summary>
+    internal const float TobinTiltAtMost = 1.15f;
+
+    /// <summary>How far the side-on team is tilted toward his heading now (radians, + clockwise on screen) — eased as the turn is.</summary>
+    private float _tobinTilt;
+
     /// <summary>The side Tobin last faced, +1 right or −1 left — kept, so he draws up side-on at his stand and an end-on U-turn goes round it.</summary>
     private float _tobinFacing = 1f;
 
@@ -98,7 +108,7 @@ public partial class VillageMap
     /// Mid-hitch (A457) <paramref name="Hitch"/> says how far the team is put to the pole and where each piece of that stands;
     /// null square on, grazing or yoked.
     /// </para>
-    internal readonly record struct TobinsPose(Vector2 Wagon, float Facing, bool Unhitched, Vector2 Tobin, Vector2 NearOx, Vector2 FarOx, float Swing = 0f, Hitching? Hitch = null);
+    internal readonly record struct TobinsPose(Vector2 Wagon, float Facing, bool Unhitched, Vector2 Tobin, Vector2 NearOx, Vector2 FarOx, float Swing = 0f, Hitching? Hitch = null, float Tilt = 0f);
 
     /// <summary>
     /// Tobin's turnout posed where <see cref="WhereTheCarterIs"/> has him: hitched while he drives (setting out, coming in, leaving),
@@ -130,7 +140,9 @@ public partial class VillageMap
         float square = Mathf.Abs(f), reach = s >= 0f ? TobinTeamAhead : TobinTeamBeyond;
         Vector2 team = feet + new Vector2(NearOxYoked.X * u * f, (NearOxYoked.Y + (reach * s)) * u);
         Vector2 tobinOff = new(((TobinLeading.X - NearOxYoked.X) * f) + (TobinBesideTheTeam * (1f - square)), ((TobinLeading.Y - NearOxYoked.Y) * square) + (0.10f * s));
-        return new TobinsPose(feet, f, false, team + (tobinOff * u), team, team + new Vector2((FarOxYoked.X - NearOxYoked.X) * u * f, (FarOxYoked.Y - NearOxYoked.Y) * u), s);
+        Vector2 farOx = team + new Vector2((FarOxYoked.X - NearOxYoked.X) * u * f, (FarOxYoked.Y - NearOxYoked.Y) * u);
+        float tilt = _tobinTilt;
+        return new TobinsPose(feet, f, false, TiltedAbout(feet, team + (tobinOff * u), tilt), TiltedAbout(feet, team, tilt), TiltedAbout(feet, farOx, tilt), s, null, tilt);
     }
 
     /// <summary>
@@ -244,6 +256,29 @@ public partial class VillageMap
     }
 
     /// <summary>
+    /// Pure (D1354, Joe's Larkspur): the tilt that lays the side-on team along <paramref name="heading"/> — the angle from the way it
+    /// faces (<paramref name="aims"/>, right or left) to the heading, held within <see cref="TobinTiltAtMost"/>; nought end-on
+    /// (the end-on picture is drawn as it was) and standing still.
+    /// </summary>
+    internal static float TobinTiltFor(Vector2 heading, float aims)
+    {
+        if (heading.LengthSquared() < 1e-8f || Mathf.Abs(Mathf.Sin(aims)) > 0.5f)
+        {
+            return 0f;
+        }
+
+        float from = Mathf.Cos(aims) > 0f ? 0f : Mathf.Pi;
+        float tilt = Mathf.Wrap(Mathf.Atan2(heading.Y, heading.X) - from, -Mathf.Pi, Mathf.Pi);
+        // ⚠️ A HAIR IS NOUGHT (D1355): `Wrap` leaves a level heading a ten-millionth of a radian below nought, and a team tilted by it is
+        // turned for nothing — and the probe's "level, nought" read ⛔ on the commit that built the tilt (D1354), its last probe run
+        // before the last edit.
+        return Mathf.IsZeroApprox(tilt) ? 0f : Mathf.Clamp(tilt, -TobinTiltAtMost, TobinTiltAtMost);
+    }
+
+    /// <summary>Pure (D1354): <paramref name="at"/> turned <paramref name="tilt"/> about the wagon's feet <paramref name="feet"/>.</summary>
+    internal static Vector2 TiltedAbout(Vector2 feet, Vector2 at, float tilt) => tilt == 0f ? at : feet + (at - feet).Rotated(tilt);
+
+    /// <summary>
     /// Pure (A459): the angle the turn swings to for an aim — the nearer way round; half a turn off, the way that passes through
     /// <paramref name="through"/> (round the front or the back for a change of side, round the side he kept for toward to away).
     /// </summary>
@@ -298,6 +333,7 @@ public partial class VillageMap
         _tobinAims = visit.Arrived && !visit.Leaving ? side : TobinAimsAfter(side, heading);
         _tobinFacing = Mathf.Abs(Mathf.Cos(_tobinAims)) > 0.5f ? Mathf.Sign(Mathf.Cos(_tobinAims)) : _tobinFacing;
         _tobinTurn = _tobinAims;
+        _tobinTilt = visit.Arrived && !visit.Leaving ? 0f : TobinTiltFor(heading, _tobinAims);
         _tobinWalk = new Walk(at, 0f, Vector2.Zero, StandAfterSeconds);
     }
 
@@ -351,6 +387,7 @@ public partial class VillageMap
         _tobinFacing = endOn ? _tobinFacing : Mathf.Sign(Mathf.Cos(aims));
         _tobinAims = aims;
         _tobinTurn = TurnedOn(_tobinTurn, TurnTowardAim(_tobinTurn, aims, through), (float)clockSeconds);
+        _tobinTilt = Mathf.MoveToward(_tobinTilt, standing ? 0f : TobinTiltFor(heading, aims), Mathf.Pi * (float)clockSeconds / TobinTurnSeconds);
     }
 
     /// <summary>
@@ -376,7 +413,7 @@ public partial class VillageMap
     internal List<string> TobinsStrideAndTurnFaults()
     {
         var faults = new List<string>();
-        (float facingWas, float aimsWas, float turnWas, Walk walkWas, double clockWas) = (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock);
+        (float facingWas, float aimsWas, float turnWas, Walk walkWas, double clockWas, float tiltWas) = (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock, _tobinTilt);
         try
         {
             const double frame = 1.0 / 30.0;
@@ -436,10 +473,11 @@ public partial class VillageMap
             }
 
             faults.AddRange(TobinsEndOnFaults());
+            faults.AddRange(TobinsTiltFaults());
         }
         finally
         {
-            (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock) = (facingWas, aimsWas, turnWas, walkWas, clockWas);
+            (_tobinFacing, _tobinAims, _tobinTurn, _tobinWalk, _peopleClock, _tobinTilt) = (facingWas, aimsWas, turnWas, walkWas, clockWas, tiltWas);
         }
 
         return faults;
@@ -499,6 +537,48 @@ public partial class VillageMap
         if (most > 0.3f || least > -0.99f || SwingAt(_tobinTurn) > -0.999f)
         {
             faults.Add($"an end-on U-turn, kept side left: faced between {least:F2} and {most:F2} (want round the left, -1, never past 0.3), swung {SwingAt(_tobinTurn):F2} (want -1, away)");
+        }
+
+        return faults;
+    }
+
+    /// <summary>
+    /// Part of <see cref="TobinsStrideAndTurnFaults"/> (D1354, Joe's Larkspur): the side-on team tilted along his heading. Level on a
+    /// level road; on a road down and to the right at 53°, 53° (and to the left, the mirror); held at <see cref="TobinTiltAtMost"/> near
+    /// end-on; nought end-on; the team turned with it lies ahead along the heading; a second's driving eases into it, and half a
+    /// second at his stand lays it level again.
+    /// </summary>
+    private List<string> TobinsTiltFaults()
+    {
+        var faults = new List<string>();
+        Vector2 down = new Vector2(0.6f, 0.8f);
+        float want = Mathf.Atan2(0.8f, 0.6f);
+        float level = TobinTiltFor(new Vector2(1f, 0f), TobinRight), right = TobinTiltFor(down, TobinRight);
+        float left = TobinTiltFor(new Vector2(-0.6f, 0.8f), TobinLeft), steep = TobinTiltFor(new Vector2(0.3f, 0.954f), TobinRight);
+        float endOn = TobinTiltFor(new Vector2(0f, 1f), TobinToward);
+        Vector2 ahead = (TiltedAbout(Vector2.Zero, new Vector2(NearOxYoked.X, 0f), right)).Normalized();
+        if (level != 0f || Mathf.Abs(right - want) > 1e-3f || Mathf.Abs(left + want) > 1e-3f || Mathf.Abs(steep - TobinTiltAtMost) > 1e-3f
+            || endOn != 0f || ahead.DistanceTo(down) > 1e-3f)
+        {
+            faults.Add($"the team's tilt: level {level:F2} (want 0), down-right {right:F2} and down-left {left:F2} (want ±{want:F2}), steep {steep:F2} "
+                + $"(want {TobinTiltAtMost:F2}), end-on {endOn:F2} (want 0), the team ahead along {ahead} (want {down})");
+        }
+
+        (_tobinFacing, _tobinAims, _tobinTurn, _tobinTilt) = (1f, TobinRight, TobinRight, 0f);
+        for (int i = 0; i < 60; i++)
+        {
+            StepTobin(new Vector2(1.8f, 0f), down, 1.0 / 60.0, 1.0 / 60.0);
+        }
+
+        float driven = _tobinTilt;
+        for (int i = 0; i < 30; i++)
+        {
+            StepTobin(new Vector2(1.8f, 0f), down, 1.0 / 60.0, 1.0 / 60.0, standing: true);
+        }
+
+        if (Mathf.Abs(driven - want) > 1e-3f || _tobinTilt != 0f)
+        {
+            faults.Add($"a second down-right at 53° tilts the team {driven:F2} (want {want:F2}); half a second at his stand leaves {_tobinTilt:F2} (want 0)");
         }
 
         return faults;
@@ -633,14 +713,17 @@ public partial class VillageMap
                 return;
             }
 
-            void Wagon() => Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, cover: 1f, resting: false, step));
-            void Pole() => DrawLine(pose.Wagon + new Vector2(0.44f * u * wide, -0.27f * u), pose.NearOx + new Vector2(0f, -0.40f * u), AtNight(WagonDark), Mathf.Max(1f, u * 0.025f) * 1.6f, true);
-            void FarOx() => Squeezed(pose.FarOx, wide, () => DrawTheOx(Vector2.Zero, f, step + 0.5f, far: true));
+            // ⭐ Laid along his heading (D1354, Joe's Larkspur): every side-on piece turned by the pose's tilt, so on a bridge set at an
+            // angle the team stays on the deck. Tobin walks upright where the turned pose puts him.
+            float tilt = pose.Tilt;
+            void Wagon() => Squeezed(pose.Wagon, wide, () => DrawTheWagon(Vector2.Zero, f, cover: 1f, resting: false, step), tilt);
+            void Pole() => DrawLine(pose.Wagon + new Vector2(0.44f * u * wide, -0.27f * u).Rotated(tilt), pose.NearOx + new Vector2(0f, -0.40f * u).Rotated(tilt), AtNight(WagonDark), Mathf.Max(1f, u * 0.025f) * 1.6f, true);
+            void FarOx() => Squeezed(pose.FarOx, wide, () => DrawTheOx(Vector2.Zero, f, step + 0.5f, far: true), tilt);
             void NearOx() => Squeezed(pose.NearOx, wide, () =>
             {
                 DrawTheOx(Vector2.Zero, f, step, far: false);
                 DrawTheYoke(Vector2.Zero, f);
-            });
+            }, tilt);
 
             // Nearer the bottom of the screen is nearer us: mid-turn the team swings in front of the wagon, or behind it.
             if (pose.Swing > 0.2f)
@@ -989,11 +1072,12 @@ public partial class VillageMap
 
     /// <summary>
     /// Draws <paramref name="draw"/> (which paints about the origin) about <paramref name="at"/>, squeezed across to
-    /// <paramref name="wide"/> of its width (A452): a wagon or an ox mid-turn, foreshortened toward end-on. Square on it is 1.
+    /// <paramref name="wide"/> of its width (A452): a wagon or an ox mid-turn, foreshortened toward end-on. Square on it is 1. Turned
+    /// <paramref name="tilt"/> after the squeeze, so it is squeezed along its own length (D1354).
     /// </summary>
-    private void Squeezed(Vector2 at, float wide, System.Action draw)
+    private void Squeezed(Vector2 at, float wide, System.Action draw, float tilt = 0f)
     {
-        DrawSetTransform(at, 0f, new Vector2(Mathf.Abs(wide), 1f));
+        DrawSetTransform(at, tilt, new Vector2(Mathf.Abs(wide), 1f));
         draw();
         DrawSetTransformMatrix(Transform2D.Identity);
     }

@@ -214,7 +214,10 @@ public sealed class GardenTests
         ToTheNext(loop, Season.Fall);
         Garden garden = family.Garden!;
         world.StockLimits.Set(garden.Vegetable, 0);
-        Villager anyone = world.Villagers.First(v => v.HouseholdId == family.Id && v.CanWork);
+        // ⚠️ THE MEMBER WHO HOLDS THE GARDEN, IF ONE DOES (D1355): a housemate walking to it holds its claim and the next bed is
+        // nobody else's to be asked — when the houses moved off other buildings' ground (D1355) one was on the way at autumn's start.
+        Villager anyone = world.Villagers.FirstOrDefault(v => v.Id == garden.TendedBy && v.Alive)
+            ?? world.Villagers.First(v => v.HouseholdId == family.Id && v.CanWork);
         Assert.Null(world.TheNextBed(family, anyone));
         world.StockLimits.Set(garden.Vegetable, null);
         Assert.Equal(garden.Beds[garden.Lifted], world.TheNextBed(family, anyone));
