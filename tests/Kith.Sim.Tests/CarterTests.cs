@@ -165,6 +165,30 @@ public sealed class CarterTests
         Assert.Equal(3, loop.World.Clock.Year);
     }
 
+    /// <summary>
+    /// ⭐ With no post and no hall he draws up BESIDE the founders' cart, never on it (Joe's Larkspur, 2026-12-21: <i>"his cart stopped on
+    /// top of the existing cart - revise"</i>; `caravan.md §5.3`). Until then his stand was the cart's own tile, and his wagon was drawn
+    /// over the founders' — the nearest free ground beside it now, still <i>"by the cart"</i>.
+    /// </summary>
+    [Fact]
+    public void WithNoPostOrHallHeDrawsUpBesideTheFoundersCartNeverOnIt()
+    {
+        // The cold village keeps the founders' wagon (the warm fixture has none), its opening played as `NomadTests` plays it.
+        SimConfig cold = ColdStartTests.ColdVillage with { CarterComes = true, CarterBlueMoonFloor = 1, CarterBlueMoonSpread = 0, CarterYearsBetween = 2 };
+        (SimLoop loop, _) = Coming(cold, ColdStartTests.PlayTheOpening);
+        SimWorld world = loop.World;
+        StoreBuilding cart = Assert.IsType<StoreBuilding>(world.TheCart);
+        Assert.Null(world.TownHall);
+        GridPos stand = world.Carter!.Stand;
+
+        Assert.NotEqual(cart.Tile, stand);
+        Assert.True(Math.Max(Math.Abs(stand.X - cart.Tile.X), Math.Abs(stand.Y - cart.Tile.Y)) <= 2, $"{stand} is not beside the cart at {cart.Tile}");
+        Assert.False(world.SomethingStandsAt(stand), $"something stands on his stand {stand}");
+        Assert.True(world.IsWalkable(stand));
+        Assert.Equal(stand, world.Carter.Route[^1]);
+        Assert.Equal("by the cart", world.WhereTheCarterStands);
+    }
+
     [Fact]
     public void HisRoadIsTheOneFieldsFromAnEdgeKeptAndEachTileMarkedWhenReached()
     {

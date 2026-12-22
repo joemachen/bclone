@@ -1861,7 +1861,7 @@ public partial class VillageMap : Control
         // opens its card and bare ground, a library, a heap, the hall read in the window.
         if (click.ButtonIndex == MouseButton.Right)
         {
-            if (HeapUnder(click.Position) is GridPos heapAsked)
+            if ((HeapTagUnder(click.Position) ?? HeapUnder(click.Position)) is GridPos heapAsked)
             {
                 HeapClicked?.Invoke(heapAsked);
                 AcceptEvent();
@@ -1885,6 +1885,16 @@ public partial class VillageMap : Control
         // because the player has one place they look to find out about a thing.
         if (click.ButtonIndex == MouseButton.Left)
         {
+            // ⭐ A resources-on-the-ground tag first, over everything (Joe's Larkspur, 2026-12-21: <i>"clicking on a 'resource on the
+            // ground' alert shouldn't click through the ground or other elements, it should be the top layer"</i>): it is drawn over the
+            // leaves, the people and the buildings, so it takes the click, and opens What's here for the piles it is tied to.
+            if (HeapTagUnder(click.Position) is GridPos tagged)
+            {
+                HeapClicked?.Invoke(tagged);
+                AcceptEvent();
+                return;
+            }
+
             // ⭐ One of the band waiting to be greeted (D1101, call N1): a click on any of them greets them all.
             if (BandMemberAt(click.Position))
             {
@@ -3649,6 +3659,7 @@ public partial class VillageMap : Control
         }
 
         DrewAtTick = _world.Tick;
+        _heapTagsDrawn.Clear(); // ⭐ the tags a click can land on are this frame's (Joe's Larkspur), redrawn below if they show
 
         if (!_framed)
         {
@@ -4390,9 +4401,11 @@ public partial class VillageMap : Control
     /// opinion about where the building is, it is the same answer.
     /// </para>
     /// <para>
-    /// ⚠️ <b>Bare ground keeps the square, and that is not a leftover.</b> Clicking
-    /// grass selects a TILE and still has to say which one; a tile is square and one tile across.
-    /// *The square was only ever wrong because it was being used for both questions.*
+    /// ⛔ <b>Bare ground draws nothing</b> (Joe's Larkspur, 2026-12-21: <i>"when the player clicks on the ground, it should not show
+    /// which grid square is selected - remove the purple box from the ground. that outline should only show on villager-select or
+    /// building-select"</i>). Until then a click on grass, a heap or a resources tag drew a one-tile square there — <i>"Bare ground
+    /// keeps the square, and that is not a leftover"</i> was this note's argument, and he overruled it. The tile is still selected:
+    /// <i>What's here</i> still reads it.
     /// </para>
     /// <para>
     /// A square rather than the ring villagers get, so the two selections never read as the same
@@ -4421,18 +4434,7 @@ public partial class VillageMap : Control
             {
                 DrawLine(quad[i], quad[(i + 1) % 4], AtNight(SelectedRing), 2f);
             }
-
-            return;
         }
-
-        Vector2 centre = ToScreen(tile);
-        float side = _pixelsPerTile * 0.92f;
-
-        DrawRect(
-            new Rect2(centre - (new Vector2(side, side) / 2f), new Vector2(side, side)),
-            AtNight(SelectedRing),
-            filled: false,
-            width: 2f);
     }
 
     /// <summary>Draw the libraries, which are neither stores nor workplaces.</summary>
@@ -9460,8 +9462,48 @@ public partial class VillageMap : Control
     /// own tiles, is the sim's index (<c>ZoneMap.WorkGroundOf</c>), never a walk of the valley.
     /// </para>
     /// </remarks>
-    internal static List<Vector2> HerdSpots(int barnId, int head, Func<int, GridPos> pastureTile, int pastureTiles, Func<GridPos, bool> onPasture, double season)
+    /// <remarks>
+    /// ⭐ <b>And clear of its fence</b> (Joe's Larkspur, 2026-12-21: <i>"animals need to respect the fence of a barn - one sheep is on the
+    /// fence"</i>). A spot on a pasture tile could be anywhere in it, right up to its edge — and the painted rail (A555) is laid along
+    /// that edge smoothed, which cuts a corner a quarter of a tile in — so a sheep stood on the rail, or past it. With
+    /// <paramref name="clearOfTheFence"/> a spot counts as on the pasture only if every point that far from it, the four ways and the
+    /// four diagonals, is too: at <see cref="HerdClearOfTheFence"/> a head stands 0.6 of a tile inside the pasture's edge. The caller
+    /// keeps its home tile — the sim's (<c>SimWorld.HerdHomeTile</c>), where the herdsman tends and shears it — and where neither wander
+    /// is clear, it stands at the tile's middle drawn 0.4 of a tile toward the pasture's inside (the mean way to its neighbours on the
+    /// pasture), still on its own tile. A pen (2 × 2) asks no margin: it has no tile inside another.
+    /// </remarks>
+    internal static List<Vector2> HerdSpots(
+        int barnId, int head, Func<int, GridPos> pastureTile, int pastureTiles, Func<GridPos, bool> onPasture, double season, float clearOfTheFence = 0f)
     {
+        bool Clear(Vector2 spot)
+        {
+            if (!onPasture(new GridPos(Mathf.RoundToInt(spot.X), Mathf.RoundToInt(spot.Y))))
+            {
+                return false;
+            }
+
+            if (clearOfTheFence <= 0f)
+            {
+                return true;
+            }
+
+            float d = clearOfTheFence * 0.7071f;
+            foreach (Vector2 by in new[]
+            {
+                new Vector2(clearOfTheFence, 0f), new Vector2(-clearOfTheFence, 0f), new Vector2(0f, clearOfTheFence), new Vector2(0f, -clearOfTheFence),
+                new Vector2(d, d), new Vector2(-d, d), new Vector2(d, -d), new Vector2(-d, -d),
+            })
+            {
+                Vector2 near = spot + by;
+                if (!onPasture(new GridPos(Mathf.RoundToInt(near.X), Mathf.RoundToInt(near.Y))))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         var spots = new List<Vector2>();
         if (pastureTiles == 0)
         {
@@ -9476,13 +9518,36 @@ public partial class VillageMap : Control
             double drift = (season * 0.009) + ((seed % 628) / 100.0);
             var offset = new Vector2((float)Math.Cos(drift) * GrazeTiles, (float)Math.Sin(drift * 0.7) * GrazeTiles);
             Vector2 at = home;
+            bool found = false;
             for (float reach = 1f; reach > 0.4f; reach -= 0.5f)
             {
                 Vector2 spot = home + (offset * reach);
-                if (onPasture(new GridPos(Mathf.RoundToInt(spot.X), Mathf.RoundToInt(spot.Y))))
+                if (Clear(spot))
                 {
                     at = spot;
+                    found = true;
                     break;
+                }
+            }
+
+            // On a tile by the fence with no clear wander: drawn in from the fence, toward the pasture's neighbours, on its own tile.
+            if (!found && clearOfTheFence > 0f)
+            {
+                Vector2 inward = Vector2.Zero;
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if ((dx != 0 || dy != 0) && onPasture(new GridPos(tile.X + dx, tile.Y + dy)))
+                        {
+                            inward += new Vector2(dx, dy).Normalized();
+                        }
+                    }
+                }
+
+                if (inward.LengthSquared() > 0.0001f)
+                {
+                    at = home + (inward.Normalized() * 0.4f);
                 }
             }
 
@@ -9501,13 +9566,16 @@ public partial class VillageMap : Control
     /// </summary>
     internal static int HeadOnThePasture(int head, int pasture) => Math.Max(0, Math.Min(head, pasture));
 
-    /// <summary>A real barn's herd, asked of the sim's index of its tiles — as many as its pasture holds (D1066).</summary>
+    /// <summary>How far inside its pasture's edge a barn's beast stands, in tiles (Joe's Larkspur: clear of the painted rail).</summary>
+    internal const float HerdClearOfTheFence = 0.6f;
+
+    /// <summary>A real barn's herd, asked of the sim's index of its tiles — as many as its pasture holds (D1066), clear of its fence.</summary>
     private List<Vector2> HerdSpots(Workplace barn, double season)
     {
         IReadOnlyList<int> owned = _world!.Zones.WorkGroundOf(barn.Id);
         ZoneMap zones = _world.Zones;
         int drawn = HeadOnThePasture(barn.HerdHead, _world.PastureFor(barn));
-        return HerdSpots(barn.Id, drawn, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season);
+        return HerdSpots(barn.Id, drawn, i => zones.PositionOf(owned[i]), owned.Count, tile => zones.WorkGroundOwner(tile) == barn.Id, season, HerdClearOfTheFence);
     }
 
     /// <summary>The herds on their pastures — a circle a head, live (they move every frame, and there are a few dozen).</summary>
@@ -9793,6 +9861,13 @@ public partial class VillageMap : Control
                 uint seed = Scramble(x, y);
                 var home = new Vector2(x, y);
 
+                // ⛔ No wild beast lives inside a fenced pasture (Joe's Larkspur, 2026-12-21: "some boars have walked through the fence"):
+                // the wood a barn's fence takes in is the herd's, and the deer and boar keep to the wood outside it (`Roam`).
+                if (_world.FencedPastureAt(tile) is not null)
+                {
+                    continue;
+                }
+
                 // ⚠️ A display setting must never move what is where — the berries' own test
                 // (`BuildChunk`) is salted apart from this one, so switching either off relocates
                 // nothing.
@@ -9849,13 +9924,48 @@ public partial class VillageMap : Control
         {
             Vector2 spot = home + (offset * reach);
             var on = new GridPos(Mathf.RoundToInt(spot.X), Mathf.RoundToInt(spot.Y));
-            if (IsWoodland(on))
+            if (IsWoodland(on) && ClearOfTheFences(spot))
             {
                 return spot;
             }
         }
 
         return home;
+    }
+
+    /// <summary>How far a wild beast keeps from a barn's fence, in tiles — clear of the painted rail laid along it (A555).</summary>
+    private const float WildClearOfTheFences = 0.5f;
+
+    /// <summary>
+    /// ⭐ Whether a wild beast at <paramref name="spot"/> is clear of every fenced pasture (Joe's Larkspur, 2026-12-21: <i>"some boars have
+    /// walked through the fence"</i>): its own tile and every point <see cref="WildClearOfTheFences"/> from it, the four ways and the four
+    /// diagonals, outside every fence. The sim's index of fenced tiles (<c>SimWorld.FencedPastureAt</c>), never a walk.
+    /// </summary>
+    private bool ClearOfTheFences(Vector2 spot)
+    {
+        const float d = WildClearOfTheFences * 0.7071f;
+        for (int k = 0; k < 9; k++)
+        {
+            Vector2 by = k switch
+            {
+                0 => Vector2.Zero,
+                1 => new Vector2(WildClearOfTheFences, 0f),
+                2 => new Vector2(-WildClearOfTheFences, 0f),
+                3 => new Vector2(0f, WildClearOfTheFences),
+                4 => new Vector2(0f, -WildClearOfTheFences),
+                5 => new Vector2(d, d),
+                6 => new Vector2(-d, d),
+                7 => new Vector2(d, -d),
+                _ => new Vector2(-d, -d),
+            };
+            Vector2 at = spot + by;
+            if (_world!.FencedPastureAt(new GridPos(Mathf.RoundToInt(at.X), Mathf.RoundToInt(at.Y))) is not null)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>
