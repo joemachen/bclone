@@ -1,7 +1,7 @@
 # Spec: the villagers painted, from a kit of parts
 
-> **Status: 🔨 STAGE 1 (adults and children walking) ✅ BUILT on `art` (A569), not merged, not pushed — Joe's look at sheet 12
-> (`larkspur-1221-art/12-villagers-walking-before-after.jpg`) awaited.** Later stages planned (§8), none started. Joe's word, relayed by the coordinator, to A566's recommendation (`larkspur-art.md §7`, notes sheet 10): ***"yes to the
+> **Status: 🔨 STAGE 1 (adults and children walking) ✅ BUILT (A569), merged into `main` at Joe's *"merge it all"* (A571, `f5861731`), not pushed — sheet 12
+> (`larkspur-1221-art/12-villagers-walking-before-after.jpg`); the go for stage 2 his.** Later stages planned (§8), none started. Joe's word, relayed by the coordinator, to A566's recommendation (`larkspur-art.md §7`, notes sheet 10): ***"yes to the
 > parts kit, go on"***.
 >
 > Owner: Joe + Claude Code · art lane. Neighbours: `larkspur-art.md §7` (the mock and the route), `villager-portraits.md` (the

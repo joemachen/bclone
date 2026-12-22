@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
-**Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`) and pushed (`709c5315`); §4 on `art`, every side (A567, A570)** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked (A566), Joe's route the parts kit, 🔨 stage 1 (walkers) built on `art` (A569, `villagers-painted.md`); §4 Tobin's team 🔨 side-on built (A567), the end-on and diagonal views to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+**Status:** 🔨 **IN PROGRESS — §2, §3, §5, §6 and §7's mock merged into `main` (A568, `f03dc77d`) and pushed (`709c5315`); §4, every side (A567, A570), and §7's stage 1 merged into `main` (A571, `f5861731`), not pushed** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
+built (A562); §5 the holding pen and the drove ✅ built (A564); §6 the building sites ✅ built (A565); §7 the villagers ✍️ mocked (A566), Joe's route the parts kit, 🔨 stage 1 (walkers) built (A569, `villagers-painted.md`), merged (A571); §4 Tobin's team ✅ side-on built (A567), head-on, from behind and the diagonals (A570), merged (A571). Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 
@@ -92,7 +92,7 @@ and the full stack the box; a sack and a stone tinted; an open barrel's contents
 window on a copy of his Larkspur quicksave, the woodcutter's, carpenter's, sawyer's, forester's, fisher's and the homes' yards drawn and
 painted side by side (`larkspur-1221-art/7-yard-things-before-after.jpg`).
 
-## 4. Tobin's team and wagon (A567, A570) — 🔨 BUILT on `art` from every side, not merged: side-on (A567), head-on, from behind and the four diagonals (A570)
+## 4. Tobin's team and wagon (A567, A570) — ✅ BUILT from every side, merged into `main` (A571), not pushed: side-on (A567), head-on, from behind and the four diagonals (A570)
 
 **What was there.** Tobin's turnout was drawn in code (`VillageMap.Wagon.cs`, A422–A457): two draught oxen as the drawn ox with a yoke,
 pole and horns on the head (A552 left them out of the painted animals for that reason), a wagon of flat shapes with a striped linen tilt
@@ -212,7 +212,7 @@ fewer painted pieces for more shown; a hip's four hips first, every timber insid
 building's site framed, a pull-down, a repair and a rebuild not. Five breaks, five caught. Seen in a window on a copy of Joe's
 Larkspur quicksave, six houses and six granaries marked on his meadow at six shares (`larkspur-1221-art/9-building-sites-before-after.jpg`).
 
-## 7. The villagers (A566) — ✍️ MOCKED; Joe: *"yes to the parts kit, go on"* — 🔨 stage 1 (adults walking) being built on `art`, `villagers-painted.md`
+## 7. The villagers (A566) — ✍️ MOCKED; Joe: *"yes to the parts kit, go on"* — 🔨 stage 1 (adults walking) built and merged into `main` (A569, A571), `villagers-painted.md`
 
 **What is there.** Every villager on the map is drawn by code (`PersonPainter.cs`, A93's manuscript look): flat shapes with ink
 outlines, assembled per villager from their id (skin, hair, coif, the household's dye), their stage, trade, pose, hold, beat and what they
@@ -235,4 +235,4 @@ the villager's own colours, laid by `PersonPainter`'s existing poses and beats i
 250 part paintings, in stages (walkers first, then each trade's work), every stage before and after for Joe.
 
 **Joe's answer** (relayed by the coordinator): ***"yes to the parts kit, go on"***. The kit, how it is laid and the stages are their
-own spec, `villagers-painted.md`; stage 1, adults walking, 🔨 being built on `art`.
+own spec, `villagers-painted.md`; stage 1, adults walking, built and merged into `main` (A569, A571).
