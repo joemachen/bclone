@@ -90,9 +90,20 @@ public partial class VillageMap
         {
             Drove drove = world.Droves[i];
             AnimalRow? animal = drove.Animal < world.Config.Animals.Count ? world.Config.Animals[drove.Animal] : null;
+
+            // ⭐ A564: the painted beasts walking, facing the way the road goes at the leader, the walk paid by the road (as Tobin's, A452).
+            float lead = DroveProgress(drove.ReachedAt, now);
+            float facing = DroveFacing(drove.Route, lead);
+            int head = 0;
             foreach (Vector2 spot in DroveSpots(drove.Route, drove.ReachedAt, now, drove.Head))
             {
                 Vector2 at = ToScreen(spot);
+                uint seed = SimWorld.HerdScatter(PenScatterBase + 500_000 + drove.Id, head);
+                if (DrawAPaintedBeastOf(at, animal, facing, false, (3f * lead) + (0.5f * head++), seed))
+                {
+                    continue;
+                }
+
                 if (FarmyardStandIn(animal) is (Color beast, float size))
                 {
                     DrawCircle(at, radius * size, AtNight(beast));

@@ -1,7 +1,7 @@
 # Spec: Joe's Larkspur picks, painted
 
 **Status:** 🔨 **IN PROGRESS on `art`, not merged** — §2 the felled trunk and the berry bush ✅ built (A560); §3 the yard things ✅
-built (A562); §4–§7 to come, in the order below. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
+built (A562); §5 the holding pen and the drove ✅ built (A564); §4 (Tobin, waiting on the systems lane's tilt), §6 and §7 to come. Each piece stops with before and after pictures for Joe; nothing merges or pushes without his word.
 
 ## 1. What this is
 
@@ -91,3 +91,31 @@ the sheet and none over another; a crate one white textured quad on its box, squ
 and the full stack the box; a sack and a stone tinted; an open barrel's contents over its lid, a lidded one the quad alone. Seen in a
 window on a copy of his Larkspur quicksave, the woodcutter's, carpenter's, sawyer's, forester's, fisher's and the homes' yards drawn and
 painted side by side (`larkspur-1221-art/7-yard-things-before-after.jpg`).
+
+## 5. The holding pen and the drove (A564) — ✅ BUILT on `art`, not merged
+
+**What was there.** The holding pen (D1342) drew two rings round its footprint in code and a disc a head; a drove on the road a disc a
+head; the build bar showed the pen with no card painting and no icon (the probe's one ⛔ on `main` since the pen merged, D1347).
+
+**The hurdles** are the hurdle strip painted at Stonebridge and shown to Joe on sheet 4 (`textures/ground/hurdle.png`, 1152 × 96,
+four woven panels a repeat, mipmapped, repeating), not the wattle: laid along each side of the pen's footprint at D1342's outer ring
+(0.92 of its size), the wattle's width across (0.26 tiles), each side's panels starting at its corner (`VillageMap.PenPainted.cs`,
+`HurdlesRound`). The strips are kept per pen until it moves or turns, never rebuilt a frame. A ruined pen's hurdles show faint.
+
+**The beasts.** Every head in a pen and every head in a drove is the painted beast its pasture draws: a hen, a pig or a goat by its row
+(`FarmBeastOf`), a fleeced sheep, else the painted cow. A pen's graze, each facing its own way by its scatter seed; a drove's walk,
+facing the way the road runs at the leader (`DroveFacing`), stepping as it goes.
+
+**The card and the icon** were painted in the build cards' and icons' own pipeline, copied for the piece
+(`D:/Projects/brushes/larkspur/pen/`): the card a square of hurdles in three-quarter view with sheep in it, a hurdle swung open as the
+gate, the road beyond (`textures/ui/cards/holding-pen.png`, 264 × 336); the icon a sheep behind a hurdle with a second running back,
+in the icons' woodcut look, and its owed version with the gold medallion (`textures/ui/icons/buildings/holding-pen{,-owed}.png`).
+
+With the watercolour off, D1342's rings and discs, as before.
+
+**Verification.** The probe's `painted pen:` line: the strip there, 1152 × 96, mipmapped; a pen's four sides on its ring's edges, each its
+side's length from its corner and the wattle's width, unturned and turned a quarter; a drove facing east and west as its road runs. The
+probe's `ui icons:` and `build cards:` lines now find the pen's icon and card (52 cards, 52 painted). Seen in a window on a copy of his
+Larkspur quicksave, beasts put in his empty pen and two droves posed on the meadow for the picture, before and after
+(`larkspur-1221-art/8-holding-pen-before-after.jpg`).
+

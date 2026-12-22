@@ -394,8 +394,8 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 
 ### 17.2 Map: animals (13)
 1. 🔨 Tobin's oxen, horns, yoke, side-on and end-on (`VillageMap.Wagon.cs`, `VillageMap.WagonEnds.cs`). Medium. *Joe's pick: the painted ox fitted, four diagonal views too (`larkspur-art.md §4`).*
-2. 🔨 Beasts in the holding pen, as discs (`VillageMap.Pens.cs`, `DrawASheep`). Medium — reuse the painted beasts (§5).
-3. 🔨 Droves on the road (`VillageMap.Droves.cs`). Medium — the pasture's paintings (§5).
+2. ✅ Beasts in the holding pen (`VillageMap.Pens.cs`) — **painted, A564**: the pasture's painted beasts, grazing.
+3. ✅ Droves on the road (`VillageMap.Droves.cs`) — **painted, A564**: the pasture's painted beasts, walking the way the road runs.
 4. ⏳ Chicks (`VillageMap.Farmyard.cs DrawAHen`). Small.
 5. ⏳ Flying mallards (`VillageMap.Ducks.cs DrawADuckAloft`). Small.
 6. ⏳ Geese, flocks, crows in flight, and their shadows (`VillageMap.Birds.cs`). Small.
@@ -425,7 +425,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 15. ⏳ Demolition site. Medium.
 16. ⏳ Free building waiting to be placed (orange box). Medium.
 17. ⏳ House rebuild: walls rising as a flat fill (`DrawHomes`). Medium.
-18. 🔨 Holding pen hurdles (`VillageMap.Pens.cs`). Medium. *Joe's pick: painted hurdles (`larkspur-art.md §5`).*
+18. ✅ Holding pen hurdles (`VillageMap.PenPainted.cs`) — **painted, A564**: the Stonebridge hurdle strip (`larkspur-art.md §5`).
 19. ⏳ The barn fold's hurdles and stakes (`VillageMap.Fold.cs`). Small.
 20. ⏳ Bridges: shadow, footings, piers, piles, stringers, plank and parapet lines (`VillageMap.Bridges.cs`, P+C). Medium.
 21. ⏳ Fountain ink lines (`VillageMap.FountainPainted.cs`, P+C). Small.
@@ -492,8 +492,8 @@ painted; each yard's *own* things are still drawn, so the rows stay until those 
   grid and wear overlay, and contour lines.
 
 ### 17.8 HUD: icons (11)
-1. 🔨 Holding pen icon (`ArtAwaited` in `Main.UiIconsProbe.cs`) — the probe's one ⛔ today. Small. *Joe's pick (`larkspur-art.md §5`).*
-2. 🔨 Holding pen build card (`textures/ui/cards/holding-pen.png` missing). Medium. *Joe's pick.*
+1. ✅ Holding pen icon and its owed version — **painted, A564**.
+2. ✅ Holding pen build card — **painted, A564**.
 3. ⏳ Villager, child and elder chips in the top bar (`Main.cs WorldChip`). Small.
 4. ⏳ Working/stopped light on cards (`Main.Cards.cs Light`): wire up the existing `light.png` and `light-stopped.png`. Small.
 5. ⏳ Gold "owed" dot on build cards (`Main.BuildCards.cs`). Small.
