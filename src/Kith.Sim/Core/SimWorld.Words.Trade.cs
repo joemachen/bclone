@@ -246,7 +246,8 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
-    /// Set what the village keeps of a good — sell the rest at the post (a player input; null clears it). ⛔ Refused on a
+    /// Set how much of a good the post should hold, ready to trade (a player input; null clears it — Joe's <i>"stock N at the
+    /// post"</i>, D1361). ⛔ Refused on a
     /// good the post is set to buy: one good cannot be bought and sold at once (D595 — a boat never leaves a good the
     /// village sells).
     /// </summary>
@@ -271,7 +272,7 @@ public sealed partial class SimWorld
         if (upTo is not null && TradeKeep.For(goods) is not null)
         {
             return PlacementVerdict.No(
-                $"The village sells {GoodsCatalog.NameOf(goods)} — clear what it keeps first; a good is bought or sold, not both.");
+                $"The village sells {GoodsCatalog.NameOf(goods)} — clear what the post holds of it first; a good is bought or sold, not both.");
         }
 
         TradeBuy.Set(goods, upTo);
@@ -381,6 +382,20 @@ public sealed partial class SimWorld
             AddIfAny(words, "Has enough", enough);
 
             var rates = new List<string>();
+
+            // ⭐ What it gives for each good the village sells, with why (`trade-economy.md §6.2`, D1363) — its first line, the
+            // sentence; the sum is the Trade tab's tooltip.
+            if (TradeBuy.AnySet)
+            {
+                for (int sell = 0; sell < TradeKeep.Slots; sell++)
+                {
+                    if (TradeKeep.For((Goods)sell) is not null && SayTheOffer(n, (Goods)sell) is string offer)
+                    {
+                        rates.Add(offer[..offer.IndexOf('\n', StringComparison.Ordinal)]);
+                    }
+                }
+            }
+
             for (int sell = 0; sell < TradeKeep.Slots; sell++)
             {
                 for (int buy = 0; buy < TradeBuy.Slots; buy++)
@@ -495,11 +510,11 @@ public sealed partial class SimWorld
         {
             (true, false) => "Nothing will be sold — a boat pays in goods, not coin. Set what to buy, and the boat takes "
                 + "enough of what is for sale to pay for it.",
-            (false, true) => "Nothing is for sale to pay with — set what the village keeps of a good, and the merchant "
-                + "carries the rest down to the post.",
-            (true, true) => "The merchant carries what is above each keep down to the post; the next boat takes enough of "
+            (false, true) => "Nothing is for sale to pay with — set how much of a good the post should hold, and the "
+                + "merchant carries it down.",
+            (true, true) => "The merchant carries each good down until the post holds its number; the next boat takes enough of "
                 + "it to pay for what you asked.",
-            _ => "Set what the village keeps and what it buys — a boat trades one for the other.",
+            _ => "Set what the post holds to trade and what it buys — a boat trades one for the other.",
         };
     }
 }

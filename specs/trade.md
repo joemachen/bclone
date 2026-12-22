@@ -115,6 +115,8 @@ asked the same day; those answers are in the last column.
     comes back `max(1, gap ÷ region_seasons_to_recover)` toward its size (animals the same) and a want is used
     `max(1, size ÷ region_seasons_to_recover)`. **`region_seasons_to_recover` is 8** (§8.4). Double, not the size, is
     the ceiling because a sale can push a want past it — and the rate's floor (half) is reached at one and a half.
+    *(Since D1363 a want is used `max(1, size ÷ region_wants_seasons_to_forget)`, **20**, and the offer's floor is
+    `trade_offer_floor_percent`, **25 %**, reached at 1.75 × the size — `trade-economy.md §6`. The makes keep the 8.)*
   - A neighbour's **name** is the town names after the village's own (`SimWorld.NeighbourName`) — a pure function of the
     seed, never hashed, as the village's own name is not.
 - **Hashed and saved** (save format **8**). A neighbour's stock is a fact about the world; the rate (§4.3) is derived
@@ -131,9 +133,12 @@ asked the same day; those answers are in the last column.
   - ✅ **As built (D594):** a good's base is its row's **`trade_worth`** (gathered goods 1; stone, flour, bread 2; iron
     and leather 3; stone tools 8; iron tools 20 — ⚠️ Joe's to tune, he gave none). A neighbour **offers** for what it wants
     and **asks** for what it makes `worth × scarcity`, scarcity `200 − 100 × held ÷ size` clamped to **50–200 %**, so
-    every rate is within a quarter and four times the worths. `RateFor` gives the pair in the smallest whole numbers;
+    every rate is within a quarter and four times the worths. *(Since D1363 the offer's floor is 25 %, so a rate can fall
+    to an eighth; the ask keeps its half — `trade-economy.md §6.1`.)* `RateFor` gives the pair in the smallest whole numbers;
     `SayTheRate` says it: *"Ashford is short of firewood and has plenty of stone: 3 firewood buys 1 stone."* Derived,
     never hashed (D335).
+  - ⭐ **Joe's scale since D1360** (`trade-economy.md §3`): firewood 4, forage 1, a cow 1,000, a hen 150; every other good
+    four times the worth above, raw food staying 1. The numbers above are the old ones.
 - Rates change only at season turns, so the region panel can be read and planned against long before a boat comes.
 - ⭐ **What a boat carries — Joe's *"random assortment"* (call 5).** A boat brings a share of **what its neighbour has
   plenty of on the day it sets out**, the share and the mix picked **by hash** of the seed, the neighbour and the visit
@@ -190,6 +195,9 @@ asked the same day; those answers are in the last column.
 
 - **The post's card, per good:** *keep N* (sell what the village holds above N) and *buy up to M* (buy until the village
   holds M). Hashed, saved, the village's own (like stock limits, never the player's settings file).
+  ⭐ **Since D1361 N is what the post holds** (Joe's *"stock N at the post"*, `trade-economy.md §4`): the merchant carries a
+  good down until the post holds N, never a winter's firewood or food; an old save's numbers read the new way. Read *keep N*
+  below as that.
 - **The merchant** (call 4) carries goods above *keep N* to the post before a visit and carries bought goods to stores
   after — the marketer's two states, re-used. A load to the post is a load **to a store** (D385). 🔨 **The post owns a
   handcart since the trades' carts slice (`handcart.md §13`, D692–):** a standing post's `Workplace.HandcartUses`, fetched by a
@@ -260,7 +268,8 @@ asked the same day; those answers are in the last column.
 ## 5. What changes meaning
 
 - **A stock limit stops meaning "the most the village will ever hold"** for a good with a *keep N* order: the merchant
-  moves the excess out. The limit still governs production; *keep N* governs selling. The card says both.
+  moves the excess out. The limit still governs production; *keep N* governs selling. The card says both. *(Since D1361 the
+  merchant moves N to the post, not the excess — `trade-economy.md §4`.)*
 - **The town hall becomes a door**, not only a tribute (D252).
 - **A valley's seams stop being fate**: stone and iron can be bought.
 

@@ -242,11 +242,19 @@ public sealed class NeighbourStock
     public NeighbourStock(int goods, int kinds = 1)
     {
         Held = new int[goods];
+        OverSince = new int[goods];
         Herds = new int[Math.Max(0, kinds - 1)];
     }
 
     /// <summary>How much of each good it holds, by good id.</summary>
     public int[] Held { get; }
+
+    /// <summary>
+    /// ⭐ For a good it wants and holds more of than its size, the season it last held no more than its size — counted from one,
+    /// the season of tick 0 (`trade-economy.md §6.2`, D1363); nought while it is within its size. It is how the price says
+    /// <i>"these four years"</i>: a fact the count cannot give back afterwards, so it is saved and hashed (sparse).
+    /// </summary>
+    public int[] OverSince { get; }
 
     /// <summary>How many head of cattle it holds — every neighbour's beasts before W10.</summary>
     public int Animals { get; set; }
@@ -314,8 +322,14 @@ public sealed record TradeBoat
     /// <summary>The tick it ties up at the post and the orders are settled.</summary>
     public ulong DocksAtTick { get; init; }
 
-    /// <summary>The tick it casts off and sails on, off the far edge.</summary>
+    /// <summary>The tick it casts off and sails on, off the far edge — later each time it is asked to wait (D1364).</summary>
     public ulong LeavesAtTick { get; init; }
+
+    /// <summary>
+    /// The days it has been asked to wait this visit (`trade-economy.md §7`, D1364), so the most a visit holds across a save and a
+    /// load. Saved; hashed where not nought.
+    /// </summary>
+    public int WaitedDays { get; init; }
 
     /// <summary>
     /// ⭐ The beasts still aboard once it has tied up, a head a kind (Joe, D1051: an order set while it is tied up buys from it,

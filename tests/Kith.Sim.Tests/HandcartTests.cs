@@ -1857,10 +1857,10 @@ public sealed class HandcartTests
 
         merchant.StandAt(post.Position);
 
-        // Exactly a cart's load of stone above the keep.
+        // Exactly a cart's load of stone for the post to hold (D1361; until then the keep was set a cart's load below the stores).
         StoreBuilding warehouse = world.StoreBuildings.First(s => s.Accepts(Goods.Stone));
         Assert.Equal(cartLoad, warehouse.Put(Goods.Stone, cartLoad));
-        world.TradeKeep.Set(Goods.Stone, world.InStores(Goods.Stone) - cartLoad);
+        world.TradeKeep.Set(Goods.Stone, cartLoad);
 
         int biggestDown = 0;
         for (int tick = 0; tick < config.TicksPerSeason && postStore.Store[Goods.Stone] < cartLoad; tick++)

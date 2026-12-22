@@ -227,4 +227,62 @@ public sealed class HomesOffWorkGroundTests
 
         Assert.True(round > 0, "no plot's yard reached the pasture — the pose proves nothing");
     }
+
+    /// <summary>The sub-tiles of a tile whose home paint is still on.</summary>
+    private static int HomePaintOn(SimWorld world, GridPos tile) =>
+        Enumerable.Range(0, world.Zones.ResidentialSub.Count)
+            .Count(i => world.Zones.ResidentialSub[i] && world.Zones.SubPositionOf(i).Tile == tile);
+
+    /// <summary>
+    /// ⭐ Work paint laid over home paint clears the home paint under it (Joe, 2026-12-22: <i>"Yes, clear it"</i>, D1365) — the other
+    /// half of D1355's rule, so the two never lie on one tile: the home brush already skips a building's ground. A whole-tile stroke
+    /// clears the tile; a sub-tile stroke clears that sub-tile alone; a refused stroke clears nothing; and a house already standing
+    /// stays, its yard refusing the work paint (Joe: "Leave them", D1358).
+    /// </summary>
+    [Fact]
+    public void WorkPaintLaidOverHomePaintClearsIt()
+    {
+        (SimWorld world, Workplace barn) = PastureFenceTests.ABarnWithPasture();
+        var pasture = new HashSet<GridPos>(PastureOf(world, barn));
+        List<GridPos> open = pasture
+            .SelectMany(p => new[] { new GridPos(p.X + 1, p.Y), new GridPos(p.X - 1, p.Y), new GridPos(p.X, p.Y + 1), new GridPos(p.X, p.Y - 1) })
+            .Distinct()
+            .Where(t => !pasture.Contains(t) && world.CanPaintWorkGround(barn, t).Allowed && world.CanPaintResidential(t).Allowed)
+            .Take(2)
+            .ToList();
+        Assert.True(open.Count == 2, "the pose: two open tiles beside the pasture that take either paint");
+
+        // A whole tile: all sixteen sub-tiles of home paint go.
+        GridPos whole = open[0];
+        Assert.True(world.PaintResidential(whole).Allowed);
+        Assert.Equal(SubTile.PerWholeTile, HomePaintOn(world, whole));
+        Assert.True(world.PaintWorkGround(barn, whole).Allowed);
+        Assert.Equal(0, HomePaintOn(world, whole));
+        Assert.False(world.Zones.IsResidential(whole));
+        Assert.Equal(barn.Id, world.Zones.WorkGroundOwner(whole));
+
+        // One sub-tile: that one goes, the other fifteen stay.
+        GridPos part = open[1];
+        Assert.True(world.PaintResidential(part).Allowed);
+        world.PaintWorkGround(barn, SubTile.Of(part, 1, 2));
+        Assert.Equal(SubTile.PerWholeTile - 1, HomePaintOn(world, part));
+
+        // A refused stroke clears nothing: home paint laid on water before any rule, the work brush refused there.
+        GridPos water = Enumerable.Range(0, world.Map.Width * world.Map.Height)
+            .Select(i => new GridPos(i % world.Map.Width, i / world.Map.Width))
+            .First(t => world.Map.TerrainAt(t) == Terrain.Water);
+        world.Zones.SetResidential(water, true);
+        Assert.False(world.PaintWorkGround(barn, water).Allowed);
+        Assert.Equal(SubTile.PerWholeTile, HomePaintOn(world, water));
+
+        // A house already standing stays: its yard refuses the work paint, and its home paint and family are untouched.
+        Household family = world.Households.First(h => world.HomeFootprintOf(h) is not null);
+        GridPos home = world.Map.FoundingSite;
+        home = Enumerable.Range(-30, 61).SelectMany(dy => Enumerable.Range(-30, 61).Select(dx => new GridPos(home.X + dx, home.Y + dy)))
+            .First(t => world.Map.Contains(t) && world.HouseholdAt(t) == family && world.Zones.IsResidential(t));
+        int before = HomePaintOn(world, home);
+        Assert.False(world.PaintWorkGround(barn, home).Allowed);
+        Assert.Equal(before, HomePaintOn(world, home));
+        Assert.Same(family, world.HouseholdAt(home));
+    }
 }

@@ -52,6 +52,9 @@ public partial class Main
 
         /// <summary>The day's rate for one unit (§5.4 A: it moves within a visit, so it is read afresh each time).</summary>
         public int Each { get; set; }
+
+        /// <summary>⭐ A beast's row on the boat's side (`trade-economy.md §5`, D1362): its animal row, or -1 for a good's.</summary>
+        public int Beast { get; init; } = -1;
     }
 
     /// <summary>One kind's tile on the Beasts tab.</summary>
@@ -83,6 +86,9 @@ public partial class Main
         // ---- Trade ----
         public required Label BoatLine { get; init; }
         public required Button SendOn { get; init; }
+
+        /// <summary><i>Ask it to wait</i> (D1364): five days more a press, ten at most a visit, never past what gets it home by winter.</summary>
+        public required Button Wait { get; init; }
         public required Button TradeNow { get; init; }
         public required Label TradeSays { get; init; }
         public required Label TakeTotal { get; init; }
@@ -233,8 +239,8 @@ public partial class Main
         var keepGrid = new GridContainer { Columns = 2, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         keepGrid.AddThemeConstantOverride("h_separation", 24);
         keepGrid.AddThemeConstantOverride("v_separation", 4);
-        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("sell above", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
-        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("sell above", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
+        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("hold at post", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
+        keepGrid.AddChild(ColumnHeads(("good", PostNameWidth + UiIcons.Side + 4f), ("hold at post", PostTickWidth + PostAmountWidth + 4f), ("village", PostHeldWidth), ("at post", PostHeldWidth)));
         ScrollContainer keepScroll = ScrollingList(keepGrid);
         keepPage.AddChild(keepScroll);
         Label postFill = Muted(string.Empty);
@@ -255,9 +261,11 @@ public partial class Main
         var boat = new HBoxContainer();
         boat.AddThemeConstantOverride("separation", 8);
         Label boatLine = Wrapped(Muted(string.Empty));
-        boatLine.CustomMinimumSize = new Vector2(PostWindowWidth - 200f, 0);
+        boatLine.CustomMinimumSize = new Vector2(PostWindowWidth - 260f, 0); // 200 until D1364 gave the row its second button
         boatLine.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         boat.AddChild(boatLine);
+        var wait = new Button { Text = "Ask it to wait" };
+        boat.AddChild(wait);
         var sendOn = new Button { Text = "Send the boat on" };
         boat.AddChild(sendOn);
         tradePage.AddChild(boat);
@@ -325,6 +333,7 @@ public partial class Main
             KeepGrid = keepGrid,
             BoatLine = boatLine,
             SendOn = sendOn,
+            Wait = wait,
             TradeNow = tradeNow,
             TradeSays = tradeSays,
             TakeTotal = takeTotal,
@@ -338,7 +347,7 @@ public partial class Main
         string[] tabNames = { "Keep", "Trade", "Buy in", "Beasts" };
         string[] tabTips =
         {
-            "What the village keeps of each good; above it, the merchant carries the rest to the post to sell.",
+            "How much of each good the post should hold, ready to trade; the merchant carries it down — never the firewood or food the village needs for its winter.",
             // §5.4 (A), D1077: every trade moves what the neighbour holds, and so its rates — within the same visit.
             "Trade by hand with a boat tied up at the post. Worth is the neighbour's rate today, and each trade moves it: what you give grows cheaper to them, what you take dearer.",
             "What the post buys, up to how much the village holds — 0 is never.",
@@ -368,8 +377,8 @@ public partial class Main
 
                 // Keep: the tick, its number, the village's and the post's.
                 HBoxContainer keepRow = GoodsRow(world, goods, out Label keepName);
-                var sells = new CheckBox { TooltipText = $"Sell {name} above the number beside it — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
-                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"How much {name} the village keeps; the rest goes to the post to sell" };
+                var sells = new CheckBox { TooltipText = $"Hold {name} at the post to trade — unticked, {name} is never sold." , CustomMinimumSize = new Vector2(PostTickWidth, 0) };
+                var keep = new SpinBox { MinValue = 0, MaxValue = 100_000, Step = 10, CustomMinimumSize = new Vector2(PostAmountWidth, 0), TooltipText = $"How much {name} the post should hold, ready to trade" };
                 Label village = Amount(PostHeldWidth);
                 village.TooltipText = $"What the village holds of {name}, not counting the post";
                 Label atPost = Amount(PostHeldWidth);
@@ -420,6 +429,12 @@ public partial class Main
         w.Buy.Sort((x, y) => x.Goods.CompareTo(y.Goods));
         w.Take.Sort((x, y) => x.Goods.CompareTo(y.Goods));
         w.Give.Sort((x, y) => x.Goods.CompareTo(y.Goods));
+
+        // ⭐ Beasts aboard, under the boat's goods, picked like any good (Joe: "3 cows"; `trade-economy.md §5`, D1362).
+        for (int kind = 0; kind < world.Config.Animals.Count; kind++)
+        {
+            w.Take.Add(BeastTradeRow(world, kind, takeRows, w));
+        }
 
         // Beasts: a tile a kind — its picture, its order, the head kept, how often a boat carries them (6.5).
         for (int kind = 0; kind < world.Config.Animals.Count; kind++)
@@ -478,6 +493,7 @@ public partial class Main
         fewer.Pressed += () => ActInThePostsWindow(() => StaffThePost(w.PostId, -1));
         more.Pressed += () => ActInThePostsWindow(() => StaffThePost(w.PostId, +1));
         sendOn.Pressed += () => ActInThePostsWindow(() => SayTheVerdict(_loop.World.SendTheBoatOn()));
+        wait.Pressed += () => ActInThePostsWindow(() => SayTheVerdict(_loop.World.AskTheBoatToWait()));
         tradeNow.Pressed += () => ActInThePostsWindow(() => TradeWhatIsPicked(w));
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
@@ -520,6 +536,30 @@ public partial class Main
             row.AddChild(pick);
             rows.AddChild(row);
             return new TradeLine { Goods = goods, Row = row, Units = units, Name = name, Said = world.GoodsCatalog.ShownNameOf(goods), Worth = worth, Pick = pick };
+        }
+
+        // A beast's row on the boat's side: head aboard, its picture and name, its worth a head, and the head picked.
+        TradeLine BeastTradeRow(SimWorld world, int kind, VBoxContainer rows, PostWindow window)
+        {
+            AnimalRow animal = world.Config.Animals[kind];
+            var row = new HBoxContainer { Visible = false };
+            row.AddThemeConstantOverride("separation", 4);
+            Label units = Amount(PostHeldWidth);
+            row.AddChild(units);
+            row.AddChild(UiIcons.Or("beasts", animal.Name, () => Chip(UiLook.Faint)));
+            Label name = Body(Capitalise(animal.Plural));
+            name.CustomMinimumSize = new Vector2(PostNameWidth, 0);
+            name.ClipText = true;
+            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            row.AddChild(name);
+            Label worth = Amount(PostHeldWidth);
+            worth.TooltipText = "what one head is worth today, in the neighbour's eyes";
+            row.AddChild(worth);
+            var pick = new SpinBox { MinValue = 0, MaxValue = 0, Step = 1, CustomMinimumSize = new Vector2(PostAmountWidth, 0) };
+            pick.ValueChanged += _ => SayTheTrade(window);
+            row.AddChild(pick);
+            rows.AddChild(row);
+            return new TradeLine { Goods = default, Beast = kind, Row = row, Units = units, Name = name, Said = animal.Plural, Worth = worth, Pick = pick };
         }
     }
 
@@ -617,10 +657,13 @@ public partial class Main
     private void TradeWhatIsPicked(PostWindow w)
     {
         Dictionary<Goods, int> Picked(List<TradeLine> lines) => lines
-            .Where(l => l.Row.Visible && l.Pick.Value > 0)
+            .Where(l => l.Beast < 0 && l.Row.Visible && l.Pick.Value > 0)
             .ToDictionary(l => l.Goods, l => (int)l.Pick.Value);
+        Dictionary<int, int> heads = w.Take
+            .Where(l => l.Beast >= 0 && l.Row.Visible && l.Pick.Value > 0)
+            .ToDictionary(l => l.Beast, l => (int)l.Pick.Value);
 
-        PlacementVerdict verdict = _loop.World.TradeByHand(Picked(w.Give), Picked(w.Take));
+        PlacementVerdict verdict = _loop.World.TradeByHand(Picked(w.Give), Picked(w.Take), heads);
         SayTheVerdict(verdict);
         if (verdict.Allowed)
         {
@@ -676,7 +719,7 @@ public partial class Main
     }
 
     /// <summary>One good's line in the post's window: whether it shows, where it is, and its orders.</summary>
-    private readonly record struct OrderFacts(bool Shown, int Village, int AtPost, int? Keep, int? Buy, bool NoBoat, string Waits);
+    private readonly record struct OrderFacts(bool Shown, int Village, int AtPost, int? Keep, int? Buy, bool NoBoat, string Waits, string Short);
 
     /// <summary>One kind of beast: its order in head, and the head the village keeps.</summary>
     private readonly record struct BeastFacts(int? Order, int Kept);
@@ -696,6 +739,7 @@ public partial class Main
         bool BoatComing,
         string Neighbour,
         IReadOnlyList<HandTradeRow> Aboard,
+        IReadOnlyList<HandTradeBeast> BeastsAboard,
         IReadOnlyList<HandTradeRow> ForSale,
         OrderFacts[] Orders,
         BeastFacts[] Beasts);
@@ -728,7 +772,8 @@ public partial class Main
                 keep,
                 buy,
                 noBoat is not null,
-                buy is not null && noBoat is not null ? noBoat : string.Empty); // one copy of the words (D1079)
+                buy is not null && noBoat is not null ? noBoat : string.Empty, // one copy of the words (D1079)
+                store is null ? string.Empty : world.SayWhyThePostIsShort(goods, store) ?? string.Empty); // the winter guard (D1361)
         }
 
         string due = world.SayWhenTheBoatIsDue();
@@ -753,6 +798,7 @@ public partial class Main
             world.Boat is TradeBoat coming && !world.BoatIsDocked && world.Tick >= coming.AppearsAtTick && world.Tick <= coming.DocksAtTick,
             world.Boat is TradeBoat tied ? world.NeighbourName(tied.NeighbourId) : string.Empty,
             trades?.Aboard ?? System.Array.Empty<HandTradeRow>(),
+            world.BeastsTheBoatTrades(),
             trades?.ForSale ?? System.Array.Empty<HandTradeRow>(),
             orders,
             beasts));
@@ -788,6 +834,10 @@ public partial class Main
             line.Sells.Disabled = o.Buy is not null;
             line.Village.Text = o.Village.ToString("N0", culture);
             line.AtPost.Text = o.AtPost.ToString("N0", culture);
+
+            // ⭐ The winter guard says itself on the row (`trade-economy.md §4`, D1361): the post's number, and why it is short.
+            line.AtPost.TooltipText = o.Short.Length > 0 ? o.Short : $"{line.Name.Text} at the post";
+            line.Row.TooltipText = o.Short;
             line.Row.Modulate = o.Buy is not null ? UiLook.Fade : Colors.White;
         }
 
@@ -799,11 +849,16 @@ public partial class Main
         w.BoatLine.Text = f.BoatLine;
         w.SendOn.Disabled = !f.Docked;
         w.SendOn.TooltipText = f.Docked ? "The boat leaves on the next tick." : "No boat is tied up at the post.";
+        w.Wait.Disabled = !f.Docked;
+        w.Wait.TooltipText = f.Docked
+            ? "Ask the boat to stay five days more — ten at most a visit, and never so late it cannot be home before winter. It costs nothing."
+            : "No boat is tied up at the post.";
         w.Neighbour = f.Neighbour;
         w.Docked = f.Docked;
         w.BoatComing = f.BoatComing;
         w.Sides.Visible = f.Docked; // no empty heads and no "worth 0" with nothing tied up to trade with (D1091)
-        FillSide(w.Take, f.Aboard);
+        FillSide(w.Take.Where(l => l.Beast < 0).ToList(), f.Aboard);
+        FillBeasts(w.Take.Where(l => l.Beast >= 0).ToList(), f.BeastsAboard);
         FillSide(w.Give, f.ForSale);
         SayTheTrade(w);
 
@@ -860,6 +915,25 @@ public partial class Main
             list.Scroll.CustomMinimumSize = new Vector2(0, WholeRowsTall(list.Scroll.GetChild<Control>(0), list.HeadRows + PostListRows));
         }
 
+        static void FillBeasts(List<TradeLine> lines, IReadOnlyList<HandTradeBeast> rows)
+        {
+            foreach (TradeLine line in lines)
+            {
+                HandTradeBeast? row = rows.Where(r => r.Kind == line.Beast).Select(r => (HandTradeBeast?)r).FirstOrDefault();
+                line.Row.Visible = row is not null;
+                if (row is not HandTradeBeast listed)
+                {
+                    line.Pick.SetValueNoSignal(0);
+                    continue;
+                }
+
+                line.Each = listed.Worth;
+                line.Units.Text = listed.Head.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Pick.MaxValue = listed.Head;
+            }
+        }
+
         static void FillSide(List<TradeLine> lines, IReadOnlyList<HandTradeRow> rows)
         {
             foreach (TradeLine line in lines)
@@ -875,6 +949,7 @@ public partial class Main
                 line.Each = listed.Worth;
                 line.Units.Text = listed.Units.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
                 line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.TooltipText = listed.Said; // ⭐ every offer says why it is what it is (`trade-economy.md §6.2`, D1363)
                 line.Pick.MaxValue = listed.Units;
             }
         }

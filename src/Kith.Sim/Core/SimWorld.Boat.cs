@@ -233,6 +233,63 @@ public sealed partial class SimWorld
         return PlacementVerdict.Fine;
     }
 
+    /// <summary>
+    /// ⭐ <i>Ask it to wait</i> (a player input, `trade-economy.md §7`, D1364; Joe: <i>"maybe the boat can be asked to wait a few
+    /// days"</i>): a tied-up boat stays <c>trade_boat_wait_days</c> longer, <c>trade_boat_wait_most_days</c> at most a visit, and
+    /// never so late it cannot sail off the map before winter — the rule <see cref="NextBoat"/> times every boat by. It costs
+    /// nothing. Allowed with the sentence of when it now leaves, said in the log too; refused with why.
+    /// </summary>
+    public PlacementVerdict AskTheBoatToWait()
+    {
+        if (!BoatIsDocked || Boat is not TradeBoat boat)
+        {
+            return PlacementVerdict.No("No boat is tied up at the post.");
+        }
+
+        int most = Config.TradeBoatWaitMostDays;
+        if (boat.WaitedDays >= most)
+        {
+            return PlacementVerdict.No($"It has waited {most} days already — it leaves on the {SayTheDayOf(boat.LeavesAtTick)}.");
+        }
+
+        ulong latest = LatestABoatCanLeave(boat);
+        if (boat.LeavesAtTick >= latest)
+        {
+            return PlacementVerdict.No($"It must be home before winter — it leaves on the {SayTheDayOf(boat.LeavesAtTick)}.");
+        }
+
+        ulong perDay = (ulong)Config.TicksPerDay;
+        int days = Math.Min(Config.TradeBoatWaitDays, most - boat.WaitedDays);
+        ulong leaves = Math.Min(boat.LeavesAtTick + ((ulong)days * perDay), latest);
+        int waited = (int)((leaves - boat.LeavesAtTick + perDay - 1) / perDay);
+        Boat = boat with { LeavesAtTick = leaves, WaitedDays = boat.WaitedDays + waited };
+        string said = leaves == latest
+            ? $"It must be home before winter — the boat from {NeighbourName(boat.NeighbourId)} will wait until the {SayTheDayOf(leaves)}, and no longer."
+            : $"The boat from {NeighbourName(boat.NeighbourId)} will wait until the {SayTheDayOf(leaves)}.";
+        Narrate(said);
+        return PlacementVerdict.Yes(said);
+    }
+
+    /// <summary>
+    /// The last tick a boat can cast off and still sail off the map before the winter of its year — the same bound
+    /// <see cref="NextBoat"/> picks its day by.
+    /// </summary>
+    private ulong LatestABoatCanLeave(TradeBoat boat)
+    {
+        ulong ticksPerYear = (ulong)Config.TicksPerYear;
+        ulong winter = (boat.DocksAtTick / ticksPerYear * ticksPerYear) + (3UL * (ulong)Config.TicksPerSeason);
+        return winter - BoatSailTicks - 1;
+    }
+
+    /// <summary>A tick's day in words: <i>"24th of summer"</i>.</summary>
+    public string SayTheDayOf(ulong tick)
+    {
+        SimClock day = SimClock.FromTick(tick, Config);
+        int n = day.DayOfSeason;
+        string ending = (n % 100) is >= 11 and <= 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" };
+        return $"{n}{ending} of {SeasonRules.Named(day.Season).ToLowerInvariant()}";
+    }
+
     /// <summary>When the next boat is due, as far as the post knows — the post's window (`trade.md §4.5`).</summary>
     public string SayWhenTheBoatIsDue()
     {

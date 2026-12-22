@@ -199,6 +199,9 @@ public partial class Main
         return WhereThePostsWindowOpens(wide).IsEqualApprox(beside) ? null : "does not open beside the card where there is room";
     }
 
+    /// <summary>The posed offer's words (D1363), as <c>SimWorld.SayTheOffer</c> would say a town buried in firewood.</summary>
+    private const string OfferSaid = "Ashford is buried in your firewood: 100 each, the least it will give.\nworth 400 × wants it 25% = 100";
+
     /// <summary>
     /// A list stands <paramref name="rows"/> whole rows of goods tall and its heads, never part of a row (D1091) — null when it
     /// does. Counted from one goods row's height and the list's gap, not from the window's own sum: the window cut Keep and Buy
@@ -235,7 +238,8 @@ public partial class Main
                     goods == Goods.Firewood ? 400 : null,
                     goods == Goods.Stone ? 50 : null,
                     goods == Goods.Stone,
-                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it." : string.Empty);
+                    goods == Goods.Stone ? "No neighbour on the river makes stone, so no boat will bring it." : string.Empty,
+                    goods == Goods.Firewood ? "Holding 60 at the post, not 400 — the village needs the rest of its firewood for the winter." : string.Empty);
             }
 
             PostFacts Posed(bool docked, bool coming) => new(
@@ -246,7 +250,7 @@ public partial class Main
                     "Ashbourne, up the river — plenty of logs, stone, iron, stone tools, iron tools, leather and cattle; short of wheat, flour, bread, fish and firewood.",
                     "Millbrook, down the river — plenty of forage, fish, wheat, flour, bread and firewood; short of logs, stone, iron, leather and meat.",
                     "Thornfield, overland, no road yet — plenty of meat, leather, hay, iron tools and cattle; short of firewood, bread, wheat and stone."),
-                "The merchant carries what is above each keep down to the post; the next boat takes enough of it to pay for what you asked.",
+                "The merchant carries each good down until the post holds its number; the next boat takes enough of it to pay for what you asked.",
                 "The post holds 1,234 of 2,000.",
                 docked ? "The boat from Ashford is tied up at the post for 10 more days. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle."
                     : "A boat from Ashford is on the river, coming to the post. It carries 1,234 stone, 56 leather, 7 iron tools and 3 cattle.",
@@ -254,7 +258,8 @@ public partial class Main
                 coming,
                 "Ashford",
                 docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
-                docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeBeast(0, 3, 1_000) } : System.Array.Empty<HandTradeBeast>(),
+                docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100, OfferSaid) } : System.Array.Empty<HandTradeRow>(),
                 orders,
                 Enumerable.Range(0, w.Heads.Count).Select(kind => new BeastFacts(4 + kind, 7)).ToArray());
             WriteThePostsWindow(w, Posed(true, false));
@@ -268,7 +273,8 @@ public partial class Main
             KeepLine fire = w.Keep[(int)Goods.Firewood], stone = w.Keep[(int)Goods.Stone];
             BuyLine stoneBuy = w.Buy[(int)Goods.Stone];
             string? rowsCut = PartRow(w.Lists[0], w.Keep[0].Row, PostListRows) ?? PartRow(w.Lists[3], w.Buy[0].Row, PostListRows)
-                ?? PartRow(w.Lists[1], w.Take.First(l => l.Row.Visible).Row, 2) ?? PartRow(w.Lists[2], w.Give.First(l => l.Row.Visible).Row, 1);
+                // The boat's side stands three rows since D1362: its two goods and the cattle aboard, a beast row as tall as a good's.
+                ?? PartRow(w.Lists[1], w.Take.First(l => l.Row.Visible).Row, 3) ?? PartRow(w.Lists[2], w.Give.First(l => l.Row.Visible).Row, 1);
             string? posed = nameless.Count > 0 ? $"{nameless.Count} names do not show ({string.Join(", ", nameless.Take(3))})"
                 : w.Keep.Count(k => k.Row.Visible) != orders.Length || w.Buy.Count(b => b.Row.Visible) != orders.Length ? "not every good's row shows"
                 : !fire.Sells.ButtonPressed || (int)fire.Keep.Value != 400 ? $"firewood's keep reads {fire.Sells.ButtonPressed} at {fire.Keep.Value}"
@@ -276,8 +282,19 @@ public partial class Main
                 : (int)stoneBuy.UpTo.Value != 50 || !stoneBuy.Waits.Visible || stoneBuy.Waits.TooltipText != orders[(int)Goods.Stone].Waits ? "stone's order does not say no boat brings it (D1079, D1106)"
                 : w.Region.Text.Split('\n').Length != 3 ? "the region's three lines are not on Keep (D607)"
                 : w.SendOn.Disabled ? "Send the boat on is disabled with a boat docked"
+                : w.Wait.Disabled || !w.Wait.TooltipText.StartsWith("Ask the boat to stay", System.StringComparison.Ordinal)
+                    ? "Ask it to wait is not offered with a boat docked (D1364)"
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
-                : w.Take.Count(l => l.Row.Visible) != 2 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and the post's one"
+                : w.Take.Count(l => l.Row.Visible) != 3 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and three cattle, and the post's one"
+                // ⭐ D1362: the beasts aboard are rows of the boat's side, picked like a good.
+                : w.Take.SingleOrDefault(l => l.Beast == 0 && l.Row.Visible) is not TradeLine cows || cows.Units.Text != "3" || cows.Worth.Text != "1,000" || (int)cows.Pick.MaxValue != 3
+                    ? "the three cattle aboard are not a row of the boat's side at 1,000 a head (D1362)"
+                // ⭐ D1361: the winter guard says itself on the good's row.
+                : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
+                    ? "firewood's row does not say the winter guard holds it back (D1361)"
+                // ⭐ D1363: every offer says why it is what it is, on its worth.
+                : w.Give.SingleOrDefault(l => l.Goods == Goods.Firewood && l.Row.Visible) is not TradeLine firewoodSold || firewoodSold.Worth.TooltipText != OfferSaid
+                    ? "the firewood for sale does not say why its offer is what it is (D1363)"
                 : !w.Sides.Visible ? "the trade's tables are hidden with a boat docked"
                 : rowsCut is not null ? rowsCut
                 : !w.TradeNow.Disabled ? "Trade is lit with nothing picked"
@@ -307,7 +324,14 @@ public partial class Main
                 : coverSaid != "6 firewood for 2 iron: worth 600 for 600. Ashford would take it." ? $"covering, the trade says \"{coverSaid}\""
                 : null;
             iron.Pick.Value = 0;
+            TradeLine cattle = w.Take.First(l => l.Beast == 0);
+            cattle.Pick.Value = 1;
+            wood.Pick.Value = 10;
+            string cowSaid = w.TradeSays.Text;
+            bool cowLit = !w.TradeNow.Disabled;
+            cattle.Pick.Value = 0;
             wood.Pick.Value = 0;
+            traded ??= !cowLit || cowSaid != "10 firewood for 1 cattle: worth 1,000 for 1,000. Ashford would take it." ? $"a cow picked against firewood, the trade says \"{cowSaid}\" (D1362)" : null;
             if (traded is not null)
             {
                 return $"[widths] post: ❌ {traded}";
@@ -375,6 +399,9 @@ public partial class Main
             string tradeSaid = w.Verdict.Text;
             w.SendOn.EmitSignal(BaseButton.SignalName.Pressed);
             string sendSaid = w.Verdict.Text;
+            w.Verdict.Text = string.Empty; // its own words, not Send's left standing
+            w.Wait.EmitSignal(BaseButton.SignalName.Pressed);
+            string waitSaid = w.Verdict.Text;
             bool hadNoPasture = world.SetTradeBuyHead(1).Allowed is false;
             world.SetTradeBuyHead(null);
             w.Heads[0].On.EmitSignal(BaseButton.SignalName.Toggled, true);
@@ -399,6 +426,7 @@ public partial class Main
                 : !cleared ? "Buy in's 0 left an order"
                 : world.BoatIsDocked || tradeSaid != "No boat is tied up at the post." ? $"Trade with no boat said \"{tradeSaid}\""
                 : sendSaid != "No boat is tied up at the post." ? $"Send the boat on with no boat said \"{sendSaid}\""
+                : waitSaid != "No boat is tied up at the post." ? $"Ask it to wait with no boat said \"{waitSaid}\" (D1364)"
                 : hadNoPasture && !headSaid.Contains("pasture", System.StringComparison.Ordinal) ? $"beasts with no pasture said \"{headSaid}\""
                 : hadNoFold && (sheepOrdered || !sheepSaid.Contains("barn's card", System.StringComparison.Ordinal)) ? $"sheep with no sheep barn said \"{sheepSaid}\""
                 : !hadNoFold && !sheepOrdered ? "the sheep's tile did not set the sheep's order"

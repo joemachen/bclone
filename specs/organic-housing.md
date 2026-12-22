@@ -1,6 +1,6 @@
 # Spec: Organic housing — plots and lanes
 
-**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11), D1355 (§3.3, off fences and others' ground). Joe, 2026-09-17: *"organic housing - and then i think i want to
+**Decisions:** D386 (this document), D388, D411 (§9), D412 (§9.11), D1355 (§3.3, off fences and others' ground), D1365 (§3.3, work paint clears home paint). Joe, 2026-09-17: *"organic housing - and then i think i want to
 go back to building out the professions and their buildings."* The picture is his, from a
 *Foundation* screenshot (DESIGN §4, Phase 5): *a painted zone, a hand-placed well, houses auto-placed
 each in its own fenced irregular yard, packed like fields, with dirt lanes between them running to
@@ -192,7 +192,15 @@ founders' houses — refused it by (2) — stood at the edge of every founded vi
 it, 96 founded valleys over three years read the same with the rule as without (562 alive, 13 dead, 1 of cold). One reader,
 `SimWorld.AnotherBuildingsGround`: a work-ground owner, or a tile in `_pastureLocks` (the fence's own index, which holds the
 gate's outside lane tile). **Houses already standing on such ground, and paint already laid, stay** — new houses only, at Joe's
-*"Leave them"* (D1358); his other open pick, whether painting work ground over home paint clears it, is untouched.
+*"Leave them"* (D1358); his other open pick, whether painting work ground over home paint clears it, is untouched. *(Answered,
+D1365: see below.)*
+
+⭐ **Work paint clears the home paint under it (D1365; Joe, 2026-12-22: *"Yes, clear it"*).** The other half of the rule above:
+any allowed stroke of a building's work brush (`PaintWorkGround`, the tile or the sub-tile) takes the home paint off what it
+paints, so the two paints never lie on one sub-tile. A refused stroke clears nothing. A house is never touched — its yard
+refuses the work brush (`WhoseYard`), and the paint comes off with `ZoneMap.SetResidential`, never `EraseResidential`'s
+demolition — and paint already overlapping in an older save stays until a stroke crosses it (`HomesOffWorkGroundTests.
+WorkPaintLaidOverHomePaintClearsIt`).
 Guards (`HomesOffWorkGroundTests`, 4): the brush, a plot by a finished fence, a yard by an unfenced pasture, the founders'
 home ground on seeds 1–12. Red-checked **7 of 9** conditions; ⚠️ two scored zero and are kept, the zeros written down: the
 doorstep (every doorstep in a fence had its lane tile there too) and the founders' paint skip (with the forester outside the

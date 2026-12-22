@@ -87,7 +87,7 @@ public sealed class HandTradeTests
         var (aboard, forSale) = world.WhatTheBoatTrades()!.Value;
 
         Assert.Equal(new HandTradeRow(made, 50, world.AskOf(0, made)!.Value), Assert.Single(aboard));
-        Assert.Contains(new HandTradeRow(Goods.Firewood, 400, world.OfferOf(0, Goods.Firewood)!.Value), forSale);
+        Assert.Contains(new HandTradeRow(Goods.Firewood, 400, world.OfferOf(0, Goods.Firewood)!.Value, world.SayTheOffer(0, Goods.Firewood)!), forSale); // with why, D1363
         Assert.All(forSale, row => Assert.NotNull(world.TradeKeep.For(row.Goods)));
 
         // ⛔ A good at the post the neighbour wants but the village does not sell (no Keep set) is not for sale.
