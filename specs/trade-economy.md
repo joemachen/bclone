@@ -4,9 +4,9 @@
 same day; his answer to it, *"All as recommended"* — picks **1A, 2A, 3A, 4A, 5A**, no price graph, no credit carried between visits.
 Neighbours: `trade.md` (the post, the region, the boat, the standing orders — D586–D595, D606, D1051, D1054), `trade-window.md`
 (the post's four tabs), `holding-pen.md` (where a bought beast goes, D1344), `livestock.md` (the beasts' rows).
-**Status:** ✍️ **SPECCED, NOT BUILT.** Its own slice, cut from `main` **after `slice/larkspur-notes` merges** (the coordinator's
+**Status:** 🔨 **BEING BUILT on `slice/trade`**, cut from `main` at `709c5315` after the Larkspur slices merged (the coordinator's
 instruction: trade is big and moves goldens, so it is built on a slice of its own). The hen's worth, the one number
-left open, is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice is built.
+left open, is his: *"About 150"* (D1358). Nothing in this spec is in the game until that slice merges.
 Joe + Claude Code.
 
 ---
