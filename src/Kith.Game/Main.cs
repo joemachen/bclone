@@ -997,7 +997,7 @@ public partial class Main : Control
     /// </para>
     /// <para>
     /// Also says where the bar ends against where the right column begins at the 1280 layout
-    /// width, because a bar that runs under the minimap is a bar nobody can read.
+    /// width, because a bar that runs under the right column is a bar nobody can read.
     /// </para>
     /// </remarks>
     private string AMetLimitIsMarkedOnTheBar()
@@ -4473,10 +4473,6 @@ public partial class Main : Control
         // ⭐ A heap asked by its chip or its tag is not its building (Joe's Larkspur, 2026-12-21: the outline is for a villager or a
         // building the player picked): the map is told no tile, so a heap at a store's door does not outline the store.
         _map.Present(world, _driver.Alpha, _selectedVillagerId, _heapAsked ? null : _selectedTile, _detail);
-
-        // After the map, because the box it draws is the map's own camera and asking for it
-        // before the map has been told what frame this is would box the previous one.
-        _minimap.Present(world, _map.VisibleTiles);
     }
 
     private void RefreshInspector(SimWorld world)
@@ -5869,9 +5865,8 @@ public partial class Main : Control
         BuildTheBuildQueuePanel();
         BuildTheTreePanel();
 
-        // Top of the right-hand column, which is where Banished puts it and where Joe's
-        // screenshot has it — above the log, so the two things you glance at are together.
-        BuildMinimapPanel();
+        // Top of the right-hand column since the valley's small map went (Joe, 2026-12-23: *"remove 'the valley' mini map
+        // function from the game and from the menu"*, D1379).
         BuildLogPanel();
         BuildInspectorPanel();
 
@@ -6461,28 +6456,7 @@ public partial class Main : Control
     /// <summary>Every goods row's amount label, so the tick can fill them in.</summary>
     private readonly List<(Goods Goods, Label Held)> _goodsReadouts = new();
 
-    /// <summary>The whole valley, small, with a box round what you are looking at.</summary>
-    /// <remarks>
-    /// <b>An ordinary panel</b>, so it collapses with <c>c</c>, hides with <c>h</c> and turns
-    /// off from Settings like everything else — the alternative was a control anchored to a
-    /// corner of its own, which is precisely the second panel mechanism D113 spent a session
-    /// arguing out of existence.
-    /// </remarks>
-    private void BuildMinimapPanel()
-    {
-        VBoxContainer body = InColumn(right: true, 0, "The valley");
-        _minimapPanel = _panels[^1];
-
-        _minimap = new Minimap();
-        _minimap.LookAt += tile => _map.CentreOn(tile);
-        body.AddChild(_minimap);
-    }
-
-    private Minimap _minimap = null!;
-
-    /// <summary>The valley's window (the minimap) and the log's — named for the windows' column (D876).</summary>
-    private PanelContainer _minimapPanel = null!;
-
+    /// <summary>The log's window — named for the windows' column (D876).</summary>
     private PanelContainer _villageLogPanel = null!;
 
     /// <summary>The story so far — Banished's event log, in much the same corner.</summary>
@@ -7806,7 +7780,7 @@ public partial class Main : Control
     private void ArrangeDefaults()
     {
         // ⭐ THE LEFT COLUMN STARTS UNDER THE TOP BARS (D378); the right one still starts at the
-        // top, because the minimap is top-right and the bar is content-sized on the left. The
+        // top, because the log is top-right and the bar is content-sized on the left. The
         // debug frame counter sits in the gap under the bar, where it can actually be read — it
         // used to sit at the corner, under the Overview.
         float leftY = TopOfTheLeftColumn();
@@ -10277,7 +10251,7 @@ public partial class Main : Control
     /// </summary>
     private GridPos? PoseWhatsHere()
     {
-        foreach (string name in new[] { "The valley", "Village log" })
+        foreach (string name in new[] { "Village log" })
         {
             if (_windows.Find(w => w.Name == name) is ShellWindow window)
             {
@@ -10341,7 +10315,7 @@ public partial class Main : Control
             wrong.Add($"it runs off the screen or under the control bar ({drawn.Position.X:F0}, {drawn.Position.Y:F0}, {drawn.Size.X:F0}×{drawn.Size.Y:F0})");
         }
 
-        foreach (string name in new[] { "The valley", "Village log" })
+        foreach (string name in new[] { "Village log" })
         {
             if (_windows.Find(w => w.Name == name) is ShellWindow window && window.Panel.GetIndex() > panel.GetIndex())
             {
@@ -10386,7 +10360,7 @@ public partial class Main : Control
         RefreshInspector(_loop.World);
 
         return wrong.Count == 0
-            ? $"[widths] what's here: ✅ box {box:F0} for {text:F0} of text; beside its tile at ({drawn.Position.X:F0}, {drawn.Position.Y:F0}); above The valley and Village log; shut until a right-click; stays where it is dragged"
+            ? $"[widths] what's here: ✅ box {box:F0} for {text:F0} of text; beside its tile at ({drawn.Position.X:F0}, {drawn.Position.Y:F0}); above Village log; shut until a right-click; stays where it is dragged"
             : "[widths] what's here: ⛔ " + string.Join("; ", wrong);
     }
 

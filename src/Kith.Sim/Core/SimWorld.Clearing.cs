@@ -774,7 +774,7 @@ public sealed partial class SimWorld
         // over every hut in the village.
         _terrainGeneration++;
         // Every reader of terrain-derived cache is stale now, including the view's
-        // (`Minimap` bakes the valley into a texture rather than redrawing 9,600 tiles a
+        // (`ValleyTexture` bakes the valley into a texture rather than repainting it every
         // frame). It reads the same counter the hut rings do, so there is one answer to
         // "has the ground changed?" and not two.
 

@@ -171,8 +171,8 @@ internal sealed class ValleyTexture
     /// call and there are two and a half million of them</b> (D342).
     /// </summary>
     /// <remarks>
-    /// <b>The first version wrote through <c>Image.SetPixel</c>, the way <c>Minimap.Bake</c> does,
-    /// and the full bake measured 811 ms.</b> The minimap gets away with it because its image is
+    /// <b>The first version wrote through <c>Image.SetPixel</c>, the way <c>Minimap.Bake</c> did,
+    /// and the full bake measured 811 ms.</b> The minimap (deleted, D1379) got away with it because its image was
     /// **9,600 pixels**; this one is 2,457,000, and every one of them was a marshalled call
     /// across the C#/C++ boundary. *Writing four bytes into an array and handing Godot the whole
     /// block once is the same picture and a different order of magnitude.*

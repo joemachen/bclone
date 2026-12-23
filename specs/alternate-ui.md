@@ -58,7 +58,7 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 14 | **Checkbox, dropdown, scrollbar, slider, rule, pill, bar** | painted parchment controls (A106) | kept; the scrollbar's grabber re-painted in oak | as today | ⏳ (grabber only) |
 | 15 | **Tooltip and popup** | parchment slip | kept | as today | — |
 | 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
-| 17 | **The minimap** (*The valley*) | parchment window | the window frame (#1) | `panel` | — |
+| 17 | ~~**The minimap** (*The valley*)~~ | — | — | — | ⛔ removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
 | 18 | **The Dev panel's switch** | — | *Look:* Parchment · Oak, two plaques, the worn one held | (code) | ✍️ mocked |
 | 19 | **Small portraits in the People list** (§6 call 4) | none | the villager's painted portrait (A548), 20 px, in a ring | (code) | ✅ built (A586): the close face in its own painted ring |
 
@@ -162,7 +162,7 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
    other's place; a village opens on Professions (D887). They stay two windows underneath — each its own title in the settings
    file and its own word on the Menu — so saves, settings and the parchment are untouched. The parchment keeps two windows.
 10. **20× stays in the Dev bar** (A212); the speeds board holds Pause, 1×, 2×, 4×, 10×, as today.
-11. **The minimap stays** (the picture has none).
+11. ~~**The minimap stays** (the picture has none).~~ ⛔ The minimap is gone from both looks, removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*).
 12. **The alert's picture shows the village's heart, for now (A585).** Call 5 was *"the place itself"*, but a moment carries no
     place: none of the 35 places in the sim that raise one says where it happened. Until it does, the picture is the middle of the
     lived-in homes (`TitleSnapshot.HeartOf`), and with no home there is no picture. ✅ **His call 5, refined** (relayed, A586):

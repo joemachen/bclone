@@ -107,7 +107,7 @@ func _process(_delta: float) -> bool:
 				if m != null:
 					m.emit_signal("pressed")
 			# The furniture hidden: everything in the game's scene but the map's own branch (the H key does not reach a
-			# game in a SubViewport, so the windows, the bar, the readout and the minimap are hidden by hand).
+			# game in a SubViewport, so the windows, the bar and the readout are hidden by hand).
 			var keep := {}
 			var n: Node = map
 			while n != null and n != main:

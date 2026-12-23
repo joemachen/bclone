@@ -4,7 +4,7 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE WINDOWS' COLUMN (<c>hud.md §9.3</c>, D876; Joe, A215: <i>"stack the window buttons as a narrow column"</i>): one
-/// word a line in the bottom-left corner — Centre, People, Professions, Stores, Build queue, Lore, Village log, The valley, Settings, and
+/// word a line in the bottom-left corner — Centre, People, Professions, Stores, Build queue, Lore, Village log, Chronicle, Settings, and
 /// Records once the hall stands. Each word shows or hides its window and is held in lapis while it is shown (§10). It
 /// replaced Settings' window ticks (D306) and took Centre, Settings, Records and Lore off the control bar: the column is the
 /// one thing always on screen now, so a window switched off is always one click back (D103).
@@ -84,7 +84,6 @@ public partial class Main
 
         // ⭐ THE CHRONICLE, FROM YEAR 1 (`chronicle.md §3.5`, D1150) — never behind the town hall, which comes after two generations.
         Word("Chronicle", "The valley's people and its story, told back", toggles: false).Pressed += () => OpenTheChronicle();
-        WindowWord("The valley", _minimapPanel, "The whole valley, small — click to look there");
 
         // Settings is not a window (it lists itself out of nothing to switch off), but it is held while open.
         _settingsWord = Word("Settings", "The window, the map's ticks, the UI size and the run", toggles: true);
@@ -256,7 +255,7 @@ public partial class Main
     private bool _rosterWantedBeforeThePose;
 
     /// <summary>
-    /// ⭐ <c>windows:</c> (<c>hud.md §9.1, §9.3</c>, step 3) — a new village opens the valley, the log and Professions (shown
+    /// ⭐ <c>windows:</c> (<c>hud.md §9.1, §9.3</c>, step 3) — a new village opens the log and Professions (shown
     /// and unfolded, B1) and keeps People, Buildings, Stores and Build queue shut; every titled window but What's here has its word on
     /// the column, in the spec's order, each word's hold reading its window; a word shows its window and hides it again; Lore's
     /// word is hidden until the tree is shown; and Settings holds no window ticks.
@@ -268,7 +267,7 @@ public partial class Main
         var wrong = new List<string>();
         foreach ((PanelContainer panel, string name, bool open) in new[]
         {
-            (_minimapPanel, "the valley", true), (_villageLogPanel, "the log", true),
+            (_villageLogPanel, "the log", true),
             (_professionsPanel, "Professions", true), (_rosterPanel, RosterTitle, false), (_buildingsPanel, BuildingsTitle, false), (_stockLimitsPanel, StoresTitle, false),
             (_buildQueuePanel, "Build queue", false),
         })
@@ -285,7 +284,7 @@ public partial class Main
             wrong.Add("Professions should start unfolded");
         }
 
-        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Village log", "Chronicle", "The valley", "Settings", "Records" };
+        string[] order = { "Centre", "People", "Professions", BuildingsTitle, "Stores", "Build queue", LoreTitle, "Village log", "Chronicle", "Settings", "Records" };
         string[] words = _columnWords.Select(w => w.Word).ToArray();
         if (!words.SequenceEqual(order))
         {
@@ -360,7 +359,7 @@ public partial class Main
         }
 
         return wrong.Count == 0
-            ? $"[widths] windows: ✅ the valley, the log and Professions open, {RosterTitle}, {BuildingsTitle}, {StoresTitle} and Build queue shut; "
+            ? $"[widths] windows: ✅ the log and Professions open, {RosterTitle}, {BuildingsTitle}, {StoresTitle} and Build queue shut; "
               + $"{worded} windows worded on the column ({string.Join(" · ", order)}), each held as its window is; People shows "
               + $"and hides its window; the log's ✕ lets its word go; {LoreTitle} is not on it until shown; Settings ticks no window"
             : "[widths] windows: ⛔ " + string.Join("; ", wrong);
