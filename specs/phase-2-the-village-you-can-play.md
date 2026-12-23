@@ -135,7 +135,7 @@ a fail. The whole claim of this phase is that the game explains itself.
 |---|---|---|
 | 37 | The valley gets the larger half of the window | |
 | 38 | A panel that grows cannot move the world, and nothing opened can become unreachable | |
-| 39 | The minimap shows the whole valley, and clicking or dragging it moves the camera | |
+| 39 | The minimap shows the whole valley, and clicking or dragging it moves the camera | ⛔ The minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
 | 40 | Work ground and harvest paint are both **visible on the map**, and tell apart | |
 | 41 | Every panel's text is readable at your window size | |
 | 42 | The village log reads as a story rather than a receipt roll | |

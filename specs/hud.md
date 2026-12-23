@@ -1,6 +1,6 @@
 # Spec: The HUD — give the map back
 
-> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* ✅ **The smithy's *Forges:* added, iron tools from the first smithy (D1306), merged into `main`, not pushed (D1307).** *(Read "🔨 … on `slice/forge-new`" until D1307.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
+> **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ⛔ **The valley's window, the minimap, removed from the game and the Menu at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) — on `slice/no-minimap`, not merged; the log heads the right column.** ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* ✅ **The smithy's *Forges:* added, iron tools from the first smithy (D1306), merged into `main`, not pushed (D1307).** *(Read "🔨 … on `slice/forge-new`" until D1307.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
@@ -90,10 +90,10 @@ founding. `bars:` poses every cell at `+12,345`. `windows:` wants Professions sh
 |---|---|---|---|
 | **The strip** | top left, one row | the season's icon, the village's name, the date · Pause and the speeds · food and runway, then each good the stores hold, `more ▾` · villagers, households, the unhoused · the nomads switch | always |
 | **Dev bar** | floating, right of the strip by default | 20×, Skip 1y, Skip 10y; the frame readout | **debug builds only** |
-| **The valley** | top right, as today | the minimap | open by default |
-| **Village log** | right, under the minimap, as today (its 190 px list, its seven filters) | the stories | open by default |
+| ~~**The valley**~~ | — | ~~the minimap~~ — removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) | — |
+| **Village log** | top right, the right column's head since the minimap went (D1379; under it until then) — its 190 px list, its seven filters | the stories | open by default |
 | **Professions** | top left, under the strip | able adults (and how many are asked for, while that is more: `professions.md §3.0a`, D1329) and labourers, then a row for each trade whose building can be built (§9.2, D887; *a trade with a workplace* until then) | open by default |
-| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Village log · Chronicle · The valley · Settings (D1286: the windows' own titles) (Records once the hall stands), under a grip (§9.3, D897) | always |
+| **The windows' column** | bottom-left corner, one word a line | Centre · People · Professions · Buildings · Stores · Build queue · Lore · Village log · Chronicle · Settings (D1286: the windows' own titles) (Records once the hall stands), under a grip (§9.3, D897) | always |
 | **The tool bar** | bottom centre | the categories with anything earned, then Paint land, Move, Remove ▴, Harvest ▴ | always |
 | **A flyout** | above the tool bar, over its button | one category's buildings, or Remove's / Harvest's tools | while open |
 | **Tool options** | beside the tool bar | Brush: square · round, and *Esc* to put the tool down | while a tool is in hand |
@@ -112,7 +112,7 @@ One `slip-long` sheet, one row (`hud_at_rest.png`). Its order, left to right:
    nowhere left to build, then ink with the tooltip).
 5. **The nomads switch** (D572), at the strip's right end: the seal and *nomads may come*, words in ink, the seal lapis (§10). ⛔ The box itself is on the bar — D1101 dropped it by accident when it added the chip, and it was off the screen until D1158 (Joe's Willowdale note 1); the probe's `nomads:` line now asks that it is in the strip and shown before it drives it. ⭐ Beside it, while a band is coming and not yet greeted (D1101, `nomads.md §4.3c`), **the band's chip** — *"Nomads on the road — welcome them"*, then *"Nomads wait by the cart — welcome them"* — which greets them when pressed, as a click on any of them does; hidden otherwise.
 
-The strip's goods and headcounts come and go, so its width moves. ⛔ **The strip never runs under the minimap**: `bars:`
+The strip's goods and headcounts come and go, so its width moves. ⛔ **The strip never runs under the right column** (*"under the minimap"* until D1379): `bars:`
 poses every good and every headcount at `+12,345` (as today) and the strip must end left of the right column at 1280
 logical wide and 100 % (§12). *(Read "never wraps and never runs under" until D877:)* ⭐ **It wraps a whole group onto a
 second line only when one line would reach the right column** (Joe, D877: *"Wrap to two lines"*) — D876 measured a busy

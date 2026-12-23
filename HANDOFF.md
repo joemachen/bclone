@@ -248,6 +248,7 @@
 - A tick of walking can be two ticks' worth (D1331, `SimWorld.WalkingPace`) and go round a corner: read `LongestStride` for how far a move may be, and `TurnsOnTheTickJustTaken` for the way, each end and turn put through `AtTheDoor`.
 - A barn's drawn beast is homed on the sim's `HerdHomeTile`, where the herdsman tends it: keep a beast off its fence by its wander, never by moving its home (D1351).
 - A pasture's teal outline is traced tighter than its painted rail: a beast past the teal line can be inside the fence. Measure against the drawn rail (`SmoothedAround` of the trace) before calling a beast outside (D1351).
+- A window's title lives in strings the compiler cannot see — the probe's column order, What's here's raise list, the floaters' list: taking a window out, grep its title as well as its field. Its key stays in the player's `settings.json`, carried and ignored (D1379).
 
 **Git, the two lanes and the docs**
 - The other lane can move `main` under an uncommitted merge: read `main`'s tip at the merge (D861, D1027).
@@ -1025,7 +1026,7 @@ D-series, so the two can never collide. The rest is in `CLAUDE.md`'s *Two tracks
 | ✅ The art lane's files | ⛔ Stay out — the systems lane's this month |
 |---|---|
 | `GrassLab.cs`, `GrassLab.tscn`, `GrassLabVillage.cs`, `GrassLook.cs`, `looks/`, `shaders/`, `textures/` | `VillageMap.cs` (the palette and `ColourOf`, the building draw) and `VillageMap.*.cs` |
-| `project.godot` (`[gui]`, `boot_splash`, the icon), `icon.svg`, `export_presets.cfg`, a theme `.tres` and a font | `BuildingGlyph.cs`, `TradeGlyph.cs`, `GoodsPalette.cs`, `Minimap.cs` |
+| `project.godot` (`[gui]`, `boot_splash`, the icon), `icon.svg`, `export_presets.cfg`, a theme `.tres` and a font | `BuildingGlyph.cs`, `TradeGlyph.cs`, `GoodsPalette.cs` (`Minimap.cs` deleted, D1379) |
 | `specs/terrain-shader.md`, `specs/art-inventory.md`, a new art spec; §7 lines appended | `Main.cs`, `Main.Cards.cs`, `Main.Settings.cs` (one exception: the debug readout's dark backing at `Main.cs:8275`, in a quiet week) |
 | `ValleyTexture.cs` **only** to add the coverage channel (D628 option A), and only after house tiers merge | `tools/legibility/check.py`, `ground.json`; `data/`, `src/Kith.Sim/**`, `tests/**`; `DESIGN.md §6`'s head and this file's banner (the systems lane rewrites them every merge) |
 

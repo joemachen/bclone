@@ -180,7 +180,7 @@ public partial class Main
             _menuButton.AddThemeConstantOverride("icon_max_width", _removeButton.GetThemeConstant("icon_max_width"));
         }
 
-        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the village log, the Chronicle, the valley, Settings and, once the hall stands, Records"; // D1286: Chronicle and Records were missing
+        _menuButton.TooltipText = "Menu: the village's windows — People, Professions, Buildings, Stores, the build queue, Lore, the village log, the Chronicle, Settings and, once the hall stands, Records"; // D1286: Chronicle and Records were missing
         _toolBarRow.AddChild(_menuButton);
 
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.
@@ -784,7 +784,7 @@ public partial class Main
 
         // The right column stacks from the top, the left from under the strip (`ArrangeDefaults`' own rule).
         float rightY = Edge;
-        foreach ((PanelContainer panel, string name) in new[] { (_minimapPanel, "the valley"), (_villageLogPanel, "the log") })
+        foreach ((PanelContainer panel, string name) in new[] { (_villageLogPanel, "the log") })
         {
             Vector2 size = panel.GetCombinedMinimumSize() * s;
             rects.Add((name, new Rect2(w - Edge - size.X, rightY, size)));

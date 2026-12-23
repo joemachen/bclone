@@ -23,7 +23,7 @@ namespace Kith.Game;
 /// worse than no glyph.
 /// </para>
 /// <para>
-/// <b>`Minimap` is the precedent</b> for a <c>Control</c> that paints itself in this project.
+/// <b>`Minimap` was the precedent</b> for a <c>Control</c> that paints itself in this project (deleted, D1379).
 /// </para>
 /// </remarks>
 public sealed partial class TradeGlyph : Control

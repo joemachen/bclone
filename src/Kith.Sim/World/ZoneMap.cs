@@ -366,7 +366,7 @@ public sealed class ZoneMap
     /// describes the player's mouse rather than the world.**
     /// </para>
     /// <para>
-    /// ⭐ The shape is <c>SimWorld.TerrainGeneration</c>'s, which <c>Minimap</c> already uses to
+    /// ⭐ The shape is <c>SimWorld.TerrainGeneration</c>'s, which the view's <c>ValleyTexture</c> uses to
     /// decide when to re-bake its texture. *A monotonic counter is the cheapest honest answer to
     /// "has this changed since I last looked?"* — cheaper than a hash and impossible to get subtly
     /// wrong.

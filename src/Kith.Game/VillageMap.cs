@@ -97,7 +97,7 @@ public partial class VillageMap : Control
     /// <summary>A manor's yard wall: low dry stone, grey where a cabin's fence is brown — a line, so dark (D637's band).</summary>
     private static readonly Color StoneWallEdge = new("#3b3936");
 
-    /// <summary>The colour a house of this row is drawn in — the map, the minimap, the card and the bar read it here.</summary>
+    /// <summary>The colour a house of this row is drawn in — the map, the card and the bar read it here.</summary>
     internal static Color DwellingColourOf(BuildingKind kind) => kind switch
     {
         BuildingKind.Cottage => CottageColour,
@@ -2780,28 +2780,7 @@ public partial class VillageMap : Control
         return Mathf.Clamp(centre, min + halfView, max - halfView);
     }
 
-    /// <summary>
-    /// The stretch of valley on screen right now, in tiles — what the minimap boxes.
-    /// </summary>
-    /// <remarks>
-    /// Derived from the camera rather than stored beside it, so it cannot go stale: there is
-    /// one centre and one zoom, and this is arithmetic on them.
-    /// </remarks>
-    public Rect2 VisibleTiles
-    {
-        get
-        {
-            if (_pixelsPerTile <= 0f)
-            {
-                return new Rect2();
-            }
-
-            Vector2 span = Size / _pixelsPerTile;
-            return new Rect2(_centreTile - (span / 2f), span);
-        }
-    }
-
-    /// <summary>Put the camera over a tile — the minimap's whole reason for being clickable.</summary>
+    /// <summary>Put the camera over a tile — a card's, a building's or a site's <i>Find</i>.</summary>
     public void CentreOn(Vector2 tile)
     {
         _centreTile = tile;
@@ -8422,21 +8401,7 @@ public partial class VillageMap : Control
         _ => ForestColour,
     };
 
-    /// <summary>
-    /// The colours the minimap borrows, so there is one palette and not two.
-    /// </summary>
-    /// <remarks>
-    /// A second set of terrain colours would drift the first time one of these was tuned,
-    /// and then the small map and the big one would disagree about which green is a wood —
-    /// which is the whole job of a minimap failing.
-    /// </remarks>
-    // `GroundColour` was the third of these and is deleted (D159). The minimap borrows
-    // `BeyondColour` and `BuildingColour` and paints its ground from the terrain directly,
-    // so this one had been an accessor onto a colour nobody asked it for.
-    internal static Color BeyondColour => Beyond;
-
-    internal static Color BuildingColour => HutColour;
-
+    // `GroundColour` was deleted (D159); `BeyondColour` and `BuildingColour` went with the minimap that borrowed them (D1379).
     internal static Color DwellingColour => HomeColour;
 
     internal static Color StoreColour => GranaryColour;
@@ -8989,7 +8954,7 @@ public partial class VillageMap : Control
     /// ⭐⭐ <b>CACHED IN TILE SPACE AND TRANSFORMED EACH FRAME</b>, which is what makes this
     /// affordable at all: tracing is O(painted tiles) and panning or zooming does not change the
     /// shape, only where it lands. **Keyed on <c>ZoneMap.Edits</c>**, a monotonic counter that rises
-    /// only when a tile actually changes hands — the same shape <c>Minimap</c> uses against
+    /// only when a tile actually changes hands — the same shape <see cref="ValleyTexture"/> uses against
     /// <c>SimWorld.TerrainGeneration</c> to decide when to re-bake.
     /// </para>
     /// <para>
@@ -9833,8 +9798,8 @@ public partial class VillageMap : Control
     /// apart at a glance: <em>what moves is alive, what stays is growing.</em>
     /// </para>
     /// <para>
-    /// ⚠️ <b>One walk, both decorations, culled to the visible tiles.</b> `Minimap` carries the
-    /// warning this obeys: a full-map per-frame pass is *"exactly the trap this project has been
+    /// ⚠️ <b>One walk, both decorations, culled to the visible tiles.</b> `Minimap` carried the
+    /// warning this obeys (deleted with it, D1379): a full-map per-frame pass is *"exactly the trap this project has been
     /// bitten by twice in the sim"*. The per-entity passes elsewhere get away with walking whole
     /// lists only because those are tens of items; forest tiles are thousands.
     /// </para>

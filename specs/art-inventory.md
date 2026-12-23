@@ -267,7 +267,7 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 | Moment modal, passing banner, tech nodes | Godot's **default** panel (`Main.cs:2735`, `:2655`; `TechTreeView.cs:123`) | The game's skin at least | B7 | ⬜ |
 | All controls (buttons, checkboxes, sliders, progress bars, tooltips, popups, the roster tree) | Default theme | — | B7 | ⬜ |
 | Cursor | ⬜ — the OS arrow; `Move` shape on grips only | Per tool (brush, demolish, harvest)? | B1 | ⬜ |
-| **Minimap** | Terrain baked 1px a tile; marks are ink-edged squares in **three colours only** — homes, stores, workplaces (`Minimap.cs:114`, `:189–219`) | Library, well, town hall, bridges get no mark; sites look finished; no frame, compass or legend | B7 | 🟨 |
+| ~~**Minimap**~~ | ~~Terrain baked 1px a tile; marks are ink-edged squares in **three colours only** — homes, stores, workplaces (`Minimap.cs:114`, `:189–219`)~~ | ⛔ nothing to paint: the minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) | B7 | — |
 | **Tech tree view** | Default-theme cards 176×160; known = fixed green (`TechTreeView.cs:35`); fogged = 45% + "?" | Spec: known in **its building's colour**, fogged as a **grey silhouette** (`tech-tree-map.md §3.6`); no glyph on the cards though `BuildingGlyph` could supply one | B1, B7 | 🟨 — ⚠️ not to its own spec |
 
 ## 12. Title and menu art
@@ -299,7 +299,7 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 2. **Iron tools and hay have no goods colour** — drab grey; iron tools is close to stone tools.
 3. **The builder's hut, farmhouse and hunter's lodge have no world colour** — they draw as markets, the bug D449 fixed for
    the quarry. **The stockpile and the cart** also draw in the market's colour (`ColourOf(StoreKind)`).
-4. **The minimap marks only three things**, and a site looks finished.
+4. **The minimap marks only three things**, and a site looks finished. ⛔ *Moot: the minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*).*
 5. **The tech tree view is not to its own spec** (known colour, fogged silhouette).
 6. **Unicode symbols as icons** throughout the cards and windows — the font dependence the code rejects for goods.
 7. **"No image assets" is cited to a decision that does not say it** (B1) — ✅ **resolved, D654**: images are allowed and the citations are corrected.
@@ -526,9 +526,9 @@ painted; each yard's *own* things are still drawn, so the rows stay until those 
 
 ### 17.10 HUD: charts (3 to paint, 7 stay)
 - ⏳ The shelf share bars (could use `bar-track.png`).
-- ⏳ The minimap ground and building dots (`Minimap.cs`).
+- ~~⏳ The minimap ground and building dots (`Minimap.cs`).~~ ⛔ Off the register: the minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*).
 - ⏳ The building picture on cards (`BuildingPortrait.cs`) — follows the map's buildings.
-- ⚪ Stay drawn: the Records line charts and bars, the minimap camera box, the tech-tree and family-tree lines, the founding ring, the log wash.
+- ⚪ Stay drawn: the Records line charts and bars, the tech-tree and family-tree lines, the founding ring, the log wash.
 
 ### 17.11 A442's list, as it stood (superseded at A563, kept so nothing it knew is lost)
 
@@ -545,7 +545,7 @@ what the game draws). Not a to-do list: each is the art lane's when Joe queues i
 | The sick in the infirmary | ~~Their face drawn over the roof, not the patient's home (`VillageMap.SickMark.cs`)~~ — ⛔ **this row was wrong at A442** (A445): with the buildings painted the ward's roof comes off over its beds (A364, A367); the face is only the unpainted look. It was copied from a stale comment | ✅ **A445 (Joe's I0):** the stale comment corrected; and a bed at the infirmary made a roof, so a patient with no home in one (and the herbalist tending them) is no longer drawn standing at its door (`infirmary-art.md §7`) |
 | Tobin's track | The village's own painted path from the day his wheels pass (D1108) | Joe kept it (T1, A433); R2's ruts are the alternative |
 | Fishing boats | ⬜ nothing — not in the sim | §8 |
-| The minimap | Flat marks, three kinds (§14 item 4) | Not asked |
+| ~~The minimap~~ | ~~Flat marks, three kinds (§14 item 4)~~ | ⛔ removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
 | Overlays | Rings, the full-store halo, the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
 
 **Stale *"stand-in until the art lane's"* notes, for whoever next touches each file** (the art is in; the note is not true
