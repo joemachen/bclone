@@ -5,8 +5,10 @@ coordinator; his *"proceed with both systems and art as planned"* (2026-12-22), 
 Neighbours: `chronicle.md` (parents kept, the kin bar, the person's page, the village tree), `family-sigils.md` (a line is a
 surname), `cemetery.md` (a grave beside a partner), `morale.md` (grief, leaving), `gifts.md` and `minstrels-and-bonfire.md` (the
 gatherings), `school-and-education.md`, `names-and-birthdays.md` (the older partner's name, D467).
-**Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372); §5.1–§5.2 BUILT — CHILDHOOD (D1373); BOTH ON `slice/family`, NOT MERGED;
-§4 (COURTSHIP AND WEDDINGS) AND §5.3 (CHORES) PICKED, NOT BUILT.** *(Until D1373: "§3 BUILT … §4 AND §5 PROPOSED, PICKED, NOT BUILT.")*
+**Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372); §5.1–§5.2 BUILT — CHILDHOOD (D1373); BOTH PLAYED BY JOE AND MERGED INTO
+`main` (`894da3df`, D1376), NOT PUSHED; §4 (COURTSHIP AND WEDDINGS) PLANNED FOR LATER — A PROPOSAL WITH OPTIONS FIRST, NOTHING BUILT
+BEFORE HIS PICKS; §5.3 (CHORES) PICKED, NOT BUILT.** *(Until D1376: "… BOTH ON `slice/family`, NOT MERGED; §4 (COURTSHIP AND
+WEDDINGS) AND §5.3 (CHORES) PICKED, NOT BUILT.")* *(Until D1373: "§3 BUILT … §4 AND §5 PROPOSED, PICKED, NOT BUILT.")*
 Joe's picks (§7), 2026-12-22: *"all as recommended"* — 1A to 9A, so widows and orphans first, then childhood, then courtship and
 weddings, then chores. ⏸️ **Still open in §3:** the village tree's second knot (§3.1, *Built*). *(Until D1372 this read "📝 PROPOSED —
 NOTHING BUILT … ⏸️ Joe's picks (§7) before anything is built.")* The proposal in plain words is `family-proposal.md` in the
@@ -155,6 +157,10 @@ Where building it said more than the words above, it is said here:
   parent's sibling*, *their sibling*, *a neighbour* (the elder of the couple), read from the parents kept, so no gender is said.
 
 ## 4. Courtship and weddings (§4's item 15)
+
+> ⏸️ **Planned for later, and reopened (D1376).** Joe, after playing §3 and §5: *"family work merge first, with weddings planned for later. i dont have a strong vision for how it should play out"*. So §4.1 and §4.2 below,
+> and his 3A and 4A for them (§7), are a starting point, not a build order: this part comes back as a proposal of a few concrete
+> options, each in plain words with what he would see in the village, and nothing here is built before his picks.
 
 ### 4.1 A match from shared days
 
