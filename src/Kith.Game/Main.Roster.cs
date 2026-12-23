@@ -226,6 +226,8 @@ public partial class Main
                 _rosterSelecting = false;
             }
         }
+
+        PaintTheRosterFaces(); // a face a frame while the list is open, until every row has its own (A586)
     }
 
     private void RebuildTheRoster(SimWorld world)
@@ -254,6 +256,7 @@ public partial class Main
             item.SetTextOverrunBehavior(2, TextServer.OverrunBehavior.TrimEllipsis);
             item.SetMetadata(0, row.Id);
             _rosterItems.Add((row.Id, item));
+            FaceTheRosterRow(item, row.Id, world); // the villager's painted face before the name (alternate-ui.md §2 row 19, A586)
         }
     }
 
