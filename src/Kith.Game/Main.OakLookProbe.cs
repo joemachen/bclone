@@ -117,34 +117,11 @@ public partial class Main
         }
 
         // ---- the words on the oak's paper at every frame's inner edge, and the cream on the band (Non-Negotiable §1.1) ----
-        static double Lum(Color c)
-        {
-            static double Linear(double v) => v <= 0.03928 ? v / 12.92 : System.Math.Pow((v + 0.055) / 1.055, 2.4);
-            return (0.2126 * Linear(c.R)) + (0.7152 * Linear(c.G)) + (0.0722 * Linear(c.B));
-        }
-
-        static double Ratio(Color a, Color b) => (System.Math.Max(Lum(a), Lum(b)) + 0.05) / (System.Math.Min(Lum(a), Lum(b)) + 0.05);
-
-        static Image? Pixels(PaintedPatch patch)
-        {
-            if (patch.Texture?.GetImage() is not { } image)
-            {
-                return null;
-            }
-
-            if (image.IsCompressed())
-            {
-                image.Decompress();
-            }
-
-            return image;
-        }
-
         double worst = double.MaxValue;
         string worstWhere = string.Empty;
         foreach (string box in new[] { "panel", "card", "card_selected" })
         {
-            if (oak.GetStylebox(box, t) is not PaintedPatch patch || Pixels(patch) is not { } image)
+            if (oak.GetStylebox(box, t) is not PaintedPatch patch || OakPixels(patch.Texture) is not { } image)
             {
                 faults.Add($"no painted {box} to read");
                 continue;
@@ -168,7 +145,7 @@ public partial class Main
                 Color paper = image.GetPixel(Mathf.Clamp(x, 0, w - 1), Mathf.Clamp(y, 0, h - 1)) with { A = 1f };
                 foreach ((string role, Color colour) in ParchmentLook.Words)
                 {
-                    double ratio = Ratio(colour, paper);
+                    double ratio = OakRatio(colour, paper);
                     if (ratio < worst)
                     {
                         worst = ratio;
@@ -184,13 +161,13 @@ public partial class Main
         }
 
         double bandWorst = double.MaxValue;
-        if (oak.GetStylebox("header_band", t) is PaintedPatch bandPatch && Pixels(bandPatch) is { } band)
+        if (oak.GetStylebox("header_band", t) is PaintedPatch bandPatch && OakPixels(bandPatch.Texture) is { } band)
         {
             for (int x = 24; x < band.GetWidth() - 24; x += 16)
             {
                 for (int y = 8; y < 52; y += 8)
                 {
-                    bandWorst = System.Math.Min(bandWorst, Ratio(OakLook.Cream, band.GetPixel(x, y) with { A = 1f }));
+                    bandWorst = System.Math.Min(bandWorst, OakRatio(OakLook.Cream, band.GetPixel(x, y) with { A = 1f }));
                 }
             }
         }
@@ -225,11 +202,41 @@ public partial class Main
             faults.Add($"the Dev bar's switch is {(plaques.Length == 0 ? "missing" : plaques)}");
         }
 
+        // ---- step 2: the top boards and the year's dial (rows 7–8) ----
+        string boards = TheOakBoardsStand(parchment, oak, faults);
+
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
+            ? $"[widths] oak look: ✅ {boards}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
               + $"{bandWorst:F2}:1 on the band; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
-            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}";
+            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}" : string.Empty)}";
+    }
+
+    /// <summary>A colour's relative luminance (WCAG).</summary>
+    private static double OakLuminance(Color c)
+    {
+        static double Linear(double v) => v <= 0.03928 ? v / 12.92 : System.Math.Pow((v + 0.055) / 1.055, 2.4);
+        return (0.2126 * Linear(c.R)) + (0.7152 * Linear(c.G)) + (0.0722 * Linear(c.B));
+    }
+
+    /// <summary>The contrast of two colours, as WCAG reckons it.</summary>
+    private static double OakRatio(Color a, Color b) =>
+        (System.Math.Max(OakLuminance(a), OakLuminance(b)) + 0.05) / (System.Math.Min(OakLuminance(a), OakLuminance(b)) + 0.05);
+
+    /// <summary>A painted part's pixels, decompressed to read.</summary>
+    private static Image? OakPixels(Texture2D? texture)
+    {
+        if (texture?.GetImage() is not { } image)
+        {
+            return null;
+        }
+
+        if (image.IsCompressed())
+        {
+            image.Decompress();
+        }
+
+        return image;
     }
 }

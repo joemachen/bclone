@@ -56,6 +56,8 @@ internal static class OakLook
         ("plaque", 420, 96), ("plaque_hover", 420, 96), ("plaque_held", 420, 96), ("tab", 280, 80), ("tab_held", 280, 80),
         ("square", 88, 88), ("square_held", 88, 88), ("badge", 60, 60), ("chip", 170, 58), ("chip_off", 170, 58),
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
+        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_plate", 360, 88),
+        ("dial", 256, 256), ("dial_pointer", 256, 256),
     };
 
     /// <summary>A painted part of the oak look.</summary>
@@ -91,6 +93,7 @@ internal static class OakLook
         Squares(theme);
         Marks(theme);
         Chips(theme);
+        TopBoards(theme);
 
         // ---- row 14: the scrollbar's grabber in walnut; its groove, and every other control, the parchment's ----
         foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })
@@ -100,6 +103,38 @@ internal static class OakLook
 
         return theme;
     }
+
+    /// <summary>
+    /// Rows 7–8, the build's step 2: the strip as four boards, each capped in bronze — the name's signboard and its date's plate,
+    /// the dial and the speeds on dark wood, the goods, the people — and the year's dial. <c>top_boards</c> is the layout's one
+    /// switch (<c>alternate-ui.md §3.4</c>), read where the strip is built; the parchment has none, so its strip is today's.
+    /// </summary>
+    private static void TopBoards(Theme theme)
+    {
+        string t = UiLook.Type;
+        theme.SetConstant("top_boards", t, 1);
+
+        // mock.py's BOARD: margins 62, 62, 65, 67 of its 1400 × 180
+        theme.SetStylebox("board", t, PaintedPatch.Make(Part("board"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
+        theme.SetStylebox("board_dark", t, PaintedPatch.Make(Part("board_dark"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
+
+        // the sign's body: its pointed, carved ends fixed (110 master px each), its plain middle stretched to the name's length
+        theme.SetStylebox("sign_body", t, PaintedPatch.Make(Part("sign_body"), OakBoards.SignScale, new Vector4(110, 60, 110, 60), Vector4.Zero));
+        theme.SetStylebox("sign_plate", t, PaintedPatch.Make(Part("sign_plate"), OakBoards.SignScale, new Vector4(24, 22, 26, 26), PlateRoom));
+        theme.SetIcon("sign_crest", t, Part("sign_crest"));
+        theme.SetIcon("dial", t, Part("dial"));
+        theme.SetIcon("dial_pointer", t, Part("dial_pointer"));
+        theme.SetColor("sign_text", t, Cream);
+
+        // the speeds' board's own words (a village stopped by a fault): the warning's red, lit to read on the dark wood
+        theme.SetColor("on_dark_stopped", t, Ember);
+    }
+
+    /// <summary>The date's room on its plate, logical px: its paper reads every ink at 4.5 : 1 from 17, 13, 21 and 23 master px in (the probe).</summary>
+    internal static readonly Vector4 PlateRoom = new(7, 6, 9, 9);
+
+    /// <summary>The warning's red lit for the dark wood (<c>hud.md §10</c>: red is wrong) — STOPPED on the speeds' board.</summary>
+    internal static readonly Color Ember = new("#f4a088");
 
     /// <summary>Row 5: a button is a plaque — normal, under the pointer, held; a flat one keeps its words alone, as today.</summary>
     private static void Buttons(Theme theme)

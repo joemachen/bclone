@@ -479,6 +479,18 @@ internal static class UiLook
     internal static bool IsOak => Theme is { } theme && theme.HasConstant("oak", Type) && theme.GetConstant("oak", Type) != 0;
 
     /// <summary>
+    /// Rows 7–8 (the build's step 2): whether the strip stands as the oak's four boards and dial — the theme's <c>top_boards</c>,
+    /// read once where the strip is built (<c>alternate-ui.md §3.4</c>); none in the parchment, whose strip is today's.
+    /// </summary>
+    internal static bool TopBoards => Theme is { } theme && theme.HasConstant("top_boards", Type) && theme.GetConstant("top_boards", Type) != 0;
+
+    /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_plate</c>).</summary>
+    internal static StyleBox? BoardPart(string role) => NamedBox(role);
+
+    /// <summary>A colour of the top boards by its role (<c>sign_text</c>, <c>on_dark_stopped</c>), or this one where the look names none.</summary>
+    internal static Color BoardColour(string role, Color otherwise) => Named(role, otherwise);
+
+    /// <summary>
     /// Row 3, a window's head: the dark band drawn behind the row (<paramref name="head"/>) — its height the row's, whatever the
     /// face — the title and its fold arrow in cream, the grip a paler cream, the ✕ a dark square (row 6).
     /// </summary>

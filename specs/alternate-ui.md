@@ -1,8 +1,9 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEP 1 OF 5 BUILT ON `art`, NOT MERGED (A577, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEP 2 OF 5 BUILT ON `art`, NOT MERGED (A579, 2026-12-22); STEP 1 MERGED (A578) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
-> step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); steps 2–5 are next. Today's parchment look stays the default
+> step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
+> dial, is built (A579), awaiting his look; steps 3–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -41,8 +42,8 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 4 | **Tabs** (the town hall's, the trade window's, the Chronicle's) | flat parchment buttons | a tab, held / not held | `tab`, `tab_held` (new) | ✍️ mocked |
 | 5 | **Buttons** (an alert's answer, a window's actions, the Dev bar) | flat parchment, a lapis swash held | a plaque: normal, under the pointer, held | `Button` styleboxes | ✍️ mocked |
 | 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square of dark walnut, its mark cream; held, a cream face with a lapis bead | `square`, `square_held` (new) | ✍️ mocked |
-| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2) | `sign`, `board`, `board_dark` (new) | ✍️ mocked |
-| 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_hand` (new) | ✍️ mocked |
+| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2) | `sign_body`, `sign_crest`, `sign_plate`, `board`, `board_dark` (new; the sign in three parts, A579) | ✅ built (A579) |
+| 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_pointer` (the hand) (new) | ✅ built (A579) |
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
 | 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
@@ -89,6 +90,16 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    of the right column at 1280 wide (`hud.md §6`); the switch's file read back.
    ✅ **Built (A577)** as listed in A577's entry; the oak bar measured **110**, the parchment's own, by a probe run wearing the oak
    (`KITH_LOOK=oak`), every line of it green. Until step 2 the strip is the parchment's in both looks.
+   ✅ **Step 2 built (A579):** the oak's strip is four boards (rows 7–8) — §7's step 2 says how. The line asks, in the parchment: the
+   seven new parts at their masters; `top_boards` and the boards' parts the oak's alone; the strip its four groups on its slip; the
+   hand in its season's quarter at every season's first and last day; each quarter's icon its season's, all four painted; the
+   name's cream on the sign's wood, every ink on the date's plate and at the boards' paper edges, and STOPPED's lit red on the dark
+   wood, all ≥ 4.5 : 1. Worn in the oak (`KITH_LOOK=oak`) it reads the boards themselves: in order, holding the strip's own
+   pieces, the name in cream, the hand at today, at most two lines at 1,280 and 1,422 and none wider than the room.
+   Its today is read off the date on the plate, not the sum that turns the hand: that sum on both sides scored zero against a
+   hand a day on. **Red-checked:** 15 mutants, 14 red; the zero is the look's own test taken off `DressTheTopBoards` in the
+   parchment — the parchment has none of the boards' parts, so the parts' test returns there anyway and nothing changes for
+   the probe to see. Kept and written down (D326).
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -169,6 +180,19 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
    ✅ **Built (A577), merged into `main` at his word, the town hall's tabs kept (A578)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
 2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
+   🔨 **Built (A579), on `art`, not merged — awaiting his look.** In the oak, `Main.OakBoards.cs` moves the strip's own pieces onto
+   four boards (`OakBoards.cs`): the name in cream on a signboard, the date on its plate; the year's dial (its hand turned to the
+   day, the game's season icons in its quarters) and the speeds on dark wood, Pause drawn as two bars; the goods, each its icon
+   and figure (the wax badge beside it) over its word; the people, the counts over their breakdown, the nomads' switch beside
+   them. **The same nodes, moved** — the strip's code, `Refresh` and the probe's other lines never know the look — and the boards
+   are the strip's flow's children, so D877's wrap and D998's tallest hold for them. **Painted:** `sign_body`, `sign_crest`,
+   `sign_plate` new (the mocks' sign was one picture of one name; three parts let any name fit), the plate's rim lightened so the
+   date reads 4.5 : 1 to its room; `board`, `board_dark`, `dial`, `dial_pointer` as mocked (A575). **Seams** (two lines in
+   `Main.cs`, put to Joe): `DressTheTopBoards()` at `BuildTopBars`' end; `MoreColumns` four in the oak — the taller boards left
+   *more ▾* 647 px tall in 580 of room at 150 % on an 800-high window (the oak run's `groups:`), 500 with four columns.
+   ⚠️ **Two lines in a busy village, as the strip is** (D877): on his Ashbourne at his size the boards need 2,072 px on one line
+   of 1,526 (the parchment's strip 2,244), Ravenscar 1,758; the second line, the people's board, is 62 px tall where the
+   parchment's is 27, so a window he has placed under today's strip sits over it until moved (the default places clear it).
 3. **The build bar's tiles** (row 10), at his call 7.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.
