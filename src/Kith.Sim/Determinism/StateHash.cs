@@ -2336,6 +2336,18 @@ public static class StateHash
         hash = MixSparse(hash, 49u, villager.HeardFrom);
         hash = MixSparse(hash, 50u, villager.FeedPenId); // `holding-pen.md §5.3`: the pen a laborer carries feed for
 
+        // ⭐ Partners before the last (`family.md §3.1`, D1372) — sparse, in order: the grave reads them. The year is the page's.
+        for (int i = 0; i < villager.FormerPartners.Count; i++)
+        {
+            hash = MixUInt32(MixUInt32(hash, 51u), (uint)villager.FormerPartners[i].Id);
+        }
+
+        // ⭐ The parent a child is out with (D1373) — sparse, tag 52.
+        if (villager.TagAlongWith != 0)
+        {
+            hash = MixUInt32(MixUInt32(hash, 52u), (uint)villager.TagAlongWith);
+        }
+
         // The family at the grave (W4 step 5): sparse, so nobody who has never stood at one hashes as before.
         if (villager.LastGraveVisitTick is ulong visited)
         {
@@ -2379,6 +2391,13 @@ public static class StateHash
             {
                 hash = MixByte(hash, 0xB5);
                 hash = MixUInt32(hash, (uint)progress.BesideAMaster);
+            }
+
+            // ⭐ And the head start at a parent's side (D1373) — sparse, tagged, as the years beside a master.
+            if (progress.AtAParentsSide > 0)
+            {
+                hash = MixByte(hash, 0xC4);
+                hash = MixUInt32(hash, (uint)progress.AtAParentsSide);
             }
         }
 

@@ -463,6 +463,14 @@ public sealed class SaveLoadTests : IDisposable
 
             // The midwinter fire (D1324) — saved and hashed only when set (`MidwinterFireTests.EveryFieldIsInTheFingerprint`).
             "LastMidwinterFireDay", "HeardSkill", "HeardFrom",
+
+            // Widows and orphans (D1372) — saved only when set; the former partners hashed, the new home not
+            // (`FamilyTests.FormerPartnersAreSavedAndHashedAndTheNewHomeSavedOnly`).
+            "FormerPartners", "WentToLiveWith", "WentToLiveAtTick",
+
+            // Childhood (D1373) — the parent a child is out with, saved and hashed only when set
+            // (`ChildhoodTests.TheParentAndTheHeadStartAreSavedAndHashed`).
+            "TagAlongWith",
         }),
         (typeof(Villager), Kept.Cache, new[] { "PacedOnTick", "PaceLeft", "Turns" }),
         // ⭐ The band walking in (D1101), saved whole while it is kept (`NomadWalkInTests.ABandOnTheRoadSurvivesASave…`).
@@ -623,7 +631,7 @@ public sealed class SaveLoadTests : IDisposable
             "_routeCost", "_routeCostBuiltAt",
         }),
         (typeof(Stockpile), Kept.Saved, new[] { "_held", "_produced", "Capacity" }),
-        (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster", "MasteredAtTick" }), // beside_a_master written only when set (W5, D922)
+        (typeof(SkillProgress), Kept.Saved, new[] { "SkillId", "Ticks", "Work", "Mastered", "MasteredHere", "BesideAMaster", "MasteredAtTick", "AtAParentsSide" }), // beside_a_master written only when set (W5, D922); at_a_parents_side likewise (D1373)
         (typeof(GroundStack), Kept.Saved, new[] { "Position", "Goods", "Amount" }),
         (typeof(Carcass), Kept.Saved, new[] { "Position", "Meat", "RotsAtTick" }),
         (typeof(Moment), Kept.Saved, new[] { "Title", "Body", "WaitsToBeDismissed", "Marks", "Tone", "Key" }), // tone and kind: D1223

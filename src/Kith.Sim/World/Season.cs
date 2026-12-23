@@ -559,6 +559,12 @@ public enum VillagerState
 
     /// <summary>⭐ A laborer carrying an armful of hay or grain to a holding pen (`holding-pen.md §5.3`). Appended.</summary>
     CarryingFeed,
+
+    /// <summary>
+    /// ⭐ A child out with a parent at the parent's work (`family.md §5.1`, D1373) — walking beside them, standing beside them, home when
+    /// their work is done (<see cref="Villager.TagAlongWith"/>). Appended.
+    /// </summary>
+    TaggingAlong,
 }
 
 /// <summary>

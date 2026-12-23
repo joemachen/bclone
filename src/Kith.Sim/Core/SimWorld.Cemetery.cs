@@ -315,6 +315,15 @@ public sealed partial class SimWorld
             return byPartner;
         }
 
+        // ⭐ Else beside a partner before, the first first (`family.md §3.1`, D1372).
+        foreach (FormerPartner former in dead.FormerPartners)
+        {
+            if (FindVillager(former.Id) is Villager was && NextTo(was) is int byFormer)
+            {
+                return byFormer;
+            }
+        }
+
         for (int i = 0; i < Villagers.Count; i++)
         {
             Villager kin = Villagers[i];
@@ -348,7 +357,7 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            if (next.Id == dead.PartnerId)
+            if (next.Id == dead.PartnerId || dead.FormerPartners.Any(f => f.Id == next.Id))
             {
                 return next;
             }

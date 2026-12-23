@@ -78,6 +78,13 @@ public sealed class SkillSystem : ISimSystem
         // `gather_ticks`/`sow_ticks` somebody is actually swinging. **§3.3b's own arithmetic
         // rules it out** — "a child born in year 1 works at twelve and masters at thirty-two"
         // is twenty CALENDAR years, and nobody is mid-action every tick.
+        // ⭐ A CHILD AT A PARENT'S SIDE (`family.md §5.1`, Joe's pick 6A, D1373): a share of a working tick toward the parent's trade.
+        if (villager.State == VillagerState.TaggingAlong && !villager.CanWork)
+        {
+            HeadStart(world, villager, config);
+            return;
+        }
+
         JobKind? held = HeldTrade(world, villager);
         if (held is not JobKind trade)
         {
@@ -116,6 +123,31 @@ public sealed class SkillSystem : ISimSystem
             // lever is staffing**, and §7's at-risk line is what tells them to use it.
             Grow(world, villager, skill, config, worth + ApprenticeBonus(world, villager, skill, worth));
             CarryBesideAMaster(world, villager, skill, config);
+        }
+    }
+
+    /// <summary>
+    /// ⭐ The head start (`family.md §5.1`, Joe's pick 6A, D1373): a tick out with a parent at their work adds
+    /// <c>tag_along_learning_percent</c> of a working tick (<c>skill_work_per_active_tick</c>) to the parent's trade — to the work
+    /// mastery reads, never to the years held (<see cref="SkillProgress.Ticks"/>, which say how long somebody has done the trade);
+    /// counted in <see cref="SkillProgress.AtAParentsSide"/> for their page. Nothing is mastered here: mastery is a grown-up's tick.
+    /// </summary>
+    private static void HeadStart(SimWorld world, Villager child, SimConfig config)
+    {
+        int worth = config.SkillWorkPerActiveTick * config.TagAlongLearningPercent / 100;
+        if (worth <= 0 || world.FindVillager(child.TagAlongWith) is not Villager parent || HeldTrade(world, parent) is not JobKind trade)
+        {
+            return;
+        }
+
+        for (int i = 0; i < config.Skills.Count; i++)
+        {
+            if (config.Skills[i].GrownBy == trade)
+            {
+                SkillProgress progress = child.ProgressIn(config.Skills[i].Id);
+                progress.Work += worth;
+                progress.AtAParentsSide++;
+            }
         }
     }
 
@@ -323,6 +355,9 @@ public sealed class SkillSystem : ISimSystem
         VillagerState.ClearingABuffer => true,
         VillagerState.FetchingFeed => true, // `holding-pen.md §5.3`: carrying, nobody's trade
         VillagerState.CarryingFeed => true,
+
+        // A child out with a parent (D1373): no trade of their own — the head start is counted apart (`HeadStart`).
+        VillagerState.TaggingAlong => false,
 
         // Clearing a store out is work, and it is nobody's TRADE -- like tidying a load off the
         // ground, it is what somebody does when the village has asked for something doing. It

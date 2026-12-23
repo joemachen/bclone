@@ -175,8 +175,23 @@ public sealed class ChronicleTests : IClassFixture<ChronicleVillage>
         SimWorld world = _village.Load().World;
         Villager[] paired = world.Villagers.Where(v => v.PairedAtTick != 0).ToArray();
         Assert.NotEmpty(paired);
-        Assert.All(paired, v => Assert.Equal(v.PairedAtTick, world.FindVillager(v.PartnerId)!.PairedAtTick));
-        Assert.All(world.Villagers.Where(v => v.Founder), v => Assert.Equal(0UL, v.PairedAtTick));
+        // ⚠️ Since D1372 a partner left a widow may wed again: then the pairing is on their former partners, by its year.
+        Assert.All(paired, v =>
+        {
+            Villager partner = world.FindVillager(v.PartnerId)!;
+            if (partner.PartnerId == v.Id)
+            {
+                Assert.Equal(v.PairedAtTick, partner.PairedAtTick);
+            }
+            else
+            {
+                Assert.Contains(new FormerPartner(v.Id, SimClock.FromTick(v.PairedAtTick, world.Config).Year), partner.FormerPartners);
+            }
+        });
+        // A founder's first pairing was before the valley (0); one left a widow who wed again (D1372) has the second's, and the
+        // first in their former partners with no year.
+        Assert.All(world.Villagers.Where(v => v.Founder && v.FormerPartners.Count == 0), v => Assert.Equal(0UL, v.PairedAtTick));
+        Assert.All(world.Villagers.Where(v => v.Founder && v.FormerPartners.Count > 0), v => Assert.Equal(0, v.FormerPartners[0].PairedYear));
 
         SkillProgress[] skills = world.Villagers.SelectMany(v => v.Skills).ToArray();
         Assert.All(skills, s => Assert.Equal(s.MasteredHere, s.MasteredAtTick != 0));
@@ -222,6 +237,29 @@ public sealed class ChronicleTests : IClassFixture<ChronicleVillage>
         one.Remove("parents");
         SimWorld reloaded = SaveGame.Load(document, ChronicleVillage.Config, null).World;
         Assert.Equal((0, 0), reloaded.FindVillager(id)!.ParentIds);
+    }
+
+    /// <summary>
+    /// ⚠️ The fill-in guesses nothing under a remarried roof nor for one who went to live elsewhere (D1373, after D1372): the one
+    /// couple that fits, then either of them with a former partner — null; and the villager taken in — null.
+    /// </summary>
+    [Fact]
+    public void TheFillInRefusesARemarriedRoofAndAMovedOrphan()
+    {
+        SimWorld world = _village.LoadAsAnOlderSave().World;
+        Villager v = world.Villagers.First(x => x.ParentIds.First != 0);
+        (int, int) truth = v.ParentIds;
+        v.ParentIds = (0, 0);
+        Assert.Equal(truth, world.ParentsCertainOf(v));
+
+        Villager second = world.FindVillager(truth.Item2)!;
+        second.FormerPartners.Add(new FormerPartner(999, 0));
+        Assert.Null(world.ParentsCertainOf(v));
+        second.FormerPartners.Clear();
+        Assert.Equal(truth, world.ParentsCertainOf(v));
+
+        v.WentToLiveWith = truth.Item1;
+        Assert.Null(world.ParentsCertainOf(v));
     }
 
     /// <summary>
@@ -273,7 +311,9 @@ public sealed class ChronicleTests : IClassFixture<ChronicleVillage>
         Villager b = world.FindVillager(child.ParentIds.Second)!;
         Assert.Equal($"Born in {SimClock.FromTick((ulong)child.BirthTick, world.Config).SeasonAndYear()}, to {a.Name} and {b.Name} {a.Surname}.", world.LifeOf(child)[0]);
 
-        Villager couple = world.Villagers.First(v => v.PairedAtTick != 0 && world.ChildrenOf(v.Id).Count > 0);
+        // A first and only pairing, both partners' (D1372's remarried read their former partners first — `FamilyTests`).
+        Villager couple = world.Villagers.First(v => v.PairedAtTick != 0 && world.ChildrenOf(v.Id).Count > 0 && v.FormerPartners.Count == 0
+            && world.FindVillager(v.PartnerId) is { FormerPartners.Count: 0 } p && p.PartnerId == v.Id && world.WidowedNote(v) is null);
         string line = world.LifeOf(couple)[1];
         Assert.StartsWith($"Paired with {world.FindVillager(couple.PartnerId)!.FullName} in Year {SimClock.FromTick(couple.PairedAtTick, world.Config).Year}; ", line);
 

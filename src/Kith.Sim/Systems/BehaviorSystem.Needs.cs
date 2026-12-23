@@ -74,6 +74,12 @@ public sealed partial class BehaviorSystem
                 return;
             }
 
+            // ⭐ A child out with a parent (`family.md §5`, D1373) — to a gathering behind them, or to their work. Never the tavern.
+            if (TryGoOutWithAParent(world, villager))
+            {
+                return;
+            }
+
             // ⭐ And an evening at the tavern (W3, `tavern.md §5.4b`) — after the water, a need before a comfort.
             if (TryGoToTheTavern(world, villager))
             {

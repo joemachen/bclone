@@ -416,7 +416,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return Config.Animals[kind].TradeWorth * Scarcity(NeighbourStocks[neighbour].HeadOf(kind), size);
+        return Whole(Config.Animals[kind].TradeWorth * Scarcity(NeighbourStocks[neighbour].HeadOf(kind), size)); // whole, D1371
     }
 
     /// <summary>Each tick: the boat comes into view, docks and settles, leaves, and once it is off the map the next is set.</summary>

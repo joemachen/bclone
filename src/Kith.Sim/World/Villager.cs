@@ -36,6 +36,9 @@ public readonly record struct GridPos(int X, int Y)
     public override string ToString() => $"({X}, {Y})";
 }
 
+/// <summary>A partner before the last (`family.md §3.1`, D1372): who, and the year they paired (0: not kept).</summary>
+public readonly record struct FormerPartner(int Id, int PairedYear);
+
 /// <summary>
 /// One villager — a person with a name and a history, not a headcount
 /// (DESIGN.md §1.4).
@@ -368,6 +371,30 @@ public sealed class Villager
     /// <b>0</b> for the unpaired, the founders' couples and a pairing before the chronicle kept it. Saved, not hashed.
     /// </summary>
     public ulong PairedAtTick { get; internal set; }
+
+    /// <summary>
+    /// ⭐ Who they were paired with before, oldest first, and the year each pairing was made (0: before the chronicle kept it) —
+    /// `family.md §3.1`, D1372. <see cref="PartnerId"/> is the last partner, living or not; a widow who pairs again moves the dead one
+    /// here. When each ended is the partner's own <see cref="DiedAtTick"/>, so it is not kept twice. <b>Saved; the ids hashed</b>: the
+    /// grave reads them (beside the partner they died married to, else the first).
+    /// </summary>
+    public List<FormerPartner> FormerPartners { get; } = new();
+
+    /// <summary>
+    /// ⭐ An orphan's new home (`family.md §3.2`, D1372): whom they went to live with — the grandparent, aunt or uncle, grown sibling,
+    /// or the elder of the neighbouring couple — and when. 0 for anybody never taken in. Saved, not hashed: the page and the log
+    /// read it, and what the sim decides (<see cref="HouseholdId"/>) is hashed already.
+    /// </summary>
+    public int WentToLiveWith { get; internal set; }
+
+    /// <summary>When they were taken in (<see cref="WentToLiveWith"/>). Saved, not hashed.</summary>
+    public ulong WentToLiveAtTick { get; internal set; }
+
+    /// <summary>
+    /// ⭐ The parent a child is out with while <see cref="VillagerState.TaggingAlong"/> (`family.md §5.1`, D1373); 0 otherwise. Saved and
+    /// hashed: it is where the child goes next.
+    /// </summary>
+    public int TagAlongWith { get; internal set; }
 
     /// <summary>
     /// The sentence said at their death (`chronicle.md §5.3`, call 5) — the line <c>MortalitySystem.Kill</c> narrates, kept on
@@ -1183,6 +1210,7 @@ public sealed class Villager
             VillagerState.FetchingACoat => "fetching a coat from a store",
             VillagerState.FetchingFeed => "fetching feed for a holding pen",
             VillagerState.CarryingFeed => "carrying feed to a holding pen",
+            VillagerState.TaggingAlong => "out with a parent at their work",
             VillagerState.TravelingToSmithy => $"walking to {where}",
             VillagerState.Forging => ForgesThisStint > 0
                 ? $"forging tools, the {ForgesThisStint + 1}{(ForgesThisStint + 1) switch { 2 => "nd", 3 => "rd", _ => "th" }} of the day"
@@ -1315,6 +1343,11 @@ public sealed class Villager
             // The chronicle's (D1138) — optional keys, never hashed; a save without `parents` reads them not recorded.
             ["parents"] = ParentIds.First != 0 ? SaveWriter.Ints(new[] { ParentIds.First, ParentIds.Second }) : null,
             ["paired_at"] = PairedAtTick != 0 ? SaveWriter.Hex(PairedAtTick) : null,
+            // `family.md §3` (D1372) — optional keys: a save from before reads nobody paired twice, nobody taken in.
+            ["former_partners"] = FormerPartners.Count > 0 ? SaveWriter.Ints(FormerPartners.SelectMany(f => new[] { f.Id, f.PairedYear })) : null,
+            ["went_to_live_with"] = WentToLiveWith != 0 ? WentToLiveWith : null,
+            ["went_to_live_at"] = WentToLiveWith != 0 ? SaveWriter.Hex(WentToLiveAtTick) : null,
+            ["tag_along_with"] = TagAlongWith != 0 ? TagAlongWith : null,
             ["epitaph"] = Epitaph.Length > 0 ? Epitaph : null,
             ["age_years"] = AgeYears,
             ["vigour"] = Vigour,
@@ -1420,6 +1453,9 @@ public sealed class Villager
             Generation = save.Int("generation"),
             ParentIds = ParentsFrom(save),
             PairedAtTick = save.HasValue("paired_at") ? save.ULong("paired_at") : 0,
+            WentToLiveWith = save.HasValue("went_to_live_with") ? save.Int("went_to_live_with") : 0,
+            WentToLiveAtTick = save.HasValue("went_to_live_at") ? save.ULong("went_to_live_at") : 0,
+            TagAlongWith = save.HasValue("tag_along_with") ? save.Int("tag_along_with") : 0,
             Epitaph = save.HasValue("epitaph") ? save.String("epitaph") : string.Empty,
             AgeYears = save.Int("age_years"),
             Vigour = save.Int("vigour"),
@@ -1509,7 +1545,28 @@ public sealed class Villager
             villager.Skills.Add(SkillProgress.FromSave(skill));
         }
 
+        FormerPartnersFrom(save, villager.FormerPartners);
         return villager;
+    }
+
+    /// <summary>Former partners from a save (`family.md §3.1`) — none when the key is absent; pairs of id and year.</summary>
+    private static void FormerPartnersFrom(SaveReader save, List<FormerPartner> into)
+    {
+        if (!save.HasValue("former_partners"))
+        {
+            return;
+        }
+
+        List<int> read = save.Ints("former_partners");
+        if (read.Count % 2 != 0)
+        {
+            throw new SaveDataException("former partners", $"{save.Path}.former_partners: {read.Count} numbers where each partner is an id and a year.");
+        }
+
+        for (int i = 0; i < read.Count; i += 2)
+        {
+            into.Add(new FormerPartner(read[i], read[i + 1]));
+        }
     }
 
     /// <summary>The two parents from a save (`chronicle.md §5.1`) — (0, 0) when the key is absent: not recorded.</summary>

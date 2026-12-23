@@ -3013,7 +3013,8 @@ public partial class Main
         bool noted = !string.IsNullOrWhiteSpace(villager.WorkNote);
         // ⭐ "resting at Eastfield", not "resting at home", for a farmhand out at the steading (D511).
         // ⭐ 7E (`wild-split.md §4`): a hunter's or a forager's errand named by its ground — the sim's words — before the general ones.
-        string doing = world.SayTheWildWork(villager, job?.Name)
+        string doing = world.SayTheTagAlong(villager) // ⭐ a child out with a parent (`family.md §5.1`, D1373)
+            ?? world.SayTheWildWork(villager, job?.Name)
             ?? world.SayTheFarmyardWork(villager, job?.Name) // ⭐ 7F (`farmyard.md §4`): the slaughter, the eggs
             ?? villager.DescribeState(job?.Name, world.RestsAtTheSteading(villager), unhoused: !world.HouseholdOf(villager).HasHome);
 
