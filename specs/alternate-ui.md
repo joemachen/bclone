@@ -1,11 +1,12 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 MERGED INTO `main` (A578; A580, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, BUILT ON `art`, NOT MERGED (A583) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
-> dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built on `art`, not merged (A581):**
+> dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
-> one window with tabs — his call 3 reversed, its one `Main.cs` line put to him; steps 3–5 are next. Today's parchment look stays the default
+> one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
+> tiles, its one `Main.cs` line put to him and not committed; steps 4–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -47,7 +48,7 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2). ⭐ **Since A581, on one row:** the name in capitals, larger, the date on a ribbon tucked behind the sign (no scrolls); each good its big icon and figure, no word, the badge on the icon's shoulder, *more ▾* a **+**; the people in columns, the nomads' switch its painted icon, the visitors' chips hung under the board | `sign_body`, `sign_crest`, `sign_ribbon` (was `sign_plate`, A579–A580), `board`, `board_dark` (new; the sign in three parts, A579) | ✅ built (A579; A581) |
 | 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day; ⭐ **a medallion since A581:** 92 px, in a bronze ring that stands proud of the board, its seasons washed softer | `dial`, `dial_pointer` (the hand) (new) | ✅ built (A579; A581) |
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
-| 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
+| 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis; ⭐ **built (A583):** new, the word lit red with the new mark's stroke lit under it; the two dividers grooves cut in the floor; Menu's tile ≡ (it has no picture, D1000); the tray 110 tall, the parchment bar's own | `tray`, `crest`, `tile`, `tile_held`, `tray_groove` (new; the groove for the build, A583) | ✅ built (A583) |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
 | 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule` (new) | ⏳ |
 | 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | a broader frame capped in bronze, a double rule, leaves inked in its corners; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
@@ -107,6 +108,14 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    hung and adding no width, the nomads' icon, and **one row at Joe's size (1,422 at 75 %) for a busy village posed and put
    back**; and the tabs (none in the parchment; in the oak the heads, the held tabs, both-open settling as Professions, the swap
    in place both ways and by the Menu's word). **Red-checked:** 14 mutants, 11 red on the first run; the three zeros — the hung chips (measured with no visitor waiting), the boards' gap (the strip's one-line sum counts its own 14, not the oak's 6: the oak went back to the strip's gap) and the title through a fold (nothing folded it) — each guard tightened and run again: 3 of 3 red (D326).
+   ✅ **Step 3 (A583):** in the parchment the line reads `bar_tiles` and the five parts the oak's alone; the tray at its painted height,
+   200 master px at 0.55 = the bar's 110, its room and row making 110 too, so its pointed ends are never stretched; the cream, the held
+   lapis and the new red on the tray's floor where the words stand, all ≥ 4.5 : 1; and no tile on the parchment's bar. Worn in the oak:
+   every bar button a tile — its own drawing unseen, its face first among its children, its picture the button's icon (≡ for Menu, a
+   glyph where none is painted) — the two grooves, the tray the skin and 110 tall; each flyout's tile held with its word lapis while
+   it is open and no other held, its flyout standing on the tray inside the window at 1,280 and at Joe's 1,422; Works marked new
+   reads the lit red with the lit stroke, unmarked cream; its building in hand, held; and the tray, every category earned, no more
+   than 55 % of Joe's window (51 %; 14 px beside each word made it 61 % and ran it under his Dev window). **Red-checked:** see A583.
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -204,7 +213,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    ⚠️ **Two lines in a busy village, as the strip is** (D877): on his Ashbourne at his size the boards need 2,072 px on one line
    of 1,526 (the parchment's strip 2,244), Ravenscar 1,758; the second line, the people's board, is 62 px tall where the
    parchment's is 27, so a window he has placed under today's strip sits over it until moved (the default places clear it).
-   ⭐ **His next pass (A581, built on `art`, not merged)** — his words: *"People and Professions: put this into one window with
+   ⭐ **His next pass (A581, merged at his *"yes, add it and merge"*, A582)** — his words: *"People and Professions: put this into one window with
    tabs"*, *"do 1-4 (top bar)"*, *"keep our body type (Grenze Gotisch)"*, *"keep our village log's filter chips at the bottom"*.
    **One row:** his Ashbourne's boards 1,481 of 1,526 at his size (2,072 at A579), Ravenscar 1,442; the probe poses a busy village
    (every good at *88,888*, 199 villagers, a blight year, a band waiting) and holds it at 1,506 ≤ 1,526. Bought by: each good its
@@ -217,10 +226,25 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    back 26 px behind the sign, its inks 4.66 : 1. **The sun after 10×** is the day-and-night view's switch (A249), not weather — it
    does not repeat the dial, so it is kept. **People and Professions:** `Main.OakTabs.cs` (§4 item 9); a tab, or a Menu word,
    shows its window where the other stood (by its offsets, so a fold still shrinks it) and puts the other away; both remembered
-   open settle as Professions. **Seam:** one line in `Main.cs`, `DressThePeopleTabs();` after `BuildTheWindowsColumn();`, put to Joe.
+   open settle as Professions. **Seam:** one line in `Main.cs`, `DressThePeopleTabs();` after `BuildTheWindowsColumn();`, in at his word (A582).
    **Probe:** the `oak look:` line's step-2 part reads the ribbon, the capitals, the compact cells, the +, the hung chips, the
    icon and the busy row; a new part reads the tabs (none in the parchment; in the oak the heads, the held tabs, the settle and the
    swap both ways and by the Menu's word).
 3. **The build bar's tiles** (row 10), at his call 7.
+   🔨 **Built (A583), on `art`, not merged; its one `Main.cs` line put to him, not committed.** In the oak, `Main.OakTray.cs` dresses the
+   bar's own buttons (`OakTray.cs`): the panel's skin the tray (`tray`, nine-sliced across its floor, its ironed ends fixed, drawn at
+   its painted height — 110, the parchment bar's, so every flyout, the info card, the tool options and every window placed above the
+   bar stand where they did); the crest drawn on its top's middle, standing 26 px over it; each button a tile, drawn by its face —
+   `tile` or `tile_held`, warmer under the pointer; the painted icon at 30 px in it (the strip's 20); the word under it in cream; held
+   (its flyout open, or the hand holding its building or tool) the lapis bead and the word `#b9c8ee`; new (D880) the word in the
+   wood's lit red (`Ember`, STOPPED's on the speeds) with the parchment's own painted stroke tinted to it under the word — its rubric
+   unseen on the wood; the two dividers `tray_groove` (painted new, the mock's two drawn lines). **The same buttons, dressed:** each
+   is drawn unseen (`SelfModulate` clear) under its face, so the hand's tint and the new mark's red and stroke, which the bar's code
+   puts on it every relight, never land as ink on the wood; the face reads that state each time the button redraws. ⚠️ **Its own
+   words laid out at a pixel:** unseen at their size over their icon they stood a button 70 tall in the row's 66 (78 with the new
+   mark's stroke) and the bar 114 and 122; the face sets them at the size they had. The `ui icons:` line's 20 px icon stays the
+   button's own (an `icon_max_width` of 1 tried first turned it red). **Width:** at his size the tray is 721 logical px (the
+   parchment's bar 586; 870 with 14 px beside each word at first, which ran its right end under his Dev window — 5, the mock's).
+   **Seam:** one line in `Main.cs`, `DressTheBuildBar();` after `BuildControlPanel();`.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.

@@ -484,6 +484,12 @@ internal static class UiLook
     /// </summary>
     internal static bool TopBoards => Theme is { } theme && theme.HasConstant("top_boards", Type) && theme.GetConstant("top_boards", Type) != 0;
 
+    /// <summary>
+    /// Row 10 (the build's step 3): whether the build bar stands as the oak's tray of tiles — the theme's <c>bar_tiles</c>, read once
+    /// where the bar is dressed (<c>alternate-ui.md §3.4</c>); none in the parchment, whose bar is today's band.
+    /// </summary>
+    internal static bool BarTiles => Theme is { } theme && theme.HasConstant("bar_tiles", Type) && theme.GetConstant("bar_tiles", Type) != 0;
+
     /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_ribbon</c>, the plate until A581).</summary>
     internal static StyleBox? BoardPart(string role) => NamedBox(role);
 

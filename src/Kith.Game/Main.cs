@@ -5876,6 +5876,7 @@ public partial class Main : Control
         // Last of the panels, because it lists the ones built before it.
         BuildSettingsPanel();
         BuildControlPanel();
+        DressTheBuildBar(); // the oak's tray and tiles on the build bar (alternate-ui.md §2 row 10, A583)
         BuildTheWindowsColumn();
         DressThePeopleTabs(); // the oak's one window for People and Professions, tabbed (alternate-ui.md §2 row 1, A581)
         StartTheSeen(_viewToRestore);
