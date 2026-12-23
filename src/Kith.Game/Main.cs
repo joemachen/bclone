@@ -5963,6 +5963,7 @@ public partial class Main : Control
         _topStrip.AddChild(BuildResourcesBox());
         _topStrip.AddChild(BuildVillagersBox());
         _topStrip.AddChild(BuildTheNomadsSwitch());
+        DressTheTopBoards(); // the oak's four boards and the year's dial (alternate-ui.md §2 rows 7–8, A579)
         RefuseKeyboardFocus(_topStrip);
     }
 
@@ -6175,7 +6176,7 @@ public partial class Main : Control
     }
 
     /// <summary>How many columns <c>more ▾</c> lays its groups out in (D1272).</summary>
-    private const int MoreColumns = 3;
+    private static int MoreColumns => UiLook.TopBoards ? 4 : 3; // four under the oak's taller boards (alternate-ui.md §2 row 7, A579)
 
     private PopupPanel _morePopup = null!;
     private Label _onTheGround = null!;
