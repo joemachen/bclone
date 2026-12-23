@@ -28,6 +28,9 @@ public partial class Main
 
         public required OakCentred Divider { get; init; }
 
+        /// <summary>The divider as a countdown (A597): it answers the alert with its first button when the line runs out.</summary>
+        public required OakCountdown Countdown { get; init; }
+
         /// <summary>The seal's part, by the tone of the moment it shows (call 6).</summary>
         public string Seal { get; set; } = "seal_tidings";
     }
@@ -138,7 +141,11 @@ public partial class Main
             plaque.CustomMinimumSize = new Vector2(OakAlert.PlaqueWidth, plaque.CustomMinimumSize.Y);
         }
 
-        var dress = new OakAlertDress { Panel = panel, Initial = initial, TitleFace = face, Picture = picture, Divider = divider };
+        var dress = new OakAlertDress
+        {
+            Panel = panel, Initial = initial, TitleFace = face, Picture = picture, Divider = divider,
+            Countdown = CountdownFor(panel, divider, plaques[0]), // the line a countdown, its end the first answer (A597)
+        };
 
         // ---- the seal on the frame's top, at its middle, half over it (the panel's own draw, after its skin) ----
         panel.Draw += () =>
@@ -177,6 +184,7 @@ public partial class Main
 
         dress.Seal = OakAlert.SealOf(moment.Tone);
         dress.Panel.QueueRedraw();
+        dress.Countdown.Restart(); // a new moment, the line full (A597)
 
         Vector2 place = PlaceOfTheAlert();
         dress.Picture.Visible = true;

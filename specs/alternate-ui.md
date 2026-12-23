@@ -331,5 +331,9 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    `OakListHeight` first. **Mocked, not in (A561; `altui.jsx`, `png-p7/`):** the bar's centrepiece in iron (`crest_iron`, `crest_iron_wood`);
    the held build button four ways (`held_shade`, `held_wash`, `held_ring`, `held_ribbon`); thinner strokes (`plaque_thin`,
    `plaque_ink`, `card_thin`, `card_ink`); the divider as a countdown, outside in to its sprig, closing the alert, with an *Alerts
-   close by themselves* setting on by default — whether it runs while paused and restarts under the pointer, his to say. The probe:
-   `Main.OakPassSeven.cs` and `TheListsSize`, in `oak look:`.
+   close by themselves* setting on by default. The probe: `Main.OakPassSeven.cs` and `TheListsSize`, in `oak look:`.
+   ✅ **The countdown, built at his answers (A597):** held while paused, full while the pointer is on the alert, real time at every
+   speed. `OakCountdown` on each dressed alert steps `OakAlert.CountDown` (14 s, the banner's own) and presses the first answer at
+   the line's end; `OakCentred.Left` draws the line left (`OakAlert.Spans`, the sprig never eaten) over a 25 % trace; the banner's
+   own fade kept a minute ahead while its line runs. The tick `alerts_close`, on, the oak's alone. **Systems lines, pending his yes:**
+   its `PlayerTicks` row (`Main.Settings.cs`) and `AddTheAlertsCloseTick(body);` (`Main.cs`).
