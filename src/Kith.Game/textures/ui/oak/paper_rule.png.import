@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qifpyh3f17mi"
-path="res://.godot/imported/tile_held.png-6028eb34fec63ad44859238603ab9429.ctex"
+uid="uid://bf7cja3glen7i"
+path="res://.godot/imported/paper_rule.png-ab5a179d00c585c9bc7a62bae089f678.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/oak/tile_held.png"
-dest_files=["res://.godot/imported/tile_held.png-6028eb34fec63ad44859238603ab9429.ctex"]
+source_file="res://textures/ui/oak/paper_rule.png"
+dest_files=["res://.godot/imported/paper_rule.png-ab5a179d00c585c9bc7a62bae089f678.ctex"]
 
 [params]
 

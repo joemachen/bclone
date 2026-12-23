@@ -180,13 +180,22 @@ public partial class Main
         // ---- the look's file: written and read back; missing or naming no look, parchment (a scratch file, never Joe's) ----
         const string scratch = "user://probe-look.cfg";
         string wroteOak = LookLoader.Write(scratch, LookLoader.Oak) ? LookLoader.Read(scratch) : "unwritten";
+        // the oak's People height beside the look (A591): written, kept when the look is written after it, read back
+        int? tallBack = LookLoader.WritePeopleHeight(scratch, 432) ? LookLoader.ReadPeopleHeight(scratch) : null;
         string wroteParchment = LookLoader.Write(scratch, LookLoader.Parchment) ? LookLoader.Read(scratch) : "unwritten";
+        int? tallKept = LookLoader.ReadPeopleHeight(scratch);
         var stranger = new ConfigFile();
         stranger.SetValue("look", "worn", "slate");
         stranger.Save(scratch);
         string strange = LookLoader.Read(scratch);
         DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(scratch));
         string missing = LookLoader.Read(scratch);
+        int? tallMissing = LookLoader.ReadPeopleHeight(scratch);
+        if (tallBack != 432 || tallKept != 432 || tallMissing is not null)
+        {
+            faults.Add($"the People height read back as {tallBack}, after the look was written as {tallKept}, from a missing file as {tallMissing}");
+        }
+
         if ((wroteOak, wroteParchment, strange, missing) != (LookLoader.Oak, LookLoader.Parchment, LookLoader.Parchment, LookLoader.Parchment))
         {
             faults.Add($"the file read back oak as {wroteOak}, parchment as {wroteParchment}, a stranger as {strange}, a missing file as {missing}");

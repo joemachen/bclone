@@ -41,12 +41,14 @@ internal static class OakAlert
 
     /// <summary>
     /// The initial's side, logical px; its letter's size — the letter filling its gilt square, not floating in it (pass 6, A590, Joe:
-    /// <i>"fix the spacing on the desinger letter at the beginning of the alert (or maybe make it larger to fill the space?)"</i>: this
-    /// is the spacing fixed, at the square's size; the larger square, 46 with a 40 letter, was put beside it for him to pick).
+    /// <i>"fix the spacing on the desinger letter at the beginning of the alert (or maybe make it larger to fill the space?)"</i>; shown
+    /// both, the square kept at 34 or grown to 46, he picked the larger, A591: <i>"B, but have the baseline at the same place for the
+    /// bottom of the letter and the rest of the sentence so it is all level"</i> — the rest of the title stands on the letter's line,
+    /// <see cref="OakTitleFace"/>).
     /// </summary>
-    internal const float InitialSide = 34f;
+    internal const float InitialSide = 46f;
 
-    internal const int InitialLetterSize = 30;
+    internal const int InitialLetterSize = 40;
 
     /// <summary>Between the initial and the rest of the title: none, so the word reads on from its letter, as in his picture (it was 6).</summary>
     internal const int InitialGap = 0;
@@ -144,6 +146,16 @@ internal sealed partial class OakInitial : Control
     /// <summary>The letter in the square: the title's first.</summary>
     internal string Letter => OakAlert.SplitTheTitle(_title.Text).Letter;
 
+    /// <summary>Where the letter stands, in the square's own px from its top: its line, which the rest of the title stands on too (A591).</summary>
+    internal float LetterBaseline
+    {
+        get
+        {
+            Font font = _title.GetThemeFont("font");
+            return (Size.Y / 2f) + ((font.GetAscent(OakAlert.InitialLetterSize) - font.GetDescent(OakAlert.InitialLetterSize)) / 2f);
+        }
+    }
+
     /// <summary>The letter's ink, for the probe.</summary>
     internal Color Ink => _ink;
 
@@ -158,20 +170,25 @@ internal sealed partial class OakInitial : Control
 
         Font font = _title.GetThemeFont("font");
         Vector2 wide = font.GetStringSize(letter, HorizontalAlignment.Left, -1, OakAlert.InitialLetterSize);
-        float baseline = (Size.Y / 2f) + ((font.GetAscent(OakAlert.InitialLetterSize) - font.GetDescent(OakAlert.InitialLetterSize)) / 2f);
-        DrawString(font, new Vector2((Size.X - wide.X) / 2f, baseline), letter, HorizontalAlignment.Left, -1, OakAlert.InitialLetterSize, _ink);
+        DrawString(font, new Vector2((Size.X - wide.X) / 2f, LetterBaseline), letter, HorizontalAlignment.Left, -1, OakAlert.InitialLetterSize, _ink);
     }
 }
 
-/// <summary>The title after its initial: drawn over the unseen title label, in its own face, size and ink.</summary>
+/// <summary>
+/// The title after its initial: drawn over the unseen title label, in its own face, size and ink — on the initial's line, so the
+/// letter's foot and the words' stand level (A591, Joe: <i>"so it is all level"</i>).
+/// </summary>
 internal sealed partial class OakTitleFace : Control
 {
     private readonly Label _title;
+    private readonly OakInitial _initial;
 
-    internal OakTitleFace(Label title)
+    internal OakTitleFace(Label title, OakInitial initial)
     {
         Name = "OakTitleFace";
         _title = title;
+        _initial = initial;
+        initial.Resized += QueueRedraw;
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         title.Draw += QueueRedraw;
@@ -180,12 +197,17 @@ internal sealed partial class OakTitleFace : Control
     /// <summary>What it draws: the title less its first letter.</summary>
     internal string Shows => OakAlert.SplitTheTitle(_title.Text).After;
 
+    /// <summary>
+    /// The words' line in this face's own px: the initial's, carried across the head they share (the title label and the initial are
+    /// both the head's children; this face fills the label).
+    /// </summary>
+    internal float Baseline => _initial.Position.Y + _initial.LetterBaseline - _title.Position.Y - Position.Y;
+
     public override void _Draw()
     {
         Font font = _title.GetThemeFont("font");
         int size = _title.GetThemeFontSize("font_size");
-        float baseline = (Size.Y / 2f) + ((font.GetAscent(size) - font.GetDescent(size)) / 2f);
-        DrawString(font, new Vector2(0f, baseline), Shows, HorizontalAlignment.Left, Size.X, size, _title.GetThemeColor("font_color"));
+        DrawString(font, new Vector2(0f, Baseline), Shows, HorizontalAlignment.Left, Size.X, size, _title.GetThemeColor("font_color"));
     }
 }
 

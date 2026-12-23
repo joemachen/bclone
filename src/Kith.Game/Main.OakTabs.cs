@@ -85,7 +85,9 @@ public partial class Main
         }
 
         // ⭐ ONE HEIGHT FOR THE TWO, ITS BOTTOM CORNERS DRAGGED (pass 6, A590, Joe: "keep people and professions windows the same height
-        // - and allow the user to drag bottom corners to increase/decrease the height of that window specifically").
+        // - and allow the user to drag bottom corners to increase/decrease the height of that window specifically"), and remembered
+        // between games in the oak's file (A591) — never under the probe.
+        _oakPeopleHeight = LookLoader.Probing ? null : LookLoader.ReadPeopleHeight(LookLoader.File);
         foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
         {
             LetTheCornersSize(window);
@@ -94,7 +96,7 @@ public partial class Main
         Callable.From(SettleThePeopleTabs).CallDeferred();
     }
 
-    /// <summary>The two windows' one height, logical px — Professions at its ceiling until a corner is dragged; for the session.</summary>
+    /// <summary>The two windows' one height, logical px — as last dragged (the oak's file), else Professions at its ceiling.</summary>
     private float? _oakPeopleHeight;
 
     /// <summary>The least either list stands when a corner is dragged up, logical px: about four rows.</summary>
@@ -170,7 +172,13 @@ public partial class Main
                 }
                 else if (!click.Pressed && sizing)
                 {
+                    // The release is the gesture (D504's rule for a window's place): the height is written once, where it was let go.
                     sizing = false;
+                    if (!LookLoader.Probing && _oakPeopleHeight is float held)
+                    {
+                        LookLoader.WritePeopleHeight(LookLoader.File, Mathf.RoundToInt(held));
+                    }
+
                     window.AcceptEvent();
                 }
 

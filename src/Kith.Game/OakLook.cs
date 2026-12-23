@@ -59,7 +59,7 @@ internal static class OakLook
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
         ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
-        ("tray", 1400, 200), ("tray_groove", 20, 140), ("crest", 260, 72), ("tile", 150, 150), ("tile_held", 150, 150),
+        ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 260, 72), ("paper_held", 120, 150),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
         ("initial", 128, 128), ("divider", 640, 40), ("picture_frame", 480, 240), ("log_rule", 24, 256), ("log_bead", 32, 32),
     };
@@ -139,36 +139,35 @@ internal static class OakLook
     }
 
     /// <summary>
-    /// Row 10, the build's step 3: the build bar as a dark walnut tray, pointed at its ends with iron on them and a carved crest on its
-    /// top; each category and tool a cream tile, its painted icon inside and its word under it in cream on the wood; held, the tile's
-    /// lapis bead and the word a pale lapis (<c>alternate-ui.md §4.7</c>). <c>bar_tiles</c> is the layout's one switch (§3.4), read
-    /// where the bar is dressed; the parchment has none, so its bar is today's band.
+    /// Row 10: the build bar as watercolour paper in a walnut frame, its ends square with iron filigree and a carved crest on its top;
+    /// each category and tool its painted icon on the paper, its word under it in ink capitals; held, a hollow in the paper with the lapis
+    /// bead and the word in lapis; new, the rubric (pass 6, A591, replacing step 3's tray of tiles, A583; <c>alternate-ui.md §4.7</c>).
+    /// <c>bar_tiles</c> is the layout's one switch (§3.4), read where the bar is dressed; the parchment has none, so its bar is today's band.
     /// </summary>
     private static void BuildBar(Theme theme)
     {
         string t = UiLook.Type;
         theme.SetConstant("bar_tiles", t, 1);
 
-        // mock.py's TRAY: its pointed, ironed ends fixed (136 and 138 master px), its floor stretched to the tiles' length; drawn at its
-        // painted height, so its top and foot (44, 46) are never stretched either
-        theme.SetStylebox("tray", t, PaintedPatch.Make(Part("tray"), OakTray.TrayScale, new Vector4(136, 44, 138, 46), OakTray.TrayRoom));
-        // the groove between the bar's groups: its faded ends fixed, its cut stretched to the row; its room the groove's own width
-        float groove = 20f * OakTray.TrayScale / 2f;
-        theme.SetStylebox("tray_groove", t, PaintedPatch.Make(Part("tray_groove"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(groove, 0, groove, 0)));
+        // altui.jsx's tray_square_paper: its square, ironed ends fixed (160 master px a side: the filigree reaches 116 in along the
+        // frame), the paper stretched to the buttons' length; drawn at its painted height, so its top and foot are never stretched either
+        theme.SetStylebox("tray", t, PaintedPatch.Make(Part("tray"), OakTray.TrayScale, new Vector4(160, 44, 160, 46), OakTray.TrayRoom));
+        // the rule between the bar's groups, carved in the paper: its faded ends fixed, its cut stretched to the row; its room its own width
+        float rule = 20f * OakTray.TrayScale / 2f;
+        theme.SetStylebox("paper_rule", t, PaintedPatch.Make(Part("paper_rule"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(rule, 0, rule, 0)));
         theme.SetIcon("crest", t, Part("crest"));
-        theme.SetIcon("tile", t, Part("tile"));
-        theme.SetIcon("tile_held", t, Part("tile_held"));
+        theme.SetIcon("paper_held", t, Part("paper_held"));
 
-        // the words on the tray's wood: cream; held, a pale lapis (the mocks'); new, the warning's red lit for the wood
-        theme.SetColor("tile_text", t, Cream);
-        theme.SetColor("tile_held_text", t, LapisOnWood);
-        theme.SetColor("tile_new_text", t, Ember);
+        // the words on the paper, the parchment's inks: ink; held, lapis; new, the rubric
+        theme.SetColor("bar_text", t, ParchmentLook.Ink);
+        theme.SetColor("bar_held_text", t, ParchmentLook.Lapis);
+        theme.SetColor("bar_new_text", t, ParchmentLook.RubricInk);
 
-        // a tile's button has no skin of its own: its face draws the tile, the icon and the word
-        theme.SetTypeVariation(OakTray.TileVariation, "Button");
+        // a bar button has no skin of its own: its face draws the icon, the word and, held, the hollow
+        theme.SetTypeVariation(OakTray.ButtonVariation, "Button");
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
         {
-            theme.SetStylebox(state, OakTray.TileVariation, new StyleBoxEmpty());
+            theme.SetStylebox(state, OakTray.ButtonVariation, new StyleBoxEmpty());
         }
     }
 
@@ -204,9 +203,6 @@ internal static class OakLook
     /// letter stands, this 5.07 (the probe's <c>oak look:</c>).
     /// </summary>
     internal static readonly Color RubricOnGilt = new("#5e170f");
-
-    /// <summary>Held, as words on the dark wood: lapis lit pale (the mocks' <c>LAPIS_LIGHT</c>; <c>hud.md §10</c> keeps lapis for held).</summary>
-    internal static readonly Color LapisOnWood = new("#b9c8ee");
 
     /// <summary>
     /// The date's room on its ribbon, logical px: on the band (master x 50–368, y 26–72), clear of its folds and its inked edges — every

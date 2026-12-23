@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6fupe77oel03"
-path="res://.godot/imported/tray_groove.png-c09a582a855d606cff3bcb1dc88e755a.ctex"
+uid="uid://bj28ngp5obgil"
+path="res://.godot/imported/paper_held.png-7a3d35a513751fc086e994715608a6fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://textures/ui/oak/tray_groove.png"
-dest_files=["res://.godot/imported/tray_groove.png-c09a582a855d606cff3bcb1dc88e755a.ctex"]
+source_file="res://textures/ui/oak/paper_held.png"
+dest_files=["res://.godot/imported/paper_held.png-7a3d35a513751fc086e994715608a6fc.ctex"]
 
 [params]
 

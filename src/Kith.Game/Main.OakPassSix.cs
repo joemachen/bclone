@@ -36,7 +36,7 @@ public partial class Main
     /// <summary>
     /// ⭐ The <c>oak look:</c> line's sixth pass. In the parchment: the chips flat, the queue its 540, no tabs to size, the alert's head
     /// not a grip — as they were. Worn in the oak: every chip as wide as its word and its even room (a CheckBox keeps room for the widest of its eight icons: all are blanked); the clock's
-    /// ring ending in its slot, the row's air before the pause, the five squares one width; each alert's head a grip; the two windows
+    /// ring ending in its slot, the row's air before the pause, the five squares one width; each alert's head a grip, its letter B's and level with its words; the two windows
     /// one height, a corner's drag moving both and stopping at four rows, the corners found and the middle not; the queue as wide as the
     /// log and wanting no more. Put back as it was.
     /// </summary>
@@ -108,6 +108,24 @@ public partial class Main
         }
 
         said.Add($"{grips} alerts dragged by their heads");
+
+        // ---- the initial B, its letter and the words on one line (A591, Joe: "so it is all level") ----
+        int level = 0;
+        foreach (OakAlertDress dress in _oakAlerts)
+        {
+            float letterLine = (dress.Initial.GetGlobalTransform() * new Vector2(0f, dress.Initial.LetterBaseline)).Y;
+            float wordsLine = (dress.TitleFace.GetGlobalTransform() * new Vector2(0f, dress.TitleFace.Baseline)).Y;
+            if (Mathf.Abs(letterLine - wordsLine) <= 0.5f && dress.Initial.CustomMinimumSize.X == OakAlert.InitialSide && OakAlert.InitialSide == 46f)
+            {
+                level++;
+            }
+            else
+            {
+                faults.Add($"an alert's letter stands on {letterLine:F1} and its words on {wordsLine:F1}; its square {dress.Initial.CustomMinimumSize.X:F0} (B is 46)");
+            }
+        }
+
+        said.Add($"{level} alerts' letters level with their words");
 
         // ---- People and Professions one height; a corner's drag moves both, stopping at four rows ----
         if (_professionsScroll is not null && _oakTabs.Count == 2)

@@ -43,9 +43,11 @@ public partial class LookLoader : Node
             return;
         }
 
-        bool probing = System.Environment.GetEnvironmentVariable("KITH_PROBE_WIDTHS") is not null;
-        Put(asked == Oak ? Oak : probing ? Parchment : Read(File));
+        Put(asked == Oak ? Oak : Probing ? Parchment : Read(File));
     }
+
+    /// <summary>The probe is running: Joe's file is neither read nor written (<c>settings-persistence.md §7</c>'s rule).</summary>
+    internal static bool Probing => System.Environment.GetEnvironmentVariable("KITH_PROBE_WIDTHS") is not null;
 
     /// <summary>Wear this look: the root window's theme and the look's both (a name this build does not know is parchment).</summary>
     internal static void Put(string name)
@@ -79,11 +81,45 @@ public partial class LookLoader : Node
     internal static bool Write(string path, string name)
     {
         var file = new ConfigFile();
+        file.Load(path); // what else the file holds stays (the oak's People height, A591); a file not there yet is a new one
         file.SetValue("look", "worn", name == Oak ? Oak : Parchment);
         Error saved = file.Save(path);
         if (saved != Error.Ok)
         {
             GD.PushError($"[Kith] the look could not be written to {path}: {saved}");
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The oak's People and Professions height, logical px, as the player last dragged it — none when the file is missing or says none
+    /// (A591, Joe, asked whether it is remembered between games: <i>"yes"</i>). The oak's own, so it lives in the oak's file, not the
+    /// sim's <c>PlayerSettings</c>.
+    /// </summary>
+    internal static int? ReadPeopleHeight(string path)
+    {
+        var file = new ConfigFile();
+        if (file.Load(path) != Error.Ok)
+        {
+            return null;
+        }
+
+        int tall = file.GetValue("oak", "people_height", 0).AsInt32();
+        return tall > 0 ? tall : null;
+    }
+
+    /// <summary>Remember the height at <paramref name="path"/>, keeping the look it names; false, and said, when it cannot be written.</summary>
+    internal static bool WritePeopleHeight(string path, int tall)
+    {
+        var file = new ConfigFile();
+        file.Load(path);
+        file.SetValue("oak", "people_height", tall);
+        Error saved = file.Save(path);
+        if (saved != Error.Ok)
+        {
+            GD.PushError($"[Kith] the People height could not be written to {path}: {saved}");
             return false;
         }
 

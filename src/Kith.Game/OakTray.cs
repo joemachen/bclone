@@ -3,18 +3,21 @@ using Godot;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ The oak look's build bar (<c>alternate-ui.md §2</c> row 10, the build's step 3; Joe's call 7, A576: <i>"All as recommended"</i> —
-/// today's painted icons, in tiles): a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on its
-/// top; each category and tool a cream tile with its painted icon inside and its word under it in cream on the wood; held, the
-/// tile's lapis bead and the word in a pale lapis. The tray, the crest, the tiles and the grooves between the bar's groups are the
-/// theme's parts; <c>Main.OakTray.cs</c> puts them on the bar.
+/// ⭐ The oak look's build bar (<c>alternate-ui.md §2</c> row 10): watercolour paper in a walnut frame, its ends square with iron filigree
+/// on them and a carved crest on its top; each category and tool its painted icon straight on the paper and its word under it in ink
+/// capitals, in the heading face; held, a hollow pressed into the paper with the lapis bead at its foot and the word in lapis; new, the word
+/// in the rubric with the new mark's stroke. ⭐ <b>Joe's, pass 6 (A590–A591):</b> <i>"change the build bar's background from the dark wood to
+/// watercolor paper like in this example- which means you'll have to update the button designs too"</i>, and the ends <i>"square, not
+/// angled"</i> in iron <i>"created by a smith"</i> — the first draft's plates and spear he turned down as <i>"weapons instead of nice
+/// flourishes"</i>; mocked with filigree, he answered <i>"looks good! proceed"</i>. It replaces step 3's walnut tray of cream tiles (A583).
+/// The tray, the crest, the hollow and the rules between the bar's groups are the theme's parts; <c>Main.OakTray.cs</c> puts them on the bar.
 /// </summary>
 /// <remarks>
-/// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c>, its 2 × masters in <c>textures/ui/oak/</c> —
-/// the tray, crest and tiles as mocked (A575), the groove new for the build (the mock drew its two lines).
+/// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> (<c>tray_square_paper</c>, <c>paper_rule</c>,
+/// <c>paper_held</c>; the crest step 3's), its 2 × masters in <c>textures/ui/oak/</c>.
 /// ⚠️ <b>The tray stands at its painted height, 110</b> — the parchment's bar's own (<c>bar height:</c>), so the flyouts, the info card,
-/// the tool options and every window placed above the bar stand where they did — and at that height its pointed ends are never
-/// stretched: 200 master px at <see cref="TrayScale"/>.
+/// the tool options and every window placed above the bar stand where they did — and at that height its iron ends are never stretched:
+/// 200 master px at <see cref="TrayScale"/>.
 /// </remarks>
 internal static class OakTray
 {
@@ -22,44 +25,41 @@ internal static class OakTray
     internal const float TrayScale = 0.55f;
 
     /// <summary>
-    /// The tray's room, logical px: clear of its pointed ends and their iron at the sides (the floor's flat run begins 113 master px in,
-    /// ≈ 62) and of its rim above and below (29 and 31 master px, ≈ 16 and 17), the tiles and words on the floor between.
+    /// The tray's room, logical px: clear of the frame and its iron at the sides (the paper begins 79 master px in, ≈ 43) and of the
+    /// frame above and below (31 and 33 master px, ≈ 17 and 18), the icons and words on the paper between.
     /// </summary>
-    internal static readonly Vector4 TrayRoom = new(66, 22, 66, 22);
+    internal static readonly Vector4 TrayRoom = new(50, 22, 50, 22);
 
-    /// <summary>The row the tiles stand in, logical px: the bar's 110 less the tray's room above and below.</summary>
+    /// <summary>The row the buttons stand in, logical px: the bar's 110 less the tray's room above and below.</summary>
     internal const float RowHeight = 66f;
 
-    /// <summary>A tile, logical px — the mock's 64 screen px on Joe's 2560 × 1440 over his 1.35 a logical px; its shadow included.</summary>
-    internal const float TileSide = 46f;
+    /// <summary>The painted icon on the paper, logical px — the mock's 50 screen px on Joe's 2560 × 1440 over his 1.35 a logical px.</summary>
+    internal const float IconSide = 36f;
 
-    /// <summary>The painted icon inside a tile, logical px (the icons' masters are 80; the strip draws them at 20).</summary>
-    internal const float IconSide = 30f;
+    /// <summary>The icon's top in the row, logical px.</summary>
+    internal const float IconTop = 1f;
 
-    /// <summary>Where the tile's paper is centred, as a part of its side — its shadow falls right and below.</summary>
-    internal static readonly Vector2 PaperCentre = new(0.48f, 0.477f);
+    /// <summary>The word's size, logical px: the mock's 15 screen px in Metamorphous capitals, over 1.35.</summary>
+    internal const int WordSize = 11;
 
-    /// <summary>The gap from a tile's foot to its word's top, logical px.</summary>
-    internal const float WordGap = 1f;
+    /// <summary>From the icon's foot to the word's top, logical px; a word on two lines (<i>Storage &amp; trade</i>) starts higher by its second line's half.</summary>
+    internal const float WordGap = 3f;
 
-    /// <summary>
-    /// The room each side of a tile's word or its tile, logical px — the mock's. (14 at first: the tray stood 870 wide at Joe's size, past
-    /// the parchment's bar, its right end under his Dev window.)
-    /// </summary>
-    internal const float TilePad = 5f;
+    /// <summary>The room each side of a button's word or its icon, logical px.</summary>
+    internal const float ButtonPad = 6f;
 
-    /// <summary>How far below the word's row the new mark's stroke is drawn, logical px — clear of the word's foot, on the floor.</summary>
-    internal const float StrokeDrop = 3f;
+    /// <summary>How far below the word's foot the new mark's stroke is drawn, logical px.</summary>
+    internal const float StrokeDrop = 2f;
 
-    /// <summary>The gap between the tiles, logical px.</summary>
-    internal const int TileGap = 6;
+    /// <summary>The gap between the buttons, logical px.</summary>
+    internal const int ButtonGap = 4;
 
     /// <summary>The most of Joe's window (1,422 at 75 %) the tray may take, every category earned: at 0.61 its right end ran
     /// under his Dev window (A583). The probe's bound, not a layout rule.</summary>
     internal const float MostOfTheWindow = 0.55f;
 
-    /// <summary>The divider's room, logical px: the painted groove in its middle.</summary>
-    internal const int GrooveRoom = 14;
+    /// <summary>The rule's room, logical px: the painted cut in its middle.</summary>
+    internal const int RuleRoom = 14;
 
     /// <summary>Logical px a master px for the crest: the mock's 156 screen px for its 260 master px, over 1.35 (≈ 0.44), a touch larger.</summary>
     internal const float CrestScale = 0.5f;
@@ -67,38 +67,67 @@ internal static class OakTray
     /// <summary>How far the crest stands over the tray's top, logical px — the rest of it laid on the rim.</summary>
     internal const float CrestRise = 26f;
 
-    /// <summary>The theme type variation of a tile's button: no skin of its own — the tile is drawn by its <see cref="OakTileFace"/>.</summary>
-    internal const string TileVariation = "OakTile";
+    /// <summary>The held hollow as drawn, logical px: its 120 × 150 master at the mock's (≈ 63 × 75), never narrower than its word.</summary>
+    internal static readonly Vector2 HollowSize = new(63f, 75f);
 
-    /// <summary>Menu's mark in its tile (the mock's): Menu has no picture of its own (D1000).</summary>
+    /// <summary>The hollow's top over the row's, logical px: it reaches up to the paper's top edge.</summary>
+    internal const float HollowRise = 5f;
+
+    /// <summary>The hollow's fixed sides and middle, master px: its rounded ends and the bead at its foot's middle are never stretched.</summary>
+    internal const int HollowEnd = 30;
+
+    /// <summary>The hollow's bead's middle, master px each side of its centre: the bead stays round, the plain wash either side stretches.</summary>
+    internal const int HollowBead = 15;
+
+    /// <summary>Under the pointer the hollow shows faintly — the paper giving a little where a held button sits in it.</summary>
+    internal const float HoverHollow = 0.4f;
+
+    /// <summary>The theme type variation of a bar button: no skin of its own — it is drawn by its <see cref="OakBarFace"/>.</summary>
+    internal const string ButtonVariation = "OakBarButton";
+
+    /// <summary>Menu's mark (the mock's): Menu has no picture of its own (D1000) — the glyph, set in ink (text, not a drawing: A561).</summary>
     internal const string MenuMark = "≡";
+
+    /// <summary>
+    /// The mark a flyout's word carries (<c>Remove ▴</c>): set after the capitals in the button's own face — the heading face has no
+    /// ▴ — so it stays text, as every mark on the bar is (A561).
+    /// </summary>
+    internal const string MoreMark = " ▴";
+
+    /// <summary>A bar word in the face's capitals and its lines: <i>Storage &amp; trade</i> breaks before its ampersand; the flyout's mark is apart.</summary>
+    internal static (string[] Lines, bool More) WordOf(string text)
+    {
+        bool more = text.EndsWith(MoreMark, System.StringComparison.Ordinal);
+        string word = (more ? text[..^MoreMark.Length] : text).ToUpperInvariant();
+        int amp = word.IndexOf(" & ", System.StringComparison.Ordinal);
+        return (amp > 0 ? new[] { word[..amp], word[(amp + 1)..] } : new[] { word }, more);
+    }
 }
 
 /// <summary>
-/// A bar button's face in the oak: its tile — held or not, warmer under the pointer — its painted icon inside, its word under it on the
-/// wood. ⚠️ <b>The button itself is unchanged</b> — its text, icon, tooltip, toggle and tints are the ones the bar's code sets and the
-/// probe reads — and drawn unseen (<c>SelfModulate</c> clear), so no state the bar's code puts on it (the hand's tint, the new mark's
-/// red and stroke) can turn ink on the dark wood. The face reads that state each time the button redraws and says it in the oak's
-/// words: cream; held, a pale lapis and the held tile; new, the lit red and the new mark's stroke.
+/// A bar button's face in the oak: its painted icon straight on the paper, its word under it in ink capitals; held, the hollow under both
+/// and the word in lapis; new, the word in the rubric and the new mark's stroke. ⚠️ <b>The button itself is unchanged</b> — its text,
+/// icon, tooltip, toggle and tints are the ones the bar's code sets and the probe reads — and drawn unseen (<c>SelfModulate</c> clear), so
+/// no state the bar's code puts on it can draw over the paper twice. The face reads that state each time the button redraws.
 /// </summary>
-internal sealed partial class OakTileFace : Control
+internal sealed partial class OakBarFace : Control
 {
     private readonly Button _button;
-    private readonly Texture2D _tile;
-    private readonly Texture2D _tileHeld;
-    private readonly int _wordSize;
+    private readonly Texture2D _hollow;
+    private readonly Font _face;
+    private readonly Font _markFace;
     private readonly StyleBox? _stroke;
     private readonly System.Func<bool> _isNew;
     private readonly System.Func<bool> _inHand;
     private readonly string? _mark;
 
-    internal OakTileFace(Button button, Texture2D tile, Texture2D tileHeld, int wordSize, StyleBox? stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
+    internal OakBarFace(Button button, Texture2D hollow, Font face, StyleBox? stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
     {
-        Name = "OakTileFace";
+        Name = "OakBarFace";
         _button = button;
-        _tile = tile;
-        _tileHeld = tileHeld;
-        _wordSize = wordSize;
+        _hollow = hollow;
+        _face = face;
+        _markFace = button.GetThemeFont("font");
         _stroke = stroke;
         _isNew = isNew;
         _inHand = inHand;
@@ -112,60 +141,130 @@ internal sealed partial class OakTileFace : Control
     /// <summary>The button this is the face of.</summary>
     internal Button Button => _button;
 
-    /// <summary>Held: its flyout open, or the hand holding one of its tools or buildings — the lapis tile.</summary>
+    /// <summary>The face its word is set in: the heading face, Metamorphous.</summary>
+    internal Font Face => _face;
+
+    /// <summary>Held: its flyout open, or the hand holding one of its tools or buildings — the hollow and the lapis word.</summary>
     internal bool Held => _button.ButtonPressed || _inHand();
 
-    /// <summary>New until clicked (D880): the lit red word and the stroke.</summary>
+    /// <summary>New until clicked (D880): the rubric word and the stroke.</summary>
     internal bool IsNew => _isNew();
 
-    /// <summary>The picture in its tile: the button's own painted icon, or its mark where it has none (Menu).</summary>
+    /// <summary>The picture on the paper: the button's own painted icon, or its mark where it has none (Menu).</summary>
     internal string Shows => _mark ?? (_button.Icon?.ResourcePath.GetFile() is { Length: > 0 } file ? file
         : _button.Icon is not null ? "a picture"
-        : _button.GetChildren().OfType<Control>().Any(c => c is not OakTileFace and not UiIcon) ? "its glyph" : "nothing");
+        : _button.GetChildren().OfType<Control>().Any(c => c is not OakBarFace and not UiIcon) ? "its glyph" : "nothing");
 
-    /// <summary>The word's colour: new, held or as it rests — the oak's colours for words on its wood.</summary>
-    internal Color WordColour => IsNew ? UiLook.BoardColour("tile_new_text", UiLook.New)
-        : Held ? UiLook.BoardColour("tile_held_text", UiLook.Held) : UiLook.BoardColour("tile_text", UiLook.Text);
+    /// <summary>The word's colour: new, held or as it rests — the paper's inks.</summary>
+    internal Color WordColour => IsNew ? UiLook.BoardColour("bar_new_text", UiLook.New)
+        : Held ? UiLook.BoardColour("bar_held_text", UiLook.Held) : UiLook.BoardColour("bar_text", UiLook.Text);
 
-    /// <summary>The new mark's stroke this face draws under a new word — the parchment's, lit for the wood.</summary>
+    /// <summary>The new mark's stroke this face draws under a new word.</summary>
     internal StyleBox? Stroke => _stroke;
 
-    /// <summary>The tile as drawn, in the face's own px: its top centred over the word.</summary>
-    internal Rect2 TileRect => new((Size.X - OakTray.TileSide) / 2f, 0f, OakTray.TileSide, OakTray.TileSide);
+    /// <summary>Room for a flyout's mark after its word, logical px.</summary>
+    internal const float MoreRoom = 12f;
+
+    /// <summary>The word's widest line, logical px, its flyout's mark included.</summary>
+    internal static float WordWidth(Font face, string text)
+    {
+        (string[] lines, bool more) = OakTray.WordOf(text);
+        return lines.Max(l => face.GetStringSize(l, HorizontalAlignment.Left, -1, OakTray.WordSize).X) + (more ? MoreRoom : 0f);
+    }
+
+    /// <summary>The hollow as drawn, in the face's own px: under the icon and the word, up to the paper's top, as wide as the word.</summary>
+    internal Rect2 HollowRect
+    {
+        get
+        {
+            float wide = Mathf.Max(OakTray.HollowSize.X, WordWidth(_face, _button.Text) + 12f);
+            return new Rect2((Size.X - wide) / 2f, -OakTray.HollowRise, wide, OakTray.HollowSize.Y);
+        }
+    }
+
+    /// <summary>The words' line, in the face's own px: under the icon, a line's half higher for a word on two lines.</summary>
+    internal float FirstBaseline(int lines) =>
+        OakTray.IconTop + OakTray.IconSide + OakTray.WordGap + _face.GetAscent(OakTray.WordSize) - ((lines - 1) * LineStep / 2f) + 1f;
+
+    /// <summary>From one line of a word to the next, logical px.</summary>
+    internal float LineStep => _face.GetHeight(OakTray.WordSize) - 2f;
 
     public override void _Draw()
     {
-        Rect2 tile = TileRect;
-        Color warm = !Held && _button.IsHovered() ? new Color(1.08f, 1.06f, 1.02f) : Colors.White;
-        DrawTextureRect(Held ? _tileHeld : _tile, tile, false, warm);
+        bool held = Held;
+        if (held || _button.IsHovered())
+        {
+            DrawHollow(HollowRect, held ? 1f : OakTray.HoverHollow, held);
+        }
 
-        Vector2 paper = tile.Position + (tile.Size * OakTray.PaperCentre);
+        float middle = Size.X / 2f;
         if (_mark is not null)
         {
-            Font face = UiLook.ReadingFace ?? _button.GetThemeFont("font");
-            const int markSize = 26;
+            // Menu's mark where an icon would stand, in ink (as step 3's tile set it)
+            Font face = UiLook.ReadingFace ?? _markFace;
+            const int markSize = 34;
             Vector2 wide = face.GetStringSize(_mark, HorizontalAlignment.Left, -1, markSize);
-            DrawString(face, new Vector2(paper.X - (wide.X / 2f), paper.Y + (face.GetAscent(markSize) - (wide.Y / 2f))), _mark,
+            float centre = OakTray.IconTop + (OakTray.IconSide / 2f);
+            DrawString(face, new Vector2(middle - (wide.X / 2f), centre + (face.GetAscent(markSize) - (wide.Y / 2f))), _mark,
                 HorizontalAlignment.Left, -1, markSize, ParchmentLook.Ink);
         }
         else if (_button.Icon is { } icon && icon.GetWidth() > 0 && icon.GetHeight() > 0)
         {
             float fit = OakTray.IconSide / Mathf.Max(icon.GetWidth(), icon.GetHeight());
             Vector2 drawn = new Vector2(icon.GetWidth(), icon.GetHeight()) * fit;
-            DrawTextureRect(icon, new Rect2(paper - (drawn / 2f), drawn), false);
+            DrawTextureRect(icon, new Rect2(new Vector2(middle, OakTray.IconTop + (OakTray.IconSide / 2f)) - (drawn / 2f), drawn), false);
         }
 
-        Font font = _button.GetThemeFont("font");
-        int size = _wordSize; // the button's own is a pixel, so it never stands taller than the row
-        float width = font.GetStringSize(_button.Text, HorizontalAlignment.Left, -1, size).X;
-        float x = (Size.X - width) / 2f;
-        float top = OakTray.TileSide + OakTray.WordGap;
+        (string[] lines, bool more) = OakTray.WordOf(_button.Text);
+        Color ink = WordColour;
+        float y = FirstBaseline(lines.Length);
+        float widest = 0f;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            float wide = _face.GetStringSize(lines[i], HorizontalAlignment.Left, -1, OakTray.WordSize).X;
+            widest = Mathf.Max(widest, wide);
+            float x = middle - ((wide + (more ? MoreRoom : 0f)) / 2f);
+            DrawString(_face, new Vector2(x, y + (i * LineStep)), lines[i], HorizontalAlignment.Left, -1, OakTray.WordSize, ink);
+            if (more && i == 0)
+            {
+                // the flyout's mark after the word, in the button's own face
+                DrawString(_markFace, new Vector2(x + wide + 3f, y), OakTray.MoreMark.Trim(), HorizontalAlignment.Left, -1, OakTray.WordSize + 2, ink);
+            }
+        }
+
         if (IsNew && _stroke is not null)
         {
-            // The new mark's stroke under the word, as the parchment's bar wears it (A272), drawn here so it never takes the tile's place.
-            DrawStyleBox(_stroke, new Rect2(x - 4f, 0f, width + 8f, Size.Y + OakTray.StrokeDrop));
+            // The new mark's stroke under the word, as the parchment's bar wears it (A272)
+            float foot = y + ((lines.Length - 1) * LineStep) + OakTray.StrokeDrop;
+            DrawStyleBox(_stroke, new Rect2(middle - (widest / 2f) - 3f, foot - 4f, widest + 6f, 8f));
         }
+    }
 
-        DrawString(font, new Vector2(x, top + font.GetAscent(size)), _button.Text, HorizontalAlignment.Left, -1, size, WordColour);
+    /// <summary>
+    /// The hollow, five-sliced: its rounded ends and the bead's middle drawn as painted, the plain wash between them stretched — so a
+    /// long word's hollow keeps a round bead. Under the pointer, not held, the bead's middle is the plain wash too: the bead is lapis, and
+    /// lapis says held (<c>hud.md §10</c>).
+    /// </summary>
+    private void DrawHollow(Rect2 at, float alpha, bool withBead)
+    {
+        float w = _hollow.GetWidth(), h = _hollow.GetHeight();
+        float k = at.Size.Y / h; // logical px a master px, the same across
+        float end = OakTray.HollowEnd * k, bead = OakTray.HollowBead * k;
+        float run = Mathf.Max(0f, (at.Size.X - (2f * end) - (2f * bead)) / 2f);
+        float[] wide = { end, run, 2f * bead, run, end };
+        float[] from = { 0f, OakTray.HollowEnd, withBead ? (w / 2f) - OakTray.HollowBead : OakTray.HollowEnd, (w / 2f) + OakTray.HollowBead, w - OakTray.HollowEnd };
+        float plain = (w / 2f) - OakTray.HollowBead - OakTray.HollowEnd; // the wash between an end and the bead, clear of both
+        float[] span = { OakTray.HollowEnd, plain, withBead ? 2f * OakTray.HollowBead : plain, plain, OakTray.HollowEnd };
+        float x = at.Position.X;
+        var tint = new Color(1f, 1f, 1f, alpha);
+        for (int i = 0; i < 5; i++)
+        {
+            if (wide[i] > 0f)
+            {
+                DrawTextureRectRegion(_hollow, new Rect2(x, at.Position.Y, wide[i], at.Size.Y), new Rect2(from[i], 0f, span[i], h), tint);
+            }
+
+            x += wide[i];
+        }
     }
 }

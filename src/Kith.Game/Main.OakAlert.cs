@@ -98,7 +98,7 @@ public partial class Main
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         title.SelfModulate = Colors.Transparent;
-        var face = new OakTitleFace(title);
+        var face = new OakTitleFace(title, initial);
         title.AddChild(face);
 
         // ---- the head is its grip (pass 6, A590, Joe: "the player should be able to drag those alerts"): the windows' own drag, so it
