@@ -318,4 +318,4 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    mock's (`sign_body` ← `banner_board`, ends fixed 230 master px; `sign_crest` ← `banner_cartouche`; `sign_ribbon` ← `banner_ribbon`,
    fixed 130), laid out as the mock (the name at the board's y 92, 92 px from each edge; the band's middle on y 183); the name gilt in
    Cardo made bolder with a dark edge and a shadow, at 26 (the mock's 28 ran the busy row past his window); the date drawn dotted
-   (`OakDateFace`, *Day 15 • Spring, Year 77*) over the clock's own label, unseen; in his Grenze, the face his to call (A593).
+   (`OakDateFace`, *Day 15 • Spring, Year 77*) over the clock's own label, unseen; in his Grenze — his *"Keep Grenze"* (A593).
