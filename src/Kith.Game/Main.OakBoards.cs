@@ -1,0 +1,406 @@
+using Kith.Sim.Core;
+using Godot;
+
+namespace Kith.Game;
+
+/// <remarks>
+/// ⭐ THE OAK'S FOUR BOARDS (<c>alternate-ui.md §2</c> rows 7–8, the build's step 2; Joe's call 2, A576: <i>"All as
+/// recommended"</i> — four boards as pictured). In the oak look the strip's four groups are moved onto four boards, each capped in
+/// bronze: the name on a signboard with the date on a plate across its foot; the year's dial and the speeds on dark wood; the
+/// goods, each its icon and figure over its word; the people, the counts over their breakdown, the nomads' switch beside them.
+/// ⚠️ <b>The same nodes, moved, never rebuilt:</b> every label, button and tick the strip's code sets, the probe asks and the
+/// keyboard reaches is the one it was, so nothing in <c>Main.Strip.cs</c> or <c>Refresh</c> knows the look. The boards are the
+/// flow's children in the groups' place, so the strip's own rules — its width, its wrapping a whole board onto a second line only
+/// when one would reach the right column (D877), its tallest kept (D998) — hold for them as they did for the groups.
+/// </remarks>
+public partial class Main
+{
+    /// <summary>The name's sign, the dial and the boards, as dressed — null in the parchment, for the probe.</summary>
+    private (OakSign Sign, OakDial Dial, PanelContainer Speeds, PanelContainer Goods, PanelContainer People)? _oakBoards;
+
+    /// <summary>
+    /// The oak's boards and dial in the strip's place — nothing in a look without <c>top_boards</c>. Called once, where the strip is
+    /// built (<c>BuildTopBars</c>), after its four groups.
+    /// </summary>
+    private void DressTheTopBoards()
+    {
+        if (!UiLook.TopBoards || _topStrip.GetChildCount() != 4
+            || UiLook.BoardPart("board") is not { } paper || UiLook.BoardPart("board_dark") is not { } dark
+            || UiLook.BoardPart("sign_body") is not { } body || UiLook.BoardPart("sign_plate") is not { } plate
+            || UiLook.NamedIcon("sign_crest") is not { } crest || UiLook.NamedIcon("dial") is not { } face
+            || UiLook.NamedIcon("dial_pointer") is not { } hand)
+        {
+            return;
+        }
+
+        var nameAndTime = _topStrip.GetChild<HBoxContainer>(0);
+        var goods = _topStrip.GetChild<HBoxContainer>(1);
+        var people = _topStrip.GetChild<HBoxContainer>(2);
+        var nomads = _topStrip.GetChild<HBoxContainer>(3);
+
+        // No slip under the boards: they are the strip.
+        _stripSlip.AddThemeStyleboxOverride("panel", new StyleBoxEmpty());
+
+        // ---- 1. the name on its signboard, the date on its plate ----
+        Label name = nameAndTime.GetChildren().OfType<Label>().First(l => l != _clockLabel && l != _speedLabel);
+        nameAndTime.RemoveChild(name);
+        nameAndTime.RemoveChild(_clockLabel);
+        name.AddThemeFontSizeOverride("font_size", 22);
+        UiLook.Tint(name, UiLook.BoardColour("sign_text", UiLook.Text));
+        var sign = new OakSign(body, crest, plate, name, _clockLabel);
+
+        // ---- 2. the dial and the speeds on dark wood (the strip's season icon gives way to the dial) ----
+        var dial = new OakDial(face, hand, () => DayOfTheYear(_loop.World));
+        var speeds = (HBoxContainer)_speedButtons[0].Button.GetParent();
+        speeds.AddThemeConstantOverride("separation", 3);
+        nameAndTime.RemoveChild(speeds);
+        nameAndTime.RemoveChild(_speedLabel);
+        UiLook.Tint(_speedLabel, UiLook.BoardColour("on_dark_stopped", UiLook.Stopped));
+        PauseAsBars(_speedButtons[0].Button);
+        var time = new HBoxContainer { Name = "OakTime" };
+        time.AddThemeConstantOverride("separation", 6);
+        time.AddChild(dial);
+        time.AddChild(speeds);
+        time.AddChild(_speedLabel);
+        speeds.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+
+        // ---- 3. the goods: each its icon and figure over its word ----
+        goods.AddThemeConstantOverride("separation", 12);
+        foreach (Node cell in goods.GetChildren())
+        {
+            if (cell is HBoxContainer row && row.GetChildCount() >= 3)
+            {
+                StackTheCell(row, food: row.IsAncestorOf(_foodFigure));
+            }
+        }
+
+        // ---- 4. the people: the counts over their breakdown, the nomads' switch beside them ----
+        var counts = new VBoxContainer { Name = "OakCounts" };
+        counts.AddThemeConstantOverride("separation", 2);
+        var first = new HBoxContainer();
+        var second = new HBoxContainer();
+        first.AddThemeConstantOverride("separation", 7);
+        second.AddThemeConstantOverride("separation", 7);
+        counts.AddChild(first);
+        counts.AddChild(second);
+        var firstLine = new HashSet<Node> { _populationCell.GetParent(), _householdsLabel, _unhousedLabel, _runDownLabel };
+        foreach (Node child in people.GetChildren())
+        {
+            people.RemoveChild(child);
+            (firstLine.Contains(child) ? first : second).AddChild(child);
+        }
+
+        _topStrip.RemoveChild(nomads);
+        nomads.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        people.AddThemeConstantOverride("separation", 16);
+        people.AddChild(counts);
+        people.AddChild(nomads);
+
+        // ---- the four boards in the groups' place; the season icon and the rule parked, hidden ----
+        var parked = new Control { Name = "OakParked", Visible = false };
+        foreach (Node rest in nameAndTime.GetChildren())
+        {
+            nameAndTime.RemoveChild(rest);
+            parked.AddChild(rest);
+        }
+
+        _topStrip.RemoveChild(nameAndTime);
+        nameAndTime.QueueFree();
+        _topStrip.RemoveChild(goods);
+        _topStrip.RemoveChild(people);
+
+        PanelContainer speedsBoard = OakBoards.Board(dark, time);
+        speedsBoard.AddChild(parked);
+        PanelContainer goodsBoard = OakBoards.Board(paper, goods);
+        PanelContainer peopleBoard = OakBoards.Board(paper, people);
+        foreach (Control board in new Control[] { sign, speedsBoard, goodsBoard, peopleBoard })
+        {
+            _topStrip.AddChild(board);
+        }
+
+        _topStrip.AddThemeConstantOverride("h_separation", 10);
+        _oakBoards = (sign, dial, speedsBoard, goodsBoard, peopleBoard);
+    }
+
+    /// <summary>The day of the year (from 0) and the year's days — the dial's hand.</summary>
+    private static (int Day, int Days) DayOfTheYear(SimWorld world)
+    {
+        int days = world.Config.DaysPerSeason;
+        return (((int)world.Clock.Season * days) + world.Clock.DayOfSeason - 1, days * 4);
+    }
+
+    /// <summary>
+    /// A goods cell — its icon, figure, word and mark (or the food's icon, figure, word and runway) — stood as the icon beside its
+    /// figure over its word: the same nodes, the cell the same node, so its showing and hiding (A208) are unchanged.
+    /// </summary>
+    private static void StackTheCell(HBoxContainer cell, bool food)
+    {
+        Node[] parts = cell.GetChildren().ToArray();
+        if (parts[1] is not Label figure)
+        {
+            return;
+        }
+
+        foreach (Node part in parts.Skip(1))
+        {
+            cell.RemoveChild(part);
+        }
+
+        // ⭐ The badge beside the figure, as the mocks lay it, and the cell one width still (D367): the figure as wide as its words,
+        // the row it sits in as wide as the widest figure the parchment's cell has room for and the mark.
+        float room = figure.CustomMinimumSize.X;
+        figure.HorizontalAlignment = HorizontalAlignment.Left;
+        figure.ClipText = false;
+        figure.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming; // a trimmed label counts no words toward its width
+        figure.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        figure.CustomMinimumSize = Vector2.Zero;
+        var stack = new VBoxContainer();
+        stack.AddThemeConstantOverride("separation", -2);
+        var top = new HBoxContainer();
+        top.AddThemeConstantOverride("separation", 1);
+        top.CustomMinimumSize = new Vector2(room + (food ? 0f : 19f), 0f);
+        var under = new HBoxContainer();
+        under.AddThemeConstantOverride("separation", 3);
+        top.AddChild(figure);
+
+        // A good: [icon, figure, word, mark] — the mark beside the figure. The food: [icon, figure, word, runway] — both under it.
+        under.AddChild(parts[2]);
+        if (food)
+        {
+            under.AddChild(parts[3]);
+        }
+        else
+        {
+            for (int i = 3; i < parts.Length; i++)
+            {
+                top.AddChild(parts[i]);
+            }
+        }
+
+        stack.AddChild(top);
+        stack.AddChild(under);
+        cell.AddChild(stack);
+        cell.AddThemeConstantOverride("separation", 4);
+        if (parts[0] is Control icon)
+        {
+            icon.CustomMinimumSize = new Vector2(UiIcons.Side, UiIcons.Side);
+            icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        }
+    }
+
+    /// <summary>
+    /// Pause on its dark square as two bars, as the mocks draw it, cream or (held) lapis: its words <i>Pause</i> and <i>Paused</i>
+    /// stay its text, for the probe and the keyboard, unseen; the tooltip says which.
+    /// </summary>
+    private static void PauseAsBars(Button pause)
+    {
+        pause.ClipText = true;
+        pause.CustomMinimumSize = new Vector2(26f, 0f);
+        foreach (string state in new[] { "font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color" })
+        {
+            pause.AddThemeColorOverride(state, Colors.Transparent);
+        }
+
+        pause.Draw += () =>
+        {
+            Color ink = pause.ButtonPressed ? ParchmentLook.Lapis : OakLook.Cream;
+            Vector2 c = pause.Size / 2f;
+            float tall = Mathf.Round(pause.Size.Y * 0.42f);
+            float wide = Mathf.Max(2f, Mathf.Round(pause.Size.X * 0.11f));
+            pause.DrawRect(new Rect2(c.X - wide - 2f, c.Y - (tall / 2f), wide, tall), ink);
+            pause.DrawRect(new Rect2(c.X + 2f, c.Y - (tall / 2f), wide, tall), ink);
+        };
+    }
+
+    /// <summary>
+    /// ⭐ The <c>oak look:</c> line's step 2 (rows 7–8): the boards' and the dial's parts are the oak's and the parchment has none, so
+    /// its strip is today's; the hand stands in the season of its day, clockwise from spring at the top; the four season icons are
+    /// painted; the name's cream reads on the sign's wood, every ink at the boards' paper edges and on the date's plate, and the
+    /// lit red on the speeds' wood. Then the strip as it stands: in the parchment its four groups, no board; worn in the oak
+    /// (<c>KITH_LOOK=oak</c>), the four boards in their order, each holding its pieces — the same nodes the strip's code sets — the
+    /// hand at today, and the boards at most two lines at 1,280 and 1,422 wide, ending left of the right column.
+    /// </summary>
+    private string TheOakBoardsStand(Theme parchment, Theme oak, List<string> faults)
+    {
+        string t = UiLook.Type;
+        static string FileOf(Resource? r) => (r is PaintedPatch p ? p.Texture : r as Texture2D)?.ResourcePath.GetFile() ?? "nothing";
+
+        // ---- the parts: the oak's; none in the parchment ----
+        if (parchment.HasConstant("top_boards", t) || oak.GetConstant("top_boards", t) != 1)
+        {
+            faults.Add("top_boards is not 1 in the oak alone");
+        }
+
+        foreach (string role in new[] { "board", "board_dark", "sign_body", "sign_plate" })
+        {
+            string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
+            if (parchment.HasStylebox(role, t) || o != role + ".png")
+            {
+                faults.Add($"{role} is {o} in the oak and {(parchment.HasStylebox(role, t) ? "something" : "nothing")} in the parchment");
+            }
+        }
+
+        foreach (string icon in new[] { "sign_crest", "dial", "dial_pointer" })
+        {
+            string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
+            if (parchment.HasIcon(icon, t) || o != icon + ".png")
+            {
+                faults.Add($"{icon} is {o} in the oak, or the parchment has one");
+            }
+        }
+
+        // ---- the dial: the hand in its day's season, clockwise from spring at the top right; the season icons painted ----
+        const int perSeason = 30;
+        foreach (int season in new[] { 0, 1, 2, 3 })
+        {
+            foreach (int day in new[] { season * perSeason, ((season + 1) * perSeason) - 1 })
+            {
+                float angle = OakBoards.HandAngle(day, perSeason * 4);
+                if ((int)(angle / 90f) != season || angle <= 0f || angle >= 360f)
+                {
+                    faults.Add($"day {day} of the year turns the hand to {angle:F1}°, not into season {season}'s quarter");
+                }
+            }
+        }
+
+        // Each quarter's icon is its season's, in the calendar's order (the washes are painted spring, summer, autumn, winter clockwise).
+        for (int q = 0; q < 4; q++)
+        {
+            if (OakBoards.SeasonIcons[q] != Kith.Sim.World.SeasonRules.Named((Kith.Sim.World.Season)q).ToLowerInvariant())
+            {
+                faults.Add($"the dial's quarter {q + 1} holds {OakBoards.SeasonIcons[q]}, not {Kith.Sim.World.SeasonRules.Named((Kith.Sim.World.Season)q)}");
+            }
+        }
+
+        int painted = OakBoards.SeasonIcons.Count(s => UiIcons.Find("time", s) is not null);
+        if (painted != 4)
+        {
+            faults.Add($"{painted} of the four season icons are painted");
+        }
+
+        // ---- the words: cream on the sign's wood; every ink on the boards' paper and the plate; the lit red on the dark wood ----
+        double Worst(string part, Rect2I where, IEnumerable<Color> inks, int step = 6)
+        {
+            Texture2D? texture = oak.HasStylebox(part, t) ? (oak.GetStylebox(part, t) as PaintedPatch)?.Texture : null;
+            if (OakPixels(texture) is not { } image)
+            {
+                faults.Add($"no painted {part} to read");
+                return 0d;
+            }
+
+            double worst = double.MaxValue;
+            for (int x = where.Position.X; x <= where.End.X; x += step)
+            {
+                for (int y = where.Position.Y; y <= where.End.Y; y += step)
+                {
+                    Color under = image.GetPixel(x, y) with { A = 1f };
+                    foreach (Color ink in inks)
+                    {
+                        worst = System.Math.Min(worst, OakRatio(ink, under));
+                    }
+                }
+            }
+
+            return worst;
+        }
+
+        // Inside a part's room, in its master's pixels: where the game sets words on it.
+        Rect2I Inside(string part)
+        {
+            var patch = (PaintedPatch)oak.GetStylebox(part, t);
+            Vector2 size = patch.Texture!.GetSize();
+            float s = 1f / patch.Scale;
+            int l = Mathf.CeilToInt(patch.ContentMarginLeft * s);
+            int top = Mathf.CeilToInt(patch.ContentMarginTop * s);
+            return new Rect2I(l, top, (int)size.X - 1 - l - Mathf.CeilToInt(patch.ContentMarginRight * s), (int)size.Y - 1 - top - Mathf.CeilToInt(patch.ContentMarginBottom * s));
+        }
+
+        Color[] words = ParchmentLook.Words.Select(w => w.Colour).ToArray();
+        double name = Worst("sign_body", new Rect2I(130, 60, 540, 70), new[] { OakLook.Cream });
+        double date = Worst("sign_plate", Inside("sign_plate"), words, 2);
+        double paper = Worst("board", Inside("board"), words, 4);
+        double ember = Worst("board_dark", Inside("board_dark"), new[] { OakLook.Ember }, 8);
+        foreach ((string what, double ratio) in new[] { ("the name's cream on the sign", name), ("an ink on the date's plate", date), ("an ink at the boards' paper edges", paper), ("STOPPED's red on the speeds' wood", ember) })
+        {
+            if (ratio < 4.5)
+            {
+                faults.Add($"{what} reads at {ratio:F2}:1");
+            }
+        }
+
+        // ---- the strip as it stands ----
+        string standing;
+        if (!UiLook.TopBoards)
+        {
+            bool groups = _oakBoards is null && _topStrip.GetChildCount() == 4 && _topStrip.GetChildren().All(c => c is HBoxContainer)
+                && _stripSlip.GetThemeStylebox("panel") is not StyleBoxEmpty;
+            if (!groups)
+            {
+                faults.Add("in the parchment the strip is not its four groups on its slip");
+            }
+
+            standing = "the parchment's strip its four groups";
+        }
+        else if (_oakBoards is not { } dressed)
+        {
+            faults.Add("worn in the oak, the strip was never dressed in boards");
+            standing = "no boards";
+        }
+        else
+        {
+            Control[] order = { dressed.Sign, dressed.Speeds, dressed.Goods, dressed.People };
+            if (!_topStrip.GetChildren().Cast<Node>().SequenceEqual(order) || _stripSlip.GetThemeStylebox("panel") is not StyleBoxEmpty)
+            {
+                faults.Add("the boards are not the strip's four children in order, on no slip");
+            }
+
+            bool Holds(Control board, params Node[] pieces) => pieces.All(board.IsAncestorOf);
+            if (dressed.Sign.TheName.Text != _loop.World.Name || dressed.Sign.TheDate != _clockLabel || !dressed.Sign.IsAncestorOf(_clockLabel)
+                || !Holds(dressed.Speeds, dressed.Dial, _speedButtons[0].Button, _speedButtons[4].Button, _skyButton, _speedLabel)
+                || !Holds(dressed.Goods, _frontCells.Select(c => (Node)c.Cell).Append(_foodFigure).Append(_runwayLabel).ToArray())
+                || !Holds(dressed.People, _populationCell, _adultsCell, _childrenCell, _inSchoolCell, _eldersCell, _householdsLabel, _nomadsTick))
+            {
+                faults.Add("a board does not hold its pieces (the name and date; the dial, speeds and sky; the goods; the people and the nomads)");
+            }
+
+            if (!UiLook.TintOf(dressed.Sign.TheName).IsEqualApprox(OakLook.Cream))
+            {
+                faults.Add($"the name is not in cream on the sign but {UiLook.TintOf(dressed.Sign.TheName).ToHtml(false)}");
+            }
+
+            // Today read off the date the plate shows ("Day 1, Spring, Year 1"), not off the sum that turns the hand —
+            // the same sum on both sides scored zero against a hand a day on (A579).
+            dressed.Dial._Process(0d);
+            string[] said = dressed.Sign.TheDate.Text.Split(", ");
+            int ofSeason = _loop.World.Config.DaysPerSeason;
+            int quarter = said.Length > 1 ? Array.FindIndex(new[] { 0, 1, 2, 3 }, q => Kith.Sim.World.SeasonRules.Named((Kith.Sim.World.Season)q) == said[1]) : -1;
+            int today = said.Length > 1 && said[0].StartsWith("Day ", StringComparison.Ordinal)
+                && int.TryParse(said[0][4..], out int n) && quarter >= 0 ? (quarter * ofSeason) + n - 1 : -1;
+            if (dressed.Dial.Shown != (today, ofSeason * 4))
+            {
+                faults.Add($"the hand shows day {dressed.Dial.Shown.Day} of {dressed.Dial.Shown.Days}, not the plate's \"{dressed.Sign.TheDate.Text}\" (day {today})");
+            }
+
+            float one = StripOnOneLine();
+            var widths = new List<string>();
+            foreach (float window in new[] { 1280f, 1422f })
+            {
+                float roomAt = StripRoom(window);
+                float slip = Mathf.Min(one, roomAt);
+                int lines = StripLinesAt(slip);
+                float ends = Edge + (slip * _uiScale);
+                float widest = order.Max(c => c.GetCombinedMinimumSize().X);
+                widths.Add($"{window:F0}: {lines} line(s)");
+                if (lines > 2 || widest > roomAt || ends > RightColumnBegins(window))
+                {
+                    faults.Add($"at {window:F0} wide the boards ({one:F0} on one line, the widest {widest:F0}, room {roomAt:F0}) take {lines} line(s) and end at {ends:F0}, the right column at {RightColumnBegins(window):F0}");
+                }
+            }
+
+            standing = $"worn: the four boards in order, holding the strip's own pieces, the hand at day {dressed.Dial.Shown.Day + 1} of {dressed.Dial.Shown.Days}, {one:F0} on one line, {string.Join(", ", widths)}";
+        }
+
+        return $"the boards and dial ({standing}; the hand in its season's quarter at each season's first and last day; {painted} season icons; "
+            + $"the name's cream {name:F2}:1 on the sign, the plate's inks {date:F2}:1, the boards' paper {paper:F2}:1, the red on the wood {ember:F2}:1)";
+    }
+}

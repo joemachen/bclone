@@ -668,6 +668,7 @@ public partial class Main : Control
         GD.Print(TheContentmentIsOnTheCard());
         GD.Print(TheEstablishedLineReads());
         GD.Print(TheLookIsOneDoor());
+        GD.Print(TheOakLookIsWorn());
         GD.Print(TheWordsReadOnParchment());
         GD.Print(TheRubricMeansWrongAndLapisMeansOn());
         GD.Print(TheIconsArePainted());
@@ -5962,6 +5963,7 @@ public partial class Main : Control
         _topStrip.AddChild(BuildResourcesBox());
         _topStrip.AddChild(BuildVillagersBox());
         _topStrip.AddChild(BuildTheNomadsSwitch());
+        DressTheTopBoards(); // the oak's four boards and the year's dial (alternate-ui.md §2 rows 7–8, A579)
         RefuseKeyboardFocus(_topStrip);
     }
 
@@ -6055,6 +6057,7 @@ public partial class Main : Control
         var mark = new Label { CustomMinimumSize = new Vector2(LimitMarkWidth, 0f), MouseFilter = MouseFilterEnum.Pass };
         mark.AddThemeFontSizeOverride("font_size", 12);
         mark.AddThemeColorOverride("font_color", LightStopped);
+        UiLook.WarningMark(mark); // the oak's wax badge (alternate-ui.md §2 row 9, A577)
         held.GetParent().AddChild(mark);
         _limitMarks.Add((goods, mark));
         _frontCells.Add((goods, (Control)held.GetParent(), held, mark));
@@ -6173,7 +6176,7 @@ public partial class Main : Control
     }
 
     /// <summary>How many columns <c>more ▾</c> lays its groups out in (D1272).</summary>
-    private const int MoreColumns = 3;
+    private static int MoreColumns => UiLook.TopBoards ? 4 : 3; // four under the oak's taller boards (alternate-ui.md §2 row 7, A579)
 
     private PopupPanel _morePopup = null!;
     private Label _onTheGround = null!;
@@ -6559,6 +6562,7 @@ public partial class Main : Control
             toggle.AddThemeColorOverride("font_color", ColourOf(category));
             toggle.AddThemeColorOverride("font_pressed_color", ColourOf(category));
             toggle.AddThemeColorOverride("font_hover_color", ColourOf(category));
+            UiLook.Chip(toggle, ColourOf(category)); // the oak's tinted chip (alternate-ui.md §2 row 11, A577)
 
             LogCategory captured = category;
             toggle.Toggled += on =>
@@ -7422,6 +7426,8 @@ public partial class Main : Control
 
         var fewer = new Button { Text = "−", Flat = true };
         var more = new Button { Text = "+", Flat = true };
+        UiLook.Square(fewer); // the oak's dark squares (alternate-ui.md §2 row 6, A577)
+        UiLook.Square(more);
 
         Label seats = Muted(string.Empty);
         seats.CustomMinimumSize = new Vector2(26, 0);
@@ -8267,6 +8273,7 @@ public partial class Main : Control
             UiLook.Tint(close, UiLook.Faint);
             close.Pressed += () => CloseTheWindow(panel);
             handle.AddChild(close);
+            UiLook.WindowHead(handle, grip, header, close); // the oak's dark band and cream title (alternate-ui.md §2 row 3, A577)
 
             body.AddChild(handle);
             _headers.Add(header);

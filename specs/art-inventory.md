@@ -248,6 +248,11 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 >
 > ✍️ **Specced and mocked (A96): `specs/ui-art.md`** — what the UI is today (§2 there, read off the code at 65818ff),
 > the lane seam it needs (§4), three looks measured (§5), Joe's four calls (§6).
+>
+> 🔨 **A second look, "Oak" (A573–A577, `specs/alternate-ui.md`), switched in the Dev panel:** step 1 built on `art`, not merged —
+> 17 parts painted in Photoshop (`textures/ui/oak/`: window frame and head band, card and selected card, plaque ×3, tab ×2, square ×2,
+> badge, chip ×2, scroll grabber ×3). Nothing in it is drawn in code but text (the badge's *!*). The top strip and the build bar keep
+> the parchment's painted band until steps 2–3; the alert and the People list's portraits are steps 4–5 (mocked, not painted).
 
 | Item | Stands in now | Needs | Blocked by | State |
 |---|---|---|---|---|
