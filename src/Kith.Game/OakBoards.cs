@@ -65,8 +65,18 @@ internal static class OakBoards
     /// </summary>
     internal const float DialSide = 92f;
 
-    /// <summary>The room the medallion takes in its board's row, logical px — it is drawn wider, over the board's left end.</summary>
-    internal static readonly Vector2 DialSlot = new(52f, 44f);
+    /// <summary>Where the medallion's centre stands from its slot's left, logical px — over the board's left end, as the picture lays it.</summary>
+    internal const float DialCentreX = 18f;
+
+    /// <summary>
+    /// The air between the medallion's ring and the pause, logical px, past the row's own separation of 6 (pass 6, A590, Joe: <i>"add
+    /// space between the season clock and the pause button (there is overlap)"</i> — the ring stood 6 over the pause's square; now its
+    /// edge ends where the slot does, and the row's 6 is the air — the busy village's boards fit Joe's 1,422 by 20 and no more).
+    /// </summary>
+    internal const float DialGap = 0f;
+
+    /// <summary>The room the medallion takes in its board's row, logical px: to its ring's right edge and the gap.</summary>
+    internal static readonly Vector2 DialSlot = new(DialCentreX + (DialSide / 2f) + DialGap, 44f);
 
     /// <summary>The season icons' names in the quarters, clockwise from the top: the order of <c>Season</c> (Fall's icon is autumn).</summary>
     internal static readonly string[] SeasonIcons = { "spring", "summer", "autumn", "winter" };
@@ -270,7 +280,7 @@ internal sealed partial class OakDial : Control
     internal int SeasonsPainted => System.Array.FindAll(_seasons, t => t is not null).Length;
 
     /// <summary>The medallion's centre in its own rect — nudged left, over its board's end, as the picture lays it.</summary>
-    internal Vector2 Middle => new((Size.X / 2f) - 8f, Size.Y / 2f);
+    internal Vector2 Middle => new(OakBoards.DialCentreX, Size.Y / 2f);
 
     /// <summary>A redraw only when the day has turned — one comparison a frame, never a picture (the clock is the tick's).</summary>
     public override void _Process(double delta)

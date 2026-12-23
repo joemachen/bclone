@@ -63,6 +63,7 @@ public partial class Main
         nameAndTime.RemoveChild(_speedLabel);
         UiLook.Tint(_speedLabel, UiLook.BoardColour("on_dark_stopped", UiLook.Stopped));
         PauseAsBars(_speedButtons[0].Button);
+        EvenTheSpeeds(_speedButtons.Select(s => s.Button).Where(s => s.GetParent() == speeds).ToArray());
         var time = new HBoxContainer { Name = "OakTime" };
         time.AddThemeConstantOverride("separation", 6);
         time.AddChild(dial);
@@ -403,6 +404,35 @@ public partial class Main
         }
 
         return $"the goods compact, more ▾ a +, the visitors hung, the nomads their icon; a busy village's row {busy:F0} of {room:F0} at Joe's size";
+    }
+
+    /// <summary>
+    /// Every square on the speeds' board as wide as the widest (pass 6, A590, Joe: <i>"give each speed button the same width"</i>) — the
+    /// pause and 1× were 26, 10× 35; the sky's sun beside them is not one. Measured once, here: their words are fixed (the pause's
+    /// clipped), so the widest stays the widest.
+    /// </summary>
+    private static void EvenTheSpeeds(Button[] squares)
+    {
+        // Each on the speeds' own squares — the dark square with a slimmer room each side of its word — then all as wide as the widest.
+        foreach (Button square in squares)
+        {
+            square.ThemeTypeVariation = OakLook.SpeedVariation;
+        }
+
+        // From the words themselves, not the squares' minimums: a variation just set is not yet in their theme's cache. The pause is
+        // two drawn bars, its words clipped: its own floor (26) stands.
+        float side = 0f;
+        foreach (Button square in squares)
+        {
+            float word = square.ClipText ? 0f
+                : square.GetThemeFont("font").GetStringSize(square.Text, HorizontalAlignment.Left, -1, square.GetThemeFontSize("font_size")).X;
+            side = Mathf.Max(side, Mathf.Max(square.CustomMinimumSize.X, Mathf.Ceil(word + (2f * OakLook.SpeedRoom))));
+        }
+
+        foreach (Button square in squares)
+        {
+            square.CustomMinimumSize = new Vector2(side, square.CustomMinimumSize.Y);
+        }
     }
 
     /// <summary>

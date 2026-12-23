@@ -1,6 +1,6 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, BUILT ON `art`, NOT MERGED (A585; A586) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, MERGED TOO (A585; A586; A589); HIS SIXTH PASS BUILT ON `art`, NOT MERGED, ITS TWO REPAINTS MOCKED AND AWAITING HIM (A590) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
@@ -291,3 +291,15 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    paints one a frame while it is open, in its order; 400 kept apart from the cards' and trees' faces, so the list rebuilt each tick
    paints nothing again. **Seams:** `FaceTheRosterRow(item, row.Id, world);` in `RebuildTheRoster`; `PaintTheRosterFaces();` at
    `RefreshRoster`'s end.
+6. **His sixth pass** (A590, from his play-test at `d07502a5`) — built on `art`, not merged. In the oak: the log's chips
+   at `ChipRoom` (9 a side), every one of a `CheckBox`'s eight icons blanked (it keeps room for the widest, the radio's too); the
+   alert's initial closed up (`InitialGap` 0, its letter 30 — **A**; **B** a 46 box and a 40 letter, for him to pick) and its head
+   a grip (`MakeDraggable`); the build queue `DefaultPanelWidth` wide, a site on two lines; People and Professions one height
+   (`HoldThePeopleHeight`), either window's bottom corners dragging both (`LetTheCornersSize`, `OakCornerGrab` 24, a 96 px floor),
+   for the session; the dial's ring ending at its slot (`DialCentreX` 18), the row's 6 the air before the pause; the five speed
+   squares one width (`OakSpeed`). **Systems lines, pending his yes:** `Main.BuildQueue.cs`, and two in `Main.cs`. **Mocked, not in
+   (A561):** the build bar on watercolour paper at his eighth note, replacing step 3's tray of tiles — the frame's ends square in
+   iron filigree, the icons straight on the paper, ink capitals, carved rules, held a hollow and the lapis bead — and the town's sign
+   as his concept's: board, gilt border and brackets, cartouche, a ribbon with V-cut tails (`altui.jsx`: `tray_square`,
+   `tray_square_paper`, `paper_rule`, `paper_held`, `banner_board`, `banner_cartouche`, `banner_ribbon`; `png-p6/`). The probe:
+   `Main.OakPassSix.cs`, in `oak look:`.

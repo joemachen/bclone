@@ -39,13 +39,17 @@ internal static class OakAlert
     /// <summary>Where the seal's centre stands, logical px below the frame's top edge — on the wood, half of it over the top.</summary>
     internal const float SealDrop = 10f;
 
-    /// <summary>The initial's side, logical px; its letter's size.</summary>
+    /// <summary>
+    /// The initial's side, logical px; its letter's size — the letter filling its gilt square, not floating in it (pass 6, A590, Joe:
+    /// <i>"fix the spacing on the desinger letter at the beginning of the alert (or maybe make it larger to fill the space?)"</i>: this
+    /// is the spacing fixed, at the square's size; the larger square, 46 with a 40 letter, was put beside it for him to pick).
+    /// </summary>
     internal const float InitialSide = 34f;
 
-    internal const int InitialLetterSize = 26;
+    internal const int InitialLetterSize = 30;
 
-    /// <summary>Between the initial and the rest of the title.</summary>
-    internal const int InitialGap = 6;
+    /// <summary>Between the initial and the rest of the title: none, so the word reads on from its letter, as in his picture (it was 6).</summary>
+    internal const int InitialGap = 0;
 
     /// <summary>The divider's size, logical px: its 640 × 40 master at half.</summary>
     internal static readonly Vector2 DividerSize = new(320f, 20f);

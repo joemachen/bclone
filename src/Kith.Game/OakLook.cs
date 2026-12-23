@@ -247,8 +247,27 @@ internal static class OakLook
     /// <summary>The theme type variation of a small square button (row 6) — <see cref="UiLook.Square"/> puts it on.</summary>
     internal const string SquareVariation = "OakSquare";
 
+    /// <summary>
+    /// The theme type variation of a speed's square: the square's, with 3 each side of its word, not 6 — so the five, made as wide as the
+    /// widest (pass 6, A590), still fit a busy village's boards at Joe's 1,422.
+    /// </summary>
+    internal const string SpeedVariation = "OakSpeed";
+
+    /// <summary>A speed's room each side of its word, logical px.</summary>
+    internal const float SpeedRoom = 3f;
+
     /// <summary>The theme type variation of a log filter's chip (row 11) — <see cref="UiLook.Chip"/> puts it on.</summary>
     internal const string ChipVariation = "OakChip";
+
+    /// <summary>A chip's room about its word, logical px (left, top, right, bottom): even at its ends, so the chip hugs the word (A590).</summary>
+    internal static readonly Vector4 ChipRoom = new(9, 1, 9, 2);
+
+    /// <summary>Every icon a CheckBox keeps room for — the chip blanks them all (A590).</summary>
+    internal static readonly string[] ChipIcons =
+    {
+        "checked", "unchecked", "checked_disabled", "unchecked_disabled",
+        "radio_checked", "radio_unchecked", "radio_checked_disabled", "radio_unchecked_disabled",
+    };
 
     /// <summary>Row 4: a tab — the paper running into it when held, a shade darker and set back when not.</summary>
     private static void Tabs(Theme theme)
@@ -272,21 +291,24 @@ internal static class OakLook
     /// </summary>
     private static void Squares(Theme theme)
     {
-        theme.SetTypeVariation(SquareVariation, "Button");
-        PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), ButtonRoom);
-        PaintedPatch hover = Square("square");
-        hover.Modulate = new Color(1.25f, 1.2f, 1.15f);
-        theme.SetStylebox("normal", SquareVariation, Square("square"));
-        theme.SetStylebox("hover", SquareVariation, hover);
-        theme.SetStylebox("pressed", SquareVariation, Square("square_held"));
-        theme.SetStylebox("hover_pressed", SquareVariation, Square("square_held"));
-        theme.SetStylebox("disabled", SquareVariation, Square("square"));
-        theme.SetColor("font_color", SquareVariation, Cream);
-        theme.SetColor("font_hover_color", SquareVariation, Cream);
-        theme.SetColor("font_focus_color", SquareVariation, Cream);
-        theme.SetColor("font_pressed_color", SquareVariation, ParchmentLook.Lapis);
-        theme.SetColor("font_hover_pressed_color", SquareVariation, ParchmentLook.Lapis);
-        theme.SetColor("font_disabled_color", SquareVariation, CreamDim with { A = 0.6f });
+        foreach ((string variation, Vector4 room) in new[] { (SquareVariation, ButtonRoom), (SpeedVariation, new Vector4(SpeedRoom, 4, SpeedRoom, 4)) })
+        {
+            PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), room);
+            PaintedPatch hover = Square("square");
+            hover.Modulate = new Color(1.25f, 1.2f, 1.15f);
+            theme.SetTypeVariation(variation, "Button");
+            theme.SetStylebox("normal", variation, Square("square"));
+            theme.SetStylebox("hover", variation, hover);
+            theme.SetStylebox("pressed", variation, Square("square_held"));
+            theme.SetStylebox("hover_pressed", variation, Square("square_held"));
+            theme.SetStylebox("disabled", variation, Square("square"));
+            theme.SetColor("font_color", variation, Cream);
+            theme.SetColor("font_hover_color", variation, Cream);
+            theme.SetColor("font_focus_color", variation, Cream);
+            theme.SetColor("font_pressed_color", variation, ParchmentLook.Lapis);
+            theme.SetColor("font_hover_pressed_color", variation, ParchmentLook.Lapis);
+            theme.SetColor("font_disabled_color", variation, CreamDim with { A = 0.6f });
+        }
     }
 
     /// <summary>Row 9: a good's warning, a small red wax badge with its <i>!</i> — red is the game's one warning colour (hud.md §10).</summary>
@@ -303,15 +325,17 @@ internal static class OakLook
     private static void Chips(Theme theme)
     {
         theme.SetTypeVariation(ChipVariation, "CheckBox");
-        PaintedPatch Chip(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(22, 0, 22, 0), new Vector4(7, 1, 7, 2));
+        PaintedPatch Chip(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(22, 0, 22, 0), ChipRoom);
         theme.SetStylebox("normal", ChipVariation, Chip("chip_off"));
         theme.SetStylebox("hover", ChipVariation, Chip("chip_off"));
         theme.SetStylebox("pressed", ChipVariation, Chip("chip"));
         theme.SetStylebox("hover_pressed", ChipVariation, Chip("chip"));
 
-        // No box beside the word: the chip is the switch.
+        // No box beside the word: the chip is the switch. ⚠️ ALL EIGHT, THE RADIO'S TOO (pass 6, A590): a CheckBox keeps room for the
+        // widest of its eight icons, a radio's among them, so blanking the four a check draws left the parchment's radio standing as
+        // a gap before every word — Joe: "left-align the village log button text and make the button size fit".
         var none = ImageTexture.CreateFromImage(Image.CreateEmpty(1, 1, false, Image.Format.Rgba8));
-        foreach (string icon in new[] { "checked", "unchecked", "checked_disabled", "unchecked_disabled" })
+        foreach (string icon in ChipIcons)
         {
             theme.SetIcon(icon, ChipVariation, none);
         }

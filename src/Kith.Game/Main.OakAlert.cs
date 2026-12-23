@@ -101,6 +101,13 @@ public partial class Main
         var face = new OakTitleFace(title);
         title.AddChild(face);
 
+        // ---- the head is its grip (pass 6, A590, Joe: "the player should be able to drag those alerts"): the windows' own drag, so it
+        // moves in screen space and keeps its head on screen; left where it is dropped for the session, as a card is ----
+        head.MouseFilter = MouseFilterEnum.Stop;
+        head.MouseDefaultCursorShape = CursorShape.Move;
+        head.TooltipText = "Drag to move";
+        MakeDraggable(head, panel);
+
         // ---- below the head (D1262's scroll holds the rest): the picture first, the divider over the buttons ----
         var below = (VBoxContainer)beforeTheDivider.GetParent();
         var picture = new OakAlertPicture(pictureFrame) { Visible = false };

@@ -84,7 +84,119 @@ public partial class Main
             }
         }
 
+        // ⭐ ONE HEIGHT FOR THE TWO, ITS BOTTOM CORNERS DRAGGED (pass 6, A590, Joe: "keep people and professions windows the same height
+        // - and allow the user to drag bottom corners to increase/decrease the height of that window specifically").
+        foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
+        {
+            LetTheCornersSize(window);
+        }
+
         Callable.From(SettleThePeopleTabs).CallDeferred();
+    }
+
+    /// <summary>The two windows' one height, logical px — Professions at its ceiling until a corner is dragged; for the session.</summary>
+    private float? _oakPeopleHeight;
+
+    /// <summary>The least either list stands when a corner is dragged up, logical px: about four rows.</summary>
+    private const float OakListFloor = 96f;
+
+    /// <summary>A bottom corner's grab, logical px from the window's bottom and its side — the frame's corner and a little in.</summary>
+    internal const float OakCornerGrab = 24f;
+
+    /// <summary>
+    /// The professions' scroll asks this before fitting itself to its rows (the one line in <c>Main.cs</c>, A590): in the oak the two
+    /// windows' one height holds it, and it is held here; in the parchment, no.
+    /// </summary>
+    private bool TheOakHoldsThePeopleHeight()
+    {
+        if (_oakTabs.Count == 0 || _professionsScroll is null)
+        {
+            return false;
+        }
+
+        HoldThePeopleHeight(_oakPeopleHeight);
+        return true;
+    }
+
+    /// <summary>A window's height less its list's — its head, tabs, counts and frame.</summary>
+    private static float ChromeOf(PanelContainer window, Control list) =>
+        window.GetCombinedMinimumSize().Y - list.GetCombinedMinimumSize().Y;
+
+    /// <summary>
+    /// Both windows <paramref name="tall"/> high (Professions at its ceiling when none is asked), between four rows and the screen:
+    /// each list given the rest, each window shrunk onto it. Called at the settling, at a corner's drag and when a trade's row comes —
+    /// never per frame.
+    /// </summary>
+    private void HoldThePeopleHeight(float? tall)
+    {
+        if (_professionsScroll is null)
+        {
+            return;
+        }
+
+        float people = ChromeOf(_rosterPanel, _roster);
+        float work = ChromeOf(_professionsPanel, _professionsScroll);
+        float room = (GetViewportRect().Size.Y / Mathf.Max(0.01f, _uiScale)) - (4f * Edge);
+        float floor = Mathf.Max(people, work) + OakListFloor;
+        float want = Mathf.Clamp(tall ?? (work + ProfessionsHeight), floor, Mathf.Max(floor, room));
+        _oakPeopleHeight = want;
+        _roster.CustomMinimumSize = new Vector2(_roster.CustomMinimumSize.X, want - people);
+        _professionsScroll.CustomMinimumSize = new Vector2(_professionsScroll.CustomMinimumSize.X, want - work);
+        _professionsScroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
+        {
+            window.OffsetBottom = window.OffsetTop; // onto its minimum, the height just held — by its offsets, as a fold wants (A581)
+        }
+    }
+
+    /// <summary>Is a point, in a window's own px, on one of its bottom corners?</summary>
+    internal static bool OnABottomCorner(Vector2 at, Vector2 size) =>
+        at.Y >= size.Y - OakCornerGrab && at.Y <= size.Y && (at.X <= OakCornerGrab || at.X >= size.X - OakCornerGrab) && at.X >= 0f && at.X <= size.X;
+
+    /// <summary>A window's bottom corners take a drag up or down: the two windows' one height follows the pointer.</summary>
+    private void LetTheCornersSize(PanelContainer window)
+    {
+        bool sizing = false;
+        float last = 0f;
+        window.GuiInput += @event =>
+        {
+            if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
+            {
+                if (click.Pressed && OnABottomCorner(click.Position, window.Size))
+                {
+                    sizing = true;
+                    last = click.GlobalPosition.Y;
+                    window.AcceptEvent();
+                }
+                else if (!click.Pressed && sizing)
+                {
+                    sizing = false;
+                    window.AcceptEvent();
+                }
+
+                return;
+            }
+
+            if (@event is not InputEventMouseMotion motion)
+            {
+                return;
+            }
+
+            if (!sizing)
+            {
+                // The pointer says so: up-and-down arrows over a corner, the arrow elsewhere — set as it moves, never per frame.
+                window.MouseDefaultCursorShape = OnABottomCorner(motion.Position, window.Size) ? CursorShape.Vsize : CursorShape.Arrow;
+                return;
+            }
+
+            // The event's own global place, in the game window's px: the window is drawn at the UI's size, so its local px are not
+            // the screen's (the windows' drag learned so, D504) — the scale is divided out below.
+            float now = motion.GlobalPosition.Y;
+            float by = (now - last) / Mathf.Max(0.01f, window.GetGlobalTransform().Scale.Y);
+            last = now;
+            HoldThePeopleHeight((_oakPeopleHeight ?? window.Size.Y) + by);
+            window.AcceptEvent();
+        };
     }
 
     /// <summary>
@@ -183,6 +295,11 @@ public partial class Main
         if (_oakTabs.Count > 0 && WindowOf(_rosterPanel) is { } roster && roster.Wanted && _professionsPanel.Visible)
         {
             SetShown(roster, false);
+        }
+
+        if (_oakTabs.Count > 0)
+        {
+            HoldThePeopleHeight(_oakPeopleHeight);
         }
     }
 
