@@ -211,12 +211,15 @@ public partial class Main
         // ---- step 3: the build bar's tray and tiles (row 10, A583) ----
         string tray = TheOakTrayStands(parchment, oak, faults);
 
+        // ---- step 4: the alerts and the log's lines (rows 12–13, A585) ----
+        string alerts = TheOakAlertStands(parchment, oak, faults);
+
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
+            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
               + $"{bandWorst:F2}:1 on the band; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
-            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}" : string.Empty)}";
+            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}" : string.Empty)}";
     }
 
     /// <summary>A colour's relative luminance (WCAG).</summary>

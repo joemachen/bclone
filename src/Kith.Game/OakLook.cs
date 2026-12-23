@@ -60,6 +60,8 @@ internal static class OakLook
         ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
         ("tray", 1400, 200), ("tray_groove", 20, 140), ("crest", 260, 72), ("tile", 150, 150), ("tile_held", 150, 150),
+        ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
+        ("initial", 128, 128), ("divider", 640, 40), ("picture_frame", 480, 240), ("log_rule", 24, 256), ("log_bead", 32, 32),
     };
 
     /// <summary>A painted part of the oak look.</summary>
@@ -97,6 +99,7 @@ internal static class OakLook
         Chips(theme);
         TopBoards(theme);
         BuildBar(theme);
+        Alerts(theme);
 
         // ---- row 14: the scrollbar's grabber in walnut; its groove, and every other control, the parchment's ----
         foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })
@@ -168,6 +171,39 @@ internal static class OakLook
             theme.SetStylebox(state, OakTray.TileVariation, new StyleBoxEmpty());
         }
     }
+
+    /// <summary>
+    /// Rows 12–13, the build's step 4: an alert's broader frame (the mocks' <c>panel</c>), capped in bronze, a double rule and leaves
+    /// inked in its corners; the wax seals by the answer (call 6, <c>alternate-ui.md §4.3</c>); the gilt initial, its letter in rubric; the
+    /// divider; the picture's frame (call 5); the log's rule and its bead. <c>alert_picture</c> and <c>log_rule</c> are the layout's two
+    /// switches (§3.4), read where the alerts and the log are dressed; the parchment has neither, so its alerts and log are today's.
+    /// </summary>
+    private static void Alerts(Theme theme)
+    {
+        string t = UiLook.Type;
+        theme.SetConstant("alert_picture", t, 1);
+        theme.SetStylebox("alert", t, PaintedPatch.Make(Part("alert"), OakAlert.FrameScale, OakAlert.FrameCorners, OakAlert.Room));
+        foreach (string seal in new[] { "seal_tidings", "seal_warning", "seal_misfortune" })
+        {
+            theme.SetIcon(seal, t, Part(seal));
+        }
+
+        theme.SetIcon("initial", t, Part("initial"));
+        theme.SetIcon("divider", t, Part("divider"));
+        theme.SetColor("initial_ink", t, RubricOnGilt);
+        theme.SetStylebox("picture_frame", t, PaintedPatch.Make(Part("picture_frame"), OakAlert.PictureFrameScale, OakAlert.PictureFrameEdges, Vector4.Zero));
+
+        // the log's rule: straight, so it stretches down any length; its 24 master px at the rule's 8
+        theme.SetConstant("log_rule", t, 1);
+        theme.SetStylebox("log_rule", t, PaintedPatch.Make(Part("log_rule"), OakAlert.RuleWidth / 24f, Vector4.Zero, Vector4.Zero));
+        theme.SetIcon("log_bead", t, Part("log_bead"));
+    }
+
+    /// <summary>
+    /// The initial's letter: the rubric deepened for the gilt — the parchment's rubric ink read 3.89 : 1 on the painted gold where the
+    /// letter stands, this 5.07 (the probe's <c>oak look:</c>).
+    /// </summary>
+    internal static readonly Color RubricOnGilt = new("#5e170f");
 
     /// <summary>Held, as words on the dark wood: lapis lit pale (the mocks' <c>LAPIS_LIGHT</c>; <c>hud.md §10</c> keeps lapis for held).</summary>
     internal static readonly Color LapisOnWood = new("#b9c8ee");

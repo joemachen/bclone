@@ -1,12 +1,13 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEP 4, THE ALERT AND THE LOG'S RULE, BUILT ON `art`, NOT MERGED (A585) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
 > one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
-> tiles, its one `Main.cs` line in, merged (A584); steps 4–5 are next. Today's parchment look stays the default
+> tiles, its one `Main.cs` line in, merged (A584). **Step 4 is built (A585):** the alert framed in the oak and the log's lines on a rule, on `art`, not merged — its
+> three `Main.cs` lines and the picture's place (§4 item 12) his to call; step 5 is next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -50,8 +51,8 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
 | 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis; ⭐ **built (A583):** new, the word lit red with the new mark's stroke lit under it; the two dividers grooves cut in the floor; Menu's tile ≡ (it has no picture, D1000); the tray 110 tall, the parchment bar's own | `tray`, `crest`, `tile`, `tile_held`, `tray_groove` (new; the groove for the build, A583) | ✅ built (A583) |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
-| 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule` (new) | ⏳ |
-| 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | a broader frame capped in bronze, a double rule, leaves inked in its corners; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `seal_*`, `initial`, `divider` (new) | ✍️ mocked |
+| 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule`, `log_bead` (new; the bead for the build, A585) | ✅ built (A585) |
+| 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | a broader frame capped in bronze, a double rule, leaves inked in its corners; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `alert` (the mocks' `panel`), `seal_*`, `initial`, `divider`, `picture_frame` (new; the frame for the build, A585) | ✅ built (A585) |
 | 14 | **Checkbox, dropdown, scrollbar, slider, rule, pill, bar** | painted parchment controls (A106) | kept; the scrollbar's grabber re-painted in oak | as today | ⏳ (grabber only) |
 | 15 | **Tooltip and popup** | parchment slip | kept | as today | — |
 | 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
@@ -116,6 +117,14 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    it is open and no other held, its flyout standing on the tray inside the window at 1,280 and at Joe's 1,422; Works marked new
    reads the lit red with the lit stroke, unmarked cream; its building in hand, held; and the tray, every category earned, no more
    than 55 % of Joe's window (51 %; 14 px beside each word made it 61 % and ran it under his Dev window). **Red-checked:** see A583.
+   ✅ **Step 4 (A585):** in the parchment the line reads `alert_picture`, `log_rule` and the nine parts the oak's alone; every ink on
+   the alert's paper where words stand ≥ 4.5 : 1 (the foot read at the corners' inner edge: the plaques are centred between the
+   leaves), the initial's rubric on its gilt (5.07 : 1); the seals' hues verdigris, ochre, red; the title split at its first letter;
+   the head row's corners clear of the leaves, read off the painted frame; and nothing dressed, the log's room the parchment's.
+   Worn in the oak: both alerts in the `alert` frame, the head initial-then-title with the title unseen, the picture first under
+   it, the divider over plaques centred; a warning's foot between the leaves; each tone its seal, its initial and the rest of its
+   title, the picture at the heart (a home posed at the founding and put back), none with no home; the log's 16 px room, its
+   rule inside it and its beads one an entry, a line apart, on the rule. **Red-checked:** see A585.
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -148,6 +157,14 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
    file and its own word on the Menu — so saves, settings and the parchment are untouched. The parchment keeps two windows.
 10. **20× stays in the Dev bar** (A212); the speeds board holds Pause, 1×, 2×, 4×, 10×, as today.
 11. **The minimap stays** (the picture has none).
+12. **The alert's picture shows the village's heart, for now (A585).** Call 5 was *"the place itself"*, but a moment carries no
+    place: none of the 35 places in the sim that raise one says where it happened. Until it does, the picture is the middle of the
+    lived-in homes (`TitleSnapshot.HeartOf`), and with no home there is no picture. ⏸️ **His to call:** A, keep the heart until a
+    systems slice gives moments their places (the picture follows with no art change); B, no picture until then; C, that slice now.
+13. **The log's day stamp stays at the head of its line** (A585): the mock set it on a line of its own beside the bead; kept
+    inline, the log takes no more height in the oak than in the parchment, and the bead sits on the entry's first line.
+14. **The initial's letter is a deeper rubric** (A585): the parchment's rubric read 3.89 : 1 on the gilt; `RubricOnGilt`
+    `#5e170f` reads 5.07 : 1.
 
 ## 5. The mocks (outside git)
 
@@ -231,7 +248,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    icon and the busy row; a new part reads the tabs (none in the parchment; in the oak the heads, the held tabs, the settle and the
    swap both ways and by the Menu's word).
 3. **The build bar's tiles** (row 10), at his call 7.
-   🔨 **Built (A583), on `art`, not merged; its one `Main.cs` line put to him, not committed.** In the oak, `Main.OakTray.cs` dresses the
+   ✅ **Built (A583), merged into `main` at his *"Merge it"*, its one `Main.cs` line in at his *"Add it, looks right"* (A584).** In the oak, `Main.OakTray.cs` dresses the
    bar's own buttons (`OakTray.cs`): the panel's skin the tray (`tray`, nine-sliced across its floor, its ironed ends fixed, drawn at
    its painted height — 110, the parchment bar's, so every flyout, the info card, the tool options and every window placed above the
    bar stand where they did); the crest drawn on its top's middle, standing 26 px over it; each button a tile, drawn by its face —
@@ -247,4 +264,14 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    parchment's bar 586; 870 with 14 px beside each word at first, which ran its right end under his Dev window — 5, the mock's).
    **Seam:** one line in `Main.cs`, `DressTheBuildBar();` after `BuildControlPanel();`.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
+   🔨 **Built (A585), on `art`, not merged; its three `Main.cs` lines put to him, not committed.** In the oak, `Main.OakAlert.cs`
+   dresses both alerts — the passing banner and the window that waits (`OakAlert.cs`): the frame `alert`, its corners (bronze caps,
+   leaves inside a double rule) never stretched; the seal standing over its head by the answer (call 6); the title's first letter in a
+   gilt initial, the rest of the title drawn by its face over the label, unseen; the picture first under the head — a second, paused
+   `VillageMap` in a SubViewport borrowing the live map's ground, as the title screen's snapshot does, framed in `picture_frame`, at
+   the village's heart for now (§4 item 12); the divider over the answers, centred on plaques. The log's own label takes 16 px at its
+   left and a rule drawn behind its words, a bead at each entry's first line. **The same nodes, dressed:** the moment's code and the
+   log's markup never know the look. **Seams:** three lines in `Main.cs` — `DressTheAlertsAndTheLog();` after
+   `BuildThePassingPanel();`; `DressTheAlert(panel, moment);` after `ShowThePassingMark(passing);` and after
+   `ShowTheParagraphs(moment);`.
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.
