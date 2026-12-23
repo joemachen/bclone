@@ -57,7 +57,7 @@ internal static class OakLook
         ("plaque", 420, 96), ("plaque_hover", 420, 96), ("plaque_held", 420, 96), ("tab", 280, 80), ("tab_held", 280, 80),
         ("square", 88, 88), ("square_held", 88, 88), ("badge", 60, 60), ("chip", 170, 58), ("chip_off", 170, 58),
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
-        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
+        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 260, 72), ("sign_ribbon", 560, 110),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
         ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 260, 72), ("paper_held", 120, 150),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
@@ -125,14 +125,17 @@ internal static class OakLook
         theme.SetStylebox("board", t, PaintedPatch.Make(Part("board"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
         theme.SetStylebox("board_dark", t, PaintedPatch.Make(Part("board_dark"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
 
-        // the sign's body: its pointed, carved ends fixed (110 master px each), its plain middle stretched to the name's length
-        theme.SetStylebox("sign_body", t, PaintedPatch.Make(Part("sign_body"), OakBoards.SignScale, new Vector4(110, 60, 110, 60), Vector4.Zero));
-        // the date's ribbon: its folds fixed (56 and 58 master px), its band stretched to the date; never taller than painted
-        theme.SetStylebox("sign_ribbon", t, PaintedPatch.Make(Part("sign_ribbon"), OakBoards.RibbonScale, new Vector4(56, 30, 58, 32), RibbonRoom));
+        // the sign's body (A593, altui.jsx's banner_board): its points and their openwork fixed (230 master px each), its plain middle
+        // stretched to the name's length
+        theme.SetStylebox("sign_body", t, PaintedPatch.Make(Part("sign_body"), OakBoards.SignScale, new Vector4(230, 60, 230, 60), Vector4.Zero));
+        // the date's ribbon (banner_ribbon): its tails and the band's ends fixed (130 master px each), its band stretched to the date;
+        // never taller than painted
+        theme.SetStylebox("sign_ribbon", t, PaintedPatch.Make(Part("sign_ribbon"), OakBoards.RibbonScale, new Vector4(130, 40, 130, 40), RibbonRoom));
         theme.SetIcon("sign_crest", t, Part("sign_crest"));
         theme.SetIcon("dial", t, Part("dial"));
         theme.SetIcon("dial_pointer", t, Part("dial_pointer"));
-        theme.SetColor("sign_text", t, Cream);
+        theme.SetColor("sign_text", t, Gilt);
+        theme.SetColor("sign_edge", t, GiltEdge);
 
         // the speeds' board's own words (a village stopped by a fault): the warning's red, lit to read on the dark wood
         theme.SetColor("on_dark_stopped", t, Ember);
@@ -205,10 +208,17 @@ internal static class OakLook
     internal static readonly Color RubricOnGilt = new("#5e170f");
 
     /// <summary>
-    /// The date's room on its ribbon, logical px: on the band (master x 50–368, y 26–72), clear of its folds and its inked edges — every
-    /// ink reads 4.5 : 1 there (the probe's <c>oak look:</c>).
+    /// The date's room on its ribbon, logical px: inside the band (master y 16–68) clear of its inked edges (y 22–62), the date's middle
+    /// at y 43 as the mock set it, 40 master px in from each of its ends at x 76 and 484 — the second mock's, so the ribbon is the date's
+    /// length (A593); every ink reads 4.5 : 1 there (the probe's <c>oak look:</c>; 16–68 read the inked edge, 1.00 : 1).
     /// </summary>
-    internal static readonly Vector4 RibbonRoom = new(31, 15, 32, 15);
+    internal static readonly Vector4 RibbonRoom = new(58, 11, 58, 23);
+
+    /// <summary>The name's gilt on the sign (A593): the middle of the mock's gold, lit at its top and deeper at its foot.</summary>
+    internal static readonly Color Gilt = new("#ecd7a2");
+
+    /// <summary>The gilt letters' dark edge and the shadow under them (the mock's, the concept's carved capitals).</summary>
+    internal static readonly Color GiltEdge = new("#341e0c");
 
     /// <summary>The warning's red lit for the dark wood (<c>hud.md §10</c>: red is wrong) — STOPPED on the speeds' board.</summary>
     internal static readonly Color Ember = new("#f4a088");

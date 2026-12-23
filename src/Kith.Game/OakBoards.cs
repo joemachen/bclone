@@ -10,6 +10,9 @@ namespace Kith.Game;
 /// pieces are moved onto them by <c>Main.OakBoards.cs</c>.
 /// ⭐ <b>The oak's next pass</b> (A581, Joe: <i>"do 1-4 (top bar)"</i>): the name larger and in capitals, the date on a ribbon tucked
 /// into the sign where it had a plate, the dial a medallion in a bronze ring standing proud of its board, its seasons washed soft.
+/// ⭐ <b>The sign as his Fernhollow</b> (A593, Joe: <i>"build the sign with the dot"</i>, after the second mock, A591): the long
+/// hexagon in a double brass moulding with openwork hugging each point, an acanthus on top, the name in gilt capitals, the date on
+/// a mottled ribbon with V-cut tails — <i>Day 15 • Spring, Year 77</i>, the concept's dot.
 /// </summary>
 /// <remarks>
 /// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c>, its 2 × masters in
@@ -27,8 +30,28 @@ internal static class OakBoards
     /// <summary>Logical px a master px for the date's ribbon: its band 23 logical px tall, the date's line on it.</summary>
     internal const float RibbonScale = 0.5f;
 
-    /// <summary>The name's size on the sign, in capitals (A581, Joe: <i>"the name bigger and in capitals"</i>; it was 22).</summary>
+    /// <summary>
+    /// The name's size on the sign, in capitals (A581, Joe: <i>"the name bigger and in capitals"</i>; it was 22). ⭐ Since A593 in the
+    /// reading face (Cardo) made bolder, gilt with a dark edge; still 26 — the second mock's 28 ran a busy village's boards 17 px past
+    /// Joe's window (1,543 of 1,526), so the mock's 74 master px is 67 here.
+    /// </summary>
     internal const int NameSize = 26;
+
+    /// <summary>How much bolder the reading face is drawn for the name (Cardo has no bold; the mock thickened it by 2 master px).</summary>
+    internal const float NameEmbolden = 0.6f;
+
+    /// <summary>The name's dark edge and its drop of shadow, logical px (the mock's, after the concept's carved letters).</summary>
+    internal const int NameEdge = 3;
+
+    /// <summary>The shadow's drop under the name, logical px.</summary>
+    internal static readonly Vector2 NameDrop = new(1f, 2f);
+
+    /// <summary>The date as the sign shows it: the concept's dot after the day (<i>Day 15 • Spring, Year 77</i>), the rest as the game writes it.</summary>
+    internal static string Dotted(string date)
+    {
+        int comma = date.IndexOf(", ", System.StringComparison.Ordinal);
+        return comma < 0 ? date : date[..comma] + " • " + date[(comma + 2)..];
+    }
 
     /// <summary>
     /// The boards' room, logical px: their wood is 19 master px from the canvas's edge (≈ 9), and the paper inside it reads every ink
@@ -56,8 +79,8 @@ internal static class OakBoards
     /// <summary>The painted nomads' icon on their switch, logical px — the switch's words in its tooltip (A581).</summary>
     internal const float NomadsIcon = 24f;
 
-    /// <summary>The longest date the ribbon holds (the probe's <c>bars:</c> pose), so the sign is one width all game.</summary>
-    internal const string LongestDate = "Day 30, Autumn, Year 1234";
+    /// <summary>The longest date the ribbon holds (the probe's <c>bars:</c> pose), so the sign is one width all game — as dotted.</summary>
+    internal const string LongestDate = "Day 30 • Autumn, Year 1234";
 
     /// <summary>
     /// The medallion as drawn, logical px — larger than the board's room, so its bronze ring stands over the board's frame above and
@@ -143,22 +166,24 @@ internal sealed partial class OakHang : Container
 }
 
 /// <summary>
-/// The village's signboard (row 7): the body pointed and carved at its ends, its crest over the middle of its top, the name in
-/// cream on the wood in capitals, the date on a paper ribbon across its foot, its ends folded in behind the wood (A581). Laid out by
-/// hand, as the ribbon overlaps the body.
+/// The village's signboard (row 7): the body a long hexagon, its brass openwork hugging each point, its acanthus over the middle of
+/// its top, the name in gilt capitals on the wood, the date on a ribbon across its foot, its V-cut tails reaching out under the
+/// points (A593, his Fernhollow; A581's sign until then). Laid out by hand, as the ribbon overlaps the body.
 /// </summary>
 internal sealed partial class OakSign : Container
 {
-    // The body's canvas is 800 × 212 master px, its hex from y 24 to 180; its points and carving take 110 px at each end, the
-    // carving 80 at the middle's height, where the name stands (the foot, where the ribbon is, narrows to the full 110).
-    private const float BodyH = 212f, HexTop = 24f, HexBottom = 180f, Ends = 110f, NameEnds = 82f, Moulding = 17f;
+    // The body's canvas is 800 × 212 master px, its hexagon from y 26 to 188, its points at x 42 and 758 and its corners 46 in from
+    // them; the openwork at each point fixes 230 px at each end (the stylebox's). The name stands centred at y 92, kept 92 px from
+    // each edge (clear of the openwork and the lozenge inlaid at each point, which ends at x 88; the mock's 104 ran the busy row past
+    // Joe's window); the ribbon's band kept 108 in, past the hexagon's foot corners at 88.
+    private const float BodyH = 212f, NameY = 92f, NameEnds = 92f, BandClear = 108f, FixedEnds = 230f;
 
-    // The crest's canvas is 220 × 60, its (109, 50) on the body's top middle.
-    private const float CrestW = 220f, CrestH = 60f, CrestX = 109f, CrestY = 50f;
+    // The acanthus's canvas is 260 × 72, its foot at y 60 standing on the body's moulding at y 30.5, centred.
+    private const float CrestW = 260f, CrestH = 72f, CrestFoot = 60f, CrestOn = 30.5f;
 
-    // The ribbon's canvas is 420 × 100 master px: its band from y 26 to 72, each fold 26 px wide; the band's top sits 9 logical px
-    // above the hex's foot, so it crosses the sign's lower edge.
-    private const float BandTop = 26f, Fold = 26f, BandOverlap = 9f;
+    // The ribbon's canvas is 560 × 110 master px at the ribbon's own scale: its band from y 16 to 68, each tail 76 px wide; the band's
+    // middle (y 42) on the body's y 183, so it crosses the hexagon's foot as the concept's does.
+    private const float RibbonH = 110f, BandMiddle = 42f, Tail = 76f, BandOn = 183f;
 
     private readonly StyleBox _body;
     private readonly Texture2D _crest;
@@ -177,9 +202,14 @@ internal sealed partial class OakSign : Container
         date.HorizontalAlignment = HorizontalAlignment.Center;
         date.VerticalAlignment = VerticalAlignment.Center;
         Ribbon.AddChild(date);
+        DateFace = new OakDateFace(date);
+        Ribbon.AddChild(DateFace);
         AddChild(name);
         AddChild(Ribbon);
     }
+
+    /// <summary>The date as drawn, with the concept's dot, over the game's own label (kept, unseen, for its size and its readers).</summary>
+    internal OakDateFace DateFace { get; }
 
     /// <summary>The name, in cream on the wood.</summary>
     internal Label TheName { get; }
@@ -192,8 +222,8 @@ internal sealed partial class OakSign : Container
 
     private static float S => OakBoards.SignScale;
 
-    /// <summary>Where the body's canvas starts, logical px from the sign's top: under the crest's rise.</summary>
-    private static float BodyTop => (CrestY - HexTop) * S;
+    /// <summary>Where the body's canvas starts, logical px from the sign's top: under the acanthus's rise.</summary>
+    private static float BodyTop => (CrestFoot - CrestOn) * S;
 
     /// <summary>The ribbon's size: room for the longest date, so the sign is one width whatever the day; its painted height.</summary>
     private Vector2 RibbonSize()
@@ -204,20 +234,20 @@ internal sealed partial class OakSign : Container
         StyleBox skin = Ribbon.GetThemeStylebox("panel");
         float longest = font.GetStringSize(OakBoards.LongestDate, HorizontalAlignment.Left, -1, size).X
             + skin.GetMargin(Side.Left) + skin.GetMargin(Side.Right);
-        return new Vector2(Mathf.Max(ribbon.X, longest), Mathf.Max(ribbon.Y, 100f * OakBoards.RibbonScale));
+        return new Vector2(Mathf.Max(ribbon.X, longest), Mathf.Max(ribbon.Y, RibbonH * OakBoards.RibbonScale));
     }
 
     /// <summary>The ribbon's top, logical px from the sign's: its band crossing the body's foot.</summary>
-    private static float RibbonTop => BodyTop + (HexBottom * S) - BandOverlap - (BandTop * OakBoards.RibbonScale);
+    private static float RibbonTop => BodyTop + (BandOn * S) - (BandMiddle * OakBoards.RibbonScale);
 
     public override Vector2 _GetMinimumSize()
     {
         Vector2 name = TheName.GetCombinedMinimumSize();
         Vector2 ribbon = RibbonSize();
 
-        // The ribbon's folds may run past the plain middle onto the sign's pointed ends; its band may not.
-        float band = ribbon.X - (2f * Fold * OakBoards.RibbonScale);
-        float width = Mathf.Max(Mathf.Max(name.X + (2f * NameEnds * S), band + (2f * Ends * S)), CrestW * S * 1.6f);
+        // The ribbon's tails may reach out under the points; its band stays inside the hexagon's foot.
+        float band = ribbon.X - (2f * Tail * OakBoards.RibbonScale);
+        float width = Mathf.Max(Mathf.Max(name.X + (2f * NameEnds * S), band + (2f * BandClear * S)), Mathf.Max(CrestW * S * 1.6f, 2f * FixedEnds * S));
         return new Vector2(Mathf.Ceil(width), Mathf.Ceil(Mathf.Max(BodyTop + (BodyH * S), RibbonTop + ribbon.Y)));
     }
 
@@ -228,17 +258,47 @@ internal sealed partial class OakSign : Container
             Vector2 name = TheName.GetCombinedMinimumSize();
             Vector2 ribbon = RibbonSize();
 
-            // The name in the middle of the wood between the moulding and the ribbon's band.
-            float woodTop = BodyTop + ((HexTop + Moulding) * S);
-            float middle = (woodTop + RibbonTop + (BandTop * OakBoards.RibbonScale)) / 2f;
+            // The name centred where the mock set it, on the wood above the ribbon.
+            float middle = BodyTop + (NameY * S);
             FitChildInRect(TheName, new Rect2((Size.X - name.X) / 2f, middle - (name.Y / 2f), name.X, name.Y));
             FitChildInRect(Ribbon, new Rect2((Size.X - ribbon.X) / 2f, RibbonTop, ribbon.X, ribbon.Y));
         }
         else if (what == NotificationDraw)
         {
             DrawStyleBox(_body, new Rect2(0f, BodyTop, Size.X, BodyH * S));
-            DrawTextureRect(_crest, new Rect2((Size.X / 2f) - (CrestX * S), 0f, CrestW * S, CrestH * S), false);
+            DrawTextureRect(_crest, new Rect2((Size.X - (CrestW * S)) / 2f, 0f, CrestW * S, CrestH * S), false);
         }
+    }
+}
+
+/// <summary>
+/// ⭐ The date as the sign shows it (A593): the game's own words with the concept's dot after the day, drawn in the label's face, size
+/// and ink over the label, which stays (unseen) for its size, its tooltip and every reader of its text. Redrawn whenever the label is.
+/// </summary>
+internal sealed partial class OakDateFace : Control
+{
+    private readonly Label _date;
+
+    public OakDateFace(Label date)
+    {
+        Name = "OakDateFace";
+        _date = date;
+        MouseFilter = MouseFilterEnum.Ignore;
+        date.SelfModulate = Colors.Transparent;
+        date.Draw += QueueRedraw;
+    }
+
+    /// <summary>What it draws: the label's text, dotted.</summary>
+    internal string Shows => OakBoards.Dotted(_date.Text);
+
+    public override void _Draw()
+    {
+        Font face = _date.GetThemeFont("font");
+        int size = _date.GetThemeFontSize("font_size");
+        string text = Shows;
+        Vector2 wide = face.GetStringSize(text, HorizontalAlignment.Left, -1, size);
+        float baseline = ((Size.Y - (face.GetAscent(size) + face.GetDescent(size))) / 2f) + face.GetAscent(size);
+        DrawString(face, new Vector2((Size.X - wide.X) / 2f, baseline), text, HorizontalAlignment.Left, -1, size, UiLook.TintOf(_date) * _date.Modulate);
     }
 }
 

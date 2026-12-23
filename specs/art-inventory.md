@@ -257,7 +257,8 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 > dividers' groove (5 parts, A583) built on `art`, all painted — the tray's words and Menu's ≡ are text, the new mark's stroke the
 > parchment's painted underline tinted for the wood. 29 parts in all. ⭐ **On paper since A591** (pass 6): the tray repainted as paper in a
 > walnut frame with square filigree ends, `paper_rule` and `paper_held` in place of the tiles and the groove — the words, Menu's ≡ and
-> the flyouts' ▴ are text, the new mark's stroke the parchment's own; 28 parts.
+> the flyouts' ▴ are text, the new mark's stroke the parchment's own; 28 parts. ⭐ The sign repainted as his Fernhollow (A593): the board,
+> the acanthus and the ribbon — the name and the dotted date are text.
 
 | Item | Stands in now | Needs | Blocked by | State |
 |---|---|---|---|---|
