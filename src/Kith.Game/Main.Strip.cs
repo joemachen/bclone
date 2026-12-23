@@ -198,8 +198,14 @@ public partial class Main
         }
 
         _seasonShown = season;
-        UiIcons.Show(_seasonIcon, "time", season.ToString());
+        UiIcons.Show(_seasonIcon, "time", SeasonIconName(season));
     }
+
+    /// <summary>
+    /// The season's icon by its painted file's name: the sim's <see cref="Season.Fall"/> is painted <c>time/autumn.png</c>, the
+    /// word the game says (D1374 — slugged as <c>fall</c> it found nothing, and the icon vanished every autumn).
+    /// </summary>
+    internal static string SeasonIconName(Season season) => season == Season.Fall ? "autumn" : season.ToString();
 
     /// <summary>Where the right column begins on a window this wide, drawn px — its panels' drawn width from the edge.</summary>
     private float RightColumnBegins(float windowWidth) => windowWidth - Edge - (DefaultPanelWidth * _uiScale);
