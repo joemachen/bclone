@@ -165,24 +165,13 @@ public partial class Main
         dress.Seal = OakAlert.SealOf(moment.Tone);
         dress.Panel.QueueRedraw();
 
-        if (PlaceOfTheAlert() is Vector2 place)
-        {
-            dress.Picture.Visible = true;
-            dress.Picture.Take(_map, _loop.World, place);
-        }
-        else
-        {
-            dress.Picture.Drop();
-            dress.Picture.Visible = false;
-        }
+        Vector2 place = PlaceOfTheAlert();
+        dress.Picture.Visible = true;
+        dress.Picture.Take(_map, _loop.World, place);
     }
 
-    /// <summary>
-    /// ⚠️ Where an alert's picture looks: <b>the village's heart</b> — the middle of its lived-in homes, the title's picture's own
-    /// (<see cref="TitleSnapshot.HeartOf"/>) — or none before a home stands. A moment carries no place of its own yet (it is the
-    /// sim's, <c>Moment.cs</c>); until it does, every alert shows the village it happened in.
-    /// </summary>
-    private Vector2? PlaceOfTheAlert() => TitleSnapshot.HeartOf(_loop.World);
+    /// <summary>Where an alert's picture looks: the town hall, or the founding site before the hall stands (<see cref="OakAlert.PlaceOf"/>).</summary>
+    private Vector2 PlaceOfTheAlert() => OakAlert.PlaceOf(_loop.World.TownHall?.Position, _loop.World.Map.FoundingSite);
 
     /// <summary>
     /// ⭐ The <c>oak look:</c> line's step 4 (rows 12–13): the alert's and the log's parts are the oak's and the parchment has none, so
@@ -190,7 +179,7 @@ public partial class Main
     /// its gilt; the seals by the answer, verdigris, ochre and red, each its own; the title split at its first letter. Then as built:
     /// in the parchment nothing dressed; worn in the oak (<c>KITH_LOOK=oak</c>), both alerts framed, each title after its initial
     /// (its words its own, drawn by its face), the picture first under the head and the divider over the plaques, centred; a moment
-    /// of each tone wearing its seal, its initial and the picture of the village's heart; and the log's rule in its room, a bead at
+    /// of each tone wearing its seal, its initial and the picture of the town hall, or the founding site before it stands; and the log's rule in its room, a bead at
     /// each entry in view.
     /// </summary>
     private string TheOakAlertStands(Theme parchment, Theme oak, List<string> faults)
@@ -374,22 +363,22 @@ public partial class Main
             }
         }
 
-        // ---- a moment of each tone: its seal, its initial and the rest of its title, the picture of the village's heart ----
+        // ---- a moment of each tone: its seal, its initial and the rest of its title, the picture of the hall, or the founding site ----
         var shown = new List<string>();
         OakAlertDress? passing = _oakAlerts.Find(d => d.Panel == _passingPanel);
 
-        // ⚠️ The founding probe world has nobody housed, and an alert with no heart to show has no picture: one family is POSED a home
-        // for the read and put back after it (the shop walk's way) — `HomePosition` the only fact touched, restored before anything ticks.
+        // the place, against places typed by hand: a hall standing at (10.5, 7.5) in the sim's points is drawn on view tile (10, 7); none
+        // standing, the founding site's own tile
         SimWorld world = _loop.World;
-        Household? posed = null;
-        Point? posedWas = null;
-        if (TitleSnapshot.HeartOf(world) is null && world.Households.FirstOrDefault(f => world.LivingMembersOf(f) > 0) is Household family)
+        Vector2 hallAt = OakAlert.PlaceOf(new Point(Fixed.FromRatio(21, 2), Fixed.FromRatio(15, 2)), new GridPos(3, 4));
+        Vector2 noHall = OakAlert.PlaceOf(null, new GridPos(3, 4));
+        if (hallAt != new Vector2(10, 7) || noHall != new Vector2(3, 4))
         {
-            (posed, posedWas) = (family, family.HomePosition);
-            family.HomePosition = Point.CentreOf(world.Map.FoundingSite);
+            faults.Add($"the picture's place reads {hallAt} for a hall at (10.5, 7.5) and {noHall} with none, not (10, 7) and (3, 4)");
         }
 
-        Vector2? heart = TitleSnapshot.HeartOf(world);
+        // and wired: this world's hall, or its founding site (the founding probe world has no hall)
+        Vector2 heart = world.TownHall is TownHall standing ? VillageMap.TileOf(standing.Position) : new Vector2(world.Map.FoundingSite.X, world.Map.FoundingSite.Y);
         string wasTitle = _passingTitle.Text;
         foreach ((MomentTone tone, string title) in new[] { (MomentTone.Tidings, "A boat from Ashford"), (MomentTone.Warning, "A dry year coming"), (MomentTone.Misfortune, "Fire") })
         {
@@ -401,10 +390,10 @@ public partial class Main
             _passingTitle.Text = title;
             DressTheAlert(_passingPanel, new Moment { Title = title, Body = "posed by the probe", WaitsToBeDismissed = false, Tone = tone });
             (string letter, string after) = OakAlert.SplitTheTitle(title);
-            bool pictured = heart is Vector2 h ? passing.Picture.Visible && passing.Picture.Wants == h : !passing.Picture.Visible && passing.Picture.Wants is null;
+            bool pictured = passing.Picture.Visible && passing.Picture.Wants == heart;
             if (passing.Seal != OakAlert.SealOf(tone) || passing.Initial.Letter != letter || passing.TitleFace.Shows != after || !pictured)
             {
-                faults.Add($"{tone}: the seal {passing.Seal}, the initial {passing.Initial.Letter} and \"{passing.TitleFace.Shows}\", the picture {(passing.Picture.Visible ? passing.Picture.Wants?.ToString() ?? "of nowhere" : "hidden")} (the heart {heart?.ToString() ?? "none"})");
+                faults.Add($"{tone}: the seal {passing.Seal}, the initial {passing.Initial.Letter} and \"{passing.TitleFace.Shows}\", the picture {(passing.Picture.Visible ? passing.Picture.Wants?.ToString() ?? "of nowhere" : "hidden")} (the place {heart})");
             }
 
             shown.Add($"{tone} {passing.Seal}");
@@ -412,22 +401,7 @@ public partial class Main
         }
 
         _passingTitle.Text = wasTitle;
-        if (posed is not null)
-        {
-            posed.HomePosition = posedWas;
-        }
-
-        // With no heart, no picture: asked of the world as it stands (none housed in the probe's founding), the picture put away.
-        if (passing is not null && TitleSnapshot.HeartOf(world) is null)
-        {
-            DressTheAlert(_passingPanel, new Moment { Title = "Posed", Body = "posed by the probe, nobody housed", WaitsToBeDismissed = false });
-            if (passing.Picture.Visible || passing.Picture.Wants is not null)
-            {
-                faults.Add("with no home standing the alert still shows a picture");
-            }
-
-            shown.Add("none housed, no picture");
-        }
+        shown.Add(world.TownHall is null ? "no hall standing, so the founding site" : "the hall");
 
         // ---- the log's rule in its room at the left, a bead at each entry in view ----
         string log = "no log rule";
@@ -450,6 +424,6 @@ public partial class Main
             log = $"the log's rule in its {OakAlert.LogRoom:F0} px, {beads.Count} beads in view";
         }
 
-        return $"{inks}; worn: both alerts framed, the title after its initial, the picture first and the divider over centred plaques, a warning's foot {footWide:F0} of the {footRoom:F0} between the leaves; {string.Join(", ", shown)}, each pictured at the heart {heart?.ToString() ?? "(none standing)"}; {log}";
+        return $"{inks}; worn: both alerts framed, the title after its initial, the picture first and the divider over centred plaques, a warning's foot {footWide:F0} of the {footRoom:F0} between the leaves; {string.Join(", ", shown)}, each pictured at {heart}; a hall at (10.5, 7.5) pictured on (10, 7), none on the founding site; {log}";
     }
 }

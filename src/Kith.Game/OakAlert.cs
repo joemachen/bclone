@@ -83,6 +83,15 @@ internal static class OakAlert
 
     internal const float BeadSide = 10f;
 
+    /// <summary>
+    /// Where an alert's picture looks, in the map's view tiles (a tile's centre at its own x, y): Joe's call 5, refined — <i>"A: the
+    /// village's heart"</i>, worded to him as <i>the town hall, or the founding site before the hall stands</i> (A587). The hall's centre,
+    /// where the map draws it; before it stands, the founding site. A moment carries no place of its own (the sim's <c>Moment.cs</c>);
+    /// giving it one is a systems slice on HANDOFF's open list, and this is where it would be read.
+    /// </summary>
+    internal static Vector2 PlaceOf(Point? hall, GridPos founding) =>
+        hall is Point at ? VillageMap.TileOf(at) : new Vector2(founding.X, founding.Y);
+
     /// <summary>The seal's part for a moment's tone (call 6, A576): the answer decides it, not always red.</summary>
     internal static string SealOf(MomentTone tone) => tone switch
     {

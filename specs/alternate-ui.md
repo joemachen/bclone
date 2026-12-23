@@ -7,7 +7,7 @@
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
 > one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
 > tiles, its one `Main.cs` line in, merged (A584). **Step 4 is built (A585):** the alert framed in the oak and the log's lines on a rule, on `art`, not merged — its
-> three `Main.cs` lines his to answer, the picture at the heart at his *"A: the village's heart"* (§4 item 12). **Step 5 is built (A586):**
+> three `Main.cs` lines his to answer, the picture at the town hall, or the founding site before it stands, at his *"A: the village's heart"* as worded to him (§4 item 12, A587). **Step 5 is built (A586):**
 > each villager's face before their name in the People list, in both looks, its two `Main.Roster.cs` lines his to answer. Each
 > line in a systems-lane file is its own commit on `art`, labelled *pending Joe's yes*. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
@@ -168,7 +168,9 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
     lived-in homes (`TitleSnapshot.HeartOf`), and with no home there is no picture. ✅ **His call 5, refined** (relayed, A586):
     *"A: the village's heart"* — the heart until a systems slice gives moments their places (HANDOFF's ⏸️ list, open), and the
     picture follows with no art change. ⚠️ The relay glossed it as the town hall, or the founding site before it stands: built as
-    offered, the homes' middle, until he says which — one line, `PlaceOfTheAlert`.
+    offered, the homes' middle, until he says which — one line, `PlaceOfTheAlert`. ✅ **Which (A587):** the town hall — the words he
+    answered were *"the picture shows the town hall, or the founding site before the hall stands"*. `OakAlert.PlaceOf`: the hall's
+    centre where the map draws it, else the founding site; an alert always has a picture.
 13. **The log's day stamp stays at the head of its line** (A585): the mock set it on a line of its own beside the bead; kept
     inline, the log takes no more height in the oak than in the parchment, and the bead sits on the entry's first line.
 14. **The initial's letter is a deeper rubric** (A585): the parchment's rubric read 3.89 : 1 on the gilt; `RubricOnGilt`
@@ -277,7 +279,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    leaves inside a double rule) never stretched; the seal standing over its head by the answer (call 6); the title's first letter in a
    gilt initial, the rest of the title drawn by its face over the label, unseen; the picture first under the head — a second, paused
    `VillageMap` in a SubViewport borrowing the live map's ground, as the title screen's snapshot does, framed in `picture_frame`, at
-   the village's heart for now (§4 item 12); the divider over the answers, centred on plaques. The log's own label takes 16 px at its
+   the town hall, or the founding site before it stands (§4 item 12, A587); the divider over the answers, centred on plaques. The log's own label takes 16 px at its
    left and a rule drawn behind its words, a bead at each entry's first line. **The same nodes, dressed:** the moment's code and the
    log's markup never know the look. **Seams:** three lines in `Main.cs` — `DressTheAlertsAndTheLog();` after
    `BuildThePassingPanel();`; `DressTheAlert(panel, moment);` after `ShowThePassingMark(passing);` and after
