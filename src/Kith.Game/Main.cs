@@ -7206,7 +7206,7 @@ public partial class Main : Control
 
         float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
         float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
-        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, tall);
+        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, OakListHeight("stores") ?? tall); // the oak's dragged height first (A596)
     }
 
     private void FitTheStoresScroll() => FitTheStoresScroll(null);
