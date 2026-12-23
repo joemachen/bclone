@@ -1,13 +1,15 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEP 4, THE ALERT AND THE LOG'S RULE, BUILT ON `art`, NOT MERGED (A585) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, BUILT ON `art`, NOT MERGED (A585; A586) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
 > one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
 > tiles, its one `Main.cs` line in, merged (A584). **Step 4 is built (A585):** the alert framed in the oak and the log's lines on a rule, on `art`, not merged — its
-> three `Main.cs` lines and the picture's place (§4 item 12) his to call; step 5 is next. Today's parchment look stays the default
+> three `Main.cs` lines his to answer, the picture at the heart at his *"A: the village's heart"* (§4 item 12). **Step 5 is built (A586):**
+> each villager's face before their name in the People list, in both looks, its two `Main.Roster.cs` lines his to answer. Each
+> line in a systems-lane file is its own commit on `art`, labelled *pending Joe's yes*. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -58,7 +60,7 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
 | 17 | **The minimap** (*The valley*) | parchment window | the window frame (#1) | `panel` | — |
 | 18 | **The Dev panel's switch** | — | *Look:* Parchment · Oak, two plaques, the worn one held | (code) | ✍️ mocked |
-| 19 | **Small portraits in the People list** (§6 call 4) | none | the villager's painted portrait (A548), 20 px, in a ring | (code) | already painted |
+| 19 | **Small portraits in the People list** (§6 call 4) | none | the villager's painted portrait (A548), 20 px, in a ring | (code) | ✅ built (A586): the close face in its own painted ring |
 
 ## 3. How it plugs in — the look seam
 
@@ -125,6 +127,10 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    it, the divider over plaques centred; a warning's foot between the leaves; each tone its seal, its initial and the rest of its
    title, the picture at the heart (a home posed at the founding and put back), none with no home; the log's 16 px room, its
    rule inside it and its beads one an entry, a line apart, on the rule. **Red-checked:** see A585.
+   ✅ **Step 5 (A586), in both looks:** every People row a face slot no wider than the trade icon (read off `UiIcons`, not the face's
+   own constant); from none made, one painted in a frame and the rest waiting; then each row its own villager's face; the list rebuilt,
+   none painted again; the list shut, none painted; the face round in its ring, made at least twice the side it is drawn at, and the
+   family tree's face made smaller (0.045 off it; the whole portrait, round in a ring too, 0.142). **Red-checked:** see A586.
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -159,8 +165,10 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
 11. **The minimap stays** (the picture has none).
 12. **The alert's picture shows the village's heart, for now (A585).** Call 5 was *"the place itself"*, but a moment carries no
     place: none of the 35 places in the sim that raise one says where it happened. Until it does, the picture is the middle of the
-    lived-in homes (`TitleSnapshot.HeartOf`), and with no home there is no picture. ⏸️ **His to call:** A, keep the heart until a
-    systems slice gives moments their places (the picture follows with no art change); B, no picture until then; C, that slice now.
+    lived-in homes (`TitleSnapshot.HeartOf`), and with no home there is no picture. ✅ **His call 5, refined** (relayed, A586):
+    *"A: the village's heart"* — the heart until a systems slice gives moments their places (HANDOFF's ⏸️ list, open), and the
+    picture follows with no art change. ⚠️ The relay glossed it as the town hall, or the founding site before it stands: built as
+    offered, the homes' middle, until he says which — one line, `PlaceOfTheAlert`.
 13. **The log's day stamp stays at the head of its line** (A585): the mock set it on a line of its own beside the bead; kept
     inline, the log takes no more height in the oak than in the parchment, and the bead sits on the entry's first line.
 14. **The initial's letter is a deeper rubric** (A585): the parchment's rubric read 3.89 : 1 on the gilt; `RubricOnGilt`
@@ -275,3 +283,9 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    `BuildThePassingPanel();`; `DressTheAlert(panel, moment);` after `ShowThePassingMark(passing);` and after
    `ShowTheParagraphs(moment);`.
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.
+   🔨 **Built (A586), on `art`, not merged; its two `Main.Roster.cs` lines their own commit, pending his yes.** `Main.RosterFaces.cs`
+   puts the villager's close face (A548, in its own painted ring) in the name column's icon at the trade icon's 20 px, made at 48
+   (`VillagerPortraits.ListFaceOf`). A face takes 10–16 ms, so a row shows a blank of its size until its face is made and the list
+   paints one a frame while it is open, in its order; 400 kept apart from the cards' and trees' faces, so the list rebuilt each tick
+   paints nothing again. **Seams:** `FaceTheRosterRow(item, row.Id, world);` in `RebuildTheRoster`; `PaintTheRosterFaces();` at
+   `RefreshRoster`'s end.

@@ -56,6 +56,63 @@ internal static class VillagerPortraits
         return picture;
     }
 
+    /// <summary>
+    /// A face in the People list (the alternate UI's step 5, <c>alternate-ui.md §2</c> row 19, Joe's call 4: <i>small portraits in both
+    /// looks</i>): drawn at the trade icon's side beside the name, so a row stands no taller; made at <see cref="ListFaceMade"/> so it
+    /// is crisp at his 1.8 scale; the face's own painted ring (<c>frame_face</c>) round it.
+    /// </summary>
+    internal const float ListFace = UiIcons.Side;
+
+    /// <summary>The list's faces as made: square, and how many are kept — a whole busy village's, so a rebuilt list never paints again.</summary>
+    internal const int ListFaceMade = 48, ListFacesKept = 400;
+
+    private static readonly Dictionary<PortraitKey, (Texture2D Picture, long Asked)> ListFaces = new();
+
+    /// <summary>For the probe: how many list faces have been painted.</summary>
+    internal static int ListFacesPainted { get; private set; }
+
+    /// <summary>What a row shows until its face is painted: nothing, at the face's size, so the name never moves when it comes.</summary>
+    internal static Texture2D ListFaceBlank { get; } = ImageTexture.CreateFromImage(Image.CreateEmpty(ListFaceMade, ListFaceMade, false, Image.Format.Rgba8));
+
+    /// <summary>For the probe: forget the list's faces, so a frame's share can be measured from none made.</summary>
+    internal static void ForgetListFaces() => ListFaces.Clear();
+
+    /// <summary>The list face of this key if it is made already, or null — never paints.</summary>
+    internal static Texture2D? ListFaceHad(PortraitKey key)
+    {
+        if (!ListFaces.TryGetValue(key, out (Texture2D Picture, long Asked) had))
+        {
+            return null;
+        }
+
+        ListFaces[key] = had with { Asked = ++_asked };
+        return had.Picture;
+    }
+
+    /// <summary>The list face of this key (a close key: <see cref="PortraitKey.Close"/>), painted the first time it is asked for.
+    /// Kept apart from the cards' and the trees' faces, so a long list never pushes out the faces a page is showing.</summary>
+    internal static Texture2D ListFaceOf(PortraitKey key)
+    {
+        if (ListFaceHad(key) is { } had)
+        {
+            return had;
+        }
+
+        if (ListFaces.Count >= ListFacesKept)
+        {
+            ListFaces.Remove(ListFaces.MinBy(m => m.Value.Asked).Key);
+        }
+
+        PartPixels painted = Painter.Paint(key with { Close = true });
+        using Image image = Image.CreateFromData(painted.Width, painted.Height, false, Image.Format.Rgba8, painted.Rgba);
+        image.Resize(ListFaceMade, ListFaceMade, Image.Interpolation.Lanczos);
+        image.GenerateMipmaps();
+        Texture2D picture = ImageTexture.CreateFromImage(image);
+        ListFaces[key] = (picture, ++_asked);
+        ListFacesPainted++;
+        return picture;
+    }
+
     /// <summary>A place for one, <paramref name="high"/> square, taking no click and no hover; hidden until somebody is in it.</summary>
     internal static TextureRect Slot(float high) => new()
     {
