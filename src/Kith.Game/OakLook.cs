@@ -12,7 +12,8 @@ namespace Kith.Game;
 /// <remarks>
 /// <para>
 /// <b>The build's step 1</b> (<c>alternate-ui.md §7</c>): rows 1–6, 9, 11 and 14 of §2. The top boards and dial, the build
-/// bar's tiles, the alert and the portraits are steps 2–5; until they are built, those keep the parchment's dress here.
+/// bar's tiles, the alert and the portraits are steps 2–5; until they are built, those keep the parchment's dress here. ⭐ Built:
+/// the top boards and dial (step 2, A579; the next pass, A581), the build bar's tray and tiles (step 3, A583).
 /// </para>
 /// <para>
 /// ⭐ <b>Every part is painted</b> (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> in Photoshop, its 2 × masters copied to
@@ -58,6 +59,7 @@ internal static class OakLook
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
         ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
+        ("tray", 1400, 200), ("tray_groove", 20, 140), ("crest", 260, 72), ("tile", 150, 150), ("tile_held", 150, 150),
     };
 
     /// <summary>A painted part of the oak look.</summary>
@@ -94,6 +96,7 @@ internal static class OakLook
         Marks(theme);
         Chips(theme);
         TopBoards(theme);
+        BuildBar(theme);
 
         // ---- row 14: the scrollbar's grabber in walnut; its groove, and every other control, the parchment's ----
         foreach ((string state, string file) in new[] { ("grabber", "grabber"), ("grabber_highlight", "grabber_hover"), ("grabber_pressed", "grabber_held") })
@@ -131,6 +134,43 @@ internal static class OakLook
         // the speeds' board's own words (a village stopped by a fault): the warning's red, lit to read on the dark wood
         theme.SetColor("on_dark_stopped", t, Ember);
     }
+
+    /// <summary>
+    /// Row 10, the build's step 3: the build bar as a dark walnut tray, pointed at its ends with iron on them and a carved crest on its
+    /// top; each category and tool a cream tile, its painted icon inside and its word under it in cream on the wood; held, the tile's
+    /// lapis bead and the word a pale lapis (<c>alternate-ui.md §4.7</c>). <c>bar_tiles</c> is the layout's one switch (§3.4), read
+    /// where the bar is dressed; the parchment has none, so its bar is today's band.
+    /// </summary>
+    private static void BuildBar(Theme theme)
+    {
+        string t = UiLook.Type;
+        theme.SetConstant("bar_tiles", t, 1);
+
+        // mock.py's TRAY: its pointed, ironed ends fixed (136 and 138 master px), its floor stretched to the tiles' length; drawn at its
+        // painted height, so its top and foot (44, 46) are never stretched either
+        theme.SetStylebox("tray", t, PaintedPatch.Make(Part("tray"), OakTray.TrayScale, new Vector4(136, 44, 138, 46), OakTray.TrayRoom));
+        // the groove between the bar's groups: its faded ends fixed, its cut stretched to the row; its room the groove's own width
+        float groove = 20f * OakTray.TrayScale / 2f;
+        theme.SetStylebox("tray_groove", t, PaintedPatch.Make(Part("tray_groove"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(groove, 0, groove, 0)));
+        theme.SetIcon("crest", t, Part("crest"));
+        theme.SetIcon("tile", t, Part("tile"));
+        theme.SetIcon("tile_held", t, Part("tile_held"));
+
+        // the words on the tray's wood: cream; held, a pale lapis (the mocks'); new, the warning's red lit for the wood
+        theme.SetColor("tile_text", t, Cream);
+        theme.SetColor("tile_held_text", t, LapisOnWood);
+        theme.SetColor("tile_new_text", t, Ember);
+
+        // a tile's button has no skin of its own: its face draws the tile, the icon and the word
+        theme.SetTypeVariation(OakTray.TileVariation, "Button");
+        foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
+        {
+            theme.SetStylebox(state, OakTray.TileVariation, new StyleBoxEmpty());
+        }
+    }
+
+    /// <summary>Held, as words on the dark wood: lapis lit pale (the mocks' <c>LAPIS_LIGHT</c>; <c>hud.md §10</c> keeps lapis for held).</summary>
+    internal static readonly Color LapisOnWood = new("#b9c8ee");
 
     /// <summary>
     /// The date's room on its ribbon, logical px: on the band (master x 50–368, y 26–72), clear of its folds and its inked edges — every
