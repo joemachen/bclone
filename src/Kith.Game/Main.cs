@@ -5877,6 +5877,7 @@ public partial class Main : Control
         BuildSettingsPanel();
         BuildControlPanel();
         BuildTheWindowsColumn();
+        DressThePeopleTabs(); // the oak's one window for People and Professions, tabbed (alternate-ui.md §2 row 1, A581)
         StartTheSeen(_viewToRestore);
         BuildTheDevBar();
 

@@ -56,7 +56,7 @@ internal static class OakLook
         ("plaque", 420, 96), ("plaque_hover", 420, 96), ("plaque_held", 420, 96), ("tab", 280, 80), ("tab_held", 280, 80),
         ("square", 88, 88), ("square_held", 88, 88), ("badge", 60, 60), ("chip", 170, 58), ("chip_off", 170, 58),
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
-        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_plate", 360, 88),
+        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
     };
 
@@ -106,7 +106,8 @@ internal static class OakLook
 
     /// <summary>
     /// Rows 7–8, the build's step 2: the strip as four boards, each capped in bronze — the name's signboard and its date's plate,
-    /// the dial and the speeds on dark wood, the goods, the people — and the year's dial. <c>top_boards</c> is the layout's one
+    /// the dial and the speeds on dark wood, the goods, the people — and the year's dial. ⭐ The oak's next pass (A581): the date on a
+    /// ribbon tucked into the sign (its plate gone), the dial a medallion in a bronze ring. <c>top_boards</c> is the layout's one
     /// switch (<c>alternate-ui.md §3.4</c>), read where the strip is built; the parchment has none, so its strip is today's.
     /// </summary>
     private static void TopBoards(Theme theme)
@@ -120,7 +121,8 @@ internal static class OakLook
 
         // the sign's body: its pointed, carved ends fixed (110 master px each), its plain middle stretched to the name's length
         theme.SetStylebox("sign_body", t, PaintedPatch.Make(Part("sign_body"), OakBoards.SignScale, new Vector4(110, 60, 110, 60), Vector4.Zero));
-        theme.SetStylebox("sign_plate", t, PaintedPatch.Make(Part("sign_plate"), OakBoards.SignScale, new Vector4(24, 22, 26, 26), PlateRoom));
+        // the date's ribbon: its folds fixed (56 and 58 master px), its band stretched to the date; never taller than painted
+        theme.SetStylebox("sign_ribbon", t, PaintedPatch.Make(Part("sign_ribbon"), OakBoards.RibbonScale, new Vector4(56, 30, 58, 32), RibbonRoom));
         theme.SetIcon("sign_crest", t, Part("sign_crest"));
         theme.SetIcon("dial", t, Part("dial"));
         theme.SetIcon("dial_pointer", t, Part("dial_pointer"));
@@ -130,8 +132,11 @@ internal static class OakLook
         theme.SetColor("on_dark_stopped", t, Ember);
     }
 
-    /// <summary>The date's room on its plate, logical px: its paper reads every ink at 4.5 : 1 from 17, 13, 21 and 23 master px in (the probe).</summary>
-    internal static readonly Vector4 PlateRoom = new(7, 6, 9, 9);
+    /// <summary>
+    /// The date's room on its ribbon, logical px: on the band (master x 50–368, y 26–72), clear of its folds and its inked edges — every
+    /// ink reads 4.5 : 1 there (the probe's <c>oak look:</c>).
+    /// </summary>
+    internal static readonly Vector4 RibbonRoom = new(31, 15, 32, 15);
 
     /// <summary>The warning's red lit for the dark wood (<c>hud.md §10</c>: red is wrong) — STOPPED on the speeds' board.</summary>
     internal static readonly Color Ember = new("#f4a088");

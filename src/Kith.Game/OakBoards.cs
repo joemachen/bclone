@@ -8,6 +8,8 @@ namespace Kith.Game;
 /// whose four quarters are washed by the seasons, the game's own painted season icons in them, an iron hand turned by the day.
 /// The boards themselves are the theme's <c>board</c> and <c>board_dark</c> on a <see cref="PanelContainer"/>; the strip's own
 /// pieces are moved onto them by <c>Main.OakBoards.cs</c>.
+/// ⭐ <b>The oak's next pass</b> (A581, Joe: <i>"do 1-4 (top bar)"</i>): the name larger and in capitals, the date on a ribbon tucked
+/// into the sign where it had a plate, the dial a medallion in a bronze ring standing proud of its board, its seasons washed soft.
 /// </summary>
 /// <remarks>
 /// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c>, its 2 × masters in
@@ -22,21 +24,49 @@ internal static class OakBoards
     /// <summary>Logical px a master px for the sign — the mock's 420 screen px for its 800 master px, over 1.35.</summary>
     internal const float SignScale = 0.39f;
 
+    /// <summary>Logical px a master px for the date's ribbon: its band 23 logical px tall, the date's line on it.</summary>
+    internal const float RibbonScale = 0.5f;
+
+    /// <summary>The name's size on the sign, in capitals (A581, Joe: <i>"the name bigger and in capitals"</i>; it was 22).</summary>
+    internal const int NameSize = 26;
+
     /// <summary>
     /// The boards' room, logical px: their wood is 19 master px from the canvas's edge (≈ 9), and the paper inside it reads every ink
     /// at 4.5 : 1 from 33, 29, 35 and 35 master px in (the probe's <c>oak look:</c>; the first try, 16, 9, 16, 10, read 1.15 : 1 on
-    /// the frame's shadow).
+    /// the frame's shadow). ⭐ 14 and 15 at the sides since A581, so the four boards stand on one row at Joe's size — the probe
+    /// still reads the inks at the paper's edge there.
     /// </summary>
-    internal static readonly Vector4 BoardRoom = new(16, 14, 17, 17);
+    internal static readonly Vector4 BoardRoom = new(14, 14, 15, 17);
 
     /// <summary>The height every board stands at, logical px — the three side by side, the sign taller by its crest and plate.</summary>
     internal const float BoardHeight = 64f;
 
-    /// <summary>The longest date the plate holds (the probe's <c>bars:</c> pose), so the sign is one width all game.</summary>
+    /// <summary>A good's icon on its board, logical px (A581: <i>"a big icon"</i>; the strip's are 20).</summary>
+    internal const float GoodsIcon = 26f;
+
+    /// <summary>The wax badge on a good's icon, logical px.</summary>
+    internal const float BadgeSide = 17f;
+
+    /// <summary>The <i>+</i> that opens the rest of the goods, logical px.</summary>
+    internal const float PlusSide = 24f;
+
+    /// <summary>The widest figure a compact cell keeps room for, in its own face: past it the cell grows.</summary>
+    internal const string WidestFigure = "88,888";
+
+    /// <summary>The painted nomads' icon on their switch, logical px — the switch's words in its tooltip (A581).</summary>
+    internal const float NomadsIcon = 24f;
+
+    /// <summary>The longest date the ribbon holds (the probe's <c>bars:</c> pose), so the sign is one width all game.</summary>
     internal const string LongestDate = "Day 30, Autumn, Year 1234";
 
-    /// <summary>The dial as drawn, logical px (the mock's 112 screen px over 1.35 is 83; a little less, as the boards are).</summary>
-    internal const float DialSide = 74f;
+    /// <summary>
+    /// The medallion as drawn, logical px — larger than the board's room, so its bronze ring stands over the board's frame above and
+    /// below (A581, Joe: <i>"Larger, in a bronze ring that stands proud of the board"</i>; the step-2 dial was 74).
+    /// </summary>
+    internal const float DialSide = 92f;
+
+    /// <summary>The room the medallion takes in its board's row, logical px — it is drawn wider, over the board's left end.</summary>
+    internal static readonly Vector2 DialSlot = new(52f, 44f);
 
     /// <summary>The season icons' names in the quarters, clockwise from the top: the order of <c>Season</c> (Fall's icon is autumn).</summary>
     internal static readonly string[] SeasonIcons = { "spring", "summer", "autumn", "winter" };
@@ -63,21 +93,67 @@ internal static class OakBoards
 }
 
 /// <summary>
+/// ⭐ The people's board's content with the visitors' chips hung under it (A581) — a band coming, the carter, the minstrel: its
+/// size is the counts' alone, the chips laid below its board's frame and right-aligned to it, so a visitor never lengthens the row
+/// (Joe: <i>"Nothing drops under the sign at his window size"</i>). Drawn and pressed where they hang: nothing clips them.
+/// </summary>
+internal sealed partial class OakHang : Container
+{
+    /// <summary>How far under the content's foot the chips hang, logical px: the board's frame below it and a gap.</summary>
+    private readonly float _drop;
+
+    public OakHang(Control counts, Control chips, float drop)
+    {
+        Name = "OakHang";
+        _drop = drop;
+        Counts = counts;
+        Chips = chips;
+        MouseFilter = MouseFilterEnum.Pass;
+        AddChild(counts);
+        AddChild(chips);
+    }
+
+    /// <summary>What stands on the board — the counts and the nomads' switch.</summary>
+    internal Control Counts { get; }
+
+    /// <summary>The visitors' chips, hung below.</summary>
+    internal Control Chips { get; }
+
+    public override Vector2 _GetMinimumSize() => Counts.GetCombinedMinimumSize();
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationSortChildren)
+        {
+            FitChildInRect(Counts, new Rect2(Vector2.Zero, Size));
+            Vector2 chips = Chips.GetCombinedMinimumSize();
+            FitChildInRect(Chips, new Rect2(Size.X - chips.X, Size.Y + _drop, chips.X, chips.Y));
+        }
+    }
+}
+
+/// <summary>
 /// The village's signboard (row 7): the body pointed and carved at its ends, its crest over the middle of its top, the name in
-/// cream on the wood, the date on a paper plate across its foot. Laid out by hand, as the plate overlaps the body.
+/// cream on the wood in capitals, the date on a paper ribbon across its foot, its ends folded in behind the wood (A581). Laid out by
+/// hand, as the ribbon overlaps the body.
 /// </summary>
 internal sealed partial class OakSign : Container
 {
-    // The body's canvas is 800 × 212 master px, its hex from y 24 to 180; its points and scrolls take 110 px at each end.
-    private const float BodyH = 212f, HexTop = 24f, HexBottom = 180f, Ends = 110f, Moulding = 17f;
+    // The body's canvas is 800 × 212 master px, its hex from y 24 to 180; its points and carving take 110 px at each end, the
+    // carving 80 at the middle's height, where the name stands (the foot, where the ribbon is, narrows to the full 110).
+    private const float BodyH = 212f, HexTop = 24f, HexBottom = 180f, Ends = 110f, NameEnds = 82f, Moulding = 17f;
 
-    // The crest's canvas is 220 × 60, its (109, 50) on the body's top middle; the plate's top sits 34 px above the hex's foot.
-    private const float CrestW = 220f, CrestH = 60f, CrestX = 109f, CrestY = 50f, PlateIn = 34f;
+    // The crest's canvas is 220 × 60, its (109, 50) on the body's top middle.
+    private const float CrestW = 220f, CrestH = 60f, CrestX = 109f, CrestY = 50f;
+
+    // The ribbon's canvas is 420 × 100 master px: its band from y 26 to 72, each fold 26 px wide; the band's top sits 9 logical px
+    // above the hex's foot, so it crosses the sign's lower edge.
+    private const float BandTop = 26f, Fold = 26f, BandOverlap = 9f;
 
     private readonly StyleBox _body;
     private readonly Texture2D _crest;
 
-    public OakSign(StyleBox body, Texture2D crest, StyleBox plateSkin, Label name, Label date)
+    public OakSign(StyleBox body, Texture2D crest, StyleBox ribbonSkin, Label name, Label date)
     {
         Name = "OakSign";
         _body = body;
@@ -85,48 +161,54 @@ internal sealed partial class OakSign : Container
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         MouseFilter = MouseFilterEnum.Pass;
         TheName = name;
-        Plate = new PanelContainer { Name = "OakPlate", MouseFilter = MouseFilterEnum.Pass };
-        Plate.AddThemeStyleboxOverride("panel", plateSkin);
+        Ribbon = new PanelContainer { Name = "OakRibbon", MouseFilter = MouseFilterEnum.Pass };
+        Ribbon.AddThemeStyleboxOverride("panel", ribbonSkin);
         TheDate = date;
         date.HorizontalAlignment = HorizontalAlignment.Center;
-        Plate.AddChild(date);
+        date.VerticalAlignment = VerticalAlignment.Center;
+        Ribbon.AddChild(date);
         AddChild(name);
-        AddChild(Plate);
+        AddChild(Ribbon);
     }
 
     /// <summary>The name, in cream on the wood.</summary>
     internal Label TheName { get; }
 
-    /// <summary>The date on its plate.</summary>
+    /// <summary>The date on its ribbon.</summary>
     internal Label TheDate { get; }
 
-    /// <summary>The plate across the sign's foot.</summary>
-    internal PanelContainer Plate { get; }
+    /// <summary>The ribbon across the sign's foot.</summary>
+    internal PanelContainer Ribbon { get; }
 
     private static float S => OakBoards.SignScale;
 
     /// <summary>Where the body's canvas starts, logical px from the sign's top: under the crest's rise.</summary>
     private static float BodyTop => (CrestY - HexTop) * S;
 
-    /// <summary>The plate's width: room for the longest date, so the sign is one width whatever the day.</summary>
-    private Vector2 PlateSize()
+    /// <summary>The ribbon's size: room for the longest date, so the sign is one width whatever the day; its painted height.</summary>
+    private Vector2 RibbonSize()
     {
-        Vector2 plate = Plate.GetCombinedMinimumSize();
+        Vector2 ribbon = Ribbon.GetCombinedMinimumSize();
         Font font = TheDate.GetThemeFont("font");
         int size = TheDate.GetThemeFontSize("font_size");
-        StyleBox skin = Plate.GetThemeStylebox("panel");
+        StyleBox skin = Ribbon.GetThemeStylebox("panel");
         float longest = font.GetStringSize(OakBoards.LongestDate, HorizontalAlignment.Left, -1, size).X
             + skin.GetMargin(Side.Left) + skin.GetMargin(Side.Right);
-        return new Vector2(Mathf.Max(plate.X, longest), plate.Y);
+        return new Vector2(Mathf.Max(ribbon.X, longest), Mathf.Max(ribbon.Y, 100f * OakBoards.RibbonScale));
     }
+
+    /// <summary>The ribbon's top, logical px from the sign's: its band crossing the body's foot.</summary>
+    private static float RibbonTop => BodyTop + (HexBottom * S) - BandOverlap - (BandTop * OakBoards.RibbonScale);
 
     public override Vector2 _GetMinimumSize()
     {
         Vector2 name = TheName.GetCombinedMinimumSize();
-        Vector2 plate = PlateSize();
-        float width = Mathf.Max(Mathf.Max(name.X, plate.X) + (2f * Ends * S), CrestW * S * 1.6f);
-        float plateTop = BodyTop + ((HexBottom - PlateIn) * S);
-        return new Vector2(Mathf.Ceil(width), Mathf.Ceil(Mathf.Max(BodyTop + (BodyH * S), plateTop + plate.Y)));
+        Vector2 ribbon = RibbonSize();
+
+        // The ribbon's folds may run past the plain middle onto the sign's pointed ends; its band may not.
+        float band = ribbon.X - (2f * Fold * OakBoards.RibbonScale);
+        float width = Mathf.Max(Mathf.Max(name.X + (2f * NameEnds * S), band + (2f * Ends * S)), CrestW * S * 1.6f);
+        return new Vector2(Mathf.Ceil(width), Mathf.Ceil(Mathf.Max(BodyTop + (BodyH * S), RibbonTop + ribbon.Y)));
     }
 
     public override void _Notification(int what)
@@ -134,14 +216,13 @@ internal sealed partial class OakSign : Container
         if (what == NotificationSortChildren)
         {
             Vector2 name = TheName.GetCombinedMinimumSize();
-            Vector2 plate = PlateSize();
-            float plateTop = BodyTop + ((HexBottom - PlateIn) * S);
+            Vector2 ribbon = RibbonSize();
 
-            // The name in the middle of the wood between the moulding and the plate.
+            // The name in the middle of the wood between the moulding and the ribbon's band.
             float woodTop = BodyTop + ((HexTop + Moulding) * S);
-            float middle = (woodTop + plateTop) / 2f;
+            float middle = (woodTop + RibbonTop + (BandTop * OakBoards.RibbonScale)) / 2f;
             FitChildInRect(TheName, new Rect2((Size.X - name.X) / 2f, middle - (name.Y / 2f), name.X, name.Y));
-            FitChildInRect(Plate, new Rect2((Size.X - plate.X) / 2f, plateTop, plate.X, plate.Y));
+            FitChildInRect(Ribbon, new Rect2((Size.X - ribbon.X) / 2f, RibbonTop, ribbon.X, ribbon.Y));
         }
         else if (what == NotificationDraw)
         {
@@ -152,9 +233,9 @@ internal sealed partial class OakSign : Container
 }
 
 /// <summary>
-/// The year's dial (row 8): a round wooden dial, the four seasons washed in its quarters with the game's painted season icons
-/// over them, clockwise from spring at the top right; an iron hand turned to the day. Drawn a little larger than its place, so it
-/// reaches over its board's frame, as in the mocks.
+/// The year's dial (row 8): a medallion in a bronze ring (A581; a wooden dial until then), the four seasons washed soft in its
+/// quarters with the game's painted season icons over them, clockwise from spring at the top right; an iron hand turned to the
+/// day. Drawn larger than its place, so its ring stands over its board's frame, as in Joe's picture.
 /// </summary>
 internal sealed partial class OakDial : Control
 {
@@ -173,7 +254,7 @@ internal sealed partial class OakDial : Control
         _hand = hand;
         _when = when;
         _seasons = System.Array.ConvertAll(OakBoards.SeasonIcons, s => UiIcons.Find("time", s));
-        CustomMinimumSize = new Vector2(62f, 44f);
+        CustomMinimumSize = OakBoards.DialSlot;
         SizeFlagsVertical = SizeFlags.ShrinkCenter;
         MouseFilter = MouseFilterEnum.Pass;
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
@@ -188,8 +269,8 @@ internal sealed partial class OakDial : Control
     /// <summary>How many quarters hold their season's painted icon.</summary>
     internal int SeasonsPainted => System.Array.FindAll(_seasons, t => t is not null).Length;
 
-    /// <summary>The dial's centre in its own rect — nudged left, onto its board's end, as the mock lays it.</summary>
-    internal Vector2 Middle => new((Size.X / 2f) - 4f, Size.Y / 2f);
+    /// <summary>The medallion's centre in its own rect — nudged left, over its board's end, as the picture lays it.</summary>
+    internal Vector2 Middle => new((Size.X / 2f) - 8f, Size.Y / 2f);
 
     /// <summary>A redraw only when the day has turned — one comparison a frame, never a picture (the clock is the tick's).</summary>
     public override void _Process(double delta)
@@ -209,8 +290,9 @@ internal sealed partial class OakDial : Control
         var square = new Rect2(-Centre * k, -Centre * k, Master * k, Master * k);
         DrawTextureRect(_face, new Rect2(c + square.Position, square.Size), false);
 
-        float r = OakBoards.DialSide * 0.25f;
-        float side = OakBoards.DialSide * 0.2f;
+        // The face is the inner 96 of the 126 master px to the ring; the icons half way out on it.
+        float r = OakBoards.DialSide * 0.2f;
+        float side = OakBoards.DialSide * 0.17f;
         for (int q = 0; q < 4; q++)
         {
             if (_seasons[q] is not { } icon)

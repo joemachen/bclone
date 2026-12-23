@@ -1,9 +1,11 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEP 2 OF 5 BUILT ON `art`, NOT MERGED (A579, 2026-12-22); STEP 1 MERGED (A578) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 MERGED INTO `main` (A578; A580, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
-> dial, is built (A579), awaiting his look; steps 3–5 are next. Today's parchment look stays the default
+> dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built on `art`, not merged (A581):**
+> the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
+> one window with tabs — his call 3 reversed, its one `Main.cs` line put to him; steps 3–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -42,8 +44,8 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 4 | **Tabs** (the town hall's, the trade window's, the Chronicle's) | flat parchment buttons | a tab, held / not held | `tab`, `tab_held` (new) | ✍️ mocked |
 | 5 | **Buttons** (an alert's answer, a window's actions, the Dev bar) | flat parchment, a lapis swash held | a plaque: normal, under the pointer, held | `Button` styleboxes | ✍️ mocked |
 | 6 | **Small buttons** — the speeds, the professions' − and +, close | words | a square of dark walnut, its mark cream; held, a cream face with a lapis bead | `square`, `square_held` (new) | ✍️ mocked |
-| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2) | `sign_body`, `sign_crest`, `sign_plate`, `board`, `board_dark` (new; the sign in three parts, A579) | ✅ built (A579) |
-| 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day | `dial`, `dial_pointer` (the hand) (new) | ✅ built (A579) |
+| 7 | **The top bar** | one long strip (`strip`), wrapping to two lines in a busy village (D877) | four boards, each capped in bronze: the name on a signboard pointed at its ends, carved scrolls at its points and over its top, the date on a plate across its foot; the dial and the speeds on dark wood; the goods; the people and the nomads' seal (§6 call 2). ⭐ **Since A581, on one row:** the name in capitals, larger, the date on a ribbon tucked behind the sign (no scrolls); each good its big icon and figure, no word, the badge on the icon's shoulder, *more ▾* a **+**; the people in columns, the nomads' switch its painted icon, the visitors' chips hung under the board | `sign_body`, `sign_crest`, `sign_ribbon` (was `sign_plate`, A579–A580), `board`, `board_dark` (new; the sign in three parts, A579) | ✅ built (A579; A581) |
+| 8 | **The year's dial** | the season's icon in the strip | a round dial, the four seasons washed in its quarters with the game's own painted season icons, an iron hand turned by the day; ⭐ **a medallion since A581:** 92 px, in a bronze ring that stands proud of the board, its seasons washed softer | `dial`, `dial_pointer` (the hand) (new) | ✅ built (A579; A581) |
 | 9 | **A good's warning** | ⚠ after the number | a small red wax badge with *!* | `badge` (new) | ✍️ mocked |
 | 10 | **The build bar** | one band, small icons over words | a dark walnut tray pointed at its ends, iron straps and curls on them, a carved crest on it; each category and tool a cream tile, its painted icon inside, the word under it in cream on the wood; held: a lapis bead, the word pale lapis | `tray`, `crest`, `tile`, `tile_held` (new) | ✍️ mocked |
 | 11 | **The log's filters** | a dot and a coloured word | chips tinted by their category when on, an outline when off | `chip` (new, pale, tinted in code as the yard things are, A562) | ✍️ mocked |
@@ -100,6 +102,11 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    hand a day on. **Red-checked:** 15 mutants, 14 red; the zero is the look's own test taken off `DressTheTopBoards` in the
    parchment — the parchment has none of the boards' parts, so the parts' test returns there anyway and nothing changes for
    the probe to see. Kept and written down (D326).
+   ✅ **The next pass (A581):** the plate is the ribbon (`sign_ribbon`, its inks read the same way); worn in the oak the line
+   reads besides the name in capitals at its size, the date on the ribbon, each good compact, **+** on a dark square, the chips
+   hung and adding no width, the nomads' icon, and **one row at Joe's size (1,422 at 75 %) for a busy village posed and put
+   back**; and the tabs (none in the parchment; in the oak the heads, the held tabs, both-open settling as Professions, the swap
+   in place both ways and by the Menu's word). **Red-checked:** 14 mutants, 11 red on the first run; the three zeros — the hung chips (measured with no visitor waiting), the boards' gap (the strip's one-line sum counts its own 14, not the oak's 6: the oak went back to the strip's gap) and the title through a fold (nothing folded it) — each guard tightened and run again: 3 of 3 red (D326).
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -110,8 +117,9 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
 
 1. **Joe's fonts, not the picture's.** Metamorphous for titles, Grenze Gotisch for words, Cardo for figures (D879, D883, A120, D881).
    The reference's serif capitals are the generator's; titles stay in sentence case, as today.
-2. **No ribbon under the name.** The reference hangs a scroll-ended ribbon; Joe: *"i hate the scrolls"* (A114). The name is carved
-   on a signboard and the date is on a plate let into it.
+2. **A ribbon without scrolls.** The reference hangs a scroll-ended ribbon; Joe: *"i hate the scrolls"* (A114). The name is carved
+   on a signboard; the date was on a plate let into it (A579) until his next pass asked for *the date on a ribbon tucked into the
+   sign* (A581): a plain band whose ends fold back behind the sign — no scrolls.
 3. **The seal's colour follows the answer.** The picture's seal is red on a happy arrival. Red means something is wrong in this
    game (`hud.md §10`), so: verdigris for tidings (*Good*), ochre for a warning (*Heeded*), red for a misfortune (*So be it*).
 4. **The warning badge is red, not orange** — rubric is the game's one warning colour (`hud.md §10`), and the badge is a mark with
@@ -124,8 +132,11 @@ is not in those files (`ui-art.md §4`'s rule), or handed to the systems lane. T
    the repaint (A574): the frames are near the picture's now, 13 px on a window, 11 on a board, 22 on an alert. The strip must still
    never run under the right column (`hud.md §6`), and a window grows by its frame (A113).)*
 8. **The grip and ▾ stay** on every window's head — dragging and folding a window are Joe's (D504, A215); the picture has only ×.
-9. **Two windows, not one** (call 3): the picture folds People and Professions into one tabbed *Population & Labour*. Today they
-   are separate at Joe's word (A211, D887: the roster closed by default, Professions kept on screen).
+9. **~~Two windows, not one~~ — one window with tabs, in the oak (A581).** Call 3 was **A**, two windows (A576); his next pass
+   reversed it: *"People and Professions: put this into one window with tabs"*. In the oak both are headed *Population & labour*
+   (sentence case, as item 1 keeps every title), a People tab and a Professions tab under the head; one is shown at a time, in the
+   other's place; a village opens on Professions (D887). They stay two windows underneath — each its own title in the settings
+   file and its own word on the Menu — so saves, settings and the parchment are untouched. The parchment keeps two windows.
 10. **20× stays in the Dev bar** (A212); the speeds board holds Pause, 1×, 2×, 4×, 10×, as today.
 11. **The minimap stays** (the picture has none).
 
@@ -154,7 +165,7 @@ tray pointed at their ends, the sign carved at its points and over its top, the 
 ## 6. Joe's calls (plain words in the note; recommendations first)
 
 **Answered 2026-12-22: *"All as recommended"* (A576).** So: 1 the look as mocked, go on; 2 **A**, four boards; 3 **A**, two
-windows; 4 **A**, small portraits in both looks; 5 **A**, the place itself; 6 **A**, the seal by the answer; 7 **A**, today's
+windows *(reversed in the oak at his word: one window with tabs, A581)*; 4 **A**, small portraits in both looks; 5 **A**, the place itself; 6 **A**, the seal by the answer; 7 **A**, today's
 painted icons; 8 **A**, the switch in the Dev panel; 9 — no recommendation was offered, so **"Oak"** stays the name, as the Dev
 panel's plaque reads in the mocks (his to change at any time).
 
@@ -180,7 +191,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
    ✅ **Built (A577), merged into `main` at his word, the town hall's tabs kept (A578)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
 2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
-   🔨 **Built (A579), on `art`, not merged — awaiting his look.** In the oak, `Main.OakBoards.cs` moves the strip's own pieces onto
+   ✅ **Built (A579), merged into `main` at his *"Yes to both"* (A580), the two `Main.cs` lines with it.** In the oak, `Main.OakBoards.cs` moves the strip's own pieces onto
    four boards (`OakBoards.cs`): the name in cream on a signboard, the date on its plate; the year's dial (its hand turned to the
    day, the game's season icons in its quarters) and the speeds on dark wood, Pause drawn as two bars; the goods, each its icon
    and figure (the wax badge beside it) over its word; the people, the counts over their breakdown, the nomads' switch beside
@@ -193,6 +204,23 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    ⚠️ **Two lines in a busy village, as the strip is** (D877): on his Ashbourne at his size the boards need 2,072 px on one line
    of 1,526 (the parchment's strip 2,244), Ravenscar 1,758; the second line, the people's board, is 62 px tall where the
    parchment's is 27, so a window he has placed under today's strip sits over it until moved (the default places clear it).
+   ⭐ **His next pass (A581, built on `art`, not merged)** — his words: *"People and Professions: put this into one window with
+   tabs"*, *"do 1-4 (top bar)"*, *"keep our body type (Grenze Gotisch)"*, *"keep our village log's filter chips at the bottom"*.
+   **One row:** his Ashbourne's boards 1,481 of 1,526 at his size (2,072 at A579), Ravenscar 1,442; the probe poses a busy village
+   (every good at *88,888*, 199 villagers, a blight year, a band waiting) and holds it at 1,506 ≤ 1,526. Bought by: each good its
+   26 px icon and figure, its word hidden (still the cell's, for its tooltip and `Refresh`), the badge on the icon's shoulder;
+   *more ▾* a dark square **+**; the people's counts in columns, each over its partner, the passing counts a fourth column; the
+   nomads' switch its tick and the painted nomads, its words in its tooltip; the visitors' chips hung under the people's board
+   (`OakHang`), adding nothing to the row; the boards' room 14 and 15 at the sides, the gap between them the strip's own (14, which its one-line sum counts). **The dial** a
+   medallion: 92 px, its slot 52 wide so it stands over the board's edge, a bronze ring with a deep shadow, 8 beads and a lip, the
+   seasons washed at 78 % and blurred. **The sign:** the name at 26 in capitals; the date on `sign_ribbon`, a band whose ends fold
+   back 26 px behind the sign, its inks 4.66 : 1. **The sun after 10×** is the day-and-night view's switch (A249), not weather — it
+   does not repeat the dial, so it is kept. **People and Professions:** `Main.OakTabs.cs` (§4 item 9); a tab, or a Menu word,
+   shows its window where the other stood (by its offsets, so a fold still shrinks it) and puts the other away; both remembered
+   open settle as Professions. **Seam:** one line in `Main.cs`, `DressThePeopleTabs();` after `BuildTheWindowsColumn();`, put to Joe.
+   **Probe:** the `oak look:` line's step-2 part reads the ribbon, the capitals, the compact cells, the +, the hung chips, the
+   icon and the busy row; a new part reads the tabs (none in the parchment; in the oak the heads, the held tabs, the settle and the
+   swap both ways and by the Menu's word).
 3. **The build bar's tiles** (row 10), at his call 7.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.
