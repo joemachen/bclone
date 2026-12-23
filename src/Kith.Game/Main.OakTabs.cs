@@ -90,7 +90,17 @@ public partial class Main
         _oakPeopleHeight = LookLoader.Probing ? null : LookLoader.ReadPeopleHeight(LookLoader.File);
         foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
         {
-            LetTheCornersSize(window);
+            LetTheCornersSize(
+                window,
+                () => _oakPeopleHeight ?? window.Size.Y,
+                tall => HoldThePeopleHeight(tall),
+                () =>
+                {
+                    if (!LookLoader.Probing && _oakPeopleHeight is float held)
+                    {
+                        LookLoader.WritePeopleHeight(LookLoader.File, Mathf.RoundToInt(held));
+                    }
+                });
         }
 
         Callable.From(SettleThePeopleTabs).CallDeferred();
@@ -155,8 +165,12 @@ public partial class Main
     internal static bool OnABottomCorner(Vector2 at, Vector2 size) =>
         at.Y >= size.Y - OakCornerGrab && at.Y <= size.Y && (at.X <= OakCornerGrab || at.X >= size.X - OakCornerGrab) && at.X >= 0f && at.X <= size.X;
 
-    /// <summary>A window's bottom corners take a drag up or down: the two windows' one height follows the pointer.</summary>
-    private void LetTheCornersSize(PanelContainer window)
+    /// <summary>
+    /// A window's bottom corners take a drag up or down: the height <paramref name="hold"/> keeps follows the pointer from where
+    /// <paramref name="current"/> stands, and <paramref name="release"/> writes it once, where it is let go — People and Professions'
+    /// one height (A590), and since pass 7 the log's, the queue's, the stores' and the buildings' (A596).
+    /// </summary>
+    private static void LetTheCornersSize(PanelContainer window, Func<float> current, Action<float> hold, Action release)
     {
         bool sizing = false;
         float last = 0f;
@@ -174,11 +188,7 @@ public partial class Main
                 {
                     // The release is the gesture (D504's rule for a window's place): the height is written once, where it was let go.
                     sizing = false;
-                    if (!LookLoader.Probing && _oakPeopleHeight is float held)
-                    {
-                        LookLoader.WritePeopleHeight(LookLoader.File, Mathf.RoundToInt(held));
-                    }
-
+                    release();
                     window.AcceptEvent();
                 }
 
@@ -202,7 +212,7 @@ public partial class Main
             float now = motion.GlobalPosition.Y;
             float by = (now - last) / Mathf.Max(0.01f, window.GetGlobalTransform().Scale.Y);
             last = now;
-            HoldThePeopleHeight((_oakPeopleHeight ?? window.Size.Y) + by);
+            hold(current() + by);
             window.AcceptEvent();
         };
     }

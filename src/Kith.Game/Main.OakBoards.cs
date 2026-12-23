@@ -7,7 +7,7 @@ namespace Kith.Game;
 /// <remarks>
 /// ⭐ THE OAK'S FOUR BOARDS (<c>alternate-ui.md §2</c> rows 7–8, the build's step 2; Joe's call 2, A576: <i>"All as
 /// recommended"</i> — four boards as pictured). In the oak look the strip's four groups are moved onto four boards, each capped in
-/// bronze: the name on a signboard with the date on a plate across its foot; the year's dial and the speeds on dark wood; the
+/// bronze: the name on a signboard with the date on a plate across its foot; the year's dial and the speeds on paper (on dark wood until pass 7, A596); the
 /// goods, each its icon and figure over its word; the people, the counts over their breakdown, the nomads' switch beside them.
 /// ⚠️ <b>The same nodes, moved, never rebuilt:</b> every label, button and tick the strip's code sets, the probe asks and the
 /// keyboard reaches is the one it was, so nothing in <c>Main.Strip.cs</c> or <c>Refresh</c> knows the look. The boards are the
@@ -30,7 +30,7 @@ public partial class Main
     private void DressTheTopBoards()
     {
         if (!UiLook.TopBoards || _topStrip.GetChildCount() != 4
-            || UiLook.BoardPart("board") is not { } paper || UiLook.BoardPart("board_dark") is not { } dark
+            || UiLook.BoardPart("board") is not { } paper
             || UiLook.BoardPart("sign_body") is not { } body || UiLook.BoardPart("sign_ribbon") is not { } ribbon
             || UiLook.NamedIcon("sign_crest") is not { } crest || UiLook.NamedIcon("dial") is not { } face
             || UiLook.NamedIcon("dial_pointer") is not { } hand)
@@ -67,13 +67,14 @@ public partial class Main
         name.AddThemeConstantOverride("shadow_offset_y", (int)OakBoards.NameDrop.Y);
         var sign = new OakSign(body, crest, ribbon, name, _clockLabel);
 
-        // ---- 2. the dial and the speeds on dark wood (the strip's season icon gives way to the dial) ----
+        // ---- 2. the dial and the speeds on paper (the strip's season icon gives way to the dial) — ⭐ pass 7 (A596), Joe: "the time bar
+        // background should be white paper texture like everything else. leave the village name as the only thing without paper background" ----
         var dial = new OakDial(face, hand, () => DayOfTheYear(_loop.World));
         var speeds = (HBoxContainer)_speedButtons[0].Button.GetParent();
         speeds.AddThemeConstantOverride("separation", 2);
         nameAndTime.RemoveChild(speeds);
         nameAndTime.RemoveChild(_speedLabel);
-        UiLook.Tint(_speedLabel, UiLook.BoardColour("on_dark_stopped", UiLook.Stopped));
+        UiLook.Tint(_speedLabel, UiLook.Stopped); // the rubric on the paper, as every board's words
         PauseAsBars(_speedButtons[0].Button);
         EvenTheSpeeds(_speedButtons.Select(s => s.Button).Where(s => s.GetParent() == speeds).ToArray());
         var time = new HBoxContainer { Name = "OakTime" };
@@ -183,7 +184,7 @@ public partial class Main
         _topStrip.RemoveChild(goods);
         _topStrip.RemoveChild(people);
 
-        PanelContainer speedsBoard = OakBoards.Board(dark, time);
+        PanelContainer speedsBoard = OakBoards.Board(paper, time);
         speedsBoard.AddChild(parked);
         PanelContainer goodsBoard = OakBoards.Board(paper, goods);
         PanelContainer peopleBoard = OakBoards.Board(paper, people);
@@ -490,7 +491,7 @@ public partial class Main
             faults.Add("top_boards is not 1 in the oak alone");
         }
 
-        foreach (string role in new[] { "board", "board_dark", "sign_body", "sign_ribbon" })
+        foreach (string role in new[] { "board", "sign_body", "sign_ribbon" })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
             if (parchment.HasStylebox(role, t) || o != role + ".png")
@@ -537,7 +538,7 @@ public partial class Main
             faults.Add($"{painted} of the four season icons are painted");
         }
 
-        // ---- the words: cream on the sign's wood; every ink on the boards' paper and the plate; the lit red on the dark wood ----
+        // ---- the words: gilt on the sign's wood; every ink on the boards' paper (STOPPED's rubric among them, A596) and the ribbon ----
         double Worst(string part, Rect2I where, IEnumerable<Color> inks, int step = 6)
         {
             Texture2D? texture = oak.HasStylebox(part, t) ? (oak.GetStylebox(part, t) as PaintedPatch)?.Texture : null;
@@ -581,8 +582,7 @@ public partial class Main
         Rect2I room = Inside("sign_ribbon");
         double date = Worst("sign_ribbon", new Rect2I(room.Position.X, 24, room.Size.X, 34), words, 2);
         double paper = Worst("board", Inside("board"), words, 4);
-        double ember = Worst("board_dark", Inside("board_dark"), new[] { OakLook.Ember }, 8);
-        foreach ((string what, double ratio) in new[] { ("the name's gilt on the sign", name), ("an ink on the date's ribbon", date), ("an ink at the boards' paper edges", paper), ("STOPPED's red on the speeds' wood", ember) })
+        foreach ((string what, double ratio) in new[] { ("the name's gilt on the sign", name), ("an ink on the date's ribbon", date), ("an ink at the boards' paper edges", paper) })
         {
             if (ratio < 4.5)
             {
@@ -686,6 +686,6 @@ public partial class Main
         }
 
         return $"the boards and dial ({standing}; {standingCompact}; the hand in its season's quarter at each season's first and last day; {painted} season icons; "
-            + $"the name's gilt {name:F2}:1 on the sign, the ribbon's inks {date:F2}:1, the boards' paper {paper:F2}:1, the red on the wood {ember:F2}:1)";
+            + $"the name's gilt {name:F2}:1 on the sign, the ribbon's inks {date:F2}:1, the boards' paper {paper:F2}:1)";
     }
 }

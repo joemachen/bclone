@@ -500,10 +500,10 @@ internal static class UiLook
     /// <summary>Row 12 (step 4): whether the log's lines stand on the oak's rule, a bead at each day stamp — the theme's <c>log_rule</c>.</summary>
     internal static bool LogRule => Theme is { } theme && theme.HasConstant("log_rule", Type) && theme.GetConstant("log_rule", Type) != 0;
 
-    /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_ribbon</c>, the plate until A581).</summary>
+    /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>sign_body</c>, <c>sign_ribbon</c>; the plate until A581, <c>board_dark</c> until A596).</summary>
     internal static StyleBox? BoardPart(string role) => NamedBox(role);
 
-    /// <summary>A colour of the top boards by its role (<c>sign_text</c>, <c>on_dark_stopped</c>), or this one where the look names none.</summary>
+    /// <summary>A colour of the top boards by its role (<c>sign_text</c>, <c>sign_edge</c>), or this one where the look names none.</summary>
     internal static Color BoardColour(string role, Color otherwise) => Named(role, otherwise);
 
     /// <summary>
@@ -521,6 +521,14 @@ internal static class UiLook
         head.QueueRedraw();
         Tint(title, Named("head_text", Text));
         Tint(grip, Named("head_ghost", Ghost));
+        if (Theme is { } theme && theme.HasColor("head_hover", Type))
+        {
+            // the title under the pointer (A596): the look's own colour, not the button's dark ink, which the band swallows
+            Color hover = theme.GetColor("head_hover", Type);
+            title.AddThemeColorOverride("font_hover_color", hover);
+            title.AddThemeColorOverride("font_hover_pressed_color", hover);
+        }
+
         Square(close);
     }
 

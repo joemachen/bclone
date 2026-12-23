@@ -1,6 +1,6 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, MERGED TOO (A585; A586; A589); HIS SIXTH PASS (A590) AND HIS ANSWERS TO IT BUILT, MERGED INTO `main` AT HIS *"merge it"* (A592); THE TOWN'S SIGN AS HIS FERNHOLLOW BUILT (A593) AND MERGED AT HIS *"Merge the sign"* (A594), PUSHED AT HIS *"Push"* (A595) — THE BUILD BAR ON PAPER, THE INITIAL B ON ITS WORDS' LINE, THE PEOPLE HEIGHT REMEMBERED; THE TOWN'S SIGN MOCKED AGAIN, AWAITING HIM (A591); THE PARCHMENT TO BE LEFT IN TIME, HIS WORD — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, MERGED TOO (A585; A586; A589); HIS SIXTH PASS (A590) AND HIS ANSWERS TO IT BUILT, MERGED INTO `main` AT HIS *"merge it"* (A592); THE TOWN'S SIGN AS HIS FERNHOLLOW BUILT (A593) AND MERGED AT HIS *"Merge the sign"* (A594), PUSHED AT HIS *"Push"* (A595); HIS SEVENTH PASS BUILT ON `art`, ITS MOCKS AWAITING HIM (A596) — THE BUILD BAR ON PAPER, THE INITIAL B ON ITS WORDS' LINE, THE PEOPLE HEIGHT REMEMBERED; THE TOWN'S SIGN MOCKED AGAIN, AWAITING HIM (A591); THE PARCHMENT TO BE LEFT IN TIME, HIS WORD — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
@@ -319,3 +319,17 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    fixed 130), laid out as the mock (the name at the board's y 92, 92 px from each edge; the band's middle on y 183); the name gilt in
    Cardo made bolder with a dark edge and a shadow, at 26 (the mock's 28 ran the busy row past his window); the date drawn dotted
    (`OakDateFace`, *Day 15 • Spring, Year 77*) over the clock's own label, unseen; in his Grenze — his *"Keep Grenze"* (A593).
+7. **His seventh pass** (A596, from his play-test at `e825cea6`) — built on `art`, not merged. In the oak: the speeds' board on
+   paper (`board`; `board_dark` and `OakLook.Ember` gone), STOPPED in the paper's rubric — the town's sign the one board on wood;
+   the pause screen's sheet the window's walnut frame (`pause_sheet` ← `window_plain`, `OakLook.PauseRoom`); a window's title
+   under the pointer `head_hover`, `OakLook.LapisOnBand` (#b9c8ee), read by `UiLook.WindowHead` where a look names it, folded or
+   open; the alert's head row indented `OakAlert.HeadIndent` (14) in a `MarginContainer`, clear of the corner vine's curl (master
+   x 60–84, y 135–157), the initial still the row's first; the village log, build queue, stores and buildings each dragged taller or
+   shorter by a bottom corner (`Main.OakHeights.cs`, `LetTheCornersSize` shared with People's; a 60 px floor), each height kept in
+   `look.cfg` `[oak] log_height`, `queue_height`, `stores_height`, `buildings_height` (`LookLoader.ReadHeight`/`WriteHeight`).
+   **Systems lines, pending his yes, their own commit:** the queue's fit (`Main.BuildQueue.cs`) and the stores' (`Main.cs`) ask
+   `OakListHeight` first. **Mocked, not in (A561; `altui.jsx`, `png-p7/`):** the bar's centrepiece in iron (`crest_iron`, `crest_iron_wood`);
+   the held build button four ways (`held_shade`, `held_wash`, `held_ring`, `held_ribbon`); thinner strokes (`plaque_thin`,
+   `plaque_ink`, `card_thin`, `card_ink`); the divider as a countdown, outside in to its sprig, closing the alert, with an *Alerts
+   close by themselves* setting on by default — whether it runs while paused and restarts under the pointer, his to say. The probe:
+   `Main.OakPassSeven.cs` and `TheListsSize`, in `oak look:`.

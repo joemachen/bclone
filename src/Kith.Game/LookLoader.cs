@@ -98,7 +98,10 @@ public partial class LookLoader : Node
     /// (A591, Joe, asked whether it is remembered between games: <i>"yes"</i>). The oak's own, so it lives in the oak's file, not the
     /// sim's <c>PlayerSettings</c>.
     /// </summary>
-    internal static int? ReadPeopleHeight(string path)
+    internal static int? ReadPeopleHeight(string path) => ReadHeight(path, "people_height");
+
+    /// <summary>A height kept under <paramref name="key"/> in the oak's section at <paramref name="path"/> (A596: the four windows' too); none when 0 or missing.</summary>
+    internal static int? ReadHeight(string path, string key)
     {
         var file = new ConfigFile();
         if (file.Load(path) != Error.Ok)
@@ -106,20 +109,23 @@ public partial class LookLoader : Node
             return null;
         }
 
-        int tall = file.GetValue("oak", "people_height", 0).AsInt32();
+        int tall = file.GetValue("oak", key, 0).AsInt32();
         return tall > 0 ? tall : null;
     }
 
     /// <summary>Remember the height at <paramref name="path"/>, keeping the look it names; false, and said, when it cannot be written.</summary>
-    internal static bool WritePeopleHeight(string path, int tall)
+    internal static bool WritePeopleHeight(string path, int tall) => WriteHeight(path, "people_height", tall);
+
+    /// <summary>Remember a height under <paramref name="key"/>, keeping everything else the file holds; false, and said, when it cannot be written.</summary>
+    internal static bool WriteHeight(string path, string key, int tall)
     {
         var file = new ConfigFile();
         file.Load(path);
-        file.SetValue("oak", "people_height", tall);
+        file.SetValue("oak", key, tall);
         Error saved = file.Save(path);
         if (saved != Error.Ok)
         {
-            GD.PushError($"[Kith] the People height could not be written to {path}: {saved}");
+            GD.PushError($"[Kith] the height {key} could not be written to {path}: {saved}");
             return false;
         }
 

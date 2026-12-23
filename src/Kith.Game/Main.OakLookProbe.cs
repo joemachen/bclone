@@ -182,8 +182,11 @@ public partial class Main
         string wroteOak = LookLoader.Write(scratch, LookLoader.Oak) ? LookLoader.Read(scratch) : "unwritten";
         // the oak's People height beside the look (A591): written, kept when the look is written after it, read back
         int? tallBack = LookLoader.WritePeopleHeight(scratch, 432) ? LookLoader.ReadPeopleHeight(scratch) : null;
+        // and a window's own (A596): written beside the People height, each kept when the other and the look are written
+        int? logBack = LookLoader.WriteHeight(scratch, "log_height", 260) ? LookLoader.ReadHeight(scratch, "log_height") : null;
         string wroteParchment = LookLoader.Write(scratch, LookLoader.Parchment) ? LookLoader.Read(scratch) : "unwritten";
         int? tallKept = LookLoader.ReadPeopleHeight(scratch);
+        int? logKept = LookLoader.ReadHeight(scratch, "log_height");
         var stranger = new ConfigFile();
         stranger.SetValue("look", "worn", "slate");
         stranger.Save(scratch);
@@ -194,6 +197,11 @@ public partial class Main
         if (tallBack != 432 || tallKept != 432 || tallMissing is not null)
         {
             faults.Add($"the People height read back as {tallBack}, after the look was written as {tallKept}, from a missing file as {tallMissing}");
+        }
+
+        if (logBack != 260 || logKept != 260)
+        {
+            faults.Add($"the log's height read back as {logBack}, after the look was written as {logKept}");
         }
 
         if ((wroteOak, wroteParchment, strange, missing) != (LookLoader.Oak, LookLoader.Parchment, LookLoader.Parchment, LookLoader.Parchment))
@@ -224,13 +232,15 @@ public partial class Main
         string alerts = TheOakAlertStands(parchment, oak, faults);
         string faces = TheRosterFacesStand(faults);
         string six = TheOakPassSixStands(faults);
+        string heights = TheListsSize(faults);
+        string seven = TheOakPassSevenStands(faults);
 
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
+            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
               + $"{bandWorst:F2}:1 on the band; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
-            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}" : string.Empty)}";
+            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}" : string.Empty)}";
     }
 
     /// <summary>A colour's relative luminance (WCAG).</summary>

@@ -47,6 +47,12 @@ internal static class OakLook
     /// <summary>A card's room: the bead of a selected card is 25–30 master px in (≈ 14–17; 29–34 at its foot, over the shadow), so the words sit clear of it and of the rim shadow (4.5 : 1, the probe).</summary>
     internal static readonly Vector4 CardRoom = new(18, 18, 18, 19);
 
+    /// <summary>The pause screen's room inside its frame, logical px (A596): the window's room and ten more, the parchment sheet's 24 or so.</summary>
+    internal static readonly Vector4 PauseRoom = new(26, 24, 28, 26);
+
+    /// <summary>A window title under the pointer on the dark band (A596): the lapis lit to read there, as the held word on the wood was (A583).</summary>
+    internal static readonly Color LapisOnBand = new("#b9c8ee");
+
     /// <summary>The wood of a window's frame, master px (<c>altui.jsx</c>'s <c>window_plain</c>: 6 of shadow, 18 of wood).</summary>
     internal const float WindowWood = 24f;
 
@@ -57,7 +63,7 @@ internal static class OakLook
         ("plaque", 420, 96), ("plaque_hover", 420, 96), ("plaque_held", 420, 96), ("tab", 280, 80), ("tab_held", 280, 80),
         ("square", 88, 88), ("square_held", 88, 88), ("badge", 60, 60), ("chip", 170, 58), ("chip_off", 170, 58),
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
-        ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 260, 72), ("sign_ribbon", 560, 110),
+        ("board", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 260, 72), ("sign_ribbon", 560, 110),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
         ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 260, 72), ("paper_held", 120, 150),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
@@ -87,6 +93,13 @@ internal static class OakLook
         theme.SetStylebox("header_band", t, band);
         theme.SetColor("head_text", t, Cream);
         theme.SetColor("head_ghost", t, CreamDim);
+        // ⭐ pass 7 (A596), Joe: "when mousing over minimzed window titles, they turn dark, too dark to read. please use a different in-game
+        // theme color (blue?)" — the title under the pointer in the lapis lit for the dark band (the held word's on the wood, A583)
+        theme.SetColor("head_hover", t, LapisOnBand);
+
+        // ⭐ pass 7 (A596), Joe: "the pause menu needs the oak borders" — its sheet a window's walnut frame, its words as far in as the
+        // parchment's sheet kept them
+        theme.SetStylebox("pause_sheet", t, PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), PauseRoom));
 
         // ---- row 2, a card: the slimmer frame (12 master px, ≈ 7); selected, a lapis bead inside its lip (hud.md §10) ----
         theme.SetStylebox("card", t, PaintedPatch.Make(Part("card"), FrameScale, new Vector4(60, 60, 62, 64), CardRoom));
@@ -112,7 +125,7 @@ internal static class OakLook
 
     /// <summary>
     /// Rows 7–8, the build's step 2: the strip as four boards, each capped in bronze — the name's signboard and its date's plate,
-    /// the dial and the speeds on dark wood, the goods, the people — and the year's dial. ⭐ The oak's next pass (A581): the date on a
+    /// the dial and the speeds (on dark wood until A596, on paper since), the goods, the people — and the year's dial. ⭐ The oak's next pass (A581): the date on a
     /// ribbon tucked into the sign (its plate gone), the dial a medallion in a bronze ring. <c>top_boards</c> is the layout's one
     /// switch (<c>alternate-ui.md §3.4</c>), read where the strip is built; the parchment has none, so its strip is today's.
     /// </summary>
@@ -123,7 +136,6 @@ internal static class OakLook
 
         // mock.py's BOARD: margins 62, 62, 65, 67 of its 1400 × 180
         theme.SetStylebox("board", t, PaintedPatch.Make(Part("board"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
-        theme.SetStylebox("board_dark", t, PaintedPatch.Make(Part("board_dark"), OakBoards.BoardScale, new Vector4(62, 62, 65, 67), OakBoards.BoardRoom));
 
         // the sign's body (A593, altui.jsx's banner_board): its points and their openwork fixed (230 master px each), its plain middle
         // stretched to the name's length
@@ -136,9 +148,6 @@ internal static class OakLook
         theme.SetIcon("dial_pointer", t, Part("dial_pointer"));
         theme.SetColor("sign_text", t, Gilt);
         theme.SetColor("sign_edge", t, GiltEdge);
-
-        // the speeds' board's own words (a village stopped by a fault): the warning's red, lit to read on the dark wood
-        theme.SetColor("on_dark_stopped", t, Ember);
     }
 
     /// <summary>
@@ -219,9 +228,6 @@ internal static class OakLook
 
     /// <summary>The gilt letters' dark edge and the shadow under them (the mock's, the concept's carved capitals).</summary>
     internal static readonly Color GiltEdge = new("#341e0c");
-
-    /// <summary>The warning's red lit for the dark wood (<c>hud.md §10</c>: red is wrong) — STOPPED on the speeds' board.</summary>
-    internal static readonly Color Ember = new("#f4a088");
 
     /// <summary>Row 5: a button is a plaque — normal, under the pointer, held; a flat one keeps its words alone, as today.</summary>
     private static void Buttons(Theme theme)

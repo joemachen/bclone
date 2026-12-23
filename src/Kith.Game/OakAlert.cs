@@ -53,6 +53,13 @@ internal static class OakAlert
     /// <summary>Between the initial and the rest of the title: none, so the word reads on from its letter, as in his picture (it was 6).</summary>
     internal const int InitialGap = 0;
 
+    /// <summary>
+    /// The head row's indent from the room's left, logical px (pass 7, A596, Joe: <i>"the letter size is great now, but there is a conflict
+    /// with the flourish behind the letter - can we work on the spacing of all of that so it isnt crowded/overlapping?"</i>): B's square,
+    /// at the room's edge, stood on the spiral that ends the corner's vine (master x 60–84, y 135–157); 14 clears it by 18 master px.
+    /// </summary>
+    internal const float HeadIndent = 14f;
+
     /// <summary>The divider's size, logical px: its 640 × 40 master at half.</summary>
     internal static readonly Vector2 DividerSize = new(320f, 20f);
 

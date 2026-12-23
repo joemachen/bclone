@@ -72,6 +72,8 @@ public partial class Main
             _oakLogRule = new OakLogRule(_villageLog, rule, bead, LogSize);
             _villageLog.AddChild(_oakLogRule);
         }
+
+        LetTheListsSize(); // the log, the queue, the stores and the buildings dragged to a height (A596)
     }
 
     /// <summary>
@@ -93,8 +95,12 @@ public partial class Main
         var initial = new OakInitial(title, gilt, letter);
         head.AddChild(initial);
         head.AddChild(title);
-        column.AddChild(head);
-        column.MoveChild(head, at);
+        // the row indented clear of the corner's vine (A596): a margin round it, so the initial stays the row's first
+        var indent = new MarginContainer { Name = "OakAlertIndent", MouseFilter = MouseFilterEnum.Ignore };
+        indent.AddThemeConstantOverride("margin_left", (int)OakAlert.HeadIndent);
+        indent.AddChild(head);
+        column.AddChild(indent);
+        column.MoveChild(indent, at);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         title.SelfModulate = Colors.Transparent;
@@ -261,6 +267,22 @@ public partial class Main
             if (inked > read / 100)
             {
                 faults.Add($"the title's row stands among the leaves: {inked} of {read} pixels inked where it starts");
+            }
+
+            // ⭐ the initial's own square, indented (A596): no leaf under it — the row's read above stops at the corners' 140 master px,
+            // and the vine's spiral, at 135–157, stood under B's square unseen by it
+            int x0 = l + (int)(OakAlert.HeadIndent * s), side = (int)(OakAlert.InitialSide * s), underLetter = 0;
+            for (int y = top; y < Mathf.Min(h, top + side); y++)
+            {
+                for (int x = x0; x < Mathf.Min(w, x0 + side); x++)
+                {
+                    underLetter += alert.GetPixel(x, y).Luminance < 0.667f ? 1 : 0;
+                }
+            }
+
+            if (underLetter > 0)
+            {
+                faults.Add($"the initial stands on the corner's flourish: {underLetter} inked pixels under its square (indent {OakAlert.HeadIndent})");
             }
         }
         else
