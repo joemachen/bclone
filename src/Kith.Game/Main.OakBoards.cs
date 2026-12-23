@@ -53,6 +53,18 @@ public partial class Main
         name.AddThemeFontSizeOverride("font_size", OakBoards.NameSize);
         name.Uppercase = true; // shown so; its text is the village's name, as the strip's code and the probe read it
         UiLook.Tint(name, UiLook.BoardColour("sign_text", UiLook.Text));
+        // ⭐ A593: gilt capitals in the reading face, bolder, with a dark edge and a drop of shadow — his Fernhollow's carved name
+        if (UiLook.ReadingFace is { } reading)
+        {
+            name.AddThemeFontOverride("font", new FontVariation { BaseFont = reading, VariationEmbolden = OakBoards.NameEmbolden });
+        }
+
+        Color edge = UiLook.BoardColour("sign_edge", UiLook.Text);
+        name.AddThemeColorOverride("font_outline_color", edge);
+        name.AddThemeConstantOverride("outline_size", OakBoards.NameEdge);
+        name.AddThemeColorOverride("font_shadow_color", edge with { A = 0.66f });
+        name.AddThemeConstantOverride("shadow_offset_x", (int)OakBoards.NameDrop.X);
+        name.AddThemeConstantOverride("shadow_offset_y", (int)OakBoards.NameDrop.Y);
         var sign = new OakSign(body, crest, ribbon, name, _clockLabel);
 
         // ---- 2. the dial and the speeds on dark wood (the strip's season icon gives way to the dial) ----
@@ -563,11 +575,14 @@ public partial class Main
         }
 
         Color[] words = ParchmentLook.Words.Select(w => w.Colour).ToArray();
-        double name = Worst("sign_body", new Rect2I(130, 60, 540, 70), new[] { OakLook.Cream });
-        double date = Worst("sign_ribbon", Inside("sign_ribbon"), words, 2);
+        double name = Worst("sign_body", new Rect2I(130, 62, 540, 60), new[] { OakLook.Gilt });
+        // The ribbon read where the date's letters stand (A593): the band's middle, y 24–58 of its master, across its room — its inked
+        // edges and the shade at its foot lie above and below them, under no letter (read from the room's edge they gave 1.94 : 1).
+        Rect2I room = Inside("sign_ribbon");
+        double date = Worst("sign_ribbon", new Rect2I(room.Position.X, 24, room.Size.X, 34), words, 2);
         double paper = Worst("board", Inside("board"), words, 4);
         double ember = Worst("board_dark", Inside("board_dark"), new[] { OakLook.Ember }, 8);
-        foreach ((string what, double ratio) in new[] { ("the name's cream on the sign", name), ("an ink on the date's ribbon", date), ("an ink at the boards' paper edges", paper), ("STOPPED's red on the speeds' wood", ember) })
+        foreach ((string what, double ratio) in new[] { ("the name's gilt on the sign", name), ("an ink on the date's ribbon", date), ("an ink at the boards' paper edges", paper), ("STOPPED's red on the speeds' wood", ember) })
         {
             if (ratio < 4.5)
             {
@@ -611,9 +626,23 @@ public partial class Main
                 faults.Add("a board does not hold its pieces (the name and date; the dial, speeds and sky; the goods; the people and the nomads)");
             }
 
-            if (!UiLook.TintOf(dressed.Sign.TheName).IsEqualApprox(OakLook.Cream))
+            if (!UiLook.TintOf(dressed.Sign.TheName).IsEqualApprox(OakLook.Gilt))
             {
-                faults.Add($"the name is not in cream on the sign but {UiLook.TintOf(dressed.Sign.TheName).ToHtml(false)}");
+                faults.Add($"the name is not in gilt on the sign but {UiLook.TintOf(dressed.Sign.TheName).ToHtml(false)}");
+            }
+
+            // ⭐ A593, his Fernhollow: the name in the reading face with its dark edge; the date drawn dotted over its own label, unseen
+            bool reading = dressed.Sign.TheName.GetThemeFont("font") is FontVariation v && v.BaseFont == UiLook.ReadingFace && UiLook.ReadingFace is not null;
+            if (!reading || dressed.Sign.TheName.GetThemeConstant("outline_size") != OakBoards.NameEdge)
+            {
+                faults.Add($"the sign's name is not the reading face made bolder (it is {dressed.Sign.TheName.GetThemeFont("font")?.ResourceName ?? "?"}) with its {OakBoards.NameEdge} px edge (it has {dressed.Sign.TheName.GetThemeConstant("outline_size")})");
+            }
+
+            string dotted = dressed.Sign.DateFace.Shows;
+            if (dotted != OakBoards.Dotted(_clockLabel.Text) || !dotted.Contains(" • ", StringComparison.Ordinal) || dotted.Contains(", Spring, ", StringComparison.Ordinal)
+                || _clockLabel.SelfModulate.A != 0f || !dressed.Sign.Ribbon.IsAncestorOf(dressed.Sign.DateFace))
+            {
+                faults.Add($"the sign's date shows \"{dotted}\" for \"{_clockLabel.Text}\" (the dot after the day), or its own label is seen under it");
             }
 
             // ⭐ The next pass (A581): the name larger and in capitals, the date on its ribbon.
@@ -657,6 +686,6 @@ public partial class Main
         }
 
         return $"the boards and dial ({standing}; {standingCompact}; the hand in its season's quarter at each season's first and last day; {painted} season icons; "
-            + $"the name's cream {name:F2}:1 on the sign, the ribbon's inks {date:F2}:1, the boards' paper {paper:F2}:1, the red on the wood {ember:F2}:1)";
+            + $"the name's gilt {name:F2}:1 on the sign, the ribbon's inks {date:F2}:1, the boards' paper {paper:F2}:1, the red on the wood {ember:F2}:1)";
     }
 }
