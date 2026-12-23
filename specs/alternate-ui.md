@@ -6,10 +6,10 @@
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
 > one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
-> tiles, its one `Main.cs` line in, merged (A584). **Step 4 is built (A585):** the alert framed in the oak and the log's lines on a rule, on `art`, not merged — its
-> three `Main.cs` lines his to answer, the picture at the town hall, or the founding site before it stands, at his *"A: the village's heart"* as worded to him (§4 item 12, A587). **Step 5 is built (A586):**
-> each villager's face before their name in the People list, in both looks, its two `Main.Roster.cs` lines his to answer. Each
-> line in a systems-lane file is its own commit on `art`, labelled *pending Joe's yes*. Today's parchment look stays the default
+> tiles, its one `Main.cs` line in, merged (A584). **Step 4 is built (A585):** the alert framed in the oak and the log's lines on a rule, merged (A589) — its
+> three `Main.cs` lines in at his *"proceed with your recommended course"* (A588), the picture at the town hall, or the founding site before it stands, at his *"A: the village's heart"* as worded to him (§4 item 12, A587). **Step 5 is built (A586):**
+> each villager's face before their name in the People list, in both looks, its two `Main.Roster.cs` lines in at the same words; steps 4 and 5 merged into `main` at his *"Yes, merge"* (A589). Each
+> line in a systems-lane file went in as its own commit on `art`, labelled *pending Joe's yes*. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -274,7 +274,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    parchment's bar 586; 870 with 14 px beside each word at first, which ran its right end under his Dev window — 5, the mock's).
    **Seam:** one line in `Main.cs`, `DressTheBuildBar();` after `BuildControlPanel();`.
 4. **The alert** (row 13), at his calls 5 and 6; the log's rule (row 12).
-   🔨 **Built (A585), on `art`, not merged; its three `Main.cs` lines put to him, not committed.** In the oak, `Main.OakAlert.cs`
+   ✅ **Built (A585), merged into `main` at his *"Yes, merge"* (A589); its three `Main.cs` lines in at his *"proceed with your recommended course"* (A588).** In the oak, `Main.OakAlert.cs`
    dresses both alerts — the passing banner and the window that waits (`OakAlert.cs`): the frame `alert`, its corners (bronze caps,
    leaves inside a double rule) never stretched; the seal standing over its head by the answer (call 6); the title's first letter in a
    gilt initial, the rest of the title drawn by its face over the label, unseen; the picture first under the head — a second, paused
@@ -285,7 +285,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    `BuildThePassingPanel();`; `DressTheAlert(panel, moment);` after `ShowThePassingMark(passing);` and after
    `ShowTheParagraphs(moment);`.
 5. **The portraits in the People list** (row 19), at his call 4 — both looks.
-   🔨 **Built (A586), on `art`, not merged; its two `Main.Roster.cs` lines their own commit, pending his yes.** `Main.RosterFaces.cs`
+   ✅ **Built (A586), merged into `main` at his *"Yes, merge"* (A589); its two `Main.Roster.cs` lines their own commit, in at the same words (A588).** `Main.RosterFaces.cs`
    puts the villager's close face (A548, in its own painted ring) in the name column's icon at the trade icon's 20 px, made at 48
    (`VillagerPortraits.ListFaceOf`). A face takes 10–16 ms, so a row shows a blank of its size until its face is made and the list
    paints one a frame while it is open, in its order; 400 kept apart from the cards' and trees' faces, so the list rebuilt each tick
