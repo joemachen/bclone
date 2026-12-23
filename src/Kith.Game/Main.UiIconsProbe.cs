@@ -151,6 +151,21 @@ public partial class Main
             Check("health", face, 128);
         }
 
+        // ---- the strip's season shows a painted icon in every season (D1374: autumn's vanished, `fall` against `autumn.png`) ----
+        Season? wasShown = _seasonShown;
+        foreach (Season season in System.Enum.GetValues<Season>())
+        {
+            _seasonShown = null;
+            ShowTheSeason(season);
+            if (_seasonIcon.Texture is null || !_seasonIcon.Visible)
+            {
+                faults.Add($"the strip shows no season icon in {season} (time/{UiIcons.Slug(SeasonIconName(season))}.png)");
+            }
+        }
+
+        _seasonShown = null;
+        ShowTheSeason(wasShown ?? world.Clock.Season);
+
         // ---- a name with no file keeps its glyph ----
         if (UiIcons.Or("buildings", "a modder's brewery", () => new BuildingGlyph(BuildingKind.Granary, false)) is not BuildingGlyph fallback)
         {

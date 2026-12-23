@@ -200,7 +200,7 @@ public partial class Main
     }
 
     /// <summary>The posed offer's words (D1363), as <c>SimWorld.SayTheOffer</c> would say a town buried in firewood.</summary>
-    private const string OfferSaid = "Ashford is buried in your firewood: 100 each, the least it will give.\nworth 400 × wants it 25% = 100";
+    private const string OfferSaid = "Ashford is buried in your firewood: 1 each, the least it will give.\nworth 4 × wants it 25% = 1";
 
     /// <summary>
     /// A list stands <paramref name="rows"/> whole rows of goods tall and its heads, never part of a row (D1091) — null when it
@@ -257,7 +257,7 @@ public partial class Main
                 docked,
                 coming,
                 "Ashford",
-                docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 90), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
+                docked ? new[] { new HandTradeRow(Goods.Logs, 1_200, 200), new HandTradeRow(Goods.Iron, 40, 300) } : System.Array.Empty<HandTradeRow>(),
                 docked ? new[] { new HandTradeBeast(0, 3, 1_000) } : System.Array.Empty<HandTradeBeast>(),
                 docked ? new[] { new HandTradeRow(Goods.Firewood, 500, 100, OfferSaid) } : System.Array.Empty<HandTradeRow>(),
                 orders,
@@ -287,8 +287,12 @@ public partial class Main
                 : w.Staffed.Text != "1 of 2" || w.Works.Text != "stands idle" ? $"the head reads \"{w.Staffed.Text}\", \"{w.Works.Text}\""
                 : w.Take.Count(l => l.Row.Visible) != 3 || w.Give.Count(l => l.Row.Visible) != 1 ? "the trade's two sides do not list the boat's two goods and three cattle, and the post's one"
                 // ⭐ D1362: the beasts aboard are rows of the boat's side, picked like a good.
-                : w.Take.SingleOrDefault(l => l.Beast == 0 && l.Row.Visible) is not TradeLine cows || cows.Units.Text != "3" || cows.Worth.Text != "1,000" || (int)cows.Pick.MaxValue != 3
-                    ? "the three cattle aboard are not a row of the boat's side at 1,000 a head (D1362)"
+                : w.Take.SingleOrDefault(l => l.Beast == 0 && l.Row.Visible) is not TradeLine cows || cows.Units.Text != "3" || cows.Worth.Text != "10" || (int)cows.Pick.MaxValue != 3
+                    ? "the three cattle aboard are not a row of the boat's side at 10 a head, the posed 1,000 hundredths in Joe's scale (D1362, D1369)"
+                // ⭐ D1369: the worth column reads in Joe's scale — the posed logs, 200 hundredths, read 2. Whole since D1371, as every
+                // price the sim gives is (a part shown exactly is `SayWorth`'s, guarded in the sim's own tests).
+                : w.Take.SingleOrDefault(l => l.Goods == Goods.Logs && l.Row.Visible) is not TradeLine logs || logs.Worth.Text != "2"
+                    ? "the logs aboard, posed at 200 hundredths, do not read 2 in the worth column (D1369, D1371)"
                 // ⭐ D1361: the winter guard says itself on the good's row.
                 : fire.AtPost.TooltipText != orders[(int)Goods.Firewood].Short || !fire.AtPost.TooltipText.EndsWith("for the winter.", System.StringComparison.Ordinal)
                     ? "firewood's row does not say the winter guard holds it back (D1361)"
@@ -321,7 +325,7 @@ public partial class Main
             string? traded = shortLit ? "Trade is lit when the give falls short"
                 : !shortSaid.Contains("would not", System.StringComparison.Ordinal) ? $"short, the trade says \"{shortSaid}\""
                 : w.TradeNow.Disabled ? "Trade is unlit when the give covers the take"
-                : coverSaid != "6 firewood for 2 iron: worth 600 for 600. Ashford would take it." ? $"covering, the trade says \"{coverSaid}\""
+                : coverSaid != "6 firewood for 2 iron: worth 6 for 6. Ashford would take it." ? $"covering, the trade says \"{coverSaid}\""
                 : null;
             iron.Pick.Value = 0;
             TradeLine cattle = w.Take.First(l => l.Beast == 0);
@@ -331,7 +335,7 @@ public partial class Main
             bool cowLit = !w.TradeNow.Disabled;
             cattle.Pick.Value = 0;
             wood.Pick.Value = 0;
-            traded ??= !cowLit || cowSaid != "10 firewood for 1 cattle: worth 1,000 for 1,000. Ashford would take it." ? $"a cow picked against firewood, the trade says \"{cowSaid}\" (D1362)" : null;
+            traded ??= !cowLit || cowSaid != "10 firewood for 1 cattle: worth 10 for 10. Ashford would take it." ? $"a cow picked against firewood, the trade says \"{cowSaid}\" (D1362)" : null;
             if (traded is not null)
             {
                 return $"[widths] post: ❌ {traded}";

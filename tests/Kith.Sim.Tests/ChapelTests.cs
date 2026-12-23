@@ -82,6 +82,31 @@ public sealed class ChapelTests
         Assert.Equal(services, chapel.EveningsThisSeason);
     }
 
+    /// <summary>
+    /// ⭐ A child goes to a service behind a parent (`family.md §5.2`, Joe's pick 7A, D1373) — only behind them, and is counted; a child
+    /// with no parent here never goes.
+    /// </summary>
+    [Fact]
+    public void AChildGoesToAServiceBehindAParent()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        Workplace chapel = AChapel(world);
+        Villager priest = Lead(world, chapel);
+        // A child to every household but the priest's, so somebody's parent goes this season.
+        List<Villager> children = world.Households.Where(h => h.Id != priest.HouseholdId)
+            .Select(h => ChildhoodTests.AChildOf(world, world.Villagers.First(v => v.CanWork && v.HouseholdId == h.Id))).ToList();
+        Villager alone = LibraryBorrowingTests.AChildIn(world, world.HouseholdOf(children[0]));
+
+        int setOut = ChildhoodTests.SetOutOnlyBehindAParent(loop, children, VillagerState.WalkingToTheService, VillagerState.AtTheService,
+            () => world.Tick < (ulong)(4 * Config.TicksPerSeason));
+        _output.WriteLine($"children set out {setOut} times; sat {children.Count(c => c.LastServiceDay > 0)} of {children.Count}");
+        Assert.True(setOut > 0, "No child went to a service behind a parent.");
+        Assert.True(children.Any(c => c.LastServiceDay > 0), "A child set out and none sat through a service.");
+        Assert.Equal(0, alone.LastServiceDay);
+    }
+
     /// <summary>⛔ A home beyond the chapel's reach never goes: the reach shrunk to nothing, the chapel open, and nobody walks.</summary>
     [Fact]
     public void AHomeBeyondReachDoesNotGo()

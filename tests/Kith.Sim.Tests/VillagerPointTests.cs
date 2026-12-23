@@ -529,7 +529,8 @@ public sealed class VillagerPointTests
                 // ⛔ With no leg in progress and nothing to stand on, a villager is on a tile
                 // centre EXACTLY — a leg lands on its waypoint, not a crumb short of it, or arrival
                 // (`Position == centre`) would never be recognised.
-                if (villager.LegTicks == Fixed.Zero && world.StandingPlaceAt(villager.Tile) is null)
+                // ⚠️ But a child out with a parent, who stands beside them by a third of a tile and not on them (D1373).
+                if (villager.LegTicks == Fixed.Zero && world.StandingPlaceAt(villager.Tile) is null && villager.State != VillagerState.TaggingAlong)
                 {
                     Assert.Equal(centre, now);
                     atRest++;

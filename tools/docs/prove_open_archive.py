@@ -84,6 +84,27 @@ def sweep_commit(rev, needle, path):
     return hits[0] if hits else None          # None: still uncommitted, read the working tree
 
 
+# ⚠️ TWO LANES MAY SWEEP THE SAME REV (D1375): systems and art each cut the list as at `41f0e503`, four minutes apart, on their own
+# branches, and met only at a merge. So every commit that changed how many of a REV's markers stand is a sweep, proved at that
+# commit with the pieces its own archive held — an item a later sweep archived is still kept at the earlier. Once swept, as before.
+MARKS = {}
+for _m, _body in pieces(show(None, 'docs/open-archive.md'), OPEN_MARK):
+    MARKS[(_m.group(1), int(_m.group(2)))] = _m.group(0).rstrip('\n')
+
+
+def sweeps_of(rev, got):
+    """Every commit that changed how many of REV's markers the archive holds — each sweep, its own and any after — and the
+    working tree when it holds a marker none of them did (an uncommitted sweep)."""
+    if AT:
+        return [AT]
+    needle = f'<!-- HANDOFF.md at {rev}, ⏸️'
+    hits = git('log', '--format=%H', '--reverse', '-S', needle, '--', 'docs/open-archive.md').split()
+    if not hits:
+        return [None]
+    held = [show(h, 'docs/open-archive.md') for h in hits]
+    return hits + ([None] if any(all(MARKS[key] not in text for text in held) for key in got) else [])
+
+
 # ---- HANDOFF ⏸️ items ----
 archive = show(None, 'docs/open-archive.md')
 by_rev = {}
@@ -93,16 +114,11 @@ for m, body in pieces(archive, OPEN_MARK):
         faults.append(f'⏸️ item {n} at {rev} is archived twice')
     by_rev.setdefault(rev, {})[(rev, n)] = (body, cut)
 
-moved = cutn = kept = new = 0
-for rev, got in by_rev.items():
-    base = open_items(show(rev, 'HANDOFF.md'))
-    order = [n for (_, n) in got]
-    if order != sorted(order):
-        faults.append(f'{rev}: the archive\'s pieces are out of the list\'s order')
-    for (_, n), (body, _) in got.items():
-        if not 1 <= n <= len(base) or base[n - 1] != body:
-            faults.append(f'⏸️ item {n} at {rev}: the archived piece is not that item, byte for byte')
-    at = sweep_commit(rev, f'<!-- HANDOFF.md at {rev}, ⏸️', 'docs/open-archive.md')
+def check_sweep(rev, base, every, at):
+    """One sweep of REV, at its commit, with every piece of REV that commit's archive held (its own and any before it)."""
+    global moved, cutn, kept, new
+    held = show(at, 'docs/open-archive.md')
+    got = {key: v for key, v in every.items() if MARKS[key] in held}
     now = open_items(show(at, 'HANDOFF.md'))
     place = {}                                # base item number -> 'kept' / 'cut' / 'archived'
     seen = []                                 # base numbers, in the order the sweep holds them
@@ -143,6 +159,20 @@ for rev, got in by_rev.items():
     moved += sum(1 for v in place.values() if v == ['archived'])
     cutn += sum(1 for v in place.values() if v == ['cut'])
     kept += sum(1 for v in place.values() if v == ['kept'])
+
+
+moved = cutn = kept = new = 0
+for rev, got in by_rev.items():
+    base = open_items(show(rev, 'HANDOFF.md'))
+    order = [n for (_, n) in got]
+    if order != sorted(order):
+        faults.append(f'{rev}: the archive\'s pieces are out of the list\'s order')
+    for (_, n), (body, _) in got.items():
+        if not 1 <= n <= len(base) or base[n - 1] != body:
+            faults.append(f'⏸️ item {n} at {rev}: the archived piece is not that item, byte for byte')
+    for at in sweeps_of(rev, got):
+        check_sweep(rev, base, got, at)
+
 
 # ---- DESIGN §6 lines ----
 progress = show(None, 'docs/progress-archive.md')

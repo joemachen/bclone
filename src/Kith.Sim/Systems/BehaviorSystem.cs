@@ -137,6 +137,7 @@ public sealed partial class BehaviorSystem : ISimSystem
         VillagerState.FetchingACoat => "fetching a coat from a store",
         VillagerState.FetchingFeed => "fetching feed for a holding pen",
         VillagerState.CarryingFeed => "carrying feed to a holding pen",
+        VillagerState.TaggingAlong => "out with a parent",
         VillagerState.TravelingToSmithy => "walking to the smithy",
         VillagerState.Forging => "forging tools",
         VillagerState.TravelingToABatch => "walking to a batch trade's hut",
@@ -604,6 +605,10 @@ public sealed partial class BehaviorSystem : ISimSystem
                 Travel(world, villager, tavern.Position, keeper ? VillagerState.KeepingTheTavern : VillagerState.AtTheTavern);
                 return;
             }
+
+            case VillagerState.TaggingAlong:
+                WalkBesideTheParent(world, villager); // `family.md §5.1`, D1373
+                return;
 
             case VillagerState.WalkingToTheService:
                 WalkToTheService(world, villager); // 7B

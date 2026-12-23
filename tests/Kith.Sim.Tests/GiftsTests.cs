@@ -391,6 +391,29 @@ public sealed class GiftsTests
     }
 
     /// <summary>
+    /// ⭐ A child goes to midsummer behind a parent (`family.md §5.2`, Joe's pick 7A, D1373) — once, and only behind them; a child
+    /// with no parent here never goes.
+    /// </summary>
+    [Fact]
+    public void AChildGoesToMidsummerBehindAParent()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink());
+        SimWorld world = loop.World;
+        ToolsTests.KeepTheVillageWarmAndFed(world);
+        House(world);
+        Villager child = ChildhoodTests.AChildOf(world, world.Villagers.First(v => v.HouseholdId == world.Households[0].Id));
+        Villager alone = LibraryBorrowingTests.AChildIn(world, world.Households[0]);
+        world.FountainLearned = true;
+        Raise(world, BuildingKind.Fountain);
+
+        int setOut = ChildhoodTests.SetsOutOnlyBehindAParent(loop, child, VillagerState.WalkingToTheFountain, VillagerState.AtTheGathering,
+            () => world.Tick < (ulong)(3 * world.Config.TicksPerSeason));
+        Assert.Equal(1, setOut);
+        Assert.True(child.LastMidsummerDay > 0, "The child set out and never stood at the gathering.");
+        Assert.Equal(0, alone.LastMidsummerDay);
+    }
+
+    /// <summary>
     /// ⭐⭐ The fountain's square (D1116; Joe, from play: <i>"they should gather around it … a walkable border"</i>): a 2×2 basin
     /// nobody walks through, on a ring a tile wide that is open ground to a walker and taken ground to a builder — and the whole
     /// of it is the fountain to a click.

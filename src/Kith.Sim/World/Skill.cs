@@ -297,6 +297,13 @@ public sealed class SkillProgress
     public int BesideAMaster { get; set; }
 
     /// <summary>
+    /// ⭐ Ticks spent at a parent's side at this trade's work, as a child (`family.md §5.1`, Joe's pick 6A, D1373) — the head start, said
+    /// on their page. Each added <c>tag_along_learning_percent</c> of a working tick to <see cref="Work"/>, never to <see cref="Ticks"/>.
+    /// Sparse: 0 for everyone who never went out with a parent, and mixes nothing.
+    /// </summary>
+    public int AtAParentsSide { get; set; }
+
+    /// <summary>
     /// When they mastered it here (`chronicle.md §5.3`, call 5) — set with <see cref="MasteredHere"/>; <b>0</b> for a master who
     /// arrived holding it and a mastery before the chronicle kept it. ⛔ Saved, not hashed: a statistic for <i>"a master by 34"</i>.
     /// </summary>
@@ -319,6 +326,12 @@ public sealed class SkillProgress
             saved["beside_a_master"] = BesideAMaster;
         }
 
+        // Sparse: a save from before D1373 has no key, and reads 0.
+        if (AtAParentsSide > 0)
+        {
+            saved["at_a_parents_side"] = AtAParentsSide;
+        }
+
         // Sparse: a save from before the chronicle (D1138) has no key, and reads not kept.
         if (MasteredAtTick != 0)
         {
@@ -336,6 +349,7 @@ public sealed class SkillProgress
         Mastered = save.Bool("mastered"),
         MasteredHere = save.Bool("mastered_here"),
         BesideAMaster = save.Has("beside_a_master") ? save.Int("beside_a_master") : 0,
+        AtAParentsSide = save.Has("at_a_parents_side") ? save.Int("at_a_parents_side") : 0,
         MasteredAtTick = save.Has("mastered_at") ? save.ULong("mastered_at") : 0,
     };
 }

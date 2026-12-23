@@ -694,8 +694,8 @@ public partial class Main
     private static void SayTheTrade(PostWindow w)
     {
         long taken = Worth(w.Take), given = Worth(w.Give);
-        w.TakeTotal.Text = $"taken: worth {taken:N0}";
-        w.GiveTotal.Text = $"given: worth {given:N0}";
+        w.TakeTotal.Text = $"taken: worth {SimWorld.SayWorth(taken)}";
+        w.GiveTotal.Text = $"given: worth {SimWorld.SayWorth(given)}";
         bool any = w.Take.Any(l => l.Row.Visible);
         bool covers = taken > 0 && given >= taken;
         w.TradeNow.Disabled = !covers;
@@ -705,8 +705,8 @@ public partial class Main
         w.TradeSays.Text = !w.Docked ? (w.BoatComing ? TheBoatIsNotTiedUpYet : NoBoatIsTiedUp)
             : !any ? "Nothing aboard to trade for."
             : taken == 0 ? "Pick what to take from the boat, and what to give for it."
-            : $"{Listed(w.Give)} for {Listed(w.Take)}: worth {given:N0} for {taken:N0}. "
-                + (covers ? $"{w.Neighbour} would take it." : $"{w.Neighbour} would not — give {taken - given:N0} more worth.");
+            : $"{Listed(w.Give)} for {Listed(w.Take)}: worth {SimWorld.SayWorth(given)} for {SimWorld.SayWorth(taken)}. "
+                + (covers ? $"{w.Neighbour} would take it." : $"{w.Neighbour} would not — give {SimWorld.SayWorth(taken - given)} more worth.");
         UiLook.Tint(w.TradeSays, !w.Docked || !any || taken == 0 ? UiLook.Text : covers ? UiLook.Working : UiLook.Stopped);
 
         static long Worth(List<TradeLine> lines) => lines.Where(l => l.Row.Visible).Sum(l => (long)l.Each * (long)l.Pick.Value);
@@ -929,7 +929,7 @@ public partial class Main
 
                 line.Each = listed.Worth;
                 line.Units.Text = listed.Head.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-                line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.Text = SimWorld.SayWorth(listed.Worth); // in Joe's scale, firewood 4 (D1369)
                 line.Pick.MaxValue = listed.Head;
             }
         }
@@ -948,7 +948,7 @@ public partial class Main
 
                 line.Each = listed.Worth;
                 line.Units.Text = listed.Units.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
-                line.Worth.Text = listed.Worth.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+                line.Worth.Text = SimWorld.SayWorth(listed.Worth); // in Joe's scale, firewood 4 (D1369)
                 line.Worth.TooltipText = listed.Said; // ⭐ every offer says why it is what it is (`trade-economy.md §6.2`, D1363)
                 line.Pick.MaxValue = listed.Units;
             }

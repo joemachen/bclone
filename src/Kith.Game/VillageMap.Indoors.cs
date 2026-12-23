@@ -88,6 +88,14 @@ public partial class VillageMap
     private bool ShownOnTheMap(SimWorld world, Villager villager)
     {
         VillagerState state = villager.State;
+
+        // ⭐ A child out with a parent (`family.md §5.1`, D1373) goes in where they go in, and is seen where they are seen.
+        if (state == VillagerState.TaggingAlong && world.FindVillager(villager.TagAlongWith) is Villager parent
+            && parent.Tile == villager.Tile && parent.State != VillagerState.TaggingAlong)
+        {
+            return ShownOnTheMap(world, parent);
+        }
+
         // ⭐ A321: lying sick asks for the house too — before it, a person in bed at home was drawn standing at their door.
         // ⭐ A345: a herbalist at a bedside asks for the patient's house, not their own.
         // ⭐ A445: a bed at an infirmary is a roof too — before it, a patient with no home of their own lay in the ward's bed and

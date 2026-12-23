@@ -7,6 +7,13 @@ public sealed partial class BehaviorSystem
 {
     private static void ArriveAt(SimWorld world, Villager villager, VillagerState onArrival)
     {
+        // ⭐ Beside the parent (D1373): standing there, and nothing unloaded — they are nowhere near home.
+        if (onArrival == VillagerState.TaggingAlong)
+        {
+            villager.State = VillagerState.TaggingAlong;
+            return;
+        }
+
         if (onArrival == VillagerState.Gathering)
         {
             BeginGathering(world, villager, world.Config);

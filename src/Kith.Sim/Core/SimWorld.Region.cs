@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -290,7 +291,7 @@ public sealed partial class SimWorld
         {
             if (made.Goods == goods)
             {
-                return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], made.Amount) / 100;
+                return Whole(Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], made.Amount) / 100);
             }
         }
 
@@ -309,14 +310,14 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], size, Config.TradeOfferFloorPercent) / 100;
+        return Whole(Worth(goods) * Scarcity(NeighbourStocks[neighbour].Held[(int)goods], size, Config.TradeOfferFloorPercent) / 100);
     }
 
     /// <summary>
     /// ⭐ An offer in words, with its reason from the count and the town's size, never a stored string (`trade-economy.md §6.2`,
-    /// D1363) — <i>"Willowdale still holds 1,800 of your firewood, from these four years: 200 each, not 400."</i> — and on a
-    /// second line the sum: <i>"worth 400 × wants it 50% = 200"</i>. In the Trade tab's worth, a unit's worth in hundredths
-    /// of its <c>trade_worth</c>. Null for a good the town does not want.
+    /// D1363) — <i>"Willowdale still holds 1,800 of your firewood, from these four years: 2 each, not 4."</i> — and on a
+    /// second line the sum: <i>"worth 4 × wants it 50% = 2"</i>, in Joe's scale (<see cref="SayWorth"/>, D1369; until then
+    /// in the hundredths the sim keeps, <i>"200 each, not 400"</i>). Null for a good the town does not want.
     /// </summary>
     public string? SayTheOffer(int neighbour, Goods goods)
     {
@@ -331,13 +332,14 @@ public sealed partial class SimWorld
         int percent = Scarcity(held, size, Config.TradeOfferFloorPercent);
         string town = NeighbourName(neighbour), name = GoodsCatalog.NameOf(goods);
         string said = held < size
-            ? $"{town} is short of {name}: {offer:N0} each, not {worth:N0}."
+            ? $"{town} is short of {name}: {SayWorth(offer)} each, not {SayWorth(worth)}."
             : held == size
-                ? $"{town} has its fill of {name}: {offer:N0} each."
+                ? $"{town} has its fill of {name}: {SayWorth(offer)} each."
                 : percent <= Config.TradeOfferFloorPercent
-                    ? $"{town} is buried in your {name}: {offer:N0} each, the least it will give."
-                    : $"{town} still holds {held:N0} of your {name}, from {Since(stock.OverSince[(int)goods])}: {offer:N0} each, not {worth:N0}.";
-        return $"{said}\nworth {worth:N0} × wants it {percent}% = {offer:N0}";
+                    ? $"{town} is buried in your {name}: {SayWorth(offer)} each, the least it will give."
+                    : $"{town} still holds {held:N0} of your {name}, from {Since(stock.OverSince[(int)goods])}: {SayWorth(offer)} each, not {SayWorth(worth)}.";
+        bool rounded = worth * percent / 100 != offer;
+        return $"{said}\nworth {SayWorth(worth)} × wants it {percent}% = {SayWorth(offer)}{(rounded ? ", to the nearest whole" : string.Empty)}";
 
         string Since(int over)
         {
@@ -428,8 +430,25 @@ public sealed partial class SimWorld
         return Config.TownNames[(int)((Seed % (ulong)count + 1UL + (ulong)neighbour) % (ulong)count)];
     }
 
-    /// <summary>A good's base worth in barter — its row's <c>trade_worth</c>.</summary>
+    /// <summary>
+    /// ⭐ A price in whole numbers of Joe's scale (Joe, D1371: <i>"whole numbers only"</i>, then <i>"Prices whole in the game"</i>):
+    /// a town's ask or offer, worked out in hundredths, is taken to the <b>nearest whole</b> (a half up) and <b>never below 1</b>
+    /// — firewood 4, then 3, then 2, never 2.5 (`trade-economy.md §6.4`). Kept in hundredths still, so every sum stays an int.
+    /// </summary>
+    internal static int Whole(int hundredths) => Math.Max(100, (hundredths + 50) / 100 * 100);
+
+    /// <summary>A good's base worth in barter — its row's <c>trade_worth</c>, in hundredths (see <see cref="SayWorth"/>).</summary>
     private int Worth(Goods goods) => GoodsCatalog[goods].TradeWorth * 100;
+
+    /// <summary>
+    /// ⭐ A worth as the player reads it, in Joe's scale (`trade-economy.md §6.4`, D1369). The sim keeps a unit's worth in
+    /// hundredths of its <c>trade_worth</c>, so a town's want in percent stays a whole number (firewood 400, a cow 100,000 —
+    /// D1076); said, it is divided back: <i>"4"</i>, <i>"1,000"</i>, with up to two places only where a want leaves a part
+    /// (<i>"2.5"</i>, <i>"2.52"</i>). Exact, never rounded, so the numbers shown add up to what decides the trade.
+    /// </summary>
+    public static string SayWorth(long hundredths) => hundredths % 100 == 0
+        ? (hundredths / 100).ToString("N0", CultureInfo.InvariantCulture)
+        : (hundredths / 100m).ToString("#,0.##", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// A floor to double: 200 % with none held, 100 % at its size, <paramref name="floor"/> % at (200 − floor) % of its size or

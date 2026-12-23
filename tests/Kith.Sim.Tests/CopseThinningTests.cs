@@ -123,7 +123,9 @@ public sealed class CopseThinningTests
     [Fact]
     public void SwitchedOnTheRingIsThinnerThanItWouldHaveBeen()
     {
-        SimConfig off = NoFever with { GathersPerThinnedTile = 0 };
+        // ⚠️ With no child out with a parent (D1373, D955's rule): with them out the two seventy-year villages took apart, and
+        // the unworked ring read 53.7% against the worked one's 55.1% — a guard of the copse, so its centuries are posed off.
+        SimConfig off = NoFever with { GathersPerThinnedTile = 0, TagAlongAge = int.MaxValue };
         // ⛔ ONE GATHER A TILE, NOT THREE (D262). ⚠️ **THE CAP MADE THINNING TOO SLOW TO SEE.**
         // A hut seats two now instead of seven, so the same thirty years produce 556 gathers
         // where they used to produce four times as many — about six thinned tiles a year, which
@@ -133,7 +135,7 @@ public sealed class CopseThinningTests
         // ⭐ The rate is posed rather than the guard re-timed, because this is a guard about
         // WHAT THINNING LEAVES — young wood, not grass — and not about how fast it arrives.
         // (The rate itself ships at 0, off; `gathers_per_thinned_tile` is Joe's dial.)
-        SimConfig on = NoFever with { GathersPerThinnedTile = 1 };
+        SimConfig on = NoFever with { GathersPerThinnedTile = 1, TagAlongAge = int.MaxValue };
 
         SimLoop quiet = Loop(off, 12345UL);
         SimLoop worked = Loop(on, 12345UL);
