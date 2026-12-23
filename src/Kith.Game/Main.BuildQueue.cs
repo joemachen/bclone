@@ -63,13 +63,22 @@ public partial class Main
         public required Button Up { get; init; }
         public required Button Down { get; init; }
 
-        public Control[] Cells => new Control[] { Place, Name, Materials, Work, Up, Down };
+        /// <summary>In the oak, the row's second line: its figures under its name, and the three cells beside them (A590).</summary>
+        public Control[]? SecondLine { get; init; }
+
+        public Control[] Cells => SecondLine is { } second
+            ? new Control[] { Place, Name, Up, Down, second[0], second[1], second[2], second[3] }
+            : new Control[] { Place, Name, Materials, Work, Up, Down };
     }
 
     private void BuildTheBuildQueuePanel()
     {
+        // ⭐ IN THE OAK, AS WIDE AS THE LOG (pass 6, A590, Joe: "the build queue window is too wide. make it the same width as the
+        // village log"): each site on two lines — its place, its whole name and ▲ ▼ above, its materials and work below — so nothing
+        // the 2026-11-22 widening gave back is clipped again. The parchment keeps its one line at 540.
+        bool asTheLog = UiLook.TopBoards;
         VBoxContainer body = Floating(
-            Edge + DefaultPanelWidth + 16f, Edge, BuildQueueWidth, 0f, Corner.TopLeft, "Build queue", startOpen: true);
+            Edge + DefaultPanelWidth + 16f, Edge, asTheLog ? DefaultPanelWidth : BuildQueueWidth, 0f, Corner.TopLeft, "Build queue", startOpen: true);
 
         // ⭐ OFF BY DEFAULT (Joe): hidden and unticked at build, as Stock limits is (D380). The Settings tick, the ✕
         // and the remembered state all come from `Floating` registering it.
@@ -89,14 +98,16 @@ public partial class Main
             VerticalScrollMode = ScrollContainer.ScrollMode.Auto,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
-        _buildQueueGrid = new GridContainer { Columns = 6, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _buildQueueGrid = new GridContainer { Columns = asTheLog ? 4 : 6, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _buildQueueGrid.AddThemeConstantOverride("h_separation", 6);
         _buildQueueGrid.AddThemeConstantOverride("v_separation", 2);
         _buildQueueScroll.AddChild(_buildQueueGrid);
         body.AddChild(_buildQueueScroll);
 
-        // The header: the same grid, so the titles sit over their columns.
-        foreach (string title in new[] { "#", "Site", "Materials", "Work", string.Empty, string.Empty })
+        // The header: the same grid, so the titles sit over their columns — in the oak on two lines, as a row stands.
+        foreach (string title in asTheLog
+            ? new[] { "#", "Site", string.Empty, string.Empty, string.Empty, "Materials · Work", string.Empty, string.Empty }
+            : new[] { "#", "Site", "Materials", "Work", string.Empty, string.Empty })
         {
             Label head = Muted(title);
             UiLook.Header(head); // column heads are headers (A121)
@@ -229,6 +240,19 @@ public partial class Main
         work.CustomMinimumSize = new Vector2(BuildQueueWorkWidth, 0);
         work.MouseFilter = MouseFilterEnum.Pass; // its tooltip says what the number counts (D1286)
 
+        Control[]? second = null;
+        if (UiLook.TopBoards)
+        {
+            // The oak's second line (A590): the materials taking the room, the work at their right, under the name.
+            materials.CustomMinimumSize = new Vector2(BuildQueueMaterialsWidth / 2f, 0);
+            materials.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            var figures = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Pass };
+            figures.AddThemeConstantOverride("separation", 6);
+            figures.AddChild(materials);
+            figures.AddChild(work);
+            second = new Control[] { new Control(), figures, new Control(), new Control() };
+        }
+
         var row = new BuildQueueRow
         {
             Place = place,
@@ -237,6 +261,7 @@ public partial class Main
             Work = work,
             Up = new Button { Text = "▲", FocusMode = FocusModeEnum.None },
             Down = new Button { Text = "▼", FocusMode = FocusModeEnum.None },
+            SecondLine = second,
         };
 
         name.Pressed += () => OpenTheSite(row.SiteId);
