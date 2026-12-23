@@ -3625,6 +3625,7 @@ public partial class Main : Control
             _passingSilence.SetPressedNoSignal(false);
             _passingSilence.Visible = passing.CanBeSilenced;
             ShowThePassingMark(passing);
+            DressTheAlert(_passingPanel, passing); // the oak's seal and picture (A585)
             _passingHistory!.Visible = world.EmptiedAtTick is not null;
             _passingPanel!.Visible = true;
             _passingUntilMsec = Time.GetTicksMsec() + PassingMomentMsec;
@@ -3667,6 +3668,7 @@ public partial class Main : Control
 
             _momentTitle.Text = moment.Title;
             ShowTheParagraphs(moment);
+            DressTheAlert(_momentPanel, moment); // the oak's seal and picture (A585)
             _seeTheTree!.Visible = world.ShownTheTechTree && !_treeEverOpened;
 
             // ⭐⭐ SLOWED TO 1×, NOT PAUSED (Joe, 2026-08-30). See `_speedBeforeTheAlert`.
@@ -5894,6 +5896,7 @@ public partial class Main : Control
 
         BuildTheMomentPanel();
         BuildThePassingPanel();
+        DressTheAlertsAndTheLog(); // the oak's alerts and the log's rule (alternate-ui.md §2 rows 12–13, A585)
         BuildTheMoveQuestion();
 
         // Start on Selected, and set the button's label from the same switch that the
