@@ -1,11 +1,11 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 MERGED INTO `main` (A578; A580, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
-> dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built on `art`, not merged (A581):**
+> dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
-> one window with tabs — his call 3 reversed, its one `Main.cs` line put to him; steps 3–5 are next. Today's parchment look stays the default
+> one window with tabs — his call 3 reversed, its one `Main.cs` line in; steps 3–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -204,7 +204,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    ⚠️ **Two lines in a busy village, as the strip is** (D877): on his Ashbourne at his size the boards need 2,072 px on one line
    of 1,526 (the parchment's strip 2,244), Ravenscar 1,758; the second line, the people's board, is 62 px tall where the
    parchment's is 27, so a window he has placed under today's strip sits over it until moved (the default places clear it).
-   ⭐ **His next pass (A581, built on `art`, not merged)** — his words: *"People and Professions: put this into one window with
+   ⭐ **His next pass (A581, merged at his *"yes, add it and merge"*, A582)** — his words: *"People and Professions: put this into one window with
    tabs"*, *"do 1-4 (top bar)"*, *"keep our body type (Grenze Gotisch)"*, *"keep our village log's filter chips at the bottom"*.
    **One row:** his Ashbourne's boards 1,481 of 1,526 at his size (2,072 at A579), Ravenscar 1,442; the probe poses a busy village
    (every good at *88,888*, 199 villagers, a blight year, a band waiting) and holds it at 1,506 ≤ 1,526. Bought by: each good its
@@ -217,7 +217,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    back 26 px behind the sign, its inks 4.66 : 1. **The sun after 10×** is the day-and-night view's switch (A249), not weather — it
    does not repeat the dial, so it is kept. **People and Professions:** `Main.OakTabs.cs` (§4 item 9); a tab, or a Menu word,
    shows its window where the other stood (by its offsets, so a fold still shrinks it) and puts the other away; both remembered
-   open settle as Professions. **Seam:** one line in `Main.cs`, `DressThePeopleTabs();` after `BuildTheWindowsColumn();`, put to Joe.
+   open settle as Professions. **Seam:** one line in `Main.cs`, `DressThePeopleTabs();` after `BuildTheWindowsColumn();`, in at his word (A582).
    **Probe:** the `oak look:` line's step-2 part reads the ribbon, the capitals, the compact cells, the +, the hung chips, the
    icon and the busy row; a new part reads the tabs (none in the parchment; in the oak the heads, the held tabs, the settle and the
    swap both ways and by the Menu's word).
