@@ -269,6 +269,10 @@ public sealed partial class SimWorld
     /// parents are <b>the one couple</b> on that list who were of their surname, of an age to have them (the fertile years)
     /// and not gone when they were born. Where none or more than one fits, nothing is guessed. Measured on his two long saves
     /// against the truth: 315 right, none wrong.
+    /// <para>⚠️ <b>Since D1372 an orphan is taken in by kin and a widow weds again</b>, so "the couple at home" is no longer
+    /// certain for one who went to live elsewhere or under a remarried roof: nothing is guessed for them. No save older than
+    /// the chronicle holds either (both are D1372's, after it), so on a real older save this changes nothing — it keeps the
+    /// fill-in honest about its own premise (D1373).</para>
     /// </summary>
     private void FillInTheParents()
     {
@@ -286,7 +290,7 @@ public sealed partial class SimWorld
     internal (int, int)? ParentsCertainOf(Villager v)
     {
         if (v.ParentIds.First != 0 || v.Founder || v.ArrivedAtTick != 0 || v.CameByLetterOf != 0 || v.BirthTick <= 0
-            || v.PartnerId != 0 || FindHousehold(v.HouseholdId) is not Household home)
+            || v.PartnerId != 0 || v.WentToLiveWith != 0 || FindHousehold(v.HouseholdId) is not Household home)
         {
             return null;
         }
@@ -301,7 +305,7 @@ public sealed partial class SimWorld
                 continue;
             }
 
-            if (found is not null)
+            if (found is not null || x.FormerPartners.Count > 0 || y.FormerPartners.Count > 0)
             {
                 return null;
             }
@@ -350,6 +354,12 @@ public sealed partial class SimWorld
         if (Paired(v) is string paired)
         {
             lines.Add(paired);
+        }
+
+        // ⭐ The head start at a parent's side (`family.md §5.1`, D1373), before the trades it went toward.
+        if (HeadStartNote(v) is string headStart)
+        {
+            lines.Add(headStart);
         }
 
         if (Trades(v) is string trades)

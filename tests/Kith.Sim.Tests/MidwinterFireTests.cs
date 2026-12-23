@@ -398,6 +398,27 @@ public sealed class MidwinterFireTests
     // -----------------------------------------------------------------
 
     /// <summary>
+    /// ⭐ A child comes to the fire behind a parent (`family.md §5.2`, Joe's pick 7A, D1373) — once, and only behind them; a child with
+    /// no parent here never comes. (This test's sibling below poses that one alone.)
+    /// </summary>
+    [Fact]
+    public void AChildComesToTheFireBehindAParent()
+    {
+        Villager? child = null;
+        (SimLoop loop, _) = Autumn(Config with { MidwinterFireNights = 15 },
+            w => child = ChildhoodTests.AChildOf(w, w.Villagers.First(v => v.HouseholdId == w.Households[0].Id)));
+        SimWorld world = loop.World;
+        TheyLeave(world, wood: 200);
+        AtLeisure(world);
+        ToWintersDay(loop, world.FirstFireDay);
+
+        int setOut = ChildhoodTests.SetsOutOnlyBehindAParent(loop, child!, VillagerState.WalkingToTheMidwinterFire,
+            VillagerState.AtTheMidwinterFire, () => world.Clock.Season == Season.Winter);
+        Assert.Equal(1, setOut);
+        Assert.True(child!.LastMidwinterFireDay > 0, "The child set out and never stood at the fire.");
+    }
+
+    /// <summary>
     /// ⭐⭐ Every adult near comes once, stands beside it as at their own hearth, and goes home; a child never; and the standing warms them.
     /// </summary>
     [Fact]

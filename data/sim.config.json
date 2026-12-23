@@ -32,6 +32,14 @@
   // (the grief cause's own four seasons), at the year's turn, with a free adult no more than this many years from their age.
   "remarry_mourning_seasons": 4,
   "remarry_age_gap_years": 10,
+  // ⭐ Tagging along (`family.md §5.1`, Joe's picks 5A, 6A, D1373): a child from this age, not a pupil, outside winter, goes out
+  // with the parent whose work is nearest home, if that is within this many tiles of the door (the cost field's tiles, as
+  // midsummer's reach), and comes home when the parent's work does. A tick at their side counts this share of a tick out on
+  // the work (skill_work_per_active_tick) toward that trade, until grown — the work only, never the years held. The same
+  // age walks with a parent to midsummer, the midwinter fire and the chapel (§5.2, 7A); never the tavern.
+  "tag_along_age": 4,
+  "tag_along_tiles": 20,
+  "tag_along_learning_percent": 10,
   // ⭐ W13 (`town-hall.md §12.6`): the town hall's food chart takes a sample every this many days — what came in, what
   // was eaten, what the stores hold. A statistic the sim never reads: change it and no village plays differently.
   "records_sample_days": 10,

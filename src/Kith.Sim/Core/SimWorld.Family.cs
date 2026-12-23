@@ -104,4 +104,43 @@ public sealed partial class SimWorld
 
         return string.Join("; ", said);
     }
+
+    /// <summary>
+    /// ⭐ What a child out with a parent is doing, for their card (`family.md §5.1`, D1373): <i>"with Hal at Eastfield"</i>, or
+    /// <i>"walking out with Hal to Eastfield"</i> while they walk — or null for anybody else.
+    /// </summary>
+    public string? SayTheTagAlong(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        if (v.State != VillagerState.TaggingAlong || FindVillager(v.TagAlongWith) is not Villager parent
+            || FindWorkplace(parent.WorkplaceId) is not Workplace work)
+        {
+            return null;
+        }
+
+        return v.LegTicks > Fixed.Zero ? $"walking out with {parent.Name} to {work.Name}" : $"with {parent.Name} at {work.Name}";
+    }
+
+    /// <summary>
+    /// ⭐ The head start, for the page (`family.md §5.1`, Joe's pick 6A, D1373): <i>"As a child, 40 days at a parent's side at their
+    /// work — a head start at forestry."</i> One clause a trade, the most days first; null when they never went out.
+    /// </summary>
+    public string? HeadStartNote(Villager v)
+    {
+        ArgumentNullException.ThrowIfNull(v);
+        var said = new List<string>();
+        foreach (SkillProgress p in v.Skills.Where(s => s.AtAParentsSide > 0).OrderByDescending(s => s.AtAParentsSide).ThenBy(s => s.SkillId))
+        {
+            if (Config.SkillWithId(p.SkillId) is not SkillRow skill)
+            {
+                continue;
+            }
+
+            int days = p.AtAParentsSide / Math.Max(1, Config.TicksPerDay);
+            string when = days switch { 0 => "less than a day", 1 => "a day", _ => $"{days} days" };
+            said.Add($"{when} at {skill.Name}");
+        }
+
+        return said.Count == 0 ? null : $"As a child, out with a parent at their work: {string.Join("; ", said)} — a head start.";
+    }
 }

@@ -391,6 +391,12 @@ public sealed class Villager
     public ulong WentToLiveAtTick { get; internal set; }
 
     /// <summary>
+    /// ⭐ The parent a child is out with while <see cref="VillagerState.TaggingAlong"/> (`family.md §5.1`, D1373); 0 otherwise. Saved and
+    /// hashed: it is where the child goes next.
+    /// </summary>
+    public int TagAlongWith { get; internal set; }
+
+    /// <summary>
     /// The sentence said at their death (`chronicle.md §5.3`, call 5) — the line <c>MortalitySystem.Kill</c> narrates, kept on
     /// the dead because the village log is not saved; empty for the living and for a death before the chronicle kept it.
     /// Saved, not hashed.
@@ -1204,6 +1210,7 @@ public sealed class Villager
             VillagerState.FetchingACoat => "fetching a coat from a store",
             VillagerState.FetchingFeed => "fetching feed for a holding pen",
             VillagerState.CarryingFeed => "carrying feed to a holding pen",
+            VillagerState.TaggingAlong => "out with a parent at their work",
             VillagerState.TravelingToSmithy => $"walking to {where}",
             VillagerState.Forging => ForgesThisStint > 0
                 ? $"forging tools, the {ForgesThisStint + 1}{(ForgesThisStint + 1) switch { 2 => "nd", 3 => "rd", _ => "th" }} of the day"
@@ -1340,6 +1347,7 @@ public sealed class Villager
             ["former_partners"] = FormerPartners.Count > 0 ? SaveWriter.Ints(FormerPartners.SelectMany(f => new[] { f.Id, f.PairedYear })) : null,
             ["went_to_live_with"] = WentToLiveWith != 0 ? WentToLiveWith : null,
             ["went_to_live_at"] = WentToLiveWith != 0 ? SaveWriter.Hex(WentToLiveAtTick) : null,
+            ["tag_along_with"] = TagAlongWith != 0 ? TagAlongWith : null,
             ["epitaph"] = Epitaph.Length > 0 ? Epitaph : null,
             ["age_years"] = AgeYears,
             ["vigour"] = Vigour,
@@ -1447,6 +1455,7 @@ public sealed class Villager
             PairedAtTick = save.HasValue("paired_at") ? save.ULong("paired_at") : 0,
             WentToLiveWith = save.HasValue("went_to_live_with") ? save.Int("went_to_live_with") : 0,
             WentToLiveAtTick = save.HasValue("went_to_live_at") ? save.ULong("went_to_live_at") : 0,
+            TagAlongWith = save.HasValue("tag_along_with") ? save.Int("tag_along_with") : 0,
             Epitaph = save.HasValue("epitaph") ? save.String("epitaph") : string.Empty,
             AgeYears = save.Int("age_years"),
             Vigour = save.Int("vigour"),

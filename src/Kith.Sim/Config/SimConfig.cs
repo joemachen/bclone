@@ -468,6 +468,27 @@ public sealed record SimConfig
     [JsonPropertyName("remarry_age_gap_years")]
     public int RemarryAgeGapYears { get; init; } = 10;
 
+    /// <summary>
+    /// ⭐ The youngest a child goes out with a parent (`family.md §5.1`–§5.2, Joe's picks 5A and 7A, D1373) — to the parent's work, or
+    /// to midsummer, the midwinter fire and the chapel. Four: old enough to walk it.
+    /// </summary>
+    [JsonPropertyName("tag_along_age")]
+    public int TagAlongAge { get; init; } = 4;
+
+    /// <summary>
+    /// ⭐ How far a parent's work may be from the door, in the cost field's tiles, for a child to go out with them (`family.md §5.1`,
+    /// D1373) — the reach midsummer's is measured by.
+    /// </summary>
+    [JsonPropertyName("tag_along_tiles")]
+    public int TagAlongTiles { get; init; } = 20;
+
+    /// <summary>
+    /// ⭐ What a tick at a parent's side counts toward that trade (`family.md §5.1`, Joe's pick 6A, D1373), as a share of
+    /// <c>skill_work_per_active_tick</c> — a tenth. The work only: the years a trade is held (<c>Ticks</c>) are a grown-up's.
+    /// </summary>
+    [JsonPropertyName("tag_along_learning_percent")]
+    public int TagAlongLearningPercent { get; init; } = 10;
+
     // tree_stand_x/y likewise became generator output (D18) — see tree_stand_count
     // and tree_stand_ring_tiles.
 
@@ -9469,6 +9490,12 @@ public sealed record SimConfig
         if (RestockShortArmfulsWithCart < 1)
         {
             throw new SimConfigException($"restock_short_armfuls_with_cart must be at least one (got {RestockShortArmfulsWithCart}); one is the counter short by an armful, as without a cart.");
+        }
+
+        if (TagAlongAge < 0 || TagAlongTiles < 0 || TagAlongLearningPercent < 0)
+        {
+            throw new SimConfigException(
+                $"tag_along_age ({TagAlongAge}), tag_along_tiles ({TagAlongTiles}) and tag_along_learning_percent ({TagAlongLearningPercent}) cannot be negative.");
         }
 
         if (RemarryMourningSeasons < 0 || RemarryAgeGapYears < 0)

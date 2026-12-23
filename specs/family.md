@@ -1,11 +1,12 @@
 # Spec: Family — widows and orphans, courtship and weddings, childhood
 
-**Decisions:** D1370 (this document), D1372 (§3 built, Joe's picks). Joe's three ideas of 2026-12-21, DESIGN §4's list items 14–16, his words as relayed by the
+**Decisions:** D1370 (this document), D1372 (§3 built, Joe's picks), D1373 (§5.1–§5.2 built). Joe's three ideas of 2026-12-21, DESIGN §4's list items 14–16, his words as relayed by the
 coordinator; his *"proceed with both systems and art as planned"* (2026-12-22), the plan being this proposal for systems.
 Neighbours: `chronicle.md` (parents kept, the kin bar, the person's page, the village tree), `family-sigils.md` (a line is a
 surname), `cemetery.md` (a grave beside a partner), `morale.md` (grief, leaving), `gifts.md` and `minstrels-and-bonfire.md` (the
 gatherings), `school-and-education.md`, `names-and-birthdays.md` (the older partner's name, D467).
-**Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372), ON `slice/family`, NOT MERGED; §4 AND §5 PROPOSED, PICKED, NOT BUILT.**
+**Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372); §5.1–§5.2 BUILT — CHILDHOOD (D1373); BOTH ON `slice/family`, NOT MERGED;
+§4 (COURTSHIP AND WEDDINGS) AND §5.3 (CHORES) PICKED, NOT BUILT.** *(Until D1373: "§3 BUILT … §4 AND §5 PROPOSED, PICKED, NOT BUILT.")*
 Joe's picks (§7), 2026-12-22: *"all as recommended"* — 1A to 9A, so widows and orphans first, then childhood, then courtship and
 weddings, then chores. ⏸️ **Still open in §3:** the village tree's second knot (§3.1, *Built*). *(Until D1372 this read "📝 PROPOSED —
 NOTHING BUILT … ⏸️ Joe's picks (§7) before anything is built.")* The proposal in plain words is `family-proposal.md` in the
@@ -187,12 +188,41 @@ Where building it said more than the words above, it is said here:
 - **With whom.** One parent, the one whose work that day is **nearest home**, if it is within `tag_along_tiles` (20) of the door.
   The child walks with them, stays at the work, and comes home with them — **real in the sim**: the child is where the map shows
   them, and the card says *"With Hal at the barley field."*
-- **What it does.** ⏸️ Joe's pick (§7, 6): nothing, or a head start.
+- **What it does.** A head start (Joe's pick 6A): a day at a parent's side counts a tenth of a day toward that trade, until grown.
+  *(Read "⏸️ Joe's pick (§7, 6): nothing, or a head start" until D1373.)*
 
 ### 5.2 Gatherings
 
 Children walk with a parent who goes to **midsummer, the midwinter fire, the chapel's service and a wedding** — **never the tavern**.
 No comfort for them (contentment is an adult's). Counted in the crowd.
+
+**✅ Built (D1373)**, but the wedding, which is §4's: a child of `tag_along_age` or more at their door, well and empty-handed, whose
+parent of this house is on the walk to one of the three or there, goes too — **once each, as a grown-up goes once** (midsummer and the
+fire a season apart, the chapel `chapel_every_days`), by the same walk to the same place, and stands the grown-ups' day there (the
+service counts them; the fire's tales are told only to the grown, as before). The fire's own rule holds for them: nobody sets out who
+would be dangerously cold on arriving. A child with no parent at home never goes.
+
+**✅ Built (D1373)** — `BehaviorSystem.Family.cs`, the head start in `SkillSystem.HeadStart`; `tag_along_age` 4, `tag_along_tiles`
+20, `tag_along_learning_percent` 10. Where building it said more than the words above, it is said here:
+
+- **Asked where a rest at home would begin**, after every grown-up's errand from the door (the water, midsummer, the fire, the grave,
+  the chapel) and before the tavern, so it never takes a child from school or from anything a grown-up does. **A pupil never goes:
+  school is their day.**
+- **"A parent" is the child's own** (`ParentIds`), living in the same house; an orphan taken in goes out with nobody — the house's
+  grown-ups are not their parents. **"Their work"** is a trade held at a standing workplace, out on it now (`OutOnTheWork`: the walk
+  there, the work, the load home); a laborer has none, so a laborer's child stays home.
+- **"Nearest home" is the cost field's** (`TravelCost`, the reach midsummer's is measured by), the lower id on a tie; asked when the
+  child sets out, so a child goes to whichever parent is out at their work then.
+- **Walking with them is walking where they walk:** to where the parent's walk ends, then beside them — a third of a tile to one
+  side, on their tile, never on them. **Home the tick the parent is off their work** — home, a rest, the tavern, anywhere — or winter
+  comes, or the child falls ill or turns twelve; but for a tick spent eating, which comes before anything (`ActOne`).
+- **The head start is the work, not the years:** each tick at a parent's side adds a tenth of a working tick
+  (`skill_work_per_active_tick`, 150 → 15) to the parent's trade's `Work` — what makes a grown worker quicker (`MasteryOffFor`) and
+  what mastery reads — and **nothing to `Ticks`**, the years a trade is held, which the panel, the songs and the records quote.
+  Nothing is mastered as a child. Counted in `AtAParentsSide`, saved and hashed.
+- **Said:** the card's line, *"with Hal at Eastfield"* or *"walking out with Hal to Eastfield"*; the page, *"As a child, out with a
+  parent at their work: 40 days at forestry — a head start."* On the map a child is drawn with today's figures beside the parent,
+  and goes in where the parent goes in — no new thing to paint.
 
 ### 5.3 Chores — a later slice
 
@@ -240,6 +270,8 @@ remarry by rule of age (the age rule only keeps partners near in age); a dowry r
   the wedding's ten days, the head start's tenth.
 - **Drawn — everything you see is painted** (A561): a child beside a parent, a wedding crowd at a door or the chapel, and anything a
   wedding shows (garlands, a cask) are the art lane's to mock and paint; until painted they are stand-ins, listed *awaiting paint*.
+  ✅ **A child beside a parent needed nothing new (D1373):** the child is the painted figure already (`art-inventory.md §6`, A93),
+  standing a third of a tile aside, and work is read from where a person stands, by design — no working pose was added.
 
 ## 9. Tests (red-first, red-checked, counted — D326)
 
@@ -251,6 +283,9 @@ remarry by rule of age (the age rule only keeps partners near in age); a dowry r
   never kin, never the household, never outside the age gap.
 - The wedding: its own day; the ale spent, or *"no ale"* said; no number moves.
 - Tagging along: never in winter, never ill, never at school, never beyond the reach; the child is where the parent works.
+  ✅ **Written (D1373):** `ChildhoodTests` (out, beside, home when the parent is off; the five nevers; the head start the work and
+  not the years; the reach and the nearer parent; saved and hashed), and one a gathering — `GiftsTests`, `MidwinterFireTests`,
+  `ChapelTests` — a child going only behind a parent.
 - Determinism stays green; the same seed, the same marriages.
 
 ## 10. Definition of Done (each slice)

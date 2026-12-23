@@ -1065,6 +1065,12 @@ public sealed partial class BehaviorSystem
             return;
         }
 
+        // ⭐ A child out with a parent, as a spell begins at home (`family.md §5`, D1373) — a gathering behind them, or their work.
+        if (TryGoOutWithAParent(world, villager))
+        {
+            return;
+        }
+
         // ⭐ And an evening at the tavern, as a spell begins at home (W3, `tavern.md §5.4b`) — after the water and the tend.
         if (TryGoToTheTavern(world, villager))
         {
