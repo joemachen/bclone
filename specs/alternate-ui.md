@@ -1,9 +1,9 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEP 2 OF 5 BUILT ON `art`, NOT MERGED (A579, 2026-12-22); STEP 1 MERGED (A578) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 MERGED INTO `main` (A578; A580, 2026-12-22) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
-> dial, is built (A579), awaiting his look; steps 3–5 are next. Today's parchment look stays the default
+> dial, is built (A579) and merged at his *"Yes to both"* (A580); steps 3–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
@@ -180,7 +180,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    plaques; rows 1–6, 9, 11, 14 of §2. The `oak look:` probe line. Seen in a window on a copy of one of his saves, both looks.
    ✅ **Built (A577), merged into `main` at his word, the town hall's tabs kept (A578)** — seen on a copy of his Ashbourne save in both looks; 10 mutants, 10 reds.
 2. **The top bar's boards and the dial** (rows 7–8), at his call 2.
-   🔨 **Built (A579), on `art`, not merged — awaiting his look.** In the oak, `Main.OakBoards.cs` moves the strip's own pieces onto
+   ✅ **Built (A579), merged into `main` at his *"Yes to both"* (A580), the two `Main.cs` lines with it.** In the oak, `Main.OakBoards.cs` moves the strip's own pieces onto
    four boards (`OakBoards.cs`): the name in cream on a signboard, the date on its plate; the year's dial (its hand turned to the
    day, the game's season icons in its quarters) and the speeds on dark wood, Pause drawn as two bars; the goods, each its icon
    and figure (the wax badge beside it) over its word; the people, the counts over their breakdown, the nomads' switch beside
