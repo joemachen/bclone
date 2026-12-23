@@ -399,7 +399,7 @@ public partial class Main
 
         if (busy > room)
         {
-            faults.Add($"a busy village's boards want {busy:F0} on one line, more than the {room:F0} of room at Joe's size (1,422 at {JoesUiScale * 100:F0} %)");
+            faults.Add($"a busy village's boards want {busy:F0} on one line, more than the {room:F0} of room at Joe's size (1,422 at {JoesUiScale * 100:F0}%)");
         }
 
         return $"the goods compact, more ▾ a +, the visitors hung, the nomads their icon; a busy village's row {busy:F0} of {room:F0} at Joe's size";

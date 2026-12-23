@@ -490,6 +490,16 @@ internal static class UiLook
     /// </summary>
     internal static bool BarTiles => Theme is { } theme && theme.HasConstant("bar_tiles", Type) && theme.GetConstant("bar_tiles", Type) != 0;
 
+    /// <summary>
+    /// Row 13 (the build's step 4): whether an alert stands as the oak's — the broader frame, the seal by the answer, the initial, the
+    /// picture of the place and the divider: the theme's <c>alert_picture</c>, read once where the alerts are dressed
+    /// (<c>alternate-ui.md §3.4</c>); none in the parchment, whose alerts are today's.
+    /// </summary>
+    internal static bool AlertPicture => Theme is { } theme && theme.HasConstant("alert_picture", Type) && theme.GetConstant("alert_picture", Type) != 0;
+
+    /// <summary>Row 12 (step 4): whether the log's lines stand on the oak's rule, a bead at each day stamp — the theme's <c>log_rule</c>.</summary>
+    internal static bool LogRule => Theme is { } theme && theme.HasConstant("log_rule", Type) && theme.GetConstant("log_rule", Type) != 0;
+
     /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_ribbon</c>, the plate until A581).</summary>
     internal static StyleBox? BoardPart(string role) => NamedBox(role);
 
