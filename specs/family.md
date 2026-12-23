@@ -6,8 +6,8 @@ Neighbours: `chronicle.md` (parents kept, the kin bar, the person's page, the vi
 surname), `cemetery.md` (a grave beside a partner), `morale.md` (grief, leaving), `gifts.md` and `minstrels-and-bonfire.md` (the
 gatherings), `school-and-education.md`, `names-and-birthdays.md` (the older partner's name, D467).
 **Status:** 🔨 **§3 BUILT — WIDOWS AND ORPHANS (D1372); §5.1–§5.2 BUILT — CHILDHOOD (D1373); BOTH PLAYED BY JOE AND MERGED INTO
-`main` (`894da3df`, D1376), NOT PUSHED; §4 (COURTSHIP AND WEDDINGS) PLANNED FOR LATER — A PROPOSAL WITH OPTIONS FIRST, NOTHING BUILT
-BEFORE HIS PICKS; §5.3 (CHORES) PICKED, NOT BUILT.** *(Until D1376: "… BOTH ON `slice/family`, NOT MERGED; §4 (COURTSHIP AND
+`main` (`894da3df`, D1376) AND PUSHED (D1377); §4 (COURTSHIP AND WEDDINGS) PLANNED FOR LATER — A PROPOSAL WITH OPTIONS FIRST, NOTHING BUILT
+BEFORE HIS PICKS; §5.3 (CHORES) PICKED, NOT BUILT.** *(Until D1377: "… MERGED INTO `main` (`894da3df`, D1376), NOT PUSHED.")* *(Until D1376: "… BOTH ON `slice/family`, NOT MERGED; §4 (COURTSHIP AND
 WEDDINGS) AND §5.3 (CHORES) PICKED, NOT BUILT.")* *(Until D1373: "§3 BUILT … §4 AND §5 PROPOSED, PICKED, NOT BUILT.")*
 Joe's picks (§7), 2026-12-22: *"all as recommended"* — 1A to 9A, so widows and orphans first, then childhood, then courtship and
 weddings, then chores. ⏸️ **Still open in §3:** the village tree's second knot (§3.1, *Built*). *(Until D1372 this read "📝 PROPOSED —
