@@ -85,17 +85,22 @@ If a request — from Joe or your own inference — would violate a Non-Negotiab
 ## Verification — before saying anything is done
 
 ⛔ **All four, every time. "The tests passed" is not a verdict on this project.**
-⭐ **One written exception, for the suite only (D846, Joe: *"yes, edit claude.md for the suite rule"*):** it runs when
+⭐ **One written exception, for the suite only (D846, Joe: *"yes, edit claude.md for the suite rule"*; ⭐ amended at D1378 —
+asked *"should the suite also run whenever the game's view code changes (src/Kith.Game/*.cs)? Painting-only changes would still
+skip it"*, Joe answered *"yes"*, then *"Yes, write it"*):** it runs when
 
 ```bash
-git diff --quiet <last-green> HEAD -- src/Kith.Sim tests data Directory.Build.props Kith.sln VERSION .editorconfig
+git diff --quiet <last-green> HEAD -- src/Kith.Sim tests data Directory.Build.props Kith.sln VERSION .editorconfig 'src/Kith.Game/*.cs'
 ```
 
-exits **1**. When it exits **0**, the suite is skipped and the record says so — *"suite skipped: no sim, data or test file
-differs from `<last-green>` (its suite N / 0 / 5)"* — never silently, never on a guess. `<last-green>` is the commit named in
+exits **1**. When it exits **0**, the suite is skipped and the record says so — *"suite skipped: no sim, data, test or view-code
+file differs from `<last-green>` (its suite N / 0 / 5)"* — never silently, never on a guess. `<last-green>` is the commit named in
 the last §7 entry that ran the suite; on a merge of `art` into `main`, it is `main`'s tip. The determinism test is never
 exempted by hand: it is skipped only when that diff is empty. The view build, the probe and the goldens grep still run
-every time. ⚠️ **A `data/` edit is not art** — a palette or icon row there runs the suite.
+every time. ⚠️ **A `data/` edit is not art** — a palette or icon row there runs the suite. ⚠️ **Nor is a view `.cs` edit**
+(D1378): four test files read the game's code (`BrushPreviewTests`, `FamilySigilTests`, `LegibilityTests`, `WordsTests`), and
+CI on `main` went red at `b1f31e73`, four pushes running, because an art commit skipped the suite under the old list. Keep the quotes:
+git's `*` crosses folders, so `'src/Kith.Game/*.cs'` takes every view file, a subfolder's too, and a painting none.
 
 ```bash
 dotnet test Kith.sln -c Release --nologo -v q   # the suite, including determinism, in Release as CI runs it
