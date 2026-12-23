@@ -59,7 +59,7 @@ internal static class OakLook
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
         ("board", 1400, 180), ("board_dark", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 220, 60), ("sign_ribbon", 420, 100),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
-        ("tray", 1400, 200), ("tray_groove", 20, 140), ("crest", 260, 72), ("tile", 150, 150), ("tile_held", 150, 150),
+        ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 260, 72), ("paper_held", 120, 150),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
         ("initial", 128, 128), ("divider", 640, 40), ("picture_frame", 480, 240), ("log_rule", 24, 256), ("log_bead", 32, 32),
     };
@@ -139,36 +139,35 @@ internal static class OakLook
     }
 
     /// <summary>
-    /// Row 10, the build's step 3: the build bar as a dark walnut tray, pointed at its ends with iron on them and a carved crest on its
-    /// top; each category and tool a cream tile, its painted icon inside and its word under it in cream on the wood; held, the tile's
-    /// lapis bead and the word a pale lapis (<c>alternate-ui.md §4.7</c>). <c>bar_tiles</c> is the layout's one switch (§3.4), read
-    /// where the bar is dressed; the parchment has none, so its bar is today's band.
+    /// Row 10: the build bar as watercolour paper in a walnut frame, its ends square with iron filigree and a carved crest on its top;
+    /// each category and tool its painted icon on the paper, its word under it in ink capitals; held, a hollow in the paper with the lapis
+    /// bead and the word in lapis; new, the rubric (pass 6, A591, replacing step 3's tray of tiles, A583; <c>alternate-ui.md §4.7</c>).
+    /// <c>bar_tiles</c> is the layout's one switch (§3.4), read where the bar is dressed; the parchment has none, so its bar is today's band.
     /// </summary>
     private static void BuildBar(Theme theme)
     {
         string t = UiLook.Type;
         theme.SetConstant("bar_tiles", t, 1);
 
-        // mock.py's TRAY: its pointed, ironed ends fixed (136 and 138 master px), its floor stretched to the tiles' length; drawn at its
-        // painted height, so its top and foot (44, 46) are never stretched either
-        theme.SetStylebox("tray", t, PaintedPatch.Make(Part("tray"), OakTray.TrayScale, new Vector4(136, 44, 138, 46), OakTray.TrayRoom));
-        // the groove between the bar's groups: its faded ends fixed, its cut stretched to the row; its room the groove's own width
-        float groove = 20f * OakTray.TrayScale / 2f;
-        theme.SetStylebox("tray_groove", t, PaintedPatch.Make(Part("tray_groove"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(groove, 0, groove, 0)));
+        // altui.jsx's tray_square_paper: its square, ironed ends fixed (160 master px a side: the filigree reaches 116 in along the
+        // frame), the paper stretched to the buttons' length; drawn at its painted height, so its top and foot are never stretched either
+        theme.SetStylebox("tray", t, PaintedPatch.Make(Part("tray"), OakTray.TrayScale, new Vector4(160, 44, 160, 46), OakTray.TrayRoom));
+        // the rule between the bar's groups, carved in the paper: its faded ends fixed, its cut stretched to the row; its room its own width
+        float rule = 20f * OakTray.TrayScale / 2f;
+        theme.SetStylebox("paper_rule", t, PaintedPatch.Make(Part("paper_rule"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(rule, 0, rule, 0)));
         theme.SetIcon("crest", t, Part("crest"));
-        theme.SetIcon("tile", t, Part("tile"));
-        theme.SetIcon("tile_held", t, Part("tile_held"));
+        theme.SetIcon("paper_held", t, Part("paper_held"));
 
-        // the words on the tray's wood: cream; held, a pale lapis (the mocks'); new, the warning's red lit for the wood
-        theme.SetColor("tile_text", t, Cream);
-        theme.SetColor("tile_held_text", t, LapisOnWood);
-        theme.SetColor("tile_new_text", t, Ember);
+        // the words on the paper, the parchment's inks: ink; held, lapis; new, the rubric
+        theme.SetColor("bar_text", t, ParchmentLook.Ink);
+        theme.SetColor("bar_held_text", t, ParchmentLook.Lapis);
+        theme.SetColor("bar_new_text", t, ParchmentLook.RubricInk);
 
-        // a tile's button has no skin of its own: its face draws the tile, the icon and the word
-        theme.SetTypeVariation(OakTray.TileVariation, "Button");
+        // a bar button has no skin of its own: its face draws the icon, the word and, held, the hollow
+        theme.SetTypeVariation(OakTray.ButtonVariation, "Button");
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
         {
-            theme.SetStylebox(state, OakTray.TileVariation, new StyleBoxEmpty());
+            theme.SetStylebox(state, OakTray.ButtonVariation, new StyleBoxEmpty());
         }
     }
 
@@ -204,9 +203,6 @@ internal static class OakLook
     /// letter stands, this 5.07 (the probe's <c>oak look:</c>).
     /// </summary>
     internal static readonly Color RubricOnGilt = new("#5e170f");
-
-    /// <summary>Held, as words on the dark wood: lapis lit pale (the mocks' <c>LAPIS_LIGHT</c>; <c>hud.md §10</c> keeps lapis for held).</summary>
-    internal static readonly Color LapisOnWood = new("#b9c8ee");
 
     /// <summary>
     /// The date's room on its ribbon, logical px: on the band (master x 50–368, y 26–72), clear of its folds and its inked edges — every
@@ -247,8 +243,27 @@ internal static class OakLook
     /// <summary>The theme type variation of a small square button (row 6) — <see cref="UiLook.Square"/> puts it on.</summary>
     internal const string SquareVariation = "OakSquare";
 
+    /// <summary>
+    /// The theme type variation of a speed's square: the square's, with 3 each side of its word, not 6 — so the five, made as wide as the
+    /// widest (pass 6, A590), still fit a busy village's boards at Joe's 1,422.
+    /// </summary>
+    internal const string SpeedVariation = "OakSpeed";
+
+    /// <summary>A speed's room each side of its word, logical px.</summary>
+    internal const float SpeedRoom = 3f;
+
     /// <summary>The theme type variation of a log filter's chip (row 11) — <see cref="UiLook.Chip"/> puts it on.</summary>
     internal const string ChipVariation = "OakChip";
+
+    /// <summary>A chip's room about its word, logical px (left, top, right, bottom): even at its ends, so the chip hugs the word (A590).</summary>
+    internal static readonly Vector4 ChipRoom = new(9, 1, 9, 2);
+
+    /// <summary>Every icon a CheckBox keeps room for — the chip blanks them all (A590).</summary>
+    internal static readonly string[] ChipIcons =
+    {
+        "checked", "unchecked", "checked_disabled", "unchecked_disabled",
+        "radio_checked", "radio_unchecked", "radio_checked_disabled", "radio_unchecked_disabled",
+    };
 
     /// <summary>Row 4: a tab — the paper running into it when held, a shade darker and set back when not.</summary>
     private static void Tabs(Theme theme)
@@ -272,21 +287,24 @@ internal static class OakLook
     /// </summary>
     private static void Squares(Theme theme)
     {
-        theme.SetTypeVariation(SquareVariation, "Button");
-        PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), ButtonRoom);
-        PaintedPatch hover = Square("square");
-        hover.Modulate = new Color(1.25f, 1.2f, 1.15f);
-        theme.SetStylebox("normal", SquareVariation, Square("square"));
-        theme.SetStylebox("hover", SquareVariation, hover);
-        theme.SetStylebox("pressed", SquareVariation, Square("square_held"));
-        theme.SetStylebox("hover_pressed", SquareVariation, Square("square_held"));
-        theme.SetStylebox("disabled", SquareVariation, Square("square"));
-        theme.SetColor("font_color", SquareVariation, Cream);
-        theme.SetColor("font_hover_color", SquareVariation, Cream);
-        theme.SetColor("font_focus_color", SquareVariation, Cream);
-        theme.SetColor("font_pressed_color", SquareVariation, ParchmentLook.Lapis);
-        theme.SetColor("font_hover_pressed_color", SquareVariation, ParchmentLook.Lapis);
-        theme.SetColor("font_disabled_color", SquareVariation, CreamDim with { A = 0.6f });
+        foreach ((string variation, Vector4 room) in new[] { (SquareVariation, ButtonRoom), (SpeedVariation, new Vector4(SpeedRoom, 4, SpeedRoom, 4)) })
+        {
+            PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), room);
+            PaintedPatch hover = Square("square");
+            hover.Modulate = new Color(1.25f, 1.2f, 1.15f);
+            theme.SetTypeVariation(variation, "Button");
+            theme.SetStylebox("normal", variation, Square("square"));
+            theme.SetStylebox("hover", variation, hover);
+            theme.SetStylebox("pressed", variation, Square("square_held"));
+            theme.SetStylebox("hover_pressed", variation, Square("square_held"));
+            theme.SetStylebox("disabled", variation, Square("square"));
+            theme.SetColor("font_color", variation, Cream);
+            theme.SetColor("font_hover_color", variation, Cream);
+            theme.SetColor("font_focus_color", variation, Cream);
+            theme.SetColor("font_pressed_color", variation, ParchmentLook.Lapis);
+            theme.SetColor("font_hover_pressed_color", variation, ParchmentLook.Lapis);
+            theme.SetColor("font_disabled_color", variation, CreamDim with { A = 0.6f });
+        }
     }
 
     /// <summary>Row 9: a good's warning, a small red wax badge with its <i>!</i> — red is the game's one warning colour (hud.md §10).</summary>
@@ -303,15 +321,17 @@ internal static class OakLook
     private static void Chips(Theme theme)
     {
         theme.SetTypeVariation(ChipVariation, "CheckBox");
-        PaintedPatch Chip(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(22, 0, 22, 0), new Vector4(7, 1, 7, 2));
+        PaintedPatch Chip(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(22, 0, 22, 0), ChipRoom);
         theme.SetStylebox("normal", ChipVariation, Chip("chip_off"));
         theme.SetStylebox("hover", ChipVariation, Chip("chip_off"));
         theme.SetStylebox("pressed", ChipVariation, Chip("chip"));
         theme.SetStylebox("hover_pressed", ChipVariation, Chip("chip"));
 
-        // No box beside the word: the chip is the switch.
+        // No box beside the word: the chip is the switch. ⚠️ ALL EIGHT, THE RADIO'S TOO (pass 6, A590): a CheckBox keeps room for the
+        // widest of its eight icons, a radio's among them, so blanking the four a check draws left the parchment's radio standing as
+        // a gap before every word — Joe: "left-align the village log button text and make the button size fit".
         var none = ImageTexture.CreateFromImage(Image.CreateEmpty(1, 1, false, Image.Format.Rgba8));
-        foreach (string icon in new[] { "checked", "unchecked", "checked_disabled", "unchecked_disabled" })
+        foreach (string icon in ChipIcons)
         {
             theme.SetIcon(icon, ChipVariation, none);
         }

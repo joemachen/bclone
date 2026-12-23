@@ -1901,7 +1901,7 @@ public partial class Main : Control
         }
 
         // A new village's rows (hud.md §9.2, D887), as tall as they are and under the ceiling.
-        if (foundingCount == 0 || Mathf.Abs(founding - Mathf.Min(foundingRows, ProfessionsHeight)) > 0.5f)
+        if (foundingCount == 0 || Mathf.Abs(founding - (_oakTabs.Count > 0 ? shown : Mathf.Min(foundingRows, ProfessionsHeight))) > 0.5f) // the oak's one height (A590)
         {
             faults.Add($"at the founding its {foundingCount} rows want {foundingRows:F0}px and it stands {founding:F0}");
         }
@@ -7109,7 +7109,7 @@ public partial class Main : Control
     /// <summary>The scroll as tall as the table's shown rows, up to <see cref="ProfessionsHeight"/>.</summary>
     private void FitTheProfessionsScroll()
     {
-        if (_professionsScroll is null || _professionsTable is null)
+        if (_professionsScroll is null || _professionsTable is null || TheOakHoldsThePeopleHeight()) // the oak: the two windows' one height (A590)
         {
             return;
         }

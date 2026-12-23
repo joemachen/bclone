@@ -255,7 +255,9 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 > the parchment's painted band until steps 2–3; the alert and the People list's portraits are steps 4–5 (mocked, not painted).
 > ⭐ **Steps 2–3 since (A579–A583):** the top boards and the dial (7 parts) merged; the build bar's tray, crest, two tiles and its
 > dividers' groove (5 parts, A583) built on `art`, all painted — the tray's words and Menu's ≡ are text, the new mark's stroke the
-> parchment's painted underline tinted for the wood. 29 parts in all.
+> parchment's painted underline tinted for the wood. 29 parts in all. ⭐ **On paper since A591** (pass 6): the tray repainted as paper in a
+> walnut frame with square filigree ends, `paper_rule` and `paper_held` in place of the tiles and the groove — the words, Menu's ≡ and
+> the flyouts' ▴ are text, the new mark's stroke the parchment's own; 28 parts.
 
 | Item | Stands in now | Needs | Blocked by | State |
 |---|---|---|---|---|

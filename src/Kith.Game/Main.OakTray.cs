@@ -3,34 +3,33 @@ using Godot;
 namespace Kith.Game;
 
 /// <remarks>
-/// ⭐ THE OAK'S BUILD BAR (<c>alternate-ui.md §2</c> row 10, the build's step 3; Joe's call 7, A576: today's painted icons, in tiles;
-/// his go, 2026-12-22: <i>"looks good, start step 3"</i>). In the oak look the bar's band is a dark walnut tray, pointed at its ends
-/// with iron on them and a carved crest on its top; each category and tool stands as a cream tile, its painted icon inside and its
-/// word under it in cream on the wood; held, the tile's lapis bead and a pale lapis word; the two dividers grooves cut in the floor.
+/// ⭐ THE OAK'S BUILD BAR (<c>alternate-ui.md §2</c> row 10). Step 3 (A583) built it as a walnut tray of cream tiles; Joe's pass 6 put it
+/// on watercolour paper (A591, his <i>"looks good! proceed"</i> to the mock): the paper in a walnut frame, its ends square with iron
+/// filigree, the crest on its top; each category and tool its painted icon on the paper and its word under it in ink capitals; held, a
+/// hollow in the paper with the lapis bead and the word in lapis; new, the rubric word and its stroke; the two dividers rules carved in it.
 /// ⚠️ <b>The same buttons, dressed, never rebuilt:</b> every button the bar's code makes, lights, marks new and opens a flyout from is
-/// the one it was, drawn unseen under its <see cref="OakTileFace"/> — so nothing in <c>Main.ToolBar.cs</c>, <c>RelightTheStrip</c> or
+/// the one it was, drawn unseen under its <see cref="OakBarFace"/> — so nothing in <c>Main.ToolBar.cs</c>, <c>RelightTheStrip</c> or
 /// <c>Main.NewMarks.cs</c> knows the look. The tray stands at the parchment's 110, so every flyout opens where it did.
 /// </remarks>
 public partial class Main
 {
-    /// <summary>The bar's tile faces as dressed — empty in the parchment, for the probe.</summary>
-    private readonly List<OakTileFace> _oakTiles = new();
+    /// <summary>The bar's faces as dressed — empty in the parchment, for the probe.</summary>
+    private readonly List<OakBarFace> _oakBarFaces = new();
 
     /// <summary>
-    /// The oak's tray and tiles on the build bar — nothing in a look without <c>bar_tiles</c>. Called once, after the bar is built
+    /// The oak's paper tray on the build bar — nothing in a look without <c>bar_tiles</c>. Called once, after the bar is built
     /// (<c>BuildControlPanel</c>).
     /// </summary>
     private void DressTheBuildBar()
     {
-        if (!UiLook.BarTiles || UiLook.BoardPart("tray") is not { } tray || UiLook.BoardPart("tray_groove") is not { } groove
-            || UiLook.NamedIcon("crest") is not { } crest || UiLook.NamedIcon("tile") is not { } tile
-            || UiLook.NamedIcon("tile_held") is not { } held)
+        if (!UiLook.BarTiles || UiLook.BoardPart("tray") is not { } tray || UiLook.BoardPart("paper_rule") is not { } rule
+            || UiLook.NamedIcon("crest") is not { } crest || UiLook.NamedIcon("paper_held") is not { } hollow)
         {
             return;
         }
 
         _toolBarPanel.AddThemeStyleboxOverride("panel", tray);
-        _toolBarRow.AddThemeConstantOverride("separation", OakTray.TileGap);
+        _toolBarRow.AddThemeConstantOverride("separation", OakTray.ButtonGap);
         _toolBarRow.CustomMinimumSize = new Vector2(0f, OakTray.RowHeight);
 
         // The crest on the tray's top, at its middle, standing over it (the panel's own draw, after its skin: no node to lay out).
@@ -41,17 +40,17 @@ public partial class Main
             panel.DrawTextureRect(crest, new Rect2((panel.Size.X - size.X) / 2f, -OakTray.CrestRise, size), false);
         };
 
-        StyleBox? stroke = LitForTheWood(UiLook.NewStroke, UiLook.BoardColour("tile_new_text", UiLook.New));
+        Font face = _toolBarPanel.GetThemeFont("font", UiLook.HeaderLabel); // the heading face, Metamorphous (A120)
         foreach (Node child in _toolBarRow.GetChildren())
         {
             switch (child)
             {
                 case VSeparator divider:
-                    divider.AddThemeStyleboxOverride("separator", groove);
-                    divider.AddThemeConstantOverride("separation", OakTray.GrooveRoom);
+                    divider.AddThemeStyleboxOverride("separator", rule);
+                    divider.AddThemeConstantOverride("separation", OakTray.RuleRoom);
                     break;
                 case Button button:
-                    DressTheTile(button, tile, held, stroke);
+                    DressTheBarButton(button, hollow, face, UiLook.NewStroke);
                     break;
             }
         }
@@ -59,83 +58,43 @@ public partial class Main
         panel.QueueRedraw();
     }
 
-    /// <summary>One bar button as a tile: drawn unseen under its face, as wide as its word or its tile, the row's height.</summary>
-    private void DressTheTile(Button button, Texture2D tile, Texture2D held, StyleBox? stroke)
+    /// <summary>One bar button on the paper: drawn unseen under its face, as wide as its word or its hollow, the row's height.</summary>
+    private void DressTheBarButton(Button button, Texture2D hollow, Font face, StyleBox? stroke)
     {
-        button.ThemeTypeVariation = OakTray.TileVariation;
+        button.ThemeTypeVariation = OakTray.ButtonVariation;
         button.SelfModulate = Colors.Transparent;
-        Font font = button.GetThemeFont("font");
-        int size = button.GetThemeFontSize("font_size");
-        float word = font.GetStringSize(button.Text, HorizontalAlignment.Left, -1, size).X;
-        button.CustomMinimumSize = new Vector2(Mathf.Ceil(Mathf.Max(OakTray.TileSide, word) + (OakTray.TilePad * 2f)), OakTray.RowHeight);
+        float word = OakBarFace.WordWidth(face, button.Text);
+        button.CustomMinimumSize = new Vector2(Mathf.Ceil(Mathf.Max(OakTray.IconSide, word) + (OakTray.ButtonPad * 2f)), OakTray.RowHeight);
 
-        // Its own words laid out at a pixel: unseen, at their size over its icon they stood the button 70 tall in the row's 66 (and 78
-        // with the new mark's stroke) — the bar 114 and 122. Its face sets the word at the size it had.
+        // Its own words laid out at a pixel: unseen, at their size over its icon they stood the button taller than the row (70 in its
+        // 66, 78 with the new mark's stroke: the bar 114 and 122, A583). Its face sets the word.
         button.AddThemeFontSizeOverride("font_size", 1);
 
-        var face = new OakTileFace(button, tile, held, size, stroke, () => button.HasMeta(NewMeta),
+        var barFace = new OakBarFace(button, hollow, face, stroke, () => button.HasMeta(NewMeta),
             () => UiLook.TintOf(button).IsEqualApprox(UiLook.Held), ReferenceEquals(button, _menuButton) ? OakTray.MenuMark : null);
-        button.AddChild(face);
-        button.MoveChild(face, 0); // under a drawn glyph, where a category has no painted icon
+        button.AddChild(barFace);
+        button.MoveChild(barFace, 0); // under a drawn glyph, where a category has no painted icon
 
-        // A drawn glyph (no painted icon) sits in the tile's middle, as the icon would.
-        foreach (Control glyph in button.GetChildren().OfType<Control>().Where(c => c != face && c is not UiIcon))
+        // A drawn glyph (no painted icon) sits where the icon would.
+        foreach (Control glyph in button.GetChildren().OfType<Control>().Where(c => c != barFace && c is not UiIcon))
         {
             float half = (glyph.OffsetBottom - glyph.OffsetTop) / 2f;
-            float middle = OakTray.TileSide * OakTray.PaperCentre.Y;
+            float middle = OakTray.IconTop + (OakTray.IconSide / 2f);
             glyph.OffsetTop = middle - half;
             glyph.OffsetBottom = middle + half;
         }
 
-        _oakTiles.Add(face);
+        _oakBarFaces.Add(barFace);
     }
 
     /// <summary>
-    /// The new mark's painted stroke (<c>controls/underline.png</c>, A272) tinted to the red the new word is lit in on the wood — its
-    /// rubric is too dark to see there — by the mean of its own painted pixels, as the yard things are tinted (A562). Null where the look
-    /// paints no stroke.
-    /// </summary>
-    private static StyleBox? LitForTheWood(StyleBox? stroke, Color lit)
-    {
-        if (stroke is not PaintedPatch patch || OakPixels(patch.Texture) is not { } image)
-        {
-            return stroke;
-        }
-
-        double r = 0, g = 0, b = 0;
-        int n = 0;
-        for (int y = 0; y < image.GetHeight(); y += 2)
-        {
-            for (int x = 0; x < image.GetWidth(); x += 2)
-            {
-                Color c = image.GetPixel(x, y);
-                if (c.A > 0.5f)
-                {
-                    r += c.R;
-                    g += c.G;
-                    b += c.B;
-                    n++;
-                }
-            }
-        }
-
-        if (n == 0)
-        {
-            return stroke;
-        }
-
-        var tinted = (PaintedPatch)patch.Duplicate();
-        tinted.Modulate = new Color(lit.R / (float)System.Math.Max(r / n, 0.02), lit.G / (float)System.Math.Max(g / n, 0.02), lit.B / (float)System.Math.Max(b / n, 0.02));
-        return tinted;
-    }
-
-    /// <summary>
-    /// ⭐ The <c>oak look:</c> line's step 3 (row 10): the tray's parts are the oak's and the parchment has none, so its bar is today's;
-    /// the tray stands at its painted height, the parchment's 110, its ends never stretched; the cream, the held lapis and the new red
-    /// read on the tray's floor where the words stand. Then the bar as it stands: in the parchment no tile; worn in the oak
-    /// (<c>KITH_LOOK=oak</c>), every button a tile — drawn unseen under its face, its word and picture its own — the dividers grooves,
-    /// each flyout's tile held and its word lapis while it is open, a new mark lit red, the hand's tool held; and every flyout opening
-    /// on the tray's top, inside the window, at 1,280 and at Joe's 1,422.
+    /// ⭐ The <c>oak look:</c> line's build bar (row 10; step 3, A583; on paper, A591): the tray's parts are the oak's and the parchment
+    /// has none, so its bar is today's; the tray stands at its painted height, the parchment's 110, its ends never stretched; the ink, the
+    /// held lapis and the new rubric read on the paper where the words stand, the lapis in the held hollow too. Then the bar as it stands:
+    /// in the parchment no face; worn in the oak (<c>KITH_LOOK=oak</c>), every button on the paper — drawn unseen under its face, its word
+    /// and picture its own, its word in the heading face — the dividers rules, each flyout's button held and its word lapis while it is
+    /// open, a new mark in the rubric, the hand's tool held; and every flyout opening on the tray's top, inside the window, at 1,280 and
+    /// at Joe's 1,422.
     /// </summary>
     private string TheOakTrayStands(Theme parchment, Theme oak, List<string> faults)
     {
@@ -148,7 +107,7 @@ public partial class Main
             faults.Add("bar_tiles is not 1 in the oak alone");
         }
 
-        foreach (string role in new[] { "tray", "tray_groove" })
+        foreach (string role in new[] { "tray", "paper_rule" })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
             if (parchment.HasStylebox(role, t) || o != role + ".png")
@@ -157,7 +116,7 @@ public partial class Main
             }
         }
 
-        foreach (string icon in new[] { "crest", "tile", "tile_held" })
+        foreach (string icon in new[] { "crest", "paper_held" })
         {
             string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
             if (parchment.HasIcon(icon, t) || o != icon + ".png")
@@ -182,53 +141,67 @@ public partial class Main
             faults.Add("no painted tray to measure");
         }
 
-        // ---- the words on the tray's floor, where they stand (Non-Negotiable §1.1) ----
-        double cream = double.MaxValue, lapis = double.MaxValue, red = double.MaxValue;
+        // ---- the words on the paper, where they stand (Non-Negotiable §1.1); the held lapis in the hollow too ----
+        double ink = double.MaxValue, lapis = double.MaxValue, red = double.MaxValue, hollowed = double.MaxValue;
+        Image? hollow = oak.HasIcon("paper_held", t) ? OakPixels(oak.GetIcon("paper_held", t)) : null;
         if (oak.GetStylebox("tray", t) is PaintedPatch floorPatch && OakPixels(floorPatch.Texture) is { } floor)
         {
             float s = 1f / floorPatch.Scale;
-            int top = (int)((floorPatch.ContentMarginTop + OakTray.TileSide + OakTray.WordGap) * s);
-            int foot = (int)((ToolBarHeight - floorPatch.ContentMarginBottom) * s); // the words' foot: the row's
-            int left = (int)(floorPatch.ContentMarginLeft * s);
-            int right = floor.GetWidth() - 1 - (int)(floorPatch.ContentMarginRight * s);
+            // where the words stand: from a two-line word's top (a line's half over the icon's foot) to the row's foot less the paper's
+            // shaded rim, and in from the room by a button's pad — the frame's shadow on the paper's edge is under no word
+            int top = (int)((floorPatch.ContentMarginTop + OakTray.IconTop + OakTray.IconSide - 2f) * s);
+            int foot = (int)((floorPatch.ContentMarginTop + OakTray.RowHeight - 6f) * s);
+            int left = (int)((floorPatch.ContentMarginLeft + OakTray.ButtonPad) * s);
+            int right = floor.GetWidth() - 1 - (int)((floorPatch.ContentMarginRight + OakTray.ButtonPad) * s);
             for (int x = left; x <= right; x += 12)
             {
                 for (int y = top; y <= foot; y += 4)
                 {
-                    Color wood = floor.GetPixel(x, y) with { A = 1f };
-                    cream = System.Math.Min(cream, OakRatio(oak.GetColor("tile_text", t), wood));
-                    lapis = System.Math.Min(lapis, OakRatio(oak.GetColor("tile_held_text", t), wood));
-                    red = System.Math.Min(red, OakRatio(oak.GetColor("tile_new_text", t), wood));
+                    Color paper = floor.GetPixel(x, y) with { A = 1f };
+                    ink = System.Math.Min(ink, OakRatio(oak.GetColor("bar_text", t), paper));
+                    lapis = System.Math.Min(lapis, OakRatio(oak.GetColor("bar_held_text", t), paper));
+                    red = System.Math.Min(red, OakRatio(oak.GetColor("bar_new_text", t), paper));
+                    if (hollow is not null)
+                    {
+                        // the hollow over this paper, where its word stands: its middle, the words' rows (the drawn hollow is 75 px tall)
+                        float k = hollow.GetHeight() / OakTray.HollowSize.Y;
+                        for (float wy = OakTray.HollowRise + OakTray.IconTop + OakTray.IconSide; wy < OakTray.HollowRise + OakTray.RowHeight - 8f; wy += 3f)
+                        {
+                            Color over = hollow.GetPixel(hollow.GetWidth() / 2 - 20, (int)(wy * k));
+                            hollowed = System.Math.Min(hollowed, OakRatio(oak.GetColor("bar_held_text", t), paper.Lerp(over with { A = 1f }, over.A) with { A = 1f }));
+                        }
+                    }
                 }
             }
         }
 
-        if (cream < 4.5 || lapis < 4.5 || red < 4.5)
+        if (ink < 4.5 || lapis < 4.5 || red < 4.5 || hollowed < 4.5)
         {
-            faults.Add($"on the tray's floor the cream reads {cream:F2}:1, the held lapis {lapis:F2}:1, the new red {red:F2}:1");
+            faults.Add($"on the paper the ink reads {ink:F2}:1, the held lapis {lapis:F2}:1 (in its hollow {hollowed:F2}:1), the new rubric {red:F2}:1");
         }
 
-        string inks = $"the tray {trayTall:F0} tall as painted; on its floor the cream {cream:F2}:1, the held lapis {lapis:F2}:1, the new red {red:F2}:1";
+        string inks = $"the tray {trayTall:F0} tall as painted; on its paper the ink {ink:F2}:1, the held lapis {lapis:F2}:1 (in its hollow {hollowed:F2}:1), the new rubric {red:F2}:1";
 
-        // ---- the bar as it stands: no tile in the parchment ----
+        // ---- the bar as it stands: no face in the parchment ----
         var buttons = _toolBarRow.GetChildren().OfType<Button>().ToList();
         if (!UiLook.IsOak)
         {
-            if (_oakTiles.Count != 0 || _toolBarPanel.FindChildren("OakTileFace", nameof(Control), true, false).Count != 0
-                || buttons.Any(b => b.SelfModulate.A < 1f || b.ThemeTypeVariation == OakTray.TileVariation)
+            if (_oakBarFaces.Count != 0 || _toolBarPanel.FindChildren("OakBarFace", nameof(Control), true, false).Count != 0
+                || buttons.Any(b => b.SelfModulate.A < 1f || b.ThemeTypeVariation == OakTray.ButtonVariation)
                 || FileOf(_toolBarPanel.GetThemeStylebox("panel")) != "band.png")
             {
-                faults.Add($"in the parchment the bar is dressed ({_oakTiles.Count} tiles, its skin {FileOf(_toolBarPanel.GetThemeStylebox("panel"))})");
+                faults.Add($"in the parchment the bar is dressed ({_oakBarFaces.Count} faces, its skin {FileOf(_toolBarPanel.GetThemeStylebox("panel"))})");
             }
 
-            return $"{inks}; no tile in the parchment";
+            return $"{inks}; no face on the parchment's bar";
         }
 
-        // ---- worn in the oak: every button a tile, the dividers grooves ----
+        // ---- worn in the oak: every button on the paper, its word in the heading face; the dividers rules ----
+        Font heading = oak.GetFont("font", UiLook.HeaderLabel);
         foreach (Button button in buttons)
         {
-            var faces = button.GetChildren().OfType<OakTileFace>().ToList();
-            if (faces.Count != 1 || button.SelfModulate.A != 0f || button.ThemeTypeVariation != OakTray.TileVariation)
+            var faces = button.GetChildren().OfType<OakBarFace>().ToList();
+            if (faces.Count != 1 || button.SelfModulate.A != 0f || button.ThemeTypeVariation != OakTray.ButtonVariation || faces[0].Face != heading)
             {
                 faults.Add($"{button.Text} has {faces.Count} faces, its own drawing {(button.SelfModulate.A == 0f ? "unseen" : "seen")}");
                 continue;
@@ -237,12 +210,12 @@ public partial class Main
             string want = ReferenceEquals(button, _menuButton) ? OakTray.MenuMark : button.Icon is { } icon ? icon.ResourcePath.GetFile() : "its glyph";
             if (faces[0].Shows != want || faces[0].Shows == "nothing" || button.GetChild(0) != faces[0])
             {
-                faults.Add($"{button.Text}'s tile shows {faces[0].Shows}, not {want}, or lies over its glyph");
+                faults.Add($"{button.Text}'s face shows {faces[0].Shows}, not {want}, or lies over its glyph");
             }
         }
 
         var grooves = _toolBarRow.GetChildren().OfType<VSeparator>().ToList();
-        if (grooves.Count != 2 || grooves.Any(g => FileOf(g.GetThemeStylebox("separator")) != "tray_groove.png")
+        if (grooves.Count != 2 || grooves.Any(g => FileOf(g.GetThemeStylebox("separator")) != "paper_rule.png")
             || FileOf(_toolBarPanel.GetThemeStylebox("panel")) != "tray.png" || !Mathf.IsEqualApprox(_toolBarPanel.GetCombinedMinimumSize().Y, ToolBarHeight))
         {
             faults.Add($"the bar's skin is {FileOf(_toolBarPanel.GetThemeStylebox("panel"))}, {grooves.Count} dividers, {_toolBarPanel.GetCombinedMinimumSize().Y:F0} tall");
@@ -252,7 +225,7 @@ public partial class Main
         float trayShare = 0f;
         using (PoseEveryCategoryEarned())
         {
-            Color creamInk = oak.GetColor("tile_text", t), lapisInk = oak.GetColor("tile_held_text", t), newInk = oak.GetColor("tile_new_text", t);
+            Color plainInk = oak.GetColor("bar_text", t), lapisInk = oak.GetColor("bar_held_text", t), newInk = oak.GetColor("bar_new_text", t);
             var targets = _categoryButtons.Select(c => (BuildTab.Build, (BuildCategory?)c.Category, c.Button)).ToList();
             targets.Add((BuildTab.Removal, null, _removeButton));
             targets.Add((BuildTab.Harvest, null, _harvestButton));
@@ -260,11 +233,11 @@ public partial class Main
             {
                 ToggleTheFlyout(tab, category);
                 PlaceTheToolBar();
-                OakTileFace face = _oakTiles.First(f => f.Button == button);
-                var others = _oakTiles.Where(f => f != face && f.Held).Select(f => f.Button.Text).ToList();
+                OakBarFace face = _oakBarFaces.First(f => f.Button == button);
+                var others = _oakBarFaces.Where(f => f != face && f.Held).Select(f => f.Button.Text).ToList();
                 if (!face.Held || !face.WordColour.IsEqualApprox(face.IsNew ? newInk : lapisInk) || others.Count != 0)
                 {
-                    faults.Add($"{button.Text}'s flyout open: its tile held {face.Held}, its word {face.WordColour.ToHtml(false)}; held besides: {string.Join(", ", others)}");
+                    faults.Add($"{button.Text}'s flyout open: held {face.Held}, its word {face.WordColour.ToHtml(false)}; held besides: {string.Join(", ", others)}");
                 }
 
                 // ⭐ The flyout on the tray's top, inside the window — at the probe's size and at Joe's (1,422 at 75 %).
@@ -292,24 +265,23 @@ public partial class Main
             }
 
             Button works = _categoryButtons.Find(c => c.Category == BuildCategory.Works).Button;
-            OakTileFace worksFace = _oakTiles.First(f => f.Button == works);
+            OakBarFace worksFace = _oakBarFaces.First(f => f.Button == works);
             bool wasNew = works.HasMeta(NewMeta);
             WearNew(works, true);
             bool lit = worksFace.IsNew && worksFace.WordColour.IsEqualApprox(newInk) && !worksFace.Held
-                && worksFace.Stroke is PaintedPatch { Texture: { } swash } litStroke && swash.ResourcePath.GetFile() == "underline.png"
-                && litStroke.Modulate != Colors.White;
+                && worksFace.Stroke is PaintedPatch { Texture: { } swash } && swash.ResourcePath.GetFile() == "underline.png";
             WearNew(works, false);
-            bool plain = !worksFace.IsNew && worksFace.WordColour.IsEqualApprox(creamInk);
+            bool plain = !worksFace.IsNew && worksFace.WordColour.IsEqualApprox(plainInk);
             WearNew(works, wasNew);
             UiLook.Tint(works, UiLook.Held);
             bool inHand = worksFace.Held && worksFace.WordColour.IsEqualApprox(lapisInk);
             RelightTheStrip();
             if (!lit || !plain || !inHand)
             {
-                faults.Add($"Works marked new reads lit red {lit}, unmarked cream {plain}, its building in hand held {inHand}");
+                faults.Add($"Works marked new reads in the rubric {lit}, unmarked in ink {plain}, its building in hand held {inHand}");
             }
         }
 
-        return $"{inks}; worn: {buttons.Count} tiles and 2 grooves on the tray, each flyout's tile held while open and its flyout on the tray at {Size.X:F0} and {JoesWidth:F0}, new lit red, the hand's held; the tray {trayShare:P0} of Joe's window";
+        return $"{inks}; worn: {buttons.Count} buttons and 2 rules on the paper, each flyout's button held while open and its flyout on the tray at {Size.X:F0} and {JoesWidth:F0}, new in the rubric, the hand's held; the tray {trayShare:P0} of Joe's window";
     }
 }

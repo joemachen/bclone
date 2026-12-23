@@ -98,8 +98,15 @@ public partial class Main
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         title.SelfModulate = Colors.Transparent;
-        var face = new OakTitleFace(title);
+        var face = new OakTitleFace(title, initial);
         title.AddChild(face);
+
+        // ---- the head is its grip (pass 6, A590, Joe: "the player should be able to drag those alerts"): the windows' own drag, so it
+        // moves in screen space and keeps its head on screen; left where it is dropped for the session, as a card is ----
+        head.MouseFilter = MouseFilterEnum.Stop;
+        head.MouseDefaultCursorShape = CursorShape.Move;
+        head.TooltipText = "Drag to move";
+        MakeDraggable(head, panel);
 
         // ---- below the head (D1262's scroll holds the rest): the picture first, the divider over the buttons ----
         var below = (VBoxContainer)beforeTheDivider.GetParent();
