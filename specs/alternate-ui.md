@@ -1,12 +1,12 @@
 # The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
 
-> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, BUILT ON `art`, NOT MERGED (A583) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
+> **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584) — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
 > step 1, the theme and the Dev panel's switch, is built (A577) and merged into `main` (A578); step 2, the top boards and the year's
 > dial, is built (A579) and merged at his *"Yes to both"* (A580); **his next pass on the oak is built (A581) and merged at his *"yes, add it and merge"* (A582):**
 > the top bar on one row (compact goods, the dial a bronze medallion, the name in capitals over a ribbon) and People and Professions
 > one window with tabs — his call 3 reversed, its one `Main.cs` line in. **Step 3 is built (A583):** the build bar a walnut tray of cream
-> tiles, its one `Main.cs` line put to him and not committed; steps 4–5 are next. Today's parchment look stays the default
+> tiles, its one `Main.cs` line in, merged (A584); steps 4–5 are next. Today's parchment look stays the default
 > and is untouched by everything here (the probe's `oak look:` and `ui theme:` lines hold it so).
 >
 > **Joe's words (2026-12-20), verbatim:** *"i also want to queue up an alternate UI, based on the attached inspiration - elements
