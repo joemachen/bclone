@@ -484,7 +484,7 @@ internal static class UiLook
     /// </summary>
     internal static bool TopBoards => Theme is { } theme && theme.HasConstant("top_boards", Type) && theme.GetConstant("top_boards", Type) != 0;
 
-    /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_plate</c>).</summary>
+    /// <summary>A painted part of the top boards by its role (<c>board</c>, <c>board_dark</c>, <c>sign_body</c>, <c>sign_ribbon</c>, the plate until A581).</summary>
     internal static StyleBox? BoardPart(string role) => NamedBox(role);
 
     /// <summary>A colour of the top boards by its role (<c>sign_text</c>, <c>on_dark_stopped</c>), or this one where the look names none.</summary>

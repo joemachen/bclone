@@ -205,12 +205,15 @@ public partial class Main
         // ---- step 2: the top boards and the year's dial (rows 7–8) ----
         string boards = TheOakBoardsStand(parchment, oak, faults);
 
+        // ---- the oak's next pass: People and Professions one window with tabs (A581) ----
+        string tabs = TheOakTabsStand(faults);
+
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {boards}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
+            ? $"[widths] oak look: ✅ {boards}; {tabs}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
               + $"{bandWorst:F2}:1 on the band; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
-            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}" : string.Empty)}";
+            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}" : string.Empty)}";
     }
 
     /// <summary>A colour's relative luminance (WCAG).</summary>
