@@ -421,7 +421,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 13. ⏳ Reflections, ripples and shadows of wild fowl and rabbits (`VillageMap.Wild.cs`, P+C). Small.
 
 ### 17.3 Map: buildings and sites (22)
-1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *✅ The cabin, the cottage, the manor, the woodcutter's hut and the library (A609), the builder's hut, the granary, the warehouse, the forager's and forester's huts and the farmhouse (A610), the fisher's and hunter's huts, the school, the smithy, the tailor's and the carpenter's workshop (A611): painted, three versions each, in every roof they can have (`building-versions.md`); the other kinds painted, not yet built in.*
+1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *✅ The cabin, the cottage, the manor, the woodcutter's hut and the library (A609), the builder's hut, the granary, the warehouse, the forager's and forester's huts and the farmhouse (A610), the fisher's and hunter's huts, the school, the smithy, the tailor's and the carpenter's workshop (A611), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613): painted, three versions each, in every roof they can have (`building-versions.md`); the other kinds painted, not yet built in.*
 2. ⏳ Chapel and church: nave, porch, tower, belfry, spire, bell (`VillageMap.Chapel.cs`, P+C). Medium.
 3. ⏳ Great library court: lawn, paths, sundial, benches, tree (`Roofs.cs Cloister`, P+C). Medium.
 4. ⏳ Granary hoist, town-hall flag. Small.

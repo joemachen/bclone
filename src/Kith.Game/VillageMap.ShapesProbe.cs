@@ -69,6 +69,12 @@ public partial class VillageMap
             (YardKind.Smith, RoofOf(JobKind.Smith), 1.6f, 0.8f, ColourOf(JobKind.Smith)),
             (YardKind.Tailor, RoofOf(JobKind.Tailor), 1.6f, 0.8f, ColourOf(JobKind.Tailor)),
             (YardKind.Workshop, RoofOf(JobKind.Carpenter), 1.6f, 0.8f, ColourOf(JobKind.Carpenter)),
+            (YardKind.Herbalist, RoofOf(JobKind.Herbalist), 1.6f, 1.6f, ColourOf(JobKind.Herbalist)),
+            (YardKind.Bakery, RoofOf(JobKind.Baker), 1.6f, 0.8f, ColourOf(JobKind.Baker)),
+            (YardKind.TradingPost, RoofOf(StoreKind.TradingPost)!.Value, 1.6f, 0.8f, ColourOf(StoreKind.TradingPost)),
+            (YardKind.Barn, RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, ColourOf(StoreKind.Barn)),
+            (YardKind.Brewery, RoofOf(JobKind.Brewer), 1.6f, 0.8f, ColourOf(JobKind.Brewer)),
+            (YardKind.Tavern, RoofOf(JobKind.TavernKeeper), 1.6f, 1.6f, ColourOf(JobKind.TavernKeeper)),
         };
         Want(kinds.Select(k => k.Yard).ToHashSet().SetEquals(PaintedInVersions.Keys), "a kind painted in versions is not guarded here");
         var at = new Vector2(10f, 10f);
@@ -187,6 +193,11 @@ public partial class VillageMap
                 Want(fire is null || fire.Ridge[3..^3].All(p => placed.Outline.Any(r => Geometry2D.IsPointInPolygon(p - signature.At, r))), $"{called}'s flames stand off its roof");
                 _fireShapes.Remove(signature.At);
 
+                // Which kinds turn their front to the door is asked of where the yard lies, not of the list that turns them (A613).
+                YardLayout laidOut = LayoutOf(yard, hw, hd, new Vector2(0f, -1f), new Vector2(0f, -hd), 4);
+                bool strip = !IsAHome(yard) && (laidOut.YardAt - laidOut.RoofAt).Normalized().Y < -0.9f;
+                Want(strip == YardBeforeTheDoor(yard), $"{called}'s yard is {(strip ? "before its door and its front does not turn to it" : "beside it and its front turns to its door")}");
+
                 // What stands against its walls.
                 if (IsAHome(yard))
                 {
@@ -209,24 +220,38 @@ public partial class VillageMap
                         var roofBox = new Rect2(l.RoofAt - new Vector2(l.RoofHw, l.RoofHd), new Vector2(l.RoofHw, l.RoofHd) * 2f).Grow(RoofEaves + (yard == YardKind.Fisher ? 0.07f : 0.03f)); // a boat's two ends
                         Want(faced.Way(new Vector2(0f, -1f)).Dot(side) > 0.99f, $"{called}'s front looks {faced.Way(new Vector2(0f, -1f))} with its door to {side}");
                         Want(faced.Outline.SelectMany(r => r).All(roofBox.HasPoint), $"{called} runs off its roof's ground with its door to {side}");
+                        if (yard == YardKind.Tavern)
+                        {
+                            // Its five lit windows and door in the walls it has, wherever its door is along the front.
+                            foreach (float along in new[] { -0.4f, 0f, 0.4f })
+                            {
+                                YardLayout inn = LayoutOf(yard, hw, hd, side, (side * hw) + (new Vector2(-side.Y, side.X) * along), 4);
+                                PlacedShape hall = PlacedOn(own, ground, hw, hd, side, inn)!;
+                                var yardPieces = new List<RoofPiece>();
+                                YardUnder(yardPieces, new RoofFrame(Vector2.Zero, 0, 1f), yard, inn, new YardState(Stock: 3), 4, hall);
+                                var slits = yardPieces.Where(p => IsLamplight(p) && p.Kind == RoofPieceKind.Line).ToList();
+                                int off = slits.Count(p => !hall.Outline.Any(r => DistanceToRing((p.Points[0] + p.Points[1]) / 2f, r) < 0.02f));
+                                Want(slits.Count == 5 && off == 0, $"{called}'s light: {slits.Count} windows, {off} not in its walls, its door to {side} at {along:F1}");
+                            }
+                        }
                     }
                 }
-                else if (yard is YardKind.Hunter or YardKind.Smith or YardKind.Tailor or YardKind.Workshop)
+                else if (yard is YardKind.Hunter or YardKind.Smith or YardKind.Tailor or YardKind.Workshop or YardKind.Bakery or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery)
                 {
                     // The side it was drawn with a yard at is to its yard, whichever side that is, and nothing of its roof reaches in.
                     foreach (bool east in new[] { true, false })
                     {
-                        YardLayout l = LayoutOf(yard, hw, hd, new Vector2(0f, -1f), new Vector2(east ? 0.4f : -0.4f, -hd), 4);
+                        YardLayout l = LayoutOf(yard, hw, hd, new Vector2(0f, -1f), new Vector2(east ? hw / 2f : -hw / 2f, -hd), 4);
                         PlacedShape shop = PlacedOn(own, ground, hw, hd, new Vector2(0f, -1f), l)!;
                         Vector2 toYard = (l.YardAt - l.RoofAt).Normalized();
                         float over = shop.Outline.SelectMany(r => r).Max(p => (p - l.RoofAt).Dot(toYard)) - l.RoofHw;
                         Want(shop.Way(new Vector2(1f, 0f)).Dot(toYard) > 0.99f && over < RoofEaves + 0.03f, $"{called}'s yard side looks {shop.Way(new Vector2(1f, 0f))} with its yard to {toYard}, {over:F2} over it");
                     }
 
-                    if (yard == YardKind.Smith)
+                    if (yard is YardKind.Smith or YardKind.Bakery)
                     {
                         RoofPiece? slit = LampsOf(new RoofSignature(own, at, wide, deep, 0, colour, false, north, at, 4, default, ground)).FirstOrDefault(p => p.Part == "lamplight door window");
-                        Want(slit is not null && slit.Points.All(p => placed.Outline.Any(r => DistanceToRing(p - at, r) < 0.03f)), $"{called}'s forge light is not in its wall");
+                        Want(slit is not null && slit.Points.All(p => placed.Outline.Any(r => DistanceToRing(p - at, r) < 0.03f)), $"{called}'s fire light is not in its wall");
                     }
                 }
                 else if (yard is YardKind.Woodcutter or YardKind.Builder)
@@ -266,6 +291,24 @@ public partial class VillageMap
         Color cloth = ColourOf(JobKind.Tailor);
         Want(WearOver(Weathered(cloth, Condition.Ruin), cloth).A > 0.2f && TintOf(Weathered(cloth, Condition.Ruin), cloth) is { } old && old.R / old.G < 1.15f, "a ruined tailor's green tiles go pink, or are not washed duller");
 
+        // The strong colours (A613): washed duller step by step, never tinted toward another; the browns, the slates and the blues not washed.
+        foreach (JobKind trade in new[] { JobKind.TavernKeeper, JobKind.Herbalist, JobKind.Brewer })
+        {
+            Color dye = ColourOf(trade);
+            float[] over = Enum.GetValues<Condition>().Order().Select(c => WearOver(Weathered(dye, c), dye).A).ToArray();
+            Color dulled = TintOf(Weathered(dye, Condition.Ruin), dye);
+            Want(over[0] == 0f && over.Zip(over.Skip(1)).All(w => w.Second > w.First + 0.03f) && dulled.B / dulled.R < 1.05f, $"the {trade}'s roof washed {string.Join("/", over.Select(w => w.ToString("F2")))} as it wears, a ruin's tint {dulled} (want none sound, thicker each step, and no bluer)");
+        }
+
+        Want(new[] { ColourOf(JobKind.Baker), ColourOf(StoreKind.Barn), ColourOf(StoreKind.TradingPost), ColourOf(JobKind.Builder), LibraryColour, SlateRoofColour, TileRoofColour }.All(c => WearOver(Weathered(c, Condition.Ruin), c).A == 0f), "a brown, a slate or a red tile roof is washed over as it wears");
+
+        // Tile laid over tile (A613): a bakery's or a barn's roof tiles are a painting of their own, as the tailor's are.
+        foreach (YardKind tiled in new[] { YardKind.Bakery, YardKind.Barn, YardKind.Tailor })
+        {
+            Color relaid = ShapeNamed(PaintedInVersions[tiled].Name, 0, RoofMaterial.Tile)?.Colour ?? default, before = ShapeNamed(PaintedInVersions[tiled].Name, 0, null)?.Colour ?? default;
+            Want(relaid.IsEqualApprox(TileRoofColour) && !before.IsEqualApprox(relaid), $"the {tiled}'s roof tiles are painted in {relaid.ToHtml(false)}, its own in {before.ToHtml(false)} (want {TileRoofColour.ToHtml(false)}, and its own another)");
+        }
+
         // A home's version and way round are its ground's: the two ways round are each other's mirror.
         Want(PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, false), 0.8f, 0.4f, new Vector2(0f, -1f), default!) is { } one
             && PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, true), 0.8f, 0.4f, new Vector2(0f, 1f), default!) is { } other
@@ -279,7 +322,7 @@ public partial class VillageMap
         _roofCache.Remove(kept.At);
 
         return faults.Count == 0
-            ? $"[widths] building versions: ✅ {PaintedInVersions.Count} kinds, {VersionsOfAKind} each, {sheets} sheets painted, sized and mipmapped; the version from the ground alone ({string.Join("/", worn)} of 9,600), the same for a site, a ruin and any number; {drawings} drawn, sited and burnt in their own shape, each laid once; steps, butts, larders, logs and planks at the wall it has; its front to its door's side; no ground given, as before"
+            ? $"[widths] building versions: ✅ {PaintedInVersions.Count} kinds, {VersionsOfAKind} each, {sheets} sheets painted, sized and mipmapped; the version from the ground alone ({string.Join("/", worn)} of 9,600), the same for a site, a ruin and any number; {drawings} drawn, sited and burnt in their own shape, each laid once; steps, butts, larders, logs, planks and a tavern's windows at the wall it has; its front to its door's side; no ground given, as before"
             : "[widths] building versions: ⛔ " + string.Join("; ", faults);
     }
 

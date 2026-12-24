@@ -2050,7 +2050,7 @@ public partial class VillageMap
                 break;
 
             case YardKind.Tavern:
-                TavernYard(k, l, s, seed);
+                TavernYard(k, l, s, seed, shape);
                 break;
 
             case YardKind.Herbalist:
