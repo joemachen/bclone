@@ -1,7 +1,8 @@
-# Three painted versions of a building (A609)
+# Three painted versions of a building (A609–A610)
 
-> **Status: 🔨 the first five kinds built on `art` (A609, 2026-12-24), NOT MERGED — the cabin, the cottage, the manor, the woodcutter's
-> hut and the library, each in three versions, in its own roof and in slate and tile. The other repeated kinds follow, three each.**
+> **Status: 🔨 eleven kinds built, each in three versions, in its own roof and in slate and tile. The cabin, the cottage, the manor, the
+> woodcutter's hut and the library are in `main` (A609, `cc5c9d7d`); the builder's hut, the granary, the warehouse, the forager's and the
+> forester's huts and the farmhouse are on `art`, NOT MERGED (A610, 2026-12-24). The other repeated kinds follow, three each.**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -17,6 +18,12 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Manor** (slate) | the upper storey | a U round a court at the back | a leaded flat, three dormers a side |
 | **Woodcutter's hut** (shakes) | a pyramid | a gable and a boarded lean-to | a gable and a porch to the yard |
 | **Library** (blue slate) | hipped, a glazed lantern | a tall hall across a low range | a range and an eight-sided reading tower |
+| **Builder's hut** (shakes) | a pyramid | a gable, a small gable to the front | a gable and a boarded lean-to to the yard |
+| **Granary** (thatch) | hipped | a long gable, a gable to the front | two eight-sided barns joined |
+| **Warehouse** (shingle) | hipped | a long gable, its vent raised | three gables side by side |
+| **Forager's hut** (turf) | hipped | a gable | eight-sided |
+| **Forester's hut** (turf) | hipped | a gable and a boarded lean-to | an L |
+| **Farmhouse** (thatch) | hipped | an L | a long gable, a lean-to at the back |
 
 ## 2. The rules
 
@@ -26,8 +33,8 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
    outlives a family, and a site's number is not the finished building's. So it is the same for life, whoever lives there, from the first
    footing to the ruin, and after a save. **Nothing is saved and nothing is hashed**; an old save opens with its versions chosen.
 3. **It is worked out once,** as the building is laid, and kept with it (`CachedRoof`, `_siteFrames`, `_fireShapes`) — never a frame.
-4. A home is laid either way round (`LaidMirrored`, its ground's too); a building with a yard turns to its yard; the library's turns with
-   its door. **A home's front is the plan's front whatever wall its door is on:** a door moved to the back moves the step, not the roof.
+4. A home is laid either way round (`LaidMirrored`, its ground's too); a building with a yard beside it turns to its yard; one whose yard is
+   a strip before its door (the library, the granary, the warehouse, the farmhouse, the forager, the forester) turns with its door. **A home's front is the plan's front whatever wall its door is on:** a door moved to the back moves the step, not the roof.
 5. **A kind with no version, or a drawing given no ground, draws exactly as before.**
 
 ## 3. The files
@@ -46,13 +53,15 @@ Made outside the repository, in `D:\Projects\brushes\variants\`: `plans.py` (the
 - **The roof** — the painting laid whole for its eave, then each face lit by the way it looks once the building is turned, hatched in shade
   (`ShapeRoof`). The painting's colour becomes the building's by a tint, so wear dulls it; **a warm painting keeps half its warmth as it
   dulls**, or the silver shakes among the brown turn blue and read as slate.
+  **Turf is dulled by a wash** of its worn colour over the painting (`WearOver`): a tint can only darken a green, and turned its boards pink.
 - **A ruin** — no inked eave; the broken pen line runs round the version's own outline.
 - **A site** — A565's five stages on the version's own walls: footings, posts, plates and braces, ridges and rafters, then its own painting
   up from every eave. **A house being raised into its next kind** has the new roof climb over the old one the same way.
 - **A fire** — the char, embers, snow and soot in the version's shape, the ground's edge fraying (`FireShapeOf`); the flames along its
   ridges, or on the upper half of its hips where it has none.
 - **What stands against it** — the step at the wall it has there; the water butt at that side's wall; the larder's barrels against the
-  straightest of the back wall; the woodcutter's logs moved clear of the porch; the night's lamps in the walls it has.
+  straightest of the back wall; the woodcutter's logs moved clear of the porch, the builder's planks and cut stone
+  of the lean-to; the night's lamps in the walls it has.
 - **The building's card** copies the map's pieces (A262), so it shows the version.
 
 ## 5. What holds it

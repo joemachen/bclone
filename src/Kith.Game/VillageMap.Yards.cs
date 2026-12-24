@@ -1757,8 +1757,10 @@ public partial class VillageMap
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 if (s.Working)
                 {
-                    Planks(k, l.P(0.05f, -0.5f), t);
-                    Stones(k, "cut stone", l.P(0.45f, 0.45f), 4, seed, 0.16f, YardStone, 0.12f);
+                    // A version with a lean-to toward its yard: the planks cut a little shorter, the stones a little nearer the ladder.
+                    Vector2 clear = ClearOfTheRoof(shape, l, 0.14f);
+                    Planks(k, l.P(0.05f, -0.5f) + (clear * 0.7f), t, 0.7f - (clear.Length() * 0.8f));
+                    Stones(k, "cut stone", l.P(0.45f, 0.45f) + (clear * 0.6f), 4, seed, 0.16f, YardStone, 0.12f);
                 }
 
                 Ladder(k, l.P(-0.3f, 0.5f), t + 0.25f);
