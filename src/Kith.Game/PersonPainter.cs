@@ -182,7 +182,7 @@ internal static partial class PersonPainter
 
     /// <summary>A dye's cloak colour; any number wraps round the seven.</summary>
     internal static Rgb CloakOf(int dye) => CloakDyes[((dye % CloakDyes.Length) + CloakDyes.Length) % CloakDyes.Length];
-    private static readonly Rgb Fur = Rgb.Hex("#ece4d0");
+    internal static readonly Rgb Fur = Rgb.Hex("#ece4d0"); // internal for the groundskeeper probe's collar (A599)
     private static readonly Rgb ElderHood = Rgb.Hex("#7a5a40");
     private static readonly Rgb Shoe = Rgb.Hex("#26201c");
     private static readonly Rgb Belt = Rgb.Hex("#3e2a1e");
@@ -1171,7 +1171,11 @@ internal static partial class PersonPainter
         float hy = top - (0.105f * hk) + (w.Bowed ? BowDrop : 0f);
         float hx = HeadForward(w.Stoop, w.Elder) + (w.Sway * 1.4f) + (pose == FigurePose.Side ? 0.02f : 0f);
         float rx = 0.074f * hk, ry = 0.088f * hk;
-        c.Limb((hx * 0.6f, top + 0.02f), (hx, hy + (ry * 0.6f)), 0.045f * hk, w.Skin.Shade(0.9f));
+        if (NeckShown(w.CoatOn))
+        {
+            c.Limb((hx * 0.6f, top + 0.02f), (hx, hy + (ry * 0.6f)), 0.045f * hk, w.Skin.Shade(0.9f));
+        }
+
         bool covered = w.Head is Head.Coif or Head.CoifCap or Head.Liripipe;
         if (!covered)
         {
@@ -1360,6 +1364,15 @@ internal static partial class PersonPainter
     /// into the work keeps it over them, a little forward (A345's herbalist at 1.6 had the hood overhanging the gown).
     /// </summary>
     internal static float HeadForward(float stoop, bool elder) => stoop * (elder ? 1.6f : 1.2f);
+
+    /// <summary>
+    /// ⭐ Pure (A599, Joe's play-test at <c>e825cea6</c>: <i>"seeing some animations where villager's heads are misaligned"</i>): is the neck
+    /// drawn? Not under a coat. The head is laid after the coat's collar, so its neck — reaching down to the gown's top — was painted over
+    /// the fur: a pink chin under the collar, facing us and from behind, on every coated figure the parts kit does not cover (at work,
+    /// standing, mourning). The kit's coated walker never showed it, so a coated villager's head seemed to drop as they stopped. The face
+    /// meets the collar's top on its own.
+    /// </summary>
+    internal static bool NeckShown(bool coat) => !coat;
 
     /// <summary>Pure: where an adult's working hand is in a beat of their trade's tool (<see cref="Paint"/>'s, facing us).</summary>
     internal static (float X, float Y) WorkHand(JobKind? trade, int beat) =>
