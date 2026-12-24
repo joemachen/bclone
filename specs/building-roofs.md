@@ -3,6 +3,8 @@
 > **Status: ✅ MERGED INTO `main` AND PUSHED (A88, 2026-11-15; built on `art`, A85), PLAYED (A89: *"cart and yards look good"*).** Behind the watercolour tick;
 > with it off the map is byte-identical to the build before. Art lane (CLAUDE.md *Two tracks*). Nothing in the sim,
 > `data/` or `tests/` changes.
+>
+> ⭐ **A609 (2026-12-24): the kinds painted in versions draw their roof, and what stands against it, from `building-versions.md`**; the rest as here.
 
 > ⭐ **A86 (2026-11-15) builds on this:** the roof now stands on part of the ground with a yard beside it, the pen draws the material and hatches the shade, and the textures carry the wash (`building-yards.md`). §2–§3 here still hold for the roof itself; the colour is mixed 12 % toward the paper, and §5's runs now put fills and pen lines in one mesh.
 

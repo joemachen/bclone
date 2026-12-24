@@ -1731,7 +1731,7 @@ public partial class VillageMap
     /// ⭐⭐ A building's yard, in its frame: the ground first and the things on it, every stock thing only with its stock (§2).
     /// Drawn before the roof; <see cref="YardOver"/> draws what stands over it.
     /// </summary>
-    private static void YardUnder(List<RoofPiece> pieces, RoofFrame frame, YardKind yard, YardLayout l, YardState s, int seed)
+    private static void YardUnder(List<RoofPiece> pieces, RoofFrame frame, YardKind yard, YardLayout l, YardState s, int seed, PlacedShape? shape = null)
     {
         var k = new YardKit(pieces, frame);
         float t = l.Turn;
@@ -1745,7 +1745,7 @@ public partial class VillageMap
                 YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
                 if (s.Working)
                 {
-                    LogPile(k, l.P(0.05f, -0.45f), t, 4);
+                    LogPile(k, l.P(0.05f, -0.45f) + ClearOfTheRoof(shape, l, 0.12f), t, 4);
                 }
 
                 Chips(k, l.P(-0.45f, 0.5f), 0.15f, 14, seed);
@@ -2116,7 +2116,8 @@ public partial class VillageMap
     /// ⭐⭐ A home's yard (§4.2): the same things in every home, placed per household by its id — on its own plot's tiles
     /// (<paramref name="tiles"/>, in the house's frame), the farthest from the door first.
     /// </summary>
-    private static void HomeYard(List<RoofPiece> pieces, RoofFrame frame, BuildingKindTier tier, Vector2[] tiles, Vector2 doorOut, float hw, float hd, YardState s, int seed)
+    private static void HomeYard(
+        List<RoofPiece> pieces, RoofFrame frame, BuildingKindTier tier, Vector2[] tiles, Vector2 doorOut, float hw, float hd, YardState s, int seed, PlacedShape? shape = null)
     {
         var k = new YardKit(pieces, frame);
         if (tiles.Length == 0)
@@ -2176,9 +2177,11 @@ public partial class VillageMap
         // The larder by the back door: as many barrels and sacks as its level (§2) — only if the plot has ground behind the house.
         Vector2 larder = (back * (hd + 0.14f)) + (new Vector2(-back.Y, back.X) * (Hash01(seed, 5, 115) < 0.5f ? -1f : 1f) * hw * 0.55f);
         bool behind = tiles.Any(p => p.Dot(back) > 0.5f && Mathf.Abs(p.Dot(new Vector2(-back.Y, back.X)) - larder.Dot(new Vector2(-back.Y, back.X))) < 0.6f);
+        // ⭐ A609: against the back wall a painted version really has.
+        Vector2[]? against = shape is null ? null : LarderAgainst(shape, back, Mathf.Sign(larder.Dot(new Vector2(-back.Y, back.X))), hw, hd);
         for (int i = 0; behind && i < s.Stock2; i++)
         {
-            Vector2 at = larder + (new Vector2(-back.Y, back.X) * (i * 0.15f)) + (back * ((i & 1) * 0.07f));
+            Vector2 at = against is null ? larder + (new Vector2(-back.Y, back.X) * (i * 0.15f)) + (back * ((i & 1) * 0.07f)) : against[Math.Min(i, against.Length - 1)];
             if (i == 3)
             {
                 Sack(k, "larder", at, 0.4f, SackColour);
@@ -2192,7 +2195,7 @@ public partial class VillageMap
         // The water butt at a corner of the house; the bench in the yard tile nearest the door (the house's front is the lane).
         float side = Hash01(seed, 6, 116) < 0.5f ? -1f : 1f;
         Vector2 across = new(-doorOut.Y, doorOut.X);
-        Barrel(k, "water butt", (across * side * (hw + 0.1f)) + (back * hd * 0.6f), 0.08f, YardWater);
+        Barrel(k, "water butt", shape is null ? (across * side * (hw + 0.1f)) + (back * hd * 0.6f) : ButtBeside(shape, across * side, back, hw, hd), 0.08f, YardWater);
         Vector2 nearDoor = tiles.OrderBy(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).First();
         Bench(k, nearDoor + (doorOut * 0.28f) - (nearDoor.Dot(across) > 0f ? across : -across) * 0.15f, across.Angle());
     }

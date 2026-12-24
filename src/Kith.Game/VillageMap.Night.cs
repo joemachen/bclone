@@ -238,6 +238,8 @@ public partial class VillageMap
         float front = roofAt.Dot(way) + depthHalf;
         float inset = Mathf.Max(0f, half - 0.2f);
         float door = Mathf.Clamp((doorMiddle - roofAt).Dot(across), -inset, inset);
+        PlacedShape? shape = PlacedOn(s.Look, s.Ground, hw, hd, way, layout); // A609: its windows in the walls its version has
+        float FrontAt(float along) => shape?.Reach(On(along, 0f), way) ?? front;
         Vector2 On(float along, float outward) => (across * (along + roofAt.Dot(across))) + (way * outward);
 
         void Window(string part, Vector2 a, Vector2 b, Vector2 outward, float reach)
@@ -255,11 +257,11 @@ public partial class VillageMap
             float middle = Mathf.Clamp(at, -inset, inset);
             if (Mathf.Abs(middle - door) > 0.25f)
             {
-                Window("lamplight front", On(middle - 0.11f, front), On(middle + 0.11f, front), way, LampReach * 0.85f);
+                Window("lamplight front", On(middle - 0.11f, FrontAt(middle)), On(middle + 0.11f, FrontAt(middle)), way, LampReach * 0.85f);
             }
         }
 
-        Window("lamplight door", On(door - 0.08f, front), On(door + 0.08f, front), way, LampReach * (works ? 1f : 0.8f));
+        Window("lamplight door", On(door - 0.08f, FrontAt(door)), On(door + 0.08f, FrontAt(door)), way, LampReach * (works ? 1f : 0.8f));
         if (works)
         {
             return pieces;
@@ -279,6 +281,18 @@ public partial class VillageMap
             foreach (float z in yard == YardKind.Manor ? new[] { -0.45f, 0.45f } : new[] { 0f })
             {
                 Vector2 at = wall + (way * depthHalf * z);
+                if (shape is not null)
+                {
+                    // Where this side has no wall at that depth — a wing's court — its window is nearer the front, which every version has.
+                    Vector2 through = (across * roofAt.Dot(across)) + (way * (roofAt.Dot(way) + (depthHalf * z)));
+                    if (shape.Reach(through, across * side) is not float there || there < half * 0.8f)
+                    {
+                        through += way * depthHalf * (0.45f - z);
+                    }
+
+                    at = through + (across * side * (shape.Reach(through, across * side) ?? half));
+                }
+
                 Window("lamplight side", at - (way * w), at + (way * w), across * side, LampSideReach);
             }
         }

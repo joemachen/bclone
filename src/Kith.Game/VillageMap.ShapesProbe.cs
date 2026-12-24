@@ -1,0 +1,241 @@
+using Kith.Sim.World;
+using Godot;
+
+namespace Kith.Game;
+
+public partial class VillageMap
+{
+    /// <summary>
+    /// ⭐ THE PAINTED VERSIONS (A609, `specs/building-versions.md`): every version of every kind painted, in its own roof and in slate and
+    /// tile, its sheet the size its data says and mipmapped, its shape inside its ground and closed; the version and the way round from the
+    /// ground alone, each about as often as the others, the same whoever's number the building has, for a site, a finished building, a
+    /// worn one and a ruin; one painted run a roof, its flues found; no ground given, today's drawing; the step, the butt and the larder at
+    /// the wall that version has, the woodcutter's logs clear of its porch; a ruin's eaves broken; a site's five stages on the shape and
+    /// nothing outside it; a fire on the shape, its flames over the roof, laid once; a worn warm roof never cooler than it was painted warm.
+    /// </summary>
+    internal string TheVersionsHold()
+    {
+        var faults = new List<string>();
+        void Want(bool holds, string fault)
+        {
+            if (!holds && faults.Count < 12)
+            {
+                faults.Add(fault);
+            }
+        }
+
+        // The ground each version stands on, the first found, laid either way round.
+        GridPos GroundOf(int version, bool mirrored)
+        {
+            for (int x = 0; ; x++)
+            {
+                var ground = new GridPos(x, 11);
+                if (VersionOf(ground) == version && LaidMirrored(ground) == mirrored)
+                {
+                    return ground;
+                }
+            }
+        }
+
+        int[] worn = new int[VersionsOfAKind];
+        int turned = 0;
+        for (int i = 0; i < 9600; i++)
+        {
+            var ground = new GridPos(i % 120, i / 120);
+            worn[VersionOf(ground)]++;
+            turned += LaidMirrored(ground) ? 1 : 0;
+        }
+
+        Want(worn.All(n => n is > 2900 and < 3500) && turned is > 4500 and < 5100, $"over 9,600 tiles the versions fall {string.Join("/", worn)} and {turned} mirrored (want about a third each, half mirrored)");
+        int alike = Enumerable.Range(0, 1000).Count(i => VersionOf(new GridPos(i, 7)) == VersionOf(new GridPos(i + 2, 7)));
+        Want(alike is > 260 and < 410, $"{alike} of 1,000 neighbours two tiles apart alike (want about a third: a street mixed)");
+
+        var kinds = new (YardKind Yard, RoofLook Look, float Wide, float Deep, Color Colour)[]
+        {
+            (YardKind.Cabin, RoofOf(BuildingKind.Home), 1.6f, 0.8f, DwellingRoofColourOf(BuildingKind.Home)),
+            (YardKind.Cottage, RoofOf(BuildingKind.Cottage), 1.6f, 0.8f, DwellingRoofColourOf(BuildingKind.Cottage)),
+            (YardKind.Manor, RoofOf(BuildingKind.Manor), 1.84f, 0.92f, DwellingRoofColourOf(BuildingKind.Manor)),
+            (YardKind.Woodcutter, RoofOf(JobKind.Woodcutter), 1.6f, 0.8f, HutColour),
+            (YardKind.Library, RoofOf(BuildingKind.Library), 1.6f, 1.6f, LibraryColour),
+        };
+        Want(kinds.Select(k => k.Yard).ToHashSet().SetEquals(PaintedInVersions.Keys), "a kind painted in versions is not guarded here");
+        var at = new Vector2(10f, 10f);
+        var tile = new GridPos(10, 10);
+        var north = new Door(tile, tile, (Compass)0, (Compass)0, default, tile, false);
+        int sheets = 0, drawings = 0;
+        foreach ((YardKind yard, RoofLook own, float wide, float deep, Color colour) in kinds)
+        {
+            string name = PaintedInVersions[yard].Name;
+            Want(own.Material == PaintedInVersions[yard].Own && own.Yard == yard, $"the {name}'s own roof is {own.Material} in the {own.Yard} yard");
+            for (int v = 0; v < VersionsOfAKind; v++)
+            {
+                string called = $"the {name} {(char)('A' + v)}";
+                foreach (RoofMaterial material in new[] { own.Material, RoofMaterial.Slate, RoofMaterial.Tile }.Distinct())
+                {
+                    RoofMaterial? reroofed = material == own.Material ? null : material;
+                    BuildingShape? shape = ShapeNamed(name, v, reroofed);
+                    string sheet = $"{VersionsAt}{name}_{(char)('a' + v)}{(reroofed is null ? string.Empty : material == RoofMaterial.Slate ? "_slate" : "_tile")}.png";
+                    if (shape is null || shape.Sheet != sheet)
+                    {
+                        Want(false, $"{called} in {material} wears {shape?.Sheet ?? "nothing"} (want {sheet})");
+                        continue;
+                    }
+
+                    Texture2D? painting = ShapeSheetOf(shape.Sheet)?.DiffuseTexture;
+                    Want(painting is not null && painting.GetSize() == shape.SheetSize && painting.GetImage().HasMipmaps(),
+                        $"{sheet} is {(painting is null ? "missing" : $"{painting.GetSize()}, mipmaps {painting.GetImage().HasMipmaps()}")} (want {shape.SheetSize}, mipmapped)");
+                    sheets++;
+
+                    ShapeLevel roof = shape.Levels[0];
+                    var bounds = new Rect2(-shape.Half, shape.Half * 2f).Grow(yard == YardKind.Woodcutter ? 0.16f : 0.05f); // its porch reaches into its yard
+                    Want(roof.Ring.Length > 0 && roof.Ring.SelectMany(r => r).All(bounds.HasPoint), $"{called}'s eaves run off its ground");
+                    Want(roof.Walls.Length > 0 && roof.Walls.SelectMany(r => r).All(p => roof.Ring.Any(r => Geometry2D.IsPointInPolygon(p, r))), $"{called}'s walls stand outside its eaves");
+                    float covered = TrianglesArea(roof.Ground), within = roof.Ring.Sum(r => AreaInside(r));
+                    Want(Mathf.Abs(covered - within) < 0.06f * within, $"{called}'s ground is {covered:F2} tiles and its eaves hold {within:F2}");
+                    var sheetBox = new Rect2(Vector2.Zero, shape.SheetSize);
+                    Want(shape.Levels.All(l => l.Faces.Length > 0 && l.Faces.All(f => f.Triangles.All(p => sheetBox.HasPoint(l.At + (p * ShapePixels))))), $"{called}'s faces read off its sheet");
+                }
+
+                GridPos ground = GroundOf(v, mirrored: false);
+                List<RoofPiece> Draw(RoofLook look, int seed = 4, bool fallenIn = false, GridPos? on = null, Color? inColour = null, bool noGround = false, YardState state = default, Vector2[]? tiles = null) =>
+                    RoofDrawing(look, at, wide, deep, 0, inColour ?? colour, 1f, north, at, seed, fallenIn, state, tiles, noGround ? null : on ?? ground);
+                bool Shaped(RoofPiece p) => p.Part is "face" or "storey";
+                List<RoofPiece> drawn = Draw(own);
+                drawings++;
+                string wears = ShapeNamed(name, v, null)?.Sheet ?? string.Empty;
+                Want(drawn.Any(Shaped) && drawn.Where(Shaped).All(p => p.Sheet == wears), $"{called} drawn in {drawn.FirstOrDefault(Shaped)?.Sheet ?? "no sheet"} (want {wears})");
+                Want(Draw(own, seed: 731).Where(Shaped).All(p => p.Sheet == wears) && Draw(own, fallenIn: true).Where(Shaped).All(p => p.Sheet == wears), $"{called} is another version with another number, or fallen in");
+                Want(Draw(own, noGround: true).All(p => p.Sheet is null), $"{called} drawn from its sheet with no ground given");
+                Want(RoofRuns(drawn, 40f).Count(r => r.Sheet is not null) is > 0 and <= 4, $"{called} is {RoofRuns(drawn, 40f).Count(r => r.Sheet is not null)} painted runs (want at most 4)");
+                BuildingShape worn3 = ShapeNamed(name, v, null)!;
+                Want(FluesOf(drawn).Length == worn3.Chimneys.Length, $"{called} smokes from {FluesOf(drawn).Length} flues (want its {worn3.Chimneys.Length} chimneys)");
+
+                // A ruin's eaves are broken; a sound one's whole.
+                bool Eave(RoofPiece p) => p.Part == "face eave";
+                Want(drawn.Where(Eave).All(p => !p.Dashed && p.Sheet == wears) && drawn.Any(Eave) && Draw(own, fallenIn: true).Where(Eave).All(p => p.Dashed) && Draw(own, fallenIn: true).Any(Eave), $"{called}'s eaves broken when sound, or whole when fallen in");
+
+                // Where it stands: its shape, for the step, the site and the fire.
+                float hw = wide / 2f, hd = deep / 2f;
+                var frame = new RoofFrame(at, 0, 1f);
+                (Vector2 way, Vector2 middle) = DoorInFrame(frame, wide, deep, 0, north, at, 1f);
+                YardLayout layout = LayoutOf(yard, hw, hd, way, middle, 4);
+                PlacedShape placed = PlacedOn(own, ground, hw, hd, way, layout)!;
+                bool Within(Vector2 p, float over)
+                {
+                    Vector2 local = p - at;
+                    return placed.Outline.Any(r => Geometry2D.IsPointInPolygon(local, r) || DistanceToRing(local, r) <= over);
+                }
+
+                RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step");
+                Want(step is not null && step.Points.Count(p => Within(p, 0.04f)) is 2 or 3, $"{called}'s step does not lie along its wall");
+                foreach (bool round in new[] { false, true })
+                {
+                    // Laid either way round, a face looks the way it falls: its light is right.
+                    PlacedShape laid = PlacedOn(own, GroundOf(v, round), hw, hd, way, layout)!;
+                    Want(laid.Shape.Levels.All(l => l.Faces.All(f => f.Out == Vector2.Zero || (laid.On(f.Out) - laid.On(Vector2.Zero)).Normalized().Dot(laid.Way(f.Out)) > 0.99f)), $"{called} laid {(round ? "the other way round " : string.Empty)}has a face lit from the wrong side");
+                }
+
+
+                // Its site: the stages on its shape.
+                int footings = placed.Shape.Levels[0].Walls.Sum(r => r.Length);
+                List<RoofPiece> Site(float shown) => SiteFrameDrawing(own, at, wide, deep, 0, colour, north, at, 4, shown, ground);
+                int Count(List<RoofPiece> list, string part) => list.Count(p => p.Part == part);
+                Want(Count(Site(0f), "site footing") == 0 && Count(Site(FootingsBy), "site footing") >= footings && Count(Site(FootingsBy), "site post") == 0, $"{called}'s footings: {Count(Site(FootingsBy), "site footing")} (want at least its {footings} corners, no post)");
+                Want(Count(Site(PostsBy), "site post") == Count(Site(PostsBy), "site footing") && Count(Site(PostsBy), "site plate") == 0, $"{called}: a footing without its post, or a plate too soon");
+                Want(Count(Site(PlatesBy), "site plate") == footings && Count(Site(PlatesBy), "site rafter") == 0, $"{called}: {Count(Site(PlatesBy), "site plate")} plates (want {footings}), or a rafter too soon");
+                Want(Count(Site(RaftersBy), "site rafter") + Count(Site(RaftersBy), "site ridge") >= placed.Shape.Levels[0].Beams.Length && Count(Site(RaftersBy), "site roof") == 0, $"{called}'s timbers not up at the rafters' end, or a roof too soon");
+                float AreaOfRoof(float shown) => Site(shown).Where(p => p.Part == "site roof").Sum(p => TrianglesArea(p.Points));
+                float half = AreaOfRoof((RaftersBy + 1f) / 2f), full = AreaOfRoof(1f);
+                Want(full > TrianglesArea(placed.Shape.Levels[0].Ground) * 0.9f, $"{called}'s site is roofed over {full:F2} tiles of its {TrianglesArea(placed.Shape.Levels[0].Ground):F2}");
+                Want(half > full * 0.3f && half < full * 0.75f, $"{called}'s roof is {half:F2} of {full:F2} tiles on halfway through the roofing");
+                Want(Site(1f).Where(p => p.Part is "site roof" or "site post" or "site plate" or "site rafter" or "site ridge" or "site footing").SelectMany(p => p.Points).All(p => Within(p, 0.12f)), $"{called}'s site stands outside its shape");
+                Want(Site(1f).Where(p => p.Part == "site roof").All(p => p.Sheet == wears), $"{called}'s site is roofed in another version");
+
+                // On fire: laid once, its flames over its own roof (none stands at a ridge's very end).
+                _fireShapes.Remove(at);
+                int before = FireShapeLayings;
+                var signature = new RoofSignature(own, at, wide, deep, 0, colour, false, north, at, 4, default, ground);
+                FireShape? fire = FireShapeOf(signature);
+                FireShapeOf(signature with { FallenIn = true, Colour = Weathered(colour, Condition.Ruin) });
+                Want(fire is not null && FireShapeLayings == before + 1, $"{called}'s fire laid {FireShapeLayings - before} times (want once, whatever its wear)");
+                Want(fire is null || fire.Ridge[3..^3].All(p => placed.Outline.Any(r => Geometry2D.IsPointInPolygon(p - signature.At, r))), $"{called}'s flames stand off its roof");
+                _fireShapes.Remove(signature.At);
+
+                // What stands against its walls.
+                if (IsAHome(yard))
+                {
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        Vector2 butt = ButtBeside(placed, new Vector2(side, 0f), new Vector2(0f, 1f), hw, hd);
+                        float off = placed.Outline.Min(r => DistanceToRing(butt, r));
+                        Want(off is > 0.03f and < 0.1f && !placed.Outline.Any(r => Geometry2D.IsPointInPolygon(butt, r)), $"{called}'s water butt is {off:F2} from its wall");
+                        Vector2[] larder = LarderAgainst(placed, new Vector2(0f, 1f), side, hw, hd);
+                        Want(larder.All(p => !placed.Outline.Any(r => Geometry2D.IsPointInPolygon(p, r))) && larder.Min(p => placed.Outline.Min(r => DistanceToRing(p, r))) < 0.13f, $"{called}'s larder is under its roof or off its wall");
+                    }
+                }
+                else if (yard == YardKind.Woodcutter)
+                {
+                    foreach (bool east in new[] { true, false })
+                    {
+                        var doorway = new Vector2(east ? 0.4f : -0.4f, -hd);
+                        YardLayout l = LayoutOf(yard, hw, hd, new Vector2(0f, -1f), doorway, 4);
+                        PlacedShape hut = PlacedOn(own, ground, hw, hd, new Vector2(0f, -1f), l)!;
+                        Vector2 toYard = (l.YardAt - l.RoofAt).Normalized();
+                        var yardPieces = new List<RoofPiece>();
+                        YardUnder(yardPieces, new RoofFrame(Vector2.Zero, 0, 1f), yard, l, new YardState(Stock: 3, Stock2: 4, Working: true), 4, hut);
+                        int under = yardPieces.Where(p => p.Part == "log pile").SelectMany(p => p.Points).Count(p => hut.Outline.Any(r => Geometry2D.IsPointInPolygon(p, r) || DistanceToRing(p, r) < 0.05f));
+                        Want(yardPieces.Any(p => p.Part == "log pile") && under == 0, $"{called}'s logs: {under} of their corners under its roof or against it");
+                        float reach = hut.Outline.SelectMany(r => r).Max(p => (p - l.RoofAt).Dot(toYard)), away = hut.Outline.SelectMany(r => r).Max(p => (l.RoofAt - p).Dot(toYard));
+                        Want(v == 2 ? reach > away + 0.05f : Mathf.Abs(reach - away) < 0.02f, $"{called} reaches {reach:F2} to its yard and {away:F2} away from it (want the third's porch to the yard)");
+                    }
+                }
+            }
+        }
+
+        // Dulled with age, straw and shakes stay warm: a silver one is slate, which does not burn.
+        Color warm = DwellingRoofColourOf(BuildingKind.Home);
+        Color tint = TintOf(Weathered(warm, Condition.Ruin), warm);
+        Want(tint.B / tint.R < 1.35f && tint.Luminance < 0.8f && TintOf(warm, warm).IsEqualApprox(Colors.White), $"a ruined thatch is tinted {tint} (want darker, and little cooler)");
+
+        // A home's version and way round are its ground's: the two ways round are each other's mirror.
+        Want(PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, false), 0.8f, 0.4f, new Vector2(0f, -1f), default!) is { } one
+            && PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, true), 0.8f, 0.4f, new Vector2(0f, 1f), default!) is { } other
+            && one.Outline[0].Zip(other.Outline[0]).All(p => p.First.IsEqualApprox(p.Second * new Vector2(-1f, 1f))), "a home laid the other way round is not its mirror, or turned with its door");
+
+        // Kept, not laid again a frame.
+        int laidBefore = RoofLayings;
+        var kept = new RoofSignature(RoofOf(BuildingKind.Home), new Vector2(-900f, -900f), 1.6f, 0.8f, 0, warm, false, null, new Vector2(-900f, -900f), 3, default, GroundOf(1, false));
+        RoofCache first = CachedRoof(kept, null);
+        Want(ReferenceEquals(first, CachedRoof(kept, null)) && RoofLayings == laidBefore + 1, $"a version laid {RoofLayings - laidBefore} times over two frames (want once)");
+        _roofCache.Remove(kept.At);
+
+        return faults.Count == 0
+            ? $"[widths] building versions: ✅ {PaintedInVersions.Count} kinds, {VersionsOfAKind} each, {sheets} sheets painted, sized and mipmapped; the version from the ground alone ({string.Join("/", worn)} of 9,600), the same for a site, a ruin and any number; {drawings} drawn, sited and burnt in their own shape, each laid once; steps, butts, larders and logs at the wall it has; no ground given, as before"
+            : "[widths] building versions: ⛔ " + string.Join("; ", faults);
+    }
+
+    private static float TrianglesArea(Vector2[] triangles)
+    {
+        float area = 0f;
+        for (int i = 0; i + 2 < triangles.Length; i += 3)
+        {
+            area += Mathf.Abs((triangles[i + 1] - triangles[i]).Cross(triangles[i + 2] - triangles[i])) / 2f;
+        }
+
+        return area;
+    }
+
+    private static float AreaInside(Vector2[] ring)
+    {
+        float twice = 0f;
+        for (int i = 0; i < ring.Length; i++)
+        {
+            twice += ring[i].Cross(ring[(i + 1) % ring.Length]);
+        }
+
+        return Mathf.Abs(twice) / 2f;
+    }
+
+    private static float DistanceToRing(Vector2 p, Vector2[] ring) =>
+        Enumerable.Range(0, ring.Length).Min(i => p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, ring[i], ring[(i + 1) % ring.Length])));
+}

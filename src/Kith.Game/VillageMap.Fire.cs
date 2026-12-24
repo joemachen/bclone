@@ -275,7 +275,7 @@ public partial class VillageMap
     /// Before the roof: the light on the ground (phase 1's warm, phase 2's lower and redder), and the char with its embers, low
     /// flames and snow — under the roof, which is drawn over them at <see cref="FireLook.Roof"/> as it falls in.
     /// </summary>
-    private void DrawTheFireUnderTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing)
+    private void DrawTheFireUnderTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing, FireShape? shape = null)
     {
         FireMark mark = fire.Site.Mark;
         FireLook look = fire.Look;
@@ -306,12 +306,29 @@ public partial class VillageMap
         string size = FireSizeOf(fire.Site.Wide, fire.Site.Deep);
         if (FirePainting($"char_{size}") is Texture2D char_)
         {
-            DrawFireQuad(char_, centre, wide * s, deep * s, facing, AtNight(Colors.White, new Color(0.42f, 0.45f, 0.62f)) with { A = look.Char });
+            // ⭐ A609: a painted version's burnt ground in its own shape, frayed at its edge.
+            Color burnt = AtNight(Colors.White, new Color(0.42f, 0.45f, 0.62f)) with { A = look.Char };
+            if (shape is null)
+            {
+                DrawFireQuad(char_, centre, wide * s, deep * s, facing, burnt);
+            }
+            else
+            {
+                DrawOverTheShape(char_, shape.Burnt, burnt);
+            }
         }
 
         if (look.Embers > 0f && FirePainting($"embers_{size}") is Texture2D embers)
         {
-            DrawFireQuad(embers, centre, wide * s, deep * s, facing, Lifted(Colors.White, 1f) with { A = look.Embers });
+            Color glowing = Lifted(Colors.White, 1f) with { A = look.Embers };
+            if (shape is null)
+            {
+                DrawFireQuad(embers, centre, wide * s, deep * s, facing, glowing);
+            }
+            else
+            {
+                DrawOverTheShape(embers, shape.Burnt, glowing);
+            }
         }
 
         // Low flames standing among the fallen timbers, each dying down at its own time.
@@ -329,7 +346,9 @@ public partial class VillageMap
                 }
 
                 float u = 0.2f + (0.6f * Hash01(seed, i, 313)), v = 0.25f + (0.5f * Hash01(seed, i, 717));
-                Vector2 foot = q[0].Lerp(q[1], u).Lerp(q[3].Lerp(q[2], u), v);
+                Vector2 foot = shape is null
+                    ? q[0].Lerp(q[1], u).Lerp(q[3].Lerp(q[2], u), v)
+                    : ToScreen(shape.Ridge[(int)(u * (shape.Ridge.Length - 1))]) + (new Vector2(v - 0.5f, v - 0.5f) * 0.3f * ppt);
                 float high = (0.35f + (0.2f * Hash01(seed, i, 911))) * ppt * (0.4f + (0.6f * left));
                 DrawAFlame(foot, high, 0.65f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.1) + (i * 1.7f), 0.9f * left);
             }
@@ -339,13 +358,20 @@ public partial class VillageMap
         float lying = TheSnowNow().Lying * look.Char;
         if (lying > 0.01f)
         {
-            DrawColoredPolygon(FootprintQuad(centre, wide * s * 0.97f, deep * s * 0.94f, facing),
-                AtNight(new Color(0.93f, 0.94f, 0.96f, 0.62f * lying), new Color(0.55f, 0.58f, 0.7f, 0.62f * lying)));
+            Color snow = AtNight(new Color(0.93f, 0.94f, 0.96f, 0.62f * lying), new Color(0.55f, 0.58f, 0.7f, 0.62f * lying));
+            if (shape is null)
+            {
+                DrawColoredPolygon(FootprintQuad(centre, wide * s * 0.97f, deep * s * 0.94f, facing), snow);
+            }
+            else
+            {
+                DrawOverTheShape(null, shape.Burnt, snow);
+            }
         }
     }
 
     /// <summary>After the roof (or where it was): its soot, phase 1's glow and ridge flames, and the smoke — each at its weight.</summary>
-    private void DrawTheFireOverTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing)
+    private void DrawTheFireOverTheRoof(FireNow fire, Vector2 centre, float wide, float deep, ushort facing, FireShape? shape = null)
     {
         FireMark mark = fire.Site.Mark;
         FireLook look = fire.Look;
@@ -356,7 +382,11 @@ public partial class VillageMap
             // Call 3, the strong soot: a scorched roof's second layer is laid as its fire goes out.
             foreach (float layer in new[] { look.Soot * look.Roof, look.SecondSoot * look.Roof })
             {
-                if (layer > 0f)
+                if (layer > 0f && shape is not null)
+                {
+                    DrawOverTheShape(soot, shape.Roof, Colors.White with { A = layer });
+                }
+                else if (layer > 0f)
                 {
                     DrawFireQuad(soot, centre, wide * 1.04f, deep * 1.04f, facing, Colors.White with { A = layer });
                 }
@@ -379,7 +409,8 @@ public partial class VillageMap
             {
                 float t = n == 1 ? 0.3f : 0.12f + (0.76f * i / (n - 1));
                 float high = (0.75f + (0.35f * Hash01(seed, i, 911))) * ppt * (mark.Scorched ? 0.6f : 1f) * (0.4f + (0.6f * look.Ridge));
-                DrawAFlame(a.Lerp(b, t) + new Vector2(0f, 0.12f * ppt), high, 0.6f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.3) + i, 0.95f * look.Ridge);
+                Vector2 onRidge = shape is null ? a.Lerp(b, t) : ToScreen(shape.Ridge[(int)Mathf.Round(t * (shape.Ridge.Length - 1))]);
+                DrawAFlame(onRidge + new Vector2(0f, 0.12f * ppt), high, 0.6f, Math.Abs(i + seed) % 3, (float)(_peopleClock * 1.3) + i, 0.95f * look.Ridge);
             }
         }
 
