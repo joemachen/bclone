@@ -61,12 +61,18 @@ public partial class VillageMap
         [YardKind.Smith] = ("smith", RoofMaterial.Slate),
         [YardKind.Tailor] = ("tailor", RoofMaterial.Tile),
         [YardKind.Workshop] = ("workshop", RoofMaterial.Shingle),
+        [YardKind.Herbalist] = ("herbalist", RoofMaterial.Thatch),
+        [YardKind.Bakery] = ("bakery", RoofMaterial.Tile),
+        [YardKind.TradingPost] = ("tradingpost", RoofMaterial.Slate),
+        [YardKind.Barn] = ("barn", RoofMaterial.Tile),
+        [YardKind.Brewery] = ("brewery", RoofMaterial.Shingle),
+        [YardKind.Tavern] = ("tavern", RoofMaterial.Thatch),
     };
 
     /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>
     private static bool YardBeforeTheDoor(YardKind yard) =>
         yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester
-            or YardKind.Fisher or YardKind.School;
+            or YardKind.Fisher or YardKind.School or YardKind.Herbalist or YardKind.Tavern;
 
     /// <summary>
     /// ⭐ Pure: the version a building wears — 0, 1 or 2 — from the ground it stands on. Not its number in the sim: a house's is its
@@ -326,22 +332,27 @@ public partial class VillageMap
         var tint = new Color(want.R / Mathf.Max(was.R, 0.01f), want.G / Mathf.Max(was.G, 0.01f), want.B / Mathf.Max(was.B, 0.01f));
 
         // Straw and shakes dulled with age keep half their warmth: the silver among them would turn blue, and blue is slate, the roof
-        // that does not burn. A green roof is dulled by a wash instead (<see cref="WearOver"/>): tinted, the boards beside turf would turn pink.
+        // that does not burn. A strong colour is dulled by a wash instead (<see cref="WearOver"/>): tinted, the boards beside turf would turn pink.
         float dulled = want.Luminance / Mathf.Max(was.Luminance, 0.01f);
-        float kept = IsGreen(paintedIn) ? 1f : paintedIn.R > paintedIn.B ? 0.55f : 0f;
+        float kept = IsStrong(paintedIn) ? 1f : paintedIn.R > paintedIn.B ? 0.55f : 0f;
         return tint.Lerp(new Color(dulled, dulled, dulled), kept);
     }
 
-    private static bool IsGreen(Color paintedIn) => paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B);
+    /// <summary>
+    /// Whether a roof's colour is one no straw, shake or slate has by itself — a green, the tavern's crimson, the herbalist's violet, the
+    /// brewery's deep gold. Those lie off the line from brown to blue-grey that wear and weather move along, so a tint cannot dull them.
+    /// </summary>
+    private static bool IsStrong(Color paintedIn) =>
+        paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B) || paintedIn.G < Mathf.Min(paintedIn.R, paintedIn.B) || paintedIn.S > 0.8f;
 
     /// <summary>
-    /// What a worn green roof — turf, the tailor's tiles — is washed over with: its worn colour, thicker the more of its green it has lost — none on a sound one. A tint
-    /// can only darken a green, and dull is how a player reads wear (D556).
+    /// What a worn roof of a strong colour (<see cref="IsStrong"/>) is washed over with: its worn colour, thicker the more of its own it has
+    /// lost — none on a sound one. A tint can only darken a green or a crimson, and dull is how a player reads wear (D556).
     /// </summary>
     internal static Color WearOver(Color colour, Color paintedIn)
     {
-        static float Green(Color c) => Mathf.Max(c.R, Mathf.Max(c.G, c.B)) - Mathf.Min(c.R, Mathf.Min(c.G, c.B));
-        return Washed(colour) with { A = IsGreen(paintedIn) ? 0.75f * Mathf.Clamp(1f - (Green(colour) / Mathf.Max(Green(paintedIn), 0.01f)), 0f, 1f) : 0f };
+        static float Strength(Color c) => Mathf.Max(c.R, Mathf.Max(c.G, c.B)) - Mathf.Min(c.R, Mathf.Min(c.G, c.B));
+        return Washed(colour) with { A = IsStrong(paintedIn) ? 0.75f * Mathf.Clamp(1f - (Strength(colour) / Mathf.Max(Strength(paintedIn), 0.01f)), 0f, 1f) : 0f };
     }
 
     private static Color Lit(Color tint, float light) => new(tint.R * light, tint.G * light, tint.B * light);

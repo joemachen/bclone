@@ -113,7 +113,7 @@ public partial class VillageMap
     /// door, a trestle and its benches on the roomier side, the step; casks of ale by the door by the level of its own store
     /// (the stock rule); and the lamplight's pieces (windows front and sides, the door), drawn each frame at its level.
     /// </summary>
-    private static void TavernYard(YardKit k, YardLayout l, YardState s, int seed)
+    private static void TavernYard(YardKit k, YardLayout l, YardState s, int seed, PlacedShape? shape = null)
     {
         float t = l.Turn;
         YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
@@ -142,6 +142,9 @@ public partial class VillageMap
         float depthHalf = (Mathf.Abs(way.X) > 0.5f ? l.RoofHw : l.RoofHd) + RoofEaves;
         float doorAcross = door * l.YardLong;
         Vector2 roofMiddle = l.RoofAt;
+
+        // In the walls its painted version has there (A613): a hall set back between two wings has its door's light at its own wall.
+        float FrontAt(float along) => shape?.Reach(across * along, way) ?? front;
         void Window(string part, Vector2 a, Vector2 b, Vector2 outward, float reach)
         {
             Vector2 along2 = (b - a).Normalized();
@@ -161,17 +164,17 @@ public partial class VillageMap
                 middle = doorAcross + (side * 0.2f);
             }
 
-            Vector2 at = (way * front) + (across * middle);
+            Vector2 at = (way * FrontAt(middle)) + (across * middle);
             Window("lamplight front", at - (across * 0.15f), at + (across * 0.15f), way, LampReach);
         }
 
-        Vector2 doorAt = (way * front) + (across * doorAcross);
+        Vector2 doorAt = (way * FrontAt(doorAcross)) + (across * doorAcross);
         Window("lamplight door", doorAt - (across * 0.07f), doorAt + (across * 0.07f), way, LampReach * 0.7f);
 
         // A window in each side wall, at the middle of the roof's depth.
         foreach (float side in new[] { -1f, 1f })
         {
-            Vector2 at = roofMiddle + (across * side * half);
+            Vector2 at = roofMiddle + (across * side * (shape?.Reach(roofMiddle, across * side) ?? half));
             Window("lamplight side", at - (way * depthHalf * 0.35f), at + (way * depthHalf * 0.35f), across * side, LampSideReach);
         }
 

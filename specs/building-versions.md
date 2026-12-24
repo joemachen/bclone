@@ -1,9 +1,10 @@
-# Three painted versions of a building (A609–A611)
+# Three painted versions of a building (A609–A613)
 
-> **Status: 🔨 seventeen kinds built, each in three versions, in its own roof and in slate and tile. In `main`: the cabin, the cottage, the
+> **Status: 🔨 twenty-three kinds built, each in three versions, in its own roof and in slate and tile. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
-> forester's huts and the farmhouse (A610, `2f1b1a90`). On `art`, NOT MERGED (A611, 2026-12-24): the fisher's and the hunter's huts, the
-> school, the smithy, the tailor's and the carpenter's workshop. The other repeated kinds follow, three each.**
+> forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
+> carpenter's workshop (A611, `efc2914d`). On `art`, NOT MERGED (A613, 2026-12-24): the herbalist's, the bakery, the trading post, the barn,
+> the brewery and the tavern. The other repeated kinds follow, three each.**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -31,6 +32,12 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Smithy** (blue slate) | a gable | a hipped forge to the back | a gable and a lower wing |
 | **Tailor's** (green tile) | a gable | a gable, a long north light of glass | two gables side by side |
 | **Carpenter's workshop** (shakes) | a gable | a gable, a boarded lean-to at the back | a cross gable |
+| **Herbalist's** (violet thatch) | a gable | a gable, one end many-sided | a gable, a strip of glass along the front |
+| **Bakery** (brown tile) | a gable | a gable, an eight-sided oven house at the back | an L, one end hipped |
+| **Trading post** (blue slate) | a gable | an L | a gable and a lower wing |
+| **Barn** (red-brown tile) | hipped | a gable, a lower slope each side | a cross |
+| **Brewery** (gold shingle) | a gable | a gable, a square raised roof over the vat | two gables side by side |
+| **Tavern** (crimson thatch) | hipped | a hall between two wings | a gable, two dormers to the door |
 
 ## 2. The rules
 
@@ -41,13 +48,13 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
    footing to the ruin, and after a save. **Nothing is saved and nothing is hashed**; an old save opens with its versions chosen.
 3. **It is worked out once,** as the building is laid, and kept with it (`CachedRoof`, `_siteFrames`, `_fireShapes`) — never a frame.
 4. A home is laid either way round (`LaidMirrored`, its ground's too); a building with a yard beside it turns to its yard; one whose yard is
-   a strip before its door (the library, the granary, the warehouse, the farmhouse, the forager, the forester, the fisher, the school) turns with its door. **A home's front is the plan's front whatever wall its door is on:** a door moved to the back moves the step, not the roof.
+   a strip before its door (the library, the granary, the warehouse, the farmhouse, the forager, the forester, the fisher, the school, the herbalist, the tavern) turns with its door. **A home's front is the plan's front whatever wall its door is on:** a door moved to the back moves the step, not the roof.
 5. **A kind with no version, or a drawing given no ground, draws exactly as before.**
 
 ## 3. The files
 
 `src/Kith.Game/textures/buildings/versions/`: a sheet a version (`cabin_a.png`, `cabin_a_slate.png`, `cabin_a_tile.png`; the manor, the
-library and the smithy are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's own roof is green tile, so it has a red tile sheet too:** a roof
+library, the smithy and the trading post are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's, the bakery's and the barn's own roofs are tile of another colour, so each has a red tile sheet too:** a roof
 laid anew in roof tiles is `RoofLook.Relaid`, and `ShapeOf` asks for the roof tiles' sheet, not its own. A sheet holds the painted roof with its inked
 eave, the pen's hatching, the upper storey or dormers, the chimney, and a white block, at **128 px a tile** (the closest look is 48). The
 json holds the shape: the faces, each with the way it looks; the eaves; the walls under them; three shadow washes; the ridges, hips,
@@ -61,7 +68,9 @@ Made outside the repository, in `D:\Projects\brushes\variants\`: `plans.py` (the
 - **The roof** — the painting laid whole for its eave, then each face lit by the way it looks once the building is turned, hatched in shade
   (`ShapeRoof`). The painting's colour becomes the building's by a tint, so wear dulls it; **a warm painting keeps half its warmth as it
   dulls**, or the silver shakes among the brown turn blue and read as slate.
-  **Turf, and the tailor's green tile, are dulled by a wash** of its worn colour over the painting (`WearOver`): a tint can only darken a green, and turned its boards pink.
+  **A strong colour is dulled by a wash** of its worn colour over the painting (`WearOver`, `IsStrong`): turf and the tailor's green tile, the
+  tavern's crimson, the herbalist's violet, the brewery's deep gold. A tint can only darken a green, and turned its boards pink; it took the
+  violet to slate's blue-grey (A613).
 - **A ruin** — no inked eave; the broken pen line runs round the version's own outline, its
   dashes carried round a bend (the boat's: each side is shorter than a dash, and it came out whole).
 - **A site** — A565's five stages on the version's own walls: footings, posts, plates and braces, ridges and rafters, then its own painting
@@ -70,7 +79,7 @@ Made outside the repository, in `D:\Projects\brushes\variants\`: `plans.py` (the
   ridges, or on the upper half of its hips where it has none.
 - **What stands against it** — the step at the wall it has there; the water butt at that side's wall; the larder's barrels against the
   straightest of the back wall; the woodcutter's logs moved clear of the porch, the builder's planks and cut stone
-  of the lean-to; the night's lamps in the walls it has.
+  of the lean-to; the night's lamps in the walls it has, the tavern's windows and door among them.
 - **The building's card** copies the map's pieces (A262), so it shows the version.
 
 ## 5. What holds it
