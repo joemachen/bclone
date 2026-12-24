@@ -383,6 +383,7 @@ internal static class ParchmentLook
         theme.SetColor("clear_button_color_pressed", "LineEdit", Lapis);
         theme.SetColor("caret_color", "LineEdit", Ink);
         theme.SetColor("selection_color", "LineEdit", Ink with { A = 0.2f });
+        theme.SetColor("font_selected_color", "LineEdit", Ink); // Godot's white read at 1.83 : 1 on the selection's tan (A614)
 
         // ---- menus ----
         theme.SetColor("font_color", "PopupMenu", Ink);
