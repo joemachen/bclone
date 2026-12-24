@@ -191,7 +191,7 @@ public partial class Main
 
         // As tall as its rows up to the ceiling, then it scrolls (spec §2).
         float tall = _buildQueueGrid.GetCombinedMinimumSize().Y;
-        _buildQueueScroll.CustomMinimumSize = new Vector2(0, Math.Min(tall, BuildQueueHeight));
+        _buildQueueScroll.CustomMinimumSize = new Vector2(0, OakListHeight("queue") ?? Math.Min(tall, BuildQueueHeight)); // the oak's dragged height first (A596)
     }
 
     /// <summary><c>12/40 logs · 0/5 stone</c> — every material, as the card's numbers say them.</summary>

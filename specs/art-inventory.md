@@ -258,7 +258,9 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 > parchment's painted underline tinted for the wood. 29 parts in all. ⭐ **On paper since A591** (pass 6): the tray repainted as paper in a
 > walnut frame with square filigree ends, `paper_rule` and `paper_held` in place of the tiles and the groove — the words, Menu's ≡ and
 > the flyouts' ▴ are text, the new mark's stroke the parchment's own; 28 parts. ⭐ The sign repainted as his Fernhollow (A593): the board,
-> the acanthus and the ribbon — the name and the dotted date are text.
+> the acanthus and the ribbon — the name and the dotted date are text. ⭐ Pass 7 (A596): `board_dark` gone (the speeds on paper; 36 parts in `OakLook.Parts`);
+> mocked, awaiting his approval before they are painted in: the bar's centrepiece in iron, a held build button four ways, thinner
+> plaques and cards, the alert's divider as a countdown (`altui.jsx`, `png-p7/`).
 
 | Item | Stands in now | Needs | Blocked by | State |
 |---|---|---|---|---|

@@ -53,6 +53,45 @@ internal static class OakAlert
     /// <summary>Between the initial and the rest of the title: none, so the word reads on from its letter, as in his picture (it was 6).</summary>
     internal const int InitialGap = 0;
 
+    /// <summary>
+    /// The head row's indent from the room's left, logical px (pass 7, A596, Joe: <i>"the letter size is great now, but there is a conflict
+    /// with the flourish behind the letter - can we work on the spacing of all of that so it isnt crowded/overlapping?"</i>): B's square,
+    /// at the room's edge, stood on the spiral that ends the corner's vine (master x 60–84, y 135–157); 14 clears it by 18 master px.
+    /// </summary>
+    internal const float HeadIndent = 14f;
+
+    /// <summary>
+    /// The countdown's length, seconds of real time (A597): the banner's own fourteen (<c>PassingMomentMsec</c>, D1223's) — Joe named no
+    /// other, and kept it (pass 8, A598). The village's speed does not touch it (his answer); a pause holds it; the pointer on the alert
+    /// makes no difference (pass 8, his <i>"should no longer refill when pointer is over the alert"</i>, then <i>"Keep running"</i>).
+    /// </summary>
+    internal const float CountdownSeconds = 14f;
+
+    /// <summary>The line's trace where its time has gone: the whole of it, this faint (the mock's).</summary>
+    internal const float CountdownTrace = 0.25f;
+
+    /// <summary>The sprig at the line's middle, master px of the 640: never counted away, the alert closes when the line reaches it.</summary>
+    internal static readonly (float From, float To) Sprig = (292f, 350f);
+
+    /// <summary>
+    /// The line left after a step of <paramref name="seconds"/>: full while the tick is cleared, held while
+    /// the village is paused, else shorter by the step's share of <see cref="CountdownSeconds"/>, to nothing.
+    /// </summary>
+    internal static float CountDown(float left, double seconds, bool on, bool paused) =>
+        !on ? 1f : paused ? left : Mathf.Max(0f, left - (float)(seconds / CountdownSeconds));
+
+    /// <summary>What of a line <paramref name="width"/> master px wide stands with <paramref name="left"/> of it left: the middle, both ends
+    /// eaten alike, and the sprig always (overlapping spans merged, so nothing is drawn twice).</summary>
+    internal static System.Collections.Generic.List<(float From, float To)> Spans(float left, float width)
+    {
+        float mid = width / 2f, reach = Mathf.Clamp(left, 0f, 1f) * mid;
+        float from = mid - reach, to = mid + reach;
+        float sFrom = Sprig.From * width / 640f, sTo = Sprig.To * width / 640f;
+        return to - from <= 0f || to < sFrom || from > sTo
+            ? new() { (sFrom, sTo) }
+            : new() { (Mathf.Min(from, sFrom), Mathf.Max(to, sTo)) };
+    }
+
     /// <summary>The divider's size, logical px: its 640 × 40 master at half.</summary>
     internal static readonly Vector2 DividerSize = new(320f, 20f);
 
@@ -229,7 +268,116 @@ internal sealed partial class OakCentred : Control
 
     internal Texture2D Part => _part;
 
-    public override void _Draw() => DrawTextureRect(_part, new Rect2((Size.X - _size.X) / 2f, (Size.Y - _size.Y) / 2f, _size), false);
+    /// <summary>How much of the line is left, 1 to 0 (A597): the countdown's; a divider that counts nothing stays at 1.</summary>
+    internal float Left
+    {
+        get => _left;
+        set
+        {
+            float left = Mathf.Clamp(value, 0f, 1f);
+            if (left != _left)
+            {
+                _left = left;
+                QueueRedraw();
+            }
+        }
+    }
+
+    private float _left = 1f;
+
+    public override void _Draw()
+    {
+        var at = new Rect2((Size.X - _size.X) / 2f, (Size.Y - _size.Y) / 2f, _size);
+        if (_left >= 1f)
+        {
+            DrawTextureRect(_part, at, false);
+            return;
+        }
+
+        // the whole line a faint trace, so the time gone shows; over it, what is left, and the sprig, which never goes
+        DrawTextureRect(_part, at, false, new Color(1f, 1f, 1f, OakAlert.CountdownTrace));
+        float w = _part.GetWidth(), h = _part.GetHeight(), k = _size.X / w;
+        foreach ((float from, float to) in OakAlert.Spans(_left, w))
+        {
+            DrawTextureRectRegion(_part, new Rect2(at.Position.X + (from * k), at.Position.Y, (to - from) * k, _size.Y), new Rect2(from, 0f, to - from, h));
+        }
+    }
+}
+
+/// <summary>
+/// ⭐ An alert's countdown (A597): a node on the dressed alert, its divider the clock. Each frame the alert is up it steps
+/// <see cref="OakAlert.CountDown"/> by the real time gone — never the village's, so 10× runs it no faster — and when the line is gone it
+/// answers the alert with its first button, as the player would. Full again each time the alert is shown.
+/// </summary>
+internal sealed partial class OakCountdown : Node
+{
+    private readonly Control _panel;
+    private readonly OakCentred _divider;
+    private readonly System.Func<bool> _paused;
+    private readonly System.Func<bool> _on;
+    private readonly System.Action? _holdTheFade;
+    private ulong _lastMsec;
+
+    internal OakCountdown(Control panel, OakCentred divider, Button answer, System.Func<bool> paused, System.Func<bool> on, System.Action? holdTheFade)
+    {
+        _holdTheFade = holdTheFade;
+        Name = "OakCountdown";
+        _panel = panel;
+        _divider = divider;
+        Answer = answer;
+        _paused = paused;
+        _on = on;
+        panel.VisibilityChanged += Restart;
+    }
+
+    /// <summary>The button the countdown presses at its end: the banner's answer, the window's <i>Go on</i>.</summary>
+    internal Button Answer { get; }
+
+    /// <summary>The line full again: the alert shown, or shown again with another moment.</summary>
+    internal void Restart()
+    {
+        _divider.Left = 1f;
+        _lastMsec = Time.GetTicksMsec();
+    }
+
+    /// <summary>The banner's own fade held ahead of now (the banner's countdown alone; the window has none).</summary>
+    internal bool HoldTheFade()
+    {
+        _holdTheFade?.Invoke();
+        return _holdTheFade is not null;
+    }
+
+    /// <summary>One step of <paramref name="seconds"/> of real time, the village's pause and the tick as they stand; true when it answered.</summary>
+    internal bool Step(double seconds) => Step(seconds, _paused(), _on());
+
+    /// <summary>One step, its pause and tick given (the probe's); true when the line ran out and the alert was answered.</summary>
+    internal bool Step(double seconds, bool paused, bool on)
+    {
+        _divider.Left = OakAlert.CountDown(_divider.Left, seconds, on, paused);
+        if (_divider.Left > 0f)
+        {
+            return false;
+        }
+
+        _divider.Left = 1f;
+        Answer.EmitSignal(BaseButton.SignalName.Pressed);
+        return true;
+    }
+
+    public override void _Process(double delta)
+    {
+        ulong now = Time.GetTicksMsec();
+        double seconds = (now - _lastMsec) / 1000.0;
+        _lastMsec = now;
+        if (!_panel.IsVisibleInTree())
+        {
+            return;
+        }
+
+        // the banner's own fade kept off while the line runs: the line is its clock now (the parchment's fourteen seconds, held ahead)
+        HoldTheFade();
+        Step(seconds); // the pointer no input: on the alert or off it, the line runs (pass 8, A598)
+    }
 }
 
 /// <summary>

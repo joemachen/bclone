@@ -7180,7 +7180,7 @@ public partial class Main : Control
 
         float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
         float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
-        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, tall);
+        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, OakListHeight("stores") ?? tall); // the oak's dragged height first (A596)
     }
 
     private void FitTheStoresScroll() => FitTheStoresScroll(null);
@@ -8786,6 +8786,7 @@ public partial class Main : Control
         body.AddChild(speedBack);
         _viewToggles.Add((AlertSpeedToggle, "go back to my speed after an alert", speedBack, () => _alertsGiveTheSpeedBack));
         body.AddChild(Caption("Off: every alert slows the village to 1×, and it stays at 1× once you have read it."));
+        AddTheAlertsCloseTick(body); // the oak's alerts close by themselves, its tick there alone (A597)
 
         // ⭐ THE WAY BACK FOR A SILENCED WARNING (the screens review, finding 6, D1288): "Tell me no more of this" could only be
         // unticked on the banner itself, before it went (D1223). Every kind told no more of, this game, a tick each — untick

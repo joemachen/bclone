@@ -6,7 +6,7 @@ namespace Kith.Game;
 /// ⭐ The oak look's top boards and the year's dial (<c>alternate-ui.md §2</c> rows 7–8, the build's step 2; Joe's call 2, A576:
 /// four boards as pictured): the village's name carved on a signboard with the date on a plate across its foot, and a round dial
 /// whose four quarters are washed by the seasons, the game's own painted season icons in them, an iron hand turned by the day.
-/// The boards themselves are the theme's <c>board</c> and <c>board_dark</c> on a <see cref="PanelContainer"/>; the strip's own
+/// The boards themselves are the theme's <c>board</c> (and <c>board_dark</c> for the speeds until pass 7, A596) on a <see cref="PanelContainer"/>; the strip's own
 /// pieces are moved onto them by <c>Main.OakBoards.cs</c>.
 /// ⭐ <b>The oak's next pass</b> (A581, Joe: <i>"do 1-4 (top bar)"</i>): the name larger and in capitals, the date on a ribbon tucked
 /// into the sign where it had a plate, the dial a medallion in a bronze ring standing proud of its board, its seasons washed soft.
@@ -108,7 +108,7 @@ internal static class OakBoards
     internal static float HandAngle(int dayOfYear, int daysInYear) =>
         daysInYear <= 0 ? 0f : 360f * (Mathf.Clamp(dayOfYear, 0, daysInYear - 1) + 0.5f) / daysInYear;
 
-    /// <summary>A board of the oak (<c>board</c>, paper; <c>board_dark</c>, the speeds' wood) holding <paramref name="content"/>.</summary>
+    /// <summary>A board of the oak (<c>board</c>, paper — every board but the name's sign since A596) holding <paramref name="content"/>.</summary>
     internal static PanelContainer Board(StyleBox skin, Control content)
     {
         var board = new PanelContainer

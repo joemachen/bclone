@@ -103,6 +103,7 @@ public partial class Main
         new(WellCoverageToggle, "show well coverage", false, "On the map"),
         new(HeapTagsToggle, "tag goods on the ground under the trees", true, "On the map"),
         new(AlertSpeedToggle, "go back to my speed after an alert", false, "Alerts"),
+        new(AlertsCloseToggle, "alerts close by themselves", true, "Alerts"), // the oak's countdown (A597)
     };
 
     /// <summary>The well-coverage tick's key (D1022): every standing well's reach ringed — off unless the player ticks it.</summary>

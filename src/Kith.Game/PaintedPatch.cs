@@ -53,6 +53,47 @@ public partial class PaintedPatch : StyleBox
     public Vector4 Outset { get; set; }
 
     /// <summary>
+    /// ⭐ Drawn taller than its master, the painting is lengthened, not stretched (pass 8, A598, Joe: <i>"window heights work properly except
+    /// for the background, which stretches the watercolor texture"</i>): its top half and its bottom half drawn as painted, and between them
+    /// a band of its middle laid again and again, every other one turned over, so each meets the next on the same row of paper — no seam,
+    /// no blotch drawn long. Set on the windows a player drags taller; never on a rule, which is meant to run.
+    /// </summary>
+    [Export]
+    public bool Lengthens { get; set; }
+
+    /// <summary>The tallest band of the middle laid at once, master px: a blotch repeats no closer than this.</summary>
+    internal const float LongestBand = 240f;
+
+    /// <summary>
+    /// How a master <paramref name="painted"/> px tall is laid down <paramref name="tall"/> px, master px: each piece's top where drawn, its
+    /// height, the master's row it starts at, and whether it is turned over. Empty when it needs no lengthening. Never a piece drawn at
+    /// any height but its own — the whole point — and every piece meeting the next on the row it ended on.
+    /// </summary>
+    internal static List<(float At, float Tall, float From, bool Over)> Lengthened(float painted, float tall, float top, float bottom)
+    {
+        var pieces = new List<(float At, float Tall, float From, bool Over)>();
+        float mid = Mathf.Floor(painted / 2f);
+        float band = Mathf.Min(LongestBand, Mathf.Min(mid - top, painted - mid - bottom) - 1f);
+        if (tall <= painted + 0.5f || band < 8f)
+        {
+            return pieces;
+        }
+
+        float extra = tall - painted;
+        int pairs = Mathf.Max(1, Mathf.CeilToInt(extra / (2f * band)));
+        float each = extra / (2f * pairs);
+        pieces.Add((0f, mid, 0f, false));
+        for (int i = 0; i < 2 * pairs; i++)
+        {
+            // turned over first, so its top is the row the top half ended on; then as painted, so it ends there again
+            pieces.Add((mid + (i * each), each, mid - each, i % 2 == 0));
+        }
+
+        pieces.Add((tall - (painted - mid), painted - mid, mid, false));
+        return pieces;
+    }
+
+    /// <summary>
     /// A patch of this master at this scale; <paramref name="content"/> is the room inside it, logical px (left, top,
     /// right, bottom) — chosen by what is painted where, so text can sit inside a plain corner but never on a roll.
     /// </summary>
@@ -99,7 +140,32 @@ public partial class PaintedPatch : StyleBox
         RenderingServer.CanvasItemSetDefaultTextureFilter(
             toCanvasItem,
             squash > 2f ? RenderingServer.CanvasItemTextureFilter.Linear : RenderingServer.CanvasItemTextureFilter.LinearWithMipmaps);
-        RenderingServer.CanvasItemAddSetTransform(toCanvasItem, new Transform2D(0f, new Vector2(scale, scale), 0f, rect.Position));
+        var placed = new Transform2D(0f, new Vector2(scale, scale), 0f, rect.Position);
+        if (Lengthens && Lengthened(source.Y, size.Y, Margins.Y, Margins.W) is { Count: > 0 } pieces)
+        {
+            foreach ((float at, float tall, float from, bool over) in pieces)
+            {
+                // over: drawn from the piece's foot upward, so its first master row lands at its bottom
+                var flip = over ? new Transform2D(new Vector2(1f, 0f), new Vector2(0f, -1f), new Vector2(0f, at + tall)) : new Transform2D(new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(0f, at));
+                RenderingServer.CanvasItemAddSetTransform(toCanvasItem, placed * flip);
+                RenderingServer.CanvasItemAddNinePatch(
+                    toCanvasItem,
+                    new Rect2(0f, 0f, size.X, tall),
+                    new Rect2(0f, from, source.X, tall),
+                    Texture.GetRid(),
+                    new Vector2(Margins.X, from == 0f ? Margins.Y : 0f),
+                    new Vector2(Margins.Z, from + tall >= source.Y ? Margins.W : 0f),
+                    RenderingServer.NinePatchAxisMode.Stretch,
+                    RenderingServer.NinePatchAxisMode.Stretch,
+                    true,
+                    Modulate);
+            }
+
+            RenderingServer.CanvasItemAddSetTransform(toCanvasItem, Transform2D.Identity);
+            return;
+        }
+
+        RenderingServer.CanvasItemAddSetTransform(toCanvasItem, placed);
         RenderingServer.CanvasItemAddNinePatch(
             toCanvasItem,
             new Rect2(Vector2.Zero, size),
