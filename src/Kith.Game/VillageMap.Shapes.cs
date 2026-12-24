@@ -49,7 +49,17 @@ public partial class VillageMap
         [YardKind.Manor] = ("manor", RoofMaterial.Slate),
         [YardKind.Woodcutter] = ("woodcutter", RoofMaterial.Shingle),
         [YardKind.Library] = ("library", RoofMaterial.Slate),
+        [YardKind.Builder] = ("builder", RoofMaterial.Shingle),
+        [YardKind.Granary] = ("granary", RoofMaterial.Thatch),
+        [YardKind.Warehouse] = ("warehouse", RoofMaterial.Shingle),
+        [YardKind.Forager] = ("forager", RoofMaterial.Turf),
+        [YardKind.Forester] = ("forester", RoofMaterial.Turf),
+        [YardKind.Farmhouse] = ("farmhouse", RoofMaterial.Thatch),
     };
+
+    /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>
+    private static bool YardBeforeTheDoor(YardKind yard) =>
+        yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester;
 
     /// <summary>
     /// ⭐ Pure: the version a building wears — 0, 1 or 2 — from the ground it stands on. Not its number in the sim: a house's is its
@@ -284,7 +294,7 @@ public partial class VillageMap
         int quarter = 0;
         bool mirrored = LaidMirrored(ground!.Value);
         Vector2 toYard = layout.YardAt - layout.RoofAt;
-        if (look.Yard == YardKind.Library)
+        if (YardBeforeTheDoor(look.Yard))
         {
             Vector2 way = DominantAxis(doorOut);
             quarter = way.X > 0.5f ? 1 : way.X < -0.5f ? 3 : way.Y > 0.5f ? 2 : 0;
@@ -309,9 +319,22 @@ public partial class VillageMap
         var tint = new Color(want.R / Mathf.Max(was.R, 0.01f), want.G / Mathf.Max(was.G, 0.01f), want.B / Mathf.Max(was.B, 0.01f));
 
         // Straw and shakes dulled with age keep half their warmth: the silver among them would turn blue, and blue is slate, the roof
-        // that does not burn.
+        // that does not burn. Turf is dulled by a wash instead (<see cref="WearOver"/>): tinted, the boards beside it would turn pink.
         float dulled = want.Luminance / Mathf.Max(was.Luminance, 0.01f);
-        return paintedIn.R > paintedIn.B ? tint.Lerp(new Color(dulled, dulled, dulled), 0.55f) : tint;
+        float kept = IsTurf(paintedIn) ? 1f : paintedIn.R > paintedIn.B ? 0.55f : 0f;
+        return tint.Lerp(new Color(dulled, dulled, dulled), kept);
+    }
+
+    private static bool IsTurf(Color paintedIn) => paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B);
+
+    /// <summary>
+    /// What a worn turf roof is washed over with: its worn colour, thicker the more of its green it has lost — none on a sound one. A tint
+    /// can only darken a green, and dull is how a player reads wear (D556).
+    /// </summary>
+    internal static Color WearOver(Color colour, Color paintedIn)
+    {
+        static float Green(Color c) => Mathf.Max(c.R, Mathf.Max(c.G, c.B)) - Mathf.Min(c.R, Mathf.Min(c.G, c.B));
+        return Washed(colour) with { A = IsTurf(paintedIn) ? 0.75f * Mathf.Clamp(1f - (Green(colour) / Mathf.Max(Green(paintedIn), 0.01f)), 0f, 1f) : 0f };
     }
 
     private static Color Lit(Color tint, float light) => new(tint.R * light, tint.G * light, tint.B * light);
@@ -351,7 +374,7 @@ public partial class VillageMap
     /// ⭐⭐ A level of a roof as it was painted: the painting laid whole, for its inked eave, then each face over it lit by the way it looks,
     /// hatched where it is in shade. A ruin's is without the inked eave, and a broken pen line runs where it was (D556).
     /// </summary>
-    private static void ShapeRoof(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, ShapeLevel level, Color tint, bool fallenIn, string part)
+    private static void ShapeRoof(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, ShapeLevel level, Color tint, Color wear, bool fallenIn, string part)
     {
         BuildingShape shape = placed.Shape;
         Vector2 To(Vector2 p) => frame.At(placed.On(p));
@@ -367,6 +390,11 @@ public partial class VillageMap
         {
             float light = face.Out == Vector2.Zero ? 1f : FaceLight(frame.Turn(placed.Way(face.Out)));
             ShapeTriangles(pieces, part, shape, face.Triangles, To, Painted, Lit(tint, light));
+            if (wear.A > 0.01f)
+            {
+                ShapeTriangles(pieces, part + " wear", shape, face.Triangles, To, _ => shape.White, Lit(wear, light) with { A = wear.A });
+            }
+
             float dark = (1f - light) / RoofLitStrength;
             if (dark > 0.01f)
             {
@@ -413,7 +441,7 @@ public partial class VillageMap
                 step();
             }
 
-            ShapeRoof(pieces, frame, placed, shape.Levels[i], tint, fallenIn && i == 0, i == 0 ? "face" : "storey");
+            ShapeRoof(pieces, frame, placed, shape.Levels[i], tint, WearOver(colour, shape.Colour), fallenIn && i == 0, i == 0 ? "face" : "storey");
         }
 
         foreach (Vector2 at in shape.Chimneys)
