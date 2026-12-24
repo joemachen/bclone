@@ -67,9 +67,13 @@ internal enum RoofForm
     ByItsStore,
 }
 
-/// <summary>A kind's look from above: its form, its material, its chimneys and extras, and how high it stands.</summary>
+/// <summary>
+/// A kind's look from above: its form, its material, its chimneys and extras, and how high it stands. <paramref name="Relaid"/>: its roof
+/// laid anew in slate or roof tiles (7H) — a tailor's own green tiles and the red ones laid over them are both tile.
+/// </summary>
 internal readonly record struct RoofLook(
-    RoofForm Form, RoofMaterial Material, int Chimneys = 0, bool Turret = false, bool UpperStorey = false, float Lift = 1f, YardKind Yard = YardKind.None);
+    RoofForm Form, RoofMaterial Material, int Chimneys = 0, bool Turret = false, bool UpperStorey = false, float Lift = 1f, YardKind Yard = YardKind.None,
+    bool Relaid = false);
 
 /// <summary>One thing a painted building is drawn with: a filled shape, a shape painted in a material, or a pen line.</summary>
 internal enum RoofPieceKind
@@ -199,12 +203,15 @@ public partial class VillageMap
     private static RoofLook RoofedAs(SimWorld world, RoofLook look, GridPos? site, BuildingKind? kind) =>
         world.RoofsLaid.Count == 0 || look.Form != RoofForm.Roof || site is not GridPos at || kind is not BuildingKind k
             ? look
-            : world.RoofAt(at, k) switch
-            {
-                null => look,
-                Goods.RoofTiles => look with { Material = RoofMaterial.Tile },
-                _ => look with { Material = RoofMaterial.Slate },
-            };
+            : LaidAnewIn(look, world.RoofAt(at, k));
+
+    /// <summary>Pure: a look with its roof laid anew in a good — tile for roof tiles, slate for anything else, itself for none.</summary>
+    internal static RoofLook LaidAnewIn(RoofLook look, Goods? good) => good switch
+    {
+        null => look,
+        Goods.RoofTiles => look with { Material = RoofMaterial.Tile, Relaid = true },
+        _ => look with { Material = RoofMaterial.Slate, Relaid = true },
+    };
 
     internal static RoofLook? StoreLookOf(StoreKind kind, BuildingKind? raisedAs) =>
         raisedAs == BuildingKind.MarketStall ? RoofOf(BuildingKind.MarketStall) : RoofOf(kind);
@@ -663,7 +670,9 @@ public partial class VillageMap
                 }
             }
 
-            float dash = Mathf.Max(3f / ppt, 0.15f);
+            // Dashes begin again at each corner, as they always have — but along a painted version's bowed eave (a boat's), whose
+            // sides are each shorter than a dash, they are carried round the bend, or its broken edge would be a whole one (A611).
+            float dash = Mathf.Max(3f / ppt, 0.15f), gone = 0f;
             foreach ((Vector2 a, Vector2 b) in segments)
             {
                 if (!line.Dashed)
@@ -673,10 +682,16 @@ public partial class VillageMap
                 }
 
                 float length = a.DistanceTo(b);
-                for (float from = 0f; from < length; from += 2f * dash)
+                gone = line.Sheet is not null && length < 2f * dash ? gone % (2f * dash) : 0f;
+                for (float from = -gone; from < length; from += 2f * dash)
                 {
-                    Segment(a.Lerp(b, from / length), a.Lerp(b, Mathf.Min(length, from + dash) / length), line.Width, line.Colour);
+                    if (from + dash > 0f)
+                    {
+                        Segment(a.Lerp(b, Mathf.Max(0f, from) / length), a.Lerp(b, Mathf.Min(length, from + dash) / length), line.Width, line.Colour);
+                    }
                 }
+
+                gone += length;
             }
         }
 

@@ -55,11 +55,18 @@ public partial class VillageMap
         [YardKind.Forager] = ("forager", RoofMaterial.Turf),
         [YardKind.Forester] = ("forester", RoofMaterial.Turf),
         [YardKind.Farmhouse] = ("farmhouse", RoofMaterial.Thatch),
+        [YardKind.Fisher] = ("fisher", RoofMaterial.Boards),
+        [YardKind.Hunter] = ("hunter", RoofMaterial.Shingle),
+        [YardKind.School] = ("school", RoofMaterial.Shingle),
+        [YardKind.Smith] = ("smith", RoofMaterial.Slate),
+        [YardKind.Tailor] = ("tailor", RoofMaterial.Tile),
+        [YardKind.Workshop] = ("workshop", RoofMaterial.Shingle),
     };
 
     /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>
     private static bool YardBeforeTheDoor(YardKind yard) =>
-        yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester;
+        yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester
+            or YardKind.Fisher or YardKind.School;
 
     /// <summary>
     /// ⭐ Pure: the version a building wears — 0, 1 or 2 — from the ground it stands on. Not its number in the sim: a house's is its
@@ -73,7 +80,7 @@ public partial class VillageMap
     /// <summary>The painted shape a building of this look wears on this ground, or null: a kind not painted in versions yet, or no ground given.</summary>
     internal static BuildingShape? ShapeOf(RoofLook look, GridPos? ground) =>
         ground is GridPos at && look.Form == RoofForm.Roof && PaintedInVersions.TryGetValue(look.Yard, out (string Name, RoofMaterial Own) kind)
-            ? ShapeNamed(kind.Name, VersionOf(at), look.Material == kind.Own ? null : look.Material)
+            ? ShapeNamed(kind.Name, VersionOf(at), look.Material == kind.Own && !look.Relaid ? null : look.Material)
             : null;
 
     /// <summary>One kind's version by its name, in its own roof (<paramref name="reroofed"/> null) or in slate or tile (7H).</summary>
@@ -319,22 +326,22 @@ public partial class VillageMap
         var tint = new Color(want.R / Mathf.Max(was.R, 0.01f), want.G / Mathf.Max(was.G, 0.01f), want.B / Mathf.Max(was.B, 0.01f));
 
         // Straw and shakes dulled with age keep half their warmth: the silver among them would turn blue, and blue is slate, the roof
-        // that does not burn. Turf is dulled by a wash instead (<see cref="WearOver"/>): tinted, the boards beside it would turn pink.
+        // that does not burn. A green roof is dulled by a wash instead (<see cref="WearOver"/>): tinted, the boards beside turf would turn pink.
         float dulled = want.Luminance / Mathf.Max(was.Luminance, 0.01f);
-        float kept = IsTurf(paintedIn) ? 1f : paintedIn.R > paintedIn.B ? 0.55f : 0f;
+        float kept = IsGreen(paintedIn) ? 1f : paintedIn.R > paintedIn.B ? 0.55f : 0f;
         return tint.Lerp(new Color(dulled, dulled, dulled), kept);
     }
 
-    private static bool IsTurf(Color paintedIn) => paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B);
+    private static bool IsGreen(Color paintedIn) => paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B);
 
     /// <summary>
-    /// What a worn turf roof is washed over with: its worn colour, thicker the more of its green it has lost — none on a sound one. A tint
+    /// What a worn green roof — turf, the tailor's tiles — is washed over with: its worn colour, thicker the more of its green it has lost — none on a sound one. A tint
     /// can only darken a green, and dull is how a player reads wear (D556).
     /// </summary>
     internal static Color WearOver(Color colour, Color paintedIn)
     {
         static float Green(Color c) => Mathf.Max(c.R, Mathf.Max(c.G, c.B)) - Mathf.Min(c.R, Mathf.Min(c.G, c.B));
-        return Washed(colour) with { A = IsTurf(paintedIn) ? 0.75f * Mathf.Clamp(1f - (Green(colour) / Mathf.Max(Green(paintedIn), 0.01f)), 0f, 1f) : 0f };
+        return Washed(colour) with { A = IsGreen(paintedIn) ? 0.75f * Mathf.Clamp(1f - (Green(colour) / Mathf.Max(Green(paintedIn), 0.01f)), 0f, 1f) : 0f };
     }
 
     private static Color Lit(Color tint, float light) => new(tint.R * light, tint.G * light, tint.B * light);
@@ -406,7 +413,7 @@ public partial class VillageMap
         {
             foreach (Vector2[] ring in level.Outline)
             {
-                pieces.Add(new RoofPiece(RoofPieceKind.Line, part + " eave", ring.Select(To).ToArray(), Ink, Width: 2f, Closed: true, Dashed: true));
+                pieces.Add(new RoofPiece(RoofPieceKind.Line, part + " eave", ring.Select(To).ToArray(), Ink, Width: 2f, Closed: true, Dashed: true, Sheet: shape.Sheet));
             }
         }
     }
