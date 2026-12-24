@@ -20,6 +20,9 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: a site's frame (A565, `VillageMap.SiteFrame.cs`) — its timbers, posts and footing stones.</summary>
     SiteFrame,
+
+    /// <summary>Not a roof: the stockpile's ground (A602) — tamped earth in a low timber kerb, a post at each corner, painted whole.</summary>
+    StockpileGround,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -122,7 +125,6 @@ public partial class VillageMap
     private static readonly Color ChimneyStone = new("#a39b8e");
     private static readonly Color ChimneyFlue = new("#3a3028");
     private static readonly Color TurretColour = new("#8a5a40");
-    private static readonly Color YardEarth = new("#c9b48e");
     private static readonly Color MarketEarth = new("#d6bf96");
     private static readonly Color AwningCream = new("#f3e6c8");
     private static readonly Color YardPost = new("#5a4330");
@@ -146,7 +148,11 @@ public partial class VillageMap
         [RoofMaterial.StoneSlab] = "res://textures/buildings/roof_stoneslab.png",
         [RoofMaterial.YardThings] = YardThingsAt,
         [RoofMaterial.SiteFrame] = SiteFrameAt,
+        [RoofMaterial.StockpileGround] = StockpileGroundAt,
     };
+
+    /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>
+    internal const string StockpileGroundAt = "res://textures/buildings/stockpile_ground.png";
 
     /// <summary>Loaded once, the first time a painted building is drawn; never rebuilt.</summary>
     private Dictionary<RoofMaterial, CanvasTexture>? _roofTextures;
@@ -829,7 +835,7 @@ public partial class VillageMap
                 Stall(pieces, frame, hw, hd, colour, fallenIn, yard.Stock, seed, doorIn.Out, yard.Piles);
                 break;
             case RoofForm.Yard:
-                Yard(pieces, frame, hw, hd, colour, fallenIn);
+                Yard(pieces, frame, hw, hd, fallenIn);
                 PilesOnTheYard(new YardKit(pieces, frame), hw, hd, yard.Piles, seed);
                 break;
             case RoofForm.Mill:
@@ -1321,16 +1327,24 @@ public partial class VillageMap
         }
     }
 
-    private static void Yard(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn)
+    /// <remarks>
+    /// ⭐ A602: the stockpile's ground is painted — Joe: <i>"stockpiles should not be transparent - give them a bit more design, subtle but
+    /// clear that these are stockpiles"</i>, and of three mocks, <i>"stockpile A"</i>: tamped earth in a low timber kerb, a post at each
+    /// corner, opaque, so the grass no longer shows through. One square painting laid over the yard as painted (a stockpile is one tile);
+    /// the goods' piles stand on it. Fallen in, the old dashed ink line is laid over it, as every fallen-in building's.
+    /// </remarks>
+    private static void Yard(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, bool fallenIn)
     {
         Vector2[] ground = frame.Box(Vector2.Zero, hw, hd);
-        pieces.Add(new RoofPiece(RoofPieceKind.Fill, "ground", ground, YardEarth.Lerp(colour, 0.45f) with { A = 0.9f }));
-        pieces.Add(new RoofPiece(RoofPieceKind.Line, "ground", ground, Ink with { A = 0.5f }, Width: 1.5f, Closed: true, Dashed: fallenIn));
-        foreach ((float x, float y) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+        pieces.Add(new RoofPiece(RoofPieceKind.Textured, "ground", ground, Colors.White, RoofMaterial.StockpileGround, StockpileUvs));
+        if (fallenIn)
         {
-            pieces.Add(new RoofPiece(RoofPieceKind.Fill, "post", frame.Circle(new Vector2(x * hw, y * hd), 0.045f, 8), YardPost));
+            pieces.Add(new RoofPiece(RoofPieceKind.Line, "ground", ground, Ink with { A = 0.5f }, Width: 1.5f, Closed: true, Dashed: true));
         }
     }
+
+    /// <summary>The whole painting, corner to corner, in the order <c>RoofFrame.Box</c> gives the yard's corners.</summary>
+    internal static readonly Vector2[] StockpileUvs = { new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f) };
 
     private static void Mill(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn)
     {

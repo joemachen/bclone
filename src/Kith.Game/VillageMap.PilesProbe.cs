@@ -207,10 +207,29 @@ public partial class VillageMap
                 faults.Add("a fish heap's spill is not the fish's colour");
             }
 
+            // ⭐ A602 (Joe's "stockpile A"): the ground is the painting, whole and as painted, opaque — no wash the grass shows through.
+            RoofPiece[] grounds = bare.Where(p => p.Part == "ground").ToArray();
+            bool painted = grounds.Length == 1 && grounds[0].Kind == RoofPieceKind.Textured && grounds[0].Material == RoofMaterial.StockpileGround
+                && grounds[0].Colour == Colors.White && grounds[0].Uvs is { Length: 4 } uvs && uvs.SequenceEqual(StockpileUvs);
+            Image? ground = ResourceLoader.Exists(StockpileGroundAt) ? GD.Load<Texture2D>(StockpileGroundAt)?.GetImage() : null;
+            if (ground is not null && ground.IsCompressed())
+            {
+                ground.Decompress();
+            }
+
+            bool sheet = ground is not null && ground.GetWidth() == 256 && ground.GetHeight() == 256 && ground.HasMipmaps();
+            // the earth opaque in the middle, the kerb darker than it at the edge, a post at the corner
+            bool looks = sheet && ground!.GetPixel(128, 128).A > 0.95f && ground.GetPixel(12, 128).Luminance < ground.GetPixel(128, 128).Luminance - 0.05f
+                && ground.GetPixel(12, 12).Luminance < 0.4f;
+            if (!painted || !looks)
+            {
+                faults.Add($"the stockpile's ground is not its painting (one painted piece {painted}; {StockpileGroundAt} 256 square, mipmapped {sheet}; earth, kerb and post {looks})");
+            }
+
             string onTheMap = HeapsOnTheMap(faults);
 
             return faults.Count == 0
-                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; the spill the good's colour; {onTheMap}"
+                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; the spill the good's colour; the ground painted, earth in a kerb (A602); {onTheMap}"
                 : $"[widths] stock piles: ⛔ {string.Join("; ", faults)}";
         }
         catch (System.Exception e)
