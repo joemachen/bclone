@@ -341,3 +341,6 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    paper (`PaintedPatch.Lengthens`: its middle laid again, every other band turned over, never stretched); the countdown blind to the
    pointer (held only while paused); his picks painted in `altui.jsx` — `crest` the smith's iron (340 × 112, `CrestRise` 46), `paper_held`
    the lapis bookmark (`HollowRise` 9), the plaques' edge one line of ink, the cards' walnut at 7. The probe: `Main.OakPassEight.cs`. Merged (`6550d325`, A599).
+9. **The tabs and the held squares** (A604, his *"yes, thinner on those too"*) — built on `art`, not merged: the thinner walnut of
+   pass 8 on `tab`, `tab_held` (the rim 7 → 3.5 master px) and `square_held` (6 → 3, the bead kept); sizes, margins and rooms as they
+   were. The unheld `square` is solid walnut, no rim to thin: as it was, his to call. The probe: `Main.OakPassEight.cs`.

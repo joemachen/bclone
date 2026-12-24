@@ -6,7 +6,8 @@ namespace Kith.Game;
 /// ⭐ The <c>oak look:</c> line's pass 8 (A598), Joe's answers to pass 7 at <c>5fe25f37</c>: a window dragged taller lengthens its paper,
 /// never stretches it; and his four picks painted (A561) — the build bar's centrepiece in the smith's iron (A), the held build button a
 /// lapis silk bookmark (4), the buttons' edge one line of ink, the cards' walnut thinner. Asked of the oak's theme, which the probe builds
-/// in either look; nothing here is worn in the parchment.
+/// in either look; nothing here is worn in the parchment. ⭐ And after it (A604), Joe's <i>"yes, thinner on those too"</i>: the tabs' walnut and
+/// the held square's halved the same way.
 /// </summary>
 public partial class Main
 {
@@ -62,6 +63,19 @@ public partial class Main
                 + $"with no arch over it {arch.A:F2}, the buttons inked {inked}, the cards' walnut thin with its lapis bead {thin}");
         }
 
-        return $"the windows' paper lengthened ({pieces.Count} pieces for 1,540 of 840, row to row), the crest the smith's iron, the held button a bookmark, the buttons inked, the cards' walnut thin";
+        // ---- the tabs and the held square, their walnut halved too (A604): wood still at the edge, and the paper (the square's lapis bead)
+        // where the old rim, or the paper inside it, was ----
+        static bool Walnut(Color c) => c.A > 0.9f && c.Luminance < 0.3f;
+
+        string[] thick = new[] { "normal", "hover", "pressed" }.Where(s => !Walnut(At(oak, s, 5, 50, false, OakLook.TabVariation))
+            || At(oak, s, 9, 50, false, OakLook.TabVariation) is not { A: > 0.9f, Luminance: > 0.4f }).Select(s => $"the {s} tab")
+            .Concat(new[] { OakLook.SquareVariation, OakLook.SpeedVariation }.Where(v => !Walnut(At(oak, "pressed", 5, 44, false, v))
+                || !Lapis(At(oak, "pressed", 9, 44, false, v))).Select(v => $"the held {v}")).ToArray();
+        if (thick.Length > 0)
+        {
+            faults.Add($"the walnut is not the thinner one on {string.Join(", ", thick)}");
+        }
+
+        return $"the windows' paper lengthened ({pieces.Count} pieces for 1,540 of 840, row to row), the crest the smith's iron, the held button a bookmark, the buttons inked, the cards' walnut thin, the tabs' and the held square's with it";
     }
 }
