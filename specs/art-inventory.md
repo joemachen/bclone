@@ -428,7 +428,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 5. ⏳ Infirmary and smokehouse roof extras. Small.
 6. ⏳ Market's three striped stalls (`RoofForm.Market`). Medium.
 7. ⏳ Market stall: awning, counter, goods (`RoofForm.Stall`). Small.
-8. ⏳ Stockpile earth and posts (`RoofForm.Yard`). Medium.
+8. ✅ Stockpile earth and posts (`RoofForm.Yard`) — painted, Joe's *"stockpile A"*: earth in a timber kerb (A602, `stockpile_ground.png`).
 9. ⏳ Mill: body, cap, turning sails (`RoofForm.Mill`). Medium, animated.
 10. ⏳ Well: ring and water (`RoofForm.Well`). Small.
 11. ⏳ Founders' cart and its load (`VillageMap.Yards.cs Wagon()`). Medium.

@@ -16,7 +16,8 @@ down where there was no room — D134, D370).
 
 ## 2. What draws them today
 
-- **The stockpile** is painted by shape (`building-roofs.md`, `RoofForm.Yard`): a patch of trodden earth with a post at
+- **The stockpile** is painted by shape (`building-roofs.md`, `RoofForm.Yard`) ⭐ *since A602 a painting, Joe's "stockpile A": tamped earth in a
+  timber kerb, a post at each corner, opaque (`textures/buildings/stockpile_ground.png`); before it,* a patch of trodden earth with a post at
   each corner and nothing else (`VillageMap.Roofs.cs`, `Yard`). Its stock is **the same bars every store gets**:
   `DrawStores` → `CratesIn` / `CratesAt` (`VillageMap.cs`), a bar per good the store may hold, in the good's colour, as
   tall as its share of the store, five a row — and for a stockpile, which may hold every good, that is sixteen slots in
