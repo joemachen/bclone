@@ -421,7 +421,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 13. ⏳ Reflections, ripples and shadows of wild fowl and rabbits (`VillageMap.Wild.cs`, P+C). Small.
 
 ### 17.3 Map: buildings and sites (22)
-1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large.
+1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *Three painted versions of each repeated kind mocked for the first five, not built: Joe's to pick (A605).*
 2. ⏳ Chapel and church: nave, porch, tower, belfry, spire, bell (`VillageMap.Chapel.cs`, P+C). Medium.
 3. ⏳ Great library court: lawn, paths, sundial, benches, tree (`Roofs.cs Cloister`, P+C). Medium.
 4. ⏳ Granary hoist, town-hall flag. Small.
