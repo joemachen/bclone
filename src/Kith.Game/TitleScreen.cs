@@ -119,8 +119,11 @@ public sealed partial class TitleScreen : Control
     /// <summary><i>Quit</i>: no village is open, so nothing is saved.</summary>
     public event Action? QuitAsked;
 
-    /// <summary>A save the player can open, as the list shows it — or one it can only show, greyed, with why.</summary>
-    internal sealed record SaveListing(string Path, string Line, string? Refusal);
+    /// <summary>
+    /// A save the player can open, as the list shows it — or one it can only show, greyed, with why. <paramref name="Village"/> is
+    /// the village's name for the loading words (A608), null where the save's could not be read.
+    /// </summary>
+    internal sealed record SaveListing(string Path, string Line, string? Refusal, string? Village = null);
 
     /// <summary>
     /// What the title's Settings reads and writes (A180): the player's ticks (<c>Main.PlayerTicks</c>, the village's Settings'

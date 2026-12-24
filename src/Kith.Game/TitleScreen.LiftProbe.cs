@@ -10,7 +10,7 @@ public sealed partial class TitleScreen
     internal const string WhatTheLiftHeld =
         "; Continue slides the panel off before it opens anything, a refused save brings it back, the paint comes off only over a drawn "
         + "map, the panels stay hidden until it has, and it hands the game over once; a picture written after the save it is of opens the "
-        + "map on the picture's own frame, where it stays, and a moved camera is the player's; the loading words are up while the save opens; a key hurries it";
+        + "map on the picture's own frame, where it stays, and a moved camera is the player's; the loading words are up while the save opens, naming the village picked; a key hurries it";
 
     private IEnumerable<string> TheLiftHolds()
     {
@@ -34,11 +34,78 @@ public sealed partial class TitleScreen
             }
         }
 
+        foreach (string fault in TheWordsNameTheVillagePicked())
+        {
+            yield return fault;
+        }
+
         foreach (bool matched in new[] { false, true })
         {
             foreach (string fault in ALiftOver(matched, heart))
             {
                 yield return $"{(matched ? "over its own picture" : "over another picture")}: {fault}";
+            }
+        }
+    }
+
+    /// <summary>
+    /// The loading words name the village of the save picked, not the newest's (A608), and stay <see cref="LoadingWords"/> where its
+    /// name could not be read; the longest name a player can type fits across a 1280 window in both looks.
+    /// </summary>
+    private IEnumerable<string> TheWordsNameTheVillagePicked()
+    {
+        SaveListing[] saves =
+        {
+            new("user://probe-newest.save", "n", null, "Newest"), new("user://probe-picked.save", "p", null, "Ravenscar"),
+            new("user://probe-unread.save", "u", null),
+        };
+        foreach ((int pick, string want) in new[] { (0, "Painting Newest…"), (1, "Painting Ravenscar…"), (2, "Painting the village…") })
+        {
+            var posed = new TitleScreen(_config, saves, _build, _doors);
+            AddChild(posed);
+            posed.SlideAwayThenOpen(saves[pick].Path);
+            string said = posed._words?.FindChildren("*", "Label", owned: false).OfType<Label>().FirstOrDefault()?.Text ?? "nothing";
+            RemoveChild(posed);
+            posed.QueueFree();
+            if (said != want)
+            {
+                yield return $"opening save {pick + 1} of three says '{said}' (want '{want}')";
+            }
+        }
+
+        foreach (bool oak in new[] { false, true })
+        {
+            float wide = LongestSlip(oak);
+            if (wide > 1280f * 0.8f)
+            {
+                yield return $"the longest village name's loading words are {wide:F0} px across in the {(oak ? "oak" : "parchment")} (a 1280 window)";
+            }
+        }
+    }
+
+    /// <summary>How wide the slip is with the widest name a player can type, in one look.</summary>
+    private float LongestSlip(bool oak)
+    {
+        if (oak)
+        {
+            UiLook.Use(OakLook.Build());
+        }
+
+        try
+        {
+            PanelContainer slip = TheLoadingSlip(0.9f, new string('W', Kith.Sim.Config.NewGame.LongestVillageName));
+            slip.Theme = oak ? OakLook.Build() : null;
+            AddChild(slip);
+            float wide = slip.GetCombinedMinimumSize().X;
+            RemoveChild(slip);
+            slip.QueueFree();
+            return wide;
+        }
+        finally
+        {
+            if (oak)
+            {
+                UiLook.PutBack();
             }
         }
     }

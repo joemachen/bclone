@@ -29,8 +29,18 @@ public sealed partial class TitleScreen
     /// <summary>How long the words take to come and go.</summary>
     private const double WordsSeconds = 0.4;
 
-    /// <summary>What is said over the still picture while the save opens (A237, Joe: <i>"maybe 'painting village' or something"</i>).</summary>
+    /// <summary>
+    /// What is said over the still picture while a save opens whose village's name could not be read (A237, Joe: <i>"maybe 'painting
+    /// village' or something"</i>); otherwise it is named (<see cref="LoadingWordsFor"/>).
+    /// </summary>
     internal const string LoadingWords = "Painting the village…";
+
+    /// <summary>
+    /// Pure: the loading words for <paramref name="village"/>, the one being opened (A608, Joe: <i>"should be changed to 'Painting
+    /// &lt;village name&gt;...'"</i>).
+    /// </summary>
+    internal static string LoadingWordsFor(string? village) =>
+        string.IsNullOrWhiteSpace(village) ? LoadingWords : $"Painting {village.Trim()}…";
 
     /// <summary>The longest one frame counts for: a frame that hitched must not skip what it held up.</summary>
     private const double LongestStep = 1d / 30d;
@@ -137,18 +147,18 @@ public sealed partial class TitleScreen
     /// <summary>The loading words on a slip of the HUD's parchment, low in the middle, over the picture and clear of the village.</summary>
     private void PutUpTheWords()
     {
-        _words = TheLoadingSlip(0.9f);
+        _words = TheLoadingSlip(0.9f, Saves.FirstOrDefault(s => s.Path == _toOpen)?.Village);
         AddChild(_words);
         SetWords(0f);
     }
 
     /// <summary>
     /// The loading words on their slip of parchment, centred <paramref name="down"/> of the way down its parent — the title's, and
-    /// the village's while a pause-screen <i>Load…</i> or F7 opens another (A239).
+    /// the village's while a pause-screen <i>Load…</i> or F7 opens another (A239). <paramref name="village"/> is the one being opened.
     /// </summary>
-    internal static PanelContainer TheLoadingSlip(float down)
+    internal static PanelContainer TheLoadingSlip(float down, string? village)
     {
-        var label = new Label { Text = LoadingWords, ThemeTypeVariation = UiLook.HeaderLabel };
+        var label = new Label { Text = LoadingWordsFor(village), ThemeTypeVariation = UiLook.HeaderLabel };
         label.AddThemeFontSizeOverride("font_size", 22);
         var slip = new PanelContainer
         {

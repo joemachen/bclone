@@ -279,7 +279,7 @@ written. So the live map can open on exactly the frame the title shows, and the 
     A236's.)*
   - ✅ **The view stays the snapshot's** (A237, Joe: *"dont zoom into the village. leave the view as is in the snapshot"*): the
     camera's ease to the play framing is gone. *Home* or *Centre* frames the village, as ever.
-  - ✅ **"Painting the village…"** (A237, Joe: *"maybe 'painting village' or something"*) on a slip of the HUD's parchment, low in the
+  - ✅ **"Painting Ravenscar…"**, the village being opened by its name (A608, Joe: *should be changed to "Painting <village name>..."*; *"Painting the village…"* stays where the name cannot be read; A237, Joe: *"maybe 'painting village' or something"*) on a slip of the HUD's parchment, low in the
     middle, up before the save opens and gone as the paint starts to lift. **And on a pause-screen *Load…* and F7** (A239, Joe: *"yes
     do"*): over the village being left, the village stopped, drawn before anything is saved or reloaded (`SayItIsPainting`), since
     Godot holds that frame until the new village's first (3.0 s on Thornfield). A second pick is not a second load.
