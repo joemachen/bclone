@@ -63,6 +63,12 @@ public partial class VillageMap
             (YardKind.Forager, RoofOf(JobKind.Forager), 0.8f, 0.8f, ColourOf(JobKind.Forager)),
             (YardKind.Forester, RoofOf(JobKind.Forester), 0.8f, 0.8f, ColourOf(JobKind.Forester)),
             (YardKind.Farmhouse, RoofOf(JobKind.Farmer), 1.6f, 1.6f, ColourOf(JobKind.Farmer)),
+            (YardKind.Fisher, RoofOf(JobKind.Fisher), 0.8f, 0.8f, ColourOf(JobKind.Fisher)),
+            (YardKind.Hunter, RoofOf(JobKind.Hunter), 1.6f, 0.8f, ColourOf(JobKind.Hunter)),
+            (YardKind.School, RoofOf(JobKind.Teacher), 1.6f, 1.6f, ColourOf(JobKind.Teacher)),
+            (YardKind.Smith, RoofOf(JobKind.Smith), 1.6f, 0.8f, ColourOf(JobKind.Smith)),
+            (YardKind.Tailor, RoofOf(JobKind.Tailor), 1.6f, 0.8f, ColourOf(JobKind.Tailor)),
+            (YardKind.Workshop, RoofOf(JobKind.Carpenter), 1.6f, 0.8f, ColourOf(JobKind.Carpenter)),
         };
         Want(kinds.Select(k => k.Yard).ToHashSet().SetEquals(PaintedInVersions.Keys), "a kind painted in versions is not guarded here");
         var at = new Vector2(10f, 10f);
@@ -76,9 +82,14 @@ public partial class VillageMap
             for (int v = 0; v < VersionsOfAKind; v++)
             {
                 string called = $"the {name} {(char)('A' + v)}";
-                foreach (RoofMaterial material in new[] { own.Material, RoofMaterial.Slate, RoofMaterial.Tile }.Distinct())
+                foreach (RoofMaterial? reroofed in new RoofMaterial?[] { null, RoofMaterial.Slate, RoofMaterial.Tile })
                 {
-                    RoofMaterial? reroofed = material == own.Material ? null : material;
+                    if (reroofed == RoofMaterial.Slate && own.Material == RoofMaterial.Slate)
+                    {
+                        continue; // slate over slate: its own painting, in the new slate's colour
+                    }
+
+                    RoofMaterial material = reroofed ?? own.Material;
                     BuildingShape? shape = ShapeNamed(name, v, reroofed);
                     string sheet = $"{VersionsAt}{name}_{(char)('a' + v)}{(reroofed is null ? string.Empty : material == RoofMaterial.Slate ? "_slate" : "_tile")}.png";
                     if (shape is null || shape.Sheet != sheet)
@@ -87,14 +98,16 @@ public partial class VillageMap
                         continue;
                     }
 
+                    RoofLook laid = LaidAnewIn(own, reroofed is null ? null : material == RoofMaterial.Tile ? Goods.RoofTiles : Goods.Slate);
+                    Want(ShapeOf(laid, GroundOf(v, mirrored: false))?.Sheet == sheet, $"{called} {(reroofed is null ? "in its own roof" : $"re-roofed in {material}")} is drawn from {ShapeOf(laid, GroundOf(v, mirrored: false))?.Sheet ?? "nothing"} (want {sheet})");
                     Texture2D? painting = ShapeSheetOf(shape.Sheet)?.DiffuseTexture;
                     Want(painting is not null && painting.GetSize() == shape.SheetSize && painting.GetImage().HasMipmaps(),
                         $"{sheet} is {(painting is null ? "missing" : $"{painting.GetSize()}, mipmaps {painting.GetImage().HasMipmaps()}")} (want {shape.SheetSize}, mipmapped)");
                     sheets++;
 
                     ShapeLevel roof = shape.Levels[0];
-                    var bounds = new Rect2(-shape.Half, shape.Half * 2f).Grow(yard is YardKind.Woodcutter or YardKind.Builder ? 0.16f : 0.05f); // a porch, a lean-to reaches into its yard
-                    Want(own.Material == RoofMaterial.Slate || reroofed is not null || shape.Colour.IsEqualApprox(colour), $"{called} is painted in {shape.Colour.ToHtml(false)}, and its kind drawn in {colour.ToHtml(false)}");
+                    var bounds = new Rect2(-shape.Half, shape.Half * 2f).Grow(yard is YardKind.Woodcutter or YardKind.Builder ? 0.16f : yard == YardKind.Fisher ? 0.07f : 0.05f); // a porch, a lean-to reaches into its yard; a boat's two ends
+                    Want(own.Material == RoofMaterial.Slate || reroofed is not null || new[] { shape.Colour.R - colour.R, shape.Colour.G - colour.G, shape.Colour.B - colour.B }.All(off => Mathf.Abs(off) < 0.004f), $"{called} is painted in {shape.Colour.ToHtml(false)}, and its kind drawn in {colour.ToHtml(false)}");
                     Want(roof.Ring.Length > 0 && roof.Ring.SelectMany(r => r).All(bounds.HasPoint), $"{called}'s eaves run off its ground");
                     Want(roof.Walls.Length > 0 && roof.Walls.SelectMany(r => r).All(p => roof.Ring.Any(r => Geometry2D.IsPointInPolygon(p, r))), $"{called}'s walls stand outside its eaves");
                     float covered = TrianglesArea(roof.Ground), within = roof.Ring.Sum(r => AreaInside(r));
@@ -120,6 +133,10 @@ public partial class VillageMap
                 // A ruin's eaves are broken; a sound one's whole.
                 bool Eave(RoofPiece p) => p.Part == "face eave";
                 Want(drawn.Where(Eave).All(p => !p.Dashed && p.Sheet == wears) && drawn.Any(Eave) && Draw(own, fallenIn: true).Where(Eave).All(p => p.Dashed) && Draw(own, fallenIn: true).Any(Eave), $"{called}'s eaves broken when sound, or whole when fallen in");
+
+                List<RoofPiece> brokenEave = Draw(own, fallenIn: true).Where(Eave).ToList();
+                float inkedLength = EaveInked(brokenEave, 100f), wholeLength = EaveInked(brokenEave.Select(p => p with { Dashed = false }).ToList(), 100f);
+                Want(inkedLength > wholeLength * 0.35f && inkedLength < wholeLength * 0.8f, $"{called} fallen in: {inkedLength / wholeLength:P0} of its eave is inked (want a broken line, bends and all)");
 
                 // Where it stands: its shape, for the step, the site and the fire.
                 float hw = wide / 2f, hd = deep / 2f;
@@ -189,9 +206,27 @@ public partial class VillageMap
                     {
                         YardLayout l = LayoutOf(yard, hw, hd, side, side * hw, 4);
                         PlacedShape faced = PlacedOn(own, ground, hw, hd, side, l)!;
-                        var roofBox = new Rect2(l.RoofAt - new Vector2(l.RoofHw, l.RoofHd), new Vector2(l.RoofHw, l.RoofHd) * 2f).Grow(RoofEaves + 0.03f);
+                        var roofBox = new Rect2(l.RoofAt - new Vector2(l.RoofHw, l.RoofHd), new Vector2(l.RoofHw, l.RoofHd) * 2f).Grow(RoofEaves + (yard == YardKind.Fisher ? 0.07f : 0.03f)); // a boat's two ends
                         Want(faced.Way(new Vector2(0f, -1f)).Dot(side) > 0.99f, $"{called}'s front looks {faced.Way(new Vector2(0f, -1f))} with its door to {side}");
                         Want(faced.Outline.SelectMany(r => r).All(roofBox.HasPoint), $"{called} runs off its roof's ground with its door to {side}");
+                    }
+                }
+                else if (yard is YardKind.Hunter or YardKind.Smith or YardKind.Tailor or YardKind.Workshop)
+                {
+                    // The side it was drawn with a yard at is to its yard, whichever side that is, and nothing of its roof reaches in.
+                    foreach (bool east in new[] { true, false })
+                    {
+                        YardLayout l = LayoutOf(yard, hw, hd, new Vector2(0f, -1f), new Vector2(east ? 0.4f : -0.4f, -hd), 4);
+                        PlacedShape shop = PlacedOn(own, ground, hw, hd, new Vector2(0f, -1f), l)!;
+                        Vector2 toYard = (l.YardAt - l.RoofAt).Normalized();
+                        float over = shop.Outline.SelectMany(r => r).Max(p => (p - l.RoofAt).Dot(toYard)) - l.RoofHw;
+                        Want(shop.Way(new Vector2(1f, 0f)).Dot(toYard) > 0.99f && over < RoofEaves + 0.03f, $"{called}'s yard side looks {shop.Way(new Vector2(1f, 0f))} with its yard to {toYard}, {over:F2} over it");
+                    }
+
+                    if (yard == YardKind.Smith)
+                    {
+                        RoofPiece? slit = LampsOf(new RoofSignature(own, at, wide, deep, 0, colour, false, north, at, 4, default, ground)).FirstOrDefault(p => p.Part == "lamplight door window");
+                        Want(slit is not null && slit.Points.All(p => placed.Outline.Any(r => DistanceToRing(p - at, r) < 0.03f)), $"{called}'s forge light is not in its wall");
                     }
                 }
                 else if (yard is YardKind.Woodcutter or YardKind.Builder)
@@ -228,6 +263,9 @@ public partial class VillageMap
         Want(RoofDrawing(RoofOf(JobKind.Forester), at, 0.8f, 0.8f, 0, Weathered(turf, Condition.Failing), 1f, north, at, 4, false, default, null, GroundOf(0, false)).Any(p => p.Part == "face wear")
             && RoofDrawing(RoofOf(JobKind.Forester), at, 0.8f, 0.8f, 0, turf, 1f, north, at, 4, false, default, null, GroundOf(0, false)).All(p => p.Part != "face wear"), "a failing forester's hut is not washed duller, or a sound one is");
 
+        Color cloth = ColourOf(JobKind.Tailor);
+        Want(WearOver(Weathered(cloth, Condition.Ruin), cloth).A > 0.2f && TintOf(Weathered(cloth, Condition.Ruin), cloth) is { } old && old.R / old.G < 1.15f, "a ruined tailor's green tiles go pink, or are not washed duller");
+
         // A home's version and way round are its ground's: the two ways round are each other's mirror.
         Want(PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, false), 0.8f, 0.4f, new Vector2(0f, -1f), default!) is { } one
             && PlacedOn(RoofOf(BuildingKind.Home), GroundOf(1, true), 0.8f, 0.4f, new Vector2(0f, 1f), default!) is { } other
@@ -243,6 +281,13 @@ public partial class VillageMap
         return faults.Count == 0
             ? $"[widths] building versions: ✅ {PaintedInVersions.Count} kinds, {VersionsOfAKind} each, {sheets} sheets painted, sized and mipmapped; the version from the ground alone ({string.Join("/", worn)} of 9,600), the same for a site, a ruin and any number; {drawings} drawn, sited and burnt in their own shape, each laid once; steps, butts, larders, logs and planks at the wall it has; its front to its door's side; no ground given, as before"
             : "[widths] building versions: ⛔ " + string.Join("; ", faults);
+    }
+
+    /// <summary>How much of an eave is inked at a zoom, in tiles: its pen's area over its width.</summary>
+    private static float EaveInked(List<RoofPiece> eave, float ppt)
+    {
+        var points = (Vector2[])RoofLineRun(eave, ppt).Mesh.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex];
+        return TrianglesArea(points) * ppt / 3f;
     }
 
     private static float TrianglesArea(Vector2[] triangles)

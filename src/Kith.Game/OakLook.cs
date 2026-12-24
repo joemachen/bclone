@@ -53,12 +53,6 @@ internal static class OakLook
     /// <summary>A window title under the pointer on the dark band (A596): the lapis lit to read there, as the held word on the wood was (A583).</summary>
     internal static readonly Color LapisOnBand = new("#b9c8ee");
 
-    /// <summary>
-    /// A text box's hint (<i>Find a name</i>) on its cream field (A606): the muted ink thinned, 4.87 : 1 where a typed word is
-    /// 12.87 — read, and plainly not typed. Unset, it was Godot's near-white, 1.05 : 1.
-    /// </summary>
-    internal static readonly Color FieldHint = ParchmentLook.InkMuted with { A = 0.8f };
-
     /// <summary>The wood of a window's frame, master px (<c>altui.jsx</c>'s <c>window_plain</c>: 6 of shadow, 18 of wood).</summary>
     internal const float WindowWood = 24f;
 
@@ -85,7 +79,6 @@ internal static class OakLook
         Theme theme = ParchmentLook.Build();
         string t = UiLook.Type;
         theme.SetConstant("oak", t, 1);
-        theme.SetColor("font_placeholder_color", "LineEdit", FieldHint);
 
         // ---- row 1, a window: the walnut frame and its bronze caps, the paper running to its top (mock.py WINDOW) ----
         PaintedPatch window = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), WindowRoom);
