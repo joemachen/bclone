@@ -27,6 +27,12 @@ internal static class ParchmentLook
     internal static readonly Color Parchment = new("#ead3a9");
     internal static readonly Color Ink = new("#2a2018");
     internal static readonly Color InkMuted = new("#503f2c"); // #5c4833 read 4.06 on A117's weathered paper
+    /// <summary>
+    /// A text box's hint (<i>Find a name</i>) on its cream field (A606; both looks' since A612): the muted ink thinned, 4.87 : 1 where a
+    /// typed word is 12.87 — read, and plainly not typed. Unset, it was Godot's near-white, 1.05 : 1.
+    /// </summary>
+    internal static readonly Color FieldHint = InkMuted with { A = 0.8f };
+
     internal static readonly Color InkSoft = new("#4a3a2a");
     // ⚠️ The text inks are measured on the paper as painted, its darkest mottle and every frame's inner edge, at 5 : 1 or
     // more (ui contrast:, A116): on the flat colour alone they passed at 4.5 and read 3.2 under A116's first inked edges.
@@ -370,6 +376,11 @@ internal static class ParchmentLook
         var fieldFocus = (StyleBoxFlat)field.Duplicate();
         fieldFocus.BorderColor = Ink with { A = 0.75f };
         theme.SetStylebox("focus", "LineEdit", fieldFocus);
+        theme.SetColor("font_placeholder_color", "LineEdit", FieldHint);
+        // The ✕ that clears a box (A612): inked, and lapis held, as a button's word is; Godot has no colour of its own for the pointer
+        // over it. Unset, it was near-white on the cream: 1.06 and 1.17 : 1.
+        theme.SetColor("clear_button_color", "LineEdit", Ink);
+        theme.SetColor("clear_button_color_pressed", "LineEdit", Lapis);
         theme.SetColor("caret_color", "LineEdit", Ink);
         theme.SetColor("selection_color", "LineEdit", Ink with { A = 0.2f });
 

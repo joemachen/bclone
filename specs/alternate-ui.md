@@ -345,4 +345,4 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    pass 8 on `tab`, `tab_held` (the rim 7 → 3.5 master px) and `square_held` (6 → 3, the bead kept); sizes, margins and rooms as they
    were. The unheld `square` is solid walnut, no rim to thin: as it was, his to call. The probe: `Main.OakPassEight.cs`.
 
-**A606 — a text box's hint.** *Find a name* and the other empty boxes' hints are the muted ink at 80 % (`OakLook.FieldHint`), 4.87 : 1 on the field where a typed word is 12.87; the theme had set none, so Godot's near-white showed (1.05 : 1). The oak only; the parchment is as it was. The probe's `oak look:` holds it.
+**A606 — a text box's hint.** *Find a name* and the other empty boxes' hints are the muted ink at 80 % (`ParchmentLook.FieldHint`), 4.87 : 1 on the field where a typed word is 12.87; the theme had set none, so Godot's near-white showed (1.05 : 1). The oak only, until **A612** (Joe: *"Fix both"*): both looks now, set in the parchment's theme the oak is built on; and the ✕ that clears a box, near-white too, in ink (6.19 : 1), lapis held (4.38). The probe's `oak look:` holds both looks to it.

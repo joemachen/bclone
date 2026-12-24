@@ -536,7 +536,7 @@ public sealed partial class NewGameScreen : Control
 
         settings.AddChild(Caption("Village name"));
         _name = new LineEdit { MaxLength = NewGame.LongestVillageName, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        // The seed's own name shows in the empty field: inked like a caption, not the theme's near-invisible hint.
+        // The seed's own name shows in the empty field: inked like a caption, a little darker than the theme's hint (A612).
         _name.AddThemeColorOverride("font_placeholder_color", UiLook.Hint);
         settings.AddChild(_name);
     }

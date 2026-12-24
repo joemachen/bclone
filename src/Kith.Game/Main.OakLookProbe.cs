@@ -177,20 +177,38 @@ public partial class Main
             faults.Add($"the cream title reads at {bandWorst:F2}:1 on the head band");
         }
 
-        // ---- a text box's hint on its field: read, and never taken for a typed word; the parchment's left as it was (A606) ----
-        double hintReads = 0;
-        double typedReads = 0;
-        if (oak.GetStylebox("normal", "LineEdit") is StyleBoxFlat field)
+        // ---- a text box's hint on its field, in both looks: read, and never taken for a typed word (A606, A612); the ✕ that clears it
+        // read too, at rest and held — as it is drawn, its icon's own strongest pixel in the look's colour ----
+        double hintReads = double.MaxValue, typedReads = double.MaxValue, crossReads = double.MaxValue, crossHeld = double.MaxValue;
+        Theme godots = ThemeDB.GetDefaultTheme();
+        foreach ((string look, Theme worn) in new[] { ("parchment", parchment), ("oak", oak) })
         {
-            Color hint = oak.HasColor("font_placeholder_color", "LineEdit") ? oak.GetColor("font_placeholder_color", "LineEdit") : new Color(0.875f, 0.875f, 0.875f, 0.6f);
-            hintReads = OakRatio(field.BgColor.Blend(hint), field.BgColor);
-            typedReads = OakRatio(oak.GetColor("font_color", "LineEdit"), field.BgColor);
-        }
+            Color Of(string name) => (worn.HasColor(name, "LineEdit") ? worn : godots).GetColor(name, "LineEdit");
+            Texture2D cross = (worn.HasIcon("clear", "LineEdit") ? worn : godots).GetIcon("clear", "LineEdit");
+            if (worn.GetStylebox("normal", "LineEdit") is not StyleBoxFlat field || OakPixels(cross) is not { } drawn)
+            {
+                faults.Add($"the {look}'s text box has no field, or no ✕, to measure");
+                continue;
+            }
 
-        if (hintReads < 4.5 || typedReads < 2 * hintReads || parchment.HasColor("font_placeholder_color", "LineEdit"))
-        {
-            faults.Add($"a text box's hint reads at {hintReads:F2}:1 (want 4.5), a typed word at {typedReads:F2}:1 (want twice the hint's); "
-                + $"the parchment sets one of its own: {parchment.HasColor("font_placeholder_color", "LineEdit")} (want False)");
+            Color strongest = Enumerable.Range(0, drawn.GetWidth() * drawn.GetHeight()).Select(i => drawn.GetPixel(i % drawn.GetWidth(), i / drawn.GetWidth())).MaxBy(p => p.A);
+            double Reads(Color ink) => OakRatio(field.BgColor.Blend(ink), field.BgColor);
+            double hint = Reads(Of("font_placeholder_color")), typed = Reads(Of("font_color"));
+            double atRest = Reads(strongest * Of("clear_button_color")), held = Reads(strongest * Of("clear_button_color_pressed"));
+            if (hint < 4.5 || typed < 2 * hint)
+            {
+                faults.Add($"the {look}'s text box: its hint reads at {hint:F2}:1 (want 4.5), a typed word at {typed:F2}:1 (want twice the hint's)");
+            }
+
+            if (atRest < 4 || held < 4)
+            {
+                faults.Add($"the {look}'s text box: its ✕ reads at {atRest:F2}:1, held at {held:F2}:1 (want 4)");
+            }
+
+            hintReads = System.Math.Min(hintReads, hint);
+            typedReads = System.Math.Min(typedReads, typed);
+            crossReads = System.Math.Min(crossReads, atRest);
+            crossHeld = System.Math.Min(crossHeld, held);
         }
 
         // ---- the look's file: written and read back; missing or naming no look, parchment (a scratch file, never Joe's) ----
@@ -256,7 +274,7 @@ public partial class Main
             ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
-              + $"{bandWorst:F2}:1 on the band, a text box's hint at {hintReads:F2}:1 and its typed word at {typedReads:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
+              + $"{bandWorst:F2}:1 on the band, a text box's hint in both looks at {hintReads:F2}:1, its typed word at {typedReads:F2}:1, its ✕ at {crossReads:F2}:1 and held at {crossHeld:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
             : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}" : string.Empty)}";
     }
 
