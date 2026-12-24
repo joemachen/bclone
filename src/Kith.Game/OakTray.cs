@@ -61,25 +61,29 @@ internal static class OakTray
     /// <summary>The rule's room, logical px: the painted cut in its middle.</summary>
     internal const int RuleRoom = 14;
 
-    /// <summary>Logical px a master px for the crest: the mock's 156 screen px for its 260 master px, over 1.35 (≈ 0.44), a touch larger.</summary>
+    /// <summary>Logical px a master px for the crest: the mock's 156 screen px for its 260 master px, over 1.35 (≈ 0.44), a touch larger —
+    /// kept for pass 8's iron (A598), mocked at the same.</summary>
     internal const float CrestScale = 0.5f;
 
-    /// <summary>How far the crest stands over the tray's top, logical px — the rest of it laid on the rim.</summary>
-    internal const float CrestRise = 26f;
+    /// <summary>How far the crest stands over the tray's top, logical px — the rest laid on the rim: pass 8's iron (A598), 112 master px
+    /// tall, its foot where the walnut arch's stood (26 of its 36 over the top), so the rail lies on the rim as mocked.</summary>
+    internal const float CrestRise = 46f;
 
-    /// <summary>The held hollow as drawn, logical px: its 120 × 150 master at the mock's (≈ 63 × 75), never narrower than its word.</summary>
+    /// <summary>The held mark as drawn, logical px: its 120 × 150 master at the mock's (≈ 63 × 75), never narrower than its word.</summary>
     internal static readonly Vector2 HollowSize = new(63f, 75f);
 
-    /// <summary>The hollow's top over the row's, logical px: it reaches up to the paper's top edge.</summary>
-    internal const float HollowRise = 5f;
+    /// <summary>The held mark's top over the row's, logical px: pass 8's bookmark (A598) hangs from the tray's rim, as mocked — 4 px higher
+    /// than the hollow's top stood, at the paper's edge.</summary>
+    internal const float HollowRise = 9f;
 
-    /// <summary>The hollow's fixed sides and middle, master px: its rounded ends and the bead at its foot's middle are never stretched.</summary>
+    /// <summary>The held mark's fixed sides and middle, master px: its rounded ends and the bookmark at its middle are never stretched.</summary>
     internal const int HollowEnd = 30;
 
-    /// <summary>The hollow's bead's middle, master px each side of its centre: the bead stays round, the plain wash either side stretches.</summary>
+    /// <summary>The bookmark's half, master px each side of the mark's centre (its silk 22 wide, its shadow 2 more): it stays as painted, the
+    /// faint wash either side stretches. Under the pointer, not held, the plain wash stands in for it: the bookmark is lapis, and lapis says held.</summary>
     internal const int HollowBead = 15;
 
-    /// <summary>Under the pointer the hollow shows faintly — the paper giving a little where a held button sits in it.</summary>
+    /// <summary>Under the pointer the held mark's wash shows faintly, without its bookmark.</summary>
     internal const float HoverHollow = 0.4f;
 
     /// <summary>The theme type variation of a bar button: no skin of its own — it is drawn by its <see cref="OakBarFace"/>.</summary>

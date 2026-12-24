@@ -62,7 +62,8 @@ internal static class OakAlert
 
     /// <summary>
     /// The countdown's length, seconds of real time (A597): the banner's own fourteen (<c>PassingMomentMsec</c>, D1223's) — Joe named no
-    /// other. The village's speed does not touch it (his answer); a pause holds it; the pointer on the alert fills it again.
+    /// other, and kept it (pass 8, A598). The village's speed does not touch it (his answer); a pause holds it; the pointer on the alert
+    /// makes no difference (pass 8, his <i>"should no longer refill when pointer is over the alert"</i>, then <i>"Keep running"</i>).
     /// </summary>
     internal const float CountdownSeconds = 14f;
 
@@ -73,11 +74,11 @@ internal static class OakAlert
     internal static readonly (float From, float To) Sprig = (292f, 350f);
 
     /// <summary>
-    /// The line left after a step of <paramref name="seconds"/>: full while the tick is cleared or the pointer is on the alert, held while
+    /// The line left after a step of <paramref name="seconds"/>: full while the tick is cleared, held while
     /// the village is paused, else shorter by the step's share of <see cref="CountdownSeconds"/>, to nothing.
     /// </summary>
-    internal static float CountDown(float left, double seconds, bool on, bool paused, bool hovered) =>
-        !on || hovered ? 1f : paused ? left : Mathf.Max(0f, left - (float)(seconds / CountdownSeconds));
+    internal static float CountDown(float left, double seconds, bool on, bool paused) =>
+        !on ? 1f : paused ? left : Mathf.Max(0f, left - (float)(seconds / CountdownSeconds));
 
     /// <summary>What of a line <paramref name="width"/> master px wide stands with <paramref name="left"/> of it left: the middle, both ends
     /// eaten alike, and the sprig always (overlapping spans merged, so nothing is drawn twice).</summary>
@@ -347,12 +348,12 @@ internal sealed partial class OakCountdown : Node
     }
 
     /// <summary>One step of <paramref name="seconds"/> of real time, the village's pause and the tick as they stand; true when it answered.</summary>
-    internal bool Step(double seconds, bool hovered) => Step(seconds, hovered, _paused(), _on());
+    internal bool Step(double seconds) => Step(seconds, _paused(), _on());
 
     /// <summary>One step, its pause and tick given (the probe's); true when the line ran out and the alert was answered.</summary>
-    internal bool Step(double seconds, bool hovered, bool paused, bool on)
+    internal bool Step(double seconds, bool paused, bool on)
     {
-        _divider.Left = OakAlert.CountDown(_divider.Left, seconds, on, paused, hovered);
+        _divider.Left = OakAlert.CountDown(_divider.Left, seconds, on, paused);
         if (_divider.Left > 0f)
         {
             return false;
@@ -375,8 +376,7 @@ internal sealed partial class OakCountdown : Node
 
         // the banner's own fade kept off while the line runs: the line is its clock now (the parchment's fourteen seconds, held ahead)
         HoldTheFade();
-        bool hovered = new Rect2(Vector2.Zero, _panel.Size).HasPoint(_panel.GetLocalMousePosition());
-        Step(seconds, hovered);
+        Step(seconds); // the pointer no input: on the alert or off it, the line runs (pass 8, A598)
     }
 }
 

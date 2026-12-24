@@ -10,7 +10,8 @@ namespace Kith.Game;
 /// when the mouse is over the alert."</i> and <i>"No. as faster game speed does not affect the timer speed."</i>). In the oak, each dressed
 /// alert's divider shortens from both ends to its sprig over <see cref="OakAlert.CountdownSeconds"/> of real time, and the alert is then
 /// answered as its first button answers it — the banner's <i>Good</i>, the window's <i>Go on</i>; the line stands while the village is
-/// paused and is full again while the pointer is on the alert. Every alert is still written in the village log. The parchment keeps its
+/// paused. ⭐ Pass 8 (A598, Joe: <i>"the alert window timer should countdown should no longer refill when pointer is over the alert"</i>;
+/// asked what it should do there, <i>"Keep running"</i>): the pointer makes no difference, the alert closes on time. Every alert is still written in the village log. The parchment keeps its
 /// own: the banner's fourteen seconds, the window waiting to be answered.
 /// </summary>
 public partial class Main

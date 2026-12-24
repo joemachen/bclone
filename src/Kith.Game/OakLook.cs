@@ -65,7 +65,7 @@ internal static class OakLook
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
         ("board", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 260, 72), ("sign_ribbon", 560, 110),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
-        ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 260, 72), ("paper_held", 120, 150),
+        ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 340, 112), ("paper_held", 120, 150),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
         ("initial", 128, 128), ("divider", 640, 40), ("picture_frame", 480, 240), ("log_rule", 24, 256), ("log_bead", 32, 32),
     };
@@ -82,6 +82,7 @@ internal static class OakLook
 
         // ---- row 1, a window: the walnut frame and its bronze caps, the paper running to its top (mock.py WINDOW) ----
         PaintedPatch window = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), WindowRoom);
+        window.Lengthens = true; // dragged taller, its paper lengthened, never stretched (pass 8, A598)
         theme.SetStylebox("panel", t, window);
         theme.SetStylebox("panel", "PanelContainer", window);
         theme.SetStylebox("panel", "Panel", window);
@@ -99,7 +100,9 @@ internal static class OakLook
 
         // ⭐ pass 7 (A596), Joe: "the pause menu needs the oak borders" — its sheet a window's walnut frame, its words as far in as the
         // parchment's sheet kept them
-        theme.SetStylebox("pause_sheet", t, PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), PauseRoom));
+        PaintedPatch pause = PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), PauseRoom);
+        pause.Lengthens = true;
+        theme.SetStylebox("pause_sheet", t, pause);
 
         // ---- row 2, a card: the slimmer frame (12 master px, ≈ 7); selected, a lapis bead inside its lip (hud.md §10) ----
         theme.SetStylebox("card", t, PaintedPatch.Make(Part("card"), FrameScale, new Vector4(60, 60, 62, 64), CardRoom));

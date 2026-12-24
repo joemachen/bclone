@@ -59,12 +59,11 @@ public partial class Main
         }
 
         // ---- the countdown (A597): the step's table, the line's spans, each alert's own wired to its first answer, the tick ----
-        bool steps = OakAlert.CountDown(1f, 7, true, false, false) == 0.5f && OakAlert.CountDown(0.5f, 7, true, true, false) == 0.5f
-            && OakAlert.CountDown(0.3f, 1, true, false, true) == 1f && OakAlert.CountDown(0.3f, 1, false, false, false) == 1f
-            && OakAlert.CountDown(0.1f, OakAlert.CountdownSeconds, true, false, false) == 0f;
+        bool steps = OakAlert.CountDown(1f, 7, true, false) == 0.5f && OakAlert.CountDown(0.5f, 7, true, true) == 0.5f
+            && OakAlert.CountDown(0.3f, 1, false, false) == 1f && OakAlert.CountDown(0.1f, OakAlert.CountdownSeconds, true, false) == 0f;
         if (!steps)
         {
-            faults.Add("the countdown does not step as Joe answered (half in 7 s; held while paused; full under the pointer or with the tick cleared; nothing at its end)");
+            faults.Add("the countdown does not step as Joe answered (half in 7 s; held while paused; full with the tick cleared; nothing at its end)");
         }
 
         string Shown(float left) => string.Join(" ", OakAlert.Spans(left, 640f).Select(s => $"{s.From:F0}-{s.To:F0}"));
@@ -94,8 +93,8 @@ public partial class Main
             int pressed = 0;
             void Count() => pressed++;
             banner.Countdown.Answer.Pressed += Count;
-            bool half = !banner.Countdown.Step(7, false, false, true) && Mathf.IsEqualApprox(banner.Divider.Left, 0.5f);
-            bool end = banner.Countdown.Step(7, false, false, true) && pressed == 1 && banner.Divider.Left == 1f;
+            bool half = !banner.Countdown.Step(7, false, true) && Mathf.IsEqualApprox(banner.Divider.Left, 0.5f);
+            bool end = banner.Countdown.Step(7, false, true) && pressed == 1 && banner.Divider.Left == 1f;
             banner.Countdown.Answer.Pressed -= Count;
             banner.Countdown.Restart();
             if (!holds || !half || !end)

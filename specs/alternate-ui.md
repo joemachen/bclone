@@ -337,3 +337,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    the line's end; `OakCentred.Left` draws the line left (`OakAlert.Spans`, the sprig never eaten) over a 25 % trace; the banner's
    own fade kept a minute ahead while its line runs. The tick `alerts_close`, on, the oak's alone. **Systems lines, pending his yes:**
    its `PlayerTicks` row (`Main.Settings.cs`) and `AddTheAlertsCloseTick(body);` (`Main.cs`).
+8. **His eighth pass** (A598, his answers to pass 7 at `5fe25f37`): both pending commits his; a window dragged taller lengthens its
+   paper (`PaintedPatch.Lengthens`: its middle laid again, every other band turned over, never stretched); the countdown blind to the
+   pointer (held only while paused); his picks painted in `altui.jsx` — `crest` the smith's iron (340 × 112, `CrestRise` 46), `paper_held`
+   the lapis bookmark (`HollowRise` 9), the plaques' edge one line of ink, the cards' walnut at 7. The probe: `Main.OakPassEight.cs`.
