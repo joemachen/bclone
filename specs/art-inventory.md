@@ -421,16 +421,16 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 13. ⏳ Reflections, ripples and shadows of wild fowl and rabbits (`VillageMap.Wild.cs`, P+C). Small.
 
 ### 17.3 Map: buildings and sites (22)
-1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *✅ The cabin, the cottage, the manor, the woodcutter's hut and the library (A609), the builder's hut, the granary, the warehouse, the forager's and forester's huts and the farmhouse (A610), the fisher's and hunter's huts, the school, the smithy, the tailor's and the carpenter's workshop (A611), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613): painted, three versions each, in every roof they can have (`building-versions.md`); the other kinds painted, not yet built in.*
+1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *✅ The cabin, the cottage, the manor, the woodcutter's hut and the library (A609), the builder's hut, the granary, the warehouse, the forager's and forester's huts and the farmhouse (A610), the fisher's and hunter's huts, the school, the smithy, the tailor's and the carpenter's workshop (A611), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613), and with no roof of the kind the market, the market stall, the well and the windmill (A615): painted, three versions each, in every roof they can have (`building-versions.md`); the other kinds painted, not yet built in.*
 2. ⏳ Chapel and church: nave, porch, tower, belfry, spire, bell (`VillageMap.Chapel.cs`, P+C). Medium.
 3. ⏳ Great library court: lawn, paths, sundial, benches, tree (`Roofs.cs Cloister`, P+C). Medium.
 4. ⏳ Granary hoist, town-hall flag. Small.
 5. ⏳ Infirmary and smokehouse roof extras. Small.
-6. ⏳ Market's three striped stalls (`RoofForm.Market`). Medium.
-7. ⏳ Market stall: awning, counter, goods (`RoofForm.Stall`). Small.
+6. ✅ Market's three striped stalls (`RoofForm.Market`) — painted, three versions (A615).
+7. ✅ Market stall: awning, counter (`RoofForm.Stall`) — painted, three versions (A615).
 8. ✅ Stockpile earth and posts (`RoofForm.Yard`) — painted, Joe's *"stockpile A"*: earth in a timber kerb (A602, `stockpile_ground.png`).
-9. ⏳ Mill: body, cap, turning sails (`RoofForm.Mill`). Medium, animated.
-10. ⏳ Well: ring and water (`RoofForm.Well`). Small.
+9. ✅ Mill: body, cap, turning sails (`RoofForm.Mill`) — painted, three versions (A615).
+10. ✅ Well: ring and water (`RoofForm.Well`) — painted, three versions (A615). *The fountain is still drawn, and so are the well's trough and pail.*
 11. ⏳ Founders' cart and its load (`VillageMap.Yards.cs Wagon()`). Medium.
 12. ⏳ Cemeteries in three sizes: graves, stones, hedge, lychgate, grass, snow (`VillageMap.Cemetery.cs`). Large.
 13. ⏳ Apiary: skeps, bench, ladder, crock, clover (`VillageMap.Apiary.cs`). Medium. *(Its ladder comes from the yard sheet since A562.)*

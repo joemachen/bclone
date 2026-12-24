@@ -550,11 +550,11 @@ public partial class VillageMap
                 continue;
             }
 
-            bool textured = first.Kind == RoofPieceKind.Textured;
+            bool textured = first.Kind == RoofPieceKind.Textured, swings = Swings(first); // painted sails turn as drawn ones do (A615)
             var vertices = new List<Vector2>();
             var colours = new List<Color>();
             var uvs = new List<Vector2>();
-            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || (pieces[i].Material == first.Material && pieces[i].Sheet == first.Sheet)))
+            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || (pieces[i].Material == first.Material && pieces[i].Sheet == first.Sheet && Swings(pieces[i]) == swings)))
             {
                 RoofPiece piece = pieces[i++];
                 Color colour = textured
@@ -585,7 +585,7 @@ public partial class VillageMap
 
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3, Sheet: first.Sheet));
+            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3, Turns: swings, Sheet: first.Sheet));
         }
 
         return runs;
@@ -851,6 +851,13 @@ public partial class VillageMap
         YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
         bool home = look.Yard is YardKind.Cabin or YardKind.Cottage or YardKind.Manor;
         bool yarded = look.Yard != YardKind.None && !home;
+        // ⭐ A615: the market, the stall, the well and the mill in their painted versions (`VillageMap.OpenShapes.cs`).
+        if (look.Form != RoofForm.Roof && PlacedOn(look, ground, hw, hd, doorIn.Out, layout) is PlacedShape open)
+        {
+            OpenVersion(pieces, frame, open, look, layout, hw, hd, colour, fallenIn, yard, seed);
+            return pieces;
+        }
+
         switch (look.Form)
         {
             case RoofForm.Market:

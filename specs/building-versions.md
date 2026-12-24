@@ -1,10 +1,10 @@
-# Three painted versions of a building (A609–A613)
+# Three painted versions of a building (A609–A615)
 
-> **Status: 🔨 twenty-three kinds built, each in three versions, in its own roof and in slate and tile. In `main`: the cabin, the cottage, the
+> **Status: 🔨 twenty-seven kinds built, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
 > forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
-> carpenter's workshop (A611, `efc2914d`). On `art`, NOT MERGED (A613, 2026-12-24): the herbalist's, the bakery, the trading post, the barn,
-> the brewery and the tavern. The other repeated kinds follow, three each.**
+> carpenter's workshop (A611, `efc2914d`), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613,
+> `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9). The other repeated kinds follow, three each.**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -38,6 +38,10 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Barn** (red-brown tile) | hipped | a gable, a lower slope each side | a cross |
 | **Brewery** (gold shingle) | a gable | a gable, a square raised roof over the vat | two gables side by side |
 | **Tavern** (crimson thatch) | hipped | a hall between two wings | a gable, two dormers to the door |
+| **Market** (striped cloth) | three stalls | four tents in a square | a long stall, a short one, an eight-sided tent |
+| **Market stall** (striped cloth) | one awning | a ridged awning | two tent tops, a counter each |
+| **Well** (stone) | a round kerb | a square kerb and a winding roller | a small board roof on posts |
+| **Windmill** (pale stone) | a round tower | eight-sided | a post mill on a stone mound, a ladder to its door |
 
 ## 2. The rules
 
@@ -85,3 +89,23 @@ Made outside the repository, in `D:\Projects\brushes\variants\`: `plans.py` (the
 ## 5. What holds it
 
 The probe's `building versions:` line (`VillageMap.ShapesProbe.cs`, `TheVersionsHold`).
+
+## 9. The four with no roof over a yard (A615, `VillageMap.OpenShapes.cs`)
+
+The market, the market stall, the well and the windmill are told by their form (`OpenInVersions`), not by their yard: the market and the
+stall share one. They wear no slate or tile (7H re-roofs pitched roofs). **The fountain has the well's look and keeps its own drawing:** it
+is one to a village, and no fountain is drawn through this.
+
+1. **Layers.** The json holds two more than a roof's: `floor`, the trodden ground a market or a stall stands on, and `under`, what stands
+   there with no roof over it — counters, posts and hems, a kerb, a post mill's mound and ladder. Then its levels, as any version's.
+   **A round tower and an open well have no roof painting:** their one painting is a level with a single flat face, which takes no light.
+2. **Which way it lies.** A stall's counter is on the long side nearest its door; a mill's ladder comes down to its door; a market and a
+   well lie one way, mirrored by their ground. A mill and a well stay round on a ground that is not square.
+3. **The goods** lie where that version has room (`counters`, `bays` in the json): shared between a stall's counters, clear of a market's
+   tents, six places a market. A well's trough is at its open side; its pail stands by it, or is painted on the square kerb.
+4. **The sails** are one painted sail laid four times, a run of its own that turns under the body as the drawn ones did (A145, A530).
+5. **Going up, burning.** A market goes up tent by tent and every tent burns (`AlongTheRidge` runs each roof's own ridges); a post mill's
+   mound is laid before its post. A stall and a well still go up as the box, as before.
+6. **Worn,** the cloth and the stone dull as a roof does; **the ground takes two fifths of it**, as earth.
+
+The probe's `open versions:` line holds these (`VillageMap.OpenShapesProbe.cs`).

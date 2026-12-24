@@ -1856,7 +1856,30 @@ public partial class VillageMap
             case YardKind.Market:
                 if (s.Piles is not null)
                 {
-                    GoodsInYard(k, l, s.Piles, seed, market: true); // A442: its goods as themselves
+                    GoodsInYard(k, l, s.Piles, seed, market: true, shape); // A442: its goods as themselves
+                    break;
+                }
+
+                if (shape is not null)
+                {
+                    // No goods named: two baskets, a crate and a barrel, in the first places its version has (A615).
+                    List<(Vector2 At, float Hx, float Hy)> places = BaysBetweenTheTents(shape, 4);
+                    for (int i = 0; i < 2 * Math.Min((int)s.Stock, 2); i++)
+                    {
+                        if (i < 2)
+                        {
+                            Basket(k, places[i].At, i == 0 ? new Color("#a3283a") : Straw, seed + i);
+                        }
+                        else if (i == 2)
+                        {
+                            Crate(k, "goods", places[i].At, t);
+                        }
+                        else
+                        {
+                            Barrel(k, "goods", places[i].At, 0.085f);
+                        }
+                    }
+
                     break;
                 }
 
@@ -2091,6 +2114,12 @@ public partial class VillageMap
 
             case YardKind.Well:
                 YardGround(k, Vector2.Zero, l.YardLong * 0.68f, l.YardLong * 0.68f, 0f, seed, new Color("#9fa48a"), 0.4f);
+                if (shape is not null)
+                {
+                    BesideTheWell(k, shape);
+                    break;
+                }
+
                 Barrel(k, "bucket", new Vector2(l.YardLong * 0.55f, -l.YardLong * 0.35f), 0.07f, YardWater);
                 Trough(k, new Vector2(0, l.YardLong * 0.6f), 0f, 0.44f);
                 break;
