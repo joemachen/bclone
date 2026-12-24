@@ -177,6 +177,22 @@ public partial class Main
             faults.Add($"the cream title reads at {bandWorst:F2}:1 on the head band");
         }
 
+        // ---- a text box's hint on its field: read, and never taken for a typed word; the parchment's left as it was (A606) ----
+        double hintReads = 0;
+        double typedReads = 0;
+        if (oak.GetStylebox("normal", "LineEdit") is StyleBoxFlat field)
+        {
+            Color hint = oak.HasColor("font_placeholder_color", "LineEdit") ? oak.GetColor("font_placeholder_color", "LineEdit") : new Color(0.875f, 0.875f, 0.875f, 0.6f);
+            hintReads = OakRatio(field.BgColor.Blend(hint), field.BgColor);
+            typedReads = OakRatio(oak.GetColor("font_color", "LineEdit"), field.BgColor);
+        }
+
+        if (hintReads < 4.5 || typedReads < 2 * hintReads || parchment.HasColor("font_placeholder_color", "LineEdit"))
+        {
+            faults.Add($"a text box's hint reads at {hintReads:F2}:1 (want 4.5), a typed word at {typedReads:F2}:1 (want twice the hint's); "
+                + $"the parchment sets one of its own: {parchment.HasColor("font_placeholder_color", "LineEdit")} (want False)");
+        }
+
         // ---- the look's file: written and read back; missing or naming no look, parchment (a scratch file, never Joe's) ----
         const string scratch = "user://probe-look.cfg";
         string wroteOak = LookLoader.Write(scratch, LookLoader.Oak) ? LookLoader.Read(scratch) : "unwritten";
@@ -240,7 +256,7 @@ public partial class Main
             ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
-              + $"{bandWorst:F2}:1 on the band; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
+              + $"{bandWorst:F2}:1 on the band, a text box's hint at {hintReads:F2}:1 and its typed word at {typedReads:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
             : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}" : string.Empty)}";
     }
 

@@ -61,9 +61,9 @@ public partial class Main
             SaveOpened read = SaveFile.ReadHeader(path);
             string stem = System.IO.Path.GetFileNameWithoutExtension(path);
             string line = read.Header is SaveHeader header
-                ? $"{SaveGame.VillageNameOf(header, data)} — {SimClock.FromTick(header.Tick, data).SeasonAndYear()} · {stem} · {header.Build}"
+                ? $"{VillageOf(read, data)} — {SimClock.FromTick(header.Tick, data).SeasonAndYear()} · {stem} · {header.Build}"
                 : $"{System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path))} · {stem}";
-            listed.Add(new TitleScreen.SaveListing(path, line, read.Refusal));
+            listed.Add(new TitleScreen.SaveListing(path, line, read.Refusal, VillageOf(read, data)));
             if (read.Detail is not null)
             {
                 GD.Print($"[Kith] {read.Detail}");
@@ -72,6 +72,9 @@ public partial class Main
 
         return listed;
     }
+
+    /// <summary>What the load list calls a save's village, or null where its header could not be read.</summary>
+    private static string? VillageOf(SaveOpened read, SimConfig data) => read.Header is SaveHeader header ? SaveGame.VillageNameOf(header, data) : null;
 
     /// <summary>
     /// ⭐ THE ONE DOOR A VILLAGE COMES IN BY FROM DISK. Opened whole on today's data, or refused in words on
@@ -205,8 +208,9 @@ public partial class Main
             return;
         }
 
-        // ⭐ "Painting the village…" first (A239), on screen before the load freezes it.
-        SayItIsPainting(() =>
+        // ⭐ "Painting Ravenscar…" first (A239, A608), on screen before the load freezes it: the village picked, by the load list's own
+        // reading of its header, not the one being left.
+        SayItIsPainting(VillageOf(SaveFile.ReadHeader(CopyAside), _loop.World.Config), () =>
         {
             Autosave("before loading another", leaving: true);
             LeaveOncePictured(() =>
