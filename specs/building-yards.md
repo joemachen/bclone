@@ -3,6 +3,8 @@
 > **Status: ✅ MERGED INTO `main` AND PUSHED (A88, 2026-11-15; built on `art`, A86; the founders' cart §3.4, A87), PLAYED (A89: *"cart and yards look good"*). ✅ §3.5, THE SCHOOL'S PLAYGROUND, BUILT ON `art` (A445, Joe's S1), ⭐ MERGED INTO `main` AT HIS WORD (A446, `0c36dd91`), ⬆️ PUSHED AT HIS WORD (A447). *(Read "⏸️ ITS MERGE AT HIS WORD" until A446.)*** On top of A85's roofs
 > (`building-roofs.md`), behind the same watercolour tick; with it off the map is byte-identical to the build before. Art
 > lane (CLAUDE.md *Two tracks*). Nothing in the sim, `data/` or `tests/` changes.
+>
+> ⭐ **A609 (2026-12-24): the kinds painted in versions draw their roof, and what stands against it, from `building-versions.md`**; the rest as here.
 
 ## 1. What Joe asked, and what he chose
 

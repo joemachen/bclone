@@ -65,7 +65,7 @@ public partial class VillageMap
 
     /// <summary>Everything a site's frame depends on; <paramref name="Step"/> is the share shown, in hundredths.</summary>
     internal readonly record struct SiteFrameSignature(
-        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, Door? Door, Vector2 DoorAt, int Seed, int Step);
+        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, Door? Door, Vector2 DoorAt, int Seed, int Step, GridPos? Ground = null);
 
     /// <summary>Pure: how many of <paramref name="count"/> pieces show by <paramref name="shown"/>, the stage running <paramref name="from"/> → <paramref name="to"/>.</summary>
     internal static int PiecesShown(int count, float shown, float from, float to) =>
@@ -114,7 +114,8 @@ public partial class VillageMap
     /// list. <paramref name="shown"/> is <see cref="SiteShown"/>; <paramref name="colour"/> the finished roof's.
     /// </summary>
     internal static List<RoofPiece> SiteFrameDrawing(
-        RoofLook look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Door? door, Vector2 doorAt, int seed, float shown)
+        RoofLook look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Door? door, Vector2 doorAt, int seed, float shown,
+        GridPos? ground = null)
     {
         var pieces = new List<RoofPiece>();
         var frame = new RoofFrame(centre, facing, 1f);
@@ -125,15 +126,22 @@ public partial class VillageMap
         bool yarded = look.Form == RoofForm.Roof && look.Yard != YardKind.None && !home;
         Vector2 at = Vector2.Zero;
         float rw = hw, rd = hd;
+        (Vector2 Out, Vector2 Middle) doorIn = door is Door dd ? DoorInFrame(frame, wide, deep, facing, dd, doorAt, 1f) : (new Vector2(0, 1), new Vector2(0, hd));
+        YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
         if (yarded)
         {
-            (Vector2 Out, Vector2 Middle) doorIn = door is Door dd ? DoorInFrame(frame, wide, deep, facing, dd, doorAt, 1f) : (new Vector2(0, 1), new Vector2(0, hd));
-            YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
             (at, rw, rd) = (layout.RoofAt, layout.RoofHw, layout.RoofHd);
         }
 
         // (1) The ground cleared, the walls strung.
         pieces.Add(new RoofPiece(RoofPieceKind.Fill, "site earth", frame.Box(Vector2.Zero, hw, hd), SiteEarth with { A = 0.6f }));
+        // ⭐ A609: a kind painted in versions goes up in the shape it will stand in.
+        if (PlacedOn(look, ground, hw, hd, doorIn.Out, layout) is PlacedShape shape)
+        {
+            ShapeFrameDrawing(pieces, frame, shape, colour, shown);
+            return pieces;
+        }
+
         if (shown < PlatesBy)
         {
             pieces.Add(new RoofPiece(RoofPieceKind.Line, "site string", frame.Box(at, rw, rd), SiteString, Width: 1f, Closed: true));
@@ -189,11 +197,16 @@ public partial class VillageMap
     /// <summary>Pure: the footings round a rectangle — its corners and as many between as keep them within <see cref="FootingsApart"/>, clockwise from the upper left.</summary>
     internal static List<Vector2> FootingsRound(Vector2 at, float hw, float hd)
     {
-        Vector2[] corners = { at + new Vector2(-hw, -hd), at + new Vector2(hw, -hd), at + new Vector2(hw, hd), at + new Vector2(-hw, hd) };
+        return FootingsRound(new[] { at + new Vector2(-hw, -hd), at + new Vector2(hw, -hd), at + new Vector2(hw, hd), at + new Vector2(-hw, hd) });
+    }
+
+    /// <summary>Pure: the footings round any walls' ring, as round a rectangle's.</summary>
+    internal static List<Vector2> FootingsRound(Vector2[] corners)
+    {
         var footings = new List<Vector2>();
-        for (int side = 0; side < 4; side++)
+        for (int side = 0; side < corners.Length; side++)
         {
-            Vector2 a = corners[side], b = corners[(side + 1) % 4];
+            Vector2 a = corners[side], b = corners[(side + 1) % corners.Length];
             int gaps = Math.Max(1, (int)Mathf.Ceil(a.DistanceTo(b) / FootingsApart));
             for (int k = 0; k < gaps; k++)
             {
@@ -366,11 +379,11 @@ public partial class VillageMap
         Vector2 at = RoofRounded(InViewTiles(workplace.Position));
         Vector2 doorAt = door is Door d ? RoofRounded(new Vector2(d.Tile.X, d.Tile.Y)) : at;
         int step = (int)Mathf.Round(Mathf.Clamp(SiteShown(site), 0f, 1f) * 100f);
-        var signature = new SiteFrameSignature(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step);
+        var signature = new SiteFrameSignature(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step, workplace.Tile);
         if (!_siteFrames.TryGetValue(workplace.Id, out var held) || held.Signature != signature)
         {
             SiteFrameLayings++;
-            held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f), _pixelsPerTile), 0UL);
+            held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f, workplace.Tile), _pixelsPerTile), 0UL);
         }
 
         _siteFrames[workplace.Id] = held with { LastSeen = Engine.GetProcessFrames() };
@@ -398,7 +411,8 @@ public partial class VillageMap
             if (run.Material is RoofMaterial material)
             {
                 float lift = 1f / RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, alpha), RoofTextureOf(material)?.GetRid() ?? default);
+                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, alpha),
+                    (run.Sheet is string sheet ? ShapeSheetOf(sheet) : RoofTextureOf(material))?.GetRid() ?? default);
             }
             else
             {

@@ -4443,7 +4443,7 @@ public partial class VillageMap : Control
             // ⭐ A511: a re-roofed library in its new roof's own colour (`materials-art.md §2.5`).
             Color paint = Weathered(RoofedColour(world, LibraryColour, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick)))
+            if (!DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick), ground: library.Position.ToTile()))
             {
                 DrawFootprint(
                     centre,
@@ -4680,7 +4680,7 @@ public partial class VillageMap : Control
             {
                 storeYard = storeYard with { Piles = PileSizesOf(building.Store, world.GoodsCatalog.Count) };
             }
-            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard))
+            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard, ground: building.Position.ToTile()))
             {
                 DrawFootprint(
                     centre,
@@ -8740,7 +8740,7 @@ public partial class VillageMap : Control
             YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
-            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace)))
+            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace), ground: workplace.Tile))
             {
                 DrawFootprint(
                     centre,
@@ -9353,7 +9353,7 @@ public partial class VillageMap : Control
                 Weathered(world.RoofsLaid.Count == 0 ? DwellingRoofColourOf(kind) : RoofedColour(world, DwellingRoofColourOf(kind), RoofOf(kind), world.FireSiteOf(household), BuildingKind.Home), worn), // A511
                 worn, world.DoorOf(household), household.Id, alpha,
                 PaintsBuildings ? YardStateOf(household) : default, at => HomeYardTiles(household, at, facing, wide, deep),
-                burning: HearthBurns(SeasonOnScreen(world), occupied, household.Stockpile.Firewood));
+                burning: HearthBurns(SeasonOnScreen(world), occupied, household.Stockpile.Firewood), ground: household.HomePosition?.ToTile());
             if (!roofed)
             {
                 DrawColoredPolygon(house, weathered with { A = alpha });
@@ -9374,6 +9374,12 @@ public partial class VillageMap : Control
                 int total = System.Math.Max(1, plan.Recipe.TotalMaterials + plan.Recipe.WorkTicks);
                 float done = Mathf.Clamp((plan.TotalDelivered + plan.WorkDone) / (float)total, 0f, 1f);
                 float rising = DrawnShareOf(plan.Kind) / share;
+                // ⭐ A609: the new roof climbing over the old in its own painting, where the kind is painted in versions.
+                if (DrawTheNewRoofRising(_rebuildDrawn!, plan.Kind, world.DoorOf(household), centre, wide * rising, deep * rising, facing, done))
+                {
+                    continue;
+                }
+
                 if (done > 0f)
                 {
                     DrawColoredPolygon(

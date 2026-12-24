@@ -82,7 +82,10 @@ internal enum RoofPieceKind
     Lines,
 }
 
-/// <summary>A piece of a painted building, on screen, tagged with the part it is (the probe asks by part).</summary>
+/// <summary>
+/// A piece of a painted building, on screen, tagged with the part it is (the probe asks by part). <paramref name="Sheet"/>: painted from
+/// a version's own sheet (A609, `VillageMap.Shapes.cs`), not from its material.
+/// </summary>
 internal sealed record RoofPiece(
     RoofPieceKind Kind,
     string Part,
@@ -93,7 +96,8 @@ internal sealed record RoofPiece(
     float Width = 1f,
     bool Closed = false,
     bool Dashed = false,
-    float Spacing = 0f);
+    float Spacing = 0f,
+    string? Sheet = null);
 
 /// <remarks>
 /// ⭐⭐ THE BUILDINGS PAINTED, SEEN STRAIGHT DOWN (A85, `specs/building-roofs.md`; Joe's pick, *"A, roofs"*, of three mocks on
@@ -290,7 +294,7 @@ public partial class VillageMap
     /// </summary>
     private bool DrawPaintedBuilding(
         RoofLook? look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Condition worn, Door? door, int seed, float alpha = 1f,
-        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false)
+        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false, GridPos? ground = null)
     {
         if (!PaintsBuildings || look is not RoofLook roof)
         {
@@ -307,18 +311,20 @@ public partial class VillageMap
         // over them as it falls in (A386), none once it has. A roof ablaze stands whole: it is closed as a ruin is, but it has not
         // fallen in, and its edges must not read as one's.
         FireNow? fire = FireOnTheBuildingAt(at);
+        bool fallenIn = worn == Condition.Ruin && fire is not { Site.Mark.Scorched: false };
+        var signature = new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard, ground);
+        FireShape? burnt = fire is null ? null : FireShapeOf(signature); // A609: a painted version burns in its own shape
         if (fire is FireNow under)
         {
-            DrawTheFireUnderTheRoof(under, centre, wide, deep, facing);
+            DrawTheFireUnderTheRoof(under, centre, wide, deep, facing, burnt);
             if (under.Look.Roof <= 0f)
             {
-                DrawTheFireOverTheRoof(under, centre, wide, deep, facing);
+                DrawTheFireOverTheRoof(under, centre, wide, deep, facing, burnt);
                 return true;
             }
         }
 
-        bool fallenIn = worn == Condition.Ruin && fire is not { Site.Mark.Scorched: false };
-        RoofCache held = CachedRoof(new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard), homeYard);
+        RoofCache held = CachedRoof(signature, homeYard);
         held.LastSeen = frame;
         if (roof.Form == RoofForm.Mill)
         {
@@ -343,7 +349,7 @@ public partial class VillageMap
         }
         if (fire is FireNow over)
         {
-            DrawTheFireOverTheRoof(over, centre, wide, deep, facing);
+            DrawTheFireOverTheRoof(over, centre, wide, deep, facing, burnt);
         }
 
         // ⭐ A355: a cemetery's snow, as the land has it — its snowed yard, laid once with the roof, drawn at the snow lying now.
@@ -370,16 +376,20 @@ public partial class VillageMap
 
     // ------------------------------------------------------------------ kept between frames (CLAUDE.md: nothing derivable rebuilt per frame)
 
-    /// <summary>Everything a painted building's look depends on — its pieces are laid again only when one of these changes.</summary>
+    /// <summary>
+    /// Everything a painted building's look depends on — its pieces are laid again only when one of these changes. <paramref name="Ground"/>
+    /// is the tile it stands on: which of its painted versions it wears (A609), worked out as it is laid.
+    /// </summary>
     internal readonly record struct RoofSignature(
-        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, bool FallenIn, Door? Door, Vector2 DoorAt, int Seed, YardState Yard = default);
+        RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, bool FallenIn, Door? Door, Vector2 DoorAt, int Seed, YardState Yard = default,
+        GridPos? Ground = null);
 
     /// <summary>
     /// A run of pieces drawn as one mesh: filled, painted in one material, or pen lines — the lines laid for one zoom
     /// (<paramref name="LinePpt"/>), because their width is in pixels, and laid again only when the zoom changes.
     /// </summary>
     /// <remarks><paramref name="Turns"/>: a mill's sails (A145) — drawn turned about the hub, the rest of the roof still.</remarks>
-    internal sealed record RoofRun(ArrayMesh Mesh, RoofMaterial? Material, List<RoofPiece>? Lines, int Triangles, float LinePpt = 0f, bool Turns = false);
+    internal sealed record RoofRun(ArrayMesh Mesh, RoofMaterial? Material, List<RoofPiece>? Lines, int Triangles, float LinePpt = 0f, bool Turns = false, string? Sheet = null);
 
     /// <summary>A building's pieces, laid in tile space once, as runs in their drawing order.</summary>
     internal sealed class RoofCache
@@ -481,7 +491,7 @@ public partial class VillageMap
         RoofLayings++;
         List<RoofPiece> pieces = RoofDrawing(
             signature.Look, signature.At, signature.Wide, signature.Deep, signature.Facing, signature.Colour, 1f,
-            signature.Door, signature.DoorAt, signature.Seed, signature.FallenIn, signature.Yard, homeYard?.Invoke(signature.At));
+            signature.Door, signature.DoorAt, signature.Seed, signature.FallenIn, signature.Yard, homeYard?.Invoke(signature.At), signature.Ground);
         pieces.AddRange(LampsOf(signature));
         List<RoofPiece> snowed = SnowedYardOf(signature);
         var laid = new RoofCache
@@ -537,7 +547,7 @@ public partial class VillageMap
             var vertices = new List<Vector2>();
             var colours = new List<Color>();
             var uvs = new List<Vector2>();
-            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || pieces[i].Material == first.Material))
+            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || (pieces[i].Material == first.Material && pieces[i].Sheet == first.Sheet)))
             {
                 RoofPiece piece = pieces[i++];
                 Color colour = textured
@@ -568,7 +578,7 @@ public partial class VillageMap
 
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3));
+            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3, Sheet: first.Sheet));
         }
 
         return runs;
@@ -741,7 +751,7 @@ public partial class VillageMap
 
             if (run.Material is RoofMaterial material)
             {
-                CanvasTexture? painting = RoofTextureOf(material);
+                CanvasTexture? painting = run.Sheet is string sheet ? ShapeSheetOf(sheet) : RoofTextureOf(material);
                 float lift = 1f / RoofTextureMean;
                 RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift, lift, lift, alpha), painting?.GetRid() ?? default);
             }
@@ -761,6 +771,7 @@ public partial class VillageMap
         }
 
         _roofCacheGeneration = world.BuildingGeneration;
+        _fireShapes.Clear(); // laid again while one burns (A609)
         foreach (Vector2 at in _roofCache.Where(e => e.Value.LastSeen + 2 < frame).Select(e => e.Key).ToList())
         {
             // Its door's step goes with it (A139): a door the village no longer has is never asked for.
@@ -802,7 +813,7 @@ public partial class VillageMap
     /// </summary>
     internal static List<RoofPiece> RoofDrawing(
         RoofLook look, Vector2 centre, float wide, float deep, ushort facing, Color colour, float ppt, Door? door, Vector2 doorAt, int seed, bool fallenIn,
-        YardState yard = default, Vector2[]? homeTiles = null)
+        YardState yard = default, Vector2[]? homeTiles = null, GridPos? ground = null)
     {
         var pieces = new List<RoofPiece>();
         if (look.Form == RoofForm.ByItsStore)
@@ -868,13 +879,33 @@ public partial class VillageMap
                 break;
             default:
                 // ⭐ A86: the yard first (`building-yards.md §3`), then the roof on its own part of the ground.
+                // ⭐ A609: a kind painted in versions in its own (`building-versions.md`), its yard's things fitted to that shape.
+                PlacedShape? shape = PlacedOn(look, ground, hw, hd, doorIn.Out, layout);
                 if (yarded)
                 {
-                    YardUnder(pieces, frame, look.Yard, layout, yard, seed);
+                    YardUnder(pieces, frame, look.Yard, layout, yard, seed, shape);
                 }
                 else if (home && homeTiles is not null)
                 {
-                    HomeYard(pieces, frame, TierOf(look.Yard), homeTiles, doorIn.Out, hw, hd, yard, seed);
+                    HomeYard(pieces, frame, TierOf(look.Yard), homeTiles, doorIn.Out, hw, hd, yard, seed, shape);
+                }
+
+                if (shape is not null)
+                {
+                    float sw = (yarded ? layout.RoofHw : hw), sd = (yarded ? layout.RoofHd : hd);
+                    PaintedVersion(pieces, frame, shape, colour, fallenIn, () =>
+                    {
+                        if (door is Door at)
+                        {
+                            Step(pieces, frame, wide, deep, facing, at, doorAt, ppt, yarded ? layout.RoofAt : Vector2.Zero, sw, sd, shape);
+                        }
+                    });
+                    if (yarded)
+                    {
+                        YardOver(pieces, frame, look.Yard, layout);
+                    }
+
+                    break;
                 }
 
                 Vector2 roofAt = yarded ? layout.RoofAt : Vector2.Zero;
@@ -998,7 +1029,8 @@ public partial class VillageMap
     }
 
     private static void Step(
-        List<RoofPiece> pieces, RoofFrame frame, float wide, float deep, ushort facing, Door door, Vector2 doorAt, float ppt, Vector2 roofAt, float roofHw, float roofHd)
+        List<RoofPiece> pieces, RoofFrame frame, float wide, float deep, ushort facing, Door door, Vector2 doorAt, float ppt, Vector2 roofAt, float roofHw, float roofHd,
+        PlacedShape? shape = null)
     {
         // The notch the rectangles drew is on the door's own wall (`DoorQuadAt`); the step is it, pushed out past the eave —
         // of the roof's own wall, slid along it no further than the roof reaches (A86: the roof may stand on part of the ground).
@@ -1007,7 +1039,9 @@ public partial class VillageMap
         float alongHalf = Mathf.Abs(along.X) > 0.5f ? roofHw : roofHd;
         float outHalf = Mathf.Abs(outward.X) > 0.5f ? roofHw : roofHd;
         float slide = Mathf.Clamp((middle - roofAt).Dot(along), -Mathf.Max(0f, alongHalf - 0.15f), Mathf.Max(0f, alongHalf - 0.15f));
-        Vector2 stepAt = roofAt + (along * slide) + (outward * (outHalf + RoofEaves + 0.06f));
+        // ⭐ A609: against the wall a painted version really has behind the door.
+        float wall = shape?.Reach(roofAt + (along * slide), outward) ?? (outHalf + RoofEaves);
+        Vector2 stepAt = roofAt + (along * slide) + (outward * (wall + 0.06f));
         Vector2 half = outward.X == 0 ? new Vector2(0.15f, 0.06f) : new Vector2(0.06f, 0.15f);
         Vector2[] step = frame.Box(stepAt, half.X, half.Y);
         Color stone = door.Shut ? RoofStepColour with { A = 0.3f } : RoofStepColour;
@@ -1109,7 +1143,8 @@ public partial class VillageMap
 
     /// <summary>The flues among a building's pieces — the chimney's smallest square, its dark mouth (A139).</summary>
     internal static Vector2[] FluesOf(List<RoofPiece> pieces) =>
-        pieces.Where(p => p.Kind == RoofPieceKind.Fill && p.Part is "chimney" or LouvreVent or KilnVent && p.Colour == ChimneyFlue) // and a louvre's vents (A508), a kiln's crown (A511)
+        pieces.Where(p => (p.Kind == RoofPieceKind.Textured && p.Part == "chimney") // a painted version's stack (A609)
+                || (p.Kind == RoofPieceKind.Fill && p.Part is "chimney" or LouvreVent or KilnVent && p.Colour == ChimneyFlue)) // and a louvre's vents (A508), a kiln's crown (A511)
             .Select(p => CentreOf(p.Points)).ToArray();
 
     private static void Chimney(List<RoofPiece> pieces, RoofFrame frame, Vector2 at)
