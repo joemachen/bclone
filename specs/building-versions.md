@@ -1,10 +1,11 @@
-# Three painted versions of a building (A609–A615)
+# Three painted versions of a building (A609–A616)
 
-> **Status: 🔨 twenty-seven kinds built, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
+> **Status: 🔨 thirty-three kinds built, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
 > forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
 > carpenter's workshop (A611, `efc2914d`), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613,
-> `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9). The other repeated kinds follow, three each.**
+> `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9); and
+> (A616, the same day) the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed. The other repeated kinds follow, three each.**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -38,6 +39,12 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Barn** (red-brown tile) | hipped | a gable, a lower slope each side | a cross |
 | **Brewery** (gold shingle) | a gable | a gable, a square raised roof over the vat | two gables side by side |
 | **Tavern** (crimson thatch) | hipped | a hall between two wings | a gable, two dormers to the door |
+| **Sawpit** (shingle) | a pyramid | two gables side by side | a middle bay out over the planks, a board lean-to each side |
+| **Mason's yard** (grey slate) | a pyramid | one slope | an L |
+| **Clay pit** (turf) | a gable | one slope | hipped, a board lean-to |
+| **Kiln** (weathered shingle) | a gable | hipped | a small gable, a board lean-to |
+| **Creamery** (stone slab) | a gable | hipped | an L |
+| **Orchard's shed** (grey-green shingle) | a pyramid | a gable, a hatch in the roof | a gable, a board lean-to |
 | **Market** (striped cloth) | three stalls | four tents in a square | a long stall, a short one, an eight-sided tent |
 | **Market stall** (striped cloth) | one awning | a ridged awning | two tent tops, a counter each |
 | **Well** (stone) | a round kerb | a square kerb and a winding roller | a small board roof on posts |
@@ -58,7 +65,7 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 ## 3. The files
 
 `src/Kith.Game/textures/buildings/versions/`: a sheet a version (`cabin_a.png`, `cabin_a_slate.png`, `cabin_a_tile.png`; the manor, the
-library, the smithy and the trading post are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's, the bakery's and the barn's own roofs are tile of another colour, so each has a red tile sheet too:** a roof
+library, the smithy, the trading post and the mason's yard are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's, the bakery's and the barn's own roofs are tile of another colour, so each has a red tile sheet too:** a roof
 laid anew in roof tiles is `RoofLook.Relaid`, and `ShapeOf` asks for the roof tiles' sheet, not its own. A sheet holds the painted roof with its inked
 eave, the pen's hatching, the upper storey or dormers, the chimney, and a white block, at **128 px a tile** (the closest look is 48). The
 json holds the shape: the faces, each with the way it looks; the eaves; the walls under them; three shadow washes; the ridges, hips,

@@ -83,6 +83,12 @@ public partial class VillageMap
         [YardKind.Barn] = ("barn", RoofMaterial.Tile),
         [YardKind.Brewery] = ("brewery", RoofMaterial.Shingle),
         [YardKind.Tavern] = ("tavern", RoofMaterial.Thatch),
+        [YardKind.Sawpit] = ("sawpit", RoofMaterial.Shingle),
+        [YardKind.MasonsYard] = ("masonsyard", RoofMaterial.Slate),
+        [YardKind.ClayPit] = ("claypit", RoofMaterial.Turf),
+        [YardKind.Kiln] = ("kiln", RoofMaterial.Shingle),
+        [YardKind.Creamery] = ("creamery", RoofMaterial.StoneSlab),
+        [YardKind.Orchard] = ("orchard", RoofMaterial.Shingle),
     };
 
     /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>

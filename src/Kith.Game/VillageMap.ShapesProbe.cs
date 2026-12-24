@@ -75,6 +75,12 @@ public partial class VillageMap
             (YardKind.Barn, RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, ColourOf(StoreKind.Barn)),
             (YardKind.Brewery, RoofOf(JobKind.Brewer), 1.6f, 0.8f, ColourOf(JobKind.Brewer)),
             (YardKind.Tavern, RoofOf(JobKind.TavernKeeper), 1.6f, 1.6f, ColourOf(JobKind.TavernKeeper)),
+            (YardKind.Sawpit, RoofOf(JobKind.Sawyer), 1.6f, 0.8f, ColourOf(JobKind.Sawyer)),
+            (YardKind.MasonsYard, RoofOf(JobKind.Mason), 1.6f, 0.8f, ColourOf(JobKind.Mason)),
+            (YardKind.ClayPit, RoofOf(JobKind.ClayDigger), 0.8f, 0.8f, ColourOf(JobKind.ClayDigger)),
+            (YardKind.Kiln, RoofOf(JobKind.Potter), 0.8f, 0.8f, ColourOf(JobKind.Potter)),
+            (YardKind.Creamery, RoofOf(JobKind.DairyHand), 1.6f, 0.8f, ColourOf(JobKind.DairyHand)),
+            (YardKind.Orchard, OrchardLook, 1.6f, 0.8f, OrchardRoof),
         };
         Want(kinds.Select(k => k.Yard).ToHashSet().SetEquals(PaintedInVersions.Keys), "a kind painted in versions is not guarded here");
         var at = new Vector2(10f, 10f);
@@ -112,7 +118,7 @@ public partial class VillageMap
                     sheets++;
 
                     ShapeLevel roof = shape.Levels[0];
-                    var bounds = new Rect2(-shape.Half, shape.Half * 2f).Grow(yard is YardKind.Woodcutter or YardKind.Builder ? 0.16f : yard == YardKind.Fisher ? 0.07f : 0.05f); // a porch, a lean-to reaches into its yard; a boat's two ends
+                    var bounds = new Rect2(-shape.Half, shape.Half * 2f).Grow(yard is YardKind.Woodcutter or YardKind.Builder or YardKind.Sawpit ? 0.16f : yard == YardKind.Fisher ? 0.07f : 0.05f); // a porch, a lean-to, a sawpit's middle bay reaches into its yard; a boat's two ends
                     Want(own.Material == RoofMaterial.Slate || reroofed is not null || new[] { shape.Colour.R - colour.R, shape.Colour.G - colour.G, shape.Colour.B - colour.B }.All(off => Mathf.Abs(off) < 0.004f), $"{called} is painted in {shape.Colour.ToHtml(false)}, and its kind drawn in {colour.ToHtml(false)}");
                     Want(roof.Ring.Length > 0 && roof.Ring.SelectMany(r => r).All(bounds.HasPoint), $"{called}'s eaves run off its ground");
                     Want(roof.Walls.Length > 0 && roof.Walls.SelectMany(r => r).All(p => roof.Ring.Any(r => Geometry2D.IsPointInPolygon(p, r))), $"{called}'s walls stand outside its eaves");
@@ -134,7 +140,8 @@ public partial class VillageMap
                 Want(Draw(own, noGround: true).All(p => p.Sheet is null), $"{called} drawn from its sheet with no ground given");
                 Want(RoofRuns(drawn, 40f).Count(r => r.Sheet is not null) is > 0 and <= 4, $"{called} is {RoofRuns(drawn, 40f).Count(r => r.Sheet is not null)} painted runs (want at most 4)");
                 BuildingShape worn3 = ShapeNamed(name, v, null)!;
-                Want(FluesOf(drawn).Length == worn3.Chimneys.Length, $"{called} smokes from {FluesOf(drawn).Length} flues (want its {worn3.Chimneys.Length} chimneys)");
+                int flues = worn3.Chimneys.Length + (yard == YardKind.Kiln ? 1 : 0); // the kiln's own crown, in its yard
+                Want(FluesOf(drawn).Length == flues, $"{called} smokes from {FluesOf(drawn).Length} flues (want {flues})");
 
                 // A ruin's eaves are broken; a sound one's whole.
                 bool Eave(RoofPiece p) => p.Part == "face eave";
@@ -174,6 +181,7 @@ public partial class VillageMap
                 Want(Count(Site(PostsBy), "site post") == Count(Site(PostsBy), "site footing") && Count(Site(PostsBy), "site plate") == 0, $"{called}: a footing without its post, or a plate too soon");
                 Want(Count(Site(PlatesBy), "site plate") == footings && Count(Site(PlatesBy), "site rafter") == 0, $"{called}: {Count(Site(PlatesBy), "site plate")} plates (want {footings}), or a rafter too soon");
                 Want(Count(Site(RaftersBy), "site rafter") + Count(Site(RaftersBy), "site ridge") >= placed.Shape.Levels[0].Beams.Length && Count(Site(RaftersBy), "site roof") == 0, $"{called}'s timbers not up at the rafters' end, or a roof too soon");
+                Want(placed.Shape.Levels[0].Faces.Length > 1 || Count(Site(RaftersBy), "site rafter") >= 2, $"{called}'s one slope is roofed over {Count(Site(RaftersBy), "site rafter")} rafters (want two at least)");
                 float AreaOfRoof(float shown) => Site(shown).Where(p => p.Part == "site roof").Sum(p => TrianglesArea(p.Points));
                 float half = AreaOfRoof((RaftersBy + 1f) / 2f), full = AreaOfRoof(1f);
                 float bare = placed.Outline.Sum(r => Enumerable.Range(0, r.Length).Sum(i => r[i].DistanceTo(r[(i + 1) % r.Length]))) * 0.025f; // the inked eave's own width
@@ -236,7 +244,8 @@ public partial class VillageMap
                         }
                     }
                 }
-                else if (yard is YardKind.Hunter or YardKind.Smith or YardKind.Tailor or YardKind.Workshop or YardKind.Bakery or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery)
+                else if (yard is YardKind.Hunter or YardKind.Smith or YardKind.Tailor or YardKind.Workshop or YardKind.Bakery or YardKind.TradingPost or YardKind.Barn or YardKind.Brewery
+                    or YardKind.Sawpit or YardKind.MasonsYard or YardKind.ClayPit or YardKind.Kiln or YardKind.Creamery or YardKind.Orchard)
                 {
                     // The side it was drawn with a yard at is to its yard, whichever side that is, and nothing of its roof reaches in.
                     foreach (bool east in new[] { true, false })
@@ -245,7 +254,20 @@ public partial class VillageMap
                         PlacedShape shop = PlacedOn(own, ground, hw, hd, new Vector2(0f, -1f), l)!;
                         Vector2 toYard = (l.YardAt - l.RoofAt).Normalized();
                         float over = shop.Outline.SelectMany(r => r).Max(p => (p - l.RoofAt).Dot(toYard)) - l.RoofHw;
-                        Want(shop.Way(new Vector2(1f, 0f)).Dot(toYard) > 0.99f && over < RoofEaves + 0.03f, $"{called}'s yard side looks {shop.Way(new Vector2(1f, 0f))} with its yard to {toYard}, {over:F2} over it");
+                        bool bay = yard == YardKind.Sawpit && v == 2; // its middle bay over the ends of the planks
+                        Want(shop.Way(new Vector2(1f, 0f)).Dot(toYard) > 0.99f && (bay ? over is > 0.1f and < 0.17f : over < RoofEaves + 0.03f), $"{called}'s yard side looks {shop.Way(new Vector2(1f, 0f))} with its yard to {toYard}, {over:F2} over it");
+                    }
+
+                    if (yard is YardKind.Sawpit or YardKind.MasonsYard or YardKind.ClayPit or YardKind.Kiln or YardKind.Creamery or YardKind.Orchard)
+                    {
+                        // The work in its yard is out from under its roof; only planks may lie half sheltered, under a sawpit's middle bay.
+                        YardLayout l = LayoutOf(yard, hw, hd, way, middle, 4);
+                        var things = new List<RoofPiece>();
+                        YardUnder(things, new RoofFrame(Vector2.Zero, 0, 1f), yard, l, new YardState(Stock: 3, Working: true), 4, placed);
+                        bool Roofed(Vector2 p) => placed.Outline.Any(r => Geometry2D.IsPointInPolygon(p, r));
+                        string[] planks = yard == YardKind.Sawpit ? things.Where(p => p.Part.Contains("plank") || p.Part.Contains("stack") || p.Part.Contains("bearer")).Select(p => p.Part).Distinct().ToArray() : Array.Empty<string>();
+                        var covered = things.Where(p => p.Part.Length > 0 && !p.Part.Contains("ground") && !p.Part.Contains("shadow") && !planks.Contains(p.Part) && Roofed(p.Points.Aggregate(Vector2.Zero, (a, b) => a + b) / p.Points.Length)).Select(p => p.Part).Distinct().ToList();
+                        Want(things.Count > 5 && covered.Count == 0, $"{called}'s {string.Join(", ", covered)} under its roof");
                     }
 
                     if (yard is YardKind.Smith or YardKind.Bakery)
