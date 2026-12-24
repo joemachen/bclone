@@ -20,6 +20,9 @@ public partial class VillageMap
         [RoofForm.Stall] = ("stall", RoofMaterial.Shingle),
         [RoofForm.Mill] = ("mill", RoofMaterial.Shingle),
         [RoofForm.Well] = ("well", RoofMaterial.StoneSlab),
+        [RoofForm.Apiary] = ("apiary", RoofMaterial.Thatch),
+        [RoofForm.Chapel] = ("chapel", RoofMaterial.Shingle),
+        [RoofForm.Church] = ("church", RoofMaterial.Slate),
     };
 
     /// <summary>Where a sail stands on its spar, in tiles from the hub of a mill two tiles wide: from the body out, the cloth to one side of the spar.</summary>
@@ -34,8 +37,19 @@ public partial class VillageMap
     /// </summary>
     private static PlacedShape PlacedInTheOpen(RoofForm form, BuildingShape shape, bool mirrored, float hw, float hd, Vector2 doorOut)
     {
+        if (form is RoofForm.Chapel or RoofForm.Church)
+        {
+            return PlacedNave(shape, hw, hd, doorOut);
+        }
+
         int quarter = 0;
-        if (form == RoofForm.Stall)
+        if (form == RoofForm.Apiary)
+        {
+            // The hives behind, their mouths and the trodden ground to the door's side.
+            Vector2 way = DominantAxis(doorOut);
+            quarter = way.X > 0.5f ? 1 : way.X < -0.5f ? 3 : way.Y > 0.5f ? 2 : 0;
+        }
+        else if (form == RoofForm.Stall)
         {
             quarter = hw >= hd ? (doorOut.Y < -0.5f ? 0 : 2) : doorOut.X < -0.5f ? 3 : 1;
         }
@@ -46,7 +60,7 @@ public partial class VillageMap
         }
 
         float round = Mathf.Min(hw, hd);
-        return form is RoofForm.Mill or RoofForm.Well
+        return form is RoofForm.Mill or RoofForm.Well or RoofForm.Apiary
             ? new PlacedShape(shape, Vector2.Zero, round, round, quarter, mirrored)
             : new PlacedShape(shape, Vector2.Zero, hw, hd, quarter, mirrored);
     }
@@ -70,7 +84,7 @@ public partial class VillageMap
         {
             // Trodden earth does not wear as cloth does: it takes two fifths of the wear, the share of the kind's colour the drawn ground had.
             ShapePainting(pieces, frame, placed, floor, Colors.White.Lerp(tint, 0.4f), "ground");
-            if (fallenIn)
+            if (fallenIn && look.Form != RoofForm.Apiary)
             {
                 pieces.Add(new RoofPiece(RoofPieceKind.Line, "ground", frame.Box(Vector2.Zero, hw, hd), Ink with { A = 0.55f }, Width: 1.5f, Closed: true, Dashed: true));
             }
@@ -100,6 +114,10 @@ public partial class VillageMap
         else if (look.Form == RoofForm.Stall)
         {
             GoodsOnTheCounters(new YardKit(pieces, frame), placed, yard, seed);
+        }
+        else if (look.Form == RoofForm.Apiary && !fallenIn)
+        {
+            BeforeTheHives(new YardKit(pieces, frame), placed, yard, seed);
         }
     }
 
@@ -183,6 +201,22 @@ public partial class VillageMap
         if (yard.Stock > 3)
         {
             Basket(k, spots[5].At, new Color("#d4b25a"), seed + 3);
+        }
+    }
+
+    /// <summary>What lies on the trodden ground before a version's hives: the honey's crocks, one a level (A497), and grass up through it when worn.</summary>
+    private static void BeforeTheHives(YardKit k, PlacedShape placed, YardState yard, int seed)
+    {
+        for (int i = 0; i < (yard.Stock2 > 0 ? 9 : 0); i++)
+        {
+            Vector2 at = placed.On(new Vector2(-0.3f + (0.6f * Hash01(seed, i, 531)), -0.04f - (0.2f * Hash01(seed, i, 532))));
+            k.Line("grass", at, at + new Vector2(-0.012f, -0.04f), Clover.Darkened(0.2f));
+            k.Line("grass", at, at + new Vector2(0.014f, -0.035f), Clover.Darkened(0.2f));
+        }
+
+        foreach ((Vector2 at, float r, float _) in BaysBetweenTheTents(placed, yard.Stock))
+        {
+            HoneyCrock(k, at, r);
         }
     }
 

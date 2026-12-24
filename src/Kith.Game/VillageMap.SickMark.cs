@@ -408,7 +408,7 @@ public partial class VillageMap
 
             // The ward's bed is the picture's, its sleepers as they were (A364): the ward's taken bed has the picture's parts but the fever's.
             var ward = new List<RoofPiece>();
-            OpenWard(new YardKit(ward, new RoofFrame(Vector2.Zero, 0, 1f)), WardState(0, InfirmaryBeds, 1), 3, 1.3f, 0.6f, Vector2.Zero, new Vector2(1.1f, 0f));
+            OpenWard(new YardKit(ward, new RoofFrame(Vector2.Zero, 0, 1f)), WardState(0, InfirmaryBeds, 1), 3, WardUnder(1.3f, 0.6f, Vector2.Zero, 1.1f));
             var wardParts = new HashSet<string>(ward.ConvertAll(p => p.Part));
             var bedParts = new HashSet<string>(tendedBed.ConvertAll(p => p.Part));
             bedParts.ExceptWith(new[] { "picture shadow", "picture", "picture floor", "picture boards", "picture rim", "fever flush", "damp cloth" });

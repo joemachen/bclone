@@ -118,6 +118,12 @@ public partial class VillageMap
     internal static Color ChapelRoofColour(bool church, Color weathered)
     {
         Color trade = TradeGlyph.ColourOf(JobKind.Priest);
+        return Weathered((church ? ChurchOwnRoof : ChapelOwnRoof).Lerp(trade, ChapelTradeShare), WornAs(trade, weathered));
+    }
+
+    /// <summary>Pure: how worn a trade's colour is, as the map weathered it; sound for a colour that is none of its steps.</summary>
+    private static Condition WornAs(Color trade, Color weathered)
+    {
         Condition worn = Condition.Sound;
         for (int step = 1; step <= (int)Condition.Ruin; step++)
         {
@@ -128,7 +134,62 @@ public partial class VillageMap
             }
         }
 
-        return Weathered((church ? ChurchOwnRoof : ChapelOwnRoof).Lerp(trade, ChapelTradeShare), worn);
+        return worn;
+    }
+
+    // ------------------------------------------------------------------ its painted versions (A617, `building-versions.md §10`)
+
+    /// <summary>
+    /// A chapel's or church's shape on its ground: the nave along it, the porch to the door's side, and the end the drawn one had its
+    /// bell-cote or tower at kept there whichever side that is — so it is never the ground that turns a chapel round.
+    /// </summary>
+    private static PlacedShape PlacedNave(BuildingShape shape, float hw, float hd, Vector2 doorOut)
+    {
+        int quarter = hw >= hd ? (doorOut.Y > 0.5f ? 2 : 0) : doorOut.X < -0.5f ? 3 : 1;
+        return new PlacedShape(shape, Vector2.Zero, hw + RoofEaves, hd + RoofEaves, quarter, mirrored: quarter >= 2);
+    }
+
+    /// <summary>
+    /// A chapel or a church in its painted version: the nave, its porch's step, then the bell-cote or the tower with its long shadow, and
+    /// the game's own bell in front of it, swinging as ever (<see cref="Bell"/>). A ruin has no bell: a chapel its bell-cote's stump, a church its tower's painted wall top round a dark well.
+    /// </summary>
+    private static void NaveVersion(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, Color colour, bool church, bool fallenIn, Vector2 doorOut, bool? doorShut, Action stepAtTheWall)
+    {
+        BuildingShape shape = placed.Shape;
+        ShapeLevel nave = shape.Levels[0], tower = shape.Levels[1];
+        Color own = ChapelRoofColour(church, colour), tint = TintOf(own, shape.Colour), wear = WearOver(own, shape.Colour);
+        ShapeShadow(pieces, frame, placed, nave);
+        Vector2 front = placed.Way(new Vector2(0f, -1f));
+        if (doorShut is bool shut && doorOut.Dot(front) > 0.5f)
+        {
+            StepAt(pieces, frame, placed.On(shape.Porch) + (front * 0.06f), front.X == 0f ? new Vector2(0.15f, 0.06f) : new Vector2(0.06f, 0.15f), shut);
+        }
+        else
+        {
+            stepAtTheWall();
+        }
+
+        ShapeRoof(pieces, frame, placed, nave, tint, wear, fallenIn, "face");
+        Vector2 at = placed.On(new Vector2(shape.Bell[0], shape.Bell[1])), half = placed.Half(new Vector2(shape.Bell[2], shape.Bell[3]));
+        if (fallenIn && !church)
+        {
+            BellCote(pieces, frame, at, (half.X, half.Y), own, fallenIn: true, 0);
+            return;
+        }
+
+        SweptShadow(pieces, frame, at, half.X, half.Y, fallenIn ? 1.8f : tower.Lift);
+        // Its stone does not wear as its slates do: a ruin's wall top stays pale round the dark.
+        ShapeRoof(pieces, frame, placed, tower, fallenIn ? Colors.White.Lerp(tint, 0.3f) : tint, fallenIn ? default : wear, fallenIn: false, "storey");
+        if (fallenIn)
+        {
+            var k = new YardKit(pieces, frame);
+            Vector2[] well = HalfBox(at, half.X - 0.07f, half.Y - 0.07f, 0f);
+            k.Fill("tower", well, TowerDark);
+            k.Outline("tower", well, 0.85f, 2f);
+            return;
+        }
+
+        Bell(pieces, frame, at, half.X, half.Y, shape.Bell[4]);
     }
 
     private static Vector2[] HalfBox(Vector2 at, float hw, float hd, float turn) => Box(at, 2f * hw, 2f * hd, turn);

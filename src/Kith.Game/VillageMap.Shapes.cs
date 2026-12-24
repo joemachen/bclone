@@ -35,6 +35,12 @@ internal sealed record BuildingShape(
 
     /// <summary>The places a market's goods (a well's pail) lie in, in the painting's plan, tiles: x, y, half width, half depth.</summary>
     public float[][] Bays { get; init; } = Array.Empty<float[]>();
+
+    /// <summary>A chapel's or church's bell (A617): what it hangs in, in the painting's plan — x, y, half width, half depth, tiles — and its size; empty for any other kind.</summary>
+    public float[] Bell { get; init; } = Array.Empty<float>();
+
+    /// <summary>The mouth of a chapel's or church's porch, in the painting's plan: its step lies before it.</summary>
+    public Vector2 Porch { get; init; }
 }
 
 /// <remarks>
@@ -89,12 +95,14 @@ public partial class VillageMap
         [YardKind.Kiln] = ("kiln", RoofMaterial.Shingle),
         [YardKind.Creamery] = ("creamery", RoofMaterial.StoneSlab),
         [YardKind.Orchard] = ("orchard", RoofMaterial.Shingle),
+        [YardKind.Smokehouse] = ("smokehouse", RoofMaterial.Boards),
+        [YardKind.Infirmary] = ("infirmary", RoofMaterial.Shingle),
     };
 
     /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>
     private static bool YardBeforeTheDoor(YardKind yard) =>
         yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester
-            or YardKind.Fisher or YardKind.School or YardKind.Herbalist or YardKind.Tavern;
+            or YardKind.Fisher or YardKind.School or YardKind.Herbalist or YardKind.Tavern or YardKind.Infirmary;
 
     /// <summary>
     /// ⭐ Pure: the version a building wears — 0, 1 or 2 — from the ground it stands on. Not its number in the sim: a house's is its
@@ -171,6 +179,8 @@ public partial class VillageMap
                 v.GetProperty("vents").EnumerateArray().Select(PointIn).ToArray(), vent, ventSize)
             {
                 Floor = Layer("floor"), Under = Layer("under"), Sail = new Rect2(sail[0], sail[1], sail[2], sail[3]), Counters = Lists("counters"), Bays = Lists("bays"),
+                Bell = v.TryGetProperty("bell", out JsonElement bell) ? Numbers(bell) : Array.Empty<float>(),
+                Porch = v.TryGetProperty("porch", out JsonElement porch) ? PointIn(porch) : default,
             };
         }
 
@@ -368,6 +378,10 @@ public partial class VillageMap
         {
             Vector2 way = DominantAxis(doorOut);
             quarter = way.X > 0.5f ? 1 : way.X < -0.5f ? 3 : way.Y > 0.5f ? 2 : 0;
+            if (look.Yard == YardKind.Infirmary && ((quarter & 1) == 1) == (layout.RoofHw >= layout.RoofHd))
+            {
+                quarter--; // a ward lies along its ground whichever wall its door is on (InfirmaryLayout): six beds in two rows
+            }
         }
         else if (!home)
         {
@@ -400,7 +414,7 @@ public partial class VillageMap
     /// brewery's deep gold. Those lie off the line from brown to blue-grey that wear and weather move along, so a tint cannot dull them.
     /// </summary>
     private static bool IsStrong(Color paintedIn) =>
-        paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B) || paintedIn.G < Mathf.Min(paintedIn.R, paintedIn.B) || paintedIn.S > 0.8f;
+        paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B) || paintedIn.G < Mathf.Min(paintedIn.R, paintedIn.B) - 0.03f || paintedIn.S > 0.8f; // a church's slate is a hair from grey
 
     /// <summary>
     /// What a worn roof of a strong colour (<see cref="IsStrong"/>) is washed over with: its worn colour, thicker the more of its own it has
@@ -503,12 +517,15 @@ public partial class VillageMap
             Uvs: new[] { a, new Vector2(b.X, a.Y), b, new Vector2(a.X, b.Y) }, Sheet: shape.Sheet));
     }
 
-    /// <summary>A finished building's roof in its painted version, after its yard: the shadow, the step at the wall the shape really has there, the roof, what stands on it.</summary>
-    private static void PaintedVersion(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, Color colour, bool fallenIn, Action step)
+    /// <summary>
+    /// A finished building's roof in its painted version, after its yard: the shadow, the step at the wall the shape really has there, the
+    /// roof, what stands on it. <paramref name="opened"/>: the roof taken off over what it draws (an infirmary's beds), and what stood on it with it, all but the chimney.
+    /// </summary>
+    private static void PaintedVersion(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, Color colour, bool fallenIn, Action step, Action? opened = null)
     {
         BuildingShape shape = placed.Shape;
         Color tint = TintOf(colour, shape.Colour);
-        for (int i = 0; i < shape.Levels.Length; i++)
+        for (int i = 0; i < (opened is null ? shape.Levels.Length : 1); i++)
         {
             ShapeShadow(pieces, frame, placed, shape.Levels[i]);
             if (i == 0)
@@ -519,6 +536,7 @@ public partial class VillageMap
             ShapeRoof(pieces, frame, placed, shape.Levels[i], tint, WearOver(colour, shape.Colour), fallenIn && i == 0, i == 0 ? "face" : "storey");
         }
 
+        opened?.Invoke();
         foreach (Vector2 at in shape.Chimneys)
         {
             ShapeStack(pieces, frame, placed, at, shape.Stack, shape.StackSize, shaded: true);

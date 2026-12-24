@@ -1,11 +1,12 @@
-# Three painted versions of a building (A609–A616)
+# Three painted versions of a building (A609–A617)
 
-> **Status: 🔨 thirty-three kinds built, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
+> **Status: 🔨 thirty-eight kinds built, every one on the list, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
 > forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
 > carpenter's workshop (A611, `efc2914d`), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613,
 > `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9); and
-> (A616, the same day) the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed. The other repeated kinds follow, three each.**
+> (A616, the same day) the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed; and
+> (A617, the same day) the smokehouse, the infirmary, the chapel, the church and the apiary (§10).**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -45,6 +46,11 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Kiln** (weathered shingle) | a gable | hipped | a small gable, a board lean-to |
 | **Creamery** (stone slab) | a gable | hipped | an L |
 | **Orchard's shed** (grey-green shingle) | a pyramid | a gable, a hatch in the roof | a gable, a board lean-to |
+| **Smokehouse** (boards) | a gable, one long louvre | hipped, one square louvre | two gables side by side, a louvre each |
+| **Infirmary** (violet shingle) | a gable | a hall between two wings | hipped, two dormers to the door |
+| **Chapel** (shingle) | a nave and a lower end, the bell at the west | a cross, the bell over the crossing | a rounded end, the bell halfway along |
+| **Church** (slate) | a tower at the west end | a cross, the tower in the middle | aisles, a rounded end, the tower at a corner |
+| **Apiary** (straw) | three hives on a bench | hives under a straw lean-to | four hives on stumps |
 | **Market** (striped cloth) | three stalls | four tents in a square | a long stall, a short one, an eight-sided tent |
 | **Market stall** (striped cloth) | one awning | a ridged awning | two tent tops, a counter each |
 | **Well** (stone) | a round kerb | a square kerb and a winding roller | a small board roof on posts |
@@ -116,3 +122,19 @@ is one to a village, and no fountain is drawn through this.
 6. **Worn,** the cloth and the stone dull as a roof does; **the ground takes two fifths of it**, as earth.
 
 The probe's `open versions:` line holds these (`VillageMap.OpenShapesProbe.cs`).
+
+## 10. The five with a part of their own (A617)
+
+1. **The smokehouse** is a roof beside its yard (§4); its louvres are painted storeys, and its smoke comes from the vents in them.
+2. **The infirmary** lies along its ground whichever side its door is on: at an end, the version is not turned to face it. **Its ward opens on
+   that version's own floor** (`WardIn`, `WardFloorPlan`): the eave's line taken in by a wall's width, six beds in two rows with their stools,
+   the stove under the painted chimney and no bed on it. The louvre and the dormers go with the roof.
+3. **The chapel and the church** are told by their form (`OpenInVersions`, `NaveVersion`) and have no slate or tile sheet. The low end stays
+   east with the door north or south; with the door at an end the porch stays on its long side and the step goes to that end's wall. The step
+   is at the porch's mouth (`porch` in the json). A porch or a cross's arm may pass the ground's edge by a fifth of a tile.
+4. **The bell is the game's own**, not painted: hung where the json's `bell` says, in front of its bell-cote or tower, a run of its own that
+   swings as before. A ruin has none: a chapel keeps the stump of its bell-cote, a church its tower's wall top, pale stone round a dark well.
+5. **The apiary** has its hives' mouths to its door and its honey before them (`bays`), none in a ruin; worn, grass comes up on its ground.
+   Its flames run along each version's own hives.
+
+The probe's `building versions:` line holds the smokehouse, the infirmary and its ward; its `open versions:` line the other three.

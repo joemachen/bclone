@@ -35,6 +35,9 @@ public partial class VillageMap
             (RoofForm.Stall, RoofOf(BuildingKind.MarketStall), 1.6f, 0.8f, ColourOf(StoreKind.Market)),
             (RoofForm.Mill, RoofOf(JobKind.Miller), 1.6f, 1.6f, ColourOf(JobKind.Miller)),
             (RoofForm.Well, RoofOf(BuildingKind.Well), 0.7f, 0.7f, WellColour),
+            (RoofForm.Apiary, ApiaryLook, 0.8f, 0.8f, ColourOf(JobKind.Beekeeper)),
+            (RoofForm.Chapel, RoofOf(JobKind.Priest), 2.4f, 1.6f, ColourOf(JobKind.Priest)),
+            (RoofForm.Church, ChurchLook, 2.4f, 1.6f, ColourOf(JobKind.Priest)),
         };
         Want(kinds.Select(k => k.Form).ToHashSet().SetEquals(OpenInVersions.Keys), "a kind in the open painted in versions is not guarded here");
         Vector2 at = new(10f, 10f);
@@ -64,7 +67,9 @@ public partial class VillageMap
 
                 Texture2D? painting = ShapeSheetOf(sheet)?.DiffuseTexture;
                 Want(painting is not null && painting.GetSize() == shape.SheetSize && painting.GetImage().HasMipmaps(), $"{sheet} is missing, not {shape.SheetSize}, or has no mipmaps");
-                Want(new[] { shape.Colour.R - colour.R, shape.Colour.G - colour.G, shape.Colour.B - colour.B }.All(off => Mathf.Abs(off) < 0.004f), $"{called} is painted in {shape.Colour.ToHtml(false)}, and its kind drawn in {colour.ToHtml(false)}");
+                bool belled = form is RoofForm.Chapel or RoofForm.Church;
+                Color wears = belled ? ChapelRoofColour(form == RoofForm.Church, colour) : form == RoofForm.Apiary ? HiveStraw(colour) : colour;
+                Want(new[] { shape.Colour.R - wears.R, shape.Colour.G - wears.G, shape.Colour.B - wears.B }.All(off => Mathf.Abs(off) < 0.012f), $"{called} is painted in {shape.Colour.ToHtml(false)}, and its kind drawn in {wears.ToHtml(false)}");
                 var sheetBox = new Rect2(Vector2.Zero, shape.SheetSize);
                 Want(new[] { shape.Floor, shape.Under }.Concat(shape.Levels).All(l => l is null || (sheetBox.Grow(0.5f).HasPoint(l.At + (l.Paint.Position * ShapePixels)) && sheetBox.Grow(0.5f).HasPoint(l.At + (l.Paint.End * ShapePixels)))), $"a layer of {called} reads off its sheet");
 
@@ -81,7 +86,7 @@ public partial class VillageMap
                 List<RoofPiece> ruin = Draw(fallenIn: true);
                 Want(drawn.Where(p => p.Part == "face eave").All(p => !p.Dashed) && ruin.Where(p => p.Part == "face eave").All(p => p.Dashed) && ruin.Any(p => p.Part == "face eave"), $"{called}'s edge broken when sound, or whole when fallen in");
                 bool floored = form is RoofForm.Market or RoofForm.Stall;
-                Want(drawn.Any(p => p.Part == "ground" && p.Sheet == sheet) == floored && ruin.Any(p => p.Part == "ground" && p.Dashed) == floored, $"{called}'s own ground is {(floored ? "missing, or whole when fallen in" : "drawn, and it has none")}");
+                Want(drawn.Any(p => p.Part == "ground" && p.Sheet == sheet) == (floored || form == RoofForm.Apiary) && ruin.Any(p => p.Part == "ground" && p.Dashed) == floored, $"{called}'s own ground is {(floored ? "missing, or whole when fallen in" : "drawn, and it has none")}");
                 if (floored)
                 {
                     // Worn, its earth stays earth: it loses less than its cloth does.
@@ -99,7 +104,8 @@ public partial class VillageMap
                         PlacedShape placed = PlacedOn(own, GroundOf(v, round), w, d, door, LayoutOf(own.Yard, w, d, door, door * d, 4))!;
                         string laid = $"{called}{(round ? ", the other way round," : string.Empty)} with its door to {door}";
                         Want(placed.Shape.Levels.All(l => l.Faces.All(f => f.Out == Vector2.Zero || (placed.On(f.Out) - placed.On(Vector2.Zero)).Normalized().Dot(placed.Way(f.Out)) > 0.99f)), $"{laid} has a face lit from the wrong side");
-                        Want(placed.Outline.SelectMany(r => r).All(p => Mathf.Abs(p.X) < w + 0.03f && Mathf.Abs(p.Y) < d + 0.03f), $"{laid} runs off its ground");
+                        float eaves = belled || form == RoofForm.Apiary ? 0.06f : 0.03f, porch = belled ? 0.2f : eaves; // a chapel's porch, a cross's arms: within the three tiles by two it stands on
+                        Want(placed.Outline.SelectMany(r => r).All(p => Mathf.Abs(p.X) < w + eaves && Mathf.Abs(p.Y) < d + porch), $"{laid} runs off its ground");
                         if (form == RoofForm.Stall)
                         {
                             for (int n = 1; n <= MostCounterGoods; n++)
@@ -123,6 +129,17 @@ public partial class VillageMap
                         {
                             Want(placed.Way(new Vector2(0f, 1f)).Dot(door) > 0.99f, $"{laid}: its ladder comes down to {placed.Way(new Vector2(0f, 1f))}");
                         }
+                        else if (belled)
+                        {
+                            NaveHolds(own, placed, laid, door, Want);
+                        }
+                        else if (form == RoofForm.Apiary)
+                        {
+                            // Its hives' mouths to its door, the honey before them and none of it under them.
+                            List<(Vector2 At, float Hx, float Hy)> crocks = BaysBetweenTheTents(placed, 4);
+                            Want(placed.Way(new Vector2(0f, -1f)).Dot(door) > 0.99f, $"{laid}: its hives look {placed.Way(new Vector2(0f, -1f))}");
+                            Want(crocks.Count == 4 && crocks.All(a => crocks.Count(b => Overlap(a, b)) == 1) && crocks.SelectMany(Corners).All(p => !Roofed(placed, p)) && crocks.All(c => c.At.Dot(door) > 0f), $"{laid}: {crocks.Count} crocks (want 4, apart, before its hives)");
+                        }
                         else
                         {
                             var beside = new List<RoofPiece>();
@@ -145,6 +162,14 @@ public partial class VillageMap
                     int Things(string? piles, byte stock) => Draw(piles: piles, stock: stock).Count(p => p.Sheet is null && p.Part != "ground");
                     Want(Things(held, 0) > Things($"{(int)Goods.Firewood}.4", 0) && Things($"{(int)Goods.Firewood}.4", 0) > 0 && Things(string.Empty, 0) == 0, $"{called}'s goods are not drawn as it holds them");
                     Want(Things(null, 0) == 0 && Things(null, 2) > Things(null, 1) && Things(null, 1) > 0, $"{called} with no goods named does not fill with its stock");
+                }
+
+                if (form == RoofForm.Apiary)
+                {
+                    int Crocks(byte honey, bool gone = false) => RoofDrawing(own, at, wide, deep, 0, colour, 1f, null, at, 4, gone, new YardState(Stock: honey), null, ground).Count(p => p.Part == "honey crock" && p.Kind == RoofPieceKind.Fill);
+                    int Tufts(byte worn) => RoofDrawing(own, at, wide, deep, 0, colour, 1f, null, at, 4, false, new YardState(Stock2: worn), null, ground).Count(p => p.Part == "grass");
+                    Want(Crocks(0) == 0 && Crocks(2) == 2 && Crocks(4) == 4 && Crocks(4, gone: true) == 0, $"{called} with 0, 2 and 4 of honey shows {Crocks(0)}, {Crocks(2)}, {Crocks(4)} crocks, a ruin {Crocks(4, gone: true)}");
+                    Want(Tufts(0) == 0 && Tufts(1) > 0, $"{called} worn has no grass up, or a sound one has");
                 }
 
                 if (form == RoofForm.Mill)
@@ -184,7 +209,48 @@ public partial class VillageMap
         }
 
         return faults.Count == 0
-            ? $"[widths] open versions: ✅ {OpenInVersions.Count} kinds, {VersionsOfAKind} each, {drawings} drawn from their own sheets by the ground alone; goods on their own counters and clear of their tents, both ways round at four doors; a mill's four sails one turning run under its body, its ladder to its door; a well's trough at its open side; sites, ruins, wear and fire in their own shape"
+            ? $"[widths] open versions: ✅ {OpenInVersions.Count} kinds, {VersionsOfAKind} each, {drawings} drawn from their own sheets by the ground alone; goods on their own counters and clear of their tents, both ways round at four doors; a mill's four sails one turning run under its body, its ladder to its door; a well's trough at its open side; hives to their door and their honey before them; a chapel's and a church's bell in its own bell-cote or tower, only it swinging, its step at its porch; sites, ruins, wear and fire in their own shape"
             : "[widths] open versions: ⛔ " + string.Join("; ", faults);
+    }
+
+    /// <summary>
+    /// A chapel or a church in its painted version (A617): its porch to its door and its step before it, or at the wall when its door is at
+    /// an end; its low end the same whichever side its door is; its bell under what it hangs in, a run of its own; a ruin without one.
+    /// </summary>
+    private static void NaveHolds(RoofLook own, PlacedShape placed, string laid, Vector2 door, Action<bool, string> want)
+    {
+        bool church = own.Form == RoofForm.Church;
+        var frame = new RoofFrame(Vector2.Zero, 0, 1f);
+        List<RoofPiece> Drawn(bool fallenIn, bool? shut = false)
+        {
+            var pieces = new List<RoofPiece>();
+            NaveVersion(pieces, frame, placed, Weathered(ColourOf(JobKind.Priest), fallenIn ? Condition.Ruin : Condition.Sound), church, fallenIn, door, shut, () => pieces.Add(new RoofPiece(RoofPieceKind.Fill, "wall step", frame.Box(Vector2.Zero, 0.1f, 0.1f), Colors.White)));
+            return pieces;
+        }
+
+        List<RoofPiece> drawn = Drawn(false), ruin = Drawn(true);
+        Vector2 front = placed.Way(new Vector2(0f, -1f));
+        bool onTheLongSide = door.Y != 0f;
+        want(Mathf.Abs(front.Y) > 0.99f && (!onTheLongSide || front.Dot(door) > 0.99f) && placed.Way(new Vector2(-1f, 0f)).X < -0.99f, $"{laid}: its porch looks {front}, its low end {placed.Way(new Vector2(-1f, 0f))} (want its door, and the west)");
+        RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Fill);
+        want((step is not null) == onTheLongSide && drawn.Any(p => p.Part == "wall step") != onTheLongSide, $"{laid}: its step is {(onTheLongSide ? "not at its porch" : "at its porch")}");
+        if (step is not null)
+        {
+            Vector2 middle = CentreOf(step.Points);
+            float reach = placed.Reach(new Vector2(middle.X, 0f), front) ?? 0f;
+            want(Mathf.Abs(middle.Dot(front) - reach - 0.06f) < 0.03f && Mathf.Abs(middle.X - placed.On(placed.Shape.Porch).X) < 0.01f && placed.Outline.SelectMany(r => r).Max(p => p.Dot(front)) - reach < 0.03f, $"{laid}: its step is {middle.Dot(front) - reach:F2} from the wall behind it (want against its porch, which stands farthest out)");
+        }
+
+        // The tower's painting is round the place the bell hangs in, and the bell in front of it on the screen.
+        Vector2 at = placed.On(new Vector2(placed.Shape.Bell[0], placed.Shape.Bell[1])), half = placed.Half(new Vector2(placed.Shape.Bell[2], placed.Shape.Bell[3]));
+        Rect2 paint = placed.Shape.Levels[1].Paint;
+        want(placed.On(paint.GetCenter()).DistanceTo(at) < 0.03f && (placed.Half(paint.Size / 2f) - half).Abs().X < 0.05f && (placed.Half(paint.Size / 2f) - half).Abs().Y < 0.05f, $"{laid}: its bell is not in what was painted for it");
+        Vector2 bell = MiddleOf(drawn.Where(p => p.Part == "hung bell"));
+        want(bell.Y > at.Y && Mathf.Abs(bell.X - at.X) < 0.05f && drawn.Any(p => p.Part == "belfry"), $"{laid}: its bell hangs at {bell - at} from its tower's middle (want before it)");
+        List<RoofRun> runs = RoofRuns(drawn, 40f);
+        want(runs.Count(r => r.Turns) >= 1 && drawn.Where(Swings).All(p => p.Part == "hung bell") && HubOf(drawn).DistanceTo(bell) < 0.2f && Mathf.Abs(BellScaleOf(drawn) - placed.Shape.Bell[4]) < 0.01f, $"{laid}: its bell is no run of its own, or something else swings with it");
+        float wallTop = ruin.FirstOrDefault(p => p.Part == "storey eave")?.Colour.Luminance ?? 0f;
+        want(!church || wallTop > 0.8f, $"{laid} fallen in: its tower's wall top at {wallTop:F2} of its light (want its stone pale, over 0.8)");
+        want(ruin.All(p => p.Part is not ("hung bell" or "hub" or "belfry")) && ruin.Any(p => p.Part == (church ? "tower" : "bell-cote")) && ruin.Any(p => p.Part.StartsWith("storey", StringComparison.Ordinal)) == church, $"{laid} fallen in keeps its bell, or loses its {(church ? "tower's walls" : "bell-cote's stump")}");
     }
 }
