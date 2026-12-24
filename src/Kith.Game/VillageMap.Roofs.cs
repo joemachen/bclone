@@ -550,11 +550,11 @@ public partial class VillageMap
                 continue;
             }
 
-            bool textured = first.Kind == RoofPieceKind.Textured;
+            bool textured = first.Kind == RoofPieceKind.Textured, swings = Swings(first); // painted sails turn as drawn ones do (A615)
             var vertices = new List<Vector2>();
             var colours = new List<Color>();
             var uvs = new List<Vector2>();
-            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || (pieces[i].Material == first.Material && pieces[i].Sheet == first.Sheet)))
+            while (i < pieces.Count && pieces[i].Kind == first.Kind && (!textured || (pieces[i].Material == first.Material && pieces[i].Sheet == first.Sheet && Swings(pieces[i]) == swings)))
             {
                 RoofPiece piece = pieces[i++];
                 Color colour = textured
@@ -585,7 +585,7 @@ public partial class VillageMap
 
             var mesh = new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3, Sheet: first.Sheet));
+            runs.Add(new RoofRun(mesh, textured ? first.Material : null, null, vertices.Count / 3, Turns: swings, Sheet: first.Sheet));
         }
 
         return runs;
@@ -851,6 +851,25 @@ public partial class VillageMap
         YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
         bool home = look.Yard is YardKind.Cabin or YardKind.Cottage or YardKind.Manor;
         bool yarded = look.Yard != YardKind.None && !home;
+        // ⭐ A615: the market, the stall, the well and the mill in their painted versions (`VillageMap.OpenShapes.cs`).
+        if (look.Form != RoofForm.Roof && PlacedOn(look, ground, hw, hd, doorIn.Out, layout) is PlacedShape open)
+        {
+            if (look.Form is RoofForm.Chapel or RoofForm.Church)
+            {
+                NaveVersion(pieces, frame, open, colour, look.Form == RoofForm.Church, fallenIn, doorIn.Out, door?.Shut, () =>
+                {
+                    if (door is Door at)
+                    {
+                        Step(pieces, frame, wide, deep, facing, at, doorAt, ppt, Vector2.Zero, hw, hd, open);
+                    }
+                });
+                return pieces;
+            }
+
+            OpenVersion(pieces, frame, open, look, layout, hw, hd, look.Form == RoofForm.Apiary ? HiveStraw(colour) : colour, fallenIn, yard, seed);
+            return pieces;
+        }
+
         switch (look.Form)
         {
             case RoofForm.Market:
@@ -914,7 +933,7 @@ public partial class VillageMap
                         {
                             Step(pieces, frame, wide, deep, facing, at, doorAt, ppt, yarded ? layout.RoofAt : Vector2.Zero, sw, sd, shape);
                         }
-                    });
+                    }, look.Yard == YardKind.Infirmary && yard.Stock2 > 0 ? () => OpenWard(new YardKit(pieces, frame), yard, seed, WardIn(shape)) : null);
                     if (yarded)
                     {
                         YardOver(pieces, frame, look.Yard, layout);
@@ -1058,10 +1077,15 @@ public partial class VillageMap
         float wall = shape?.Reach(roofAt + (along * slide), outward) ?? (outHalf + RoofEaves);
         Vector2 stepAt = roofAt + (along * slide) + (outward * (wall + 0.06f));
         Vector2 half = outward.X == 0 ? new Vector2(0.15f, 0.06f) : new Vector2(0.06f, 0.15f);
-        Vector2[] step = frame.Box(stepAt, half.X, half.Y);
-        Color stone = door.Shut ? RoofStepColour with { A = 0.3f } : RoofStepColour;
-        pieces.Add(new RoofPiece(RoofPieceKind.Fill, "step", step, stone));
-        pieces.Add(new RoofPiece(RoofPieceKind.Line, "step", step, Ink with { A = door.Shut ? 0.3f : 0.8f }, Width: 1f, Closed: true));
+        StepAt(pieces, frame, stepAt, half, door.Shut);
+    }
+
+    /// <summary>The step's stone where it lies; faint before a door shut.</summary>
+    private static void StepAt(List<RoofPiece> pieces, RoofFrame frame, Vector2 at, Vector2 half, bool shut)
+    {
+        Vector2[] step = frame.Box(at, half.X, half.Y);
+        pieces.Add(new RoofPiece(RoofPieceKind.Fill, "step", step, shut ? RoofStepColour with { A = 0.3f } : RoofStepColour));
+        pieces.Add(new RoofPiece(RoofPieceKind.Line, "step", step, Ink with { A = shut ? 0.3f : 0.8f }, Width: 1f, Closed: true));
     }
 
     /// <summary>

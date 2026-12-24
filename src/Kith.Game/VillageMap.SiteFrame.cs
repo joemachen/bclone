@@ -138,7 +138,7 @@ public partial class VillageMap
         // ⭐ A609: a kind painted in versions goes up in the shape it will stand in.
         if (PlacedOn(look, ground, hw, hd, doorIn.Out, layout) is PlacedShape shape)
         {
-            ShapeFrameDrawing(pieces, frame, shape, colour, shown);
+            ShapeFrameDrawing(pieces, frame, shape, look.Form is RoofForm.Chapel or RoofForm.Church ? ChapelRoofColour(look.Form == RoofForm.Church, colour) : colour, shown);
             return pieces;
         }
 

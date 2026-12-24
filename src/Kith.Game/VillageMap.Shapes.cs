@@ -19,7 +19,29 @@ internal sealed record ShapeLevel(
 /// <summary>One version of a building as painted in Photoshop: its sheet, and the shape the game lights, shades and fits things to.</summary>
 internal sealed record BuildingShape(
     string Sheet, Vector2 SheetSize, Color Colour, Vector2 Half, ShapeLevel[] Levels, Vector2 Hatch, Vector2 White,
-    Vector2[] Chimneys, Rect2 Stack, float StackSize, Vector2[] Vents, Rect2 Vent, float VentSize);
+    Vector2[] Chimneys, Rect2 Stack, float StackSize, Vector2[] Vents, Rect2 Vent, float VentSize)
+{
+    /// <summary>A market's or a stall's own trodden ground (A615, `VillageMap.OpenShapes.cs`); null for a building with a yard.</summary>
+    public ShapeLevel? Floor { get; init; }
+
+    /// <summary>What stands on that ground with no roof of its own: the counters, a well's kerb, a post mill's mound.</summary>
+    public ShapeLevel? Under { get; init; }
+
+    /// <summary>A mill's sail on the sheet, px; nothing for any other kind.</summary>
+    public Rect2 Sail { get; init; }
+
+    /// <summary>A stall's counters in the painting's plan, tiles: from, to, across.</summary>
+    public float[][] Counters { get; init; } = Array.Empty<float[]>();
+
+    /// <summary>The places a market's goods (a well's pail) lie in, in the painting's plan, tiles: x, y, half width, half depth.</summary>
+    public float[][] Bays { get; init; } = Array.Empty<float[]>();
+
+    /// <summary>A chapel's or church's bell (A617): what it hangs in, in the painting's plan — x, y, half width, half depth, tiles — and its size; empty for any other kind.</summary>
+    public float[] Bell { get; init; } = Array.Empty<float>();
+
+    /// <summary>The mouth of a chapel's or church's porch, in the painting's plan: its step lies before it.</summary>
+    public Vector2 Porch { get; init; }
+}
 
 /// <remarks>
 /// ⭐⭐ THREE PAINTED VERSIONS OF A BUILDING (A609, `specs/building-versions.md`; Joe: <i>"i love them all. yes, use all three
@@ -67,12 +89,20 @@ public partial class VillageMap
         [YardKind.Barn] = ("barn", RoofMaterial.Tile),
         [YardKind.Brewery] = ("brewery", RoofMaterial.Shingle),
         [YardKind.Tavern] = ("tavern", RoofMaterial.Thatch),
+        [YardKind.Sawpit] = ("sawpit", RoofMaterial.Shingle),
+        [YardKind.MasonsYard] = ("masonsyard", RoofMaterial.Slate),
+        [YardKind.ClayPit] = ("claypit", RoofMaterial.Turf),
+        [YardKind.Kiln] = ("kiln", RoofMaterial.Shingle),
+        [YardKind.Creamery] = ("creamery", RoofMaterial.StoneSlab),
+        [YardKind.Orchard] = ("orchard", RoofMaterial.Shingle),
+        [YardKind.Smokehouse] = ("smokehouse", RoofMaterial.Boards),
+        [YardKind.Infirmary] = ("infirmary", RoofMaterial.Shingle),
     };
 
     /// <summary>The kinds whose yard is a strip before their door (<see cref="LayoutOf"/>): the plan's front turns to the door's side with it.</summary>
     private static bool YardBeforeTheDoor(YardKind yard) =>
         yard is YardKind.Library or YardKind.Granary or YardKind.Warehouse or YardKind.Farmhouse or YardKind.Forager or YardKind.Forester
-            or YardKind.Fisher or YardKind.School or YardKind.Herbalist or YardKind.Tavern;
+            or YardKind.Fisher or YardKind.School or YardKind.Herbalist or YardKind.Tavern or YardKind.Infirmary;
 
     /// <summary>
     /// ⭐ Pure: the version a building wears — 0, 1 or 2 — from the ground it stands on. Not its number in the sim: a house's is its
@@ -85,7 +115,8 @@ public partial class VillageMap
 
     /// <summary>The painted shape a building of this look wears on this ground, or null: a kind not painted in versions yet, or no ground given.</summary>
     internal static BuildingShape? ShapeOf(RoofLook look, GridPos? ground) =>
-        ground is GridPos at && look.Form == RoofForm.Roof && PaintedInVersions.TryGetValue(look.Yard, out (string Name, RoofMaterial Own) kind)
+        ground is GridPos at
+            && (look.Form == RoofForm.Roof ? PaintedInVersions.TryGetValue(look.Yard, out (string Name, RoofMaterial Own) kind) : OpenInVersions.TryGetValue(look.Form, out kind))
             ? ShapeNamed(kind.Name, VersionOf(at), look.Material == kind.Own && !look.Relaid ? null : look.Material)
             : null;
 
@@ -137,12 +168,20 @@ public partial class VillageMap
                 return new Rect2(n[0], n[1], n[2], n[2]);
             }
 
+            float[][] Lists(string name) => v.TryGetProperty(name, out JsonElement lists) ? lists.EnumerateArray().Select(Numbers).ToArray() : Array.Empty<float[]>();
+            ShapeLevel? Layer(string name) => v.TryGetProperty(name, out JsonElement layer) ? LevelIn(layer) : null;
+            float[] sail = v.TryGetProperty("sail", out JsonElement cloth) ? Numbers(cloth) : new float[4];
             Rect2 stack = Square("stack", out float stackSize), vent = Square("vent", out float ventSize);
             versions[version.Name] = new BuildingShape(
                 $"{VersionsAt}{kind}_{version.Name}.png", PointIn(v.GetProperty("sheet")), new Color(v.GetProperty("colour").GetString()!), half,
                 v.GetProperty("levels").EnumerateArray().Select(LevelIn).ToArray(), PointIn(v.GetProperty("hatch")), PointIn(v.GetProperty("white")),
                 v.GetProperty("chimneys").EnumerateArray().Select(PointIn).ToArray(), stack, stackSize,
-                v.GetProperty("vents").EnumerateArray().Select(PointIn).ToArray(), vent, ventSize);
+                v.GetProperty("vents").EnumerateArray().Select(PointIn).ToArray(), vent, ventSize)
+            {
+                Floor = Layer("floor"), Under = Layer("under"), Sail = new Rect2(sail[0], sail[1], sail[2], sail[3]), Counters = Lists("counters"), Bays = Lists("bays"),
+                Bell = v.TryGetProperty("bell", out JsonElement bell) ? Numbers(bell) : Array.Empty<float>(),
+                Porch = v.TryGetProperty("porch", out JsonElement porch) ? PointIn(porch) : default,
+            };
         }
 
         return versions;
@@ -233,6 +272,9 @@ public partial class VillageMap
         /// <summary>A point of the painting's plan on this ground.</summary>
         public Vector2 On(Vector2 plan) => _roofAt + Quartered(new Vector2((_mirrored ? -plan.X : plan.X) * _fit.X, plan.Y * _fit.Y));
 
+        /// <summary>A thing's half sizes in the painting's plan, on this ground.</summary>
+        public Vector2 Half(Vector2 plan) => Quartered(plan * _fit).Abs();
+
         /// <summary>A way in the painting's plan, on this ground.</summary>
         public Vector2 Way(Vector2 plan) => Quartered(new Vector2(_mirrored ? -plan.X : plan.X, plan.Y));
 
@@ -267,13 +309,33 @@ public partial class VillageMap
         public Vector2 AlongTheRidge(float t)
         {
             (Vector2 From, Vector2 To, int Kind)[] beams = Shape.Levels[0].Beams;
-            int kind = beams.Any(b => b.Kind == 0) ? 0 : 1;
-            var ridges = beams.Where(b => b.Kind == kind).Select(b => (From: On(b.From), To: On(b.To))).ToArray();
-            if (kind == 1)
+            if (Outline.Length == 1)
             {
-                // A hip runs down to the eaves' corner: nothing stands out there.
-                ridges = ridges.Select(r => (_roofAt.Lerp(r.From, 0.5f), _roofAt.Lerp(r.To, 0.5f))).ToArray();
+                return AlongRidges(t, Ridges(beams, _roofAt));
             }
+
+            // Roofs that stand apart — a market's tents (A615) — each along its own.
+            var each = new List<(Vector2 From, Vector2 To)>();
+            foreach (Vector2[] ring in Outline)
+            {
+                Vector2 middle = ring.Aggregate(Vector2.Zero, (a, b) => a + b) / ring.Length;
+                each.AddRange(Ridges(beams.Where(b => Geometry2D.IsPointInPolygon((On(b.From) + On(b.To)) / 2f, ring)).ToArray(), middle));
+            }
+
+            return AlongRidges(t, each.ToArray());
+        }
+
+        private (Vector2 From, Vector2 To)[] Ridges((Vector2 From, Vector2 To, int Kind)[] beams, Vector2 middle)
+        {
+            int kind = beams.Any(b => b.Kind == 0) ? 0 : 1;
+            var ridges = beams.Where(b => b.Kind == kind).Select(b => (From: On(b.From), To: On(b.To)));
+
+            // A hip runs down to the eaves' corner: nothing stands out there.
+            return (kind == 1 ? ridges.Select(r => (middle.Lerp(r.From, 0.5f), middle.Lerp(r.To, 0.5f))) : ridges).ToArray();
+        }
+
+        private Vector2 AlongRidges(float t, (Vector2 From, Vector2 To)[] ridges)
+        {
 
             float left = Mathf.Clamp(t, 0f, 1f) * ridges.Sum(r => r.From.DistanceTo(r.To));
             foreach ((Vector2 from, Vector2 to) in ridges)
@@ -302,6 +364,11 @@ public partial class VillageMap
             return null;
         }
 
+        if (look.Form != RoofForm.Roof)
+        {
+            return PlacedInTheOpen(look.Form, shape, LaidMirrored(ground!.Value), hw, hd, doorOut);
+        }
+
         bool home = IsAHome(look.Yard);
         Vector2 roofAt = home ? Vector2.Zero : layout.RoofAt;
         int quarter = 0;
@@ -311,6 +378,10 @@ public partial class VillageMap
         {
             Vector2 way = DominantAxis(doorOut);
             quarter = way.X > 0.5f ? 1 : way.X < -0.5f ? 3 : way.Y > 0.5f ? 2 : 0;
+            if (look.Yard == YardKind.Infirmary && ((quarter & 1) == 1) == (layout.RoofHw >= layout.RoofHd))
+            {
+                quarter--; // a ward lies along its ground whichever wall its door is on (InfirmaryLayout): six beds in two rows
+            }
         }
         else if (!home)
         {
@@ -343,7 +414,7 @@ public partial class VillageMap
     /// brewery's deep gold. Those lie off the line from brown to blue-grey that wear and weather move along, so a tint cannot dull them.
     /// </summary>
     private static bool IsStrong(Color paintedIn) =>
-        paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B) || paintedIn.G < Mathf.Min(paintedIn.R, paintedIn.B) || paintedIn.S > 0.8f;
+        paintedIn.G > Mathf.Max(paintedIn.R, paintedIn.B) || paintedIn.G < Mathf.Min(paintedIn.R, paintedIn.B) - 0.03f || paintedIn.S > 0.8f; // a church's slate is a hair from grey
 
     /// <summary>
     /// What a worn roof of a strong colour (<see cref="IsStrong"/>) is washed over with: its worn colour, thicker the more of its own it has
@@ -446,12 +517,15 @@ public partial class VillageMap
             Uvs: new[] { a, new Vector2(b.X, a.Y), b, new Vector2(a.X, b.Y) }, Sheet: shape.Sheet));
     }
 
-    /// <summary>A finished building's roof in its painted version, after its yard: the shadow, the step at the wall the shape really has there, the roof, what stands on it.</summary>
-    private static void PaintedVersion(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, Color colour, bool fallenIn, Action step)
+    /// <summary>
+    /// A finished building's roof in its painted version, after its yard: the shadow, the step at the wall the shape really has there, the
+    /// roof, what stands on it. <paramref name="opened"/>: the roof taken off over what it draws (an infirmary's beds), and what stood on it with it, all but the chimney.
+    /// </summary>
+    private static void PaintedVersion(List<RoofPiece> pieces, RoofFrame frame, PlacedShape placed, Color colour, bool fallenIn, Action step, Action? opened = null)
     {
         BuildingShape shape = placed.Shape;
         Color tint = TintOf(colour, shape.Colour);
-        for (int i = 0; i < shape.Levels.Length; i++)
+        for (int i = 0; i < (opened is null ? shape.Levels.Length : 1); i++)
         {
             ShapeShadow(pieces, frame, placed, shape.Levels[i]);
             if (i == 0)
@@ -462,6 +536,7 @@ public partial class VillageMap
             ShapeRoof(pieces, frame, placed, shape.Levels[i], tint, WearOver(colour, shape.Colour), fallenIn && i == 0, i == 0 ? "face" : "storey");
         }
 
+        opened?.Invoke();
         foreach (Vector2 at in shape.Chimneys)
         {
             ShapeStack(pieces, frame, placed, at, shape.Stack, shape.StackSize, shaded: true);
@@ -489,6 +564,12 @@ public partial class VillageMap
             {
                 pieces.Add(new RoofPiece(RoofPieceKind.Line, "site string", ring.Select(frame.At).ToArray(), SiteString, Width: 1f, Closed: true));
             }
+        }
+
+        // A post mill's stone mound is there before its post (A615).
+        if (placed.Shape.Sail.HasArea() && placed.Shape.Under is ShapeLevel mound && shown >= FootingsBy)
+        {
+            ShapePainting(pieces, frame, placed, mound, Colors.White, "site mound");
         }
 
         List<Vector2> footings = walls.SelectMany(FootingsRound).ToList();

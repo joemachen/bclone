@@ -74,7 +74,7 @@ public partial class VillageMap
     }
 
     /// <summary>A store's goods in its yard (or its market's aisle), each as itself (A442).</summary>
-    private static void GoodsInYard(YardKit k, YardLayout l, string piles, int seed, bool market)
+    private static void GoodsInYard(YardKit k, YardLayout l, string piles, int seed, bool market, PlacedShape? tents = null)
     {
         if (!market)
         {
@@ -82,7 +82,7 @@ public partial class VillageMap
         }
 
         List<(Goods Goods, byte Level)> held = YardGoodsOf(piles, MostYardGoods);
-        List<(Vector2 At, float Hx, float Hy)> bays = YardGoodsBays(l, held.Count, market);
+        List<(Vector2 At, float Hx, float Hy)> bays = tents is null ? YardGoodsBays(l, held.Count, market) : BaysBetweenTheTents(tents, held.Count);
         for (int i = 0; i < held.Count; i++)
         {
             PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);

@@ -178,8 +178,9 @@ public partial class Main
         }
 
         // ---- a text box's hint on its field, in both looks: read, and never taken for a typed word (A606, A612); the ✕ that clears it
-        // read too, at rest and held — as it is drawn, its icon's own strongest pixel in the look's colour ----
-        double hintReads = double.MaxValue, typedReads = double.MaxValue, crossReads = double.MaxValue, crossHeld = double.MaxValue;
+        // read too, at rest and held — as it is drawn, its icon's own strongest pixel in the look's colour; and selected words on the
+        // selection's own tan (A614) ----
+        double hintReads = double.MaxValue, typedReads = double.MaxValue, crossReads = double.MaxValue, crossHeld = double.MaxValue, selectedReads = double.MaxValue;
         Theme godots = ThemeDB.GetDefaultTheme();
         foreach ((string look, Theme worn) in new[] { ("parchment", parchment), ("oak", oak) })
         {
@@ -205,6 +206,14 @@ public partial class Main
                 faults.Add($"the {look}'s text box: its ✕ reads at {atRest:F2}:1, held at {held:F2}:1 (want 4)");
             }
 
+            Color tan = field.BgColor.Blend(Of("selection_color"));
+            double selected = OakRatio(tan.Blend(Of("font_selected_color")), tan), marked = OakRatio(tan, field.BgColor);
+            if (selected < 7 || marked < 1.2)
+            {
+                faults.Add($"the {look}'s text box: selected words read at {selected:F2}:1 on the selection (want 7), the selection at {marked:F2}:1 on the field (want 1.2)");
+            }
+
+            selectedReads = System.Math.Min(selectedReads, selected);
             hintReads = System.Math.Min(hintReads, hint);
             typedReads = System.Math.Min(typedReads, typed);
             crossReads = System.Math.Min(crossReads, atRest);
@@ -274,7 +283,7 @@ public partial class Main
             ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
-              + $"{bandWorst:F2}:1 on the band, a text box's hint in both looks at {hintReads:F2}:1, its typed word at {typedReads:F2}:1, its ✕ at {crossReads:F2}:1 and held at {crossHeld:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
+              + $"{bandWorst:F2}:1 on the band, a text box's hint in both looks at {hintReads:F2}:1, its typed word at {typedReads:F2}:1, its ✕ at {crossReads:F2}:1 and held at {crossHeld:F2}:1, its selected words at {selectedReads:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
             : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}" : string.Empty)}";
     }
 

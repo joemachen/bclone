@@ -4529,7 +4529,7 @@ public partial class VillageMap : Control
 
             Color paint = Weathered(WellColour, worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofOf(well.Kind), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick)))
+            if (!DrawPaintedBuilding(RoofOf(well.Kind), centre, well.ExtentWidth * 0.7f, well.ExtentHeight * 0.7f, well.Facing.Raw, paint, worn, null, i, RaisedFadeIn(well, well.RaisedAtTick), ground: well.Position.ToTile()))
             {
                 DrawFootprint(
                     centre,

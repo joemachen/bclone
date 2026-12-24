@@ -206,12 +206,24 @@ public partial class VillageMap
         for (int i = 0; i < Math.Min(4, (int)s.Stock); i++)
         {
             Vector2 at = P(0.36f - ((i % 2) * 0.12f), 0.1f + ((i / 2) * 0.12f));
-            Vector2[] crock = Oval(at, 0.05f * h / 0.4f, 0.05f * h / 0.4f, 0f, 10);
-            k.Shade("crock shadow", crock, 0.3f);
-            k.Thing("honey crock", crock, CrockGlaze, 0.85f);
-            k.Fill("crock cloth", Oval(at, 0.024f * h / 0.4f, 0.024f * h / 0.4f, 0f, 8), CrockCloth);
+            HoneyCrock(k, at, 0.05f * h / 0.4f);
         }
+    }
 
+    /// <summary>A crock of honey from above, a cloth tied over it.</summary>
+    private static void HoneyCrock(YardKit k, Vector2 at, float r)
+    {
+        Vector2[] crock = Oval(at, r, r, 0f, 10);
+        k.Shade("crock shadow", crock, 0.3f);
+        k.Thing("honey crock", crock, CrockGlaze, 0.85f);
+        k.Fill("crock cloth", Oval(at, r * 0.48f, r * 0.48f, 0f, 8), CrockCloth);
+    }
+
+    /// <summary>Pure: a painted version's straw (A617) — the drawn skeps' own, a little of the beekeeper's in it — as weathered as <paramref name="weathered"/> is.</summary>
+    internal static Color HiveStraw(Color weathered)
+    {
+        Color trade = TradeGlyph.ColourOf(JobKind.Beekeeper);
+        return Weathered(SkepStraw.Lerp(trade, 0.22f), WornAs(trade, weathered));
     }
 
     // ---- ⭐ THE BEES IN THE AIR — Joe, mid-mock (A496): *"maybe at the 2 lowest zoom levels, there are bees flying in the air near the

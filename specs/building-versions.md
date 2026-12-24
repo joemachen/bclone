@@ -1,10 +1,12 @@
-# Three painted versions of a building (A609–A613)
+# Three painted versions of a building (A609–A617)
 
-> **Status: 🔨 twenty-three kinds built, each in three versions, in its own roof and in slate and tile. In `main`: the cabin, the cottage, the
+> **Status: 🔨 thirty-eight kinds built, every one on the list, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
 > forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
-> carpenter's workshop (A611, `efc2914d`). On `art`, NOT MERGED (A613, 2026-12-24): the herbalist's, the bakery, the trading post, the barn,
-> the brewery and the tavern. The other repeated kinds follow, three each.**
+> carpenter's workshop (A611, `efc2914d`), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613,
+> `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9); and
+> (A616, the same day) the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed; and
+> (A617, the same day) the smokehouse, the infirmary, the chapel, the church and the apiary (§10).**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.
 
 ## 1. What Joe asked, and what he chose
@@ -38,6 +40,21 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 | **Barn** (red-brown tile) | hipped | a gable, a lower slope each side | a cross |
 | **Brewery** (gold shingle) | a gable | a gable, a square raised roof over the vat | two gables side by side |
 | **Tavern** (crimson thatch) | hipped | a hall between two wings | a gable, two dormers to the door |
+| **Sawpit** (shingle) | a pyramid | two gables side by side | a middle bay out over the planks, a board lean-to each side |
+| **Mason's yard** (grey slate) | a pyramid | one slope | an L |
+| **Clay pit** (turf) | a gable | one slope | hipped, a board lean-to |
+| **Kiln** (weathered shingle) | a gable | hipped | a small gable, a board lean-to |
+| **Creamery** (stone slab) | a gable | hipped | an L |
+| **Orchard's shed** (grey-green shingle) | a pyramid | a gable, a hatch in the roof | a gable, a board lean-to |
+| **Smokehouse** (boards) | a gable, one long louvre | hipped, one square louvre | two gables side by side, a louvre each |
+| **Infirmary** (violet shingle) | a gable | a hall between two wings | hipped, two dormers to the door |
+| **Chapel** (shingle) | a nave and a lower end, the bell at the west | a cross, the bell over the crossing | a rounded end, the bell halfway along |
+| **Church** (slate) | a tower at the west end | a cross, the tower in the middle | aisles, a rounded end, the tower at a corner |
+| **Apiary** (straw) | three hives on a bench | hives under a straw lean-to | four hives on stumps |
+| **Market** (striped cloth) | three stalls | four tents in a square | a long stall, a short one, an eight-sided tent |
+| **Market stall** (striped cloth) | one awning | a ridged awning | two tent tops, a counter each |
+| **Well** (stone) | a round kerb | a square kerb and a winding roller | a small board roof on posts |
+| **Windmill** (pale stone) | a round tower | eight-sided | a post mill on a stone mound, a ladder to its door |
 
 ## 2. The rules
 
@@ -54,7 +71,7 @@ night of 2026-12-23: *"i trust the artwork, so push it all through and ill revie
 ## 3. The files
 
 `src/Kith.Game/textures/buildings/versions/`: a sheet a version (`cabin_a.png`, `cabin_a_slate.png`, `cabin_a_tile.png`; the manor, the
-library, the smithy and the trading post are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's, the bakery's and the barn's own roofs are tile of another colour, so each has a red tile sheet too:** a roof
+library, the smithy, the trading post and the mason's yard are slate already, so they have a tile sheet and no slate one) and one `<kind>.json`. **The tailor's, the bakery's and the barn's own roofs are tile of another colour, so each has a red tile sheet too:** a roof
 laid anew in roof tiles is `RoofLook.Relaid`, and `ShapeOf` asks for the roof tiles' sheet, not its own. A sheet holds the painted roof with its inked
 eave, the pen's hatching, the upper storey or dormers, the chimney, and a white block, at **128 px a tile** (the closest look is 48). The
 json holds the shape: the faces, each with the way it looks; the eaves; the walls under them; three shadow washes; the ridges, hips,
@@ -85,3 +102,39 @@ Made outside the repository, in `D:\Projects\brushes\variants\`: `plans.py` (the
 ## 5. What holds it
 
 The probe's `building versions:` line (`VillageMap.ShapesProbe.cs`, `TheVersionsHold`).
+
+## 9. The four with no roof over a yard (A615, `VillageMap.OpenShapes.cs`)
+
+The market, the market stall, the well and the windmill are told by their form (`OpenInVersions`), not by their yard: the market and the
+stall share one. They wear no slate or tile (7H re-roofs pitched roofs). **The fountain has the well's look and keeps its own drawing:** it
+is one to a village, and no fountain is drawn through this.
+
+1. **Layers.** The json holds two more than a roof's: `floor`, the trodden ground a market or a stall stands on, and `under`, what stands
+   there with no roof over it — counters, posts and hems, a kerb, a post mill's mound and ladder. Then its levels, as any version's.
+   **A round tower and an open well have no roof painting:** their one painting is a level with a single flat face, which takes no light.
+2. **Which way it lies.** A stall's counter is on the long side nearest its door; a mill's ladder comes down to its door; a market and a
+   well lie one way, mirrored by their ground. A mill and a well stay round on a ground that is not square.
+3. **The goods** lie where that version has room (`counters`, `bays` in the json): shared between a stall's counters, clear of a market's
+   tents, six places a market. A well's trough is at its open side; its pail stands by it, or is painted on the square kerb.
+4. **The sails** are one painted sail laid four times, a run of its own that turns under the body as the drawn ones did (A145, A530).
+5. **Going up, burning.** A market goes up tent by tent and every tent burns (`AlongTheRidge` runs each roof's own ridges); a post mill's
+   mound is laid before its post. A stall and a well still go up as the box, as before.
+6. **Worn,** the cloth and the stone dull as a roof does; **the ground takes two fifths of it**, as earth.
+
+The probe's `open versions:` line holds these (`VillageMap.OpenShapesProbe.cs`).
+
+## 10. The five with a part of their own (A617)
+
+1. **The smokehouse** is a roof beside its yard (§4); its louvres are painted storeys, and its smoke comes from the vents in them.
+2. **The infirmary** lies along its ground whichever side its door is on: at an end, the version is not turned to face it. **Its ward opens on
+   that version's own floor** (`WardIn`, `WardFloorPlan`): the eave's line taken in by a wall's width, six beds in two rows with their stools,
+   the stove under the painted chimney and no bed on it. The louvre and the dormers go with the roof.
+3. **The chapel and the church** are told by their form (`OpenInVersions`, `NaveVersion`) and have no slate or tile sheet. The low end stays
+   east with the door north or south; with the door at an end the porch stays on its long side and the step goes to that end's wall. The step
+   is at the porch's mouth (`porch` in the json). A porch or a cross's arm may pass the ground's edge by a fifth of a tile.
+4. **The bell is the game's own**, not painted: hung where the json's `bell` says, in front of its bell-cote or tower, a run of its own that
+   swings as before. A ruin has none: a chapel keeps the stump of its bell-cote, a church its tower's wall top, pale stone round a dark well.
+5. **The apiary** has its hives' mouths to its door and its honey before them (`bays`), none in a ruin; worn, grass comes up on its ground.
+   Its flames run along each version's own hives.
+
+The probe's `building versions:` line holds the smokehouse, the infirmary and its ward; its `open versions:` line the other three.

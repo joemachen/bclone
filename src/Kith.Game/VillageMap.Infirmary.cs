@@ -175,52 +175,150 @@ public partial class VillageMap
         }
         else
         {
-            OpenWard(new YardKit(pieces, frame), s, seed, ew, ed, roofAt, stove);
+            OpenWard(new YardKit(pieces, frame), s, seed, WardUnder(ew, ed, roofAt, stoveAt));
         }
 
         Chimney(pieces, frame, stove);
     }
 
-    /// <summary>The roof off over the ward: its floor and boards, the walls' shade, the stove, and six beds in two rows.</summary>
-    private static void OpenWard(YardKit k, YardState s, int seed, float ew, float ed, Vector2 roofAt, Vector2 stove)
+    /// <summary>
+    /// A ward with its roof off, in the building's frame: its middle and the way it lies, its floor as convex pieces and as its walls
+    /// go round it, their shade on it, half its length, how far the beds' heads stand from its middle line, and the stove's place along and across.
+    /// </summary>
+    private readonly record struct WardFloorPlan(Vector2 Middle, Vector2 Along, Vector2 Across, Vector2[][] Floor, Vector2[][] Walls, Vector2[][] Shade, float Long, float Beds, Vector2 Stove)
+    {
+        public Vector2 L(float a, float c) => Middle + (Along * a) + (Across * c);
+    }
+
+    /// <summary>The drawn ward's floor: its roof's rectangle less its walls, the stove at its far end.</summary>
+    private static WardFloorPlan WardUnder(float ew, float ed, Vector2 roofAt, float stoveAt)
     {
         bool alongX = ew >= ed;
-        Vector2 L(float a, float c) => alongX ? roofAt + new Vector2(a, c) : roofAt + new Vector2(c, a);
-        float fl = (alongX ? ew : ed) - WardWall, fs = (alongX ? ed : ew) - WardWall;
-        float turn = alongX ? 0f : Mathf.Pi / 2f;
-        Vector2[] floor = { L(-fl, -fs), L(fl, -fs), L(fl, fs), L(-fl, fs) };
-        k.Fill("ward floor", floor, WardFloor);
+        var plan = new WardFloorPlan(roofAt, alongX ? new Vector2(1f, 0f) : new Vector2(0f, 1f), alongX ? new Vector2(0f, 1f) : new Vector2(1f, 0f),
+            Array.Empty<Vector2[]>(), Array.Empty<Vector2[]>(), Array.Empty<Vector2[]>(), (alongX ? ew : ed) - WardWall, (alongX ? ed : ew) - WardWall, new Vector2(stoveAt, 0f));
+        (float l, float b) = (plan.Long, plan.Beds);
+        Vector2[][] floor = { new[] { plan.L(-l, -b), plan.L(l, -b), plan.L(l, b), plan.L(-l, b) } };
+        return plan with
+        {
+            Floor = floor,
+            Walls = floor,
+            Shade = new[] { new[] { plan.L(-l, -b), plan.L(l, -b), plan.L(l, -b + 0.07f), plan.L(-l, -b + 0.07f) } },
+        };
+    }
+
+    /// <summary>
+    /// A painted version's ward (A617): the floor its own roof has under it less its walls, the stove under the chimney it was painted
+    /// with, the beds' heads to the narrowest wall behind any of them.
+    /// </summary>
+    private static WardFloorPlan WardIn(PlacedShape placed)
+    {
+        Vector2 middle = placed.On(Vector2.Zero), along = placed.Way(new Vector2(1f, 0f)), across = placed.Way(new Vector2(0f, 1f));
+        var floor = new List<Vector2[]>();
+        var shade = new List<Vector2[]>();
+        Vector2[][] walls = placed.Outline.SelectMany(r => Geometry2D.OffsetPolygon(r, -WardWall, Geometry2D.PolyJoinType.Miter)).ToArray();
+        foreach (Vector2[] ring in walls)
+        {
+            floor.AddRange(Geometry2D.DecomposePolygonInConvex(ring));
+            for (int i = 0; i < ring.Length; i++)
+            {
+                // The shade of a wall whose floor lies below it.
+                Vector2 a = ring[i], b = ring[(i + 1) % ring.Length];
+                if (Mathf.Abs(b.Y - a.Y) < 0.1f * Mathf.Abs(b.X - a.X) && Geometry2D.IsPointInPolygon(((a + b) / 2f) + new Vector2(0f, 0.03f), ring))
+                {
+                    shade.Add(new[] { a, b, b + new Vector2(0f, 0.07f), a + new Vector2(0f, 0.07f) });
+                }
+            }
+        }
+
+        float half = (placed.Reach(middle, along) ?? 1f) - WardWall;
+        Vector2 stove = placed.On(placed.Shape.Chimneys[0]) - middle;
+        var plan = new WardFloorPlan(middle, along, across, floor.ToArray(), walls, shade.ToArray(), half, 0f, new Vector2(Mathf.Clamp(stove.Dot(along), 0.11f - half, half - 0.11f), stove.Dot(across)));
+        float beds = float.MaxValue;
+        foreach (float side in new[] { -1f, 1f })
+        {
+            foreach (float at in BedsAlong(plan, side))
+            {
+                beds = Mathf.Min(beds, Mathf.Min(placed.Reach(plan.L(at - (BedWide / 2f), 0f), across * side) ?? 0f, placed.Reach(plan.L(at + (BedWide / 2f), 0f), across * side) ?? 0f));
+            }
+        }
+
+        return plan with { Beds = beds - WardWall };
+    }
+
+    /// <summary>How wide a ward's bed is, in tiles.</summary>
+    private const float BedWide = 0.25f;
+
+    /// <summary>Where the three beds along one wall stand: spread along the ward short of its far end, the last moved past a stove that stands on their side.</summary>
+    private static float[] BedsAlong(WardFloorPlan ward, float side)
+    {
+        var at = new float[3];
+        for (int i = 0; i < at.Length; i++)
+        {
+            at[i] = -ward.Long + 0.22f + ((i + 0.5f) * ((2f * ward.Long) - 0.6f) / 3f);
+        }
+
+        if (ward.Stove.Y * side > 0.05f && Mathf.Abs(at[2] - ward.Stove.X) < 0.3f)
+        {
+            at[2] = Mathf.Min(ward.Stove.X + 0.4f, ward.Long - 0.16f);
+        }
+
+        return at;
+    }
+
+    /// <summary>The roof off over the ward: its floor and boards, the walls' shade, the stove, and six beds in two rows.</summary>
+    private static void OpenWard(YardKit k, YardState s, int seed, WardFloorPlan ward)
+    {
+        float turn = ward.Along.Angle();
+        foreach (Vector2[] part in ward.Floor)
+        {
+            k.Fill("ward floor", part, WardFloor);
+        }
+
+        float deep = ward.Floor.SelectMany(p => p).Max(p => Mathf.Abs((p - ward.Middle).Dot(ward.Across)));
         var boards = new List<Vector2>();
         for (int i = 1; i < 7; i++)
         {
-            float c = -fs + (i * 2f * fs / 7f);
-            boards.Add(L(-fl, c));
-            boards.Add(L(fl, c));
+            float c = -deep + (i * 2f * deep / 7f);
+            foreach (Vector2[] part in ward.Floor)
+            {
+                if (ClipToConvex(ward.L(-ward.Long, c), ward.L(ward.Long, c), part) is (Vector2 from, Vector2 to))
+                {
+                    boards.Add(from);
+                    boards.Add(to);
+                }
+            }
         }
 
         k.Strokes("ward boards", boards, WardBoard with { A = 0.6f }, 0f, 1f);
-        k.Fill("ward shade", new[] { L(-fl, -fs), L(fl, -fs), L(fl, -fs + 0.07f), L(-fl, -fs + 0.07f) }, RoofShadow with { A = 0.35f });
-        k.Outline("ward floor", floor, 0.9f, 1.4f);
-        k.Thing("stove", Box(stove, alongX ? 0.2f : 0.16f, alongX ? 0.16f : 0.2f, 0f), YardIron, 0.9f);
-        k.Fill("stove glow", Oval(stove + (alongX ? new Vector2(-0.06f, 0f) : new Vector2(0f, -0.06f)), 0.035f, 0.035f, 0f, 8), StoveGlow);
+        foreach (Vector2[] wall in ward.Shade)
+        {
+            k.Fill("ward shade", wall, RoofShadow with { A = 0.35f });
+        }
+
+        foreach (Vector2[] wall in ward.Walls)
+        {
+            k.Outline("ward floor", wall, 0.9f, 1.4f);
+        }
+
+        Vector2 stove = ward.L(ward.Stove.X, ward.Stove.Y);
+        k.Thing("stove", Box(stove, 0.2f, 0.16f, turn), YardIron, 0.9f);
+        k.Fill("stove glow", Oval(stove - (ward.Along * 0.06f), 0.035f, 0.035f, 0f, 8), StoveGlow);
 
         int taken = Mathf.Min(s.Stock2, InfirmaryBeds);
         int tended = Mathf.Min(s.Tended, taken);
-        float bedLong = Mathf.Min(0.46f, fs - 0.06f);
-        const float bedWide = 0.25f;
+        float bedLong = Mathf.Min(0.46f, ward.Beds - 0.06f);
         int bed = 0;
         foreach (float side in new[] { -1f, 1f })
         {
+            float[] along = BedsAlong(ward, side);
             for (int i = 0; i < 3; i++, bed++)
             {
-                // Three to a wall, spread along the ward short of the stove's end.
-                float a = -fl + 0.22f + ((i + 0.5f) * ((2f * fl) - 0.6f) / 3f);
-                Vector2 head = L(a, side * (fs - 0.04f));
-                Vector2 foot = L(a, side * (fs - 0.04f - bedLong));
+                Vector2 head = ward.L(along[i], side * (ward.Beds - 0.04f));
+                Vector2 foot = ward.L(along[i], side * (ward.Beds - 0.04f - bedLong));
                 Color blanket = WardBlankets[(seed + bed) % WardBlankets.Length];
 
                 // The stool between beds, on the side away from the stove's end for the last of a row.
-                SickBed(k, head, foot, bedLong, bedWide, blanket, taken: bed < taken, tended: bed < tended, stoolSide: i == 2 ? -1f : 1f, fevered: false, SleeperIn(s.Sleepers, bed));
+                SickBed(k, head, foot, bedLong, BedWide, blanket, taken: bed < taken, tended: bed < tended, stoolSide: i == 2 ? -1f : 1f, fevered: false, SleeperIn(s.Sleepers, bed));
             }
         }
     }
