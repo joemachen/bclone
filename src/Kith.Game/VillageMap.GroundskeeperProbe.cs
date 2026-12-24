@@ -221,6 +221,37 @@ public partial class VillageMap
 
             Want(worst < 0.04f, $"a place's stone is drawn {worst:0.00} tiles from where the figures stand it (want < 0.04)");
 
+            // ⭐ A599 (Joe: "seeing some animations where villager's heads are misaligned"): a coat's collar is the fur's own under the
+            // chin, facing us and from behind — the neck was laid over it, a pink chin under the collar on every coated figure drawn.
+            int neckOnFur = 0, furSeen = 0;
+            foreach (FigurePose pose in new[] { FigurePose.Front, FigurePose.Back })
+            {
+                foreach (int beat in new[] { 0, PersonPainter.RakeReach })
+                {
+                    var coated = new FigureKey(7, LifeStage.Adult, JobKind.Groundskeeper, pose, false, beat == 0 ? FigureHold.None : FigureHold.Tool, false, beat != 0, null, true, false, false, beat);
+                    PaintedFigure fig = PersonPainter.Paint(coated);
+                    float k = PersonPainter.BakeHeight, top = PersonPainter.GownTop(beat == 0 ? 0f : PersonPainter.DigStoop(beat));
+                    for (float y = top + 0.015f; y <= top + 0.035f; y += 0.5f / k) // inside both collars (front to top + 0.07, back to top + 0.04)
+                    {
+                        for (float x = -0.02f; x <= 0.07f; x += 0.5f / k) // the neck's foot, leaned with a rake's stoop
+                        {
+                            int px = (int)(fig.FeetX + (x * k)), py = (int)(fig.FeetY + (y * k));
+                            int i = ((py * fig.Width) + px) * 4;
+                            if (Is(fig.Rgba, i, PersonPainter.Fur))
+                            {
+                                furSeen++;
+                            }
+                            else if (fig.Rgba[i] > fig.Rgba[i + 2] + 40 && fig.Rgba[i + 3] > 200)
+                            {
+                                neckOnFur++; // warm and opaque where the fur should be: the skin
+                            }
+                        }
+                    }
+                }
+            }
+
+            Want(neckOnFur == 0 && furSeen > 0, $"a coat's collar shows {neckOnFur} px of neck over its fur ({furSeen} px of fur seen)");
+
             return faults.Count == 0
                 ? $"[widths] groundskeeper: ✅ the yew gown ({yewPx} px) and felt hat; the bier out empty, back laden, gone once the grave is begun and the dead by the gate; dig (drive, lift a clod, toss it right onto the heap) then fill (tip it into the grave before them) by the days left; the rake {rakeOut} px out, inside the hedge; the family clasped round a posy ({posyPx} px), bowed, the elder's stick laid by, side by side along the mound, turned to the stone; a posy there 30 days; the digger at the sim's next place, its stone where the yard draws it ({worst:0.00}) (A356)"
                 : $"[widths] groundskeeper: ⛔ {string.Join("; ", faults)}";

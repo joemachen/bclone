@@ -336,4 +336,5 @@ By household; the seven dyes; worn whenever owned, as today.
   keeps no moss pixel from the front, side or back. Red-check 7 mutants, 6 red; ⚠️ one zero written down (the household never
   asked — a living village's; the render is its evidence). The first run found a gap (one panel left moss passed) — closed by
   the no-moss check.
-
+- **The neck under a coat (A600):** none — `PersonPainter.NeckShown`. The head is laid after the coat's collar, and its neck had put a
+  pink chin on the fur facing us and from behind (Joe's *"heads are misaligned"*). Probe `groundskeeper:` asks the collar's fur.
