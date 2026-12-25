@@ -448,7 +448,7 @@
 done one is cut to what is still open, with a pointer back. `tools/docs/prove_open_archive.py` proves the archive,
 `tools/docs/check_habits.py` fails an item here that says pushed with nothing left open.)*
 
-- ⏸️ 🎨 **YOUR HOLLOWMERE NOTES OF 2026-12-24, THE ART HALF — ✅ 1–8 AND 10 BUILT ON `art` (A622), ⏸️ THEIR MERGE AT YOUR WORD; 9, THE BRIDGES, 🔨 being built on `art` (Photoshop next).** Your words, each with its picture (in `hollowmere-1224/` in the notes folder):
+- ⏸️ 🎨 **YOUR HOLLOWMERE NOTES OF 2026-12-24, THE ART HALF — ✅ 1–8 AND 10 MERGED AND PUSHED (`ee2913b7`), at your *"Merge and push"* (A622, A625); 9, THE BRIDGES, 🔨 being built on `art` (Photoshop next).** Your words, each with its picture (in `hollowmere-1224/` in the notes folder):
   1. *"villagers should only have their tools out when walking to/from/current working a specific job. for example, in the attached screenshot, the fisherman is going to harvest iron, but has their fishing rod out."*
   2. *"on the professions tab, remove the oak style from the + and - buttons. just have the + and - on the parchment."*
   3. *"on the UI's village name, move the name down a bit and move the date up a bit within the banner"*

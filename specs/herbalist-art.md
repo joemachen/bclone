@@ -232,7 +232,7 @@ The mock (A330) ran the same code, so it had the same flaw; at map size it read 
 
 Red-checked: 3 of 3 new mutants red.
 
-## 7. The garden laid out as the hut goes up (A622) — ✅ BUILT on `art`, not merged; awaiting paint
+## 7. The garden laid out as the hut goes up (A622) — ✅ BUILT, merged and pushed (`ee2913b7`, A625); awaiting paint
 
 Joe's *"the herbalist hut needs build-state art?"*, and *"okay"* to the mock. `HerbGardenGoingUp` (`VillageMap.Herbalist.cs`) by the frame's own shares, every
 piece where the finished garden has it: pegged and corded with the footings; the path trodden in, then the six beds dug one after another, with the

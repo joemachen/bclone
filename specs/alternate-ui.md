@@ -344,7 +344,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
 9. **The tabs and the held squares** (A604, his *"yes, thinner on those too"*) — built on `art`, not merged: the thinner walnut of
    pass 8 on `tab`, `tab_held` (the rim 7 → 3.5 master px) and `square_held` (6 → 3, the bead kept); sizes, margins and rooms as they
    were. The unheld `square` is solid walnut, no rim to thin: as it was, his to call. The probe: `Main.OakPassEight.cs`.
-10. **His ninth pass, Hollowmere's notes** (A622, 2026-12-24) — built on `art`, not merged: the professions' − and + on the bare paper
+10. **His ninth pass, Hollowmere's notes** (A622, 2026-12-24) — merged and pushed (`ee2913b7`, A625): the professions' − and + on the bare paper
    (`UiLook.Stepper`, `OakStepper`: no skin, the square's room to click, ink; the rubric under the pointer, lapis pressed, faint off);
    the sign's name lower (`NameY` 92 → 98) and its date higher (`RibbonRoom` 11, 23 → 9, 25); the speeds' words up 3 px (`SpeedOver` 1,
    `SpeedUnder` 7), the pause's bars and the goods' *+* with them; the log's filters in to the line of beads (`AlignTheFilters`, `OakAlert.RuleX`).
