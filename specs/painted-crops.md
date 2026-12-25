@@ -4,7 +4,7 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
-**D1394 (2026-12-25, on `slice/millbrook-notes`, not merged): ✅ §13, every other painted ground at the river's edge — homes, woods, barns' ground, marks and the brush cut at the bank as it is drawn (Joe's Millbrook note).**
+**D1394 (2026-12-25, merged into `main` and pushed, `b9b0fbaf`): ✅ §13, every other painted ground at the river's edge — homes, woods, barns' ground, marks and the brush cut at the bank as it is drawn (Joe's Millbrook note).**
 
 **A559 (2026-12-21, merged into `main` at A568 and pushed): ✅ §12, lines at the river's edge — a field's outline, headland and edge wash and a quarry's or mine's palisade and floor pulled onto the painted bank instead of following the tiles out over the water (Joe's Larkspur notes; the sim was right).**
 
@@ -363,7 +363,7 @@ moves a point straight across it; a flat distance moves nothing; texels read bet
 Larkspur quicksave: the field's headland along the shore with its outline on it and bank grass to the water; the quarry's stakes and floor
 stopping on the bank (`larkspur-1221-art/1-…`, `2-…` in the notes folder).
 
-## 13. Every other painted ground at the river's edge (D1394, 2026-12-25) — ✅ BUILT on `slice/millbrook-notes`, not merged; a fix, Joe's Millbrook note
+## 13. Every other painted ground at the river's edge (D1394, 2026-12-25) — ✅ BUILT, merged into `main` and pushed (`b9b0fbaf`); a fix, Joe's Millbrook note
 
 Joe: *"painting homes on riverbanks and the paint doesnt align - it has always been like this, i just havent mentioned it until now."*
 
