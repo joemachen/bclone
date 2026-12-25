@@ -174,6 +174,14 @@ Larkspur quicksave, beasts put in his empty pen and two droves posed on the mead
 
 ## 6. The building sites (A565) — ✅ BUILT, merged into `main` (A568) and pushed
 
+> ⭐ **Shown for every trade's building since A622** (Joe's *"okay"*). From A565 until then only the homes, the stores, the library and the hall drew the
+> frame in play: a site's own `Kind` is `Builder` until the building stands, and `SiteRoofOf` asked for that trade's building. It asks now for the trade the
+> building will employ (`EmployedBy`), the infirmary, the church and the orchard in their own looks; their stages needed no new painting. **Probe
+> `building stages:`** (`Main.SiteKindsProbe.cs`): on a copy of the village the sim itself raises a site and a finished building of every kind, and the two agree.
+> A finished building stands at the end of the plot it was watched going up at (`LaidOutBy`): the sim gives it a new id, and the id picks the end when the
+> door is in the middle. Not saved: a village loaded again lays it out by its own id. ⚠️ A chapel rebuilt into a church keeps the plain box over the standing
+> chapel (`RebuildsChapel`); a builder's hut costs nothing, so it has no stages to show.
+
 **What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and
 work was done (`VillageMap.cs DrawWorkplaces`); an orange box while trees or rubble still stood on its ground.
 

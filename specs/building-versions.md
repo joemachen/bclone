@@ -1,10 +1,10 @@
 # Three painted versions of a building (A609–A617)
 
-> **Status: 🔨 thirty-eight kinds built, every one on the list, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
+> **Status: ✅ thirty-eight kinds built, merged and pushed, every one on the list, each in three versions, in its own roof and in slate and tile where it can be re-roofed. In `main`: the cabin, the cottage, the
 > manor, the woodcutter's hut and the library (A609, `cc5c9d7d`), the builder's hut, the granary, the warehouse, the forager's and the
 > forester's huts and the farmhouse (A610, `2f1b1a90`), the fisher's and the hunter's huts, the school, the smithy, the tailor's and the
 > carpenter's workshop (A611, `efc2914d`), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613,
-> `202f3a13`). On `art`, NOT MERGED (A615, 2026-12-24): the market, the market stall, the well and the windmill (§9); and
+> `202f3a13`); and, merged together (`42d0f5b5`, A618): (A615, 2026-12-24) the market, the market stall, the well and the windmill (§9); and
 > (A616, the same day) the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed; and
 > (A617, the same day) the smokehouse, the infirmary, the chapel, the church and the apiary (§10).**
 > Art lane, view only: nothing in the sim, `data/` or `tests/` changes. With the watercolour tick off the map draws as it did.

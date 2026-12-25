@@ -121,9 +121,11 @@ public partial class VillageMap
     /// </summary>
     internal static FigureKey PersonKeyOf(int id, LifeStage stage, JobKind? trade, VillagerState state, Vector2 heading,
         Goods? good, bool coat, bool cart, int dye = 0, bool paper = false, bool wool = false, bool traps = false,
-        FarmWork farm = FarmWork.None, int skin = -1)
+        FarmWork farm = FarmWork.None, int skin = -1, HarvestTool harvest = HarvestTool.None, bool fromWork = false)
     {
-        bool working = AtWork(state);
+        // ⭐ Whose tool (A622): on harvest ground the ground's, never their own; at the village's carrying and the well, nobody's.
+        bool harvesting = stage == LifeStage.Adult && harvest != HarvestTool.None && (state == VillagerState.Clearing || fromWork);
+        bool toolsWork = (AtWork(state) || GoingToWork(state)) && !NobodysTrade(state);
         bool moving = heading.LengthSquared() > 1e-6f;
 
         // ⭐ At a face the load is the stack at their side, not in their arms, and the pick stays in hand (A282,
@@ -139,7 +141,7 @@ public partial class VillageMap
         bool garden = InTheGardensWork(state) && stage != LifeStage.Child;
 
         // ⭐ Trapping by the fields (A503, `wild-art.md §2.4`): the snares in the bow's place, out to the run and at it.
-        bool snare = traps && trade == JobKind.Hunter && stage != LifeStage.Child && TrappingWork(state);
+        bool snare = traps && trade == JobKind.Hunter && stage != LifeStage.Child && !harvesting && (TrappingWork(state) || (fromWork && WalkingBack(state)));
         if (state == VillagerState.InTheGarden)
         {
             good = null;
@@ -171,15 +173,95 @@ public partial class VillageMap
         // the commonest fisher there is.
         bool hasTool = PersonPainter.HasATool(trade, stage) || (stage == LifeStage.Elder && state == VillagerState.Fishing && trade == JobKind.Fisher)
             || garden;
+
+        // ⭐ And the way back from it (A622): the tool still in hand, unless both hands are on the cart.
+        bool walkingBack = fromWork && moving && !cart && WalkingBack(state);
         FigureHold hold = cold ? FigureHold.Hug
             : mourning ? FigureHold.Mourn
             : good is Goods g && !PersonPainter.OnTheShoulder(g) ? FigureHold.Front
-            : (working || GoingToWork(state)) && hasTool ? FigureHold.Tool
+            : harvesting ? (state == VillagerState.Clearing || walkingBack ? FigureHold.Tool : FigureHold.None)
+            : (toolsWork || walkingBack) && hasTool ? FigureHold.Tool
             : talking && pose == FigurePose.Front ? FigureHold.Talk
             : FigureHold.None;
         bool toolOut = (hold == FigureHold.Tool) || (stage == LifeStage.Elder && hold == FigureHold.None);
         return new FigureKey(id, stage, trade, pose, flip, hold, moving, toolOut, good, coat, cart, cold, Dye: dye, Paper: paper, Posy: posy,
-            Wool: coat && wool, Garden: garden, Snare: snare, Farm: stage == LifeStage.Child ? FarmWork.None : farm, Skin: skin);
+            Wool: coat && wool, Garden: garden, Snare: snare, Farm: stage == LifeStage.Child ? FarmWork.None : farm, Skin: skin,
+            Harvest: harvesting && hold == FigureHold.Tool ? harvest : HarvestTool.None);
+    }
+
+    /// <summary>
+    /// ⭐ Pure (A622, Joe: <i>"villagers should only have their tools out when walking to/from/current working a specific job … the
+    /// fisherman is going to harvest iron, but has their fishing rod out"</i>): the work states that are nobody's trade — anyone does them,
+    /// so their own tool stays away. Harvest ground asks for its own (<see cref="HarvestToolOf(Terrain)"/>); a load off the ground, a hut's or a
+    /// store's load and the well ask for free hands.
+    /// </summary>
+    internal static bool NobodysTrade(VillagerState state) => state is VillagerState.Clearing or VillagerState.TidyingGround
+        or VillagerState.ClearingAStore or VillagerState.ClearingABuffer or VillagerState.DrawingWater;
+
+    /// <summary>⭐ Pure (A622): the walks back from work — home, back to the steading, or with what the work gave to a store or the farm.</summary>
+    internal static bool WalkingBack(VillagerState state) => state is VillagerState.TravelingHome or VillagerState.HaulingToStore
+        or VillagerState.HaulingToFarm or VillagerState.WalkingBackToTheSteading;
+
+    /// <summary>⭐ Pure (A622): what a tile of harvest ground asks for — the axe for a tree or a sapling, the pick for stone or iron.</summary>
+    internal static HarvestTool HarvestToolOf(Terrain terrain) => terrain switch
+    {
+        Terrain.Forest or Terrain.Sapling => HarvestTool.Axe,
+        Terrain.Rock or Terrain.IronDeposit => HarvestTool.Pick,
+        _ => HarvestTool.None,
+    };
+
+    /// <summary>What somebody on harvest ground, or walking to it, needs (A622): their errand's tile, as it stands; nothing once it is bare.</summary>
+    private static HarvestTool HarvestToolAt(SimWorld world, Villager villager)
+    {
+        var tile = new GridPos(villager.ErrandX, villager.ErrandY);
+        return villager.State == VillagerState.Clearing && world.Map.Contains(tile) ? HarvestToolOf(world.Map.TerrainAt(tile)) : HarvestTool.None;
+    }
+
+    /// <summary>The work somebody was last at (A622): the trade whose tool they had, or the harvest ground's; a hunter's snares, not the bow.</summary>
+    internal readonly record struct LastWork(JobKind? Trade, HarvestTool Harvest, bool Snares = false);
+
+    /// <summary>
+    /// ⭐ The work each villager is coming back from (A622), noted once a tick with the glide's own bookkeeping, never per frame. The sim
+    /// says only that they are going home, not from where; a village just loaded starts with none, and the tools show from the next work on.
+    /// </summary>
+    private readonly Dictionary<int, LastWork> _lastWork = new();
+
+    /// <summary>Notes the work each villager is at, or coming back from (A622), once a tick.</summary>
+    private void NoteTheWork(SimWorld world)
+    {
+        for (int i = 0; i < world.Villagers.Count; i++)
+        {
+            Villager v = world.Villagers[i];
+            JobKind? trade = v.WorkplaceId != 0 && world.FindWorkplace(v.WorkplaceId) is Workplace w ? w.Kind : null;
+            LastWork? was = _lastWork.TryGetValue(v.Id, out LastWork held) ? held : null;
+            if (v.Alive && WorkNoted(was, trade, v.State, HarvestToolAt(world, v), trade == JobKind.Hunter && TrapsAt(world, v)) is LastWork now)
+            {
+                _lastWork[v.Id] = now;
+            }
+            else
+            {
+                _lastWork.Remove(v.Id);
+            }
+        }
+    }
+
+    /// <summary>
+    /// ⭐ Pure (A622): the work to remember after a tick in <paramref name="state"/> — the one they are at; the one before while they walk
+    /// back from it, or stand a moment between the two; none once they are home, or off on any other errand (a fetch, the well, the tavern).
+    /// </summary>
+    internal static LastWork? WorkNoted(LastWork? was, JobKind? trade, VillagerState state, HarvestTool harvest, bool snares = false)
+    {
+        if (state == VillagerState.Clearing)
+        {
+            return harvest != HarvestTool.None ? new LastWork(trade, harvest) : was;
+        }
+
+        if (!NobodysTrade(state) && !InTheGardensWork(state) && (AtWork(state) || GoingToWork(state)))
+        {
+            return new LastWork(trade, HarvestTool.None, snares);
+        }
+
+        return WalkingBack(state) || state == VillagerState.Idle ? was : null;
     }
 
     /// <summary>Pure (A503): the hunter's states the snares are out for — walking out to the run and at it.</summary>
@@ -222,12 +304,18 @@ public partial class VillageMap
         }
 
         bool cart = villager.PushingACart && !world.TheWorksCartSleepsWith(villager);
+
+        // ⭐ Coming back from work (A622): the harvest ground's tool, or their own if the trade is still the one they worked at.
+        LastWork? from = WalkingBack(villager.State) && _lastWork.TryGetValue(villager.Id, out LastWork work)
+            && (work.Harvest != HarvestTool.None || work.Trade == trade) ? work : null;
         return PersonKeyOf(villager.Id, villager.LifeStage, trade, villager.State, heading, most, villager.CoatDays > 0, cart,
             CloakDyeOf(villager.HouseholdId), ShowsPaper(villager.CarryingPaper, villager.State),
             wool: villager.CoatGood == Goods.WoolCoat, // W10 (`warm-clothing.md §8` item 5): which coat, not only whether
-            traps: trade == JobKind.Hunter && TrapsAt(world, villager),
+            traps: trade == JobKind.Hunter && (from?.Snares ?? TrapsAt(world, villager)),
             farm: trade == JobKind.Herdsman ? FarmWorkAt(world, villager) : FarmWork.None,
-            skin: _skinTones.Of(world, villager.Id));
+            skin: _skinTones.Of(world, villager.Id),
+            harvest: from?.Harvest ?? HarvestToolAt(world, villager),
+            fromWork: from is not null);
     }
 
     /// <summary>

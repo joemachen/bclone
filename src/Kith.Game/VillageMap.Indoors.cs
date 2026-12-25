@@ -195,7 +195,7 @@ public partial class VillageMap
 
         foreach (RoofPiece piece in pieces)
         {
-            if (piece.Kind == RoofPieceKind.Fill && piece.Part == "step")
+            if (piece.Part == "step")
             {
                 _paintedSteps[door.Tile] = CentreOf(piece.Points);
                 return;

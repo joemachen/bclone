@@ -271,8 +271,12 @@ so the Professions panel's teacher is still the modder's grey: a one-line system
   them. **Tick off: `DrawVillagers` untouched — the dots to the byte.**
 - **The pose** from the sim's leg (`LegTo − LegFrom` on screen): along it more than 0.8 × across → from the side,
   mirrored for the left; else toward or away. At work (the trade's doing-states, `AtWork`) facing us, the tool out; on
-  the way to work (`GoingToWork`) walking with the tool; `SeekingShelter` hugging; a good not carried on the shoulder in
+  the way to work (`GoingToWork`) walking with the tool; ⭐ **since A622 (Joe's Hollowmere note) the tool is the job's, not the
+  person's:** at what anyone does (`NobodysTrade`: clearing, tidying, a store's or a hut's load, the well) their own stays away; on
+  harvest ground every adult has the axe for a tree or the pick for stone and iron (`HarvestToolOf`), an elder their stick; and the way
+  back keeps the tool of the work just left (`WorkNoted`, noted once a tick, nothing after a load), unless on a cart or with full arms; `SeekingShelter` hugging; a good not carried on the shoulder in
   both arms; `Idle` and still, a palm raised.
+- **Probe line `tools:`** (A622, `VillageMap.ToolsProbe.cs`).
 - **Probe line `painted villagers:`** (`VillageMap.PeopleProbe.cs`): the tick; who is indoors; twelve poses; every trade
   and the labourer in four poses at 110 × 100; the same key the same bytes, another person different; a child 0.62 of an
   adult; walking left 97% the mirror of walking right; the gowns apart; painted once and kept, mipmapped.

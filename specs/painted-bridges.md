@@ -122,7 +122,9 @@ wash's look, the foam, the shadow's softness.
 ## 7. Not in this piece
 
 The foam moving with the river (a later piece with (i), the trees' wind, if he wants water that moves round things); the
-construction stages of a bridge (its band, as every site); snow on the deck; the card's picture; a dock or jetty in the same
+construction stages of a bridge (its band, as every site; ⭐ **approved at A622, to be painted**, Joe's *"yes to all"* to the three mocked sets: wood
+pegged, piled, beamed, boarded, railed; stone's piers in baled rings, its arches on timber, paved, walled; and wood rebuilt in stone half by
+half while people cross); snow on the deck; the card's picture; a dock or jetty in the same
 look (the fishing hut's is its yard, `building-yards.md`); boats passing under (the trade boat sails the river, `trade.md`).
 
 ## 8. ✅ Joe's calls — *"B, all as recommended"* (A175, 2026-11-22)

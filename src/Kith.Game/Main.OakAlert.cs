@@ -74,9 +74,27 @@ public partial class Main
             _villageLog.AddThemeStyleboxOverride("normal", roomier);
             _oakLogRule = new OakLogRule(_villageLog, rule, bead, LogSize);
             _villageLog.AddChild(_oakLogRule);
+            AlignTheFilters();
         }
 
         LetTheListsSize(); // the log, the queue, the stores and the buildings dragged to a height (A596)
+    }
+
+    /// <summary>
+    /// The log's filters moved in to the feed's line of beads (A622, Joe: <i>"please move the buttons in a bit so their are aligned with the
+    /// log feed line"</i>): a margin round their row, so every line they wrap to starts there.
+    /// </summary>
+    private void AlignTheFilters()
+    {
+        HFlowContainer filters = _villageLogPanel.FindChildren("*", nameof(HFlowContainer), true, false).OfType<HFlowContainer>().First();
+        Node column = filters.GetParent();
+        int at = filters.GetIndex();
+        var indent = new MarginContainer { Name = "OakFilterIndent", MouseFilter = MouseFilterEnum.Ignore };
+        indent.AddThemeConstantOverride("margin_left", (int)OakAlert.RuleX);
+        column.RemoveChild(filters);
+        indent.AddChild(filters);
+        column.AddChild(indent);
+        column.MoveChild(indent, at);
     }
 
     /// <summary>

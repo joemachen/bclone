@@ -87,6 +87,10 @@ internal enum FigureHold
 /// Carrying the household's water pail (A473, <c>pail-art.md</c>; Joe's pick B, <i>"B, in the hand"</i>): the free hand closed on
 /// its handle and held still, as paper is. The pail itself is the map's painting, hung from that hand (<c>VillageMap.Pail.cs</c>).
 /// </param>
+/// <param name="Harvest">
+/// On harvest ground, or on the way to it or back (A622; Joe: <i>"villagers should only have their tools out when walking to/from/current
+/// working a specific job"</i>): the axe for a tree, the pick for stone or iron, whatever their trade — a fisher sent for iron held the rod.
+/// </param>
 /// <param name="Skin">
 /// Their skin's tone (A544, <see cref="SkinTones"/>) — a villager's is asked of the world, since a child takes after their parents;
 /// −1, for a figure posed from a bare id, the tone that id has from outside.
@@ -94,7 +98,15 @@ internal enum FigureHold
 internal readonly record struct FigureKey(
     int Id, LifeStage Stage, JobKind? Trade, FigurePose Pose, bool Flip, FigureHold Hold, bool Walking, bool ToolOut,
     Goods? Good, bool Coat, bool Cart, bool Cold, int Beat = 0, int Dye = 0, bool Paper = false, bool Posy = false, bool Wool = false,
-    bool Pail = false, bool Garden = false, bool Snare = false, FarmWork Farm = FarmWork.None, int Skin = -1);
+    bool Pail = false, bool Garden = false, bool Snare = false, FarmWork Farm = FarmWork.None, int Skin = -1, HarvestTool Harvest = HarvestTool.None);
+
+/// <summary>What harvest ground asks for in the hand (A622): nothing, the axe (a tree, a sapling) or the pick (stone, iron).</summary>
+internal enum HarvestTool : byte
+{
+    None,
+    Axe,
+    Pick,
+}
 
 /// <summary>A herdsman's farmyard work (A506, 7F): none, feeding the hens, or salting at the autumn's slaughter.</summary>
 internal enum FarmWork : byte
@@ -556,6 +568,12 @@ internal static partial class PersonPainter
             if (f.Garden && f.Stage != LifeStage.Child)
             {
                 Tool = Tool.Fork;
+            }
+
+            // ⭐ On harvest ground (A622): the axe or the pick, whatever the trade — an elder keeps their stick, as at every work but the rod's.
+            if (f.Harvest != HarvestTool.None && f.Stage == LifeStage.Adult)
+            {
+                Tool = f.Harvest == HarvestTool.Axe ? Tool.Axe : Tool.Pick;
             }
 
             // ⭐ Trapping by the fields (A503, `wild-art.md §2.4`): the bow laid by for the snares, crouched at the run to set one.
@@ -2560,6 +2578,14 @@ internal static partial class PersonPainter
     /// <summary>The trade's tool as a person of this age holds it: none for a child, the stick for an elder.</summary>
     private static Tool ToolOf(JobKind? trade, LifeStage stage) =>
         stage == LifeStage.Child ? Tool.None : stage == LifeStage.Elder ? Tool.Stick : LookOf(trade).Tool;
+
+    /// <summary>⭐ Pure (A622): the trade whose tool this figure swings — on harvest ground the woodcutter's axe or the quarrier's pick, else their own.</summary>
+    internal static JobKind? ToolTradeOf(FigureKey f) => f.Harvest switch
+    {
+        HarvestTool.Axe => JobKind.Woodcutter,
+        HarvestTool.Pick => JobKind.Quarrier,
+        _ => f.Trade,
+    };
 
     /// <summary>
     /// Seconds a swing of this person's tool takes at the game's 1× (§1): the axe and the pick 1.6, the hammer 1.2, the saw

@@ -77,13 +77,118 @@ public partial class VillageMap
         }
 
         // The wattle round the garden's three open sides, the gate where the path meets it.
-        Vector2 a = l.P(-0.97f, -0.95f), b = l.P(0.97f, -0.95f), c = l.P(0.97f, 0.95f), d = l.P(-0.97f, 0.95f);
-        k.Strokes("wattle", new List<Vector2> { a, l.P(pathAt - 0.09f, -0.95f), l.P(pathAt + 0.09f, -0.95f), b, b, c, d, a }, Wicker, 0f, 2f);
+        (Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 g0, Vector2 g1) = HerbFence(l, pathAt);
+        k.Strokes("wattle", new List<Vector2> { a, g0, g1, b, b, c, d, a }, Wicker, 0f, 2f);
 
         // The jars on the roomier side of the path by the wall; the drying rack on the other.
-        float roomy = pathAt > 0.05f ? -1f : pathAt < -0.05f ? 1f : (seed & 2) == 0 ? 1f : -1f;
+        float roomy = HerbRoomySide(pathAt, seed);
         RemedyShelf(k, l.P(pathAt + (roomy * 0.3f), 0.55f), t, s.Stock);
-        HerbRack(k, l.P(Mathf.Clamp(pathAt - (roomy * 0.45f), -0.7f, 0.7f), 0.78f), t, l.YardLong * 0.5f, 5, seed);
+        HerbRack(k, HerbRackAt(l, pathAt, seed), t, l.YardLong * 0.5f, 5, seed);
+    }
+
+    /// <summary>The fence's four corners and the gate's two posts, where the path meets it.</summary>
+    private static (Vector2 A, Vector2 B, Vector2 C, Vector2 D, Vector2 GateFrom, Vector2 GateTo) HerbFence(YardLayout l, float pathAt) =>
+        (l.P(-0.97f, -0.95f), l.P(0.97f, -0.95f), l.P(0.97f, 0.95f), l.P(-0.97f, 0.95f), l.P(pathAt - 0.09f, -0.95f), l.P(pathAt + 0.09f, -0.95f));
+
+    /// <summary>The side of the path with the more room by the wall: the jars'; the drying rack takes the other.</summary>
+    private static float HerbRoomySide(float pathAt, int seed) => pathAt > 0.05f ? -1f : pathAt < -0.05f ? 1f : (seed & 2) == 0 ? 1f : -1f;
+
+    private static Vector2 HerbRackAt(YardLayout l, float pathAt, int seed) => l.P(Mathf.Clamp(pathAt - (HerbRoomySide(pathAt, seed) * 0.45f), -0.7f, 0.7f), 0.78f);
+
+    /// <summary>
+    /// ⭐ The garden laid out as its hut goes up (A622, Joe: <i>"okay"</i> to the mock), by the share the site shows and in the frame's own
+    /// stages (<see cref="FootingsBy"/> … <see cref="RaftersBy"/>), every piece where the finished garden has it: corded with the footings;
+    /// the path trodden in and the beds dug, one after another, with the posts and the plates; the wattle woven with the rafters; planted as
+    /// the roof goes on; the drying rack last, still empty. Until then the garden, half the plot, was bare earth to the last day.
+    /// </summary>
+    private static void HerbGardenGoingUp(YardKit k, YardLayout l, int seed, float shown)
+    {
+        static float Share(float t, float from, float to) => Mathf.Clamp((t - from) / (to - from), 0f, 1f);
+
+        float t = l.Turn;
+        int path = HerbPathSlot(l.DoorAt);
+        float pathAt = HerbSlotAlong(path);
+        (Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector2 g0, Vector2 g1) = HerbFence(l, pathAt);
+        YardGround(k, l.YardAt, l.YardLong * 0.95f, l.YardShort, t, seed, null, 0.35f);
+
+        // Pegged and corded.
+        if (shown < PlatesBy)
+        {
+            k.Strokes("garden cord", new List<Vector2> { a, b, b, c, c, d, d, a }, SiteString, 0f, 1.2f);
+            foreach (Vector2 peg in new[] { a, b, c, d, g0, g1 })
+            {
+                k.Thing("garden peg", Box(peg, 0.055f, 0.055f, t), TimberLight, 0.8f);
+            }
+        }
+
+        // The path trodden in from the gate.
+        float walked = Share(shown, 0.1f, FootingsBy + 0.08f);
+        if (walked > 0f)
+        {
+            k.Fill("garden path", Box(l.P(pathAt, -1f + walked), 0.13f, l.YardShort * 2f * walked, t), HerbPath);
+        }
+
+        // The beds dug and boarded, one after another; then planted, one after another, with seedlings.
+        float dug = Share(shown, FootingsBy, PlatesBy) * (HerbSlots - 1), planted = Share(shown, RaftersBy - 0.06f, 0.94f) * (HerbSlots - 1);
+        float turn = t + (Mathf.Pi / 2f), length = l.YardShort * 1.1f;
+        int bed = 0;
+        for (int slot = 0; slot < HerbSlots; slot++)
+        {
+            if (slot == path)
+            {
+                continue;
+            }
+
+            Vector2 at = l.P(HerbSlotAlong(slot), -0.25f);
+            float share = Mathf.Clamp(dug - bed, 0f, 1f);
+            if (share is > 0f and < 1f)
+            {
+                k.Fill("bed dug", Box(at, length * share, 0.12f, turn), HerbBedEarth with { A = 0.75f });
+            }
+            else if (share >= 1f)
+            {
+                k.Thing("herb bed", Box(at, length, 0.13f, turn), HerbBedEarth, 0.7f);
+                k.Line("furrow", Tn(at, -length * 0.44f, 0f, turn), Tn(at, length * 0.44f, 0f, turn), HerbBedEarth.Darkened(0.3f), 1f);
+                int cols = Mathf.Max(2, Mathf.RoundToInt(length / 0.075f));
+                int set = Mathf.RoundToInt(cols * 2 * Mathf.Clamp(planted - bed, 0f, 1f));
+                for (int i = 0; i < set; i++)
+                {
+                    Vector2 p = Tn(at, (-length / 2f) + (((i / 2) + 0.5f) * length / cols), i % 2 == 0 ? -0.03f : 0.03f, turn);
+                    k.Fill("seedling", Blob(p, 0.019f, 0.019f, 0f, seed + i, 0.25f, 7), Seedling.Lerp(HerbBedColours[bed], 0.35f));
+                }
+            }
+
+            bed++;
+        }
+
+        // The wattle woven round from the gate: its stakes first.
+        float woven = Share(shown, PlatesBy - 0.06f, RaftersBy + 0.03f);
+        if (woven > 0f)
+        {
+            (Vector2 From, Vector2 To)[] runs = { (g1, b), (b, c), (c, d), (d, a), (a, g0) };
+            float left = woven * runs.Sum(r => r.From.DistanceTo(r.To));
+            foreach ((Vector2 from, Vector2 to) in runs)
+            {
+                float run = from.DistanceTo(to);
+                int stakes = Mathf.Max(1, Mathf.RoundToInt(run / 0.16f));
+                for (int i = 0; i <= stakes; i++)
+                {
+                    k.Fill("stake", Box(from.Lerp(to, i / (float)stakes), 0.03f, 0.03f, t), TimberDark);
+                }
+
+                if (left > 0f)
+                {
+                    k.Strokes("wattle", new List<Vector2> { from, from.Lerp(to, Mathf.Min(1f, left / run)) }, Wicker, 0f, 2f);
+                }
+
+                left -= run;
+            }
+        }
+
+        if (shown > 0.85f)
+        {
+            HerbRack(k, HerbRackAt(l, pathAt, seed), t, l.YardLong * 0.5f, 0, seed);
+        }
     }
 
     /// <summary>A raised bed of one herb: a timber-edged box of earth, clumps of the herb in it.</summary>
