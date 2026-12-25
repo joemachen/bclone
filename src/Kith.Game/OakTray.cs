@@ -4,8 +4,8 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ The oak look's build bar (<c>alternate-ui.md §2</c> row 10): watercolour paper in a walnut frame, its ends square with iron filigree
-/// on them and a carved crest on its top; each category and tool its painted icon straight on the paper and its word under it in ink
-/// capitals, in the heading face; held, a hollow pressed into the paper with the lapis bead at its foot and the word in lapis; new, the word
+/// on them and the village's sign's crest, in that iron, on its top (A622); each category and tool its painted icon straight on the paper and its word under it in ink
+/// capitals, in the heading face; held, a faint wash, a lapis silk ribbon hung beside the icon (A622) and the word in lapis; new, the word
 /// in the rubric with the new mark's stroke. ⭐ <b>Joe's, pass 6 (A590–A591):</b> <i>"change the build bar's background from the dark wood to
 /// watercolor paper like in this example- which means you'll have to update the button designs too"</i>, and the ends <i>"square, not
 /// angled"</i> in iron <i>"created by a smith"</i> — the first draft's plates and spear he turned down as <i>"weapons instead of nice
@@ -14,7 +14,7 @@ namespace Kith.Game;
 /// </summary>
 /// <remarks>
 /// Every part is painted in Photoshop (A561): <c>D:\Projects\brushes\altui\altui.jsx</c> (<c>tray_square_paper</c>, <c>paper_rule</c>,
-/// <c>paper_held</c>; the crest step 3's), its 2 × masters in <c>textures/ui/oak/</c>.
+/// <c>paper_held</c>; <c>crest</c> and <c>bar_ribbon</c>, A622), its 2 × masters in <c>textures/ui/oak/</c>.
 /// ⚠️ <b>The tray stands at its painted height, 110</b> — the parchment's bar's own (<c>bar height:</c>), so the flyouts, the info card,
 /// the tool options and every window placed above the bar stand where they did — and at that height its iron ends are never stretched:
 /// 200 master px at <see cref="TrayScale"/>.
@@ -61,29 +61,38 @@ internal static class OakTray
     /// <summary>The rule's room, logical px: the painted cut in its middle.</summary>
     internal const int RuleRoom = 14;
 
-    /// <summary>Logical px a master px for the crest: the mock's 156 screen px for its 260 master px, over 1.35 (≈ 0.44), a touch larger —
-    /// kept for pass 8's iron (A598), mocked at the same.</summary>
+    /// <summary>Logical px a master px for the crest — ⭐ the village's sign's acanthus since A622 (Joe: <i>"make it exactly the same
+    /// design as in the village name ornament"</i>), in the bar's own iron (<i>"it should still be wrought iron color"</i>), a little larger than on the sign (0.39), as the bar is the longer.</summary>
     internal const float CrestScale = 0.5f;
 
-    /// <summary>How far the crest stands over the tray's top, logical px — the rest laid on the rim: pass 8's iron (A598), 112 master px
-    /// tall, its foot where the walnut arch's stood (26 of its 36 over the top), so the rail lies on the rim as mocked.</summary>
-    internal const float CrestRise = 46f;
+    /// <summary>How far the crest stands over the tray's top, logical px: its foot, 60 of its 72 master px down, on the tray's top rail (the
+    /// wood starts 8 px down), as it stands on the sign's moulding.</summary>
+    internal const float CrestRise = 20.5f;
 
     /// <summary>The held mark as drawn, logical px: its 120 × 150 master at the mock's (≈ 63 × 75), never narrower than its word.</summary>
     internal static readonly Vector2 HollowSize = new(63f, 75f);
 
-    /// <summary>The held mark's top over the row's, logical px: pass 8's bookmark (A598) hangs from the tray's rim, as mocked — 4 px higher
-    /// than the hollow's top stood, at the paper's edge.</summary>
+    /// <summary>The held mark's top over the row's, logical px: the tray's rim, at the paper's edge, where the ribbon hangs from (A598).</summary>
     internal const float HollowRise = 9f;
 
-    /// <summary>The held mark's fixed sides and middle, master px: its rounded ends and the bookmark at its middle are never stretched.</summary>
+    /// <summary>The held wash's fixed ends, master px: rounded, never stretched.</summary>
     internal const int HollowEnd = 30;
 
-    /// <summary>The bookmark's half, master px each side of the mark's centre (its silk 22 wide, its shadow 2 more): it stays as painted, the
-    /// faint wash either side stretches. Under the pointer, not held, the plain wash stands in for it: the bookmark is lapis, and lapis says held.</summary>
-    internal const int HollowBead = 15;
+    /// <summary>Logical px a master px for the ribbon — ⭐ Joe's C (A622: <i>"blue ribbon, go with C"</i>): hung beside the icon, where no icon
+    /// covers it (until then it was painted in the wash, behind the icon).</summary>
+    internal const float RibbonScale = 0.5f;
 
-    /// <summary>Under the pointer the held mark's wash shows faintly, without its bookmark.</summary>
+    /// <summary>The ribbon's silk in its painting, master px from its left: 22 wide; the rest is its shadow.</summary>
+    internal const int SilkFrom = 6, SilkWide = 22;
+
+    /// <summary>From the icon's room to the silk, logical px: close, so it is this button's and not the next one's.</summary>
+    internal const float RibbonGap = 2f;
+
+    /// <summary>The narrowest a bar button may be, logical px: the ribbon inside its own room (and 1 px over), as far on the other side, so no
+    /// ribbon reaches the next button or a divider — <i>Food</i>, <i>Civic</i> and <i>Move</i> were narrower.</summary>
+    internal static readonly float NarrowestButton = IconSide + (2f * (RibbonGap + (SilkWide * RibbonScale) + 1f));
+
+    /// <summary>Under the pointer the held mark's wash shows faintly, without the ribbon: it is lapis, and lapis says held.</summary>
     internal const float HoverHollow = 0.4f;
 
     /// <summary>The theme type variation of a bar button: no skin of its own — it is drawn by its <see cref="OakBarFace"/>.</summary>
@@ -109,8 +118,8 @@ internal static class OakTray
 }
 
 /// <summary>
-/// A bar button's face in the oak: its painted icon straight on the paper, its word under it in ink capitals; held, the hollow under both
-/// and the word in lapis; new, the word in the rubric and the new mark's stroke. ⚠️ <b>The button itself is unchanged</b> — its text,
+/// A bar button's face in the oak: its painted icon straight on the paper, its word under it in ink capitals; held, a faint wash under both, the
+/// lapis ribbon beside the icon and the word in lapis; new, the word in the rubric and the new mark's stroke. ⚠️ <b>The button itself is unchanged</b> — its text,
 /// icon, tooltip, toggle and tints are the ones the bar's code sets and the probe reads — and drawn unseen (<c>SelfModulate</c> clear), so
 /// no state the bar's code puts on it can draw over the paper twice. The face reads that state each time the button redraws.
 /// </summary>
@@ -118,6 +127,7 @@ internal sealed partial class OakBarFace : Control
 {
     private readonly Button _button;
     private readonly Texture2D _hollow;
+    private readonly Texture2D _ribbon;
     private readonly Font _face;
     private readonly Font _markFace;
     private readonly StyleBox? _stroke;
@@ -125,11 +135,12 @@ internal sealed partial class OakBarFace : Control
     private readonly System.Func<bool> _inHand;
     private readonly string? _mark;
 
-    internal OakBarFace(Button button, Texture2D hollow, Font face, StyleBox? stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
+    internal OakBarFace(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox? stroke, System.Func<bool> isNew, System.Func<bool> inHand, string? mark)
     {
         Name = "OakBarFace";
         _button = button;
         _hollow = hollow;
+        _ribbon = ribbon;
         _face = face;
         _markFace = button.GetThemeFont("font");
         _stroke = stroke;
@@ -148,7 +159,7 @@ internal sealed partial class OakBarFace : Control
     /// <summary>The face its word is set in: the heading face, Metamorphous.</summary>
     internal Font Face => _face;
 
-    /// <summary>Held: its flyout open, or the hand holding one of its tools or buildings — the hollow and the lapis word.</summary>
+    /// <summary>Held: its flyout open, or the hand holding one of its tools or buildings — the wash, the ribbon and the lapis word.</summary>
     internal bool Held => _button.ButtonPressed || _inHand();
 
     /// <summary>New until clicked (D880): the rubric word and the stroke.</summary>
@@ -186,6 +197,15 @@ internal sealed partial class OakBarFace : Control
         }
     }
 
+    /// <summary>The ribbon as drawn, in the face's own px: its silk just right of the icon's room, hung from the tray's rim.</summary>
+    internal Rect2 RibbonRect => new(
+        new Vector2((Size.X / 2f) + (OakTray.IconSide / 2f) + OakTray.RibbonGap - (OakTray.SilkFrom * OakTray.RibbonScale), -OakTray.HollowRise),
+        _ribbon.GetSize() * OakTray.RibbonScale);
+
+    /// <summary>The ribbon's silk as drawn, in the face's own px, without its shadow.</summary>
+    internal Rect2 SilkRect => new(RibbonRect.Position + new Vector2(OakTray.SilkFrom * OakTray.RibbonScale, 0f),
+        new Vector2(OakTray.SilkWide * OakTray.RibbonScale, RibbonRect.Size.Y));
+
     /// <summary>The words' line, in the face's own px: under the icon, a line's half higher for a word on two lines.</summary>
     internal float FirstBaseline(int lines) =>
         OakTray.IconTop + OakTray.IconSide + OakTray.WordGap + _face.GetAscent(OakTray.WordSize) - ((lines - 1) * LineStep / 2f) + 1f;
@@ -198,7 +218,12 @@ internal sealed partial class OakBarFace : Control
         bool held = Held;
         if (held || _button.IsHovered())
         {
-            DrawHollow(HollowRect, held ? 1f : OakTray.HoverHollow, held);
+            DrawHollow(HollowRect, held ? 1f : OakTray.HoverHollow);
+        }
+
+        if (held)
+        {
+            DrawTextureRect(_ribbon, RibbonRect, false);
         }
 
         float middle = Size.X / 2f;
@@ -244,31 +269,15 @@ internal sealed partial class OakBarFace : Control
         }
     }
 
-    /// <summary>
-    /// The hollow, five-sliced: its rounded ends and the bead's middle drawn as painted, the plain wash between them stretched — so a
-    /// long word's hollow keeps a round bead. Under the pointer, not held, the bead's middle is the plain wash too: the bead is lapis, and
-    /// lapis says held (<c>hud.md §10</c>).
-    /// </summary>
-    private void DrawHollow(Rect2 at, float alpha, bool withBead)
+    /// <summary>The held wash, three-sliced: its rounded ends as painted, its middle stretched to the word.</summary>
+    private void DrawHollow(Rect2 at, float alpha)
     {
-        float w = _hollow.GetWidth(), h = _hollow.GetHeight();
-        float k = at.Size.Y / h; // logical px a master px, the same across
-        float end = OakTray.HollowEnd * k, bead = OakTray.HollowBead * k;
-        float run = Mathf.Max(0f, (at.Size.X - (2f * end) - (2f * bead)) / 2f);
-        float[] wide = { end, run, 2f * bead, run, end };
-        float[] from = { 0f, OakTray.HollowEnd, withBead ? (w / 2f) - OakTray.HollowBead : OakTray.HollowEnd, (w / 2f) + OakTray.HollowBead, w - OakTray.HollowEnd };
-        float plain = (w / 2f) - OakTray.HollowBead - OakTray.HollowEnd; // the wash between an end and the bead, clear of both
-        float[] span = { OakTray.HollowEnd, plain, withBead ? 2f * OakTray.HollowBead : plain, plain, OakTray.HollowEnd };
-        float x = at.Position.X;
+        float w = _hollow.GetWidth(), h = _hollow.GetHeight(), end = OakTray.HollowEnd * at.Size.Y / h;
         var tint = new Color(1f, 1f, 1f, alpha);
-        for (int i = 0; i < 5; i++)
-        {
-            if (wide[i] > 0f)
-            {
-                DrawTextureRectRegion(_hollow, new Rect2(x, at.Position.Y, wide[i], at.Size.Y), new Rect2(from[i], 0f, span[i], h), tint);
-            }
-
-            x += wide[i];
-        }
+        void Slice(float x, float wide, float from, float span) =>
+            DrawTextureRectRegion(_hollow, new Rect2(at.Position.X + x, at.Position.Y, wide, at.Size.Y), new Rect2(from, 0f, span, h), tint);
+        Slice(0f, end, 0f, OakTray.HollowEnd);
+        Slice(end, at.Size.X - (2f * end), OakTray.HollowEnd, w - (2f * OakTray.HollowEnd));
+        Slice(at.Size.X - end, end, w - OakTray.HollowEnd, OakTray.HollowEnd);
     }
 }

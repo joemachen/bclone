@@ -507,7 +507,7 @@ stone, ladder and the washing's cloths, from one sheet (`textures/buildings/yard
 19. 🖌️ Town hall's yard. Painted: bench (A621). Drawn: notice board. Small. B6
 20. ⏳ Well's yard: the trough, the water in it and in the pail. Small. B5
 21. 🖌️ Brewery and tavern (`VillageMap.Tavern.cs`). Drawn: copper, tun, casks; trestle, benches, cups, sign, the pot on its tripod. Small. B5
-22. ⏳ Herbalist: path, beds, wattle, rack, shelf (`VillageMap.Herbalist.cs`). Small. B13
+22. ⏳ Herbalist: path, beds, wattle, rack, shelf, and the same garden laid out while the hut goes up — cord, pegs, dug beds, seedlings (A622) (`VillageMap.Herbalist.cs`). Small. B13
 23. 🖌️ Infirmary ward and its yard (`VillageMap.Infirmary.cs`). Painted: the yard's bench (A621). Drawn: beds, sheets, the sick, stove, shelf, sheet line. Medium. B13
 24. 🖌️ School yard (`VillageMap.School.cs`). Drawn: ball, bell, hoop, hopscotch. Small. B5
 25. 🖌️ Creamery and smokehouse (`VillageMap.Kitchen.cs`). Drawn: press, cheese board, churns; drying rack, kippers, flitches, and a chopping block and axe of its own though the sheet has one. Small. B13

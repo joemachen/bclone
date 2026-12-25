@@ -305,6 +305,10 @@ public partial class Main
         more.CustomMinimumSize = new Vector2(OakBoards.PlusSide, OakBoards.PlusSide);
         more.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         UiLook.Square(more);
+        if (more.ThemeTypeVariation == OakLook.SquareVariation)
+        {
+            more.ThemeTypeVariation = OakLook.SpeedVariation; // its mark on the speeds' line (A622)
+        }
     }
 
     /// <summary>Joe's game window in logical px (his 2560 × 1440) and his UI size — the size his row is held to (A581).</summary>
@@ -337,7 +341,7 @@ public partial class Main
         }
 
         Button? more = dressed.Goods.GetChild(0).GetChildren().OfType<Button>().LastOrDefault();
-        if (more is null || more.Text != "+" || more.ThemeTypeVariation != OakLook.SquareVariation)
+        if (more is null || more.Text != "+" || more.ThemeTypeVariation != OakLook.SpeedVariation)
         {
             faults.Add($"more ▾ is {(more is null ? "gone" : $"\"{more.Text}\"")}, not a + on a dark square");
         }
@@ -448,6 +452,9 @@ public partial class Main
         }
     }
 
+    /// <summary>The pause bars' middle on their square: 2 px over it, level with the figures beside them (A622).</summary>
+    private static Vector2 PauseMiddle(Button pause) => (pause.Size / 2f) - new Vector2(0f, 2f);
+
     /// <summary>
     /// Pause on its dark square as two bars, as the mocks draw it, cream or (held) lapis: its words <i>Pause</i> and <i>Paused</i>
     /// stay its text, for the probe and the keyboard, unseen; the tooltip says which.
@@ -464,7 +471,7 @@ public partial class Main
         pause.Draw += () =>
         {
             Color ink = pause.ButtonPressed ? ParchmentLook.Lapis : OakLook.Cream;
-            Vector2 c = pause.Size / 2f;
+            Vector2 c = PauseMiddle(pause);
             float tall = Mathf.Round(pause.Size.Y * 0.42f);
             float wide = Mathf.Max(2f, Mathf.Round(pause.Size.X * 0.11f));
             pause.DrawRect(new Rect2(c.X - wide - 2f, c.Y - (tall / 2f), wide, tall), ink);
