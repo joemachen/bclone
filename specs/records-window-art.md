@@ -39,7 +39,8 @@ which needs about 400, never stands in an empty frame. Things sit on **plates**:
 
 ## 2. Founders
 
-One line for what they left — *"Four founders. 90 born or come here since; 76 alive."* — then a card a founder: **the
+One line for what they left — *"Four founders. 90 born or come here since; 76 alive."* — then a card a founder,
+four to a row (A633 — a valley settled again has eight and more): **the
 trade they gave most years to, in a ring** (its painted icon), the name in the heading face, *"Year 1 to Year 42"*, how
 it ended (*"died of old age at 62"*, *"still living, at 40"*, *"left the valley at 31"*), a pen flourish, then three
 lines each under its icon: **the trade's years** (the sim's sentence), **what they worked out** (the library's record
@@ -125,10 +126,10 @@ asked.
 
 ## 8. The probe
 
-`records:` poses the window at its fullest — four founders with the longest names, every shelf full and its met entries
+`records:` poses the window at its fullest — eight founders with the longest names, every shelf full and its met entries
 in **descending** years (so a sort that does nothing is seen), a technique of every standing, every trade warned or
 not, eighty years of charts on a village older than its records — and checks: each tab inside the game's width and 620;
-four founders named; three shelves headed, two open (the gifts folded), a silhouette, met by their year with the blanks
+eight founders named; three shelves headed, two open (the gifts folded), a silhouette, met by their year with the blanks
 after; the standing rule on seven cases; the techniques sorted; the lost line and the masters' warning shown; the people
 chart's three lines with the old only where counted; the flow chart shaded; the food's stretch before its record; round
 tops at 78, 7,416 and 3,169; and *View records* opens it. Red-checked: twelve breaks (A450).

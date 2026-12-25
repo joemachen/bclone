@@ -1,3 +1,4 @@
+using Kith.Sim.Config;
 using Kith.Sim.Core;
 using Kith.Sim.World;
 using Godot;
@@ -209,7 +210,7 @@ public partial class Main
                     price.Text = "For 20 wool coats, 50 clothing, 10 iron tools, 12 stone tools and 120 leather, from the stores.";
                 }
 
-                faults.AddRange(TheVisitorsPictureFaults("his wares' window", VisitorPortrait.Carter, w.Picture, w.Panel));
+                faults.AddRange(TheVisitorsPictureFaults("his wares' window", VisitorPortrait.Carter, w.Picture, w.Panel, ofTheRoom: 1f));
                 (w.Recalls.Text, w.Foot.Text) = (were[0], were[1]);
                 for (int i = 0; i < w.Wares.Count; i++)
                 {
@@ -263,10 +264,11 @@ public partial class Main
 
     /// <summary>
     /// A visitor's picture (A541, A542) is at the head of <paramref name="panel"/>: the painted one asked for, soft when small, the same
-    /// size in both windows, beside the words and not over them — and the window, its words laid out, needs no scroll bar on the
-    /// smallest screen the game has (1280 × 800), so the picture has pushed nothing off it.
+    /// size in both windows, beside the words and not over them — and the window, its words laid out, is no taller than
+    /// <paramref name="ofTheRoom"/> times the room above the build bar on the smallest screen the game has (1280 × 800): the carter's whole
+    /// without a bar, the songs' three longest a short pull past it since no window covers the build bar (A633).
     /// </summary>
-    private List<string> TheVisitorsPictureFaults(string where, string at, TextureRect picture, PanelContainer panel)
+    private List<string> TheVisitorsPictureFaults(string where, string at, TextureRect picture, PanelContainer panel, float ofTheRoom)
     {
         var faults = new List<string>();
         if (!picture.IsVisibleInTree() || picture.Texture is not { } face || face.ResourcePath != at)
@@ -301,9 +303,9 @@ public partial class Main
             }
         }
 
-        float room = FitTheWindow(fit, new Vector2(1280f, 800f), 1f), wants = fit.Below.GetCombinedMinimumSize().Y;
+        float room = FitTheWindow(fit, new Vector2(1280f, 800f), DrawnScale(PlayerSettings.DefaultUiScalePercent)), wants = fit.Below.GetCombinedMinimumSize().Y;
         FitTheWindow(fit, null, null);
-        if (wants > room)
+        if (wants > room * ofTheRoom)
         {
             faults.Add($"{where} wants {wants:F0} of the {room:F0} the smallest screen has: something is pushed off it");
         }

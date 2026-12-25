@@ -189,9 +189,9 @@ public partial class Main
         foreach (Vector2 game in new[] { Size, new Vector2(1441f, 810f), new Vector2(1280f, 720f), wide })
         {
             Vector2 at = WhereThePostsWindowOpens(game);
-            if (at.X < 0f || at.Y < 0f || at.X + wants.X > game.X - Edge + 0.5f || at.Y + wants.Y > game.Y - Edge + 0.5f)
+            if (at.X < 0f || at.Y < 0f || at.X + wants.X > game.X - Edge + 0.5f || at.Y + wants.Y > ToolBarRect(game.X, game.Y).Position.Y + 0.5f)
             {
-                return $"opens at {at.X:F0}, {at.Y:F0}, {wants.X:F0} × {wants.Y:F0}: past the edge of a {game.X:F0} × {game.Y:F0} game";
+                return $"opens at {at.X:F0}, {at.Y:F0}, {wants.X:F0} × {wants.Y:F0}: past the edge of a {game.X:F0} × {game.Y:F0} game or over its bar";
             }
         }
 

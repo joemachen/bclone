@@ -69,10 +69,7 @@ public partial class Main
         RefreshTheMinstrelsWindow(world);
         if (opens)
         {
-            w.Panel.Position = WhollyOnScreen(
-                new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
-                new Vector2(MinstrelWindowWidth + Edge, w.Panel.GetCombinedMinimumSize().Y + Edge),
-                Size);
+            OpenAt(w.Panel, new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f));
         }
     }
 

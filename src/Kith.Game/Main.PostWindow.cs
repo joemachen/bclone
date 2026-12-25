@@ -147,7 +147,7 @@ public partial class Main
         // ⚠️ Placed after the refresh, so its width is the one its words take.
         if (opens)
         {
-            w.Panel.Position = WhereThePostsWindowOpens(Size);
+            OpenAt(w.Panel, WhereThePostsWindowOpens(Size), PostWindowTallest);
         }
     }
 
@@ -157,10 +157,11 @@ public partial class Main
     /// and on Joe's 2,560 × 1,440 screen — 1,441 wide to the game — 868 wide at 693 ran 120 past the right edge, the region's
     /// words, the ✕ and the ends of Keep's lines cut. The mocks were 760 wide.
     /// </summary>
-    private Vector2 WhereThePostsWindowOpens(Vector2 game) => WhollyOnScreen(
+    private Vector2 WhereThePostsWindowOpens(Vector2 game) => WhereItStands(
         new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
-        new Vector2(_postWindow!.Panel.GetCombinedMinimumSize().X + Edge, PostWindowTallest + Edge),
-        game);
+        new Vector2(_postWindow!.Panel.GetCombinedMinimumSize().X + Edge, Mathf.Min(PostWindowTallest, RoomAboveTheBar(game.Y, _uiScale))),
+        game,
+        byHand: false);
 
     /// <summary>Build the window once — the head, the four tabs, every good a row on the tabs that list goods.</summary>
     private PostWindow EnsureThePostsWindow()
@@ -505,6 +506,11 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "the trading post", dialed: false); // D1262: never taller than the game's window
+        foreach (PostList list in w.Lists)
+        {
+            LetTheListGive(panel, list.Scroll, given => WholeRowsWithin(list, given)); // and never part of a row (D1091)
+        }
+
         _postWindow = w;
         return w;
 
@@ -811,7 +817,7 @@ public partial class Main
             beasts));
     }
 
-    private static void WriteThePostsWindow(PostWindow w, PostFacts f)
+    private void WriteThePostsWindow(PostWindow w, PostFacts f)
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
         w.Title.Text = Capitalise(f.Title); // a title's capital (D1290)
@@ -919,7 +925,7 @@ public partial class Main
         // growth past the window's limit once every good is — and whole rows, never part of one (D1091).
         foreach (PostList list in w.Lists)
         {
-            list.Scroll.CustomMinimumSize = new Vector2(0, WholeRowsTall(list.Scroll.GetChild<Control>(0), list.HeadRows + PostListRows));
+            AskFor(list.Scroll, WholeRowsTall(list.Scroll.GetChild<Control>(0), list.HeadRows + PostListRows));
         }
 
         static void FillBeasts(List<TradeLine> lines, IReadOnlyList<HandTradeBeast> rows)
@@ -980,6 +986,19 @@ public partial class Main
         }
 
         return tall;
+    }
+
+    /// <summary>The most whole rows of a list that stand in <paramref name="given"/>, its heads and one row of goods at the least (A633).</summary>
+    private static float WholeRowsWithin(PostList list, float given)
+    {
+        Control rows = list.Scroll.GetChild<Control>(0);
+        int shown = list.HeadRows + PostListRows;
+        while (shown > list.HeadRows + 1 && WholeRowsTall(rows, shown) > given)
+        {
+            shown--;
+        }
+
+        return WholeRowsTall(rows, shown);
     }
 
     /// <summary>

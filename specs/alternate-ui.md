@@ -148,6 +148,8 @@ look is `ParchmentLook.Build()`; with no theme, slate.
   its small marks, and the post its tabs.
 - ✅ **The last four on torn paper, in the card's frame (A632, Joe's *"Oak card frame"*):** the build bar's flyouts, a tool's options, the
   loading words, the new valley's strip with its veil's words — all `UiLook.SmallBox`, a card's own skin. Tooltips and pop-up lists keep the slip.
+- **Every window stops above the build bar**, at every text size (A633; `hud.md §9.7`): the heights he drags (A590, A596) are kept as he
+  asked them and drawn no taller than the room.
 - **Words in the window's frame with no dark head** (the build bar's info card) ask `UiLook.PanelWithNoHead`: the same frame, 24 px at the top.
 - **The probe** wears the oak, always. `ui theme:` holds 30 roles and 19 skins to their inks and paintings by hand and asks that nothing was
   missing; `ui contrast:` reads the paper `oak look:` does not (the slip); `oak look:` reads the seven windows, the seams,

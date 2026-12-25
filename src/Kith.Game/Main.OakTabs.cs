@@ -86,13 +86,15 @@ public partial class Main
         // ⭐ ONE HEIGHT FOR THE TWO, ITS BOTTOM CORNERS DRAGGED (pass 6, A590, Joe: "keep people and professions windows the same height
         // - and allow the user to drag bottom corners to increase/decrease the height of that window specifically"), and remembered
         // between games in the look's file (A591) — never under the probe.
+        LetTheListGive(_rosterPanel, _roster);
+        LetTheListGive(_professionsPanel, _professionsScroll!);
         _oakPeopleHeight = LookLoader.Probing ? null : LookLoader.ReadPeopleHeight(LookLoader.File);
         foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
         {
             LetTheCornersSize(
                 window,
-                () => _oakPeopleHeight ?? window.Size.Y,
-                tall => HoldThePeopleHeight(tall),
+                () => _oakPeopleHeight is float asked ? Mathf.Min(asked, TallestDragged()) : window.Size.Y,
+                tall => HoldThePeopleHeight(Mathf.Min(tall, TallestDragged())),
                 () =>
                 {
                     if (!LookLoader.Probing && _oakPeopleHeight is float held)
@@ -129,13 +131,10 @@ public partial class Main
         return true;
     }
 
-    /// <summary>A window's height less its list's — its head, tabs, counts and frame.</summary>
-    private static float ChromeOf(PanelContainer window, Control list) =>
-        window.GetCombinedMinimumSize().Y - list.GetCombinedMinimumSize().Y;
-
     /// <summary>
-    /// Both windows <paramref name="tall"/> high (Professions at its ceiling when none is asked), between four rows and the screen:
-    /// each list given the rest, each window shrunk onto it. Called at the settling, at a corner's drag and when a trade's row comes —
+    /// Both windows <paramref name="tall"/> high (Professions at its ceiling when none is asked), four rows at the least:
+    /// each list asked to take the rest, each window shrunk onto it, and both less while the room above the build bar is less (A633) — the
+    /// height asked is kept, so the player's own comes back with the room. Called at the settling, at a corner's drag and when a trade's row comes —
     /// never per frame.
     /// </summary>
     private void HoldThePeopleHeight(float? tall)
@@ -145,14 +144,13 @@ public partial class Main
             return;
         }
 
-        float people = ChromeOf(_rosterPanel, _roster);
-        float work = ChromeOf(_professionsPanel, _professionsScroll);
-        float room = (GetViewportRect().Size.Y / Mathf.Max(0.01f, _uiScale)) - (4f * Edge);
+        float people = AllBut(_rosterPanel, _roster);
+        float work = AllBut(_professionsPanel, _professionsScroll);
         float floor = Mathf.Max(people, work) + OakListFloor;
-        float want = Mathf.Clamp(tall ?? (work + ProfessionsHeight), floor, Mathf.Max(floor, room));
+        float want = Mathf.Max(floor, tall ?? (work + ProfessionsHeight));
         _oakPeopleHeight = want;
-        _roster.CustomMinimumSize = new Vector2(_roster.CustomMinimumSize.X, want - people);
-        _professionsScroll.CustomMinimumSize = new Vector2(_professionsScroll.CustomMinimumSize.X, want - work);
+        AskFor(_roster, want - people);
+        AskFor(_professionsScroll, want - work);
         _professionsScroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
         {
@@ -342,6 +340,11 @@ public partial class Main
         window.OffsetRight = other.OffsetLeft + wide;
         window.OffsetTop = other.OffsetTop;
         window.OffsetBottom = other.OffsetTop;
+        if (_placedByHand.Contains(other))
+        {
+            _placedByHand.Add(window); // dragged as one window, it stays so on the other tab (A633)
+        }
+
         if (_playerPlaces.TryGetValue(other, out Kith.Sim.Config.WindowPlace? place))
         {
             _playerPlaces[window] = place;

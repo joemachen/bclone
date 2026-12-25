@@ -15,13 +15,14 @@ public partial class Main
     /// <c>windows fit:</c> (D1262, Joe: <i>"all windows should never be taller than the game's window"</i>) — every window the
     /// game builds and a card of every kind the village has, each as it is and posed to hold more than any screen, on the
     /// probe's own window at the dial's setting and on the project's 1280 × 800 at the dial's 100 % and its largest: drawn no
-    /// taller than the game's window less its two edges, and when it holds more, the bar there to reach its last row.
+    /// taller than the game's window above the tool bar less its two edges (A633), and when it holds more, the bar there to reach its last row.
     /// </summary>
     /// <remarks>
     /// ⛔ <b>Measured, not summed</b>: what the panel wants once fitted, at the scale it is drawn at, against the screen. The
     /// windows built only when first opened are built here (hidden) so they are asked too; a card of each kind is built fresh,
     /// asked, and closed. ⭐ And the card's place: one posed past the screen is put back on it, its foot above the bottom.
-    /// Stores and Lore fit themselves and have their own lines (<c>stores:</c>, <c>tech tree:</c>).
+    /// Stores and Lore fit themselves and have their own lines (<c>stores:</c>, <c>tech tree:</c>). <b>Where</b> each window stands is
+    /// <c>windows stand:</c>'s (A633).
     /// </remarks>
     private string EveryWindowFitsTheGame()
     {
@@ -57,36 +58,8 @@ public partial class Main
             }
         }
 
-        // A card of every kind the village has: each store's kind, each trade's workplace, a home, a person, and the one-offs.
-        var subjects = new List<(string Name, CardSubject Subject)>();
-        foreach (StoreBuilding store in world.StoreBuildings.GroupBy(s => s.Kind).Select(g => g.First()))
-        {
-            subjects.Add(($"{store.Kind} card", new CardSubject(CardKind.Store, store.Id)));
-        }
-
-        foreach (Workplace place in world.Workplaces.Where(w => !w.IsSite).GroupBy(w => w.Kind).Select(g => g.First()))
-        {
-            subjects.Add(($"{place.Kind} card", new CardSubject(CardKind.Workplace, place.Id)));
-        }
-
-        if (world.Households.Count > 0)
-        {
-            subjects.Add(("home card", new CardSubject(CardKind.Household, world.Households[0].Id)));
-        }
-
-        if (world.Villagers.Count > 0)
-        {
-            subjects.Add(("person card", new CardSubject(CardKind.Villager, world.Villagers[0].Id)));
-        }
-
         var missing = new List<string>();
-        AddIf(world.Libraries.Count > 0, "library", CardKind.Library);
-        AddIf(world.TownHall is not null, "town hall", CardKind.TownHall);
-        AddIf(world.Wells.Count > 0, "well", CardKind.Well);
-        AddIf(world.Bridges.Count > 0, "bridge", CardKind.Bridge);
-        AddIf(world.Monuments.Count > 0, "monument", CardKind.Monument);
-        AddIf(world.Pens.Count > 0, "pen", CardKind.Pen);
-
+        List<(string Name, CardSubject Subject)> subjects = ACardOfEachKind(world, missing);
         var opened = new List<Card>();
         foreach ((_, CardSubject subject) in subjects)
         {
@@ -126,10 +99,9 @@ public partial class Main
                     FitTheWindow(fit, screen, scale);
                     float drawnAt = fit.Dialed ? scale : 1f;
                     float drawn = fit.Panel.GetCombinedMinimumSize().Y * drawnAt;
-                    // A card's room is above the tool bar (D1288) — worked out here, not by the game's own `BarFor`, so a card fitted
-                    // to the whole screen again is caught.
-                    bool aCard = opened.Exists(o => o.Panel == fit.Panel);
-                    float bar = aCard && _toolBarPanel is not null ? _toolBarPanel.Size.Y * drawnAt : 0f;
+                    // The room is above the tool bar (a card's since D1288, every window's since A633) — worked out here, not by the
+                    // game's own `RoomAboveTheBar`, so a window fitted to the whole screen again is caught.
+                    float bar = _toolBarPanel is not null ? _toolBarPanel.Size.Y * scale : 0f;
                     float room = screen.Y - bar - (2f * Edge);
                     tallestDrawn = Mathf.Max(tallestDrawn, drawn / room);
                     if (drawn > room + 1f)
@@ -194,9 +166,42 @@ public partial class Main
         string kinds = $"{subjects.Count} cards ({string.Join(", ", subjects.Select(s => s.Name))})"
             + (missing.Count > 0 ? $"; no {string.Join(", ", missing)} in this village" : string.Empty);
         return faults.Count == 0
-            ? $"[widths] windows fit: ✅ {asked} windows and cards, each as it is and posed {TallestPosed:F0} tall, no taller than the game's window "
+            ? $"[widths] windows fit: ✅ {asked} windows and cards, each as it is and posed {TallestPosed:F0} tall, no taller than the room above the tool bar "
                 + $"on this window, and on 1280×800 at 100% and 150% (the tallest {tallestDrawn:P0} of its room); a card posed tallest keeps its foot on the screen, and dragged low stays over the tool bar; {kinds}"
             : $"[widths] windows fit: ⛔ {faults.Count} — {string.Join("; ", faults.Take(8))}{(faults.Count > 8 ? " …" : string.Empty)}";
+    }
+
+    /// <summary>A card of every kind the village has: each store's kind, each trade's workplace, a home, a person, and the one-offs — those it lacks named in <paramref name="missing"/>.</summary>
+    private static List<(string Name, CardSubject Subject)> ACardOfEachKind(SimWorld world, List<string> missing)
+    {
+        var subjects = new List<(string Name, CardSubject Subject)>();
+        foreach (StoreBuilding store in world.StoreBuildings.GroupBy(s => s.Kind).Select(g => g.First()))
+        {
+            subjects.Add(($"{store.Kind} card", new CardSubject(CardKind.Store, store.Id)));
+        }
+
+        foreach (Workplace place in world.Workplaces.Where(w => !w.IsSite).GroupBy(w => w.Kind).Select(g => g.First()))
+        {
+            subjects.Add(($"{place.Kind} card", new CardSubject(CardKind.Workplace, place.Id)));
+        }
+
+        if (world.Households.Count > 0)
+        {
+            subjects.Add(("home card", new CardSubject(CardKind.Household, world.Households[0].Id)));
+        }
+
+        if (world.Villagers.Exists(v => v.Alive))
+        {
+            subjects.Add(("person card", new CardSubject(CardKind.Villager, world.Villagers.First(v => v.Alive).Id)));
+        }
+
+        AddIf(world.Libraries.Count > 0, "library", CardKind.Library);
+        AddIf(world.TownHall is not null, "town hall", CardKind.TownHall);
+        AddIf(world.Wells.Count > 0, "well", CardKind.Well);
+        AddIf(world.Bridges.Count > 0, "bridge", CardKind.Bridge);
+        AddIf(world.Monuments.Count > 0, "monument", CardKind.Monument);
+        AddIf(world.Pens.Count > 0, "pen", CardKind.Pen);
+        return subjects;
 
         void AddIf(bool there, string name, CardKind kind)
         {

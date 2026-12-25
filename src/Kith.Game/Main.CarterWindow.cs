@@ -77,13 +77,7 @@ public partial class Main
         RefreshTheCartersWindow(world);
         if (opens)
         {
-            w.Panel.Position = WhollyOnScreen(
-                new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
-                new Vector2(CarterWindowWidth + Edge, w.Panel.GetCombinedMinimumSize().Y + Edge),
-                Size);
-
-            // No taller than what he brought (A542): built with room for three wares, it kept the third's when he laid out two.
-            Callable.From(w.Panel.ResetSize).CallDeferred();
+            OpenAt(w.Panel, new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f));
         }
 
         ShowTheCarter(world);

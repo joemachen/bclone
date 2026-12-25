@@ -941,7 +941,7 @@ public partial class Main
         };
 
         AddChild(panel);
-        FitBelowTheHead(panel, column, "a card", dialed: true, aboveTheBar: true); // D1262, and above the tool bar (D1288)
+        FitBelowTheHead(panel, column, "a card", dialed: true); // D1262, and above the tool bar (D1288)
         return card;
     }
 
@@ -1131,7 +1131,7 @@ public partial class Main
         // ⭐ AND ABOVE THE TOOL BAR (the screens review, finding 22, D1288): a store card 772 tall ran its foot over the bar —
         // Stores and Lore fit the room above it (D1260); a card now does too.
         float bar = _toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale;
-        float room = Mathf.Max(needed, (Size.Y - bar - (2f * Edge)) / _uiScale);
+        float room = Mathf.Max(needed, Mathf.Floor(RoomAboveTheBar(Size.Y, _uiScale) / _uiScale));
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
 

@@ -77,10 +77,7 @@ public partial class Main
         RefreshTheChronicle(_loop.World);
         if (opens)
         {
-            w.Panel.Position = WhollyOnScreen(
-                new Vector2(Edge + DefaultPanelWidth + 24f, TopOfTheLeftColumn() + 12f),
-                new Vector2(ChronicleWidth + Edge, ChronicleTallest + 110f + Edge),
-                Size);
+            OpenAt(w.Panel, new Vector2(Edge + DefaultPanelWidth + 24f, TopOfTheLeftColumn() + 12f), ChronicleTallest + 110f);
         }
     }
 
@@ -183,6 +180,11 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "the chronicle", dialed: false); // D1262: never taller than the game's window
+        foreach (ScrollContainer page in new[] { peopleScroll, valleyScroll, songsScroll })
+        {
+            LetTheListGive(panel, page);
+        }
+
         _chronicle = w;
         return w;
     }
