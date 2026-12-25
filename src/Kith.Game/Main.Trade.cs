@@ -225,6 +225,11 @@ public partial class Main
         PostWindow w = EnsureThePostsWindow();
         bool wasOpen = w.Panel.Visible;
         w.Panel.Visible = true;
+        if (w.Title.ThemeTypeVariation != UiLook.HeaderLabel)
+        {
+            return "[widths] post: ❌ the window's title is not in the heading face (A632)";
+        }
+
         try
         {
             var orders = new OrderFacts[w.Keep.Count];

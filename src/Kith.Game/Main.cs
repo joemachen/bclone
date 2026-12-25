@@ -7870,10 +7870,7 @@ public partial class Main : Control
     {
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
 
-        // ⚠️ The bar is the one panel that stays see-through: it spans the window, so a solid
-        // one would wall off the bottom of the valley. Every other window is something the
-        // player reads, and the map showing through a table of numbers costs legibility.
-        panel.AddThemeStyleboxOverride("panel", spanWidth ? UiLook.Strip() : PanelSkin());
+        panel.AddThemeStyleboxOverride("panel", PanelSkin());
 
         bool right = corner is Corner.TopRight or Corner.BottomRight;
         bool bottom = corner is Corner.BottomLeft or Corner.BottomRight;

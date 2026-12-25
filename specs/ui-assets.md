@@ -91,10 +91,10 @@ small custom StyleBox to draw it at half (Godot's `StyleBoxTexture` draws textur
 |---|---|---|---|---|
 | `chrome/sheet.png` | 720 × 840 | 40 / 40 / 40 / 44 | **A torn, lightly scorched parchment sheet**, torn on all four sides, washes in the centre — no roll (A114). Every window and card. | — |
 | `chrome/sheet-selected.png` | 720 × 840 | 56 / 40 / 40 / 44 | The same, with an **illuminated bar** down the left: gold leaf, lapis, a rubric pinstripe, about 18 px wide in all; a vine sprout at its foot only. The card being worked with. | — |
-| `chrome/band.png` | 4096 × 240 (1800 until A124) | 40 / 20 / 40 / 20 | **A long torn sheet** across the screen — no rolls at its ends (A114). The control bar. Painted near the width it is drawn at 1920 and 75 % (A124), so its grain is not stretched. | — |
+| `chrome/band.png` | 4096 × 240 (1800 until A124) | 40 / 20 / 40 / 20 | **A long torn sheet** across the screen — no rolls at its ends (A114). The control bar. Painted near the width it is drawn at 1920 and 75 % (A124), so its grain is not stretched. **Out of the game since A632:** what still wore it is in the oak card's frame. | — |
 | `chrome/sheet-large.png` | 1200 × 900 | 60 / 60 / 60 / 60 | **A large sheet**, the window's form, heavier rim: the moment pop-up, the passing banner, pause and settings, the new-game screen — no roll (A114). | — |
 | `chrome/slip.png` | 240 × 120 | 20 / 16 / 20 / 16 | **A torn slip**, no rolls: tooltips and drop-down menus. | — |
-| `chrome/slip-long.png` | 1600 × 240 | 20 / 16 / 20 / 16 | **The slip, long** (A124): the top bar's boxes, which drew the small slip ~9 × stretched. | — |
+| `chrome/slip-long.png` | 1600 × 240 | 20 / 16 / 20 / 16 | **The slip, long** (A124): the top bar's boxes, which drew the small slip ~9 × stretched. **Out of the game since A632.** | — |
 | `chrome/wash-1.png` … `wash-4.png` | 512 × 512 | — | **Washes on their own**, optional: tea, ochre, green and umber blots with pooled rims on transparent, so each window can carry a different stain (placed by a hash of the window's name, never by chance). | — |
 
 ## 3. Controls

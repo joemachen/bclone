@@ -265,7 +265,7 @@ gathering-radius ring; home-to-work route lines. All 🟨, all functional. Wheth
 | Item | Stands in now | Needs | Blocked by | State |
 |---|---|---|---|---|
 | **Theme and font** | ⬜ — Godot's default theme and built-in font; no `[gui]` section, no `.tres` theme, no font file. TechTreeView's "bold" does nothing (no bold face) | A theme, a font (and a bold) | B7 | ⬜ |
-| Window / card skin | ✅ the walnut frame and the slimmer card, lapis bead when selected (`UiLook.Panel`, `Card`; `alternate-ui.md`, A577; every window since A628) | — | B7 | ✅ |
+| Window / card skin | ✅ the walnut frame and the slimmer card, lapis bead when selected (`UiLook.Panel`, `Card`; `alternate-ui.md`, A577; every window since A628, the small boxes in the card's since A632) | — | B7 | ✅ |
 | Moment modal, passing banner, tech nodes | Godot's **default** panel (`Main.cs:2735`, `:2655`; `TechTreeView.cs:123`) | The game's skin at least | B7 | ⬜ |
 | All controls (buttons, checkboxes, sliders, progress bars, tooltips, popups, the roster tree) | Default theme | — | B7 | ⬜ |
 | Cursor | ⬜ — the OS arrow; `Move` shape on grips only | Per tool (brush, demolish, harvest)? | B1 | ⬜ |

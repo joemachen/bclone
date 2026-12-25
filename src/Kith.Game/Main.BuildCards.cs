@@ -68,7 +68,7 @@ public partial class Main
     {
         VBoxContainer body = Floating(Edge, Edge, 0f, 0f, Corner.TopLeft);
         _infoCard = _panels[^1];
-        _infoCard.AddThemeStyleboxOverride("panel", PanelSkin());
+        _infoCard.AddThemeStyleboxOverride("panel", UiLook.PanelWithNoHead());
         _infoCard.MouseFilter = MouseFilterEnum.Ignore;
         _infoCard.Visible = false;
         _infoBody = body;

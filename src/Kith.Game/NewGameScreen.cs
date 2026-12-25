@@ -292,6 +292,14 @@ public sealed partial class NewGameScreen : Control
     internal IReadOnlyList<string> StripFaults()
     {
         var faults = new List<string>();
+        foreach ((string box, PanelContainer panel) in new[] { ("summary strip", _strip), ("veil's words", _veilWords) })
+        {
+            if ((panel.GetThemeStylebox("panel") as PaintedPatch)?.Texture?.ResourcePath.GetFile() != "card.png")
+            {
+                faults.Add($"the {box} is not in the oak card frame (A632)");
+            }
+        }
+
         float wants = _stats.GetCombinedMinimumSize().Y + _strip.GetThemeStylebox("panel").GetMinimumSize().Y;
         if (_strip.Size.Y > wants + 0.5f || _strip.Position.Y < -0.5f)
         {
@@ -431,7 +439,7 @@ public sealed partial class NewGameScreen : Control
         _veil.Draw += () => _veil.DrawRect(new Rect2(Vector2.Zero, new Vector2(Room, _veil.Size.Y)), wash);
 
         _veilWords = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        _veilWords.AddThemeStyleboxOverride("panel", UiLook.TopBox());
+        _veilWords.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         var words = new Label { Text = PaintingWords };
         words.AddThemeFontSizeOverride("font_size", 22);
         _veilWords.AddChild(words);
@@ -458,7 +466,7 @@ public sealed partial class NewGameScreen : Control
     private Control BuildTheStrip()
     {
         _strip = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
-        _strip.AddThemeStyleboxOverride("panel", UiLook.TopBox());
+        _strip.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
 
         // ⛔ Wrapped, and its width set where it is placed: a bare label is a minimum WIDTH, and the longest line
         // ("River 6 wide, north-west to south-east (the seed's choice)") once pushed a column off the screen (D479).

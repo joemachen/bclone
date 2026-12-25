@@ -94,7 +94,7 @@ public partial class Main
         // The flyout: one floater, the strip's buttons in a flow that wraps before it leaves the window (D242's flow).
         VBoxContainer flyBody = Floating(Edge, Edge, 0f, 0f, Corner.TopLeft);
         _flyout = _panels[^1];
-        _flyout.AddThemeStyleboxOverride("panel", UiLook.Strip());
+        _flyout.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         _flyout.Visible = false;
         _stripRow = FlowRow();
         flyBody.AddChild(_stripRow);
@@ -185,7 +185,7 @@ public partial class Main
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.
         VBoxContainer optBody = Floating(Edge, Edge, 0f, 0f, Corner.BottomLeft);
         _toolOptions = _panels[^1];
-        _toolOptions.AddThemeStyleboxOverride("panel", UiLook.Strip());
+        _toolOptions.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         var options = new HBoxContainer();
         options.AddThemeConstantOverride("separation", 4);
         optBody.AddChild(options);

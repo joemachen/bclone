@@ -187,7 +187,7 @@ public partial class Main
         grip.MouseFilter = MouseFilterEnum.Stop;
         grip.MouseDefaultCursorShape = CursorShape.Move;
         head.AddChild(grip);
-        Label title = Body("the trading post");
+        Label title = InTheHeadingFace("the trading post", 20); // as the Chronicle's and the records' (A632)
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         title.MouseFilter = MouseFilterEnum.Stop;
         title.ClipText = true;

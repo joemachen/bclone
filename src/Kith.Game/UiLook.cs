@@ -298,11 +298,14 @@ internal static class UiLook
     /// <summary>A window's sheet: the walnut frame.</summary>
     internal static StyleBox Panel() => Skin("panel");
 
-    /// <summary>The build bar's flyouts, the tool's options and the loading words: a long torn sheet (A113, A114).</summary>
-    internal static StyleBox Strip() => Skin("strip");
+    /// <summary>
+    /// ⭐ The small boxes on the map (Joe, asked what they should sit on: <i>"Oak card frame"</i>, A632): the build bar's flyouts, a tool's
+    /// options, the loading words, the new valley's strip and its veil's words — a card's own slim frame. A tooltip and a pop-up list keep the paper slip.
+    /// </summary>
+    internal static StyleBox SmallBox() => Card(false);
 
-    /// <summary>The new-valley screen's strip and its veil's words: a long slip, 6 px inside (A124).</summary>
-    internal static StyleBox TopBox() => Skin("top_box");
+    /// <summary>The walnut frame round words with no dark head over them — the build bar's info card: room at the top as at the foot (A632).</summary>
+    internal static StyleBox PanelWithNoHead() => Skin("panel_no_head");
 
     /// <summary>
     /// How much wider a window (<paramref name="card"/> false) or a card is than its words' room and a plain 6 px a side, so the words
