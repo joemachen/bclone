@@ -308,6 +308,7 @@ public sealed partial class SimWorld
             Facing = facing,
             Construction = site,
         });
+        KeepTheDoorsAsRaised(); // D1392: the frame goes up by the door it is marked with, whatever its door does meanwhile
 
         // ⭐ The cost is a sentence the recipe writes, not a format string naming one good
         // (D213). "40 logs and 10 stone" comes out of the same method the panel uses, so the
@@ -620,7 +621,7 @@ public sealed partial class SimWorld
     /// lesson five times (D76).
     /// </remarks>
     private StoreBuilding RaiseStore(
-        BuildingKind kind, Point position, string name, Angle facing, int siteId)
+        BuildingKind kind, Point position, string name, Angle facing, int siteId, DoorPlace? doorAsRaised)
     {
         BuildingRow? row = BuildingsCatalog[kind];
         // ⭐ THE STORE KIND IS A COLUMN NOW. Both of these were switches that named the market
@@ -650,6 +651,7 @@ public sealed partial class SimWorld
             RaisedAs = kind,
             RaisedAtTick = Tick,
             RaisedFromSiteId = siteId,
+            DoorAsRaised = doorAsRaised,
         };
 
         KnowItsGoods(building);
@@ -698,9 +700,18 @@ public sealed partial class SimWorld
 
         RetireTheClearingMark(FootprintOf(kind, position, facing));
 
+        // ⭐ It stands as its frame went up, by the door the site was marked with (D1392); one laid out free by the door it has.
+        DoorPlace? doorAsRaised = siteId == 0 ? null : FindWorkplace(siteId)?.DoorAsRaised;
+        RaiseWhatItsRowSays(row, kind, position, name, facing, siteId, doorAsRaised);
+        KeepTheDoorsAsRaised();
+    }
+
+    /// <summary>The building itself, whatever its row makes of it — a store, a workplace, both, or one of the rest.</summary>
+    private void RaiseWhatItsRowSays(BuildingRow row, BuildingKind kind, Point position, string name, Angle facing, int siteId, DoorPlace? doorAsRaised)
+    {
         if (row.Stores is not null)
         {
-            RaiseStore(kind, position, name, facing, siteId);
+            RaiseStore(kind, position, name, facing, siteId, doorAsRaised);
         }
 
         // ⭐ A library is a fourth thing a building can be (Phase 4 slice 2) — not a store, not a
@@ -716,6 +727,7 @@ public sealed partial class SimWorld
                 Kind = kind,
                 Shelves = row.Shelves,
                 RaisedAtTick = Tick,
+                DoorAsRaised = doorAsRaised,
                 Facing = facing,
                 ExtentWidth = row.ExtentWidth,
                 ExtentHeight = row.ExtentHeight,
@@ -737,6 +749,7 @@ public sealed partial class SimWorld
                 Position = position,
                 Name = name,
                 RaisedAtTick = Tick,
+                DoorAsRaised = doorAsRaised,
                 Facing = facing,
                 ExtentWidth = row.ExtentWidth,
                 ExtentHeight = row.ExtentHeight,
@@ -835,6 +848,7 @@ public sealed partial class SimWorld
             Kind = trade,
             RaisedAtTick = Tick,
             RaisedFromSiteId = siteId, // ⭐ a barn's two halves both have it (D1387)
+            DoorAsRaised = doorAsRaised,
             Name = name,
             Position = position,
             Capacity = seats,

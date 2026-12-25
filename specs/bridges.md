@@ -4,7 +4,7 @@
 building. Wood bridges first, stone upgrades later"*), D546 (Joe's calls, 2026-10-10), D547 (measured), D548 (built),
 D549 (placed by drag, at any angle — Joe, after playing it), D1196–D1198 (the card's *Rebuild in stone* and the question
 before it — Joe's Willowdale notes 3 and 4, §5.3a).
-**Status:** ✅ **§4.2, the way on and off kept clear, built (D1312) and merged into `main` (D1315, `0e7a3493`), not played**; ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
+**Status:** 🔨 **§4 item 9, a tile between a bridge and a home's yard, built on `slice/small-faults` (D1391), not merged**; ✅ **§4.2, the way on and off kept clear, built (D1312) and merged into `main` (D1315, `0e7a3493`), not played**; ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
 built on `slice/bridge-upgrade` (D1198), view only, not yet played or merged** — ✅ **played, merged into `main` and pushed at his word (D1199–D1200)** *(read "not yet played or merged" until D1220, Phase 6's gate)* — — sim and view; Joe played both the first placement (D548) and the
 drag (D549: *"everything is good except let bridges be longer than 8 tiles. 12 max."*, D550). `BridgeTests` (16) green and red-checked — 25 mutants, 37 reds, no zeros (§11); the probe's `bridge:` line
 red-checked (3 of 3). No golden moved. Slice 3 of
@@ -172,6 +172,10 @@ The two points are where the press and the release land, snapped to tile centres
 8. **Nor against a wall** (D1312): an end whose only ways off are built across is refused — *"Nobody can step off its end — the
    Green house is in the way."* One open side is a way off.
 
+9. **Nor against a home's yard** (D1391): a yard on any of the eight tiles round any tile under the line is refused — *"It would run
+   against the Ashfords' yard — leave a tile of open ground between them."* The deck is up to 0.84 of a tile wide and lies wherever it was
+   dragged, so beside a fence it reached over it. A click (a wooden bridge set in stone) is not asked, nor is a bridge going up.
+
 **Any angle, because the tiles are the line's** (D549): a bridge covers `LineOfSight.TilesCrossed` of its segment — the
 exact grid walk that at a grid corner lists *both* tiles beside it — so its tiles always join edge to edge and the
 4-connected cost field walks a deck at 23° as well as at 0°. That was D412's trap, and the reason for the quarter turns
@@ -201,6 +205,8 @@ next year.
 - **Who keeps off it:** a house and its fence (the chooser refuses the house's tiles and clips the yard, `TilesClippedOff` and
   `FencedTilesFor` agreeing); the player's own placing and moving — *"That is the way onto stone bridge 1 — it would stand in front
   of it."* — as a doorstep and the lane at a gate already refuse him; and a pasture's fence.
+- **A yard keeps a tile off its sides too** (D1391, `ABridgeKeepsYardsOff`): a home's house and yard are laid on none of the eight round any
+  tile a bridge lies on, standing or marked out, whatever the dial. Homes only: a fishery, a well or a pasture may lie beside a deck.
 - **What stays as it was:** it is open ground. People walk it, and it may be painted, paved, planted and felled.
 - **A building already standing there is left**, and the bridge's card says it in red while an end is shut by it (`WhatShuts`):
   *"Nobody can step off its end — the Green house is in the way."* *Move* or *Remove* the building and it opens.
@@ -473,6 +479,9 @@ the far bank, and an 8×8 patch beyond it painted for homes.
     square or slanted — with the dial at 0 as the twin, where somebody does; the ground is three by three at each end and given
     back with the bridge; the player's placing is refused by the bridge's name, a marked one's too; a yard stops short and is
     counted short; an end built across is said and not bridged to; a pasture is not fenced across it.
+14. *(§4 item 9 and §4.2, `BridgeApproachTests`, D1391)* a yard on each tile round the line in turn refuses it, both kinds, both ways it is
+    dragged, and one a tile further off does not; a bridge already against a yard is finished and set in stone; no house or yard is laid
+    against one standing or marked out; the tile is given back with the bridge.
 
 ---
 

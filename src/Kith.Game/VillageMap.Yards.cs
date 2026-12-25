@@ -621,6 +621,29 @@ public partial class VillageMap
         return (outward, middle);
     }
 
+    /// <summary>
+    /// ⭐⭐ The door a building is laid out by where it is not the door it has (D1392, `doors.md §13`: a door may
+    /// move, and its building does not turn round with it) — the one it was raised with, kept by the sim; null for the door it has. ⚠️ Where the
+    /// yard is a strip before the door and the door has only gone along its own wall, the door it has: the wall is all that places the
+    /// strip and the roof, and its path and its sign go along with the door.
+    /// </summary>
+    internal static Door? LaidBy(YardKind yard, Door? door, DoorPlace? asRaised) =>
+        door is not Door now || asRaised is not DoorPlace was || (was.Tile == now.Tile && was.Faces == now.Faces)
+            || (was.Faces == now.Faces && (YardBeforeTheDoor(yard) || yard == YardKind.TownHall))
+            ? null
+            : now with { Tile = was.Tile, Faces = was.Faces };
+
+    /// <summary>The wall and the middle of the door a building is laid out by, in its frame: <paramref name="laidBy"/>'s if there is one, else its own; the front of one with no door.</summary>
+    private static (Vector2 Out, Vector2 Middle) LaidDoorIn(
+        RoofFrame frame, float wide, float deep, ushort facing, Door? door, Vector2 doorAt, Door? laidBy, float ppt) =>
+        door is not Door now ? (new Vector2(0, 1), new Vector2(0, deep / 2f))
+        : laidBy is Door kept ? DoorInFrame(frame, wide, deep, facing, kept, TileOf(kept, now, doorAt, ppt), ppt)
+        : DoorInFrame(frame, wide, deep, facing, now, doorAt, ppt);
+
+    /// <summary>Where one door's tile is, from another's: <paramref name="doorAt"/> is where <paramref name="now"/>'s is.</summary>
+    private static Vector2 TileOf(Door kept, Door now, Vector2 doorAt, float ppt) =>
+        doorAt + (new Vector2(kept.Tile.X - now.Tile.X, kept.Tile.Y - now.Tile.Y) * ppt);
+
     // ------------------------------------------------------------------ the pen (§5)
 
     /// <summary>Deterministic 0..1 from three ints (no <c>Rng</c>: the view never touches the sim's).</summary>

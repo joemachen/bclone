@@ -733,7 +733,8 @@ public static class StateHash
             // When it was raised and last mended (D552): condition is derived from these two.
             // ⛔ ITS SITE'S NUMBER IS LEFT OUT ON PURPOSE (`RaisedFromSiteId`, D1387), here and for the stores below: the sim never
             // reads it, only the view, which end of its plot to draw. Mixing it would tell an old save, which has none, from the
-            // same village raised today. The day a rule of the sim reads it, it is mixed here.
+            // same village raised today. The day a rule of the sim reads it, it is mixed here. ⛔ Nor is the door it was raised with
+            // (`DoorAsRaised`, D1392), for the same reason — here, on the stores, the libraries and the hall.
             hash = MixUInt64(hash, workplace.RaisedAtTick);
             hash = MixUInt64(hash, workplace.RepairedAtTick);
             if (workplace.Closed)

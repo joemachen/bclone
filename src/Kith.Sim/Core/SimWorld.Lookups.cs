@@ -176,6 +176,31 @@ public sealed partial class SimWorld
         return null;
     }
 
+    /// <summary>The store half of a building that is a workplace too, or null: <see cref="TheWorkplaceIn"/>, asked from the other side (D1389). A site has none.</summary>
+    internal StoreBuilding? TheStoreIn(Workplace workplace) =>
+        workplace.IsSite ? null : StoreBuildings.Find(s => s.Position == workplace.Position);
+
+    /// <summary>
+    /// ⭐ A save from before D1389 may hold two names for one building: a rename changed only the half whose card it was typed on. Read,
+    /// both halves take the name that was typed.
+    /// </summary>
+    /// <remarks>⛔ Only where one was: two different typed names are left as they are, since nothing saved says which came later.</remarks>
+    private void GiveBothHalvesTheTypedName()
+    {
+        foreach (StoreBuilding store in StoreBuildings)
+        {
+            if (TheWorkplaceIn(store) is not Workplace work || (store.GivenName is null) == (work.GivenName is null))
+            {
+                continue;
+            }
+
+            string typed = store.GivenName ?? work.GivenName!;
+            Log(LogLevel.Info, "save", $"{store.BornAs} was called {typed} on one of its two cards: both say it now.");
+            store.Rename(typed);
+            work.Rename(typed);
+        }
+    }
+
     /// <summary>
     /// ⭐ A save from before D1388 may hold a building whose store was moved and whose workplace was left on the old ground. Read, the
     /// workplace joins its store (`move-revamp.md §6`).
@@ -195,7 +220,7 @@ public sealed partial class SimWorld
             }
 
             // Turned where it stood: the store on the same point, facing another way.
-            StoreBuilding? its = StoreBuildings.Find(s => s.Position == left.Position);
+            StoreBuilding? its = TheStoreIn(left);
             if (its is null)
             {
                 List<StoreBuilding> gone = StoreBuildings.FindAll(s => BuildingKindOf(s) == kind && s.BornAs == left.BornAs

@@ -239,11 +239,13 @@ public sealed partial class SimWorld
         _deckSlow ??= new bool[tiles];
         _deckWalls ??= new byte[tiles];
         _bridgeApproach ??= new bool[tiles];
+        _besideABridge ??= new bool[tiles];
         System.Array.Clear(_deckCost);
         System.Array.Clear(_bridgeLands);
         System.Array.Clear(_deckSlow);
         System.Array.Clear(_deckWalls);
         System.Array.Clear(_bridgeApproach);
+        System.Array.Clear(_besideABridge);
 
         for (int i = 0; i < Bridges.Count; i++)
         {
@@ -254,6 +256,7 @@ public sealed partial class SimWorld
             bool slow = !closed && ConditionOf(Bridges[i]) == Condition.Failing;
             KeepTheApproaches(Bridges[i].Near, Bridges[i].Far);
             IReadOnlyList<GridPos> under = Bridges[i].Tiles();
+            KeepYardsOff(under);
             for (int t = 0; t < under.Count; t++)
             {
                 int index = IndexOfTile(under[t]);
@@ -278,6 +281,7 @@ public sealed partial class SimWorld
             {
                 KeepTheApproaches(Workplaces[i].Position, far);
                 List<GridPos> under = Bridge.TilesUnder(Workplaces[i].Position, far);
+                KeepYardsOff(under);
                 for (int t = 0; t < under.Count; t++)
                 {
                     int index = IndexOfTile(under[t]);
@@ -316,7 +320,7 @@ public sealed partial class SimWorld
     /// </summary>
     /// <remarks>
     /// <b>Exactly as dragged</b> (Joe's call): both ends on dry land, water somewhere under the line, at most
-    /// <c>bridge_max_length_tiles</c> end to end, and nothing standing, fenced or bridged under any of it.
+    /// <c>bridge_max_length_tiles</c> end to end, nothing standing, fenced or bridged under any of it, and no yard beside it (D1391).
     /// Land under the middle is allowed — it is walkable already — and is paid for, because a bridge is priced
     /// by its whole length. A press and release on one tile is a click: it rebuilds a wooden bridge in stone,
     /// and is otherwise told to drag.
@@ -340,12 +344,12 @@ public sealed partial class SimWorld
             {
                 if (standing.Kind == kind)
                 {
-                    return No($"That is a {row.Name} already.");
+                    return No($"That is {WithArticle(row.Name)} already.");
                 }
 
                 if (standing.Kind != over)
                 {
-                    return No($"A {row.Name} cannot be set over a {BuildingsCatalog.NameOf(standing.Kind)}.");
+                    return No($"{WithArticleFirst(row.Name)} cannot be set over {WithArticle(BuildingsCatalog.NameOf(standing.Kind))}.");
                 }
 
                 if (BridgeSiteAt(start) is not null)
@@ -404,6 +408,14 @@ public sealed partial class SimWorld
         if ((WhatShutsTheEnd(under, fromTheStart: true) ?? WhatShutsTheEnd(under, fromTheStart: false)) is string shut)
         {
             return No(shut);
+        }
+
+        // ⛔ AND A TILE OFF EVERY HOME'S YARD (D1391): a deck dragged along the tile beside a fence reached over it. A yard is
+        // laid a tile off a bridge by the same measure (`ABridgeKeepsYardsOff`). The click above never comes here, so a bridge
+        // already against a yard is still set in stone.
+        if (YardBeside(under) is string besideYard)
+        {
+            return No($"It would run against {besideYard} yard — leave a tile of open ground between them.");
         }
 
         // ⭐ THE NEAR END IS THE ONE THE VILLAGE CAN WALK TO — the far one need not be; that is the point.

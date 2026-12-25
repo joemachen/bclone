@@ -68,7 +68,9 @@ trodden earth with the yard's things on it:
 
 **3.1 The door stays on the building.** The sim's door (`doors.md §12.2`) is on one wall of the whole footprint; the roof
 is placed on the half or end nearest it, so the door step (A85) is always at the roof's own wall. A door in the middle of
-a long wall puts the roof on the side the building's seed picks.
+a long wall puts the roof on the side the building's seed picks. ⭐ **The door is the one it was raised with** (D1392, `doors.md §13`): one that
+goes to another wall later takes its step along and leaves the roof and the yard where they were, so the step may stand at the roof's wall
+to the yard, or behind.
 
 **3.2 Each kind's things** (the sketches' set; chunky enough to read at play zoom, small things for close up):
 woodcutter — log pile, sawhorse with a bucksaw, chopping block with an axe, chips, a stump; fishing hut — a dock out
@@ -137,8 +139,8 @@ door. The pile and the line may be short (0.8 to 0.46, 0.76 to 0.45) where the l
 What has no room is left off. The levels are never asked, so nothing moves as they fall; a plan is kept until the house, its door, plot or beds
 change. Neighbouring beds may touch at a corner where a house stands at an angle: the sim dug them so. Probe: `home yards:`.
 **By a bridge:** its stack is not laid in a yard, its loose end stones and pegs are left out there, and no cart is parked on the way on or off
-it or on its stack (`BridgePiecesIn`, `BankIsFree`, `CartGroundOn`). The deck's own end may still reach over a fence where a bridge is dragged from
-the tile beside one. Probe: `bridges by yards:`.
+it or on its stack (`BridgePiecesIn`, `BankIsFree`, `CartGroundOn`). The deck itself lies a tile off every yard, and a yard a
+tile off every bridge (D1391, `bridges.md §4`); one that lay against a yard before that is left as it is. Probe: `bridges by yards:`.
 
 **4.3 The fences, by tier** (the walls the sim built, D404 — the same segments, the gate the same gap): the cabin's
 **woven wattle** (a brown band, the weave ticked across it, a stake every third of a tile), the cottage's **post and rail**

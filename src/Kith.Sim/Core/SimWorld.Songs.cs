@@ -97,15 +97,9 @@ public sealed partial class SimWorld
         return verses[((int)first + Songs.Count(s => s.Kind == kind)) % verses.Length];
     }
 
-    private static string Filled(string line, IReadOnlyDictionary<string, string> words)
-    {
-        foreach ((string slot, string word) in words)
-        {
-            line = line.Replace("{" + slot + "}", word, StringComparison.Ordinal);
-        }
-
-        return Capitalised(line);
-    }
+    /// <summary>A verse's line with its words in it — <i>"an Ashbourne"</i>, never <i>"a Ashbourne"</i> (D1390).</summary>
+    internal static string Filled(string line, IReadOnlyDictionary<string, string> words) =>
+        Capitalised(FillIn(line, words.GetValueOrDefault));
 
     /// <summary>
     /// ⛔ Whether somebody may be named in a song (§7, rules 3 and 4): living and grown; or a year gone, grown, of old age or a fever, and

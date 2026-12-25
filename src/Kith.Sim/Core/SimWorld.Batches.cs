@@ -121,10 +121,12 @@ public sealed partial class SimWorld
     /// workshop says what it makes rather than the word <em>"handcarts"</em> (`batch-trade.md §4`).
     /// </summary>
     internal string Worded(string text, Goods made) =>
-        text.Contains('{', StringComparison.Ordinal)
-            ? text.Replace("{products}", GoodsCatalog.NameOf(made), StringComparison.Ordinal)
-                .Replace("{product}", Singular(GoodsCatalog.NameOf(made)), StringComparison.Ordinal)
-            : text;
+        FillIn(text, slot => slot switch
+        {
+            "products" => GoodsCatalog.NameOf(made),
+            "product" => Singular(GoodsCatalog.NameOf(made)),
+            _ => null,
+        });
 
     /// <summary>"handcarts" → "handcart", "planks" → "plank" — a good's row names the plural, the batch speaks of one.</summary>
     private static string Singular(string plural) =>

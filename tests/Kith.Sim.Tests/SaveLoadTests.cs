@@ -405,7 +405,7 @@ public sealed class SaveLoadTests : IDisposable
             "_villageGround", "_villageGroundFrom", "_plotsAsked", "_trialWalls", "_trialHome", "AlwaysSweepTheWholeValley", "DoorsOnEverySide",
             // The deck index and the bridge ends are derived from the bridges and the sites (D546); the
             // most ever alive is derived from the villagers' arrivals and deaths.
-            "_deckCost", "_bridgeLands", "_deckSlow", "_deckWalls", "_bridgeApproach", "_bridgeIndexBuiltAt", "_seamPatch", "_seamPatchBuiltAt", "_seamTiles", "_smithyCheckedAt", "_aSmithyStands", "_mostEverAliveFor", "_mostEverAlive",
+            "_deckCost", "_bridgeLands", "_deckSlow", "_deckWalls", "_bridgeApproach", "_besideABridge", "_bridgeIndexBuiltAt", "_seamPatch", "_seamPatchBuiltAt", "_seamTiles", "_smithyCheckedAt", "_aSmithyStands", "_mostEverAliveFor", "_mostEverAlive",
             // How many times the season's condition walk has run (D555): a count the probe reads, nothing in the sim does.
             "ConditionWalks",
             // Which tiles a dry year leaves watered (D1011): derived from the wells and the river, rebuilt when either changes.
@@ -553,7 +553,7 @@ public sealed class SaveLoadTests : IDisposable
         // ⭐ The building's history (D1172, `building-history.md §2`): what it made, its roll, the year it was kept from — saved
         // (`BuildingHistoryTests.TheHistoryComesBackFromASave`); the roll's index is the roll's own cache.
         (typeof(Workplace), Kept.Saved, new[] { "_madeEver", "_roll", "KeptSince" }),
-        (typeof(Workplace), Kept.Saved, new[] { "RaisedFromSiteId" }), // saved, never hashed (D1387; `SiteNumberTests`)
+        (typeof(Workplace), Kept.Saved, new[] { "RaisedFromSiteId", "DoorAsRaised" }), // saved, never hashed (D1387, D1392; `SiteNumberTests`, `DoorAsRaisedTests`)
         (typeof(RollRow), Kept.Saved, new[] { "VillagerId", "FirstTick", "TicksWorked" }),
         (typeof(Workplace), Kept.Cache, new[] { "_covered", "CachedWoodedTiles", "CachedAtTerrainGeneration", "_rollIndex" }),
         (typeof(StoreBuilding), Kept.Saved, new[]
@@ -561,6 +561,7 @@ public sealed class SaveLoadTests : IDisposable
             "Id", "Kind", "_name", "BornAs", "_position", "_facing", "RaisedAs", "ExtentWidth", "ExtentHeight", "Store",
             "AllowedGoods", "Stocking", "_limits", "RaisedAtTick", "RepairedAtTick", "Closed",
             "RaisedFromSiteId", // the site's number, for the view: saved, never hashed (D1387; `SiteNumberTests`)
+            "DoorAsRaised", // the door it was raised with, for the view: saved, never hashed (D1392; `DoorAsRaisedTests`)
         }),
         // D612: the market's starting limit (config) and the village's knowledge (a hook to SimWorld.KnowsOf), handed to a
         // market on every road it enters the world by — raised, founded, loaded. ALoadedMarketKeepsWhatTheSavedOneKept.
@@ -645,8 +646,8 @@ public sealed class SaveLoadTests : IDisposable
         (typeof(Pen), Kept.Saved, new[] { "Id", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Kind", "Holds", "RaisedAtTick", "RepairedAtTick", "Closed", "_head", "FeedHay", "FeedBarley", "FeedWheat", "GrainSaidThisWinter" }), // the holding pen (D1344)
         (typeof(Bridge), Kept.Saved, new[] { "Near", "Far", "Kind", "Name", "RaisedAtTick", "RepairedAtTick", "Crossings", "CrossingsThisYear", "Closed", "KeptOpenBecause" }),
         (typeof(Bridge), Kept.Cache, new[] { "_tiles" }),
-        (typeof(TownHall), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "RaisedAtTick", "RepairedAtTick" }),
-        (typeof(Library), Kept.Saved, new[] { "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Shelves", "Records", "RaisedAtTick", "RepairedAtTick", "Closed", "Kind" }), // kind written only for the great library (W5)
+        (typeof(TownHall), Kept.Saved, new[] { "DoorAsRaised", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "RaisedAtTick", "RepairedAtTick" }),
+        (typeof(Library), Kept.Saved, new[] { "DoorAsRaised", "_position", "_facing", "ExtentWidth", "ExtentHeight", "Name", "Shelves", "Records", "RaisedAtTick", "RepairedAtTick", "Closed", "Kind" }), // kind written only for the great library (W5)
         (typeof(StockLimits), Kept.Saved, new[] { "_limits" }),
         (typeof(TradeBoat), Kept.Saved, new[] { "NeighbourId", "AppearsAtTick", "DocksAtTick", "LeavesAtTick", "HeadLeftAboard", "GoodsLeftAboard", "WaitedDays" }), // D1051, D1054, D1364 (`AskTheBoatToWaitTests`): `SheepOrderTests.WhatIsLeftAboardIsHashedAndSaved`, `TradeBoatTests.TheGoodsLeftAboardAreHashedAndSaved`
         (typeof(NeighbourStock), Kept.Saved, new[] { "Held", "Animals", "Herds", "OverSince" }), // herds after cattle, W10; the stamps, D1363

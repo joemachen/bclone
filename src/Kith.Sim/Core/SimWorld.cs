@@ -1323,6 +1323,7 @@ public sealed partial class SimWorld : IObstacles
 
         ulong seed = seedOverride ?? config.Seed;
         var world = new SimWorld(config, logger ?? NullSimLogger.Instance, seed);
+        world.KeepTheDoorsAsRaised(); // the founders' buildings, by the doors they were founded with (D1392)
 
         if (world.Logs(LogLevel.Debug))
         {

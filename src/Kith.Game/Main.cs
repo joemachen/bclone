@@ -833,6 +833,7 @@ public partial class Main : Control
         GD.Print(TheBridgeAsksBeforeItIsSetInStone());
         GD.Print(ThePullDownAsksFirst());
         GD.Print(TheSitesGoUpAsTheyWillStand());
+        GD.Print(ADoorThatMovesTurnsNoBuilding());
         GD.Print(TheBridgesGoUpInStages());
         GD.Print(TheBridgesKeepOffTheYards());
         GD.Print(TheCardSaysWhereItsDoorIs());
@@ -5218,7 +5219,7 @@ public partial class Main : Control
             // workers one screen up: this said *"a gatherer's ring"* while the build button,
             // the roster and the professions panel all said forager.
             Terrain.Sapling => "Young trees, not yet grown. Nothing to fell here yet, "
-                + $"and a {world.BuildingsCatalog.NameOf(BuildingKind.GathererHut)}'s ring "
+                + $"and {SimWorld.WithArticle(world.BuildingsCatalog.NameOf(BuildingKind.GathererHut))}'s ring "
                 + "counts it as bare.",
 
             // The field says which part of its year it is in, because that is the mechanic
