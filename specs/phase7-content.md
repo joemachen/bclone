@@ -114,7 +114,7 @@ multiplier (§1.1). **Rows:** orchard, apples, pears, cherries, cider, perry, ap
 *orchards* technique. **M–L.**
 ✅ **Built, merged into `main` and pushed (D1235–D1239, `specs/orchards-bees.md`)**, Joe's six calls *"All as recommended"*.
 As built: *bees* is the apiary's reach, not a good or a row; *the orchards technique* is the orchard's learning (a forager's find
-at 20,000, a latch, one Lore node with the apiary), not a technique row — so no great library shelves it.
+at 20,000 — 25,000 since D1382 — a latch, one Lore node with the apiary), not a technique row — so no great library shelves it.
 
 ### 7D — The fields and the kitchen garden
 

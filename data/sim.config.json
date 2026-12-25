@@ -968,9 +968,10 @@
   "barley_unlock_forage": 14000,
   // 7C, THE ORCHARD (specs/orchards-bees.md 5.4, 6; Joe's calls 2 and 6, D1236 -- "All as
   // recommended"). A later forager's find: a graft cut from a wild apple tree once the
-  // foragers have gathered this much -- about Year 25 across his 85 saves. A tree in fruit
+  // foragers have gathered this much -- about Year 30 in half his villages (D1382, Joe: "year
+  // 30"; 20,000, about Year 25, until then). A village that has it keeps it. A tree in fruit
   // gives a ripe field tile's 67 when picked (no rotation: resting a field is not a tree's).
-  "orchard_unlock_forage": 20000,
+  "orchard_unlock_forage": 25000,
   // 7G (kitchen.md 0 calls 6-7). The smokehouse is learned once the village has brought in
   // this much meat and fish all told (his villages of fifty pass it between Year 10 and 20).
   // The tavern's pot: up to hot_meal_share of each food group an armful, tavern_pot_helpings
