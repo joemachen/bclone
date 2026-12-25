@@ -4,6 +4,8 @@
 more crops will be unlockable, so wheat won't be the only crop image we need to create - i just want to see it now"*;
 ✅ HIS FOUR CALLS ANSWERED, ALL AS RECOMMENDED (A60): ROWS EAST–WEST VALLEY-WIDE, FIVE STAGES, UNDER THE SNOW, A SOFT WASH AT THE EDGE. 🔨 BUILT (A61, §8). ⭐ APPROVED (A62, *"approved."*); MERGED INTO `main` AT HIS WORD (A63, `299517e`) AND PUSHED (A64).** Art lane, branch `art`.
 
+**D1394 (2026-12-25, on `slice/millbrook-notes`, not merged): ✅ §13, every other painted ground at the river's edge — homes, woods, barns' ground, marks and the brush cut at the bank as it is drawn (Joe's Millbrook note).**
+
 **A559 (2026-12-21, merged into `main` at A568 and pushed): ✅ §12, lines at the river's edge — a field's outline, headland and edge wash and a quarry's or mine's palisade and floor pulled onto the painted bank instead of following the tiles out over the water (Joe's Larkspur notes; the sim was right).**
 
 **A554 (2026-12-21, merged in A558, pushed with D1348): ✅ §11, the field's headland — a band of turned earth painted along every field's edge, Joe's pick of four mocked edges (*"All but the cemetery"*).**
@@ -360,3 +362,40 @@ in the water of a straight bank go straight out to the reach and not along it; a
 moves a point straight across it; a flat distance moves nothing; texels read between their centres. Seen in a window on copies of his
 Larkspur quicksave: the field's headland along the shore with its outline on it and bank grass to the water; the quarry's stakes and floor
 stopping on the bank (`larkspur-1221-art/1-…`, `2-…` in the notes folder).
+
+## 13. Every other painted ground at the river's edge (D1394, 2026-12-25) — ✅ BUILT on `slice/millbrook-notes`, not merged; a fix, Joe's Millbrook note
+
+Joe: *"painting homes on riverbanks and the paint doesnt align - it has always been like this, i just havent mentioned it until now."*
+
+**The cause is §12's: two banks.** The river is painted where the valley's mix is over half water (`ValleyTexture.WeightsBytes`, the
+shader's `terrain_weights`), a smooth line; a painted ground was traced round its quarter-tiles, which stop at the edge of a water tile.
+So the wash lay on the river where the smooth bank cuts a corner off a land tile, and stopped short where the bank swings out over a
+water one. §12 moved the fields' and faces' lines and left the rest. The sim was right: which tiles are painted is not in question.
+
+**What it is** (`DrawnBank`, `VillageMap.ToTheBank.cs`), in two steps when a ground is traced:
+
+1. **Carried.** Each water quarter-tile within six of the land goes with the land quarter-tile nearest it. A painted ground takes the
+   water cells whose land is its own, so its wash reaches the bank and goes no further along it than it was painted. Two grounds side by
+   side are carried by one map of whose cell is whose, so they still meet on one seam.
+2. **Cut.** The drawn water, traced from the mix at half, is taken out of the shape, islands put back. A piece holding no painted cell
+   (the far bank of a narrow brook) is dropped. A loop the water does not reach is returned byte for byte.
+
+**The dashed edge stops at the bank.** The bank's own ink is the edge there; a dash along it as well drew two lines side by side
+(pictured both ways). A line within 0.15 of a quarter-tile of the bank is the bank's.
+
+| ground | was it the same fault | now |
+|---|---|---|
+| homes; foresters' and barns' ground; harvest and pull-down marks | yes | §13 |
+| the brush: its fill, its outline and the red of what is refused | yes | §13; the red is the drawn water |
+| fields, quarries, mines | had §12's answer | §12, unchanged |
+| a pasture's rail, a yard's fence | they stand on tile edges | unchanged |
+
+**The ground kept dry under a building** (A524) is land here too, with the shader's own two noises. ⛔ **Kept, never per frame:** the bank
+is made once a world and again only when that dry ground differs, and the zones are traced again when it does; the brush's shape is kept
+until its cells, their answers or the bank change. With the watercolour off there is no drawn bank and the tiles' edge stands. View only.
+
+**Verification.** The probe's `river bank:` line (`VillageMap.ToTheBankProbe.cs`), texel by texel against the mix, each expectation from
+this section: a made-up river with a cove and a point, both banks painted, with the plain trace beside it to show the fault; a brook with
+one bank painted; an island; a building at the bank, and the bank moved by one; two grounds meeting at the water; this valley's river under
+homes, a wood, harvest and pull-down marks; the brush. 13 breaks, 13 red. Seen in a window on copies of his Millbrook, Hollowmere,
+Elderwood, Larkspur and Willowdale; 60 of his valleys measured on copies.

@@ -236,7 +236,7 @@ internal static class GrassLabGround
     private static float Ramp(float tilesInside) => Mathf.SmoothStep(-1f, 1f, tilesInside);
 
     /// <summary><c>at_value_noise</c>, in C#: one lattice, smoothstep between its corners.</summary>
-    private static float Noise(float x, float y, uint salt)
+    internal static float Noise(float x, float y, uint salt)
     {
         int cx = (int)Math.Floor(x);
         int cy = (int)Math.Floor(y);
