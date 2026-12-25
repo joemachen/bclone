@@ -553,12 +553,14 @@ public sealed class SaveLoadTests : IDisposable
         // ⭐ The building's history (D1172, `building-history.md §2`): what it made, its roll, the year it was kept from — saved
         // (`BuildingHistoryTests.TheHistoryComesBackFromASave`); the roll's index is the roll's own cache.
         (typeof(Workplace), Kept.Saved, new[] { "_madeEver", "_roll", "KeptSince" }),
+        (typeof(Workplace), Kept.Saved, new[] { "RaisedFromSiteId" }), // saved, never hashed (D1387; `SiteNumberTests`)
         (typeof(RollRow), Kept.Saved, new[] { "VillagerId", "FirstTick", "TicksWorked" }),
         (typeof(Workplace), Kept.Cache, new[] { "_covered", "CachedWoodedTiles", "CachedAtTerrainGeneration", "_rollIndex" }),
         (typeof(StoreBuilding), Kept.Saved, new[]
         {
             "Id", "Kind", "_name", "BornAs", "_position", "_facing", "RaisedAs", "ExtentWidth", "ExtentHeight", "Store",
             "AllowedGoods", "Stocking", "_limits", "RaisedAtTick", "RepairedAtTick", "Closed",
+            "RaisedFromSiteId", // the site's number, for the view: saved, never hashed (D1387; `SiteNumberTests`)
         }),
         // D612: the market's starting limit (config) and the village's knowledge (a hook to SimWorld.KnowsOf), handed to a
         // market on every road it enters the world by — raised, founded, loaded. ALoadedMarketKeepsWhatTheSavedOneKept.

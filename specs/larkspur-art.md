@@ -179,7 +179,8 @@ Larkspur quicksave, beasts put in his empty pen and two droves posed on the mead
 > building will employ (`EmployedBy`), the infirmary, the church and the orchard in their own looks; their stages needed no new painting. **Probe
 > `building stages:`** (`Main.SiteKindsProbe.cs`): on a copy of the village the sim itself raises a site and a finished building of every kind, and the two agree.
 > A finished building stands at the end of the plot it was watched going up at (`LaidOutBy`): the sim gives it a new id, and the id picks the end when the
-> door is in the middle. Not saved: a village loaded again lays it out by its own id. ⚠️ A chapel rebuilt into a church keeps the plain box over the standing
+> door is in the middle. Not saved by the view: a village loaded again lays it out by its own id, **until the view reads the number the sim saves since D1387**: `Workplace.RaisedFromSiteId` and
+> `StoreBuilding.RaisedFromSiteId`, the id of the site it was raised from or last moved by; 0 is none (the founders', one laid out free, an older save), laid out by its own id. ⚠️ A chapel rebuilt into a church keeps the plain box over the standing
 > chapel (`RebuildsChapel`); a builder's hut costs nothing, so it has no stages to show.
 
 **What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and

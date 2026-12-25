@@ -67,7 +67,7 @@ public partial class Main
                 if (!house)
                 {
                     int workplaces = copy.Workplaces.Count, stores = copy.StoreBuildings.Count;
-                    raiseFinished.Invoke(copy, new object?[] { kind, at, $"the probe's {kind}", default(Angle) });
+                    raiseFinished.Invoke(copy, new object?[] { kind, at, $"the probe's {kind}", default(Angle), site.Id });
                     // The end of its plot it went up at is the end it stands at, and a building nobody saw go up keeps its own.
                     // ⚠️ A barn or a trading post is two: its workplace is asked first, and its store is the one drawn.
                     var up = copy.Workplaces.Skip(workplaces).Select(w => (Of: (object)w, w.Id, On: w.Tile))
