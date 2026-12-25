@@ -112,8 +112,8 @@ public partial class Main
             }
             else
             {
-                // ⭐ Their picture at the window's head (A541), as the carter's is (A542), and the songs all on the screen with it there.
-                faults.AddRange(TheVisitorsPictureFaults("the songs' window", VisitorPortrait.Minstrel, w.Picture, w.Panel));
+                // ⭐ Their picture at the window's head (A541), as the carter's is (A542), and the songs all but a short pull on the screen with it there.
+                faults.AddRange(TheVisitorsPictureFaults("the songs' window", VisitorPortrait.Minstrel, w.Picture, w.Panel, ofTheRoom: 1.15f));
                 if (w.Songs.Any(s => !s.Name.GetParent<Control>().Visible || s.Name.Text.Length == 0 || s.Words.Text.Split('\n').Length != 4
                         || !s.Does.Text.Contains(skill.Name, StringComparison.Ordinal) || !s.Choose.Visible))
                 {

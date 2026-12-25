@@ -2,7 +2,7 @@
 
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
-> ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME on `art`, not merged (A631, his *"A for all"*).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked

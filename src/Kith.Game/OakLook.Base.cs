@@ -48,15 +48,6 @@ internal static partial class OakLook
         theme.SetColor("pause_shade", t, new Color(0.10f, 0.07f, 0.04f, 0.45f));
         theme.SetColor("fade", t, new Color(1f, 1f, 1f, 0.5f));
 
-        // A long torn sheet (A114): the build bar's flyouts, the tool's options and the loading words (the bar itself is the oak's tray).
-        theme.SetStylebox("strip", t, PaintedPatch.Make(Tex("chrome/band.png"), 0.5f, new Vector4(32, 20, 34, 26), new Vector4(15, 12, 20, 20)));
-
-        // The new-valley screen's strip and its veil's words: a long torn slip, 6 px inside; the paper reaches a few px past the box
-        // instead (A116), so the outermost words never sit on the ink line. The small slip is for popups, menus and tooltips.
-        PaintedPatch topBox = PaintedPatch.Make(Tex("chrome/slip-long.png"), 0.5f, new Vector4(20, 16, 20, 16), new Vector4(6, 6, 6, 6));
-        topBox.Outset = new Vector4(4, 4, 7, 7);
-        theme.SetStylebox("top_box", t, topBox);
-
         theme.SetStylebox("pill_met", t, PaintedPatch.Make(Tex("controls/pill.png"), 0.25f, new Vector4(28, 0, 28, 0), new Vector4(8, 1, 8, 1)));
         theme.SetStylebox("pill_unmet", t, PaintedPatch.Make(Tex("controls/pill-unmet.png"), 0.25f, new Vector4(28, 0, 28, 0), new Vector4(8, 1, 8, 1)));
 

@@ -418,7 +418,7 @@ wins.**
 ### 12.4 The summary strip
 
 Today's line under the preview moves to a small parchment slip at the map's bottom-left (the theme's `top_box`,
-A124's long slip). **It still reports what was generated, read off the world** (`NewGame.Summarise`), never restated
+A124's long slip; in the oak card's frame since A632, `UiLook.SmallBox`). **It still reports what was generated, read off the world** (`NewGame.Summarise`), never restated
 from the settings. **When River runs is *Any way (the seed's)*, it says which way the seed chose**, and that it was
 the seed's: *"River 3 wide, south-west to north-east (the seed's choice)"*. A valley with no river says *"no
 river"*.

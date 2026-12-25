@@ -862,9 +862,7 @@ public partial class Main : Control
 
         // Last of the lines, because it floods the village log (D807).
         GD.Print(TheLogTrimsOnceNotEveryFrame());
-        ProbeTheErrorBoundary();
-        GD.Print("[widths] done.");
-        GetTree().Quit();
+        FinishTheProbe();
         return;
 
         static void ProbeASelfScroller(string tag, Control control, int held, string unit)
@@ -1763,6 +1761,26 @@ public partial class Main : Control
         return faults.Count == 0
             ? "[widths] full screen: ✅ the tick is pressed at a founding and asks for full screen; unticked asks for a window; a file's off is read as off, and the tick is built off from it (no flash at a founding); every Settings tick a row of the title's table, and every row a tick"
             : $"[widths] full screen: ⛔ {string.Join("; ", faults)}";
+    }
+
+    /// <summary>
+    /// The lines that need real frames, after every line that does not (A633), then the error boundary, which stops the village. A throw is
+    /// said and the probe still ends: an awaited line that threw would leave a headless Godot running with no <c>done.</c>
+    /// </summary>
+    private async void FinishTheProbe()
+    {
+        try
+        {
+            GD.Print(await EveryWindowStandsClearOfTheBar());
+        }
+        catch (Exception fault)
+        {
+            GD.PrintErr($"[widths] windows stand: ⛔ it threw — {fault}");
+        }
+
+        ProbeTheErrorBoundary();
+        GD.Print("[widths] done.");
+        GetTree().Quit();
     }
 
     /// <summary>
@@ -3360,10 +3378,7 @@ public partial class Main : Control
         if (--_treeFitPasses == 0 && _treeComesOnScreen)
         {
             _treeComesOnScreen = false;
-            float bar = _toolBarPanel.Size.Y * _uiScale;
-            Vector2 corner = DrawnTopLeft(_treePanel);
-            Vector2 to = WhollyOnScreen(corner, _treePanel.Size * _uiScale, Size - new Vector2(0f, bar));
-            MovePanel(_treePanel, to - corner);
+            KeepOnScreen(_treePanel); // above the bar, as every window (A633)
         }
     }
 
@@ -3632,7 +3647,8 @@ public partial class Main : Control
             ShowThePassingMark(passing);
             DressTheAlert(_passingPanel, passing); // its seal and picture (A585)
             _passingHistory!.Visible = world.EmptiedAtTick is not null;
-            _passingPanel!.Visible = true;
+            _passingPanel!.OffsetTop = TopOfTheLeftColumn(); // under the top boards again: a taller one before it may have stood higher (A633)
+            _passingPanel.Visible = true;
             _passingUntilMsec = Time.GetTicksMsec() + PassingMomentMsec;
 
             // ⭐ A DISCOVERY SLOWS THE VILLAGE TOO, WHICH IT NEVER USED TO (Joe, 2026-08-30):
@@ -3686,7 +3702,9 @@ public partial class Main : Control
             // anything up, and gets it straight back when the panel closes.
             SlowDownForAnAlert();
 
-            _momentPanel!.Visible = true;
+            _momentPanel!.OffsetTop = 0f; // the middle again: a taller one before it may have stood higher (A633)
+            _momentPanel.OffsetBottom = 0f;
+            _momentPanel.Visible = true;
             return;
         }
     }
@@ -4613,10 +4631,7 @@ public partial class Main : Control
         }
 
         float wants = Mathf.Min(_inspector.GetCombinedMinimumSize().Y, InspectorHeight);
-        if (!Mathf.IsEqualApprox(_whatsHereScroll.CustomMinimumSize.Y, wants))
-        {
-            _whatsHereScroll.CustomMinimumSize = new Vector2(0, wants);
-        }
+        AskFor(_whatsHereScroll, wants); // nothing is done while it asks the same
 
         // ⚠️ Dragged is asked when the placing lands, not when it is queued: a window grabbed in
         // the two frames between is the player's (the probe found it, B3).
@@ -7154,7 +7169,7 @@ public partial class Main : Control
 
         float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
         float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
-        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, OakListHeight("stores") ?? tall); // the dragged height first (A596)
+        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, Math.Min(OakListHeight("stores") ?? tall, room)); // the dragged height first (A596), up to the room (A633)
     }
 
     private void FitTheStoresScroll() => FitTheStoresScroll(null);
@@ -7719,6 +7734,7 @@ public partial class Main : Control
         inner.AddThemeConstantOverride("separation", 4);
         scroll.AddChild(inner);
         contents.AddChild(scroll);
+        LetTheListGive(_panels[^1], scroll);
 
         return inner;
     }
@@ -7870,10 +7886,7 @@ public partial class Main : Control
     {
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop };
 
-        // ⚠️ The bar is the one panel that stays see-through: it spans the window, so a solid
-        // one would wall off the bottom of the valley. Every other window is something the
-        // player reads, and the map showing through a table of numbers costs legibility.
-        panel.AddThemeStyleboxOverride("panel", spanWidth ? UiLook.Strip() : PanelSkin());
+        panel.AddThemeStyleboxOverride("panel", PanelSkin());
 
         bool right = corner is Corner.TopRight or Corner.BottomRight;
         bool bottom = corner is Corner.BottomLeft or Corner.BottomRight;
@@ -8033,6 +8046,10 @@ public partial class Main : Control
         {
             card.PlacedByHand = true;
         }
+        else
+        {
+            _placedByHand.Add(panel); // kept where it is let go, over the bar too, until it is closed (A633, D1312's rule for a card)
+        }
 
         MovePanel(panel, by);
     }
@@ -8049,12 +8066,7 @@ public partial class Main : Control
         Vector2 want = corner + by;
         Vector2 allowed = ClampToWindow(panel, want);
 
-        by = allowed - corner;
-
-        panel.OffsetLeft += by.X;
-        panel.OffsetRight += by.X;
-        panel.OffsetTop += by.Y;
-        panel.OffsetBottom += by.Y;
+        ShiftBy(panel, allowed - corner);
     }
 
     /// <summary>Where a panel's top-left corner actually lands on screen, scaling included.</summary>
@@ -8103,48 +8115,7 @@ public partial class Main : Control
     /// able to."</i> Lore, Records, the Chronicle and the post were already held wholly on (<see cref="WhollyOnScreen"/>).
     /// </remarks>
     private Vector2 ClampToWindow(PanelContainer panel, Vector2 corner) =>
-        WhollyOnScreen(corner, panel.Size * _uiScale, Size);
-
-    /// <summary>
-    /// Shove every window back inside the screen — <b>every frame, not only while dragging</b>.
-    /// </summary>
-    /// <remarks>
-    /// ⛔ Joe: *"all windows/panels can still be moved outside of the game window — they should not
-    /// be able to."* Clamping only on drag left three other ways out: the default arrangement, the
-    /// UI-size dial changing how much room a panel takes, and **the player resizing the window
-    /// smaller**, which moves the edge rather than the panel. Checking every frame closes all of
-    /// them at once and costs a comparison per window.
-    /// </remarks>
-    private void KeepWindowsOnScreen()
-    {
-        for (int i = 0; i < _docked.Count; i++)
-        {
-            PanelContainer panel = _docked[i].Panel;
-
-            // ⚠️ A hidden panel has no settled size — Godot reports the unconstrained content
-            // height, measured at 1,676 for a professions window that lays out at a fraction
-            // of it. Clamping against that shoves the window somewhere wrong, and it gets
-            // clamped honestly on the first frame it is actually shown.
-            if (!panel.Visible)
-            {
-                continue;
-            }
-
-            Vector2 corner = DrawnTopLeft(panel);
-            Vector2 allowed = ClampToWindow(panel, corner);
-
-            if (allowed.IsEqualApprox(corner))
-            {
-                continue;
-            }
-
-            Vector2 by = allowed - corner;
-            panel.OffsetLeft += by.X;
-            panel.OffsetRight += by.X;
-            panel.OffsetTop += by.Y;
-            panel.OffsetBottom += by.Y;
-        }
-    }
+        WhollyOnScreen(corner, panel.Size * DrawnAt(panel), Size);
 
     private VBoxContainer Dress(PanelContainer panel, string? title, bool startOpen, bool right, bool fitsItself = false)
     {

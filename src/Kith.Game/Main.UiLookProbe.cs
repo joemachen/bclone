@@ -67,7 +67,12 @@ public partial class Main
         {
             ("a window", UiLook.Panel(), "window_plain.png"), ("the pause screen", UiLook.PauseSheet(), "window_plain.png"),
             ("a card", UiLook.Card(false), "card.png"), ("a selected card", UiLook.Card(true), "card_selected.png"), ("a selected person's card", UiLook.Card(true, PersonCardMargin), "card_selected.png"),
-            ("a flyout", UiLook.Strip(), "band.png"), ("the new valley's strip", UiLook.TopBox(), "slip-long.png"), ("a met pill", UiLook.Pill(true), "pill.png"),
+            // ⭐ the small boxes on the map as they stand, in a card's frame (Joe: "Oak card frame", A632); the new valley's strip and its
+            // veil's words answer on `new game:`, where they are built. A tooltip and a pop-up list keep the slip.
+            ("the build bar's flyout", _flyout.GetThemeStylebox("panel"), "card.png"), ("the tool's options", _toolOptions.GetThemeStylebox("panel"), "card.png"),
+            ("the loading words", TheLoadingSlipsSkin(), "card.png"), ("a tooltip", GetTree().Root.Theme.GetStylebox("panel", "TooltipPanel"), "slip.png"),
+            ("a pop-up list", GetTree().Root.Theme.GetStylebox("panel", "PopupMenu"), "slip.png"), ("the info card", _infoCard.GetThemeStylebox("panel"), "window_plain.png"),
+            ("a met pill", UiLook.Pill(true), "pill.png"),
             ("an unmet pill", UiLook.Pill(false), "pill-unmet.png"), ("a warned pill", UiLook.PillWarned(), "pill-warn.png"), ("a bar's fill", UiLook.Bar(true), "bar-fill.png"),
             ("a bar's track", UiLook.Bar(false), "bar-track.png"), ("a known tech", UiLook.TechCard("known"), "tech-card-known.png"),
             ("a tech in sight", UiLook.TechCard("insight"), "tech-card-locked.png"), ("a fogged tech", UiLook.TechCard("fogged"), "tech-card-fogged.png"),
@@ -78,6 +83,21 @@ public partial class Main
             {
                 faults.Add($"{skin} is {FileOf(got)}, not {want}");
             }
+        }
+
+        // ⭐ words with no dark head over them stand clear of the frame's wood (A632: the info card's title sat against it)
+        float clear = _infoCard.GetThemeStylebox("panel").ContentMarginTop - (OakLook.WindowWood * OakLook.FrameScale);
+        if (clear < 6f)
+        {
+            faults.Add($"the info card's title stands {clear:F1} px under its frame's wood, not 6");
+        }
+
+        static StyleBox TheLoadingSlipsSkin()
+        {
+            PanelContainer slip = TitleScreen.TheLoadingSlip(0.8f, null);
+            StyleBox skin = slip.GetThemeStylebox("panel");
+            slip.Free();
+            return skin;
         }
 
         StyleBox plain = UiLook.Card(true), roomier = UiLook.Card(true, PersonCardMargin);
@@ -356,7 +376,7 @@ public partial class Main
         Theme look = OakLook.Build();
         double edgeWorst = double.MaxValue;
         string edgeWhere = string.Empty;
-        foreach ((string box, string of) in new[] { ("strip", UiLook.Type), ("top_box", UiLook.Type), ("panel", "TooltipPanel"), ("panel", "PopupPanel"), ("panel", "PopupMenu") })
+        foreach ((string box, string of) in new[] { ("panel", "TooltipPanel"), ("panel", "PopupPanel"), ("panel", "PopupMenu") })
         {
             if (look.GetStylebox(box, of) is not PaintedPatch patch || patch.Texture?.GetImage() is not { } image)
             {

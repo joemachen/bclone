@@ -7,7 +7,7 @@ public partial class Main
 {
     /// <summary>
     /// <c>records:</c> (W13, `town-hall.md §12.8`; rewritten with the redesign, A450, `records-window-art.md §8`) — the Records
-    /// window posed at its fullest: four founders with the longest names, every shelf full, a technique of every standing, every
+    /// window posed at its fullest: eight founders (a valley settled twice, A633) with the longest names, every shelf full, a technique of every standing, every
     /// trade's masters warned, eighty years of charts on a village older than its records. Each tab stands inside the game's width
     /// and <see cref="RecordsWindowTallest"/>; every founder is named; the shelves are sorted by their year with the blanks after,
     /// one silhouette, the gifts folded; the standing is the count it says and the table sorts what needs the player first; the
@@ -24,7 +24,7 @@ public partial class Main
         {
             SimWorld world = _loop.World;
             string longName = new('F', SimWorld.NameLengthLimit);
-            var founders = Enumerable.Range(0, 4)
+            var founders = Enumerable.Range(0, 8) // settled twice (A633)
                 .Select(_ => new FounderCard(longName, "woodcutter", "Year 1 to Year 62", "died of old age at 78", "41 years a woodcutter",
                     "splitting lumber and coppicing", "lies in the cemetery by the river", false, "A life."))
                 .ToList();
@@ -77,11 +77,11 @@ public partial class Main
                 }
             }
 
-            // ---- Founders: four cards, each named ----
+            // ---- Founders: a valley settled twice, eight cards in two rows, each named ----
             int named = w.Founders.FindChildren("*", nameof(Label), true, false).OfType<Label>().Count(l => l.Text == longName);
-            if (named != 4)
+            if (named != 8)
             {
-                faults.Add($"{named} of 4 founders named");
+                faults.Add($"{named} of 8 founders named");
             }
 
             // ---- Collections: three shelves headed, the gifts folded, met by their year and the blanks after, one silhouette ----
@@ -158,7 +158,7 @@ public partial class Main
             w.Panel.Visible = false;
             OpenTheRecords();
             return !w.Panel.Visible ? "[widths] records: ❌ View records did not open the window"
-                : $"[widths] records: ✅ {w.Tabs.Count} tabs at their fullest, widest {widest:F0}, tallest {tallest:F0} (of {RecordsWindowTallest:F0}); four founders named; three shelves, met by their year, the blanks after, the gifts folded; the standing a count, the table sorted; three charts, round tops, the stretch before the records; View records opens it";
+                : $"[widths] records: ✅ {w.Tabs.Count} tabs at their fullest, widest {widest:F0}, tallest {tallest:F0} (of {RecordsWindowTallest:F0}); eight founders named, four to a row; three shelves, met by their year, the blanks after, the gifts folded; the standing a count, the table sorted; three charts, round tops, the stretch before the records; View records opens it";
         }
         finally
         {

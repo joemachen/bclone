@@ -40,14 +40,14 @@ public partial class Main
     private void OpenTheRegionWindow()
     {
         RegionWindow w = EnsureTheRegionWindow();
-        if (!w.Panel.Visible)
-        {
-            w.Panel.Position = new Vector2(Edge + DefaultPanelWidth + CardWidth + 64f, TopOfTheLeftColumn() + 58f);
-        }
-
+        bool opens = !w.Panel.Visible;
         w.Panel.Visible = true;
         RaiseToTheFront(w.Panel);
         RefreshTheRegionWindow(_loop.World);
+        if (opens)
+        {
+            OpenAt(w.Panel, new Vector2(Edge + DefaultPanelWidth + CardWidth + 64f, TopOfTheLeftColumn() + 58f));
+        }
     }
 
     private RegionWindow EnsureTheRegionWindow()

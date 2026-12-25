@@ -54,10 +54,11 @@ public partial class Main
             }
 
             _oakListsAtFirst[key] = sized.List.CustomMinimumSize.Y;
+            LetTheListGive(sized.Window, sized.List);
             LetTheCornersSize(
                 sized.Window,
-                () => OakListHeight(key) ?? sized.List.Size.Y,
-                tall => HoldTheList(key, tall),
+                () => OakListHeight(key) is float asked ? Mathf.Min(asked, TallestDragged() - AllBut(sized.Window, sized.List)) : sized.List.Size.Y,
+                tall => HoldTheList(key, Mathf.Min(tall, TallestDragged() - AllBut(sized.Window, sized.List))),
                 () =>
                 {
                     if (!LookLoader.Probing && OakListHeight(key) is float held)
@@ -73,8 +74,9 @@ public partial class Main
     }
 
     /// <summary>
-    /// A window's list <paramref name="tall"/> high, between a few lines and the screen, the window shrunk onto it — by its offsets, as a
-    /// fold wants (A581). Called at a corner's drag and once at the dressing — never per frame.
+    /// A window's list asked to stand <paramref name="tall"/> high, a few lines at the least, the window shrunk onto it — by its offsets, as a
+    /// fold wants (A581). It is given that, or what the window has room for above the build bar, and the height asked is kept (A633): turning
+    /// the dial up and back gives the player's height back. Called at a corner's drag and once at the dressing — never per frame.
     /// </summary>
     private void HoldTheList(string key, float tall)
     {
@@ -83,11 +85,17 @@ public partial class Main
             return;
         }
 
-        float chrome = sized.Window.GetCombinedMinimumSize().Y - sized.List.GetCombinedMinimumSize().Y;
-        float room = (GetViewportRect().Size.Y / Mathf.Max(0.01f, _uiScale)) - (4f * Edge) - chrome;
-        float want = Mathf.Clamp(tall, OakSizedFloor, Mathf.Max(OakSizedFloor, room));
+        float want = Mathf.Max(OakSizedFloor, tall);
         _oakListHeights[key] = want;
-        sized.List.CustomMinimumSize = new Vector2(sized.List.CustomMinimumSize.X, want);
+        if (key == "stores")
+        {
+            FitTheStoresScroll(); // it fits itself, the held height first
+        }
+        else
+        {
+            AskFor(sized.List, want);
+        }
+
         sized.Window.OffsetBottom = sized.Window.OffsetTop;
     }
 
@@ -140,7 +148,7 @@ public partial class Main
             else
             {
                 _oakListHeights.Remove(key);
-                sized.List.CustomMinimumSize = new Vector2(sized.List.CustomMinimumSize.X, _oakListsAtFirst[key]);
+                AskFor(sized.List, _oakListsAtFirst[key]);
                 if (key == "queue" && _loop.World is { } world)
                 {
                     FillTheBuildQueue(world);

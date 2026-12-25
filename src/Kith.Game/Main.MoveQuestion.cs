@@ -85,11 +85,11 @@ public partial class Main
         // To the right of the outline, its middle level with it; to the left when the right has no room, and never off
         // the window.
         Vector2 size = _moveBox.Size;
-        Vector2 window = GetViewportRect().Size;
+        Vector2 window = Size;
         Vector2 near = asked.Near - GetGlobalTransformWithCanvas().Origin;
         float x = near.X + MoveBoxGap + size.X <= window.X ? near.X + MoveBoxGap : near.X - MoveBoxGap - size.X;
         float y = near.Y - (size.Y / 2f);
-        _moveBox.Position = new Vector2(Mathf.Clamp(x, 8f, Mathf.Max(8f, window.X - size.X - 8f)), Mathf.Clamp(y, 8f, Mathf.Max(8f, window.Y - size.Y - 8f)));
+        _moveBox.Position = WhereItStands(new Vector2(Mathf.Clamp(x, 8f, Mathf.Max(8f, window.X - size.X - 8f)), Mathf.Clamp(y, 8f, Mathf.Max(8f, window.Y - size.Y - 8f))), size, window, byHand: false);
     }
 
     /// <summary>Whether the move's question is showing — for the probe.</summary>

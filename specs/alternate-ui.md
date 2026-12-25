@@ -146,10 +146,13 @@ look is `ParchmentLook.Build()`; with no theme, slate.
 - **Rows 1–4 are now true of every window:** the Chronicle, the records, a person's page, the trading post, the region, the carter's and the
   minstrel's stood in a card's frame with a bare title; each has the walnut frame, the dark head (`UiLook.WindowHead`), dark squares for
   its small marks, and the post its tabs.
-- **Still on torn paper, his to pick:** the build bar's flyouts, a tool's options, the loading words, the new valley's strip (`UiLook.Strip`,
-  `TopBox`): before and after in the card's frame, `oak-only/` in the notes folder (`local_9fef7d76…`).
-- **The probe** wears the oak, always. `ui theme:` holds 30 roles and 15 skins to their inks and paintings by hand and asks that nothing was
-  missing; `ui contrast:` reads the papers `oak look:` does not (flyouts, the strip, the slip); `oak look:` reads the seven windows, the seams,
+- ✅ **The last four on torn paper, in the card's frame (A632, Joe's *"Oak card frame"*):** the build bar's flyouts, a tool's options, the
+  loading words, the new valley's strip with its veil's words — all `UiLook.SmallBox`, a card's own skin. Tooltips and pop-up lists keep the slip.
+- **Every window stops above the build bar**, at every text size (A633; `hud.md §9.7`): the heights he drags (A590, A596) are kept as he
+  asked them and drawn no taller than the room.
+- **Words in the window's frame with no dark head** (the build bar's info card) ask `UiLook.PanelWithNoHead`: the same frame, 24 px at the top.
+- **The probe** wears the oak, always. `ui theme:` holds 30 roles and 19 skins to their inks and paintings by hand and asks that nothing was
+  missing; `ui contrast:` reads the paper `oak look:` does not (the slip); `oak look:` reads the seven windows, the seams,
   the file and the parts. **Gone with the parchment, nothing left to ask:** its answers unchanged, its undressed seams, bar and strip, its
   two-window People, its lines under `KITH_LOOK=slate`.
 

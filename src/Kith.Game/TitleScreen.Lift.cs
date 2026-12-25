@@ -170,7 +170,7 @@ public sealed partial class TitleScreen
             GrowVertical = GrowDirection.Both,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        slip.AddThemeStyleboxOverride("panel", UiLook.Strip());
+        slip.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         var margin = new MarginContainer();
         margin.AddThemeConstantOverride("margin_left", 18);
         margin.AddThemeConstantOverride("margin_right", 18);

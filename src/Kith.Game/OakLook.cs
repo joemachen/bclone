@@ -37,6 +37,12 @@ internal static partial class OakLook
     /// </summary>
     internal static readonly Vector4 WindowRoom = new(16, 14, 18, 18);
 
+    /// <summary>
+    /// The same frame's room when no head stands on the band (A632): <see cref="WindowRoom"/>'s top is under a pixel past the wood, right for
+    /// the dark head and wrong for words — the info card's title sat against the frame. The pause sheet's top, where the corner's bronze cap ends.
+    /// </summary>
+    internal static readonly Vector4 NoHeadRoom = WindowRoom with { Y = 24 };
+
     /// <summary>A card's room: the bead of a selected card is 25–30 master px in (≈ 14–17; 29–34 at its foot, over the shadow), so the words sit clear of it and of the rim shadow (4.5 : 1, the probe).</summary>
     internal static readonly Vector4 CardRoom = new(18, 18, 18, 19);
 
@@ -81,6 +87,8 @@ internal static partial class OakLook
         theme.SetStylebox("panel", t, window);
         theme.SetStylebox("panel", "PanelContainer", window);
         theme.SetStylebox("panel", "Panel", window);
+
+        theme.SetStylebox("panel_no_head", t, PaintedPatch.Make(Part("window_plain"), FrameScale, new Vector4(78, 78, 80, 82), NoHeadRoom));
 
         // ---- row 3, a window's head: the dark band, met by the frame's wood at its top and sides (UiLook.WindowHead) ----
         PaintedPatch band = PaintedPatch.Make(Part("header_band"), FrameScale, new Vector4(24, 0, 24, 8), Vector4.Zero);

@@ -19,7 +19,7 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
-> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed.**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed. ⭐ And none over the build bar — built (A633, 2026-12-25), on `art`, unmerged.**
 > ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
 > trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), pushed.**
 >
@@ -359,16 +359,24 @@ Shut on a new village. One building, one row: a market and a stall are the store
 click on the map opens them; a site has none. Read while it is shown, once a day and when a building is raised, pulled down or
 renamed; rebuilt only when a row differs.
 
-### 9.7 No window taller than the game's window (D1260, D1262)
+### 9.7 No window taller than the game's window, or over the build bar (D1260, D1262, A633)
 
 *"all windows should never be taller than the game's window"* (Joe, playing Ravenscar). Every window and card is as tall as it
-holds up to the game's window less its two edges, at the scale it is drawn at; past that, what is below its title bar scrolls and
+holds up to the game's window **above the tool bar** less its two edges, at the scale it is drawn at; past that, what is below its title bar scrolls and
 the title bar stays. One mechanism, `FitBelowTheHead` (`Main.WindowFit.cs`), called where a window is built — every titled floater,
-every card, every window of its own. A card whose foot would be below the screen moves up onto it.
-⭐ **A card the player has dragged stays where it was put**, over the tool bar too; only the screen's own edge stops it (D1312 — Joe:
+every card, every window of its own.
+⭐ **No window covers the build bar** (A633 — asked *"Fix the windows that run off screen or cover the build bar in the same job?"*, Joe: *"Yes,
+fix those too"*). `WhereItStands` is the one rule for a place: wholly on the screen, and where the window would lie over the bar, up until its
+foot is on the bar's top; beside the bar it may stand as low as it likes, and it may lie over the top boards. Asked as a window opens and every
+frame, of every window and not only the Menu's. A list a window already scrolls gives its height up first, down to a few rows, so there is one
+bar to pull. A height or a place the player dragged is kept as it was asked and given again when there is room. The tool options stand on the
+bar's top, at its right end, where there is no room beside it, above any flyout, menu or info card open there. The build queue keeps off the
+village log: under it, or beside or over it, till one of the two is dragged.
+⭐ **A card the player has dragged stays where it was put, and since A633 any window, till it is closed**, over the tool bar too; only the screen's own edge stops it (D1312 — Joe:
 *"the cart window is locked from being dragged below the bottom red line"*). Until it is dragged it opens above the bar. **Stores and Lore fit
 themselves, above the tool bar** (D1260; `lore-panel.md §3.5`). The scroll is not scrolling while its window fits and shows its
-bar while it does not — never Auto (D1262's trap). Held by the probe's `windows fit:`, `stores:` and `tech tree:` lines.
+bar while it does not — never Auto (D1262's trap). Held by the probe's `windows fit:`, `stores:` and
+`tech tree:` lines, and by `windows stand:`, which opens every window on 1,280 × 800 and 1,422 × 800 at 100 % and 150 % and measures it as drawn.
 
 ### 9.8 The goods in groups (D1272)
 

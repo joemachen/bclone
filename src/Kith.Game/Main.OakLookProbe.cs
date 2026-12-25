@@ -47,7 +47,7 @@ public partial class Main
 
         foreach ((string role, string want) in new[]
         {
-            ("panel", "window_plain.png"), ("card", "card.png"), ("card_selected", "card_selected.png"), ("header_band", "header_band.png"), ("strip", "band.png"),
+            ("panel", "window_plain.png"), ("card", "card.png"), ("card_selected", "card_selected.png"), ("header_band", "header_band.png"), ("panel_no_head", "window_plain.png"),
         })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
@@ -102,7 +102,7 @@ public partial class Main
         float headTall = _titled.Max(w => (w.Header?.GetParent() as Control)?.GetCombinedMinimumSize().Y ?? 0f);
         double worst = double.MaxValue;
         string worstWhere = string.Empty;
-        foreach (string box in new[] { "panel", "pause_sheet", "card", "card_selected" })
+        foreach (string box in new[] { "panel", "panel_no_head", "pause_sheet", "card", "card_selected" })
         {
             if (oak.GetStylebox(box, t) is not PaintedPatch patch || OakPixels(patch.Texture) is not { } image)
             {

@@ -86,6 +86,7 @@ public partial class Main
     {
         VBoxContainer body = Floating(Edge, Edge, 0f, 0f, Corner.BottomLeft);
         _toolBarPanel = _panels[^1];
+        _toolBarPanel.Resized += FitEveryWindow; // every window's room is what the bar leaves (A633)
         _controlBar = body;
         _toolBarRow = new HBoxContainer();
         _toolBarRow.AddThemeConstantOverride("separation", 4);
@@ -94,7 +95,7 @@ public partial class Main
         // The flyout: one floater, the strip's buttons in a flow that wraps before it leaves the window (D242's flow).
         VBoxContainer flyBody = Floating(Edge, Edge, 0f, 0f, Corner.TopLeft);
         _flyout = _panels[^1];
-        _flyout.AddThemeStyleboxOverride("panel", UiLook.Strip());
+        _flyout.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         _flyout.Visible = false;
         _stripRow = FlowRow();
         flyBody.AddChild(_stripRow);
@@ -185,7 +186,7 @@ public partial class Main
         // ⭐ THE TOOL'S OPTIONS, BESIDE THE BAR WHILE A TOOL IS IN HAND (§8.4): the brush's shape (key B) for a brush, and Esc.
         VBoxContainer optBody = Floating(Edge, Edge, 0f, 0f, Corner.BottomLeft);
         _toolOptions = _panels[^1];
-        _toolOptions.AddThemeStyleboxOverride("panel", UiLook.Strip());
+        _toolOptions.AddThemeStyleboxOverride("panel", UiLook.SmallBox());
         var options = new HBoxContainer();
         options.AddThemeConstantOverride("separation", 4);
         optBody.AddChild(options);
@@ -381,14 +382,12 @@ public partial class Main
             _shapeButton.Visible = ABrushIsInHand();
         }
 
-        Vector2 opt = _toolOptions.Size * _uiScale;
-        _toolOptions.OffsetLeft = bar.End.X + Edge;
-        _toolOptions.OffsetRight = bar.End.X + Edge;
-        _toolOptions.OffsetTop = -Edge;
-        _toolOptions.OffsetBottom = -Edge;
-        _ = opt;
-
         PlaceTheInfoCard();
+        Rect2 options = ToolOptionsRect(Size.X, Size.Y); // after the card, which it keeps clear of
+        _toolOptions.OffsetLeft = options.Position.X;
+        _toolOptions.OffsetRight = options.Position.X;
+        _toolOptions.OffsetTop = options.End.Y - Size.Y;
+        _toolOptions.OffsetBottom = options.End.Y - Size.Y;
     }
 
     /// <summary>The bar as drawn on a window this size: centred, its foot an edge above the bottom.</summary>
@@ -439,12 +438,46 @@ public partial class Main
         return new Rect2(x, bar.Position.Y - drawn.Y, drawn);
     }
 
-    /// <summary>The tool options as drawn: to the bar's right, on the same foot.</summary>
+    /// <summary>
+    /// The tool options as drawn: to the bar's right, on the same foot. ⭐ Where the bar leaves no room there (at the largest text they
+    /// ran off the screen's edge, A633), on the bar's top at its right end, above whatever is open there already.
+    /// </summary>
     private Rect2 ToolOptionsRect(float width, float height)
     {
         Rect2 bar = ToolBarRect(width, height);
         Vector2 drawn = _toolOptions.GetCombinedMinimumSize() * _uiScale;
-        return new Rect2(bar.End.X + Edge, height - Edge - drawn.Y, drawn);
+        if (bar.End.X + Edge + drawn.X <= width)
+        {
+            return new Rect2(bar.End.X + Edge, height - Edge - drawn.Y, drawn);
+        }
+
+        var at = new Rect2(bar.End.X - drawn.X, bar.Position.Y - drawn.Y, drawn);
+        var open = new List<Rect2>();
+        if (_flyoutOpen)
+        {
+            open.Add(FlyoutRect(width, height, TheFlyoutsButton()));
+        }
+
+        if (_menuOpen)
+        {
+            open.Add(MenuRect(width, height));
+        }
+
+        if (_infoCard is { Visible: true })
+        {
+            open.Add(InfoCardRect(width, height));
+        }
+
+        // From the lowest up, so one step over a low box never lands on a taller one already passed.
+        foreach (Rect2 box in open.OrderByDescending(b => b.Position.Y))
+        {
+            if (at.Grow(-0.5f).Intersects(box))
+            {
+                at.Position = new Vector2(at.Position.X, box.Position.Y - drawn.Y);
+            }
+        }
+
+        return at;
     }
 
     // ---------------------------------------------------------------

@@ -90,10 +90,7 @@ public partial class Main
         RefreshThePersonPage(_loop.World);
         if (opens)
         {
-            page.Panel.Position = WhollyOnScreen(
-                new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
-                new Vector2(PersonPageWidth + Edge, PersonPageTallest + 60f + Edge),
-                Size);
+            OpenAt(page.Panel, new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f), PersonPageTallest + 60f);
         }
     }
 
@@ -181,6 +178,7 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "a person's page", dialed: false); // D1262: never taller than the game's window
+        LetTheListGive(panel, scroll);
         _personPage = page;
         return page;
     }
@@ -246,14 +244,10 @@ public partial class Main
     }
 
     /// <summary>Once laid out: as tall as the life and the tree need, up to <see cref="PersonPageTallest"/> — a short life is no tall empty page.</summary>
-    private static void FitThePersonPage(PersonPage page)
+    private void FitThePersonPage(PersonPage page)
     {
         float high = Mathf.Min(page.Inside.GetCombinedMinimumSize().Y, PersonPageTallest);
-        if (!Mathf.IsEqualApprox(page.Scroll.CustomMinimumSize.Y, high))
-        {
-            page.Scroll.CustomMinimumSize = new Vector2(PersonPageInside, high);
-            page.Panel.ResetSize();
-        }
+        AskFor(page.Scroll, high);
     }
 
     /// <summary>A line of names, each a click: <i>"Siblings: Edda, Will"</i>, <i>"Descended from Otto Ashford and Mira Ashford, founders"</i>.</summary>

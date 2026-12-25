@@ -126,6 +126,9 @@ public partial class Main
 
     private const int FoundersTab = 0;
 
+    /// <summary>The founders' cards in a row: every valley's first four.</summary>
+    private const int FoundersToARow = 4;
+
     /// <summary>The fifth tab, the village tree (D1137, piece 5).</summary>
     private const int FamilyTreeTab = 4;
 
@@ -142,15 +145,9 @@ public partial class Main
         RefreshTheRecordsWindow(_loop.World);
         if (opens)
         {
-            w.Panel.Position = WhereTheRecordsOpen(Size);
+            OpenAt(w.Panel, new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f), RecordsWindowTallest);
         }
     }
-
-    /// <summary>Where it opens: beside the left column and the card, moved in until the whole of it is inside the game (D1083).</summary>
-    private Vector2 WhereTheRecordsOpen(Vector2 game) => WhollyOnScreen(
-        new Vector2(Edge + DefaultPanelWidth + CardWidth + 32f, TopOfTheLeftColumn() + 26f),
-        new Vector2(_recordsWindow!.Panel.GetCombinedMinimumSize().X + Edge, RecordsWindowTallest + Edge),
-        game);
 
     /// <summary>Write the window as the village stands — once a game day while it is open, and on opening.</summary>
     private void RefreshTheRecordsWindow(SimWorld world)
@@ -595,6 +592,11 @@ public partial class Main
         panel.MouseEntered += () => RaiseToTheFront(panel);
         AddChild(panel);
         FitBelowTheHead(panel, column, "the records", dialed: false); // D1262: never taller than the game's window
+        foreach (ScrollContainer page in w.Pages.OfType<ScrollContainer>().Append(treeScroll))
+        {
+            LetTheListGive(panel, page);
+        }
+
         _recordsWindow = w;
         return w;
 
@@ -613,7 +615,7 @@ public partial class Main
     }
 
     /// <summary>Show one tab: its page stands as tall as it needs, up to <see cref="RecordsPageHeight"/>, then scrolls (art spec §1).</summary>
-    private static void ShowTheRecordsTab(RecordsWindow w, int tab)
+    private void ShowTheRecordsTab(RecordsWindow w, int tab)
     {
         for (int t = 0; t < w.Pages.Count; t++)
         {
@@ -625,17 +627,17 @@ public partial class Main
         w.Panel.ResetSize();
     }
 
-    private static void FitThePage(RecordsWindow w, int tab)
+    private void FitThePage(RecordsWindow w, int tab)
     {
         if (w.Pages[tab] is ScrollContainer scroll && scroll.GetChild(0) is Control page)
         {
             float wants = page.GetCombinedMinimumSize().Y + 4f;
-            scroll.CustomMinimumSize = new Vector2(scroll.CustomMinimumSize.X, Mathf.Min(wants, RecordsPageHeight));
+            AskFor(scroll, Mathf.Min(wants, RecordsPageHeight));
         }
     }
 
     /// <summary>Write every tab from the facts — once a day, never a frame at a time.</summary>
-    private static void WriteTheRecords(RecordsWindow w, RecordsFacts facts)
+    private void WriteTheRecords(RecordsWindow w, RecordsFacts facts)
     {
         w.Facts = facts;
         w.Title.Text = $"The records of {facts.Hall}"; // a title's capital (D1290)
@@ -676,8 +678,12 @@ public partial class Main
         Emptied(page);
         page.AddChild(Sized(Body(facts.Since), 20));
 
-        HBoxContainer cards = Across(12);
-        int count = Mathf.Max(1, facts.Founders.Count);
+        // ⭐ Four to a row (A633): a valley settled again has eight founders and more (`SimWorld.Refounding`), and in one row they ran
+        // the window off the screen's side.
+        var cards = new GridContainer { Columns = FoundersToARow };
+        cards.AddThemeConstantOverride("h_separation", 12);
+        cards.AddThemeConstantOverride("v_separation", 12);
+        int count = Mathf.Clamp(facts.Founders.Count, 1, FoundersToARow);
         float wide = (RecordsWindowWidth - 70f - (12f * (count - 1))) / count;
         foreach (FounderCard f in facts.Founders)
         {
@@ -771,7 +777,7 @@ public partial class Main
     /// seven, met first by the year first met, each its painted icon, name and year; what is not met, one plain silhouette, so
     /// no shape is given away.
     /// </summary>
-    private static void WriteTheShelves(RecordsWindow w, RecordsFacts facts)
+    private void WriteTheShelves(RecordsWindow w, RecordsFacts facts)
     {
         VBoxContainer page = w.Shelves;
         Emptied(page);
@@ -995,7 +1001,7 @@ public partial class Main
     /// last, brought in and eaten so far this year, the stores on a chart of their own, brought in and eaten on another with the
     /// stretch between them shaded. A stretch before a record was kept is hatched and says so, so the years line up.
     /// </summary>
-    private static void WriteTheCharts(RecordsWindow w, RecordsFacts facts)
+    private void WriteTheCharts(RecordsWindow w, RecordsFacts facts)
     {
         VBoxContainer page = w.Charts;
         Emptied(page);
@@ -1103,7 +1109,7 @@ public partial class Main
     }
 
     /// <summary>A lookback pressed: the charts written again at its span, the page refitted.</summary>
-    private static void Redrawn(RecordsWindow w, RecordsFacts facts)
+    private void Redrawn(RecordsWindow w, RecordsFacts facts)
     {
         WriteTheCharts(w, facts);
         FitThePage(w, 3);
