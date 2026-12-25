@@ -19,7 +19,7 @@
 > `Main.cs` and its partials, which are the systems lane's (HANDOFF's art table; D842). The art lane's share is two
 > repainted controls (§8.3) and the mocks. Owner: Joe + Claude Code. Format per `METHODOLOGY.md §2`.
 > ⭐ **Joe's walk of 2026-12-14 (D1223): a moment answered Good, Heeded or So be it, and a warning the player can be told no more of — built on `slice/phase-6-gate`, unmerged (§18).**
-> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed. ⭐ And none over the build bar — built (A633, 2026-12-25), merged and pushed (`0a2f3f74`, A635). ⭐ Nor over the top boards where there is room under them — built (A636, 2026-12-25), on `art`, unmerged.**
+> ✅ **§9.7, no window taller than the game's window — built (D1260 the Stores, D1262 every window and card), merged into `main` at Joe's word (D1261, D1263), pushed. ⭐ And none over the build bar — built (A633, 2026-12-25), merged and pushed (`0a2f3f74`, A635). ⭐ Nor over the top boards where there is room under them — built (A636, 2026-12-25), merged and pushed (`b9b0fbaf`).**
 > ✅ **§9.8, the goods in groups — an *All* and a toggle a group on every store's card, the same groups on the Stores list, the
 > trading post's Keep and Buy in, and *more ▾* — built (D1272), merged into `main` at Joe's word (D1273), pushed.**
 >

@@ -397,7 +397,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 | **B4 · The windows' small parts** 🔨 *mocked, A637, waiting for Joe's picks (`awaiting-paint.md §5`)* | people's chips on the top bar, the light on each card, share bars, the ✕ − + marks, text boxes, sliders, the Records' and tech tree's marks (seven of these paintings exist already and nothing loads them) | §17.8, §17.9, §17.10 |
 | **B5 · The yards in most villages** | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
 | **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
-| **B7 · Small creatures** | chicks, ducks and geese in flight, crows, bees, leaping fish, the deer's carcass, fleeces | §17.2: 4–11, 13 |
+| **B7 · Small creatures** 🔨 *the birds mocked, A638, waiting for Joe's picks (`awaiting-paint.md §6`)* | chicks, ducks and geese in flight, crows, bees, leaping fish, the deer's carcass, fleeces | §17.2: 4–11, 13 |
 | **B8 · Building work** | a site on rough ground, repairs, pulling down, a building waiting to be set down | §17.3: 14, 15, 16 |
 | **B9 · Smoke, light and small signs** | chimney smoke, steam, fire smoke, the night's glow and lit windows, snowflakes, the bubbles and tags over heads and roofs | §17.6 · §17.7 · §17.1: 12, 15 |
 | **B10 · People's work** | the fishing line and net, the stone at the face, the log on the block, seed and arrow | §17.1: 5–8 |
@@ -591,7 +591,7 @@ what the game draws). Not a to-do list: each is the art lane's when Joe queues i
 | Tobin's track | The village's own painted path from the day his wheels pass (D1108) | Joe kept it (T1, A433); R2's ruts are the alternative |
 | Fishing boats | ⬜ nothing — not in the sim | §8 |
 | ~~The minimap~~ | ~~Flat marks, three kinds (§14 item 4)~~ | ⛔ removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
-| Overlays | Rings, the full-store halo, the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
+| Overlays | Rings, the full-store halo (🔨 badges mocked in place of it and the stopped ring, A638, `awaiting-paint.md §7`), the fire's seal, the well's coverage, the brush's ghosts (§9) | Probably stay drawn |
 
 **Stale *"stand-in until the art lane's"* notes, for whoever next touches each file** (the art is in; the note is not true
 with the watercolour on, and is with it off): the fountain's row in `VillageMap.Roofs.cs` (painted A436), W8's three moments
