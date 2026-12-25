@@ -138,8 +138,8 @@ public sealed partial class SimWorld
         // without either being written down twice.
         //
         // ⚠️ Free-ness itself is not a column: `Mark` asks the recipe (D108), and a row that costs
-        // nothing and owes no work is the whole of it.
-        RaiseFinished(kind, position, name, facing);
+        // nothing and owes no work is the whole of it. No site either, so no site's number (D1387).
+        RaiseFinished(kind, position, name, facing, siteId: 0);
     }
 
     /// <summary>Whether anyone in the village builds — that is, whether a hut stands.</summary>
@@ -531,7 +531,7 @@ public sealed partial class SimWorld
         {
             RetireWorkplace(site);
 
-            if (!MoveWhatStandsAt(from, site.Position, site.Facing))
+            if (!MoveWhatStandsAt(from, site.Position, site.Facing, site.Id))
             {
                 // ⚠️ SAID OUT LOUD RATHER THAN SWALLOWED. The player can demolish the source while
                 // the crew are still working, and a site that then raised a fresh building would
@@ -615,7 +615,7 @@ public sealed partial class SimWorld
             // kind fell through to `RaiseStore`, whose own two switches made it a market with a
             // market's capacity. **A building with no row now throws, and says which.**
             default:
-                RaiseFinished(plan.Kind, site.Position, plan.Name, plan.Facing);
+                RaiseFinished(plan.Kind, site.Position, plan.Name, plan.Facing, site.Id);
                 break;
         }
 
@@ -633,7 +633,7 @@ public sealed partial class SimWorld
     /// lesson five times (D76).
     /// </remarks>
     private StoreBuilding RaiseStore(
-        BuildingKind kind, Point position, string name, Angle facing = default)
+        BuildingKind kind, Point position, string name, Angle facing, int siteId)
     {
         BuildingRow? row = BuildingsCatalog[kind];
         // ⭐ THE STORE KIND IS A COLUMN NOW. Both of these were switches that named the market
@@ -662,6 +662,7 @@ public sealed partial class SimWorld
             ExtentHeight = row?.ExtentHeight ?? 1,
             RaisedAs = kind,
             RaisedAtTick = Tick,
+            RaisedFromSiteId = siteId,
         };
 
         KnowItsGoods(building);
@@ -702,7 +703,7 @@ public sealed partial class SimWorld
     /// </para>
     /// </remarks>
     private void RaiseFinished(
-        BuildingKind kind, Point position, string name, Angle facing = default)
+        BuildingKind kind, Point position, string name, Angle facing, int siteId)
     {
         BuildingRow row = BuildingsCatalog[kind]
             ?? throw new ArgumentOutOfRangeException(
@@ -712,7 +713,7 @@ public sealed partial class SimWorld
 
         if (row.Stores is not null)
         {
-            RaiseStore(kind, position, name, facing);
+            RaiseStore(kind, position, name, facing, siteId);
         }
 
         // ⭐ A library is a fourth thing a building can be (Phase 4 slice 2) — not a store, not a
@@ -846,6 +847,7 @@ public sealed partial class SimWorld
             Id = NextWorkplaceId(),
             Kind = trade,
             RaisedAtTick = Tick,
+            RaisedFromSiteId = siteId, // ⭐ a barn's two halves both have it (D1387)
             Name = name,
             Position = position,
             Capacity = seats,

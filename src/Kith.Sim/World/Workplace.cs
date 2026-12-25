@@ -773,6 +773,14 @@ public sealed class Workplace
     /// <summary>The tick this was finished — what its condition is read from (`building-condition.md §4.1`, D552).</summary>
     public ulong RaisedAtTick { get; set; }
 
+    /// <summary>
+    /// ⭐ The id of the site this was raised from, or last moved to where it stands by — 0 for none: the founders', one laid out free,
+    /// and any from a save before D1387. The view lays its ground out by this, so a building stands at the end of its plot it was
+    /// watched going up at (`larkspur-art.md`; Joe: <i>"Systems carries it"</i>); 0 is laid out by its own id, as it always was.
+    /// </summary>
+    /// <remarks>⛔ Saved and never hashed: nothing in the sim reads it (`StateHash`, where the raise is mixed). A sim rule that ever does hashes it first.</remarks>
+    public int RaisedFromSiteId { get; internal set; }
+
     /// <summary>The tick the builders last mended it, or 0 never — the clock starts over from the later stamp.</summary>
     public ulong RepairedAtTick { get; set; }
 
@@ -1156,6 +1164,7 @@ public sealed class Workplace
         ["field_walk_when_learned"] = FieldWalkWhenLearned,
         ["field_cleared_at"] = SaveWriter.Hex(FieldClearedAtTick),
         ["raised_at"] = SaveWriter.Hex(RaisedAtTick),
+        ["raised_from_site"] = RaisedFromSiteId != 0 ? RaisedFromSiteId : null, // D1387: optional, so an older save reads none
         ["repaired_at"] = SaveWriter.Hex(RepairedAtTick),
         ["closed"] = Closed,
 
@@ -1245,6 +1254,7 @@ public sealed class Workplace
             FieldWalkWhenLearned = save.Int("field_walk_when_learned"),
             FieldClearedAtTick = save.ULong("field_cleared_at"),
             RaisedAtTick = save.ULong("raised_at"),
+            RaisedFromSiteId = save.HasValue("raised_from_site") ? save.Int("raised_from_site") : 0,
             RepairedAtTick = save.ULong("repaired_at"),
             Closed = save.HasValue("closed") && save.Bool("closed"),
             EveningsThisSeason = save.HasValue("evenings_this_season") ? save.Int("evenings_this_season") : 0,

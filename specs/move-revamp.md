@@ -121,6 +121,7 @@ opens beside it** (call 1). Mock: `move-revamp-mock.html`, shown to Joe from the
 - What a move costs and does (D229): the full work, no materials, the same building arriving.
 - Houses still move by the land brush (D228). Graves and fences still hold a building down.
 - No save change: a site already stores its facing and `MovingFrom`, and every building already saves its own facing.
+  *(Since D1387 a moved store or workplace also takes the move site's number, `RaisedFromSiteId`, saved; the view lays its ground out by it.)*
   No new data rows. **No golden moved**: 463 golden-length numbers in the tests before and after, and the diff touches
   none of them (D947).
 
