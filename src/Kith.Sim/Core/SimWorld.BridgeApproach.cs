@@ -32,6 +32,40 @@ public sealed partial class SimWorld
         return index >= 0 && _bridgeApproach![index];
     }
 
+    /// <summary>Every tile a bridge lies on, and the eight round each — laid with the approaches, never per tick, never hashed.</summary>
+    private bool[]? _besideABridge;
+
+    /// <summary>
+    /// ⭐ Whether a home's yard keeps off this tile for a bridge's sake (D1391): the way on or off one, or a tile beside one. A deck is up to
+    /// 0.84 of a tile wide and lies wherever it was dragged, so on the tile beside a fence it reached over it. <see cref="BridgeLineFrom"/>
+    /// keeps a new bridge the same tile off the yards that are there. ⚠️ A yard's rule only: a fishery or a well may stand beside a deck.
+    /// </summary>
+    internal bool ABridgeKeepsYardsOff(GridPos tile)
+    {
+        RebuildTheBridgeIndexIfStale();
+        int index = IndexOfTile(tile);
+        return index >= 0 && (_bridgeApproach![index] || _besideABridge![index]);
+    }
+
+    /// <summary>Keep a tile round one bridge's line from yards — called by the index rebuild, once a bridge.</summary>
+    private void KeepYardsOff(IReadOnlyList<GridPos> under)
+    {
+        for (int i = 0; i < under.Count; i++)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int index = IndexOfTile(new GridPos(under[i].X + dx, under[i].Y + dy));
+                    if (index >= 0)
+                    {
+                        _besideABridge![index] = true;
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>Keep both ends of one bridge's line — called by the index rebuild, once a bridge.</summary>
     private void KeepTheApproaches(Point near, Point far)
     {

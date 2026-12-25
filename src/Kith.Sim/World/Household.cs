@@ -648,7 +648,7 @@ public sealed class Household
                 || !world.Zones.WholeResidentialTiles.Contains(tile)
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
-                || world.OnABridgesApproach(tile)
+                || world.ABridgeKeepsYardsOff(tile)
                 || world.AnotherBuildingsGround(tile)
                 || world.Zones.PlotOwner(tile) != 0
                 || world.Zones.IsLane(tile))
@@ -700,7 +700,7 @@ public sealed class Household
                 || !world.Zones.IsResidential(tile)
                 || world.SomethingStandsAt(tile)
                 || world.BesideAWell(tile)
-                || world.OnABridgesApproach(tile)
+                || world.ABridgeKeepsYardsOff(tile)
                 || world.Zones.WorkGroundOwner(tile) != 0)
             {
                 // ⭐ Another building's work ground clips the yard as the paint does (D1355): the yard goes round the field or the woods.

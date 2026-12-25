@@ -264,6 +264,116 @@ public sealed class BridgeApproachTests
         Assert.True(world.BridgeLineFrom(BuildingKind.Bridge, crossing.From, crossing.To).Allowed);
     }
 
+    private static List<GridPos> Beside(SimWorld world, IReadOnlyList<GridPos> line, int off) =>
+        line.SelectMany(t => Enumerable.Range(0, ((2 * off) + 1) * ((2 * off) + 1))
+                .Select(i => new GridPos(t.X + (i % ((2 * off) + 1)) - off, t.Y + (i / ((2 * off) + 1)) - off)))
+            .Where(t => world.Map.Contains(t) && line.Min(u => Math.Max(Math.Abs(u.X - t.X), Math.Abs(u.Y - t.Y))) == off)
+            .Distinct().ToList();
+
+    /// <summary>
+    /// ⭐ A new bridge is kept a tile off every home's yard (D1391): a deck is up to 0.84 of a tile wide and lies wherever it was dragged, so
+    /// one laid along the tile beside a fence reached over it. Said with the family's name, and a yard one tile further off is nothing to it.
+    /// </summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void ANewBridgeIsKeptATileOffAYard(int slant)
+    {
+        SimWorld world = AValley(Open);
+        BridgeTests.Crossing crossing = BridgeTests.ACrossing(world, slant);
+        Household family = AFamily(world);
+        string theirs = FamilyWords.TheFamilys(family.Name);
+        List<GridPos> line = Bridge.TilesUnder(crossing.From, crossing.To);
+        string? Refused(GridPos yard, BuildingKind kind)
+        {
+            world.Zones.ClaimPlot(family.Id, new[] { yard }, Array.Empty<GridPos>());
+            PlacementVerdict verdict = world.CanBridge(kind, crossing.From, crossing.To);
+            Assert.Equal(verdict.Allowed, world.CanBridge(kind, crossing.To, crossing.From).Allowed);
+            world.Zones.ReleasePlot(family.Id);
+            return verdict.Allowed ? null : verdict.Reason;
+        }
+
+        foreach (BuildingKind kind in new[] { BuildingKind.Bridge, BuildingKind.StoneBridge })
+        {
+            Assert.Null(Refused(new GridPos(world.Map.MinX, world.Map.MinY), kind));
+            Assert.All(line, t => Assert.Equal($"It would run through {theirs} yard.", Refused(t, kind)));
+
+            // The one tile that is the only way off an end keeps the sentence it had: the fence would shut it (D1312).
+            List<string?> beside = Beside(world, line, 1).Select(t => Refused(t, kind)).ToList();
+            Assert.InRange(beside.RemoveAll(r => r == $"Nobody can step off its end — {theirs} fence is in the way."), 0, 1);
+            Assert.InRange(beside.Count, 12, 40);
+            Assert.All(beside, r => Assert.Equal($"It would run against {theirs} yard — leave a tile of open ground between them.", r));
+            Assert.All(Beside(world, line, 2), t => Assert.Null(Refused(t, kind)));
+        }
+    }
+
+    /// <summary>⛔ A bridge already standing against a yard, or going up there, is left alone: finished as marked, and set in stone by a click.</summary>
+    [Fact]
+    public void ABridgeAlreadyAgainstAYardIsFinishedAndSetInStone()
+    {
+        SimWorld world = AValley(Open);
+        BridgeTests.Crossing crossing = BridgeTests.ACrossing(world);
+        Household family = AFamily(world);
+        List<GridPos> beside = Beside(world, Bridge.TilesUnder(crossing.From, crossing.To), 1)
+            .Where(t => world.Map.TerrainAt(t) != Terrain.Water && t.ManhattanDistanceTo(crossing.To.ToTile()) == 1).Take(1).ToList();
+        Assert.Single(beside);
+        Assert.True(world.MarkBridge(BuildingKind.Bridge, crossing.From, crossing.To).Allowed);
+        world.Zones.ClaimPlot(family.Id, beside, Array.Empty<GridPos>());
+
+        Workplace site = world.Workplaces.Single(w => w.Construction is { BridgeTo: not null });
+        BuildFixtures.StockTheSite(site);
+        for (int i = 0; i <= site.Construction!.Recipe.WorkTicks; i++)
+        {
+            site.Construction.Work();
+        }
+
+        world.Complete(site);
+        Bridge bridge = Assert.Single(world.Bridges);
+        Assert.False(world.CanBridge(BuildingKind.StoneBridge, crossing.From, crossing.To).Allowed);
+        PlacementVerdict inStone = world.CanBridge(BuildingKind.StoneBridge, bridge.Near, bridge.Near);
+        Assert.True(inStone.Allowed, inStone.Reason);
+        Assert.True(world.MarkBridge(BuildingKind.StoneBridge, bridge.Near, bridge.Near).Allowed);
+    }
+
+    /// <summary>⭐ And the other way round: a family settling beside a bridge, standing or marked out, keeps its house and yard a tile off it.</summary>
+    /// <remarks>The way on and off (<c>bridge_approach_tiles</c>) kept only the ground in front of an end; its dial at nothing, all of this is the tile's.</remarks>
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(2, 0, false)]
+    [InlineData(0, 2, false)]
+    [InlineData(2, 2, false)]
+    [InlineData(0, 0, true)]
+    public void NoHouseOrYardIsLaidAgainstABridge(int slant, int approach, bool onlyMarked)
+    {
+        SimWorld world = AValley(Open with { BridgeApproachTiles = approach });
+        BridgeTests.Crossing crossing = BridgeTests.ACrossing(world, slant);
+        Bridge bridge = onlyMarked
+            ? new Bridge { Near = crossing.From, Far = crossing.To, Kind = BuildingKind.Bridge, Name = "marked" }
+            : BridgeTests.RaiseABridge(world, crossing);
+        if (onlyMarked)
+        {
+            Assert.True(world.MarkBridge(BuildingKind.Bridge, crossing.From, crossing.To).Allowed);
+        }
+
+        List<GridPos> beside = Beside(world, bridge.Tiles(), 1);
+        (HashSet<GridPos> taken, int houses) = FillTheFarBank(world, bridge, 12);
+        Assert.True(houses >= 2, $"only {houses} houses were raised");
+        Assert.DoesNotContain(beside, taken.Contains);
+    }
+
+    /// <summary>A bridge gone, no tile round where it lay is kept from a yard.</summary>
+    [Fact]
+    public void ABridgeGoneGivesTheTileBack()
+    {
+        SimWorld world = AValley(Open);
+        Bridge bridge = BridgeTests.RaiseABridge(world, BridgeTests.ACrossing(world));
+        List<GridPos> beside = Beside(world, bridge.Tiles(), 1);
+        Assert.All(beside, t => Assert.True(world.ABridgeKeepsYardsOff(t)));
+        world.Bridges.Remove(bridge);
+        world.StandingChanged();
+        Assert.All(beside, t => Assert.False(world.ABridgeKeepsYardsOff(t)));
+    }
+
     /// <summary>A pasture is not fenced across the way onto a bridge.</summary>
     [Fact]
     public void NoPastureIsFencedAcrossTheWayOntoABridge()

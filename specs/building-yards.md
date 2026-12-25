@@ -137,8 +137,8 @@ door. The pile and the line may be short (0.8 to 0.46, 0.76 to 0.45) where the l
 What has no room is left off. The levels are never asked, so nothing moves as they fall; a plan is kept until the house, its door, plot or beds
 change. Neighbouring beds may touch at a corner where a house stands at an angle: the sim dug them so. Probe: `home yards:`.
 **By a bridge:** its stack is not laid in a yard, its loose end stones and pegs are left out there, and no cart is parked on the way on or off
-it or on its stack (`BridgePiecesIn`, `BankIsFree`, `CartGroundOn`). The deck's own end may still reach over a fence where a bridge is dragged from
-the tile beside one. Probe: `bridges by yards:`.
+it or on its stack (`BridgePiecesIn`, `BankIsFree`, `CartGroundOn`). The deck itself lies a tile off every yard, and a yard a
+tile off every bridge (D1391, `bridges.md §4`); one that lay against a yard before that is left as it is. Probe: `bridges by yards:`.
 
 **4.3 The fences, by tier** (the walls the sim built, D404 — the same segments, the gate the same gap): the cabin's
 **woven wattle** (a brown band, the weave ticked across it, a stake every third of a tile), the cottage's **post and rail**
