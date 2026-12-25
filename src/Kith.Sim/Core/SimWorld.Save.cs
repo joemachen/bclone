@@ -342,6 +342,7 @@ public sealed partial class SimWorld
         }
 
         PutSplitBuildingsTogether();
+        GiveBothHalvesTheTypedName();
 
         // ⭐ D1337 (`wild-split.md §5.4`, Joe: "Build as recommended"): a save from before a row took every good counted as it is read as
         // if the rule had always been there — each store that takes a row takes every kind of it it can hold. A row refused is left.

@@ -21,7 +21,7 @@ public sealed class MovedHalvesTests
 
     private const int Sheep = 1;
 
-    private static SimLoop AVillage(InMemoryLogSink? sink = null)
+    internal static SimLoop AVillage(InMemoryLogSink? sink = null)
     {
         SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Established(), sink ?? new InMemoryLogSink());
         loop.World.TownHall ??= new TownHall { Position = Point.CentreOf(loop.World.Map.FoundingSite), Name = "the hall", RaisedAtTick = 1 };
@@ -30,7 +30,7 @@ public sealed class MovedHalvesTests
     }
 
     /// <summary>One of <paramref name="kind"/>, raised by the sim where the sim allows it: its two halves.</summary>
-    private static (StoreBuilding Store, Workplace Work) Raise(SimWorld world, BuildingKind kind)
+    internal static (StoreBuilding Store, Workplace Work) Raise(SimWorld world, BuildingKind kind)
     {
         Workplace work = kind switch
         {
@@ -262,7 +262,7 @@ public sealed class MovedHalvesTests
 
     private static SimLoop Reopened(SimLoop loop) => SaveGame.Load(DocumentOf(loop), loop.World.Config, null);
 
-    private static JsonObject DocumentOf(SimLoop loop) =>
+    internal static JsonObject DocumentOf(SimLoop loop) =>
         JsonNode.Parse(SaveFile.TextOf(SaveGame.Capture(loop, "test", "2026-12-25 12:00", "test")))!.AsObject();
 
     /// <summary>⭐ Pulled down after a move, all of it goes: no half of it left on the old ground or the new.</summary>
