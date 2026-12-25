@@ -426,7 +426,8 @@ against a number from an older commit.
   folders, a *copy*), the newest save of each read — homes by kind, the fenced yard's tiles per home (since D1243 the yard beyond
   the house, with the whole fence as `fencedMean`: D1241 counted the house in), the forest left, field
   tiles beyond every well's and the river's reach, plain diets — then `ZZ_YEARS` (6) stepped on, a ZZG line a year: food made
-  by good, eaten, a dry year and the tiles it withered by crop. Copy in, `-c Release --filter ZzGarden --logger
+  by good, eaten, a dry year and the tiles it withered by crop, and since D1386 its gardens as the autumn ended (homes and beds
+  sown, the lift); `ZZ_BEDS` and `ZZ_BED_YIELD` try another garden than the shipped one. Copy in, `-c Release --filter ZzGarden --logger
   "console;verbosity=detailed"`, delete; about four minutes on eight villages.
 - `ZzWild.cs` — D1245's measurement for `specs/wild-split.md §6` (7E): on Joe's saves (`ZZ_SAVES`, a *copy*), the newest save of
   each read — the valley's woods split into the deep wood and its edge, the open riverbank and the field margin (ZZW0); each

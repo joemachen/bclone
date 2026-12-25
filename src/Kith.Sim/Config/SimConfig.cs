@@ -1822,15 +1822,15 @@ public sealed record SimConfig
 
     /// <summary>
     /// ⭐ The most beds a kitchen garden digs (7D, `fields-garden.md §5.2`; Joe's call 6, D1241): the yard's tiles beyond the house,
-    /// furthest first. 0 turns gardens off. Measured on his eight newest villages (§6): yards beyond the walls hold 0–10 tiles, about
-    /// three beds a garden home.
+    /// furthest first. 0 turns gardens off. ⭐ Two, not four, each giving twice as much (D1386, Joe: <i>"Yes, two beds"</i>): yards
+    /// beyond the walls hold 0–10 tiles (§6), and four beds crowded out what else stands there.
     /// </summary>
     [JsonPropertyName("garden_beds")]
-    public int GardenBeds { get; init; } = 4;
+    public int GardenBeds { get; init; } = 2;
 
-    /// <summary>⭐ What a bed gives when lifted (7D, §5.2; Joe's call 6, D1241: "12 a bed"), before the lifter's vigour.</summary>
+    /// <summary>⭐ What a bed gives when lifted (7D, §5.2), before the lifter's vigour — 24 of two beds (D1386); 12 of four until then (Joe's call 6, D1241).</summary>
     [JsonPropertyName("garden_yield_per_bed")]
-    public int GardenYieldPerBed { get; init; } = 12;
+    public int GardenYieldPerBed { get; init; } = 24;
 
     /// <summary>Wheat one grind takes.</summary>
     /// <remarks>
