@@ -3337,8 +3337,8 @@ public partial class Main : Control
 
     /// <summary>
     /// ⭐ The room the screen gives Lore — the screen above the tool bar, less the window's own title and caption, in the
-    /// panel's units at the dial's scale — and the view fitted to it (`lore-panel.md §3.5`). Lore may lie over the top bar
-    /// while it is read; it never runs under the tool bar.
+    /// panel's units at the dial's scale — and the view fitted to it (`lore-panel.md §3.5`). It lies over the top boards only
+    /// where the room under them is too small (<see cref="TheTopFor"/>, A636); it never runs under the tool bar.
     /// </summary>
     private (Vector2 Room, float DrawnAt) FitTheTree(Vector2? screen = null)
     {
@@ -3347,8 +3347,20 @@ public partial class Main : Control
         Vector2 chrome = _treePanel.GetCombinedMinimumSize() - _treeView.CustomMinimumSize;
         var room = new Vector2(
             ((on.X - (2f * Edge)) / _uiScale) - chrome.X,
-            ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome.Y);
-        return (room, _treeView.Fit(room));
+            Mathf.Floor((on.Y - bar - (2f * Edge)) / _uiScale) - chrome.Y); // whole pixels, down: Godot rounds a least height up (A633)
+        if (screen is not null)
+        {
+            return (room, _treeView.Fit(room)); // the probe's: no boards laid out on it
+        }
+
+        // Under the top boards, as every window (A636), where there is room for it at the least its chips can be read at; it does not scroll.
+        // How tall it is with the screen to itself says what it wants.
+        _treeView.Fit(Vector2.Zero);
+        OverheadOf(_treePanel).Least = _treePanel.GetCombinedMinimumSize().Y * _uiScale;
+        float drawnAt = _treeView.Fit(room);
+        float top = TheTopOf(_treePanel, _treePanel.GetCombinedMinimumSize().Y * _uiScale);
+        room.Y -= Mathf.Ceil((top - Edge) / _uiScale);
+        return top > Edge ? (room, _treeView.Fit(room)) : (room, drawnAt);
     }
 
     /// <summary>
@@ -7169,7 +7181,10 @@ public partial class Main : Control
             chrome += _stockLimitsBody.GetCombinedMinimumSize().Y - _stockLimitsScroll.GetCombinedMinimumSize().Y + 4f;
         }
 
-        float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
+        // Under the top boards, as every window (A636); a posed screen has no boards laid out on it.
+        float list = OakListHeight("stores") ?? _stockLimitsTable.GetCombinedMinimumSize().Y;
+        float top = screen is null ? TheTopOf(_stockLimitsPanel, (chrome + list) * _uiScale) : Edge;
+        float room = Mathf.Max(80f, ((on.Y - bar - Edge - top) / _uiScale) - chrome);
         float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
         _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, Math.Min(OakListHeight("stores") ?? tall, room)); // the dragged height first (A596), up to the room (A633)
     }

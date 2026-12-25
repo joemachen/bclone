@@ -93,8 +93,8 @@ public partial class Main
         {
             LetTheCornersSize(
                 window,
-                () => _oakPeopleHeight is float asked ? Mathf.Min(asked, TallestDragged()) : window.Size.Y,
-                tall => HoldThePeopleHeight(Mathf.Min(tall, TallestDragged())),
+                () => _oakPeopleHeight is float asked ? Mathf.Min(asked, TallestDragged(window)) : window.Size.Y,
+                tall => HoldThePeopleHeight(Mathf.Min(tall, TallestDragged(window))),
                 () =>
                 {
                     if (!LookLoader.Probing && _oakPeopleHeight is float held)
@@ -149,6 +149,7 @@ public partial class Main
         float floor = Mathf.Max(people, work) + OakListFloor;
         float want = Mathf.Max(floor, tall ?? (work + ProfessionsHeight));
         _oakPeopleHeight = want;
+        MeasureWhereItStands(_rosterPanel.Visible ? _rosterPanel : _professionsPanel);
         AskFor(_roster, want - people);
         AskFor(_professionsScroll, want - work);
         _professionsScroll.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -342,7 +343,8 @@ public partial class Main
         window.OffsetBottom = other.OffsetTop;
         if (_placedByHand.Contains(other))
         {
-            _placedByHand.Add(window); // dragged as one window, it stays so on the other tab (A633)
+            _placedByHand.Add(window); // dragged as one window, it stays so on the other tab (A633), with what the other had over it (A636)
+            (OverheadOf(window).Left, OverheadOf(window).Right) = (OverheadOf(other).Left, OverheadOf(other).Right);
         }
 
         if (_playerPlaces.TryGetValue(other, out Kith.Sim.Config.WindowPlace? place))

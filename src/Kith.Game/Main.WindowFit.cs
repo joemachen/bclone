@@ -30,6 +30,11 @@ namespace Kith.Game;
 /// and where a window stands is one rule, <see cref="WhereItStands"/>, asked as it opens (<see cref="OpenAt"/>) and every frame
 /// (<see cref="KeepWindowsOnScreen"/>). Stores and Lore are kept by it too. The probe's <c>windows stand:</c> holds all of it.
 /// </para>
+/// <para>
+/// ⭐ <b>Nor the boards at the top, where there is room under them</b> (A636, Joe: <i>"Keep tall windows off the top boards"</i>): the food and the
+/// speeds stay in sight and under the pointer. How high a window may stand is one rule too, <see cref="TheTopFor"/>, and a tall window is
+/// shorter by it and scrolls sooner.
+/// </para>
 /// </remarks>
 public partial class Main
 {
@@ -80,6 +85,38 @@ public partial class Main
     /// </summary>
     private readonly HashSet<PanelContainer> _placedByHand = new();
 
+    /// <summary>What a window has over it, screen px: where it stands across the screen, how tall it would be, and the top it was given (A636).</summary>
+    private sealed class Overhead
+    {
+        public float Left { get; set; }
+
+        public float Right { get; set; }
+
+        /// <summary>How tall it is drawn with all the room it asks, as last fitted; nothing for a box that is not fitted.</summary>
+        public float Wants { get; set; }
+
+        /// <summary>The tallest any of its tabs may stand (<see cref="OpenAt"/>), so changing tab does not move it.</summary>
+        public float Tallest { get; set; }
+
+        /// <summary>The least it can be drawn in, for a window that does not scroll (Lore); nothing for the rest.</summary>
+        public float Least { get; set; }
+
+        /// <summary>The highest it may stand, by <see cref="TheTopFor"/>.</summary>
+        public float Top { get; set; } = Edge;
+    }
+
+    /// <summary>What each window has over it, by its panel; a card's goes with the card.</summary>
+    private readonly Dictionary<Control, Overhead> _overheads = new();
+
+    /// <summary>The gap between the top boards and a window under them, screen px.</summary>
+    private const float UnderTheBoards = 6f;
+
+    /// <summary>
+    /// ⭐ The room under the top boards that is <b>too small</b> to keep a window to, as a share of the screen's height (A636): a window that
+    /// wants more than the room, where the room is less than half the screen, goes over the people's board, or over them all.
+    /// </summary>
+    private const float LeastUnderTheBoards = 0.5f;
+
     /// <summary>The least a window's scroll is given, however small the game's window — a row or two, never nothing.</summary>
     private const float FitFloor = 80f;
 
@@ -119,7 +156,11 @@ public partial class Main
         var fit = new WindowFit { Name = name, Panel = panel, Scroll = scroll, Below = below, Dialed = dialed };
         _fits.Add(fit);
         below.MinimumSizeChanged += () => FitTheWindow(fit, null, null);
-        panel.TreeExiting += () => _fits.Remove(fit);
+        panel.TreeExiting += () =>
+        {
+            _fits.Remove(fit);
+            _overheads.Remove(panel);
+        };
         panel.VisibilityChanged += () =>
         {
             // As it is opened: the bar has its height by then, which it may not have had when the window was built (D1260's for Stores).
@@ -139,7 +180,8 @@ public partial class Main
 
     /// <summary>
     /// The scroll as tall as what it holds, up to the game's window less the two edges and the window's own head and frame, in
-    /// the panel's units. <paramref name="screen"/> and <paramref name="dial"/> are the probe's; the game's own by default.
+    /// the panel's units, and under the top boards it stands beneath (A636). <paramref name="screen"/> and <paramref name="dial"/> are the
+    /// probe's, for a screen the boards are not laid out on, so they are not asked there; the game's own by default.
     /// </summary>
     /// <returns>The room the scroll was given.</returns>
     private float FitTheWindow(WindowFit fit, Vector2? screen, float? dial)
@@ -159,11 +201,12 @@ public partial class Main
         // The head and the frame: the panel's height less the scroll's, measured with the scroll not scrolling.
         fit.Scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Disabled;
         fit.Scroll.CustomMinimumSize = Vector2.Zero;
-        float chrome = fit.Panel.GetCombinedMinimumSize().Y - fit.Scroll.GetCombinedMinimumSize().Y;
+        float whole = fit.Panel.GetCombinedMinimumSize().Y, chrome = whole - fit.Scroll.GetCombinedMinimumSize().Y;
+        float top = screen is null ? TheTopOf(fit.Panel, whole * scale) : Edge;
 
         // ⛔ WHOLE PIXELS, DOWN (A633): Godot rounds a least height up, so a scroll given 577.3 stood 578 — a pixel over the bar at 150 %,
         // and a list that had given all it was asked for still left its window a second bar, a pixel long.
-        float room = Mathf.Max(FitFloor, Mathf.Floor(RoomAboveTheBar(high, dial ?? _uiScale) / scale) - chrome);
+        float room = Mathf.Max(FitFloor, Mathf.Floor((RoomAboveTheBar(high, dial ?? _uiScale) + Edge - top) / scale) - chrome);
 
         // ⭐ ITS OWN LISTS FIRST (A633): the Chronicle's page, the roster, the queue. What is over the room comes off the list that scrolls
         // already, down to a few rows; two that stand side by side each give it, and of two one over the other the first does.
@@ -201,6 +244,99 @@ public partial class Main
     /// </summary>
     private float RoomAboveTheBar(float high, float dial) =>
         high - (2f * Edge) - (_toolBarPanel is null ? 0f : _toolBarPanel.GetCombinedMinimumSize().Y * dial);
+
+    /// <summary>
+    /// ⭐ How high a window may stand that reaches from <paramref name="left"/> to <paramref name="right"/> and would be
+    /// <paramref name="wants"/> tall, screen px (A636 — Joe: <i>"Keep tall windows off the top boards"</i>): under every top board it stands
+    /// beneath, an edge below the top where there is none. Where the room left above the build bar is less than it wants <b>and</b> less than
+    /// <see cref="LeastUnderTheBoards"/> of the screen, it may cover the people's board — never first the goods or the speeds — and where that is
+    /// too small as well, all of them, as before A636. A window that cannot be drawn shorter than <paramref name="least"/> asks that much.
+    /// </summary>
+    /// <remarks>The boards are read where they are drawn: five rectangles, a shown window, a frame. Nothing is worked out again unless the answer is another.</remarks>
+    private float TheTopFor(float left, float right, float wants, float least = 0f)
+    {
+        if (_oakBoards is not { } boards || !_topBar.IsVisibleInTree())
+        {
+            return Edge;
+        }
+
+        float kept = 0f;
+        foreach (Control board in new Control[] { boards.Sign, boards.Dial, boards.Speeds, boards.Goods })
+        {
+            kept = Mathf.Max(kept, FootOver(board));
+        }
+
+        float enough = Mathf.Max(least, Mathf.Min(wants, LeastUnderTheBoards * Size.Y));
+        foreach (float foot in new[] { Mathf.Max(kept, FootOver(boards.People)), kept })
+        {
+            float top = foot > 0f ? Mathf.Ceil(foot) + UnderTheBoards : Edge;
+            if (RoomAboveTheBar(Size.Y, _uiScale) + Edge - top >= enough - 0.5f)
+            {
+                return top;
+            }
+        }
+
+        return Edge;
+
+        float FootOver(Control board)
+        {
+            Rect2 at = board.GetGlobalRect();
+            return left < at.End.X - 0.5f && right > at.Position.X + 0.5f ? at.End.Y : 0f;
+        }
+    }
+
+    /// <summary>What a window has over it, begun when first asked.</summary>
+    private Overhead OverheadOf(Control panel)
+    {
+        if (!_overheads.TryGetValue(panel, out Overhead? over))
+        {
+            _overheads[panel] = over = new Overhead();
+        }
+
+        return over;
+    }
+
+    /// <summary>A window's top, found again for <paramref name="wants"/> px of it where it last stood across the screen.</summary>
+    private float TheTopOf(Control panel, float wants)
+    {
+        Overhead over = OverheadOf(panel);
+        over.Wants = wants;
+        return over.Top = TheTopFor(over.Left, over.Right, Mathf.Max(wants, over.Tallest), over.Least);
+    }
+
+    /// <summary>What a window has to stand in under its top, screen px.</summary>
+    private float RoomUnderItsTop(Control panel) => RoomAboveTheBar(Size.Y, _uiScale) + Edge - OverheadOf(panel).Top;
+
+    /// <summary>
+    /// A window reaches from here to here across the screen: its top is found, and the window fitted again <b>only when that is another</b>.
+    /// Asked as it opens and every frame, for the boards grow a row as the village does; never of a window the player has dragged.
+    /// </summary>
+    private float StandUnder(PanelContainer panel, float left, float right, float drawnTall)
+    {
+        Overhead over = OverheadOf(panel);
+        (over.Left, over.Right) = (left, right);
+        float top = TheTopFor(left, right, Mathf.Max(over.Wants > 0f ? over.Wants : drawnTall, over.Tallest), over.Least);
+        if (Mathf.IsEqualApprox(top, over.Top))
+        {
+            return top;
+        }
+
+        over.Top = top;
+        if (panel == _stockLimitsPanel)
+        {
+            FitTheStoresScroll();
+        }
+        else if (panel == _treePanel)
+        {
+            AskTheTreeToFit(comeOnScreen: false);
+        }
+        else if (_fits.Find(f => f.Panel == panel) is WindowFit fit)
+        {
+            FitTheWindow(fit, null, null);
+        }
+
+        return over.Top;
+    }
 
     /// <summary>The scale a window is drawn at: the dial's, or full size for the windows of their own.</summary>
     private float DrawnAt(Control panel) => _atFullSize.Contains(panel) ? 1f : _uiScale;
@@ -268,8 +404,22 @@ public partial class Main
         return window.GetCombinedMinimumSize().Y + below - list.GetCombinedMinimumSize().Y;
     }
 
-    /// <summary>The tallest a window drawn at the dial may be dragged, logical px.</summary>
-    private float TallestDragged() => RoomAboveTheBar(Size.Y, _uiScale) / Mathf.Max(0.01f, _uiScale);
+    /// <summary>The tallest a window drawn at the dial may be dragged where it stands now, logical px: under the top boards it is beneath (A636).</summary>
+    private float TallestDragged(PanelContainer window)
+    {
+        float left = DrawnTopLeft(window).X, tall = RoomAboveTheBar(Size.Y, _uiScale);
+        return (tall + Edge - TheTopFor(left, left + (window.Size.X * _uiScale), tall)) / Mathf.Max(0.01f, _uiScale);
+    }
+
+    /// <summary>A window's corner is dragged: one the player had moved is measured where it now stands, so out from under the boards it may be taller.</summary>
+    private void MeasureWhereItStands(PanelContainer window)
+    {
+        if (_placedByHand.Contains(window))
+        {
+            float left = DrawnTopLeft(window).X;
+            StandUnder(window, left, left + (window.Size.X * _uiScale), window.Size.Y * _uiScale);
+        }
+    }
 
     // ---------------------------------------------------------------
     //  Where a window stands (A633)
@@ -277,13 +427,20 @@ public partial class Main
 
     /// <summary>
     /// ⭐ Where a window this size may stand, asked at <paramref name="corner"/>: wholly on the screen, and where it would lie over the
-    /// build bar, up until its foot is on the bar's top. Beside the bar it may stand as low as it likes; <paramref name="byHand"/>, it stays
-    /// over the bar where it was dragged. It may lie over the top boards, which it always could (D1288).
+    /// build bar, up until its foot is on the bar's top. Beside the bar it may stand as low as it likes, and no higher than
+    /// <paramref name="top"/>, its place under the boards (<see cref="TheTopFor"/>) — the bar's the last word, for a window that cannot be short
+    /// enough for both. <paramref name="byHand"/>, it stays over either where it was dragged.
     /// </summary>
-    private Vector2 WhereItStands(Vector2 corner, Vector2 drawn, Vector2 screen, bool byHand)
+    private Vector2 WhereItStands(Vector2 corner, Vector2 drawn, Vector2 screen, bool byHand, float top = 0f)
     {
         Vector2 at = WhollyOnScreen(corner, drawn, screen);
-        if (byHand || _toolBarPanel is null)
+        if (byHand)
+        {
+            return at;
+        }
+
+        at.Y = Mathf.Max(at.Y, top);
+        if (_toolBarPanel is null)
         {
             return at;
         }
@@ -301,10 +458,14 @@ public partial class Main
     {
         panel.ResetSize();
         Vector2 size = panel.GetCombinedMinimumSize();
+        OverheadOf(panel).Tallest = tallest;
+        float left = WhollyOnScreen(wanted, size + new Vector2(Edge, 0f), Size).X;
+        float top = StandUnder(panel, left, left + size.X, size.Y);
+        size = panel.GetCombinedMinimumSize();
 
-        // No taller than the room, though it asks for more until its words are laid out: a full window opens an edge below the top.
-        float tall = Mathf.Min(Mathf.Max(size.Y, tallest), RoomAboveTheBar(Size.Y, _uiScale));
-        panel.Position = WhereItStands(wanted, new Vector2(size.X + Edge, tall), Size, byHand: false);
+        // No taller than the room, though it asks for more until its words are laid out: a full window opens at its top.
+        float tall = Mathf.Min(Mathf.Max(size.Y, tallest), RoomUnderItsTop(panel));
+        panel.Position = WhereItStands(wanted, new Vector2(size.X + Edge, tall), Size, byHand: false, top);
     }
 
     /// <summary>
@@ -358,7 +519,9 @@ public partial class Main
         }
 
         Vector2 corner = DrawnTopLeft(panel), drawn = panel.Size * DrawnAt(panel);
-        Vector2 allowed = WhereItStands(corner, drawn, Size, _placedByHand.Contains(panel));
+        bool byHand = _placedByHand.Contains(panel);
+        float left = WhollyOnScreen(corner, drawn, Size).X;
+        Vector2 allowed = WhereItStands(corner, drawn, Size, byHand, byHand ? 0f : StandUnder(panel, left, left + drawn.X, drawn.Y));
         if (panel == _buildQueuePanel)
         {
             allowed = ClearOfTheLog(allowed, drawn);

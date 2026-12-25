@@ -57,8 +57,8 @@ public partial class Main
             LetTheListGive(sized.Window, sized.List);
             LetTheCornersSize(
                 sized.Window,
-                () => OakListHeight(key) is float asked ? Mathf.Min(asked, TallestDragged() - AllBut(sized.Window, sized.List)) : sized.List.Size.Y,
-                tall => HoldTheList(key, Mathf.Min(tall, TallestDragged() - AllBut(sized.Window, sized.List))),
+                () => OakListHeight(key) is float asked ? Mathf.Min(asked, TallestDragged(sized.Window) - AllBut(sized.Window, sized.List)) : sized.List.Size.Y,
+                tall => HoldTheList(key, Mathf.Min(tall, TallestDragged(sized.Window) - AllBut(sized.Window, sized.List))),
                 () =>
                 {
                     if (!LookLoader.Probing && OakListHeight(key) is float held)
@@ -87,6 +87,7 @@ public partial class Main
 
         float want = Mathf.Max(OakSizedFloor, tall);
         _oakListHeights[key] = want;
+        MeasureWhereItStands(sized.Window);
         if (key == "stores")
         {
             FitTheStoresScroll(); // it fits itself, the held height first
