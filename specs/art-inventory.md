@@ -1,6 +1,6 @@
 # Inventory: every piece of art the game still needs
 
-> **Status: ⭐⭐ §17 is the standing *awaiting paint* register under Joe's rule (A561), from the audit of 2026-12-21 (A563) — read it first. Before that: an audit, read off `main` at 880db1e (2026-10-30, D653); B1 resolved (D654); ⭐ brought up to date at A442 (2026-12-10, read off `main` at `5d485809`): §0's answer rewritten, §16 every piece painted since A222, §17 what is still drawn in code with the watercolour on — the tables in §2–§12 keep their D653 reading with the rows later entries annotated.** Joe: *"Build an art asset inventory for Kith so I
+> **Status: ⭐⭐ §17 is the standing *awaiting paint* register under Joe's rule (A561), from the audit of 2026-12-21 (A563), every row read against the code again and put in batches at A619 (2026-12-24): 113 left — read it first. Before that: an audit, read off `main` at 880db1e (2026-10-30, D653); B1 resolved (D654); ⭐ brought up to date at A442 (2026-12-10, read off `main` at `5d485809`): §0's answer rewritten, §16 every piece painted since A222, §17 what is still drawn in code with the watercolour on — the tables in §2–§12 keep their D653 reading with the rows later entries annotated.** Joe: *"Build an art asset inventory for Kith so I
 > know everything that still needs real art."* Not a spec and not a plan — it invents nothing and decides nothing, and
 > **it does not reopen the art.** ~~Everything here stays under HANDOFF's **🅿️ ART: PARKED** (D639) until Joe reopens it.~~ **Reopened in part (D699, 2026-11-06): a second lane, in its own worktree and systems first, works the view-only rows in files the systems lane does not open — the terrain shader in the lab (§3), the theme and font (§11), the app icon and splash (§12). The building, glyph, goods, tree and world-draw rows (§4–§10) wait for house tiers. The lane rule and the no-go table are HANDOFF's 🅿️ section.**
 > Companion to `content-inventory.md` (what the village *has*); this is what the village *looks like* and what stands in.
@@ -370,166 +370,209 @@ reasoning. With the watercolour off, each keeps the stand-in it replaced (on pur
 **`Main.UiIconsProbe.ArtAwaited` is empty** (checked at A442): its last two names, the fountain and the Shining Rock, came
 off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line.
 
-## 17. ⭐⭐ AWAITING PAINT — the standing register under Joe's rule (A563, 2026-12-21; replaces A442's list)
+## 17. ⭐⭐ AWAITING PAINT — the standing register under Joe's rule (A563; every row read against the code again at A619, 2026-12-24)
 
 > **Joe's rule (A561, `CLAUDE.md`):** *"Everything you see is painted."* A thing on the map or in the windows is not finished while it is
 > drawn in code; it goes mock → his approval → a Photoshop watercolour. **This section is the list of what is still drawn**, and every row
 > stays until its painting is in the game. A systems stand-in is added here the day it lands, marked ⏳.
 >
-> **Source:** the coordinator's read-only audit of the view code at `slice/larkspur-notes` (`main` `68a55036` and small fixes),
-> 2026-12-21 — 152 rows: **124 to paint, 28 that stay drawn** (tools, not the world). Files are in `src/Kith.Game/`. *Code* = drawn
-> entirely in code; *P+C* = a painting with code-drawn parts. Sizes are the audit's rough guess.
+> **Key:** ⏳ awaiting paint, all of it drawn · 🖌️ part painted, and the row says what is still drawn · ✅ painted, row kept as the record ·
+> ⚪ stays drawn (a tool, not the world) · ➖ nothing there to paint. **Bn** at a row's end is its batch (§17.0). A row counts as left while
+> it is ⏳ or 🖌️; the count is `grep -cE '^([0-9]+\.|-) (⏳|🖌️)'` over §17.1–§17.10. Files are in `src/Kith.Game/`.
 >
-> **Key:** ⏳ awaiting paint · 🔨 Joe has picked it, being painted on `art` (`larkspur-art.md`) · ✅ painted, row kept as the record ·
-> ⚪ stays drawn (a tool, not the world).
->
-> **What the audit found that this list had wrong or missed:** the buildings are code geometry with painted roof faces only (shadows,
-> hatching, ink, chimneys, doorsteps, every yard object were code); **A442's §17 said the carcass was painted — it is all code**
-> (`VillageMap.Carcass.cs` loads no painting); the cards' working light is a plain square though `textures/ui/controls/light.png` and
-> `light-stopped.png` exist and nothing loads them; the only icon fallback a player sees today is the holding pen's. **Not checked:**
-> whether a bridge under construction draws anything of its own.
+> **Source:** the coordinator's read-only audit of 2026-12-21 (A563: 152 things, 124 to paint, 28 that stay), then A619's reading of each row
+> against `art` at `b4752e6c`, the watercolour on, both looks. What A619 corrected: the dry banks draw nothing of their own (a mask that keeps the
+> river from under a building); the orchard's picking ladder is drawn (the row said painted); the infirmary's and smokehouse's roofs and the house
+> rebuild are painted; the workplace yards are one row each, as the audit numbered them; nine things no list had are added (*new, A619*).
 
-### 17.1 Map: people (11 to paint, 3 stay)
-1. ⏳ Every villager: all trades, ages, poses, tools, carried goods, handcart, coats (`PersonPainter.cs`, `VillageMap.People.cs`). Large. *Joe's pick: two or three mocked first, not painted in full — ✍️ mocked A566 (`larkspur-art.md §7`); his route, the parts kit ("yes to the parts kit, go on"), `villagers-painted.md`.* **🔨 Stage 1 built (A569), merged into `main` (A571): adults and children walking hands free are laid from the painted kit; everyone else still drawn (stages 2–5).**
-2. ⏳ Tobin, and his shadow ellipse (`PersonPainter.cs`, `VillageMap.Wagon.cs DrawTheCarter`). Small.
-3. ⏳ Foot shadows (`VillageMap.People.cs TheShadow`). Small.
+### 17.0 What is left, and the batches (A619)
+
+**113 rows are left: 83 drawn entirely in code, 30 painted in part.** Two are the villagers and Tobin (item 2), so **111 are this piece's**. By place: people 12, animals 10, buildings and sites 17, ground and nature 8, objects and goods 31, effects and weather 11, overlays 4, the windows’ icons 10, the windows’ chrome and glyphs 7, the windows’ charts 3. Joe's *"80"* was a rough count, and the audit's 124 was before two dozen were painted and the yards were told apart. Most are small: many are one painting that clears several rows (a yard's ground, a basket, a trough, a bench). The batches run in the order of how much Joe sees them in play, by what stands in his last twenty-five saves.
+
+| Batch | What Joe would see painted | Rows |
+|---|---|---|
+| **B1 · Round every house** 🎨 *mocked, A619 (`awaiting-paint.md`)* | the vegetable beds, the handcart at the door, the privy, the woodshed, the bench, the sundial, the water butt, the washing-line posts, the doorstep of every building | §17.3: 23 · §17.5: 28, 29, 32 |
+| **B2 · The ground of every work yard** 🎨 *mocked, A619* | the trodden earth under thirty-one yards, one painting; the flags outside the library and the town hall | §17.5: 1 |
+| **B3 · Goods lying in the open** | every good as itself: heaps on the ground, in the stores' yards, in baskets and crates | §17.5: 8, 30, 33 |
+| **B4 · The windows' small parts** | people's chips on the top bar, the light on each card, share bars, the ✕ − + marks, text boxes, sliders, the Records' and tech tree's marks (seven of these paintings exist already and nothing loads them) | §17.8, §17.9, §17.10 |
+| **B5 · The yards in most villages** | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
+| **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
+| **B7 · Small creatures** | chicks, ducks and geese in flight, crows, bees, leaping fish, the deer's carcass, fleeces | §17.2: 4–11, 13 |
+| **B8 · Building work** | a site on rough ground, repairs, pulling down, a building waiting to be set down | §17.3: 14, 15, 16 |
+| **B9 · Smoke, light and small signs** | chimney smoke, steam, fire smoke, the night's glow and lit windows, snowflakes, the bubbles and tags over heads and roofs | §17.6 · §17.7 · §17.1: 12, 15 |
+| **B10 · People's work** | the fishing line and net, the stone at the face, the log on the block, seed and arrow | §17.1: 5–8 |
+| **B11 · Bridges and fountain** | bridges' stone and timber below the deck, the fountain's lines | §17.3: 20, 21 |
+| **B12 · The cemetery** | the graves, stones, hedge and gate; the dead under their cloth, the bier, the open grave | §17.3: 12 · §17.1: 9–11 |
+| **B13 · The rarer yards** | quarry, mine, carpenter, bakery, tailor, library, herbalist, infirmary, creamery, smokehouse, sawpit, mason, clay pit, kiln, orchard, apiary | §17.5: 10–14, 18, 22, 23, 25–27 · §17.3: 13 |
+| **B14 · The land itself** ⚠️ | the river, worn paths, roads, lying snow, the pen marks on the hills, the edge past the valley — always in view, but each is a look Joe approved as it stands, so this batch starts with his yes | §17.4 |
+| **B15 · Shadows** ⚠️ | under people, beasts and buildings — soft shapes that follow whatever casts them; the art lane's advice is that they stay drawn, and it is his to say | §17.1: 3 · §17.2: 12 · §17.3: 24 |
+| *Not in a batch* | the villagers and Tobin: his item 2, a piece of its own (`villagers-painted.md`) | §17.1: 1, 2 |
+
+### 17.1 Map: people
+1. 🖌️ Every villager (`PersonPainter.cs`, `VillageMap.People.cs`). Painted: adults and children walking hands free, from the kit (A569). Drawn: elders, anyone standing, sitting or at work, every tool, load and handcart in use. Large. **Joe's item 2** (`villagers-painted.md`, stages 2–5).
+2. 🖌️ Tobin (`VillageMap.Wagon.cs DrawTheCarter`). Painted walking; drawn standing. Small. **With item 2.**
+3. ⏳ Foot shadows (`VillageMap.People.cs TheShadow`). Small. B15
 4. ⚪ A coloured dot for a figure not drawn yet, one frame (`DrawThePeople`).
-5. ⏳ Fishing line, float, rings, splash, fish, net (`VillageMap.Fishing.cs`). Small.
-6. ⏳ Stone or ore stack and wedge at the face (`VillageMap.FaceWork.cs`). Small.
-7. ⏳ Log round, split halves, wedge at the block (`VillageMap.Splitting.cs`). Small.
-8. ⏳ Sower's seed, hunter's arrow (`VillageMap.Rhythm.cs`). Small.
-9. ⏳ Hand-bier and cloth (`VillageMap.Cemetery.cs DrawTheBier`). Small.
-10. ⏳ The dead under a cloth, waiting or by the gate (`VillageMap.Cemetery.cs`). Small.
-11. ⏳ Open grave, posies (`VillageMap.Cemetery.cs`). Small.
-12. ⏳ Meal mark, a bowl over the head (`VillageMap.cs DrawTheMealMark`). Small.
+5. ⏳ Fishing line, float, rings, splash, fish, net (`VillageMap.Fishing.cs`). Small. B10
+6. ⏳ Stone or ore stack and wedge at the face (`VillageMap.FaceWork.cs`). Small. B10
+7. ⏳ Log round, split halves, wedge at the block (`VillageMap.Splitting.cs`). Small. B10
+8. ⏳ Sower's seed, hunter's arrow (`VillageMap.Rhythm.cs`). Small. B10
+9. ⏳ Hand-bier and cloth (`VillageMap.Cemetery.cs DrawTheBier`). Small. B12
+10. ⏳ The dead under a cloth, waiting or by the gate (`VillageMap.Cemetery.cs`). Small. B12
+11. ⏳ Open grave, its heap of earth, posies (`VillageMap.Cemetery.cs`). Small. B12
+12. ⏳ Meal mark, a bowl over the head (`VillageMap.cs DrawTheMealMark`). Small. B9
 13. ⚪ Chevron over arrivals (`VillageMap.WalkIn.cs`).
 14. ⚪ Selection ring at the feet.
+15. ⏳ The blue shiver lines beside someone cold (`PersonPainter.cs ShiverMarks`) — *new, A619.* Small. B9
 
-### 17.2 Map: animals (13)
-1. 🔨 Tobin's oxen, horns, yoke, side-on and end-on (`VillageMap.Wagon.cs`, `VillageMap.WagonEnds.cs`). Medium. *Joe's pick: the painted ox fitted, four diagonal views too (`larkspur-art.md §4`).* **Side-on painted (A567, `VillageMap.TeamPainted.cs`); head-on, from behind and the four diagonals painted too (A570, `VillageMap.TeamViews.cs`), merged into `main` (A571), not pushed. Drawn only with the watercolour off.**
-2. ✅ Beasts in the holding pen (`VillageMap.Pens.cs`) — **painted, A564**: the pasture's painted beasts, grazing.
-3. ✅ Droves on the road (`VillageMap.Droves.cs`) — **painted, A564**: the pasture's painted beasts, walking the way the road runs.
-4. ⏳ Chicks (`VillageMap.Farmyard.cs DrawAHen`). Small.
-5. ⏳ Flying mallards (`VillageMap.Ducks.cs DrawADuckAloft`). Small.
-6. ⏳ Geese, flocks, crows in flight, and their shadows (`VillageMap.Birds.cs`). Small.
-7. ⏳ Crows on fields (`VillageMap.Birds.cs DrawTheCrows`). Small.
-8. ⏳ Bees (`VillageMap.Apiary.cs DrawTheBees`). Small.
-9. ⏳ Fish leaping, splash, rings (`VillageMap.FishJumps.cs`). Small.
-10. ⏳ Deer carcass: rot, bones, crows, stain (`VillageMap.Carcass.cs`). Medium. *(A442's §17 called it painted; it is not.)*
-11. ⏳ Fleece on the grass (`VillageMap.Beasts.cs`). Small.
-12. ⏳ Shadows under painted beasts (P+C). Small.
-13. ⏳ Reflections, ripples and shadows of wild fowl and rabbits (`VillageMap.Wild.cs`, P+C). Small.
+### 17.2 Map: animals
+1. ✅ Tobin's oxen, every side (`VillageMap.TeamPainted.cs`, `VillageMap.TeamViews.cs`) — painted, A567, A570.
+2. ✅ Beasts in the holding pen (`VillageMap.Pens.cs`) — painted, A564.
+3. ✅ Droves on the road (`VillageMap.Droves.cs`) — painted, A564.
+4. ⏳ Chicks (`VillageMap.Farmyard.cs DrawAHen`). Small. B7
+5. ⏳ Flying mallards (`VillageMap.Ducks.cs DrawADuckAloft`). Small. B7
+6. ⏳ Geese, flocks, crows in flight, and their shadows (`VillageMap.Birds.cs`). Small. B7
+7. ⏳ Crows on fields (`VillageMap.Birds.cs DrawTheCrows`). Small. B7
+8. ⏳ Bees (`VillageMap.Apiary.cs DrawTheBees`). Small. B7
+9. ⏳ Fish leaping, splash, rings (`VillageMap.FishJumps.cs`). Small. B7
+10. ⏳ Deer carcass: rot, bones, crows, stain (`VillageMap.Carcass.cs`). Medium. B7
+11. ⏳ Fleece on the grass at shearing (`VillageMap.Beasts.cs`). Small. B7
+12. ⏳ Shadows under painted beasts, Tobin's team and wagon with them. Small. B15
+13. 🖌️ Wild fowl and rabbits (`VillageMap.Wild.cs`). Painted: the creatures. Drawn: reflections, ripples, the rabbit's shadow. Small. B7
 
-### 17.3 Map: buildings and sites (22)
-1. ⏳ Every roofed building: shadow, hatching, eave/ridge/hip ink, doorstep, upper storey, chimneys, turret (`VillageMap.Roofs.cs RoofDrawing`, P+C). Large. *✅ The cabin, the cottage, the manor, the woodcutter's hut and the library (A609), the builder's hut, the granary, the warehouse, the forager's and forester's huts and the farmhouse (A610), the fisher's and hunter's huts, the school, the smithy, the tailor's and the carpenter's workshop (A611), the herbalist's, the bakery, the trading post, the barn, the brewery and the tavern (A613), the sawpit, the mason's yard, the clay pit, the kiln, the creamery and the orchard's shed (A616), the smokehouse, the infirmary, the chapel and the church (A617), and with no roof of the kind the market, the market stall, the well and the windmill (A615) and the apiary (A617): painted, three versions each, in every roof they can have (`building-versions.md`); every kind on that list is built in.*
-2. ⏳ Chapel and church: nave, porch, tower, belfry, spire, bell (`VillageMap.Chapel.cs`, P+C). Medium.
-3. ⏳ Great library court: lawn, paths, sundial, benches, tree (`Roofs.cs Cloister`, P+C). Medium.
-4. ⏳ Granary hoist, town-hall flag. Small.
-5. ⏳ Infirmary and smokehouse roof extras. Small.
-6. ✅ Market's three striped stalls (`RoofForm.Market`) — painted, three versions (A615).
-7. ✅ Market stall: awning, counter (`RoofForm.Stall`) — painted, three versions (A615).
-8. ✅ Stockpile earth and posts (`RoofForm.Yard`) — painted, Joe's *"stockpile A"*: earth in a timber kerb (A602, `stockpile_ground.png`).
-9. ✅ Mill: body, cap, turning sails (`RoofForm.Mill`) — painted, three versions (A615).
-10. ✅ Well: ring and water (`RoofForm.Well`) — painted, three versions (A615). *The fountain is still drawn, and so are the well's trough and pail.*
-11. ⏳ Founders' cart and its load (`VillageMap.Yards.cs Wagon()`). Medium.
-12. ⏳ Cemeteries in three sizes: graves, stones, hedge, lychgate, grass, snow (`VillageMap.Cemetery.cs`). Large.
-13. ⏳ Apiary: skeps, bench, ladder, crock, clover (`VillageMap.Apiary.cs`). Medium. *(Its ladder comes from the yard sheet since A562.)*
-14. ✅ Construction site (`VillageMap.SiteFrame.cs`) — **painted, A565**: a new roofed building's site is its frame going up in five stages from one painted sheet of timber, post and footing stones (`larkspur-art.md §6`). *Still the box: a site on uncleared ground, repairs, re-roofings, rebuilds and kinds with no roof (a fence, a field, a cemetery, a well, a stall) — rows 15–17 and their own.*
-15. ⏳ Demolition site. Medium.
-16. ⏳ Free building waiting to be placed (orange box). Medium.
-17. ⏳ House rebuild: walls rising as a flat fill (`DrawHomes`). Medium.
-18. ✅ Holding pen hurdles (`VillageMap.PenPainted.cs`) — **painted, A564**: the Stonebridge hurdle strip (`larkspur-art.md §5`).
-19. ⏳ The barn fold's hurdles and stakes (`VillageMap.Fold.cs`). Small.
-20. ⏳ Bridges: shadow, footings, piers, piles, stringers, plank and parapet lines (`VillageMap.Bridges.cs`, P+C). Medium.
-21. ⏳ Fountain ink lines (`VillageMap.FountainPainted.cs`, P+C). Small.
-22. ⏳ Boat's mooring rope and stake (P+C). Small.
+### 17.3 Map: buildings and sites
+1. 🖌️ Every roofed building (`VillageMap.Roofs.cs RoofDrawing`). Painted: thirty-eight kinds, three versions each (A609–A617, `building-versions.md`). Drawn, with painted roof faces under code ink: **the town hall, the quarry hut, the mine hut, the great library**, and a ruin's dashed eave. Medium. B6
+2. 🖌️ Chapel and church (`VillageMap.Chapel.cs`). Painted: both, three versions (A617). Drawn: the bell and its beam, the tower's tall shadow, a ruin's stump. Small. B6
+3. ⏳ Great library's court: lawn, paths, sundial, benches, tree (`Roofs.cs Cloister`). Medium. B6
+4. ⏳ Granary hoist, town-hall flag. Small. B6
+5. ✅ Infirmary and smokehouse roofs — painted with their versions (A617).
+6. ✅ Market's three striped stalls — painted, three versions (A615).
+7. ✅ Market stall: awning, counter — painted, three versions (A615).
+8. ✅ Stockpile's ground — painted, Joe's *"stockpile A"* (A602, `stockpile_ground.png`).
+9. ✅ Mill: body, cap, turning sails — painted, three versions (A615).
+10. ✅ Well: ring and water — painted, three versions (A615); the fountain too (A436, row 21). Its trough is §17.5 row 20.
+11. ⏳ Founders' cart and its load (`VillageMap.Yards.cs Wagon()`). Medium. B6
+12. ⏳ Cemeteries in three sizes: graves, stones, hedge, lychgate, grass, snow (`VillageMap.Cemetery.cs`). Large — the largest thing on the map still wholly drawn. B12
+13. 🖌️ Apiary (`VillageMap.Apiary.cs`). Painted: skeps, bench, ladder, three versions (A617). Drawn: the honey crocks, the worn grass. Small. B13
+14. 🖌️ Construction site (`VillageMap.SiteFrame.cs`). Painted: a roofed building's frame going up (A565). Drawn: the plain box on uncleared ground, under repairs and re-roofings and for kinds with no roof; the frame's string, earth and door notch. Medium. B8
+15. ⏳ Demolition site. Medium. B8
+16. ⏳ Free building waiting to be placed (orange box). Medium. B8
+17. ✅ House rebuild — the painted house stands through it.
+18. ✅ Holding pen hurdles (`VillageMap.PenPainted.cs`) — painted, A564.
+19. ⏳ The barn fold's hurdles and stakes (`VillageMap.Fold.cs`); the pen's painted hurdle would do. Small. B5
+20. 🖌️ Bridges (`VillageMap.Bridges.cs`). Painted: the deck. Drawn: footings, piers, piles, foam, stringers, parapets, shadow. Medium. B11
+21. 🖌️ Fountain (`VillageMap.FountainPainted.cs`). Painted: ten paintings. Drawn: the pen lines over them. Small. B11
+22. ⏳ Boat's mooring rope and stake (the boat is painted). Small. B5
+23. ⏳ The doorstep at every door (`Roofs.cs StepAt`) — *new, A619.* Small. B1
+24. ⏳ The flat shadow and wear washes about every building (`Roofs.cs`) — *new, A619.* Small. B15
+25. ⏳ The snow line along a wattle fence (`VillageMap.Wattle.cs`; the fence is painted) — *new, A619.* Small. B5
 
-### 17.4 Map: ground and nature (10 to paint, 1 stays)
-1. ✅ Berry bushes and their fade (`VillageMap.Meshes.cs`, `SceneryFade.cs`) — **painted, A560** (`6bf939ea`, on `art`).
-2. ✅ The falling tree's trunk (`VillageMap.TreeMotion.cs`) — **painted, A560**.
-3. ⏳ River water, ripples, currents, ice (shader `valley_terrain.gdshader`). Large. *Shader.*
-4. ⏳ Pen marks: bank hachures, tuft dashes, streaks, height wash (shader, P+C). Large. *Shader.*
-5. ⏳ Worn paths (shader `path_map`). Large. *Shader.*
-6. ⏳ Roads: gravel, cobbles, joints, pegs, moss (shader `pave_map`). Large. *Shader.*
-7. ⏳ Lying snow and drifts (shader). Large. *Shader.*
-8. ⏳ Dry banks and dry spots (shader). Medium. *Shader.*
-9. ⏳ Dark wash along field edges (`VillageMap.Watercolour.cs`). Small.
-10. ⏳ Edges of withered and blighted patches (`VillageMap.DryYear.cs`). Small.
+### 17.4 Map: ground and nature
+1. ✅ Berry bushes and their fade — painted, A560.
+2. ✅ The falling tree's trunk — painted, A560.
+3. 🖌️ River (shader `valley_terrain.gdshader`). Painted: the water's body (`ground_water.png`). Drawn: ink, ripples, currents, ice. Large. B14
+4. ⏳ Pen marks over the painted grass: bank hachures, tuft dashes, streaks, height wash (shader). Large. B14
+5. ⏳ Worn paths (shader `path_map`). Large. B14
+6. ⏳ Roads: gravel, cobbles, joints, pegs, moss (shader `pave_map`). Large. B14
+7. 🖌️ Lying snow and drifts (shader). Painted: on fields. Drawn: everywhere else. Large. B14
+8. ➖ Dry banks and dry spots: a mask, no picture of its own (`VillageMap.DryBanks.cs`; the row was wrong).
+9. ⏳ Dark wash along field edges (`VillageMap.Watercolour.cs`). Small. B14
+10. ⏳ Edges of withered and blighted patches (`VillageMap.DryYear.cs`). Small. B14
 11. ⚪ Ink frame round the valley.
+12. ⏳ The flat colour past the valley's edge (`VillageMap.cs`) — *new, A619.* Small. B14
 
 *The shader rows need painted textures the shader samples, not sprites: one piece of their own.*
 
-### 17.5 Map: objects and goods (33 to paint, 1 stays)
+### 17.5 Map: objects and goods
 ⭐ **Since A562 the shared yard things are painted** — log, log pile, firewood, planks, sawhorse, chopping block, stump, crate, barrel, sack,
-stone, ladder and the washing's cloths, from one sheet (`textures/buildings/yard_things.png`). Every yard below that uses them shows them
-painted; each yard's *own* things are still drawn, so the rows stay until those are.
-1. ⏳ Bare yard ground: earth, pebbles, tufts (`Yards.cs YardGround`). Medium, tileable.
-2. ⏳ Workplace yards (`Yards.cs YardUnder`), each small unless marked — their own things: woodcutter; builder; hunter; forager; forester;
-   fisher (net frame, creels, dock, boat); granary, warehouse, market and post goods; smithy; quarry; mine; workshop; bakery; tailor;
-   farmhouse; mill yard; barn (rick, sty, coop, trough, fleeces; medium); library yard; town-hall yard; well yard. *(The audit's 2–20.)*
-21. ⏳ Brewery and tavern: casks, tun, copper, trestle, sign (`VillageMap.Tavern.cs`). Small.
-22. ⏳ Herbalist: racks, beds, shelf, wattle (`VillageMap.Herbalist.cs`). Small.
-23. ⏳ Infirmary ward: beds, sheets, the sick, stove, boards (`VillageMap.Infirmary.cs`). Medium.
-24. ⏳ School yard: ball, bell, hoop, hopscotch (`VillageMap.School.cs`). Small. *(Its firewood painted, A562.)*
-25. ⏳ Creamery and smokehouse: churns, press, flitch, kippers, tripod (`VillageMap.Kitchen.cs`). Small.
-26. ⏳ Sawpit, mason's yard, clay pit, kiln (`VillageMap.Materials.cs`). Medium.
-27. ⏳ Orchard yard: ladder, crates, baskets. Small. *(Its ladder and crates painted, A562; the baskets drawn.)*
-28. 🔨 House yards: washing line, privy/woodshed, sundial, woodpile, block, barrels, butt, bench (`Yards.cs HomeYard`). Small. **The woodpile, block, barrels, sacks and washing painted, A562;** the privy/woodshed, sundial, water butt, bench and the line's posts still drawn.
-29. ⏳ Kitchen gardens: canes, cabbages, carrots, onions, turnips, drills (`VillageMap.Garden.cs`). Small.
-30. ⏳ Goods piled on the ground, about 30 goods (`VillageMap.Piles.cs`). Medium.
+stone, ladder and the washing's cloths, from one sheet (`textures/buildings/yard_things.png`). Rows 2–20 are the audit's own numbers, one a yard.
+1. ⏳ Bare yard ground under every workplace yard: earth, pebbles, tufts, paving (`Yards.cs YardGround`). Medium, tileable. B2
+2. 🖌️ Woodcutter's yard. Drawn: the chips. Small. B5
+3. ✅ Builder's yard — everything in it is off the painted sheet.
+4. 🖌️ Hunter's yard. Drawn: hide frame, hide, meat rack. Small. B5
+5. ⏳ Forager's yard: three baskets, the herb rack. Small. B5
+6. ⏳ Forester's yard: the seedling bed. Small. B5
+7. ⏳ Fisher's yard: net frame, creels, fish rack, dock. Small. B5
+8. 🖌️ Granary, warehouse, market and trading post yards. Drawn: the goods heaped in them. Small, with row 30. B3
+9. 🖌️ Smithy's yard. Drawn: charcoal heap, grindstone, quench water, iron bars. Small. B5
+10. 🖌️ Quarry's yard. Drawn: wheelbarrow. Small. B13
+11. ⏳ Mine's yard: rails, tub, ore heap. Small. B13
+12. 🖌️ Carpenter's yard. Drawn: chips. Small. B13
+13. 🖌️ Bakery's yard. Drawn: the clay oven. Small. B13
+14. ⏳ Tailor's yard: cloth line, dyed cloths, wool bales. Small. B13
+15. 🖌️ Farmhouse's yard. Drawn: tool rack, barrow. Small. B5
+16. ✅ The mill's yard — everything in it is off the painted sheet.
+17. ⏳ Barn's yard: hay rick and rack, troughs, sty, coop, fleeces, pork barrels, egg baskets. Medium. B5
+18. ⏳ Library's yard: two benches, sundial. Small. B13
+19. ⏳ Town hall's yard: notice board, bench. Small. B6
+20. ⏳ Well's yard: the trough, the water in it and in the pail. Small. B5
+21. 🖌️ Brewery and tavern (`VillageMap.Tavern.cs`). Drawn: copper, tun, casks; trestle, benches, cups, sign, the pot on its tripod. Small. B5
+22. ⏳ Herbalist: path, beds, wattle, rack, shelf (`VillageMap.Herbalist.cs`). Small. B13
+23. ⏳ Infirmary ward and its yard: beds, sheets, the sick, stove, bench, shelf, sheet line (`VillageMap.Infirmary.cs`). Medium. B13
+24. 🖌️ School yard (`VillageMap.School.cs`). Drawn: ball, bell, hoop, hopscotch. Small. B5
+25. 🖌️ Creamery and smokehouse (`VillageMap.Kitchen.cs`). Drawn: press, cheese board, churns; drying rack, kippers, flitches, and a chopping block and axe of its own though the sheet has one. Small. B13
+26. 🖌️ Sawpit, mason's yard, clay pit, kiln (`VillageMap.Materials.cs`). Drawn: each one's own tools and heaps. Medium. B13
+27. 🖌️ Orchard yard (`VillageMap.Apiary.cs`). Painted: the crates. Drawn: the picking ladder, baskets, fruit. Small. B13
+28. 🖌️ House yards (`Yards.cs HomeYard`). Painted: woodpile, block, barrels, sacks, washing (A562). Drawn: privy, woodshed, sundial, water butt, bench, the line and its posts. Small. B1
+29. ⏳ Kitchen gardens: beds, wattle edging, canes, cabbages, carrots, onions, turnips, drills (`VillageMap.Garden.cs`). Small. B1
+30. 🖌️ Goods piled on the ground (`VillageMap.Piles.cs`). Painted: twelve of fifty-four (logs, firewood, and those in the painted sack). Drawn: twelve that share one basket with a coloured fill, thirty in shapes of their own, and what spills round a heap. Medium. B3
 31. ⚪ Tiny square for a pile too small to draw.
-32. ⏳ Handcarts parked at doors (`DrawParkedCarts`). Small.
-33. ⏳ Crates on the founders' cart (`CratesIn`). Small.
-34. 🔨 Tobin's wagon, its loads, side-on and end-on (`VillageMap.Wagon.cs`, `WagonEnds.cs`). Medium. *Joe's pick, with diagonals (`larkspur-art.md §4`).* **Side-on painted (A567, seven parts in `textures/tobin/`); head-on, from behind and the four diagonals painted too (A570, `wagon_<view>.png`), merged into `main` (A571), not pushed. Drawn only with the watercolour off.**
+32. ⏳ Handcarts parked at doors (`DrawParkedCarts`). Small. B1
+33. ⏳ Goods in crates on the founders' cart, flat bars (`CratesIn`). Small. B3
+34. ✅ Tobin's wagon and its loads, every side (`VillageMap.TeamPainted.cs`, `VillageMap.TeamViews.cs`) — painted, A567, A570.
+35. ⏳ The disc of water in a trough, a butt or a tub (`Yards.cs`) — *new, A619.* Small. B5
 
-### 17.6 Map: effects and weather (11)
-1. ⏳ Chimney smoke (`VillageMap.Smoke.cs`, a generated image). Small.
-2. ⏳ Brewery steam. Small.
-3. ⏳ Smoke from a fire. Small.
-4. ⏳ Night glow pools; bonfire and fire light (`Night.cs`, `Bonfire.cs`, `Fire.cs`). Small.
-5. ⏳ Lit window slits; the tavern's light fans. Small.
-6. ⏳ Straw and sprig at a sick home (`SickMark.cs`). Small.
-7. ⏳ Chapel bell rings. Small.
-8. ⏳ Water rings from ducks. Small.
-9. ⏳ Snow over burnt char. Small.
-10. ⏳ Falling snowflakes (shader). Medium.
-11. ⏳ Wash discs behind the minstrel's notes (P+C). Small.
+### 17.6 Map: effects and weather
+1. ⏳ Chimney smoke (`VillageMap.Smoke.cs`, a generated image). Small. B9
+2. ⏳ The brewery's steam and the tavern pot's. Small. B9
+3. ⏳ Smoke from a fire. Small. B9
+4. ⏳ Night glow pools; bonfire and fire light (`Night.cs`, `Bonfire.cs`, `Fire.cs`). Small. B9
+5. ⏳ Lit window slits; the tavern's light fans. Small. B9
+6. ⏳ Straw and sprig at a sick home (`SickMark.cs`). Small. B9
+7. ⏳ Chapel bell rings. Small. B9
+8. ⏳ Water rings from ducks. Small. B9
+9. ⏳ Snow over burnt char. Small. B9
+10. ⏳ Falling snowflakes (shader `snowfall.gdshader`). Medium. B9
+11. 🖌️ The minstrel's notes. Painted: the notes. Drawn: the pale discs behind them. Small. B9
 
-### 17.7 Map: overlays (4 to paint, 13 stay)
-- ⏳ The sick-bed picture over a house (`Sickroom.cs`).
-- ⏳ Shadow discs under the sick face and remedy icons.
-- ⏳ The greeting and song bubble's body (`Greeting.cs`, `Customs.cs`).
-- ⏳ The heap tag's paper, string and knot (`HeapTags.cs`).
+### 17.7 Map: overlays
+- ⏳ The sick-bed picture over a house (`Sickroom.cs`). B9
+- ⏳ Shadow discs under the sick face and remedy icons. B9
+- 🖌️ The greeting and song bubble (`Greeting.cs`, `Customs.cs`). Painted: the picture in it. Drawn: the bubble. B9
+- 🖌️ The heap tag (`HeapTags.cs`). Painted: the good's icon. Drawn: paper, string, knot. B9
 - ⚪ Stay drawn: the selected outline, route lines, gathering rings, idle and full rings, the well's reach, the wells' and bees' reach
   drops, the placement ghost, the market's served homes, the brush ghost, zone borders and washes, sites seen through the canopy, the
   grid and wear overlay, and contour lines.
 
-### 17.8 HUD: icons (11)
-1. ✅ Holding pen icon and its owed version — **painted, A564**.
-2. ✅ Holding pen build card — **painted, A564**.
-3. ⏳ Villager, child and elder chips in the top bar (`Main.cs WorldChip`). Small.
-4. ⏳ Working/stopped light on cards (`Main.Cards.cs Light`): wire up the existing `light.png` and `light-stopped.png`. Small.
-5. ⏳ Gold "owed" dot on build cards (`Main.BuildCards.cs`). Small.
-6. ⏳ Ink ring round a founder's trade icon (`RecordsCharts.cs RecordsMedallion`). Small.
-7. ⏳ Silhouettes for things not met yet (`RecordsSilhouette`). Small.
-8. ⏳ Standing marks: seal, half ring, cross, dash (`RecordsStandingMark`). Small.
-9. ⏳ A figure for every soul since the founders (`RecordsEveryoneSince`). Small.
-10. ⏳ Pen flourish under a founder's dates (`RecordsFlourish`). Small.
-11. ⏳ Tech tree ticks, rings, brackets (`TechTreeView.cs`). Small.
+### 17.8 HUD: icons
+1. ✅ Holding pen icon and its owed version — painted, A564.
+2. ✅ Holding pen build card — painted, A564.
+3. ⏳ Villager, child and elder chips in the top bar (`Main.cs WorldChip`). Small. B4
+4. ⏳ Working/stopped light on cards (`Main.Cards.cs Light`): `light.png` and `light-stopped.png` are painted and nothing loads them. Small. B4
+5. ⏳ Gold "owed" dot on build cards (`Main.BuildCards.cs`). Small. B4
+6. ⏳ Ink ring round a founder's trade icon (`RecordsCharts.cs RecordsMedallion`). Small. B4
+7. ⏳ Silhouettes for things not met yet (`RecordsSilhouette`). Small. B4
+8. ⏳ Standing marks: seal, half ring, cross, dash (`RecordsStandingMark`). Small. B4
+9. ⏳ A figure for every soul since the founders (`RecordsEveryoneSince`). Small. B4
+10. ⏳ Pen flourish under a founder's dates (`RecordsFlourish`). Small. B4
+11. ⏳ Tech tree ticks, rings, brackets (`TechTreeView.cs`). Small. B4
+12. ⏳ The windows' ✕, grip, − and +, and the fold arrow, typed as letters: `close`, `grip`, `minus`, `plus` and `fold` are painted in `textures/ui/controls/` and nothing loads them — *new, A619.* Small. B4
 
-### 17.9 HUD: chrome and glyphs (6 to paint, 3 stay)
-- ⏳ The text field and dropdown box (`ParchmentLook.cs`).
-- ⏳ The slider groove and grabber (`ParchmentLook.cs`).
-- ⏳ The title button's pen frame (`PenFrame.cs`).
-- ⏳ The rule under the title (`TitleScreen.cs`).
-- ⏳ The Records plates (`Main.RecordsWindow.cs Plate`).
-- ⏳ The new-game backdrop and veil (`NewGameScreen.cs`).
-- ⚪ Stay drawn: the hover wash, the list selection wash, the pause dimming.
+### 17.9 HUD: chrome and glyphs
+- ⏳ The text field and dropdown box, both looks (`ParchmentLook.cs`, `OakLook.cs`). B4
+- ⏳ The slider groove and grabber. B4
+- ⏳ The pen frame round *Found a new village* (`PenFrame.cs`). B4
+- ⏳ The rule under the title (`TitleScreen.cs`). B4
+- ⏳ The Records plates and their hairlines (`Main.RecordsWindow.cs Plate`). B4
+- ⏳ The new-game backdrop and veil (`NewGameScreen.cs`). B4
+- ⏳ The oak pause button's two bars (`Main.OakBoards.cs PauseAsBars`) — *new, A619.* B4
+- ⚪ Stay drawn: the hover wash, the list selection wash, the pause dimming; the oak look's solid squares, at Joe's *"leave solid squares for now"* (A607).
 
-### 17.10 HUD: charts (3 to paint, 7 stay)
-- ⏳ The shelf share bars (could use `bar-track.png`).
+### 17.10 HUD: charts
+- ⏳ The shelf share bars (`bar-track.png` and `bar-fill.png` are painted; the shelf does not use them). B4
+- ⏳ The tech tree's progress bars, Godot's plain grey — *new, A619.* B4
 - ~~⏳ The minimap ground and building dots (`Minimap.cs`).~~ ⛔ Off the register: the minimap removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*).
-- ⏳ The building picture on cards (`BuildingPortrait.cs`) — follows the map's buildings.
+- 🖌️ The building picture on cards (`BuildingPortrait.cs`). Painted: the building, as the map draws it. Drawn: a site's box, the flat paper behind. B4
 - ⚪ Stay drawn: the Records line charts and bars, the tech-tree and family-tree lines, the founding ring, the log wash.
 
 ### 17.11 A442's list, as it stood (superseded at A563, kept so nothing it knew is lost)
