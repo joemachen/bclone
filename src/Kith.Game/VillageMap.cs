@@ -3839,25 +3839,15 @@ public partial class VillageMap : Control
         // only the cells the brush actually covers are painted with it.
         (HashSet<Vector2I> under, HashSet<Vector2I> refusedCells) = TheBrushfulUnderTheCursor(direction);
 
-        List<Vector2[]> outline = ZoneOutline.Trace(under, SubTile.PerTile);
-        Vector2[] fill = ZoneOutline.Fill(outline);
-        for (int p = 0; p < fill.Length; p++)
+        // ⭐ Traced when what is under the brush changes, not a frame (D1394), and its red ends at the river's bank as it is drawn.
+        (List<Vector2[]> outline, Vector2[] fill, Vector2[] no) = TheBrushfulTraced(under, refusedCells);
+        DrawTriangles(OnScreen(fill), AtNight(BrushEdgeFor(direction)) with { A = 0.26f });
+        if (no.Length > 0)
         {
-            fill[p] = ToScreen(InTileSpace(fill[p], SubTile.PerTile));
+            DrawTriangles(OnScreen(no), AtNight(GhostRefused) with { A = 0.35f });
         }
 
-        DrawTriangles(fill, AtNight(BrushEdgeFor(direction)) with { A = 0.26f });
-
-        if (refusedCells.Count > 0)
-        {
-            Vector2[] no = ZoneOutline.Fill(ZoneOutline.Trace(refusedCells, SubTile.PerTile));
-            for (int p = 0; p < no.Length; p++)
-            {
-                no[p] = ToScreen(InTileSpace(no[p], SubTile.PerTile));
-            }
-
-            DrawTriangles(no, AtNight(GhostRefused) with { A = 0.35f });
-        }
+        Vector2[] OnScreen(Vector2[] traced) => System.Array.ConvertAll(traced, p => ToScreen(InTileSpace(p, SubTile.PerTile)));
 
         // ⭐⭐ AND ONE OUTLINE ROUND THE LOT (D332, Joe: *"why isnt the paint brush a smooth
         // circle?"*). It was twenty-five separately outlined boxes, which drew the GRID rather than
@@ -5269,7 +5259,8 @@ public partial class VillageMap : Control
             && _outlinesTracedAtWalls == zones.WallGeneration
             && _outlinesTracedAtStanding == _world.SettledStandingGeneration
             && _outlinesTracedAtDry == DryState
-            && ReferenceEquals(_outlinesTracedOffTheBank, TheBankLinesArePulledBy); // ⭐ A559: the bank arrived, or the watercolour switched
+            && ReferenceEquals(_outlinesTracedOffTheBank, TheBankLinesArePulledBy) // ⭐ A559: the bank arrived, or the watercolour switched
+            && ReferenceEquals(_outlinesTracedToTheBank, TheBankAsDrawn()); // ⭐ D1394: the same, or a building beside the river moved it
         bool groundSame = _outlinesTracedAtTerrain == _world!.TerrainGeneration;
         if (paintSame && groundSame)
         {
@@ -5297,6 +5288,7 @@ public partial class VillageMap : Control
         _outlinesTracedAtStanding = _world.SettledStandingGeneration;
         _outlinesTracedAtDry = DryState;
         _outlinesTracedOffTheBank = TheBankLinesArePulledBy;
+        _outlinesTracedToTheBank = TheBankAsDrawn();
         // ⭐ A387: the fields' looks begin again — the old dry edges kept, to fade out (`VillageMap.FieldFade.cs`).
         var witheredWas = new List<Vector2[]>(_witheredEdges);
         var blightedWas = new List<Vector2[]>(_blightedEdges);
@@ -5517,8 +5509,7 @@ public partial class VillageMap : Control
         // colour per tile, so the split is made HERE, where the sets are, into a "work" region
         // and a "waiting" region. The border is traced from the union, so it does not draw a
         // line down the middle of a half-felled wood.
-        List<Vector2[]> harvestLoops = ZoneOutline.Trace(harvest, SubTile.PerTile);
-        foreach (Vector2[] loop in harvestLoops)
+        foreach (Vector2[] loop in TracedToTheBank(harvest).Lines)
         {
             _zoneOutlines.Add((Layer.Harvest, HarvestEdge, loop));
         }
@@ -5543,19 +5534,22 @@ public partial class VillageMap : Control
             }
         }
 
+        // ⭐ D1394: and whose each water cell beside the land is, for the grounds carried out to the drawn bank.
+        Dictionary<Vector2I, int> ownerToTheBank = _outlinesTracedToTheBank?.Carried(ownerOfCell) ?? ownerOfCell;
         for (int i = 0; i < owners.Count; i++)
         {
             int ownerHere = owners[i];
-            bool SomebodyElses(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere;
-
-            // ⭐ A454 (Joe's note 5): who that somebody is — an edge shared with one neighbour is one seam both trace alike.
-            int WhoElse(Vector2I cell) => ownerOfCell.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
 
             // ⭐ A559: a field's or a face's outline kept on the land at the river's edge, with its headland or its palisade.
             float offTheBank = _world!.FindWorkplace(ownerHere) is not Workplace held ? 0f
                 : held is { Kind: JobKind.Farmer } && !SimWorld.IsOrchard(held) ? FieldLineReach
                 : !held.IsSite && _world.FaceOf(held) is not null ? FaceLineReach
                 : 0f;
+            Dictionary<Vector2I, int> whose = offTheBank > 0f ? ownerOfCell : ownerToTheBank;
+            bool SomebodyElses(Vector2I cell) => whose.TryGetValue(cell, out int other) && other != ownerHere;
+
+            // ⭐ A454 (Joe's note 5): who that somebody is — an edge shared with one neighbour is one seam both trace alike.
+            int WhoElse(Vector2I cell) => whose.TryGetValue(cell, out int other) && other != ownerHere ? other : -1;
             Keep(byOwner[owners[i]], Layer.WorkGround, WorkGroundEdge, owners[i], waiting: false, keepClearOf: SomebodyElses, seamWith: WhoElse, offTheBank: offTheBank);
         }
 
@@ -5576,15 +5570,20 @@ public partial class VillageMap : Control
         // `HarvestEdge`"* is a coincidence of palette rather than a fact about the layer.
         void Keep(HashSet<Vector2I> tiles, Layer layer, Color edge, int owner, bool waiting, Func<Vector2I, bool>? keepClearOf = null, Func<Vector2I, int>? seamWith = null, float offTheBank = 0f)
         {
-            List<Vector2[]> loops = ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith);
+            // ⭐ D1394: a field and a face keep their lines off the bank (A559); every other ground ends at it.
+            List<Vector2[]> loops, lines;
             if (offTheBank > 0f)
             {
-                loops = OffTheBank(loops, offTheBank);
+                lines = loops = OffTheBank(ZoneOutline.Trace(tiles, SubTile.PerTile, keepClearOf: keepClearOf, seamWith: seamWith), offTheBank);
+            }
+            else
+            {
+                (loops, lines) = TracedToTheBank(tiles, keepClearOf, seamWith);
             }
 
-            foreach (Vector2[] loop in loops)
+            foreach (Vector2[] line in lines)
             {
-                _zoneOutlines.Add((layer, edge, loop));
+                _zoneOutlines.Add((layer, edge, line));
             }
 
             Vector2[] triangles = ZoneOutline.Fill(loops);
@@ -5724,7 +5723,7 @@ public partial class VillageMap : Control
                 return;
             }
 
-            Vector2[] triangles = ZoneOutline.Fill(ZoneOutline.Trace(cells, SubTile.PerTile));
+            Vector2[] triangles = ZoneOutline.Fill(TracedToTheBank(cells).Loops);
             for (int i = 0; i < triangles.Length; i++)
             {
                 triangles[i] = InTileSpace(triangles[i], SubTile.PerTile);
