@@ -774,19 +774,27 @@ public partial class VillageMap
             }
 
             Transform2D place = run.Turns ? toScreen * SailsTurned(roof.Hub, roof.SailsAt) : toScreen;
-
-            if (run.Material is RoofMaterial material)
-            {
-                CanvasTexture? painting = run.Sheet is string sheet ? ShapeSheetOf(sheet) : RoofTextureOf(material);
-                float lift = 1f / RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift, lift, lift, alpha), painting?.GetRid() ?? default);
-            }
-            else
-            {
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(1f, 1f, 1f, alpha));
-            }
+            AddRun(canvas, run, place, alpha);
         }
     }
+
+    /// <summary>One run's mesh added to a canvas, in its painting where it has one: without it a painted piece is a blank block (A629).</summary>
+    private void AddRun(Rid canvas, RoofRun run, Transform2D place, float alpha = 1f)
+    {
+        if (PaintingOf(run) is CanvasTexture painting)
+        {
+            float lift = 1f / RoofTextureMean;
+            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(lift, lift, lift, alpha), painting.GetRid());
+        }
+        else
+        {
+            RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, new Color(1f, 1f, 1f, alpha));
+        }
+    }
+
+    /// <summary>The painting a run is drawn in: its own sheet's, else its material's; null for a run of flat colour or lines.</summary>
+    private CanvasTexture? PaintingOf(RoofRun run) =>
+        run.Sheet is string sheet ? ShapeSheetOf(sheet) : run.Material is RoofMaterial material ? RoofTextureOf(material) : null;
 
     /// <summary>Forget the buildings that were not drawn last frame, when the buildings have changed (a counter, CLAUDE.md).</summary>
     private void ForgetGoneRoofs(ulong frame)

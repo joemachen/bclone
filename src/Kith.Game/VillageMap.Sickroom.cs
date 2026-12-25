@@ -66,7 +66,7 @@ public partial class VillageMap
         {
             if (run.Mesh.GetSurfaceCount() > 0)
             {
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), place, Colors.White);
+                AddRun(canvas, run, place);
             }
         }
     }

@@ -583,7 +583,7 @@ public partial class VillageMap
 
                 if (run.Mesh.GetSurfaceCount() > 0)
                 {
-                    RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, Colors.White);
+                    AddRun(canvas, run, toScreen);
                 }
             }
         }
