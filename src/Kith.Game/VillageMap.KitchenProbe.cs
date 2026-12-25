@@ -198,10 +198,9 @@ public partial class VillageMap
                 return pieces;
             }
 
-            Want(Has(Pile(Goods.Milk), "milk churn") && Has(Pile(Goods.Milk), "milk") && Has(Pile(Goods.Cheese), "cheese wheel")
-                && Has(Pile(Goods.SmokedMeat), "flitch") && Has(Pile(Goods.SmokedMeat), "flitch fat") && Has(Pile(Goods.SmokedFish), "kipper")
-                && !four.Any(g => Has(Pile(g), "joint") || Has(Pile(g), "sack")),
-                "milk, cheese, smoked meat or smoked fish is not piled as churns, wheels, flitches and kippers (or as joints or sacks)");
+            Want(four.All(g => Has(Pile(g), g.ToString())) && Has(Pile(Goods.SmokedMeat), "white cloth") && Has(Pile(Goods.SmokedFish), "white cloth")
+                && !Has(Pile(Goods.Milk), "white cloth") && !Has(Pile(Goods.Cheese), "white cloth"),
+                "milk, cheese, smoked meat or smoked fish is not piled as itself, the smoked two on a cloth (A631)");
 
             return faults.Count == 0
                 ? $"[widths] kitchen: ✅ the creamery a stone-slab dairy with no flue, its press and board always and the churns, the milk and new wheels while it works; the smokehouse boards with a louvre of {vents} vents and no chimney, its rack hung with kippers for fish and flitches for meat while it smokes, bare idle; the tavern's pot on its tripod only while it holds food, steaming, never a copper; the herdsman milking cattle and goats in spring and summer only while a creamery stands, crouched with the pail ({milk} white px of milk), his own pull and strip — no child, no hens, no cull; milk on a yoke, the flitch and the kippers on the shoulder, the cheese in the arms, the closest, {closestTwo}, {closest:P0} apart; piled as churns, wheels, flitches and kippers"

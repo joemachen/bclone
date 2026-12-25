@@ -131,11 +131,11 @@ public partial class VillageMap
             Want(veiled.Length == 0, $"{string.Join(", ", veiled)} veiled too");
 
             // Piled: fruit in baskets, honey in crocks.
-            foreach ((Goods good, string part) in new[] { (Goods.Apples, "basket"), (Goods.Pears, "basket"), (Goods.Cherries, "basket"), (Goods.Honey, "honey crock") })
+            foreach ((Goods good, string part) in new[] { (Goods.Apples, "basket"), (Goods.Pears, "basket"), (Goods.Cherries, "basket"), (Goods.Honey, "Honey") })
             {
                 var pile = new List<RoofPiece>();
                 PileOf(new YardKit(pile, new RoofFrame(centre, 0, ppt)), good, 3, Vector2.Zero, 0.3f, 0.2f, 7, true);
-                Want(Has(pile, part) && !Has(pile, "sack"), $"{good} is piled without a {part}, or in sacks");
+                Want(Has(pile, part) && Has(pile, good.ToString()), $"{good} is piled without a {part}, or not as itself");
             }
 
             return faults.Count == 0

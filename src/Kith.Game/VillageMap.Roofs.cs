@@ -32,6 +32,9 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: the trodden ground of a work yard (A620).</summary>
     YardGround,
+
+    /// <summary>Not a roof: the goods, and what they lie in (A631, `VillageMap.GoodsThings.cs`).</summary>
+    GoodsThings,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -168,6 +171,7 @@ public partial class VillageMap
         [RoofMaterial.GardenBeds] = GardenBedsAt,
         [RoofMaterial.HomeThings] = HomeThingsAt,
         [RoofMaterial.YardGround] = YardGroundAt,
+        [RoofMaterial.GoodsThings] = GoodsThingsAt,
     };
 
     /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>
@@ -910,7 +914,7 @@ public partial class VillageMap
                 YardUnder(pieces, frame, look.Yard, layout, yard, seed);
                 break;
             case RoofForm.Stall:
-                Stall(pieces, frame, hw, hd, colour, fallenIn, yard.Stock, seed, doorIn.Out, yard.Piles);
+                Stall(pieces, frame, hw, hd, colour, fallenIn, seed, doorIn.Out, yard.Piles);
                 break;
             case RoofForm.Yard:
                 Yard(pieces, frame, hw, hd, fallenIn);
@@ -1296,10 +1300,10 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ A market stall (W14; A429, Joe's S1 of three mocked, `market-stall-art.md §2`): the market's ground at the stall's size;
     /// the market's striped awning as one lean-to over the back, a scalloped hem along its front and a post at each front corner;
-    /// a plank counter on the long side nearest the door, the stall's goods laid on it by its stock — two baskets, then two
-    /// bolts of cloth, then a basket of greens, then one of grain; a bare counter when it holds nothing.
+    /// a plank counter on the long side nearest the door, the four biggest goods it holds laid on it as
+    /// themselves (A442, A631); a bare counter when it holds nothing.
     /// </summary>
-    private static void Stall(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn, byte stock, int seed, Vector2 doorOut, string? piles = null)
+    private static void Stall(List<RoofPiece> pieces, RoofFrame frame, float hw, float hd, Color colour, bool fallenIn, int seed, Vector2 doorOut, string? piles)
     {
         // u along the long side, v across it, + toward the front: the long side nearest the door.
         bool alongX = hw >= hd;
@@ -1350,42 +1354,15 @@ public partial class VillageMap
             k.Fill("pole", Oval(P(cu, front), 0.03f, 0.03f, 0f, 8), YardPost);
         }
 
-        // The goods on the counter, by the stall's stock (the market's yard's read, `building-yards.md §2`).
+        // The goods on the counter.
         float v = front + 0.16f;
 
         // ⭐ A442: each good the stall holds as itself on its counter, the biggest four (`VillageMap.StoreGoods.cs`).
-        if (piles is not null)
+        List<(Goods Goods, byte Level)> held = YardGoodsOf(piles, MostCounterGoods);
+        List<(Vector2 At, float Hx, float Hy)> bays = CounterBays(held.Count, s, v, alongX, P);
+        for (int i = 0; i < held.Count; i++)
         {
-            List<(Goods Goods, byte Level)> held = YardGoodsOf(piles, MostCounterGoods);
-            List<(Vector2 At, float Hx, float Hy)> bays = CounterBays(held.Count, s, v, alongX, P);
-            for (int i = 0; i < held.Count; i++)
-            {
-                PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
-            }
-
-            return;
-        }
-
-        if (stock > 0)
-        {
-            Basket(k, P(-0.44f * s, v), new Color("#a3283a"), seed);
-            Basket(k, P(-0.25f * s, v), Straw, seed + 1);
-        }
-
-        if (stock > 1)
-        {
-            k.Thing("cloth", Box(P(0.0f, v), alongX ? 0.16f : 0.11f, alongX ? 0.11f : 0.16f, 0f), Linen[1], 0.8f);
-            k.Thing("cloth", Box(P(0.05f, v + 0.01f), alongX ? 0.12f : 0.09f, alongX ? 0.09f : 0.12f, 0f), Linen[2], 0.8f);
-        }
-
-        if (stock > 2)
-        {
-            Basket(k, P(0.26f * s, v), new Color("#7f9a3e"), seed + 2);
-        }
-
-        if (stock > 3)
-        {
-            Basket(k, P(0.44f * s, v), new Color("#d4b25a"), seed + 3);
+            PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
         }
     }
 

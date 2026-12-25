@@ -10,7 +10,7 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ <c>stock piles:</c> — the sizes' edges; a stockpile's sizes as its yard state; a pile for each good it holds and none
     /// without; the bays inside the yard and apart; a bay unmoved when its neighbour grows; a good no painter names as sacks;
-    /// every good's pile growing with its size; the heap's spill in its good's colour; on the map, two heaps at a store's
+    /// every good's pile growing with its size; worn earth under a heap; on the map, two heaps at a store's
     /// door as wide as their sizes, clear of the building and of each other, each the click's; a heap laid again only when
     /// its size moves; and with the tick off the chips as before. Posed and put back; nothing in the sim moves.
     /// </summary>
@@ -102,7 +102,7 @@ public partial class VillageMap
 
             List<RoofPiece> bare = Stockpile(null);
             List<RoofPiece> stocked = Stockpile(larkspur);
-            foreach (string part in new[] { "logs", "firewood", "stone" })
+            foreach (string part in new[] { "logs", "firewood", "Stone" })
             {
                 if (!Has(stocked, part) || Has(bare, part))
                 {
@@ -141,7 +141,7 @@ public partial class VillageMap
 
             // §6: a good's bay does not move when its neighbour grows.
             static string StonesOf(List<RoofPiece> pieces) =>
-                string.Join(";", pieces.Where(p => p.Part == "stone").SelectMany(p => p.Points).Select(v => $"{v.X:F3},{v.Y:F3}"));
+                string.Join(";", pieces.Where(p => p.Part == "Stone").SelectMany(p => p.Points).Select(v => $"{v.X:F3},{v.Y:F3}"));
             if (StonesOf(Stockpile("1.2,3.1")) != StonesOf(Stockpile("1.5,3.1")))
             {
                 faults.Add("the stone moved when the logs beside it grew");
@@ -156,10 +156,10 @@ public partial class VillageMap
             // §4, §5: every good's pile grows with its size — its extent never shrinks, and the sixth is half as big again as the first.
             var mainPart = new (Goods Goods, string Part)[]
             {
-                (Goods.Produce, "basket"), (Goods.Logs, "logs"), (Goods.Firewood, "firewood"), (Goods.Stone, "stone"),
-                (Goods.Tools, "tools"), (Goods.Iron, "ore"), (Goods.Fish, "creel"), (Goods.Meat, "joint"), (Goods.Leather, "hides"),
-                (Goods.Wheat, "Wheat"), (Goods.IronTools, "tools"), (Goods.Flour, "Flour"), (Goods.Bread, "basket"),
-                (Goods.Hay, "hay rick"), (Goods.Clothing, "cloth"), (Goods.Handcart, "cart"), ((Goods)99, "99"),
+                (Goods.Produce, "Produce"), (Goods.Logs, "logs"), (Goods.Firewood, "firewood"), (Goods.Stone, "Stone"),
+                (Goods.Tools, "Tools"), (Goods.Iron, "Iron"), (Goods.Fish, "Fish"), (Goods.Meat, "Meat"), (Goods.Leather, "Leather"),
+                (Goods.Wheat, "Wheat"), (Goods.IronTools, "IronTools"), (Goods.Flour, "Flour"), (Goods.Bread, "Bread"),
+                (Goods.Hay, "Hay"), (Goods.Clothing, "Clothing"), (Goods.Handcart, "cart"), ((Goods)99, "99"),
             };
             foreach ((Goods goods, string part) in mainPart)
             {
@@ -200,11 +200,20 @@ public partial class VillageMap
                 }
             }
 
-            // §7: the spill is the good's own colour (the chip's), so a heap reads at a glance.
-            RoofPiece? spill = HeapDrawing(Goods.Fish, 3, 1, Vector2.Zero).FirstOrDefault(p => p.Part == "heap spill" && p.Kind == RoofPieceKind.Fill);
-            if (spill is null || !spill.Colour.IsEqualApprox(Washed(GoodsPalette.ColourOf(Goods.Fish)) with { A = 0.6f }))
+            // §7, A631: worn earth under a heap on open ground, first of all it lays, as wide as the heap; none in a store's yard.
+            for (int level = 1; level <= 6; level++)
             {
-                faults.Add("a fish heap's spill is not the fish's colour");
+                List<RoofPiece> heap = HeapDrawing(Goods.Fish, level, 1, Vector2.Zero);
+                float wide = heap[0].Points.Max(p => p.X) - heap[0].Points.Min(p => p.X);
+                if (heap[0].Part != "heap ground" || heap[0].Material != RoofMaterial.GoodsThings || Mathf.Abs(wide - HeapWidthOf(level)) > 0.06f * HeapWidthOf(level))
+                {
+                    faults.Add($"under a heap of size {level} lies {heap[0].Part}, {wide:F2} wide (want its worn earth, {HeapWidthOf(level):F2})");
+                }
+            }
+
+            if (Has(stocked, "heap ground"))
+            {
+                faults.Add("a stockpile's piles lie on a heap's earth");
             }
 
             // ⭐ A602 (Joe's "stockpile A"): the ground is the painting, whole and as painted, opaque — no wash the grass shows through.
@@ -240,7 +249,7 @@ public partial class VillageMap
             string onTheMap = HeapsOnTheMap(faults);
 
             return faults.Count == 0
-                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; the spill the good's colour; the ground painted, earth in a kerb (A602); logs, firewood, wheat, flour and a handcart in their paintings in a heap (A629); {onTheMap}"
+                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; worn earth under a heap, as wide as it, and none on a stockpile (A631); the ground painted, earth in a kerb (A602); logs, firewood, wheat, flour and a handcart in their paintings in a heap (A629); {onTheMap}"
                 : $"[widths] stock piles: ⛔ {string.Join("; ", faults)}";
         }
         catch (System.Exception e)

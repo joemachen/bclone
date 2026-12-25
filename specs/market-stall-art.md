@@ -34,6 +34,7 @@ Sheets in `D:\Projects\brushes\stall\`:
 Each stands on the market's own ground (its earth and its inked edge, at the stall's size), its counter on the stall's long
 side nearest its door, and lays its goods on the counter by the stall's stock, in four levels, as the market's yard does —
 two baskets, then two bolts of cloth, then a basket of greens, then one of grain; a bare counter when it holds nothing.
+*(Since A442 its four biggest goods as themselves; painted since A631, `stock-piles.md §12`.)*
 
 - **S1 — a striped lean-to awning over a counter (⭐).** The market's awning — cream with stripes in the market's colour, every
   0.13 of a tile — over the back half, sloping down to the front and lit as one face, a scalloped hem along its front edge

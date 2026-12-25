@@ -2,7 +2,7 @@
 
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
-> Batch 3 is not mocked yet.** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME on `art`, not merged (A631, his *"A for all"*).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -45,9 +45,25 @@ long yard reads as a plank); turned over by its seed; a yard drawn faint before 
 **The art lane's advice, both batches:** A of everything — the woven edge keeps a bare bed a garden, the blue cart is easily found, a thatched
 privy is a small granary's yellow, and worn earth sits in the grass as the paths do.
 
-## 4. What has to hold
+## 4. Batch 3 — goods lying in the open
+
+Mocked on sheets 10 to 16 (2026-12-25), painted in Photoshop for the mocks themselves (`D:/Projects/brushes/goods/ps/goods.jsx`), and picked: *"A for all"*.
+
+| | Picked | Passed over |
+|---|---|---|
+| Fruit, vegetables, bread, nuts | **A** round baskets | wooden crates · on sacking |
+| Meat, fish, game | **A** on white cloth | boards · straw |
+| Grain | **A** open sacks | sheaves |
+| Drink | **A** casks, each with its mark | jugs |
+| Everything else (sheet 13) | yes to all | — |
+| Under a heap | **A** worn earth | nothing |
+| The founders' cart | **A** its goods lying in it | set down round it |
+
+**As built:** `stock-piles.md §12`.
+
+## 5. What has to hold
 
 - Nothing moves: every thing stands where it stood, at the size it was.
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.
 - A household's card, the garden's words and what a click hits are unchanged.
-- **Probe:** `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.
+- **Probe:** `goods painted:` (batch 3), `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.

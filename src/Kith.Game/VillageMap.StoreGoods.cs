@@ -21,12 +21,31 @@ public partial class VillageMap
     /// <summary>The most goods a market stall's counter shows (A442).</summary>
     internal const int MostCounterGoods = 4;
 
+    /// <summary>The most goods the founders' cart shows lying in it (A631); its card lists every one.</summary>
+    internal const int MostWagonGoods = 4;
+
+    /// <summary>
+    /// Pure: where the goods lie in the founders' cart's bed, in its frame, clear of the canvas at its back and the rails at its sides — one
+    /// the whole bed, two one beside the other across it, three and four two by two.
+    /// </summary>
+    internal static List<(Vector2 At, float Hx, float Hy)> WagonBays(int goods)
+    {
+        const float x = 0.0475f, hx = 0.0725f, y = 0.082f, hy = 0.075f; // the middle of the open bed, and a quarter of it each way
+        return goods switch
+        {
+            <= 0 => new(),
+            1 => new() { (new Vector2(x, 0f), 2f * hx, 2f * hy) },
+            2 => new() { (new Vector2(x, -y), 2f * hx, hy), (new Vector2(x, y), 2f * hx, hy) },
+            _ => Enumerable.Range(0, Mathf.Min(goods, MostWagonGoods)).Select(i => (new Vector2(x + (((i % 2 * 2) - 1) * hx), ((i / 2 * 2) - 1) * y), 0.068f, hy)).ToList(),
+        };
+    }
+
     /// <summary>
     /// Pure: whether a store, painted, shows its goods in its own picture rather than as bars (A442) — every store but the
-    /// stockpile (its piles are its picture already, A159) and the founders' cart.
+    /// stockpile (its piles are its picture already, A159); the founders' cart too since A631 (Joe's pick 7, its goods lying in it).
     /// </summary>
     internal static bool PaintsItsGoods(StoreKind kind) =>
-        kind is StoreKind.Granary or StoreKind.Warehouse or StoreKind.Market or StoreKind.TradingPost or StoreKind.Barn;
+        kind is StoreKind.Granary or StoreKind.Warehouse or StoreKind.Market or StoreKind.TradingPost or StoreKind.Barn or StoreKind.Cart;
 
     /// <summary>Pure: whether a store's yard is laid with its goods by size (A442) — a barn's yard draws its own already.</summary>
     internal static bool YardHoldsItsGoods(StoreKind kind) => PaintsItsGoods(kind) && kind != StoreKind.Barn;

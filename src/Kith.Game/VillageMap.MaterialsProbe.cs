@@ -171,10 +171,7 @@ public partial class VillageMap
                 return pieces;
             }
 
-            Want(Has(Pile(Goods.Planks), "plank") && Has(Pile(Goods.CutStone), "dressed block") && Has(Pile(Goods.Clay), "clay")
-                && Has(Pile(Goods.Bricks), "brick stack") && Has(Pile(Goods.RoofTiles), "tile row") && Has(Pile(Goods.Slate), "slate")
-                && !six.Any(g => Has(Pile(g), "sack") || Has(Pile(g), "log")),
-                "planks, cut stone, clay, bricks, roof tiles or slate are not piled as boards, blocks, lumps, stacks, tile rows and slates (or as sacks or logs)");
+            Want(six.All(g => Has(Pile(g), g == Goods.Planks ? "planks" : g.ToString())), "planks, cut stone, clay, bricks, roof tiles or slate are not piled as themselves (A631)");
 
             return faults.Count == 0
                 ? $"[widths] materials: ✅ the sawpit and the kiln shingled, the mason's yard slated, the clay pit under turf in turf green, the kiln's shed in boards' brown; the kiln smoking from its crown ({kilnFlues} flue, no chimney), the other three fireless; the saw and the sawdust only while the pit saws; the mason's block tooled for stone and the slab split for slate, his tools out only at work; the clay pit's spade and cut blocks only while it digs; the kiln's fire only while it fires, bricks or tiles stacked as it makes them; a re-roof slate 5d6267 or tiles 9a4528, anything else its own; planks and the hod on the shoulder, the rest in the arms, the closest, {closestTwo}, {closest:P0} apart; piled as boards, blocks, lumps, stacks, tile rows and slates"

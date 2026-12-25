@@ -12,10 +12,10 @@ public partial class VillageMap
     /// from the code's own list (art traps 17, 25): (a) a carcass's rot from the sim's numbers — none the tick it falls, half at half
     /// its life, whole at its end and after; (b) it shows whole until it fades, fades over its last tenth without a jump, and is gone
     /// at its end; the crows come after it falls and leave before it fades, and it is bones before it fades; (c) the stores whose
-    /// picture holds their goods — granary, warehouse, market, trading post and barn, never the stockpile or the founders' cart —
+    /// picture holds their goods — granary, warehouse, market, trading post, barn and the founders' cart (A631), never the stockpile —
     /// and a barn's yard is its own; (d) a posed shelf of eight goods shows its six biggest in catalogue order, a stall its four;
     /// (e) the bays lie inside a warehouse's yard and a trading post's, in a market's aisle and along a stall's counter, side by
-    /// side without touching; (f) every store in the village the rule names shows as many goods as it holds, up to six.
+    /// side without touching; (f) every store in the village the rule names shows as many goods as it holds, up to six (the cart four).
     /// </summary>
     /// <remarks>⚠️ Nothing is drawn headless (D340): the look is the renders'.</remarks>
     internal string TheCarcassAndStoreGoodsHold()
@@ -64,7 +64,7 @@ public partial class VillageMap
             foreach ((StoreKind kind, bool paints, bool yard) in new[]
             {
                 (StoreKind.Granary, true, true), (StoreKind.Warehouse, true, true), (StoreKind.Market, true, true),
-                (StoreKind.TradingPost, true, true), (StoreKind.Barn, true, false), (StoreKind.Pile, false, false), (StoreKind.Cart, false, false),
+                (StoreKind.TradingPost, true, true), (StoreKind.Barn, true, false), (StoreKind.Pile, false, false), (StoreKind.Cart, true, true),
             })
             {
                 if (PaintsItsGoods(kind) != paints || YardHoldsItsGoods(kind) != yard)
@@ -140,8 +140,11 @@ public partial class VillageMap
                     kinds += store.Store[(Goods)id] > 0 ? 1 : 0;
                 }
 
-                int shown = YardGoodsOf(PileSizesOf(store.Store, world.GoodsCatalog.Count), MostYardGoods).Count;
-                if (shown != Mathf.Min(kinds, MostYardGoods))
+                int most = store.Kind == StoreKind.Cart ? 4 : 6;
+                YardState yard = new(Piles: PileSizesOf(store.Store, world.GoodsCatalog.Count) ?? string.Empty);
+                List<RoofPiece> pieces = RoofDrawing(StoreLookOf(store.Kind, null)!.Value, Vector2.Zero, 1.6f, 1.6f, 0, MarketColour, 1f, null, Vector2.Zero, 3, false, yard);
+                int shown = Enumerable.Range(0, world.GoodsCatalog.Count).Count(id => pieces.Any(p => p.Part.Equals(((Goods)id).ToString(), StringComparison.OrdinalIgnoreCase) || (p.Part == "cart" && id == (int)Goods.Handcart)));
+                if (shown != Mathf.Min(kinds, most))
                 {
                     faults.Add($"{store.Name} holds {kinds} goods and shows {shown}");
                 }
@@ -151,8 +154,8 @@ public partial class VillageMap
 
             return faults.Count == 0
                 ? $"[widths] carcass and store goods: ✅ a carcass rots from the sim's numbers, shows whole until {FadesFrom:F1} and fades out "
-                  + $"without a jump, crows {CrowsFrom:F2}–{CrowsUntil:F2}, bones from {BonesFrom:F2}; five kinds of store paint their goods, "
-                  + $"never the stockpile or the cart; the six biggest of eight in catalogue order, a stall's four; the bays inside a "
+                  + $"without a jump, crows {CrowsFrom:F2}–{CrowsUntil:F2}, bones from {BonesFrom:F2}; six kinds of store paint their goods, "
+                  + $"never the stockpile; the six biggest of eight in catalogue order, a stall's four; the bays inside a "
                   + $"warehouse's and a post's yard, a market's aisle and a stall's counter; {stores} stores here show what they hold"
                 : $"[widths] carcass and store goods: ⛔ {string.Join("; ", faults)}";
         }

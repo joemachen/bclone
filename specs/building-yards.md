@@ -32,8 +32,7 @@ the look to match, and said **"Yes, build it"** to the pen-and-wash pass.
 | shorn fleeces laid out at the barn, one a level (W10, A400) | its herd holds wool (the shearing's buffer, until carried away) | the barn store's and its herd workplace's `Store[Wool]` |
 | a home's woodpile (its length) | the household holds firewood | `Household.Stockpile.Firewood` |
 | a home's larder by the back door (barrels, sacks) | it holds food | the household's edible goods |
-| the founders' cart's sacks and basket (§3.4) | it holds food | its `Store`, the edible goods |
-| the founders' cart's crates (§3.4) | it holds tools | `Store[Tools]` |
+| the founders' cart's goods, its four biggest as themselves (§3.4, A631) | it holds them | its `Store` (`YardState.Piles`) |
 | a cart parked at a home, the market, the trading post | they own one and nobody has it out | `HandcartUses`, as `DrawParkedCarts` reads it |
 | the school's stove wood stacked by its wall, its length by level (A445, §3.5) | the school holds firewood (its own pile, D764) | `Workplace.Store[Firewood]` |
 
@@ -93,8 +92,8 @@ flat chip (`StoreKind.Cart` was *not a building*, §8 of `building-roofs.md`); i
 1 × 1 ground, seen straight down in the same pen and wash: a hatched shadow; the two wheels at the sides as an iron-tyred
 rim with their hubs out; the bed in the carts' own colour (`HandcartColour`, as the handcarts, so every cart reads as one
 family), its boards drawn along it, side rails with iron straps; two shafts and a crossbar forward; the canvas over the
-back third, its folds in pen; a bucket at the back corner. **Its load follows §2:** sacks and an open basket while it
-holds food, crates while it holds tools — an emptied cart is its bare boards.
+back third, its folds in pen; a bucket at the back corner. **Its load follows §2:** the four biggest goods it
+holds, each painted as itself (A631, `stock-piles.md §12`; until then sacks and a basket for food, crates for tools) — an emptied cart is its bare boards.
 
 **3.5 The school (A445, 2026-12-10).** Until A445 the school was the one workplace with no yard (`art-inventory.md §15` row 1):
 a square shingle roof over its whole ground. Three yards were mocked in the game on a copy of his Ashbourne (`ashbourne-larch-heath-28`,
