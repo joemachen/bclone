@@ -15,22 +15,23 @@ namespace Kith.Game;
 /// </remarks>
 public partial class Main
 {
+    private GoodsCell _foodCell = null!;
     private Label _foodFigure = null!;
     private Label _runwayLabel = null!;
 
     /// <summary>The food figure's cell, first in the strip's goods: an icon, the number, <i>food</i>, the runway.</summary>
     private void AddTheFoodFigure(HBoxContainer goods)
     {
-        var cell = new HBoxContainer();
+        // ⭐ The whole cell answers the pointer (D1383), as a good's does.
+        var cell = new GoodsCell { Says = () => TheFoodFigureSays(_loop.World) };
+        _foodCell = cell;
         cell.AddThemeConstantOverride("separation", 5);
-        cell.AddChild(UiIcons.Or("goods", "bread", () => WorldChip(ChipColour(Goods.Bread)), UiIcons.BarSide));
+        cell.AddChild(GoodsCell.Quiet(UiIcons.Or("goods", "bread", () => WorldChip(ChipColour(Goods.Bread)), UiIcons.BarSide)));
         _foodFigure = Amount(BarAmountWidth);
         _foodFigure.SizeFlagsHorizontal = SizeFlags.Fill;
-        _foodFigure.MouseFilter = MouseFilterEnum.Pass;
         cell.AddChild(_foodFigure);
         cell.AddChild(Muted("food"));
         _runwayLabel = Muted(string.Empty);
-        _runwayLabel.MouseFilter = MouseFilterEnum.Pass;
         cell.AddChild(_runwayLabel);
         goods.AddChild(cell);
     }
@@ -71,8 +72,7 @@ public partial class Main
         int? seasons = SeasonsTheFoodLasts(food, adults, children, world.Config);
         _runwayLabel.Text = seasons is int s ? "· " + RunwayWords(food, s, adults, children, world.Config) : string.Empty;
 
-        bool warns = seasons is int left && left < SeasonsToNextSpring(world.Clock.Season);
-        if (warns)
+        if (TheFoodWarns(world, seasons))
         {
             _foodFigure.AddThemeColorOverride("font_color", LightStopped);
         }
@@ -80,17 +80,22 @@ public partial class Main
         {
             _foodFigure.RemoveThemeColorOverride("font_color");
         }
-
-        string tip = TheFoodFigureSays(world, food, seasons, adults, children, warns);
-        _foodFigure.TooltipText = tip;
-        _runwayLabel.TooltipText = tip;
     }
 
+    /// <summary>Whether the stores won't see the village to next spring as things stand (call 3).</summary>
+    private static bool TheFoodWarns(SimWorld world, int? seasons) => seasons is int left && left < SeasonsToNextSpring(world.Clock.Season);
+
     /// <summary>The figure's tooltip: what it counts, where it is, each kind, the larders named and not counted, the sum.</summary>
-    private static string TheFoodFigureSays(SimWorld world, int food, int? seasons, int adults, int children, bool warns)
+    /// <remarks>Composed when the pointer asks, with the headcount the strip shows (D1383); its name first, as every good's is.</remarks>
+    private static IReadOnlyList<string> TheFoodFigureSays(SimWorld world)
     {
+        int food = world.FoodTheVillageHolds();
+        int adults = world.Villagers.Count(v => v.Alive && v.LifeStage != LifeStage.Child);
+        int children = world.Villagers.Count(v => v.Alive && v.LifeStage == LifeStage.Child);
+        int? seasons = SeasonsTheFoodLasts(food, adults, children, world.Config);
         var lines = new List<string>
         {
+            "Food",
             $"{food.Grouped()} food the village holds — in the cart, granaries, warehouses, piles and markets, and waiting in the huts. Not the larders.",
         };
 
@@ -128,7 +133,7 @@ public partial class Main
             int year = (adults * VillageEconomy.AdultFoodPerYear(world.Config)) + (children * VillageEconomy.ChildFoodPerYear(world.Config));
             lines.Add($"{adults} {(adults == 1 ? "adult eats" : "adults eat")} and {children} {(children == 1 ? "child eats" : "children eat")} {year.Grouped()} a year: "
                 + $"it {RunwayWords(food, s, adults, children, world.Config)} if nothing more comes in — no harvest, no foraging."
-                + (warns ? " It won't see the village through the winter." : string.Empty));
+                + (TheFoodWarns(world, seasons) ? " It won't see the village through the winter." : string.Empty));
         }
 
         if (world.WhyNobodyEats is string full) // D1326: why the larders are standing still
@@ -136,7 +141,7 @@ public partial class Main
             lines.Add(full);
         }
 
-        return string.Join("\n", lines);
+        return lines;
     }
 
     /// <summary>

@@ -552,7 +552,8 @@ public sealed partial class SimWorld
         string short_ = hay + grain == 0
             ? "there is none to be had, nor barley or wheat to spare"
             : $"only {hay + grain} hay or grain to be had";
-        Narrate($"{head} and {short_}. Buy hay at the post, or build a barn with a pasture. {Clock.SeasonAndYear()}.", LogCategory.Warning);
+        string answer = APostCanStand ? "Buy hay at the post, or build a barn with a pasture." : "Build a barn with a pasture.";
+        Narrate($"{head} and {short_}. {answer} {Clock.SeasonAndYear()}.", LogCategory.Warning);
     }
 
     // ---------------------------------------------------------------

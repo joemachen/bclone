@@ -122,7 +122,7 @@ public partial class Main
 
                 // ⭐ Nobody needs to eat (§6.2, D1326): said in their window, under the food figure and on a person's card.
                 string why = world.WhyNobodyEats ?? "-";
-                if (!w.Drawn.Text.EndsWith(world.WhatTheSongsDo ?? "-", StringComparison.Ordinal) || !_foodFigure.TooltipText.EndsWith(why, StringComparison.Ordinal)
+                if (!w.Drawn.Text.EndsWith(world.WhatTheSongsDo ?? "-", StringComparison.Ordinal) || _foodCell.Says?.Invoke()[^1] != why
                     || world.FullNote(anybody) is not string note || !note.Contains(world.Config.MinstrelName, StringComparison.Ordinal)
                     || world.SpringNote(anybody) is null)
                 {

@@ -426,7 +426,8 @@ against a number from an older commit.
   folders, a *copy*), the newest save of each read — homes by kind, the fenced yard's tiles per home (since D1243 the yard beyond
   the house, with the whole fence as `fencedMean`: D1241 counted the house in), the forest left, field
   tiles beyond every well's and the river's reach, plain diets — then `ZZ_YEARS` (6) stepped on, a ZZG line a year: food made
-  by good, eaten, a dry year and the tiles it withered by crop. Copy in, `-c Release --filter ZzGarden --logger
+  by good, eaten, a dry year and the tiles it withered by crop, and since D1386 its gardens as the autumn ended (homes and beds
+  sown, the lift); `ZZ_BEDS` and `ZZ_BED_YIELD` try another garden than the shipped one. Copy in, `-c Release --filter ZzGarden --logger
   "console;verbosity=detailed"`, delete; about four minutes on eight villages.
 - `ZzWild.cs` — D1245's measurement for `specs/wild-split.md §6` (7E): on Joe's saves (`ZZ_SAVES`, a *copy*), the newest save of
   each read — the valley's woods split into the deep wood and its edge, the open riverbank and the field margin (ZZW0); each
@@ -479,3 +480,10 @@ against a number from an older commit.
   (worries, unsettled), ZZQ the fewest people out at a winter daybreak. `Tell` prints the chronicle and every life, `Draw` the village in
   letters, both of `ZZ_PICK`. ⚠️ The map's corner is `MinX`/`MinY`, not 0: the first run read half of each village and said there
   were no greens. Copy in, `-c Release --filter ZzEggs --logger "console;verbosity=detailed"`, delete.
+- `ZzChestGone.cs` — D1384's check, on a *copy* of his saves (`ZZ_SAVES`): a ZZC line a save — whether the load taught the herbalist's hut,
+  the buildings gained and lost by it, and two years on, whether it and a save of it are still the same village. Copy in, delete.
+- `ZzOrchardYears.cs` — D1381's measurements, on a *copy* of his saves (`ZZ_SAVES`, a folder a save). `Read`: a ZZR line a save, never
+  stepped (tick, year, forage ever gathered, foragers, whether the orchard is known). `StepOn`: each save of `ZZ_SAVE_LIST` run on
+  unattended to `ZZ_TO_YEAR`, a ZZT line a year. `Keep`: the newest save of each at `ZZ_FORAGE` instead of the shipped number, who keeps the
+  orchard and who would wait. `FirstFever`: one save (`ZZ_SAVE`) posed with no hut and no remedy, `ZZ_RUNS` winters, how often a
+  first fever comes and kills. Copy in, `-c Release --filter ZzOrchardYears.Read --logger "console;verbosity=detailed"`, delete.

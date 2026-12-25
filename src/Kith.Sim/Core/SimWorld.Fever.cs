@@ -60,8 +60,7 @@ public sealed partial class SimWorld
         }
 
         // ⭐ The founder who knows herbs doses herself from the founders' chest while no hut stands (D990).
-        bool fromTheChest = villager.Id == FoundersHealerId && !Workplaces.Exists(IsAHut) && TheCart is StoreBuilding cart
-            && cart.Store.TryTake(Goods.Remedy, 1);
+        bool fromTheChest = villager.Id == FoundersHealerId && !Workplaces.Exists(IsAHut) && TakeFromTheChest();
         if (!fromTheChest && (FindWorkplace(villager.WorkplaceId) is not { Kind: JobKind.Herbalist, IsSite: false } hut
             || !hut.Store.TryTake(Goods.Remedy, 1)))
         {
@@ -192,12 +191,13 @@ public sealed partial class SimWorld
     /// ⭐ FORETOLD AT AUTUMN'S TURN (§6.1b; Joe's call 4): said once, only when the village has weak people and a herbalist could not
     /// see them all through — none standing and kept, not remedies enough on the shelves for the weak, or the weak beyond the herbs'
     /// reach (D1222) — and only to a village run down or big (call 17(a), D962), or one where fever can kill this winter (D1222).
-    /// Derived each autumn, latched nowhere.
+    /// Derived each autumn, latched nowhere. ⭐ Never before the hut can be built (D1384, Joe's Hollowmere: <i>"why does the game tell
+    /// me about a herbalist when i cant build one yet?"</i>) — until then the founders' chest is the village's answer.
     /// </summary>
     internal void ForetellTheFever()
     {
         // ⭐ Nothing foretold before fever can come (Joe's call 14(a), D990).
-        if (!FeverMayCome)
+        if (!FeverMayCome || !IsUnlocked(BuildingKind.HerbalistsHut))
         {
             return;
         }
@@ -258,9 +258,7 @@ public sealed partial class SimWorld
             if (old > 0) { parts.Add($"{Spelled(old)} {(old == 1 ? "is" : "are")} old"); }
             if (small > 0) { parts.Add($"{Spelled(small)} {(small == 1 ? "is" : "are")} small"); }
             string who = parts.Count == 1 ? parts[0] : string.Join(", ", parts.Take(parts.Count - 1)) + " and " + parts[^1];
-            body = HerbsKnownSince is null
-                ? $"Fever comes with the winter. Here {who}, and nobody here knows the herbs."
-                : $"Fever comes with the winter. Here {who}; a herbalist could save some of them.";
+            body = $"Fever comes with the winter. Here {who}; a herbalist could save some of them.";
         }
         else if (remedies < weak)
         {

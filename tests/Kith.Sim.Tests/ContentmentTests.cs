@@ -1089,13 +1089,14 @@ public sealed class ContentmentTests
     /// to overrule): with a builder's load taken to the site first (D1264, A) its first leaver goes in Year 16 and the second in
     /// Year 17, so Year 15 had nobody gone. ⚠️ <b>Twenty-five since D1373</b>, by the same rule: with children out beside a
     /// parent its first family goes in Year 23 (three at once; with them posed off, Years 16 and 17 as before), so Year 20 had
-    /// nobody gone.
+    /// nobody gone. ⚠️ <b>Thirty since D1382</b>, by the same rule: with the orchard learned at 25,000 gathered it goes one in Year 21
+    /// and three in Year 27 (the same village, year for year, until Year 19, when it used to learn the orchard).
     /// </summary>
     [Fact]
     public void TheGoldenThatSeesADeparture()
     {
         SimLoop loop = SimFactory.CreatePhase0(Config, new InMemoryLogSink(), 9UL);
-        for (int y = 0; y < 25; y++)
+        for (int y = 0; y < 30; y++)
         {
             loop.Step(Config.TicksPerYear);
         }
@@ -1107,7 +1108,7 @@ public sealed class ContentmentTests
 
     /// <summary>Taken 2026-11-20 (D808), on its first run: four gone in Year 13, the village still standing at 15.</summary>
     // RE-TAKEN (D825) — barley is learned when the foragers have gathered `barley_unlock_forage` (5,000), a tag byte in the hash and Lore introduced (W7, `barley.md §11`). ⭐ PROVEN BY ABLATION: with the gate set out of reach (`barley_unlock_forage` 2147483647) the old value passes. Was 593170502162136593.
-    private const ulong LeavingGolden = 7331018082403805772UL; // 16959550715509778353 until children went out beside a parent and the golden moved from Year 20 to Year 25 (D1373; with both calls off, Year 20 gives this back exactly); 8129470789746128807 until the golden moved from Year 15 to Year 20 (D1268, Joe: *"Re-set and merge"*, his to overrule): A (D1264, a builder's load goes to the site first) moved seed 9's first leaver from Year 11 to Year 16, so Year 15 had nobody gone — ⭐ PROVEN BY ABLATION at Year 15: with A, B, D and E all switched off the old value returns exactly, and A alone moves it; 12941138687758710176 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 198699561341603373 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16825038126313242079 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns
+    private const ulong LeavingGolden = 15393002645004304438UL; // 7331018082403805772 until the orchard was learned at 25,000 gathered, not 20,000 and the golden moved from Year 25 to Year 30 (D1382, Joe's *"year 30"*; proved by ablation: the number set back gives this back exactly at Year 25); 16959550715509778353 until children went out beside a parent and the golden moved from Year 20 to Year 25 (D1373; with both calls off, Year 20 gives this back exactly); 8129470789746128807 until the golden moved from Year 15 to Year 20 (D1268, Joe: *"Re-set and merge"*, his to overrule): A (D1264, a builder's load goes to the site first) moved seed 9's first leaver from Year 11 to Year 16, so Year 15 had nobody gone — ⭐ PROVEN BY ABLATION at Year 15: with A, B, D and E all switched off the old value returns exactly, and A alone moves it; 12941138687758710176 until the autumn's nuts and roots (7E, D1246, `wild-split.md §5.3`): a forager's autumn trip on the deep wood or its edge brings nuts or roots, held as their own goods — proven by ablation, the forage piece alone moves it and the hunt's kinds and trapping alone move nothing; 198699561341603373 until a building's history was hashed (D1173, `building-history.md §7`, piece 1 of Joe's Willowdale note 14): what each workplace has made and who has worked it, mixed sparsely under three new tags — ⭐ PROVEN BY ABLATION: with the three mixes out every hash this slice moved gives back exactly its value before; 16825038126313242079 until W6 (D941): health — ablated (health off where it is read, `SimConfig.HealthOn`), it returns
 
     /// <summary>⭐ The departure is saved and hashed sparsely (§13.2 item 8); a save without it reads as never gone.</summary>
     [Fact]

@@ -502,9 +502,9 @@ public sealed partial class BehaviorSystem
 
         if (NearestShelfWithARemedy(world, world.RestingPoint(patient).ToTile()) is not Workplace hut)
         {
-            // ⭐ No hut yet: the founders' chest, as a hut's shelf (D990) — the household's errand to the cart.
-            if (world.FoundersHealerId == 0 || world.Workplaces.Exists(SimWorld.IsAHut) || world.TheCart is not StoreBuilding cart
-                || cart.Store[Goods.Remedy] == 0)
+            // ⭐ No hut yet: the founders' chest, as a hut's shelf (D990) — the household's errand to the cart, or to the home that
+            // keeps it (D1385).
+            if (world.FoundersHealerId == 0 || world.Workplaces.Exists(SimWorld.IsAHut) || world.TheChestAt is not Point chest)
             {
                 return false;
             }
@@ -512,11 +512,11 @@ public sealed partial class BehaviorSystem
             villager.ActionTicksRemaining = 0;
             villager.WorkNote = string.Empty;
             villager.TendingWhom = patient.Id;
-            villager.ErrandX = cart.Tile.X;
-            villager.ErrandY = cart.Tile.Y;
+            villager.ErrandX = chest.ToTile().X;
+            villager.ErrandY = chest.ToTile().Y;
             villager.State = VillagerState.FetchingARemedyForHome;
             world.SayTheyHaveGoneForARemedy(villager, patient);
-            Travel(world, villager, cart.Position, VillagerState.FetchingARemedyForHome);
+            Travel(world, villager, chest, VillagerState.FetchingARemedyForHome);
             return true;
         }
 
@@ -533,7 +533,8 @@ public sealed partial class BehaviorSystem
 
     /// <summary>
     /// ⭐ THE FOUNDER WHO KNOWS HERBS (W6, `health.md §7.11b`; Joe's call 16, D990): while no herbalist's hut stands, someone fevered and
-    /// untended, a remedy in the founders' chest (or in her hand) — she goes to the cart for one, walks to them and sits a day, the
+    /// untended, a remedy in the founders' chest (or in her hand) — she goes to the cart, or to the home that keeps it (D1385), for one,
+    /// walks to them and sits a day, the
     /// herbalist's visit (the weak first, then the longest fevered, then the nearest). The fetch's place in the tick, so it breaks off a
     /// job: a fever is the most urgent thing in the village. Not while she is ill, carrying a load, or already on the way.
     /// </summary>
@@ -542,13 +543,14 @@ public sealed partial class BehaviorSystem
         if (!world.Config.FeverOn || villager.Id != world.FoundersHealerId || !villager.Alive || !villager.CanWork
             || villager.FeverDay > 0 || villager.SickDays > 0 || villager.State == VillagerState.SickInBed
             || villager.State is VillagerState.FetchingARemedy or VillagerState.WalkingToTheSick or VillagerState.TendingTheSick
-            || IsTheHerbalist(world, villager) || world.Workplaces.Exists(SimWorld.IsAHut) || world.TheCart is not StoreBuilding cart)
+            || IsTheHerbalist(world, villager) || world.Workplaces.Exists(SimWorld.IsAHut))
         {
             return false;
         }
 
         bool carrying = villager.Carried[Goods.Remedy] > 0;
-        if ((!carrying && cart.Store[Goods.Remedy] == 0) || (villager.IsCarrying && !carrying))
+        Point? chest = world.TheChestAt;
+        if ((!carrying && chest is null) || (villager.IsCarrying && !carrying))
         {
             return false;
         }
@@ -561,14 +563,14 @@ public sealed partial class BehaviorSystem
         villager.ActionTicksRemaining = 0;
         villager.WorkNote = string.Empty;
         villager.TendingWhom = patient.Id;
-        if (carrying || villager.Tile == cart.Tile)
+        if (carrying || chest is not Point at || villager.Tile == at.ToTile() || world.TheHealerHasTheChestByThem)
         {
             TakeFromTheChestAndGo(world, villager, patient);
         }
         else
         {
             villager.State = VillagerState.FetchingARemedy;
-            Travel(world, villager, cart.Position, VillagerState.FetchingARemedy);
+            Travel(world, villager, at, VillagerState.FetchingARemedy);
         }
 
         return true;
@@ -577,7 +579,7 @@ public sealed partial class BehaviorSystem
     /// <summary>At the cart (or with one in hand already): a remedy from the chest, and off to the patient's bed.</summary>
     private static void TakeFromTheChestAndGo(SimWorld world, Villager healer, Villager patient)
     {
-        if (healer.Carried[Goods.Remedy] == 0 && !(world.TheCart is StoreBuilding cart && cart.Store.TryTake(Goods.Remedy, 1)))
+        if (healer.Carried[Goods.Remedy] == 0 && !world.TakeFromTheChest())
         {
             healer.TendingWhom = 0;
             Decide(world, healer);
@@ -793,9 +795,9 @@ public sealed partial class BehaviorSystem
             return true;
         }
 
-        // ⭐ At the founders' cart (D990): one from the chest.
-        if (hut is null && world.TheCart is StoreBuilding chest && chest.Tile == villager.Tile
-            && world.FindVillager(villager.TendingWhom) is Villager forHome && NeedsTending(forHome) && chest.Store.TryTake(Goods.Remedy, 1))
+        // ⭐ At the founders' cart (D990), or the home that keeps their chest (D1385): one from it.
+        if (hut is null && world.TheChestAt is Point chest && chest.ToTile() == villager.Tile
+            && world.FindVillager(villager.TendingWhom) is Villager forHome && NeedsTending(forHome) && world.TakeFromTheChest())
         {
             villager.Carried.Receive(Goods.Remedy, 1);
             BringItHome(world, villager, forHome);
@@ -940,11 +942,11 @@ public sealed partial class BehaviorSystem
                 {
                     Travel(world, villager, hut.Position, villager.State);
                 }
-                else if (villager.State == VillagerState.FetchingARemedy && world.TheCart is StoreBuilding chest
+                else if (villager.State == VillagerState.FetchingARemedy && world.TheChestAt is Point chest
                     && OnTheFoundersErrandTo(world, villager) is not null)
                 {
                     // ⭐ The founder who knows herbs, on her way to the chest (D990).
-                    Travel(world, villager, chest.Position, VillagerState.FetchingARemedy);
+                    Travel(world, villager, chest, VillagerState.FetchingARemedy);
                 }
                 else
                 {

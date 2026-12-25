@@ -121,7 +121,8 @@ Each one says what he would see.
   come from. It warns only if it will starve: not enough hay in the pen plus all the village could carry to it, and not enough
   spare grain either. *"The 6 sheep in Pen 1 need 180 hay for the winter and there is none to be had, nor barley or wheat to
   spare. Buy hay at the post, or build a barn with a pasture. Autumn, Year 52."* If grain will cover it, the log says so too,
-  as news rather than a warning (*"…the pen will feed them barley"*).
+  as news rather than a warning (*"…the pen will feed them barley"*). ⭐ Before a trading post can be built — Tobin's beasts in a
+  village with no town hall — it says only *"Build a barn with a pasture."* (D1381).
 - **P9. A pen pulled down.** Its beasts go to another pen or barn with room. The rest walk off the map (W4). There is a
   question first when any would be lost, as for a barn (§5.5). Its feed is set on the ground where the pen stood
   (`SetDown`, D162's rule), and logistics carries it to a store.

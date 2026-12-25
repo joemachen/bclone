@@ -973,6 +973,12 @@ public static class StateHash
             hash = MixUInt32(MixByte(hash, 0x9A), (uint)world.FoundersHealerId);
         }
 
+        // D1385: the founders' chest out of the cart, and whose it is since the healer died. Sparse.
+        if (world.FoundersChestKept != 0)
+        {
+            hash = MixUInt32(MixUInt32(MixByte(hash, 0x9B), (uint)world.FoundersChestKept), (uint)world.FoundersChestHousehold);
+        }
+
         // W6 piece 3: the village's first outbreak — the infirmary learned. Sparse.
         if (world.FirstOutbreakTick is ulong outbreak)
         {

@@ -12,7 +12,7 @@ namespace Kith.Sim.Tests;
 
 /// <summary>
 /// ⭐ 7D, the kitchen garden (`specs/fields-garden.md §5.2`; Joe's calls 3–6, D1241: <i>all as recommended</i>). A cottage's or a
-/// manor's household digs the back of its fenced yard into up to four beds, grows one vegetable a year in turn, sows it in spring and
+/// manor's household digs the back of its fenced yard into up to two beds (four until D1386), grows one vegetable a year in turn, sows it in spring and
 /// lifts it in autumn — a member with nothing else to do — and carries the lift to a store. Unlifted at the frost, it is lost.
 /// </summary>
 public sealed class GardenTests
@@ -55,7 +55,7 @@ public sealed class GardenTests
 
     /// <summary>
     /// ⭐ Call 3: the first spring a household lives in a cottage the garden is learned — said once — its beds laid out off the house,
-    /// furthest first, up to four, and the vegetables known, their limits set.
+    /// furthest first, up to two (D1386), and the vegetables known, their limits set.
     /// </summary>
     [Fact]
     public void ACottagesFirstSpringDigsItsBeds()
@@ -77,7 +77,7 @@ public sealed class GardenTests
         PlotShape plot = world.PlotFor(family.HomeTile!.Value, family.HomeFacing, family.Id);
         var yard = family.FencedTiles.Where(t => !plot.House.Contains(t)).ToList();
         _output.WriteLine($"yard {yard.Count}, beds {string.Join(" ", garden.Beds)}; {world.GoodsCatalog.NameOf(garden.Vegetable)}");
-        Assert.Equal(Math.Min(4, yard.Count), garden.Beds.Count);
+        Assert.Equal(Math.Min(2, yard.Count), garden.Beds.Count);
         Assert.All(garden.Beds, b => Assert.Contains(b, yard));
         GridPos home = family.HomeTile!.Value;
         int Far(GridPos t) => ((t.X - home.X) * (t.X - home.X)) + ((t.Y - home.Y) * (t.Y - home.Y));
@@ -85,6 +85,58 @@ public sealed class GardenTests
         Assert.True(world.KnowsOf(Goods.Onions));
         Assert.Equal(1000, world.StockLimits.For(Goods.Onions));
         Assert.All(Housed(world).Where(h => h.HomeKind == BuildingKind.Home), h => Assert.Null(h.Garden));
+    }
+
+    /// <summary>
+    /// ⭐ Joe's two beds (D1386, *"Yes, two beds"*): the shipped numbers, and the code's own defaults beside them. Two of twenty-four
+    /// are what four of twelve were, and one armful still takes them.
+    /// </summary>
+    [Fact]
+    public void JoesTwoBedsShip()
+    {
+        SimConfig shipped = ShippedConfig.Load();
+        Assert.Equal((2, 24), (shipped.GardenBeds, shipped.GardenYieldPerBed));
+        Assert.Equal((2, 24), (new SimConfig().GardenBeds, new SimConfig().GardenYieldPerBed));
+        Assert.True(shipped.GardenBeds * shipped.GardenYieldPerBed <= shipped.CarryCapacity, "a garden's lift is more than an armful");
+    }
+
+    /// <summary>
+    /// ⭐ A village saved with four beds sown, opened with two the most (D1386): every bed it has dug is lifted that autumn and none of
+    /// the crop is lost, its card counts the four until then, and the next spring lays out two — the same two furthest from the house.
+    /// </summary>
+    [Fact]
+    public void AnOldSavesFourBedsAreLiftedAndTheNextSpringDigsTwo()
+    {
+        SimConfig four = VillageFixtures.Village with { GardenBeds = 4, GardenYieldPerBed = 12 };
+        SimLoop old = AVillage(four);
+        Household dug = Housed(old.World).First(h => old.World.TheBedsOf(h).Count == 4);
+        old.World.SetHomeKind(dug, BuildingKind.Cottage);
+        ToTheNext(old, Season.Summer);
+        ToTheNext(old, Season.Spring);
+        ToTheNext(old, Season.Summer);
+        List<GridPos> was = dug.Garden!.Beds.ToList();
+        Assert.Equal((4, 4), (was.Count, dug.Garden.Sown));
+
+        JsonObject document = SaveGame.Capture(old, "test", "2026-12-25 12:00", "test");
+        SimLoop loop = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), four with { GardenBeds = 2, GardenYieldPerBed = 24 }, null);
+        SimWorld world = loop.World;
+        Household family = world.Households.Single(h => h.Id == dug.Id);
+        Garden garden = family.Garden!;
+        Goods veg = garden.Vegetable;
+        Assert.Equal(was, garden.Beds);
+        Assert.Contains("4 of 4 beds", world.GardenLineFor(family));
+
+        int before = world.FoodEverProducedOf(veg);
+        ToTheNext(loop, Season.Fall);
+        Assert.Equal(4, garden.Ready);
+        ToTheNext(loop, Season.Winter);
+        int lifted = world.FoodEverProducedOf(veg) - before;
+        _output.WriteLine($"four beds dug, {lifted} {world.GoodsCatalog.NameOf(veg)} lifted; the next spring's beds {string.Join(" ", world.TheBedsOf(family))}");
+        Assert.Equal(4 * 24, lifted);
+
+        ToTheNext(loop, Season.Spring);
+        Assert.Equal(was.Take(2), family.Garden!.Beds);
+        Assert.NotEqual(veg, family.Garden.Vegetable);
     }
 
     /// <summary>⭐ Call 6: one vegetable a year, the five in turn, each household starting at its own.</summary>
@@ -325,20 +377,20 @@ public sealed class GardenTests
     }
 
     /// <summary>
-    /// ⭐ An armful, then the store (D1243): with beds of 30 against an armful of 80, the lifter carries two beds' worth to a store and
-    /// comes back for the rest — never more than an armful at once, and every bed lifted.
+    /// ⭐ An armful, then the store (D1243): with beds of 50 against an armful of 80, the lifter carries one bed's worth to a store and
+    /// comes back for the next (beds of 30, two to an armful, while a garden was four: D1386) — never more than an armful at once, and every bed lifted.
     /// </summary>
     [Fact]
     public void AFullArmfulGoesToTheStoreBeforeTheNextBed()
     {
-        (SimLoop loop, Household family) = ACottage(VillageFixtures.Village with { GardenYieldPerBed = 30 });
+        (SimLoop loop, Household family) = ACottage(VillageFixtures.Village with { GardenYieldPerBed = 50 });
         SimWorld world = loop.World;
         ToTheNext(loop, Season.Summer);
         ToTheNext(loop, Season.Spring);
         ToTheNext(loop, Season.Fall);
         Garden garden = family.Garden!;
         Goods veg = garden.Vegetable;
-        Assert.True(garden.Ready * 30 > world.Config.CarryCapacity, "the pose needs more than an armful");
+        Assert.True(garden.Ready * 50 > world.Config.CarryCapacity, "the pose needs more than an armful");
         int most = 0;
         while (world.Clock.Season == Season.Fall && (garden.Lifted < garden.Ready || world.Villagers.Any(v => v.Carried[veg] > 0)))
         {

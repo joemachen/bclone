@@ -2,7 +2,9 @@
 
 > Status: **✅ W6 DONE — ALL THREE PIECES BUILT, PLAYED, MERGED AND PUSHED: the diet merged at D944, fever and the herbalist with
 > `slice/w6-fever` at D967, both pushed at D968; the infirmary merged at D996 and pushed at D997.** ⭐ **The autumn warning widened at Joe's word (D1222, §6.1b) — built on `slice/phase-6-gate`, unmerged.** *(Read "📏 MEASURED AND
-> 📝 SPECCED" as this line's head, piece 1 "not pushed" and piece 2 "▶️ his play next", until D1220, Phase 6's gate.)*
+> 📝 SPECCED" as this line's head, piece 1 "not pushed" and piece 2 "▶️ his play next", until D1220, Phase 6's gate.)* ⭐ **The hut learned the day the founders' chest is gone, and the autumn warning held until the hut can be
+> built (D1384, §6.1b, §7.11d); and the chest kept by the founder who knows herbs when the cart is pulled down (D1385, §7.11e) — built on
+> `slice/hollowmere-notes`, unmerged.**
 > **History:** 📏 MEASURED AND 📝 SPECCED (D934, 2026-11-27) ON `slice/w6-health`; ✅ EVERY CALL JOE'S ANSWERED (D935, §10): all as
 > recommended, poultry its own group, the meal rule kept for later (§5.7).** 🔨 **Piece 1 on `slice/w6-health`: ✅ step 1 (D938), the five groups on the goods rows; ✅ step 2 (D939), the season's plate, the plain seasons, the card's words and the village's two warnings; ✅ step 4 (D940), falling ill and *sick in bed*; ✅ steps 3, 6 and 7 (D941), the view's stand-ins, measured (§4.5), the goldens moved by ablation and a golden that reaches health. ✅ **Played and approved; ⭐ merged into `main` at his word (D944, `fc0d810`), pushed.** ▶️ **Piece 2 — fever, herbs and the herbalist — 🔨 claimed on `slice/w6-fever` (D951); 📏 measured (D952, §6.0, `tools/harness/ZzFever.cs`); ✅ every call answered (D954: eleven as recommended, the old remedies written down in the library); 🔨 building — ✅ step 1, fever (D955); ✅ steps 2–6, herbs, the hut and herbalist, tending, the old remedies, the autumn warning (D957); ✅ step 7, the view, and step 8's golden (D958); 📏 step 8 measured with the real code (D959, §6.7a) — ⚠️ one herbalist saves about a quarter, not nearly all; ✅ call 13 his, *"Yes, (a)"*: the winter wait at the hut built (D960) and 📏 measured again (§6.7b) — ⚠️ it changes nothing, the walk between homes is the limit; ✅ call 16 his, *"Yes, (a)"*: a remedy fetched from home built (D961) and 📏 measured (§6.7c) — it answers a forage valley (206 → 131) and a big village (9 → 4), not a small one; ✅ call 17 his, *"Yes, (a)"*: §6.8 says what holds, and the autumn warning goes only to a village run down or of 50 (D962); ✅ calls 14–15 his (D962: *"yes to 14 and 15"*); ▶️ his play next.** ✅ **Piece 3 — the infirmary — ⭐ merged into `main` at his word (D996, *"approved"*, `8fa7d80c`), pushed at his word (D997);** claimed on `slice/w6-infirmary` (D981); 📏 measured on piece 2 as built (D982, §7.0, `tools/harness/ZzInfirmary.cs`) — about half of all fever is caught at home; 📝 specced (§7); ✅ every call his, all as recommended (D983, *"All as recommended"*); ✅ built, all six steps (D984) — 📏 measured (§7.0b): alone it answers a small village (15 → 4), not a big one; ✅ calls 9–10 his (D985, *"Yes, both"*: built instead of the hut, the moment saying so; the sentence and the stove kept); ✅ **revisited (D986, §7.10): the hut and the infirmary each worth having, their moments spaced — calls 11–13 his, *"All as recommended"* (D987), and built: the hut the herbs, the infirmary the beds stocked from a hut, the outbreak not before the herbs have been known two years.** ✅ **And the founders' remedy chest and fever from outside (D989–D990, §7.11): calls 14–19 his and every health sign hidden until the first fever — built; a hungry village meets fever at Year 10, its hut at 11, its infirmary at 14, no more dead.** Measured with `tools/harness/ZzDiet.cs` (§4), on copies of Joe's saves and on 21 unattended valleys.
 > Found on the way, and fixed on this slice as its own commit (D933): **every save Joe had was refused by `main`** (§4.1).
@@ -338,6 +340,12 @@ Millbrook (44, well fed) lost one to a fever no autumn had foretold, the grace r
 - no herbalist: *"Fever comes with the winter. Here seven are run down, three are old and two are small; a herbalist could save
   some of them."* (herbalism not yet known: *"…and nobody here knows the herbs."*) — *"could see them through it"* until D962,
   a promise no herbalist measured keeps.
+  - ✅ **Never before the hut can be built (D1384)** (`IsUnlocked`), so the words *"nobody here knows the herbs"* are gone. Joe, of his
+    Hollowmere: *"why does the game tell me about a herbalist when i cant build one yet?"* — it had said so six autumns running (Years
+    20–25), the hut waiting for the fever of Year 25. Asked *"Let the herbalist's hut be built once the founders' medicine is gone?"*, he
+    answered *"Yes, do that"*: the hut is learned the day the chest is gone (§7.11d), and a village still holding its chest has that for
+    an answer and is not warned. ⚠️ **What it does not hear:** with the chest there and fever able to kill (from Year 2, the grace counted
+    from the founding), no autumn foretells it. Fever's own rules are as they were: he did not pick the later first death (D1381's B).
 - a herbalist short of remedies: *"Fever comes with the winter. The herbalist has two remedies for the twelve here who could die
   of it."*
 - ⭐ **remedies enough, but the weak beyond the herbs** (D1222, the gate's finding 2): *"Fever comes with the winter. The herbalist has
@@ -1075,7 +1083,7 @@ in the unattended opening's first winter (a harness loss, not the design): the h
   may fetch from the cart as from a hut. Her card: *"Mabel knows the herbs the founders brought."*
 - **The chest (call 15):** **10 remedies** in the founders' cart, shown with its food and tools; never refilled; once the hut stands, the
   chest's last remedies go to its shelf.
-- **The hut's moment (call 16):** the chest down to **two** — or the founder who knows herbs dead with no hut standing; its moment: *"The
+- **The hut's moment (call 16):** the chest down to **two** — or the founder who knows herbs dead with no hut standing *(or the chest gone, D1384)*; its moment: *"The
   founders' remedies are nearly gone. Someone will have to gather herbs to make more."* When the hut stands, the village hires her
   first if she is alive.
 - **Piece 1's illness (call 17):** the diet still reads (*Plain diet*, *Run down*, the village's two warnings) — but nobody takes to bed
@@ -1122,10 +1130,22 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
   `SimWorld.FoundersHealerId`, saved and hashed. While no hut stands she sits with the fevered from the chest — the herbalist's visit,
   the weak first (`TryTendFromTheChest`, the fetch's place in the tick) — doses her own fever from it, and a housemate may fetch from
   the cart as from a hut. The grace before fever may kill counts from the founding (`HerbsKnownSince`).
-- **The hut's moment** (`CheckTheFoundersChest`): the chest down to two, or the founder dead — either once fever has come; *"The
-  founders' remedies are nearly gone. Someone will have to gather herbs to make more — a herbalist's hut can be built now."* Before it
-  the bar says *"The founders' chest will do for now — ten remedies — the herbs are learned when it runs low."* The first hut takes
-  what is left of the chest, and her, if she is free. The infirmary's floor counts from the hut's moment (call 18).
+- **The hut's moment** — once, whichever comes first (`LearnTheHerbs`; `FirstIllnessTick` is its tick):
+  - **the chest low** (`CheckTheFoundersChest`, a day's end): down to two once fever has come — *"The founders' remedies are nearly gone.
+    Someone will have to gather herbs to make more — a herbalist's hut can be built now."*
+  - ⭐ **the chest gone** (`TheChestMayBeGone`, D1384, Joe's *"Yes, do that"*), **fever or no fever, that moment:** the last remedy taken —
+    *"The founders' remedies are all used. Someone will have to gather herbs to make more — a herbalist's hut can be built now."*; or the
+    founder who knows herbs dead or gone from the valley — *"Nobody is left who knows the herbs the founders brought.
+    Someone will have to learn them — a herbalist's hut can be built now."* Asked only where one of these happens, never on a clock. It
+    waited for the first fever until D1384. *(The cart pulled down was a third way for one commit, D1384; since D1385 the chest is not
+    lost with it — §7.11e.)*
+  - **An older save whose chest is gone learns it as it loads**, and is told: *"The founders' remedies went with their cart. …"* (or the
+    line that fits). One that knows the hut keeps the day it learned it.
+  - With the last of the village gone it is learned and said without stopping the game.
+
+  Until then the bar says *"The founders' chest will do for now — ten remedies — the herbs are learned when it runs low."* The first hut
+  takes what is left of the chest, and her, if she is free. The infirmary's floor counts from the hut's moment (call 18) — so where the hut
+  comes sooner, its two years begin sooner.
 - **The cart's card** says, once health is shown, *"Mabel knows the herbs the founders brought — six remedies left in the chest."*
 - ⭐ **The chest is never the cart's cargo** (D1256, Joe's Willowdale Year 6: *"it says there are 9 items in it so i cant demolish,
   but the cart doesn't show any items in it. and its been like this for a few years"*). A store's cargo (`StoreBuilding.Cargo`) is
@@ -1133,24 +1153,48 @@ gap; reworded warnings (17) may be enough. ✅ **Taken (D990): every health sign
   demolition refused, and its card hid the row. Now: an emptying ends — the store closed — when its cargo is out; the clearing
   errand's armful takes cargo only (it had carried the chest out with the firewood: D1161's heap on the ground was this); a store a
   save left emptying with no cargo is closed on load; the cart's refusal counts its cargo, and a cart holding only the chest comes
-  down — *"The cart was pulled down, and the founders' chest went with it — 9 remedies. The herbs will be learned when fever first
-  comes."* (true: the chest at nought is under `founders_remedies_low`, so the first fever teaches the hut). The cart's card lists
+  down, the chest going home with the founder who knows herbs (§7.11e, D1385). The cart's card lists
   every good a store holds, even one its kind cannot keep (no take toggle on that row), and once the cart is closed or emptying says
-  *"The founders' chest stays in it — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with
-  it."* — before the first fever too: what is in the cart, not a health sign. ⏸️ Joe's to overrule: the chest lost with the cart
-  (passed over: the chest carried to the healer's home — every reader of the chest asks the cart; a cart that cannot come down
-  until a hut stands — his 4-adult village may wait years for its first fever).
+  *"The founders' chest stays in it — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and Mabel keeps it until one
+  stands."* — before the first fever too: what is in the cart, not a health sign. ✅ **Overruled (D1385):** the chest was lost with the
+  cart; Joe: *"yes, save it"* — §7.11e.
 - ⭐ **Empty on a store with nothing to carry out answers** (D1258, Joe: *"Willowdale cart, clicking "empty" doesnt have any effect.
   open/closed buttons work. empty doesnt."*). D1256 closed his cart, and an Empty on a closed store with no cargo was swallowed — no
   change, no word. `SetStocking` now closes it (as an emptied store is, D413) and returns the reason as the verdict's warning, which
   the card's Empty and the Removal tab's Empty tool both say in the village log: *"Nothing in the cart goes to a store: what is left
-  is the founders' chest — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it."*; an empty
+  is the founders' chest — 9 remedies, which only a herbalist's hut keeps. Pull the cart down and Mabel keeps it until one stands."*; an empty
   store, *"… is already empty — there is nothing to carry out. It stays closed until you open it."* The tool had said *"… is back in
   use"* of a store it had just closed. ⏸️ Joe's to overrule: a sentence in the log (passed over: the Empty button disabled with the
   reason in its tooltip — a tooltip is not seen until hovered, and the map tool has no button to disable).
 - **An old save**: no founder who knows herbs (piece 2's rules); a fever on record counts as its first fever.
 - **⚠️ The defaults in code are 0** and the shipped data sets 10 and 10, so the derived test fixture is as it was (D955's rule — it keeps
   fever off for the same reason).
+
+#### 7.11e ✅ The chest kept when the cart is pulled down (D1385)
+
+Joe, asked whether the medicine should be saved: *"yes, save it - where can it be temp stored?"* — **at the home of the founder who knows
+herbs.**
+
+- **What it is.** Two numbers of the world's, in no store and no larder: `FoundersChestKept`, the remedies, and `FoundersChestHousehold`,
+  whose they are once that founder is dead (0 while they live: it is wherever their household is). Saved and hashed only while something is
+  kept. So nobody eats it, hauls it or counts it in a total, and nothing that empties or removes a home can take it.
+- **The cart pulled down** (`TheChestLeavesTheCart`): one line in the log. *"The cart was pulled down, and Mabel Fern took the founders'
+  chest home — 9 remedies."* With no home yet: *"… and Mabel Fern keeps the founders' chest by them until they have a home — 9 remedies."*
+  With that founder dead, the household that takes it is named. The hut is **not** learned by it.
+- **Used as from the cart.** The founder fetches a remedy from the home (`TheChestAt`), doses their own fever from it, and a housemate of
+  the sick may fetch from it. With no home the founder has it on them and takes one where they stand; a housemate fetches from where that
+  household sleeps.
+- **Who has it** (`SettleTheChest`, asked at a death, a departure, a move and a re-founding, never on a clock): the founder who knows herbs,
+  wherever they live; after them the household they left it in, while anyone of it lives; then another founder's; then any household. The last
+  of a household to move takes it along. An empty valley leaves it for the people who find it. Each change of hands is a line in the log.
+- **The home gone.** Pulled down, burnt or rebuilt, the chest is with the family: at the home that took them in, or by them, or at the new one.
+- **The first herbalist's hut** takes all of it to its shelf, as from a standing cart.
+- **The hut is learned** when the chest runs low once fever has come, when the last remedy is used, or when that founder dies or leaves
+  (§7.11d). The autumn warning follows the hut, as before (§6.1b).
+- **The cards.** The house it is in: *"The founders' chest is kept here — 9 remedies, and Mabel knows the herbs."* (or *"…, until a herbalist's
+  hut stands."*). With no home, the household's card and the founder's own: *"Keeps the founders' chest by them — 9 remedies."* Said before
+  the first fever too, as the cart's is (D1256).
+- **A village that lost its chest before this** does not get it back. It has the hut on load (D1384).
 
 #### 7.11d′ ⭐ The gate at fifteen people (D993) — Joe's later answer
 

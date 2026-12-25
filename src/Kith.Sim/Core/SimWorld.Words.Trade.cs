@@ -160,6 +160,12 @@ public sealed partial class SimWorld
         && hayDays < Config.DaysPerSeason && HayIsShort(barn);
 
     /// <summary>
+    /// Whether the village has a trading post or may build one — what a sentence asks before it sends the player to the post (D1381). The
+    /// carter teaches the barn and the pen before the town hall (D1106), and the post waits for the hall.
+    /// </summary>
+    private bool APostCanStand => APostStands || IsUnlocked(BuildingKind.TradingPost);
+
+    /// <summary>
     /// ⭐ An empty barn's sentence (W10, `warm-clothing.md §5.1`; D1046, §11.1 5): what it waits on, in the order the player
     /// meets it — the pick, the post, the post's order, the boat that may carry the kind. It is the card's pointer to the post.
     /// </summary>
@@ -180,7 +186,8 @@ public sealed partial class SimWorld
         {
             string[] plurals = Config.Animals.Select(a => a.Plural).ToArray(); // "cattle, sheep, pigs, hens or goats" since 7F
             string kinds = plurals.Length < 2 ? string.Concat(plurals) : string.Join(", ", plurals[..^1]) + " or " + plurals[^1];
-            return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds}), and order them at the trading post.";
+            return $"No beasts yet — {tiles} tiles of pasture; choose what the barn keeps ({kinds})"
+                + (APostCanStand ? ", and order them at the trading post." : " — they can be ordered once the town hall stands and a trading post is built.");
         }
 
         // ⭐ D1335 (Joe's Stonebridge: "i set my barn to pigs, it wouldnt let me accept them"): no room is said before the post, the
@@ -192,7 +199,8 @@ public sealed partial class SimWorld
 
         if (!APostStands)
         {
-            return $"No {plural} yet — {pasture}; {plural} come by trade, from a trading post on the river.";
+            return $"No {plural} yet — {pasture}; {plural} come by trade, "
+                + (APostCanStand ? "from a trading post on the river." : "once the town hall stands and a trading post is built on the river.");
         }
 
         int kind = barn.HerdKind.Value;
