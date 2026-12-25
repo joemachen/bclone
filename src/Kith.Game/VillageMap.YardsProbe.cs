@@ -33,23 +33,23 @@ public partial class VillageMap
 
             // §2's table: a stock thing with its stock, none without it. (kind, extent, part, which level carries it)
             var full = new YardState(Stock: 3, Stock2: 3, Working: true, Water: 2);
+            string shelf = $"{(int)Goods.Produce}.3,{(int)Goods.Tools}.2,{(int)Goods.Bread}.3";
+            YardState stocked = full with { Piles = shelf }, bareShelf = full with { Piles = string.Empty };
             foreach ((string what, RoofLook look, float w, float d, string part, YardState without) in new[]
             {
                 ("the fishing hut's fish", RoofOf(JobKind.Fisher), 0.8f, 0.8f, "fish rack hung", full with { Stock = 0 }),
                 ("the hunter's meat", RoofOf(JobKind.Hunter), 1.6f, 0.8f, "smoking rack hung", full with { Stock = 0 }),
                 ("the hunter's hide", RoofOf(JobKind.Hunter), 1.6f, 0.8f, "hide", full with { Stock2 = 0 }),
                 ("the farmhouse's grain", RoofOf(JobKind.Farmer), 1.6f, 1.6f, "grain", full with { Stock = 0 }),
-                ("the granary's sacks", RoofOf(StoreKind.Granary)!.Value, 1.6f, 1.6f, "grain", full with { Stock = 0 }),
-                ("the warehouse's goods", RoofOf(StoreKind.Warehouse)!.Value, 1.6f, 1.6f, "goods", full with { Stock = 0 }),
-                ("the warehouse's made cart", RoofOf(StoreKind.Warehouse)!.Value, 1.6f, 1.6f, "made cart", full with { Stock2 = 0 }),
-                ("the market's baskets", RoofOf(StoreKind.Market)!.Value, 1.6f, 1.6f, "basket goods", full with { Stock = 0 }),
-                ("the trading post's goods", RoofOf(StoreKind.TradingPost)!.Value, 1.6f, 0.8f, "goods", full with { Stock = 0 }),
+                ("the granary's bread", RoofOf(StoreKind.Granary)!.Value, 1.6f, 1.6f, "Bread", bareShelf),
+                ("the warehouse's tools", RoofOf(StoreKind.Warehouse)!.Value, 1.6f, 1.6f, "Tools", bareShelf),
+                ("the market's baskets", RoofOf(StoreKind.Market)!.Value, 1.6f, 1.6f, "Produce", bareShelf),
+                ("the trading post's goods", RoofOf(StoreKind.TradingPost)!.Value, 1.6f, 0.8f, "Tools", bareShelf),
                 ("the barn's hay", RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, "hay rick", full with { Stock = 0 }),
                 // W10 (A400): a sheep barn's shorn fleeces, laid out while its herd's buffer holds wool.
                 ("the barn's fleeces", RoofOf(StoreKind.Barn)!.Value, 2.4f, 1.6f, "fleece", full with { Stock2 = 0 }),
-                ("the founders' cart's food", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "wagon food", full with { Stock = 0 }),
-                ("the founders' cart's tools", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "wagon tools", full with { Stock2 = 0 }),
-                ("the founders' cart's basket of food", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "basket goods", full with { Stock = 0 }),
+                ("the founders' cart's food", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "Produce", bareShelf),
+                ("the founders' cart's tools", RoofOf(StoreKind.Cart)!.Value, 0.8f, 0.8f, "Tools", bareShelf),
                 // Kept nowhere, so shown while working (§2).
                 ("the woodcutter's logs", RoofOf(JobKind.Woodcutter), 1.6f, 0.8f, "log pile", full with { Working = false }),
                 ("the builder's planks", RoofOf(JobKind.Builder), 1.6f, 0.8f, "planks", full with { Working = false }),
@@ -64,7 +64,7 @@ public partial class VillageMap
                 ("the mill's sacks", RoofOf(JobKind.Miller), 1.6f, 1.6f, "flour", full with { Working = false }),
             })
             {
-                bool with = Has(Draw(look, w, d, 0, full), part);
+                bool with = Has(Draw(look, w, d, 0, stocked), part);
                 bool bare = Has(Draw(look, w, d, 0, without), part);
                 if (!with || bare)
                 {
@@ -244,7 +244,7 @@ public partial class VillageMap
 
             // The pen (§5): each material's strokes inside their roof; thinned with the zoom so they are never closer than 3 px —
             // a roof laid at 20, 40 and 160 px a tile keeps fewer at 20 and all at 160; hatching only on the faces darker than 1.
-            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround)))
+            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround or RoofMaterial.GoodsThings)))
             {
                 var look = new RoofLook(RoofForm.Roof, m);
                 List<RoofPiece> drawn = Draw(look, 1.6f, 1.6f, 0, empty);

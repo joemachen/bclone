@@ -165,42 +165,14 @@ public partial class VillageMap
             return (placed.On(new Vector2(b[0], b[1])), half.X, half.Y);
         }).ToList();
 
-    /// <summary>A stall's goods on its version's counters, each as itself (A442); with none named, the baskets and bolts of cloth by its stock (A429).</summary>
+    /// <summary>A stall's goods on its version's counters, each as itself (A442).</summary>
     private static void GoodsOnTheCounters(YardKit k, PlacedShape placed, YardState yard, int seed)
     {
-        if (yard.Piles is not null)
+        List<(Goods Goods, byte Level)> held = YardGoodsOf(yard.Piles, MostCounterGoods);
+        List<(Vector2 At, float Hx, float Hy)> bays = BaysOnTheCounters(placed, held.Count);
+        for (int i = 0; i < held.Count; i++)
         {
-            List<(Goods Goods, byte Level)> held = YardGoodsOf(yard.Piles, MostCounterGoods);
-            List<(Vector2 At, float Hx, float Hy)> bays = BaysOnTheCounters(placed, held.Count);
-            for (int i = 0; i < held.Count; i++)
-            {
-                PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
-            }
-
-            return;
-        }
-
-        List<(Vector2 At, float Hx, float Hy)> spots = BaysOnTheCounters(placed, 6);
-        if (yard.Stock > 0)
-        {
-            Basket(k, spots[0].At, new Color("#a3283a"), seed);
-            Basket(k, spots[1].At, Straw, seed + 1);
-        }
-
-        if (yard.Stock > 1)
-        {
-            k.Thing("cloth", Box(spots[2].At, spots[2].Hx, spots[2].Hy, 0f), Linen[1], 0.8f);
-            k.Thing("cloth", Box(spots[3].At, spots[3].Hx, spots[3].Hy, 0f), Linen[2], 0.8f);
-        }
-
-        if (yard.Stock > 2)
-        {
-            Basket(k, spots[4].At, new Color("#7f9a3e"), seed + 2);
-        }
-
-        if (yard.Stock > 3)
-        {
-            Basket(k, spots[5].At, new Color("#d4b25a"), seed + 3);
+            PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
         }
     }
 

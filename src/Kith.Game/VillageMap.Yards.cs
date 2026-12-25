@@ -990,7 +990,7 @@ public partial class VillageMap
     }
 
     /// <summary>Split wood stacked, its length by its level (§4.2): 0 draws nothing.</summary>
-    private static void Firewood(YardKit k, string part, Vector2 at, float turn, float fullLength, int level)
+    private static void Firewood(YardKit k, string part, Vector2 at, float turn, float fullLength, int level, float depth = 0.18f)
     {
         if (level <= 0)
         {
@@ -998,7 +998,6 @@ public partial class VillageMap
         }
 
         float length = Mathf.Max(0.14f, fullLength * level / 4f);
-        const float depth = 0.18f;
 
         // ⭐ A562: the painted stack, as many whole split pieces as fit the length (its fifteen at most, then stretched).
         Rect2 box = YardThingBox(YardThing.Firewood);
@@ -1049,9 +1048,9 @@ public partial class VillageMap
         }
     }
 
-    private static void Sack(YardKit k, string part, Vector2 at, float turn, Color colour)
+    private static void Sack(YardKit k, string part, Vector2 at, float turn, Color colour, float scale = 1f)
     {
-        PaintedThing(k, part, YardThing.Sack, at, 0.1f, 0.1f, turn, Lighter(colour));
+        PaintedThing(k, part, YardThing.Sack, at, 0.1f * scale, 0.1f * scale, turn, Lighter(colour));
     }
 
     private static void Sacks(YardKit k, string part, Vector2 at, float turn, int count, int seed, Color colour)
@@ -1547,8 +1546,8 @@ public partial class VillageMap
     /// <summary>
     /// ⭐ The founders' cart (A87, `building-yards.md §3.4`), seen straight down on its 1 × 1 ground, its length along x and its
     /// shafts forward (+x): a hatched shadow; the two wheels at its sides, iron-tyred, their hubs out; the bed in the carts'
-    /// colour, boards along it, rails strapped with iron; the shafts and a crossbar; the load — sacks and an open basket while
-    /// it holds food, crates while it holds tools (§2) — and the canvas over the back third; a bucket hung at the back.
+    /// colour, boards along it, rails strapped with iron; the shafts and a crossbar; the load — its goods as
+    /// themselves (A631) — and the canvas over the back third; a bucket hung at the back.
     /// </summary>
     private static void Wagon(List<RoofPiece> pieces, RoofFrame frame, YardState s, int seed)
     {
@@ -1605,16 +1604,12 @@ public partial class VillageMap
 
         k.Thing("wagon rail", Box(new Vector2(back + 0.015f, 0f), 0.03f, half * 2f, 0f), TimberDark, 0.7f);
 
-        // The load (§2): crates while it holds tools, sacks and a basket of food while it holds food.
-        for (int i = 0; i < Mathf.Min(2, (int)s.Stock2); i++)
+        // ⭐ The load (A631, Joe's pick 7): the four biggest goods it holds lying in it, each as itself.
+        List<(Goods Goods, byte Level)> held = YardGoodsOf(s.Piles, MostWagonGoods);
+        List<(Vector2 At, float Hx, float Hy)> bays = WagonBays(held.Count);
+        for (int i = 0; i < held.Count; i++)
         {
-            Crate(k, "wagon tools", new Vector2(-0.02f + (i * 0.02f), -0.08f + (i * 0.15f)), 0.08f * i, 0.15f);
-        }
-
-        if (s.Stock > 0)
-        {
-            Sacks(k, "wagon food", new Vector2(0.1f, -0.1f), Mathf.Pi / 2f, Mathf.Min(3, (int)s.Stock), seed, SackColour);
-            Basket(k, new Vector2(0.13f, 0.11f), new Color("#c8b48a"), seed + 3);
+            PileOf(k, held[i].Goods, held[i].Level, bays[i].At, bays[i].Hx, bays[i].Hy, seed + (i * 101), tidy: true);
         }
 
         // The canvas over the back third, its folds in pen, and the bucket hung at the back.
@@ -1723,101 +1718,19 @@ public partial class VillageMap
                 break;
 
             case YardKind.Granary:
-                if (s.Piles is not null)
-                {
-                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
-                    break;
-                }
-
-                YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                Planks(k, l.P(-0.1f, -0.55f), t, 0.42f, 0.18f);
-                if (s.Stock > 0)
-                {
-                    Sacks(k, "grain", l.P(0.42f, 0.05f), t, 1 + (s.Stock * 2), seed, Straw.Darkened(0.05f));
-                }
-
+                GoodsInYard(k, l, s.Piles ?? string.Empty, seed, market: false); // A442: its goods as themselves
                 break;
 
             case YardKind.Warehouse:
-                if (s.Piles is not null)
-                {
-                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
-                    break;
-                }
-
-                YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                Planks(k, l.P(0f, -0.55f), t, 0.42f, 0.18f);
-                for (int i = 0; i < s.Stock; i++)
-                {
-                    Crate(k, "goods", l.P(-0.75f + (i % 2 * 0.17f), -0.1f + (i / 2 * 0.45f)), t + (0.1f * i));
-                    Barrel(k, "goods", l.P(0.5f + (i % 2 * 0.15f), -0.1f + (i / 2 * 0.45f)), 0.085f);
-                }
-
-                if (s.Stock2 > 0)
-                {
-                    Handcart(k, "made cart", l.P(-0.25f, 0.3f), t + 0.2f);
-                }
-
+                GoodsInYard(k, l, s.Piles ?? string.Empty, seed, market: false); // A442: its goods as themselves
                 break;
 
             case YardKind.Market:
-                if (s.Piles is not null)
-                {
-                    GoodsInYard(k, l, s.Piles, seed, market: true, shape); // A442: its goods as themselves
-                    break;
-                }
-
-                if (shape is not null)
-                {
-                    // No goods named: two baskets, a crate and a barrel, in the first places its version has (A615).
-                    List<(Vector2 At, float Hx, float Hy)> places = BaysBetweenTheTents(shape, 4);
-                    for (int i = 0; i < 2 * Math.Min((int)s.Stock, 2); i++)
-                    {
-                        if (i < 2)
-                        {
-                            Basket(k, places[i].At, i == 0 ? new Color("#a3283a") : Straw, seed + i);
-                        }
-                        else if (i == 2)
-                        {
-                            Crate(k, "goods", places[i].At, t);
-                        }
-                        else
-                        {
-                            Barrel(k, "goods", places[i].At, 0.085f);
-                        }
-                    }
-
-                    break;
-                }
-
-                if (s.Stock > 0)
-                {
-                    Basket(k, l.P(-0.8f, 0.1f), new Color("#a3283a"), seed);
-                    Basket(k, l.P(-0.62f, 0.2f), Straw, seed + 1);
-                }
-
-                if (s.Stock > 1)
-                {
-                    Crate(k, "goods", l.P(0.72f, 0.12f), t);
-                    Barrel(k, "goods", l.P(0.88f, 0.2f), 0.085f);
-                }
-
+                GoodsInYard(k, l, s.Piles ?? string.Empty, seed, market: true, shape); // A442: its goods as themselves
                 break;
 
             case YardKind.TradingPost:
-                if (s.Piles is not null)
-                {
-                    GoodsInYard(k, l, s.Piles, seed, market: false); // A442: its goods as themselves
-                    break;
-                }
-
-                YardGround(k, l.YardAt, l.YardLong, l.YardShort, t, seed);
-                for (int i = 0; i < s.Stock; i++)
-                {
-                    Crate(k, "goods", l.P(-0.5f + (0.35f * (i % 2)), -0.5f), t + (0.15f * i));
-                    Barrel(k, "goods", l.P(-0.4f + (0.35f * (i % 2)), 0.45f), 0.078f);
-                }
-
+                GoodsInYard(k, l, s.Piles ?? string.Empty, seed, market: false); // A442: its goods as themselves
                 break;
 
             case YardKind.Smith:

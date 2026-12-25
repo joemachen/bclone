@@ -275,14 +275,9 @@ public partial class VillageMap
             }
 
             bool Has(List<RoofPiece> pieces, string part) => pieces.Any(p => p.Part == part);
-            Want(Has(Pile(Goods.Nuts), "basket") && Has(Pile(Goods.Roots), "basket") && !Pile(Goods.Nuts).Any(p => p.Part == "Nuts"),
-                "nuts or roots are not piled in baskets");
-            Color JointOf(Goods g) => Pile(g).First(p => p.Part == "joint" && p.Kind == RoofPieceKind.Fill).Colour;
-            Want(!JointOf(Goods.Venison).IsEqualApprox(JointOf(Goods.Meat)) && !JointOf(Goods.Boar).IsEqualApprox(JointOf(Goods.Venison)),
-                "venison's and boar's joints are not each in their own meat");
-            Want(Has(Pile(Goods.Rabbit), "rabbit") && Has(Pile(Goods.Rabbit), "rabbit ears") && Has(Pile(Goods.Wildfowl), "fowl") && Has(Pile(Goods.Wildfowl), "fowl head")
-                && !Has(Pile(Goods.Rabbit), "joint") && !Has(Pile(Goods.Wildfowl), "joint"),
-                "rabbits and fowl are not laid out as themselves, or piled as joints");
+            Want(new[] { Goods.Nuts, Goods.Roots }.All(g => Has(Pile(g), "basket") && Has(Pile(g), g.ToString())), "nuts or roots are not piled in baskets");
+            Want(new[] { Goods.Venison, Goods.Boar, Goods.Rabbit, Goods.Wildfowl }.All(g => Has(Pile(g), "white cloth") && Has(Pile(g), g.ToString())),
+                "venison, boar, rabbits or fowl are not laid on a cloth, each as itself (A631)");
 
             return faults.Count == 0
                 ? $"[widths] wild game: ✅ deer in the deep wood, boar at its edge, fowl by the water, rabbits by the fields (one open tile in {oneIn:F1}); a rabbit sits {sitting:P0} of the time and hops in an arc, {runs} of 60 hops led by a run of tiny hops; the ducks glide {glideShare:P0} of the time up and down a reach of water, turning {turns} times in {legs} legs, never a jump; the boar low and dark with its crest, snout and tusk, the sheep unchanged; the snares out for a hunter walking out to a run and at it, none in the woods, going home, for a child or a forager; the peg and the noose two beats and no arrow loosed; the six carried each its own shape, the closest, {closestTwo}, {closest:P0} apart, the boar's rind {rind} px (the game on the shoulder, nuts and roots in a basket); nuts and roots piled in baskets, venison and boar in their own meat, rabbits and fowl in braces"

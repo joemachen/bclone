@@ -163,12 +163,12 @@ public partial class VillageMap
             {
                 var pile = new List<RoofPiece>();
                 PileOf(new YardKit(pile, new RoofFrame(centre, 0, ppt)), g, 3, Vector2.Zero, 0.3f, 0.2f, 7, true);
-                Want(Has(pile, "basket") && !Has(pile, "sack"), $"{g} is piled without a basket, or in sacks");
+                Want(Has(pile, "basket") && Has(pile, g.ToString()), $"{g} is piled without a basket, or not as itself");
             }
 
             var ryePile = new List<RoofPiece>();
             PileOf(new YardKit(ryePile, new RoofFrame(centre, 0, ppt)), Goods.Rye, 3, Vector2.Zero, 0.3f, 0.2f, 7, true);
-            Want(ryePile.Any(p => p.Part.Contains("sack", StringComparison.Ordinal) || p.Part == "Rye"), "rye is not piled in sacks");
+            Want(Has(ryePile, "Rye") && !Has(ryePile, "basket"), "rye is not piled in its own sacks");
             Want(PersonPainter.OnTheShoulder(Goods.Rye), "rye is not carried as a sheaf on the shoulder");
 
             return faults.Count == 0

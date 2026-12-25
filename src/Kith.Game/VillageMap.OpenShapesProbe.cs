@@ -161,7 +161,7 @@ public partial class VillageMap
                     Want(under == 0, $"{called}: {under} pieces of its goods are drawn over its awnings");
                     int Things(string? piles, byte stock) => Draw(piles: piles, stock: stock).Count(p => p.Sheet is null && p.Part != "ground");
                     Want(Things(held, 0) > Things($"{(int)Goods.Firewood}.4", 0) && Things($"{(int)Goods.Firewood}.4", 0) > 0 && Things(string.Empty, 0) == 0, $"{called}'s goods are not drawn as it holds them");
-                    Want(Things(null, 0) == 0 && Things(null, 2) > Things(null, 1) && Things(null, 1) > 0, $"{called} with no goods named does not fill with its stock");
+Want(Things(null, 2) == 0, $"{called} with no goods named draws some");
                 }
 
                 if (form == RoofForm.Apiary)

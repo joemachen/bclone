@@ -209,9 +209,9 @@ public partial class VillageMap
             }
 
             bool Has(List<RoofPiece> pieces, string part) => pieces.Any(p => p.Part == part);
-            Want(Has(Pile(Goods.Pork), "ham") && Has(Pile(Goods.Pork), "ham rind") && Has(Pile(Goods.Chicken), "dressed bird") && Has(Pile(Goods.Chicken), "drumstick")
-                && Has(Pile(Goods.Eggs), "egg basket") && Has(Pile(Goods.Eggs), "egg") && !three.Any(g => Has(Pile(g), "joint") || Has(Pile(g), "sack")),
-                "pork, chicken or eggs are not piled as hams, dressed birds and egg baskets (or as joints or sacks)");
+            Want(Has(Pile(Goods.Pork), "Pork") && Has(Pile(Goods.Pork), "white cloth") && Has(Pile(Goods.Chicken), "Chicken") && Has(Pile(Goods.Chicken), "white cloth")
+                && Has(Pile(Goods.Eggs), "Eggs") && Has(Pile(Goods.Eggs), "basket"),
+                "pork or chicken is not piled on a cloth, or eggs in baskets, each as itself (A631)");
 
             // §3: the barn's yard — the sty for pigs, the coop for hens, the rack for goats, nothing new for cattle or sheep; and the buffer.
             Want(FarmyardYardOf(FarmBeast.Pig) == FarmyardSty && FarmyardYardOf(FarmBeast.Hen) == FarmyardCoop && FarmyardYardOf(FarmBeast.Goat) == FarmyardRack

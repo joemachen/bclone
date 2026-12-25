@@ -1,5 +1,6 @@
 # Stock piles — the stockpile's goods, and goods on the ground, drawn as piles (A158, A159)
 
+> **⭐ Every good is painted since A631 (§12), on `art`, not merged: read §12 for the look; §4's table and §7's spill are the record of what was drawn.**
 > **Status: ✅ MERGED INTO `main` (A160, 2026-11-21) — built A159, played and approved: *"Looks good, merge it"*. Pushed (A161).** ⭐ **A442: the bars on every other store went too** — Joe's S1, *"Yes, K1 and S1"*: a granary's, warehouse's, market's and trading post's goods lie in its yard by these piles, the six biggest, a market stall's on its counter (`VillageMap.StoreGoods.cs`); *"the bars stay on other buildings for now"* below is the record. His five calls answered *"A, all as recommended"*
 > (§10). Specced and mocked A158. Art lane (CLAUDE.md *Two tracks*), piece (d) of his play notes (HANDOFF, *"JOE'S PLAY
 > NOTES, 2026-11-20 … SORTED BY LANE"*, his order A137), at his *"Start piles"*. View only: nothing in the sim, `data/` or
@@ -101,7 +102,7 @@ watercolour on; **every other store keeps its bars** (his *"the bars stay on oth
   steps on from the first (out from the building, or along the tile) a tenth of its own width at a time until it is clear
   of every heap before it on that tile (`EveryHeapChip`, `LiesOnAnEarlierHeap`) — the mock's 1,472 food over the 129 meat
   and the granary's corner is gone.
-- **The spill** (A only, recommended, call 2): a wash of the good's colour under the things, with a soft ink edge — so
+- **The spill** *(until A631; worn earth now, Joe's pick 6, §12)* (A only, recommended, call 2): a wash of the good's colour under the things, with a soft ink edge — so
   a heap still reads as a spot of that good's colour from across the valley, as the chip did, and *"something is lying
   out"* is never quieter than it was. Without it, 68 meat at Hollowmere was three small joints that are easy to miss.
 - **Its size:** the spill is about a third of a tile at the first size and grows to about seven tenths at the sixth
@@ -119,7 +120,7 @@ were blank blocks on open ground.
 What the player reads, and from where: *which good* — its own shape up close, its own colour at any distance (the spill,
 the baskets and sacks, the natural colours); *how much* — six sizes at a glance, the exact number on the card and on
 *What's here*, as today; *full* — the stockpile's full ring, unchanged; *goods lying out* — the spill in the good's colour
-where the chip was. Nothing is drawn that the sim does not hold (`building-yards.md §2`, the stock rule): a pile is there
+where the chip was *(worn earth since A631: which good is read off its own painting, and the chip far out keeps its colour)*. Nothing is drawn that the sim does not hold (`building-yards.md §2`, the stock rule): a pile is there
 exactly while its goods are. With the watercolour off the map is today's to the byte (bars and chips).
 
 ## 9. Code, probe, cost
@@ -176,3 +177,28 @@ exactly while its goods are. With the watercolour off the map is today's to the 
 - **Suite** 2,182 passed, 5 skipped, 16 m 42 s; no golden moved (`git diff`, 448 lines); game build 0 warnings.
 - **Cost:** **none measured.** The map's own `_Draw` time over 300 frames after 60 to warm, paused, at the closest zoom in his 2560 × 1440 window, this build against `HEAD`'s, alternated (`brushes\piles\measure.sh`, `cost.log`): Hollowmere year 72 over its food, meat and fish heaps and two stockpiles, medians 9.37, 9.14, 9.33, 9.34 ms before against 8.91, 9.11, 8.76, 8.84 after; Larkspur year 2 over its two full stockpiles and two log heaps, 2.66, 2.32, 2.43 ms before against 2.37, 2.32, 2.59 after. Inside the noise both ways: the stockpile rides the roof cache and the heaps their own, each laid once a size.
 - **Renders** of the build from copies of his saves: `D:\Projects\brushes\piles\built_lark.jpg`, `built_rav.jpg`, `built_holl.jpg` — before (`HEAD`) beside after, the same shots, close to far (`render_final.sh`, `compose_final.py`). Larkspur year 2: its two full stockpiles' logs, firewood and stone as stacks, a cord and a mound, its two log heaps beside them. Ravenscar: two stockpiles, a firewood heap at the woodcutter's. Hollowmere year 72: the 1,472 food, 129 meat and 295 fish that were under the canopy now lie above it, clear of the granary and of each other; far out every heap is today's chip again.
+
+## 12. The goods painted (A631, on `art`, not merged; Joe's *"A for all"*, 2026-12-25)
+
+Seven picks off the mocks of `awaiting-paint.md §4`, one Photoshop sheet (`textures/buildings/goods_things.png`, 1024 square, eight cells by eight),
+one file (`VillageMap.GoodsThings.cs`: which cell, what a good lies in, how big, how far apart):
+
+| Goods | Lie |
+|---|---|
+| produce, bread, apples, pears, cherries, nuts, roots, cabbage, onions, carrots, turnips, beans, eggs | in a round basket, each turned a little (the eggs on straw) |
+| fish, smoked fish, meat, venison, boar, pork, chicken, smoked meat, rabbits, wildfowl | on a white cloth |
+| wheat, barley, rye | in open sacks, the grain showing |
+| ale, cider, perry, mead | in casks, marked with a ring, an apple, a pear, a comb |
+| stone tools, iron tools | in an open crate |
+| cheese, honey, milk, herbs, remedies, hides, wool, coats, cut stone, clay, bricks, roof tiles, slate, hay | as themselves |
+| stone, iron ore | a mound, two stones by turns, or ore |
+| logs, firewood, planks; flour and any good a mod adds; the handcart | the paintings they had (A562, A620); a sack in the good's colour |
+
+- **Where:** a heap, a stockpile, a granary's, warehouse's and trading post's yard, a market's aisle, a stall's counter, the founders' cart. All through `PileOf`.
+- **Under a heap** on open ground: worn earth, as wide as the heap (`HeapWidthOf`), a mark a click finds. None in a yard, which has its own.
+- **The cart** shows its four biggest (`WagonBays`): one the whole bed, two side by side, three and four two by two; no bars with the watercolour on.
+- **A bay deeper than wide** lays its rows down it (they ran across it, over the neighbour, from A442 to A631). In a bay under 0.2 of a tile deep, a
+  counter's or the cart's, firewood is one row, logs thinner, stones closer, baskets and sacks smaller, and one handcart stands for any number.
+- **Unchanged:** the six sizes, where a heap lies, what a click finds, the chip under 7 px, and the bars and chips with the watercolour off.
+- **No goods named, none drawn:** the plain sacks, crates and baskets a yard or stall fell back to are gone; the map always names them.
+- **Probe:** `goods painted:` (`VillageMap.GoodsThingsProbe.cs`), with `stock piles:`, `carcass and store goods:`, `building yards:` and `painted stall:` brought to it.

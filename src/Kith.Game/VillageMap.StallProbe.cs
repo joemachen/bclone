@@ -45,8 +45,9 @@ public partial class VillageMap
                 }
             }
 
-            List<RoofPiece> Draw(float wide, float deep, ushort facing, byte stock) =>
-                RoofDrawing(stall, centre, wide, deep, facing, colour, ppt, null, centre, 3, false, new YardState(Stock: stock));
+            Goods[] shelf = { Goods.Produce, Goods.Fish, Goods.Bread, Goods.Clothing, Goods.Cheese };
+            List<RoofPiece> Draw(float wide, float deep, ushort facing, int kinds) =>
+                RoofDrawing(stall, centre, wide, deep, facing, colour, ppt, null, centre, 3, false, new YardState(Piles: string.Join(",", shelf.Take(kinds).Select(g => $"{(int)g}.3"))));
 
             // §2: one awning, striped, its hem and two posts, over one counter — and none of the market's three.
             List<RoofPiece> full = Draw(1.6f, 0.8f, 0, 4);
@@ -68,15 +69,14 @@ public partial class VillageMap
                 faults.Add($"the stall's awning is not the market's (cream {Among("awning", "stall")}, stripes {Among("awning stripe", "stall stripe")})");
             }
 
-            // §2: the goods by its stock — none at 0, then two baskets, two bolts, a third basket, a fourth.
-            int[] wantGoods = { 0, 2, 4, 5, 6 };
-            for (byte level = 0; level <= 4; level++)
+            // A442: the goods it holds as themselves on the counter — none, one, two … four of five, each good's own painting.
+            for (int kinds = 0; kinds <= 5; kinds++)
             {
-                List<RoofPiece> drawn = Draw(1.6f, 0.8f, 0, level);
-                int goods = Count(drawn, "basket") + Count(drawn, "cloth");
-                if (goods != wantGoods[level])
+                List<RoofPiece> drawn = Draw(1.6f, 0.8f, 0, kinds);
+                int shown = shelf.Count(g => drawn.Any(p => p.Part == g.ToString() && p.Kind == RoofPieceKind.Textured));
+                if (shown != Mathf.Min(kinds, 4))
                 {
-                    faults.Add($"at stock {level} the counter holds {goods} things (want {wantGoods[level]})");
+                    faults.Add($"holding {kinds} goods the counter shows {shown} (want {Mathf.Min(kinds, 4)})");
                 }
             }
 
@@ -88,7 +88,7 @@ public partial class VillageMap
             })
             {
                 var pieces = new List<RoofPiece>();
-                Stall(pieces, frame, hw, hd, colour, false, 4, 3, door);
+                Stall(pieces, frame, hw, hd, colour, false, 3, door, null);
                 RoofPiece? counter = pieces.FirstOrDefault(p => p.Part == "counter" && p.Kind == RoofPieceKind.Fill);
                 RoofPiece? awning = pieces.FirstOrDefault(p => p.Part == "awning" && p.Kind == RoofPieceKind.Fill);
                 float c = counter is null ? float.NaN : Middle(counter).Dot(door);
@@ -120,7 +120,7 @@ public partial class VillageMap
             }
 
             return faults.Count == 0
-                ? "[widths] painted stall: ✅ a stall's look its own, reading the market's yard — a store raised as a stall drawn with it, the market, an unraised market and the granary not; one striped awning, its hem and two posts over one counter, none of the market's three; its cream and stripes the market's; the goods by its stock, 0, 2, 4, 5, 6; the counter on the long side nearest the door at four doors, the awning behind it; every thing on its ground at four turns, long across and long down (A429)"
+                ? "[widths] painted stall: ✅ a stall's look its own, reading the market's yard — a store raised as a stall drawn with it, the market, an unraised market and the granary not; one striped awning, its hem and two posts over one counter, none of the market's three; its cream and stripes the market's; each good it holds as itself, four at most; the counter on the long side nearest the door at four doors, the awning behind it; every thing on its ground at four turns, long across and long down (A429)"
                 : $"[widths] painted stall: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)
