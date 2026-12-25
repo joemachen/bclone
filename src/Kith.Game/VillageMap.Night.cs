@@ -224,8 +224,10 @@ public partial class VillageMap
         var frame = new RoofFrame(s.At, s.Facing, 1f);
         var k = new YardKit(pieces, frame);
         float hw = s.Wide / 2f, hd = s.Deep / 2f;
-        (Vector2 way, Vector2 doorMiddle) = s.Door is Door d ? DoorInFrame(frame, s.Wide, s.Deep, s.Facing, d, s.DoorAt, 1f) : (new Vector2(0, 1), new Vector2(0, hd));
-        YardLayout layout = LayoutOf(yard, hw, hd, way, doorMiddle, s.Seed);
+        // ⚠️ Two doors (D1392): the roof lies by the one it was raised with, and the light is at the one it has.
+        (Vector2 Out, Vector2 Middle) laid = LaidDoorIn(frame, s.Wide, s.Deep, s.Facing, s.Door, s.DoorAt, s.LaidBy, 1f);
+        (Vector2 way, Vector2 doorMiddle) = LaidDoorIn(frame, s.Wide, s.Deep, s.Facing, s.Door, s.DoorAt, null, 1f);
+        YardLayout layout = LayoutOf(yard, hw, hd, laid.Out, laid.Middle, s.Seed);
         bool works = !IsAHome(yard);
         Vector2 roofAt = works ? layout.RoofAt : Vector2.Zero;
         float ew = (works ? layout.RoofHw : hw) + RoofEaves;
@@ -238,7 +240,7 @@ public partial class VillageMap
         float front = roofAt.Dot(way) + depthHalf;
         float inset = Mathf.Max(0f, half - 0.2f);
         float door = Mathf.Clamp((doorMiddle - roofAt).Dot(across), -inset, inset);
-        PlacedShape? shape = PlacedOn(s.Look, s.Ground, hw, hd, way, layout); // A609: its windows in the walls its version has
+        PlacedShape? shape = PlacedOn(s.Look, s.Ground, hw, hd, laid.Out, layout); // A609: its windows in the walls its version has
         float FrontAt(float along) => shape?.Reach(On(along, 0f), way) ?? front;
         Vector2 On(float along, float outward) => (across * (along + roofAt.Dot(across))) + (way * outward);
 

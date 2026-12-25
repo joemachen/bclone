@@ -134,7 +134,7 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
   - and, when the village takes a ware, **what he sold and to whom** (by name).
 - **What he recalls, on a later visit** — in his arrival's words and at the head of his wares, from the last visit's record, only what is true now, up to three lines, picked by hash, always beginning *"Last time I came through …"*:
   - **the souls**, rounded to the nearest five — *"this place only had near 20 souls"* (or *"… near 40 souls. Fewer now."* when the village has shrunk);
-  - **a kind standing in greater number now** — *"I was here before your third library went up"* (the ordinal of the one after the count then; a first one: *"… before you had a mill at all"*);
+  - **a kind standing in greater number now** — *"I was here before your third library went up"* (the ordinal of the one after the count then; a first one: *"… before you had a mill at all"*, or *"an insulated manor"*: `WithArticle`, D1390);
   - **a site going up then that stands now** — *"the bridge was still going up"*;
   - **the elder then**, with the year — *"Steve Hale was the village elder back then … year 78, was it?"*;
   - **what he sold and to whom** — *"I sold Bram Hale barley seed, that time."*

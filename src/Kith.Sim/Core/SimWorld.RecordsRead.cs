@@ -83,13 +83,13 @@ public sealed partial class SimWorld
             return "no one trade";
         }
 
-        string who = JobsCatalog.NameOf(skill.GrownBy);
+        string who = WithArticle(JobsCatalog.NameOf(skill.GrownBy));
         int years = most.Ticks / Math.Max(1, Config.TicksPerYear);
         return years switch
         {
-            0 => $"less than a year a {who}",
-            1 => $"a year a {who}",
-            _ => $"{years} years a {who}",
+            0 => $"less than a year {who}",
+            1 => $"a year {who}",
+            _ => $"{years} years {who}",
         };
     }
 

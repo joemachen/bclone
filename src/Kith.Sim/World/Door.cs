@@ -1,3 +1,6 @@
+using System.Text.Json.Nodes;
+using Kith.Sim.Persistence;
+
 namespace Kith.Sim.World;
 
 /// <summary>The four ways a tile has neighbours — north is −Y, as everywhere in this game.</summary>
@@ -50,3 +53,17 @@ public readonly record struct Door(
     DoorBlock FrontBlockedBy,
     GridPos FrontStep,
     bool Shut);
+
+/// <summary>
+/// Where a building's door was on the day it was raised (D1392, `doors.md §13`): its tile and the way it opened. Kept and saved, where a
+/// <see cref="Door"/> is worked out — the view lays the building out by it, so a door that moves turns no roof round.
+/// </summary>
+public readonly record struct DoorPlace(GridPos Tile, Compass Faces)
+{
+    internal static JsonObject? ToSave(DoorPlace? door) =>
+        door is DoorPlace d ? new JsonObject { ["x"] = d.Tile.X, ["y"] = d.Tile.Y, ["faces"] = SaveWriter.Enum(d.Faces) } : null;
+
+    /// <summary>The building's own, or none: a save from before it was kept (the village gives it the door it has as it is read).</summary>
+    internal static DoorPlace? FromSave(SaveReader building) =>
+        building.NullableObject("door_as_raised") is SaveReader d ? new DoorPlace(new GridPos(d.Int("x"), d.Int("y")), d.Enum<Compass>("faces")) : null;
+}

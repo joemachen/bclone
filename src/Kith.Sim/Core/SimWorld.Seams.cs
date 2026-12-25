@@ -461,10 +461,9 @@ public sealed partial class SimWorld
                 {
                     string groundOff = Describe(near.Terrain);
                     string nameOff = BuildingsCatalog[kind]!.Name;
-                    string anOff = "aeiou".Contains(nameOff[0], StringComparison.Ordinal) ? "An" : "A";
                     return heldBy is not null || cutOff
                         ? NotNearSentence(kind, near, heldBy, cutOff)
-                        : $"{anOff} {nameOff} has to stand near {groundOff}, and there is none within {near.Tiles} tiles of there — "
+                        : $"{WithArticleFirst(nameOff)} has to stand near {groundOff}, and there is none within {near.Tiles} tiles of there — "
                             + $"the nearest is {distance} tiles off.";
                 }
 
@@ -500,8 +499,7 @@ public sealed partial class SimWorld
         string named = BuildingsCatalog[kind]!.Name;
         if (heldBy is not null)
         {
-            string an = "aeiou".Contains(named[0], StringComparison.Ordinal) ? "an" : "a";
-            return $"The {WithoutArticle(ground)} there is {heldBy.Name}'s — {an} {named} needs a seam of its own.";
+            return $"The {WithoutArticle(ground)} there is {heldBy.Name}'s — {WithArticle(named)} needs a seam of its own.";
         }
 
         if (cutOff && BuildingsCatalog.EmployedBy(kind) is JobKind trade)
@@ -509,9 +507,7 @@ public sealed partial class SimWorld
             return CutOff(WithoutArticle(ground), JobsCatalog.PluralOf(trade));
         }
 
-        string name = BuildingsCatalog[kind]!.Name;
-        string a = "aeiou".Contains(name[0], StringComparison.Ordinal) ? "An" : "A";
-        return $"{a} {name} has to stand near {ground}, and there is none within {near.Tiles} tiles of there.";
+        return $"{WithArticleFirst(named)} has to stand near {ground}, and there is none within {near.Tiles} tiles of there.";
     }
 
     /// <summary>The sentence for ground in reach that nobody can walk to (D540, D110).</summary>

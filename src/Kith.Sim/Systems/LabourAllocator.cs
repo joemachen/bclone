@@ -198,7 +198,7 @@ internal static class LabourAllocator
 
                 claimed.Add(heir.Id);
                 world.Narrate(
-                    $"{heir.Name} took over {dead.Name}'s work as a {world.JobsCatalog.NameOf(place.Kind)}, at {now.Name}.",
+                    $"{heir.Name} took over {dead.Name}'s work as {SimWorld.WithArticle(world.JobsCatalog.NameOf(place.Kind))}, at {now.Name}.",
                     LogCategory.Death);
                 break;
             }

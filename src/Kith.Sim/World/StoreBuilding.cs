@@ -235,6 +235,13 @@ public sealed class StoreBuilding
     /// <remarks>⛔ Saved and never hashed: nothing in the sim reads it (`StateHash`, where the raise is mixed). A sim rule that ever does hashes it first.</remarks>
     public int RaisedFromSiteId { get; internal set; }
 
+    /// <summary>
+    /// ⭐ The door it had as it was raised, or as it was moved to where it stands (D1392, `doors.md §13`): the view lays it out by this, so a
+    /// door that goes to another wall turns no roof round. None for a building with no door.
+    /// </summary>
+    /// <remarks>⛔ Saved and never hashed: nothing in the sim reads it (`SimWorld.DoorAsRaised.cs`).</remarks>
+    public DoorPlace? DoorAsRaised { get; internal set; }
+
     /// <summary>The tick the builders last mended it, or 0 never — the clock starts over from the later stamp.</summary>
     public ulong RepairedAtTick { get; set; }
 
@@ -817,6 +824,7 @@ public sealed class StoreBuilding
         ["raised_at"] = SaveWriter.Hex(RaisedAtTick),
         ["raised_from_site"] = RaisedFromSiteId != 0 ? RaisedFromSiteId : null, // D1387: optional, so an older save reads none
         ["repaired_at"] = SaveWriter.Hex(RepairedAtTick),
+        ["door_as_raised"] = DoorPlace.ToSave(DoorAsRaised), // D1392: optional, so an older save reads none
         ["closed"] = Closed,
         ["width"] = ExtentWidth,
         ["height"] = ExtentHeight,
@@ -839,6 +847,7 @@ public sealed class StoreBuilding
             RaisedAtTick = save.ULong("raised_at"),
             RaisedFromSiteId = save.HasValue("raised_from_site") ? save.Int("raised_from_site") : 0,
             RepairedAtTick = save.ULong("repaired_at"),
+            DoorAsRaised = DoorPlace.FromSave(save),
             Closed = save.HasValue("closed") && save.Bool("closed"),
             ExtentWidth = save.Int("width"),
             ExtentHeight = save.Int("height"),

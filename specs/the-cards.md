@@ -173,6 +173,13 @@ blank, and logs *"X is called Y now"*. **Hashed sparsely**: a given name mixes i
 character; a village where nobody renamed anything hashes as it did before renaming existed
 (`MixGivenName`). Guards: `RenameTests`.
 
+⭐ **One building, one name (D1389; Joe: *"do the small faults first"*).** A barn, a market, a market stall and a trading post are each
+a store **and** a workplace, and until D1389 a rename changed only the half whose card it was typed on: a barn called *Ranch
+Dressing* sent its goods to *barn 1*. Now both halves take the name, whichever card it was typed on, and a blank hands both back.
+**A save whose halves disagree** is joined as it is read (`GiveBothHalvesTheTypedName`), but ⛔ only where one name was typed; two
+different typed names are left, since nothing saved says which came later. *(Of Joe's 681 saves, 22 disagree, all one barn in his
+Hollowmere, and none holds two typed names.)*
+
 ## 4. How it is tested
 
 - **Probe `cards:`** — a card of each of the four kinds opens at the founding; all 268 wide; an
@@ -192,7 +199,8 @@ character; a village where nobody renamed anything hashes as it did before renam
   fit and were not both shown, so a wider margin on every card read *"meat · others"* with the line
   green. Red-checked with every card at the person's margin: *"a lodge's "meat · leather" no longer
   fits its 77px cell"*.
-- **`RenameTests`** — given, blank, too long; the hash sees a given name and not a born one.
+- **`RenameTests`** — given, blank, too long; the hash sees a given name and not a born one; both halves of a building that is a store
+  and a workplace take it, from either card, and an older save's are joined where one name was typed (D1389).
 - A windowed `KITH_SHOT` of four cards (handoff trap 39) looked at once; the shot hook is not in the tree.
 
 ## 4a. Where the food is — one number on the bar, three places in the popup (D394) — ⛔ SUPERSEDED BY D410

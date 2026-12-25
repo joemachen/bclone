@@ -403,13 +403,12 @@ public sealed partial class SimWorld
         }
 
         string tree = TreeWord(crop, 1);
-        string article = "aeiou".Contains(tree[0], StringComparison.Ordinal) ? "An" : "A";
         int planted = Map.PlantedYearAt(tile);
         int bears = BearsFromYear(tile);
         string when = here == Terrain.Fruiting
             ? $"in fruit — ready to pick"
             : bears > Clock.Year ? $"it bears from Year {bears}" : "it bears each autumn";
-        return $"{article} {tree}, planted in Year {planted} — {when}.";
+        return $"{WithArticleFirst(tree)}, planted in Year {planted} — {when}.";
     }
 
     /// <summary>

@@ -188,8 +188,8 @@ public sealed partial class SimWorld
             if (!store.CanEverHold(goods))
             {
                 return PlacementVerdict.No(
-                    $"{store.Name} is a {store.Kind.ToString().ToLowerInvariant()}, and a "
-                    + $"{goods.ToString().ToLowerInvariant()} is not something it can hold.");
+                    $"{store.Name} is {WithArticle(store.Kind.ToString().ToLowerInvariant())}, and "
+                    + $"{WithArticle(goods.ToString().ToLowerInvariant())} is not something it can hold.");
             }
 
             mask |= bit;
@@ -261,18 +261,30 @@ public sealed partial class SimWorld
     /// <see cref="NameLengthLimit"/> is refused with the reason. The log says so, because a
     /// sentence a season later will use the new name and the player should be able to find where
     /// it came from.
+    /// <para>
+    /// ⭐ A barn, a market, a market stall and a trading post are a store <b>and</b> a workplace, and the name is the building's: both
+    /// halves take it, whichever card it was typed on (D1389; until then the other half kept the old one, and its sentences said it).
+    /// </para>
     /// </remarks>
     public PlacementVerdict Rename(StoreBuilding store, string? name)
     {
         ArgumentNullException.ThrowIfNull(store);
-        return Rename(name, store.Name, store.BornAs, store.Rename);
+        return Rename(name, store.Name, store.BornAs, given =>
+        {
+            store.Rename(given);
+            TheWorkplaceIn(store)?.Rename(given);
+        });
     }
 
     /// <inheritdoc cref="Rename(StoreBuilding, string?)"/>
     public PlacementVerdict Rename(Workplace workplace, string? name)
     {
         ArgumentNullException.ThrowIfNull(workplace);
-        return Rename(name, workplace.Name, workplace.BornAs, workplace.Rename);
+        return Rename(name, workplace.Name, workplace.BornAs, given =>
+        {
+            workplace.Rename(given);
+            TheStoreIn(workplace)?.Rename(given);
+        });
     }
 
     /// <inheritdoc cref="Rename(StoreBuilding, string?)"/>

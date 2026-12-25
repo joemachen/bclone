@@ -314,11 +314,12 @@ public partial class VillageMap
     /// ⭐ Draws a finished building painted, if the tick is on — <b>false means "draw it as before"</b>, and the caller does.
     /// <paramref name="wide"/> and <paramref name="deep"/> are the drawn size in tiles (already × 0.8, or the kind's share).
     /// ⚠️ <paramref name="seed"/> lays it out and <paramref name="id"/> is whose it is, what it is doing now asked by it: two numbers since
-    /// a building is laid out by its site's (A630); a caller with one gives the one.
+    /// a building is laid out by its site's (A630); a caller with one gives the one. <paramref name="door"/> is where its door is today and
+    /// <paramref name="asRaised"/> where it was when it went up: it is laid out by that one (<see cref="LaidBy"/>, D1392).
     /// </summary>
     private bool DrawPaintedBuilding(
         RoofLook? look, Vector2 centre, float wide, float deep, ushort facing, Color colour, Condition worn, Door? door, int seed, float alpha = 1f,
-        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false, GridPos? ground = null, int? id = null)
+        YardState yard = default, Func<Vector2, Vector2[]>? homeYard = null, bool burning = false, GridPos? ground = null, int? id = null, DoorPlace? asRaised = null)
     {
         if (!PaintsBuildings || look is not RoofLook roof)
         {
@@ -337,7 +338,7 @@ public partial class VillageMap
         // fallen in, and its edges must not read as one's.
         FireNow? fire = FireOnTheBuildingAt(at);
         bool fallenIn = worn == Condition.Ruin && fire is not { Site.Mark.Scorched: false };
-        var signature = new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard, ground);
+        var signature = new RoofSignature(roof, at, wide, deep, facing, colour, fallenIn, door, doorAt, seed, yard, ground, LaidBy(roof.Yard, door, asRaised));
         FireShape? burnt = fire is null ? null : FireShapeOf(signature); // A609: a painted version burns in its own shape
         if (fire is FireNow under)
         {
@@ -402,23 +403,35 @@ public partial class VillageMap
     /// <summary>⭐ A store that stands, painted: laid out by its site's number (<see cref="LaidOutBy"/>).</summary>
     private bool DrawTheStorePainted(SimWorld world, StoreBuilding store, RoofLook? look, Vector2 centre, Color colour, Condition worn, YardState yard) =>
         DrawPaintedBuilding(look, centre, store.ExtentWidth * 0.8f, store.ExtentHeight * 0.8f, store.Facing.Raw, colour, worn, world.DoorOf(store),
-            LaidOutBy(store.RaisedFromSiteId, store.Id), RaisedFadeIn(store, store.RaisedAtTick), yard: yard, ground: store.Position.ToTile(), id: store.Id);
+            LaidOutBy(store.RaisedFromSiteId, store.Id), RaisedFadeIn(store, store.RaisedAtTick), yard: yard, ground: store.Position.ToTile(), id: store.Id, asRaised: store.DoorAsRaised);
 
     /// <summary>⭐ A workplace that stands, painted: laid out by its site's number (<see cref="LaidOutBy"/>), and what it is doing asked by its own id.</summary>
     private bool DrawTheWorkplacePainted(SimWorld world, Workplace workplace, RoofLook look, Vector2 centre, float share, Color colour, Condition worn, YardState yard) =>
         DrawPaintedBuilding(look, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, colour, worn, world.DoorOf(workplace),
             LaidOutBy(workplace.RaisedFromSiteId, workplace.Id), RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: yard, burning: FireLitAt(world, workplace),
-            ground: workplace.Tile, id: workplace.Id);
+            ground: workplace.Tile, id: workplace.Id, asRaised: workplace.DoorAsRaised);
+
+    /// <summary>A library or a great library, painted; <paramref name="number"/> is its place in the list, which is what it is laid out by.</summary>
+    private bool DrawTheLibraryPainted(SimWorld world, Library library, int number, Vector2 centre, Color colour, Condition worn) =>
+        DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f,
+            library.Facing.Raw, colour, worn, world.DoorOf(library), number, RaisedFadeIn(library, library.RaisedAtTick), ground: library.Position.ToTile(),
+            asRaised: library.DoorAsRaised);
+
+    /// <summary>The town hall, painted.</summary>
+    private bool DrawTheHallPainted(SimWorld world, TownHall hall, Vector2 centre) =>
+        DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound,
+            world.DoorOf(hall), 0, RaisedFadeIn(hall, hall.RaisedAtTick), asRaised: hall.DoorAsRaised);
 
     // ------------------------------------------------------------------ kept between frames (CLAUDE.md: nothing derivable rebuilt per frame)
 
     /// <summary>
     /// Everything a painted building's look depends on — its pieces are laid again only when one of these changes. <paramref name="Ground"/>
-    /// is the tile it stands on: which of its painted versions it wears (A609), worked out as it is laid.
+    /// is the tile it stands on: which of its painted versions it wears (A609), worked out as it is laid. <paramref name="LaidBy"/> is the door
+    /// it is laid out by where that is not the door it has (D1392).
     /// </summary>
     internal readonly record struct RoofSignature(
         RoofLook Look, Vector2 At, float Wide, float Deep, ushort Facing, Color Colour, bool FallenIn, Door? Door, Vector2 DoorAt, int Seed, YardState Yard = default,
-        GridPos? Ground = null);
+        GridPos? Ground = null, Door? LaidBy = null);
 
     /// <summary>
     /// A run of pieces drawn as one mesh: filled, painted in one material, or pen lines — the lines laid for one zoom
@@ -527,7 +540,7 @@ public partial class VillageMap
         RoofLayings++;
         List<RoofPiece> pieces = RoofDrawing(
             signature.Look, signature.At, signature.Wide, signature.Deep, signature.Facing, signature.Colour, 1f,
-            signature.Door, signature.DoorAt, signature.Seed, signature.FallenIn, signature.Yard, homeYard?.Invoke(signature.At), signature.Ground);
+            signature.Door, signature.DoorAt, signature.Seed, signature.FallenIn, signature.Yard, homeYard?.Invoke(signature.At), signature.Ground, signature.LaidBy);
         pieces.AddRange(LampsOf(signature));
         List<RoofPiece> snowed = SnowedYardOf(signature);
         var laid = new RoofCache
@@ -861,11 +874,12 @@ public partial class VillageMap
 
     /// <summary>
     /// ⭐⭐ The pieces one building is drawn with, on screen, in order — a pure function, so the map and the probe read the
-    /// same list (`building-roofs.md §5`). <paramref name="colour"/> is the kind's colour, weathered.
+    /// same list (`building-roofs.md §5`). <paramref name="colour"/> is the kind's colour, weathered. The step is drawn at <paramref name="door"/>,
+    /// and a cemetery's gate; all the rest is laid by <paramref name="laidBy"/> where there is one (<see cref="LaidBy"/>).
     /// </summary>
     internal static List<RoofPiece> RoofDrawing(
         RoofLook look, Vector2 centre, float wide, float deep, ushort facing, Color colour, float ppt, Door? door, Vector2 doorAt, int seed, bool fallenIn,
-        YardState yard = default, Vector2[]? homeTiles = null, GridPos? ground = null)
+        YardState yard = default, Vector2[]? homeTiles = null, GridPos? ground = null, Door? laidBy = null)
     {
         var pieces = new List<RoofPiece>();
         if (look.Form == RoofForm.ByItsStore)
@@ -884,7 +898,7 @@ public partial class VillageMap
 
         float hw = wide / 2f;
         float hd = deep / 2f;
-        (Vector2 Out, Vector2 Middle) doorIn = door is Door dd ? DoorInFrame(frame, wide, deep, facing, dd, doorAt, ppt) : (new Vector2(0, 1), new Vector2(0, hd));
+        (Vector2 Out, Vector2 Middle) doorIn = LaidDoorIn(frame, wide, deep, facing, door, doorAt, laidBy, ppt);
         YardLayout layout = LayoutOf(look.Yard, hw, hd, doorIn.Out, doorIn.Middle, seed);
         bool home = look.Yard is YardKind.Cabin or YardKind.Cottage or YardKind.Manor;
         bool yarded = look.Yard != YardKind.None && !home;
@@ -893,7 +907,7 @@ public partial class VillageMap
         {
             if (look.Form is RoofForm.Chapel or RoofForm.Church)
             {
-                NaveVersion(pieces, frame, open, colour, look.Form == RoofForm.Church, fallenIn, doorIn.Out, door?.Shut, () =>
+                NaveVersion(pieces, frame, open, colour, look.Form == RoofForm.Church, fallenIn, LaidDoorIn(frame, wide, deep, facing, door, doorAt, null, ppt).Out, door?.Shut, () =>
                 {
                     if (door is Door at)
                     {

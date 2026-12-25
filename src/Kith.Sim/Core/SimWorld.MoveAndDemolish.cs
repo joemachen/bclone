@@ -240,7 +240,7 @@ public sealed partial class SimWorld
         // ⚠️ A roof and a fire's mark are filed under the building's own tile; `from` is whichever of its tiles was pointed at.
         GridPos stood = StandingPlaceAt(from)?.ToTile() ?? from;
         bool theCartersStop = Carter is { Leaving: false, Arrived: false } coming && CarterStand(out _) == coming.Stand;
-        if (!MoveWhatStandsAt(from, site.Position, site.Facing, site.Id))
+        if (!MoveWhatStandsAt(from, site))
         {
             // ⚠️ SAID OUT LOUD RATHER THAN SWALLOWED. The player can demolish the source while
             // the crew are still working, and a site that then raised a fresh building would
@@ -342,8 +342,9 @@ public sealed partial class SimWorld
     /// terrain, used for the same reason.
     /// </para>
     /// </remarks>
-    private bool MoveWhatStandsAt(GridPos from, Point to, Angle facing, int siteId)
+    private bool MoveWhatStandsAt(GridPos from, Workplace site)
     {
+        (Point to, Angle facing, int siteId, DoorPlace? doorAsRaised) = (site.Position, site.Facing, site.Id, site.DoorAsRaised);
         if (StoreAt(from) is StoreBuilding store)
         {
             // ⭐ BOTH HALVES OF IT (D1388, `move-revamp.md §6`): a barn, a market, a stall and a trading post are a workplace as well,
@@ -351,10 +352,12 @@ public sealed partial class SimWorld
             Workplace? works = TheWorkplaceIn(store);
             store.MoveTo(to, facing);
             store.RaisedFromSiteId = siteId; // ⭐ it stands as its frame went up, at the move's end of the plot (D1387)
+            store.DoorAsRaised = doorAsRaised; // and by the door the move was marked with (D1392)
             if (works is not null)
             {
                 works.MoveTo(to, facing);
                 works.RaisedFromSiteId = siteId;
+                works.DoorAsRaised = doorAsRaised;
             }
 
             StandingChanged();
@@ -375,6 +378,7 @@ public sealed partial class SimWorld
         if (LibraryCovering(from) is Library library)
         {
             library.MoveTo(to, facing);
+            library.DoorAsRaised = doorAsRaised;
             StandingChanged();
             TravelCost.Forget();
             return true;
@@ -385,6 +389,7 @@ public sealed partial class SimWorld
         if (TownHall is { } hall && TownHallCovers(from))
         {
             hall.MoveTo(to, facing);
+            hall.DoorAsRaised = doorAsRaised;
             StandingChanged();
             TravelCost.Forget();
             return true;
@@ -418,6 +423,7 @@ public sealed partial class SimWorld
         {
             workplace.MoveTo(to, facing);
             workplace.RaisedFromSiteId = siteId; // as the store's (D1387)
+            workplace.DoorAsRaised = doorAsRaised;
             StandingChanged();
             TravelCost.Forget();
 

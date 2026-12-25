@@ -672,7 +672,7 @@ public sealed partial class SimWorld
             else
             {
                 grown.Add(last.Standing[k] == 0
-                    ? $"I was here before you had a {name} at all."
+                    ? $"I was here before you had {WithArticle(name)} at all."
                     : $"I was here before your {Ordinal(last.Standing[k] + 1)} {name} went up.");
             }
         }

@@ -1,6 +1,8 @@
+using System.Text.Json.Nodes;
 using Kith.Sim.Core;
 using Kith.Sim.Determinism;
 using Kith.Sim.Logging;
+using Kith.Sim.Persistence;
 using Kith.Sim.World;
 using Xunit;
 using Xunit.Abstractions;
@@ -98,5 +100,83 @@ public sealed class RenameTests
         Assert.NotEqual(before, StateHash.Compute(world));
         Assert.True(world.Rename(home, string.Empty).Allowed);
         Assert.Equal(before, StateHash.Compute(world));
+    }
+
+    /// <summary>
+    /// ⭐ A barn, a market, a market stall and a trading post are each a store and a workplace, and the name is the building's: both
+    /// halves take it, whichever card it was typed on, a blank hands both back, and the log says it once (D1389).
+    /// </summary>
+    [Theory]
+    [InlineData(BuildingKind.Barn, true)]
+    [InlineData(BuildingKind.Barn, false)]
+    [InlineData(BuildingKind.Market, true)]
+    [InlineData(BuildingKind.Market, false)]
+    [InlineData(BuildingKind.MarketStall, true)]
+    [InlineData(BuildingKind.MarketStall, false)]
+    [InlineData(BuildingKind.TradingPost, true)]
+    [InlineData(BuildingKind.TradingPost, false)]
+    public void ABuildingThatIsTwoThingsHasOneName(BuildingKind kind, bool onTheStoresCard)
+    {
+        var sink = new InMemoryLogSink();
+        SimWorld world = MovedHalvesTests.AVillage(sink).World;
+        (StoreBuilding store, Workplace work) = MovedHalvesTests.Raise(world, kind);
+        string born = store.Name;
+        Assert.Equal(born, work.Name);
+
+        Assert.True(Type("Longacre").Allowed);
+        Assert.Equal(("Longacre", "Longacre"), (store.Name, work.Name));
+        Assert.Single(sink.Entries, e => e.Message.Contains($"{born} is called Longacre now"));
+
+        Assert.False(Type(new string('x', SimWorld.NameLengthLimit + 1)).Allowed);
+        Assert.Equal(("Longacre", "Longacre"), (store.Name, work.Name));
+
+        Assert.True(Type("  ").Allowed);
+        Assert.Equal((born, born), (store.Name, work.Name));
+        Assert.Equal((null, null), (store.GivenName, work.GivenName));
+
+        PlacementVerdict Type(string name) => onTheStoresCard ? world.Rename(store, name) : world.Rename(work, name);
+    }
+
+    /// <summary>⛔ A mend stands on the building's own point and is not its other half: neither one's name lands on the other.</summary>
+    [Fact]
+    public void AMendOnTheSamePointKeepsItsOwnName()
+    {
+        SimWorld world = MovedHalvesTests.AVillage().World;
+        (StoreBuilding store, Workplace work) = MovedHalvesTests.Raise(world, BuildingKind.Barn);
+        world.RaiseARepairIfNoneFor(BuildingKind.Barn, store.Position, store.Name, store.Facing, BuildingRecipe.For(BuildingKind.Barn, world.Config));
+        Workplace site = world.RepairSiteAt(store.Tile)!;
+        Assert.Equal(store.Position, site.Position);
+        string siteWas = site.Name, born = store.Name;
+
+        Assert.True(world.Rename(store, "Longacre").Allowed);
+        Assert.Equal(("Longacre", "Longacre", siteWas), (store.Name, work.Name, site.Name));
+
+        Assert.True(world.Rename(store, null).Allowed);
+        Assert.True(world.Rename(site, "the menders").Allowed);
+        Assert.Equal((born, born, "the menders"), (store.Name, work.Name, site.Name));
+    }
+
+    /// <summary>
+    /// ⭐ A save from before D1389 may hold two names for one building. Where one name was typed, both halves read back with it (Joe's
+    /// Hollowmere: a barn's herders at Ranch Dressing, its hayloft still barn 1); where two were, neither is guessed to be the later.
+    /// </summary>
+    [Theory]
+    [InlineData("Ranch Dressing", null, "Ranch Dressing", "Ranch Dressing")]
+    [InlineData(null, "Ranch Dressing", "Ranch Dressing", "Ranch Dressing")]
+    [InlineData("Ranch Dressing", "Longacre", "Ranch Dressing", "Longacre")]
+    [InlineData(null, null, null, null)]
+    public void ASavesTwoNamesAreJoinedOnlyWhereOneWasTyped(string? onTheStore, string? onTheWork, string? storeReads, string? workReads)
+    {
+        SimLoop loop = MovedHalvesTests.AVillage();
+        (StoreBuilding store, Workplace work) = MovedHalvesTests.Raise(loop.World, BuildingKind.Barn);
+        JsonObject document = MovedHalvesTests.DocumentOf(loop);
+        Saved("stores", store.Id)["given_name"] = onTheStore;
+        Saved("workplaces", work.Id)["given_name"] = onTheWork;
+
+        SimWorld back = SaveGame.Load(document, loop.World.Config, null).World;
+        Assert.Equal((storeReads, workReads),
+            (back.StoreBuildings.Single(s => s.Id == store.Id).GivenName, back.FindWorkplace(work.Id)!.GivenName));
+
+        JsonNode Saved(string list, int id) => document["world"]![list]!.AsArray().Single(x => (int)x!["id"]! == id)!;
     }
 }

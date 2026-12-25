@@ -261,7 +261,7 @@ public sealed partial class SimWorld
                     && !SomethingStandsAt(tile)
                     && !ABuildingReachesInto(tile)
                     && !BesideAWell(tile)
-                    && !OnABridgesApproach(tile)
+                    && !ABridgeKeepsYardsOff(tile)
                     && !AnotherBuildingsGround(tile) // D1355: a yard is never fenced over a field, a pasture or the woods
                     && Zones.PlotOwner(tile) == 0
                     && !Zones.IsLane(tile)))
@@ -275,7 +275,8 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// ⭐ Whose yard lies on one of the eight round these tiles and not on them (D1117) — the fountain's square keeps a tile of
-    /// open ground from every yard, as a yard keeps one from every well (<see cref="BesideAWell"/>). <c>null</c> when none.
+    /// open ground from every yard, as a yard keeps one from every well (<see cref="BesideAWell"/>), and so does a new bridge (D1391).
+    /// <c>null</c> when none.
     /// </summary>
     internal string? YardBeside(List<GridPos> tiles)
     {

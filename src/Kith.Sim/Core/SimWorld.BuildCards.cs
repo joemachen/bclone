@@ -148,7 +148,7 @@ public sealed partial class SimWorld
         }
 
         string ground = NameOfTerrain(wanted);
-        return $"A {BuildingsCatalog[kind]!.Name} has to stand against {ground}, and nothing beside that tile is {ground}.";
+        return $"{WithArticleFirst(BuildingsCatalog[kind]!.Name)} has to stand against {ground}, and nothing beside that tile is {ground}.";
     }
 
     /// <summary>⛔ A lodge with no tree in its hunting reach — a reach, not a touch.</summary>
@@ -159,7 +159,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return $"A {BuildingsCatalog[kind]!.Name} needs woods to hunt, and there is not a tree within {reach} tiles of there.";
+        return $"{WithArticleFirst(BuildingsCatalog[kind]!.Name)} needs woods to hunt, and there is not a tree within {reach} tiles of there.";
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public sealed partial class SimWorld
 
         string what = BuildingsCatalog[kind]!.Name;
         return TownHall is not null
-            ? $"The village has a {what} already, and there is only ever one. Move it if it is in the wrong place."
-            : $"A {what} is already marked out and waiting to be built, and there is only ever one. Pull the site down first if you want it somewhere else.";
+            ? $"The village has {WithArticle(what)} already, and there is only ever one. Move it if it is in the wrong place."
+            : $"{WithArticleFirst(what)} is already marked out and waiting to be built, and there is only ever one. Pull the site down first if you want it somewhere else.";
     }
 }

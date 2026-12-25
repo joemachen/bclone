@@ -769,7 +769,7 @@ public static class TechTree
 
         string nearest = NearestTo(world, technique) is { } near
             ? $"The nearest: {near.Name}, {near.FindProgressIn(skill.Id)!.Ticks / world.Config.TicksPerYear} years {skill.YearsPhrase}."
-            : $"Nobody here is a {trade} yet.";
+            : $"Nobody here is {SimWorld.WithArticle(trade)} yet.";
         return world.LastKnowerIds[technique.Id] != 0
             ? $"Lost with {world.LastKnowerOf(technique.Id)}. A master {trade} can work it out again. {nearest}"
             : nearest;

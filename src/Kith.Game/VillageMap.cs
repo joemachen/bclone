@@ -4443,7 +4443,7 @@ public partial class VillageMap : Control
             // ⭐ A511: a re-roofed library in its new roof's own colour (`materials-art.md §2.5`).
             Color paint = Weathered(RoofedColour(world, LibraryColour, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), worn);
             // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-            if (!DrawPaintedBuilding(RoofedAs(world, RoofOf(library.Kind), library.Position.ToTile(), library.Kind), centre, library.ExtentWidth * 0.8f, library.ExtentHeight * 0.8f, library.Facing.Raw, paint, worn, world.DoorOf(library), i, RaisedFadeIn(library, library.RaisedAtTick), ground: library.Position.ToTile()))
+            if (!DrawTheLibraryPainted(world, library, i, centre, paint, worn))
             {
                 DrawFootprint(
                     centre,
@@ -4488,7 +4488,7 @@ public partial class VillageMap : Control
         float size = Mathf.Max(9f, _pixelsPerTile * 0.95f);
         // ⭐ Through the footprint like every other building (D325).
         // ⭐ Painted with the watercolour tick (A85, `building-roofs.md`); the rectangle otherwise, as it always was.
-        if (!DrawPaintedBuilding(RoofOf(BuildingKind.TownHall), centre, hall.ExtentWidth * 0.95f, hall.ExtentHeight * 0.95f, hall.Facing.Raw, TownHallColour, Condition.Sound, _world.DoorOf(hall), 0, RaisedFadeIn(hall, hall.RaisedAtTick)))
+        if (!DrawTheHallPainted(_world, hall, centre))
         {
             DrawFootprint(
                 centre,

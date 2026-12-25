@@ -732,7 +732,7 @@ public partial class VillageMap
 
         var frame = new RoofFrame(of.At, of.Facing, 1f);
         float hw = of.Wide / 2f, hd = of.Deep / 2f;
-        (Vector2 way, Vector2 middle) = of.Door is Door d ? DoorInFrame(frame, of.Wide, of.Deep, of.Facing, d, of.DoorAt, 1f) : (new Vector2(0, 1), new Vector2(0, hd));
+        (Vector2 way, Vector2 middle) = LaidDoorIn(frame, of.Wide, of.Deep, of.Facing, of.Door, of.DoorAt, of.LaidBy, 1f);
         PlacedShape placed = PlacedOn(of.Look, of.Ground, hw, hd, way, LayoutOf(of.Look.Yard, hw, hd, way, middle, of.Seed))!;
         FireShapeLayings++;
         ArrayMesh Mesh(float share, float soft)
