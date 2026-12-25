@@ -46,11 +46,12 @@ public partial class Main
         }
 
         // ---- the countdown (A597): the step's table, the line's spans, each alert's own wired to its first answer, the tick ----
-        bool steps = OakAlert.CountDown(1f, 7, true, false) == 0.5f && OakAlert.CountDown(0.5f, 7, true, true) == 0.5f
-            && OakAlert.CountDown(0.3f, 1, false, false) == 1f && OakAlert.CountDown(0.1f, OakAlert.CountdownSeconds, true, false) == 0f;
+        bool steps = OakAlert.CountDown(1f, 7, true, false, false) == 0.5f && OakAlert.CountDown(0.5f, 7, true, true, false) == 0.5f
+            && OakAlert.CountDown(0.3f, 1, false, false, false) == 1f && OakAlert.CountDown(0.1f, OakAlert.CountdownSeconds, true, false, false) == 0f
+            && OakAlert.CountDown(0.3f, 1, true, false, true) == 1f;
         if (!steps)
         {
-            faults.Add("the countdown does not step as Joe answered (half in 7 s; held while paused; full with the tick cleared; nothing at its end)");
+            faults.Add("the countdown does not step as Joe answered (half in 7 s; held while paused; full with the tick cleared or the pointer on it; nothing at its end)");
         }
 
         string Shown(float left) => string.Join(" ", OakAlert.Spans(left, 640f).Select(s => $"{s.From:F0}-{s.To:F0}"));
@@ -80,15 +81,21 @@ public partial class Main
             int pressed = 0;
             void Count() => pressed++;
             banner.Countdown.Answer.Pressed += Count;
-            bool half = !banner.Countdown.Step(7, false, true) && Mathf.IsEqualApprox(banner.Divider.Left, 0.5f);
-            bool end = banner.Countdown.Step(7, false, true) && pressed == 1 && banner.Divider.Left == 1f;
+            bool half = !banner.Countdown.Step(7, false, true, false) && Mathf.IsEqualApprox(banner.Divider.Left, 0.5f);
+
+            // the pointer on the alert (D1393): half gone, it fills and stays full however long, and starts from full when the pointer leaves
+            bool filled = !banner.Countdown.Step(60, false, true, true) && banner.Divider.Left == 1f && pressed == 0;
+            bool again = !banner.Countdown.Step(7, false, true, false) && Mathf.IsEqualApprox(banner.Divider.Left, 0.5f);
+            bool end = banner.Countdown.Step(7, false, true, false) && pressed == 1 && banner.Divider.Left == 1f;
             banner.Countdown.Answer.Pressed -= Count;
             banner.Countdown.Restart();
-            if (!holds || !half || !end)
+            if (!holds || !half || !filled || !again || !end)
             {
-                faults.Add($"the banner's countdown: holds its fade {holds}, half its line in 7 s {half}, answered once at its end {end} ({pressed})");
+                faults.Add($"the banner's countdown: holds its fade {holds}, half its line in 7 s {half}, full under the pointer {filled}, from full when it leaves {again}, answered once at its end {end} ({pressed})");
             }
         }
+
+        faults.AddRange(ThePointerFillsEachLine());
 
         CheckBox? closes = _viewToggles.Find(v => v.Key == AlertsCloseToggle).Box;
         if (closes is null || !TickRow(AlertsCloseToggle).Default || !closes.Visible || _oakAlerts.Count == 0)
@@ -102,6 +109,42 @@ public partial class Main
             faults.Add($"the speeds' board is {speeds}, STOPPED tinted {UiLook.TintOf(_speedLabel).ToHtml()}, not the paper's board and its rubric");
         }
 
-        return $"the speeds on {speeds} with STOPPED in the rubric, the pause framed in {pause}, a title under the pointer in the lapis, {_oakAlerts.Count} alerts' heads indented {OakAlert.HeadIndent}, each its line a {OakAlert.CountdownSeconds:F0} s countdown to its first answer ({spans}), the tick on";
+        return $"the speeds on {speeds} with STOPPED in the rubric, the pause framed in {pause}, a title under the pointer in the lapis, {_oakAlerts.Count} alerts' heads indented {OakAlert.HeadIndent}, each its line a {OakAlert.CountdownSeconds:F0} s countdown to its first answer ({spans}), full under the pointer, the tick on";
+    }
+
+    /// <summary>
+    /// The pointer over each alert (D1393): its line half gone, a pointer at its middle or just inside a corner fills it at the next step, one
+    /// a pixel past any corner lets it run. ⚠️ A headless run has no mouse to move, so the place is handed to the countdown.
+    /// </summary>
+    private System.Collections.Generic.List<string> ThePointerFillsEachLine()
+    {
+        var faults = new System.Collections.Generic.List<string>();
+        bool tickWas = _oakAlertsClose;
+        _oakAlertsClose = true;
+        foreach (OakAlertDress dress in _oakAlerts)
+        {
+            float leftWas = dress.Divider.Left;
+            System.Func<Vector2> pointerWas = dress.Countdown.PointerAt;
+            Vector2 size = dress.Panel.Size;
+            float After(Vector2 at)
+            {
+                dress.Countdown.PointerAt = () => at;
+                dress.Divider.Left = 0.5f;
+                dress.Countdown.Step(0.0);
+                return dress.Divider.Left;
+            }
+
+            int filled = new[] { size / 2f, Vector2.One, size - Vector2.One }.Count(at => After(at) == 1f);
+            int left = new[] { -Vector2.One, size + Vector2.One, new Vector2(size.X / 2f, size.Y + 1f) }.Count(at => After(at) == 0.5f);
+            dress.Countdown.PointerAt = pointerWas;
+            dress.Divider.Left = leftWas;
+            if (size.X < 10f || filled != 3 || left != 3)
+            {
+                faults.Add($"an alert {size.X:F0} × {size.Y:F0} fills its line at {filled} of 3 places on it and leaves it at {left} of 3 off it");
+            }
+        }
+
+        _oakAlertsClose = tickWas;
+        return faults;
     }
 }

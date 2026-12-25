@@ -11,7 +11,9 @@ namespace Kith.Game;
 /// alert's divider shortens from both ends to its sprig over <see cref="OakAlert.CountdownSeconds"/> of real time, and the alert is then
 /// answered as its first button answers it — the banner's <i>Good</i>, the window's <i>Go on</i>; the line stands while the village is
 /// paused. ⭐ Pass 8 (A598, Joe: <i>"the alert window timer should countdown should no longer refill when pointer is over the alert"</i>;
-/// asked what it should do there, <i>"Keep running"</i>): the pointer makes no difference, the alert closes on time. Every alert is still written in the village log.
+/// asked what it should do there, <i>"Keep running"</i>): the pointer made no difference. ⭐ And back again (D1393, Joe, 2026-12-25: <i>"for the
+/// alert window, go back to the timer resetting if the mouse is focused on the alert window"</i>): the line is full while the pointer is on
+/// the alert and starts from full when it leaves. Every alert is still written in the village log.
 /// </summary>
 public partial class Main
 {
