@@ -10225,7 +10225,10 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            DrawTheCartChip(CartChipRectOf(door));
+            if (HomeCartRectOf(household, door, second: false) is Rect2 clear) // ⭐ A624: clear of its yard, or left off
+            {
+                DrawTheCartChip(clear);
+            }
         }
 
         // ⭐ And the trades' carts beside the market and the post (`handcart.md §13.5`; Joe, 2026-11-05: one more owner of the
@@ -10253,7 +10256,10 @@ public partial class VillageMap : Control
                 continue;
             }
 
-            DrawTheCartChip(OvernightCartChipRectOf(door, household.HandcartUses > 0 && !_pushing.Contains(household.Id)));
+            if (HomeCartRectOf(household, door, second: household.HandcartUses > 0 && !_pushing.Contains(household.Id)) is Rect2 clear)
+            {
+                DrawTheCartChip(clear);
+            }
         }
     }
 

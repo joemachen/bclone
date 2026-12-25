@@ -219,7 +219,8 @@ section as the two levers if a played village ever shows otherwise — Joe's cal
   home in the heap chips' geometry (`CartChipRectOf` = `HeapRectOf(door)` a chip's width further down, so a heap at the same
   door never sits on it): the cart colour, inked round, its axle across. Who is pushing is read off the villagers once a
   frame — derived, never kept. Joe's ask in his words: *"i would like to see the house tile to show when a house has a
-  cart."*
+  cart."* ⭐ A624: with the yards painted, that place only while it is clear, else the nearest clear one, else none (`HomeCartRectOf`,
+  `building-yards.md §4.2`); the trades' chips (§13.5) stay where they are.
 - **Pushing:** `DrawTheCartBehind` — a small rectangle trailing the dot against the leg's heading (`LegFrom` → `LegTo`;
   below the dot when they stand), as long as the dot is wide and a little narrower, clear of it by two pixels, drawn
   under the dot so the person is never hidden. `CartQuad` is pure, for the probe.
