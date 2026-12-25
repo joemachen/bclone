@@ -1,6 +1,5 @@
 using Godot;
 using Kith.Sim.Core;
-using Kith.Sim.World;
 
 namespace Kith.Game;
 
@@ -37,36 +36,16 @@ public partial class VillageMap
             _buildingFadesOf = _world;
             _firstRaiseSeen.Clear();
             _homesShown.Clear();
-            _siteStoodOn.Clear();
-            _raisedFromSite.Clear();
         }
     }
-
-    /// <summary>The last site drawn as its frame on each ground, by its id — and, once its building stands, the building it became.</summary>
-    private readonly Dictionary<GridPos, int> _siteStoodOn = new();
-    private readonly Dictionary<object, int> _raisedFromSite = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
-    /// ⭐ The number a building's yard is laid out by: its own — or its site's, if it was watched going up here (A622). ⚠️ The sim gives the
-    /// finished building a new id, and with the door in the middle of the long wall the id picks the end the roof stands at
-    /// (<see cref="LayoutOf"/>), so half of such buildings would have jumped to the plot's other end on the day they were done. Nobody saw it
-    /// while no trade's site was drawn as its frame. A barn and a trading post are a store and a workplace on one ground: both ask, and both are told. ⚠️ Not saved: a village loaded again lays every building out by its own id.
+    /// ⭐ The number a building's ground is laid out by: its site's, or its own if it has none (A630). With the door in the middle of the
+    /// long wall the number picks the end the roof stands at (<see cref="LayoutOf"/>), and its frame went up by its site's, so it stands
+    /// where it was watched going up, or moved to, a load later too: the sim keeps it (<c>RaisedFromSiteId</c>, D1387). ⛔ Never the
+    /// building's id: what a mill, a bell or a tavern is doing is kept by that (<see cref="DrawPaintedBuilding"/>'s <c>id</c>).
     /// </summary>
-    internal int LaidOutBy(object building, int id, ulong raisedAt, GridPos ground)
-    {
-        ForgetTheBuildingFadesIfTheWorldChanged();
-        if (_raisedFromSite.TryGetValue(building, out int site))
-        {
-            return site;
-        }
-
-        if (raisedAt == 0 || !_siteStoodOn.TryGetValue(ground, out site))
-        {
-            site = id;
-        }
-
-        return _raisedFromSite[building] = site;
-    }
+    internal static int LaidOutBy(int raisedFromSite, int id) => raisedFromSite != 0 ? raisedFromSite : id;
 
     /// <summary>
     /// ⭐ How much of a finished building shows: none the tick it was raised, whole <see cref="FieldFadeTicks"/> later. A raise of 0

@@ -178,9 +178,10 @@ Larkspur quicksave, beasts put in his empty pen and two droves posed on the mead
 > frame in play: a site's own `Kind` is `Builder` until the building stands, and `SiteRoofOf` asked for that trade's building. It asks now for the trade the
 > building will employ (`EmployedBy`), the infirmary, the church and the orchard in their own looks; their stages needed no new painting. **Probe
 > `building stages:`** (`Main.SiteKindsProbe.cs`): on a copy of the village the sim itself raises a site and a finished building of every kind, and the two agree.
-> A finished building stands at the end of the plot it was watched going up at (`LaidOutBy`): the sim gives it a new id, and the id picks the end when the
-> door is in the middle. Not saved by the view: a village loaded again lays it out by its own id, **until the view reads the number the sim saves since D1387**: `Workplace.RaisedFromSiteId` and
-> `StoreBuilding.RaisedFromSiteId`, the id of the site it was raised from or last moved by; 0 is none (the founders', one laid out free, an older save), laid out by its own id. ⚠️ A chapel rebuilt into a church keeps the plain box over the standing
+> **A finished building stands where its frame stood** (A630), at once, after a save and a load, and where it is moved to: the sim gives it a new id, and with the
+> door in the middle of the long wall a number picks the end, so the sim keeps the site's (`RaisedFromSiteId`, D1387) and `LaidOutBy` lays it out by that. 0 is
+> none (the founders', one laid out free, an older save): by its own id, as before. ⛔ The number lays it out and nothing else: what a mill, a bell, a copper or
+> a tavern is doing is asked by its own id (`DrawPaintedBuilding`'s `id`). The same probe line asks all of it, and moves a bakery and a barn eight times. ⚠️ A chapel rebuilt into a church keeps the plain box over the standing
 > chapel (`RebuildsChapel`); a builder's hut costs nothing, so it has no stages to show.
 
 **What was there.** A site was its footprint drawn as a flat box, its fill rising from the building's bottom edge as materials came and

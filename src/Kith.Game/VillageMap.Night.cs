@@ -301,7 +301,7 @@ public partial class VillageMap
     }
 
     /// <summary>One building's lamps, after its roof: the level moved on, then the daytime fans (the tavern's alone) and the lit slits.</summary>
-    private void DrawTheLamps(YardKind yard, RoofCache held, int seed, bool burning, float alpha)
+    private void DrawTheLamps(YardKind yard, RoofCache held, int id, bool burning, float alpha)
     {
         if (held.Lamps.Length == 0)
         {
@@ -309,7 +309,7 @@ public partial class VillageMap
         }
 
         bool home = IsAHome(yard);
-        bool lit = home ? _homesLit.Contains(seed) : yard == YardKind.Tavern ? _tavernsLit.Contains(seed) : burning;
+        bool lit = home ? _homesLit.Contains(id) : yard == YardKind.Tavern ? _tavernsLit.Contains(id) : burning;
         if (_lampsAreNoted)
         {
             held.Light = LampNow(held.Light, lit, _peopleFrameSeconds, home);
