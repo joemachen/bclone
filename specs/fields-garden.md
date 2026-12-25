@@ -1,6 +1,6 @@
 # Spec: 7D — The fields and the kitchen garden: rye, and a garden in every cottage's yard
 
-> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); ⭐ BUILT — RYE (D1242), THE KITCHEN GARDEN (D1243) — AND MERGED INTO `main` (`e9267b24`, D1244), PUSHED; ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6).** Started at Joe's
+> Status: **📝 SPECCED on `slice/fields-garden` (D1241) — ✅ JOE'S SEVEN CALLS ANSWERED, ALL AS RECOMMENDED (§0); ⭐ BUILT — RYE (D1242), THE KITCHEN GARDEN (D1243) — AND MERGED INTO `main` (`e9267b24`, D1244), PUSHED; ITS YIELD AND WHO WORKS IT PUT BACK TO JOE (§6). ⭐ TWO BEDS OF 24, NOT FOUR OF 12 (§5.2a, D1386), built on `slice/beds-and-sites`, NOT MERGED.** Started at Joe's
 > *"Start 7C's pictures and 7D, fields and kitchen garden, together."* (typed in the coordinator's session, 2026-12-15). The
 > same slice carries the word before pulling down an orchard or a field (D1240, `pull-down-word.md`), built first.
 >
@@ -57,7 +57,7 @@
    sees all five. **12 a bed a year**: a full garden lifts 48, about a third of what one person eats in a year (your villages
    eat 120–145 a person). In Ashbourne that is about 1,700 a year from 37 gardens — some 13 % of what the village eats, a
    little over half what its foragers bring. **Lower: 6 a bed** (a garnish). **Higher: 20** (a real food source, more than
-   the foragers'). All five are **forage** in the diet (your call 4, D1033).
+   the foragers'). All five are **forage** in the diet (your call 4, D1033). *(Two beds of 24 since D1386, your "Yes, two beds": §5.2a.)*
 7. **Turnips as winter fodder.** **Recommended: not in 7D** — turnips are a garden vegetable here, eaten like the rest. Feeding
    them to the herd is code in about ten places (hay is the one fodder, named by hand), and the farmyard (7F) is where the
    herd gets its next look. **The other way:** in 7D, the herd eating turnips from the barn when its hay runs out.
@@ -120,7 +120,7 @@ has no other work, its lift counted as forage.
 2. **A dry year**: the farm's line counts rye apart — *"Of 14 tiles beyond a well's reach, 6 are rye: they wither half as
    often."* The withered tiles brown as ever.
 3. **A cottage stands**: its yard's back tiles are dug into beds the next spring; someone with no seat walks out through the
-   gate, sows, walks home. The card: *"The garden: 4 beds of onions — sown in Spring."*
+   gate, sows, walks home. The card: *"The garden: 2 beds of onions — 1 sown so far."*
 4. **Autumn**: they lift it and carry it to the granary: *"Hester Ashford lifted 48 onions from the Ashford garden."* (the
    log, once a garden). The beds lie bare over winter.
 5. **No spare hand that spring**: *"The garden lies unsown this year — nobody in the house is free to dig it."*
@@ -145,14 +145,14 @@ has no other work, its lift counted as forage.
 
 - **Whose:** a household whose home is a cottage or a manor (call 3 A), once the garden is learned. ⚙️ *Learned with the
   cottage* — the first cottage standing is the latch (`GardenLearned`); a village with none has no garden.
-- **Where:** the household's `FencedTiles`, the back first (furthest from the house), up to `garden_beds` (4). Held as the
+- **Where:** the household's `FencedTiles`, the back first (furthest from the house), up to `garden_beds` (2; 4 until D1386). Held as the
   household's, not as terrain: a `Garden` record (the beds, this year's vegetable, its state: *bare / sown / ready*), hashed
   sparsely and saved. ⚠️ **Not field terrain** — the field year, the dry year and blight sweep `Sown`/`Ripe` tiles whoever
   owns them (7C's lesson, D1235), and a garden is none of theirs.
 - **The year:** in spring a household member with no seat (call 4 A) walks out through the gate and sows (`sow_ticks` a bed);
   the beds are *ready* at autumn; they lift them (`reap_ticks` a bed) and carry the lift to the nearest store with room
   (call 5 A); unlifted at winter, it is lost, said once. Hand-watered: never a dry year's or blight's.
-- **What:** one vegetable a year (call 6): the five in turn, the household's start set by its id. 12 a bed (`garden_yield_per_bed`).
+- **What:** one vegetable a year (call 6): the five in turn, the household's start set by its id. 24 a bed (`garden_yield_per_bed`; 12 until D1386).
 - **The goods:** cabbage, onions, carrots, turnips, beans (30–34), all `Forage`, nutrition 1, hidden until the garden is
   learned (their limits set then, 7C's way). Turnips are not fodder (call 7).
 - ⚙️ **As built (D1243):** `World/Garden.cs`, `Core/SimWorld.Garden.cs`, `Systems/BehaviorSystem.Garden.cs`.
@@ -167,6 +167,30 @@ has no other work, its lift counted as forage.
     that stopped nothing would lie.
   - *Winter:* the unlifted beds are said lost (*"The frost took 2 beds of onions in the Ashford garden…"*) and the beds bare.
   - *Card:* the home card's garden line (`GardenLineFor`), with a spring gone by unsown said plainly.
+
+#### 5.2a Two beds, each giving twice as much (D1386)
+
+Joe, on the crowded yards: *"does every home need to produce every vegetable? why not a max of 2 each, chosen at random? (or however
+many makes sense)"*. Asked *"Two beds a home at most, each giving twice as much food?"*, with one vegetable a year in turn as now:
+**"Yes, two beds"** (2026-12-24, relayed by the coordinator).
+
+- `garden_beds` 4 → 2 and `garden_yield_per_bed` 12 → 24, in the file and in the code's defaults. Nothing else changes: the two
+  tiles furthest from the house, the five vegetables in turn. A full garden still lifts 48, in one armful, for half the sowing and
+  lifting; a yard of one or two tiles gives twice what it did.
+- **A village already saved** changes over at its next spring, when every garden is laid out again. Until then it keeps the three or
+  four beds it has dug, and none of that year's crop is lost. ⚠️ Each of them gives 24, so a garden dug at four lifts up to twice
+  its old food that one autumn. Left so: it happens once, and nothing is lost by it.
+- **Measured** (`tools/harness/ZzGarden.cs`, `ZZ_BEDS` and `ZZ_BED_YIELD`) on copies of his newest saves, two years on, the same
+  save each way. The first autumn is the one above; the second is how it stays:
+
+| Village | Garden homes, sown | Lifted in the second autumn, 4 of 12 | 2 of 24 | In the first autumn, 4 of 12 | 2 of 24 |
+|---|---|---|---|---|---|
+| Ashbourne, Y81–82 | 29, 17 | 606 | 632 | 555 | 1,081 |
+| Elderwood, Y82–83 | 15, 4 | 164 | 162 | 220 | 440 |
+| Hollowmere, Y27–28 | 6, 4 | 128 | 143 | 99 | 193 |
+
+- **So the food is about what it was**, and gardens are still 2–5 % of what these villages eat. The homes sown are the same homes: it is
+  whether anybody is free that decides (call 4), not how long the beds take. That is still his to answer (§6).
 
 ## 6. The numbers — measured, his to overrule
 
@@ -216,7 +240,7 @@ sown**. In the other nine, every able member already holds a seat, and call 4 gi
 to do. One of the three (a household of one) was not lifted and the frost took it. The two lifted gave **32 and 36** — a bed's 12
 scaled by the lifter's vigour (about 70% here) — so the village's gardens made **68 food in a year against 6,700–8,600 eaten (§6's table):
 about 1%**. As built, the garden is a sight and a story more than a larder. Whether that is right — or a garden should take a
-member off work for a few days a season, or lift more — is **his call**, put to him at D1243; nothing here is changed without it.
+member off work for a few days a season, or lift more — is **his call**, put to him at D1243; nothing here is changed without it. *(The beds are two of 24 since D1386, at his word: §5.2a; who works them is still open.)*
 
 ## 7. Determinism, the hash, saves, goldens
 
@@ -236,7 +260,7 @@ carried looks** (`GoodsPalette` stand-ins); *in the garden* (a figure stooped at
 ## 9. Edge cases
 
 - **A home rebuilt as a cottage mid-year** — its garden begins the next spring.
-- **A yard clipped to fewer than four tiles** — a smaller garden; a yard of none, no garden.
+- **A yard clipped to fewer than `garden_beds` tiles** (two since D1386) — a smaller garden; a yard of none, no garden.
 - **A household that moves or dies out** — its garden goes with it; the beds are grass.
 - **No store with room** — the lift is set down at the gate (D96), as any load.
 - **An older save** — no garden or rye; learned as §5.

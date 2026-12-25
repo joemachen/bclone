@@ -121,7 +121,7 @@ at 20,000 — 25,000 since D1382 — a latch, one Lore node with the apiary), no
 > ⭐ **Built (D1241–D1243) and merged into `main` (`e9267b24`, D1244), not pushed: `specs/fields-garden.md` is the spec now.** Joe's calls there,
 > all as recommended: rye learned at the first dry year's warning and eaten as grain; a garden for cottages and manors, worked by
 > someone with no seat, its lift to a store, five vegetables one a year at 12 a bed (peas and beans one row, *beans*, as §9 call 4 had it);
-> **turnips not fodder** in 7D (the farmyard, 7F). The text below is the plan as it stood.
+> **turnips not fodder** in 7D (the farmyard, 7F). *(Two beds of 24 a home since D1386.)* The text below is the plan as it stood.
 
 **Job:** two answers to pressures the village already has. **Rye** is the hardy grain — it withers at half the rate in a dry
 year, a second answer to drought for fields far from a well (oats fold into it: nothing oats would do that barley and rye do

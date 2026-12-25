@@ -14,7 +14,8 @@ namespace Kith.Sim.Tests;
 // Per village (its newest save): one ZZG0 line read off the save — year, alive, households, homes by kind, the fenced yard's
 // tiles per home (count, mean, min, max, none, four or more), the wood left (forest tiles), the lifetime food by good, who is
 // on a plain diet and of what, the field tiles and how many lie beyond every well's and the river's reach. Then a ZZG line a
-// year stepped: food made by good, eaten, alive, a dry year and the tiles it withered (by crop), plain diets at the year's end.
+// year stepped (its gardens as the autumn ended: homes, beds, homes sown, beds sown and lifted, the lift; ZZ_BEDS and ZZ_BED_YIELD
+// try another garden — D1386): food made by good, eaten, alive, a dry year and the tiles it withered (by crop), plain diets at the year's end.
 public sealed class ZzGarden
 {
     private readonly ITestOutputHelper _o;
@@ -42,7 +43,12 @@ public sealed class ZzGarden
 
     private void Run(string name, string path, int years)
     {
-        SaveOpened opened = SaveFile.Open(path, ShippedConfig.Load());
+        // ZZ_BEDS and ZZ_BED_YIELD (D1386): another garden than the shipped one, the same saves.
+        int Arm(string key, int shipped) =>
+            int.TryParse(Environment.GetEnvironmentVariable(key), out int asked) ? asked : shipped;
+        Kith.Sim.Config.SimConfig config = ShippedConfig.Load();
+        config = config with { GardenBeds = Arm("ZZ_BEDS", config.GardenBeds), GardenYieldPerBed = Arm("ZZ_BED_YIELD", config.GardenYieldPerBed) };
+        SaveOpened opened = SaveFile.Open(path, config);
         if (opened.Loop is null)
         {
             _o.WriteLine($"ZZG0 {name} refused {opened.Refusal} {opened.Detail}");
@@ -83,7 +89,7 @@ public sealed class ZzGarden
             .Select(g => $"{g}={world.FoodEverProducedOf(g)}"));
         _o.WriteLine($"ZZG0 {name} Y{world.Clock.Year} {world.Clock.Season} alive {world.Villagers.Count(v => v.Alive)} homes {homes.Count} ({kinds}) " +
             $"yards n{yards.Count} mean {(yards.Count > 0 ? yards.Average() : 0):F1} min {(yards.Count > 0 ? yards.Min() : 0)} max {(yards.Count > 0 ? yards.Max() : 0)} " +
-            $"none {yards.Count(y => y == 0)} four+ {yards.Count(y => y >= 4)} beds {yards.Sum(y => Math.Min(4, y))} fencedMean {(fenced.Count > 0 ? fenced.Average() : 0):F1} cottageOrManor {homes.Count(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor)} gardenBeds {homes.Where(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor).Select(h => yards[homes.IndexOf(h)]).Sum(y => Math.Min(4, y))} forest {forest} fieldTiles {field} beyondWater {dryField} " +
+            $"none {yards.Count(y => y == 0)} four+ {yards.Count(y => y >= 4)} beds {yards.Sum(y => Math.Min(world.Config.GardenBeds, y))} fencedMean {(fenced.Count > 0 ? fenced.Average() : 0):F1} cottageOrManor {homes.Count(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor)} gardenBeds {homes.Where(h => h.HomeKind is BuildingKind.Cottage or BuildingKind.Manor).Select(h => yards[homes.IndexOf(h)]).Sum(y => Math.Min(world.Config.GardenBeds, y))} forest {forest} fieldTiles {field} beyondWater {dryField} " +
             $"orchard {world.OrchardLearned} plain [{Plain(world)}] lifetime {lifetime} eatenEver {world.FoodEverEaten}");
 
         for (int y = 0; y < years; y++)
@@ -94,10 +100,17 @@ public sealed class ZzGarden
             string witheredBy = string.Empty;
             bool dry = false;
             int year = world.Clock.Year;
+            string gardens = string.Empty;
             for (int t = 0; t < tpy; t++)
             {
                 loop.StepOnce();
                 dry |= world.DryYearNow;
+                if (world.Clock.Season == Season.Fall)
+                {
+                    List<Garden> dug = world.Households.Where(h => h.Garden is not null).Select(h => h.Garden!).ToList();
+                    gardens = $"gardens {dug.Count} beds {dug.Sum(g => g.Beds.Count)} sownHomes {dug.Count(g => g.Ready > 0)} sown {dug.Sum(g => g.Ready)} lifted {dug.Sum(g => g.Lifted)} gathered {dug.Sum(g => g.Gathered)}";
+                }
+
                 if (world.WitheredTiles.Count > withered)
                 {
                     withered = world.WitheredTiles.Count;
@@ -108,7 +121,7 @@ public sealed class ZzGarden
             string made = string.Join(' ', Enum.GetValues<Goods>().Where(g => world.FoodEverProducedOf(g) > madeBefore[g])
                 .Select(g => $"{g}={world.FoodEverProducedOf(g) - madeBefore[g]}"));
             _o.WriteLine($"ZZG {name} Y{year} alive {world.Villagers.Count(v => v.Alive)} homes {world.Households.Count(h => h.MemberIds.Count > 0)} " +
-                $"made {made} eaten {world.FoodEverEaten - eatenBefore} dry {dry} withered {withered} [{witheredBy}] plain [{Plain(world)}]");
+                $"made {made} eaten {world.FoodEverEaten - eatenBefore} dry {dry} withered {withered} [{witheredBy}] plain [{Plain(world)}] {gardens}");
         }
     }
 }
