@@ -124,6 +124,12 @@ seed; never `Rng`): the yard tiles ordered by distance from the door, the farthe
 - a **water butt** at a corner of the house, a **bench** by the door.
 The **cart** stands where `DrawParkedCarts` puts its chip today (beside the door, clear of the heap), drawn as a cart.
 
+**The parked cart stands clear of all this (A624;** Joe: *"yes, fix the handcart/washing line overlap"*; `VillageMap.CartSpot.cs`**).** Where it always
+stood while that is clear; else the nearest clear place on the family's own plot, else on open ground beside it, else on any dry ground nobody has,
+within 1.6 tiles. Clear of the yard's things with the woodpile and larder full (so it does not hop as they fill), the fence, the way in at the door,
+the neighbours' houses and other parked carts. Found once and kept; found again only when the house, plot, door or beds change or its ground is
+taken. With no clear place it is left off the map; the house's card still says the family has one. Probe: `parked carts:`.
+
 **4.3 The fences, by tier** (the walls the sim built, D404 — the same segments, the gate the same gap): the cabin's
 **woven wattle** (a brown band, the weave ticked across it, a stake every third of a tile), the cottage's **post and rail**
 (a rail, a post every 0.4 tile), the manor's **dry-stone wall** (A85's grey, a chain of stones). Laid once per fence
