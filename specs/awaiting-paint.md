@@ -1,6 +1,6 @@
 # The awaiting-paint register, painted batch by batch (A619)
 
-> **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME ON `art` (2026-12-24), not merged: the vegetable beds, the handcart, the privy and the work
+> **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
 > Batch 3 is not mocked yet.** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
