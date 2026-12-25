@@ -1064,6 +1064,12 @@ public partial class VillageMap
 
     private static void Barrel(YardKit k, string part, Vector2 at, float r, Color? top = null)
     {
+        if (top == YardWater)
+        {
+            WaterButt(k, part, at, r);
+            return;
+        }
+
         PaintedThing(k, part, YardThing.Barrel, at, r * 1.02f, r * 1.02f, 0f);
         if (top is Color contents)
         {
@@ -1197,9 +1203,7 @@ public partial class VillageMap
 
     private static void WashingLine(YardKit k, Vector2 from, Vector2 to, int seed)
     {
-        k.Thing("washing line post", Oval(from, 0.028f, 0.028f, 0f, 8), TimberDark, 0.6f);
-        k.Thing("washing line post", Oval(to, 0.028f, 0.028f, 0f, 8), TimberDark, 0.6f);
-        k.Line("washing line", from, to, new Color("#e8e2d4") with { A = 0.9f });
+        LineAndPosts(k, from, to);
         float turn = (to - from).Angle();
         int cloths = 3 + (int)(Hash01(seed, 0, 71) * 3f);
         for (int i = 0; i < cloths; i++)
@@ -1209,8 +1213,6 @@ public partial class VillageMap
             PaintedThing(k, "washing", YardThing.Cloth, Tn(c, 0, 0.04f, turn), 0.045f, 0.045f, turn, Lighter(colour));
         }
     }
-
-    private static void Bench(YardKit k, Vector2 at, float turn) => k.Thing("bench", Box(at, 0.34f, 0.085f, turn), TimberLight, 0.8f);
 
     private static void Heap(YardKit k, string part, Vector2 at, float r, Color colour, Color dots, int seed)
     {
@@ -1528,12 +1530,6 @@ public partial class VillageMap
         }
     }
 
-    private static void Sundial(YardKit k, Vector2 at)
-    {
-        k.Thing("sundial", Oval(at, 0.065f, 0.065f, 0f, 12), YardStone, 0.8f);
-        k.Line("sundial", at, at + new Vector2(0.04f, -0.04f), YardIron, 1.3f);
-    }
-
     private static void Wheel(YardKit k, Vector2 at, float r)
     {
         k.Pieces.Add(new RoofPiece(RoofPieceKind.Line, "wheel", k.On(Oval(at, r, r, 0f, 18)), TimberDark, Width: 2f, Closed: true));
@@ -1634,13 +1630,6 @@ public partial class VillageMap
         k.Strokes("wagon canvas", folds, Ink with { A = 0.4f }, 0.045f);
         HatchInto(pieces, frame, canvas, "wagon canvas", 0.6f);
         Barrel(k, "wagon bucket", new Vector2(back - 0.05f, half + 0.03f), 0.04f, YardWater);
-    }
-
-    /// <summary>A small roof (a manor's woodshed) in the yard: A85's faces, pen and all.</summary>
-    private static void Shed(List<RoofPiece> pieces, RoofFrame frame, Vector2 at, float hw, float hd, Color colour, int seed)
-    {
-        Shadow(pieces, frame, hw, hd, at, 0.6f);
-        RoofFaces(pieces, frame, hw, hd, at, Washed(colour), RoofMaterial.Boards, (seed & 1) == 1, false, "shed", seed);
     }
 
     // ------------------------------------------------------------------ the yards (§3.2)
@@ -2105,7 +2094,7 @@ public partial class VillageMap
         Vector2 privyAt = far + (back * 0.28f) + (lineWay * corner * 0.3f);
         if (tier == BuildingKindTier.Manor)
         {
-            Shed(pieces, frame, privyAt, 0.22f, 0.16f, new Color("#6a5a48"), seed);
+            Woodshed(k, privyAt);
             if (order.Length > 1)
             {
                 Sundial(k, order[1] + (lineWay * -corner * 0.25f));

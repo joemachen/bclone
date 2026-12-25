@@ -27,7 +27,7 @@ internal enum RoofMaterial
     /// <summary>Not a roof: the kitchen garden's beds and what grows in them (A620, `VillageMap.HomeThings.cs`).</summary>
     GardenBeds,
 
-    /// <summary>Not a roof: the handcart and the privy (A620).</summary>
+    /// <summary>Not a roof: what stands round a house — the handcart, the privy, the step and the rest (A620, A621).</summary>
     HomeThings,
 
     /// <summary>Not a roof: the trodden ground of a work yard (A620).</summary>
@@ -138,7 +138,6 @@ public partial class VillageMap
     /// <summary>The shadows' wash, laid three times nested.</summary>
     private static readonly Color RoofShadow = new(0.16f, 0.2f, 0.27f, 0.11f);
 
-    private static readonly Color RoofStepColour = new("#b5a68a");
     private static readonly Color ChimneyStone = new("#a39b8e");
     private static readonly Color ChimneyFlue = new("#3a3028");
     private static readonly Color TurretColour = new("#8a5a40");
@@ -1092,14 +1091,6 @@ public partial class VillageMap
         StepAt(pieces, frame, stepAt, half, door.Shut);
     }
 
-    /// <summary>The step's stone where it lies; faint before a door shut.</summary>
-    private static void StepAt(List<RoofPiece> pieces, RoofFrame frame, Vector2 at, Vector2 half, bool shut)
-    {
-        Vector2[] step = frame.Box(at, half.X, half.Y);
-        pieces.Add(new RoofPiece(RoofPieceKind.Fill, "step", step, shut ? RoofStepColour with { A = 0.3f } : RoofStepColour));
-        pieces.Add(new RoofPiece(RoofPieceKind.Line, "step", step, Ink with { A = shut ? 0.3f : 0.8f }, Width: 1f, Closed: true));
-    }
-
     /// <summary>
     /// The roof's faces over the eaves' rectangle — a gable along the long side, or a hip (the nearest-eave partition) —
     /// each painted in its material, lit by its facing; then the ridge, the hips and the inked eave.
@@ -1681,7 +1672,7 @@ public partial class VillageMap
             foreach ((Compass faces, Vector2 way) in new[] { (Compass.North, new Vector2(0, -1)), (Compass.East, new Vector2(1, 0)) })
             {
                 var door = new Door(default, default, faces, Compass.North, DoorBlock.None, default, false);
-                RoofPiece? step = Draw(RoofOf(BuildingKind.Home), 1.6f, 0.8f, 8192, door).FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece? step = Draw(RoofOf(BuildingKind.Home), 1.6f, 0.8f, 8192, door).FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Textured);
                 Vector2 at = step is null ? Vector2.Zero : Local(step.Points.Aggregate(Vector2.Zero, (s, q) => s + q) / 4f, 8192);
                 float beyond = way.X != 0 ? at.X * way.X : at.Y * way.Y;
                 float eave = way.X != 0 ? 0.84f : 0.44f;
@@ -1744,7 +1735,7 @@ public partial class VillageMap
                     List<RoofPiece> great = Draw(RoofOf(BuildingKind.GreatLibrary), 2.4f, 2.4f, facing, door);
                     int ranges = great.Count(p => p.Part == "face eave");
                     RoofPiece[] courts = great.Where(p => p.Part == "court").ToArray();
-                    bool open = !great.Any(p => p.Kind == RoofPieceKind.Textured && Covers(p.Points, centre));
+                    bool open = !great.Any(p => p.Kind == RoofPieceKind.Textured && p.Material != RoofMaterial.HomeThings && Covers(p.Points, centre)); // the court's sundial is no roof (A621)
                     bool courtInside = courts.Length == 1 && courts[0].Points.All(q => Mathf.Abs(Local(q, facing).X) < 1.24f - 0.3f && Mathf.Abs(Local(q, facing).Y) < 1.24f - 0.3f);
                     RoofPiece[] gates = great.Where(p => p.Part == "gatehouse eave").ToArray();
                     Vector2 gateAt = gates.Length == 1 ? Local(gates[0].Points.Aggregate(Vector2.Zero, (s, q) => s + q) / gates[0].Points.Length, facing) : Vector2.Zero;

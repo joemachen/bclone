@@ -159,7 +159,7 @@ public partial class VillageMap
                 List<RoofPiece> drawn = Draw(RoofOf(JobKind.Woodcutter), 1.6f, 0.8f, 0, full, door);
                 RoofPiece[] roof = drawn.Where(p => p.Part == "face" && p.Kind == RoofPieceKind.Textured).ToArray();
                 float roofX = roof.SelectMany(p => p.Points).Average(q => Local(q, 0).X);
-                RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Textured);
                 float stepX = step is null ? 0f : step.Points.Average(q => Local(q, 0).X);
                 float roofEdge = roof.SelectMany(p => p.Points).Max(q => Local(q, 0).X * sign);
                 if (roofX * sign < 0.2f || step is null || stepX * sign <= roofEdge)
