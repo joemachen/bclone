@@ -2,7 +2,8 @@
 
 > **Status: ✅ batches 1 and 2 PAINTED AND IN THE GAME, merged into `main` and pushed (`b11b51a9`, A623, 2026-12-24): the vegetable beds, the handcart, the privy and the work
 > yards' ground (A620, Joe's *"Yes, A for all"*), then the woodshed, bench, sundial, water butt, doorstep and washing line (A621, his *"Yes to all"*).
-> ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> ✅ Batch 3, the goods lying in the open, PAINTED AND IN THE GAME, merged and pushed (`1b518d4f`, in `ada6b66c`; A631, his *"A for all"*; A634).
+> 🔨 Batch 4, the windows' small parts, MOCKED (A637), waiting for his picks; nothing of it in the game.** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -61,7 +62,32 @@ Mocked on sheets 10 to 16 (2026-12-25), painted in Photoshop for the mocks thems
 
 **As built:** `stock-piles.md §12`.
 
-## 5. What has to hold
+## 5. Batch 4 — the windows' small parts
+
+Mocked on sheets 19 to 30 (2026-12-25), painted in Photoshop for the mocks themselves (`D:/Projects/brushes/window-parts/ps/parts.jsx`), at his
+*"mock up the next painting set"*. **Not picked yet; nothing of it is in the game.** The advice is A of everything.
+
+| | A | B | C |
+|---|---|---|---|
+| Slider (21) | a carved oak groove, gold behind a bronze stud | a pen line and a lapis wax seal | a measuring stick and a peg |
+| Text box, drop-down box (22) | an inked box on paler paper | a written line, no box | a box framed in oak |
+| A list's marks (23) | the checkbox's ring and lapis seal | a tick beside the chosen one | — |
+| ✕, −, +, grip, fold (24) | pen strokes, ink on paper and cream on wood | the five paintings that exist, with a cream twin | — |
+| The people on the top board (25) | little figures | dabs of paint | — |
+| A card's light (25) | the two beads that exist | a candle, lit or snuffed | — |
+| Share bars, shelf bar, Lore's progress (26) | an inked trough with green paint | gold in the slider's groove | `bar-track` and `bar-fill`, tinted |
+| Founder's ring and the Records' plates (27) | the portraits' penwork ring, a ruled plate | a plain ring, a torn slip | — |
+| Behind a card's building (29) | aged paper | a patch of grass | — |
+
+**One painting each:** the number box's arrows (23); everyone since, the shapes of things not met, the standing marks, the flourish and the hairlines (27);
+Lore's ticks, rings, brackets and chosen box (28); a building site, pegged then rising (29); *Found a new village*, the title's rule, the pause bars, the
+owed medallion, the new-valley paper (30). The rename pencil and a store's tick come with the ✕ as a quill and a painted tick.
+
+**For the build:** a mark is one white master tinted by where it stands (ink, rubric pointed at, lapis held, faint off; cream on wood). A slider held looks
+like one pointed at in Godot, so *held* wants a line of code. `UiLook.Bar` has to tint `bar-fill` if C is picked. The arrows typed inside words
+(*Settings ▾*, *Trade ▾*) were left as they are in the mocks.
+
+## 6. What has to hold
 
 - Nothing moves: every thing stands where it stood, at the size it was.
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.

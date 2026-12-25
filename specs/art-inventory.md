@@ -394,7 +394,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 | **B1 · Round every house** ✅ *painted, A620, A621 (`awaiting-paint.md`)* | nothing left | — |
 | **B2 · The ground of every work yard** 🎨 *painted, A620* | left: the paving outside the library | §17.5: 1 |
 | **B3 · Goods lying in the open** ✅ *painted, A631 (`stock-piles.md §12`)* | nothing left | — |
-| **B4 · The windows' small parts** | people's chips on the top bar, the light on each card, share bars, the ✕ − + marks, text boxes, sliders, the Records' and tech tree's marks (seven of these paintings exist already and nothing loads them) | §17.8, §17.9, §17.10 |
+| **B4 · The windows' small parts** 🔨 *mocked, A637, waiting for Joe's picks (`awaiting-paint.md §5`)* | people's chips on the top bar, the light on each card, share bars, the ✕ − + marks, text boxes, sliders, the Records' and tech tree's marks (seven of these paintings exist already and nothing loads them) | §17.8, §17.9, §17.10 |
 | **B5 · The yards in most villages** | the fisher's dock, net and creels; the forager's, forester's and hunter's things; the barn's rick, trough and sty; the farm's tools; the smithy; the tavern and brewery; the school's playground; the well's trough | §17.5: 2, 4–7, 9, 15, 17, 20, 21, 24, 35 · §17.3: 19, 22, 25 |
 | **B6 · Buildings with no painted version** | the town hall, the quarry hut, the mine hut, the great library and its court, the founders' cart, the granary's hoist | §17.3: 1–4, 11 · §17.5: 19 |
 | **B7 · Small creatures** | chicks, ducks and geese in flight, crows, bees, leaping fish, the deer's carcass, fleeces | §17.2: 4–11, 13 |
