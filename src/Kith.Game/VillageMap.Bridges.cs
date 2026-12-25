@@ -7,9 +7,10 @@ namespace Kith.Game;
 /// <summary>
 /// Everything a painted bridge's look depends on (A175, `painted-bridges.md §5`) — its pieces are laid again only when one of
 /// these changes. The ends are in the view's tiles; <paramref name="Drawn"/> is the condition it is drawn in
-/// (<see cref="VillageMap.DrawnCondition"/>), not the sim's.
+/// (<see cref="VillageMap.DrawnCondition"/>), not the sim's. ⭐ A627: <paramref name="Work"/> is what is being done to it, and
+/// <paramref name="Step"/> how far along, in hundredths of the site shown.
 /// </summary>
-internal readonly record struct BridgeSignature(Vector2 Near, Vector2 Far, bool Stone, Condition Drawn, int Seed);
+internal readonly record struct BridgeSignature(Vector2 Near, Vector2 Far, bool Stone, Condition Drawn, int Seed, BridgeWork Work = BridgeWork.None, int Step = 0);
 
 /// <remarks>
 /// ⭐⭐ THE BRIDGES PAINTED (A175, `specs/painted-bridges.md`; Joe's pick, *"B, all as recommended"*, of three mocks on his own
@@ -133,22 +134,26 @@ public partial class VillageMap
 
         ulong frame = Engine.GetProcessFrames();
         ForgetGoneBridges(world, frame);
-        BridgeCache held = CachedBridge(BridgeSignatureOf(bridge, worn), at => IsWaterInView(world, at));
+        // ⭐ A627: being set in stone, it is drawn as its works round the deck still crossed (`VillageMap.BridgeWorks.cs`).
+        BridgeSignature signature = RebuildOf(world, bridge) is Workplace site ? BridgeRebuildSignatureOf(site, bridge, worn) : BridgeSignatureOf(bridge, worn);
+        BridgeCache held = CachedBridge(signature, at => IsWaterInView(world, at), at => BankIsFree(world, at));
         held.LastSeen = frame;
         // ⭐ A388: a bridge finished fades in; one raised again where it stood crossfades from its old deck.
+        // ⭐ A627: one watched going up stands whole under its last stage, which fades off it — never out to bare water and back.
         float alpha = RaisedFadeIn(bridge, bridge.RaisedAtTick);
+        alpha = held.Was is { Signature.Work: not BridgeWork.None } ? 1f : alpha;
         DrawBridgeRuns(held, held.Signature.Stone ? BridgeDeckOf(true) : BridgeDeckOf(false), alpha);
         DrawWhatTheBridgeWas(held, alpha);
         return true;
     }
 
     /// <summary>The tile under a point in the view's tiles is water (a deck's tiles stay water, `bridges.md §3`).</summary>
-    private static bool IsWaterInView(SimWorld world, Vector2 at) =>
+    internal static bool IsWaterInView(SimWorld world, Vector2 at) =>
         world.Map.TerrainAt(new GridPos(Mathf.FloorToInt(at.X + 0.5f), Mathf.FloorToInt(at.Y + 0.5f))) == Terrain.Water;
 
     /// <summary>A bridge's runs — the cached ones while nothing it depends on has changed, laid again (and counted) when anything has.</summary>
     /// <remarks>The water under a span is read only when it is laid: the ground under a deck is never edited (`bridges.md §6`).</remarks>
-    internal BridgeCache CachedBridge(BridgeSignature signature, Func<Vector2, bool> isWater)
+    internal BridgeCache CachedBridge(BridgeSignature signature, Func<Vector2, bool> isWater, Func<Vector2, bool>? isFree = null)
     {
         if (_bridgeCache.TryGetValue(signature.Near, out BridgeCache? held) && held.Signature == signature)
         {
@@ -156,8 +161,17 @@ public partial class VillageMap
         }
 
         BridgeLayings++;
-        var laid = new BridgeCache { Signature = signature, Runs = RoofRuns(BridgeDrawing(signature, isWater), _pixelsPerTile) };
-        if (held is not null)
+        List<RoofPiece> pieces = signature.Work == BridgeWork.None
+            ? BridgeDrawing(signature, isWater)
+            : BridgeWorksDrawing(signature, isWater, isFree ?? (at => !isWater(at)));
+        var laid = new BridgeCache { Signature = signature, Runs = RoofRuns(pieces, _pixelsPerTile) };
+        if (held is { Signature.Work: not BridgeWork.None } && signature.Work == held.Signature.Work)
+        {
+            // One stage's next hundredth: nothing to fade but what was fading already.
+            (laid.Was, laid.WasSince) = (held.Was, held.WasSince);
+            LetGo(held);
+        }
+        else if (held is not null && signature.Work != BridgeWork.New) // a new one goes up on open water: nothing stood there to fade
         {
             laid.Was = held;
             laid.WasSince = FadeNow;
@@ -225,7 +239,8 @@ public partial class VillageMap
             if (run.Material is not null)
             {
                 float lift = 1f / RoofTextureMean;
-                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, alpha), deck?.GetRid() ?? default);
+                RenderingServer.CanvasItemAddMesh(canvas, run.Mesh.GetRid(), toScreen, new Color(lift, lift, lift, alpha),
+                    (run.Sheet is string sheet ? BridgeSheetOf(sheet) : deck)?.GetRid() ?? default);
             }
             else
             {

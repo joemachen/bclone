@@ -4637,6 +4637,8 @@ public partial class VillageMap : Control
                 DrawLine(band[0], band[1], deck.Darkened(stone ? 0.25f : 0.4f), 1f);
             }
         }
+
+        DrawBridgeWorks(world); // ⭐ A627: the new bridges going up (`painted-bridges.md §10`)
     }
 
     private void DrawStores()
@@ -8554,7 +8556,8 @@ public partial class VillageMap : Control
         foreach (Workplace workplace in world.Workplaces)
         {
             // A385: nor a rebuild while the fire still burns on it — faded in as it goes out (A386).
-            float left = workplace.Construction is null || IsAPaintedRoadSite(workplace) ? 0f : TheFireLeavesTheSite(workplace);
+            // A627: nor a bridge's with no tree near it.
+            float left = workplace.Construction is null || IsAPaintedRoadSite(workplace) || IsABridgeSiteInTheOpen(world, workplace) ? 0f : TheFireLeavesTheSite(workplace);
             if (left > 0f)
             {
                 (Vector2 centre, float wide, float deep, ushort facing, Color _, Color edge) = SiteShapeOf(world, workplace);
@@ -8662,7 +8665,8 @@ public partial class VillageMap : Control
             if (workplace.Construction is { } site)
             {
                 // ⭐ A stretch of road being laid is its stakes and its heap, painted into the ground (A391) — no site's box.
-                if (IsAPaintedRoadSite(workplace))
+                // ⭐ Nor a bridge's (A627): its works lie on the water with the bridges.
+                if (IsAPaintedRoadSite(workplace) || IsAPaintedBridgeSite(workplace))
                 {
                     continue;
                 }
