@@ -529,20 +529,7 @@ public sealed partial class SimWorld
         // records and its painted ground all travel with it because none of them are recreated.
         if (plan.MovingFrom is GridPos from)
         {
-            RetireWorkplace(site);
-
-            if (!MoveWhatStandsAt(from, site.Position, site.Facing, site.Id))
-            {
-                // ⚠️ SAID OUT LOUD RATHER THAN SWALLOWED. The player can demolish the source while
-                // the crew are still working, and a site that then raised a fresh building would
-                // hand them a free one — a phantom nobody paid for.
-                Narrate($"{plan.Name} was being moved, but there was nothing left to move. "
-                    + $"{Clock.SeasonAndYear()}.", LogCategory.Warning);
-                return;
-            }
-
-            CarryTheRoof(from, site.Position.ToTile()); // 7H: a moved building is the same building, its roof with it
-            Narrate($"{plan.Name} finished moving. {Clock.SeasonAndYear()}.", LogCategory.Building);
+            FinishAMove(site, plan, from);
             return;
         }
 

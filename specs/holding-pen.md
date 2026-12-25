@@ -261,6 +261,8 @@ All of this happens in `TendTheHerds`' daily beat, on the day's first tick, so n
   keep true through saves and re-routes, for nothing.
 - **A never-picked empty barn** takes the kind **the day a drove sets out for it** (P10), not the day it arrives, so no other
   kind sets out for it while they walk.
+- **When a goal is moved** by the builders (D1388), its droves turn from the tile they have reached to where it stands now. Until
+  then they walked to the old ground and were counted in from there.
 - **When a goal goes** (pulled down, closed, painted smaller, made unreachable), the drove is re-routed **from the tile it has
   reached** to the next place with room, or to the nearest edge (W3). The ways a goal can go are events the sim already raises
   (`StandingChanged`, `Zones.Edits`, `WallGeneration`), so the re-route is asked when one of their counters has moved. That is

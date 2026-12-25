@@ -172,6 +172,9 @@ His words: *"BUild it with your details plus this: The game keeps a record of ev
     distance, row order between equals) that is on the map, passable, has nothing standing on it, and is no plot, lane, doorstep,
     fenced pasture or bridge's approach; with none such, the cart's own tile, as before. With no founders' cart, `BandCamp` as before.
     `WhereTheCarterStands` still says *"by the cart"*. Tested (`CarterTests.WithNoPostOrHallHeDrawsUpBesideTheFoundersCartNeverOnIt`).
+  - **If the post or the hall is moved while he is on his way in, he turns for where it stands now** (D1388, `move-revamp.md §6`).
+    Moved or pulled down after he has drawn up, he stays where he is until he leaves, and is said to stand *"by the roadside"* —
+    not *"by the cart"*, unless he is within three tiles of it.
 
 ### 5.4 His road
 

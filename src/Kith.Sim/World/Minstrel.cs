@@ -138,7 +138,7 @@ public sealed class MinstrelVisit
     public int OutSide { get; set; } = -1;
 
     /// <summary>The tavern's doorstep.</summary>
-    public required GridPos Stand { get; init; }
+    public required GridPos Stand { get; set; }
 
     /// <summary>The tavern, by its workplace id.</summary>
     public required int Tavern { get; init; }

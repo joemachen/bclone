@@ -3,6 +3,7 @@
 > **Status: ✅ SHIPPED — merged into `main` at Joe's word (D949, *"merge"*, `eef67bc`), after his play of D948.** Claimed
 > D945, built D947, his two play notes fixed D948, on `slice/move-revamp` (cut from `main` at `a92da93`, deleted). Every call
 > his answered (D947: *"Yes, as recommended"* — all eleven).
+> **§6, a building that is two things on one ground moves whole: ✅ built on `slice/barn-move` (D1388), not merged.**
 
 Joe's play note, 2026-11-27: *"I do want to revamp the 'move' function. 1. build in 'are you sure' safeguard prompts
 before moving a building 2. add a 'construction outline' thing to show the placement of the new spot, and allow
@@ -21,7 +22,8 @@ Built as D229, given its button at D233. Sim: `SimWorld.MarkRelocation` (SimWorl
 - **It is a builder's job, not a teleport** (D229). A site "*X (being moved)*" goes up at the new spot. It owes the
   building's **full raise work and no materials**. **The building keeps working where it stands until the builders
   finish**, and then the *same* building jumps: its name, store filter, workers, painted ground (the ground stays where
-  it was painted), records and a workplace's stock all go with it.
+  it was painted), records and a workplace's stock all go with it. *(Not so for a barn, a market, a market stall or a trading
+  post until D1388: §6.)*
 - **Refused, with a sentence:** a house (*"unpaint the ground…"*, D228), a cemetery with graves (W4), a fenced barn
   (D598), a store with goods in it (*"There are 40 goods inside… Empty it first"*), and any spot `CanBuildAt` refuses.
 - **Called off** by pointing Demolish at the "(being moved)" site: it is cancelled at once and nothing is lost, since no
@@ -119,7 +121,7 @@ opens beside it** (call 1). Mock: `move-revamp-mock.html`, shown to Joe from the
 ## 3. What is NOT changing
 
 - What a move costs and does (D229): the full work, no materials, the same building arriving.
-- Houses still move by the land brush (D228). Graves and fences still hold a building down.
+- Houses still move by the land brush (D228). Graves and fences still hold a building down — and so does a pull-down (§6).
 - No save change: a site already stores its facing and `MovingFrom`, and every building already saves its own facing.
   *(Since D1387 a moved store or workplace also takes the move site's number, `RaisedFromSiteId`, saved; the view lays its ground out by it.)*
   No new data rows. **No golden moved**: 463 golden-length numbers in the tests before and after, and the diff touches
@@ -175,3 +177,31 @@ opens beside it** (call 1). Mock: `move-revamp-mock.html`, shown to Joe from the
 4. ✅ **All four verification lines (D947):** suite 2419 / 0 / 5 of 2424 in 20m04s (after one rename in the save table);
    view build 0 warnings; probe 183 ✅, 0 ⛔, bar 110; goldens 463 before and after, none moved. ⏸️ Then Joe plays it with
    `.\run.bat`. Merge and push only at his word.
+
+## 6. What goes with it (D1388; Joe: *"Start the fix"*, 2026-12-25)
+
+**The fault.** A barn, a market, a market stall and a trading post are each a store **and** a workplace, standing on one point.
+`MoveWhatStandsAt` found the store, moved it and returned. The workplace stayed: its workers, its beasts and its stock on
+the old ground, which could not be built on. The halves find each other by where they stand, so the barn had no hayloft, the
+market no counter and the post no trade. Pulling the moved store down left the workplace for good. *(D590 made the barn and
+the post two things; the move was written, D229, when only the market was.)*
+
+**The rule: a move leaves nothing on the old ground, and nobody on the way to it.** `FinishAMove` holds all of it.
+
+| What | On the move |
+|---|---|
+| **Both halves** (`TheWorkplaceIn`: the standing workplace on the store's own point) | Same new ground, facing and site number. Ids, workers, names, settings, goods, tools, beasts and hay are kept: neither half is made again. |
+| **Its roof** (7H) and **a scorch mark** (`fire-and-blight.md`) | Filed under the building's own tile, and looked for there. *The roof was looked for under the tile the player pointed at, so a building of several tiles left it behind when picked up by any other.* |
+| **A mend, a roofing, a hearth or a church's rebuild** asked for while the move was under way | Called off, what was delivered going back, as the marking of a move calls off one asked for before. The season asks for a mend again where it lands; a roof, a hearth or a church is yours to ask for again. |
+| **A pull-down** | Never both. A building coming down is not picked up (*"… is being pulled down."*), and marking one that is on the move calls the move off. |
+| **A drove** walking to it (`holding-pen.md §5.8`), **the carter** (`caravan.md §5.3`), **the minstrel** | They take their road once, as they set out. Each turns, from the tile reached, to where it stands now. **Whoever has already drawn up stays where they are** until they leave; the carter is then *"by the roadside"*. |
+| **Its pasture** | Stays where it is painted, as fields do. A fenced barn is not moved (D598), and **a barn on the move is not fenced**. |
+
+**A village already split** is put together as its save is read (`PutSplitBuildingsTogether`): the workplace goes to its store,
+where the player asked the building to stand. A building turned where it stood has its store on the
+same point facing another way, and the workplace turns to it. ⛔ Only where nothing is guessed: else no store stands with that workplace, and one
+store alone, of the same kind and born with the same name on the same tick, stands without one. A workplace whose store has
+since been pulled down is left as it is, and may be pulled down itself. *(None of Joe's 681 saves held one, read on 2026-12-25.)*
+
+**Guards:** `MovedHalvesTests.cs`. `NoKindLeavesAnythingBehind` raises and moves every kind the catalogue has that can be moved, so
+a kind added later is held to this without being listed.
