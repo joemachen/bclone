@@ -1,3 +1,4 @@
+using Kith.Sim.Logging;
 using Kith.Sim.World;
 
 namespace Kith.Sim.Core;
@@ -156,6 +157,63 @@ public sealed partial class SimWorld
         }
 
         return HouseholdAt(tile)?.HomePosition;
+    }
+
+    /// <summary>
+    /// ⭐ The workplace half of a building that is a store too — a barn, a market, a market stall, a trading post — or null (D1388). Both
+    /// halves are raised on the one <see cref="Point"/>, and nothing else may stand there, so the point is the pairing.
+    /// </summary>
+    internal Workplace? TheWorkplaceIn(StoreBuilding store)
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i].Construction is null && Workplaces[i].Position == store.Position)
+            {
+                return Workplaces[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ A save from before D1388 may hold a building whose store was moved and whose workplace was left on the old ground. Read, the
+    /// workplace joins its store (`move-revamp.md §6`).
+    /// </summary>
+    /// <remarks>
+    /// ⛔ Only where there is nothing to guess: a store stands on its very point and faces another way; or none does, and one store alone
+    /// — of the same kind, born with the same name on the same tick — stands without a workplace. Anything else is left as it was saved.
+    /// </remarks>
+    private void PutSplitBuildingsTogether()
+    {
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            Workplace left = Workplaces[i];
+            if (left.IsSite || BuildingKindOf(left) is not BuildingKind kind || BuildingsCatalog.StoresAs(kind) is null)
+            {
+                continue;
+            }
+
+            // Turned where it stood: the store on the same point, facing another way.
+            StoreBuilding? its = StoreBuildings.Find(s => s.Position == left.Position);
+            if (its is null)
+            {
+                List<StoreBuilding> gone = StoreBuildings.FindAll(s => BuildingKindOf(s) == kind && s.BornAs == left.BornAs
+                    && s.RaisedAtTick == left.RaisedAtTick && TheWorkplaceIn(s) is null);
+                its = gone.Count == 1 ? gone[0] : null;
+            }
+
+            if (its is null || (its.Position == left.Position && its.Facing == left.Facing))
+            {
+                continue;
+            }
+
+            Log(LogLevel.Info, "save", $"{left.Name}'s workplace stood at {left.Position} and its store at {its.Position}: put together at the store.");
+            left.MoveTo(its.Position, its.Facing);
+            left.RaisedFromSiteId = its.RaisedFromSiteId;
+            StandingChanged();
+            TravelCost.Forget();
+        }
     }
 
     public string NameOnTheTile(GridPos tile) => NameOfWhatStandsAt(tile);

@@ -22,12 +22,12 @@ public sealed partial class MinstrelTests
 
     public MinstrelTests(ITestOutputHelper output) => _output = output;
 
-    private static SimConfig Config => VillageFixtures.Village with { MinstrelComes = true };
+    internal static SimConfig Config => VillageFixtures.Village with { MinstrelComes = true };
 
     private static SkillRow Skill(SimWorld world, JobKind trade) => world.Config.Skills.First(s => s.GrownBy == trade);
 
     /// <summary>The first adult, called this and with these years at this trade.</summary>
-    private static Villager Named(SimWorld world, string surname, JobKind trade, int ticks)
+    internal static Villager Named(SimWorld world, string surname, JobKind trade, int ticks)
     {
         Villager v = world.Villagers.First(x => x.Alive && x.CanWork);
         v.Surname = surname;
@@ -35,10 +35,10 @@ public sealed partial class MinstrelTests
         return v;
     }
 
-    private static int FiveYears(SimWorld world) => 5 * world.Config.TicksPerYear;
+    internal static int FiveYears(SimWorld world) => 5 * world.Config.TicksPerYear;
 
     /// <summary>Stand a tavern, keep it and pour: the village fed, warm and at leisure.</summary>
-    private static Workplace AnOpenTavern(SimWorld world)
+    internal static Workplace AnOpenTavern(SimWorld world)
     {
         world.BarleyLearned = true;
         Workplace tavern = Assert.IsType<Workplace>(TavernTests.RaiseATavernNearTheFounding(world));
@@ -75,7 +75,7 @@ public sealed partial class MinstrelTests
     }
 
     /// <summary>Step until this holds, the village kept fed and the tavern pouring, or fail.</summary>
-    private static void Until(SimLoop loop, Func<SimWorld, bool> holds, Workplace? tavern = null, int years = 2)
+    internal static void Until(SimLoop loop, Func<SimWorld, bool> holds, Workplace? tavern = null, int years = 2)
     {
         SimWorld world = loop.World;
         for (int bound = years * world.Config.TicksPerYear; bound > 0 && !holds(world); bound--)

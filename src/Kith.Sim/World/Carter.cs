@@ -119,8 +119,8 @@ public sealed class CarterVisit
     /// <summary>The side he leaves by, chosen as he sets off out; −1 until then.</summary>
     public int OutSide { get; set; } = -1;
 
-    /// <summary>Where he stands — the post's doorstep, else the hall's, else the camp.</summary>
-    public required GridPos Stand { get; init; }
+    /// <summary>Where he stands — the post's doorstep, else the hall's, else the camp. Changed only when it moves as he comes (D1388).</summary>
+    public required GridPos Stand { get; set; }
 
     /// <summary>The tick he came onto the map.</summary>
     public required ulong OnAt { get; init; }
