@@ -1121,6 +1121,13 @@ public partial class Main
     private void FitTheCardsHeight(Card card)
     {
         string shape = TheCardsShape(card);
+        if (!card.PlacedByHand)
+        {
+            // Under the top boards it stands beneath (A636), fitted again before it is measured when that is another top.
+            float left = card.Panel.Position.X;
+            StandUnder(card.Panel, left, left + (CardWidth * _uiScale), card.Tallest * _uiScale);
+        }
+
         float needed = card.Panel.GetCombinedMinimumSize().Y;
         card.Tallest = shape == card.HeldFor ? Mathf.Max(card.Tallest, needed) : needed;
         card.HeldFor = shape;
@@ -1131,7 +1138,7 @@ public partial class Main
         // ⭐ AND ABOVE THE TOOL BAR (the screens review, finding 22, D1288): a store card 772 tall ran its foot over the bar —
         // Stores and Lore fit the room above it (D1260); a card now does too.
         float bar = _toolBarPanel is null ? 0f : _toolBarPanel.Size.Y * _uiScale;
-        float room = Mathf.Max(needed, Mathf.Floor(RoomAboveTheBar(Size.Y, _uiScale) / _uiScale));
+        float room = Mathf.Max(needed, Mathf.Floor(RoomUnderItsTop(card.Panel) / _uiScale));
         card.Tallest = Mathf.Min(card.Tallest, room);
         card.Panel.Size = new Vector2(CardWidth, card.Tallest);
 
@@ -1143,10 +1150,10 @@ public partial class Main
             return;
         }
 
-        float foot = card.Panel.Position.Y + (card.Tallest * _uiScale);
-        if (Size.Y > 0f && foot > Size.Y - bar - Edge)
+        if (Size.Y > 0f)
         {
-            card.Panel.Position = new Vector2(card.Panel.Position.X, Mathf.Max(Edge, Size.Y - bar - Edge - (card.Tallest * _uiScale)));
+            float lowest = Mathf.Max(Edge, Size.Y - bar - Edge - (card.Tallest * _uiScale));
+            card.Panel.Position = card.Panel.Position with { Y = Mathf.Min(Mathf.Max(card.Panel.Position.Y, OverheadOf(card.Panel).Top), lowest) };
         }
     }
 

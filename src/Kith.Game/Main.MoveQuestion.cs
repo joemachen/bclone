@@ -89,7 +89,8 @@ public partial class Main
         Vector2 near = asked.Near - GetGlobalTransformWithCanvas().Origin;
         float x = near.X + MoveBoxGap + size.X <= window.X ? near.X + MoveBoxGap : near.X - MoveBoxGap - size.X;
         float y = near.Y - (size.Y / 2f);
-        _moveBox.Position = WhereItStands(new Vector2(Mathf.Clamp(x, 8f, Mathf.Max(8f, window.X - size.X - 8f)), Mathf.Clamp(y, 8f, Mathf.Max(8f, window.Y - size.Y - 8f))), size, window, byHand: false);
+        var wanted = new Vector2(Mathf.Clamp(x, 8f, Mathf.Max(8f, window.X - size.X - 8f)), Mathf.Clamp(y, 8f, Mathf.Max(8f, window.Y - size.Y - 8f)));
+        _moveBox.Position = WhereItStands(wanted, size, window, byHand: false, TheTopFor(wanted.X, wanted.X + size.X, size.Y));
     }
 
     /// <summary>Whether the move's question is showing — for the probe.</summary>
