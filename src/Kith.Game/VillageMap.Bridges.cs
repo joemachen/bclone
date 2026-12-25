@@ -136,7 +136,7 @@ public partial class VillageMap
         ForgetGoneBridges(world, frame);
         // ⭐ A627: being set in stone, it is drawn as its works round the deck still crossed (`VillageMap.BridgeWorks.cs`).
         BridgeSignature signature = RebuildOf(world, bridge) is Workplace site ? BridgeRebuildSignatureOf(site, bridge, worn) : BridgeSignatureOf(bridge, worn);
-        BridgeCache held = CachedBridge(signature, at => IsWaterInView(world, at), at => BankIsFree(world, at));
+        BridgeCache held = CachedBridge(signature, () => BridgePiecesIn(world, signature));
         held.LastSeen = frame;
         // ⭐ A388: a bridge finished fades in; one raised again where it stood crossfades from its old deck.
         // ⭐ A627: one watched going up stands whole under its last stage, which fades off it — never out to bare water and back.
@@ -153,7 +153,10 @@ public partial class VillageMap
 
     /// <summary>A bridge's runs — the cached ones while nothing it depends on has changed, laid again (and counted) when anything has.</summary>
     /// <remarks>The water under a span is read only when it is laid: the ground under a deck is never edited (`bridges.md §6`).</remarks>
-    internal BridgeCache CachedBridge(BridgeSignature signature, Func<Vector2, bool> isWater, Func<Vector2, bool>? isFree = null)
+    internal BridgeCache CachedBridge(BridgeSignature signature, Func<Vector2, bool> isWater) =>
+        CachedBridge(signature, () => BridgePiecesOf(signature, isWater, at => !isWater(at)));
+
+    private BridgeCache CachedBridge(BridgeSignature signature, Func<List<RoofPiece>> piecesOf)
     {
         if (_bridgeCache.TryGetValue(signature.Near, out BridgeCache? held) && held.Signature == signature)
         {
@@ -161,10 +164,7 @@ public partial class VillageMap
         }
 
         BridgeLayings++;
-        List<RoofPiece> pieces = signature.Work == BridgeWork.None
-            ? BridgeDrawing(signature, isWater)
-            : BridgeWorksDrawing(signature, isWater, isFree ?? (at => !isWater(at)));
-        var laid = new BridgeCache { Signature = signature, Runs = RoofRuns(pieces, _pixelsPerTile) };
+        var laid = new BridgeCache { Signature = signature, Runs = RoofRuns(piecesOf(), _pixelsPerTile) };
         if (held is { Signature.Work: not BridgeWork.None } && signature.Work == held.Signature.Work)
         {
             // One stage's next hundredth: nothing to fade but what was fading already.
@@ -179,6 +179,21 @@ public partial class VillageMap
 
         _bridgeCache[signature.Near] = laid;
         return laid;
+    }
+
+    private static List<RoofPiece> BridgePiecesOf(BridgeSignature signature, Func<Vector2, bool> isWater, Func<Vector2, bool> isFree) =>
+        signature.Work == BridgeWork.None ? BridgeDrawing(signature, isWater) : BridgeWorksDrawing(signature, isWater, isFree);
+
+    /// <summary>
+    /// ⭐ What the map lays for a bridge standing or going up in this village: its pieces, less the loose stones at its ends and the pegs of
+    /// its works that would lie in somebody's yard (A626) — a bridge may be drawn from the tile beside a garden's bed.
+    /// </summary>
+    internal static List<RoofPiece> BridgePiecesIn(SimWorld world, BridgeSignature signature)
+    {
+        List<RoofPiece> pieces = BridgePiecesOf(signature, at => IsWaterInView(world, at), at => BankIsFree(world, at));
+        pieces.RemoveAll(p => p.Part is "footing" or "footing pen" or "works footing" or "works peg"
+            && p.Points.Any(q => world.Zones.PlotOwner(new GridPos(Mathf.FloorToInt(q.X + 0.5f), Mathf.FloorToInt(q.Y + 0.5f))) != 0));
+        return pieces;
     }
 
     /// <summary>Forget the bridges not drawn lately, when what stands has changed (raised, set in stone, pulled down — a counter, CLAUDE.md).</summary>

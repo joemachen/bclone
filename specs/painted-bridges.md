@@ -177,7 +177,8 @@ and `SiteShown`, so it holds for every length and every turn (asked from 2 tiles
 - **Always a way across.** The old deck is cut exactly where the setts have come to, on each half of its width by itself, with its own wear
   as it was; its piles go once the stone is over them.
 - **A stream too narrow for a pier** has its two banks dug, shored and walled up instead. The raft lies ahead of its pile, or behind it, only
-  where all of it floats; otherwise the frame stands alone. The stack is by the near end on open ground with nothing on it, or left out.
+  where all of it floats; otherwise the frame stands alone. The stack is by the near end on open ground with nothing on it and in nobody's yard, or left out;
+  loose end stones and pegs are left out where they would lie in a yard (A626).
 - **Painted:** one sheet, `textures/buildings/bridge_works.png` (1024 × 512, mipmapped; `D:/Projects/brushes/bridgeworks/ps/works.jsx`); the decks are
   the finished bridges' own. ⚠️ A **finished** bridge's piles, piers, rails, walls and footings are still drawn (`art-inventory.md §17` row 20).
 - **Laid once for each hundredth shown** and kept in the bridges' cache; the sites found once for each change of what is being built. The

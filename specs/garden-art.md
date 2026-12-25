@@ -54,7 +54,8 @@ A bed is **0.72 of a tile** (leaving a path between two that touch), dug earth `
   them).
 - **Where the yard is all garden** (no tile left over): the washing line, privy and woodpile are drawn over the beds, as the
   stand-in did (recommended — there is no tile to move them to). Passed over: dropping the privy, or moving it to a corner.
-  ⚠️ Seen in the window: a privy on a bed's corner looks crowded; his call.
+  ⚠️ Seen in the window: a privy on a bed's corner looks crowded; his call. ⭐ **Overruled (A626): they stand clear of the beds, or are left off
+  where there is no room** (`building-yards.md §4.2`).
 
 ### 2.3 The gardener, the lift carried and piled
 
@@ -81,7 +82,7 @@ with fern; **turnips** white with a purple crown; **beans** three pods on a stal
 4. **The fork in hand whatever the trade**, sowing in spring, lifting in autumn, the lift set down at the bed (passed over: the
    plain walking figure; hugging the basket).
 5. The five **carried and piled in baskets**.
-6. All-garden yards keep their things **over the beds** (passed over: drop or move the privy).
+6. All-garden yards keep their things **over the beds** (passed over: drop or move the privy). *(Overruled by Joe's "Yes, move them", A626.)*
 7. The six icons as drawn.
 8. **Files outside the art table**, listed for his review:
    - `GoodsPalette.cs` (rye's colour);

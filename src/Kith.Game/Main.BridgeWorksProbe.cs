@@ -167,6 +167,106 @@ public partial class Main
             : $"[widths] bridge stages: ⛔ {string.Join("; ", faults)}";
     }
 
+    /// <summary>
+    /// The probe's <c>bridges by yards:</c> line (A626, <c>building-yards.md §4.2</c>). On a copy of the village, a bridge's site over each
+    /// crossing: no cart is parked on the way on or off it, nor on its stack; then somebody's yard is claimed under the stack and beside
+    /// both ends, and nothing loose of the bridge, going up or finished, is in it.
+    /// </summary>
+    private string TheBridgesKeepOffTheYards()
+    {
+        try
+        {
+            System.Text.Json.Nodes.JsonObject document = Kith.Sim.Persistence.SaveGame.Capture(_loop, "probe", "probe", "probe");
+            SimWorld copy = Kith.Sim.Persistence.SaveGame.Load(
+                System.Text.Json.Nodes.JsonNode.Parse(Kith.Sim.Persistence.SaveFile.TextOf(document))!.AsObject(), _loop.World.Config, null).World;
+            MethodInfo raiseSite = typeof(SimWorld).GetMethod("RaiseSiteFor", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
+            var faults = new List<string>();
+            static GridPos TileOf(Vector2 at) => new(Mathf.FloorToInt(at.X + 0.5f), Mathf.FloorToInt(at.Y + 0.5f));
+            static bool Loose(RoofPiece p) => p.Part is "footing" or "works footing" or "works peg";
+            const int owner = 987_001;
+            int sites = 0, stacks = 0, wereOpen = 0, moved = 0, looseBefore = 0, stillLoose = 0;
+            foreach ((Point near, Point far) in CrossingsOfEveryKind(copy))
+            {
+                foreach (BuildingKind kind in new[] { BuildingKind.Bridge, BuildingKind.StoneBridge })
+                {
+                    string where = $"a {Bridge.LengthOf(near, far)}-long {kind}";
+                    Vector2 from = VillageMap.InViewTiles(near), to = VillageMap.InViewTiles(far), along = (to - from).Normalized();
+                    var ends = new[] { TileOf(from - along), TileOf(to + along) }.Where(t => copy.Map.Contains(t) && copy.Map.TerrainAt(t) != Terrain.Water).ToList();
+
+                    BridgeSignature Drawn(int step) => new(from, to, kind == BuildingKind.StoneBridge, Condition.Sound, VillageMap.BridgeSeedOf(from), step == 100 ? BridgeWork.None : BridgeWork.New, step == 100 ? 0 : step);
+                    List<GridPos> StackAt(List<RoofPiece> pieces) => pieces.Where(p => p.Part == "works stack").SelectMany(p => p.Points).Select(TileOf).Distinct().ToList();
+                    List<GridPos> stack = StackAt(VillageMap.BridgePiecesIn(copy, Drawn(12)));
+                    wereOpen += stack.Count(t => _map.CartGroundOn(owner, t, copy) != VillageMap.CartGroundKind.Taken);
+
+                    // Its site stands: no cart on its stack, or on the way on and off.
+                    object raised = raiseSite.Invoke(copy, raiseSite.GetParameters().Select(p => p.Name switch
+                    {
+                        "kind" => (object?)kind,
+                        "position" => near,
+                        "name" => "the probe's bridge",
+                        "recipe" => copy.BridgeRecipe(kind, Bridge.LengthOf(near, far)),
+                        "forHouseholdId" => 0,
+                        "bridgeTo" => far,
+                        "rebuildsBridge" => false,
+                        _ => p.HasDefaultValue ? p.DefaultValue : null,
+                    }).ToArray())!;
+                    sites++;
+                    stacks += stack.Count > 0 ? 1 : 0;
+                    foreach (GridPos tile in stack.Concat(ends).Where(t => _map.CartGroundOn(owner, t, copy) != VillageMap.CartGroundKind.Taken))
+                    {
+                        faults.Add($"{where}: a cart may be parked at {tile}, on its {(stack.Contains(tile) ? "stack" : "way on or off")}");
+                    }
+
+                    copy.Workplaces.Remove(copy.Workplaces.Last(w => ReferenceEquals(w.Construction, raised)));
+
+                    // Somebody's yard under the stack alone: it goes to the next free place, off the yard.
+                    copy.Zones.ClaimPlot(owner + sites, stack, Array.Empty<GridPos>());
+                    List<GridPos> elsewhere = StackAt(VillageMap.BridgePiecesIn(copy, Drawn(12)));
+                    copy.Zones.ReleasePlot(owner + sites);
+                    moved += stack.Count > 0 && elsewhere.Count > 0 ? 1 : 0;
+                    if (elsewhere.Intersect(stack).Any())
+                    {
+                        faults.Add($"{where} still has its stack in a yard");
+                    }
+
+                    // And under it and on every tile round both ends but the bridge's own.
+                    var under = Bridge.TilesUnder(near, far).ToHashSet();
+                    List<GridPos> yard = stack.Concat(new[] { from, to }.SelectMany(e => Enumerable.Range(0, 9).Select(i => new GridPos(TileOf(e).X + (i % 3) - 1, TileOf(e).Y + (i / 3) - 1))))
+                        .Where(t => copy.Map.Contains(t) && copy.Map.TerrainAt(t) != Terrain.Water && !under.Contains(t) && copy.Zones.PlotOwner(t) == 0).Distinct().ToList();
+                    bool InTheYard(RoofPiece p) => p.Points.Any(q => yard.Contains(TileOf(q)));
+                    int[] steps = { 5, 12, 60, 100 };
+                    looseBefore += steps.Sum(s => VillageMap.BridgePiecesIn(copy, Drawn(s)).Count(p => Loose(p) && InTheYard(p)));
+                    copy.Zones.ClaimPlot(owner + sites, yard, Array.Empty<GridPos>());
+                    foreach (int step in steps)
+                    {
+                        List<RoofPiece> laid = VillageMap.BridgePiecesIn(copy, Drawn(step));
+                        stillLoose += laid.Count(Loose);
+                        if (laid.Where(p => (Loose(p) || p.Part == "works stack") && InTheYard(p)).Select(p => p.Part).Distinct().ToArray() is { Length: > 0 } inIt)
+                        {
+                            faults.Add($"{where} at {step} has its {string.Join(", ", inIt)} in a yard");
+                        }
+                    }
+
+                    copy.Zones.ReleasePlot(owner + sites);
+                }
+            }
+
+            if (sites < 16 || stacks < 6 || wereOpen < 6 || moved == 0 || looseBefore == 0 || stillLoose == 0)
+            {
+                faults.Add($"asked over too little: {sites} sites, {stacks} stacks on {wereOpen} tiles a cart might have had, {moved} moved over for a yard, {looseBefore} loose pieces in a yard before it was one and {stillLoose} kept outside it");
+            }
+
+            return faults.Count == 0
+                ? $"[widths] bridges by yards: ✅ {sites} bridges' sites: no cart parked on the way on or off one or on its stack ({wereOpen} tiles a cart might have had); with a yard claimed under them {moved} of {stacks} stacks move over and the rest are left off, "
+                    + $"and with one round both ends, of {looseBefore} loose stones and pegs that would lie in it none does, going up or finished"
+                : $"[widths] bridges by yards: ⛔ {faults.Count}: {string.Join("; ", faults.Distinct().Take(8))}";
+        }
+        catch (Exception e)
+        {
+            return $"[widths] bridges by yards: ⛔ threw {(e.InnerException ?? e).GetType().Name}: {(e.InnerException ?? e).Message}";
+        }
+    }
+
     /// <summary>The works' sheet as the spec names it: 1024 × 512, mipmapped, lossless, and paint in every box.</summary>
     private void TheWorksSheetIsPainted(Rect2[] boxes, Action<string> fault)
     {

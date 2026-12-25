@@ -932,7 +932,7 @@ public partial class VillageMap
                 }
                 else if (home && homeTiles is not null)
                 {
-                    HomeYard(pieces, frame, TierOf(look.Yard), homeTiles, doorIn.Out, hw, hd, yard, seed, shape);
+                    HomeYard(pieces, frame, TierOf(look.Yard), homeTiles, facing * Mathf.Tau / 65536f, doorIn.Out, door is null ? null : doorIn.Middle, hw, hd, yard, seed, shape);
                 }
 
                 if (shape is not null)

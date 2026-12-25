@@ -216,18 +216,79 @@ public partial class VillageMap
         {
             if (site.Construction is { RebuildsBridge: false, IsFinished: false })
             {
-                BridgeCache held = CachedBridge(BridgeSiteSignatureOf(site), at => IsWaterInView(world, at), at => BankIsFree(world, at));
+                BridgeSignature signature = BridgeSiteSignatureOf(site);
+                BridgeCache held = CachedBridge(signature, () => BridgePiecesIn(world, signature));
                 held.LastSeen = frame;
                 DrawBridgeRuns(held, BridgeDeckOf(held.Signature.Stone));
             }
         }
     }
 
-    /// <summary>Open ground with nothing standing on it, no wood and no boulders: where a bridge's timber or stone may be stacked.</summary>
+    /// <summary>Open ground with nothing standing on it, no wood, no boulders and in nobody's yard (A626): where a bridge's timber or stone may be stacked.</summary>
     internal static bool BankIsFree(SimWorld world, Vector2 at)
     {
         var tile = new GridPos(Mathf.FloorToInt(at.X + 0.5f), Mathf.FloorToInt(at.Y + 0.5f));
-        return world.Map.Contains(tile) && world.Map.TerrainAt(tile) == Terrain.Grass && !world.StandsOn(tile);
+        return world.Map.Contains(tile) && world.Map.TerrainAt(tile) == Terrain.Grass && !world.StandsOn(tile) && world.Zones.PlotOwner(tile) == 0;
+    }
+
+    /// <summary>The tiles a new bridge's timber or stone is stacked on, found again only when what stands, the ground or the plots change (CLAUDE.md).</summary>
+    private readonly HashSet<GridPos> _bridgeStackTiles = new();
+
+    private (SimWorld?, int, int, int, int, int) _bridgeStackTilesAt;
+
+    /// <summary>Whether a bridge's works are stacked on this tile (A626): a cart is not parked there.</summary>
+    internal bool ABridgesStackIsOn(SimWorld world, GridPos tile)
+    {
+        (SimWorld?, int, int, int, int, int) now = (world, world.BuildingGeneration, world.SettledStandingGeneration, world.Workplaces.Count, world.TerrainGeneration, world.Zones.Edits);
+        if (_bridgeStackTilesAt != now)
+        {
+            _bridgeStackTilesAt = now;
+            _bridgeStackTiles.Clear();
+            foreach (Workplace site in BridgeSitesOf(world))
+            {
+                Vector2 near = InViewTiles(site.Position), far = InViewTiles(site.Construction!.BridgeTo!.Value);
+                float half = site.Construction.Kind == BuildingKind.StoneBridge ? StoneBridgeHalfWidth : BridgeHalfWidth;
+                if (near == far || StackPlace(near, (far - near).Normalized(), half, at => BankIsFree(world, at)) is not (float back, float side))
+                {
+                    continue;
+                }
+
+                for (int i = 0; i <= 8; i++)
+                {
+                    for (int j = 0; j <= 8; j++)
+                    {
+                        Vector2 at = StackPoint(near, (far - near).Normalized(), half, back, side, i / 8f, j / 8f);
+                        _bridgeStackTiles.Add(new GridPos(Mathf.FloorToInt(at.X + 0.5f), Mathf.FloorToInt(at.Y + 0.5f)));
+                    }
+                }
+            }
+        }
+
+        return _bridgeStackTiles.Contains(tile);
+    }
+
+    /// <summary>A point of the ground a stack is given beside a bridge's near end: <paramref name="i"/> along it and <paramref name="j"/> out from the deck, 0 to 1.</summary>
+    private static Vector2 StackPoint(Vector2 near, Vector2 along, float half, float back, float side, float i, float j) =>
+        near + (along * Mathf.Lerp(-back - 0.75f, -back, i)) + (new Vector2(-along.Y, along.X) * side * Mathf.Lerp(half + 0.2f, half + 1.25f, j));
+
+    /// <summary>
+    /// Where a bridge's stack goes: how far back from its near end and on which side — right or left, by the end or further back, the first
+    /// place that is dry and free; null where there is none.
+    /// </summary>
+    private static (float Back, float Side)? StackPlace(Vector2 near, Vector2 along, float half, Func<Vector2, bool> isFree)
+    {
+        foreach (float back in new[] { 0.45f, 0.05f, 0.9f, 1.35f })
+        {
+            foreach (float side in new[] { 1f, -1f })
+            {
+                if (Enumerable.Range(0, 25).All(k => isFree(StackPoint(near, along, half, back, side, (k % 5) / 4f, (k / 5) / 4f))))
+                {
+                    return (back, side);
+                }
+            }
+        }
+
+        return null;
     }
 
     internal CanvasTexture? BridgeSheetOf(string path)
@@ -677,8 +738,7 @@ public partial class VillageMap
         }
 
         /// <summary>
-        /// The timber or stone brought and not yet used, on the near bank beside the way on: the first place that is dry and free, right side
-        /// or left, by the bridge's end or further back; none where there is no such place.
+        /// The timber or stone brought and not yet used, on the near bank beside the way on, where <see cref="StackPlace"/> has room for it.
         /// </summary>
         public void Stack(float shown, float from, float to, float half, bool stone)
         {
@@ -688,26 +748,9 @@ public partial class VillageMap
                 return;
             }
 
-            foreach (float back in new[] { 0.45f, 0.05f, 0.9f, 1.35f })
+            if (StackPlace(_near, _along, half, _isFree) is (float back, float side))
             {
-                foreach (float side in new[] { 1f, -1f })
-                {
-                    float c0 = half + 0.2f, c1 = c0 + 1.05f, a0 = -back - 0.75f, a1 = -back;
-                    bool free = true;
-                    for (int i = 0; i <= 4 && free; i++)
-                    {
-                        for (int j = 0; j <= 4 && free; j++)
-                        {
-                            free = _isFree(At(Mathf.Lerp(a0, a1, i / 4f), side * Mathf.Lerp(c0, c1, j / 4f)));
-                        }
-                    }
-
-                    if (free)
-                    {
-                        Lay(count, a1, side, c0, stone);
-                        return;
-                    }
-                }
+                Lay(count, -back, side, half + 0.2f, stone);
             }
         }
 

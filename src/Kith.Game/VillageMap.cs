@@ -3270,7 +3270,7 @@ public partial class VillageMap : Control
     /// space the tile grid is drawn in (gridless slice 3, D354). The half-tile is carried here,
     /// once; see <see cref="ToScreen(Point)"/> for why it exists at all.
     /// </summary>
-    private static Vector2 InViewTiles(Point at) =>
+    internal static Vector2 InViewTiles(Point at) =>
         new(InTiles(at.X) - 0.5f, InTiles(at.Y) - 0.5f);
 
     /// <summary>
