@@ -553,6 +553,17 @@ internal static class UiLook
         }
     }
 
+    /// <summary>A − or a + beside a number in a list: the mark alone on the paper where the look has a stepper (A622), the parchment's flat button where not.</summary>
+    internal static void Stepper(Button button)
+    {
+        if (Theme is { } theme && theme.HasStylebox("normal", OakLook.StepperVariation))
+        {
+            button.Flat = false;
+            button.ThemeTypeVariation = OakLook.StepperVariation;
+            button.RemoveThemeColorOverride("font_color");
+        }
+    }
+
     /// <summary>
     /// Row 9: a good's warning — the ⚠ the site writes stays the label's text (the probe and the tooltip read it), drawn as the
     /// look's wax badge with its <i>!</i> where the look paints one.

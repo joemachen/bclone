@@ -170,8 +170,8 @@ public partial class VillageMap
         }
         else if (atWork)
         {
-            float swing = PersonPainter.SwingSeconds(key.Trade, key.Stage);
-            float stoop = PersonPainter.StoopOf(key.Trade, key.Stage);
+            float swing = PersonPainter.SwingSeconds(PersonPainter.ToolTradeOf(key), key.Stage);
+            float stoop = PersonPainter.StoopOf(PersonPainter.ToolTradeOf(key), key.Stage);
             if (poses && swing > 0f && key.Hold == FigureHold.Tool)
             {
                 // held up most of the beat, then the stroke, the body dipping into it

@@ -278,13 +278,14 @@ public partial class Main
         string heights = TheListsSize(faults);
         string seven = TheOakPassSevenStands(faults);
         string eight = TheOakPassEightStands(oak, faults);
+        string nine = TheOakPassNineStands(parchment, oak, faults);
 
         return faults.Count == 0
-            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
+            ? $"[widths] oak look: ✅ {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {nine}; {OakLook.Parts.Length} painted parts at their masters, mipmapped; the probe wears the parchment and its "
               + $"answers are its own; the oak's window, card, band, plaque and grabber are its parts; the five seams dress their controls in "
               + $"the oak and leave them in the parchment; the words read at {worst:F2}:1 at the oak's paper edges, the cream at "
               + $"{bandWorst:F2}:1 on the band, a text box's hint in both looks at {hintReads:F2}:1, its typed word at {typedReads:F2}:1, its ✕ at {crossReads:F2}:1 and held at {crossHeld:F2}:1, its selected words at {selectedReads:F2}:1; the file reads back oak and parchment, a stranger or no file as parchment; Dev: {plaques}"
-            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}" : string.Empty)}";
+            : $"[widths] oak look: ⛔ {string.Join("; ", faults)}{(UiLook.IsOak ? $" — worn in the oak for a capture: {boards}; {tabs}; {tray}; {alerts}; {faces}; {six}; {heights}; {seven}; {eight}; {nine}" : string.Empty)}";
     }
 
     /// <summary>A colour's relative luminance (WCAG).</summary>

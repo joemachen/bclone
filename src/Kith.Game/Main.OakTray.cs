@@ -6,7 +6,7 @@ namespace Kith.Game;
 /// ⭐ THE OAK'S BUILD BAR (<c>alternate-ui.md §2</c> row 10). Step 3 (A583) built it as a walnut tray of cream tiles; Joe's pass 6 put it
 /// on watercolour paper (A591, his <i>"looks good! proceed"</i> to the mock): the paper in a walnut frame, its ends square with iron
 /// filigree, the crest on its top; each category and tool its painted icon on the paper and its word under it in ink capitals; held, a
-/// hollow in the paper with the lapis bead and the word in lapis; new, the rubric word and its stroke; the two dividers rules carved in it.
+/// faint wash, the lapis ribbon beside the icon and the word in lapis; new, the rubric word and its stroke; the two dividers rules carved in it.
 /// ⚠️ <b>The same buttons, dressed, never rebuilt:</b> every button the bar's code makes, lights, marks new and opens a flyout from is
 /// the one it was, drawn unseen under its <see cref="OakBarFace"/> — so nothing in <c>Main.ToolBar.cs</c>, <c>RelightTheStrip</c> or
 /// <c>Main.NewMarks.cs</c> knows the look. The tray stands at the parchment's 110, so every flyout opens where it did.
@@ -23,7 +23,8 @@ public partial class Main
     private void DressTheBuildBar()
     {
         if (!UiLook.BarTiles || UiLook.BoardPart("tray") is not { } tray || UiLook.BoardPart("paper_rule") is not { } rule
-            || UiLook.NamedIcon("crest") is not { } crest || UiLook.NamedIcon("paper_held") is not { } hollow)
+            || UiLook.NamedIcon("crest") is not { } crest || UiLook.NamedIcon("paper_held") is not { } hollow
+            || UiLook.NamedIcon("bar_ribbon") is not { } ribbon)
         {
             return;
         }
@@ -32,7 +33,7 @@ public partial class Main
         _toolBarRow.AddThemeConstantOverride("separation", OakTray.ButtonGap);
         _toolBarRow.CustomMinimumSize = new Vector2(0f, OakTray.RowHeight);
 
-        // The crest on the tray's top, at its middle, standing over it (the panel's own draw, after its skin: no node to lay out).
+        // The crest — the sign's design in the bar's iron (A622) — on the tray's top, at its middle, standing over it (the panel's own draw, after its skin: no node to lay out).
         PanelContainer panel = _toolBarPanel;
         panel.Draw += () =>
         {
@@ -50,7 +51,7 @@ public partial class Main
                     divider.AddThemeConstantOverride("separation", OakTray.RuleRoom);
                     break;
                 case Button button:
-                    DressTheBarButton(button, hollow, face, UiLook.NewStroke);
+                    DressTheBarButton(button, hollow, ribbon, face, UiLook.NewStroke);
                     break;
             }
         }
@@ -58,19 +59,19 @@ public partial class Main
         panel.QueueRedraw();
     }
 
-    /// <summary>One bar button on the paper: drawn unseen under its face, as wide as its word or its hollow, the row's height.</summary>
-    private void DressTheBarButton(Button button, Texture2D hollow, Font face, StyleBox? stroke)
+    /// <summary>One bar button on the paper: drawn unseen under its face, as wide as its word or its icon and ribbon, the row's height.</summary>
+    private void DressTheBarButton(Button button, Texture2D hollow, Texture2D ribbon, Font face, StyleBox? stroke)
     {
         button.ThemeTypeVariation = OakTray.ButtonVariation;
         button.SelfModulate = Colors.Transparent;
         float word = OakBarFace.WordWidth(face, button.Text);
-        button.CustomMinimumSize = new Vector2(Mathf.Ceil(Mathf.Max(OakTray.IconSide, word) + (OakTray.ButtonPad * 2f)), OakTray.RowHeight);
+        button.CustomMinimumSize = new Vector2(Mathf.Ceil(Mathf.Max(OakTray.NarrowestButton, word + (OakTray.ButtonPad * 2f))), OakTray.RowHeight);
 
         // Its own words laid out at a pixel: unseen, at their size over its icon they stood the button taller than the row (70 in its
         // 66, 78 with the new mark's stroke: the bar 114 and 122, A583). Its face sets the word.
         button.AddThemeFontSizeOverride("font_size", 1);
 
-        var barFace = new OakBarFace(button, hollow, face, stroke, () => button.HasMeta(NewMeta),
+        var barFace = new OakBarFace(button, hollow, ribbon, face, stroke, () => button.HasMeta(NewMeta),
             () => UiLook.TintOf(button).IsEqualApprox(UiLook.Held), ReferenceEquals(button, _menuButton) ? OakTray.MenuMark : null);
         button.AddChild(barFace);
         button.MoveChild(barFace, 0); // under a drawn glyph, where a category has no painted icon
@@ -116,7 +117,7 @@ public partial class Main
             }
         }
 
-        foreach (string icon in new[] { "crest", "paper_held" })
+        foreach (string icon in new[] { "crest", "paper_held", "bar_ribbon" })
         {
             string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
             if (parchment.HasIcon(icon, t) || o != icon + ".png")
@@ -225,6 +226,25 @@ public partial class Main
         float trayShare = 0f;
         using (PoseEveryCategoryEarned())
         {
+            // ⭐ The ribbon beside its icon (A622, Joe's C), every category earned: inside its own button's room, off its icon, and nearer
+            // its own icon than the next button's or a divider. Laid out here as the row lays them, each at its least width.
+            var row = _toolBarRow.GetChildren().OfType<Control>().Where(c => c.Visible).Select(c => (Control: c, Wide: c.GetCombinedMinimumSize().X)).ToList();
+            for (int i = 0; i < row.Count; i++)
+            {
+                if (_oakBarFaces.FirstOrDefault(f => f.Button == row[i].Control) is not { } worn)
+                {
+                    continue;
+                }
+
+                float half = row[i].Wide / 2f, from = worn.SilkRect.Position.X - (worn.Size.X / 2f), to = worn.SilkRect.End.X - (worn.Size.X / 2f), off = from - (OakTray.IconSide / 2f);
+                float next = i + 1 == row.Count ? float.MaxValue
+                    : half - to + OakTray.ButtonGap + (row[i + 1].Control is Button ? (row[i + 1].Wide - OakTray.IconSide) / 2f : row[i + 1].Wide / 2f);
+                if (off < 0f || to > half || to - from < 10f || next < 3f * off)
+                {
+                    faults.Add($"{worn.Button.Text}'s ribbon, {to - from:F0} wide, hangs {off:F1} px off its icon, {half - to:F1} inside its button and {next:F1} from the next thing on the bar (want clear of the icon, inside the button, the next thing at least three times as far)");
+                }
+            }
+
             Color plainInk = oak.GetColor("bar_text", t), lapisInk = oak.GetColor("bar_held_text", t), newInk = oak.GetColor("bar_new_text", t);
             var targets = _categoryButtons.Select(c => (BuildTab.Build, (BuildCategory?)c.Category, c.Button)).ToList();
             targets.Add((BuildTab.Removal, null, _removeButton));

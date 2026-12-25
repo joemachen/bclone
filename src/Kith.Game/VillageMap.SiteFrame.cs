@@ -82,12 +82,19 @@ public partial class VillageMap
     internal (RoofLook Look, Color Colour)? SiteRoofOf(SimWorld world, Workplace workplace)
     {
         BuildingKind kind = workplace.Construction!.Kind;
-        if (world.JobsCatalog.WorksAt(workplace.Kind) == kind)
+        // ⚠️ The trade the BUILDING will employ, never the site's own (A622): a site's trade is the builders' until it stands, so asked for
+        // its own no trade's building ever went up as its frame — 26 kinds kept the plain box, the infirmary, the church and the orchard too.
+        if (world.BuildingsCatalog.EmployedBy(kind) is JobKind trade)
         {
-            RoofLook look = WorkplaceLookOf(workplace);
+            RoofLook look = kind switch
+            {
+                BuildingKind.Church => ChurchLook,
+                BuildingKind.Orchard => OrchardLook,
+                _ => WorkplaceLookOf(trade, kind == BuildingKind.Infirmary),
+            };
             if (look.Form != RoofForm.ByItsStore)
             {
-                return (look, SimWorld.IsOrchard(workplace) ? OrchardRoof : ColourOf(workplace.Kind));
+                return (look, kind == BuildingKind.Orchard ? OrchardRoof : ColourOf(trade));
             }
         }
 
@@ -100,6 +107,10 @@ public partial class VillageMap
             ? (RoofOf(kind), DwellingRoofColourOf(kind))
             : null;
     }
+
+    /// <summary>What a site goes up as, in its frame's stages — or null for one that keeps the box.</summary>
+    internal (RoofLook Look, Color Colour)? FramedAs(SimWorld world, Workplace workplace) =>
+        workplace.Construction is { } site && RaisesANewBuilding(site) && SiteRoofOf(world, workplace) is { } made && RaisedAsAFrame(made.Look.Form) ? made : null;
 
     /// <summary>
     /// A site that raises a new building: not a pull-down, a repair, a re-roofing, a hearth, a paving, a fence, a bridge or a rebuild of
@@ -135,6 +146,11 @@ public partial class VillageMap
 
         // (1) The ground cleared, the walls strung.
         pieces.Add(new RoofPiece(RoofPieceKind.Fill, "site earth", frame.Box(Vector2.Zero, hw, hd), SiteEarth with { A = 0.6f }));
+        if (look.Yard == YardKind.Herbalist)
+        {
+            HerbGardenGoingUp(new YardKit(pieces, frame), layout, seed, shown);
+        }
+
         // ⭐ A609: a kind painted in versions goes up in the shape it will stand in.
         if (PlacedOn(look, ground, hw, hd, doorIn.Out, layout) is PlacedShape shape)
         {
@@ -353,14 +369,9 @@ public partial class VillageMap
     /// The site's frame drawn, if the watercolour is on and the site is one raised as a frame on cleared ground — <b>false means
     /// "draw the box as before"</b>, and the caller does.
     /// </summary>
-    private bool DrawTheSiteFrame(SimWorld world, Workplace workplace, ConstructionSite site, float wide, float deep, ushort facing, bool clearing, float alpha)
+    internal bool DrawTheSiteFrame(SimWorld world, Workplace workplace, ConstructionSite site, float wide, float deep, ushort facing, bool clearing, float alpha)
     {
-        if (!PaintsBuildings || clearing || !RaisesANewBuilding(site) || SiteRoofOf(world, workplace) is not (RoofLook look, Color colour))
-        {
-            return false;
-        }
-
-        if (!RaisedAsAFrame(look.Form))
+        if (!PaintsBuildings || clearing || FramedAs(world, workplace) is not (RoofLook look, Color colour))
         {
             return false;
         }
@@ -386,6 +397,8 @@ public partial class VillageMap
             held = (signature, RoofRuns(SiteFrameDrawing(look, at, wide, deep, facing, colour, door, doorAt, workplace.Id, step / 100f, workplace.Tile), _pixelsPerTile), 0UL);
         }
 
+        ForgetTheBuildingFadesIfTheWorldChanged();
+        _siteStoodOn[workplace.Tile] = workplace.Id;
         _siteFrames[workplace.Id] = held with { LastSeen = Engine.GetProcessFrames() };
         DrawSiteFrameRuns(held.Runs, alpha);
         return true;
@@ -541,8 +554,43 @@ public partial class VillageMap
             faults.Add("the wrong sites raise a frame (want a new building's; not a pull-down, a repair, a rebuild after a fire or a house's rebuild)");
         }
 
+        // The herbalist's garden laid out with its hut (A622): each piece at its share, every bed where the finished garden has it.
+        RoofLook hut = RoofOf(JobKind.Herbalist);
+        List<RoofPiece> Garden(float shown) => SiteFrameDrawing(hut, centre, 2f, 2f, 0, ColourOf(JobKind.Herbalist), null, centre, 4, shown);
+        int all = HerbSlots - 1;
+        int seedlings = Count(Garden(1f), "seedling");
+        foreach ((float shown, bool cord, int beds, bool path, bool wattle, int plants, bool rack) in new[]
+                 {
+                     (0f, true, 0, false, false, 0, false), (FootingsBy, true, 0, true, false, 0, false), (PlatesBy, false, all, true, true, 0, false),
+                     (0.8f, false, all, true, true, -1, false), (1f, false, all, true, true, seedlings, true),
+                 })
+        {
+            List<RoofPiece> drawn = Garden(shown);
+            int planted = Count(drawn, "seedling");
+            var got = (Count(drawn, "garden cord") > 0, drawn.Count(p => p.Part == "herb bed" && p.Kind == RoofPieceKind.Fill), Count(drawn, "garden path") > 0, Count(drawn, "wattle") > 0, Count(drawn, "drying rack") > 0);
+            if (got != (cord, beds, path, wattle, rack) || (plants < 0 ? planted <= 0 || planted >= seedlings : planted != plants))
+            {
+                faults.Add($"the herbalist's garden at {shown:F2}: cord, beds, path, wattle, rack {got}, {planted} seedlings of {seedlings} (want {(cord, beds, path, wattle, rack)}, {(plants < 0 ? "some" : plants)})");
+            }
+        }
+
+        List<RoofPiece> finished = RoofDrawing(hut, centre, 2f, 2f, 0, ColourOf(JobKind.Herbalist), 1f, null, centre, 4, false, default);
+        foreach (string part in new[] { "herb bed", "drying rack" })
+        {
+            List<RoofPiece> was = Garden(1f).Where(p => p.Part == part).ToList(), stands = finished.Where(p => p.Part == part).ToList();
+            if (was.Count != stands.Count || was.Count == 0 || was.Zip(stands).Any(z => z.First.Points[0].DistanceTo(z.Second.Points[0]) > 1e-3f))
+            {
+                faults.Add($"the garden's {part} moves the day the hut stands ({was.Count} laid out, {stands.Count} standing)");
+            }
+        }
+
+        if (seedlings == 0 || At(0.8f).Any(p => p.Part is "herb bed" or "garden path"))
+        {
+            faults.Add($"{seedlings} seedlings in the herbalist's garden, or a cabin has one");
+        }
+
         return faults.Count == 0
-            ? $"[widths] site frame: ✅ the sheet painted, 1024 × 256, mipmapped, its boxes apart; footings at the corners, at most {FootingsApart} apart; each stage at its share ({n} footings, {n} posts, 4 plates and braces, {timbers} timbers, 2 faces); the roof half up its slope halfway, at its ridge at the end; never fewer pieces for more shown; a hip's four hips first; a roof and a chapel raised as frames, a cemetery, a yard and a well not; a new building's site framed, a pull-down, a repair and a rebuild not"
+            ? $"[widths] site frame: ✅ the sheet painted, 1024 × 256, mipmapped, its boxes apart; footings at the corners, at most {FootingsApart} apart; each stage at its share ({n} footings, {n} posts, 4 plates and braces, {timbers} timbers, 2 faces); the roof half up its slope halfway, at its ridge at the end; never fewer pieces for more shown; a hip's four hips first; a roof and a chapel raised as frames, a cemetery, a yard and a well not; a new building's site framed, a pull-down, a repair and a rebuild not; the herbalist's garden corded, its {all} beds dug, fenced and planted with {seedlings} seedlings as the hut goes up, each bed where it will stand"
             : "[widths] site frame: ⛔ " + string.Join("; ", faults);
     }
 }

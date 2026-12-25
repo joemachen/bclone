@@ -65,7 +65,7 @@ internal static class OakLook
         ("grabber", 24, 96), ("grabber_hover", 24, 96), ("grabber_held", 24, 96),
         ("board", 1400, 180), ("sign_body", 800, 212), ("sign_crest", 260, 72), ("sign_ribbon", 560, 110),
         ("dial", 256, 256), ("dial_pointer", 256, 256),
-        ("tray", 1400, 200), ("paper_rule", 20, 140), ("crest", 340, 112), ("paper_held", 120, 150),
+        ("tray", 1400, 200), ("paper_rule", 20, 140), ("paper_held", 120, 150), ("bar_ribbon", 36, 60), ("crest", 260, 72),
         ("alert", 720, 840), ("seal_tidings", 180, 180), ("seal_warning", 180, 180), ("seal_misfortune", 180, 180),
         ("initial", 128, 128), ("divider", 640, 40), ("picture_frame", 480, 240), ("log_rule", 24, 256), ("log_bead", 32, 32),
     };
@@ -111,6 +111,7 @@ internal static class OakLook
         Buttons(theme);
         Tabs(theme);
         Squares(theme);
+        Steppers(theme);
         Marks(theme);
         Chips(theme);
         TopBoards(theme);
@@ -154,9 +155,9 @@ internal static class OakLook
     }
 
     /// <summary>
-    /// Row 10: the build bar as watercolour paper in a walnut frame, its ends square with iron filigree and a carved crest on its top;
-    /// each category and tool its painted icon on the paper, its word under it in ink capitals; held, a hollow in the paper with the lapis
-    /// bead and the word in lapis; new, the rubric (pass 6, A591, replacing step 3's tray of tiles, A583; <c>alternate-ui.md §4.7</c>).
+    /// Row 10: the build bar as watercolour paper in a walnut frame, its ends square with iron filigree (its crest the sign's design in that iron, A622);
+    /// each category and tool its painted icon on the paper, its word under it in ink capitals; held, a faint wash, the lapis
+    /// ribbon beside the icon (A622) and the word in lapis; new, the rubric (pass 6, A591, replacing step 3's tray of tiles, A583; <c>alternate-ui.md §4.7</c>).
     /// <c>bar_tiles</c> is the layout's one switch (§3.4), read where the bar is dressed; the parchment has none, so its bar is today's band.
     /// </summary>
     private static void BuildBar(Theme theme)
@@ -170,15 +171,17 @@ internal static class OakLook
         // the rule between the bar's groups, carved in the paper: its faded ends fixed, its cut stretched to the row; its room its own width
         float rule = 20f * OakTray.TrayScale / 2f;
         theme.SetStylebox("paper_rule", t, PaintedPatch.Make(Part("paper_rule"), OakTray.TrayScale, new Vector4(0, 24, 0, 24), new Vector4(rule, 0, rule, 0)));
-        theme.SetIcon("crest", t, Part("crest"));
-        theme.SetIcon("paper_held", t, Part("paper_held"));
+        foreach (string part in new[] { "paper_held", "bar_ribbon", "crest" })
+        {
+            theme.SetIcon(part, t, Part(part));
+        }
 
         // the words on the paper, the parchment's inks: ink; held, lapis; new, the rubric
         theme.SetColor("bar_text", t, ParchmentLook.Ink);
         theme.SetColor("bar_held_text", t, ParchmentLook.Lapis);
         theme.SetColor("bar_new_text", t, ParchmentLook.RubricInk);
 
-        // a bar button has no skin of its own: its face draws the icon, the word and, held, the hollow
+        // a bar button has no skin of its own: its face draws the icon, the word and, held, the wash and the ribbon
         theme.SetTypeVariation(OakTray.ButtonVariation, "Button");
         foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
         {
@@ -224,7 +227,7 @@ internal static class OakLook
     /// at y 43 as the mock set it, 40 master px in from each of its ends at x 76 and 484 — the second mock's, so the ribbon is the date's
     /// length (A593); every ink reads 4.5 : 1 there (the probe's <c>oak look:</c>; 16–68 read the inked edge, 1.00 : 1).
     /// </summary>
-    internal static readonly Vector4 RibbonRoom = new(58, 11, 58, 23);
+    internal static readonly Vector4 RibbonRoom = new(58, 9, 58, 25);
 
     /// <summary>The name's gilt on the sign (A593): the middle of the mock's gold, lit at its top and deeper at its foot.</summary>
     internal static readonly Color Gilt = new("#ecd7a2");
@@ -271,6 +274,16 @@ internal static class OakLook
     /// <summary>A speed's room each side of its word, logical px.</summary>
     internal const float SpeedRoom = 3f;
 
+    /// <summary>
+    /// A speed's room over and under its word, logical px (A622, Joe: <i>"move the button text up a few pixels within the oak buttons"</i>):
+    /// 4 and 4 until then, and the square's shadow at its foot stood the words 2.5 px under the wood's middle. The same 8 in all, so no
+    /// button is taller. The goods' <i>+</i> has it too (Joe: <i>"in line with the new time button text positions"</i>).
+    /// </summary>
+    internal const float SpeedOver = 1f, SpeedUnder = 7f;
+
+    /// <summary>The theme type variation of a − or a + on the paper (A622) — <see cref="UiLook.Stepper"/> puts it on.</summary>
+    internal const string StepperVariation = "OakStepper";
+
     /// <summary>The theme type variation of a log filter's chip (row 11) — <see cref="UiLook.Chip"/> puts it on.</summary>
     internal const string ChipVariation = "OakChip";
 
@@ -306,7 +319,7 @@ internal static class OakLook
     /// </summary>
     private static void Squares(Theme theme)
     {
-        foreach ((string variation, Vector4 room) in new[] { (SquareVariation, ButtonRoom), (SpeedVariation, new Vector4(SpeedRoom, 4, SpeedRoom, 4)) })
+        foreach ((string variation, Vector4 room) in new[] { (SquareVariation, ButtonRoom), (SpeedVariation, new Vector4(SpeedRoom, SpeedOver, SpeedRoom, SpeedUnder)) })
         {
             PaintedPatch Square(string file) => PaintedPatch.Make(Part(file), 0.25f, new Vector4(20, 20, 24, 24), room);
             PaintedPatch hover = Square("square");
@@ -325,6 +338,38 @@ internal static class OakLook
             theme.SetColor("font_disabled_color", variation, CreamDim with { A = 0.6f });
         }
     }
+
+    /// <summary>
+    /// ⭐ The professions' − and + on the bare paper (A622, Joe: <i>"remove the oak style from the + and - buttons. just have the + and - on
+    /// the parchment"</i>): no skin, but the square's own room in all, so there is as much to click as there was. The mark in ink; the rubric
+    /// under the pointer, lapis while it is pressed, faint when it cannot be.
+    /// </summary>
+    private static void Steppers(Theme theme)
+    {
+        theme.SetTypeVariation(StepperVariation, "Button");
+        foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+        {
+            theme.SetStylebox(state, StepperVariation, new StyleBoxEmpty
+            {
+                ContentMarginLeft = StepperRoom.X, ContentMarginTop = StepperRoom.Y, ContentMarginRight = StepperRoom.Z, ContentMarginBottom = StepperRoom.W,
+            });
+        }
+
+        foreach ((string state, Color ink) in StepperInks)
+        {
+            theme.SetColor(state, StepperVariation, ink);
+        }
+    }
+
+    /// <summary>A stepper's room, logical px: the square's (6, 4, 6, 4) with its mark 2 px higher, level with the number between the two.</summary>
+    internal static readonly Vector4 StepperRoom = new(6, 2, 6, 6);
+
+    /// <summary>A stepper's mark in each of its states, on the paper.</summary>
+    internal static readonly (string State, Color Ink)[] StepperInks =
+    {
+        ("font_color", ParchmentLook.Ink), ("font_focus_color", ParchmentLook.Ink), ("font_hover_color", ParchmentLook.RubricInk),
+        ("font_pressed_color", ParchmentLook.Lapis), ("font_hover_pressed_color", ParchmentLook.Lapis), ("font_disabled_color", ParchmentLook.InkDim with { A = 0.6f }),
+    };
 
     /// <summary>Row 9: a good's warning, a small red wax badge with its <i>!</i> — red is the game's one warning colour (hud.md §10).</summary>
     private static void Marks(Theme theme)

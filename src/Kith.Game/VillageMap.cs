@@ -4680,7 +4680,7 @@ public partial class VillageMap : Control
             {
                 storeYard = storeYard with { Piles = PileSizesOf(building.Store, world.GoodsCatalog.Count) };
             }
-            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), building.Id, RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard, ground: building.Position.ToTile()))
+            if (!DrawPaintedBuilding(storeLook, centre, building.ExtentWidth * 0.8f, building.ExtentHeight * 0.8f, building.Facing.Raw, colour, worn, world.DoorOf(building), LaidOutBy(building, building.Id, building.RaisedAtTick, building.Position.ToTile()), RaisedFadeIn(building, building.RaisedAtTick), yard: storeYard, ground: building.Position.ToTile()))
             {
                 DrawFootprint(
                     centre,
@@ -8740,7 +8740,7 @@ public partial class VillageMap : Control
             YardState workYard = !PaintsBuildings ? default : workLook.Yard == YardKind.Infirmary ? WardStateOf(workplace) : YardStateOf(world, workplace, workLook.Yard);
             // A cemetery is its ground, edge to edge (W4, D912); a building stands back from its neighbours at 0.8.
             float share = workplace.Kind == JobKind.Groundskeeper ? 0.96f : 0.8f;
-            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), workplace.Id, RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace), ground: workplace.Tile))
+            if (!DrawPaintedBuilding(workLook, centre, workplace.ExtentWidth * share, workplace.ExtentHeight * share, workplace.Facing.Raw, paint, worn, world.DoorOf(workplace), LaidOutBy(workplace, workplace.Id, workplace.RaisedAtTick, workplace.Tile), RaisedFadeIn(workplace, workplace.RaisedAtTick), yard: workYard, burning: FireLitAt(world, workplace), ground: workplace.Tile))
             {
                 DrawFootprint(
                     centre,
@@ -11084,6 +11084,7 @@ public partial class VillageMap : Control
         }
 
         NoteTheShepherds(world);
+        NoteTheWork(world);
         NoteTheFolds(world);
 
         // A walk whose last nomad is in is forgotten here, once a tick, with the rest of the bookkeeping (D573) — and a
@@ -11426,7 +11427,7 @@ public partial class VillageMap : Control
     /// the market as tree stands, so the map claimed the village had woodland it did
     /// not have.
     /// </remarks>
-    private static Color ColourOf(JobKind kind) => kind switch
+    internal static Color ColourOf(JobKind kind) => kind switch
     {
         JobKind.Forager => BerryColour,
         JobKind.Forester => TreeColour,
@@ -11481,6 +11482,7 @@ public partial class VillageMap : Control
         {
             _tiles.Remove(id);
             _shepherdStops.Remove(id);
+            _lastWork.Remove(id);
         }
     }
 }

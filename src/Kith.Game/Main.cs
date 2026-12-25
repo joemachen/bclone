@@ -831,6 +831,7 @@ public partial class Main : Control
         GD.Print(TheCallOffHoldsStill());
         GD.Print(TheBridgeAsksBeforeItIsSetInStone());
         GD.Print(ThePullDownAsksFirst());
+        GD.Print(TheSitesGoUpAsTheyWillStand());
         GD.Print(TheCardSaysWhereItsDoorIs());
         GD.Print(TheCardKeepsTheBuildingsHistory());
         GD.Print(TheCardSaysWhereSomethingWasFirstWorkedOut());
@@ -7405,8 +7406,8 @@ public partial class Main : Control
 
         var fewer = new Button { Text = "−", Flat = true };
         var more = new Button { Text = "+", Flat = true };
-        UiLook.Square(fewer); // the oak's dark squares (alternate-ui.md §2 row 6, A577)
-        UiLook.Square(more);
+        UiLook.Stepper(fewer); // on the oak's bare paper (A622; the dark squares of A577 until then)
+        UiLook.Stepper(more);
 
         Label seats = Muted(string.Empty);
         seats.CustomMinimumSize = new Vector2(26, 0);

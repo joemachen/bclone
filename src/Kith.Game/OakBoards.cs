@@ -173,10 +173,11 @@ internal sealed partial class OakHang : Container
 internal sealed partial class OakSign : Container
 {
     // The body's canvas is 800 × 212 master px, its hexagon from y 26 to 188, its points at x 42 and 758 and its corners 46 in from
-    // them; the openwork at each point fixes 230 px at each end (the stylebox's). The name stands centred at y 92, kept 92 px from
+    // them; the openwork at each point fixes 230 px at each end (the stylebox's). The name stands centred at y 100 (92 until A622, Joe:
+    // "move the name down a bit"; the wood shows from y 40 to the ribbon's band at 129 or so), kept 92 px from
     // each edge (clear of the openwork and the lozenge inlaid at each point, which ends at x 88; the mock's 104 ran the busy row past
     // Joe's window); the ribbon's band kept 108 in, past the hexagon's foot corners at 88.
-    private const float BodyH = 212f, NameY = 92f, NameEnds = 92f, BandClear = 108f, FixedEnds = 230f;
+    private const float BodyH = 212f, NameY = 98f, NameEnds = 92f, BandClear = 108f, FixedEnds = 230f;
 
     // The acanthus's canvas is 260 × 72, its foot at y 60 standing on the body's moulding at y 30.5, centred.
     private const float CrestW = 260f, CrestH = 72f, CrestFoot = 60f, CrestOn = 30.5f;
@@ -184,6 +185,9 @@ internal sealed partial class OakSign : Container
     // The ribbon's canvas is 560 × 110 master px at the ribbon's own scale: its band from y 16 to 68, each tail 76 px wide; the band's
     // middle (y 42) on the body's y 183, so it crosses the hexagon's foot as the concept's does.
     private const float RibbonH = 110f, BandMiddle = 42f, Tail = 76f, BandOn = 183f;
+
+    // The ribbon's band from its canvas's top, and its height, master px at the ribbon's scale.
+    internal const float BandFrom = 16f, BandTall = 52f;
 
     private readonly StyleBox _body;
     private readonly Texture2D _crest;
@@ -224,6 +228,9 @@ internal sealed partial class OakSign : Container
 
     /// <summary>Where the body's canvas starts, logical px from the sign's top: under the acanthus's rise.</summary>
     private static float BodyTop => (CrestFoot - CrestOn) * S;
+
+    /// <summary>Where the bare wood starts under the body's moulding, logical px from the sign's top (y 40 of the body's canvas).</summary>
+    internal static float WoodTop => BodyTop + (40f * S);
 
     /// <summary>The ribbon's size: room for the longest date, so the sign is one width whatever the day; its painted height.</summary>
     private Vector2 RibbonSize()
