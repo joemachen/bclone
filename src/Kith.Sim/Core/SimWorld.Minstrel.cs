@@ -193,9 +193,9 @@ public sealed partial class SimWorld
         }
 
         int years = (who.FindProgressIn(skill.Id)?.Ticks ?? 0) / Config.TicksPerYear;
-        string born = who.Surname == name.Name ? string.Empty : $", born a {name.Name}";
+        string born = who.Surname == name.Name ? string.Empty : $", born {WithArticle(name.Name)}";
         string old = name.OldWord.Length == 0 ? string.Empty : $" {name.OldWord}";
-        return $"They had heard, three villages off, of a {name.Name} who really does {name.Work}: {who.FullName}{born}, {InWords(years)} years {skill.YearsPhrase}.{old}";
+        return $"They had heard, three villages off, of {WithArticle(name.Name)} who really does {name.Work}: {who.FullName}{born}, {InWords(years)} years {skill.YearsPhrase}.{old}";
     }
 
     /// <summary>A side of the valley with a way in, the seed's first choice first, and where on it.</summary>

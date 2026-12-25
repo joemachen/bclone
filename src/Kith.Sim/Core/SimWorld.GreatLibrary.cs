@@ -38,7 +38,7 @@ public sealed partial class SimWorld
         RaiseMoment(
             $"The village knows every technique there is",
             $"Every technique the village could work out is known here now — {TechniquesCatalog.Count} of them. They have "
-                + $"gathered timber and stone for a {name}, with a shelf for each — put it wherever you like, and it will "
+                + $"gathered timber and stone for {WithArticle(name)}, with a shelf for each — put it wherever you like, and it will "
                 + $"cost you nothing. {Clock.SeasonAndYear()}.");
     }
 }

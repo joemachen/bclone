@@ -340,12 +340,12 @@ public sealed partial class SimWorld
             {
                 if (standing.Kind == kind)
                 {
-                    return No($"That is a {row.Name} already.");
+                    return No($"That is {WithArticle(row.Name)} already.");
                 }
 
                 if (standing.Kind != over)
                 {
-                    return No($"A {row.Name} cannot be set over a {BuildingsCatalog.NameOf(standing.Kind)}.");
+                    return No($"{WithArticleFirst(row.Name)} cannot be set over {WithArticle(BuildingsCatalog.NameOf(standing.Kind))}.");
                 }
 
                 if (BridgeSiteAt(start) is not null)

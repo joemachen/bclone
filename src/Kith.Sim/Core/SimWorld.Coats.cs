@@ -182,7 +182,7 @@ public sealed partial class SimWorld
         }
 
         return CoatWantsBeside(batch.Output).Grown <= InStores(batch.Output)
-            ? $"Nothing to {batch.Verb} — every grown villager has a {CoatNameOf(batch.Output)} or one on the shelf"
+            ? $"Nothing to {batch.Verb} — every grown villager has {WithArticle(CoatNameOf(batch.Output))} or one on the shelf"
                 + $" ({InStores(batch.Output)} stored)."
             : null;
     }

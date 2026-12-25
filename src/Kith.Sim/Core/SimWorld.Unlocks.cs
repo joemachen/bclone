@@ -12,11 +12,7 @@ public sealed partial class SimWorld
             : JobsCatalog.NameOf(kind);
 
     /// <summary>A trade's building with its article — "a quarry", "an iron mine".</summary>
-    private string ABuildingFor(JobKind kind)
-    {
-        string name = BuildingNameFor(kind);
-        return ("aeiou".Contains(name[0], StringComparison.Ordinal) ? "an " : "a ") + name;
-    }
+    private string ABuildingFor(JobKind kind) => WithArticle(BuildingNameFor(kind));
 
     /// <summary>Why the player may not mark this building yet — or null when they may (`quarry.md §3.3`).</summary>
     /// <remarks>

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Kith.Sim.Logging;
 using Kith.Sim.World;
 
@@ -286,9 +287,30 @@ public sealed partial class SimWorld
             ? named.Replace("{family}", household.Name, StringComparison.Ordinal)
             : null;
 
-    /// <summary>A name with its article — <i>"a stone cottage"</i>, <i>"an insulated manor"</i>.</summary>
+    /// <summary>
+    /// ⭐ A name with its article — <i>"a stone cottage"</i>, <i>"an insulated manor"</i>. <b>The one place an <i>a</i> or an <i>an</i> is
+    /// chosen</b> (D1390): a sentence that puts one before a name asks here, and `ArticleTests` reads the sources for any that does not.
+    /// </summary>
     public static string WithArticle(string name) =>
         (name.Length > 0 && "aeiouAEIOU".Contains(name[0], StringComparison.Ordinal) ? "an " : "a ") + name;
+
+    /// <summary><see cref="WithArticle"/> at the head of a sentence — <i>"An iron mine"</i>.</summary>
+    public static string WithArticleFirst(string name) => Capitalised(WithArticle(name));
+
+    /// <summary>A slot in the data's words, with the article written before it when there is one.</summary>
+    [GeneratedRegex(@"(?<a>(?<![\w'’])[aA]n? )?\{(?<slot>\w+)\}", RegexOptions.CultureInvariant)]
+    private static partial Regex Slot();
+
+    /// <summary>
+    /// The data's own words with their slots filled — <i>"Before there was a {village}"</i> is <i>"an Ashbourne"</i> or <i>"a Hollowmere"</i>
+    /// by the word put in (D1390). A slot <paramref name="wordFor"/> has no word for is left as it is written.
+    /// </summary>
+    internal static string FillIn(string text, Func<string, string?> wordFor) =>
+        !text.Contains('{', StringComparison.Ordinal) ? text : Slot().Replace(text, m =>
+            wordFor(m.Groups["slot"].Value) is not string word ? m.Value
+            : !m.Groups["a"].Success ? word
+            : m.Value[0] == 'A' ? WithArticleFirst(word)
+            : WithArticle(word));
 
     /// <summary>The house in the log's words: its name, or <i>"the Ashford household's house"</i> for one without.</summary>
     private string TheHouseOf(Household household) =>

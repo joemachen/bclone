@@ -2315,7 +2315,7 @@ public partial class Main
             VillageMap.ColourOf(store.Kind), store.ExtentWidth * 0.8f, store.ExtentHeight * 0.8f, store.Facing.Raw,
             store.Store.IsFull && _map.FullMarkerShownFor(store.Id) ? VillageMap.FullStoreRing : null);
         card.Portrait.Paint(_map, store.Position);
-        card.Caption.Text = $"a {store.Kind.ToString().ToLowerInvariant()} · ring when full: {(_map.FullMarkerShownFor(store.Id) ? "on" : "off")}";
+        card.Caption.Text = $"{SimWorld.WithArticle(store.Kind.ToString().ToLowerInvariant())} · ring when full: {(_map.FullMarkerShownFor(store.Id) ? "on" : "off")}";
         return true;
     }
 
@@ -3855,9 +3855,9 @@ public partial class Main
         card.PeopleScroll.Visible = false;
 
         string crossed = thisYear > 0
-            ? $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water, crossed {thisYear:N0} "
+            ? $"{SimWorld.WithArticleFirst(kind)} over {water} {(water == 1 ? "tile" : "tiles")} of water, crossed {thisYear:N0} "
                 + $"{(thisYear == 1 ? "time" : "times")} this year."
-            : $"A {kind} over {water} {(water == 1 ? "tile" : "tiles")} of water. Nobody has crossed it this year.";
+            : $"{SimWorld.WithArticleFirst(kind)} over {water} {(water == 1 ? "tile" : "tiles")} of water. Nobody has crossed it this year.";
         // ⭐ An end something stands across is said first (D1312): it is why nobody has crossed.
         string said = rebuilding is null ? crossed : $"{crossed} {rebuilding}";
         Status(card, working: thisYear > 0 && shut is null, shut is null ? said : $"{shut} {said}");

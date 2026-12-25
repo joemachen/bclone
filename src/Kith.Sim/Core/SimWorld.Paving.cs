@@ -56,8 +56,8 @@ public sealed partial class SimWorld
         string cobble = BuildingsCatalog.NameOf(BuildingKind.CobbledRoad);
         string? road = Paths.PavedAt(tile) switch
         {
-            PathWear.Gravel => $"A {gravel} — the quarry's chippings, laid and rolled: quicker underfoot than any trail, and it never grows back.",
-            PathWear.Cobble => $"A {cobble} — set stone, the quickest going in the valley, and it never grows back.",
+            PathWear.Gravel => $"{WithArticleFirst(gravel)} — the quarry's chippings, laid and rolled: quicker underfoot than any trail, and it never grows back.",
+            PathWear.Cobble => $"{WithArticleFirst(cobble)} — set stone, the quickest going in the valley, and it never grows back.",
             _ => null,
         };
 
@@ -69,7 +69,7 @@ public sealed partial class SimWorld
 
         string what = staked == PathWear.Cobble ? cobble : gravel;
         string who = Paths.StakeIsClaimed(tile) ? "the builders have it in hand" : "waiting for the builders";
-        return road is null ? $"Staked out for a {what} — {who}." : $"{road} Staked to be {what} over it — {who}.";
+        return road is null ? $"Staked out for {WithArticle(what)} — {who}." : $"{road} Staked to be {what} over it — {who}.";
     }
 
     /// <summary>Why this road may not be staked yet — or null. Read by <see cref="WhyNotYet"/>.</summary>

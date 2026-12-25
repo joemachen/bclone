@@ -143,7 +143,7 @@ public sealed partial class SimWorld
                     "The village has found its middle",
                     "The hall, the market and the tavern stand within a short walk of each other, and "
                     + $"{Population} people live here with water at every door. The village has found its middle. They have cut stone "
-                    + $"for a {fountain.Name} — put it at the heart of the square, or wherever you like, and it will cost you nothing."
+                    + $"for {WithArticle(fountain.Name)} — put it at the heart of the square, or wherever you like, and it will cost you nothing."
                     + Moment.ParagraphBreak
                     + $"It is a well. And every midsummer, the families who live within {Config.MidsummerReachTiles} tiles of it "
                     + $"will gather round it for a day. {Clock.SeasonAndYear()}.");

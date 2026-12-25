@@ -188,8 +188,8 @@ public sealed partial class SimWorld
             if (!store.CanEverHold(goods))
             {
                 return PlacementVerdict.No(
-                    $"{store.Name} is a {store.Kind.ToString().ToLowerInvariant()}, and a "
-                    + $"{goods.ToString().ToLowerInvariant()} is not something it can hold.");
+                    $"{store.Name} is {WithArticle(store.Kind.ToString().ToLowerInvariant())}, and "
+                    + $"{WithArticle(goods.ToString().ToLowerInvariant())} is not something it can hold.");
             }
 
             mask |= bit;

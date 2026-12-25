@@ -62,7 +62,7 @@ no number changes):
 > (`batch_trades`) is a modder's whole list; **null means the built-in four priced from this config's keys** —
 > `Buildings`' rule and for its reason: a row built once as a property default would keep the shipped numbers through
 > every `Config with { … }` (`ABatchRowReadsTheConfigsOwnKeys`). The columns as built: `from_the_product`, `one_of`,
-> `walk_to`, `working`, `stint_word`, `first_batch` (the table's *idle*); `{product}` / `{products}` are the output's name,
+> `walk_to`, `working`, `stint_word`, `first_batch` (the table's *idle*); `{product}` / `{products}` are the output's name (an *a* or *an* before one follows the word put in, `FillIn`, D1390),
 > one and many, put in by `SimWorld.Worded`. Validation at load: one row a trade, a job with a hut, ticks/per_stint/
 > output of at least one, goods that exist, the words, and a shortfall-hired row's stop naming a shortfall
 > (`ABadBatchRowIsRefused`).
