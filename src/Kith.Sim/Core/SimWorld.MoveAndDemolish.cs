@@ -139,6 +139,12 @@ public sealed partial class SimWorld
             return "A bridge is not moved. Pull it down and build another where you want it.";
         }
 
+        // ⛔ NOR ONE COMING DOWN (D1388): the pull-down stood on the old ground after the building had gone from it.
+        if (WorkOn(from) is { Construction.Demolishing: true })
+        {
+            return $"{Capitalised(NameOfWhatStandsAt(from))} is being pulled down.";
+        }
+
         // ⛔ NOR A CEMETERY WITH ANYBODY IN IT (W4, `cemetery.md §5.2`).
         if (WorkplaceCovering(from) is { Kind: JobKind.Groundskeeper } kept && WhyItStays(kept) is string stays)
         {
@@ -195,6 +201,110 @@ public sealed partial class SimWorld
     }
 
     /// <summary>
+    /// What the builders are doing to the building standing on this tile — a mend, a roofing, a hearth, a church's rebuild, a pull-down —
+    /// or null (D1388). Matched by the building's footprint, as <see cref="MoveUnderWay"/> is.
+    /// </summary>
+    private Workplace? WorkOn(GridPos tile)
+    {
+        if (WhatStandsAt(tile) is null || FootprintOn(tile) is not Footprint standing)
+        {
+            return null;
+        }
+
+        for (int i = 0; i < Workplaces.Count; i++)
+        {
+            if (Workplaces[i].Construction is { FencesBarnId: 0 } plan && (plan.Repairing || plan.RebuildsChapel || plan.Demolishing)
+                && standing.Covers(Workplaces[i].Tile))
+            {
+                return Workplaces[i];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ Finish a move (`Complete`, D229): the building on the site's <c>MovingFrom</c> stands on the site's ground, and everything filed
+    /// under the ground it left comes too (D1388, `move-revamp.md §6`) — its roof, fire's mark on it, and whoever was on the way to it.
+    /// </summary>
+    private void FinishAMove(Workplace site, ConstructionSite plan, GridPos from)
+    {
+        RetireWorkplace(site);
+
+        // Anything asked of it since the move was marked stands on the old ground: called off, as the mark calls off what was asked before.
+        while (WorkOn(from) is Workplace work)
+        {
+            CancelConstruction(work);
+        }
+
+        // ⚠️ A roof and a fire's mark are filed under the building's own tile; `from` is whichever of its tiles was pointed at.
+        GridPos stood = StandingPlaceAt(from)?.ToTile() ?? from;
+        bool theCartersStop = Carter is { Leaving: false, Arrived: false } coming && CarterStand(out _) == coming.Stand;
+        if (!MoveWhatStandsAt(from, site.Position, site.Facing, site.Id))
+        {
+            // ⚠️ SAID OUT LOUD RATHER THAN SWALLOWED. The player can demolish the source while
+            // the crew are still working, and a site that then raised a fresh building would
+            // hand them a free one — a phantom nobody paid for.
+            Narrate($"{plan.Name} was being moved, but there was nothing left to move. "
+                + $"{Clock.SeasonAndYear()}.", LogCategory.Warning);
+            return;
+        }
+
+        CarryTheRoof(stood, site.Position.ToTile()); // 7H: a moved building is the same building, its roof with it
+        CarryTheFireMark(stood, site.Position.ToTile());
+        TurnWhoeverIsOnTheWay(theCartersStop);
+        Narrate($"{plan.Name} finished moving. {Clock.SeasonAndYear()}.", LogCategory.Building);
+    }
+
+    /// <summary>
+    /// ⭐ Beasts, the carter and the minstrel take their road once, when they set out: after a move, whoever was making for the moved
+    /// building turns, from the tile they have reached, to where it stands now (D1388). Whoever already stands at the old spot stays there.
+    /// </summary>
+    private void TurnWhoeverIsOnTheWay(bool theCartersStop)
+    {
+        for (int i = 0; i < Droves.Count; i++)
+        {
+            Drove drove = Droves[i];
+            GridPos? to = drove.Goal switch
+            {
+                DroveGoal.Barn => FindWorkplace(drove.GoalId) is Workplace barn ? GateOf(barn) : null,
+                DroveGoal.Pen => FindPen(drove.GoalId)?.Tile,
+                _ => null,
+            };
+            if (to is GridPos goal && goal != drove.Route[^1])
+            {
+                RouteTheDrove(drove, drove.Standing, goal);
+            }
+        }
+
+        if (theCartersStop && Carter is CarterVisit carter && CarterStand(out _) is GridPos stand && stand != carter.Stand)
+        {
+            carter.Stand = stand;
+            (carter.Route, carter.ReachedAt) = TheRoadTurnedTo(stand, carter.Route, carter.ReachedAt);
+        }
+
+        if (Minstrel?.Visit is { Leaving: false, Arrived: false } visit && FindWorkplace(visit.Tavern) is Workplace tavern
+            && (DoorOf(tavern)?.Doorstep ?? tavern.Tile) is GridPos doorstep && doorstep != visit.Stand)
+        {
+            visit.Stand = doorstep;
+            (visit.Route, visit.ReachedAt) = TheRoadTurnedTo(doorstep, visit.Route, visit.ReachedAt);
+        }
+    }
+
+    /// <summary>A road as far as it has been walked, and from there to <paramref name="to"/>.</summary>
+    private (List<GridPos> Route, List<ulong> ReachedAt) TheRoadTurnedTo(GridPos to, IReadOnlyList<GridPos> route, IReadOnlyList<ulong> reachedAt)
+    {
+        int walked = 1;
+        while (walked < route.Count && reachedAt[walked] <= Tick)
+        {
+            walked++;
+        }
+
+        (List<GridPos> on, List<ulong> ticks) = TheRoadBetween(route[walked - 1], to);
+        return (route.Take(walked).Concat(on.Skip(1)).ToList(), reachedAt.Take(walked).Concat(ticks.Skip(1)).ToList());
+    }
+
+    /// <summary>
     /// ⭐ Call off the move of the building on this tile (call 11, the card's <i>Call off the move</i>): its site goes,
     /// and it stays where it stands. False if it was not being moved.
     /// </summary>
@@ -236,8 +346,17 @@ public sealed partial class SimWorld
     {
         if (StoreAt(from) is StoreBuilding store)
         {
+            // ⭐ BOTH HALVES OF IT (D1388, `move-revamp.md §6`): a barn, a market, a stall and a trading post are a workplace as well,
+            // asked for before the store has moved away from it.
+            Workplace? works = TheWorkplaceIn(store);
             store.MoveTo(to, facing);
             store.RaisedFromSiteId = siteId; // ⭐ it stands as its frame went up, at the move's end of the plot (D1387)
+            if (works is not null)
+            {
+                works.MoveTo(to, facing);
+                works.RaisedFromSiteId = siteId;
+            }
+
             StandingChanged();
             TravelCost.Forget();
             return true;
@@ -409,6 +528,12 @@ public sealed partial class SimWorld
 
         int work = BuildingsCatalog.RecipeOf(houseHere?.HomeKind ?? kind.Value).WorkTicks
             * Config.DemolitionWorkPercent / 100;
+
+        // A building coming down is not going anywhere (D1388): its move is called off, as its mend is below.
+        if (MoveUnderWay(tile) is Workplace moving)
+        {
+            CancelConstruction(moving);
+        }
 
         // Nothing to take apart — it goes now, exactly as it always did.
         if (work <= 0)
@@ -721,13 +846,9 @@ public sealed partial class SimWorld
         // Any workplace that is part of it goes too — the market's stall, the barn's herdsmen, the post's merchant: none
         // can outlive the building it is part of. ⚠️ This asked for the marketer by name until D598, so a barn or a
         // trading post pulled down since D590 left its workplace standing on nothing (found by the fence's guard).
-        for (int i = Workplaces.Count - 1; i >= 0; i--)
+        if (TheWorkplaceIn(building) is Workplace works)
         {
-            if (Workplaces[i].Position == building.Position && Workplaces[i].Construction is null
-                && Workplaces[i].Kind is JobKind.Marketer or JobKind.Herdsman or JobKind.Merchant)
-            {
-                RetireWorkplace(Workplaces[i]);
-            }
+            RetireWorkplace(works);
         }
 
         // ANYWHERE THAT TAKES IT, not a warehouse by name (D132). Asking for the kind

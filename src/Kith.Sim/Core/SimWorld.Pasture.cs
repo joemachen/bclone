@@ -363,6 +363,12 @@ public sealed partial class SimWorld
             return barn.FenceStands ? "The pasture is fenced already." : "The fence is being built already.";
         }
 
+        // ⛔ As a fenced barn is not moved (D598), one on the move is not fenced (D1388).
+        if (MoveUnderWay(barn.Tile) is not null)
+        {
+            return "The barn is being moved — fence its pasture once it stands, or call the move off.";
+        }
+
         if (PlanAFence(barn, out string? why) is not { } plan)
         {
             return why;

@@ -623,6 +623,18 @@ public sealed partial class SimWorld
         return lodgers;
     }
 
+    /// <summary>A scorched building moved takes the mark with it, as its roof (D1388): left behind, it was never mended off either ground.</summary>
+    private void CarryTheFireMark(GridPos from, GridPos to)
+    {
+        for (int i = 0; i < FireMarks.Count; i++)
+        {
+            if (FireMarks[i].Site == from)
+            {
+                FireMarks[i] = FireMarks[i] with { Site = to };
+            }
+        }
+    }
+
     /// <summary>Mended: whatever fire stamped on this site is gone, and a family taken in goes home (from <c>Mend</c>).</summary>
     private void ClearTheFireAt(GridPos site)
     {

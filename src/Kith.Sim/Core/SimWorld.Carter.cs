@@ -490,7 +490,15 @@ public sealed partial class SimWorld
     private string WhereHeStands(CarterVisit visit) =>
         TheOpenPost() is StoreBuilding post && (DoorOf(post)?.Doorstep ?? post.Tile) == visit.Stand ? "at the trading post"
         : TownHall is TownHall hall && (DoorOf(hall)?.Doorstep ?? hall.Tile) == visit.Stand ? "at the town hall"
-        : WhereTheBandCamps;
+        : NearTheBandsCamp(visit.Stand) ? WhereTheBandCamps
+        : "by the roadside"; // the post or the hall he drew up at has moved, or come down (D1388)
+
+    /// <summary>Whether a stand is the one beside the cart, or on the founding site (<see cref="BesideTheCart"/>: within three tiles).</summary>
+    private bool NearTheBandsCamp(GridPos stand)
+    {
+        GridPos camp = BandCamp.ToTile();
+        return Math.Abs(stand.X - camp.X) <= 3 && Math.Abs(stand.Y - camp.Y) <= 3;
+    }
 
     /// <summary>He sets off out by any side, by the seed — the same as he came in by, or another.</summary>
     private void SetOffOut(CarterVisit visit)

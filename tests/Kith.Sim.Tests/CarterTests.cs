@@ -21,7 +21,7 @@ namespace Kith.Sim.Tests;
 public sealed class CarterTests
 {
     /// <summary>The fixture village with the carter coming in Year 2's spring, and allowed back two years on.</summary>
-    private static SimConfig Carting => VillageFixtures.Village with
+    internal static SimConfig Carting => VillageFixtures.Village with
     {
         CarterComes = true,
         CarterFirstYear = 1,
@@ -33,7 +33,7 @@ public sealed class CarterTests
     private static string Said(InMemoryLogSink sink) => string.Join(" | ", sink.Entries.Select(e => e.Message));
 
     /// <summary>Step until he comes onto the map — within Year 2's spring and summer.</summary>
-    private static (SimLoop Loop, InMemoryLogSink Log) Coming(SimConfig config, Action<SimWorld>? before = null)
+    internal static (SimLoop Loop, InMemoryLogSink Log) Coming(SimConfig config, Action<SimWorld>? before = null)
     {
         var log = new InMemoryLogSink();
         SimLoop loop = SimFactory.CreatePhase0(config, log);
@@ -49,7 +49,7 @@ public sealed class CarterTests
     }
 
     /// <summary>Step until he stands at his stand.</summary>
-    private static void ToHisStand(SimLoop loop)
+    internal static void ToHisStand(SimLoop loop)
     {
         int bound = loop.World.Config.TicksPerYear;
         while (loop.World.Carter is { Arrived: false } && bound-- > 0)

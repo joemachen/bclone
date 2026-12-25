@@ -156,6 +156,7 @@ pastures."* Asked the same day:
 
 1. **Fence the pasture** (a player input on the barn): refused, with the reason, when —
    - the barn has **no pasture painted**, or a fence already stands or is being built;
+   - the barn is **being moved** (D1388) — as a fenced one is not moved;
    - **no way in**: no fenced edge whose outside tile is free, walkable and reached from the village (the gate needs one);
    - it would **wall somebody off** — `WhatThisWouldWallOff` with the fence as a trial (a building inside the pasture is
      fine: it is reached through the gate).
