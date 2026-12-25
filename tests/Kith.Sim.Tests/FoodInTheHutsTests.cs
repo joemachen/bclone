@@ -210,6 +210,7 @@ public sealed class FoodInTheHutsTests
     {
         (SimLoop loop, Workplace lodge, _, StoreBuilding granary) = APose(Config, Swollen, w => JustUnder(w, w.Config.HutWarningPerHead));
         SimWorld world = loop.World;
+        world.WorkshopLearned = true; // a handcart is offered only to a village that can make one (D1381)
 
         string note = world.SwollenBufferNote(lodge);
         _output.WriteLine(note);
@@ -645,6 +646,9 @@ public sealed class FoodInTheHutsTests
     {
         (SimLoop loop, Workplace lodge, _, _) = APose(Config, Swollen, _ => 0);
         SimWorld world = loop.World;
+        world.WorkshopLearned = false;
+        Assert.EndsWith("More hands here, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge)); // nobody can make one yet (D1381)
+        world.WorkshopLearned = true;
         Assert.EndsWith("More hands here, a handcart for it, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge));
         lodge.HandcartUses = 1;
         Assert.EndsWith("More hands here, or a granary beside it, would bring it in.", world.SwollenBufferNote(lodge));

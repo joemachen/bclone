@@ -2,6 +2,7 @@
 
 > **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ⛔ **The valley's window, the minimap, removed from the game and the Menu at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) — merged into `main` at his *"Yes, merge"* (D1380), not pushed; the log heads the right column.** *(Read "on `slice/no-minimap`, not merged" until D1380.)* ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* ✅ **The smithy's *Forges:* added, iron tools from the first smithy (D1306), merged into `main`, not pushed (D1307).** *(Read "🔨 … on `slice/forge-new`" until D1307.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
+> ✅ **§6.3, what a good on the strip says under the pointer (D1383) — built on `slice/hollowmere-notes`, not merged.**
 > ✅ **The art lane's controls painted and in on `art` (A216, Joe: *"Yes, paint them"*; the pinned pin too, A217: *"Yes, paint
 > it"*), not wired** (§8.3).
 > ✅ Merged into `main` at his word (A218, *"Merge art"*). ✅ **All nine steps of §14 built on `slice/hud` (D873–D882,
@@ -137,7 +138,7 @@ harvest, no foraging — and its tooltip says so; a forecast would be the black 
 
 *At the founding:* 1,200 ÷ (4 × 168 a year) = 1.79 years → **lasts 7 seasons**.
 
-**Its tooltip** (`hud_details.png`): the total and what it counts in words; *on the shelves* (`FoodInGranaries`) and
+**Its tooltip** (`hud_details.png`; ⭐ since D1383 *Food* heads it and the whole cell answers, §6.3): the total and what it counts in words; *on the shelves* (`FoodInGranaries`) and
 *waiting in the huts* (`FoodWaitingInHuts`) when both are non-zero; each kind of food the village holds; *in the
 larders* (`FoodInLarders`), named and **not counted**; and the runway's sum in words.
 
@@ -152,6 +153,30 @@ word and this spec does not put it back unasked.
   reckoning (the amber `ShowShortfall` already gives firewood, logs, tools and handcarts), or while its met stock limit
   shows the ⚠ (D409). ⛔ **A shortage never hides**: firewood at 0 in a village that wants firewood stays on the front, amber.
 - **`more ▾` keeps every good the village knows, zeros included** (D502's rule for what it does not know is unchanged).
+
+### 6.3 What a good says under the pointer (D1383)
+
+> ✅ **Built on `slice/hollowmere-notes`, not merged.** Joe: *"mousing over the food, logs, stone, tools, etc should show a tooltip
+> with more info on that resource."* Until then only the number answered, with its two counts (D1286); the oak hides the good's name.
+
+**The whole cell answers** — icon, number, word and badge — in both looks, and every row of `more ▾`. In short plain lines, each left
+out when it does not apply:
+
+1. **The good's name**, in the heading face.
+2. **In the stores**; on its own line, **held in all**, when that is more. A good kept at its hut (herbs, remedies) says where.
+3. **On the ground, and why** (`WhyItLiesOnTheGround`).
+4. **Your limit**, while it is not met. A limit over several goods names them.
+5. **Who makes it**: a line a trade, *Foresters: 1 working of 2 seats* — Professions' count, of the workplaces set to this good
+   (*Smiths: none making this now* when every smithy forges another tool; *no iron mine stands*). **Laborers** when painted ground
+   gives it, with how many are at it. A good no trade makes says where it comes from.
+6. **What it is for**, off the rows: building, mending, what it goes into, and how it is burnt, worn, carried, eaten or drunk.
+7. **The shortage** (the amber's reason), then **the met limit** (the badge's reason), last.
+
+- The words are the sim's (`SimWorld.SayTheGood`), the names the data's. No forecast. ⛔ Nothing the village cannot have yet is named (D1381).
+- ⭐ **Composed when the pointer asks, never per frame** (`GoodsCell`, `GoodsTable`): the strip built a sentence a good every frame until D1383.
+- The slip is the strip's text size, 340 wide at most, a long line wrapped. ⚠️ The engine's own tooltip wraps nothing and ignores the UI size.
+- **Food** keeps §6.1's words under its name, in the same slip.
+- The probe: `goods words:`, in the look worn; run it once more with `KITH_LOOK=oak`.
 
 ## 7. The dev bar
 

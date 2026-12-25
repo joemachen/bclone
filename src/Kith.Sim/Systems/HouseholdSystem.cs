@@ -518,10 +518,11 @@ public sealed partial class HouseholdSystem : ISimSystem
         return world.MoveFood(from.Stockpile, into, share);
     }
 
-    private static void MoveIn(
+    internal static void MoveIn(
         SimWorld world, Villager villager, Household household, Point? home, bool keepTheirName = false)
     {
-        world.HouseholdOf(villager).RemoveMember(villager.Id);
+        Household left = world.HouseholdOf(villager);
+        left.RemoveMember(villager.Id);
         villager.HouseholdId = household.Id;
 
         // ⭐ A child taken in, or come with a widowed parent, keeps the name they were born to (`family.md §3.1`, D1372) — and so
@@ -546,6 +547,7 @@ public sealed partial class HouseholdSystem : ISimSystem
         }
 
         household.AddMember(villager.Id);
+        world.TheChestMayMoveWith(villager, left); // the founders' chest, theirs to take along if nobody is left there (D1385)
     }
 
     /// <summary>

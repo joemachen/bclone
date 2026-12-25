@@ -190,13 +190,19 @@ public sealed class MarketTests
         // household's larder can refill for a perfectly good reason and prove nothing.
         // What matters is how much of the village's goods are sitting in houses with
         // nobody in them, summed over time.
-        SimConfig config = Config;
-
-        long withMarket = StrandedGoodsOverTime(config);
-        long without = StrandedGoodsOverTime(config with { MarketCapacity = 0 });
+        // ⚠️ FOUR VALLEYS SINCE D1383, ONE UNTIL THEN — this fixture's own and seeds 1 to 3. The orchard learned later (D1382) sent the
+        // fixture's valley another way, and in it alone the market leaves more (320,674 against 176,154). Measured on 24 valleys × 200
+        // years: less with a market in 21 of them with the orchard at 20,000 and in 21 at 25,000; in all 2.86 and 3.22 million
+        // against 7.73. So one valley says nothing here, and its own is kept among the four.
+        ulong?[] valleys = { null, 1UL, 2UL, 3UL };
+        var stranded = new long[valleys.Length * 2];
+        Parallel.For(0, stranded.Length, i =>
+            stranded[i] = StrandedGoodsOverTime(i % 2 == 0 ? Config : Config with { MarketCapacity = 0 }, valleys[i / 2]));
+        long withMarket = stranded.Where((_, i) => i % 2 == 0).Sum();
+        long without = stranded.Where((_, i) => i % 2 == 1).Sum();
 
         _output.WriteLine(
-            $"goods-years stranded in empty homes: {withMarket} with a market, {without} without.");
+            $"goods-years stranded in empty homes: {withMarket} with a market, {without} without ({string.Join(", ", stranded)}).");
 
         Assert.True(without > 0,
             "Goods never piled up in an empty house even with no market, so this guard is " +
@@ -217,9 +223,9 @@ public sealed class MarketTests
     /// at the year boundary — the labour pass runs there, which makes it the one
     /// instant that does not reflect the year.
     /// </remarks>
-    private static long StrandedGoodsOverTime(SimConfig config)
+    private static long StrandedGoodsOverTime(SimConfig config, ulong? seed)
     {
-        SimLoop loop = Build(config);
+        SimLoop loop = seed is ulong own ? SimFactory.CreatePhase0(config, new InMemoryLogSink(), own) : Build(config);
         long total = 0;
 
         for (int season = 1; season <= 200 * 4; season++)

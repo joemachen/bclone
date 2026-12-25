@@ -352,6 +352,8 @@ public sealed class SaveLoadTests : IDisposable
             "FirstOutbreakTick",
             // W6 (D990): the first fever and the founder who knows herbs (`FoundersChestTests.TheFieldsAreSavedAndAnOldFeverCounts`).
             "FirstFeverTick", "FoundersHealerId",
+            // D1385: the founders' chest out of the cart, and whose since the healer died (`FoundersChestTests.TheKeptChestIsHashedAndSaved`).
+            "FoundersChestKept", "FoundersChestHousehold",
             // W8 (D1011): drought's gate, its year, the year told and the autumn's withered tiles (`DroughtTests.ItsStateIsSavedAndHashed`).
             "HarvestsRipened", "NextDryYear", "DryYearToldFor", "WitheredTiles",
             // W8 piece 2 (D1017): blight's year, the year told, its crop and the autumn's blackened tiles (`BlightTests.ItsStateIsSavedAndHashed`).

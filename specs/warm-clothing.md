@@ -390,7 +390,9 @@ boat carried sheep (every four to six years).
      sheep aboard."*
    - **The barn card:** the ask row goes, and the card's status line is the pointer (`SayTheHerd`, D1048): an empty barn
      with no order says *"No sheep yet — … sheep come by boat, now and then — set an order for them at the trading post"*;
-     with one, *"… the post's order asks for up to N, and the next boat from … with sheep brings them …"*.
+     with one, *"… the post's order asks for up to N, and the next boat from … with sheep brings them …"*. ⭐ Before a post
+     can be built (a barn Tobin taught, no town hall yet) it names when one can be, never an order to place there: *"… sheep come by
+     trade, once the town hall stands and a trading post is built on the river."* (D1381).
    - **The boat's words when it buys none** (D1044's line) name **the post's order**, not the barns: *"the post's order asked
      for sheep, but …"*.
 6. **What it must not do.** No sheep bought unordered; no cattle cargo moved (cattle at 100 skip the roll); no beast landed in

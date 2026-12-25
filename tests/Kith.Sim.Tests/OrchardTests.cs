@@ -97,7 +97,7 @@ public sealed class OrchardTests
     [Fact]
     public void TheOrchardIsLearnedAtTheNumberOfForageGathered()
     {
-        // ⚠️ A knob that is not the default (11, not 20,000), so a mutant reading a constant goes red.
+        // ⚠️ A knob that is not the default (11, not 25,000), so a mutant reading a constant goes red.
         SimConfig config = Config with { BarleyUnlockForage = 5, OrchardUnlockForage = 11 };
         SimWorld world = Loop(config).World;
         Villager forager = world.Villagers.First(v => v.Alive);
@@ -133,6 +133,31 @@ public sealed class OrchardTests
         Assert.Equal((21, 11), TechTree.ProgressOf(world, TechCondition.OrchardForage));
         Assert.Equal(TechState.Known, TechTree.StateOf(world, node).State);
         Assert.True(TechTree.IntroducesTheMap(TechCondition.OrchardForage));
+    }
+
+    /// <summary>⭐ Joe's year (D1382, *"year 30"*): the shipped number, and the code's own default beside it.</summary>
+    [Fact]
+    public void JoesOrchardYearShips()
+    {
+        Assert.Equal(25_000, ShippedConfig.Load().OrchardUnlockForage);
+        Assert.Equal(25_000, new SimConfig().OrchardUnlockForage);
+    }
+
+    /// <summary>⭐ A village that learned the orchard before the number went up keeps it, though its count is under the new one (D1382).</summary>
+    [Fact]
+    public void AVillageThatHasTheOrchardKeepsItWhenTheNumberGoesUp()
+    {
+        SimLoop loop = SimFactory.CreatePhase0(ShippedConfig.Load() with { OrchardUnlockForage = 11 }, new InMemoryLogSink());
+        loop.World.Foraged(11, null);
+        Assert.True(loop.World.OrchardLearned);
+        JsonObject document = SaveGame.Capture(loop, "test", "2026-12-24 12:00", "test");
+
+        SimWorld loaded = SaveGame.Load(JsonNode.Parse(SaveFile.TextOf(document))!.AsObject(), ShippedConfig.Load(), null).World;
+        Assert.True(loaded.ForagedEver < loaded.Config.OrchardUnlockForage);
+        Assert.True(loaded.IsUnlocked(BuildingKind.Orchard));
+        Assert.True(loaded.IsUnlocked(BuildingKind.Apiary));
+        loaded.Foraged(1, null);
+        Assert.True(loaded.OrchardLearned);
     }
 
     /// <summary>

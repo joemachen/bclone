@@ -1717,10 +1717,12 @@ public sealed record SimConfig
     /// </summary>
     /// <remarks>
     /// Measured on all 85 of his saves (`tools/harness/ZzOrchard.cs`, read only): 20,000 gathered at about Year 25 — the
-    /// orchard learned a generation in, so its first fruit falls to that generation's children.
+    /// orchard learned a generation in, so its first fruit falls to that generation's children. ⭐ <b>25,000</b> since D1382 (Joe,
+    /// 2026-12-24: <i>"move the orchard trigger back even further in the game"</i> and, asked the year, <i>"year 30"</i>): half his
+    /// villages have gathered it by Year 30, the middle half in Years 29–33 (`ZzOrchardYears`, copies of his saves).
     /// </remarks>
     [JsonPropertyName("orchard_unlock_forage")]
-    public int OrchardUnlockForage { get; init; } = 20000;
+    public int OrchardUnlockForage { get; init; } = 25000;
 
     /// <summary>
     /// ⭐ Meat and fish brought in, all told, before the village learns the smokehouse (7G, `kitchen.md §0` call 6) — by doing: every

@@ -92,8 +92,7 @@ public sealed partial class SimWorld
         if (chest > 0)
         {
             return $"Nothing in {store.Name} goes to a store: what is left is the founders' chest — "
-                + $"{(chest == 1 ? "one remedy" : CountWord(chest) + " remedies")}, which only a herbalist's hut keeps. "
-                + $"Pull {store.Name} down and the chest goes with it.";
+                + $"{Remedies(chest)}, which only a herbalist's hut keeps. {WhoWouldKeepTheChest(store)}";
         }
 
         return store.Store.Held <= 0

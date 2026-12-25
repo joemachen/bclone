@@ -29,6 +29,14 @@ public sealed partial class SimWorld
     /// <summary>What one of this coat is called on a back — <i>"leather coat"</i>, <i>"wool coat"</i>.</summary>
     public string CoatNameOf(Goods coat) => GoodsCatalog[coat].CoatName ?? "coat";
 
+    /// <summary>
+    /// Where a coat comes from, for the coatless person's card — led by its space, and nothing at all until the village can build the shop
+    /// it names (D1381).
+    /// </summary>
+    public string WhereACoatComesFrom => IsUnlocked(BuildingKind.TailorShop)
+        ? " A tailor's shop sews coats from leather; any adult fetches one from a store."
+        : string.Empty;
+
     /// <summary>Every coat held against its limit, of every kind — what the tailor's derived stop counts (W10).</summary>
     internal int CoatsHeld()
     {

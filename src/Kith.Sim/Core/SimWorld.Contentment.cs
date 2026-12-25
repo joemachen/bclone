@@ -135,6 +135,7 @@ public sealed partial class SimWorld
         }
 
         Narrate($"{names} {verb} left the valley{taking}{why}. {Clock.SeasonAndYear()}.", LogCategory.Life);
+        TheChestMayBeGone(); // the founder who knows herbs may be among them (D1384)
 
         if (Population == 0)
         {

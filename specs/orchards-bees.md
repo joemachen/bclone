@@ -25,7 +25,7 @@
    villages would bear past most of the years you play.
 2. **How the orchard is learned.** **Recommended: a forager's find, barley's route** — *"a forager comes home with a graft
    cut from a wild apple tree"* once the village has gathered **20,000** from the wild, about **Year 25** across your 89
-   saves. The apples, pears and cherries come with it. *The other way, a master farmer's technique* (knowledge that lives in
+   saves *(⭐ 25,000, about Year 30, since D1382)*. The apples, pears and cherries come with it. *The other way, a master farmer's technique* (knowledge that lives in
    people, lost with the last who knows it): a home-grown master farmer appears around **Year 50** in Willowdale and Ashbourne
    and not yet in Elderwood (Year 51) or Ravenscar (Year 46), so an orchard would bear at Year 70 at the soonest.
 3. **Who works an orchard.** **Recommended: the farmers.** An orchard is its own building with its own painted ground, and
@@ -46,7 +46,7 @@
    15 % and the mead.
 
 ✅ **Answered, typed in this slice's session (D1236): *"All as recommended"*** — said back to him before building: first fruit
-after 20 years; a forager's find at 20,000 gathered teaches the orchard and the apiary together; the farmers work the orchard,
+after 20 years; a forager's find at 20,000 gathered (25,000 since D1382) teaches the orchard and the apiary together; the farmers work the orchard,
 its card picking apples, pears or cherries; the bees reach 12 tiles and add 15 % while the apiary has a keeper; every fruit
 and honey food, apples → cider, pears → perry, honey → mead, cherries food only; a bearing tree gives 67; a beekeeper about
 300 honey a year.
@@ -79,7 +79,7 @@ a hidden bonus — every number the bees add is on a card.
   *Brews* is one choice kept until changed (barley's *Grows*, D823).
 - **§2.3 / §0.1** — drought's answer without a building in the field; a decision whose cost (ground and time) is visible.
 - **A village with no orchard and no apiary reads exactly as today** — every new state is sparse in the hash; no golden
-  village learns the orchard unless it gathers 20,000 from the wild, and learning a Lore node hashes nothing.
+  village learns the orchard unless it gathers 25,000 from the wild (20,000 until D1382), and learning a Lore node hashes nothing.
 
 ## 3. What exists today, read off the code (`18dae282`)
 
@@ -93,11 +93,11 @@ a hidden bonus — every number the bees add is on a card.
 | **The brewery** | one batch row a trade: Barley 20 → Ale 10 | *Brews:* on its card (the tailor's coat choice, `CoatBatchAt`): ale, cider, perry, mead — each drink's row says what it is brewed from |
 | **The tavern** | ale typed by hand at every site; an evening drinks one ale | any drink — a `drink` column on the good row |
 | **A reach that changes a yield** | none adds yield; drought's `IsWatered` is a cached per-tile bool said on the well's card, the farm's card and the tile | the bees' reach, the same cached shape, said in the same three places |
-| **Lore** | barley, the brewery and the tavern learned on `ForageGathered` (14,000) | the orchard and the apiary on a forage count of their own (20,000) |
+| **Lore** | barley, the brewery and the tavern learned on `ForageGathered` (14,000) | the orchard and the apiary on a forage count of their own (25,000; 20,000 until D1382) |
 
 ## 4. What the player sees — in order
 
-1. **The moment** (about Year 25): *"Mira came home from the woods with a graft cut from a wild apple tree. The village can
+1. **The moment** (about Year 30; 25 until D1382): *"Mira came home from the woods with a graft cut from a wild apple tree. The village can
    plant an orchard now — and keep bees beside it."* The orchard and the apiary join the build bar; Lore shows the two nodes.
    ⚙️ *Built at D1236 naming the orchard alone — the bees were dropped from the moment's words, and Joe noticed (*"the unlock
    window doesnt seem to mention the apiary and its value along with the orchard"*). Since D1237 it ends: "And it can keep bees
@@ -181,7 +181,7 @@ logs), though no village holds any until it has an orchard or an apiary.
 - **Lore:** `orchard` on the *Ground* trunk (*"Gather enough from the wild, and a forager comes home with a graft cut from a
   wild apple tree — an orchard to plant, its fruit a generation off"*), unlocks the orchard and the three tree crops; `apiary`
   beside it (*"Learned with the orchard: hives among the blossom"*), unlocks the apiary. Condition `OrchardForage` (new):
-  `ForageEver` ≥ `orchard_unlock_forage` (20,000). The moment is raised by the gather that crosses the number, once in a
+  `ForageEver` ≥ `orchard_unlock_forage` (25,000; 20,000 until D1382). The moment is raised by the gather that crosses the number, once in a
   village's life, naming the forager.
 - ⚙️ **Built with a latch, barley's real shape** (this said *"no latch, nothing hashed"*, which is not what barley does):
   `SimWorld.OrchardLearned`, set by that gather, saved as `orchard_learned` and mixed into the hash under tag `0xCA` only when
@@ -266,6 +266,10 @@ the lifetime forage of every one of his 85 saves read without stepping):
 - **A generation is 26–28 years** (the mean age of a parent at a child's birth, 62–212 births a village).
 - **Forage gathered, all 85 saves:** 14,000 (barley, D1223) around Year 16–19; **20,000 around Year 25** (Ashbourne
   yarrow-clover 20,752 at Y25; Oakhaven hollow-yew 19,102 at Y28; Fernhollow moth-meadow 23,827 at Y29); 25,000 about Year 30–34.
+  - ⭐ **Later since D1382: 25,000, about Year 30** (Joe: *"year 30"*, D1381's table put to him). His Hollowmere learned it in Year 22: *"move the orchard trigger back even
+    further in the game"*. Measured on copies of his saves (`ZzOrchardYears.cs`), half his villages there by: **25,000 — Year 30;
+    30,000 — Year 35; 35,000 — Year 40**; first fruit about twenty-one years after. The apiary comes with the orchard, so it waits
+    too. A village that has the orchard keeps it whatever the number (`OrchardLearned`, saved).
 - **A master farmer** (who would carry a farmer's technique): rotation first known at Year 50 in Willowdale (Ashbourne's before
   its records); none yet in Elderwood (Y51) or Ravenscar (Y46) — call 2's other way.
 - **What follows, recommended:** `orchard_unlock_forage` 20,000; `bears_after_years` 20 on each fruit's crop row;
@@ -345,14 +349,14 @@ seven goods.
 - **Blight** — strikes ripe field tiles of one crop; never a tree.
 - **The apiary without a keeper** — no honey, no bees' reach, said on its card.
 - **The tavern with cider and no ale** — open; pours cider.
-- **An older save** — no planting years, no `brews`; learned at once if its forage is past 20,000 (no moment).
+- **An older save** — no planting years, no `brews`; learned at once if its forage is past 25,000 (no moment).
 
 ## 10. Testing (TDD; every guard red-checked, its reds counted — D326)
 
 `OrchardTests` (new), the fixture village posed:
 
-1. **Learning** — the orchard and the apiary refused before 20,000 forage with the sentence, allowed at it; the moment said once,
-   naming the forager; Lore's progress *n of 20,000*.
+1. **Learning** — the orchard and the apiary refused before 25,000 forage with the sentence, allowed at it; the moment said once,
+   naming the forager; Lore's progress *n of 25,000*.
 2. **Planting** — a farmer of an orchard plants painted ground in spring: `Orchard`, the fruit's id, this year; not in summer;
    never twice; the orchard asks no hands once planted and not bearing.
 3. **Bearing** — at Fall a tree younger than `bears_after_years` does not fruit; one that old does; the first-fruit moment once.
