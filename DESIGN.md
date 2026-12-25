@@ -1440,7 +1440,7 @@ established line (D784–D785); the Kith rename (D812–D813); play notes (D814�
 (D886–D889); play notes, batch 2 (D893–D904); move, revamped (D945–D950); the build cards (D970–D975); the lore panel
 (D976–D980); the HUD play notes (D998–D1001); store limits by trade (D1002–D1006); the docs archive (D1069–D1071); the sim split, `SimWorld` and `BehaviorSystem` by system (D1086–D1088).
 
-**Systems now:** `slice/beds-and-sites` — two garden beds a home (D1386), built; and a finished building keeps its site's number (D1387), built; the view reads it (A630). Next by his word, courtship and weddings come back as a proposal with options (D1368–D1377).
+**Systems now:** `slice/barn-move` — a moved barn, market, stall or trading post takes both its halves with it, being built (D1388). Next by his word, courtship and weddings come back as a proposal with options (D1368–D1377).
 
 **Art now:** `art` in `.claude/worktrees/art`; its newest entry is the head of §7's Art list, its queue the 🎨 items in HANDOFF's ⏸️ list.
 
