@@ -103,7 +103,7 @@ with no line between them (the mill and the bakery) they get **a bracket underne
 - **With nothing hovered it shows the technique closest to being learned** — of those in progress, the fullest bar
   (progress ÷ its number; the data's order breaks a tie), named *"Closest: …"*; with none in progress, the first not yet
   known; with neither, a line saying nothing is in sight yet. The chip the band is about is ringed in the selection ink.
-- **Fitting.** The room is **the screen above the tool bar** (Lore may lie over the top bar while it is read), less the
+- **Fitting.** The room is **the screen above the tool bar** (under the top boards where its chips can still be read there, else over them — A636, `hud.md §9.7`), less the
   window's own chrome (title and caption), in the panel's units at the UI dial's scale. When the panel at the dial's size
   is wider or taller than the room, it is drawn smaller **down to the legibility floor, 80 % (Joe's call 3, D978)** and no
   further.
