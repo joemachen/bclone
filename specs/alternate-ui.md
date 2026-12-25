@@ -363,7 +363,8 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    its `PlayerTicks` row (`Main.Settings.cs`) and `AddTheAlertsCloseTick(body);` (`Main.cs`).
 8. **His eighth pass** (A598, his answers to pass 7 at `5fe25f37`): both pending commits his; a window dragged taller lengthens its
    paper (`PaintedPatch.Lengthens`: its middle laid again, every other band turned over, never stretched); the countdown blind to the
-   pointer (held only while paused); his picks painted in `altui.jsx` — `crest` the smith's iron (340 × 112, `CrestRise` 46), `paper_held`
+   pointer (held only while paused) *(overturned by Joe, D1393: the line is full while the pointer is on the alert and starts again from
+   full when it leaves, as pass 7 built it)*; his picks painted in `altui.jsx` — `crest` the smith's iron (340 × 112, `CrestRise` 46), `paper_held`
    the lapis bookmark (`HollowRise` 9), the plaques' edge one line of ink, the cards' walnut at 7. The probe: `Main.OakPassEight.cs`. Merged (`6550d325`, A599).
 9. **The tabs and the held squares** (A604, his *"yes, thinner on those too"*) — built on `art`, not merged: the thinner walnut of
    pass 8 on `tab`, `tab_held` (the rim 7 → 3.5 master px) and `square_held` (6 → 3, the bead kept); sizes, margins and rooms as they

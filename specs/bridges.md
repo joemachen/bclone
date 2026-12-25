@@ -4,7 +4,7 @@
 building. Wood bridges first, stone upgrades later"*), D546 (Joe's calls, 2026-10-10), D547 (measured), D548 (built),
 D549 (placed by drag, at any angle — Joe, after playing it), D1196–D1198 (the card's *Rebuild in stone* and the question
 before it — Joe's Willowdale notes 3 and 4, §5.3a).
-**Status:** 🔨 **§4 item 9, a tile between a bridge and a home's yard, built on `slice/small-faults` (D1391), not merged**; ✅ **§4.2, the way on and off kept clear, built (D1312) and merged into `main` (D1315, `0e7a3493`), not played**; ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
+**Status:** ✅ **§4 item 9, a tile between a bridge and a home's yard, built (D1391), merged into `main` and pushed (`bb7dff1f`)**; ✅ **§4.2, the way on and off kept clear, built (D1312) and merged into `main` (D1315, `0e7a3493`), not played**; ✅ **built, played and merged (D546–D551)**; 🔨 **§5.3a, the card's *Rebuild in stone* and the question before it,
 built on `slice/bridge-upgrade` (D1198), view only, not yet played or merged** — ✅ **played, merged into `main` and pushed at his word (D1199–D1200)** *(read "not yet played or merged" until D1220, Phase 6's gate)* — — sim and view; Joe played both the first placement (D548) and the
 drag (D549: *"everything is good except let bridges be longer than 8 tiles. 12 max."*, D550). `BridgeTests` (16) green and red-checked — 25 mutants, 37 reds, no zeros (§11); the probe's `bridge:` line
 red-checked (3 of 3). No golden moved. Slice 3 of

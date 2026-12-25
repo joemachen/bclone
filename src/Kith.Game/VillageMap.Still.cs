@@ -112,6 +112,8 @@ public sealed partial class VillageMap
         _outlinesTracedAtStanding = live._outlinesTracedAtStanding;
         _outlinesTracedAtDry = live._outlinesTracedAtDry;
         _outlinesTracedOffTheBank = live._outlinesTracedOffTheBank;
+        _outlinesTracedToTheBank = live._outlinesTracedToTheBank;
+        _drawnBank = live._drawnBank;
         _spentAtEdits = live._spentAtEdits;
         _spentAtTerrain = live._spentAtTerrain;
 

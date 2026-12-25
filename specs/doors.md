@@ -9,7 +9,7 @@ through the door, the facings nobody chose, the door priced into the economy; a 
 every side (Joe, D624–D625). Goldens re-taken once. **✅ The view (§9 commit 5, §12) BUILT (D657), PLAYED BY JOE
 (*"looks good. merge and push"*) AND MERGED TO `main` (D658), pushed:** the door drawn on every doored building and the ghost, the ghost starting toward the nearest store,
 the moved-door sentence on the cards and on marking, spurs landing on doors. ⭐ **§13, a door that moves turns no building round,
-BUILT on `slice/small-faults` (D1392), not merged.** Owner: Joe + Claude Code.
+BUILT (D1392), merged into `main` and pushed (`bb7dff1f`).** Owner: Joe + Claude Code.
 
 ---
 
