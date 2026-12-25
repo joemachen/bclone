@@ -106,16 +106,18 @@ public partial class VillageMap
     }
 
     /// <summary>A tile to a household's cart. Open: grass on nobody's plot or work ground, nothing built on it and no workplace beside it.</summary>
-    private CartGroundKind CartGroundOn(int household, GridPos tile)
+    internal CartGroundKind CartGroundOn(int household, GridPos tile, SimWorld? of = null)
     {
-        SimWorld world = _world!;
+        SimWorld world = of ?? _world!;
         int owner = world.Zones.PlotOwner(tile);
         if (owner != 0)
         {
             return owner == household ? CartGroundKind.Own : CartGroundKind.Taken;
         }
 
-        if (!world.Map.Contains(tile) || world.Map.TerrainAt(tile) == Terrain.Water || WhatIsDrawnOver(tile) is not null)
+        // ⭐ A626: nor on the way on and off a bridge, nor on what one going up is built from.
+        if (!world.Map.Contains(tile) || world.Map.TerrainAt(tile) == Terrain.Water
+            || world.OnABridgesApproach(tile) || ABridgesStackIsOn(world, tile) || WhatIsDrawnOver(tile) is not null)
         {
             return CartGroundKind.Taken;
         }

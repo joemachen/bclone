@@ -2052,10 +2052,10 @@ public partial class VillageMap
 
     /// <summary>
     /// ⭐⭐ A home's yard (§4.2): the same things in every home, placed per household by its id — on its own plot's tiles
-    /// (<paramref name="tiles"/>, in the house's frame), the farthest from the door first.
+    /// (<paramref name="tiles"/>, in the house's frame, the garden's beds first), where <see cref="HomeYardPlanOf"/> has room for them.
     /// </summary>
     private static void HomeYard(
-        List<RoofPiece> pieces, RoofFrame frame, BuildingKindTier tier, Vector2[] tiles, Vector2 doorOut, float hw, float hd, YardState s, int seed, PlacedShape? shape = null)
+        List<RoofPiece> pieces, RoofFrame frame, BuildingKindTier tier, Vector2[] tiles, float radians, Vector2 doorOut, Vector2? doorAt, float hw, float hd, YardState s, int seed, PlacedShape? shape)
     {
         var k = new YardKit(pieces, frame);
         if (tiles.Length == 0)
@@ -2064,78 +2064,73 @@ public partial class VillageMap
         }
 
         // ⭐ The kitchen garden's beds (7D; drawn A500, `garden-art.md §2`): the first tiles, as many as the garden has; the yard's own
-        // things go on the rest, or over the beds where the yard is all garden.
+        // things stand clear of them.
+        int beds = 0;
         if (s.Garden is string garden && garden.IndexOf(':') is int colon and > 0
             && int.TryParse(garden.AsSpan(0, colon), out int veg))
         {
             string stages = garden[(colon + 1)..];
-            int beds = Math.Min(stages.Length, tiles.Length);
+            beds = Math.Min(stages.Length, tiles.Length);
             for (int i = 0; i < beds; i++)
             {
                 GardenBed(k, tiles[i], stages[i], (Goods)veg, seed + i);
             }
-
-            tiles = beds < tiles.Length ? tiles[beds..] : tiles;
         }
 
-        // The tiles, the farthest from the door first (ties by position, never by hash order).
-        Vector2 door = doorOut * hd;
-        var order = tiles.OrderByDescending(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).ToArray();
-        Vector2 back = -doorOut;
-
-        // The washing line across the farthest one or two tiles.
-        Vector2 far = order[0];
-        Vector2 lineWay = new Vector2(-back.Y, back.X);
-        float shift = (Hash01(seed, 1, 111) - 0.5f) * 0.3f;
-        WashingLine(k, far + (lineWay * (-0.38f + shift)) + (back * 0.1f), far + (lineWay * (0.38f + shift)) - (back * (0.05f + (Hash01(seed, 2, 112) * 0.15f))), seed);
-
-        // The privy (a manor's woodshed and its sundial) in the farthest tile's far corner.
-        float corner = Hash01(seed, 3, 113) < 0.5f ? -1f : 1f;
-        Vector2 privyAt = far + (back * 0.28f) + (lineWay * corner * 0.3f);
-        if (tier == BuildingKindTier.Manor)
+        // ⭐ A626: each at its own place, off the beds and off each other; what has no room is left off.
+        HomeYardPlan plan = HomeYardPlanOf(tier, tiles, beds, radians, doorOut, doorAt, hw, hd, seed, shape);
+        if (plan.Line is YardSpot line)
         {
-            Woodshed(k, privyAt);
-            if (order.Length > 1)
-            {
-                Sundial(k, order[1] + (lineWay * -corner * 0.25f));
-            }
-        }
-        else
-        {
-            Privy(k, privyAt);
+            Vector2 half = Vector2.Right.Rotated(line.Turn) * line.Length / 2f;
+            WashingLine(k, line.At - half, line.At + half, seed);
         }
 
-        // The woodpile and the block in the yard tile nearest the house's back wall.
-        Vector2 nearBack = tiles.OrderBy(p => (p - (back * hd)).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).First();
-        Vector2 toHouse = (-nearBack).Normalized();
-        float pileTurn = new Vector2(-toHouse.Y, toHouse.X).Angle();
-        Firewood(k, "woodpile", nearBack + (toHouse * 0.3f), pileTurn, 0.8f, s.Stock);
-        ChoppingBlock(k, nearBack + (toHouse * -0.1f) + (new Vector2(-toHouse.Y, toHouse.X) * (Hash01(seed, 4, 114) < 0.5f ? 0.3f : -0.3f)));
-
-        // The larder by the back door: as many barrels and sacks as its level (§2) — only if the plot has ground behind the house.
-        Vector2 larder = (back * (hd + 0.14f)) + (new Vector2(-back.Y, back.X) * (Hash01(seed, 5, 115) < 0.5f ? -1f : 1f) * hw * 0.55f);
-        bool behind = tiles.Any(p => p.Dot(back) > 0.5f && Mathf.Abs(p.Dot(new Vector2(-back.Y, back.X)) - larder.Dot(new Vector2(-back.Y, back.X))) < 0.6f);
-        // ⭐ A609: against the back wall a painted version really has.
-        Vector2[]? against = shape is null ? null : LarderAgainst(shape, back, Mathf.Sign(larder.Dot(new Vector2(-back.Y, back.X))), hw, hd);
-        for (int i = 0; behind && i < s.Stock2; i++)
+        if (plan.Privy is YardSpot privy && tier == BuildingKindTier.Manor)
         {
-            Vector2 at = against is null ? larder + (new Vector2(-back.Y, back.X) * (i * 0.15f)) + (back * ((i & 1) * 0.07f)) : against[Math.Min(i, against.Length - 1)];
+            Woodshed(k, privy.At);
+        }
+        else if (plan.Privy is YardSpot small)
+        {
+            Privy(k, small.At);
+        }
+
+        if (plan.Sundial is YardSpot dial)
+        {
+            Sundial(k, dial.At);
+        }
+
+        // The woodpile as long as its level, the larder as many barrels and sacks as its own (§2).
+        if (plan.Woodpile is YardSpot pile)
+        {
+            Firewood(k, "woodpile", pile.At, pile.Turn, pile.Length, s.Stock);
+        }
+
+        if (plan.Block is YardSpot block)
+        {
+            ChoppingBlock(k, block.At);
+        }
+
+        for (int i = 0; i < Math.Min((int)s.Stock2, plan.Larder.Length); i++)
+        {
             if (i == 3)
             {
-                Sack(k, "larder", at, 0.4f, SackColour);
+                Sack(k, "larder", plan.Larder[i], 0.4f, SackColour);
             }
             else
             {
-                Barrel(k, "larder", at, 0.075f);
+                Barrel(k, "larder", plan.Larder[i], 0.075f);
             }
         }
 
-        // The water butt at a corner of the house; the bench in the yard tile nearest the door (the house's front is the lane).
-        float side = Hash01(seed, 6, 116) < 0.5f ? -1f : 1f;
-        Vector2 across = new(-doorOut.Y, doorOut.X);
-        Barrel(k, "water butt", shape is null ? (across * side * (hw + 0.1f)) + (back * hd * 0.6f) : ButtBeside(shape, across * side, back, hw, hd), 0.08f, YardWater);
-        Vector2 nearDoor = tiles.OrderBy(p => (p - door).LengthSquared()).ThenBy(p => p.X).ThenBy(p => p.Y).First();
-        Bench(k, nearDoor + (doorOut * 0.28f) - (nearDoor.Dot(across) > 0f ? across : -across) * 0.15f, across.Angle());
+        if (plan.Butt is YardSpot butt)
+        {
+            Barrel(k, "water butt", butt.At, 0.08f, YardWater);
+        }
+
+        if (plan.Bench is YardSpot bench)
+        {
+            Bench(k, bench.At, bench.Turn);
+        }
     }
 
     /// <summary>A house's tier, for its yard and its fence (§4.3).</summary>

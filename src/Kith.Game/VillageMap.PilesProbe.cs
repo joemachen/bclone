@@ -226,10 +226,21 @@ public partial class VillageMap
                 faults.Add($"the stockpile's ground is not its painting (one painted piece {painted}; {StockpileGroundAt} 256 square, mipmapped {sheet}; earth, kerb and post {looks})");
             }
 
+            // ⭐ A629: a painted good is painted in a heap on open ground too; without its painting it is a blank block. ⚠️ This holds the
+            // painting a run is drawn in, not that the heaps' own draw asks for it: that was seen in a picture (nothing is drawn headless).
+            foreach (Goods good in new[] { Goods.Logs, Goods.Firewood, Goods.Wheat, Goods.Flour, Goods.Handcart })
+            {
+                List<RoofRun> runs = RoofRuns(HeapDrawing(good, 3, 7, Vector2.Zero), 48f).Where(run => run.Material is not null).ToList();
+                if (runs.Count == 0 || runs.Any(run => PaintingOf(run)?.DiffuseTexture is null))
+                {
+                    faults.Add($"a heap of {good} has {runs.Count} painted runs, some with no painting");
+                }
+            }
+
             string onTheMap = HeapsOnTheMap(faults);
 
             return faults.Count == 0
-                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; the spill the good's colour; the ground painted, earth in a kerb (A602); {onTheMap}"
+                ? $"[widths] stock piles: ✅ six sizes, 1–9 to 400 + (§5); a stockpile's sizes its yard state, laid again across a size and not within one; logs, firewood and stone each drawn only when held, on the yard at two turns; one to nine bays inside the yard and apart, ten goods nine; the stone unmoved when the logs grow; a good no painter names as sacks; all 17 goods' piles grow with their size; the spill the good's colour; the ground painted, earth in a kerb (A602); logs, firewood, wheat, flour and a handcart in their paintings in a heap (A629); {onTheMap}"
                 : $"[widths] stock piles: ⛔ {string.Join("; ", faults)}";
         }
         catch (System.Exception e)

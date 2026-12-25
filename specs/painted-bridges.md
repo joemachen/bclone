@@ -1,7 +1,7 @@
 # Painted bridges — a wooden bridge, and its stone rebuild, with the buildings' treatment (A174, A175)
 
 > **Status: ✅ MERGED INTO `main` (A176, 2026-11-22, merge `df134f6`) at Joe's *"merge it"*, after his play; pushed at his *"Push main"* (A177, `origin/main` = `f115aaf`).
-> Built A175 at his *"B, all as recommended"* — every call as §8 recommends.** §9 is what was built. Specced and mocked A174. Art lane (CLAUDE.md
+> Built A175 at his *"B, all as recommended"* — every call as §8 recommends.** §9 is what was built. ⭐ **§10, a bridge going up, is on `art` (A627, 2026-12-24), not merged.** Specced and mocked A174. Art lane (CLAUDE.md
 > *Two tracks*), piece (h) of his play notes (HANDOFF, *"JOE'S PLAY NOTES, 2026-11-20 … SORTED BY LANE"*), at his *"next for
 > art: bridges"* (2026-11-22), claimed A173. View only: nothing in the sim, `data/` or `tests/` changes. Mocks, drawn by the
 > game itself from copies of his saves (his folder untouched): `D:\Projects\brushes\bridges\bridges_looks.jpg` (today and
@@ -122,9 +122,7 @@ wash's look, the foam, the shadow's softness.
 ## 7. Not in this piece
 
 The foam moving with the river (a later piece with (i), the trees' wind, if he wants water that moves round things); the
-construction stages of a bridge (its band, as every site; ⭐ **approved at A622, to be painted**, Joe's *"yes to all"* to the three mocked sets: wood
-pegged, piled, beamed, boarded, railed; stone's piers in baled rings, its arches on timber, paved, walled; and wood rebuilt in stone half by
-half while people cross); snow on the deck; the card's picture; a dock or jetty in the same
+construction stages of a bridge (built since: §10, A627); snow on the deck; the card's picture; a dock or jetty in the same
 look (the fishing hut's is its yard, `building-yards.md`); boats passing under (the trade boat sails the river, `trade.md`).
 
 ## 8. ✅ Joe's calls — *"B, all as recommended"* (A175, 2026-11-22)
@@ -160,3 +158,32 @@ look (the fishing hut's is its yard, `building-yards.md`); boats passing under (
   the closest zoom and further out).
 - **Cost** at 4K (RTX 3070) on his Hollowmere with his bridge in view, today's deck and the painted one alternated inside one run (four rounds of 60 frames a zoom, `measure_ab.gd`): GPU 4.98 against 4.98 ms at the closest zoom and 5.08 against 5.00 three steps out, inside the rounds' own spread (4.56–5.19); render CPU 1.48 / 1.48 and 1.55 / 1.55 ms. The main thread's time swung 15–30 ms in both and is not a reading.
 - **The four checks:** suite 2206 / 0 / 5 of 2211 in 23m14 (no sim, data or test file changed, so the clock is not this piece: 17m11 at D833, 21m58 at A170 with a systems run beside it; this one began on a quiet machine, a windowed Godot open alongside); view build 0 warnings; probe 178 lines, 140 ✅, 0 ⛔, bar 183, tile centres ✅, new game ✅, `done.`; goldens 457, none moved (no test file touched).
+
+## 10. 🔨 A bridge going up (A627, 2026-12-24)
+
+Joe: *"bridges need build-state images (wood and stone upgrade)"*; three sets mocked (A622), his *"yes to all"*. With the watercolour on, a
+bridge's site is its works, not a band filling; off, the band as before. `VillageMap.BridgeWorks.cs`, all of it from the bridge's two ends
+and `SiteShown`, so it holds for every length and every turn (asked from 2 tiles to 12).
+
+| Shown | A new wooden bridge | A new stone one | Wood set in stone, the deck crossed all the while |
+|---|---|---|---|
+| to 0.10 / 0.15 | pegged and corded, timber stacked, footings laid | the same, its stone stacked | the old bridge whole; stone stacked |
+| to 0.34 / 0.25 | piles driven one by one from a raft, a cap on each pair (to 0.42) | each pier's ground ringed with stakes and baled dry | the same rings either side of the deck |
+| to 0.45 | — | the piers | the piers |
+| to 0.62 | three long beams from the near bank | timber arches from bank to bank, the rings drawn | the arches along both sides |
+| to 0.90 | boarded from the near bank | paved from the near bank | half the width laid in stone (to 0.76), then the other |
+| to 1 | railed | walled, stone by stone | walled |
+
+- **Always a way across.** The old deck is cut exactly where the setts have come to, on each half of its width by itself, with its own wear
+  as it was; its piles go once the stone is over them.
+- **A stream too narrow for a pier** has its two banks dug, shored and walled up instead. The raft lies ahead of its pile, or behind it, only
+  where all of it floats; otherwise the frame stands alone. The stack is by the near end on open ground with nothing on it and in nobody's yard, or left out;
+  loose end stones and pegs are left out where they would lie in a yard (A626).
+- **Painted:** one sheet, `textures/buildings/bridge_works.png` (1024 × 512, mipmapped; `D:/Projects/brushes/bridgeworks/ps/works.jsx`); the decks are
+  the finished bridges' own. ⚠️ A **finished** bridge's piles, piers, rails, walls and footings are still drawn (`art-inventory.md §17` row 20).
+- **Laid once for each hundredth shown** and kept in the bridges' cache; the sites found once for each change of what is being built. The
+  finished bridge has its last stage fading off it. What the deck has come over is not drawn, or it would shine through that fade.
+- **Dashed through the leaves** (A53) only with a wood on its line or a tile from it: over open water the dashes lay across the deck.
+- **Probe** `bridge stages:` (`Main.BridgeWorksProbe.cs`): the sim's own `RaiseSiteFor` puts up 27 real sites over nine crossings it allows, 2 to 12
+  long; each is delivered to and worked on until finished, and every picture is asked. Red-check: 19 breaks, 19 red. One was green at first (the band
+  with the watercolour off, asked only once the sites were gone) and one changed nothing seen; both put right and run again.

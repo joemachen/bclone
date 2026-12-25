@@ -111,6 +111,9 @@ watercolour on; **every other store keeps its bars** (his *"the bars stay on oth
 - **Tidy and tumbled:** a stockpile's things are laid square to its posts; a heap's are tumbled a little (turned by its
   seed) — stored against set down.
 
+⭐ A629: a heap's painted goods (logs, firewood, sacks, handcarts) are drawn in their paintings, as in a yard (`AddRun`); from A562 until then they
+were blank blocks on open ground.
+
 ## 8. Legibility (Non-Negotiable 1)
 
 What the player reads, and from where: *which good* — its own shape up close, its own colour at any distance (the spill,

@@ -204,9 +204,9 @@ cottage or a manor on the whole footprint. **What it stands as:** the trade's ow
 (`RaisedAsAFrame`: a roof, a mill, a market, a chapel, a church, a cloister).
 
 **What keeps the box:** a site whose ground is still being cleared (the orange box is the signal); any site not raising a new building
-(`RaisesANewBuilding`) — a pull-down, a repair, a re-roofing, a hearth, a paving, a fence, a bridge, a rebuild after a fire, a house's or
+(`RaisesANewBuilding`) — a pull-down, a repair, a re-roofing, a hearth, a paving, a fence, a rebuild after a fire, a house's or
 a chapel's rebuild — each has its building standing under the site, and a workplace's site draws on top of it; any kind with no roofed
-look (a fence, a field, a cemetery, a well, a stall, a yard). These stay `art-inventory.md §17`'s rows.
+look (a fence, a field, a cemetery, a well, a stall, a yard). A bridge has its own works (`painted-bridges.md §10`, A627). These stay `art-inventory.md §17`'s rows.
 
 **The painting** is one sheet (`textures/buildings/site_frame.png`, 1024 × 256, mipmapped; `things.jsx` piece `frame` in
 `D:/Projects/brushes/larkspur/ps/`): a squared timber the sheet's length with no ends, stretched along every plate, brace, ridge and

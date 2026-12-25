@@ -156,7 +156,7 @@ mine, bakery, trading post · 1×1 forager's hut, forester's hut, fishing hut, w
 | Town hall | `#b9b2a6`; never weathers | ✅ | — | 🟨 |
 | Well | `#8d8577` + a water dot | ✅ | — | 🟨 |
 | Wooden bridge | ✅ **Painted (A175, `painted-bridges.md`)**: planks on trestles with a post-and-rail each side, worn / failing / fallen in painted; with the tick off, the deck quad `#8a6a48` + plank lines | ⚠️ **grey square** — no glyph, no colour (`BuildingGlyph.cs:89`, `:327`), and it *is* on the Works tab | Condition (built) | 🟨 / ⬜ glyph |
-| Stone bridge | ✅ **Painted (A175)**: setts between parapets on pointed piers; with the tick off, the deck quad `#a8a49b` + joints; never weathers | ⚠️ **grey square** | — | 🟨 / ⬜ glyph |
+| Stone bridge | ✅ **Painted (A175)**: setts between parapets on pointed piers; with the tick off, the deck quad `#a8a49b` + joints; never weathers. Both going up, and wood set in stone: painted stages (A627, `painted-bridges.md §10`) | ⚠️ **grey square** | — | 🟨 / ⬜ glyph |
 | Pasture fence | Traced lines with a gate gap (`VillageMap.cs:4247`, `:4476–4600`) | Grey square (brush-placed, no bar button) | — | 🟨 |
 | Household plot fence | `#583b1d` lines, 35% alpha before the house stands (`VillageMap.cs:4219`) | — | Gate | 🟨 |
 | Seam palisade | `#3f2d1a` lines + post dots, 35% while planned (`VillageMap.cs:4274`) | — | — | 🟨 |
@@ -460,7 +460,7 @@ off at A439 with their icons. Nothing is awaited by the probe's `ui icons:` line
 17. ✅ House rebuild — the painted house stands through it.
 18. ✅ Holding pen hurdles (`VillageMap.PenPainted.cs`) — painted, A564.
 19. ⏳ The barn fold's hurdles and stakes (`VillageMap.Fold.cs`); the pen's painted hurdle would do. Small. B5
-20. 🖌️ Bridges (`VillageMap.Bridges.cs`). Painted: the deck. Drawn: footings, piers, piles, foam, stringers, parapets, shadow. Medium. B11
+20. 🖌️ Bridges (`VillageMap.Bridges.cs`). Painted: the deck, and every stage of one going up (A627). Drawn, on a finished one: footings, piers, piles, foam, stringers, parapets, shadow. Medium. B11
 21. 🖌️ Fountain (`VillageMap.FountainPainted.cs`). Painted: ten paintings. Drawn: the pen lines over them. Small. B11
 22. ⏳ Boat's mooring rope and stake (the boat is painted). Small. B5
 23. ✅ The doorstep at every door (`VillageMap.HomeThings.cs StepAt`) — painted, A621.
