@@ -969,64 +969,6 @@ public partial class VillageMap
 
     // ------------------------------------------------------------------ the things (§3.2, §4.2)
 
-    /// <summary>
-    /// ⭐ The trodden ground of a yard (§5): an irregular patch, softened at its edge by two fainter rings of it, with the
-    /// pen's stipple, a few pebbles and tufts.
-    /// </summary>
-    private static void YardGround(YardKit k, Vector2 at, float halfLong, float halfShort, float turn, int seed, Color? earth = null, float alpha = 0.5f)
-    {
-        Color colour = (earth ?? TroddenEarth) with { A = alpha * 0.45f };
-        int n = 28;
-        foreach (float grow in new[] { 1.06f, 1f, 0.93f })
-        {
-            var points = new Vector2[n + 2];
-            points[0] = at;
-            for (int i = 0; i < n; i++)
-            {
-                float a = i * Mathf.Tau / n;
-                float ca = Mathf.Cos(a);
-                float sa = Mathf.Sin(a);
-                float square = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(ca), 4f) + Mathf.Pow(Mathf.Abs(sa), 4f), 0.25f);
-                float wobble = 0.92f + (Hash01(seed, i, 31) * 0.12f);
-                points[i + 1] = at + new Vector2(halfLong * ca * square * wobble * grow, halfShort * sa * square * wobble * grow).Rotated(turn);
-            }
-
-            points[n + 1] = points[1];
-            k.Fill("ground", points, colour);
-        }
-
-        var stipple = new List<Vector2>();
-        int dots = Mathf.CeilToInt(halfLong * halfShort * 4f / (0.06f * 0.06f));
-        for (int i = 0; i < dots; i++)
-        {
-            Vector2 p = Tn(at, (Hash01(seed, i, 32) * 2f - 1f) * halfLong * 0.9f, (Hash01(seed, i, 33) * 2f - 1f) * halfShort * 0.9f, turn);
-            stipple.Add(p);
-            stipple.Add(p + new Vector2(0.012f, 0.008f));
-        }
-
-        k.Strokes("ground stipple", stipple, Ink with { A = 0.4f }, 0.06f);
-        int bits = Mathf.CeilToInt(halfLong * halfShort * 4f * 5f) + 2;
-        var tufts = new List<Vector2>();
-        for (int i = 0; i < bits; i++)
-        {
-            Vector2 p = Tn(at, (Hash01(seed, i, 34) * 2f - 1f) * halfLong * 0.85f, (Hash01(seed, i, 35) * 2f - 1f) * halfShort * 0.85f, turn);
-            if (Hash01(seed, i, 36) < 0.5f)
-            {
-                k.Thing("ground pebble", Oval(p, 0.016f, 0.013f, 0f, 8), YardStone, 0.6f);
-            }
-            else
-            {
-                foreach (float dx in new[] { -0.02f, 0f, 0.02f })
-                {
-                    tufts.Add(p);
-                    tufts.Add(p + new Vector2(dx, -0.035f));
-                }
-            }
-        }
-
-        k.Strokes("ground tuft", tufts, Ink with { A = 0.55f });
-    }
-
     private static void Log(YardKit k, string part, Vector2 at, float turn, float length = 0.6f, float r = 0.07f)
     {
         PaintedThing(k, part, YardThing.Log, at, length / 2, r, turn);
@@ -1133,30 +1075,6 @@ public partial class VillageMap
     private static void Crate(YardKit k, string part, Vector2 at, float turn, float s = 0.17f)
     {
         PaintedThing(k, part, YardThing.Crate, at, s / 2, s / 2, turn);
-    }
-
-    /// <summary>A handcart from above (the game's <see cref="HandcartColour"/>): a bed, two wheels, two shafts.</summary>
-    private static void Handcart(YardKit k, string part, Vector2 at, float turn, float scale = 1f)
-    {
-        foreach (float y in new[] { -0.135f, 0.135f })
-        {
-            k.Fill(part, Box(Tn(at, 0, y * scale, turn), 0.2f * scale, 0.035f * scale, turn), new Color("#2f2b28"));
-        }
-
-        k.Thing(part, Box(at, 0.34f * scale, 0.22f * scale, turn), HandcartColour, 0.9f);
-        var boards = new List<Vector2>();
-        foreach (float x in new[] { -0.08f, 0f, 0.08f })
-        {
-            boards.Add(Tn(at, x * scale, -0.1f * scale, turn));
-            boards.Add(Tn(at, x * scale, 0.1f * scale, turn));
-        }
-
-        k.Strokes(part, boards, new Color("#3e5258") with { A = 0.6f });
-        k.Strokes(part, new List<Vector2>
-        {
-            Tn(at, 0.17f * scale, -0.09f * scale, turn), Tn(at, 0.4f * scale, -0.04f * scale, turn),
-            Tn(at, 0.17f * scale, 0.09f * scale, turn), Tn(at, 0.4f * scale, 0.04f * scale, turn),
-        }, TimberDark, 0f, 1.5f);
     }
 
     private static void Dock(YardKit k, Vector2 at, float turn, float length, float width = 0.24f)
@@ -1718,7 +1636,7 @@ public partial class VillageMap
         Barrel(k, "wagon bucket", new Vector2(back - 0.05f, half + 0.03f), 0.04f, YardWater);
     }
 
-    /// <summary>A small roof (a privy, a woodshed) in the yard: A85's faces, pen and all.</summary>
+    /// <summary>A small roof (a manor's woodshed) in the yard: A85's faces, pen and all.</summary>
     private static void Shed(List<RoofPiece> pieces, RoofFrame frame, Vector2 at, float hw, float hd, Color colour, int seed)
     {
         Shadow(pieces, frame, hw, hd, at, 0.6f);
@@ -2195,7 +2113,7 @@ public partial class VillageMap
         }
         else
         {
-            Shed(pieces, frame, privyAt, 0.15f, 0.15f, new Color("#8f8676"), seed);
+            Privy(k, privyAt);
         }
 
         // The woodpile and the block in the yard tile nearest the house's back wall.

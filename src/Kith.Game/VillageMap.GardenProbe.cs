@@ -35,50 +35,83 @@ public partial class VillageMap
             bool Has(List<RoofPiece> pieces, string part) => pieces.Any(p => p.Part == part);
             Goods[] five = { Goods.Cabbage, Goods.Onions, Goods.Carrots, Goods.Turnips, Goods.Beans };
 
-            // §2: each vegetable's growing bed in its own leaf, and its ready bed with the crop showing — a part only ready has.
-            (Goods Veg, string Leaf, string Crop)[] looks =
-            {
-                (Goods.Cabbage, "cabbage", "cabbage heart"), (Goods.Onions, "onion spikes", "onion bulb"), (Goods.Carrots, "carrot fern", "carrot shoulder"),
-                (Goods.Turnips, "turnip leaf", "turnip root"), (Goods.Beans, "bean leaf", "bean pod"),
-            };
-            foreach ((Goods veg, string leafPart, string cropPart) in looks)
-            {
-                List<RoofPiece> growing = Bed('G', veg), ready = Bed('R', veg);
-                Color crop = GardenColours(veg).Crop;
-                bool shows(List<RoofPiece> pieces) => pieces.Any(p => p.Part == cropPart && p.Kind == RoofPieceKind.Fill && p.Colour.IsEqualApprox(crop));
-                Want(Has(growing, leafPart) && !shows(growing), $"{veg} growing has no {leafPart}, or its crop already shows");
-                Want(shows(ready), $"{veg} ready shows no {cropPart} in its crop's colour");
-            }
-
-            // Bare: dug, the drills dark, nothing in it; sown: a seedling along the drills and no vegetable yet.
-            string[] plants = { "cabbage", "onion spikes", "onion bulb", "carrot fern", "turnip leaf", "bean leaf", "bean canes", "garden seedling" };
-            List<RoofPiece> bare = Bed('B', Goods.Onions), sown = Bed('S', Goods.Onions);
-            Want(Has(bare, "garden bed") && Has(bare, "garden drills") && Has(bare, "garden wattle") && !bare.Any(p => plants.Contains(p.Part)),
-                "a bare bed is not dug earth, drills and its wattle, or something grows in it");
-            Want(sown.Count(p => p.Part == "garden seedling") >= 9 && !sown.Any(p => p.Part != "garden seedling" && plants.Contains(p.Part)),
-                "a sown bed has no seedlings along its drills, or a vegetable already");
-
-            // Every bed inside its tile, a path left between two that touch: nothing past 0.4 of a tile from its middle but its shadow.
-            int beyond = 0;
+            // §2: each bed one painting of dug earth, inside its tile with a path left (0.4 of a tile from its middle), and what grows in
+            // it one painting over it, on the same ground; a bare bed the earth alone.
             foreach (Goods veg in five)
             {
                 foreach (char stage in "BSGR")
                 {
-                    beyond += Bed(stage, veg).Count(p => !p.Part.Contains("shadow", StringComparison.Ordinal)
-                        && p.Points.Any(q => Mathf.Abs(q.X - centre.X) > 0.4f * ppt || Mathf.Abs(q.Y - centre.Y) > 0.4f * ppt));
+                    List<RoofPiece> bed = Bed(stage, veg);
+                    Want(bed.Count == (stage == 'B' ? 1 : 2) && bed[0].Part == "garden bed"
+                        && bed.All(p => p.Kind == RoofPieceKind.Textured && p.Material == RoofMaterial.GardenBeds && p.Points.SequenceEqual(bed[0].Points)),
+                        $"{veg} at {stage} is {string.Join(" + ", bed.Select(p => p.Part))}, not the painted bed and what grows in it");
+                    Want(!bed.Any(p => p.Points.Any(q => Mathf.Abs(q.X - centre.X) > (0.4f * ppt) + 1e-3f || Mathf.Abs(q.Y - centre.Y) > (0.4f * ppt) + 1e-3f)),
+                        $"{veg} at {stage} reaches past 0.4 of a tile (no path left between beds)");
                 }
             }
 
-            Want(beyond == 0, $"{beyond} pieces of a bed reach past 0.4 of a tile (no path left between beds)");
+            var beside = new List<RoofPiece>();
+            GardenBed(new YardKit(beside, new RoofFrame(centre, 0, ppt)), Vector2.Zero, 'B', Goods.Onions, 8);
+            Want(beside[0].Uvs![0].X == Bed('B', Goods.Onions)[0].Uvs![1].X, "the next bed is not turned over");
 
-            // The five crops' colours apart from one another and from the dug earth.
+            // The sheet, and what is painted in each cell a bed reads: only a ready bed shows its crop in the crop's own colour.
+            Image? sheet = RoofTextureOf(RoofMaterial.GardenBeds)?.DiffuseTexture?.GetImage();
+            if (sheet is null || sheet.GetWidth() != 1024 || sheet.GetHeight() != 1024 || !sheet.HasMipmaps())
+            {
+                faults.Add("the garden's sheet is missing, not 1024 square, or not mipmapped");
+            }
+            else
+            {
+                if (sheet.IsCompressed())
+                {
+                    sheet.Decompress();
+                }
+
+                int Points(RoofPiece piece, Func<Color, bool> asked)
+                {
+                    Vector2 a = piece.Uvs![0] * 1024f, b = piece.Uvs[2] * 1024f;
+                    int found = 0;
+                    for (int x = (int)Mathf.Min(a.X, b.X); x < (int)Mathf.Max(a.X, b.X); x += 2)
+                    {
+                        for (int y = (int)a.Y; y < (int)b.Y; y += 2)
+                        {
+                            Color c = sheet.GetPixel(x, y);
+                            found += c.A > 0.9f && asked(c) ? 1 : 0;
+                        }
+                    }
+
+                    return found;
+                }
+
+                // Cabbage's pale heart, the onion's amber bulb, the carrot's orange shoulder, the turnip's purple crown, the bean's pale pod.
+                (Goods Veg, Func<Color, bool> Crop)[] crops =
+                {
+                    (Goods.Cabbage, c => c.G > 0.85f && c.R > 0.75f && c.B < 0.85f),
+                    (Goods.Onions, c => c.R > 0.75f && c.G is > 0.45f and < 0.68f && c.B < 0.35f),
+                    (Goods.Carrots, c => c.R > 0.8f && c.G is > 0.3f and < 0.52f && c.B < 0.3f),
+                    (Goods.Turnips, c => c.R > c.G + 0.15f && c.B > c.G + 0.1f),
+                    (Goods.Beans, c => c.G > 0.7f && c.R is > 0.6f and < 0.85f && c.B < 0.55f),
+                };
+                static bool Leaf(Color c) => c.G > c.R + 0.05f && c.G > c.B + 0.02f;
+                foreach ((Goods veg, Func<Color, bool> crop) in crops)
+                {
+                    RoofPiece growing = Bed('G', veg)[^1], ready = Bed('R', veg)[^1];
+                    int before = Points(growing, crop), after = Points(ready, crop), leaf = Points(growing, Leaf);
+                    Want(leaf > 150 && after > 60 && before * 4 < after, $"{veg}: {leaf} leafy points growing, its crop on {before} growing and {after} ready (want leaf, and the crop only when ready)");
+                }
+
+                Want(Points(Bed('B', Goods.Onions)[0], c => c.R > c.G && c.G > c.B) > 6000 && Points(Bed('B', Goods.Onions)[0], Leaf) < 60,
+                    "a bare bed is not painted in dug earth, or something grows in it");
+                int seedlings = Points(Bed('S', Goods.Onions)[^1], Leaf);
+                Want(seedlings is > 30 and < 1200, $"a sown bed shows {seedlings} green points (want seedlings, no vegetable yet)");
+            }
+
+            // The five heaped in baskets apart from one another.
             for (int i = 0; i < five.Length; i++)
             {
-                Color a = GardenColours(five[i]).Crop;
-                Want(GardenColourDistance(a, GardenEarth) > 0.25f, $"{five[i]}'s crop is near the dug earth's colour");
                 for (int j = i + 1; j < five.Length; j++)
                 {
-                    Want(GardenColourDistance(a, GardenColours(five[j]).Crop) > 0.12f, $"{five[i]} and {five[j]} are near one colour");
+                    Want(GardenColourDistance(GardenCropColour(five[i]), GardenCropColour(five[j])) > 0.12f, $"{five[i]} and {five[j]} are near one colour");
                 }
             }
 
@@ -139,7 +172,7 @@ public partial class VillageMap
             Want(PersonPainter.OnTheShoulder(Goods.Rye), "rye is not carried as a sheaf on the shoulder");
 
             return faults.Count == 0
-                ? "[widths] kitchen garden and rye: ✅ each of the five growing in its own leaf and ready with its crop showing, in its own colour; bare dug with its drills and wattle, sown in seedlings; every bed inside 0.4 of a tile; the gardener's fork in hand at the bed and on the way whatever the trade, none for a child, the lift set down at the bed and carried to the store; sowing in spring, lifting in autumn; a smith's hammer and an elder's stick laid by for the fork; the five carried each its own, none as produce; piled in baskets; rye in sacks and on the shoulder"
+                ? "[widths] kitchen garden and rye: ✅ every bed its painting inside 0.4 of a tile, what grows in it painted over; each of the five in leaf growing and its crop's colour showing only when ready; bare dug earth, sown in seedlings; the gardener's fork in hand at the bed and on the way whatever the trade, none for a child, the lift set down at the bed and carried to the store; sowing in spring, lifting in autumn; a smith's hammer and an elder's stick laid by for the fork; the five carried each its own, none as produce; piled in baskets; rye in sacks and on the shoulder"
                 : $"[widths] kitchen garden and rye: ⛔ {string.Join("; ", faults)}";
         }
         catch (Exception e)

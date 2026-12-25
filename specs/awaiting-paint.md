@@ -1,7 +1,8 @@
 # The awaiting-paint register, painted batch by batch (A619)
 
-> **Status: 🎨 mocked, nothing in the game (A619, 2026-12-24). Batches 1 and 2 are on sheets for Joe's pick; no painting goes into
-> `src/Kith.Game/` before it (A561).** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
+> **Status: ✅ the vegetable beds, the handcart, the privy and the work yards' ground PAINTED AND IN THE GAME ON `art` (A620, 2026-12-24, Joe's
+> *"Yes, A for all"*), not merged. ⏸️ The small things of batch 1 (woodshed, bench, sundial, water butt, doorstep, washing line) are mocked (A619)
+> and wait for his yes.** Art lane, view only: nothing in the sim, `data/` or `tests/` changes.
 > The list, its count and every batch: `art-inventory.md §17`. This file says what each batch's paintings are and how they will be built.
 
 ## 1. What Joe asked
@@ -24,16 +25,20 @@ What stands about every home and is in view in every village: the thing itself p
 
 **Sheets (sources outside git, `D:/Projects/brushes/awaiting/ps/`):** `beds` and `things`, 2048 painted and 1024 shown.
 
-**To build, once picked:** the two sheets beside `yard_things.png`, each thing a box on its sheet (`VillageMap.YardThings.cs`' way, A562); the
-garden's stage picks the box as it picks the drawing now; the vegetable is the household's, as now. The old drawing goes with the watercolour
-off only. A guard as `TheYardThingsHold`: both sheets there and mipmapped, every box inside and none over another, a bed at each stage its own
-box. ⚠️ A cart in somebody's hands is the villagers' (item 2), so the parked cart's pick is that cart's colour too.
+**Picked (A620):** beds **A**, handcart **A**, privy **A**. The question he answered named those and the yards' ground, not the small things.
+
+**As built:** `garden_beds.png` (1024 square, four by four: the bed; seedlings; each vegetable growing and ready) laid by `VillageMap.Garden.cs` as the
+bed and, over it, what grows, every other bed turned over; `home_things.png` (512 × 544: the cart, the privy) laid by `VillageMap.HomeThings.cs`. The cart is
+one painting wherever a cart stands: at a door, in a store's pile, new in the carpenter's yard. One in somebody's hands is the villagers' (item 2) and
+is still drawn. Yards are drawn only with the watercolour on, so the old drawing is deleted. The baskets keep each vegetable's colour (`GardenCropColour`).
 
 ## 3. Batch 2 — the ground of every work yard
 
 One painting under thirty-one yards, in place of three see-through washes and the pen's dots: **A** worn earth fading into the grass ·
 **B** packed earth with a clear edge and a cart's ruts. Each yard keeps its own tint (the mason's pale, the kiln's red), laid over the painting,
-and its size. *To build:* `YardGround` lays the painting with its ends true and its middle repeated to the yard's length (stretched, a long yard reads as a plank), flipped by its seed so two neighbours are not the same picture.
+and its size. **Picked (A620): A.** **As built** (`yard_ground.png`, 512 square; `YardGround` in `VillageMap.HomeThings.cs`): the painting at one scale along and across,
+its ends whole, its middle walked out and back as often as the yard's length needs, so a fold meets itself and shows no seam (`YardGroundWalk`; stretched, a
+long yard reads as a plank); turned over by its seed; a yard drawn faint before (the herbalist's, the infirmary's, the well's) lets more grass through.
 
 **The art lane's advice, both batches:** A of everything — the woven edge keeps a bare bed a garden, the blue cart is easily found, a thatched
 privy is a small granary's yellow, and worn earth sits in the grass as the paths do.
@@ -43,3 +48,4 @@ privy is a small granary's yellow, and worn earth sits in the grass as the paths
 - Nothing moves: every thing stands where it stood, at the size it was.
 - It reads at the game's own zooms: a thing here is 20–60 px across, so the ink is thick and the detail large.
 - A household's card, the garden's words and what a click hits are unchanged.
+- **Probe:** `home things:` (`TheHomeThingsHold`) and `kitchen garden and rye:` (`VillageMap.GardenProbe.cs`), which read what each laid piece shows on its sheet.

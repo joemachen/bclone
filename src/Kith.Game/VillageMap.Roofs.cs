@@ -23,6 +23,15 @@ internal enum RoofMaterial
 
     /// <summary>Not a roof: the stockpile's ground (A602) — tamped earth in a low timber kerb, a post at each corner, painted whole.</summary>
     StockpileGround,
+
+    /// <summary>Not a roof: the kitchen garden's beds and what grows in them (A620, `VillageMap.HomeThings.cs`).</summary>
+    GardenBeds,
+
+    /// <summary>Not a roof: the handcart and the privy (A620).</summary>
+    HomeThings,
+
+    /// <summary>Not a roof: the trodden ground of a work yard (A620).</summary>
+    YardGround,
 }
 
 /// <summary>What a building is drawn as from above: a roof, or a shape that says what it is (`building-roofs.md §2`).</summary>
@@ -157,6 +166,9 @@ public partial class VillageMap
         [RoofMaterial.YardThings] = YardThingsAt,
         [RoofMaterial.SiteFrame] = SiteFrameAt,
         [RoofMaterial.StockpileGround] = StockpileGroundAt,
+        [RoofMaterial.GardenBeds] = GardenBedsAt,
+        [RoofMaterial.HomeThings] = HomeThingsAt,
+        [RoofMaterial.YardGround] = YardGroundAt,
     };
 
     /// <summary>The stockpile's ground, one painting a tile (A602, Joe's pick *"stockpile A"* of three, his *"stockpiles should not be transparent"*).</summary>

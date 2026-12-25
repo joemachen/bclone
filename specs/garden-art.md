@@ -9,6 +9,9 @@
 > `VillageMap.LookGarden.cs` the temporary hook; `render.gd` and `run.sh` the windowed render; `rye/` the rye paintings' script;
 > `icons/` the icons' Photoshop script and PNGs).
 
+> ⭐ **A620 (2026-12-24): the beds of §2.2 are PAINTED** (`awaiting-paint.md §2`, Joe's *"Yes, A for all"*), in the same four stages, 0.8 of a tile over all;
+> `GardenRow` and `GardenColours` are gone (`GardenCropColour` is the baskets'). §2.2 and §4's vector drawing are the record of A500.
+
 ## 1. What was there, read off the code (`4d7777e6`)
 
 - **Rye** (crop 6, D1242) had no painting: its field drew the flat fill (barley's look tinted grey) at every stage, and its
