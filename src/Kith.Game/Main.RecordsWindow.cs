@@ -513,7 +513,7 @@ public partial class Main
         }
 
         var panel = new PanelContainer { MouseFilter = MouseFilterEnum.Stop, Visible = false, CustomMinimumSize = new Vector2(RecordsWindowWidth, 0) };
-        panel.AddThemeStyleboxOverride("panel", CardSkin(true));
+        panel.AddThemeStyleboxOverride("panel", PanelSkin());
         VBoxContainer column = Down(6);
         panel.AddChild(column);
 
@@ -532,6 +532,7 @@ public partial class Main
         head.AddChild(title);
         var close = new Button { Text = "✕", Flat = true, TooltipText = "Close this window" }; // the Menu's windows' words (D1290)
         head.AddChild(close);
+        UiLook.WindowHead(head, grip, title, close);
         column.AddChild(head);
 
         // ⭐ The fifth: the Chronicle's Family tree (D1137, piece 5), the whole village as one house chart (art spec §6).

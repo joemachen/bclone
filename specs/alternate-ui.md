@@ -1,4 +1,6 @@
-# The alternate UI — a walnut-framed look ("Oak", a working name) beside today's parchment (art lane)
+# The oak UI — the game's look, walnut frames round the paper (art lane; once "the alternate UI", beside the parchment)
+
+> ⭐ **THE OAK IS THE ONLY LOOK (A628, 2026-12-24) — Joe: *"let's remove the parchment UI option from the game and we'll use the oak UI as the only UI."*** The parchment, the Dev panel's switch, `KITH_LOOK` and the slate under them are gone. **What is true now is §3a**; below, *today*, *the parchment*, *both looks*, *worn in the oak* and `KITH_LOOK=oak` tell how it was built, and are kept as the record.
 
 > **Status: 🔨 STEPS 1–2 OF 5 AND HIS NEXT PASS MERGED INTO `main` (A578; A580; A582, 2026-12-22); STEP 3, THE BUILD BAR'S TILES, MERGED TOO (A583; A584); STEPS 4–5, THE ALERT, THE LOG'S RULE AND THE PEOPLE LIST'S FACES, MERGED TOO (A585; A586; A589); HIS SIXTH PASS (A590) AND HIS ANSWERS TO IT BUILT, MERGED INTO `main` AT HIS *"merge it"* (A592); THE TOWN'S SIGN AS HIS FERNHOLLOW BUILT (A593) AND MERGED AT HIS *"Merge the sign"* (A594), PUSHED AT HIS *"Push"* (A595); HIS SEVENTH PASS (A596) AND EIGHTH, HIS PICKS PAINTED (A598), MERGED INTO `main` AT HIS *"then merge and push and proceed"* (A599, `6550d325`) — THE BUILD BAR ON PAPER, THE INITIAL B ON ITS WORDS' LINE, THE PEOPLE HEIGHT REMEMBERED; THE TOWN'S SIGN MOCKED AGAIN, AWAITING HIM (A591); THE PARCHMENT TO BE LEFT IN TIME, HIS WORD — approved, Joe's nine calls answered "All as recommended" (A576).** The inventory and mock
 > sheets (A573), repainted closer to the picture (A574), their corners and flourishes after his crops of it (A575). The build (§7):
@@ -56,10 +58,10 @@ Sizes are logical px at 100 %. *Today* is the parchment look (`ParchmentLook.cs`
 | 12 | **The log's lines** | coloured words | the same, on a thin rule with a bead at each day stamp | `log_rule`, `log_bead` (new; the bead for the build, A585) | ✅ built (A585) |
 | 13 | **An alert** (a moment) | a parchment banner: title, words, the answer | a broader frame capped in bronze, a double rule, leaves inked in its corners; a **wax seal** at its head; the title's first letter in an **initial**; a **picture** (§6 call 5); a **divider**; the answer on a plaque | `alert` (the mocks' `panel`), `seal_*`, `initial`, `divider`, `picture_frame` (new; the frame for the build, A585) | ✅ built (A585) |
 | 14 | **Checkbox, dropdown, scrollbar, slider, rule, pill, bar** | painted parchment controls (A106) | kept; the scrollbar's grabber re-painted in oak | as today | ⏳ (grabber only) |
-| 15 | **Tooltip and popup** | parchment slip | kept | as today | — |
+| 15 | **Tooltip and popup** | parchment slip | kept — on the paper slip, by this row (A628) | as today | — |
 | 16 | **Title, pause and new-game screens** | parchment | kept in the first build; framed later if he likes the look | as today | — |
 | 17 | ~~**The minimap** (*The valley*)~~ | — | — | — | ⛔ removed at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) |
-| 18 | **The Dev panel's switch** | — | *Look:* Parchment · Oak, two plaques, the worn one held | (code) | ✍️ mocked |
+| 18 | ~~**The Dev panel's switch**~~ | — | — | — | ⛔ gone with the parchment (A628) |
 | 19 | **Small portraits in the People list** (§6 call 4) | none | the villager's painted portrait (A548), 20 px, in a ring | (code) | ✅ built (A586): the close face in its own painted ring |
 
 ## 3. How it plugs in — the look seam
@@ -131,6 +133,25 @@ look is `ParchmentLook.Build()`; with no theme, slate.
    own constant); from none made, one painted in a frame and the rest waiting; then each row its own villager's face; the list rebuilt,
    none painted again; the list shut, none painted; the face round in its ring, made at least twice the side it is drawn at, and the
    family tree's face made smaller (0.045 off it; the whole portrait, round in a ring too, 0.142). **Red-checked:** see A586.
+
+## 3a. As it is now — one look (A628)
+
+- **The files.** `OakLook.cs` the walnut and its parts, `OakLook.Base.cs` what it stands on (the text's roles, the faces, the flyouts'
+  and the new valley's paper, pills, bars, tech cards, checkboxes, sliders: `ParchmentLook.cs` until A628), `Inks.cs` the inks and the
+  paper, used by the look and by what is drawn by hand. `UiLook` asks the theme by name; `LookLoader`, the autoload, puts it on.
+- **A name the look does not have is a fault said out loud:** kept in `UiLook.Missing`, written once to the errors, drawn magenta. There is
+  no second look, and no slate, to fall back on.
+- **`user://look.cfg`** keeps the dragged heights under `[oak]`. A file that says `[look] worn="parchment"` opens in the oak, its heights
+  kept, its line left alone and unread.
+- **Rows 1–4 are now true of every window:** the Chronicle, the records, a person's page, the trading post, the region, the carter's and the
+  minstrel's stood in a card's frame with a bare title; each has the walnut frame, the dark head (`UiLook.WindowHead`), dark squares for
+  its small marks, and the post its tabs.
+- **Still on torn paper, his to pick:** the build bar's flyouts, a tool's options, the loading words, the new valley's strip (`UiLook.Strip`,
+  `TopBox`): before and after in the card's frame, `oak-only/` in the notes folder (`local_9fef7d76…`).
+- **The probe** wears the oak, always. `ui theme:` holds 30 roles and 15 skins to their inks and paintings by hand and asks that nothing was
+  missing; `ui contrast:` reads the papers `oak look:` does not (flyouts, the strip, the slip); `oak look:` reads the seven windows, the seams,
+  the file and the parts. **Gone with the parchment, nothing left to ask:** its answers unchanged, its undressed seams, bar and strip, its
+  two-window People, its lines under `KITH_LOOK=slate`.
 
 ⚠️ **Lanes.** Rows 1–6, 9, 11, 14 and the look's file are art-lane files (`OakLook.cs`, `LookLoader.cs`, `textures/`). The switch's
 two plaques (row 18) and rows 7, 8, 10, 12, 13, 19 touch the systems lane's `Main.Strip.cs`, `Main.ToolBar.cs`, `Main.Cards.cs`,
@@ -352,5 +373,7 @@ On `art`, one commit a step, each with its probe line red-checked (D326), all fo
    the corners' iron; `CrestScale` 0.5, `CrestRise` 20.5; pass 8's is gone). **The held button's ribbon** is his **C**: beside the icon (`bar_ribbon.png`,
    silk 11 × 25 px, `RibbonGap` 2 off the icon's edge), over the pale wash (`paper_held.png`, no ribbon in it now); a button is at least 64 px wide
    (`NarrowestButton`) so that the silk is always on its own button, nearer its own icon than anything else. The probe: `Main.OakPassNine.cs`, `Main.OakTray.cs`.
+
+11. **The only look** (A628) — built on `art`, not merged: §3a.
 
 **A606 — a text box's hint.** *Find a name* and the other empty boxes' hints are the muted ink at 80 % (`ParchmentLook.FieldHint`), 4.87 : 1 on the field where a typed word is 12.87; the theme had set none, so Godot's near-white showed (1.05 : 1). The oak only, until **A612** (Joe: *"Fix both"*): both looks now, set in the parchment's theme the oak is built on; and the ✕ that clears a box, near-white too, in ink (6.19 : 1), lapis held (4.38). **A614** (Joe: *"Make it dark"*): selected words in ink on the selection's tan, 8.71 : 1, where Godot's white was 1.83. The probe's `oak look:` holds both looks to it.

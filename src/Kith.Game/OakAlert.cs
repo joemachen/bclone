@@ -374,7 +374,7 @@ internal sealed partial class OakCountdown : Node
             return;
         }
 
-        // the banner's own fade kept off while the line runs: the line is its clock now (the parchment's fourteen seconds, held ahead)
+        // the banner's own fade kept off while the line runs: the line is its clock now (its fourteen seconds, held ahead)
         HoldTheFade();
         Step(seconds); // the pointer no input: on the alert or off it, the line runs (pass 8, A598)
     }
@@ -563,8 +563,8 @@ internal sealed partial class OakPictureFrame : Control
 }
 
 /// <summary>
-/// ⭐ The log's lines in the oak (row 12): the same coloured words, on a thin painted rule down the log's left, a bead at each entry's
-/// day stamp. A child of the log, drawn behind its words in the room the oak gives it at the left; it reads where each paragraph
+/// ⭐ The log's lines (row 12): the same coloured words, on a thin painted rule down the log's left, a bead at each entry's
+/// day stamp. A child of the log, drawn behind its words in its own room at the left; it reads where each paragraph
 /// stands as <see cref="LogWash"/> does, and only the paragraphs in view — found by halving, never by walking the log.
 /// </summary>
 internal sealed partial class OakLogRule : Control

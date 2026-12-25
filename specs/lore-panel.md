@@ -1,5 +1,7 @@
 # Spec: Lore's lanes — one lane per trunk, techniques as chips, one band at the foot
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 **Decisions:** D976 (claimed; Joe, 2026-11-28: *"Yes, after the cards"*). Amends `tech-tree-map.md §3.6`, `§5` and `§6` (the
 panel's shape and its probe); the rules of the map (`§3.1–§3.5`: nodes as rows, the three states, the sim's own numbers, the
 introduction) are unchanged. Neighbours: `tech-tree.md §9` (the ten trunks), D440 / D443 (the map), D815 (*Lore* is the

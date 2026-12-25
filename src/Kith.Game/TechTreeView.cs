@@ -106,11 +106,7 @@ public partial class TechTreeView : Control
         AddChild(_canvas);
         _canvas.Draw += DrawUnder;
         _marks.Draw += DrawOver;
-        if (UiLook.TechCard("insight") is { } frame)
-        {
-            _band.AddThemeStyleboxOverride("panel", frame);
-        }
-
+        _band.AddThemeStyleboxOverride("panel", UiLook.TechCard("insight"));
         _bandBox.AddThemeConstantOverride("separation", 2);
         _bandBox.AddChild(_bandName);
         _bandBox.AddChild(_bandSays);
@@ -609,10 +605,7 @@ public partial class TechTreeView : Control
     {
         var card = new PanelContainer { CustomMinimumSize = new Vector2(ChipWidth, ChipHeight), MouseFilter = MouseFilterEnum.Stop };
         string skin = look switch { Look.Known => "known", Look.Unseen => "fogged", _ => "insight" };
-        if (UiLook.TechCard(skin) is { } painted)
-        {
-            card.AddThemeStyleboxOverride("panel", painted);
-        }
+        card.AddThemeStyleboxOverride("panel", UiLook.TechCard(skin));
 
         var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         box.AddThemeConstantOverride("separation", 3);

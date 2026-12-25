@@ -468,7 +468,7 @@ public partial class Main : Control
 
     /// <summary>
     /// ⭐ The probe's <c>title:</c> line (`title-and-pause.md §8`): the title as the probe meets it — no saves, so a
-    /// rolled valley behind it, the band inside the window, and the parchment panel's own checks (A180,
+    /// rolled valley behind it, the band inside the window, and the panel's own checks (A180,
     /// <see cref="TitleScreen.WhatTheTitleHolds"/>) on it and on a title posed over a save —
     /// then it presses <i>New village</i> and the <c>new game:</c> line runs as it always has.
     /// </summary>
@@ -491,7 +491,7 @@ public partial class Main : Control
             faults.Add($"the band ends at {ends:F0}px of a {Size.X:F0}px window");
         }
 
-        // ⭐ The parchment panel (A180, `title-screen-art.md §2`): its checks are the title's own; the settings it moves while it
+        // ⭐ The panel (A180, `title-screen-art.md §2`): its checks are the title's own; the settings it moves while it
         // checks are put back, so the village founded next is the probe's as always.
         // ⚠️ In a `try`, as every art line is (A180's red-check: a Settings page missing its first group threw here, and the
         // probe died with no title line — a crash is never a red, so it scored nothing).
@@ -669,7 +669,7 @@ public partial class Main : Control
         GD.Print(TheEstablishedLineReads());
         GD.Print(TheLookIsOneDoor());
         GD.Print(TheOakLookIsWorn());
-        GD.Print(TheWordsReadOnParchment());
+        GD.Print(TheWordsReadOnThePaper());
         GD.Print(TheRubricMeansWrongAndLapisMeansOn());
         GD.Print(TheIconsArePainted());
         GD.Print(TheWorkshopSaysWhatItMakes());
@@ -1906,7 +1906,7 @@ public partial class Main : Control
         }
 
         // A new village's rows (hud.md §9.2, D887), as tall as they are and under the ceiling.
-        if (foundingCount == 0 || Mathf.Abs(founding - (_oakTabs.Count > 0 ? shown : Mathf.Min(foundingRows, ProfessionsHeight))) > 0.5f) // the oak's one height (A590)
+        if (foundingCount == 0 || Mathf.Abs(founding - shown) > 0.5f) // People and Professions' one height (A590)
         {
             faults.Add($"at the founding its {foundingCount} rows want {foundingRows:F0}px and it stands {founding:F0}");
         }
@@ -3630,7 +3630,7 @@ public partial class Main : Control
             _passingSilence.SetPressedNoSignal(false);
             _passingSilence.Visible = passing.CanBeSilenced;
             ShowThePassingMark(passing);
-            DressTheAlert(_passingPanel, passing); // the oak's seal and picture (A585)
+            DressTheAlert(_passingPanel, passing); // its seal and picture (A585)
             _passingHistory!.Visible = world.EmptiedAtTick is not null;
             _passingPanel!.Visible = true;
             _passingUntilMsec = Time.GetTicksMsec() + PassingMomentMsec;
@@ -3673,7 +3673,7 @@ public partial class Main : Control
 
             _momentTitle.Text = moment.Title;
             ShowTheParagraphs(moment);
-            DressTheAlert(_momentPanel, moment); // the oak's seal and picture (A585)
+            DressTheAlert(_momentPanel, moment); // its seal and picture (A585)
             _seeTheTree!.Visible = world.ShownTheTechTree && !_treeEverOpened;
 
             // ⭐⭐ SLOWED TO 1×, NOT PAUSED (Joe, 2026-08-30). See `_speedBeforeTheAlert`.
@@ -5925,7 +5925,6 @@ public partial class Main : Control
         // switch — that wraps a whole group onto a second line only when one line would reach the right column (Joe:
         // "Wrap to two lines"). Its width is set where the window, the scale or a cell's showing changes (`FitTheStrip`).
         _stripSlip = new PanelContainer();
-        _stripSlip.AddThemeStyleboxOverride("panel", UiLook.TopBox(0.94f));
         body.AddChild(_stripSlip);
 
         _topStrip = new HFlowContainer();
@@ -5937,7 +5936,7 @@ public partial class Main : Control
         _topStrip.AddChild(BuildResourcesBox());
         _topStrip.AddChild(BuildVillagersBox());
         _topStrip.AddChild(BuildTheNomadsSwitch());
-        DressTheTopBoards(); // the oak's four boards and the year's dial (alternate-ui.md §2 rows 7–8, A579)
+        DressTheTopBoards(); // its four boards and the year's dial (alternate-ui.md §2 rows 7–8, A579)
         RefuseKeyboardFocus(_topStrip);
     }
 
@@ -6034,7 +6033,7 @@ public partial class Main : Control
         var mark = new Label { CustomMinimumSize = new Vector2(LimitMarkWidth, 0f), MouseFilter = MouseFilterEnum.Pass };
         mark.AddThemeFontSizeOverride("font_size", 12);
         mark.AddThemeColorOverride("font_color", LightStopped);
-        UiLook.WarningMark(mark); // the oak's wax badge (alternate-ui.md §2 row 9, A577)
+        UiLook.WarningMark(mark); // the wax badge (alternate-ui.md §2 row 9, A577)
         held.GetParent().AddChild(mark);
         _limitMarks.Add((goods, mark));
         _frontCells.Add((goods, (Control)held.GetParent(), held, mark));
@@ -6155,7 +6154,7 @@ public partial class Main : Control
     }
 
     /// <summary>How many columns <c>more ▾</c> lays its groups out in (D1272).</summary>
-    private static int MoreColumns => UiLook.TopBoards ? 4 : 3; // four under the oak's taller boards (alternate-ui.md §2 row 7, A579)
+    private const int MoreColumns = 4; // four under the tall boards (alternate-ui.md §2 row 7, A579)
 
     private PopupPanel _morePopup = null!;
     private Label _onTheGround = null!;
@@ -6401,7 +6400,7 @@ public partial class Main : Control
 
     /// <summary>
     /// A world thing's colour in the bar — a villager, a good — inked on a square of the world's parchment (D637), so a
-    /// dark villager or a pale flour reads on the slate bar as it does in the valley. Same 10 px as <see cref="Chip"/>.
+    /// dark villager or a pale flour reads on the bar as it does in the valley. Same 10 px as <see cref="Chip"/>.
     /// </summary>
     private static ColorRect WorldChip(Color colour)
     {
@@ -6516,7 +6515,7 @@ public partial class Main : Control
             toggle.AddThemeColorOverride("font_color", ColourOf(category));
             toggle.AddThemeColorOverride("font_pressed_color", ColourOf(category));
             toggle.AddThemeColorOverride("font_hover_color", ColourOf(category));
-            UiLook.Chip(toggle, ColourOf(category)); // the oak's tinted chip (alternate-ui.md §2 row 11, A577)
+            UiLook.Chip(toggle, ColourOf(category)); // a tinted chip (alternate-ui.md §2 row 11, A577)
 
             LogCategory captured = category;
             toggle.Toggled += on =>
@@ -6562,7 +6561,7 @@ public partial class Main : Control
     /// <summary>What a category reads as in the log.</summary>
     /// <remarks>
     /// <b>Joe's shape:</b> <i>"deaths, important events in colors, general info in white."</i> So
-    /// <c>Ordinary</c> is the parchment white everything used to be, and every other colour has
+    /// <c>Ordinary</c> is the plain ink, and every other colour has
     /// to earn its place against it — <b>a log where everything is coloured is a log where
     /// nothing is.</b> Deaths take the red the food chip already uses and discoveries the gold
     /// the library gift used, so a colour means the same thing in two places.
@@ -7058,7 +7057,7 @@ public partial class Main : Control
     /// <summary>The scroll as tall as the table's shown rows, up to <see cref="ProfessionsHeight"/>.</summary>
     private void FitTheProfessionsScroll()
     {
-        if (_professionsScroll is null || _professionsTable is null || TheOakHoldsThePeopleHeight()) // the oak: the two windows' one height (A590)
+        if (_professionsScroll is null || _professionsTable is null || TheTwoWindowsHoldOneHeight()) // the two windows' one height (A590)
         {
             return;
         }
@@ -7155,7 +7154,7 @@ public partial class Main : Control
 
         float room = Mathf.Max(80f, ((on.Y - bar - (2f * Edge)) / _uiScale) - chrome);
         float tall = Math.Min(_stockLimitsTable.GetCombinedMinimumSize().Y, room);
-        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, OakListHeight("stores") ?? tall); // the oak's dragged height first (A596)
+        _stockLimitsScroll.CustomMinimumSize = new Vector2(0f, OakListHeight("stores") ?? tall); // the dragged height first (A596)
     }
 
     private void FitTheStoresScroll() => FitTheStoresScroll(null);
@@ -7380,7 +7379,7 @@ public partial class Main : Control
 
         var fewer = new Button { Text = "−", Flat = true };
         var more = new Button { Text = "+", Flat = true };
-        UiLook.Stepper(fewer); // on the oak's bare paper (A622; the dark squares of A577 until then)
+        UiLook.Stepper(fewer); // on the bare paper (A622; the dark squares of A577 until then)
         UiLook.Stepper(more);
 
         Label seats = Muted(string.Empty);
@@ -7874,7 +7873,7 @@ public partial class Main : Control
         // ⚠️ The bar is the one panel that stays see-through: it spans the window, so a solid
         // one would wall off the bottom of the valley. Every other window is something the
         // player reads, and the map showing through a table of numbers costs legibility.
-        panel.AddThemeStyleboxOverride("panel", spanWidth ? UiLook.Strip(0.72f) : PanelSkin());
+        panel.AddThemeStyleboxOverride("panel", spanWidth ? UiLook.Strip() : PanelSkin());
 
         bool right = corner is Corner.TopRight or Corner.BottomRight;
         bool bottom = corner is Corner.BottomLeft or Corner.BottomRight;
@@ -8227,7 +8226,7 @@ public partial class Main : Control
             UiLook.Tint(close, UiLook.Faint);
             close.Pressed += () => CloseTheWindow(panel);
             handle.AddChild(close);
-            UiLook.WindowHead(handle, grip, header, close); // the oak's dark band and cream title (alternate-ui.md §2 row 3, A577)
+            UiLook.WindowHead(handle, grip, header, close); // its dark band and cream title (alternate-ui.md §2 row 3, A577)
 
             body.AddChild(handle);
             _headers.Add(header);
@@ -8905,7 +8904,7 @@ public partial class Main : Control
     /// numbers costs legibility and buys nothing. **The bar is the exception because it runs the
     /// width of the screen** — solid, it would wall off the bottom of the valley entirely.
     /// </remarks>
-    private static StyleBox PanelSkin(float alpha = 1f) => UiLook.Panel(alpha);
+    private static StyleBox PanelSkin() => UiLook.Panel();
 
     /// <summary>
     /// A label that wraps instead of running off the edge or ending in an ellipsis.

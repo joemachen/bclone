@@ -3,30 +3,29 @@ using Godot;
 namespace Kith.Game;
 
 /// <remarks>
-/// ⭐ PEOPLE AND PROFESSIONS, ONE WINDOW WITH TABS — IN THE OAK (A581, Joe: <i>"People and Professions: put this into one window with
+/// ⭐ PEOPLE AND PROFESSIONS, ONE WINDOW WITH TABS (A581, Joe: <i>"People and Professions: put this into one window with
 /// tabs"</i>, after his picture's <i>Population &amp; Labour</i>; it reverses his call 3, A576's <i>two windows</i>). The two windows
-/// stay the game's two — each its own title in the settings file, its own word on the Menu, its own place remembered — and in the
-/// oak they are worn as one: both headed <i>Population &amp; labour</i> (sentence case, as every title, <c>alternate-ui.md §4.1</c>),
+/// stay the game's two — each its own title in the settings file, its own word on the Menu, its own place remembered — and
+/// are worn as one: both headed <i>Population &amp; labour</i> (sentence case, as every title, <c>alternate-ui.md §4.1</c>),
 /// a tab for each under the head, the window's own held. ⭐ <b>One is shown at a time, where the other was:</b> a tab pressed, or a
 /// Menu word, shows its window in the other's place and puts the other away; a village that remembers both open opens on
-/// Professions (D887: Professions on screen, the roster closed by default). The parchment keeps its two windows, untouched: nothing
-/// here runs without the look's <c>top_boards</c>.
+/// Professions (D887: Professions on screen, the roster closed by default).
 /// </remarks>
 public partial class Main
 {
-    /// <summary>The oak's one title for the two windows.</summary>
+    /// <summary>The one title for the two windows.</summary>
     internal const string PeopleAndProfessionsTitle = "Population & labour";
 
-    /// <summary>The two windows' tabs as dressed — each window's row, its People tab and its Professions tab; empty in the parchment.</summary>
+    /// <summary>The two windows' tabs as dressed — each window's row, its People tab and its Professions tab.</summary>
     private readonly List<(PanelContainer Window, Button People, Button Professions)> _oakTabs = new();
 
     /// <summary>
-    /// The oak's one window: both windows headed alike, a tab row on each, the Menu's two words showing one in the other's place.
+    /// The one window: both windows headed alike, a tab row on each, the Menu's two words showing one in the other's place.
     /// Called once, after the Menu's words are built (<c>BuildUi</c>); the windows' remembered states are settled after they are read.
     /// </summary>
     private void DressThePeopleTabs()
     {
-        if (!UiLook.TopBoards || _roster.GetParent() is not VBoxContainer rosterBody || WindowOf(_rosterPanel) is not { } roster
+        if (_roster.GetParent() is not VBoxContainer rosterBody || WindowOf(_rosterPanel) is not { } roster
             || WindowOf(_professionsPanel) is not { } professions)
         {
             return;
@@ -86,7 +85,7 @@ public partial class Main
 
         // ⭐ ONE HEIGHT FOR THE TWO, ITS BOTTOM CORNERS DRAGGED (pass 6, A590, Joe: "keep people and professions windows the same height
         // - and allow the user to drag bottom corners to increase/decrease the height of that window specifically"), and remembered
-        // between games in the oak's file (A591) — never under the probe.
+        // between games in the look's file (A591) — never under the probe.
         _oakPeopleHeight = LookLoader.Probing ? null : LookLoader.ReadPeopleHeight(LookLoader.File);
         foreach (PanelContainer window in new[] { _rosterPanel, _professionsPanel })
         {
@@ -106,7 +105,7 @@ public partial class Main
         Callable.From(SettleThePeopleTabs).CallDeferred();
     }
 
-    /// <summary>The two windows' one height, logical px — as last dragged (the oak's file), else Professions at its ceiling.</summary>
+    /// <summary>The two windows' one height, logical px — as last dragged (the look's file), else Professions at its ceiling.</summary>
     private float? _oakPeopleHeight;
 
     /// <summary>The least either list stands when a corner is dragged up, logical px: about four rows.</summary>
@@ -116,10 +115,10 @@ public partial class Main
     internal const float OakCornerGrab = 24f;
 
     /// <summary>
-    /// The professions' scroll asks this before fitting itself to its rows (the one line in <c>Main.cs</c>, A590): in the oak the two
-    /// windows' one height holds it, and it is held here; in the parchment, no.
+    /// The professions' scroll asks this before fitting itself to its rows (the one line in <c>Main.cs</c>, A590): the two windows' one
+    /// height holds it, and it is held here; not before the two are dressed.
     /// </summary>
-    private bool TheOakHoldsThePeopleHeight()
+    private bool TheTwoWindowsHoldOneHeight()
     {
         if (_oakTabs.Count == 0 || _professionsScroll is null)
         {
@@ -218,7 +217,7 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's tabs (A581). In the parchment: no tabs, each window headed by its own title. Worn in the oak: both
+    /// ⭐ The <c>oak look:</c> line's tabs (A581): both
     /// headed <i>Population &amp; labour</i>, each with its two tabs, its own held; at the founding Professions shown and People not
     /// (D887); People's tab on Professions shows People where Professions stood and puts Professions away, and back; the Menu's People
     /// word with Professions shown does the same. Put back as it was.
@@ -226,25 +225,15 @@ public partial class Main
     private string TheOakTabsStand(List<string> faults)
     {
         string HeadOf(PanelContainer window) => _titled.Find(t => t.Panel == window)?.Header?.Text ?? string.Empty;
-        if (!UiLook.TopBoards)
-        {
-            if (_oakTabs.Count != 0 || !HeadOf(_rosterPanel).EndsWith(RosterTitle, StringComparison.Ordinal) || !HeadOf(_professionsPanel).EndsWith("Professions", StringComparison.Ordinal))
-            {
-                faults.Add($"in the parchment People and Professions are not two windows under their own titles ({_oakTabs.Count} tab rows; \"{HeadOf(_rosterPanel)}\", \"{HeadOf(_professionsPanel)}\")");
-            }
-
-            return "People and Professions two windows in the parchment";
-        }
-
         if (WindowOf(_rosterPanel) is not { } roster || WindowOf(_professionsPanel) is not { } professions || _oakTabs.Count != 2)
         {
-            faults.Add($"worn in the oak, People and Professions have {_oakTabs.Count} tab rows, not two");
+            faults.Add($"People and Professions have {_oakTabs.Count} tab rows, not two");
             return "no tabs";
         }
 
         foreach ((PanelContainer window, Button people, Button work) in _oakTabs)
         {
-            // Folded and opened again: the fold writes the window's own title back, and the oak's must outlast it.
+            // Folded and opened again: the fold writes the window's own title back, and the one title must outlast it.
             if (_titled.Find(t => t.Panel == window) is { Header: Button header })
             {
                 header.ButtonPressed = !header.ButtonPressed;

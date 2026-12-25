@@ -323,6 +323,12 @@ public partial class Main
             {
                 wrong.Add($"People's word did not show and hide its window (shown {shown}, hidden again {hidden})");
             }
+
+            // People put Professions away, one window with it (A581): shown again for the lines after, as this one found it.
+            if (WindowOf(_professionsPanel) is { } professions)
+            {
+                SetShown(professions, true);
+            }
         }
 
         // A window's ✕ writes the same state, and its word lets go at the next refresh (D380's rule, kept).

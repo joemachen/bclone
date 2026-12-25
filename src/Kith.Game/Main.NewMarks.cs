@@ -185,16 +185,16 @@ public partial class Main
         {
             button.AddThemeColorOverride("font_color", UiLook.New);
             button.AddThemeColorOverride("font_hover_color", UiLook.New);
-            if (UiLook.NewStroke is StyleBox stroke && button is BuildCardButton card)
+            if (button is BuildCardButton card)
             {
                 // A build card wears it fitted to its own margins, so its painting keeps its size (D971).
-                card.Wear(stroke);
+                card.Wear(UiLook.NewStroke);
             }
-            else if (UiLook.NewStroke is StyleBox plain)
+            else
             {
                 // Under the pointer too: the hover's wash gives way to the stroke, as the swash D880 wore did.
-                button.AddThemeStyleboxOverride("normal", plain);
-                button.AddThemeStyleboxOverride("hover", plain);
+                button.AddThemeStyleboxOverride("normal", UiLook.NewStroke);
+                button.AddThemeStyleboxOverride("hover", UiLook.NewStroke);
             }
 
             button.SetMeta(NewMeta, true);
@@ -229,7 +229,7 @@ public partial class Main
     /// <summary>Whether a button wears the new mark's stroke in this state.</summary>
     private static bool StrokeOn(Button button, string state) => button is BuildCardButton card
         ? card.WearsTheStroke(state)
-        : UiLook.NewStroke is { } stroke && button.HasThemeStyleboxOverride(state) && ReferenceEquals(button.GetThemeStylebox(state), stroke);
+        : button.HasThemeStyleboxOverride(state) && ReferenceEquals(button.GetThemeStylebox(state), UiLook.NewStroke);
 
     private const string NewMeta = "kith_new";
 
@@ -282,7 +282,7 @@ public partial class Main
             {
                 string swash = b.GetThemeStylebox("normal") is PaintedPatch { Texture: { } painted } p
                     ? $"{painted.ResourcePath.GetFile()} at {p.Band:F0} px" : "no painted swash";
-                if (!UiLook.New.IsEqualApprox(ParchmentLook.RubricInk) || swash != $"underline.png at {ParchmentLook.NewStrokeBand:F0} px"
+                if (!UiLook.New.IsEqualApprox(Inks.RubricInk) || swash != $"underline.png at {OakLook.NewStrokeBand:F0} px"
                     || b.GetNodeOrNull("NewSeal") is not null)
                 {
                     faults.Add($"{b.Text} wears {UiLook.New.ToHtml(false)} words, {swash}{(b.GetNodeOrNull("NewSeal") is null ? "" : ", and a seal")}: "

@@ -8,10 +8,10 @@ namespace Kith.Game;
 public partial class Main
 {
     /// <summary>
-    /// ⭐ THE SEAM (<c>ui-art.md §4</c>): with no theme naming an entry, every role and skin is the slate that stood at its
-    /// site before (the literals below are those sites' own, copied once); a theme that names an entry is obeyed, and one
-    /// that does not leaves the rest slate; a card on the screen wears the look's own kept skin, so the card code asks the
-    /// look and makes none of its own. The project's theme is put back after.
+    /// ⭐ THE ONE DOOR (<c>ui-art.md §4</c>; the oak the only look since A628): every role and skin the code asks for is named by the look,
+    /// each role the ink written below by hand and each skin its own painting; nothing asked for since the start was missing; a tint is
+    /// the words' ink, not a multiply; a card on the screen wears the look's own kept skin; and a theme lent for a while is obeyed where
+    /// it names an entry, and where it does not the name is told and drawn in the unpainted magenta. The look is put back after.
     /// </summary>
     private string TheLookIsOneDoor()
     {
@@ -20,132 +20,120 @@ public partial class Main
         {
             if (!got.IsEqualApprox(want))
             {
-                faults.Add($"{what} is {got} not {want}");
+                faults.Add($"{what} is {got.ToHtml()} not {want.ToHtml()}");
             }
         }
 
-        bool projectNamesALook = UiLook.WearsALook;
-
-        // ---- in a worn look that inks its words, a tint is the label's font colour, not a multiply (A113) ----
-        if (UiLook.TintsByFont)
+        // ---- nothing the game has asked for while it built itself was missing ----
+        if (UiLook.Missing.Count > 0)
         {
-            var inked = new Label();
-            UiLook.Tint(inked, UiLook.Stopped);
-            if (!inked.GetThemeColor("font_color").IsEqualApprox(UiLook.Stopped) || inked.Modulate != Colors.White)
-            {
-                faults.Add("the worn look's tint is not the label's ink");
-            }
-
-            inked.Free();
+            faults.Add($"the look has no {string.Join(", ", UiLook.Missing)}");
         }
 
-        UiLook.Use(null);
+        // ---- a tint is the label's font colour, not a multiply (A113) ----
+        var inked = new Label();
+        UiLook.Tint(inked, UiLook.Stopped);
+        if (!inked.GetThemeColor("font_color").IsEqualApprox(UiLook.Stopped) || inked.Modulate != Colors.White || !UiLook.TintOf(inked).IsEqualApprox(UiLook.Stopped))
+        {
+            faults.Add("a tint is not the label's ink, or does not read back");
+        }
+
+        inked.Free();
+
+        // ---- every role, by hand ----
+        (string Role, Color Got, Color Want)[] roles =
+        {
+            ("text", UiLook.Text, new Color("#2a2018")), ("faint", UiLook.Faint, new Color("#503f2c")), ("soft", UiLook.Soft, new Color("#4a3a2a")),
+            ("hint", UiLook.Hint, new Color("#503f2c")), ("dim", UiLook.Dim, new Color("#503f30")), ("ghost", UiLook.Ghost, new Color("#503f30") with { A = 0.7f }),
+            ("strong", UiLook.Strong, new Color("#2a2018")), ("working", UiLook.Working, new Color("#264a21")), ("stopped", UiLook.Stopped, new Color("#7b2318")),
+            ("warned", UiLook.Warned, new Color("#62370c")), ("selected edge", UiLook.SelectedEdge, new Color("#30488c")), ("owed", UiLook.Owed, new Color("#553e0c")),
+            ("held", UiLook.Held, new Color("#2a3f7b")), ("new", UiLook.New, new Color("#7b2318")), ("refused", UiLook.Refused, new Color("#7b2318")),
+            ("saved", UiLook.Saved, new Color("#264a21")), ("known", UiLook.Known, new Color("#264a21")), ("tree edge", UiLook.TreeEdge, new Color("#2a2018") with { A = 0.35f }),
+            ("empty", UiLook.Empty, new Color("#2a2018") with { A = 0.12f }), ("stamp", UiLook.Stamp, new Color("#503f30")), ("founding mark", UiLook.FoundingMark, new Color("#9b2d1f")),
+            ("pause shade", UiLook.PauseShade, new Color(0.10f, 0.07f, 0.04f, 0.45f)), ("fade", UiLook.Fade, new Color(1f, 1f, 1f, 0.5f)),
+            ("log death", UiLook.Log(LogCategory.Death), new Color("#7b2318")), ("log life", UiLook.Log(LogCategory.Life), new Color("#264a21")),
+            ("log discovery", UiLook.Log(LogCategory.Discovery), new Color("#553e0c")), ("log warning", UiLook.Log(LogCategory.Warning), new Color("#62370c")),
+            ("log building", UiLook.Log(LogCategory.Building), new Color("#2a3f7b")), ("log season", UiLook.Log(LogCategory.Season), new Color("#503f2c")),
+            ("log ordinary", UiLook.Log(LogCategory.Ordinary), new Color("#2a2018")),
+        };
+        foreach ((string role, Color got, Color want) in roles)
+        {
+            Same(role, got, want);
+        }
+
+        // ---- every skin its painting, a person's card with six more each side than a building's ----
+        static string FileOf(StyleBox box) => (box as PaintedPatch)?.Texture?.ResourcePath.GetFile() ?? "nothing";
+        (string Skin, StyleBox Got, string Want)[] skins =
+        {
+            ("a window", UiLook.Panel(), "window_plain.png"), ("the pause screen", UiLook.PauseSheet(), "window_plain.png"),
+            ("a card", UiLook.Card(false), "card.png"), ("a selected card", UiLook.Card(true), "card_selected.png"), ("a selected person's card", UiLook.Card(true, PersonCardMargin), "card_selected.png"),
+            ("a flyout", UiLook.Strip(), "band.png"), ("the new valley's strip", UiLook.TopBox(), "slip-long.png"), ("a met pill", UiLook.Pill(true), "pill.png"),
+            ("an unmet pill", UiLook.Pill(false), "pill-unmet.png"), ("a warned pill", UiLook.PillWarned(), "pill-warn.png"), ("a bar's fill", UiLook.Bar(true), "bar-fill.png"),
+            ("a bar's track", UiLook.Bar(false), "bar-track.png"), ("a known tech", UiLook.TechCard("known"), "tech-card-known.png"),
+            ("a tech in sight", UiLook.TechCard("insight"), "tech-card-locked.png"), ("a fogged tech", UiLook.TechCard("fogged"), "tech-card-fogged.png"),
+        };
+        foreach ((string skin, StyleBox got, string want) in skins)
+        {
+            if (FileOf(got) != want)
+            {
+                faults.Add($"{skin} is {FileOf(got)}, not {want}");
+            }
+        }
+
+        StyleBox plain = UiLook.Card(true), roomier = UiLook.Card(true, PersonCardMargin);
+        if (!Mathf.IsEqualApprox(roomier.ContentMarginLeft, plain.ContentMarginLeft + 6f) || !Mathf.IsEqualApprox(roomier.ContentMarginBottom, plain.ContentMarginBottom + 6f)
+            || !ReferenceEquals(roomier, UiLook.Card(true, PersonCardMargin)))
+        {
+            faults.Add("a person's card has not six more each side than a building's, or is made again at every ask");
+        }
+
+        // ---- a card on the screen wears the look's own skin ----
+        if (_loop.World.TheCart is StoreBuilding cart)
+        {
+            OpenCard(new CardSubject(CardKind.Store, cart.Id));
+            Card open = _selectedCard!;
+            if (!ReferenceEquals(open.Panel.GetThemeStylebox("panel"), UiLook.Card(true)))
+            {
+                faults.Add("the open card wears a skin the look did not make");
+            }
+
+            CloseCard(open);
+        }
+        else
+        {
+            faults.Add("no cart to open a card on");
+        }
+
+        // ---- a theme that names an entry is obeyed; what it does not name is told, and drawn in nobody's colour ----
         try
         {
-            // ---- the slate, as it stood at each site ----
-            Same("text", UiLook.Text, Colors.White);
-            Same("faint", UiLook.Faint, new Color(1, 1, 1, 0.55f));
-            Same("soft", UiLook.Soft, new Color(1, 1, 1, 0.7f));
-            Same("hint", UiLook.Hint, new Color(1, 1, 1, 0.65f));
-            Same("dim", UiLook.Dim, new Color(1, 1, 1, 0.45f));
-            Same("ghost", UiLook.Ghost, new Color(1, 1, 1, 0.35f));
-            Same("strong", UiLook.Strong, new Color(1, 1, 1, 0.8f));
-            Same("working", UiLook.Working, new Color("#7fbf7a"));
-            Same("stopped", UiLook.Stopped, new Color("#ffc759"));
-            Same("selected edge", UiLook.SelectedEdge, new Color("#ffd76a"));
-            Same("card edge", UiLook.CardEdge, new Color("#3a3f47"));
-            Same("owed", UiLook.Owed, new Color(1f, 0.85f, 0.4f));
-            Same("held", UiLook.Held, new Color(1f, 0.85f, 0.4f));
-            Same("refused", UiLook.Refused, new Color(1f, 0.55f, 0.45f));
-            Same("saved", UiLook.Saved, new Color(0.62f, 0.86f, 0.58f));
-            Same("known", UiLook.Known, new Color(0.62f, 0.86f, 0.58f));
-            Same("tree edge", UiLook.TreeEdge, new Color(1f, 1f, 1f, 0.35f));
-            Same("empty", UiLook.Empty, new Color(1, 1, 1, 0.10f));
-            Same("stamp", UiLook.Stamp, new Color("#7f8c94"));
-            Same("founding mark", UiLook.FoundingMark, new Color(0.98f, 0.78f, 0.46f));
-            Same("pause shade", UiLook.PauseShade, new Color(0f, 0f, 0f, 0.55f));
-            Same("log death", UiLook.Log(LogCategory.Death), new Color(0.85f, 0.40f, 0.40f));
-            Same("log life", UiLook.Log(LogCategory.Life), new Color(0.55f, 0.80f, 0.55f));
-            Same("log discovery", UiLook.Log(LogCategory.Discovery), new Color(0.91f, 0.77f, 0.41f));
-            Same("log warning", UiLook.Log(LogCategory.Warning), new Color(1f, 0.78f, 0.35f));
-            Same("log building", UiLook.Log(LogCategory.Building), new Color(0.62f, 0.72f, 0.85f));
-            Same("log season", UiLook.Log(LogCategory.Season), new Color(0.60f, 0.62f, 0.60f));
-            Same("log ordinary", UiLook.Log(LogCategory.Ordinary), new Color(0.88f, 0.88f, 0.86f));
-
-            if (UiLook.Panel(0.94f) is not StyleBoxFlat panel
-                || !panel.BgColor.IsEqualApprox(new Color(0.08f, 0.09f, 0.10f, 0.94f))
-                || !panel.BorderColor.IsEqualApprox(new Color(0.58f, 0.53f, 0.40f, 0.55f))
-                || panel.BorderWidthTop != 1 || panel.CornerRadiusTopLeft != 3 || !Mathf.IsEqualApprox(panel.ContentMarginLeft, 6f))
-            {
-                faults.Add("a slate panel is not today's");
-            }
-
-            if (UiLook.Card(true, PersonCardMargin) is not StyleBoxFlat card
-                || !card.BgColor.IsEqualApprox(new Color(0.08f, 0.09f, 0.10f, 0.96f))
-                || !card.BorderColor.IsEqualApprox(new Color("#ffd76a")) || card.BorderWidthLeft != 1
-                || !Mathf.IsEqualApprox(card.ContentMarginTop, PersonCardMargin))
-            {
-                faults.Add("a selected person's slate card is not today's");
-            }
-
-            if (UiLook.Pill(met: false) is not StyleBoxFlat pill
-                || !pill.BgColor.IsEqualApprox(new Color("#ffc759") with { A = 0.18f }) || pill.CornerRadiusTopLeft != 9
-                || !Mathf.IsEqualApprox(pill.ContentMarginLeft, 8f))
-            {
-                faults.Add("an unmet slate pill is not today's");
-            }
-
-            if (UiLook.Bar(fill: true) is not StyleBoxFlat fill || !fill.BgColor.IsEqualApprox(new Color("#7fbf7a"))
-                || UiLook.Bar(fill: false) is not StyleBoxFlat track || !track.BgColor.IsEqualApprox(new Color(1, 1, 1, 0.10f)))
-            {
-                faults.Add("a slate bar is not today's");
-            }
-
-            // ---- a card on the screen wears the look's own skin ----
-            if (_loop.World.TheCart is StoreBuilding cart)
-            {
-                OpenCard(new CardSubject(CardKind.Store, cart.Id));
-                Card open = _selectedCard!;
-                if (!ReferenceEquals(open.Panel.GetThemeStylebox("panel"), UiLook.Card(true)))
-                {
-                    faults.Add("the open card wears a skin the look did not make");
-                }
-
-                CloseCard(open);
-            }
-            else
-            {
-                faults.Add("no cart to open a card on");
-            }
-
-            // ---- a theme that names an entry is obeyed; what it does not name stays slate ----
             var theme = new Theme();
             var odd = new Color(0.9f, 0.1f, 0.8f);
             var box = new StyleBoxFlat { BgColor = odd, ContentMarginLeft = 4, ContentMarginRight = 4, ContentMarginTop = 4, ContentMarginBottom = 4 };
             theme.SetColor("stopped", UiLook.Type, odd);
             theme.SetStylebox("card", UiLook.Type, box);
             UiLook.Use(theme);
-            Same("a theme's stopped", UiLook.Stopped, odd);
-            Same("working, which the theme does not name", UiLook.Working, new Color("#7fbf7a"));
+            Same("a lent theme's stopped", UiLook.Stopped, odd);
             if (!ReferenceEquals(UiLook.Card(false), box))
             {
-                faults.Add("a theme's card is not used");
+                faults.Add("a lent theme's card is not used");
             }
 
             if (UiLook.Card(false, 12) is not { } roomy || ReferenceEquals(roomy, box) || !Mathf.IsEqualApprox(roomy.ContentMarginLeft, 10f))
             {
-                faults.Add("a theme's card is not given a person's extra room on top of its own (4 + 6)");
+                faults.Add("a lent theme's card is not given a person's extra room on top of its own (4 + 6)");
             }
 
-            if (UiLook.Card(true) is not StyleBoxFlat slateSelected || !slateSelected.BorderColor.IsEqualApprox(new Color("#ffd76a")))
+            int before = UiLook.Missing.Count;
+            Same("working, which the lent theme does not name", UiLook.Working, UiLook.Unpainted);
+            _ = UiLook.Card(true);
+            _ = UiLook.Mark("pin");
+            _ = UiLook.ReadingFace;
+            string told = string.Join(", ", UiLook.Missing);
+            if (before != 0 || told != "working, card_selected, pin, reading_font")
             {
-                faults.Add("a selected card the theme does not name is not slate");
+                faults.Add($"{before} names told before any was missing; then \"{told}\", not working, card_selected, pin and reading_font");
             }
-
-            var label = new Label();
-            UiLook.Tint(label, UiLook.Stopped);
-            Same("a tint read back", UiLook.TintOf(label), odd);
-            label.Free();
         }
         finally
         {
@@ -154,14 +142,13 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] ui theme: ✅ {(projectNamesALook ? "a look is worn; under no theme" : "no look named — slate")}: 28 roles and 4 skins are "
-              + "the slate their sites had; an open card wears the look's kept skin; a theme's named entries are obeyed and the "
-              + "rest stay slate; a tint reads back"
+            ? $"[widths] ui theme: ✅ {roles.Length} roles in their inks and {skins.Length} skins their own paintings, none asked for and missing; a tint is the words' ink and "
+              + "reads back; an open card wears the look's kept skin; a lent theme's names are obeyed, and a name it lacks is told"
             : $"[widths] ui theme: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
-    /// ⭐ RED FOR WARNINGS, LAPIS FOR SELECTED, HELD AND ON (<c>hud.md §10</c>, step 1; A207): the art lane's five controls
+    /// ⭐ RED FOR WARNINGS, LAPIS FOR SELECTED, HELD AND ON (<c>hud.md §10</c>, step 1; A207): the art lane's controls
     /// (A216–A217) load at their master size with mipmaps; no pressed, held, selected or ticked style in the look is rubric —
     /// each is lapis; every warning role still is rubric; and a card on the screen wears the painted pin, lapis when pinned.
     /// </summary>
@@ -171,7 +158,7 @@ public partial class Main
         const string controls = "res://textures/ui/controls/";
         foreach ((string file, int w, int h) in new[]
         {
-            ("underline-lapis", 256, 12), ("underline", 256, 12), ("checkbox-ticked-lapis", 56, 56),
+            ("underline", 256, 12), ("checkbox-ticked-lapis", 56, 56),
             ("checkbox-ticked-lapis-disabled", 56, 56), ("pin-pinned-lapis", 56, 56), ("pill-warn", 96, 64),
         })
         {
@@ -193,15 +180,15 @@ public partial class Main
         static string FileOf(Texture2D? texture) =>
             (texture is SizedTexture sized ? sized.Source : texture)?.ResourcePath.GetFile() ?? "nothing";
 
-        static bool Red(Color c) => c.IsEqualApprox(ParchmentLook.RubricInk) || c.IsEqualApprox(ParchmentLook.Rubric);
+        static bool Red(Color c) => c.IsEqualApprox(Inks.RubricInk) || c.IsEqualApprox(Inks.Rubric);
 
-        Theme look = ParchmentLook.Build();
+        Theme look = OakLook.Build();
         string t = UiLook.Type;
 
         // ⭐ A314 (`sickbed-art.md §4`): the health pill's third look — the amber label, its own painting, its words in ochre; and W6's
         // three faces (§7) at their 128 master with mipmaps, waiting for piece 1 to wear them.
         string warnFile = look.HasStylebox("pill_warn", t) && look.GetStylebox("pill_warn", t) is PaintedPatch warn ? FileOf(warn.Texture) : "nothing";
-        if (warnFile != "pill-warn.png" || !look.GetColor("warned", t).IsEqualApprox(ParchmentLook.OchreInk))
+        if (warnFile != "pill-warn.png" || !look.GetColor("warned", t).IsEqualApprox(Inks.OchreInk))
         {
             faults.Add($"the warned pill wears {warnFile} with words {look.GetColor("warned", t).ToHtml(false)} (want pill-warn.png, ochre)");
         }
@@ -219,7 +206,7 @@ public partial class Main
                 faults.Add($"the {dir} {face} face is {(texture is null ? "missing" : $"{texture.GetWidth()}x{texture.GetHeight()} or unmipmapped")} (want {size}x{size}, mipmapped)");
             }
         }
-        foreach ((string role, Color want) in new[] { ("held", ParchmentLook.Lapis), ("selected_edge", ParchmentLook.LapisFill) })
+        foreach ((string role, Color want) in new[] { ("held", Inks.Lapis), ("selected_edge", Inks.LapisFill) })
         {
             if (!look.GetColor(role, t).IsEqualApprox(want))
             {
@@ -231,7 +218,7 @@ public partial class Main
         {
             foreach (string colour in new[] { "font_pressed_color", "font_hover_pressed_color" })
             {
-                if (!look.GetColor(colour, type).IsEqualApprox(ParchmentLook.Lapis))
+                if (!look.GetColor(colour, type).IsEqualApprox(Inks.Lapis))
                 {
                     faults.Add($"a pressed {type}'s {colour} is {look.GetColor(colour, type).ToHtml(false)}, not lapis");
                 }
@@ -240,11 +227,34 @@ public partial class Main
 
         foreach (string state in new[] { "pressed", "hover_pressed" })
         {
-            string swash = look.GetStylebox(state, "Button") is PaintedPatch held ? FileOf(held.Texture) : "no painted swash";
-            if (swash != "underline-lapis.png")
+            string plaque = look.GetStylebox(state, "Button") is PaintedPatch held ? FileOf(held.Texture) : "no painted plaque";
+            if (plaque != "plaque_held.png")
             {
-                faults.Add($"a {state} button's swash is {swash}");
+                faults.Add($"a {state} button's plaque is {plaque}");
             }
+        }
+
+        // Selected is lapis in the paintings too, as the swash under a held word was until A628: a held square's ring is, a square's at
+        // rest has none, and a held plaque's paper is plainly the darker of the two (its words are the lapis, above).
+        Image Painted(string part) => OakPixels(OakLook.Part(part))!;
+        int LapisIn(Image image) => Enumerable.Range(0, image.GetWidth() * image.GetHeight())
+            .Count(i => image.GetPixel(i % image.GetWidth(), i / image.GetWidth()) is { A: > 0.8f } c && c.B > c.R + 0.15f);
+        int heldLapis = LapisIn(Painted("square_held")), restLapis = LapisIn(Painted("square"));
+        if (heldLapis < 200 || restLapis != 0)
+        {
+            faults.Add($"a held square's painting has {heldLapis} lapis pixels (want 200 or more), one at rest {restLapis} (want none)");
+        }
+
+        float Middle(string part)
+        {
+            Image image = Painted(part);
+            return Enumerable.Range(0, image.GetWidth() / 2).Average(x => image.GetPixel((image.GetWidth() / 4) + x, image.GetHeight() / 2).Luminance);
+        }
+
+        float restPaper = Middle("plaque"), heldPaper = Middle("plaque_held");
+        if (heldPaper > restPaper - 0.05f)
+        {
+            faults.Add($"a held plaque's paper is {heldPaper:F2} light and one at rest {restPaper:F2}: not 0.05 darker");
         }
 
         foreach (string type in new[] { "CheckBox", "CheckButton" })
@@ -265,7 +275,7 @@ public partial class Main
 
         foreach (string role in new[] { "stopped", "refused", "log_death" })
         {
-            if (!look.GetColor(role, t).IsEqualApprox(ParchmentLook.RubricInk))
+            if (!look.GetColor(role, t).IsEqualApprox(Inks.RubricInk))
             {
                 faults.Add($"the warning {role} is not rubric");
             }
@@ -276,7 +286,7 @@ public partial class Main
         {
             faults.Add("no cart to open a card on");
         }
-        else if (UiLook.WearsALook)
+        else
         {
             OpenCard(new CardSubject(CardKind.Store, cart.Id));
             Card open = _selectedCard!;
@@ -294,17 +304,18 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? "[widths] ui colours: ✅ the five lapis and rubric controls and the amber pill load at their masters with mipmaps; the warned "
+            ? "[widths] ui colours: ✅ the lapis and rubric controls and the amber pill load at their masters with mipmaps; the warned "
               + "pill wears its own painting, its words ochre; W6's three faces at 128 and the warnings' two at 104, mipmapped; held, selected, every "
-              + "pressed font and swash and the ticked seal are lapis; stopped, refused and deaths stay rubric; a card's pin is painted, lapis when pinned"
+              + "pressed font, the held square's ring and the ticked seal are lapis, a held plaque's paper the darker; stopped, refused and deaths stay rubric; a card's pin is painted, lapis when pinned"
             : $"[widths] ui colours: ⛔ {string.Join("; ", faults)}";
     }
 
     /// <summary>
-    /// ⭐ EVERY WORD THE PARCHMENT LOOK COLOURS READS ON IT (Non-Negotiable §1.1, <c>ui-assets.md §1.3</c>): each text role's
-    /// ink against the sheet and against its darkest mottle (−10 a channel), 4.5 : 1 at least (WCAG's sum, sRGB).
+    /// ⭐ EVERY WORD READS ON ITS PAPER (Non-Negotiable §1.1, <c>ui-assets.md §1.3</c>): each text role's
+    /// ink against the sheet and against its darkest mottle (−10 a channel), 4.5 : 1 at least (WCAG's sum, sRGB); and at the inner edge of every sheet the oak's own line (<c>oak look:</c>, the
+    /// windows, the pause screen and the cards) does not read: the flyouts', the new valley's strip and the slip of tooltips and menus.
     /// </summary>
-    private static string TheWordsReadOnParchment()
+    private static string TheWordsReadOnThePaper()
     {
         static double Lum(Color c)
         {
@@ -319,12 +330,12 @@ public partial class Main
             return (System.Math.Max(la, lb) + 0.05) / (System.Math.Min(la, lb) + 0.05);
         }
 
-        Color sheet = ParchmentLook.Parchment;
+        Color sheet = Inks.Sheet;
         Color mottle = new(sheet.R - (10f / 255f), sheet.G - (10f / 255f), sheet.B - (10f / 255f));
         var faults = new List<string>();
         double worst = double.MaxValue;
         string worstRole = string.Empty;
-        foreach ((string role, Color colour) in ParchmentLook.Words)
+        foreach ((string role, Color colour) in Inks.Words)
         {
             double ratio = System.Math.Min(Ratio(colour, sheet), Ratio(colour, mottle));
             if (ratio < worst)
@@ -342,14 +353,14 @@ public partial class Main
         // ---- and on the paper as painted where the words begin: each frame's inner edge, read off its master (A116) ----
         // ⚠️ The flat colour above cannot see an edge vignette; A116's first inked sheets greyed the paper under the outermost
         // words to 3.2 : 1, and this line was green.
-        Theme look = ParchmentLook.Build();
+        Theme look = OakLook.Build();
         double edgeWorst = double.MaxValue;
         string edgeWhere = string.Empty;
-        foreach (string box in new[] { "panel", "card", "card_selected", "strip", "top_box" })
+        foreach ((string box, string of) in new[] { ("strip", UiLook.Type), ("top_box", UiLook.Type), ("panel", "TooltipPanel"), ("panel", "PopupPanel"), ("panel", "PopupMenu") })
         {
-            if (look.GetStylebox(box, UiLook.Type) is not PaintedPatch patch || patch.Texture?.GetImage() is not { } image)
+            if (look.GetStylebox(box, of) is not PaintedPatch patch || patch.Texture?.GetImage() is not { } image)
             {
-                faults.Add($"no painted {box} to read");
+                faults.Add($"no painted {box} of {of} to read");
                 continue;
             }
 
@@ -368,13 +379,13 @@ public partial class Main
             foreach ((int x, int y) in new[] { (l, h / 3), (l, h / 2), (l, 2 * h / 3), (r, h / 3), (r, h / 2), (r, 2 * h / 3), (w / 3, t), (w / 2, t), (w / 2, b), (2 * w / 3, b) })
             {
                 Color paper = image.GetPixel(Mathf.Clamp(x, 0, w - 1), Mathf.Clamp(y, 0, h - 1));
-                foreach ((string role, Color colour) in ParchmentLook.Words)
+                foreach ((string role, Color colour) in Inks.Words)
                 {
                     double ratio = Ratio(colour, paper with { A = 1f });
                     if (ratio < edgeWorst)
                     {
                         edgeWorst = ratio;
-                        edgeWhere = $"{role} at the {box}'s inner edge ({x}, {y})";
+                        edgeWhere = $"{role} at the {of} {box}'s inner edge ({x}, {y})";
                     }
                 }
             }
@@ -386,7 +397,7 @@ public partial class Main
         }
 
         return faults.Count == 0
-            ? $"[widths] ui contrast: ✅ {ParchmentLook.Words.Length} text roles on the parchment and its darkest mottle, the faintest {worstRole} at {worst:F2}:1; "
+            ? $"[widths] ui contrast: ✅ {Inks.Words.Length} text roles on the paper and its darkest mottle, the faintest {worstRole} at {worst:F2}:1; "
               + $"on the paper as painted at every frame's inner edge, the faintest {edgeWorst:F2}:1 (4.5 wanted)"
             : $"[widths] ui contrast: ⛔ {string.Join("; ", faults)}";
     }

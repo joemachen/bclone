@@ -43,7 +43,7 @@ internal sealed partial class RecordsLineChart : Control
 
     public override void _Draw()
     {
-        Font figures = UiLook.ReadingFace ?? ThemeDB.FallbackFont;
+        Font figures = UiLook.ReadingFace;
         Font words = GetThemeFont("font", "Label");
         float foot = YearTicks ? 18f : 4f, top = 6f, floor = Size.Y - foot, wide = Size.X - Left - Right;
         float most = 1f;

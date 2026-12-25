@@ -1,5 +1,7 @@
 # The UI — the parchment-and-wood interface (art lane)
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 > **⛔ §8's LOOK IS REOPENED (A99, 2026-11-15) — Joe: *"NOT in the look of the A97 scroll mocks (scroll_options.jpg). I hate
 > those."* What stands from §8: not slate, his fonts folder, the seam after water, the name a placeholder; the inventory
 > (`ui-assets.md`) stands as written. What is reopened: rolls, curls, washes, the title faces and the palette. The assets

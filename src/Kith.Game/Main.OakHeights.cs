@@ -3,10 +3,10 @@ using Godot;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ THE OAK'S WINDOWS TAKE THE HEIGHT THEY ARE DRAGGED TO (pass 7, A596, Joe: <i>"The village log should be able to be increased or
+/// ⭐ THE WINDOWS TAKE THE HEIGHT THEY ARE DRAGGED TO (pass 7, A596, Joe: <i>"The village log should be able to be increased or
 /// decreased height like the population/labor panel. same with the build queue. and stores. and buildings."</i>): each of the four
 /// windows' bottom corners drags its list taller or shorter, as People and Professions' do (A590), and the height is kept between
-/// games in the oak's own file (<c>look.cfg</c>, as People's is, A591) — never under the probe. The parchment holds none.
+/// games in the look's file (<c>look.cfg</c>, as People's is, A591) — never under the probe.
 /// </summary>
 /// <remarks>
 /// The log's and the buildings' lists are given their height once, where they are built, so the height is simply theirs to hold. The
@@ -21,7 +21,7 @@ public partial class Main
     /// <summary>Each window's list height as held, logical px — only those dragged, or remembered from an earlier game.</summary>
     private readonly Dictionary<string, float> _oakListHeights = new();
 
-    /// <summary>Each list's own height before the oak held any, to put back (the probe's).</summary>
+    /// <summary>Each list's own height before any was held, to put back (the probe's).</summary>
     private readonly Dictionary<string, float> _oakListsAtFirst = new();
 
     /// <summary>The least a dragged list stands, logical px: a few lines.</summary>
@@ -38,7 +38,7 @@ public partial class Main
     };
 
     /// <summary>
-    /// The height the oak holds for a window's list, logical px — or none (the parchment; a window never dragged), when the window fits
+    /// The height held for a window's list, logical px — or none (a window never dragged), when the window fits
     /// itself as it always did. The build queue's and the stores' fits ask it (their one line each).
     /// </summary>
     private float? OakListHeight(string key) => _oakListHeights.TryGetValue(key, out float held) ? held : null;
@@ -46,11 +46,6 @@ public partial class Main
     /// <summary>The four windows' corners made to drag, their remembered heights held. Called once, where the alerts and the log are dressed.</summary>
     private void LetTheListsSize()
     {
-        if (!UiLook.TopBoards)
-        {
-            return;
-        }
-
         foreach (string key in OakSizedLists)
         {
             if (OakSizedOf(key) is not { } sized)
@@ -97,22 +92,12 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's dragged heights (A596). In the parchment: none held, none asked. Worn in the oak: each of the four
+    /// ⭐ The <c>oak look:</c> line's dragged heights (A596): each of the four
     /// windows built and its list held at 140 and at 220, the window following, and each let go — the queue's and the stores' through
     /// their own fits, which ask the held height first; the floor holds a drag to nothing. Put back as it was.
     /// </summary>
     private string TheListsSize(List<string> faults)
     {
-        if (!UiLook.TopBoards)
-        {
-            if (_oakListHeights.Count != 0 || OakListHeight("queue") is not null)
-            {
-                faults.Add("the parchment holds a dragged list height");
-            }
-
-            return "in the parchment no list height held";
-        }
-
         int held = 0;
         foreach (string key in OakSizedLists)
         {

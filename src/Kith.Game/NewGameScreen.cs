@@ -7,7 +7,7 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ The new-game screen — choose a valley before you found a village (D477, D479,
-/// `specs/new-game-screen.md §3`), restyled (A147, §12): the map fills the screen, one parchment panel docks right.
+/// `specs/new-game-screen.md §3`), restyled (A147, §12): the map fills the screen, one panel docks right.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -386,10 +386,7 @@ public sealed partial class NewGameScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         // ⭐ Joe's reading face for every word here (A147, Cardo), the blackletter put back on the title and headings below.
-        if (UiLook.ReadingFace is { } reading)
-        {
-            Theme = new Theme { DefaultFont = reading };
-        }
+        Theme = new Theme { DefaultFont = UiLook.ReadingFace };
 
         var backdrop = new Panel { MouseFilter = MouseFilterEnum.Ignore };
         backdrop.AddThemeStyleboxOverride("panel", UiLook.Backdrop());
@@ -430,7 +427,7 @@ public sealed partial class NewGameScreen : Control
     {
         _veil = new Control { MouseFilter = MouseFilterEnum.Ignore };
         _veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Color wash = UiLook.Backdrop() is StyleBoxFlat paper ? paper.BgColor with { A = 0.75f } : new Color(0f, 0f, 0f, 0.6f);
+        Color wash = UiLook.Backdrop().BgColor with { A = 0.75f };
         _veil.Draw += () => _veil.DrawRect(new Rect2(Vector2.Zero, new Vector2(Room, _veil.Size.Y)), wash);
 
         _veilWords = new PanelContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -724,7 +721,7 @@ public sealed partial class NewGameScreen : Control
         buttons.AddChild(defaults);
         buttons.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
 
-        // The one primary button (§12.2): filled rubric and larger in the parchment look.
+        // The one primary button (§12.2): filled rubric and larger.
         _found = new Button { Text = "Found a new village", ThemeTypeVariation = UiLook.PrimaryButton };
         _found.Pressed += OnFound;
         buttons.AddChild(_found);
@@ -735,11 +732,7 @@ public sealed partial class NewGameScreen : Control
     private static Label Heading(string text, int size)
     {
         var label = new Label { Text = text };
-        if (UiLook.Blackletter is { } blackletter)
-        {
-            label.AddThemeFontOverride("font", blackletter);
-        }
-
+        label.AddThemeFontOverride("font", UiLook.Blackletter);
         label.AddThemeFontSizeOverride("font_size", size);
         return label;
     }

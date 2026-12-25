@@ -1,72 +1,32 @@
 using Godot;
+using static Kith.Game.Inks;
 
 namespace Kith.Game;
 
 /// <summary>
-/// The parchment look (A101–A106; its scrolls removed, A114), as a theme (<c>ui-art.md §9.3</c> step 3, A113): the painted chrome and controls in
-/// <c>textures/ui/</c>, the manuscript palette (<c>ui-assets.md §1.4</c>), and text in ink — worn by
-/// <see cref="LookLoader"/> before any window is built.
+/// What the oak is laid over (<c>ui-art.md §9.3</c> step 3, A113): the roles the code asks for in their inks, the two faces, the painted
+/// controls in <c>textures/ui/</c>, and the new-valley and title screens' own parts. The walnut itself is <c>OakLook.cs</c>.
 /// </summary>
 /// <remarks>
-/// <para>
 /// <b>Two halves, as <c>ui-art.md §4</c> found.</b> The <see cref="UiLook.Type"/> entries answer the roles the game's
-/// own code asks for (a card, a pill, the stopped colour); the default control types (Button, CheckBox, PopupMenu, the
-/// scrollbars, the roster's Tree, the log's RichTextLabel) restyle what the game never touched.
-/// </para>
-/// <para>
-/// ⭐ <b>Every text colour here is measured against the parchment</b> (probe <c>ui contrast:</c>, 4.5 : 1 at least,
-/// Non-Negotiable §1.1): the palette's gold leaf is 2.1 : 1 on its own sheet, so an owed gift's words are a darkened gold,
-/// and the leaf stays in the painting.
-/// </para>
+/// own code asks for (a pill, the stopped colour); the default control types (CheckBox, PopupMenu, the scrollbars, the
+/// roster's Tree, the log's RichTextLabel) restyle what the game never touched. Until A628 this was a look of its own, the parchment
+/// (A101–A120), and the oak the second beside it; Joe: <i>"let's remove the parchment UI option from the game and we'll use the oak UI
+/// as the only UI."</i>
 /// </remarks>
-internal static class ParchmentLook
+internal static partial class OakLook
 {
     private const string Ui = "res://textures/ui/";
 
-    // ---- the palette (ui-assets.md §1.4), and the darkened inks the words need ----
-    internal static readonly Color Parchment = new("#ead3a9");
-    internal static readonly Color Ink = new("#2a2018");
-    internal static readonly Color InkMuted = new("#503f2c"); // #5c4833 read 4.06 on A117's weathered paper
-    /// <summary>
-    /// A text box's hint (<i>Find a name</i>) on its cream field (A606; both looks' since A612): the muted ink thinned, 4.87 : 1 where a
-    /// typed word is 12.87 — read, and plainly not typed. Unset, it was Godot's near-white, 1.05 : 1.
-    /// </summary>
-    internal static readonly Color FieldHint = InkMuted with { A = 0.8f };
-
-    internal static readonly Color InkSoft = new("#4a3a2a");
-    // ⚠️ The text inks are measured on the paper as painted, its darkest mottle and every frame's inner edge, at 5 : 1 or
-    // more (ui contrast:, A116): on the flat colour alone they passed at 4.5 and read 3.2 under A116's first inked edges.
-    internal static readonly Color InkDim = new("#503f30"); // #6b5640 4.30 (A113), #644f3c 4.65 (A116), #5c4837 4.05 on the weathered paper (A117)
-    internal static readonly Color Rubric = new("#9b2d1f");
-    internal static readonly Color Verdigris = new("#2f5a28");
-    internal static readonly Color RubricInk = new("#7b2318"); // the rubric as words: #9b2d1f 4.55 (A116), #8b281b 4.08 on the weathered paper (A117)
-    internal static readonly Color VerdigrisInk = new("#264a21"); // the verdigris as words: #2f5a28 4.85 (A116), #2c5526 4.05 (A117)
-    internal static readonly Color Lapis = new("#2a3f7b"); // the lapis as words (the log's buildings): #30488c read 4.06 on the weathered paper (A117)
-    internal static readonly Color LapisFill = new("#30488c"); // the palette's lapis, for a mark rather than a word (hud.md §10)
-    internal static readonly Color GoldInk = new("#553e0c"); // #6e5010 4.50 (A116), #61470e 4.09 on the weathered paper (A117)
-    internal static readonly Color OchreInk = new("#62370c"); // #7a4510 4.72 (A116), #703f0e 4.10 (A117)
-
-    /// <summary>The text roles and their colours, for the contrast probe — every one a word read on parchment.</summary>
-    internal static readonly (string Role, Color Colour)[] Words =
-    {
-        ("text", Ink), ("text_faint", InkMuted), ("text_soft", InkSoft), ("text_hint", InkMuted), ("text_dim", InkDim),
-        ("text_strong", Ink), ("working", VerdigrisInk), ("stopped", RubricInk), ("owed", GoldInk), ("held", Lapis),
-        ("refused", RubricInk), ("saved", VerdigrisInk), ("known", VerdigrisInk), ("stamp", InkDim), ("log_death", RubricInk),
-        ("log_life", VerdigrisInk), ("log_discovery", GoldInk), ("log_warning", OchreInk), ("log_building", Lapis),
-        ("log_season", InkMuted), ("log_ordinary", Ink), ("warned", OchreInk),
-    };
-
     private static Texture2D Tex(string path) => GD.Load<Texture2D>(Ui + path);
 
-    /// <summary>The theme.</summary>
-    internal static Theme Build()
+    /// <summary>The theme before its walnut: roles, faces, controls.</summary>
+    private static Theme Base()
     {
         var theme = new Theme();
         string t = UiLook.Type;
 
         // ---- the roles the game's code asks for ----
-        theme.SetConstant("tints_by_font", t, 1);
-        theme.SetConstant("grows_by_frame", t, 1); // Joe, A113: "A, frames add width"
         foreach ((string role, Color colour) in Words)
         {
             theme.SetColor(role, t, colour);
@@ -82,29 +42,17 @@ internal static class ParchmentLook
         // ⚠️ Red here is not a warning: it is the title menu's "this one" (A242), his pick by eye over A207's rule.
         theme.SetColor("new", t, RubricInk);
         theme.SetStylebox("new_stroke", t, NewStroke());
-        theme.SetColor("card_edge", t, InkMuted);
         theme.SetColor("tree_edge", t, Ink with { A = 0.35f });
         theme.SetColor("empty", t, Ink with { A = 0.12f });
         theme.SetColor("founding_mark", t, Rubric);
         theme.SetColor("pause_shade", t, new Color(0.10f, 0.07f, 0.04f, 0.45f));
         theme.SetColor("fade", t, new Color(1f, 1f, 1f, 0.5f));
 
-        // A torn, lightly scorched sheet — no roll (A114, Joe: "keep the parchment and remove the scrolls"). Text clears the scorch.
-        PaintedPatch window = PaintedPatch.Make(Tex("chrome/sheet.png"), 0.5f, new Vector4(28, 28, 32, 30), new Vector4(15, 15, 20, 18));
-        theme.SetStylebox("panel", t, window);
-        theme.SetStylebox("card", t, PaintedPatch.Make(Tex("chrome/sheet.png"), 0.5f, new Vector4(28, 28, 32, 30), new Vector4(28, 15, 20, 18)));
-
-        // Selected: the illuminated bar down the left (≈9 logical) — the same room inside, so a card does not jump when picked.
-        theme.SetStylebox(
-            "card_selected", t, PaintedPatch.Make(Tex("chrome/sheet-selected.png"), 0.5f, new Vector4(56, 28, 32, 30), new Vector4(28, 15, 20, 18)));
-
-        // The control bar: a long torn sheet across the screen — no rolls at its ends (A114).
+        // A long torn sheet (A114): the build bar's flyouts, the tool's options and the loading words (the bar itself is the oak's tray).
         theme.SetStylebox("strip", t, PaintedPatch.Make(Tex("chrome/band.png"), 0.5f, new Vector4(32, 20, 34, 26), new Vector4(15, 12, 20, 20)));
 
-        // The top bar's boxes: a torn slip — slate's own 6 px inside, because that bar is full (A111); the paper reaches a few
-        // px past the box instead (A116), so the outermost words never sit on the ink line, and the bar does not move.
-        // A124: its own long slip, painted near the size it is drawn — the 240 × 120 slip was stretched ~9 × across Joe's
-        // 1920 at 75 %, and every grain and stain in it with it. The small slip stays for popups, menus and tooltips.
+        // The new-valley screen's strip and its veil's words: a long torn slip, 6 px inside; the paper reaches a few px past the box
+        // instead (A116), so the outermost words never sit on the ink line. The small slip is for popups, menus and tooltips.
         PaintedPatch topBox = PaintedPatch.Make(Tex("chrome/slip-long.png"), 0.5f, new Vector4(20, 16, 20, 16), new Vector4(6, 6, 6, 6));
         topBox.Outset = new Vector4(4, 4, 7, 7);
         theme.SetStylebox("top_box", t, topBox);
@@ -116,7 +64,6 @@ internal static class ParchmentLook
         theme.SetStylebox("pill_warn", t, PaintedPatch.Make(Tex("controls/pill-warn.png"), 0.25f, new Vector4(28, 0, 28, 0), new Vector4(8, 1, 8, 1)));
         theme.SetStylebox("bar_track", t, PaintedPatch.Make(Tex("controls/bar-track.png"), 0.25f, new Vector4(8, 0, 8, 0), Vector4.Zero));
         theme.SetStylebox("bar_fill", t, PaintedPatch.Make(Tex("controls/bar-fill.png"), 0.25f, new Vector4(8, 0, 8, 0), Vector4.Zero));
-        theme.SetStylebox("pause_sheet", t, PaintedPatch.Make(Tex("chrome/sheet-large.png"), 0.5f, new Vector4(60, 60, 60, 60), new Vector4(24, 22, 26, 22)));
 
         // The tech tree's cards (ui-assets.md §5): known in a colour wash, in sight inked only, fogged a grey silhouette.
         foreach ((string state, string file) in new[] { ("known", "known"), ("insight", "locked"), ("fogged", "fogged") })
@@ -129,7 +76,6 @@ internal static class ParchmentLook
         // (A119's Archivo Narrow stays in fonts/ArchivoNarrow/, unused.)
         theme.DefaultFont = GD.Load<FontFile>("res://fonts/GrenzeGotisch/GrenzeGotisch-VariableFont_wght.ttf");
         Font header = GD.Load<FontFile>("res://fonts/Metamorphous/Metamorphous-Regular.ttf");
-        theme.SetConstant("card_room", t, 20); // the widest own name in Metamorphous fits the card's head (D467)
         foreach ((string variation, string type) in new[] { (UiLook.HeaderLabel, "Label"), (UiLook.HeaderButton, "Button") })
         {
             theme.SetTypeVariation(variation, type);
@@ -147,7 +93,7 @@ internal static class ParchmentLook
 
     /// <summary>
     /// ⭐ The new-valley screen's own parts (A147, `new-game-screen.md §12`): the paper under the map, the faces, and the
-    /// one filled button. Named roles, so on slate the screen asks for them and gets today's look.
+    /// one filled button.
     /// </summary>
     private static void Title(Theme theme, Font header)
     {
@@ -203,8 +149,7 @@ internal static class ParchmentLook
     }
 
     /// <summary>
-    /// A new thing's mark (A272): the title's red swash across the button's foot — the held button's lapis swash (<c>NewValley</c>),
-    /// the same painting in red and a pixel taller, so the two read as one family and never as each other.
+    /// A new thing's mark (A272): the title's red swash across the button's foot.
     /// </summary>
     private static PaintedPatch NewStroke()
     {
@@ -213,7 +158,7 @@ internal static class ParchmentLook
         return stroke;
     }
 
-    /// <summary>The new mark's band, logical px (the held button's is 3).</summary>
+    /// <summary>The new mark's band, logical px.</summary>
     internal const float NewStrokeBand = 4f;
 
     private static PenFrame Framed(StyleBoxFlat? box, Color line, int width) => new()
@@ -277,12 +222,6 @@ internal static class ParchmentLook
         return groove;
     }
 
-    /// <summary>The paper base the sheets are painted on (A124, `#e8dbc3`).</summary>
-    internal static readonly Color Paper = new("#e8dbc3");
-
-    /// <summary>Words on the rubric: the paper, a touch lighter.</summary>
-    private static readonly Color PaperWords = new("#f6ecd8");
-
     /// <summary>A slider's grip: a 14 px disc of ink, its edge softened over a pixel, a paper glint off-centre.</summary>
     private static ImageTexture InkDisc(Color ink)
     {
@@ -307,7 +246,6 @@ internal static class ParchmentLook
     /// <summary>What a theme alone restyles: the controls the game makes and never skins itself.</summary>
     private static void DefaultTypes(Theme theme)
     {
-        PaintedPatch window = (PaintedPatch)theme.GetStylebox("panel", UiLook.Type);
         PaintedPatch slip = PaintedPatch.Make(Tex("chrome/slip.png"), 0.5f, new Vector4(20, 16, 20, 16), new Vector4(10, 8, 10, 8));
 
         foreach (string type in new[] { "Label", "LineEdit", "SpinBox", "TooltipLabel" })
@@ -316,25 +254,25 @@ internal static class ParchmentLook
         }
 
         theme.SetColor("default_color", "RichTextLabel", Ink);
-        theme.SetStylebox("panel", "PanelContainer", window);
-        theme.SetStylebox("panel", "Panel", window);
         theme.SetStylebox("panel", "PopupPanel", slip);
         theme.SetStylebox("panel", "PopupMenu", slip);
         theme.SetStylebox("panel", "TooltipPanel", slip);
 
-        // ---- buttons: ink words on the sheet; a faint wash under the pointer; a lapis swash under a held one (hud.md §10) ----
+        // ---- buttons: ink words, lapis when held (hud.md §10); a faint wash under the pointer — a Button's own skins are the oak's plaques ----
         var flat = new StyleBoxEmpty { ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 4, ContentMarginBottom = 4 };
         var hover = new StyleBoxFlat { BgColor = Ink with { A = 0.07f }, ContentMarginLeft = 6, ContentMarginRight = 6, ContentMarginTop = 4, ContentMarginBottom = 4 };
         hover.SetCornerRadiusAll(3);
-        PaintedPatch held = PaintedPatch.Make(Tex("controls/underline-lapis.png"), 0.25f, new Vector4(24, 0, 24, 0), new Vector4(6, 4, 6, 4));
-        held.Band = 3f;
         foreach (string type in new[] { "Button", "CheckBox", "CheckButton", "OptionButton", "MenuButton" })
         {
-            theme.SetStylebox("normal", type, flat);
-            theme.SetStylebox("hover", type, hover);
-            theme.SetStylebox("pressed", type, type == "Button" ? held : flat);
-            theme.SetStylebox("hover_pressed", type, type == "Button" ? held : hover);
-            theme.SetStylebox("disabled", type, flat);
+            if (type != "Button")
+            {
+                theme.SetStylebox("normal", type, flat);
+                theme.SetStylebox("hover", type, hover);
+                theme.SetStylebox("pressed", type, flat);
+                theme.SetStylebox("hover_pressed", type, hover);
+                theme.SetStylebox("disabled", type, flat);
+            }
+
             theme.SetStylebox("focus", type, new StyleBoxEmpty());
             theme.SetColor("font_color", type, Ink);
             theme.SetColor("font_hover_color", type, Ink);
@@ -361,7 +299,7 @@ internal static class ParchmentLook
             theme.SetIcon("checked_disabled", type, Box("checkbox-ticked-lapis-disabled"));
         }
 
-        // ---- a card's pin (hud.md §8.3): the painted pushpin, its head lapis when pinned (A217) — named, so slate keeps ⌖ ----
+        // ---- a card's pin (hud.md §8.3): the painted pushpin, its head lapis when pinned (A217) ----
         theme.SetIcon("pin", UiLook.Type, Box("pin"));
         theme.SetIcon("pin_hover", UiLook.Type, Box("pin-hover"));
         theme.SetIcon("pin_pinned", UiLook.Type, Box("pin-pinned-lapis"));
@@ -391,11 +329,8 @@ internal static class ParchmentLook
         theme.SetColor("font_disabled_color", "PopupMenu", InkMuted with { A = 0.6f });
         theme.SetStylebox("hover", "PopupMenu", hover);
 
-        // ---- the scrollbars: a faint inked groove, a short wound roll ----
+        // ---- the scrollbars: a faint inked groove (the grabber is the oak's walnut) ----
         theme.SetStylebox("scroll", "VScrollBar", PaintedPatch.Make(Tex("controls/scroll-track.png"), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
-        theme.SetStylebox("grabber", "VScrollBar", PaintedPatch.Make(Tex("controls/scroll-grabber.png"), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
-        theme.SetStylebox("grabber_highlight", "VScrollBar", PaintedPatch.Make(Tex("controls/scroll-grabber-hover.png"), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
-        theme.SetStylebox("grabber_pressed", "VScrollBar", PaintedPatch.Make(Tex("controls/scroll-grabber-held.png"), 0.25f, new Vector4(0, 12, 0, 12), new Vector4(3, 3, 3, 3)));
 
         // ---- the rules ----
         theme.SetStylebox("separator", "HSeparator", PaintedPatch.Make(Tex("controls/rule-h.png"), 0.25f, new Vector4(16, 0, 16, 0), new Vector4(0, 1, 0, 1)));

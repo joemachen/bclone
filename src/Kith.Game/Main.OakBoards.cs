@@ -6,7 +6,7 @@ namespace Kith.Game;
 
 /// <remarks>
 /// ⭐ THE OAK'S FOUR BOARDS (<c>alternate-ui.md §2</c> rows 7–8, the build's step 2; Joe's call 2, A576: <i>"All as
-/// recommended"</i> — four boards as pictured). In the oak look the strip's four groups are moved onto four boards, each capped in
+/// recommended"</i> — four boards as pictured). The strip's four groups are moved onto four boards, each capped in
 /// bronze: the name on a signboard with the date on a plate across its foot; the year's dial and the speeds on paper (on dark wood until pass 7, A596); the
 /// goods, each its icon and figure over its word; the people, the counts over their breakdown, the nomads' switch beside them.
 /// ⚠️ <b>The same nodes, moved, never rebuilt:</b> every label, button and tick the strip's code sets, the probe asks and the
@@ -20,24 +20,16 @@ namespace Kith.Game;
 /// </remarks>
 public partial class Main
 {
-    /// <summary>The name's sign, the dial and the boards, as dressed — null in the parchment, for the probe.</summary>
+    /// <summary>The name's sign, the dial and the boards, as dressed — null until the strip is built.</summary>
     private (OakSign Sign, OakDial Dial, PanelContainer Speeds, PanelContainer Goods, PanelContainer People)? _oakBoards;
 
     /// <summary>
-    /// The oak's boards and dial in the strip's place — nothing in a look without <c>top_boards</c>. Called once, where the strip is
-    /// built (<c>BuildTopBars</c>), after its four groups.
+    /// The boards and dial in the strip's place. Called once, where the strip is built (<c>BuildTopBars</c>), after its four groups.
     /// </summary>
     private void DressTheTopBoards()
     {
-        if (!UiLook.TopBoards || _topStrip.GetChildCount() != 4
-            || UiLook.BoardPart("board") is not { } paper
-            || UiLook.BoardPart("sign_body") is not { } body || UiLook.BoardPart("sign_ribbon") is not { } ribbon
-            || UiLook.NamedIcon("sign_crest") is not { } crest || UiLook.NamedIcon("dial") is not { } face
-            || UiLook.NamedIcon("dial_pointer") is not { } hand)
-        {
-            return;
-        }
-
+        StyleBox paper = UiLook.Skin("board"), body = UiLook.Skin("sign_body"), ribbon = UiLook.Skin("sign_ribbon");
+        Texture2D crest = UiLook.Mark("sign_crest"), face = UiLook.Mark("dial"), hand = UiLook.Mark("dial_pointer");
         var nameAndTime = _topStrip.GetChild<HBoxContainer>(0);
         var goods = _topStrip.GetChild<HBoxContainer>(1);
         var people = _topStrip.GetChild<HBoxContainer>(2);
@@ -52,14 +44,11 @@ public partial class Main
         nameAndTime.RemoveChild(_clockLabel);
         name.AddThemeFontSizeOverride("font_size", OakBoards.NameSize);
         name.Uppercase = true; // shown so; its text is the village's name, as the strip's code and the probe read it
-        UiLook.Tint(name, UiLook.BoardColour("sign_text", UiLook.Text));
+        UiLook.Tint(name, UiLook.Ink("sign_text"));
         // ⭐ A593: gilt capitals in the reading face, bolder, with a dark edge and a drop of shadow — his Fernhollow's carved name
-        if (UiLook.ReadingFace is { } reading)
-        {
-            name.AddThemeFontOverride("font", new FontVariation { BaseFont = reading, VariationEmbolden = OakBoards.NameEmbolden });
-        }
+        name.AddThemeFontOverride("font", new FontVariation { BaseFont = UiLook.ReadingFace, VariationEmbolden = OakBoards.NameEmbolden });
 
-        Color edge = UiLook.BoardColour("sign_edge", UiLook.Text);
+        Color edge = UiLook.Ink("sign_edge");
         name.AddThemeColorOverride("font_outline_color", edge);
         name.AddThemeConstantOverride("outline_size", OakBoards.NameEdge);
         name.AddThemeColorOverride("font_shadow_color", edge with { A = 0.66f });
@@ -272,7 +261,7 @@ public partial class Main
     }
 
     /// <summary>
-    /// The nomads' switch in the oak: its tick and the painted nomads (<c>moments/nomads.png</c>) where its words were — the words
+    /// The nomads' switch: its tick and the painted nomads (<c>moments/nomads.png</c>) where its words were — the words
     /// its text still, for the probe, unseen, and the first line of its tooltip. Its words where nothing is painted.
     /// </summary>
     private static void NomadsAsTheirIcon(CheckBox tick)
@@ -470,7 +459,7 @@ public partial class Main
 
         pause.Draw += () =>
         {
-            Color ink = pause.ButtonPressed ? ParchmentLook.Lapis : OakLook.Cream;
+            Color ink = pause.ButtonPressed ? Inks.Lapis : OakLook.Cream;
             Vector2 c = PauseMiddle(pause);
             float tall = Mathf.Round(pause.Size.Y * 0.42f);
             float wide = Mathf.Max(2f, Mathf.Round(pause.Size.X * 0.11f));
@@ -480,39 +469,34 @@ public partial class Main
     }
 
     /// <summary>
-    /// ⭐ The <c>oak look:</c> line's step 2 (rows 7–8): the boards' and the dial's parts are the oak's and the parchment has none, so
-    /// its strip is today's; the hand stands in the season of its day, clockwise from spring at the top; the four season icons are
+    /// ⭐ The <c>oak look:</c> line's step 2 (rows 7–8): the boards' and the dial's parts are their paintings; the hand stands in the
+    /// season of its day, clockwise from spring at the top; the four season icons are
     /// painted; the name's cream reads on the sign's wood, every ink at the boards' paper edges and on the date's plate, and the
-    /// lit red on the speeds' wood. Then the strip as it stands: in the parchment its four groups, no board; worn in the oak
-    /// (<c>KITH_LOOK=oak</c>), the four boards in their order, each holding its pieces — the same nodes the strip's code sets — the
+    /// lit red on the speeds' wood. Then the strip as it stands: the four boards in their order, each holding its pieces — the same
+    /// nodes the strip's code sets — the
     /// hand at today, and the boards at most two lines at 1,280 and 1,422 wide, ending left of the right column.
     /// </summary>
-    private string TheOakBoardsStand(Theme parchment, Theme oak, List<string> faults)
+    private string TheOakBoardsStand(Theme oak, List<string> faults)
     {
         string t = UiLook.Type;
         static string FileOf(Resource? r) => (r is PaintedPatch p ? p.Texture : r as Texture2D)?.ResourcePath.GetFile() ?? "nothing";
 
-        // ---- the parts: the oak's; none in the parchment ----
-        if (parchment.HasConstant("top_boards", t) || oak.GetConstant("top_boards", t) != 1)
-        {
-            faults.Add("top_boards is not 1 in the oak alone");
-        }
-
+        // ---- the parts, each its painting ----
         foreach (string role in new[] { "board", "sign_body", "sign_ribbon" })
         {
             string o = oak.HasStylebox(role, t) ? FileOf(oak.GetStylebox(role, t)) : "nothing";
-            if (parchment.HasStylebox(role, t) || o != role + ".png")
+            if (o != role + ".png")
             {
-                faults.Add($"{role} is {o} in the oak and {(parchment.HasStylebox(role, t) ? "something" : "nothing")} in the parchment");
+                faults.Add($"{role} is {o}");
             }
         }
 
         foreach (string icon in new[] { "sign_crest", "dial", "dial_pointer" })
         {
             string o = oak.HasIcon(icon, t) ? FileOf(oak.GetIcon(icon, t)) : "nothing";
-            if (parchment.HasIcon(icon, t) || o != icon + ".png")
+            if (o != icon + ".png")
             {
-                faults.Add($"{icon} is {o} in the oak, or the parchment has one");
+                faults.Add($"{icon} is {o}");
             }
         }
 
@@ -582,7 +566,7 @@ public partial class Main
             return new Rect2I(l, top, (int)size.X - 1 - l - Mathf.CeilToInt(patch.ContentMarginRight * s), (int)size.Y - 1 - top - Mathf.CeilToInt(patch.ContentMarginBottom * s));
         }
 
-        Color[] words = ParchmentLook.Words.Select(w => w.Colour).ToArray();
+        Color[] words = Inks.Words.Select(w => w.Colour).ToArray();
         double name = Worst("sign_body", new Rect2I(130, 62, 540, 60), new[] { OakLook.Gilt });
         // The ribbon read where the date's letters stand (A593): the band's middle, y 24–58 of its master, across its room — its inked
         // edges and the shade at its foot lie above and below them, under no letter (read from the room's edge they gave 1.94 : 1).
@@ -599,21 +583,10 @@ public partial class Main
 
         // ---- the strip as it stands ----
         string standing;
-        string standingCompact = "the parchment's cells";
-        if (!UiLook.TopBoards)
+        string standingCompact = "no compact goods";
+        if (_oakBoards is not { } dressed)
         {
-            bool groups = _oakBoards is null && _topStrip.GetChildCount() == 4 && _topStrip.GetChildren().All(c => c is HBoxContainer)
-                && _stripSlip.GetThemeStylebox("panel") is not StyleBoxEmpty;
-            if (!groups)
-            {
-                faults.Add("in the parchment the strip is not its four groups on its slip");
-            }
-
-            standing = "the parchment's strip its four groups";
-        }
-        else if (_oakBoards is not { } dressed)
-        {
-            faults.Add("worn in the oak, the strip was never dressed in boards");
+            faults.Add("the strip was never dressed in boards");
             standing = "no boards";
         }
         else
@@ -639,7 +612,7 @@ public partial class Main
             }
 
             // ⭐ A593, his Fernhollow: the name in the reading face with its dark edge; the date drawn dotted over its own label, unseen
-            bool reading = dressed.Sign.TheName.GetThemeFont("font") is FontVariation v && v.BaseFont == UiLook.ReadingFace && UiLook.ReadingFace is not null;
+            bool reading = dressed.Sign.TheName.GetThemeFont("font") is FontVariation v && v.BaseFont == UiLook.ReadingFace;
             if (!reading || dressed.Sign.TheName.GetThemeConstant("outline_size") != OakBoards.NameEdge)
             {
                 faults.Add($"the sign's name is not the reading face made bolder (it is {dressed.Sign.TheName.GetThemeFont("font")?.ResourceName ?? "?"}) with its {OakBoards.NameEdge} px edge (it has {dressed.Sign.TheName.GetThemeConstant("outline_size")})");

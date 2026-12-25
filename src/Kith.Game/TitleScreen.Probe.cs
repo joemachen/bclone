@@ -4,7 +4,7 @@ using Godot;
 namespace Kith.Game;
 
 /// <summary>
-/// ⭐ What the probe's <c>title:</c> line asks of the parchment panel (A180, <c>title-screen-art.md §2</c>) — named from the spec,
+/// ⭐ What the probe's <c>title:</c> line asks of the panel (A180, <c>title-screen-art.md §2</c>) — named from the spec,
 /// never read back from the screen's own lists. The test project cannot reach Godot code, so this is where the save / no-save
 /// rule is checked (Joe's brief).
 /// </summary>
@@ -31,11 +31,11 @@ public sealed partial class TitleScreen
         Rect2 band = Band.GetGlobalRect();
         if (!ReferenceEquals(Band.GetThemeStylebox("panel"), UiLook.Panel()) || band.Position.X > 0.5f || Mathf.Abs(band.Size.Y - Size.Y) > 0.5f)
         {
-            faults.Add($"the panel is not the parchment sheet docked left full height ({band})");
+            faults.Add($"the panel is not a window's sheet docked left full height ({band})");
         }
 
         // The faces.
-        if (UiLook.Blackletter is { } blackletter && !ReferenceEquals(TitleLabel.GetThemeFont("font"), blackletter))
+        if (!ReferenceEquals(TitleLabel.GetThemeFont("font"), UiLook.Blackletter))
         {
             faults.Add("Kith is not in the blackletter");
         }
@@ -287,7 +287,7 @@ public sealed partial class TitleScreen
     private static IEnumerable<string> TheRedWord(TitleScreen title)
     {
         Button primary = title.PrimaryItem;
-        if (!primary.GetThemeColor("font_color").IsEqualApprox(ParchmentLook.RubricInk) || primary.GetThemeStylebox("normal") is not StyleBoxFlat { DrawCenter: false })
+        if (!primary.GetThemeColor("font_color").IsEqualApprox(Inks.RubricInk) || primary.GetThemeStylebox("normal") is not StyleBoxFlat { DrawCenter: false })
         {
             yield return $"{primary.Text} rests in {primary.GetThemeColor("font_color").ToHtml(false)} on {primary.GetThemeStylebox("normal")} (want red words, no box)";
         }
@@ -296,7 +296,7 @@ public sealed partial class TitleScreen
         {
             bool first = item == primary;
             int size = item.GetThemeFontSize("font_size");
-            if (!first && (size >= primary.GetThemeFontSize("font_size") || item.GetThemeColor("font_color").IsEqualApprox(ParchmentLook.RubricInk)))
+            if (!first && (size >= primary.GetThemeFontSize("font_size") || item.GetThemeColor("font_color").IsEqualApprox(Inks.RubricInk)))
             {
                 yield return $"{item.Text} is written as large or as red as the primary";
             }
@@ -413,12 +413,12 @@ public sealed partial class TitleScreen
     }
 
     /// <summary>
-    /// Every word shown at 4.5 : 1 or more against what is behind it: the parchment and its darkest mottle (the <c>ui contrast:</c>
+    /// Every word shown at 4.5 : 1 or more against what is behind it: the paper and its darkest mottle (the <c>ui contrast:</c>
     /// line's paper).
     /// </summary>
     private static IEnumerable<string> TheWordsRead(TitleScreen title)
     {
-        Color sheet = ParchmentLook.Parchment;
+        Color sheet = Inks.Sheet;
         Color mottle = new(sheet.R - (10f / 255f), sheet.G - (10f / 255f), sheet.B - (10f / 255f));
         var words = new List<(string What, Color Ink, Color Ground)>
         {

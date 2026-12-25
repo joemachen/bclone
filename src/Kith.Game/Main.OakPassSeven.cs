@@ -4,8 +4,7 @@ namespace Kith.Game;
 
 /// <summary>
 /// ⭐ The <c>oak look:</c> line's pass 7 (A596), Joe's play-test at <c>e825cea6</c>: every board on paper but the name's sign; the
-/// pause screen in a window's walnut frame; a window's title under the pointer in the band's lapis, never the button's dark ink. Each
-/// asked of the parchment too, where none of it may show.
+/// pause screen in a window's walnut frame; a window's title under the pointer in the band's lapis, never the button's dark ink.
 /// </summary>
 public partial class Main
 {
@@ -21,24 +20,12 @@ public partial class Main
         UiLook.WindowHead(head, grip, title, close);
         bool lapis = title.HasThemeColorOverride("font_hover_color") && title.GetThemeColor("font_hover_color").IsEqualApprox(OakLook.LapisOnBand)
             && title.GetThemeColor("font_hover_pressed_color").IsEqualApprox(OakLook.LapisOnBand);
-        bool anyHover = title.HasThemeColorOverride("font_hover_color");
         foreach (Node node in new Node[] { head, grip, title, close })
         {
             node.Free();
         }
 
         string pause = FileOf(UiLook.PauseSheet());
-        if (!UiLook.TopBoards)
-        {
-            CheckBox? tick = _viewToggles.Find(v => v.Key == AlertsCloseToggle).Box;
-            if (anyHover || pause == "window_plain.png" || TheOakCountsTheAlertDown() || tick is null || tick.Visible)
-            {
-                faults.Add($"the parchment wears the oak's pass 7: a title's hover {anyHover}, the pause sheet {pause}, the banner's clock the oak's {TheOakCountsTheAlertDown()}, the alerts-close tick {(tick is null ? "missing" : $"shown {tick.Visible}")}");
-            }
-
-            return "in the parchment the pause on its sheet, the titles' hover its own";
-        }
-
         if (!lapis)
         {
             faults.Add("a window's title under the pointer is not the band's lapis");
@@ -104,7 +91,7 @@ public partial class Main
         }
 
         CheckBox? closes = _viewToggles.Find(v => v.Key == AlertsCloseToggle).Box;
-        if (closes is null || !TickRow(AlertsCloseToggle).Default || closes.Visible != UiLook.AlertPicture || !TheOakCountsTheAlertDown())
+        if (closes is null || !TickRow(AlertsCloseToggle).Default || !closes.Visible || _oakAlerts.Count == 0)
         {
             faults.Add($"the alerts-close tick is {(closes is null ? "missing" : $"shown {closes.Visible}")}, on by default {TickRow(AlertsCloseToggle).Default}");
         }

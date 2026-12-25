@@ -17,7 +17,6 @@ namespace Kith.Game;
 /// order, until every row has its own. A face is kept by its key (<see cref="VillagerPortraits.ListFaceOf"/>), so the list, rebuilt
 /// each tick, finds it made and paints nothing.
 /// </para>
-/// <para>The same in both looks: the parchment and the oak show the same faces.</para>
 /// </remarks>
 public partial class Main
 {
@@ -206,7 +205,7 @@ public partial class Main
             faults.Add($"with the list shut a frame painted {paintedShut} faces");
         }
 
-        return $"the People list's faces (both looks): {items.Count} rows, each {VillagerPortraits.ListFace:F0} px; {waiting} waiting, "
+        return $"the People list's faces: {items.Count} rows, each {VillagerPortraits.ListFace:F0} px; {waiting} waiting, "
              + $"{oneFrame} painted in a frame, all {paintedOnce - paintedWas} in {Mathf.CeilToInt(waiting / (float)RosterFacesPerFrame)} frames, "
              + $"each row its own; rebuilt, none painted again; shut, none painted; {ring}";
     }

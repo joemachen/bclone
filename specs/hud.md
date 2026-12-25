@@ -1,5 +1,7 @@
 # Spec: The HUD — give the map back
 
+> ⭐ **The oak is the only look (A628):** where this names `ParchmentLook`, read `OakLook.Base.cs` and `Inks.cs`; a held button's swash (`underline-lapis`) is a held plaque; the strip's slip is the top boards (`alternate-ui.md`).
+>
 > **Status: ✅ BUILT ON `slice/hud` (D873–D882), APPROVED AND MERGED AND PUSHED (D884–D885); HIS PLAY NOTES SINCE MERGED (D888, D902, D1001).** ⛔ **The valley's window, the minimap, removed from the game and the Menu at Joe's word (D1379, 2026-12-23: *"remove 'the valley' mini map function from the game and from the menu"*) — merged into `main` at his *"Yes, merge"* (D1380), not pushed; the log heads the right column.** *(Read "on `slice/no-minimap`, not merged" until D1380.)* ✅ **§8.3a, the new mark on a card's dropdown, built (D1300) and merged into `main`, not pushed (D1301).** *(Read "🔨 … unmerged" until D1301.)* ✅ **The smithy's *Forges:* added, iron tools from the first smithy (D1306), merged into `main`, not pushed (D1307).** *(Read "🔨 … on `slice/forge-new`" until D1307.)* *(Read "NOTHING BUILT" in the line below as this spec's head until D1220, Phase 6's gate.)* **History:** ✍️ SPECCED AND MOCKED ON `art` (A207–A215, 2026-11-23); NOTHING BUILT. ✅ JOE'S NINE CALLS ALL AS RECOMMENDED,
 > AND THE WINDOWS' BUTTONS A COLUMN (A215: *"stack the window buttons as a narrow column"*, *"agree on the 9 calls"*).**
 > ✅ **§6.3, what a good on the strip says under the pointer (D1383) — built on `slice/hollowmere-notes`, not merged.**
@@ -159,7 +161,7 @@ word and this spec does not put it back unasked.
 > ✅ **Built on `slice/hollowmere-notes`, not merged.** Joe: *"mousing over the food, logs, stone, tools, etc should show a tooltip
 > with more info on that resource."* Until then only the number answered, with its two counts (D1286); the oak hides the good's name.
 
-**The whole cell answers** — icon, number, word and badge — in both looks, and every row of `more ▾`. In short plain lines, each left
+**The whole cell answers** — icon, number, word and badge — and every row of `more ▾`. In short plain lines, each left
 out when it does not apply:
 
 1. **The good's name**, in the heading face.
@@ -176,7 +178,7 @@ out when it does not apply:
 - ⭐ **Composed when the pointer asks, never per frame** (`GoodsCell`, `GoodsTable`): the strip built a sentence a good every frame until D1383.
 - The slip is the strip's text size, 340 wide at most, a long line wrapped. ⚠️ The engine's own tooltip wraps nothing and ignores the UI size.
 - **Food** keeps §6.1's words under its name, in the same slip.
-- The probe: `goods words:`, in the look worn; run it once more with `KITH_LOOK=oak`.
+- The probe: `goods words:`.
 
 ## 7. The dev bar
 

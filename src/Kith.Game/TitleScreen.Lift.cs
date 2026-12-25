@@ -144,7 +144,7 @@ public sealed partial class TitleScreen
         Go(LiftStep.Sliding);
     }
 
-    /// <summary>The loading words on a slip of the HUD's parchment, low in the middle, over the picture and clear of the village.</summary>
+    /// <summary>The loading words on a slip of paper, low in the middle, over the picture and clear of the village.</summary>
     private void PutUpTheWords()
     {
         _words = TheLoadingSlip(0.9f, Saves.FirstOrDefault(s => s.Path == _toOpen)?.Village);
@@ -153,7 +153,7 @@ public sealed partial class TitleScreen
     }
 
     /// <summary>
-    /// The loading words on their slip of parchment, centred <paramref name="down"/> of the way down its parent — the title's, and
+    /// The loading words on their slip of paper, centred <paramref name="down"/> of the way down its parent — the title's, and
     /// the village's while a pause-screen <i>Load…</i> or F7 opens another (A239). <paramref name="village"/> is the one being opened.
     /// </summary>
     internal static PanelContainer TheLoadingSlip(float down, string? village)

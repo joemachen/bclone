@@ -1,5 +1,7 @@
 # The new item's mark in red (A270)
 
+> ⭐ **Since A628 the oak is the only look:** where this names `ParchmentLook.cs`, read `OakLook.Base.cs` (the styles) and `Inks.cs` (the inks); there is no slate behind it, and no `KITH_LOOK`.
+
 > **Status: ✅ BUILT (A272, 2026-11-26), played and merged into `main` at Joe's word (A273, *"Played it, merge"*, `2b519cb`); pushed at his word (A274, *"Push main"*). His call: *"2, files OK"*. Mocked A271.** Art lane (CLAUDE.md *Two tracks*), branch `art`.
 > Replaces the picture of the gold seal (`specs/gold-seal.md`, A255–A258); the *when* is the systems lane's and stays as it is (D880,
 > D894). Pictures: `D:\Projects\brushes\red-mark\` (`red_1_food_open.jpg`, `red_2_bar_closed.jpg`, `redseal_sheet.png`).

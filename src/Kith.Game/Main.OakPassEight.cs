@@ -5,8 +5,7 @@ namespace Kith.Game;
 /// <summary>
 /// ⭐ The <c>oak look:</c> line's pass 8 (A598), Joe's answers to pass 7 at <c>5fe25f37</c>: a window dragged taller lengthens its paper,
 /// never stretches it; and his four picks painted (A561) — the build bar's centrepiece in the smith's iron (A; the sign's design in it since A622), the held build button a
-/// lapis silk bookmark (4; beside the icon since A622), the buttons' edge one line of ink, the cards' walnut thinner. Asked of the oak's theme, which the probe builds
-/// in either look; nothing here is worn in the parchment. ⭐ And after it (A604), Joe's <i>"yes, thinner on those too"</i>: the tabs' walnut and
+/// lapis silk bookmark (4; beside the icon since A622), the buttons' edge one line of ink, the cards' walnut thinner. ⭐ And after it (A604), Joe's <i>"yes, thinner on those too"</i>: the tabs' walnut and
 /// the held square's halved the same way.
 /// </summary>
 public partial class Main

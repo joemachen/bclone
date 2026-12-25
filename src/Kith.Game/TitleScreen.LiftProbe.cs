@@ -50,7 +50,7 @@ public sealed partial class TitleScreen
 
     /// <summary>
     /// The loading words name the village of the save picked, not the newest's (A608), and stay <see cref="LoadingWords"/> where its
-    /// name could not be read; the longest name a player can type fits across a 1280 window in both looks.
+    /// name could not be read; the longest name a player can type fits across a 1280 window.
     /// </summary>
     private IEnumerable<string> TheWordsNameTheVillagePicked()
     {
@@ -73,41 +73,22 @@ public sealed partial class TitleScreen
             }
         }
 
-        foreach (bool oak in new[] { false, true })
+        float wide = LongestSlip();
+        if (wide > 1280f * 0.8f)
         {
-            float wide = LongestSlip(oak);
-            if (wide > 1280f * 0.8f)
-            {
-                yield return $"the longest village name's loading words are {wide:F0} px across in the {(oak ? "oak" : "parchment")} (a 1280 window)";
-            }
+            yield return $"the longest village name's loading words are {wide:F0} px across (a 1280 window)";
         }
     }
 
-    /// <summary>How wide the slip is with the widest name a player can type, in one look.</summary>
-    private float LongestSlip(bool oak)
+    /// <summary>How wide the slip is with the widest name a player can type.</summary>
+    private float LongestSlip()
     {
-        if (oak)
-        {
-            UiLook.Use(OakLook.Build());
-        }
-
-        try
-        {
-            PanelContainer slip = TheLoadingSlip(0.9f, new string('W', Kith.Sim.Config.NewGame.LongestVillageName));
-            slip.Theme = oak ? OakLook.Build() : null;
-            AddChild(slip);
-            float wide = slip.GetCombinedMinimumSize().X;
-            RemoveChild(slip);
-            slip.QueueFree();
-            return wide;
-        }
-        finally
-        {
-            if (oak)
-            {
-                UiLook.PutBack();
-            }
-        }
+        PanelContainer slip = TheLoadingSlip(0.9f, new string('W', Kith.Sim.Config.NewGame.LongestVillageName));
+        AddChild(slip);
+        float wide = slip.GetCombinedMinimumSize().X;
+        RemoveChild(slip);
+        slip.QueueFree();
+        return wide;
     }
 
     /// <summary>On a scratch folder it deletes: whose picture it is, by folder, by newest, and by which was written last.</summary>
