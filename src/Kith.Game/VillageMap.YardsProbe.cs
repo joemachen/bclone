@@ -159,7 +159,7 @@ public partial class VillageMap
                 List<RoofPiece> drawn = Draw(RoofOf(JobKind.Woodcutter), 1.6f, 0.8f, 0, full, door);
                 RoofPiece[] roof = drawn.Where(p => p.Part == "face" && p.Kind == RoofPieceKind.Textured).ToArray();
                 float roofX = roof.SelectMany(p => p.Points).Average(q => Local(q, 0).X);
-                RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Fill);
+                RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Textured);
                 float stepX = step is null ? 0f : step.Points.Average(q => Local(q, 0).X);
                 float roofEdge = roof.SelectMany(p => p.Points).Max(q => Local(q, 0).X * sign);
                 if (roofX * sign < 0.2f || step is null || stepX * sign <= roofEdge)
@@ -244,7 +244,7 @@ public partial class VillageMap
 
             // The pen (§5): each material's strokes inside their roof; thinned with the zoom so they are never closer than 3 px —
             // a roof laid at 20, 40 and 160 px a tile keeps fewer at 20 and all at 160; hatching only on the faces darker than 1.
-            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround)))
+            foreach (RoofMaterial m in Enum.GetValues<RoofMaterial>().Where(m => m is not (RoofMaterial.YardThings or RoofMaterial.SiteFrame or RoofMaterial.StockpileGround or RoofMaterial.GardenBeds or RoofMaterial.HomeThings or RoofMaterial.YardGround)))
             {
                 var look = new RoofLook(RoofForm.Roof, m);
                 List<RoofPiece> drawn = Draw(look, 1.6f, 1.6f, 0, empty);

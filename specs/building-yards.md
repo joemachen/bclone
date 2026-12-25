@@ -153,8 +153,8 @@ Probed (`wattle:`, red-checked four breaks → four faults); seen in a window on
 - **The wash carries the colour:** the seven materials' tone maps keep only a third of their pattern and carry a mottled,
   blooming wash pooled at the eave instead (mean 0.8 held, A85 §3); the kind's colour is mixed 12 % toward the paper
   (`#efe6d0`), as a wash is the paper through the pigment.
-- **The yard's ground** is an irregular patch of trodden earth, softened at its edge, with the pen's stipple, pebbles and
-  tufts in it.
+- **The yard's ground** is worn earth fading into the grass, one painting (A620, `awaiting-paint.md §3`; before it an irregular patch with the
+  pen's stipple, pebbles and tufts). The privy and the handcart are painted with it.
 
 ## 6. Code
 

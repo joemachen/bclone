@@ -232,7 +232,7 @@ public partial class VillageMap
         Vector2 front = placed.Way(new Vector2(0f, -1f));
         bool onTheLongSide = door.Y != 0f;
         want(Mathf.Abs(front.Y) > 0.99f && (!onTheLongSide || front.Dot(door) > 0.99f) && placed.Way(new Vector2(-1f, 0f)).X < -0.99f, $"{laid}: its porch looks {front}, its low end {placed.Way(new Vector2(-1f, 0f))} (want its door, and the west)");
-        RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Fill);
+        RoofPiece? step = drawn.FirstOrDefault(p => p.Part == "step" && p.Kind == RoofPieceKind.Textured);
         want((step is not null) == onTheLongSide && drawn.Any(p => p.Part == "wall step") != onTheLongSide, $"{laid}: its step is {(onTheLongSide ? "not at its porch" : "at its porch")}");
         if (step is not null)
         {

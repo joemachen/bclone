@@ -96,7 +96,7 @@ internal static class GoodsPalette
         Goods.Rye => new Color("#b4a06a"),
 
         // ⭐ The kitchen garden's five (7D, `fields-garden.md §8`): each its vegetable's plain colour, so a row in the stock list reads
-        // apart — the icons' fills (A500, `garden-art.md §3`); the beds and the baskets draw each as it grows (`VillageMap.GardenColours`).
+        // apart — the icons' fills (A500, `garden-art.md §3`); the beds and the baskets draw each as it grows (`VillageMap.GardenCropColour`).
         Goods.Cabbage => new Color("#7da862"),
         Goods.Onions => new Color("#c89a5a"),
         Goods.Carrots => new Color("#e07a32"),
