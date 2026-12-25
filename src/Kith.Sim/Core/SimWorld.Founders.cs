@@ -9,7 +9,8 @@ namespace Kith.Sim.Core;
 /// complex at the beginning."* So: <b>fever comes from outside</b> — no fever starts until the village has held
 /// <c>fever_arrives_people</c> (15, D993); <b>the founders bring a chest of remedies</b> in their cart,
 /// and <b>one of them knows herbs</b> — she sits with the fevered from the chest; <b>the herbalist's hut is learned when the chest runs
-/// low, or is gone</b> (D1384), not at the first illness; and <b>nothing of health is shown until the first fever</b>.
+/// low, or is gone</b> (D1384), not at the first illness; and <b>nothing of health is shown until the first fever</b>. The cart
+/// pulled down, <b>the chest goes home with that founder</b> (D1385, `§7.11e`) — it is never lost.
 /// </summary>
 public sealed partial class SimWorld
 {
@@ -48,8 +49,21 @@ public sealed partial class SimWorld
     /// </summary>
     internal ulong? HerbsKnownSince => FoundersHealerId != 0 ? 0UL : FirstIllnessTick;
 
-    /// <summary>The remedies left in the founders' chest — the cart's — or none, with the cart gone.</summary>
-    public int FoundersRemedies => TheCart?.Store[Goods.Remedy] ?? 0;
+    /// <summary>
+    /// ⭐ The founders' remedies out of the cart (D1385; Joe: <i>"yes, save it - where can it be temp stored?"</i>) — kept by the founder
+    /// who knows herbs from the day the cart is pulled down until a herbalist's hut takes them. A count of the world's and in no store
+    /// or larder, so nobody eats it, hauls it or counts it, and no fire or pull-down of a home takes it. Saved; hashed sparsely.
+    /// </summary>
+    public int FoundersChestKept { get; set; }
+
+    /// <summary>
+    /// The household that has the kept chest since the founder who knows herbs died or left; 0 while they live (it is wherever their
+    /// household is) and while nothing is kept. Saved; hashed sparsely.
+    /// </summary>
+    public int FoundersChestHousehold { get; set; }
+
+    /// <summary>The remedies left in the founders' chest — in the cart, or kept at a founder's (D1385).</summary>
+    public int FoundersRemedies => (TheCart?.Store[Goods.Remedy] ?? 0) + FoundersChestKept;
 
     /// <summary>The founder who knows herbs, alive, or null.</summary>
     public Villager? TheFoundersHealer => FoundersHealerId != 0 && FindVillager(FoundersHealerId) is { Alive: true } v ? v : null;
@@ -108,21 +122,19 @@ public sealed partial class SimWorld
 
     /// <summary>
     /// ⭐ THE CHEST GONE (D1384; Joe, asked <i>"Let the herbalist's hut be built once the founders' medicine is gone?"</i>: <i>"Yes, do
-    /// that"</i>): used up, left with the cart, or nobody alive here who knows the herbs — the hut is learned that moment, fever or no
-    /// fever. Asked only where one of the three can happen — a remedy taken, a death, a departure, the cart pulled down — and as a
-    /// save from before it loads; never on a clock. So between ticks a chest that is gone has always taught the hut, and a loaded
+    /// that"</i>): used up, or nobody alive here who knows the herbs — the hut is learned that moment, fever or no fever. ⭐ Pulling the
+    /// cart down is not the chest gone (D1385). Asked only where one of the two can happen — a remedy taken, a death, a departure — and
+    /// as a save from before it loads; never on a clock. So between ticks a chest that is gone has always taught the hut, and a loaded
     /// village is the one that ran on.
     /// </summary>
-    /// <param name="cartDown">The cart coming down this moment, said in the same message — the one the log would have had.</param>
-    internal void TheChestMayBeGone(string? cartDown = null)
+    /// <param name="loading">A save being opened: one from before D1385 whose cart is down lost its chest with it, and is told so.</param>
+    internal void TheChestMayBeGone(bool loading = false)
     {
-        if (TheCart is null)
+        SettleTheChest();
+        if (FoundersRemedies == 0)
         {
-            LearnTheHerbs((cartDown ?? "The founders' remedies went with their cart.") + SomeoneWillHaveToGather);
-        }
-        else if (FoundersRemedies == 0)
-        {
-            LearnTheHerbs("The founders' remedies are all used." + SomeoneWillHaveToGather);
+            LearnTheHerbs((loading && TheCart is null ? "The founders' remedies went with their cart." : "The founders' remedies are all used.")
+                + SomeoneWillHaveToGather);
         }
         else if (TheFoundersHealer is null)
         {
@@ -155,7 +167,12 @@ public sealed partial class SimWorld
     {
         if (TheCart?.Store.TryTake(Goods.Remedy, 1) != true)
         {
-            return false;
+            if (FoundersChestKept <= 0)
+            {
+                return false;
+            }
+
+            FoundersChestKept--;
         }
 
         TheChestMayBeGone();
@@ -164,7 +181,131 @@ public sealed partial class SimWorld
 
     /// <summary>The herbalist's hut's refusal in a world founded with the chest (call 16) — said only while the chest is there (D1384).</summary>
     internal string TheChestWillDo =>
-        $"The founders' chest will do for now — {CountWord(FoundersRemedies)} {(FoundersRemedies == 1 ? "remedy" : "remedies")} — the herbs are learned when it runs low.";
+        $"The founders' chest will do for now — {Remedies(FoundersRemedies)} — the herbs are learned when it runs low.";
+
+    /// <summary><i>"one remedy"</i>, <i>"six remedies"</i>, <i>"10 remedies"</i>.</summary>
+    private static string Remedies(int count) => count == 1 ? "one remedy" : $"{CountWord(count)} remedies";
+
+    // ---------------------------------------------------------------
+    //  ⭐ The chest out of the cart (D1385, `health.md §7.11e`) — at the home of the founder who knows herbs, until a hut takes it.
+    // ---------------------------------------------------------------
+
+    /// <summary>
+    /// The household that has the kept chest: the living healer's own; since their death, the one it was left with. Null while nothing
+    /// is kept.
+    /// </summary>
+    private Household? TheChestsHousehold =>
+        FoundersChestKept <= 0 ? null
+            : TheFoundersHealer is Villager healer ? HouseholdOf(healer)
+            : FindHousehold(FoundersChestHousehold);
+
+    /// <summary>
+    /// Where a remedy is fetched from while no hut stands: the cart while it has the chest; then the home of the household that keeps it
+    /// (the one that took them in, burnt out) — or, with no home, the ground they sleep on. Null with no remedies left.
+    /// </summary>
+    internal Point? TheChestAt =>
+        TheCart is StoreBuilding cart && cart.Store[Goods.Remedy] > 0 ? cart.Position
+            : TheChestsHousehold is Household family
+                ? HouseKeptBy(family).HomePosition ?? TheCart?.Position ?? Point.CentreOf(Map.FoundingSite)
+            : null;
+
+    /// <summary>Whether the founder who knows herbs has the chest with them, their household having no home (Joe's rule): used on the spot.</summary>
+    internal bool TheHealerHasTheChestByThem =>
+        TheFoundersHealer is not null && TheChestsHousehold is Household family && !HouseKeptBy(family).HasHome;
+
+    /// <summary>
+    /// ⭐ The cart pulled down with the chest in it: the chest is kept, and the one line saying who has it. The hut is not learned — the
+    /// medicine is not gone. Nobody alive to take it, it is put by for whoever comes.
+    /// </summary>
+    private string TheChestLeavesTheCart(int remedies)
+    {
+        FoundersChestKept += remedies;
+        SettleTheChest(says: false);
+        string many = Remedies(remedies);
+        if (Population == 0 || TheChestsHousehold is not Household family)
+        {
+            return $"and the founders' chest is put by for whoever comes next — {many}";
+        }
+
+        bool housed = HouseKeptBy(family).HasHome;
+        return TheFoundersHealer is Villager healer
+            ? housed ? $"and {healer.FullName} took the founders' chest home — {many}"
+                : $"and {healer.FullName} keeps the founders' chest by them until they have a home — {many}"
+            : housed ? $"and {FamilyWords.TheFamily(family.Name)} took the founders' chest home — {many}"
+                : $"and {FamilyWords.TheFamily(family.Name)} keep the founders' chest by them until they have a home — {many}";
+    }
+
+    /// <summary>
+    /// ⭐ WHO HAS THE CHEST, settled where that can change (a death, a departure, the last of a family moving, a re-founding), never on a
+    /// clock: the founder who knows herbs, wherever they live; then the household they left it in while anyone of it lives; then another
+    /// founder's; then any with somebody living. An empty valley leaves it where it is, for whoever comes next.
+    /// </summary>
+    internal void SettleTheChest(bool says = true)
+    {
+        if (FoundersChestKept <= 0 || TheFoundersHealer is not null)
+        {
+            FoundersChestHousehold = 0;
+            return;
+        }
+
+        int before = FoundersChestHousehold;
+        int from = before != 0 ? before : FindVillager(FoundersHealerId)?.HouseholdId ?? 0;
+        int to = FindHousehold(from) is Household left && LivingMembersOf(left) > 0 ? from
+            : (Villagers.Find(v => v.Alive && v.Founder) ?? Villagers.Find(v => v.Alive))?.HouseholdId ?? from;
+        if (to == before)
+        {
+            return;
+        }
+
+        FoundersChestHousehold = to;
+        if (says && Population > 0 && FindHousehold(to) is Household keeps)
+        {
+            Narrate($"The founders' chest {(to == from ? "stays with" : "passes to")} {FamilyWords.TheFamily(keeps.Name)} — "
+                + $"{Remedies(FoundersChestKept)}. {Clock.SeasonAndYear()}.");
+        }
+    }
+
+    /// <summary>Somebody has moved house: the last of the household that had the chest takes it along, rather than leaving it in an empty one.</summary>
+    internal void TheChestMayMoveWith(Villager mover, Household from)
+    {
+        if (FoundersChestKept <= 0 || from.Id != FoundersChestHousehold || mover.HouseholdId == from.Id || LivingMembersOf(from) > 0)
+        {
+            return;
+        }
+
+        FoundersChestHousehold = mover.HouseholdId;
+        Narrate($"{mover.FullName} took the founders' chest along — {Remedies(FoundersChestKept)}. {Clock.SeasonAndYear()}.");
+    }
+
+    /// <summary>
+    /// The household's card while it has the chest: <i>"The founders' chest is kept here — nine remedies, and Mabel knows the herbs."</i>
+    /// On the card of the house it is in, so a burnt-out family's is on their hosts'. Null for every other.
+    /// </summary>
+    public string? SayTheChestIsKeptAt(Household home)
+    {
+        ArgumentNullException.ThrowIfNull(home);
+        if (TheChestsHousehold is not Household family || HouseKeptBy(family) != home)
+        {
+            return null;
+        }
+
+        return (home.HasHome ? "The founders' chest is kept here" : "They keep the founders' chest by them")
+            + $" — {Remedies(FoundersChestKept)}"
+            + (TheFoundersHealer is Villager healer ? $", and {healer.Name} knows the herbs." : ", until a herbalist's hut stands.");
+    }
+
+    /// <summary>The healer's own card while the chest is with them, no home to put it in: <i>"Keeps the founders' chest by them — nine remedies."</i></summary>
+    public string? SayTheChestIsWith(Villager villager)
+    {
+        ArgumentNullException.ThrowIfNull(villager);
+        return villager.Id == FoundersHealerId && TheHealerHasTheChestByThem
+            ? $"Keeps the founders' chest by them — {Remedies(FoundersChestKept)}." : null;
+    }
+
+    /// <summary>What pulling the cart down does with the chest in it — <i>"Pull the cart down and Mabel keeps it until one stands."</i></summary>
+    private string WhoWouldKeepTheChest(StoreBuilding cart) =>
+        $"Pull {cart.Name} down and {(TheFoundersHealer is Villager healer ? healer.Name + " keeps it" : Population > 0 ? "a family keeps it" : "it is put by")} "
+        + "until one stands.";
 
     /// <summary>
     /// ⭐ The first hut raised (call 16): what is left in the chest goes to its shelf, and the founder who knows herbs, alive, free and
@@ -177,10 +318,18 @@ public sealed partial class SimWorld
             return;
         }
 
-        int left = FoundersRemedies;
+        int left = TheCart?.Store[Goods.Remedy] ?? 0;
         if (left > 0 && TheCart is StoreBuilding cart && cart.Store.TryTake(Goods.Remedy, left))
         {
             hut.Store.Receive(Goods.Remedy, left);
+        }
+
+        // ⭐ And from the home it was kept at, the cart long down (D1385).
+        if (FoundersChestKept > 0)
+        {
+            hut.Store.Receive(Goods.Remedy, FoundersChestKept);
+            FoundersChestKept = 0;
+            SettleTheChest();
         }
 
         if (TheFoundersHealer is Villager healer && healer.CanWork && healer.PinnedTrade is null && hut.WorkerIds.Count < hut.Capacity
@@ -198,12 +347,12 @@ public sealed partial class SimWorld
     /// </summary>
     public string? SayTheFoundersChest()
     {
-        if (FoundersHealerId == 0 || !HealthShown)
+        if (FoundersHealerId == 0 || !HealthShown || FoundersChestKept > 0) // kept at home (D1385): a later cart has none of it
         {
             return null;
         }
 
-        string left = FoundersRemedies == 1 ? "one remedy" : $"{CountWord(FoundersRemedies)} remedies";
+        string left = Remedies(FoundersRemedies);
         return TheFoundersHealer is Villager healer
             ? $"{healer.Name} knows the herbs the founders brought — {left} left in the chest."
             : $"{Capitalised(left)} left in the founders' chest.";
@@ -223,8 +372,7 @@ public sealed partial class SimWorld
             return null;
         }
 
-        return $"The founders' chest stays in it — {(chest == 1 ? "one remedy" : CountWord(chest) + " remedies")}, which only a herbalist's hut "
-            + "keeps. Pull the cart down and the chest goes with it.";
+        return $"The founders' chest stays in it — {Remedies(chest)}, which only a herbalist's hut keeps. {WhoWouldKeepTheChest(store)}";
     }
 
     /// <summary>The first case ever, in a world where fever comes from outside, says how it came (call 19).</summary>

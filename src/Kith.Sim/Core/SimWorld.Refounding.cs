@@ -184,6 +184,7 @@ public sealed partial class SimWorld
         }
 
         StandingChanged();
+        SettleTheChest(); // the founders' chest, put by in the empty valley, is theirs (D1385)
 
         // The knock's clock resumes from the re-founding (§7): the next band comes a few years on, as after a band left.
         NextKnockYear = NextKnockYearAfter(Clock.Year, BandsEverKnocked);

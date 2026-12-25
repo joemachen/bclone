@@ -2824,7 +2824,7 @@ public partial class Main
         }
         else if (home.HomePosition is null)
         {
-            Status(card, working: false, "No house yet — they sleep at the founding cart.");
+            Status(card, working: false, world.TheCart is null ? "No house yet — they sleep where the founding cart stood." : "No house yet — they sleep at the founding cart.");
         }
         else
         {
@@ -2859,6 +2859,12 @@ public partial class Main
         if (world.GardenLineFor(home) is string garden)
         {
             Status(card, working: UiLook.TintOf(card.Status) == UiLook.Text, $"{card.Status.Text} {garden}");
+        }
+
+        // ⭐ THE FOUNDERS' CHEST, WHERE IT IS KEPT (D1385, `health.md §7.11e`): the cart down, until a herbalist's hut takes it.
+        if (world.SayTheChestIsKeptAt(home) is string chest)
+        {
+            Status(card, working: UiLook.TintOf(card.Status) == UiLook.Text, $"{card.Status.Text} {chest}");
         }
 
         // ⭐ ONE OF THEIRS WAITING FOR A GRAVE (W4, `cemetery.md §6.3`): said on the status, once, the oldest of them.
@@ -3006,6 +3012,8 @@ public partial class Main
             + $"\n{Capitalise(GenerationInTheValley(villager.Generation))}"
             // ⭐ Kin come by letter say whose (§5.3a, Joe's addition 1): *"Came up the valley in Year 43, at a letter from …"*.
             + (world.SayWhoseKin(villager) is string kin ? $"\n{kin}" : string.Empty)
+            // ⭐ The founders' chest with the healer, no home to put it in (D1385).
+            + (world.SayTheChestIsWith(villager) is string chest ? $"\n{chest}" : string.Empty)
             // ⭐ Why a grown villager waits, when everyone free is kin (`chronicle.md §6`, call 2, D1141) — said, not silent (§1.1).
             + (PartnerNoteFor(world, villager) is string waits ? $"\n{waits}" : string.Empty);
 
@@ -5617,6 +5625,42 @@ public partial class Main
         {
             home.HandcartUses = usesBefore;
             member.PushingACart = pushingBefore;
+        }
+
+        // The founders' chest out of the cart (D1385): the healer's household's card says it is there, and their own with no home.
+        if (world.TheFoundersHealer is Villager healer)
+        {
+            int keptBefore = world.FoundersChestKept;
+            try
+            {
+                world.FoundersChestKept = 9;
+                Household keeps = world.HouseholdOf(healer);
+                OpenCard(new CardSubject(CardKind.Household, keeps.Id));
+                Card card = _selectedCard!;
+                if (world.SayTheChestIsKeptAt(keeps) is not string kept || !card.Status.Text.EndsWith(kept, StringComparison.Ordinal))
+                {
+                    faults.Add($"with nine of the founders' remedies kept there the household's card says \"{card.Status.Text}\"");
+                }
+
+                CloseCard(card);
+                OpenCard(new CardSubject(CardKind.Villager, healer.Id));
+                card = _selectedCard!;
+                bool says = card.Subtitle.Text.Contains("Keeps the founders' chest by them — 9 remedies.", StringComparison.Ordinal);
+                if (says == keeps.HasHome)
+                {
+                    faults.Add($"with the founders' chest kept, home {keeps.HasHome}, the healer's card says \"{card.Subtitle.Text}\"");
+                }
+
+                CloseCard(card);
+            }
+            finally
+            {
+                world.FoundersChestKept = keptBefore;
+            }
+        }
+        else
+        {
+            faults.Add("no founder who knows herbs to pose the chest on");
         }
 
         // The trades' line (`handcart.md §13.5`): the same four sentences off a workplace — posed on whatever workplace the

@@ -118,6 +118,8 @@ public sealed partial class SimWorld
             ["first_outbreak_tick"] = FirstOutbreakTick is ulong outbreak ? SaveWriter.Hex(outbreak) : null,
             ["first_fever_tick"] = FirstFeverTick is ulong fever ? SaveWriter.Hex(fever) : null,
             ["founders_healer"] = FoundersHealerId != 0 ? FoundersHealerId : null,
+            ["founders_chest_kept"] = FoundersChestKept != 0 ? FoundersChestKept : null,
+            ["founders_chest_household"] = FoundersChestHousehold != 0 ? FoundersChestHousehold : null,
             ["food_produced_this_year"] = FoodProducedThisYear,
             ["food_produced_last_year"] = FoodProducedLastYear,
             ["food_ledger_years"] = FoodLedgerYears,
@@ -279,7 +281,7 @@ public sealed partial class SimWorld
 
         // ⭐ A save from before D1384 whose founders' chest is gone already gets the herbalist's hut as it loads, and is told — Joe's
         // Hollowmere went fifteen years without. A newer save learned it when the chest went, so this finds nothing there.
-        world.TheChestMayBeGone();
+        world.TheChestMayBeGone(loading: true);
         return world;
     }
 
@@ -503,6 +505,8 @@ public sealed partial class SimWorld
             FirstFeverTick = Tick;
         }
         FoundersHealerId = save.HasValue("founders_healer") ? save.Int("founders_healer") : 0;
+        FoundersChestKept = save.HasValue("founders_chest_kept") ? save.Int("founders_chest_kept") : 0;
+        FoundersChestHousehold = save.HasValue("founders_chest_household") ? save.Int("founders_chest_household") : 0;
         FoodProducedThisYear = save.Int("food_produced_this_year");
         FoodProducedLastYear = save.Int("food_produced_last_year");
         FoodLedgerYears = save.Int("food_ledger_years");

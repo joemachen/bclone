@@ -130,42 +130,322 @@ public sealed class FoundersChestTests
     //  gone?": "Yes, do that". However it goes, that moment, fever or no fever; and told once.
     // ---------------------------------------------------------------
 
-    /// <summary>⭐ The cart pulled down with the chest in it: the hut can be built at once, before any fever, and one message says both.</summary>
-    [Fact]
-    public void TheChestGoneWithItsCartTeachesTheHutAtOnce()
+    /// <summary>A home for a household: its first cabin, on open ground a walk from the founding.</summary>
+    private static Point Housed(SimWorld world, Household family, int walk = 6)
+    {
+        GridPos site = world.Map.FoundingSite;
+        GridPos at = Enumerable.Range(0, world.Map.Width * world.Map.Height)
+            .Select(i => new GridPos(i % world.Map.Width + world.Map.MinX, i / world.Map.Width + world.Map.MinY))
+            .First(t => world.Map.TerrainAt(t) == Terrain.Grass && Math.Abs(t.X - site.X) + Math.Abs(t.Y - site.Y) == walk
+                && world.HouseholdAt(t) is null && world.TravelCost.TicksBetween(site, t) < 200);
+        family.HomePosition = Point.CentreOf(at);
+        return family.HomePosition.Value;
+    }
+
+    /// <summary>Every remedy taken, counted: a chest that never emptied fails here rather than running for ever (D1385's mutant I).</summary>
+    private static void UseTheChestUp(SimWorld world)
+    {
+        for (int left = world.FoundersRemedies; left > 0; left--)
+        {
+            Assert.True(world.TakeFromTheChest());
+        }
+
+        Assert.False(world.TakeFromTheChest());
+    }
+
+    /// <summary>The cart pulled down with only the chest in it.</summary>
+    private static void PullTheCartDown(SimWorld world)
+    {
+        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        Assert.Null(world.TheCart);
+    }
+
+    // ---------------------------------------------------------------
+    //  ⭐ The medicine saved (D1385) — Joe: "yes, save it - where can it be temp stored?" The home of the founder who knows herbs.
+    // ---------------------------------------------------------------
+
+    /// <summary>⭐ The cart pulled down: the founder who knows herbs has the chest, one line says who and how much, and nothing is learned.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ThePulledDownCartsChestGoesToTheHealer(bool housed)
     {
         var sink = new InMemoryLogSink();
         SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), sink).World;
         At(world, 3);
-        Assert.False(world.IsUnlocked(BuildingKind.HerbalistsHut));
-        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        Villager healer = world.TheFoundersHealer!;
+        Household family = world.HouseholdOf(healer);
+        Point? home = housed ? Housed(world, family) : null;
+        PullTheCartDown(world);
 
-        Assert.Null(world.FirstFeverTick);
-        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
-        Assert.Equal(world.Tick, world.FirstIllnessTick);
-        Assert.Equal(
-            "The cart was pulled down, and the founders' chest went with it — 10 remedies. Someone will have to gather herbs to make more "
-                + "— a herbalist's hut can be built now.",
-            Assert.Single(Told(world)));
-        Assert.Single(sink.Entries, e => e.Message.Contains("founders' chest", StringComparison.Ordinal));
+        Assert.Equal((10, 10), (world.FoundersRemedies, world.FoundersChestKept));
+        Assert.Equal(home ?? Point.CentreOf(world.Map.FoundingSite), world.TheChestAt); // no home: where they sleep
+        Assert.Equal(!housed, world.TheHealerHasTheChestByThem);
+        string said = Assert.Single(sink.Entries, e => e.Message.Contains("founders' chest", StringComparison.Ordinal)).Message;
+        Assert.Contains(
+            housed ? $"The cart was pulled down, and {healer.FullName} took the founders' chest home — 10 remedies."
+                : $"The cart was pulled down, and {healer.FullName} keeps the founders' chest by them until they have a home — 10 remedies.",
+            said, StringComparison.Ordinal);
+        Assert.Equal(housed ? $"The founders' chest is kept here — 10 remedies, and {healer.Name} knows the herbs."
+            : $"They keep the founders' chest by them — 10 remedies, and {healer.Name} knows the herbs.", world.SayTheChestIsKeptAt(family));
+        Assert.Equal(housed ? null : "Keeps the founders' chest by them — 10 remedies.", world.SayTheChestIsWith(healer));
 
+        // Not gone, so nothing is learned: the hut waits for the chest as it does with the cart standing.
         ADay(world);
+        Assert.False(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.Equal(world.TheChestWillDo, world.WhyNotYet(BuildingKind.HerbalistsHut));
+        Assert.Empty(Told(world));
+    }
+
+    /// <summary>With no home the chest is with the healer; the day they have one, it is there.</summary>
+    [Fact]
+    public void TheChestGoesHomeTheDayThereIsAHome()
+    {
+        SimWorld world = ColdStart().World;
+        PullTheCartDown(world);
+        Assert.True(world.TheHealerHasTheChestByThem);
+        Point home = Housed(world, world.HouseholdOf(world.TheFoundersHealer!));
+        Assert.Equal(home, world.TheChestAt);
+        Assert.False(world.TheHealerHasTheChestByThem);
+    }
+
+    /// <summary>⛔ It is nobody's food and in nobody's store: no larder, shelf or total holds it.</summary>
+    [Fact]
+    public void TheChestAtHomeIsNoStoresGoods()
+    {
+        SimWorld world = ColdStart().World;
+        Housed(world, world.HouseholdOf(world.TheFoundersHealer!));
+        int food = world.FoodTheVillageHolds();
+        PullTheCartDown(world);
+        Assert.Equal(10, world.FoundersRemedies);
+        Assert.Equal((0, 0), (world.InStores(Goods.Remedy), world.OnTheGround(Goods.Remedy)));
+        Assert.All(world.Households, h => Assert.Equal(0, h.Stockpile[Goods.Remedy]));
+        Assert.All(world.Villagers, v => Assert.Equal(0, v.Carried[Goods.Remedy]));
+        Assert.True(world.FoodTheVillageHolds() <= food);
+    }
+
+    /// <summary>⭐ They go on tending from it — fetched from home, or on the spot with no home yet — and a housemate may fetch from the home.</summary>
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void TheSickAreTendedFromTheChestAtHome(bool housed, bool byAHousemate)
+    {
+        SimLoop loop = ColdStart(c => Quiet(c) with { FeverDays = 40 });
+        SimWorld world = loop.World;
+        At(world, 3);
+        Villager healer = world.TheFoundersHealer!;
+        if (housed)
+        {
+            Housed(world, world.HouseholdOf(healer));
+        }
+
+        PullTheCartDown(world);
+        Villager ada = Living(world).First(v => v.HouseholdId != healer.HouseholdId);
+        Villager tom = Living(world).First(v => v.HouseholdId == ada.HouseholdId && v.Id != ada.Id);
+        if (byAHousemate)
+        {
+            healer.SickDays = 60;
+        }
+        else
+        {
+            tom.SickDays = 60;
+        }
+
+        world.GiveAFever(ada);
+        bool wentThere = false;
+        for (int t = 0; t < world.Config.TicksPerDay * 12 && ada.TendedBy == 0; t++)
+        {
+            loop.StepOnce();
+            wentThere |= world.TheChestAt is Point at && (byAHousemate ? tom : healer).Tile == at.ToTile();
+        }
+
+        Assert.Equal(byAHousemate ? tom.Id : healer.Id, ada.TendedBy);
+        Assert.Equal((9, 9), (world.FoundersRemedies, world.FoundersChestKept));
+        Assert.True(!housed || wentThere);
+    }
+
+    /// <summary>Their own fever is dosed from it too; and low, or used up, it teaches the hut as the cart's did.</summary>
+    [Fact]
+    public void TheChestAtHomeRunsLowAndRunsOut()
+    {
+        SimWorld world = ColdStart(Quiet).World;
+        At(world, 3);
+        PullTheCartDown(world);
+        world.GiveAFever(world.TheFoundersHealer!);
+        world.DoseTheirOwnFever(world.TheFoundersHealer!);
+        Assert.Equal(9, world.FoundersRemedies);
+        for (int left = 9; left > 3; left--)
+        {
+            Assert.True(world.TakeFromTheChest());
+        }
+
+        Assert.Equal(3, world.FoundersRemedies);
+
+        world.CheckTheFoundersChest();
+        Assert.Empty(Told(world));
+        Assert.True(world.TakeFromTheChest());
+        world.CheckTheFoundersChest();
+        Assert.StartsWith("The founders' remedies are nearly gone.", Assert.Single(Told(world)), StringComparison.Ordinal);
+        Assert.True(world.TakeFromTheChest() && world.TakeFromTheChest());
+        Assert.False(world.TakeFromTheChest());
         Assert.Single(Told(world));
     }
 
-    /// <summary>The hut known already, the cart coming down says only what went with it.</summary>
+    /// <summary>The last of it used before it was ever low at a day's end: all used, said so, though the cart is long down.</summary>
     [Fact]
-    public void TheCartDownAfterTheHutIsKnownTeachesNothing()
+    public void TheLastOfTheChestAtHomeIsSaidToBeUsed()
+    {
+        SimWorld world = ColdStart().World;
+        PullTheCartDown(world);
+        UseTheChestUp(world);
+        Assert.StartsWith("The founders' remedies are all used.", Assert.Single(Told(world)), StringComparison.Ordinal);
+    }
+
+    /// <summary>⭐ The first hut takes what is left of it to its shelf, and the healer, as from a standing cart.</summary>
+    [Fact]
+    public void TheFirstHutTakesTheChestFromTheHome()
+    {
+        SimWorld world = ColdStart().World;
+        Villager healer = world.TheFoundersHealer!;
+        Household family = world.HouseholdOf(healer);
+        Housed(world, family);
+        PullTheCartDown(world);
+        world.FirstIllnessTick = 0;
+        healer.WorkplaceId = 0;
+        Workplace hut = FoodChainTests.RaiseA(world, BuildingKind.HerbalistsHut);
+        Assert.Equal((0, 0, 10), (world.FoundersRemedies, world.FoundersChestKept, hut.Store[Goods.Remedy]));
+        Assert.Equal(hut.Id, healer.WorkplaceId);
+        Assert.Null(world.SayTheChestIsKeptAt(family));
+        Assert.Null(world.TheChestAt);
+    }
+
+    /// <summary>
+    /// ⭐ The healer dead, nothing is lost: it stays with the family; the family gone, it passes to another founder's; and the last
+    /// of a family going to live with others takes it along. The hut is learned at the healer's death.
+    /// </summary>
+    [Fact]
+    public void TheChestOutlivesTheHealerAndTheFamily()
     {
         var sink = new InMemoryLogSink();
         SimWorld world = SimFactory.CreatePhase0(ShippedConfig.Load(), sink).World;
-        world.FirstIllnessTick = 0;
-        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
-        Assert.Empty(Told(world));
-        Assert.Equal(0UL, world.FirstIllnessTick);
-        string said = Assert.Single(sink.Entries, e => e.Message.Contains("founders' chest", StringComparison.Ordinal)).Message;
-        Assert.Contains("went with it — 10 remedies. ", said, StringComparison.Ordinal);
-        Assert.DoesNotContain("hut", said, StringComparison.Ordinal);
+        At(world, 3);
+        Villager healer = world.TheFoundersHealer!;
+        Household family = world.HouseholdOf(healer);
+        Household others = world.Households.First(h => h.Id != family.Id && world.LivingMembersOf(h) > 0);
+        Point home = Housed(world, family);
+        Point theirs = Housed(world, others, walk: 9);
+        PullTheCartDown(world);
+
+        MortalitySystem.Kill(world, healer, CauseOfDeath.Cold, "test");
+        Assert.Equal((10, home), (world.FoundersRemedies, world.TheChestAt!.Value));
+        Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
+        Assert.StartsWith("Nobody is left who knows the herbs", Assert.Single(Told(world)), StringComparison.Ordinal);
+        Assert.Equal("The founders' chest is kept here — 10 remedies, until a herbalist's hut stands.", world.SayTheChestIsKeptAt(family));
+        Assert.Contains(sink.Entries, e => e.Message.Contains($"The founders' chest stays with {FamilyWords.TheFamily(family.Name)} — 10 remedies.", StringComparison.Ordinal));
+
+        foreach (Villager last in Living(world).Where(v => v.HouseholdId == family.Id))
+        {
+            MortalitySystem.Kill(world, last, CauseOfDeath.Cold, "test");
+        }
+
+        Assert.Equal((10, theirs), (world.FoundersRemedies, world.TheChestAt!.Value));
+        Assert.Contains(sink.Entries, e => e.Message.Contains($"The founders' chest passes to {FamilyWords.TheFamily(others.Name)} — 10 remedies.", StringComparison.Ordinal));
+        Assert.Null(world.SayTheChestIsKeptAt(family));
+    }
+
+    /// <summary>⭐ A home pulled down takes nothing with it: the chest is wherever the family is; burnt out, with the ones who took them in.</summary>
+    [Fact]
+    public void TheChestMovesWithTheFamily()
+    {
+        SimWorld world = ColdStart().World;
+        Villager healer = world.TheFoundersHealer!;
+        Household family = world.HouseholdOf(healer);
+        Household others = world.Households.First(h => h.Id != family.Id && world.LivingMembersOf(h) > 0);
+        Housed(world, family);
+        Point theirs = Housed(world, others, walk: 9);
+        PullTheCartDown(world);
+
+        family.HomeClosed = true;
+        world.TakenIn[family.Id] = others.Id;
+        Assert.Equal((10, theirs), (world.FoundersRemedies, world.TheChestAt!.Value));
+        Assert.NotNull(world.SayTheChestIsKeptAt(others));
+
+        world.TakenIn.Clear();
+        family.HomeClosed = false;
+        family.HomePosition = null;
+        Assert.Equal((10, true), (world.FoundersRemedies, world.TheHealerHasTheChestByThem));
+        Point rebuilt = Housed(world, family, walk: 12);
+        Assert.Equal(rebuilt, world.TheChestAt);
+    }
+
+    /// <summary>⭐ The healer dead and the last of the family gone to live with another: the chest goes with them, not left in an empty house.</summary>
+    [Fact]
+    public void TheLastOfTheFamilyTakesTheChestAlong()
+    {
+        SimWorld world = ColdStart().World;
+        At(world, 3);
+        Villager healer = world.TheFoundersHealer!;
+        Household family = world.HouseholdOf(healer);
+        Household others = world.Households.First(h => h.Id != family.Id && world.LivingMembersOf(h) > 0);
+        PullTheCartDown(world);
+        MortalitySystem.Kill(world, healer, CauseOfDeath.Cold, "test");
+        Villager last = Assert.Single(Living(world), v => v.HouseholdId == family.Id);
+        HouseholdSystem.MoveIn(world, last, others, home: null);
+        Assert.Equal((10, others.Id), (world.FoundersRemedies, world.FoundersChestHousehold));
+    }
+
+    /// <summary>The whole valley dead, the chest is still there for whoever comes: the new village has it.</summary>
+    [Fact]
+    public void TheChestWaitsInAnEmptyValley()
+    {
+        SimWorld world = ColdStart(c => c with { RefoundYearsFloor = 1, RefoundYearsSpread = 1 }).World;
+        At(world, 3);
+        PullTheCartDown(world);
+        foreach (Villager v in Living(world))
+        {
+            MortalitySystem.Kill(world, v, CauseOfDeath.Cold, "test");
+        }
+
+        Assert.Equal(10, world.FoundersRemedies);
+        for (int year = 2; year < 40 && world.Population == 0; year++)
+        {
+            world.Tick = (ulong)(world.Config.TicksPerYear * year);
+            world.RefoundIfTheValleyHasWaited();
+        }
+
+        Assert.True(world.Population > 0);
+        Assert.Equal((10, Living(world)[0].HouseholdId), (world.FoundersRemedies, world.FoundersChestHousehold));
+
+        // The cart they came with has none of it, and its card does not claim it has.
+        world.FirstFeverTick = world.Tick;
+        Assert.NotNull(world.TheCart);
+        Assert.Null(world.SayTheFoundersChest());
+    }
+
+    /// <summary>Hashed and saved: how much, and whose since the healer died.</summary>
+    [Fact]
+    public void TheKeptChestIsHashedAndSaved()
+    {
+        SimLoop loop = ColdStart();
+        SimWorld world = loop.World;
+        PullTheCartDown(world);
+        ulong ten = StateHash.Compute(world);
+        world.FoundersChestKept = 9;
+        Assert.NotEqual(ten, StateHash.Compute(world));
+        SimWorld back = Reloaded(loop).World;
+        Assert.Equal((9, 0), (back.FoundersChestKept, back.FoundersChestHousehold));
+        Assert.Null(back.FirstIllnessTick); // not gone, so a load teaches nothing
+
+        Villager healer = world.TheFoundersHealer!;
+        MortalitySystem.Kill(world, healer, CauseOfDeath.Cold, "test");
+        Assert.Equal((9, healer.HouseholdId), (world.FoundersChestKept, world.FoundersChestHousehold));
+        ulong theirs = StateHash.Compute(world);
+        world.FoundersChestHousehold = world.Households.First(h => h.Id != healer.HouseholdId && world.LivingMembersOf(h) > 0).Id;
+        Assert.NotEqual(theirs, StateHash.Compute(world));
+        back = Reloaded(loop).World;
+        Assert.Equal((9, world.FoundersChestHousehold), (back.FoundersChestKept, back.FoundersChestHousehold));
+        Assert.Equal(StateHash.Compute(world), StateHash.Compute(back));
     }
 
     /// <summary>⭐ The founder who knows herbs dead, or gone from the valley: the same moment, told so.</summary>
@@ -252,18 +532,25 @@ public sealed class FoundersChestTests
 
     /// <summary>
     /// ⭐ The autumn warning waits until the hut can be built (Joe's Hollowmere: <i>"why does the game tell me about a herbalist when i
-    /// cant build one yet?"</i>): a village with its chest is not warned, though fever may kill; the chest gone, it is.
+    /// cant build one yet?"</i>): a village with its chest — in the cart, or kept at a founder's — is not warned, though fever may
+    /// kill; the last remedy used, it is.
     /// </summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void TheAutumnWarningWaitsUntilTheHutCanBeBuilt(bool chestGone)
+    [InlineData("cart", false)]
+    [InlineData("kept", false)]
+    [InlineData("used up", true)]
+    public void TheAutumnWarningWaitsUntilTheHutCanBeBuilt(string pose, bool warnedOf)
     {
         SimWorld world = ColdStart(c => Quiet(c) with { FeverArrivesPeople = 4 }).World;
         Living(world).First(v => v.Id != world.FoundersHealerId).LifeStage = LifeStage.Elder;
-        if (chestGone)
+        if (pose == "kept")
         {
-            Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+            PullTheCartDown(world);
+        }
+        else if (pose == "used up")
+        {
+            PullTheCartDown(world);
+            UseTheChestUp(world);
         }
 
         At(world, 6); // the second autumn's turn, the year's grace behind it
@@ -271,7 +558,7 @@ public sealed class FoundersChestTests
         new HealthSystem().Execute(world);
         string[] warned = world.Moments.Where(m => m.Title == "Fever comes with the winter").Select(m => m.Body).ToArray();
         Assert.Equal(
-            chestGone ? new[] { "Fever comes with the winter. Here one is old; a herbalist could save some of them." } : Array.Empty<string>(),
+            warnedOf ? new[] { "Fever comes with the winter. Here one is old; a herbalist could save some of them." } : Array.Empty<string>(),
             warned);
     }
 
@@ -282,7 +569,7 @@ public sealed class FoundersChestTests
         SimWorld world = ColdStart().World;
         At(world, 7);
         Assert.True(world.FeverCanKill);
-        Assert.True(world.MarkDemolition(OnlyTheChest(world).Tile).Allowed);
+        MortalitySystem.Kill(world, world.TheFoundersHealer!, CauseOfDeath.Cold, "test");
         Assert.True(world.IsUnlocked(BuildingKind.HerbalistsHut));
         Assert.True(world.FeverCanKill);
         Assert.Equal(0UL, world.HerbsKnownSince);
@@ -302,7 +589,8 @@ public sealed class FoundersChestTests
         At(loop.World, 5);
         if (pose == "cart gone")
         {
-            Assert.True(loop.World.MarkDemolition(OnlyTheChest(loop.World).Tile).Allowed);
+            PullTheCartDown(loop.World);
+            loop.World.FoundersChestKept = 0; // lost with the cart, as it was until D1385: it does not come back
         }
         else if (pose == "healer dead")
         {
@@ -664,7 +952,7 @@ public sealed class FoundersChestTests
         Assert.Equal(Stocking.Closed, cart.Stocking);
     }
 
-    /// <summary>⭐ The refusal counts the cargo; with only the chest left the cart comes down, and the log says the chest went with it.</summary>
+    /// <summary>⭐ The refusal counts the cargo; with only the chest left the cart comes down, and the log says who has the chest.</summary>
     [Fact]
     public void TheCartComesDownWithTheChestAndSaysSo()
     {
@@ -678,8 +966,8 @@ public sealed class FoundersChestTests
         Assert.True(cart.Store.TryTake(Goods.Firewood, 7));
         Assert.True(world.MarkDemolition(cart.Tile).Allowed);
         Assert.Null(world.TheCart);
-        Assert.Equal(0, world.FoundersRemedies);
-        Assert.Contains(sink.Entries, e => e.Message.Contains("the founders' chest went with it — 10 remedies", StringComparison.Ordinal));
+        Assert.Equal(10, world.FoundersRemedies);
+        Assert.Contains(sink.Entries, e => e.Message.Contains("keeps the founders' chest by them until they have a home — 10 remedies", StringComparison.Ordinal));
     }
 
     /// <summary>⭐ A cart a save left emptying with only the chest in it — Joe's — is closed when it loads.</summary>
@@ -703,7 +991,8 @@ public sealed class FoundersChestTests
         Assert.Null(world.SayTheChestStays(cart));
         cart.Stocking = Stocking.Closed;
         Assert.Equal(
-            "The founders' chest stays in it — 10 remedies, which only a herbalist's hut keeps. Pull the cart down and the chest goes with it.",
+            "The founders' chest stays in it — 10 remedies, which only a herbalist's hut keeps. "
+                + $"Pull the cart down and {world.TheFoundersHealer!.Name} keeps it until one stands.",
             world.SayTheChestStays(cart));
     }
 
@@ -722,7 +1011,7 @@ public sealed class FoundersChestTests
         Assert.Equal(Stocking.Closed, cart.Stocking);
         Assert.Equal(
             "Nothing in the cart goes to a store: what is left is the founders' chest — 10 remedies, which only a herbalist's hut keeps. "
-                + "Pull the cart down and the chest goes with it.",
+                + $"Pull the cart down and {world.TheFoundersHealer!.Name} keeps it until one stands.",
             said.Warning);
     }
 
